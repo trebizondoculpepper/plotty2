@@ -59,7 +59,7 @@ Once wide, it goes back to narrow only below 685 pixels, so that it doesn't flic
 
 It has the scene's colour, and holds:
 
-- "Placed" or "Unplaced", "★" for a [major turning point](story-model.md#major-turning-point), the title, the colour dot, and "↑" and "↓", which swap it with the scene before or after it in the same group.
+- "Placed" or "Unplaced", the title, the colour dot, and "↑" and "↓", which swap it with the scene before or after it in the same group.
 - The précis, as formatted text.
 - "Words", with the stamps and "+ Stamp" beside it. For a scene with text the count can't be typed in.
 - "Jotter", folded: the scene's notes, which say "Jot ideas, quotes or citations here..." when empty, and the links in them.

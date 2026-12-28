@@ -14,7 +14,7 @@ This is where an author works on a scene: its title, its tags, a rough [précis]
 
 It holds, from top to bottom:
 
-- The title, "★" if the scene is a major turning point, and its colour dot, which opens Colours.
+- The title and its colour dot, which opens Colours.
 - A menu "Placed" or "Unplaced".
 - "Words". For a scene with text this shows the count and can't be typed in.
 - "↑" and "↓", which move the scene one place earlier or later, as `Cmd`+arrow keys do.

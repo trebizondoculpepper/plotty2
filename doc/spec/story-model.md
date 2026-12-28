@@ -4,13 +4,13 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 
 ## What a story holds
 
-| Thing       | What it has                                                                                                                                                                               |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Story**   | title, [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, notes on the whole book, and the words in the hub of the wheel                          |
-| **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                                              |
-| **Scene**   | id, chapter, whether it is placed, title, prompt, précis, text, Jotter notes, words, colour, stamps, tags, place on the wheel or on the outer track, and a mark for a major turning point |
-| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                             |
-| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, and links to the scenes and tags it became                                                         |
+| Thing       | What it has                                                                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Story**   | title, [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, notes on the whole book, and the words in the hub of the wheel |
+| **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                     |
+| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, colour, stamps, tags, place on the wheel or on the outer track                    |
+| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                    |
+| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, and links to the scenes and tags it became                                |
 
 Ids are short, unique and never shown.
 
@@ -27,11 +27,11 @@ A scene without a main text isn't unfinished, and no view or message says so. Bo
 
 ## Scenes and their order
 
-- A scene is **placed** when it has a place in the story, and **unplaced** when it doesn't have one yet. A writer can make a scene first and keep it unplaced for the time being, in the outer track of the wheel. An unplaced scene still belongs to a chapter.
+- A scene is **placed** when it has a place in the story, and **unplaced** when it doesn't have one yet. A writer can make a scene first and keep it unplaced for the time being, in the outer track of the wheel.
+- **A placed scene belongs to exactly one chapter, and an unplaced scene to none.** A scene is placed by putting it in a chapter, and unplacing it takes it out of its chapter. Pages that still name the chapter of an unplaced scene are out of date, and change with the views that they describe.
 - The story has one list of all scenes. Views show parts of it.
 - **Story order** is used wherever this specification says so. It is: for each chapter in order, that chapter's placed scenes in the order of the list. After all of those come the remaining scenes, in the order of the list.
-- Placed scenes whose chapter no longer exists come after the known chapters, under the heading "No chapter". A story made in the app never has any.
-- In lists that group scenes by chapter, placed scenes come before unplaced ones within each chapter.
+- In lists that group scenes by chapter, the unplaced ones are a group of their own, after the chapters.
 
 ### Moving a scene
 
@@ -65,7 +65,7 @@ It has the title "New Card", the prompt "What change turns the plot?", no colour
 
 ### Major turning point
 
-A scene can be marked as a major turning point. It then shows "★" with its title. How the author sets the mark is [open](open-questions.md#still-open). It isn't the same as the Star [stamp](shared-windows.md#stamps).
+A major turning point is a [tag](#tags) like any other, for example one named "Turning point". A scene has no mark of its own for it. It isn't the same as the Star [stamp](shared-windows.md#stamps).
 
 ### Deleting a scene
 
@@ -98,7 +98,7 @@ A chapter and an act are the same concept: a play has acts, and a book has chapt
 
 A new story gets the chapters and beats of its [template](templates.md), or none. It has the title that the author gave it, or "". A completely blank one has one chapter, named "Chapter 1", and no scenes.
 
-A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, notes, ideas about a passage, tags, colour, words, stamps or major mark. Its chapter doesn't matter. "Clear unused beats" and the manuscript import remove only untouched ones.
+A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, notes, ideas about a passage, tags, colour, words or stamps. Its chapter doesn't matter. "Clear unused beats" and the manuscript import remove only untouched ones.
 
 ## Threads
 

@@ -56,7 +56,7 @@ This is a common way, and not a required one. A writer can start in any view and
 
 ## Scenes without a place
 
-An unplaced scene belongs to a chapter, and can have text and tags like any other. The views treat it differently:
+An unplaced scene belongs to no chapter, and can have text and tags like any other. The views treat it differently:
 
 | View               | Unplaced scenes                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------ |
