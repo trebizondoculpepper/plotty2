@@ -173,7 +173,7 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "ci/**/*.test.ts"],
     // Without this, tests see every stylesheet as empty.
     css: true,
     coverage: {
