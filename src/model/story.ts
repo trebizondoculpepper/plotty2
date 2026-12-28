@@ -1,0 +1,123 @@
+import { newId } from "./id.ts";
+import { cleanName } from "./names.ts";
+import { newTagTypes, type TagType } from "./tagTypes.ts";
+
+/** Text with the formatting that the specification allows, as HTML. */
+type RichText = string;
+
+export interface Chapter {
+  /** Stays the same whatever the author changes. */
+  readonly id: string;
+  /** Can be empty. chapterTitle gives the words to show. */
+  readonly title: string;
+  readonly notes: RichText;
+}
+
+export interface Scene {
+  /** Stays the same whatever the author changes. */
+  readonly id: string;
+  /** The chapter of a placed scene. An unplaced scene has none. */
+  readonly chapter: string | null;
+  readonly title: string;
+  readonly prompt: string;
+  /** What happens in the scene. */
+  readonly precis: RichText;
+  /** The scene as it is written, which is optional. */
+  readonly text: RichText;
+  readonly notes: RichText;
+}
+
+export interface Story {
+  readonly title: string;
+  /** In their order. There is always at least one. */
+  readonly chapters: readonly Chapter[];
+  /** All scenes. Within a chapter, and among the unplaced ones, this is their order. */
+  readonly scenes: readonly Scene[];
+  readonly tagTypes: readonly TagType[];
+}
+
+/** What the author writes in a chapter or a scene. The rest is changed in other ways. */
+export type ChapterWords = Omit<Chapter, "id">;
+export type SceneWords = Omit<Scene, "id" | "chapter">;
+
+export type StoryEdit<Thing> =
+  | { readonly ok: true; readonly story: Story; readonly thing: Thing }
+  /** The story has no such chapter or scene. Nothing is changed. */
+  | { readonly ok: false; readonly problem: "missing" };
+
+const MISSING = { ok: false, problem: "missing" } as const;
+
+/** A blank story: one chapter and no scenes. */
+export function newStory(title = ""): Story {
+  return {
+    title,
+    chapters: [{ id: newId([]), title: "Chapter 1", notes: "" }],
+    scenes: [],
+    tagTypes: newTagTypes(),
+  };
+}
+
+export function chapterTitle({ title }: Pick<Chapter, "title">): string {
+  return cleanName(title) === "" ? "Untitled chapter" : title;
+}
+
+/** Adds a chapter without scenes at the end. */
+export function addChapter(
+  story: Story,
+  { title = "", notes = "" }: Partial<ChapterWords> = {},
+): { readonly story: Story; readonly thing: Chapter } {
+  const thing = { id: freshId(story), title, notes };
+  return { story: { ...story, chapters: [...story.chapters, thing] }, thing };
+}
+
+/** Adds a scene after all others: placed in a chapter, or unplaced when that is null. */
+export function addScene(
+  story: Story,
+  chapter: string | null,
+  {
+    title = "New Card",
+    prompt = "What change turns the plot?",
+    precis = "",
+    text = "",
+    notes = "",
+  }: Partial<SceneWords> = {},
+): StoryEdit<Scene> {
+  if (chapter !== null && !story.chapters.some(({ id }) => id === chapter)) return MISSING;
+  const thing = { id: freshId(story), chapter, title, prompt, precis, text, notes };
+  return { ok: true, story: { ...story, scenes: [...story.scenes, thing] }, thing };
+}
+
+export function editChapter(
+  story: Story,
+  id: string,
+  words: Partial<ChapterWords>,
+): StoryEdit<Chapter> {
+  const old = story.chapters.find((chapter) => chapter.id === id);
+  if (!old) return MISSING;
+  const { title = old.title, notes = old.notes } = words;
+  const thing = { ...old, title, notes };
+  return { ok: true, story: { ...story, chapters: replace(story.chapters, thing) }, thing };
+}
+
+export function editScene(story: Story, id: string, words: Partial<SceneWords>): StoryEdit<Scene> {
+  const old = story.scenes.find((scene) => scene.id === id);
+  if (!old) return MISSING;
+  const {
+    title = old.title,
+    prompt = old.prompt,
+    precis = old.precis,
+    text = old.text,
+    notes = old.notes,
+  } = words;
+  const thing = { ...old, title, prompt, precis, text, notes };
+  return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
+}
+
+function replace<Thing extends { readonly id: string }>(things: readonly Thing[], thing: Thing) {
+  return things.map((other) => (other.id === thing.id ? thing : other));
+}
+
+/** An id that nothing in the story has, whatever sort of thing it is. */
+function freshId(story: Story): string {
+  return newId([...story.chapters, ...story.scenes, ...story.tagTypes].map(({ id }) => id));
+}

@@ -48,7 +48,6 @@ An unplaced scene sits on the track at its own saved angle. One without a saved 
 - A wedge shows the scene's title. It runs along the radius, and is wrapped and made smaller to fit, from 12 units down to 8. If it doesn't fit even then, it is cut with "…".
 - A scene on the track shows its title in at most two lines along the curve, with small dots at one end as a grip.
 - Labels are always readable from below. None is upside down, however the wheel is turned.
-- A major turning point has "★" before its title.
 - Up to three stamps show on a scene, and then "+N" for the rest.
 
 ## Tools
