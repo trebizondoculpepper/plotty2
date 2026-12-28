@@ -113,13 +113,24 @@ Tags are the main way to describe a scene. A tag is one general idea: a thing wi
 - **A name.**
 - **An icon:** a single Unicode symbol. A tag needn't have one.
 - **A description** of what it is or means. Any kind of tag can have one, and none needs one. Cinderella and Chekhov's gun deserve a description. "Cinderella's kindness rewarded" says enough in its name. So the app never asks for one, and never marks a tag without one as unfinished.
-- **A kind.** The obvious ones are Character, Emotion, Scene type, Setup, Payoff, Object and Theme. A theme and a concept are roughly the same thing, so Theme covers both, and there is no kind named Concept. Whether every tag needs one, and whether authors can add their own, is [open](open-questions.md#still-open).
+- **A [type](#types-of-tags),** such as Character or Theme. Some pages still call it the kind of a tag.
 - **A colour** and **other names** (aliases).
 - **Notes,** in plain text, for commentary and quotations.
 
-**Every tag has the same shape, whatever its kind.** The kind only groups tags, for example in lists and in [Intensity](intensity.md). It never adds fields: a character has no field for age or looks, and an object none for its owner. Such things go into the description, which is one piece of free writing.
+**Every tag has the same shape, whatever its type.** The type only groups tags, for example in lists and in [Intensity](intensity.md). It never adds fields: a character has no field for age or looks, and an object none for its owner. Such things go into the description, which is one piece of free writing.
 
-**Why:** tags are free-form. Structured details for each kind would make the app far too complicated, and the owner doesn't see a need for them yet. Don't add them unless the owner asks.
+**Why:** tags are free-form. Structured details for each type would make the app far too complicated, and the owner doesn't see a need for them yet. Don't add them unless the owner asks.
+
+### Types of tags
+
+Each story has its own list of types. A new story starts with Character, Emotion, Scene type, Setup, Payoff, Object, Theme and Unknown. A theme and a concept are roughly the same thing, so Theme covers both, and there is no type named Concept.
+
+- The author can add, rename and remove types, the built-in ones too. **Unknown is permanent:** it can't be renamed or removed, and is always the last.
+- A type stays the same type when its name changes.
+- Names are compared [as those of tags are](#names-merging-and-deleting). Two types can't have the same name, and a type needs one. Adding a type whose name exists gives the existing type.
+- A new type goes at the end, before Unknown.
+- A built-in type that was removed and is added again is a new type, which only shares the name.
+- Changing the types of one story changes no other story.
 
 ### Linking a tag to a scene
 
