@@ -1,0 +1,10 @@
+.version {
+  position: fixed;
+  right: 4px;
+  bottom: 2px;
+  z-index: 20;
+  /* Clicks go to whatever is underneath. */
+  pointer-events: none;
+  font-size: 10px;
+  line-height: 1.2;
+}
