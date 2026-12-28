@@ -1,0 +1,169 @@
+# Ideas
+
+A labelled mind map: a place to associate freely, come up with ideas, and join them with links that say how they belong together. An idea can later be **promoted** into a scene or a tag, and keeps a link to what it became.
+
+An idea can be of any size. It may be as major as a character or the main thrust of the story. It may be as small as a detail of a costume, or of a setting, such as the particular winter in which some historical event happened. So nothing has to be decided when an idea is written down, and the app never asks how important it is or where it belongs.
+
+The view has four areas: the tools at the top, the board, the Sketch panel that slides in from the right, and a column named "Turn into scenes".
+
+## Capturing
+
+- The box says "Type an idea and press Enter". `Return` adds a card with those words and empties the box, which keeps the focus. Text that is empty or only spaces adds nothing.
+- Coloured dots beside it choose the type of the next idea: Place, Person, Event, Object or Theme. It starts on Event, and the name of the chosen one is shown.
+- The new card lands at a random spot in the part of the board that can be seen, at least 20 pixels from its edges.
+- With no cards the board says "No ideas yet. Type one above."
+
+The colours of the types are in [Appearance](appearance.md#ideas). A card can have a colour of its own from the Colours window, which then says "Idea" instead of "Scene". The type stays as it was. "Automatic colour" goes back to the type's colour.
+
+### From a passage
+
+A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in Edit scene, at the passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted, parked or linked, and it doesn't make the idea a used one.
+
+## The board
+
+A card is 132 by 84 pixels and shows its words and a small copy of its sketch.
+
+### Free
+
+Cards lie where they are put.
+
+- The board is as high as its area and twice as wide. It scrolls sideways by swiping, scrolling, or dragging an empty place. Near the left or right edge, a card that is being dragged scrolls the board.
+- A small map, 140 pixels wide, shows all cards and the part in view. Clicking it centres the board there.
+- A card dropped partly outside the board is moved inside.
+- "Snap while dragging" puts a dropped card at the nearest place on a grid. Places are 146 pixels apart across and 98 down, and start 14 pixels from the corner.
+- Every card can always be reached. If a card was placed outside the board, for example in a wider window, the board grows to include it.
+
+### Grid
+
+Cards fill rows in the order of the story's list of ideas. "Columns" goes from 2 to 8 and starts at 4. While a card is dragged the others make room, and on dropping the new order is kept. The places in Free aren't changed by it.
+
+### Tidy, shuffle and pair
+
+- **"Tidy up"** switches to Free and puts every card at the nearest free place on the grid. Cards are taken from top to bottom, and then from left to right. No two overlap.
+- **"Shuffle"** switches to Free and scatters the cards over the whole board.
+- **"Pair"** picks two different ideas at random and shows "first + second — what connects them?". With fewer than two it says "Add at least two ideas to pair."
+
+Tidy up and Shuffle are each one step of Undo.
+
+### Selecting and merging
+
+- Click selects a card and opens the Sketch panel if it is closed. `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board clears the selection.
+- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. The originals go to Used with the note "Merged". If the sketches together are too large, only the first one's is kept. A line says "N ideas merged. Undo brings them back."
+
+### Linking ideas
+
+Any two ideas can be linked. A link shows as a line between their cards on the board.
+
+- **A link can have a label,** a few words on the line. "The fairy godmother" and "Glass slippers" could be joined by "creates".
+- **A label can be explained:** a longer text says what it means. It shows when the pointer is over the link or the link has the focus, and when the link is chosen.
+- **Making one:** "Link to…" in the [menu](#promoting-an-idea) of an idea, and then the other idea. A field for the label opens at once, and can be left empty.
+- **Changing one:** choosing a link opens its label, its explanation and "Delete link".
+- An idea can have any number of links. It can't be linked to itself.
+- Moving a card moves the ends of its links. Links to a card that isn't on the board don't show, and are there again when it comes back.
+- When ideas are merged, the new card gets their links to other ideas. Deleting an idea deletes its links, and the highlight of its passage if it has one.
+- Making, changing or deleting a link is one step of Undo. Links, labels and explanations are saved in the story.
+
+When both ideas are promoted, the link carries over with its label and explanation, and joins what they became. It is kept as data in the background. Whether it shows anywhere besides Ideas is [open](open-questions.md#still-open).
+
+### Against the clock
+
+"5-min burst" shows a bar that fills in five minutes, with "1:20 elapsed, 3:40 left", and puts the focus in the box. At the end it says "Time's up" with "Close". "Stop" ends it early.
+
+## Parked and Used
+
+Below the board:
+
+- **"Parked"**, "drag cards here to set them aside; tap one to bring it back". Clicking an idea there puts it back on the board where it was.
+- **"Used"**, "tap to bring an idea back to the board". It holds ideas that were promoted, added to a scene or merged. Hovering says what became of it. It shows only when there are any. Bringing one back changes neither what it became nor the link to it.
+
+## Promoting an idea
+
+Right-clicking an idea opens its menu. A long press does the same by touch, and the menu key or `Shift`+`F10` from the keyboard.
+
+| Item                   | What it does                                                           |
+| ---------------------- | ---------------------------------------------------------------------- |
+| **"Promote to scene"** | Makes a new unplaced scene from the idea                               |
+| **"Promote to tag"**   | Makes a new tag from the idea                                          |
+| **"Add to scene…"**    | Offers the story's scenes, and adds the idea's words to the chosen one |
+| **"Link to…"**         | [Links](#linking-ideas) the idea to another idea                       |
+| **"Park"**             | Sets the idea aside                                                    |
+
+Ideas may be promoted into other things later, so the menu, the links and the story file must have room for more kinds of target. There are none besides scenes and tags now.
+
+- **To a scene:** the scene goes at the end of the last chapter. Its title is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the précis. The idea goes to Used with the note "New scene: title", and a line says "New unplaced scene made: title".
+- **To a tag:** the tag's name is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the description. The tag isn't linked to any scene yet. The idea goes to Used with the note "New tag: name", and a line says "New tag made: name". If a tag with that name exists, no new one is made: the idea is linked to that tag, whose description stays as it is, and the line says "Linked to the tag: name".
+- **Added to a scene:** the words become a new paragraph at the end of the précis, whose formatting stays. The idea goes to Used with the note "Added to title", and a line says so.
+
+A sketch isn't copied. It stays with the idea, and can be reached through the link. Each of these is one step of Undo.
+
+### The link back
+
+This is the link between an idea and what it became. It isn't one of the labelled links between ideas.
+
+- An idea is linked to every scene and tag that it was promoted into or added to. It can have several, because it can be brought back from Used and promoted again.
+- A used idea names what it became, and clicking that name opens the scene in Edit scene, or the tag in Tags.
+- Edit scene and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected.
+- The words were copied, so changing one side doesn't change the other.
+- Deleting a scene, a tag or an idea ends its links, and leaves the other side as it is.
+
+### Dragging onto a scene
+
+The column "Turn into scenes" has "+ New unplaced scene, drop an idea here", and below it the story's scenes: "Unplaced scenes" and then "Placed scenes". Dropping an idea there does the same as "Promote to scene" or "Add to scene…". The place under a dragged card is marked.
+
+## Sketch panel
+
+A panel at the right with an upright tab named "SKETCH". Clicking the tab opens the panel at 380 pixels or closes it. Dragging the tab resizes it, up to 620 pixels, or less if the window leaves no room. It starts closed. With no card selected it says "Tap a card to write or sketch on it."
+
+For the selected card, it has:
+
+- The dots for its type.
+- "Park".
+- "Delete", which asks "Sure?" and deletes on the second click. Undo brings the idea back.
+- A field with its words.
+- "Pen", "Marker" and "Eraser", four ink colours, "Undo" and "Clear".
+- The drawing area, and "Finger draws".
+- The size, as "12.4 KB of 100 KB."
+
+### Drawing
+
+- The drawing area is 620 by 520 units and scales to the panel.
+- Widths are 3 units for the pen, 14 for the marker and 22 for the eraser. The marker is see-through, at 40%. The eraser takes away only what it touches.
+- Choosing an ink colour while the eraser is on switches to the pen.
+- A pencil or stylus draws, wider with more pressure: the width times (0.6 + pressure), where pressure is from 0 to 1. A finger scrolls the page, unless "Finger draws" is ticked. A mouse draws.
+- A tap makes a dot. Points less than 3 units apart, across and down together, are left out.
+- "Undo" here takes back the last stroke only. "Clear" asks "Sure?" and then removes the whole drawing. The words stay.
+- Each finished stroke is saved with the story, and can also be undone with the app's Undo.
+- A drawing may take 100 KB (102,400 characters) when saved. Above 80% it says "Nearly full." A stroke that would go over isn't kept, and it says "This sketch is full. Undo, erase or clear some of it to keep drawing."
+- The ink is saved as a number, so it takes other colours when the skin changes. They are in [Appearance](appearance.md#ideas).
+
+## How a drawing is saved
+
+A drawing is a list of strokes, separated by `/`, in the order they were drawn. A stroke is `kind and colour` `:` `width` `:` `points`.
+
+| Part            | Value                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kind and colour | `p` pen, `m` marker or `e` eraser, then the number of the ink colour, from 0 to 3                                                                 |
+| Width           | The width in units times 10, rounded, in base 36                                                                                                  |
+| Points          | Whole numbers in base 36, separated by `.`: first the x and y of the first point, then for each later point the difference from the one before it |
+
+Base 36 uses the digits 0 to 9 and the small letters a to z. Differences can be negative, with `-` before the digits.
+
+Example: `p0:u:2s.1e.5.-3/e0:64:0.0` is a pen stroke in the first colour, 3 units wide, from (100, 50) to (105, 47), and then an eraser dot of 22 units at (0, 0).
+
+When reading, skip a stroke that has fewer than three parts, another kind, fewer than two numbers, or something that isn't a number. A colour that isn't a number is 0, and a width that isn't one is 3.
+
+## Not saved
+
+Free or Grid, the number of columns, snapping, the open panel, the tool and the selection start again each time the view opens.
+
+## Checks
+
+- After two linked ideas are promoted to tags, the story's data joins the two tags with the same label.
+- Linking two ideas with the label "creates", moving both, and saving and loading the story leaves them joined, with the label. Deleting one of them removes the link, and Undo brings back both.
+- Promoting the idea "Glass slippers" to a tag makes a tag with that name and no scenes. The tag shows "From idea: Glass slippers", and the used idea names the tag. After saving and loading the story, both still do.
+- Bringing that idea back and promoting it to a scene leaves it linked to both.
+- With an idea "Fog" on the board, dropping it on a scene whose précis is one bold paragraph gives that paragraph, still bold, and then "Fog".
+- An idea of 81 characters makes a scene whose title has 80, and whose précis has all 81.
+- Reading and writing the example drawing gives the same text.
+- A note "She will regret this" on a passage in scene 2 is on the board with the title of scene 2. Changing its words on the board changes them beside the passage. Deleting the passage leaves the idea.
+- Merging three cards and pressing Undo once brings back all three and removes the new one.

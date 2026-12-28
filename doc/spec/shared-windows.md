@@ -1,0 +1,114 @@
+# Shared windows
+
+Windows and menus that work the same in several views: Edit scene, Colours, Stamps, the filters and the scene menu.
+
+Edit scene, the Jotter, Colours, Stamps and the window of a tag float over the page. Each is dragged by its title, stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
+
+## Edit scene
+
+Shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." It opens with "Edit scene" above the view, by double-clicking a scene, with `Return`, or with "Open" in its menu.
+
+Its heading says "SCENE / CH 3", or "UNPLACED / CH 3", with the number of the chapter in the book. The window has the scene's colour.
+
+This is where an author works on a scene: its title, its tags, a rough [précis](story-model.md#a-scenes-précis-and-main-text) of what happens, and, if they like, the main text.
+
+It holds, from top to bottom:
+
+- The title, "★" if the scene is a major turning point, and its colour dot, which opens Colours.
+- A menu "Placed" or "Unplaced".
+- "Words". For a scene with text this shows the count and can't be typed in.
+- "↑" and "↓", which move the scene one place earlier or later, as `Cmd`+arrow keys do.
+- Delete, which needs a second click within 3 seconds and closes the window.
+- Its tags, each with its icon, its intensity and its [verb](story-model.md#the-verb), which can be changed, and "×", and a field "+ tag", as on [a card](scenes.md#a-card). A tag the scene already has isn't added twice.
+- The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
+- "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything. Whether it is folded is remembered on this device for scenes that have a text.
+- "From idea:" with the ideas it [came from](ideas.md#the-link-back), if any.
+- "Notes" and "Tag", for [notes on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) of the précis or the main text, which become ideas, and for tags with a passage.
+
+It starts at 560 by 480 pixels, 24 from the left and 240 from the top. It can be 320 to 1000 wide and 160 to 1000 high. At least 80 pixels of its width and 40 of its height stay on the screen. Place and size are remembered on this device.
+
+## Colours
+
+One window for every colour in the story. It is opened by "Colours" in the top bar, a scene's colour dot, a chapter's square in [Scenes](scenes.md#overview), or A in the text tools. Whether it is open and where it is are remembered on this device. It starts near the top right.
+
+It has four tabs. The heading says what a click will change.
+
+| Tab           | What it colours                                                                              | Heading                                                                                                         | To go back         |
+| ------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **Scene**     | The scene whose dot was clicked, or else the selected scenes, or else the scene last clicked | "Recolouring: The storm" or "Recolouring: 3 scenes", or "Click a scene to choose what to recolour"              | "Automatic colour" |
+| **Chapter**   | The chapter whose square was pressed, or else the chosen chapters                            | "Recolouring: Arrival" or "2 chapters", or "Choose a chapter tab, or press a chapter’s colour square in Scenes" | "No colour"        |
+| **Text**      | The selected words                                                                           | "Recolouring: selected text"                                                                                    | "Default"          |
+| **Highlight** | The background of the selected words, in a main text                                         | "Highlighting: selected text"                                                                                   | "No highlight"     |
+
+- In Ideas the first tab is "Idea": "Recolouring: 2 ideas", or "Click an idea to choose what to recolour".
+- If the scene whose dot was clicked is one of several that are selected, all of them change.
+- Clicking the colour that is already on goes back to automatic or none.
+- Selecting words while Scene is open goes to Text. Clicking a scene goes back to Scene.
+- The words stay selected while a colour is chosen, so several can be tried.
+- The palettes are in [Appearance](appearance.md#palettes). A chapter's colour shows on its tab, its headings and its squares. It doesn't change its scenes.
+
+Each choice is one step of Undo.
+
+## Stamps
+
+Small marks on scenes. There are six kinds: a question, something to fix, a tick, a star, a rewrite, and one with words of the writer's own. The writer decides what each means. A scene has at most one of each kind. Their colours are in [Appearance](appearance.md#stamps).
+
+They show on the wheel, in Overview, on cards, in List, in the contents of Text and in the scene text panel. Hovering over one with words shows them. Double-clicking a stamp removes it, when none is picked.
+
+### The window
+
+"Stamps" above the view opens a small sheet, "STAMPS", with "★ POSTAGE ★" and the six stamps. It starts near the top left, and its place is remembered on this device.
+
+- **Picking** a stamp says "Click a scene to place this stamp. Click it again to remove it." Then a click on a scene, in any view, adds or takes off the stamp and does nothing else: it doesn't select or open. Clicking the stamp again, `Escape` or closing the window puts it down.
+- With none picked it says "Pick a stamp, then click scenes. With none picked, double-click a stamp to remove it."
+- **"Stamp text (for Aa)"** holds the words for the stamp Aa.
+- **"Dim scenes without"** fades every scene without the chosen stamp to 30%, in every view that shows scenes. It starts on "No dimming".
+- The bottom shows how many are "PLACED", and "CLEAR STAMPS". That asks "Remove all 12 stamps?" with "Yes, remove all" and "Cancel", and goes away after 6 seconds. Undo brings them back.
+
+### On a card
+
+"+ Stamp" on a card or above a text opens a menu of the six, with "✓" on those the scene has. Clicking one adds or removes it and closes the menu. Typing words and pressing `Return` places Aa with them, in place of the one that was there.
+
+## Tag filter
+
+A row above Overview and Cards in Scenes: "Tags", a chip for each tag with the number of scenes that have it, "Add tag…", a menu of kinds, "Library…" and "Scan for tags…".
+
+- **Clicking a chip** filters by that tag: scenes without it fade to 30%. Clicking it again ends that. One tag at a time. A line says "Filtering: scenes tagged Mara — 4 of 20 shown, others dimmed" with "Clear filter". Faded scenes can still be used.
+- With a stamp chosen as well, a scene must have both.
+- The filter works in every view. Views without the row say "Tag filter: scenes tagged Mara (4 of 20); others dimmed", with "Clear filter".
+- **"Add tag…":** `Return` makes a tag with that name, with the kind that is chosen in the menu. If the name exists, nothing changes.
+- **"×" on a chip** deletes the tag from every scene. A tag in use first asks "delete?", for 3 seconds. An unused one goes at once.
+- **The menu of kinds,** "Kind: all", shows only the tags of one kind, or "(no kind)". It is there when tags have more than one kind.
+- **"Library…"** opens the [tag library](tags.md) over the view, and "Scan for tags…" opens it with the scan.
+
+To see only the scenes with a tag, and not the others faded, [follow the tag](tags.md#following-a-tag-through-the-story).
+
+The filter isn't saved.
+
+## Scene menu
+
+Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. If the scene is one of several that are selected, the menu is for all of them. Otherwise the scene becomes the selection.
+
+| Item                                       | When                                                                        |
+| ------------------------------------------ | --------------------------------------------------------------------------- |
+| "Open"                                     | One scene                                                                   |
+| "Split"                                    | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene          |
+| "Unplace", or "Unplace 3 scenes"           | At least one of them is placed                                              |
+| "Stamp: ?" and so on, or "Remove stamp: ?" | In List only. It says "Remove" when all of them have that stamp             |
+| "Delete", or "Delete 3 scenes"             | Always. It becomes "Click again to confirm" and deletes on the second click |
+
+- "Stamp: Aa" asks for the words in a dialog. Cancelling it adds nothing.
+- Stamping several scenes adds the stamp to those that lack it, and leaves the others.
+- The menu stays inside the window. It closes with `Escape`, on a click outside, and when the page scrolls. The arrow keys move through it.
+- A long press doesn't also select or drag. Moving more than 8 pixels before the time is up cancels it.
+
+Overview, List and Wheel have this menu. In [Intensity](intensity.md) it has other items. Text has none.
+
+## Checks
+
+- With scenes A and B selected, clicking A's colour dot and a colour changes both. Clicking C's dot instead changes only C.
+- With a stamp picked, clicking a scene in List stamps it and leaves the selection as it was.
+- Filtering by a tag, going to Wheel and pressing "Clear filters" shows every scene in full again.
+- With Edit scene open, clicking another scene shows that one, and what was typed in the first is kept.
+- A scene without a main text shows it folded, and nothing says that it is unfinished.
+- With three scenes selected, right-clicking one of them opens a menu for all three. Right-clicking another scene opens it for that one only.

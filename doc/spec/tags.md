@@ -1,0 +1,110 @@
+# Tags
+
+The library of every tag in the book: characters, places, objects, themes or whatever the writer wants to follow. Tags are the main way to describe a scene, and a scene can have any number of them, or none. The view finds their names in what is written, in the précis of each scene first and then in the main text, and helps to tag them. What a tag is, how names are found, and what references and decisions are is in [Story model](story-model.md#tags).
+
+It is a view of its own, and also opens over any other view as "Tags library", with "Close" and `Escape`. It always covers the whole story, and says so when only some chapters are chosen.
+
+It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", which shows a number when there is something, and "Scan for tags…".
+
+## By tag
+
+### The list
+
+Tags grouped by kind, each with its icon, its colour and the number of scenes that have it. Tags without a kind come last, under "No kind", or under "Tags" when no tag has a kind. "Search tags…" looks in names and other names. If nothing fits it says "No tag matches." "+ New tag" opens a field "Tag name, then Enter".
+
+With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in Edit scene."
+
+### One tag
+
+- **"Rename":** `Return` or leaving the field saves, and `Escape` cancels. The name of another tag is refused: "Another tag is already called “Mara”."
+- **"Icon":** a single Unicode symbol, or none. It shows before the tag's name wherever the name shows.
+- **"Description":** what the tag is or means, as formatted text. It is [optional](story-model.md#what-a-tag-has), and the field is simply empty without one.
+- **"Kind":** a word, with suggestions: Character, Emotion, Scene type, Setup, Payoff, Object, Theme and the kinds in use.
+- **"Colour":** the tag colours in [Appearance](appearance.md#tags), or any other.
+- **"Notes":** commentary and quotations.
+- **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any.
+- **"Merge into…":** a menu of the other tags. Choosing one asks for a second click, and then gives all of this tag's scenes and names to that one. It says "Merged “A” into “B”. Its names are now aliases of “B”."
+- **"Delete":** becomes "Delete tag from 4 scenes?" for 3 seconds, and deletes on the second click.
+- **"Names & aliases":** the name and the other names, each with how often it is found in all scenes. "+ alias" adds one and "×" removes one. If another tag has the same name, a line says that it is also a name of that tag, so that scans list it under By reference and don't tag with it.
+
+### Its scenes
+
+Below that, "Scenes — 4 tagged, 2 found but not tagged".
+
+- Each row shows the chapter with the scene's number in it, its title, and the form found most often with its count, such as "Miss Quill ×3". Clicking a row opens the scene in Edit scene.
+- **Tagged** scenes come first. Each shows its intensity, its [verb](story-model.md#the-verb) and the passage of its tag, which can all be edited, and "×" to untag it. An empty passage means the whole scene.
+- **Found but not tagged** scenes stand out and have "Tag scene". "Tag all 2" does them all. The passage is the form found most often, in the précis if it is there.
+- With none it says "No scene has this tag yet."
+
+### Following a tag through the story
+
+There are two ways to follow a tag:
+
+- **Its [thread](threads.md)** shows the tag over time, against the whole story: where it is introduced, where it is seen again, and where it disappears. "Show its thread" opens Threads with this tag picked out.
+- **"Only its scenes"** shows the scenes that have the tag, such as those with the fairy godmother in them, and nothing else. They follow each other in story order, each with its intensity and verb.
+
+The second is there to check continuity. Every object needs it. The glass slippers of Cinderella are made, one of them is lost, and at the end it is back on her foot. Read one after another, the scenes with that tag show whether each step is there and whether they make sense together.
+
+This is more than the [tag filter](shared-windows.md#tag-filter), which only fades the other scenes.
+
+### Tags that never matter
+
+The app warns about each tag that stays at zero in every scene that has it, as described in [Story model](story-model.md#a-gun-that-never-fires). A tag that matters and then disappears gets no warning, because that may be meant. [Threads](threads.md#reading-a-timeline) shows it.
+
+## By reference
+
+Words that could mean more than one tag, such as "the girl" or "her". They are never tagged automatically.
+
+"Add a reference, e.g. the girl" and "Add" make one. Each shows the words, the number of scenes with it or "not found", and:
+
+- **"could mean":** the tags it could stand for. "+ tag" adds one and "×" removes one.
+- **What to do with it:**
+  - **"Ignore":** nothing.
+  - **"Review"** starts on: "5 scenes · 2 unresolved". "Review 5 scenes" lists them, each with the first place it occurs and 70 characters on both sides, a button for each tag, and "Neither". Choosing a tag records the decision and tags the scene. Without any tags it says "Add the tags it could mean first."
+  - **"Assign":** for a reference that always means one tag. "Tag 3 scenes as Mara" tags all scenes with it. When there is nothing left it says "Every scene with this reference already has the tag." With no tag or several it says "Assign needs exactly one tag under "could mean". Add or remove candidates."
+- "×" removes the reference and its decisions. Tags already given stay.
+
+Below them:
+
+- **"Names shared by more than one tag":** each with the number of scenes and its tags, which open on a click. "Not tagged automatically. Remove the duplicate alias to fix."
+- **"Dismissed words (3)",** folded, each with "Restore".
+
+With nothing at all it says "No references yet."
+
+## Unassigned
+
+"Capitalised words found in two or more scenes that belong to no tag. Nothing is tagged until you choose." Each has its number of scenes and:
+
+- **"New tag…":** asks for a kind and makes the tag.
+- **"Add to existing…":** a menu of tags. The word becomes another name of the one chosen.
+- **"Dismiss":** hides it for good. It can be restored under By reference.
+
+Making a tag doesn't tag scenes. It then opens under By tag, where the scenes are listed as found but not tagged. With none it says "Nothing to suggest."
+
+How words are found, in the précis and the main text of each scene:
+
+1. Take every run of words that begin with a capital letter, on the same line. An apostrophe may be part of a word. A final "'s" is left out.
+2. At the start of a sentence, take off a first word that is a common one, such as "The" or "When". Leave out a run that had only one word, because any word there has a capital.
+3. Leave out common words, runs of less than 2 characters, names and other names of tags, and references.
+4. Keep those in at least two scenes. Order them by the number of scenes, and then by name. Show at most 60.
+
+The common words are: the, a, an, and, but, so, she, he, it, they, then, when, as, if, in, on, at, of, to, i, we, you, his, her, their, this, that, there, what, why, how, who, after, before, while, with, for, not, no, yes, oh, now, just, one, all, my, me, our, your, its, them, him, us, or, by, from, is, was.
+
+## Scan for tags
+
+A preview of every scene that mentions a tag and doesn't have it: the tag, the scene and the form found. All are ticked. It says "12 of 14 selected", with "All" and "None". "Tag selected" tags the ticked ones, each with the form found most often as its passage, from the précis if it is there, as one step of Undo. With none it says "Every scene that mentions a tag is already tagged."
+
+The précis is searched first and then the main text, as in [Story model](story-model.md#finding-names). Each row says in which of them the name was found. Titles and notes aren't searched.
+
+## Checks
+
+- A tag linked to scene 2 with an intensity of 0 and to nothing after it gives a warning. Linking it to scene 5 with an intensity of 2 ends the warning.
+- A tag at 5 in scene 1 and 0 in the last scene gives no warning.
+- A scene linked at 0 looks different from a scene that isn't linked.
+- Showing only the scenes of a tag that is in scenes 2, 5 and 9 shows those three in that order.
+- A scene with only a précis that names Mara is found by the scan.
+- "Cinderella's loneliness" and "The prince's loneliness" are two tags of the kind Emotion, each with its own scenes, thread and line in Intensity.
+- With tags "Mara" and "Mara Quill", the text "Mara Quill left" counts only for "Mara Quill".
+- Merging A into B, where a scene has both, leaves that scene with B once.
+- Giving two tags the other name "Ann" moves scenes with "Ann" to "Names shared by more than one tag".
+- A name such as "Tidewater" at the start of a sentence in two scenes, and nowhere else, isn't suggested. "Tidewater Inn" is.

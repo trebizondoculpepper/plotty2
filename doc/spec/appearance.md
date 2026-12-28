@@ -1,0 +1,139 @@
+# Appearance
+
+The skins, and the palettes of colours that writers can choose from.
+
+## Skins
+
+A **skin** is what the app looks like. The author chooses one in [System settings](page-frame.md#system-settings), and can change it at any time. A skin isn't a theme: in this app a theme belongs to a story, and is a kind of [tag](story-model.md#tags), like an emotion or a character.
+
+There are two skins now, Paper and Neon. More will follow. The owner's examples are:
+
+- **Frutiger Aero,** which makes everything look a bit like Windows Vista.
+- **Cyberpunk.**
+- **Windows NT Server.**
+
+What these look like in detail isn't described yet.
+
+**A skin is a style sheet, and nothing else.** Changing the skin changes the style sheet under the app, and the app itself stays the same. The style sheet holds everything that belongs to the skin: its colours for each part in the tables below, its fonts, sizes and shapes, how it arranges things, and its effects. So adding a skin means adding a style sheet. It changes no view, and no view asks which skin is on.
+
+### Paper and Neon
+
+**Paper** is light and calm: warm greys, white pages, ruled paper for writing, and a yellow notepad for the Jotter. **Neon** is dark, with glowing lines in bright colours, like signs and old screens.
+
+### What a skin may change
+
+Skins can be radically different. Besides colours and effects, a skin can have its own fonts, sizes, borders and shapes, and things may stand in other places, as far as a style sheet can do that.
+
+- **Every feature works in every skin.** Nothing is missing, out of reach or harder to read, and the words on the screen are the same.
+- **What the app does never depends on the skin.** Only the way it is drawn does.
+- **Paper and Neon** share their fonts, sizes and layout, and differ in colours and effects. The sizes and places in this specification are theirs.
+
+The choice is remembered on this device. It never changes the story: colours are saved as they were chosen, whichever skin is on.
+
+### Main colours
+
+| Part                              | Paper                                                  | Neon                                                      |
+| --------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| Page                              | `#fdfdfc`                                              | `#02030a`                                                 |
+| Windows and cards                 | `#ffffff`                                              | `#06080f`                                                 |
+| Text                              | `#222222`                                              | `#cfffff`                                                 |
+| Quiet text                        | `#777777`                                              | `#63bacb`                                                 |
+| Lines                             | `#dddddd`                                              | `#161f3a`, or `#1f3a55` where they matter                 |
+| Top bar                           | `#bdb9b0`                                              | `#02030a`                                                 |
+| View tabs                         | `#c4d3b3` with `#44593a`; the open one `#f0f5e9`       | `#02030a` with `#4aa8b8`; the open one `#00e5ff`, glowing |
+| Chapter tabs                      | `#c9dcf5` with `#2a4a7a`; chosen ones white            | `#02030a` with `#9be9f5`; chosen ones have `#ffe600`      |
+| Selection and focus               | `#378add`                                              | `#00e5ff`                                                 |
+| Undo and Redo                     | `#185fa5` with white                                   | Outline and text `#ff2bd6`                                |
+| Danger                            | `#e24b4a`                                              | `#f83534`                                                 |
+| Page for writing                  | White, blue rules `#d3e3f5`, red margin line `#e9a0a0` | `#03060e`, rules `#1a4163`, margin line `#ff2bd6`         |
+| Précis                            | `#fdfcf6` with `#2b2b28`                               | `#050a14` with `#cfffff`                                  |
+| Jotter                            | `#fff9c9` with `#3b3200`                               | `#020804` with `#7fff9a`, like a green screen             |
+| Stamps window                     | `#f6ecd0` with `#b3292e`, like a sheet of postage      | `#0b1822` with `#cfffff`                                  |
+| Highlight of a note, and selected | `#fff1b8`, `#ffd966`                                   | `#4a3c00`, `#806700`                                      |
+
+The bright colours of Neon are cyan `#00e5ff`, pink `#ff2bd6`, green `#39ff14`, yellow `#ffe600`, orange `#ff8a00` and red `#ff4a1a`. Colours not listed may be chosen to fit.
+
+### Story colours in Neon
+
+The colours of scenes, chapters and ideas are pale and made for paper. In Neon, show each as a dark colour of the same hue with a bright outline of that hue, and light text on it. The small squares that one clicks to choose a colour show the real one. Coloured text stays readable: shift its lightness, keep its hue.
+
+## Fonts
+
+These are the fonts of Paper and Neon. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere.
+
+## Palettes
+
+### Quarters
+
+The colours that placed scenes start with. They have no meaning, and the author can change any of them. Which scene gets which is in [Story model](story-model.md#quarters).
+
+| Quarter | Fill      | Border    |
+| ------- | --------- | --------- |
+| 1       | `#e6f0dc` | `#a9cf8e` |
+| 2       | `#f6e0ee` | `#d99bc4` |
+| 3       | `#eadfce` | `#c4a77d` |
+| 4       | `#dbeef2` | `#8fc3cf` |
+
+An unplaced scene is `#f0eeec` with the border `#c9c4bd`. A scene with a colour of its own has a border 30% darker: each of red, green and blue times 0.7, rounded.
+
+### Scenes, ideas and chapters
+
+A table of pale colours: a column for each hue of 0, 22, 42, 65, 120, 165, 195, 215, 255, 285 and 325, with saturation 72%, and rows of lightness 93, 89, 85, 81 and 77%. A last column has greys with lightness 97, 93, 89, 85 and 81%.
+
+### Text
+
+Default `#333333`, Red `#b3261e`, Orange `#c2570c`, Green `#2e7d32`, Teal `#00796b`, Blue `#1565c0`, Purple `#6a1b9a`, Grey `#8a8a8a`.
+
+Below these is a table with the same hues, with saturation 68% and lightness 28, 38, 48, 58 and 68%, and greys of 10, 28, 45, 62 and 78%. "Default" takes the colour off.
+
+### Highlights
+
+A table with the same hues, with saturation 92% and lightness 90, 83 and 76%, and greys of 94, 86 and 78%.
+
+### Tags
+
+A new tag takes the next of these six: `#d6e4f7`, `#d8eed8`, `#f1dff0`, `#f6e8cc`, `#e6e4df`, `#f3d9c8`.
+
+The author can also choose one of eight strong colours, or any other: Violet `#7f77dd`, Coral `#d85a30`, Teal `#1d9e75`, Pink `#d4537e`, Amber `#ba7517`, Blue `#378add`, Green `#639922`, Gray `#888780`.
+
+Where a tag is drawn as a line or a dot, a pale colour takes a darker shade of the same hue, so that it can be seen with a contrast of at least 3 to 1.
+
+### Stamps
+
+| Stamp    | Sign | Ink       | Paper     |
+| -------- | ---- | --------- | --------- |
+| Question | ?    | `#185fa5` | `#dbeaf7` |
+| Fix      | !    | `#a32d2d` | `#fbe3e3` |
+| Keep     | ✓    | `#3b6d11` | `#e3f0d3` |
+| Star     | ★    | `#854f0b` | `#fbebc9` |
+| Rewrite  | ↻    | `#72243e` | `#f9dce6` |
+| Text     | Aa   | `#444441` | `#eceae3` |
+
+### Ideas
+
+| Type   | Card      | Text      |
+| ------ | --------- | --------- |
+| Place  | `#cfe6c8` | `#2d4f27` |
+| Person | `#f6c9c9` | `#6d2323` |
+| Event  | `#fbeaa8` | `#5c4a00` |
+| Object | `#cfdcf3` | `#23406e` |
+| Theme  | `#e4d3f0` | `#47276b` |
+
+An idea of a type that isn't known looks like an Event.
+
+The four inks for sketches, by number:
+
+| Ink | Paper     | Neon      |
+| --- | --------- | --------- |
+| 0   | `#222222` | `#cfffff` |
+| 1   | `#aa3333` | `#ff2bd6` |
+| 2   | `#23406e` | `#00e5ff` |
+| 3   | `#2d4f27` | `#39ff14` |
+
+## Checks
+
+- Every check in this specification passes in every skin, apart from exact sizes and places.
+- Measure any control in Paper and in Neon: its place and size are the same.
+- Adding a skin with other colours, a larger font and thicker borders needs a new style sheet, and no change to any view.
+- A story saved in one skin is the same file as in any other.
+- A tag has the same colour in Wheel, Threads and Intensity.

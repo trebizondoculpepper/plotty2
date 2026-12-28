@@ -1,0 +1,212 @@
+# The page around the views
+
+Everything that stays the same while the views change: the tabs, the story's title, files, autosave, the chapter bar, settings, Set up, help and tips.
+
+From top to bottom: the top bar with tabs and buttons, the row with the title and tools for the story, the chapter bar, the bar of the view, and the view.
+
+## Tabs
+
+One tab for each view. At first they are in this order: Scenes, Wheel, Ideas, Threads, Intensity, Text, Tags. A story opens on Wheel. Which tabs show, their order and the one that opens first can be changed in [Set up](#set-up).
+
+A hidden view is in the menu "More ▾". While it is open, it shows as a tab too. On a device whose main input is touch, only Wheel and Ideas show at first.
+
+The top bar stays at the top of the window while the page scrolls.
+
+## Buttons
+
+| Button                 | What it does                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                              |
+| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on                                                                      |
+| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device |
+| **Colours**            | Opens or closes the [Colours window](shared-windows.md#colours)                                                                 |
+| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                  |
+| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                     |
+| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, "Show only unplaced", and the picked-out tag or scene       |
+| **Load story**         | [Opens a story file](#load)                                                                                                     |
+| **Save story**         | [Saves the story as a file](#save)                                                                                              |
+| **Export Markdown**    | [Makes the readable outline](#export-markdown)                                                                                  |
+| **New story**          | [Begins a new story](#new-story)                                                                                                |
+| **Story settings**     | Opens the [settings of this story](#story-settings)                                                                             |
+| **System settings**    | Opens the [settings of the app](#system-settings)                                                                               |
+| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                       |
+
+The second row has the title, the state of saving, "Autosave", "All notes", and "Clear unused beats (N)".
+
+- The **title** field says "Untitled plot" when empty. The browser's tab says "Title — Plotty", or "Plotty" without a title.
+- **"Clear unused beats (N)"** removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
+- A small label in the bottom right corner names the version of the app.
+
+## Settings
+
+Choices that are made once in a while. **Why:** too many buttons stood at the top, so what isn't needed all the time moves into settings. There are two separate places, because a choice about one story and a choice about the app are different things.
+
+### Story settings
+
+About this story. They are saved in the story, and changing one is one step of Undo.
+
+- The [kind of story](story-model.md#kind-of-story), such as a novel or a play.
+
+### System settings
+
+About the app. They are remembered on this device, apply to every story and aren't undone.
+
+- The [skin](appearance.md#skins), such as Paper or Neon.
+
+The skin has no button at the top. Which other buttons move into settings is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
+
+## Files
+
+### Save
+
+Saves the story as a file that the browser downloads, as described in [Story file](story-file.md). The name is the title with `.story.ts`. The characters `\ / : * ? " < > |` and control characters are left out, and runs of spaces become one. Without a title it is `untitled.story.ts`.
+
+If nothing changed since the story was last saved or loaded, it first asks. "No changes since you last saved": "Nothing has changed since you last saved or loaded, so a new file would be identical to name." with "Cancel" and "Save anyway".
+
+### Load
+
+Reads a story file and puts it in place of the story.
+
+- It can be undone, which brings the story from before back.
+- If the file has no title, the title is the file's name without its ending.
+- All chapters are shown.
+- The loaded story counts as saved until it is changed.
+- A file that isn't a story, or holds more than definitions, gives a message and changes nothing. A file with mistakes opens, and a window lists them. Both are in [Story file](story-file.md#loading).
+- The same file can be chosen twice in a row.
+
+### Export Markdown
+
+Makes the [readable outline](data-and-markdown.md#the-markdown) as a file with the ending `.md`, named like the story file. It isn't a way to save: the story doesn't count as saved after it.
+
+### New story
+
+Opens the [New story screen](starting-a-story.md#the-new-story-screen), which asks for a name and a template. It is also what shows when the app opens and the browser has no story.
+
+### State of saving
+
+Beside the title:
+
+- "✓ Saved to a file" if the story is the same as the last file saved or loaded, or "● Not saved to a file".
+- Then "autosaved 14:05"; "autosaved 14:05 (this tab only)"; "autosave on" or "autosave: this tab only" before the first copy; "autosave off"; or "autosave unavailable", when the browser refuses to store.
+
+## Autosave
+
+The browser remembers the story. Every change is kept in it by itself, so that refreshing or closing the page loses nothing.
+
+- It saves 1.2 seconds after the last change, and at once when the page is hidden or closed. A new story from a template is saved at once. A completely blank one without a name is saved once something changes.
+- There is one copy for each title, compared without spaces at its ends. Stories without a title share "Untitled". After the title is changed, the copy under the old title is removed.
+- The newest 8 copies are kept.
+- If storing fails, for example because the browser is full, the state says so. The app keeps working.
+
+### Choosing how
+
+"Autosave" opens a menu:
+
+| Choice                   | Description shown                                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Save in this browser** | "Kept on this device until you delete it. Survives closing the tab and restarting the computer."                             |
+| **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
+| **Off**                  | "Nothing is stored. Save the story to a file to keep your work."                                                             |
+
+It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser, and nothing is sent anywhere; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. Then comes "Delete autosaved copies". That becomes "Click again to delete" for 3 seconds, and then deletes all of them.
+
+The first time a copy is saved, a notice says: "Autosave is on: a copy of your work is now kept in this browser, on this device only. Using a shared computer? Keep it to this tab only, or turn it off." It has "This tab only", "Turn autosave off" and "Got it", and doesn't come back after one of them.
+
+### Coming back
+
+**When the page is refreshed, or closed and opened again, the story is simply there.** The app opens the copy that this tab last had, or else the newest one, with nothing to ask or press. The state of saving is as it was before. Undo starts afresh.
+
+The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Opening one puts it in place of the story that is open, and can be undone.
+
+**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#save) is what an author keeps, and moves to another computer. With autosave [off](#choosing-how), nothing is remembered. "● Not saved to a file" stays in sight as a reminder.
+
+### Leaving the page
+
+The browser asks before the page is closed if there are changes that aren't saved to a file and aren't safe either: autosave is off, set to this tab only, or failed.
+
+## Chapter bar
+
+Chooses which chapters the views show. It has "All", a tab for each chapter in its colour, and "+".
+
+- Clicking a tab shows that chapter only. `Cmd`+click adds or removes one. `Shift`+click takes all from the last one clicked to this one. Removing the last one chosen goes back to All.
+- **Adding:** "+" becomes a field "Chapter title...". `Return` or leaving the field adds the chapter at the end, without scenes. The chapters that show stay as they were. `Escape` cancels, and so does an empty title.
+- **Renaming:** double-click the tab. `Return` or leaving the field saves, and `Escape` cancels.
+- **Reordering:** drag a tab. A line shows where it would land. It becomes the order of the story everywhere.
+- **Deleting:** "×" shows when the pointer is over a tab. It isn't there when only one chapter is left.
+- The choice isn't saved. A chapter that is deleted leaves the choice.
+
+What Threads and Tags do with the choice: they show the whole story and say so. Wheels By chapter, Overview and the rest follow it.
+
+### Deleting a chapter
+
+A dialog "Delete “title”?" says what goes with it:
+
+- "This chapter has no scenes.", or "This will permanently remove 5 scenes, 3,200 words of text, and 4 notes (jotter entries and notes on passages)." Notes on passages are ideas: the dialog adds that they stay in Ideas.
+- "Tags that are also in other chapters: Mara, The storm. Their threads may break.", if there are any.
+- "Undo brings the chapter back straight afterwards, but not once you close or reload this page."
+- "Download a copy of the story first", which saves it and then says "Copy downloaded".
+- For a chapter with scenes, "Type the chapter name to confirm" and a field. "Delete chapter" works only once the name is there. Capitals and spaces at the ends don't matter. An empty chapter needs neither the name nor the download.
+
+"Cancel" has the focus at first.
+
+## The bar of the view
+
+Above every view: "This view" and its name, the view's own switches, and these tools:
+
+| Tool           | What it does                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| **Bring back** | Moves the Jotter and Edit scene back inside the window, and to the front. There while either is open |
+| **Scene name** | The scene that was last clicked, with a dot in its colour, or "click a scene"                        |
+| **Jotter**     | Opens the [Jotter](finding.md#jotter)                                                                |
+| **Stamps**     | Opens the [Stamps window](shared-windows.md#stamps)                                                  |
+| **Edit scene** | Opens the [scene's window](shared-windows.md#edit-scene)                                             |
+| **Scene text** | Opens the [scene text panel](writing-text.md#the-scene-text-panel), in the views that have it        |
+| **Word meter** | See below                                                                                            |
+
+The scene that was last clicked is shared by all views. Changing the view keeps it.
+
+### Word meter
+
+"12,400 words": the words of the whole story. "Include unplaced" counts unplaced scenes too. While it is off, "(+800 not counted)" says how many words they have. It starts off and isn't remembered.
+
+## Set up
+
+A bar for arranging the app. Everything in it is remembered on this device. While it is open:
+
+- **"⚙ Tabs"** opens a list of the views: "Drag a row or use the arrows to reorder. Untick to move a tab into the More menu. The dot marks the tab that opens first. Saved in this browser." It has "Reset to default" and "Done". A view in the More menu can still be the one that opens first.
+- **Wheel:** "Left", "Centre", "Right" and a size from 40% to 160%. While Set up is open the wheel can also be dragged on the Wheel tab, as described in [Wheel](wheel.md#place-and-size).
+- **Scene text panel:** "Side" or "Drawer", and how much of the view it "starts covering", from 10% to 100%.
+- **Show:** "Hub button", "Outer track" and "Word meter". Hiding a part of the page never changes the story.
+- **"Reset layout"** puts the wheel, the text panels, the Jotter, Edit scene, Colours, Stamps, the window of a tag and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
+- **"Done"** closes it.
+
+## Tips
+
+Small bubbles that explain something once, in five places: the wheel's outer track, the dots in its Threads mode, the points in Intensity, the notes on a passage, and autosave. "Got it" closes one for good on this device. "Reset tips" brings them all back.
+
+## Remembered on this device
+
+- **The page:** the skin, full width, tabs, hidden parts, tips that were seen, how autosave works, and the copies.
+- **Windows and panels:** place and size of the Jotter, Edit scene, Colours, Stamps, the window of a tag and the scene text panel, and which of them are open. All notes and dialogs always start closed.
+- **Scenes:** folded chapters in Cards and List.
+- **Edit scene:** whether the main text is folded.
+- **Text:** folded chapters in the contents, their width and whether they show.
+- **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.
+- **Wheel:** its place and size.
+
+Everything else starts afresh: the selection, filters, chosen chapters, "Include unplaced", and the switches inside a view, such as Overview or List.
+
+If the browser gives nothing back, or something that makes no sense, use the starting values. Windows remembered in a place that is now off the screen open inside it.
+
+## Checks
+
+- Type a title "A/B: the _end_". The saved file is named "AB the _end_.story.ts".
+- Change something, wait two seconds, refresh the page: the same story is open, with the change.
+- Change something and refresh at once: the change is there too.
+- With no copies in the browser, the app opens on the New story screen.
+- With autosave off, changing something and closing the page makes the browser ask.
+- Loading a file and pressing Undo brings back the story from before.
+- Creating a new story and then Undo brings everything back.
+- Adding a chapter gives an empty one at the end, and the chapters that show stay as they were.
+- Deleting a chapter needs its name typed, and Undo brings it back with its scenes.
+- A tab that is unticked in Set up is in the More menu, also after a refresh.

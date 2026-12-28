@@ -1,0 +1,102 @@
+# Rules for every view
+
+What works the same everywhere, and what every part of the app must meet. A page about one view only says where it differs.
+
+## Clicking and selecting
+
+| Action                                      | What it does                                                                           |
+| ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Click a scene                               | Selects it, and makes it the scene that Edit scene, the Jotter and the text panel show |
+| `Cmd`+click                                 | Adds it to the selection, or takes it out                                              |
+| `Shift`+click                               | Selects from the last scene clicked without `Shift` to this one, in the view's order   |
+| Double-click, or `Return` with one selected | Opens it in Edit scene                                                                 |
+| Right-click, or press for 0.55 seconds      | Opens its [menu](shared-windows.md#scene-menu)                                         |
+| Click an empty place, or `Escape`           | Clears the selection                                                                   |
+| Drag                                        | Moves it, where the view allows                                                        |
+
+Each view has a selection of its own, which goes when the view changes. The scene that was last clicked stays. `Escape` closes one thing at a time: a menu, dialog or window first, then a picked stamp, then the selection.
+
+## Keys
+
+| Key                   | What it does to the selected scenes                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| `Cmd`+`←`, `Cmd`+`→`  | Moves them one place earlier or later, as in [Story model](story-model.md#moving-a-scene) |
+| `U`                   | Unplaces them                                                                             |
+| `Delete`, `Backspace` | Deletes them, and shows a message with "Undo"                                             |
+
+**These keys never act while someone is typing,** in any field or formatted text, or while a dialog is open. Then they belong to the text.
+
+`Cmd`+`Z` undoes, and `Cmd`+`Shift`+`Z` or `Cmd`+`Y` does it again. In a field they act on the typing in that field only.
+
+## Undo
+
+- Every change to the story can be undone, also deleting, importing and starting over. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
+- Changes to the app rather than the story, such as the place of a window, aren't undone.
+
+## Deleting
+
+What can't easily be seen to be gone asks first:
+
+- A button that deletes needs a second click. The first changes its label for 3 seconds.
+- Deleting a chapter needs its name typed.
+- Deleting with a key happens at once, with the message above.
+
+No message may say that something can't be undone when Undo brings it back.
+
+## Filters
+
+A filter fades scenes and never hides them. Only the chapter bar and [following a tag](tags.md#following-a-tag-through-the-story) hide. Faded scenes are at 30%, or 15% on the wheel, and can still be used. Filters and chosen chapters never change the story, and aren't saved in it.
+
+## Touch
+
+- Everything can be done by touch: a long press opens menus, and things can be dragged by finger.
+- What shows only when the pointer is over it must have another way.
+- Scrolling a list with a finger never drags a scene. Drag by the grip, or after a short hold.
+
+The browser's own dragging doesn't work by touch on every device, so don't rely on it.
+
+## Accessibility
+
+- Everything works with the keyboard alone: every control can be reached with `Tab`, in an order that makes sense, and the focus can be seen.
+- Every control has a name for screen readers, also when it shows only a symbol. Switches, tabs and folded parts say their state.
+- Dialogs take the focus, keep it, close with `Escape`, and give it back.
+- Whatever can be dragged can also be done another way.
+- Colour is never the only sign: a selected, matched or unplaced scene also has a mark, an outline or a word.
+- Text has a contrast of at least 4.5 to 1 in every skin.
+- With reduced motion set in the system, nothing slides or scrolls smoothly.
+
+## Small windows
+
+From 390 pixels wide, every control can be reached, and the page itself doesn't scroll sideways. A wide part, such as the Overview board or Web, scrolls inside its own area.
+
+## Numbers and words
+
+- Numbers have a comma for thousands: 12,400.
+- One is singular: "1 scene", "2 scenes".
+- A scene without a title shows as "Untitled", and a chapter as "Untitled chapter".
+
+## Speed and safety
+
+- A story with 60 chapters, 1,000 scenes and 300,000 words stays usable: typing, dragging and scrolling show no delay that can be seen.
+- Nothing from a file, a paste or the browser's storage is ever run as code. Formatted text is always [cleaned](writing-text.md#cleaning-rich-text) before it is shown.
+- The app sends nothing anywhere. It works without a connection once it is loaded.
+- If a view fails, it says so in its place, and the rest of the app, with saving, keeps working.
+
+## Requirements for every view
+
+1. Everything in the view works in every [skin](appearance.md#skins), and changing the skin changes nothing in the story.
+2. Undo and then redo gives exactly the same story.
+3. Changing one thing and saving changes only that thing in the file.
+4. After a refresh, the same story is open, with the last change.
+5. "? Help" shows an explanation of the view, and hides it.
+6. Using the view from start to finish gives no errors.
+
+## Checks
+
+- Every view passes the six requirements above, in every skin.
+- In every view, a scene can be opened, moved and deleted with the keyboard alone, and by touch alone, where the view allows it at all.
+- Pressing `Delete` or `U` while typing in any field changes only the text.
+- With a menu open in a window, `Escape` closes the menu, and the window stays open.
+- At a width of 390 pixels the page doesn't scroll sideways, and every control can be reached.
+- With the network off, everything works but links to other pages.
+- When one view is made to fail, the others and Save story still work.

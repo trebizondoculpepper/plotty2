@@ -1,0 +1,259 @@
+# Story file
+
+How a story is saved and loaded. This is the [data structure](data-and-markdown.md#the-data-structure) written down, and the record of the story.
+
+The owner decided three things. A story file is written in **TypeScript** and defines the story. It holds **no logic**, because a story is just a narrative: nothing in it is evaluated beyond what is needed to construct the objects in memory. The app needn't open [stories from before](data-and-markdown.md#saving-and-loading). The rest of this page follows from that, and is this specification's proposal. What the values mean is in [Story model](story-model.md).
+
+## What a file looks like
+
+```ts
+import type { Chapter, Idea, Scene, Story, Tag } from "plotty";
+
+const chapter_a1: Chapter = {
+  title: "The Ball",
+};
+
+const tag_k1: Tag = {
+  name: "Glass slippers",
+  icon: "👠",
+  description: "<p>Made by magic. They fit only one foot.</p>",
+  kind: "Object",
+  color: "#d8eed8",
+  otherNames: ["the slipper"],
+};
+
+const scene_m1: Scene = {
+  chapter: chapter_a1,
+  title: "The Gift",
+  prompt: "What change turns the plot?",
+  place: { on: "wheel", start: 0, width: 45 },
+  precis: "<p>The slippers are made.</p>",
+  tags: [{ tag: tag_k1, verb: "made" }],
+};
+
+const scene_m2: Scene = {
+  chapter: chapter_a1,
+  title: "Midnight",
+  prompt: "What change turns the plot?",
+  place: { on: "track", angle: 120 },
+  tags: [{ tag: tag_k1, intensity: 3, verb: "lost", passage: "the slipper" }],
+};
+
+const idea_p1: Idea = {
+  type: "Object",
+  words: "Shoes made of glass",
+  x: 120,
+  y: 80,
+  status: "used",
+  outcome: "New tag: Glass slippers",
+  became: [tag_k1],
+};
+
+export const story: Story = {
+  format: 1,
+  title: "Cinder",
+  kind: "novel",
+  chapters: [chapter_a1],
+  tags: [tag_k1],
+  scenes: [scene_m1, scene_m2],
+  ideas: [idea_p1],
+};
+```
+
+- **Each thing is a definition with a name and a type.** The name is the thing's id. Another thing refers to it by that name, without quotation marks.
+- **`story` is last.** It lists everything that belongs to the story, and the order of each list is the order in the story.
+- **Why definitions, and not one long list:** a scene that names a tag which doesn't exist is then a mistake that any editor for TypeScript shows, without the app.
+
+## What a file may contain
+
+Only this:
+
+1. One `import type` line, first. It gives an editor the types. The app skips it and fetches nothing.
+2. Definitions: `const`, a name, a type and a value. The last one is `export const story`.
+3. Values: text in quotation marks, numbers, `true`, `false`, `null`, lists in `[ ]`, objects in `{ }`, and names that were defined earlier in the file.
+4. Comments and empty lines, which mean nothing. The app doesn't keep them when it saves.
+
+**There is nothing else:** no functions or calls, no calculations, conditions or loops, no text put together from pieces, and no other imports.
+
+**The app reads the file and never runs it.** It takes the text apart, checks it against the types, and constructs the objects itself. So a story from someone else can be opened safely.
+
+## The types
+
+These say exactly what a story can have. `?` marks what can be left out. The app's source has them as one file, so that an editor can use them too.
+
+```ts
+/** Text with the formatting in Writing text, as HTML. */
+type RichText = string;
+/** Such as "#d8eed8". */
+type Color = `#${string}`;
+
+type StoryKind = "novel" | "novella" | "short story" | "play" | "solo speech";
+
+interface Story {
+  format: 1;
+  title: string;
+  /** Without one, the words are those of a novel. */
+  kind?: StoryKind;
+  /** At least one. */
+  chapters: Chapter[];
+  tags?: Tag[];
+  references?: Reference[];
+  /** The list of all scenes, in its order. */
+  scenes?: Scene[];
+  /** In the order of the grid. */
+  ideas?: Idea[];
+  links?: Link[];
+  notes?: RichText;
+  hub?: Hub;
+}
+
+interface Chapter {
+  title: string;
+  color?: Color;
+  notes?: RichText;
+}
+
+interface Tag {
+  /** No two tags have the same name. */
+  name: string;
+  icon?: string;
+  description?: RichText;
+  kind?: string;
+  color: Color;
+  otherNames?: string[];
+  notes?: string;
+}
+
+interface Reference {
+  /** A word or phrase that could mean several tags. */
+  text: string;
+  mode: "ignore" | "review" | "assign";
+  tags?: Tag[];
+  /** What the author chose scene by scene. null is "Neither". */
+  decisions?: { scene: Scene; tag: Tag | null }[];
+}
+
+interface Scene {
+  chapter: Chapter;
+  title: string;
+  prompt: string;
+  /** Degrees clockwise from the top. A scene on the wheel is placed. */
+  place: { on: "wheel"; start: number; width: number } | { on: "track"; angle?: number };
+  turningPoint?: true;
+  color?: Color;
+  stamps?: Stamp[];
+  words?: number;
+  precis?: RichText;
+  text?: RichText;
+  notes?: RichText;
+  tags?: TagLink[];
+}
+
+type Stamp = "question" | "fix" | "keep" | "star" | "rewrite" | { words: string };
+
+interface TagLink {
+  tag: Tag;
+  /** From -5 to 5 in steps of 0.5. 1 when left out. */
+  intensity?: number;
+  /** An optional label: what happens to the tag in the scene, such as "fired". */
+  verb?: string;
+  passage?: string;
+  comment?: RichText;
+}
+
+interface Idea {
+  type: "Place" | "Person" | "Event" | "Object" | "Theme";
+  words: string;
+  /** The place on the board, in whole pixels. */
+  x: number;
+  y: number;
+  status: "board" | "parked" | "used";
+  /** What became of a used idea, such as "Merged". */
+  outcome?: string;
+  color?: Color;
+  /** Written as described in Ideas. */
+  drawing?: string;
+  became?: (Scene | Tag)[];
+  /** For an idea that began as a note on a passage. The highlight has the idea's name. */
+  about?: { scene: Scene; passage: string };
+}
+
+interface Link {
+  /** In the order in which they were linked. */
+  between: [Idea, Idea] | [Scene | Tag, Scene | Tag];
+  label?: string;
+  explanation?: string;
+}
+
+interface Hub {
+  /** Eight words, clockwise from the top. */
+  inner: string[];
+  /** Four words, clockwise from the top right. */
+  middle: string[];
+  /** Four words, clockwise from the top. */
+  outer: string[];
+  hidden?: ("inner" | "middle" | "outer")[];
+}
+```
+
+About some of them:
+
+- **What the app works out** isn't saved, such as automatic colours and [threads](story-model.md#threads). It follows from the rest.
+- **`links`** holds the [links between ideas](ideas.md#linking-ideas), and also those that carried over to the scenes and tags which the ideas became. This is how they are kept in the background.
+- **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
+- **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
+- **What is still open can change the types:** the list of kinds, and links with a direction.
+
+## Saving
+
+- The file is UTF-8, with line feeds, and its name ends in `.story.ts`.
+- Definitions come in this order: chapters, tags, scenes, ideas, `story`. Within each group they follow the story. A name is always defined before it is used.
+- References and links stand in the lists of `story` as objects, because nothing refers to them.
+- Fields come in the order of the types. A field that is empty, or has the value that it would have anyway, is left out.
+- Text is in double quotation marks, with `\"`, `\\`, `\n` and the other escapes of JSON. So every text comes back exactly as it was.
+- Numbers for places on the wheel have at most 6 decimals.
+- Names are the kind of thing, `_` and a short id, such as `scene_m1`. A thing keeps its name for good, so that two versions of a file can be compared.
+- The same story always gives the same file.
+
+## Loading
+
+First the whole file is read and checked. Only then does it take the place of the story that is open.
+
+### Files that don't open
+
+The story that is open stays as it is, and a message says why:
+
+| What is wrong                                      | Message                                                                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| It isn't TypeScript, or has no `story`             | "This isn't a story file." With the line, if there is one: "The problem is on line 12."                            |
+| It holds [anything else](#what-a-file-may-contain) | "This file has more than definitions in it, on line 12. A story file only describes a story, so it wasn't opened." |
+| Its `format` is higher than the app knows          | "This story was saved by a newer version of the app."                                                              |
+
+A file with anything else in it is refused as a whole. Leaving that part out could lose a piece of the story without the author knowing.
+
+### Files with mistakes
+
+A file that holds only definitions opens, even if some of them are wrong:
+
+| Mistake                                                          | What happens                                                                                             |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| A name that isn't defined, or is another kind of thing           | That link or entry is left out. A scene without a chapter goes in the first one                          |
+| A field that is missing but needed                               | It gets the value that a new thing would have                                                            |
+| A field of the wrong type, or with a value that isn't allowed    | It is treated as missing                                                                                 |
+| A number that is too high or too low                             | The nearest one that is allowed                                                                          |
+| A field that the types don't have                                | It is left out                                                                                           |
+| Something defined but in no list of `story`                      | It is added at the end of its list                                                                       |
+| Two tags with the same name, or a scene linked to a tag twice    | The first link counts. The second tag gets a number after its name                                       |
+| Places on the wheel that overlap or don't follow the story order | The first of them stays. The others get a place by the [usual rules](story-model.md#places-on-the-wheel) |
+| No chapters                                                      | There is one, named "Chapter 1"                                                                          |
+
+Then a window says "The story opened, but N things in the file weren't right." and lists each one with its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
+
+## Checks
+
+- Saving, loading and saving again gives the same file, byte for byte.
+- A story whose every title, name and note holds `"`, `\`, `${x}`, `*/`, a line break and an emoji comes back unchanged.
+- The example above opens without any mistakes, and the checker of TypeScript accepts it.
+- A file with `title: "A" + "B"`, with a call such as `alert(1)`, or with a second import is refused, and nothing in it runs.
+- With `tag: tag_x9` for a tag that isn't defined, the story opens without that link, and the window names the line.
+- Saving a story, changing one title and saving again gives files that differ in one line.
