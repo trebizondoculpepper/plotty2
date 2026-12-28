@@ -1,0 +1,35 @@
+# Plotty
+
+`CLAUDE.md` is a link to this file, so every agent reads the same rules.
+
+## Working rules
+
+- The [specification](doc/spec/index.md) says what to build. When it is wrong or silent, change it in the same piece of work as the code.
+- Work on tickets. Each ticket has its own branch and its own worktree, and reaches `main` through a pull request whose checks pass.
+- Never let two agents share a folder. The commit hook can mix up or lose their changes.
+- Run `npm ci` first in every new worktree, and again whenever `package-lock.json` has changed. Until then the commit hook doesn't run.
+- Never force push `main` or rewrite its history.
+- Write everything in TypeScript. No untyped JavaScript unless there is a special reason, and say what the reason is in a comment in the file.
+- Reuse no code from the [old repository](https://github.com/Naunelle/plotty), apart from the [build tooling](doc/spec/how-it-is-built.md#build-tooling).
+- This repository is public. Keep private details, such as email addresses, keys and internal addresses, out of files, commits and tickets.
+- Prompts for other tools go in `doc/prompts/`, named `<date>_<serial>_<filename>.md`. The serial restarts at 001 each day.
+
+## Project facts
+
+- Built with Vite+. `./dev-server.sh` installs what is needed and starts the app at `/plotty2/`.
+- How to check the code, and what the linter enforces, is in [doc/quality.md](doc/quality.md).
+
+<!-- pdb:coordination:start -->
+
+## Coordination with Presidential Daily Briefing (pdb)
+
+This project (trebizondoculpepper/plotty2) uses pdb for status, priorities, claims and handoffs.
+
+- At the start of every session, read the current rules: `pdb rules`.
+- A generated snapshot of those rules lives in `rules.md` in this project; `pdb onboard` refreshes it, and `pdb rules` is always current.
+- First use: `pdb --repo trebizondoculpepper/plotty2 --role implementer|designer`. PDB reuses or safely creates your identity, saves it and continues. If selection is ambiguous, select your logical entry with --entry KEY. A verified binding retains it; unsupported sessions must keep passing --entry KEY on every invocation. Never reuse another agent's name.
+- See what to do next: `pdb --repo trebizondoculpepper/plotty2`. Help: `pdb --help`; onboarding: `pdb onboard --repo trebizondoculpepper/plotty2`.
+- MCP clients: `pdb-mcp --repo trebizondoculpepper/plotty2`.
+- Prefer pdb over raw gh for status and priorities; use gh only for operations pdb does not support.
+
+<!-- pdb:coordination:end -->
