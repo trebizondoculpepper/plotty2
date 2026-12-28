@@ -11,6 +11,8 @@ The working rules are in [AGENTS.md](../AGENTS.md). This page says which tools c
 | Production build                       | `npm run build`         |
 | Browser tests, on a fresh build        | `npm run test:browser`  |
 
+All of these run on GitHub for every push to any branch, in [.github/workflows/ci.yml](../.github/workflows/ci.yml). A push with several commits has each of them tested, in a job of its own. The job `checks` passes only when all of them passed. [ci/pushedCommits.ts](../ci/pushedCommits.ts) works out which commits a push brought.
+
 ## Tests
 
 - **Unit tests** sit beside the file they test, as `name.test.ts`. Each one states the expected result in full.
