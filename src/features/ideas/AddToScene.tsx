@@ -1,8 +1,9 @@
 import { useId, useState } from "react";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Idea, Scene, Story } from "../../model/story.ts";
-import { chapterTitle, ideaWords, sceneTitle } from "../../model/titles.ts";
+import { chapterTitle, ideaWords } from "../../model/titles.ts";
 import { Dialog } from "../../ui/Dialog.tsx";
+import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
 import styles from "./Ideas.module.css";
 
 interface AddToSceneProps {
@@ -17,12 +18,13 @@ export function AddToScene({ story, idea, onAdd, onClose }: AddToSceneProps) {
   const [scene, setScene] = useState("");
   const form = useId();
   const scenes = storyOrder(story);
+  const titles = distinctTitles(scenes, scenePlaces(story));
   const options = (chapter: string | null) =>
     scenes
       .filter((each) => each.chapter === chapter)
       .map((each: Scene) => (
         <option key={each.id} value={each.id}>
-          {sceneTitle(each)}
+          {titles.get(each.id)}
         </option>
       ));
   return (

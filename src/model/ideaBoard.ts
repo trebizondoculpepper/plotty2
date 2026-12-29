@@ -72,9 +72,7 @@ export function tidied<Card extends Spot>(cards: readonly Card[]): Card[] {
 export function freeSpot(cards: readonly Spot[]): Spot {
   for (let index = 0; ; index++) {
     const spot = inRows(index, 6);
-    const touches = ({ x, y }: Spot) =>
-      Math.abs(x - spot.x) < CARD.width && Math.abs(y - spot.y) < CARD.height;
-    if (!cards.some(touches)) return spot;
+    if (!cards.some((card) => overlap(card, spot))) return spot;
   }
 }
 
@@ -105,6 +103,24 @@ export function spotBeside(card: Spot, cards: readonly Spot[], seen?: Board): Sp
     .toSorted((a, b) => Number(isSeen(b)) - Number(isSeen(a)) || a.far - b.far);
   const [{ x, y }] = [...spots, freeSpot(cards)];
   return { x, y };
+}
+
+/** The sides of a card on which another one can be put. */
+export const SIDES = ["right", "left", "above", "below"] as const;
+export type Side = (typeof SIDES)[number];
+
+/** The first place on one side of a card that is clear of the others. */
+export function spotOnSide(card: Spot, side: Side, others: readonly Spot[]): Spot {
+  const across = { right: 1, left: -1, above: 0, below: 0 }[side] * APART.x;
+  const down = { right: 0, left: 0, above: -1, below: 1 }[side] * APART.y;
+  for (let step = 1; ; step++) {
+    const spot = { x: card.x + step * across, y: card.y + step * down };
+    if (!others.some((other) => overlap(other, spot))) return spot;
+  }
+}
+
+function overlap(one: Spot, other: Spot): boolean {
+  return Math.abs(one.x - other.x) < CARD.width && Math.abs(one.y - other.y) < CARD.height;
 }
 
 /** The board without cards is as high as the part of the page that it has, and twice as wide. */

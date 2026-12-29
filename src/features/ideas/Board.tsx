@@ -13,6 +13,7 @@ import "@xyflow/react/dist/base.css";
 import {
   useEffect,
   useEffectEvent,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -45,6 +46,10 @@ export type Placed = Spot & { readonly id: string };
 
 interface BoardProps {
   readonly ideas: readonly Idea[];
+  /** What tells cards with the same words apart. */
+  readonly numbers: ReadonlyMap<string, string>;
+  /** What is said about a card after its name. */
+  readonly aboutCard: (id: string) => string;
   /** Where each card lies, in the order of the ideas. */
   readonly spots: readonly Spot[];
   /** All links. Those between two cards on the board show. */
@@ -87,9 +92,9 @@ const STEPS: Readonly<Partial<Record<string, Spot>>> = {
   ArrowUp: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 },
 };
+const HOW =
+  "Enter selects the card, and Space adds it to the selection or takes it out. The arrow keys move it.";
 const LABELS = {
-  "node.a11yDescription.default":
-    "Enter selects the card, and Space adds it to the selection or takes it out. The arrow keys move it.",
   "controls.ariaLabel": "Zoom",
   "controls.zoomIn.ariaLabel": "Zoom in",
   "controls.zoomOut.ariaLabel": "Zoom out",
@@ -142,6 +147,8 @@ export function Board(props: BoardProps) {
   const {
     ideas,
     spots,
+    numbers,
+    aboutCard,
     links,
     onLink,
     sourceOf,
@@ -162,6 +169,7 @@ export function Board(props: BoardProps) {
   } = props;
   const flow = useReactFlow<CardNode, LinkEdge>();
   const area = useRef<HTMLDivElement>(null);
+  const about = useId();
   const [dragged, setDragged] = useState<string | null>(null);
 
   useEffect(() => {
@@ -227,9 +235,13 @@ export function Board(props: BoardProps) {
       selected: isSelected,
       zIndex: isSelected ? 1 : 0,
       ariaRole: "button",
-      ariaLabel: `${ideaWords(idea)}${source === null ? "" : ` ¶ ${source}`}, ${type}${idea.drawing === "" ? "" : ", with a sketch"}`,
+      ariaLabel: `${ideaWords(idea)}${numbers.get(idea.id)}${source === null ? "" : ` ¶ ${source}`}, ${type}${idea.drawing === "" ? "" : ", with a sketch"}`,
       className: styles.spot,
-      domAttributes: { "aria-roledescription": "card", "aria-pressed": isSelected },
+      domAttributes: {
+        "aria-roledescription": "card",
+        "aria-pressed": isSelected,
+        "aria-describedby": `${about}-${idea.id} ${about}`,
+      },
     };
   });
   const edges = links.flatMap(({ between, label }): LinkEdge[] => {
@@ -299,6 +311,14 @@ export function Board(props: BoardProps) {
       onKeyDownCapture={onKeyDownCapture}
       onWheelCapture={onWheelCapture}
     >
+      <div hidden>
+        {ideas.map(({ id }) => (
+          <span key={id} id={`${about}-${id}`}>
+            {aboutCard(id)}
+          </span>
+        ))}
+        <span id={about}>{HOW}</span>
+      </div>
       <ReactFlow<CardNode, LinkEdge>
         nodes={nodes}
         edges={edges}

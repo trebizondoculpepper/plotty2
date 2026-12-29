@@ -81,8 +81,9 @@
   accent-color: var(--action);
 }
 
+/* Out of the way, but there for screen readers, which hear only what changes. */
 .news:empty {
-  display: none;
+  position: absolute;
 }
 
 .middle {
@@ -225,7 +226,16 @@
 }
 
 .links li {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
   max-width: 100%;
+}
+
+.links li > small {
+  flex: 1 1 100%;
 }
 
 .links li button {

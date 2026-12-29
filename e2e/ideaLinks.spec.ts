@@ -134,7 +134,7 @@ test.describe("on a wide screen", () => {
 
     await page.clock.runFor(1000);
     // The words on the line open it too.
-    await board(page).getByText("ends the magic of").click();
+    await board(page).getByText("ends the magic of", { exact: true }).click();
     await expect(label(page)).toHaveValue("ends the magic of");
     await button(page, "Delete link").click();
     await expect(lines(page)).toHaveCount(1);
@@ -166,17 +166,17 @@ test.describe("on a wide screen", () => {
 
     await page.keyboard.press("Enter");
     await expect(button(page, "Link to…")).toHaveCount(0);
-    const link = links(page).getByRole("button", { name: "Slippers" });
+    const link = links(page).getByRole("button", { name: "Slippers", exact: true });
     await link.focus();
     await link.press("Enter");
     await label(page).fill("lends");
     await label(page).press("Enter");
-    await expect(links(page)).toHaveText(["lendsSlippers"]);
-    await expect(links(page).getByRole("button")).toBeFocused();
+    await expect(links(page)).toHaveText([/^lendsSlippers/]);
+    await expect(links(page).getByRole("button").first()).toBeFocused();
     await page.keyboard.press("Enter");
     await label(page).fill("nothing");
     await page.keyboard.press("Escape");
-    await expect(links(page)).toHaveText(["lendsSlippers"]);
+    await expect(links(page)).toHaveText([/^lendsSlippers/]);
     await page.keyboard.press("Enter");
     await button(page, "Delete link").press("Enter");
     await button(page, "Sure?").press("Enter");
@@ -191,7 +191,8 @@ test.describe("on a wide screen", () => {
     await button(page, "Park").click();
     await expect(lines(page)).toHaveCount(0);
     await card(page, "Godmother").click();
-    await expect(links(page)).toHaveCount(0);
+    // The list says where the other one is.
+    await expect(links(page)).toContainText("Event, parked.");
     await page.getByRole("region", { name: "Parked" }).getByRole("button").click();
     await expect(lines(page)).toHaveCount(1);
     await expect(links(page)).toHaveCount(1);

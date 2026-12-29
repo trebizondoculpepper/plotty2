@@ -31,6 +31,7 @@ Cards lie where they are put.
 - A small map, 140 pixels wide, shows all cards and the part in view. It stands beside the board, or below it in a narrow window, so that it covers no card. Clicking it centres the board there.
 - "Zoom in" and "Zoom out" beside the map, and pinching, show the board from a quarter of its size to twice as large. "Show all cards" fits all of them in view. Scrolling up and down scrolls the page, unless the board is higher than its area.
 - The arrow keys move a card that has the focus, and with it the others when it is selected: 10 pixels, 50 with `Shift`, or one place of the grid while snapping.
+- "Move to…" in the [menu](#promoting-an-idea) of a card, and beside the board while it is selected, moves it without dragging. It asks for "Left of", "Right of", "Above" or "Below", or in Grid "Before" or "After", and for another idea. The card goes to the first place on that side that covers no other.
 - A card dropped partly outside the board is moved inside.
 - "Snap while dragging" puts a dropped card at the nearest place on a grid. Places are 146 pixels apart across and 98 down, and start 14 pixels from the corner.
 - Every card can always be reached. If a card was placed outside the board, for example in a wider window, the board grows to include it.
@@ -63,9 +64,9 @@ Any two ideas can be linked. A link shows as a plain line between their cards on
 - **A new idea from a card:** "New linked idea…" in the [menu](#promoting-an-idea) of an idea, or beside the board while its card is selected, asks for the words of a new idea and, if the author likes, a few words on the line. The new idea has the type that is chosen for the next one. Its card lies near the first, clear of the others and where it can be seen if there is room, and is selected, so that the next one can follow from it.
 - **Two cards that are there:** "Link 2 cards" while two are selected, or "Link to…" in the menu or beside the board, and then the other idea.
 - **A link can have a label,** a few words on the line. "The fairy godmother" and "Glass slippers" could be joined by "creates".
-- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". While a card is selected, its links are listed beside the board, and do the same. That is also the way for the keyboard. Deleting a link leaves both ideas as they are.
+- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". While a card is selected, its links are listed beside the board, and do the same. That is also the way for the keyboard. Under each stands the type of the other idea, whether it is parked or used, and the scene or tag that it became, with the type of the tag. "Go to" beside it selects the other card, or gives the focus to it among the parked or used ones. Deleting a link leaves both ideas as they are.
 - An idea can have any number of links. It can't be linked to itself, and two ideas have one link at most.
-- Moving a card moves the ends of its links, also while it is dragged and in Grid. Cards lie over the lines. Links to a card that isn't on the board don't show, and are there again when it comes back.
+- Moving a card moves the ends of its links, also while it is dragged and in Grid. Cards lie over the lines. The line to a card that isn't on the board doesn't show, and is there again when the card comes back. The list beside the board has the link all the time.
 - When ideas are merged, the new card gets their links to other ideas. If two of them were linked to the same one, the first label counts. Deleting an idea deletes its links, and the highlight of its passage if it has one.
 - Making, changing or deleting a link is one step of Undo, and so is a new idea with its link. Links and labels are saved in the story.
 
@@ -96,6 +97,7 @@ Right-clicking an idea opens its menu. A long press does the same by touch, and 
 | **"Promote to tag"**   | Makes a new tag from the idea                                          |
 | **"Add to scene…"**    | Offers the story's scenes, and adds the idea's words to the chosen one |
 | **"New linked idea…"** | Makes [a new idea that is linked](#linking-ideas) to this one          |
+| **"Move to…"**         | Moves the card [beside another](#free)                                 |
 | **"Link to…"**         | [Links](#linking-ideas) the idea to another idea                       |
 | **"Park"**             | Sets the idea aside                                                    |
 
@@ -131,11 +133,13 @@ For the selected card, it has:
 
 - The dots for its type.
 - "Park".
+- "Move to…", "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).
 - "Delete", which asks "Sure?" and deletes on the second click. Undo brings the idea back.
 - A field with its words.
 - "Pen", "Marker" and "Eraser", four ink colours, "Undo" and "Clear".
 - The drawing area, and "Finger draws".
 - The size, as "12.4 KB of 100 KB."
+- "Narrower" and "Wider", which change the width of the panel by 40 pixels.
 
 ### Drawing
 
@@ -164,6 +168,10 @@ Base 36 uses the digits 0 to 9 and the small letters a to z. Differences can be 
 Example: `p0:u:2s.1e.5.-3/e0:64:0.0` is a pen stroke in the first colour, 3 units wide, from (100, 50) to (105, 47), and then an eraser dot of 22 units at (0, 0).
 
 When reading, skip a stroke that has fewer than three parts, another kind, fewer than two numbers, or something that isn't a number. A colour that isn't from 0 to 3 is 0, and a width that isn't a number above 0 is 3. A number beyond a million, up or down, isn't a place, and counts as no number. When a [story file](story-file.md#files-with-mistakes) has such strokes, the window about its mistakes says so.
+
+## Telling ideas apart
+
+Ideas may have the same words. Their cards, and all lists and messages, then call them "Midnight, 1 of 2" and "Midnight, 2 of 2" for screen readers and in lists, in the order of the story’s ideas. The card itself shows only its words.
 
 ## Not saved
 
