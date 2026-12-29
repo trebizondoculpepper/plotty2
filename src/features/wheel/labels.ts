@@ -1,0 +1,102 @@
+import { RING, TRACK, type Arc } from "./geometry.ts";
+
+const LARGEST = 12;
+const SMALLEST = 8;
+/** From one line to the next, as a share of the size of the letters. */
+export const LINE = 1.2;
+/** Between words and the edge of what they stand in. */
+const PADDING = 8;
+const MOST_LINES = 6;
+const MOST_ON_TRACK = 2;
+
+export interface Label {
+  readonly size: number;
+  /** None when there is no room even for "…". */
+  readonly lines: readonly string[];
+  /** The room that each line has. */
+  readonly length: number;
+}
+
+/** How wide a text is in letters of size 1. */
+export type Measure = (text: string) => number;
+
+/** The words of a scene in the ring. They run along the radius, against its outer edge. */
+export function ringLabel(title: string, { width }: Arc, measure: Measure): Label {
+  return fit(title, measure, MOST_LINES, (size, lines) => {
+    // Near the hub a wedge is narrow. The block of lines begins where it is high enough.
+    const half = Math.min(width / 2, 89) * (Math.PI / 180);
+    const needed = (lines * size * LINE) / 2 / Math.tan(half);
+    return RING.outer - PADDING - Math.max(RING.inner + PADDING, needed);
+  });
+}
+
+/** The words of a scene on the outer track, which run along the circle. */
+export function trackLabel(title: string, { width }: Arc, measure: Measure): Label {
+  const radius = (TRACK.inner + TRACK.outer) / 2;
+  const length = radius * width * (Math.PI / 180) - 2 * PADDING;
+  return fit(title, measure, MOST_ON_TRACK, () => length);
+}
+
+/** The largest letters in which a title fits, in as few lines as it needs. Else it is cut short. */
+function fit(
+  title: string,
+  measure: Measure,
+  mostLines: number,
+  room: (size: number, lines: number) => number,
+): Label {
+  const words = title.trim().split(/\s+/);
+  for (let size = LARGEST; size >= SMALLEST; size--) {
+    for (let count = 1; count <= mostLines; count++) {
+      const length = room(size, count);
+      const lines = wrap(words, length / size, measure);
+      if (lines && lines.length <= count) return { size, lines, length };
+    }
+  }
+  let best: Label = { size: SMALLEST, lines: [], length: 0 };
+  let most = 0;
+  for (let count = 1; count <= mostLines; count++) {
+    const length = room(SMALLEST, count);
+    const lines = cut(words, length / SMALLEST, count, measure);
+    const shown = lines.join("").length;
+    if (shown > most) {
+      best = { size: SMALLEST, lines, length };
+      most = shown;
+    }
+  }
+  return best;
+}
+
+/** The words in lines, or null if one of them is wider than a line. */
+function wrap(words: readonly string[], room: number, measure: Measure): string[] | null {
+  const lines: string[] = [];
+  for (const word of words) {
+    if (measure(word) > room) return null;
+    const longer = `${lines.at(-1) ?? ""} ${word}`;
+    if (lines.length > 0 && measure(longer) <= room) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+/** As much of the words as so many lines hold, with "…" at the end. */
+function cut(words: readonly string[], room: number, count: number, measure: Measure): string[] {
+  const lines: string[] = [];
+  let rest = words;
+  while (lines.length < count - 1 && rest.length > 0) {
+    let taken = 0;
+    while (taken < rest.length && measure(rest.slice(0, taken + 1).join(" ")) <= room) taken++;
+    // A word that is too wide ends the label, so that no word is broken in the middle of it.
+    if (taken === 0) break;
+    lines.push(rest.slice(0, taken).join(" "));
+    rest = rest.slice(taken);
+  }
+  let last = "";
+  for (const { segment } of new Intl.Segmenter("en").segment(rest.join(" "))) {
+    if (measure(`${last}${segment}…`) > room) break;
+    last += segment;
+  }
+  if (last === "" && lines.length === 0) return [];
+  // Without room for a letter, the line before says that there is more.
+  if (last === "") return [...lines.slice(0, -1), `${lines[lines.length - 1]}…`];
+  return [...lines, `${last.trimEnd()}…`];
+}

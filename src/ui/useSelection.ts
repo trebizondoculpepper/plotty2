@@ -42,7 +42,7 @@ export function useSelection({ order, current, onCurrent, onOpen }: SelectionOpt
   function onKeyDown(event: KeyboardEvent) {
     const { target, currentTarget, key } = event;
     // Not from a field or a button inside a scene.
-    if (!(target instanceof HTMLElement) || target.dataset.scene === undefined) return;
+    if (!isOnPage(target) || target.dataset.scene === undefined) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (key === "Enter") {
       if (chosen.length > 1) return;
@@ -57,7 +57,8 @@ export function useSelection({ order, current, onCurrent, onOpen }: SelectionOpt
     if (next.last === null) return;
     setSelection(next);
     onCurrent(next.last);
-    currentTarget.querySelector<HTMLElement>(`[data-scene="${CSS.escape(next.last)}"]`)?.focus();
+    const scene = currentTarget.querySelector(`[data-scene="${CSS.escape(next.last)}"]`);
+    if (isOnPage(scene)) scene.focus();
   }
 
   // The one scene that Tab reaches. The arrow keys go on from there.
@@ -74,7 +75,7 @@ export function useSelection({ order, current, onCurrent, onOpen }: SelectionOpt
     sceneProps: (id: string) => ({
       "data-scene": id,
       tabIndex: id === (entry ?? order[0]) ? 0 : -1,
-      onMouseDown(event: MouseEvent<HTMLElement>) {
+      onMouseDown(event: MouseEvent<HTMLElement | SVGElement>) {
         // Shift would mark the text in between.
         if (!event.shiftKey || keysAreTaken(event.target)) return;
         event.preventDefault();
@@ -91,4 +92,9 @@ export function useSelection({ order, current, onCurrent, onOpen }: SelectionOpt
       },
     }),
   };
+}
+
+/** A scene can be a row of a table as well as a part of a drawing. */
+function isOnPage(target: EventTarget | null): target is HTMLElement | SVGElement {
+  return target instanceof HTMLElement || target instanceof SVGElement;
 }

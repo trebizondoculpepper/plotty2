@@ -1,0 +1,149 @@
+// A drawing has no tags of its own for these roles.
+/* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import { useId, useMemo } from "react";
+import { quarters } from "../../model/quarters.ts";
+import { storyOrder } from "../../model/sceneOrder.ts";
+import { sceneTitle } from "../../model/titles.ts";
+import { slots, wedges } from "../../model/wheelPlaces.ts";
+import { useSelection } from "../../ui/useSelection.ts";
+import type { ViewProps } from "../../view.ts";
+import {
+  alongRadius,
+  bandPath,
+  drawn,
+  isBelow,
+  middle,
+  RING,
+  SIZE,
+  textPath,
+  TRACK,
+  wedgePath,
+  type Arc,
+} from "./geometry.ts";
+import { Hub } from "./Hub.tsx";
+import { LINE, ringLabel, trackLabel, type Label } from "./labels.ts";
+import { measureOnPage } from "./measure.ts";
+import styles from "./Wheel.module.css";
+
+/** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
+export function Wheel({ story, current, onCurrent, onOpen }: ViewProps) {
+  const scenes = storyOrder(story);
+  const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
+  const colors = quarters(story);
+  const measure = useMemo(() => measureOnPage(), []);
+  const { selected, areaProps, sceneProps } = useSelection({
+    order: scenes.map(({ id }) => id),
+    current,
+    onCurrent,
+    onOpen,
+  });
+  const ring = wedges(story).map(({ scene, ...arc }) => {
+    const title = titles.get(scene) ?? "";
+    const place = drawn(arc);
+    return { scene, title, arc: place, path: wedgePath(RING, place) };
+  });
+  const track = slots(story).map(({ scene, ...arc }) => {
+    const title = titles.get(scene) ?? "";
+    return { scene, title, arc, path: wedgePath(TRACK, arc) };
+  });
+  const optionProps = (scene: string, title: string) => ({
+    ...sceneProps(scene),
+    role: "option",
+    "aria-label": title,
+    "aria-selected": selected.includes(scene),
+    "aria-current": scene === current,
+  });
+  const half = SIZE / 2;
+  return (
+    <div className={styles.wheel} {...areaProps}>
+      {scenes.length === 0 && <p>No scenes yet.</p>}
+      <svg
+        viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
+        role="group"
+        aria-label="Wheel"
+        fontFamily="inherit"
+      >
+        <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
+        <path d={bandPath(TRACK)} fillRule="evenodd" className={styles.track} />
+        <Hub />
+        {scenes.length > 0 && (
+          <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
+            {ring.length > 0 && (
+              <g role="group" aria-label="Placed scenes">
+                {ring.map(({ scene, title, arc, path }) => (
+                  <g
+                    key={scene}
+                    {...optionProps(scene, title)}
+                    data-quarter={colors.get(scene)}
+                    className={styles.scene}
+                  >
+                    <title>{title}</title>
+                    <path d={path} />
+                    <RingLabel label={ringLabel(title, arc, measure)} angle={middle(arc)} />
+                  </g>
+                ))}
+              </g>
+            )}
+            {track.length > 0 && (
+              <g role="group" aria-label="Unplaced scenes">
+                {track.map(({ scene, title, arc, path }) => (
+                  <g key={scene} {...optionProps(scene, title)} className={styles.scene}>
+                    <title>{title}</title>
+                    <path d={path} />
+                    <TrackLabel label={trackLabel(title, arc, measure)} arc={arc} />
+                  </g>
+                ))}
+              </g>
+            )}
+          </g>
+        )}
+        {/* Over everything, since a wedge covers half of the edge of the one before it. */}
+        {[...ring, ...track].map(
+          ({ scene, path }) =>
+            selected.includes(scene) && <path key={scene} d={path} className={styles.selected} />,
+        )}
+      </svg>
+    </div>
+  );
+}
+
+function RingLabel({ label, angle }: { readonly label: Label; readonly angle: number }) {
+  const { size, lines, length } = label;
+  const { turn, side } = alongRadius(angle);
+  const center = side * (RING.outer - 8 - length / 2);
+  return (
+    <text transform={`rotate(${turn.toFixed(2)})`} fontSize={size}>
+      {lines.map((line, i) => (
+        // Two lines can have the same words.
+        // oxlint-disable-next-line react/no-array-index-key
+        <tspan
+          key={i}
+          x={center.toFixed(2)}
+          y={((i - (lines.length - 1) / 2) * size * LINE).toFixed(2)}
+        >
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+function TrackLabel({ label, arc }: { readonly label: Label; readonly arc: Arc }) {
+  const id = useId();
+  const { size, lines } = label;
+  // Below the hub the words are the other way up, so that the first line is nearer to it.
+  const outwards = isBelow(middle(arc)) ? -1 : 1;
+  return lines.map((line, i) => {
+    const above = ((lines.length - 1) / 2 - i) * size * LINE;
+    const radius = (TRACK.inner + TRACK.outer) / 2 + outwards * (above - size * 0.35);
+    return (
+      // oxlint-disable-next-line react/no-array-index-key
+      <text key={i} fontSize={size} className={styles.around}>
+        <path id={`${id}${i}`} d={textPath(radius, arc)} fill="none" />
+        <textPath href={`#${id}${i}`} startOffset="50%">
+          {line}
+        </textPath>
+      </text>
+    );
+  });
+}

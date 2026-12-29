@@ -48,7 +48,7 @@ A scene without a main text isn't unfinished, and no view or message says so. Bo
 
 The [wheel](wheel.md#where-scenes-go) divides the circle **equally** among the placed scenes, in story order, clockwise from the top. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and all are equally wide again.
 
-The pages about the [wheel](wheel.md) and the [story file](story-file.md) still describe places and widths that the author chooses. They are out of date there, and change when those parts are built. Which chapter a scene joins when it is dropped on the wheel between two chapters is [open](open-questions.md#still-open).
+The parts of [Wheel](wheel.md#dragging-scenes) about dragging and adding scenes still describe places and widths that the author chooses. They are out of date there, and change when those parts are built. Which chapter a scene joins when it is dropped on the wheel between two chapters is [open](open-questions.md#still-open).
 
 ### Even spread
 
