@@ -17,6 +17,12 @@ async function add(page: Page, ...ideas: string[]) {
   }
 }
 
+/** New cards can cover each other. These lie apart. */
+async function addApart(page: Page, ...ideas: string[]) {
+  await add(page, ...ideas);
+  await button(page, "Tidy up").click();
+}
+
 /** Where a card is in the board's part of the page. */
 async function at(page: Page, words: string) {
   const [place, frame] = [await card(page, words).boundingBox(), await board(page).boundingBox()];
@@ -43,6 +49,10 @@ async function drag(page: Page, words: string, x: number, y: number) {
 }
 
 test.beforeEach(async ({ page }) => {
+  // New cards land near the bottom right, so that none is in the way of what a test drags.
+  await page.addInitScript(() => {
+    Math.random = () => 0.9;
+  });
   await page.clock.install();
   await page.setViewportSize({ width: 1280, height: 1100 });
   await page.goto("./");
@@ -92,7 +102,7 @@ test("a card stays where it is dropped, on the board, also after a refresh", asy
 });
 
 test("cards that are selected move together, by dragging and with the keys", async ({ page }) => {
-  await add(page, "Fog", "Rain");
+  await addApart(page, "Fog", "Rain");
   await drag(page, "Fog", 100, 100);
   await drag(page, "Rain", 400, 300);
   await card(page, "Fog").click();
@@ -158,7 +168,7 @@ test("scrolling down over the board scrolls the page", async ({ page }) => {
 });
 
 test("the grid has an order, which dragging and the keys change", async ({ page }) => {
-  await add(page, "One", "Two", "Three", "Four", "Five");
+  await addApart(page, "One", "Two", "Three", "Four", "Five");
   await drag(page, "One", 500, 300);
   await button(page, "Grid").click();
   await page.getByRole("combobox", { name: "Columns" }).selectOption("3");
@@ -192,7 +202,7 @@ test("the grid has an order, which dragging and the keys change", async ({ page 
 });
 
 test("tidying and shuffling are one step of undo each", async ({ page }) => {
-  await add(page, "Fog", "Rain");
+  await addApart(page, "Fog", "Rain");
   await drag(page, "Fog", 200, 130);
   await drag(page, "Rain", 210, 140);
   await page.clock.runFor(1000);
@@ -233,8 +243,7 @@ test("an idea can be parked by dragging or with a button, and comes back to its 
 test("merging keeps the originals as used ones, and one undo brings them back", async ({
   page,
 }) => {
-  await add(page, "Fog", "Rain", "Wind");
-  await button(page, "Tidy up").click();
+  await addApart(page, "Fog", "Rain", "Wind");
   await page.clock.runFor(1000);
   await card(page, "Wind").click();
   await card(page, "Fog").click({ modifiers: ["ControlOrMeta"] });
@@ -255,8 +264,7 @@ test("merging keeps the originals as used ones, and one undo brings them back", 
 });
 
 test("the words and the type of an idea can be changed, and an idea deleted", async ({ page }) => {
-  await add(page, "Fog", "Rain");
-  await button(page, "Tidy up").click();
+  await addApart(page, "Fog", "Rain");
   await card(page, "Fog").click();
   await page.getByRole("textbox", { name: "Words" }).fill("Thick fog");
   // Going to another card keeps what was typed.
