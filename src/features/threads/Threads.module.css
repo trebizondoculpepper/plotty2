@@ -2,6 +2,13 @@
   color: var(--text-quiet);
 }
 
+.columns {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
 .lane {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
@@ -9,6 +16,11 @@
   align-items: start;
   padding: 12px 0;
   border-top: 1px solid var(--line);
+}
+
+/* Still there to look at, and clear again as soon as one does. */
+.lane[data-faded="true"]:not(:hover, :focus-within) {
+  opacity: 0.35;
 }
 
 .lane h3 {
@@ -65,6 +77,7 @@
 }
 
 @media (max-width: 700px) {
+  .columns,
   .lane {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -72,4 +85,8 @@
   .lane h3 {
     margin: 0;
   }
+}
+
+.lane p {
+  margin: 8px 0 0;
 }

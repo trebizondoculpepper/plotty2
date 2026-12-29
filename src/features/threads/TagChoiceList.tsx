@@ -1,0 +1,160 @@
+import { useId, useState } from "react";
+import type { TagType } from "../../model/tagTypes.ts";
+import { chooseTags, isChosen, THREAD_ORDERS, type ThreadOrder } from "../../model/tagChoice.ts";
+import { isFoundBy } from "../../model/tags.ts";
+import type { Thread } from "../../model/threads.ts";
+import type { ViewProps } from "../../view.ts";
+import { NewTag } from "./NewTag.tsx";
+import styles from "./TagChoiceList.module.css";
+
+const ORDERS: Readonly<Record<ThreadOrder, string>> = {
+  introduction: "By introduction",
+  "last seen": "By last seen",
+  name: "By name",
+};
+
+interface TagChoiceListProps extends Pick<
+  ViewProps,
+  "story" | "change" | "tagChoice" | "onTagChoice"
+> {
+  /** Of every tag, in the order that is chosen. */
+  readonly threads: readonly Thread[];
+  /** The tag that stands out. */
+  readonly picked: string | null;
+  readonly onPick: (id: string) => void;
+}
+
+/** All tags by type, each with a tick that says whether its thread shows. */
+export function TagChoiceList({
+  story,
+  change,
+  threads,
+  tagChoice,
+  onTagChoice,
+  picked,
+  onPick,
+}: TagChoiceListProps) {
+  const [search, setSearch] = useState("");
+  const found = threads.filter(({ tag }) => isFoundBy(tag, search));
+  const show = (some: readonly Thread[], on: boolean) =>
+    onTagChoice((choice) =>
+      chooseTags(
+        choice,
+        some.map(({ tag }) => tag.id),
+        on,
+      ),
+    );
+  return (
+    <section aria-label="Tags to show" className={styles.list}>
+      <input
+        type="search"
+        aria-label="Search tags"
+        placeholder="Search tags…"
+        value={search}
+        onChange={({ target }) => setSearch(target.value)}
+      />
+      <label>
+        Order
+        <select
+          value={tagChoice.order}
+          onChange={({ target }) => {
+            const order = THREAD_ORDERS.find((each) => each === target.value);
+            if (order) onTagChoice((choice) => ({ ...choice, order }));
+          }}
+        >
+          {THREAD_ORDERS.map((order) => (
+            <option key={order} value={order}>
+              {ORDERS[order]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className={styles.row}>
+        <button type="button" onClick={() => show(found, true)}>
+          All
+        </button>
+        <button type="button" onClick={() => show(found, false)}>
+          None
+        </button>
+        <NewTag story={story} change={change} onAdded={() => setSearch("")} />
+      </div>
+      {found.length === 0 && <p>No tag matches.</p>}
+      <div className={styles.groups}>
+        {story.tagTypes.map((type) => {
+          const some = found.filter(({ tag }) => tag.type === type.id);
+          return (
+            some.length > 0 && (
+              <Group
+                key={type.id}
+                type={type}
+                threads={some}
+                chosen={some.filter((thread) => isChosen(tagChoice, thread))}
+                onShow={show}
+                picked={picked}
+                onPick={onPick}
+              />
+            )
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+interface GroupProps extends Pick<TagChoiceListProps, "threads" | "picked" | "onPick"> {
+  readonly type: TagType;
+  readonly chosen: readonly Thread[];
+  readonly onShow: (threads: readonly Thread[], on: boolean) => void;
+}
+
+function Group({ type, threads, chosen, onShow, picked, onPick }: GroupProps) {
+  const id = useId();
+  const all = chosen.length === threads.length;
+  return (
+    <section aria-labelledby={id}>
+      <h3>
+        <label className={styles.tick}>
+          <input
+            ref={(box) => {
+              if (box) box.indeterminate = chosen.length > 0 && !all;
+            }}
+            type="checkbox"
+            aria-label={`Show all of ${type.name}`}
+            checked={all}
+            onChange={() => onShow(threads, !all)}
+          />
+          <span id={id}>{type.name}</span>
+        </label>
+      </h3>
+      <ul>
+        {threads.map((thread) => {
+          const { tag } = thread;
+          const isShown = chosen.includes(thread);
+          return (
+            <li key={tag.id}>
+              <label className={styles.tick}>
+                <input
+                  type="checkbox"
+                  aria-label={`Show ${tag.name}`}
+                  checked={isShown}
+                  onChange={() => onShow([thread], !isShown)}
+                />
+              </label>
+              <button
+                type="button"
+                className={styles.tag}
+                aria-pressed={tag.id === picked}
+                onClick={() => onPick(tag.id)}
+              >
+                <span className={styles.swatch} style={{ background: tag.color }} />
+                <span className={styles.name}>
+                  {tag.icon} {tag.name}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

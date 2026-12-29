@@ -32,7 +32,7 @@ test("a thread has one entry for each scene with the tag, named by story order",
     ["Slippers", "Introduced — 1, Step 1 — 2, Last seen — 4", 0],
   ]);
   expect(read(story(2, [1]).story)).toEqual([["Slippers", "Introduced — 1", 1]]);
-  expect(read(story(2, []).story)).toEqual([]);
+  expect(read(story(2, []).story)).toEqual([["Slippers", "", 0]]);
 });
 
 test("a tag that disappears says for how many scenes it has been gone", () => {
@@ -49,24 +49,13 @@ test("the names follow when scenes move, and an unplaced scene never counts", ()
   expect(read(all)).toEqual([["Slippers", "Unplaced — 1, Unplaced — 2, Unplaced — 3", 0]]);
 });
 
-test("a tag at zero is there, and one that isn't linked is not", () => {
+test("a tag at zero is there", () => {
   const { story: before, ids, tag } = story(3, [1, 3]);
   const zero = done(editTagLink(before, ids[0], tag, { intensity: 0, role: "revealed" })).story;
   expect(threads(zero)[0].scenes.map(({ link }) => [link.intensity, link.role])).toEqual([
     [0, "revealed"],
     [1, ""],
   ]);
-});
-
-test("threads come by introduction, and those without a placed scene last", () => {
-  const { story: start, ids } = story(3, [3]);
-  const early = done(addTag(start, "Early"));
-  const loose = done(addTag(early.story, "Loose"));
-  const none = done(addTag(loose.story, "None"));
-  const scene = done(addScene(none.story, null, { title: "Loose one" }));
-  const tagged = done(linkTag(scene.story, scene.thing.id, loose.thing.id)).story;
-  const both = done(linkTag(tagged, ids[1], early.thing.id)).story;
-  expect(threads(both).map(({ tag }) => tag.name)).toEqual(["Early", "Slippers", "Loose"]);
 });
 
 test("whatever the tagged scenes, the shape adds up", () => {

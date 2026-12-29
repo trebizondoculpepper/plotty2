@@ -16,11 +16,15 @@ export interface Thread {
   readonly scenes: readonly ThreadScene[];
   /** How many placed scenes follow the last one with the tag. */
   readonly goneFor: number;
+  /** The place of its first scene in story order, or infinity without one. */
+  readonly start: number;
+  /** The place of the last placed scene, or null without one. */
+  readonly end: number | null;
 }
 
 /**
- * The threads of all tags that a scene has, by where each is introduced. Those without a placed
- * scene come last. A thread says where a tag is present, and never that it has ended.
+ * The threads of all tags, also of those that no scene has, in the order of the library. A thread
+ * says where a tag is present, and never that it has ended.
  */
 export function threads(story: Story): readonly Thread[] {
   const order = storyOrder(story);
@@ -33,24 +37,18 @@ export function threads(story: Story): readonly Thread[] {
       else found.set(link.tag, [{ at, link }]);
     }
   });
-  return story.tags
-    .flatMap((tag) => {
-      const places = found.get(tag.id);
-      if (!places) return [];
-      const last = places.filter(({ at }) => at < placed).length - 1;
-      const thread: Thread = {
-        tag,
-        scenes: places.map(({ at, link }, i) => ({
-          scene: order[at],
-          link,
-          name: nameOf(i, last),
-        })),
-        goneFor: last < 0 ? 0 : placed - 1 - places[last].at,
-      };
-      return [{ thread, start: places[0].at }];
-    })
-    .sort((a, b) => a.start - b.start)
-    .map(({ thread }) => thread);
+  return story.tags.map((tag) => {
+    const places = found.get(tag.id) ?? [];
+    const last = places.filter(({ at }) => at < placed).length - 1;
+    const end = last < 0 ? null : places[last].at;
+    return {
+      tag,
+      scenes: places.map(({ at, link }, i) => ({ scene: order[at], link, name: nameOf(i, last) })),
+      goneFor: end === null ? 0 : placed - 1 - end,
+      start: places.length === 0 ? Infinity : places[0].at,
+      end,
+    };
+  });
 }
 
 /** The name of a place in a thread, from its number and that of the last placed scene. */

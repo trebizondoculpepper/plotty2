@@ -1,0 +1,108 @@
+.list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.list > input,
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.list > label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.list select {
+  flex: 1;
+  min-height: 36px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.groups {
+  display: grid;
+  gap: 12px;
+}
+
+.list h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.list ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.tick input {
+  width: 18px;
+  height: 18px;
+  margin: 0 9px;
+}
+
+.tag {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  border-color: transparent;
+  text-align: start;
+}
+
+.tag[aria-pressed="true"] {
+  border-color: var(--action);
+  font-weight: 600;
+  box-shadow: inset 4px 0 0 var(--action);
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 4px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+/* Above the threads, where a long list must leave room for them. */
+@media (max-width: 700px) {
+  .groups {
+    overflow: auto;
+    max-height: 40vh;
+  }
+}

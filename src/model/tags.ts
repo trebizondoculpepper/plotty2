@@ -148,3 +148,9 @@ export function differentNames(names: readonly string[]): readonly string[] {
   }
   return kept;
 }
+
+/** Whether a search in the list of tags finds this one, by its name or another of its names. */
+export function isFoundBy({ name, otherNames }: Tag, search: string): boolean {
+  const words = cleanName(search).toLowerCase();
+  return [name, ...otherNames].some((each) => each.toLowerCase().includes(words));
+}

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { Story } from "./model/story.ts";
+import type { TagChoice } from "./model/tagChoice.ts";
 
 export interface ViewProps {
   readonly story: Story;
@@ -10,6 +11,9 @@ export interface ViewProps {
   readonly onCurrent: (id: string) => void;
   /** Opens a scene in Edit scene, and makes it the one that was last clicked. */
   readonly onOpen: (id: string) => void;
+  /** The tags to show, which every view that draws tags over time shares. */
+  readonly tagChoice: TagChoice;
+  readonly onTagChoice: (change: (choice: TagChoice) => TagChoice) => void;
 }
 
 /** What `view.ts` in the folder of a view exports, under the name `view`. */
