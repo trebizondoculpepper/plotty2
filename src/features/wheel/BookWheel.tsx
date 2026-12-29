@@ -240,7 +240,13 @@ export function BookWheel(props: BookWheelProps) {
             </p>
           )}
           <SceneMoves story={story} selected={selected} spotAt={spotAt} spotWords={spotWords}>
-            <ScenePreviews story={story} previews={previews} edgeOf={edgeOf} placeOf={placeWords}>
+            <ScenePreviews
+              story={story}
+              previews={previews}
+              faded={filter.faded}
+              edgeOf={edgeOf}
+              placeOf={placeWords}
+            >
               <svg
                 ref={drawing}
                 viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}

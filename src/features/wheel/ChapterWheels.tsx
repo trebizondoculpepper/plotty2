@@ -28,6 +28,7 @@ import {
   bandPath,
   CHAPTER_RING,
   drawn,
+  into,
   middle,
   middleOf,
   point,
@@ -108,6 +109,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
         <ScenePreviews
           story={story}
           previews={previews}
+          faded={faded}
           edgeOf={edgeOf}
           placeOf={({ chapter }) => {
             const own = story.chapters.find(({ id }) => id === chapter);
@@ -214,7 +216,10 @@ function ChapterWheel(props: ChapterWheelProps) {
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter, story);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
-  const ring = chapterWedges(story, chapter.id, size).map(({ scene, ...arc }) => {
+  const wedges = chapterWedges(story, chapter.id, size);
+  const topId = wedges.find((arc) => into(arc, -turn) < arc.width)?.scene;
+  const top = scenes.get(topId ?? "");
+  const ring = wedges.map(({ scene, ...arc }) => {
     const place = turned(drawn(arc), turn);
     const own = scenes.get(scene);
     const title = sceneTitle(own ?? { title: "" });
@@ -229,6 +234,7 @@ function ChapterWheel(props: ChapterWheelProps) {
     };
   });
   const drawing = useRef<SVGSVGElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
   function spotAt(x: number, y: number) {
     const toWindow = drawing.current?.getScreenCTM();
     if (!toWindow) return null;
@@ -251,11 +257,13 @@ function ChapterWheel(props: ChapterWheelProps) {
         <label>
           Rotate
           <input
+            ref={slider}
             type="range"
             aria-label={`Rotate ${title}`}
             min={0}
             max={359}
             value={turn}
+            aria-valuetext={`${turn}°${top ? `, ${sceneTitle(top)} at the top` : ""}`}
             onChange={({ target }) => onTurn(target.valueAsNumber)}
           />
         </label>
@@ -263,7 +271,11 @@ function ChapterWheel(props: ChapterWheelProps) {
           type="button"
           aria-label={`Reset ${title}`}
           disabled={turn === 0}
-          onClick={() => onTurn(0)}
+          onClick={() => {
+            onTurn(0);
+            // This button can't keep the focus.
+            slider.current?.focus();
+          }}
         >
           Reset
         </button>

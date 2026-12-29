@@ -10,6 +10,7 @@ import {
 import type { Story } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
+import { placeId } from "../../ui/sceneMoves.ts";
 import type { Item } from "../../ui/SceneMenu.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
@@ -74,7 +75,7 @@ export function usePreviews(story: Story, selected: readonly string[]) {
     shown: shown && isThere(shown.scene) && !pinned.includes(shown.scene) ? shown : null,
     /** For the scene itself. */
     describedBy: (id: string) =>
-      shown?.scene === id && !pinned.includes(id) ? previewId(id) : undefined,
+      shown?.scene === id && !pinned.includes(id) ? `${placeId(id)} ${previewId(id)}` : placeId(id),
     pinned,
     said,
     /** From the button on the details, which goes with them. */
