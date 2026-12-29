@@ -1,0 +1,40 @@
+import type { SceneSpot } from "../model/sceneOrder.ts";
+import { storyOrder } from "../model/sceneOrder.ts";
+import type { Story } from "../model/story.ts";
+import { chapterTitle, sceneTitle } from "../model/titles.ts";
+
+/** Marks what scenes can be dropped on: another scene. */
+export const dropScene = (id: string) => ({ "data-drop-scene": id });
+
+/** The same for the rest of a chapter, or of the unplaced scenes. */
+export const dropEnd = (chapter: string | null) => ({ "data-drop-end": chapter ?? "" });
+
+/** Where scenes land that are dropped at a point. On the top half of a scene they come before it. */
+export function spotUnder(x: number, y: number): SceneSpot | null {
+  const place = document
+    .elementFromPoint(x, y)
+    ?.closest<HTMLElement>("[data-drop-scene], [data-drop-end]");
+  if (!place) return null;
+  const { dropScene: id, dropEnd: chapter } = place.dataset;
+  if (id === undefined) return { endOf: chapter || null };
+  const { top, height } = place.getBoundingClientRect();
+  return y < top + height / 2 ? { before: id } : { after: id };
+}
+
+/** A scene that is selected takes the others along. Another moves alone. */
+export function movingWith(id: string, selected: readonly string[]): readonly string[] {
+  return selected.includes(id) ? selected : [id];
+}
+
+/** What a screen reader says after a move, which others can see. */
+export function moveWords(before: Story, after: Story, ids: readonly string[]): string {
+  if (before === after) return "Nothing moved.";
+  const moved = after.scenes.filter(({ id }) => ids.includes(id));
+  if (moved.length !== 1) return `${moved.length} scenes moved.`;
+  const [scene] = moved;
+  const beside = storyOrder(after).filter(({ chapter }) => chapter === scene.chapter);
+  const chapter = after.chapters.find(({ id }) => id === scene.chapter);
+  const place = `${beside.findIndex(({ id }) => id === scene.id) + 1} of ${beside.length}`;
+  const where = chapter ? `in ${chapterTitle(chapter)}` : "of the unplaced scenes";
+  return `${sceneTitle(scene)} moved: ${place} ${where}.`;
+}

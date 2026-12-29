@@ -46,7 +46,10 @@ export function moveScenes(
   }
   if (moving.length === 0) return { ok: true, story, thing: moving };
 
-  return { ok: true, ...insert(story, rest, at, moving, chapter) };
+  const moved = insert(story, rest, at, moving, chapter);
+  // A scene that is dropped where it was already leaves nothing to undo.
+  if (isSameOrder(story, moved.story)) return { ok: true, story, thing: moving };
+  return { ok: true, ...moved };
 }
 
 /**
@@ -67,6 +70,13 @@ export function stepScenes(story: Story, ids: readonly string[], direction: Dire
     const rest = now.scenes.filter((scene) => scene.id !== id);
     return insert(now, rest, rest.indexOf(next) + (later ? 1 : 0), moving, next.chapter).story;
   }, story);
+}
+
+function isSameOrder(one: Story, other: Story): boolean {
+  const others = storyOrder(other);
+  return storyOrder(one).every(
+    ({ id, chapter }, i) => others[i].id === id && others[i].chapter === chapter,
+  );
 }
 
 function insert(

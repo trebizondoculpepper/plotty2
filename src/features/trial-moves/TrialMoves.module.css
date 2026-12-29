@@ -1,0 +1,30 @@
+.lists {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  overflow-x: auto;
+}
+
+.list {
+  flex: 0 0 160px;
+  min-height: 320px;
+  padding: 8px;
+  background: var(--unplaced);
+}
+
+.list h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.list [role="option"] {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 8px;
+  background: var(--surface);
+}
+
+.list [aria-selected="true"] {
+  outline: 2px solid var(--text);
+}

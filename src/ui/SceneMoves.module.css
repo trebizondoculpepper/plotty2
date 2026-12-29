@@ -1,0 +1,65 @@
+.grip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  color: var(--text-quiet);
+  cursor: grab;
+  /* A finger on the grip drags, and doesn't scroll. */
+  touch-action: none;
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  .grip {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.moving {
+  outline: 2px dashed var(--text-quiet);
+  outline-offset: 2px;
+}
+
+.before {
+  box-shadow: 0 -3px var(--focus);
+}
+
+.after {
+  box-shadow: 0 3px var(--focus);
+}
+
+.end {
+  outline: 3px dashed var(--focus);
+  outline-offset: -3px;
+}
+
+.overlay {
+  pointer-events: none;
+}
+
+/* Beside the pointer, to leave in sight where the scene would land. */
+.label {
+  width: max-content;
+  margin: 28px 0 0 28px;
+  max-width: 240px;
+  padding: 4px 10px;
+  overflow: hidden;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--window-shadow);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Only for screen readers. */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
