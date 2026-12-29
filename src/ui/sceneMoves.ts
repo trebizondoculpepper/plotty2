@@ -1,7 +1,7 @@
 import type { ChapterSpot } from "../model/chapters.ts";
 import type { SceneSpot } from "../model/sceneOrder.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
-import type { Story } from "../model/story.ts";
+import type { Scene, Story } from "../model/story.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
 
 /** Marks what scenes can be dropped on: another scene. */
@@ -41,10 +41,19 @@ export function moveWords(before: Story, after: Story, ids: readonly string[]): 
   if (before === after) return "Nothing moved.";
   const moved = after.scenes.filter(({ id }) => ids.includes(id));
   if (moved.length !== 1) return `${moved.length} scenes moved.`;
-  const [scene] = moved;
-  const beside = storyOrder(after).filter(({ chapter }) => chapter === scene.chapter);
-  const chapter = after.chapters.find(({ id }) => id === scene.chapter);
+  return `${sceneTitle(moved[0])} moved: ${placeWords(after, moved[0])}.`;
+}
+
+/** What a screen reader says after adding a scene. */
+export function addWords(story: Story, scene: Scene): string {
+  return `${sceneTitle(scene)} added: ${placeWords(story, scene)}.`;
+}
+
+/** "2 of 3 in Arrival". */
+function placeWords(story: Story, scene: Scene): string {
+  const beside = storyOrder(story).filter(({ chapter }) => chapter === scene.chapter);
+  const chapter = story.chapters.find(({ id }) => id === scene.chapter);
   const place = `${beside.findIndex(({ id }) => id === scene.id) + 1} of ${beside.length}`;
-  const where = chapter ? `in ${chapterTitle(chapter, after)}` : "of the unplaced scenes";
-  return `${sceneTitle(scene)} moved: ${place} ${where}.`;
+  const where = chapter ? `in ${chapterTitle(chapter, story)}` : "of the unplaced scenes";
+  return `${place} ${where}`;
 }

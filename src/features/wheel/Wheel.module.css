@@ -116,6 +116,39 @@
   pointer-events: none;
 }
 
+.add {
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+}
+
+.add[data-shown="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.add circle {
+  fill: var(--surface);
+  stroke: var(--text-quiet);
+}
+
+.add path {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.add:hover circle,
+.add:focus-visible circle {
+  fill: var(--action);
+  stroke: var(--focus);
+  stroke-width: 2;
+}
+
+.add:hover path,
+.add:focus-visible path {
+  stroke: var(--action-text);
+}
+
 .hub {
   pointer-events: none;
 }

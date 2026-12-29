@@ -157,7 +157,15 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await page.clock.runFor(1000);
   const items = page.getByRole("menuitem");
   await scene(page, "Scene 1").click({ button: "right" });
-  await expect(items).toHaveText(["Open", "Split", "Show details", "Colour…", "Unplace", "Delete"]);
+  await expect(items).toHaveText([
+    "Open",
+    "Split",
+    "Add before",
+    "Show details",
+    "Colour…",
+    "Unplace",
+    "Delete",
+  ]);
   await items.getByText("Split").click();
   await expect(ring(page)).toHaveText([/Scene 1/, /New Card/, /Scene 2/, /Scene 3/]);
   await expect(scene(page, "Scene 1")).toBeFocused();

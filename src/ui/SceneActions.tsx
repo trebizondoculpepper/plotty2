@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { addSceneAt, moveScenes, stepScenes } from "../model/sceneOrder.ts";
+import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
   addStamp,
   hasStamp,
@@ -25,7 +25,7 @@ import type { ViewProps } from "../view.ts";
 import { keysAreTaken } from "./keys.ts";
 import styles from "./SceneActions.module.css";
 import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
-import { moveWords } from "./sceneMoves.ts";
+import { addWords, moveWords } from "./sceneMoves.ts";
 import { StampWords } from "./StampWords.tsx";
 import { sceneOnPage } from "./sceneOnPage.ts";
 import { useAfterClosing } from "./useAfterClosing.ts";
@@ -58,6 +58,8 @@ interface Actions {
     ids: readonly string[],
     run: (story: Story) => StoryEdit<unknown, unknown>,
   ) => void;
+  /** Adds a scene, and selects it. With "Undo" the focus goes back to what has this `data-add`. */
+  readonly add: (spot: SceneSpot, from: string) => void;
   /** Deletes scenes, and shows the message with "Undo". */
   readonly remove: (ids: readonly string[]) => void;
   /** While scenes are dragged, the keys do nothing to them. */
@@ -66,6 +68,7 @@ interface Actions {
 
 const ActionsContext = createContext<Actions>({
   move: () => {},
+  add: () => {},
   remove: () => {},
   pause: () => {},
 });
@@ -106,7 +109,17 @@ export function SceneActions({
 
   // A scene that moves can be a new element in its new place, and one that is deleted is gone.
   const wanted = useRef<string | null>(null);
+  const added = useRef<{ scene: string; from: string; isNew: boolean } | null>(null);
   useLayoutEffect(() => {
+    if (added.current) {
+      const { scene, from, isNew } = added.current;
+      const element = sceneOnPage(scene);
+      if (isNew) element?.focus();
+      else if (!element && document.activeElement === document.body) {
+        document.querySelector<SVGElement>(`[data-add="${CSS.escape(from)}"]`)?.focus();
+      }
+      added.current = element ? { scene, from, isNew: false } : null;
+    }
     if (document.activeElement !== document.body || wanted.current === null) return;
     (sceneOnPage(wanted.current) ?? undoButton.current)?.focus();
     // While a menu closes, the page can't have the focus yet, and the menu gives it a moment later.
@@ -136,6 +149,15 @@ export function SceneActions({
     wanted.current = next ?? "";
     setSaid("");
     setDeleted({ words: `Deleted ${what}.`, first: scene.id, story: edit.story });
+  }
+
+  function add(spot: SceneSpot, from: string) {
+    const edit = attempt(story, change, (now) => addSceneAt(now, spot));
+    if (!edit.ok) return;
+    const { id } = edit.thing;
+    select(id);
+    added.current = { scene: id, from, isNew: true };
+    setSaid(addWords(edit.story, edit.thing));
   }
 
   function split(id: string) {
@@ -187,7 +209,7 @@ export function SceneActions({
     isPaused.current = value;
   };
   return (
-    <ActionsContext value={{ move, remove, pause }}>
+    <ActionsContext value={{ move, add, remove, pause }}>
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the scenes take the keys */}
       <div
         className={className}
@@ -276,6 +298,15 @@ export function SceneActions({
           },
         },
         canSplit && ids.length === 1 && placed === 1 && { label: "Split", run: () => split(id) },
+        canSplit &&
+          ids.length === 1 &&
+          placed === 1 && {
+            label: "Add before",
+            run() {
+              wanted.current = null;
+              afterMenu(() => add({ before: id }, `before-${id}`));
+            },
+          },
         ...(ids.length === 1 ? (moreItems?.(scenes[0]) ?? []) : []),
         ...(hasStamps ? STAMPS.map((kind) => stampItem(ids, scenes, kind)) : []),
         onColor !== undefined && {

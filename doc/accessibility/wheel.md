@@ -1,6 +1,6 @@
 # Wheel: accessibility
 
-The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, the size of scenes, turning, and the details of a scene. The other actions of the wheel follow in #144.
+The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, the size of scenes, turning, the details of a scene, and adding one. The other actions of the wheel follow in #144.
 
 ## Worked example: placing a scene
 
@@ -146,3 +146,36 @@ The test is [e2e/scenePreview.spec.ts](../../e2e/scenePreview.spec.ts).
 | Gap | What is missing                                                                         | Ticket |
 | --- | --------------------------------------------------------------------------------------- | ------ |
 | 5   | A scene doesn't say in its name that its details stay open. Its menu and the regions do | #144   |
+
+## Adding a scene
+
+> Add a scene between Ash and Snow. Put one into Home. Add one that has no place yet. Take that back.
+
+### Actions
+
+| Spoken intent                           | Target                                             | Path                                              | Spoken result                                                                                                                 | How it is shown                                     |
+| --------------------------------------- | -------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| "Where can I add a scene?"              | The toolbar "Add a scene" after the list of scenes | `Tab` once, then the arrow keys, `Home` and `End` | Each place by name, such as "Add a scene between Ash and Snow, in Arrival" or "Add a scene after Snow, at the end of Arrival" | Test                                                |
+| "Insert here"                           | One of its buttons                                 | `Return`, `Space` or a click                      | "New Card added: 2 of 3 in Arrival." The new scene is selected and has the focus                                              | Test, on both sides of a border                     |
+| "Put one into Home"                     | "Add the first scene of Home"                      | The same, or a tap                                | "New Card added: 1 of 1 in Home."                                                                                             | Test                                                |
+| "One without a place"                   | "Add an unplaced scene"                            | The same, or a tap                                | "New Card added: 3 of 3 of the unplaced scenes."                                                                              | Test                                                |
+| "Insert before this one", with a finger | "Add before" in the scene menu                     | Press and hold, then a tap                        | "New Card added: 1 of 2 in Storm."                                                                                            | Test, with a right-click in place of the long press |
+| "Take that back"                        | "Undo"                                             | `Cmd`+`Z`                                         | The focus goes back to the button that added the scene. Nothing is said about the undoing: gap 4                              | Test                                                |
+
+The test is [e2e/addOnWheel.spec.ts](../../e2e/addOnWheel.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                   |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------ |
+| 1.4.1 Use of color                | Pass       | The chapter that gets the scene is outlined, and the button names it                       |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and a picture in Neon                                              |
+| 2.1.1 Keyboard                    | Pass       | The test adds scenes with keys alone                                                       |
+| 2.4.3 Focus order                 | Pass       | The buttons come after the scenes. The focus goes to the new scene, and back after undoing |
+| 2.4.7 Focus visible               | Pass       | A button that is hidden shows while it has the focus                                       |
+| 2.5.8 Target size (minimum)       | Pass       | The test measures the buttons at 320 pixels                                                |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the test                                              |
+| 4.1.3 Status messages             | Pass       | Adding is said by a status                                                                 |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                             |
+
+No new gaps.

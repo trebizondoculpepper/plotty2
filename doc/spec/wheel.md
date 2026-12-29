@@ -113,7 +113,7 @@ The pointer can move onto the details, and they stay while it is there. They go 
 - `Right` and `Left` select the next or previous scene, first round the ring and then along the track, and stop at the ends. With none selected, `Right` starts at the first and `Left` at the last.
 - `Escape` closes the details that are kept open and clears the selection. So does a click on empty space.
 - Double-click, or `Return` with one scene selected, opens Edit scene.
-- Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Open, Split, Colour, Unplace and Delete. Split is there for one placed scene.
+- Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Open, Split, Add before, Show details, Colour, Unplace and Delete. Split and Add before are there for one placed scene.
 - `Delete` removes the selected scenes, and a message offers Undo.
 - `Cmd`+`Left` or `Right` moves the selected scenes one place in the story. They trade places on the circle with the scenes they pass.
 
@@ -132,10 +132,14 @@ As in [Rules for every view](common-rules.md#dragging), also for several selecte
 
 ## Adding a scene
 
-- **Insert:** hovering an empty stretch of the ring shows "+". Clicking adds a placed "New Card" there, by the same rules as dropping one.
-- **Split:** "Split" in the menu of a placed scene puts a placed "New Card" right after it, in the same chapter. The wedges make room for it.
+- **Between scenes:** with the pointer on a scene, a "+" shows at the inner edge of the ring, on the border that a scene would go to if it were dropped there. Clicking it adds a placed "New Card" by the [same rules](#dragging-scenes). So where two chapters meet there are two: one at the end of the first chapter, and one at the start of the next.
+- **In a chapter without scenes** a "+" always shows in its part of the ring.
+- **Unplaced:** after the last scene on the track a "+" always shows. It adds an unplaced "New Card" at the end, in no chapter.
+- **From the menu:** "Split" in the menu of a placed scene puts a "New Card" right after it, in the same chapter, and "Add before" puts one right before it. The wedges make room for it.
 
-Hovering an empty place on the track shows "+" there. Clicking adds an unplaced "New Card" at that angle. It belongs to the first of the chosen chapters. When every chapter shows, it belongs to the chapter of the last scene in the story's list.
+While a "+" has the pointer or the focus, a line and the outline of the chapter show where the scene would come, as they do while dragging. The new scene is selected and has the focus. If it is undone while it has the focus, the focus goes back to the "+".
+
+`Tab` reaches the "+" beside the last used scene, and the arrow keys, `Home` and `End` go to the others. A "+" is at least 24 pixels wide, also on a small wheel. The wheels by chapter have the same, except for the one for an unplaced scene.
 
 ## Hub
 

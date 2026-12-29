@@ -1,10 +1,10 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useDraggable } from "@dnd-kit/react";
-import { useContext, useRef, useState, type HTMLAttributes } from "react";
+import { useContext, useEffect, useRef, useState, type HTMLAttributes } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters, type Quarter } from "../../model/quarters.ts";
-import { storyOrder } from "../../model/sceneOrder.ts";
+import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
 import { editChapter, type Chapter } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
@@ -24,7 +24,18 @@ import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import { withSize } from "./sizeWords.ts";
 import { spotInChapter, type Drawn } from "./drop.ts";
-import { bandPath, CHAPTER_RING, drawn, middle, point, turned, wedgePath } from "./geometry.ts";
+import {
+  bandPath,
+  CHAPTER_RING,
+  drawn,
+  middle,
+  middleOf,
+  point,
+  turned,
+  wedgePath,
+} from "./geometry.ts";
+import { AddOnWheel } from "./AddOnWheel.tsx";
+import { placesIn } from "./addPlaces.ts";
 import { ringLabel } from "./labels.ts";
 import { RingLabel } from "./RingLabel.tsx";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
@@ -217,6 +228,14 @@ function ChapterWheel(props: ChapterWheelProps) {
       path: wedgePath(CHAPTER_RING, place),
     };
   });
+  const drawing = useRef<SVGSVGElement>(null);
+  function spotAt(x: number, y: number) {
+    const toWindow = drawing.current?.getScreenCTM();
+    if (!toWindow) return null;
+    const place = new DOMPoint(x, y).matrixTransform(toWindow.inverse());
+    return spotInChapter(place.x, place.y, ring, chapter.id);
+  }
+  useEffect(() => onSpots(spotAt));
   return (
     <section aria-label={title} className={styles.wheel}>
       <header>
@@ -251,14 +270,7 @@ function ChapterWheel(props: ChapterWheelProps) {
       </header>
       <div className={wheel.wheel}>
         <svg
-          ref={(drawing) =>
-            onSpots((x, y) => {
-              const toWindow = drawing?.getScreenCTM();
-              if (!toWindow) return null;
-              const place = new DOMPoint(x, y).matrixTransform(toWindow.inverse());
-              return spotInChapter(place.x, place.y, ring, chapter.id);
-            })
-          }
+          ref={drawing}
           viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`}
           role="group"
           aria-label={`Wheel of ${title}`}
@@ -300,6 +312,21 @@ function ChapterWheel(props: ChapterWheelProps) {
             ({ scene, path }) =>
               selected.includes(scene) && <path key={scene} d={path} className={wheel.selected} />,
           )}
+          <AddOnWheel
+            label={`Add a scene to ${title}`}
+            drawing={drawing}
+            size={2 * HALF}
+            places={placesIn({
+              chapter: chapter.id,
+              title,
+              arc: { start: 0, width: 360 },
+              scenes: ring,
+            })}
+            radiusOf={({ isFree }) => (isFree ? middleOf(CHAPTER_RING) : CHAPTER_RING.inner)}
+            spotAt={spotAt}
+            current={current}
+            landing={(spot) => <LandingAt spot={spot} chapter={chapter.id} ring={ring} />}
+          />
           <Landing chapter={chapter.id} ring={ring} />
         </svg>
       </div>
@@ -352,10 +379,18 @@ function ChapterName({ story, change, chapter }: ChapterNameProps) {
   );
 }
 
+interface LandingProps {
+  readonly chapter: string;
+  readonly ring: readonly Drawn[];
+}
+
 /** Shows where a scene that is being dragged would land. */
-function Landing({ chapter, ring }: { readonly chapter: string; readonly ring: readonly Drawn[] }) {
+function Landing(props: LandingProps) {
   const { spot } = useContext(DragContext);
-  if (spot === null) return null;
+  return spot && <LandingAt {...props} spot={spot} />;
+}
+
+function LandingAt({ spot, chapter, ring }: LandingProps & { readonly spot: SceneSpot }) {
   const { inner, outer } = CHAPTER_RING;
   if ("endOf" in spot) {
     if (spot.endOf !== chapter) return null;
