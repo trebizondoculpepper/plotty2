@@ -15,7 +15,9 @@ All of these run on GitHub for every push to any branch, in [.github/workflows/c
 
 ## Publishing
 
-On `main`, the job `publish` puts the page at https://trebizondoculpepper.github.io/plotty2/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). GitHub lets only `main` publish.
+On `main`, the job `publish` puts the page at https://plotty.stodge.org/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). GitHub lets only `main` publish.
+
+The address is the custom domain in the repository's Pages settings, which every publication keeps. In the DNS of stodge.org, `plotty` is a CNAME to `trebizondoculpepper.github.io`, without Cloudflare's proxy, so that GitHub can renew the certificate. The first address, https://trebizondoculpepper.github.io/plotty2/, redirects to it. To go back, remove the custom domain in the settings, and then the CNAME. The build works at both addresses, because it names its files relative to the page.
 
 The version is at the bottom right of the page. Its first two parts are set by hand in `package.json`. The last part counts the commits since then, starting at 1 ([ci/buildNumber.ts](../ci/buildNumber.ts)), so the same commit always has the same version. The label also holds the commit, in `data-commit`.
 

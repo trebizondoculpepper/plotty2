@@ -18,7 +18,7 @@
 
 ## Project facts
 
-- Built with Vite+. `./dev-server.sh` installs what is needed and starts the app at `/plotty2/`.
+- Built with Vite+. `./dev-server.sh` installs what is needed and starts the app. The live page is https://plotty.stodge.org/.
 - How to check the code, and what the linter enforces, is in [doc/quality.md](doc/quality.md).
 
 ## Code Review Rules
