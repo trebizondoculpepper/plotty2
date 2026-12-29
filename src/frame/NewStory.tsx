@@ -1,21 +1,22 @@
 import { useEffect, useId, useState } from "react";
 import type { Autosave } from "../state/autosave.ts";
-import type { Template } from "../model/template.ts";
 import type { Copy } from "../storage/copies.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { LoadButton } from "./Files.tsx";
+import type { Example } from "../examples.ts";
+import type { Template } from "../model/template.ts";
 import styles from "./NewStory.module.css";
-import { TemplateChoice } from "./TemplateChoice.tsx";
+import { TemplateChoice, type Start } from "./TemplateChoice.tsx";
 
 interface NewStoryProps {
   readonly autosave: Autosave;
   readonly templates: readonly Template[];
+  readonly example: Example;
   /** The browser has no story yet, so there is nothing to go back to. */
   readonly isFirst: boolean;
   /** The story that is open would be lost with the browser's copies. */
   readonly isUnsaved: boolean;
-  /** Without a template the story is completely blank. */
-  readonly onCreate: (title: string, template: Template | null) => void;
+  readonly onCreate: (title: string, start: Start) => void;
   readonly onOpenCopy: (copy: Copy) => void;
   readonly onLoad: (file: File) => void;
   readonly onSave: () => void;
@@ -26,6 +27,7 @@ interface NewStoryProps {
 export function NewStory({
   autosave,
   templates,
+  example,
   isFirst,
   isUnsaved,
   onCreate,
@@ -35,7 +37,7 @@ export function NewStory({
   onClose,
 }: NewStoryProps) {
   const form = useId();
-  const [template, setTemplate] = useState<Template | null>(null);
+  const [start, setStart] = useState<Start>(null);
   const [copies, setCopies] = useState<readonly Copy[]>([]);
   useEffect(() => {
     let isOpen = true;
@@ -69,7 +71,7 @@ export function NewStory({
         onSubmit={(event) => {
           event.preventDefault();
           const title = new FormData(event.currentTarget).get("title");
-          onCreate(typeof title === "string" ? title.trim() : "", template);
+          onCreate(typeof title === "string" ? title.trim() : "", start);
         }}
       >
         <label>
@@ -77,7 +79,12 @@ export function NewStory({
           <input type="text" name="title" autoComplete="off" />
         </label>
         <p>You can leave it empty, and change it at any time.</p>
-        <TemplateChoice templates={templates} chosen={template} onChoose={setTemplate} />
+        <TemplateChoice
+          templates={templates}
+          example={example}
+          chosen={start}
+          onChoose={setStart}
+        />
       </form>
       {isUnsaved && (
         <div className={styles.unsaved}>

@@ -19,7 +19,7 @@ import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
 import { quarters } from "./model/quarters.ts";
 import { newStory, renameStory, type Color, type Story } from "./model/story.ts";
-import { storyFrom, type Template } from "./model/template.ts";
+import { storyFrom } from "./model/template.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle } from "./model/titles.ts";
@@ -36,6 +36,8 @@ import { FOLLOWED_ID } from "./ui/followedId.ts";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
+import { CINDERELLA } from "./examples.ts";
+import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
 import { AllNotes } from "./windows/AllNotes.tsx";
@@ -56,6 +58,14 @@ interface AppProps {
 type Colors = Readonly<Record<"scene" | "chapter" | "idea", Color | null>>;
 
 const ANY_COLOR: Colors = { scene: null, chapter: null, idea: null };
+
+/** An example keeps its own title until the author gives another. */
+function begun(name: string, from: Start): Story {
+  if (from === null) return newStory(name);
+  if ("group" in from) return storyFrom(from, name);
+  const story = from.read();
+  return name === "" ? story : renameStory(story, name);
+}
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
@@ -173,14 +183,14 @@ export function App({ views, opened }: AppProps) {
     setBeginning(null);
   }
 
-  function create(name: string, template: Template | null) {
-    const isBlank = name === "" && template === null;
+  function create(name: string, from: Start) {
+    const isBlank = name === "" && from === null;
     setBeginning(null);
     // It is there already.
     if (beginning === "first" && isBlank) return;
     setFollowedId(null);
     setColors(ANY_COLOR);
-    const story = template ? storyFrom(template, name) : newStory(name);
+    const story = begun(name, from);
     autosave.begin(story, { isBlank });
     if (beginning === "first") start(story);
     else replace(story);
@@ -562,6 +572,7 @@ export function App({ views, opened }: AppProps) {
         <NewStory
           autosave={autosave}
           templates={TEMPLATES}
+          example={CINDERELLA}
           isFirst={beginning === "first"}
           isUnsaved={saving.inFile === null && !autosave.isUntouched()}
           onCreate={create}

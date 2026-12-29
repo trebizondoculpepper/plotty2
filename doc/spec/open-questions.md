@@ -166,3 +166,4 @@ Nobody has confirmed these:
 - For [tips](page-frame.md#tips): what the one about notes says, that the line below the graph in Intensity is one of them, that the wheel shows one at a time, and that "Reset tips" is in System settings as long as there is no help.
 - For the [importance and target](story-model.md#importance-and-target) of a scene: that both show only in Edit scene, that a target of zero isn't the same as none, and the highest target. The owner chose the four steps, and that they are independent of tags and of length.
 - That a skin in [System settings](page-frame.md#system-settings) is put on as soon as it is clicked.
+- How the [example story](starting-a-story.md#the-example-story) was taken over from the owner's older file: that a scene without any words was left out, that "Desdamona" is spelled "Desdemona" everywhere, the order of the first scenes in Aftermath, and the words on its card.

@@ -19,6 +19,8 @@ test("a story starts from a template, chosen with the keys, and is ready to be c
   await page.keyboard.press("Tab");
   await expect(card(page, "Completely blank")).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(card(page, "Cinderella")).toBeChecked();
+  await page.keyboard.press("ArrowDown");
   await expect(card(page, "Trial walk")).toBeChecked();
   await expect(card(page, "Trial walk")).toHaveAccessibleDescription(
     "Someone goes out and comes back. 3 beats.",

@@ -21,6 +21,8 @@ export default defineConfig({
     ignorePatterns: ["rules.md"],
   },
   lint: {
+    // Story files, which import the types of "plotty". A test reads them as the app does.
+    ignorePatterns: ["examples/**"],
     plugins: ["react", "typescript", "oxc", "import", "jsx-a11y"],
     rules: {
       "react/rules-of-hooks": "error",
