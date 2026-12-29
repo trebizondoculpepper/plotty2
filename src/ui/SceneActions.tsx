@@ -6,8 +6,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type MouseEvent,
-  type PointerEvent,
   type ReactNode,
 } from "react";
 import { addSceneAt, moveScenes, stepScenes } from "../model/sceneOrder.ts";
@@ -20,6 +18,8 @@ import styles from "./SceneActions.module.css";
 import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { moveWords } from "./sceneMoves.ts";
 import { sceneOnPage } from "./sceneOnPage.ts";
+import { useAfterClosing } from "./useAfterClosing.ts";
+import { useMenuPress } from "./useMenuPress.ts";
 import type { Selecting } from "./useSelection.ts";
 import { count } from "./words.ts";
 
@@ -59,11 +59,6 @@ const ActionsContext = createContext<Actions>({
 // It belongs to what is in this file, and has no use without it.
 // oxlint-disable-next-line react/only-export-components
 export const useSceneActions = () => useContext(ActionsContext);
-
-/** How long a press lasts that opens the menu, in milliseconds. */
-const LONG = 550;
-/** A pointer that goes further than this, in pixels, doesn't press. */
-const STILL = 8;
 
 /**
  * What can be done to the selected scenes, the same in every view: the keys, the menu, and the
@@ -159,16 +154,7 @@ export function SceneActions({
     return () => window.removeEventListener("keydown", listen);
   }, []);
 
-  // Edit scene takes the focus, which it can only do once the menu is gone.
-  const opening = useRef<string | null>(null);
-  const onMenuClosed = useEffectEvent(() => {
-    const id = opening.current;
-    opening.current = null;
-    if (id !== null) open(id);
-  });
-  useEffect(() => {
-    if (menu === null) onMenuClosed();
-  }, [menu]);
+  const afterMenu = useAfterClosing(menu !== null);
 
   function openMenu(id: string, x: number, y: number) {
     const isSelected = selected.includes(id);
@@ -177,34 +163,7 @@ export function SceneActions({
     wanted.current = id;
     setMenu({ ids: isSelected ? selected : [id], x, y });
   }
-  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
-  const release = () => {
-    clearTimeout(press.current?.timer);
-    press.current = null;
-  };
-  useEffect(() => () => clearTimeout(press.current?.timer), []);
-  const pressing = {
-    onPointerDown({ target, button, ctrlKey, clientX: x, clientY: y }: PointerEvent) {
-      release();
-      const id = sceneAt(target);
-      if (id === null || button !== 0 || ctrlKey) return;
-      press.current = { x, y, timer: window.setTimeout(() => openMenu(id, x, y), LONG) };
-    },
-    onPointerMove({ clientX, clientY }: PointerEvent) {
-      const from = press.current;
-      if (from && Math.hypot(clientX - from.x, clientY - from.y) > STILL) release();
-    },
-    onPointerUp: release,
-    onPointerCancel: release,
-    onPointerLeave: release,
-    onContextMenu(event: MouseEvent) {
-      release();
-      const id = sceneAt(event.target);
-      if (id === null) return;
-      event.preventDefault();
-      openMenu(id, event.clientX, event.clientY);
-    },
-  };
+  const pressing = useMenuPress(sceneAt, openMenu);
 
   const pause = (value: boolean) => {
     isPaused.current = value;
@@ -260,7 +219,7 @@ export function SceneActions({
           label: "Open",
           run() {
             wanted.current = null;
-            opening.current = id;
+            afterMenu(() => open(id));
           },
         },
         canSplit && ids.length === 1 && placed === 1 && { label: "Split", run: () => split(id) },

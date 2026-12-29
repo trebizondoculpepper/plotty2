@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import type { GraphLine } from "../../model/intensityGraph.ts";
 import type { Tag } from "../../model/story.ts";
-import { BOTTOM, haveRoom, layOut, sideBySide, spreadNames, TOP, yOf } from "./layout.ts";
+import { BOTTOM, haveRoom, layOut, sideBySide, spreadNames, TOP, yOf, pulledTo } from "./layout.ts";
 
 const measure = (text: string) => text.length;
 const tag = (name: string): Tag => ({
@@ -17,6 +17,7 @@ const tag = (name: string): Tag => ({
 const line = (name: string, ...heights: number[]): GraphLine => ({
   tag: tag(name),
   points: [],
+  assumed: [],
   unplaced: [],
   stretches: heights.slice(1).map((intensity, x) => ({
     from: { x, intensity: heights[x] },
@@ -80,4 +81,12 @@ test("roles show together only when none covers another", () => {
   expect(haveRoom([role("ab", 0), role("ab", 40)], measure)).toBe(true);
   expect(haveRoom([role("ab", 0), role("abcd", 30)], measure)).toBe(false);
   expect(haveRoom([role("ab", 0), role("abcd", 30, 120)], measure)).toBe(true);
+});
+
+test("a point that is dragged goes by half steps, and stays in the range", () => {
+  // One whole step is 44 pixels.
+  expect([0, 10, 12, 22, -44, 1000, -1000].map((down) => pulledTo(2, down))).toEqual([
+    2, 2, 1.5, 1.5, 3, -5, 5,
+  ]);
+  expect(Object.is(pulledTo(0.5, 22), 0)).toBe(true);
 });

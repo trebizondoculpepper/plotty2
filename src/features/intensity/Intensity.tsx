@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { intensityGraph } from "../../model/intensityGraph.ts";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
+import { editTagLink } from "../../model/tagLinks.ts";
 import { threads } from "../../model/threads.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import type { ViewProps } from "../../view.ts";
-import { Graph } from "./Graph.tsx";
+import { Graph, type Pull } from "./Graph.tsx";
 import styles from "./Intensity.module.css";
 
 /** How much the tags of one type matter, scene by scene. */
@@ -13,10 +14,14 @@ export function Intensity(props: ViewProps) {
   const { tagChoice, onTagChoice, filter, pickedTags, onPickTags } = props;
   const [typeId, setTypeId] = useState<string | null>(null);
   const [hasOverall, setHasOverall] = useState(false);
+  const [pull, setPull] = useState<Pull | null>(null);
+  // While a point is dragged the graph follows, and the story changes only at the end.
+  const pulled = pull && editTagLink(story, pull.scene, pull.tag, pull);
+  const seen = pulled?.ok ? pulled.story : story;
   const { order } = tagChoice;
   const linked = useMemo(
-    () => inThreadOrder(threads(story), order).filter(({ scenes }) => scenes.length > 0),
-    [story, order],
+    () => inThreadOrder(threads(seen), order).filter(({ scenes }) => scenes.length > 0),
+    [seen, order],
   );
   const types = story.tagTypes
     .map((type) => ({ ...type, count: linked.filter(({ tag }) => tag.type === type.id).length }))
@@ -25,7 +30,7 @@ export function Intensity(props: ViewProps) {
   const own = linked.filter(({ tag }) => tag.type === type?.id);
   const shown = own.filter((thread) => isChosen(tagChoice, thread));
   const picked = shown.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
-  const graph = intensityGraph(story, shown, chosenChapters);
+  const graph = intensityGraph(seen, shown, chosenChapters);
 
   function pick(id: string) {
     onPickTags(id === picked ? [] : [id]);
@@ -86,7 +91,15 @@ export function Intensity(props: ViewProps) {
                 faded={filter.faded}
                 onCurrent={onCurrent}
                 onOpen={onOpen}
+                onPull={setPull}
+                story={story}
+                change={change}
               />
+            )}
+            {graph.lines.length > 0 && (
+              <p className={styles.tip}>
+                Drag a point up or down to set its intensity; double-click it to open the scene.
+              </p>
             )}
           </div>
         </div>

@@ -56,6 +56,10 @@ test("a scene without the tag has no point, and the line stays level and dotted 
   // Nothing is to the left of the first scene with it.
   expect(show(lines[0])).toBe("1:4-2:4 2:4-3:5 3:5-4:5 4:5-4.5:5");
   expect(lines[0].points.map(({ x }) => x)).toEqual([1, 3]);
+  expect(lines[0].assumed).toEqual([
+    { x: 2, intensity: 4 },
+    { x: 4, intensity: 5 },
+  ]);
   expect(columns.map(({ number }) => number)).toEqual([1, 2, 3, 4, 5]);
 });
 

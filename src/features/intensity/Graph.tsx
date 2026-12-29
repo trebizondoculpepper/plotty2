@@ -1,6 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { overall, type GraphPoint, type IntensityGraph } from "../../model/intensityGraph.ts";
 import type { Chapter, Tag } from "../../model/story.ts";
 import { INTENSITY } from "../../model/tagLinks.ts";
@@ -10,6 +10,8 @@ import { measureOnPage } from "../../ui/measure.ts";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./Intensity.module.css";
+import { Point } from "./Point.tsx";
+import { usePointActions, type PointId } from "./usePointActions.tsx";
 import {
   BOTTOM,
   haveRoom,
@@ -22,7 +24,10 @@ import {
   type Role,
 } from "./layout.ts";
 
-interface GraphProps extends Pick<ViewProps, "current" | "onCurrent" | "onOpen"> {
+interface GraphProps extends Pick<
+  ViewProps,
+  "story" | "change" | "current" | "onCurrent" | "onOpen"
+> {
   readonly graph: IntensityGraph;
   readonly chapters: readonly Chapter[];
   readonly tags: readonly Tag[];
@@ -30,8 +35,15 @@ interface GraphProps extends Pick<ViewProps, "current" | "onCurrent" | "onOpen">
   /** The tag whose line stands out. */
   readonly picked: string | null;
   readonly onPick: (tag: string) => void;
+  /** Shows a point at another intensity while it is dragged, and null puts it back. */
+  readonly onPull: (pull: Pull | null) => void;
   /** The scenes that a filter leaves out. */
   readonly faded: ReadonlySet<string>;
+}
+
+/** Where a point is while it is dragged. */
+export interface Pull extends PointId {
+  readonly intensity: number;
 }
 
 interface DrawnPoint extends GraphPoint {
@@ -52,13 +64,25 @@ const WHOLE_STEPS = Array.from(
 /** The lines of the tags, over an axis that stays in sight while the scenes scroll. */
 export function Graph(props: GraphProps) {
   const { graph, chapters, tags, hasOverall, picked, onPick, faded } = props;
-  const { current, onCurrent, onOpen } = props;
+  const { story, change, current, onCurrent, onOpen, onPull } = props;
   const { columns, unplaced, lines } = graph;
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const { width: room } = useSizeOf(box);
   const measure = useMemo(() => measureOnPage(), []);
-  const [seen, setSeen] = useState<{ readonly tag: string; readonly scene: string } | null>(null);
+  const [seen, setSeen] = useState<PointId | null>(null);
+  /** The column that the pointer is over. */
+  const [column, setColumn] = useState<number | null>(null);
   const popUp = useId();
+
+  const actions = usePointActions({
+    story,
+    change,
+    onCurrent,
+    onOpen,
+    points: lines.flatMap(({ tag, points, unplaced: loose }) =>
+      [...points, ...loose].map(({ scene }) => ({ scene: scene.id, tag: tag.id })),
+    ),
+  });
 
   const layout = layOut(graph, room, measure);
   const offset = sideBySide(lines);
@@ -69,6 +93,9 @@ export function Graph(props: GraphProps) {
     return {
       line,
       color: lineOn(PAPER, tag.color),
+      passing: line.assumed
+        .filter(({ x }) => x === column)
+        .map(({ x, intensity }) => ({ x, intensity, top: height(x, intensity) })),
       end: last && height(last.x, last.intensity),
       stretches: stretches.map(({ from, to, isSolid }) => ({
         isSolid,
@@ -101,7 +128,7 @@ export function Graph(props: GraphProps) {
   );
   const shownRoles = haveRoom(roles, measure)
     ? roles
-    : roles.filter(({ tag }) => tag === (seen?.tag ?? picked));
+    : roles.filter(({ tag }) => tag === (seen?.tag ?? picked) || actions.hasSelected(tag));
   const sums = overall(lines, columns.length);
   const highest = Math.max(1, ...sums);
   const bandTop = Math.max(NUMBERS, ...names) + 24;
@@ -121,11 +148,14 @@ export function Graph(props: GraphProps) {
     ? all.filter(({ scene, intensity }) => scene === under.scene && intensity === under.intensity)
     : [];
 
-  function onKeyDown(event: KeyboardEvent<SVGElement>, { scene }: DrawnPoint) {
+  function onKeyDown(event: KeyboardEvent<SVGElement>, point: DrawnPoint) {
+    const { scene } = point;
     const { key, currentTarget, metaKey, ctrlKey, altKey, shiftKey } = event;
-    if (metaKey || ctrlKey || altKey || shiftKey) return;
+    if (metaKey || ctrlKey || altKey || (shiftKey && key !== " ")) return;
     if (key === "Enter") onOpen(scene.id);
-    else if (key === " ") onCurrent(scene.id);
+    else if (key === " ") actions.select(idOf(point), shiftKey);
+    else if (key === "ArrowUp") actions.step(idOf(point), point.intensity, 1);
+    else if (key === "ArrowDown") actions.step(idOf(point), point.intensity, -1);
     else if (key === "ArrowLeft" || key === "ArrowRight") {
       const points = [
         ...(currentTarget.parentNode?.querySelectorAll<SVGElement>("[data-point]") ?? []),
@@ -133,6 +163,11 @@ export function Graph(props: GraphProps) {
       points[points.indexOf(currentTarget) + (key === "ArrowLeft" ? -1 : 1)]?.focus();
     } else return;
     event.preventDefault();
+  }
+
+  function findColumn({ currentTarget, clientX }: PointerEvent) {
+    const x = clientX - currentTarget.getBoundingClientRect().left;
+    setColumn(Math.floor((x - layout.x(-0.5)) / layout.columnWidth));
   }
 
   return (
@@ -145,8 +180,23 @@ export function Graph(props: GraphProps) {
         ))}
       </svg>
       <div ref={setBox} className={styles.scroller}>
-        <div className={styles.sheet} style={{ width: layout.width, height }}>
-          <svg width={layout.width} height={height} role="group" aria-label="Graph">
+        {/* The keys for all of this are on the points. */}
+        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+        <div
+          className={styles.sheet}
+          style={{ width: layout.width, height }}
+          {...actions.areaProps}
+        >
+          <svg
+            width={layout.width}
+            height={height}
+            role="group"
+            aria-label="Graph"
+            onPointerMove={findColumn}
+            onPointerDown={findColumn}
+            // A finger leaves whenever it is lifted.
+            onPointerLeave={({ pointerType }) => pointerType === "mouse" && setColumn(null)}
+          >
             {WHOLE_STEPS.map((step) => (
               <path
                 key={step}
@@ -214,6 +264,30 @@ export function Graph(props: GraphProps) {
                 ))}
               </g>
             ))}
+            {drawn.map(({ line: { tag }, color, passing }) =>
+              passing.map(({ x, intensity, top }) => {
+                const { scene } = columns[x];
+                return (
+                  // With the keys, a tag is linked in Edit scene.
+                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
+                  <g
+                    key={tag.id}
+                    role="button"
+                    tabIndex={-1}
+                    aria-label={`Tag ${sceneTitle(scene)} with ${tag.name}, intensity ${intensity}`}
+                    data-faded={isFaded(tag.id)}
+                    color={color}
+                    className={styles.add}
+                    transform={`translate(${layout.x(x)} ${top})`}
+                    onClick={() => actions.link({ scene: scene.id, tag: tag.id }, intensity)}
+                  >
+                    <circle r={12} className={styles.reach} />
+                    <circle r={8} className={styles.hollow} />
+                    <path d="M-4 0H4M0 -4V4" className={styles.plus} />
+                  </g>
+                );
+              }),
+            )}
             {drawn.map(({ line: { tag }, color, points }) => (
               <g
                 key={tag.id}
@@ -223,27 +297,28 @@ export function Graph(props: GraphProps) {
                 color={color}
               >
                 {points.map((point, i) => (
-                  <g
+                  <Point
                     key={point.scene.id}
-                    data-point={point.name.replace(/ \d+$/, "")}
-                    role="button"
+                    {...actions.pointProps(idOf(point))}
+                    name={point.name}
+                    intensity={point.intensity}
+                    isSelected={actions.isSelected(idOf(point))}
+                    isSeen={point === under}
+                    onPull={(intensity) =>
+                      onPull(intensity === null ? null : { ...idOf(point), intensity })
+                    }
+                    onSet={(intensity) => actions.set(idOf(point), intensity)}
                     tabIndex={i === 0 ? 0 : -1}
                     aria-label={`${tag.name}, intensity ${point.intensity}, in ${sceneTitle(point.scene)}`}
                     aria-describedby={point === under ? popUp : undefined}
-                    className={styles.point}
                     data-dimmed={faded.has(point.scene.id)}
                     transform={`translate(${point.left} ${point.top})`}
-                    onPointerEnter={() => setSeen({ tag: tag.id, scene: point.scene.id })}
+                    onPointerEnter={() => setSeen(idOf(point))}
                     onPointerLeave={() => setSeen(null)}
-                    onFocus={() => setSeen({ tag: tag.id, scene: point.scene.id })}
+                    onFocus={() => setSeen(idOf(point))}
                     onBlur={() => setSeen(null)}
-                    onClick={() => onCurrent(point.scene.id)}
-                    onDoubleClick={() => onOpen(point.scene.id)}
                     onKeyDown={(event) => onKeyDown(event, point)}
-                  >
-                    <circle r={12} className={styles.reach} />
-                    <PointShape name={point.name} />
-                  </g>
+                  />
                 ))}
               </g>
             ))}
@@ -295,21 +370,13 @@ export function Graph(props: GraphProps) {
           )}
         </div>
       </div>
+      {actions.menu}
+      <output className={styles.said}>{actions.said}</output>
     </div>
   );
 }
 
-function PointShape({ name }: Pick<GraphPoint, "name">) {
-  if (name === "Introduced") return <circle r={6} className={styles.hollow} />;
-  if (name === "Unplaced") return <circle r={6} className={styles.dashed} />;
-  if (name !== "Last seen") return <circle r={4} className={styles.filled} />;
-  return (
-    <>
-      <circle r={9} className={styles.hollow} />
-      <circle r={6} className={styles.filled} />
-    </>
-  );
-}
+const idOf = ({ scene, tag }: DrawnPoint): PointId => ({ scene: scene.id, tag: tag.id });
 
 interface PopUpProps {
   /** Of one scene, at one height. */

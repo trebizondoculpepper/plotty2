@@ -52,6 +52,7 @@
 
 .sheet {
   position: relative;
+  user-select: none;
 }
 
 .sheet > svg {
@@ -143,6 +144,48 @@ path.reach {
   cursor: pointer;
   outline: none;
   box-shadow: none;
+}
+
+/* A finger on it drags it. */
+.point[data-selected="true"] {
+  touch-action: none;
+}
+
+.selected {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.arrows {
+  fill: var(--text-quiet);
+  pointer-events: none;
+}
+
+.add {
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+}
+
+.plus {
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.tip {
+  margin: 8px 0 0;
+  color: var(--text-quiet);
+}
+
+/* Only for screen readers. */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .point:focus-visible > .reach {
