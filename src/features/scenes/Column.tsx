@@ -125,9 +125,10 @@ function Column({ name, scenes, isFolded, heading, paint, spotAtEnd, ...cards }:
       {...drop}
       aria-labelledby={id}
       data-folded={isFolded}
+      data-part="column"
       className={`${styles.column} ${className}`}
     >
-      <header id={id} {...paint} className={styles.heading}>
+      <header id={id} {...paint} data-part="heading" className={styles.heading}>
         {heading}
       </header>
       {!isFolded && (
@@ -175,6 +176,7 @@ function Card({
       aria-current={id === current}
       {...scenePaint(scene.color, colors.get(id))}
       data-dimmed={faded.has(id)}
+      data-part="card"
       className={`${look.card} ${styles.card} ${className}`}
     >
       <div role="gridcell" className={styles.gap}>

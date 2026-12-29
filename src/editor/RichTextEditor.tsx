@@ -233,6 +233,7 @@ export function RichTextEditor({
 
   return (
     <div
+      data-part={size === "page" ? "writing" : undefined}
       className={size === "page" ? styles.page : styles.note}
       onBlur={({ currentTarget, relatedTarget }) => {
         finish();

@@ -105,6 +105,7 @@ export function DetailedCard(props: DetailedCardProps) {
         {...paint}
         data-dimmed={props.isFaded}
         data-start={props.isStart}
+        data-part="card"
         className={`${look.card} ${styles.card}`}
         onFocus={() => {
           if (!isCurrent) onCurrent();

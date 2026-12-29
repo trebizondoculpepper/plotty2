@@ -287,6 +287,7 @@ function ChapterWheel(props: ChapterWheelProps) {
           role="group"
           aria-label={`Wheel of ${title}`}
           data-wheel={chapter.id}
+          data-part="wheel"
           fontFamily="inherit"
         >
           <path d={bandPath(CHAPTER_RING)} fillRule="evenodd" className={wheel.ring} />

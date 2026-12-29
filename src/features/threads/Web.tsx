@@ -85,7 +85,7 @@ export function Web(props: WebProps) {
         })}
       </ul>
       <div className={styles.scroller}>
-        <div className={styles.sheet} style={{ width, height }}>
+        <div data-part="drawing" className={styles.sheet} style={{ width, height }}>
           {chapters.map(({ chapter, x, count }) => (
             <div
               key={chapter.id}

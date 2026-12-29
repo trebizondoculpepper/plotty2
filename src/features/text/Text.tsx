@@ -159,7 +159,7 @@ export function Text(props: ViewProps) {
               </button>
             </div>
           ) : (
-            <article aria-label="The story" className={styles.book}>
+            <article aria-label="The story" data-part="paper" className={styles.book}>
               {chapters.map(({ chapter, scenes }) => (
                 <section key={chapter.id} aria-label={chapterTitle(chapter, story)}>
                   {followed || !isImplicit(story) ? (

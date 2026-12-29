@@ -192,6 +192,7 @@ export function Graph(props: GraphProps) {
         {/* The keys for all of this are on the points. */}
         {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
         <div
+          data-part="drawing"
           className={styles.sheet}
           style={{ width: layout.width, height }}
           {...actions.areaProps}

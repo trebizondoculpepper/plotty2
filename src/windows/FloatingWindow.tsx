@@ -115,7 +115,7 @@ export function FloatingWindow({
       {...paint}
       style={{ ...paint?.style, left: x, top: y, width, height: isCollapsed ? undefined : height }}
     >
-      <header className={styles.bar}>
+      <header data-part="caption" className={styles.bar}>
         <h2>
           <button
             type="button"
@@ -141,7 +141,7 @@ export function FloatingWindow({
         </button>
       </header>
       {/* It stays, so that opening it again shows what was there. */}
-      <div className={styles.content} hidden={isCollapsed}>
+      <div data-part="content" className={styles.content} hidden={isCollapsed}>
         {children}
       </div>
       {!isCollapsed && (
