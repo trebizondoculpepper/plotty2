@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const wheel = (page: Page) => page.getByRole("group", { name: "Wheel" });
@@ -22,7 +23,7 @@ async function open(page: Page, placed: readonly string[], unplaced: readonly st
     ...scenes,
     `export const story: Story = { format: 1, title: "Ball", chapters: [one], tagTypes: [type_unknown], scenes: [${titles.map((_, i) => `s${i}`).join(", ")}] };`,
   ];
-  await page.goto("./");
+  await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Load story" }).click();
   await (
@@ -36,7 +37,7 @@ const numbers = (count: number, name: string) =>
   Array.from({ length: count }, (_, i) => `${name} ${i + 1}`);
 
 test("a story opens on the wheel, which draws without any scene", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await expect(page.getByRole("tab", { name: "Wheel" })).toHaveAttribute("aria-selected", "true");
   await expect(wheel(page).getByRole("img", { name: /You, Need, Go, Search/ })).toBeVisible();
   await expect(page.getByText("No scenes yet.")).toBeVisible();

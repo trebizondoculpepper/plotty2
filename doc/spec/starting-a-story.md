@@ -34,7 +34,7 @@ Below the cards are the other ways to start: the stories autosaved in this brows
 
 **When it shows:**
 
-- **When the app opens and the browser has no story.** Otherwise the app goes [straight back](page-frame.md#coming-back) to the story that was open. `Escape`, or closing the screen, gives a completely blank story without a name.
+- **When the app opens and the browser has no story.** Otherwise the app goes [straight back](page-frame.md#coming-back) to the story that was open. `Escape`, or closing the screen, gives a completely blank story without a name, and there is nothing to undo.
 - **With "New story" at the top,** at any time. Then it also has "Cancel", which leaves the open story as it is. If that story has changes that aren't saved to a file, the screen says so and offers "Save story". Creating a story takes the place of the open one, and Undo brings that back until the page is closed.
 
 The screen works with the keyboard alone: the arrow keys move between the cards.

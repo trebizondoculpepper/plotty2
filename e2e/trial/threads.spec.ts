@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const open = (page: Page, name: string) => page.getByRole("tab", { name, exact: true }).click();
@@ -17,7 +18,7 @@ async function place(page: Page, ...titles: string[]) {
 /** Five scenes, of which 1, 2 and 4 have the tag, and the first four are in the chapter. */
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
-  await page.goto("./");
+  await openBlank(page);
   await open(page, "Tags");
   await page.getByRole("button", { name: "+ New tag" }).click();
   await page.keyboard.type("Slippers");

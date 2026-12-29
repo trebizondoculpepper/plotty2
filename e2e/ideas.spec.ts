@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const card = (page: Page, words: string) => board(page).getByRole("button", { name: words });
@@ -55,7 +56,7 @@ test.beforeEach(async ({ page }) => {
   });
   await page.clock.install();
   await page.setViewportSize({ width: 1280, height: 1100 });
-  await page.goto("./");
+  await openBlank(page);
   await page.getByRole("tab", { name: "Ideas" }).click();
 });
 

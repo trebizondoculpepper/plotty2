@@ -3,6 +3,7 @@ import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { keepCopy, readCopies, type Copy } from "../storage/copies.ts";
+import { readStory } from "../storage/readStory.ts";
 import { openStory } from "./autosave.ts";
 
 beforeEach(() => {
@@ -294,7 +295,7 @@ test("another story gets a copy of its own, and the last change to the one befor
   const { story, autosave } = await openStory();
   autosave.follow(renameStory(story, "Cinder"));
   const other = renameStory(newStory(), "Snow");
-  autosave.begin(other, "Snow.story.ts");
+  autosave.begin(other, { file: "Snow.story.ts" });
   autosave.follow(other);
   await pass();
   await pass(0);
@@ -304,7 +305,7 @@ test("another story gets a copy of its own, and the last change to the one befor
   const again = await openStory();
   expect(again.story.title).toBe("Snow");
   // One that opened with mistakes is in no file.
-  again.autosave.begin(renameStory(newStory(), "Rose"), null);
+  again.autosave.begin(renameStory(newStory(), "Rose"));
   expect(again.autosave.getState().inFile).toBeNull();
   await pass(0);
   expect(await titles()).toHaveLength(3);
@@ -345,7 +346,7 @@ test("undoing the opening of another story goes back to the copy of the one befo
   autosave.follow(cinder);
   autosave.inFile(cinder, "Cinder.story.ts");
   const snow = renameStory(newStory(), "Snow");
-  autosave.begin(snow, null);
+  autosave.begin(snow);
   autosave.follow(renameStory(snow, "Snow and ice"));
   await pass();
   autosave.follow(cinder);
@@ -359,4 +360,61 @@ test("undoing the opening of another story goes back to the copy of the one befo
   await pass();
   expect([...(await titles())].sort()).toEqual(["Ash", "Snow"]);
   expect((await openStory()).story.title).toBe("Snow");
+});
+
+test("the browser has no story at first, and says so", async () => {
+  const { autosave, isNew, story } = await openStory();
+  expect(isNew).toBe(true);
+  expect(autosave.isUntouched()).toBe(true);
+  autosave.follow(renameStory(story, "Cinder"));
+  expect(autosave.isUntouched()).toBe(false);
+  await pass();
+  expect((await openStory()).isNew).toBe(false);
+});
+
+test("a blank story that is asked for is kept once something changes", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  const blank = newStory();
+  autosave.begin(blank, { isBlank: true });
+  autosave.follow(blank);
+  autosave.hurry();
+  await pass();
+  expect(await titles()).toEqual(["Cinder"]);
+  expect(autosave.isUntouched()).toBe(true);
+  autosave.follow(renameStory(blank, "Snow"));
+  await pass();
+  expect([...(await titles())].sort()).toEqual(["Cinder", "Snow"]);
+});
+
+test("a copy that is opened again goes on being the copy of its story", async () => {
+  const { story, autosave } = await openStory();
+  const cinder = renameStory(story, "Cinder");
+  autosave.follow(cinder);
+  autosave.inFile(cinder, "Cinder.story.ts");
+  await pass();
+  autosave.begin(renameStory(newStory(), "Snow"));
+  await pass();
+  const [copy, ...rest] = await autosave.otherCopies();
+  expect(copy.title).toBe("Cinder");
+  expect(rest).toEqual([]);
+  const read = readStory(copy.file);
+  if (!read.ok) throw new Error(read.message);
+  autosave.begin(read.story, { copy });
+  expect(autosave.getState()).toMatchObject({
+    inFile: "Cinder.story.ts",
+    savedAt: copy.savedAt,
+  });
+  expect((await openStory()).story.title).toBe("Cinder");
+  expect((await autosave.otherCopies()).map(({ title }) => title)).toEqual(["Snow"]);
+  autosave.follow(renameStory(read.story, "Ash"));
+  await pass();
+  expect([...(await titles())].sort()).toEqual(["Ash", "Snow"]);
+});
+
+test("a browser that refuses has no other copies", async () => {
+  const { autosave } = await openStory();
+  vi.stubGlobal("indexedDB", undefined);
+  expect(await autosave.otherCopies()).toEqual([]);
 });

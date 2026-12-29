@@ -1,12 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./App.module.css";
 import { AutosaveMenu, AutosaveNews, CopyProblems } from "./frame/AutosaveMenu.tsx";
 import { PANEL_ID, tabId } from "./frame/tabIds.ts";
+import { FileMessages } from "./frame/FileMessages.tsx";
 import { FileButtons, FileState } from "./frame/Files.tsx";
+import { NewStory } from "./frame/NewStory.tsx";
+import { useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
-import { renameStory } from "./model/story.ts";
+import { newStory, renameStory, type Story } from "./model/story.ts";
 import { NEW_CHOICE } from "./model/tagChoice.ts";
 import { sceneTitle } from "./model/titles.ts";
 import type { OpenedStory } from "./state/autosave.ts";
@@ -24,10 +27,15 @@ interface AppProps {
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
-  const { story, change, replace, ...history } = useStory(opened.story);
+  const { story, change, replace, start, ...history } = useStory(opened.story);
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, story);
   const [openId, setOpenId] = useState(() => openingView(views)?.id);
+  // The screen for a new story shows by itself when there is none, and at any time when asked for.
+  const [beginning, setBeginning] = useState<"first" | "asked" | null>(
+    opened.isNew ? "first" : null,
+  );
+  const files = useFiles({ story, autosave, inFile: saving.inFile, onOpen: show });
   const [current, setCurrent] = useState<string | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const open = views.find(({ id }) => id === openId);
@@ -39,6 +47,31 @@ export function App({ views, opened }: AppProps) {
   const [focusCount, setFocusCount] = useState(0);
   const editButton = useRef<HTMLButtonElement>(null);
   const openedFrom = useRef<Element | null>(null);
+
+  // The screen came by itself, so there is no button that the focus could go back to.
+  const cameByItself = useRef(opened.isNew);
+  useEffect(() => {
+    if (beginning !== null || !cameByItself.current) return;
+    cameByItself.current = false;
+    if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
+  }, [beginning, openId]);
+
+  function show(other: Story) {
+    replace(other);
+    setBeginning(null);
+  }
+
+  function create(name: string) {
+    const isBlank = name === "";
+    setBeginning(null);
+    // It is there already.
+    if (beginning === "first" && isBlank) return;
+    const story = newStory(name);
+    autosave.begin(story, { isBlank });
+    if (beginning === "first") start(story);
+    else replace(story);
+    setOpenId(openingView(views)?.id);
+  }
 
   function openEditor() {
     openedFrom.current = document.activeElement;
@@ -65,7 +98,11 @@ export function App({ views, opened }: AppProps) {
         <h1>Plotty</h1>
         {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={setOpenId} />}
         <UndoButtons {...history} />
-        <FileButtons story={story} autosave={autosave} inFile={saving.inFile} onLoad={replace} />
+        <FileButtons
+          onLoad={(file) => void files.load(file)}
+          onSave={files.askToSave}
+          onNew={() => setBeginning("asked")}
+        />
       </header>
       <section aria-label="Story" className={styles.story}>
         <input
@@ -127,6 +164,19 @@ export function App({ views, opened }: AppProps) {
           />
         </ViewGuard>
       )}
+      {beginning && (
+        <NewStory
+          autosave={autosave}
+          isFirst={beginning === "first"}
+          isUnsaved={saving.inFile === null && !autosave.isUntouched()}
+          onCreate={create}
+          onOpenCopy={files.openCopy}
+          onLoad={(file) => void files.load(file)}
+          onSave={files.save}
+          onClose={() => setBeginning(null)}
+        />
+      )}
+      <FileMessages message={files.message} onClose={files.closeMessage} onSave={files.save} />
       <footer>
         <VersionLabel {...__BUILD__} />
       </footer>

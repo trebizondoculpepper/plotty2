@@ -19,6 +19,8 @@ export function useStory(opened: Story) {
     story,
     change,
     replace: useCallback((other: Story) => step((history) => replaceStory(history, other)), []),
+    /** Begins with another story, before which there was none. */
+    start: useCallback((other: Story) => step(() => newHistory(other)), []),
     canUndo: past.length > 0,
     canRedo: future.length > 0,
     undo: useCallback(() => step(undo), []),

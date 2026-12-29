@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
@@ -21,7 +22,7 @@ async function load(page: Page, name: string, text: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
 });
 
 test("a saved story opens again, and saving it once more gives the same file", async ({ page }) => {
