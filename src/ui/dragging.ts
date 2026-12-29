@@ -13,9 +13,16 @@ const { Delay, Distance } = PointerActivationConstraints;
 /** Less than this, in pixels, is a click. */
 const CLICK = 6;
 
-/** Drags by a grip, which does nothing else. */
+/** Marks what a finger can drag by, since elsewhere it scrolls and opens the menu. */
+export const GRIP = { "data-grip": true };
+
+/** Drags by a grip, or with a mouse by the whole thing if that has no grip of its own. */
 export const BY_GRIP = [
-  PointerSensor.configure({ activationConstraints: () => [new Distance({ value: CLICK })] }),
+  PointerSensor.configure({
+    activationConstraints: () => [new Distance({ value: CLICK })],
+    preventActivation: ({ pointerType, target }) =>
+      pointerType === "touch" && !(target instanceof Element && target.closest("[data-grip]")),
+  }),
 ];
 
 /** Drags the thing itself. A finger holds it for a moment first, since otherwise it scrolls. */

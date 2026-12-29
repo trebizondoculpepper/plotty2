@@ -1,3 +1,5 @@
+// A line of the list holds more than the words of an option.
+/* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import {
   useId,
   useLayoutEffect,
@@ -16,26 +18,31 @@ import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { useDropEnd } from "../../ui/useMovableScene.ts";
+import { useSelection } from "../../ui/useSelection.ts";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
 import type { ViewProps } from "../../view.ts";
 import { AddHere } from "./AddHere.tsx";
-import styles from "./Cards.module.css";
+import styles from "./Detail.module.css";
 import { DetailedCard } from "./DetailedCard.tsx";
+import { SceneRow } from "./SceneRow.tsx";
 
 /** From this width there are two columns, until there is less than the second. */
 const WIDE = 735;
 const STILL_WIDE = 685;
 
-interface CardsProps extends ViewProps {
+interface DetailProps extends ViewProps {
+  /** Shows a line for each scene, and else a card. */
+  readonly isList: boolean;
   /** The chapters that are folded, by their ids. */
   readonly folded: readonly string[];
   readonly onFold: (id: string, isFolded: boolean) => void;
 }
 
-/** The scenes in full, under the headings of their chapters. */
-export function Cards(props: CardsProps) {
-  const { story, change, undo, chosenChapters, current, onCurrent, onOpen, folded, onFold } = props;
+/** The scenes under the headings of their chapters, in full or as a list. */
+export function Detail(props: DetailProps) {
+  const { story, change, undo, isList, chosenChapters, current, onCurrent, onOpen } = props;
+  const { folded, onFold } = props;
   const [area, setArea] = useState<HTMLDivElement | null>(null);
   const { width } = useSizeOf(area);
   const [wasWide, setWasWide] = useState(false);
@@ -49,6 +56,17 @@ export function Cards(props: CardsProps) {
   const colors = quarters(story);
   const scenes = storyOrder(story);
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
+
+  const isListed = ({ chapter }: Scene) =>
+    chapter === null || (!onlyUnplaced && isChapterShown(chosenChapters, chapter));
+  const isShown = (scene: Scene) =>
+    isListed(scene) && !(scene.chapter !== null && folded.includes(scene.chapter));
+  const selecting = useSelection({
+    order: scenes.filter(isShown).map(({ id }) => id),
+    current,
+    onCurrent,
+    onOpen,
+  });
 
   // Once, and only when everything has its size.
   const [start] = useState(current);
@@ -74,12 +92,29 @@ export function Cards(props: CardsProps) {
 
   function add(spot: SceneSpot) {
     const edit = attempt(story, change, (now) => addSceneAt(now, spot));
-    if (edit.ok) setAdded({ id: edit.thing.id });
+    if (!edit.ok) return;
+    // A line has no field for the title, and Edit scene does.
+    if (isList) selecting.open(edit.thing.id);
+    setAdded({ id: edit.thing.id });
   }
 
   const cardsOf = (chapter: string | null) => {
     const own = scenes.filter((scene) => scene.chapter === chapter);
-    return own.map((scene: Scene, i) => (
+    if (isList) {
+      return own.map((scene) => (
+        <SceneRow
+          key={scene.id}
+          story={story}
+          scene={scene}
+          selecting={selecting}
+          quarter={colors.get(scene.id)}
+          isCurrent={scene.id === current}
+          isFaded={props.filter.faded.has(scene.id)}
+          isStart={scene.id === start}
+        />
+      ));
+    }
+    return own.map((scene, i) => (
       <DetailedCard
         key={scene.id}
         story={story}
@@ -106,8 +141,11 @@ export function Cards(props: CardsProps) {
       story={story}
       change={change}
       undo={undo}
-      selecting={{ selected: [], select: onCurrent, open: onOpen, areaProps: {} }}
-      hasMenu={false}
+      // All of it is on the cards themselves.
+      selecting={
+        isList ? selecting : { selected: [], select: onCurrent, open: onOpen, areaProps: {} }
+      }
+      hasMenu={isList}
       className={styles.view}
     >
       <div className={styles.tools}>
@@ -124,7 +162,8 @@ export function Cards(props: CardsProps) {
           </button>
         )}
       </div>
-      <SceneMoves story={story} selected={[]}>
+      {isList && !scenes.some(isListed) && <p>No scenes to show.</p>}
+      <SceneMoves story={story} selected={isList ? selecting.selected : []}>
         <div ref={setArea} data-wide={isWide} className={styles.area} style={offset}>
           {!onlyUnplaced && (
             <div className={styles.chapters}>
@@ -148,6 +187,7 @@ export function Cards(props: CardsProps) {
                     empty="No placed scenes yet. Drop a scene here."
                     cards={own}
                     isFolded={isFolded}
+                    isList={isList}
                     onAdd={add}
                   />
                 );
@@ -160,6 +200,7 @@ export function Cards(props: CardsProps) {
               heading={`Unplaced (${unplaced.length})`}
               empty="No unplaced scenes."
               cards={unplaced}
+              isList={isList}
               onAdd={add}
             />
           </div>
@@ -176,11 +217,13 @@ interface GroupProps {
   /** What it says without any. */
   readonly empty: string;
   readonly isFolded?: boolean;
+  readonly isList: boolean;
   readonly onAdd: (spot: SceneSpot) => void;
 }
 
 /** The scenes of a chapter, or the unplaced ones. */
-function Group({ chapter, heading, cards, empty, isFolded = false, onAdd }: GroupProps) {
+function Group(props: GroupProps) {
+  const { chapter, heading, cards, empty, isFolded = false, isList, onAdd } = props;
   const id = useId();
   const { className, ...drop } = useDropEnd(chapter);
   return (
@@ -193,7 +236,15 @@ function Group({ chapter, heading, cards, empty, isFolded = false, onAdd }: Grou
       <h2 id={id}>{heading}</h2>
       {!isFolded && (
         <div className={styles.cards}>
-          {cards.length === 0 ? <p>{empty}</p> : cards}
+          {cards.length === 0 ? (
+            <p>{empty}</p>
+          ) : isList ? (
+            <div role="listbox" aria-labelledby={id} aria-multiselectable="true">
+              {cards}
+            </div>
+          ) : (
+            cards
+          )}
           <AddHere name="Add a scene at the end" onAdd={() => onAdd({ endOf: chapter })} />
         </div>
       )}

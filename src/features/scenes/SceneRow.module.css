@@ -1,0 +1,40 @@
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-inline-end: 8px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: default;
+}
+
+.row[aria-current="true"] .title {
+  font-weight: 700;
+}
+
+.row:hover {
+  background: var(--unplaced);
+}
+
+.mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.where {
+  flex: 0 1 auto;
+  max-width: 40%;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

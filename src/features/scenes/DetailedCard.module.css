@@ -11,21 +11,6 @@
   border-color: var(--text);
 }
 
-/* It shows where the scene is, and then goes. */
-.card[data-start="true"] {
-  animation: ring 1.5s step-end;
-}
-
-@keyframes ring {
-  from {
-    box-shadow: 0 0 0 4px var(--focus);
-  }
-
-  to {
-    box-shadow: none;
-  }
-}
-
 .head {
   display: flex;
   gap: 4px;

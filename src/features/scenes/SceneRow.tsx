@@ -1,0 +1,48 @@
+// A line holds more than the words of an option.
+/* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import type { Scene, Story } from "../../model/story.ts";
+import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { SceneGrip } from "../../ui/SceneGrip.tsx";
+import { useMovableScene } from "../../ui/useMovableScene.ts";
+import type { Selecting } from "../../ui/useSelection.ts";
+import look from "./SceneCard.module.css";
+import styles from "./SceneRow.module.css";
+
+interface SceneRowProps {
+  readonly story: Story;
+  readonly scene: Scene;
+  readonly selecting: Selecting;
+  readonly quarter: number | undefined;
+  readonly isCurrent: boolean;
+  readonly isFaded: boolean;
+  /** Whether the author came here to see this scene. */
+  readonly isStart: boolean;
+}
+
+/** A scene as one line of the list. */
+export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowProps) {
+  const { id } = scene;
+  const { moveProps } = useMovableScene(id);
+  const { className, ...move } = moveProps;
+  const chapter = story.chapters.find((each) => each.id === scene.chapter);
+  return (
+    <div
+      {...selecting.sceneProps(id)}
+      {...move}
+      role="option"
+      aria-selected={selecting.selected.includes(id)}
+      aria-current={is.isCurrent}
+      data-dimmed={is.isFaded}
+      data-start={is.isStart}
+      className={`${styles.row} ${className}`}
+    >
+      <SceneGrip />
+      <span data-quarter={quarter} className={`${look.card} ${styles.mark}`} />
+      <span className={styles.title}>{sceneTitle(scene)}</span>
+      {/* The heading of its list says it to a screen reader. */}
+      <span aria-hidden="true" className={styles.where}>
+        {chapter ? chapterTitle(chapter) : "Unplaced"}
+      </span>
+    </div>
+  );
+}

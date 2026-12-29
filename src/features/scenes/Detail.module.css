@@ -83,6 +83,21 @@
   opacity: 1;
 }
 
-.cards article {
+.cards [data-scene] {
   scroll-margin: calc(var(--top) + 72px) 0 24px;
+}
+
+/* It shows where the scene is, and then goes. */
+.cards [data-start="true"] {
+  animation: ring 1.5s step-end;
+}
+
+@keyframes ring {
+  from {
+    box-shadow: 0 0 0 4px var(--focus);
+  }
+
+  to {
+    box-shadow: none;
+  }
 }

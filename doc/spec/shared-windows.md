@@ -71,7 +71,7 @@ They show on the wheel, in Overview, on cards, in List, in the contents of Text 
 
 ## Tag filter
 
-A row above Overview and Cards in Scenes: "Tags", a chip for each tag with the number of scenes that have it, "Add tag…", a menu of types, "Library…" and "Scan for tags…".
+A row above all of Scenes: "Tags", a chip for each tag with the number of scenes that have it, "Add tag…", a menu of types, "Library…" and "Scan for tags…".
 
 - **Clicking a chip** filters by that tag: scenes without it fade to 30%. Clicking it again ends that. One tag at a time. A line says "Filtering: scenes tagged Mara — 4 of 20 shown, others dimmed" with "Clear filter". Faded scenes can still be used, and are clear while the pointer or the keyboard is on them. The numbers count the scenes of the chosen chapters and the unplaced ones, and a chip counts those of the whole story.
 - With a stamp chosen as well, a scene must have both.
