@@ -2,10 +2,10 @@ import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { sameName } from "../../model/names.ts";
 import type { Tag } from "../../model/story.ts";
 import { editTag } from "../../model/tags.ts";
-import { ideaWords } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
+import { IdeaList } from "../../ui/IdeaList.tsx";
 import { TagColor } from "../../ui/TagColor.tsx";
 import { TagNameField } from "../../ui/TagNameField.tsx";
 import type { ViewProps } from "../../view.ts";
@@ -13,13 +13,13 @@ import styles from "./TagLibrary.module.css";
 import { TagScenes } from "./TagScenes.tsx";
 import { count } from "../../ui/words.ts";
 
-interface TagDetailsProps extends Pick<ViewProps, "story" | "change"> {
+interface TagDetailsProps extends Pick<ViewProps, "story" | "change" | "onIdea"> {
   readonly tag: Tag;
   readonly onDelete: () => void;
 }
 
 /** Everything that one tag has. */
-export function TagDetails({ story, change, tag, onDelete }: TagDetailsProps) {
+export function TagDetails({ story, change, tag, onIdea, onDelete }: TagDetailsProps) {
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
   const keep = (details: Partial<Omit<Tag, "id">>) => {
@@ -106,12 +106,8 @@ export function TagDetails({ story, change, tag, onDelete }: TagDetailsProps) {
 
       {ideas.length > 0 && (
         <section aria-label="From idea" className={styles.types}>
-          <h4>From idea</h4>
-          <ul>
-            {ideas.map((idea) => (
-              <li key={idea.id}>{ideaWords(idea)}</li>
-            ))}
-          </ul>
+          <h4>From idea:</h4>
+          <IdeaList ideas={ideas} onIdea={onIdea} />
         </section>
       )}
 

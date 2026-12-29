@@ -54,11 +54,15 @@ interface BoardProps {
   readonly onPoint: (at: Spot) => void;
   /** Called when cards are let go, with the point on the page. */
   readonly onDrop: (cards: readonly Placed[], held: string, at: Spot) => void;
+  /** The keys for the menu of a card, with a point beside it. */
+  readonly onMenu: (id: string, x: number, y: number) => void;
   /** An arrow key on a card: one step across or down. */
   readonly onStep: (id: string, by: Spot, far: boolean) => void;
 }
 
 const NODE_TYPES = { idea: Card };
+/** How far into a card its menu opens for the keyboard. */
+const MENU = 16;
 const NO_EDGES: [] = [];
 const STEPS: Readonly<Partial<Record<string, Spot>>> = {
   ArrowLeft: { x: -1, y: 0 },
@@ -126,6 +130,7 @@ export function Board(props: BoardProps) {
     onHold,
     onPoint,
     onDrop,
+    onMenu,
     onStep,
   } = props;
   const flow = useReactFlow<CardNode>();
@@ -208,6 +213,12 @@ export function Board(props: BoardProps) {
     const { target, key, shiftKey, metaKey, ctrlKey, altKey } = event;
     const id = target instanceof HTMLElement ? target.dataset.id : undefined;
     if (id === undefined || metaKey || ctrlKey || altKey) return;
+    if (key === "ContextMenu" || (key === "F10" && shiftKey)) {
+      const card = event.target instanceof HTMLElement && event.target.getBoundingClientRect();
+      if (card) onMenu(id, card.left + MENU, card.top + MENU);
+      event.preventDefault();
+      return;
+    }
     const by = STEPS[key];
     if (by) onStep(id, by, shiftKey);
     else if (key === "Enter" || key === " ") onSelect(id, key === " " || shiftKey);

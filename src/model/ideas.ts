@@ -177,6 +177,23 @@ export function addIdeaToScene(story: Story, id: string, sceneId: string): Story
   return used(edit, idea, { kind: "scene", id: sceneId }, `Added to ${sceneTitle(scene)}`);
 }
 
+/** Does the same with several ideas, one after another, as a single change. */
+export function eachIdea<Thing>(
+  story: Story,
+  ids: readonly string[],
+  edit: (story: Story, id: string) => StoryEdit<Thing>,
+): StoryEdit<readonly Thing[]> {
+  let now = story;
+  const things: Thing[] = [];
+  for (const id of ids) {
+    const done = edit(now, id);
+    if (!done.ok) return done;
+    now = done.story;
+    things.push(done.thing);
+  }
+  return { ok: true, story: now, thing: things };
+}
+
 function rounded({ x, y }: Spot): Spot {
   // Adding 0 turns -0 into 0.
   return { x: Math.round(x) + 0, y: Math.round(y) + 0 };

@@ -12,7 +12,7 @@ export interface Item {
 export interface MenuItems {
   readonly actions: readonly Item[];
   /** Needs a second click. */
-  readonly remove: Item;
+  readonly remove?: Item;
 }
 
 interface SceneMenuProps {
@@ -27,12 +27,12 @@ interface SceneMenuProps {
   readonly focusAfter: () => HTMLElement | SVGElement | null;
 }
 
-/** The menu of one or more scenes, or of points in a graph, beside the pointer. */
+/** The menu of one or more scenes, of points in a graph, or of an idea, beside the pointer. */
 export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: SceneMenuProps) {
   // The library wants an element, although the menu stands beside a point.
   const page = useRef(document.body);
   const { asking, press } = useConfirm(() => {
-    items.remove.run();
+    items.remove?.run();
     onClose();
   });
 
@@ -71,15 +71,17 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
             {label}
           </MenuItem>
         ))}
-        <MenuItem
-          id="delete"
-          textValue={items.remove.label}
-          shouldCloseOnSelect={false}
-          onAction={press}
-          className={styles.item}
-        >
-          {asking ? "Click again to confirm" : items.remove.label}
-        </MenuItem>
+        {items.remove && (
+          <MenuItem
+            id="delete"
+            textValue={items.remove.label}
+            shouldCloseOnSelect={false}
+            onAction={press}
+            className={styles.item}
+          >
+            {asking ? "Click again to confirm" : items.remove.label}
+          </MenuItem>
+        )}
       </Menu>
     </Popover>
   );

@@ -8,7 +8,7 @@ import { TagList } from "./TagList.tsx";
 import { TagTypes } from "./TagTypes.tsx";
 
 /** Every tag of the story, and everything about the one that is chosen. */
-export function TagLibrary({ story, change, chosenChapters, wantedTag }: ViewProps) {
+export function TagLibrary({ story, change, chosenChapters, wantedTag, onIdea }: ViewProps) {
   const [chosenId, setChosenId] = useState(wantedTag);
   const focusOn = useRef<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -47,6 +47,7 @@ export function TagLibrary({ story, change, chosenChapters, wantedTag }: ViewPro
             story={story}
             change={change}
             tag={chosen}
+            onIdea={onIdea}
             onDelete={() => {
               const at = story.tags.indexOf(chosen);
               const next = story.tags[at + 1] ?? story.tags[at - 1];

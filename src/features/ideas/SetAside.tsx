@@ -1,6 +1,7 @@
-import type { Ref } from "react";
+import type { ReactNode } from "react";
 import type { Idea } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
+import type { dropProps } from "./dropPlaces.ts";
 import styles from "./Ideas.module.css";
 
 interface SetAsideProps {
@@ -8,15 +9,16 @@ interface SetAsideProps {
   readonly hint: string;
   readonly ideas: readonly Idea[];
   readonly onBack: (id: string) => void;
-  /** Whether a card is held over it. */
-  readonly isTarget?: boolean;
-  readonly ref?: Ref<HTMLElement>;
+  /** What makes it a place to drop cards on. */
+  readonly drop?: ReturnType<typeof dropProps>;
+  /** What else belongs to an idea. */
+  readonly more?: (idea: Idea) => ReactNode;
 }
 
 /** Ideas that aren't on the board. */
-export function SetAside({ name, hint, ideas, onBack, isTarget = false, ref }: SetAsideProps) {
+export function SetAside({ name, hint, ideas, onBack, drop, more }: SetAsideProps) {
   return (
-    <section ref={ref} aria-label={name} className={styles.aside} data-target={isTarget}>
+    <section aria-label={name} className={styles.aside} {...drop}>
       <h2>{name}</h2>
       <p>{hint}</p>
       <ul>
@@ -31,6 +33,7 @@ export function SetAside({ name, hint, ideas, onBack, isTarget = false, ref }: S
               <span>{ideaWords(idea)}</span>
               {idea.where === "used" && idea.outcome !== "" && <small>{idea.outcome}</small>}
             </button>
+            {more?.(idea)}
           </li>
         ))}
       </ul>

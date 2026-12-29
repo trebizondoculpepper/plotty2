@@ -14,18 +14,30 @@ import {
 } from "../../model/ideaBoard.ts";
 import {
   addIdea,
+  addIdeaToScene,
   deleteIdea,
+  eachIdea,
   editIdea,
   mergeIdeas,
   moveIdeas,
   orderIdea,
+  promoteToScene,
+  promoteToTag,
   putIdeas,
 } from "../../model/ideas.ts";
 import type { Idea, IdeaType } from "../../model/story.ts";
 import { ideaWords, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
+import { SceneMenu, type MenuItems } from "../../ui/SceneMenu.tsx";
+import { useAfterClosing } from "../../ui/useAfterClosing.ts";
+import { useMenuPress } from "../../ui/useMenuPress.ts";
 import type { ViewProps } from "../../view.ts";
+import { AddToScene } from "./AddToScene.tsx";
+import { BecameLinks } from "./BecameLinks.tsx";
 import { Board, BoardMap, type Placed } from "./Board.tsx";
+import { dropProps, placeUnder } from "./dropPlaces.ts";
+import { SceneColumn } from "./SceneColumn.tsx";
+import { useDropPlace } from "./useDropPlace.ts";
 import { Burst } from "./Burst.tsx";
 import { IdeaDetails } from "./IdeaDetails.tsx";
 import styles from "./Ideas.module.css";
@@ -39,6 +51,9 @@ const COLUMNS = [2, 3, 4, 5, 6, 7, 8];
 /** How far a new card stays from the edge of what can be seen. */
 const EDGE = 20;
 
+/** The cards on the board, as the library marks them. */
+const CARDS = ".react-flow__node";
+
 /** A board to put ideas on as they come. */
 export function Ideas(props: ViewProps) {
   return (
@@ -48,7 +63,7 @@ export function Ideas(props: ViewProps) {
   );
 }
 
-function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
+function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProps) {
   const [text, setText] = useState("");
   const [type, setType] = useState<IdeaType>("event");
   const [isGrid, setIsGrid] = useState(false);
@@ -63,10 +78,13 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
     readonly id: string;
     readonly cards: readonly Placed[];
   } | null>(null);
-  const [overParked, setOverParked] = useState(false);
+  const { over, list, hold, look, release } = useDropPlace();
+  const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [adding, setAdding] = useState<string | null>(null);
+  const afterMenu = useAfterClosing(menu !== null);
+  const afterAdding = useAfterClosing(adding !== null);
   const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLInputElement>(null);
-  const parked = useRef<HTMLElement>(null);
   const [area, setArea] = useState<HTMLElement | null>(null);
   const view = useSizeOf(area);
   const flow = useReactFlow();
@@ -116,11 +134,6 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
     else setKept(chosen.includes(id) ? chosen.filter((each) => each !== id) : [...chosen, id]);
   }
 
-  function isOverParked({ x, y }: Spot): boolean {
-    const place = parked.current?.getBoundingClientRect();
-    return !!place && x >= place.left && x <= place.right && y >= place.top && y <= place.bottom;
-  }
-
   function add() {
     const { x, y, zoom } = flow.getViewport();
     const seen = {
@@ -136,9 +149,15 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
 
   function drop(cards: readonly Placed[], id: string, at: Spot) {
     setHeld(null);
-    setOverParked(false);
-    if (isOverParked(at)) {
-      park(isGrid ? [id] : cards.map((card) => card.id));
+    release();
+    const place = placeUnder(at.x, at.y);
+    const ids = chosen.filter((each) => cards.some((card) => card.id === each));
+    if (place?.kind === "parked") {
+      park(ids);
+    } else if (place?.kind === "new") {
+      makeScenes(ids);
+    } else if (place) {
+      addTo(place.id, ids);
     } else if (isGrid) {
       if (from >= 0) attempt(story, change, (now) => orderIdea(now, id, all[to].id));
     } else {
@@ -168,6 +187,68 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
   function park(ids: readonly string[]) {
     attempt(story, change, (now) => putIdeas(now, ids, "parked"));
   }
+
+  function makeScenes(ids: readonly string[]) {
+    const edit = attempt(story, change, (now) => eachIdea(now, ids, promoteToScene));
+    if (!edit.ok) return;
+    const [scene] = edit.thing;
+    setNews(
+      ids.length === 1
+        ? `New unplaced scene made: ${sceneTitle(scene)}`
+        : `${ids.length} new unplaced scenes made.`,
+    );
+  }
+
+  function makeTag(id: string) {
+    const edit = attempt(story, change, (now) => promoteToTag(now, id));
+    if (!edit.ok) return;
+    const isNew = edit.story.tags.length > story.tags.length;
+    setNews(`${isNew ? "New tag made" : "Linked to the tag"}: ${edit.thing.name}`);
+  }
+
+  function addTo(sceneId: string, ids: readonly string[]) {
+    const edit = attempt(story, change, (now) =>
+      eachIdea(now, ids, (each, id) => addIdeaToScene(each, id, sceneId)),
+    );
+    if (!edit.ok) return;
+    const title = sceneTitle(edit.thing[0]);
+    setNews(ids.length === 1 ? `Added to ${title}` : `${ids.length} ideas added to ${title}`);
+  }
+
+  function openMenu(id: string, x: number, y: number) {
+    setKept([id]);
+    setMenu({ id, x, y });
+  }
+  const pressing = useMenuPress(cardAt, openMenu);
+
+  /** The card of an idea, or the box when it is no longer on the board. */
+  const cardOrBox = (id: string) =>
+    root.current?.querySelector<HTMLElement>(`${CARDS}[data-id="${CSS.escape(id)}"]`) ??
+    box.current;
+
+  function itemsFor(id: string): MenuItems {
+    return {
+      actions: [
+        { label: "Promote to scene", run: () => makeScenes([id]) },
+        { label: "Promote to tag", run: () => makeTag(id) },
+        story.scenes.length > 0 && {
+          label: "Add to scene…",
+          run: () => afterMenu(() => setAdding(id)),
+        },
+        { label: "Park", run: () => park([id]) },
+      ].filter((item) => item !== false),
+    };
+  }
+
+  function closeAdding(focusAfter: () => HTMLElement | null) {
+    afterAdding(() => focusAfter()?.focus());
+    setAdding(null);
+  }
+
+  const ideaToAdd = story.ideas.find(({ id }) => id === adding);
+  const became = (idea: Idea) => (
+    <BecameLinks story={story} idea={idea} onOpen={onOpen} onLibrary={onLibrary} />
+  );
 
   function merge() {
     const edit = attempt(story, change, (now) => mergeIdeas(now, chosen));
@@ -287,7 +368,7 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
       )}
       <output className={styles.news}>{news}</output>
       <div className={styles.middle}>
-        <section ref={setArea} aria-label="Board" className={styles.board}>
+        <section ref={setArea} aria-label="Board" className={styles.board} {...pressing}>
           {view.width > 0 && (
             <Board
               ideas={onBoard}
@@ -301,7 +382,8 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
               onSelect={select}
               onClear={clear}
               onHold={(cards, id) => setHeld({ id, cards })}
-              onPoint={(at) => setOverParked(isOverParked(at))}
+              onPoint={hold}
+              onMenu={openMenu}
               onDrop={drop}
               onStep={step}
             />
@@ -314,6 +396,7 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
             selected={selected}
             source={selected.length === 1 ? sourceOf(selected[0]) : null}
             onSource={() => openSource(selected[0])}
+            became={selected.length === 1 && became(selected[0])}
             onEdit={(id, words) => attempt(story, change, (now) => editIdea(now, id, words))}
             onPark={() => {
               park(chosen);
@@ -326,13 +409,13 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
             }}
           />
         </div>
+        <SceneColumn story={story} over={over} listRef={list} onScroll={look} />
       </div>
       <SetAside
-        ref={parked}
         name="Parked"
         hint="Drag cards here to set them aside; tap one to bring it back."
         ideas={story.ideas.filter(({ where }) => where === "parked")}
-        isTarget={overParked}
+        drop={dropProps({ kind: "parked" }, over)}
         onBack={(id) => attempt(story, change, (now) => putIdeas(now, [id], "board"))}
       />
       {story.ideas.some(({ where }) => where === "used") && (
@@ -340,9 +423,37 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
           name="Used"
           hint="Tap to bring an idea back to the board."
           ideas={story.ideas.filter(({ where }) => where === "used")}
+          more={became}
           onBack={(id) => attempt(story, change, (now) => putIdeas(now, [id], "board"))}
+        />
+      )}
+      {menu && (
+        <SceneMenu
+          of="Idea"
+          x={menu.x}
+          y={menu.y}
+          items={itemsFor(menu.id)}
+          onClose={() => setMenu(null)}
+          focusAfter={() => cardOrBox(menu.id)}
+        />
+      )}
+      {ideaToAdd && (
+        <AddToScene
+          story={story}
+          idea={ideaToAdd}
+          onAdd={(scene) => {
+            addTo(scene, [ideaToAdd.id]);
+            closeAdding(() => box.current);
+          }}
+          onClose={() => closeAdding(() => cardOrBox(ideaToAdd.id))}
         />
       )}
     </div>
   );
+}
+
+/** The card under the pointer. */
+function cardAt(target: EventTarget): string | null {
+  if (!(target instanceof Element)) return null;
+  return target.closest<HTMLElement>(CARDS)?.dataset.id ?? null;
 }

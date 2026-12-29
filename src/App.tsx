@@ -114,6 +114,7 @@ export function App({ views, opened }: AppProps) {
   }
 
   function showIdea(id: string) {
+    setIsLibraryOpen(false);
     openView(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
     setWantedIdea({ id });
   }
@@ -172,6 +173,7 @@ export function App({ views, opened }: AppProps) {
     current,
     onCurrent: setScene,
     wantedIdea,
+    onIdea: showIdea,
     tagChoice,
     onTagChoice: setTagChoice,
     filter,
