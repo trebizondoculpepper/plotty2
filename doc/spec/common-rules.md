@@ -60,7 +60,19 @@ No message may say that something can't be undone when Undo brings it back.
 
 ## Filters
 
-A filter fades scenes and never hides them. Only the chapter bar and [following a tag](tags.md#following-a-tag-through-the-story) hide. Faded scenes are at 30%, or 15% on the wheel, and can still be used. Filters and chosen chapters never change the story, and aren't saved in it.
+A filter fades scenes and never hides them. Only the chapter bar and [following a tag](tags.md#following-a-tag-through-the-story) hide. Faded scenes can still be [read and used](#how-things-fade). Filters and chosen chapters never change the story, and aren't saved in it.
+
+### How things fade
+
+What a filter leaves out fades. So do the other tags while one is picked out. It looks the same everywhere:
+
+- **It loses its colour.** Its background is that of a card without a colour, its border is a faint line, and its words are in the quiet text colour. That includes its stamps, and the words and highlights that the author coloured. A tag's line turns grey and pale, and its dots or points turn grey. In Web, the dots are hollow as well.
+- **Its words can always be read.** They have a contrast of at least 4.5:1 in every skin, without pointing at them. So words are never made transparent.
+- In [Text](text.md), where a précis is pale already, a line stands beside a faded scene.
+- It has its colours again while the pointer or the keyboard is on it. Its buttons, fields and focus outline stay as clear as they were.
+- Colour isn't the only sign: a line on the page says what is filtered, with the numbers, and a screen reader hears "Left out by the filter" for each scene.
+
+The story keeps every colour, since this is only how it is drawn.
 
 ### By colour
 

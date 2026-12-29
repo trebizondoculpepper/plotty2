@@ -36,9 +36,8 @@
   border-top: 1px solid var(--line);
 }
 
-/* Still there to look at, and clear again as soon as one does. */
-.lane[data-faded="true"]:not(:hover, :focus-within) {
-  opacity: 0.35;
+.lane[data-faded="true"]:not(:hover, :focus-within) li + li::before {
+  border-color: var(--line);
 }
 
 .lane h3 {
@@ -88,6 +87,18 @@
   padding: 6px 10px;
   text-align: start;
   overflow-wrap: anywhere;
+}
+
+.lane li button {
+  background: var(--tag);
+  color: var(--tag-text);
+}
+
+.lane[data-faded="true"]:not(:hover, :focus-within) li button,
+.lane li button[data-dimmed="true"]:not(:hover, :focus-within) {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text-quiet);
 }
 
 .lane [data-unplaced="true"] {

@@ -68,10 +68,6 @@
   box-shadow: none;
 }
 
-.scene[data-dimmed="true"]:not(:hover, :focus-within) {
-  opacity: 0.15;
-}
-
 .scene[data-moving="true"] {
   opacity: 0.4;
 }
@@ -257,7 +253,6 @@
 /* Quieter, and still easy to read. */
 .panel li[data-faded="true"]:not(:hover, :focus-within) > :first-child {
   border-color: transparent;
-  color: var(--text-quiet);
 }
 
 .panel li[data-faded="true"]:not(:hover, :focus-within) .swatch {
@@ -300,8 +295,8 @@
   stroke-linecap: round;
 }
 
-.wheel [data-faded="true"] {
-  opacity: 0.12;
+.threads [data-faded="true"] {
+  opacity: 0.3;
 }
 
 .dot {

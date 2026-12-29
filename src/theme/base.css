@@ -57,11 +57,6 @@ button:disabled,
   outline-width: 4px;
 }
 
-/* Still there to look at and to use, and clear again as soon as one does. */
-[data-dimmed="true"]:not(:hover, :focus-within) {
-  opacity: 0.3;
-}
-
 /* A long press opens the menu of a scene, and doesn't mark its words. */
 @media (pointer: coarse) {
   [data-scene] {
@@ -142,4 +137,60 @@ button:disabled,
   --card: var(--paint);
   --card-line: var(--paint-line);
   --card-text: var(--paint-text);
+}
+
+/*
+ * What a filter leaves out, or what isn't picked out. It loses its colour, and its words stay easy
+ * to read, so never fade it with opacity, except for a line without words. It is still there to use,
+ * and has its colour again as soon as the pointer or the focus is on it.
+ */
+:is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within) {
+  --text: var(--text-quiet);
+  --precis: var(--surface);
+  --precis-text: var(--text-quiet);
+  --jotter: var(--surface);
+  --jotter-text: var(--text-quiet);
+  --chapter-tab: var(--surface);
+  --chapter-tab-text: var(--text-quiet);
+  --chapter-tab-chosen: var(--surface);
+  --chapter-tab-chosen-text: var(--text-quiet);
+  --stamp-question: var(--surface);
+  --stamp-question-text: var(--text-quiet);
+  --stamp-fix: var(--surface);
+  --stamp-fix-text: var(--text-quiet);
+  --stamp-keep: var(--surface);
+  --stamp-keep-text: var(--text-quiet);
+  --stamp-star: var(--surface);
+  --stamp-star-text: var(--text-quiet);
+  --stamp-rewrite: var(--surface);
+  --stamp-rewrite-text: var(--text-quiet);
+  --stamp-words: var(--surface);
+  --stamp-words-text: var(--text-quiet);
+
+  color: var(--text-quiet);
+}
+
+:is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within),
+:is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within)
+  :is([data-paint], [data-idea-type]) {
+  --paint: var(--surface);
+  --paint-line: var(--line);
+  --paint-text: var(--text-quiet);
+  --paint-dot: var(--surface);
+  --card: var(--surface);
+  --card-line: var(--line);
+  --card-text: var(--text-quiet);
+}
+
+:is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within) [data-tag-line] {
+  color: var(--text-quiet);
+}
+
+/* Words that the author coloured are written with a style of their own. */
+:is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within)
+  [data-formatted]
+  [style*="color:"] {
+  background: none !important;
+  color: inherit !important;
+  -webkit-text-fill-color: currentcolor;
 }

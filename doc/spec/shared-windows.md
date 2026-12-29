@@ -77,7 +77,7 @@ They show on the wheel, in Overview, on cards, in List and in the contents of Te
 - **Picking** a stamp says "Click a scene to place this stamp. Click it again to remove it." Then a click on a scene, in any view, or `Return` on it, adds or takes off the stamp and does nothing else: it doesn't select or open. A button on a scene still does its own work, and a scene can still be dragged. A line in the window says what was put on or taken off. Clicking the stamp again, `Escape` or closing the window puts it down. While a stamp is picked, the first `Escape` puts it down and the next one closes the window.
 - With none picked it says "Pick a stamp, then click scenes. With none picked, double-click a stamp to remove it."
 - **"Stamp text (for Aa)"** holds the words for the stamp Aa, which can also have none. Clicking a scene whose Aa has other words gives it the new ones. Without words in the field, the click takes the old one off.
-- **"Dim scenes without"** fades every scene without the chosen stamp to 30%, in every view that shows scenes. It starts on "No dimming". It goes on when the window is closed, and then every view says "Stamps: scenes with the stamp “Star” (4 of 20); others dimmed", with "Clear filter".
+- **"Dim scenes without"** [fades](common-rules.md#how-things-fade) every scene without the chosen stamp, in every view that shows scenes. It starts on "No dimming". It goes on when the window is closed, and then every view says "Stamps: scenes with the stamp “Star” (4 of 20); others dimmed", with "Clear filter".
 - The bottom shows how many are "PLACED", and "CLEAR STAMPS". That asks "Remove all 12 stamps?" with "Yes, remove all" and "Cancel", and goes away after 6 seconds. Undo brings them back.
 
 ### On a card
@@ -88,7 +88,7 @@ They show on the wheel, in Overview, on cards, in List and in the contents of Te
 
 A row above all of Scenes: "Tags", a chip for each tag with the number of scenes that have it, "Add tag…", a menu of types, "Library…" and "Scan for tags…".
 
-- **Clicking a chip** filters by that tag: scenes without it fade to 30%. Clicking it again ends that. One tag at a time. A line says "Filtering: scenes tagged Mara — 4 of 20 shown, others dimmed" with "Clear filter". Faded scenes can still be used, and are clear while the pointer or the keyboard is on them. The numbers count the scenes of the chosen chapters and the unplaced ones, and a chip counts those of the whole story.
+- **Clicking a chip** filters by that tag: scenes without it [fade](common-rules.md#how-things-fade). Clicking it again ends that. One tag at a time. A line says "Filtering: scenes tagged Mara — 4 of 20 shown, others dimmed" with "Clear filter". Faded scenes can still be used, and are clear while the pointer or the keyboard is on them. The numbers count the scenes of the chosen chapters and the unplaced ones, and a chip counts those of the whole story.
 - With a stamp or a [colour](common-rules.md#by-colour) chosen as well, a scene must have all of them: "Filtering: scenes tagged Mara and coloured Red — 1 of 20 shown, others dimmed".
 - The filter works in every view. Views without the row say "Tag filter: scenes tagged Mara (4 of 20); others dimmed", with "Clear filter". That ends the tag, the stamp and the colour together, and gives the focus to the tab of the view.
 - **"Add tag…":** `Return` makes a tag with that name, with the type that is chosen in the menu, or Unknown when it shows all. If the name exists, nothing changes, and a line says so for 3 seconds.

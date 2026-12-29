@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Color, Idea, Story, Tag } from "../src/model/story.ts";
 import { LABELS } from "../src/theme/palettes.ts";
 import { expectAccessible } from "./accessible.ts";
+import { isFaded } from "./fading.ts";
 import { example, openScenes } from "./scenes.ts";
 
 const button = (within: Page | Locator, name: string | RegExp) =>
@@ -85,9 +86,11 @@ test("only the scenes that the author made red match, in every view", async ({ p
   await expect(
     said(page, "Filtering: scenes coloured Red — 1 of 5 shown, others dimmed"),
   ).toBeVisible();
-  await expect(row(page, "Ash")).toHaveCSS("opacity", "1");
+  expect(await isFaded(row(page, "Ash"))).toBe(false);
   for (const other of ["Snow", "Rose", "Fog", "Mist"]) {
-    await expect(row(page, other)).toHaveCSS("opacity", "0.3");
+    // The rows are looked at one by one.
+    // oxlint-disable-next-line no-await-in-loop
+    expect(await isFaded(row(page, other))).toBe(true);
   }
   await row(page, "Snow").click({ position: { x: 100, y: 4 } });
   await expect(row(page, "Snow")).toHaveAttribute("aria-selected", "true");
@@ -133,7 +136,7 @@ test("chapters fade in their bar, and their scenes don’t", async ({ page }) =>
   await expect(said(page, "1 of 3 chapters coloured Teal, others dimmed")).toBeVisible();
   await expect(bar.locator('[data-dimmed="true"]')).toHaveText([/Storm/, /Home/]);
   await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(0);
-  await expectAccessible(page, ["color-contrast"]);
+  await expectAccessible(page);
   await button(page, "Clear filters").click();
   await expect(bar.locator('[data-dimmed="true"]')).toHaveCount(0);
 });

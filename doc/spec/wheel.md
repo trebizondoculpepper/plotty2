@@ -205,7 +205,7 @@ Used during a [manuscript import](import.md#matching-on-the-wheel), to give sect
 ## Filters and chapters
 
 - Only scenes of the chosen chapters are on the wheel, each at its own place. Places of other scenes show as faint outlines without a title, so that they don't look empty.
-- Scenes that a filter leaves out fade to 15%.
+- Scenes that a filter leaves out [fade](common-rules.md#how-things-fade).
 
 ## Place and size
 

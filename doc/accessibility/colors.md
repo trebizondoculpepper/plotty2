@@ -48,7 +48,7 @@ The tests are in [e2e/colorFilter.spec.ts](../../e2e/colorFilter.spec.ts).
 
 ## Gaps
 
-| Gap | What is missing                                                                                                                                                       | Ticket     |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 1   | On the wheel, on cards and in lists, nothing says the colour of a thing in words. It is said only where it is chosen                                                  | #142, #144 |
-| 2   | A thing that a filter fades has a low contrast while neither the pointer nor the focus is on it, as with every filter. Its row or card says nothing about being faded | #142       |
+| Gap | What is missing                                                                                                      | Ticket     |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1   | On the wheel, on cards and in lists, nothing says the colour of a thing in words. It is said only where it is chosen | #142, #144 |
+| 2   | Mended with #142 and #224: a thing that a filter fades had a low contrast, and nothing said that it was left out     |            |

@@ -29,25 +29,25 @@ The test is [e2e/intensityByName.spec.ts](../../e2e/intensityByName.spec.ts), wh
 
 ## Results
 
-| Criterion                                          | Result     | Evidence                                                                                                |
-| -------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
-| 1.1.1 Non-text content                             | Pass       | The table has the numbers of the graph as text                                                          |
-| 1.3.1 Info and relationships                       | Pass       | A table with a header for each row and column. The test reads them                                      |
-| 1.4.1 Use of color                                 | Pass       | Every line and column has its name                                                                      |
-| 1.4.3 Contrast (minimum)                           | Fail       | Lines that fade while a tag is picked out: gap 1. The table never fades, and passes `expectAccessible`  |
-| 1.4.10 Reflow                                      | Pass       | The test at 320 pixels. The table and the graph scroll sideways by themselves, as both may              |
-| 1.4.13 Content on hover or focus                   | Pass       | `Escape` closes the pop-up of a point, which keeps the focus                                            |
-| 2.1.1 Keyboard                                     | Pass       | The tests use keys. Linking a tag from the graph needs a pointer, and the table does the same with keys |
-| 2.4.3 Focus order                                  | Pass       | The focus comes back after closing a scene, and stays in the cell after untagging                       |
-| 2.5.7 Dragging movements                           | Pass       | The table, and the keys on a point                                                                      |
-| 3.3.1 Error identification, 3.3.3 Error suggestion | Pass       | The alert names the range and the steps                                                                 |
-| 4.1.2 Name, role, value                            | Pass       | `expectAccessible`, and the names in the tests                                                          |
-| 4.1.3 Status messages                              | Pass       | Setting, linking and untagging are said by a status                                                     |
-| By voice, or with a screen reader                  | Unverified | No screen reader and no speech input was tried                                                          |
+| Criterion                                          | Result     | Evidence                                                                                                                                                                                                                     |
+| -------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text content                             | Pass       | The table has the numbers of the graph as text                                                                                                                                                                               |
+| 1.3.1 Info and relationships                       | Pass       | A table with a header for each row and column. The test reads them                                                                                                                                                           |
+| 1.4.1 Use of color                                 | Pass       | Every line and column has its name                                                                                                                                                                                           |
+| 1.4.3 Contrast (minimum)                           | Pass       | What fades keeps its words in the quiet colour, which a unit test holds at 4.5:1 in every skin. [e2e/fading.spec.ts](../../e2e/fading.spec.ts) checks each faded word, in Paper and Neon. The rest passes `expectAccessible` |
+| 1.4.10 Reflow                                      | Pass       | The test at 320 pixels. The table and the graph scroll sideways by themselves, as both may                                                                                                                                   |
+| 1.4.13 Content on hover or focus                   | Pass       | `Escape` closes the pop-up of a point, which keeps the focus                                                                                                                                                                 |
+| 2.1.1 Keyboard                                     | Pass       | The tests use keys. Linking a tag from the graph needs a pointer, and the table does the same with keys                                                                                                                      |
+| 2.4.3 Focus order                                  | Pass       | The focus comes back after closing a scene, and stays in the cell after untagging                                                                                                                                            |
+| 2.5.7 Dragging movements                           | Pass       | The table, and the keys on a point                                                                                                                                                                                           |
+| 3.3.1 Error identification, 3.3.3 Error suggestion | Pass       | The alert names the range and the steps                                                                                                                                                                                      |
+| 4.1.2 Name, role, value                            | Pass       | `expectAccessible`, and the names in the tests                                                                                                                                                                               |
+| 4.1.3 Status messages                              | Pass       | Setting, linking and untagging are said by a status                                                                                                                                                                          |
+| By voice, or with a screen reader                  | Unverified | No screen reader and no speech input was tried                                                                                                                                                                               |
 
 ## Gaps
 
-| Gap | What is missing                                               | Ticket |
-| --- | ------------------------------------------------------------- | ------ |
-| 1   | Faded lines, names and roles have too little contrast         | #224   |
-| 2   | Mended with #148: "Undo" and "Redo" didn't say what came back |        |
+| Gap | What is missing                                                        | Ticket |
+| --- | ---------------------------------------------------------------------- | ------ |
+| 1   | Mended with #224: Faded lines, names and roles had too little contrast |        |
+| 2   | Mended with #148: "Undo" and "Redo" didn't say what came back          |        |

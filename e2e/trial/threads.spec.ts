@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank } from "../open.ts";
+import { isFaded } from "../fading.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const open = (page: Page, name: string) => page.getByRole("tab", { name, exact: true }).click();
@@ -152,9 +153,9 @@ test("a tag that is picked out stands out, and searching narrows down what All t
   await pick("Pumpkin").click();
   await expect(tick(page, "Show Pumpkin")).toBeChecked();
   await expect(pick("Pumpkin")).toHaveAttribute("aria-pressed", "true");
-  await expect(lane(page, "Slippers").last()).toHaveCSS("opacity", "0.35");
+  expect(await isFaded(lane(page, "Slippers").last())).toBe(true);
   await lane(page, "Slippers").last().getByRole("button").first().focus();
-  await expect(lane(page, "Slippers").last()).toHaveCSS("opacity", "1");
+  expect(await isFaded(lane(page, "Slippers").last())).toBe(false);
   await pick("Pumpkin").click();
   await expect(pick("Pumpkin")).toHaveAttribute("aria-pressed", "false");
 

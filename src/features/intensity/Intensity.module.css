@@ -150,8 +150,8 @@ path.reach {
   cursor: pointer;
 }
 
-.sheet [data-faded="true"] {
-  opacity: 0.2;
+.sheet [data-faded="true"]:not(:hover) :is(.solid, .dotted, .leader) {
+  opacity: 0.3;
 }
 
 .point {

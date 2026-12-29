@@ -29,26 +29,26 @@ The test is [e2e/threadsByName.spec.ts](../../e2e/threadsByName.spec.ts), where 
 
 ## Results
 
-| Criterion                         | Result     | Evidence                                                                                                                             |
-| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 1.1.1 Non-text content            | Pass       | What the lines and dots of Web show by their places is in the description of each dot and each name. Swimlanes says the same as text |
-| 1.3.1 Info and relationships      | Pass       | A region and a list for each thread, in story order                                                                                  |
-| 1.4.1 Use of color                | Pass       | Every line has its name at the left, and every dot names its tags                                                                    |
-| 1.4.3 Contrast (minimum)          | Fail       | What fades while a tag is picked out is too pale to read: gap 1. The rest passes `expectAccessible`, in Paper and Neon               |
-| 1.4.10 Reflow                     | Pass       | The test at 320 pixels. Web scrolls sideways by itself, as a diagram may                                                             |
-| 1.4.13 Content on hover or focus  | Pass       | The pop-up of a dot shows on hovering and on focus, and `Escape` closes it without leaving the dot                                   |
-| 2.1.1 Keyboard                    | Pass       | The tests go through the rows with keys, except for choosing from the browser’s own lists                                            |
-| 2.4.3 Focus order                 | Pass       | The focus comes back after closing a scene or the window of a tag                                                                    |
-| 2.5.3 Label in name               | Pass       | The names begin with or contain what shows                                                                                           |
-| 2.5.7 Dragging movements          | Pass       | The window of a tag links scenes without dragging a dot                                                                              |
-| 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the tests                                                                                                      |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the tests                                                                                       |
-| 4.1.3 Status messages             | Pass       | Searching, showing, hiding, linking and untagging are said by a status                                                               |
-| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                       |
+| Criterion                         | Result     | Evidence                                                                                                                                                                                                                     |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text content            | Pass       | What the lines and dots of Web show by their places is in the description of each dot and each name. Swimlanes says the same as text                                                                                         |
+| 1.3.1 Info and relationships      | Pass       | A region and a list for each thread, in story order                                                                                                                                                                          |
+| 1.4.1 Use of color                | Pass       | Every line has its name at the left, and every dot names its tags                                                                                                                                                            |
+| 1.4.3 Contrast (minimum)          | Pass       | What fades keeps its words in the quiet colour, which a unit test holds at 4.5:1 in every skin. [e2e/fading.spec.ts](../../e2e/fading.spec.ts) checks each faded word, in Paper and Neon. The rest passes `expectAccessible` |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels. Web scrolls sideways by itself, as a diagram may                                                                                                                                                     |
+| 1.4.13 Content on hover or focus  | Pass       | The pop-up of a dot shows on hovering and on focus, and `Escape` closes it without leaving the dot                                                                                                                           |
+| 2.1.1 Keyboard                    | Pass       | The tests go through the rows with keys, except for choosing from the browser’s own lists                                                                                                                                    |
+| 2.4.3 Focus order                 | Pass       | The focus comes back after closing a scene or the window of a tag                                                                                                                                                            |
+| 2.5.3 Label in name               | Pass       | The names begin with or contain what shows                                                                                                                                                                                   |
+| 2.5.7 Dragging movements          | Pass       | The window of a tag links scenes without dragging a dot                                                                                                                                                                      |
+| 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the tests                                                                                                                                                                                              |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the tests                                                                                                                                                                               |
+| 4.1.3 Status messages             | Pass       | Searching, showing, hiding, linking and untagging are said by a status                                                                                                                                                       |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                                                                                               |
 
 ## Gaps
 
-| Gap | What is missing                                                            | Ticket |
-| --- | -------------------------------------------------------------------------- | ------ |
-| 1   | Faded words have too little contrast, here and in every view with a filter | #224   |
-| 2   | Mended with #148: "Undo" and "Redo" didn't say what came back              |        |
+| Gap | What is missing                                               | Ticket |
+| --- | ------------------------------------------------------------- | ------ |
+| 1   | Mended with #224: Faded words had too little contrast         |        |
+| 2   | Mended with #148: "Undo" and "Redo" didn't say what came back |        |

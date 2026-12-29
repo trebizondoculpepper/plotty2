@@ -123,7 +123,7 @@ function Lane({ thread, isFaded, places, faded, current, onOpen, onOpenTag }: La
         data-unplaced={scene.chapter === null}
         data-dimmed={faded.has(scene.id)}
         title={linkWords(places.get(scene.id), link, faded.has(scene.id))}
-        style={{ background: tag.color, color: textOn(tag.color) }}
+        style={{ "--tag": tag.color, "--tag-text": textOn(tag.color) }}
         onClick={() => onOpen(scene.id)}
       >
         <span>

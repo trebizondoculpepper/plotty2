@@ -51,9 +51,9 @@ The tests are in [e2e/textByName.spec.ts](../../e2e/textByName.spec.ts), [e2e/co
 
 ### Gaps
 
-| Gap | What is missing                                              | Ticket |
-| --- | ------------------------------------------------------------ | ------ |
-| 1   | The words of a scene that a filter fades have a low contrast | #224   |
+| Gap | What is missing                                                               | Ticket |
+| --- | ----------------------------------------------------------------------------- | ------ |
+| 1   | Mended with #224: The words of a scene that a filter fades had a low contrast |        |
 
 ## Reading only the scenes of a tag
 
