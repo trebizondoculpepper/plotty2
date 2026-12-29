@@ -1,0 +1,246 @@
+/*
+ * The skin Noir: a black-and-white film of the 1940s. Black, white and plain greys, and shadows of a
+ * blind that fall beside the page.
+ */
+:root {
+  --skin-name: "Noir";
+  color-scheme: dark;
+
+  --font-page: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-typewriter: "Courier Prime", "American Typewriter", "Courier New", Courier, monospace;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --page: #141414;
+  --surface: #1f1f1f;
+  --text: #f5f5f5;
+  --text-quiet: #bdbdbd;
+  --line: #4d4d4d;
+  --window-shadow: #00000090;
+  --backdrop: #000000b0;
+
+  --bar: #0a0a0a;
+  --view-tab: #1f1f1f;
+  --view-tab-text: #f5f5f5;
+  --view-tab-open: #f5f5f5;
+  --view-tab-open-text: #0a0a0a;
+  --chapter-tab: #1f1f1f;
+  --chapter-tab-text: #f5f5f5;
+  --chapter-tab-chosen: #f5f5f5;
+  --chapter-tab-chosen-text: #0a0a0a;
+
+  --focus: #ffffff;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #000000;
+  --action: #f5f5f5;
+  --action-text: #0a0a0a;
+  --undo: #1f1f1f;
+  --undo-text: #f5f5f5;
+  --undo-line: #8c8c8c;
+  --danger: #ffffff;
+  --danger-text: #ffffff;
+
+  --writing: #fafafa;
+  --writing-text: #0f0f0f;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #555555;
+  --writing-rule: #e2e2e2;
+  --writing-margin: #bdbdbd;
+  --precis: #fafafa;
+  --precis-text: #0f0f0f;
+  --jotter: #2a2a2a;
+  --jotter-text: #f5f5f5;
+  --stamps: #2e2e2e;
+  --stamps-text: #f5f5f5;
+  --note: #3a3a3a;
+  --note-selected: #555555;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #3a3a3a;
+  --quarter-1-line: #9c9c9c;
+  --quarter-2: #2c2c2c;
+  --quarter-2-line: #8c8c8c;
+  --quarter-3: #444444;
+  --quarter-3-line: #a8a8a8;
+  --quarter-4: #333333;
+  --quarter-4-line: #949494;
+  --unplaced: #262626;
+  --unplaced-line: #808080;
+
+  --stamp-question: #3a3a3a;
+  --stamp-question-text: #f5f5f5;
+  --stamp-fix: #2c2c2c;
+  --stamp-fix-text: #f5f5f5;
+  --stamp-keep: #444444;
+  --stamp-keep-text: #ffffff;
+  --stamp-star: #333333;
+  --stamp-star-text: #f5f5f5;
+  --stamp-rewrite: #484848;
+  --stamp-rewrite-text: #ffffff;
+  --stamp-words: #262626;
+  --stamp-words-text: #f5f5f5;
+
+  --idea-place: #3a3a3a;
+  --idea-place-text: #f5f5f5;
+  --idea-person: #2c2c2c;
+  --idea-person-text: #f5f5f5;
+  --idea-event: #444444;
+  --idea-event-text: #ffffff;
+  --idea-object: #333333;
+  --idea-object-text: #f5f5f5;
+  --idea-theme: #484848;
+  --idea-theme-text: #ffffff;
+
+  --ink-0: #0f0f0f;
+  --ink-1: #3a3a3a;
+  --ink-2: #555555;
+  --ink-3: #000000;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 68));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+/* The pages for writing are light, so there the colours are as they were chosen. */
+:is([data-part="paper"], [data-part="writing"], [data-part="precis"])
+  :is([contenteditable], [data-formatted])
+  [style*="color:"][style] {
+  -webkit-text-fill-color: currentcolor;
+}
+
+/* Light through a blind, beside the page and never on it. */
+body {
+  background: repeating-linear-gradient(115deg, #000000 0 22px, #4a4a4a 26px 40px, #000000 44px)
+    fixed;
+}
+
+#root {
+  min-height: 100vh;
+  background: var(--page);
+}
+
+@media (min-width: 700px) {
+  #root {
+    margin: 0 24px;
+    box-shadow: 0 0 24px #000000;
+  }
+}
+
+[data-part="top"] {
+  border-bottom: 2px solid #f5f5f5;
+}
+
+[data-part="top"] h1 {
+  font-family: var(--font-typewriter);
+  font-size: 20px;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #8c8c8c;
+  border-radius: 0;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid #5c5c5c;
+  font-family: var(--font-typewriter);
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 1px solid #bdbdbd;
+  border-radius: 0;
+}
+
+[data-window],
+dialog {
+  box-shadow: 14px 14px 0 #000000b0;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="caption"],
+[data-part="heading"],
+[data-part="card"] {
+  border-radius: 0;
+}
+
+/* A caption, black on white. */
+[data-window]:not([data-paint]) [data-part="caption"],
+[data-part="heading"]:not([data-paint]),
+dialog > [data-part="caption"] {
+  --text: #0a0a0a;
+  --text-quiet: #3a3a3a;
+  --surface: #f5f5f5;
+
+  background: #f5f5f5;
+  color: #0a0a0a;
+}
+
+dialog > [data-part="caption"] {
+  margin: -16px -16px 16px;
+  padding: 12px 16px;
+}
+
+:is([data-part="writing"], [data-part="precis"]) [contenteditable] {
+  --action: #0f0f0f;
+}
+
+[data-part="paper"] {
+  --text: #0f0f0f;
+  --text-quiet: #555555;
+  --action: #0f0f0f;
+  --action-text: #ffffff;
+  --surface: #fafafa;
+  --page: #fafafa;
+
+  padding: 28px 0;
+  border: 0;
+  background: #fafafa;
+  color: #0f0f0f;
+}
+
+[data-part="wheel"] {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #000000 calc(var(--wheel-hub) - 1%),
+    #f5f5f5 calc(var(--wheel-hub) - 0.9%) calc(var(--wheel-hub) - 0.3%),
+    var(--page) calc(var(--wheel-hub) + 0.1%) calc(var(--wheel-rim) + 1%),
+    #f5f5f5 calc(var(--wheel-rim) + 1.1%) calc(var(--wheel-rim) + 1.7%),
+    #000000 calc(var(--wheel-rim) + 1.8%) 99.6%,
+    transparent 99.8%
+  );
+}

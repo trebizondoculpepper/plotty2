@@ -189,6 +189,12 @@ The consoles of about 1969. Off-white enamel (`#dfe0d8`), dark grey panels (`#3a
 
 Pictures: [Wheel](../skins/mission-control/wheel.webp), [Scenes](../skins/mission-control/scenes.webp), [Edit scene](../skins/mission-control/edit-scene.webp), [on a phone](../skins/mission-control/narrow.webp).
 
+### Noir
+
+A black-and-white film of the 1940s. Only black, white and greys without a tint. Slanting shadows of a blind fall in the narrow margins and never on the page. Captions are black on white in the letters of a typewriter, and windows throw a hard shadow. One writes in black on a white page. The author’s own colours and the colours one can choose stay as they are.
+
+Pictures: [Wheel](../skins/noir/wheel.webp), [Scenes](../skins/noir/scenes.webp), [Edit scene](../skins/noir/edit-scene.webp), [on a phone](../skins/noir/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
