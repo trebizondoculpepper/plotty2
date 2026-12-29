@@ -68,6 +68,8 @@ interface Actions {
     ids: readonly string[],
     run: (story: Story) => StoryEdit<unknown, unknown>,
   ) => void;
+  /** Asks for a place to move scenes to. */
+  readonly place: (ids: readonly string[]) => void;
   /** Adds a scene, and selects it. With "Undo" the focus goes back to what has this `data-add`. */
   readonly add: (spot: SceneSpot, from: string) => void;
   /** Deletes scenes, and shows the message with "Undo". */
@@ -78,6 +80,7 @@ interface Actions {
 
 const ActionsContext = createContext<Actions>({
   move: () => {},
+  place: () => {},
   add: () => {},
   remove: () => {},
   pause: () => {},
@@ -247,7 +250,7 @@ export function SceneActions({
     isPaused.current = value;
   };
   return (
-    <ActionsContext value={{ move, add, remove, pause }}>
+    <ActionsContext value={{ move, place: setPlacing, add, remove, pause }}>
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the scenes take the keys */}
       <div
         className={className}

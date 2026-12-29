@@ -112,7 +112,7 @@ test("a single act has no heading in Text until the author names it", async ({ p
   await view(page, "Text").click();
   const book = page.getByRole("article", { name: "The story" });
   await expect(book.getByRole("region", { name: "Act 1" })).toContainText("It happens.");
-  await expect(book.getByRole("heading")).toHaveCount(0);
+  await expect(book.getByRole("heading", { name: "Act 1" })).toHaveCount(0);
   await bar(page, "Acts").getByRole("button", { name: "Act 1", exact: true }).dblclick();
   await page.keyboard.type("Arrival");
   await page.keyboard.press("Enter");

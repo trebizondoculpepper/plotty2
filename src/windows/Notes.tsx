@@ -86,7 +86,11 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
               <WebLinks text={text} />
               <div className={styles.row}>
                 {!place && (
-                  <button type="button" onClick={() => actions.onReattach(id)}>
+                  <button
+                    type="button"
+                    aria-label={`Re-attach the note on ${passage}`}
+                    onClick={() => actions.onReattach(id)}
+                  >
                     Re-attach
                   </button>
                 )}
@@ -97,7 +101,11 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
                 >
                   Colour
                 </button>
-                <button type="button" onClick={() => actions.onOpenInIdeas(id)}>
+                <button
+                  type="button"
+                  aria-label={`Open in Ideas: the note on ${passage}`}
+                  onClick={() => actions.onOpenInIdeas(id)}
+                >
                   Open in Ideas
                 </button>
                 <button

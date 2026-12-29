@@ -33,7 +33,7 @@ import { Dialog } from "./ui/Dialog.tsx";
 import { ColorDot } from "./ui/ColorDot.tsx";
 import { scenePaint } from "./ui/paint.ts";
 import { FOLLOWED_ID } from "./ui/followedId.ts";
-import { sceneOnPage } from "./ui/sceneOnPage.ts";
+import { sceneInText, sceneOnPage } from "./ui/sceneOnPage.ts";
 import { BarContext } from "./ui/barContext.ts";
 import { changeWords } from "./ui/changeWords.ts";
 import { Said } from "./ui/Said.tsx";
@@ -249,7 +249,7 @@ export function App({ views, opened }: AppProps) {
       from.dataset.scene === undefined &&
       from.isConnected &&
       from !== document.body;
-    const back = isStillThere ? from : sceneOnPage(current);
+    const back = isStillThere ? from : (sceneInText(current) ?? sceneOnPage(current));
     (back ?? editButton.current)?.focus();
     setNote(null);
     turnEditing();

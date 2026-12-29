@@ -36,6 +36,6 @@ The tests are in [e2e/names.spec.ts](../../e2e/names.spec.ts).
 
 ## Gaps
 
-| Gap | What is missing                                                                                                   | Ticket |
-| --- | ----------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | The line below a name isn't announced while reading along the text. "Names" in the toolbar says the same in words | #149   |
+| Gap | What is missing                                                                                                   | Ticket                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | The line below a name isn't announced while reading along the text. "Names" in the toolbar says the same in words | None. Kept [as it is](../spec/open-questions.md), so that reading isn't interrupted at each name |

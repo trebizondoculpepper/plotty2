@@ -43,7 +43,8 @@ export interface PassageFinder {
 interface PassageProps {
   readonly notes: readonly PassageNote[];
   readonly selected: string | null;
-  readonly onSelect: (id: string) => void;
+  /** With the keyboard, the author wants to go to the note. */
+  readonly onSelect: (id: string, withKeys: boolean) => void;
   readonly onAdd: (passage: Passage) => void;
   readonly finder: Ref<PassageFinder>;
 }
@@ -146,8 +147,17 @@ export function RichTextEditor({
       handleClick(view, at, { target }) {
         const isOnPassage = target instanceof Element && target.closest("[data-note]");
         const id = isOnPassage ? noteAt(view.state.doc, at) : undefined;
-        if (id !== undefined) passages?.onSelect(id);
+        if (id !== undefined) passages?.onSelect(id, false);
         return false;
+      },
+      handleKeyDown({ state }, { key, altKey, ctrlKey, metaKey, shiftKey }) {
+        if (key !== "Enter" || !altKey || ctrlKey || metaKey || shiftKey) return false;
+        const { head } = state.selection;
+        // A name has the same key, and is seldom inside a passage.
+        const id = nameAt(state, head) ? undefined : noteAt(state.doc, head);
+        if (id === undefined) return false;
+        passages?.onSelect(id, true);
+        return true;
       },
       handleTextInput: size === "page" && smart ? typeSmartly : undefined,
       // The editor would keep this key to itself, for nothing, and then no window closes with it.

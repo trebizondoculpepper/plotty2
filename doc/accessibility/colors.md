@@ -1,6 +1,6 @@
 # Colour labels: accessibility
 
-The [plan and evidence](index.md) for the [32 labels](../spec/appearance.md#labels) of scenes, chapters, ideas, notes and tags. Colours for words are not covered yet: #149.
+The [plan and evidence](index.md) for the [32 labels](../spec/appearance.md#labels) of scenes, chapters, ideas, notes and tags. Colours for words are in [Text](text.md#writing-and-notes).
 
 > Colour this scene. Teal. Undo that. Colour this tag. Automatic.
 

@@ -6,6 +6,27 @@ interface SceneGripProps {
   readonly gripRef?: (element: Element | null) => void;
 }
 
+interface MoveButtonProps {
+  readonly title: string;
+  readonly onMove: () => void;
+}
+
+/** A grip that also opens the choice of a place, for a list where that has no other button. */
+export function MoveButton({ title, onMove }: MoveButtonProps) {
+  return (
+    <button
+      {...GRIP}
+      type="button"
+      aria-label={`Move ${title} to…`}
+      title="Drag to move, or click to choose a place"
+      className={`${styles.grip} ${styles.button}`}
+      onClick={onMove}
+    >
+      ⠿
+    </button>
+  );
+}
+
 /** Screen readers don't get it, since the keys do the same. */
 export function SceneGrip({ gripRef }: SceneGripProps) {
   return (

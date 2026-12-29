@@ -8,7 +8,8 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const contents = (page: Page) => page.getByRole("navigation", { name: "Contents" });
 const row = (page: Page, name: string) =>
   contents(page).getByRole("listitem").filter({ hasText: name });
-const entry = (page: Page, name: string) => row(page, name).getByRole("button");
+const entry = (page: Page, name: string) =>
+  row(page, name).getByRole("button", { name: /words?$/ });
 const book = (page: Page) => page.getByRole("article", { name: "The story" });
 const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
 
@@ -89,7 +90,7 @@ test.describe("on a wide screen", () => {
   test("dragging changes the order everywhere, and Undo takes it back", async ({ page }) => {
     await drag(page, row(page, "Rose"), row(page, "Snow"), 0.5, 0.2);
     await expectRows(page, "Ash", "Rose", "Snow", "Fog", "Mist");
-    await expect(book(page).getByRole("heading")).toHaveText(["Arrival"]);
+    await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival"]);
     await page.clock.runFor(1000);
     await drag(page, row(page, "Fog"), row(page, "Snow"), 0.5, 0.8);
     await expectRows(page, "Ash", "Rose", "Snow", "Fog", "Mist");
@@ -109,7 +110,7 @@ test.describe("on a wide screen", () => {
     await page.clock.runFor(1000);
     await button(page, "Undo").click();
     await expectRows(page, "Ash", "Snow", "Rose", "Fog", "Mist");
-    await expect(book(page).getByRole("heading")).toHaveText(["Arrival", "Storm"]);
+    await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival", "Storm"]);
   });
 
   test("the keys move a scene, and keep the focus on it", async ({ page }) => {
