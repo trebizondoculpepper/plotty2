@@ -1,9 +1,11 @@
+import { TAG_TYPES } from "../../model/tagTypes.ts";
+import { TagName } from "../../ui/TagName.tsx";
 import { useId, useRef, useState } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { STAMP_LOOKS } from "../../model/stamps.ts";
 import type { Tag } from "../../model/story.ts";
 import { hasTag } from "../../model/tagFilter.ts";
-import { addTag, deleteTag } from "../../model/tags.ts";
+import { addTag, deleteTag, tagColor } from "../../model/tags.ts";
 import { attempt } from "../../state/attempt.ts";
 import { textOn } from "../../theme/colors.ts";
 import { nameOfLabel } from "../../theme/palettes.ts";
@@ -39,7 +41,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
   const [typeId, setTypeId] = useState(ALL);
   const [hint, showHint] = useHint();
   const [said, setSaid] = useSaid();
-  const types = story.tagTypes.filter(({ id }) => story.tags.some(({ type }) => type === id));
+  const types = TAG_TYPES.filter(({ id }) => story.tags.some(({ type }) => type === id));
   // The menu goes when there is nothing to choose, and then it chooses nothing.
   const type = types.length > 1 ? types.find(({ id }) => id === typeId) : undefined;
   const tags = story.tags.filter((tag) => type === undefined || tag.type === type.id);
@@ -85,7 +87,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
                 <li
                   key={tag.id}
                   data-on={isOn}
-                  style={{ background: tag.color, color: textOn(tag.color) }}
+                  style={{ background: tagColor(tag), color: textOn(tagColor(tag)) }}
                 >
                   <button
                     type="button"
@@ -93,7 +95,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
                     onClick={() => onFilter(isOn ? null : tag.id)}
                   >
                     {isOn && <span aria-hidden="true">✓ </span>}
-                    {tag.icon} {tag.name} {used}
+                    <TagName tag={tag} /> {used}
                   </button>
                   {used > 0 ? (
                     <ConfirmButton

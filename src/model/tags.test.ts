@@ -1,24 +1,14 @@
 import { expect, test } from "vite-plus/test";
 import { addScene, newStory, type Story, type Tag } from "./story.ts";
 import { linkTag } from "./tagLinks.ts";
-import {
-  addTag,
-  addType,
-  deleteTag,
-  editTag,
-  labelOf,
-  recolorTag,
-  removeType,
-  renameType,
-  TAG_COLORS,
-} from "./tags.ts";
-import { BUILT_IN } from "./tagTypes.ts";
+import { addTag, deleteTag, editTag, recolorTag, tagColor, tagIcon, tagWords } from "./tags.ts";
+import { tagType } from "./tagTypes.ts";
 import { done } from "../testing/done.ts";
 
 /** A tag with something in every field. */
 const slippers = {
   name: "Glass slippers",
-  type: BUILT_IN.object,
+  type: "thing",
   icon: "👠",
   description: "<p>Made by magic.</p>",
   color: "#7f77dd",
@@ -32,15 +22,15 @@ function withSlippers(story = newStory()): { story: Story; tag: Tag } {
   return { story: full, tag };
 }
 
-test("a new tag has a name, the type Unknown and a colour, and nothing else", () => {
+test("a new tag has a name, and the type Unknown with its icon and colour", () => {
   const { story, thing } = done(addTag(newStory(), " Mara "));
   expect(thing).toEqual({
     id: thing.id,
     name: "Mara",
     type: "unknown",
-    icon: "",
+    icon: null,
     description: "",
-    color: "#d6e4f7",
+    color: null,
     otherNames: [],
     notes: "",
   });
@@ -48,18 +38,55 @@ test("a new tag has a name, the type Unknown and a colour, and nothing else", ()
 });
 
 test("a tag can start with another type", () => {
-  expect(done(addTag(newStory(), "Mara", BUILT_IN.character)).thing.type).toBe("character");
+  expect(done(addTag(newStory(), "Mara", "character")).thing.type).toBe("character");
 });
 
-test("new tags take the six colours in turn", () => {
-  let story = newStory();
-  for (let i = 0; i < 7; i++) story = done(addTag(story, `Tag ${i}`)).story;
-  expect(story.tags.map(({ color }) => color)).toEqual([...TAG_COLORS, TAG_COLORS[0]]);
+test("a tag has the icon and colour of its type, each until it has one of its own", () => {
+  const { story, thing } = done(addTag(newStory(), "Mara", "character"));
+  const character = tagType("character");
+  const theme = tagType("theme");
+  const looks = (details: Partial<Tag>) => {
+    const own = done(editTag(story, thing.id, details));
+    const moved = done(editTag(own.story, thing.id, { type: "theme" })).thing;
+    return [own.thing, moved].map((tag) => [tagIcon(tag), tagColor(tag)]);
+  };
+  expect(looks({})).toEqual([
+    [character.icon, character.color],
+    [theme.icon, theme.color],
+  ]);
+  expect(looks({ color: "#111111" })).toEqual([
+    [character.icon, "#111111"],
+    [theme.icon, "#111111"],
+  ]);
+  expect(looks({ icon: "★" })).toEqual([
+    ["★", character.color],
+    ["★", theme.color],
+  ]);
+  // Also when it is what the type has, or no icon at all.
+  expect(looks({ icon: character.icon, color: character.color })).toEqual([
+    [character.icon, character.color],
+    [character.icon, character.color],
+  ]);
+  expect(looks({ icon: "" })[1]).toEqual(["", theme.color]);
+});
+
+test("the icon stands before the name where there are only words", () => {
+  const { story, thing } = done(addTag(newStory(), "Mara", "character"));
+  expect(tagWords(thing)).toBe(`${tagType("character").icon} Mara`);
+  expect(tagWords(done(editTag(story, thing.id, { icon: "" })).thing)).toBe("Mara");
+});
+
+test("a tag can go back to the icon and colour of its type, and other tags stay", () => {
+  const { story, tag } = withSlippers();
+  const mara = done(addTag(story, "Mara"));
+  const reset = done(editTag(mara.story, tag.id, { icon: null, color: null }));
+  expect(reset.thing).toEqual({ ...tag, icon: null, color: null });
+  expect(reset.story.tags[1]).toBe(mara.thing);
 });
 
 test("adding a name that exists gives the tag that has it, unchanged", () => {
   const { story, tag } = withSlippers();
-  const again = done(addTag(story, "glass SLIPPERS ", BUILT_IN.theme));
+  const again = done(addTag(story, "glass SLIPPERS ", "theme"));
   expect(again.thing).toEqual(tag);
   expect(again.story).toBe(story);
 });
@@ -74,7 +101,7 @@ test("a tag keeps its id and its place through edits", () => {
 
 test("changing the type of a tag changes nothing else about it", () => {
   const { story, tag } = withSlippers();
-  expect(done(editTag(story, tag.id, { type: BUILT_IN.theme })).thing).toEqual({
+  expect(done(editTag(story, tag.id, { type: "theme" })).thing).toEqual({
     ...tag,
     type: "theme",
   });
@@ -112,48 +139,6 @@ test("other names are clean and differ, and two tags may share one", () => {
   expect(shared.thing.otherNames).toEqual(["the slipper"]);
 });
 
-test("a tag can't have a type that isn't in its story", () => {
-  const refused = { ok: false, problem: "no such type" };
-  const other = done(addType(newStory(), "Weapon")).thing.id;
-  const { story, tag } = withSlippers();
-  expect(addTag(story, "Gun", other)).toEqual(refused);
-  expect(editTag(story, tag.id, { type: other })).toEqual(refused);
-});
-
-test("removing a type moves all its tags to Unknown, and loses nothing", () => {
-  const weapon = done(addType(newStory(), "Weapon"));
-  const sword = done(addTag(weapon.story, "Sword", weapon.thing.id));
-  const gun = done(addTag(sword.story, "Gun", weapon.thing.id));
-  const { story, tag } = withSlippers(gun.story);
-  const full = done(
-    editTag(story, gun.thing.id, { ...slippers, name: "Gun", type: weapon.thing.id }),
-  );
-
-  const removed = done(removeType(full.story, weapon.thing.id));
-  expect(removed.thing).toEqual(weapon.thing);
-  expect(removed.story.tagTypes).toEqual(newStory().tagTypes);
-  expect(removed.story.tags).toEqual([
-    { ...sword.thing, type: "unknown" },
-    { ...full.thing, type: "unknown" },
-    tag,
-  ]);
-});
-
-test("tags follow their type through a rename", () => {
-  const { story, tag } = withSlippers();
-  const renamed = done(renameType(story, BUILT_IN.object, "Thing"));
-  expect(renamed.thing).toEqual({ id: "object", name: "Thing" });
-  expect(renamed.story.tags).toEqual([tag]);
-});
-
-test("a refused change to a type changes nothing", () => {
-  const { story } = withSlippers();
-  expect(removeType(story, BUILT_IN.unknown)).toEqual({ ok: false, problem: "permanent" });
-  expect(renameType(story, BUILT_IN.unknown, "A")).toEqual({ ok: false, problem: "permanent" });
-  expect(removeType(story, "x9")).toEqual({ ok: false, problem: "missing" });
-  expect(addType(story, " ")).toEqual({ ok: false, problem: "blank" });
-});
-
 test("deleting a tag takes it out of every scene, and leaves the scenes and the other tags", () => {
   const ball = done(addScene(newStory(), null));
   const home = done(addScene(ball.story, null));
@@ -177,12 +162,11 @@ test("a tag that isn't in the story can't be edited or deleted", () => {
   expect(deleteTag(newStory(), "x9")).toEqual(refused);
 });
 
-test("a tag has a label only from the author, and can go back to a colour of its own", () => {
+test("a colour is changed for one tag, and only when it is another", () => {
   const fog = done(addTag(newStory(), "Fog"));
-  expect(labelOf(fog.thing)).toBeNull();
   const { story, thing } = done(addTag(fog.story, "Mara"));
   const teal = done(recolorTag(story, thing.id, "#b1efe0"));
-  expect(labelOf(teal.thing)).toBe("#b1efe0");
+  expect(teal.thing.color).toBe("#b1efe0");
   expect(teal.story.tags[0]).toBe(story.tags[0]);
   expect(recolorTag(teal.story, thing.id, "#b1efe0")).toMatchObject({ story: teal.story });
   expect(done(recolorTag(teal.story, thing.id, null)).story).toEqual(story);

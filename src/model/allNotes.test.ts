@@ -41,7 +41,7 @@ function example(): Story {
     about: { scene: about, passage },
   });
   const tag = (id: string, name: string): Tag => ({
-    ...{ id, name, type: blank.tagTypes[0].id, icon: "", description: "", color: "#aa0000" },
+    ...{ id, name, type: "location", icon: "", description: "", color: "#aa0000" },
     ...{ otherNames: [], notes: "" },
   });
   return {

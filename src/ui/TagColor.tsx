@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { labelOf, recolorTag } from "../model/tags.ts";
+import { recolorTag, tagColor } from "../model/tags.ts";
 import type { Color, Tag } from "../model/story.ts";
 import { attempt } from "../state/attempt.ts";
 import { LABELS, nameOfLabel } from "../theme/palettes.ts";
@@ -15,8 +15,8 @@ interface TagColorProps extends Pick<ViewProps, "story" | "change"> {
 export function TagColor({ story, change, tag }: TagColorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const id = useId();
-  const label = labelOf(tag);
-  const name = label === null ? "automatic" : nameOfLabel(label);
+  const name =
+    tag.color === null ? `${nameOfLabel(tagColor(tag))}, as its type` : nameOfLabel(tag.color);
   const pick = (color: Color | null) =>
     void attempt(story, change, (now) => recolorTag(now, tag.id, color));
   return (
@@ -27,16 +27,16 @@ export function TagColor({ story, change, tag }: TagColorProps) {
         aria-controls={isOpen ? id : undefined}
         onClick={() => setIsOpen(!isOpen)}
       >
-        <span aria-hidden="true" className={styles.swatch} style={{ background: tag.color }} />
+        <span aria-hidden="true" className={styles.swatch} style={{ background: tagColor(tag) }} />
         Colour: {name}
       </button>
       {isOpen && (
         <div id={id}>
           <Palette
-            none="Automatic colour"
+            none="Colour of its type"
             table={LABELS}
             label="Colour labels"
-            color={label}
+            color={tag.color}
             isOff={false}
             onPick={pick}
           />

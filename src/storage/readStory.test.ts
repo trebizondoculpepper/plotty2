@@ -10,15 +10,15 @@ import { anyEdit } from "../testing/edits.ts";
 import { readStory } from "./readStory.ts";
 import { writeStory } from "./writeStory.ts";
 
-const FILE = `import type { Chapter, Idea, Scene, Story, Tag, TagType } from "plotty";
+const FILE = `import type { Chapter, Idea, Scene, Story, Tag } from "plotty";
 
 // A comment, and an unknown sign in it: \`
 const chapter_a1: Chapter = { title: 'The "Ball"' };
-const type_object: TagType = { name: "Prop" };
-const type_unknown: TagType = { name: "Unknown" };
+// A line,
+// and another.
 const tag_k1: Tag = {
   name: "Slippers",
-  type: type_object,
+  type: "thing",
   color: "#D8EED8",
   otherNames: ["the slipper"],
 };
@@ -37,7 +37,7 @@ export const story: Story = {
   format: 1,
   title: "Cinder",
   chapters: [chapter_a1],
-  tagTypes: [type_object, type_unknown],
+  // The lists.
   tags: [tag_k1],
   scenes: [scene_m1, scene_m2],
   ideas: [idea_p1],
@@ -68,16 +68,12 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
   expect(story).toEqual({
     title: "Cinder",
     chapters: [{ id: "a1", title: 'The "Ball"', color: null, notes: "" }],
-    tagTypes: [
-      { id: "object", name: "Prop" },
-      { id: "unknown", name: "Unknown" },
-    ],
     tags: [
       {
         id: "k1",
         name: "Slippers",
-        type: "object",
-        icon: "",
+        type: "thing",
+        icon: null,
         description: "",
         color: "#d8eed8",
         otherNames: ["the slipper"],
@@ -366,12 +362,12 @@ test.each([
     "otherNames: [1]",
     "11: “otherNames” isn't what it should be. It was left out.",
   ],
-  ["type: type_object", "type: type_x", "9: type_x isn't defined. It is Unknown."],
-  ["  type: type_object,", "", "7: tag_k1 has no type. It is Unknown."],
+  ['type: "thing"', 'type: "prop"', "9: “type” isn't what it should be. It is Unknown."],
+  ['  type: "thing",', "", "7: tag_k1 has no type. It is Unknown."],
   [
     'color: "#D8EED8"',
     'color: "red"',
-    "10: “color” isn't a colour such as #d8eed8. It has the next one for tags.",
+    "10: “color” isn't a colour such as #d8eed8. It has the one of its type.",
   ],
   [
     '{ title: "Midnight" }',
@@ -382,14 +378,6 @@ test.each([
     'text: "Glass",',
     'text: "Glass", color: "#fff",',
     "22: “color” isn't a colour such as #d8eed8. It has the one of its type.",
-  ],
-  ['  color: "#D8EED8",', "", "7: “color” is missing. It has the next colour for tags."],
-  ['name: "Prop"', 'name: "unknown"', "5: Another one is called “unknown”. This is “unknown 2”."],
-  ['name: "Unknown"', 'name: "Other"', "6: Unknown can't have another name. It is Unknown."],
-  [
-    "[type_object, type_unknown]",
-    "[type_unknown, type_object]",
-    "24: The type Unknown isn't there, or isn't the last. It is there, and last.",
   ],
   ['type: "object"', 'type: "animal"', "22: “type” isn't what it should be. It was left out."],
   ['type: "object", ', "", "22: idea_p1 has no type. It is an event."],
@@ -433,6 +421,20 @@ test.each([
   expect(read(from, to).mistakes).toEqual([mistake]);
 });
 
+test("a tag has the icon and colour of its type when the file has none", () => {
+  const tag = (from: string, to: string) => {
+    const { story, mistakes } = read(from, to);
+    expect(mistakes).toEqual([]);
+    const { icon, color } = story.tags[0];
+    return { icon, color };
+  };
+  const line = '  color: "#D8EED8",\n';
+  expect(tag(line, "\n")).toEqual({ icon: null, color: null });
+  expect(tag(line, '  icon: "★", color: "#d8eed8",\n')).toEqual({ icon: "★", color: "#d8eed8" });
+  expect(tag(line, '  icon: "★",\n')).toEqual({ icon: "★", color: null });
+  expect(tag(line, '  icon: "",\n')).toEqual({ icon: "", color: null });
+});
+
 test("a story without anything but its definition opens as a blank one", () => {
   const result = readStory("export const story: Story = [];");
   expect(result).toMatchObject({
@@ -440,11 +442,10 @@ test("a story without anything but its definition opens as a blank one", () => {
     story: {
       title: "",
       chapters: [{ title: "Chapter 1" }],
-      tagTypes: [{ id: "unknown", name: "Unknown" }],
       scenes: [],
     },
   });
-  expect(result.ok && result.mistakes).toHaveLength(5);
+  expect(result.ok && result.mistakes).toHaveLength(4);
 });
 
 test("a sketch keeps the strokes that make sense, and the rest is mentioned", () => {
@@ -472,7 +473,7 @@ test("an idea keeps its place, and one without a place gets a free one", () => {
 test("two tags with one name keep their own links", () => {
   const { story, mistakes } = read(
     "const scene_m1: Scene",
-    'const tag_k2: Tag = { name: "slippers", type: type_unknown, color: "#000000" };\nconst scene_m1: Scene',
+    'const tag_k2: Tag = { name: "slippers", type: "unknown" };\nconst scene_m1: Scene',
   );
   expect(story.tags.map(({ id, name }) => `${id} ${name}`)).toEqual([
     "k1 Slippers",

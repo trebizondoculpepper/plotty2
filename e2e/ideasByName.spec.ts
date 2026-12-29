@@ -1,3 +1,4 @@
+import { chooseType } from "./tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { openBlank } from "./open.ts";
@@ -82,8 +83,7 @@ test("an idea becomes a tag of a type, and keeps its links", async ({ page }) =>
   const used = page.getByRole("region", { name: "Used" });
   const became = used.getByRole("button", { name: "Tag: Kindness repaid", exact: true });
   await became.press("Enter");
-  const type = page.getByRole("combobox", { name: "Type", exact: true });
-  await type.selectOption({ label: "Emotion" });
+  await chooseType(page, "Emotion");
   await page.keyboard.press("Escape");
   await expect(became).toBeFocused();
   await expect(became).toHaveAccessibleDescription("Type: Emotion");

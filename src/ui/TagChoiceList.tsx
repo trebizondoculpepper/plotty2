@@ -1,7 +1,8 @@
+import { TagName } from "./TagName.tsx";
 import { useId, useState } from "react";
-import type { TagType } from "../model/tagTypes.ts";
+import { TAG_TYPES, type TagType } from "../model/tagTypes.ts";
 import { chooseTags, isChosen, THREAD_ORDERS, type ThreadOrder } from "../model/tagChoice.ts";
-import { isFoundBy } from "../model/tags.ts";
+import { isFoundBy, tagColor } from "../model/tags.ts";
 import type { Thread } from "../model/threads.ts";
 import type { ViewProps } from "../view.ts";
 import { count, matchWords } from "./words.ts";
@@ -98,7 +99,7 @@ export function TagChoiceList({
       </div>
       {found.length === 0 && <p>No tag matches.</p>}
       <div className={styles.groups}>
-        {story.tagTypes.map((type) => {
+        {TAG_TYPES.map((type) => {
           const some = found.filter(({ tag }) => tag.type === type.id);
           return (
             some.length > 0 && (
@@ -169,9 +170,9 @@ function Group({ type, threads, chosen, onShow, picked, onPick, onOpenTag }: Gro
                 onClick={() => onPick(tag.id)}
                 onDoubleClick={() => onOpenTag(tag.id)}
               >
-                <span className={styles.swatch} style={{ background: tag.color }} />
+                <span className={styles.swatch} style={{ background: tagColor(tag) }} />
                 <span className={styles.name}>
-                  {tag.icon} {tag.name}
+                  <TagName tag={tag} />
                 </span>
               </button>
               {tag.id === picked && (

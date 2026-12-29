@@ -28,7 +28,13 @@ const forgotten = (page: Page) =>
 
 const play = () => {
   const story = example();
-  const shoe = { id: "tshoe", type: "object", name: "Shoe", color: "#1565c0" as const, icon: "" };
+  const shoe = {
+    id: "tshoe",
+    type: "thing" as const,
+    name: "Shoe",
+    color: "#1565c0" as const,
+    icon: "",
+  };
   return chooseKind(
     {
       ...story,

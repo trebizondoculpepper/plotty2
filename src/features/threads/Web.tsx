@@ -1,5 +1,7 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import { tagColor, tagWords } from "../../model/tags.ts";
+import { TagName } from "../../ui/TagName.tsx";
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Thread } from "../../model/threads.ts";
@@ -73,8 +75,8 @@ export function Web(props: WebProps) {
                 onClick={() => onPick(tag.id)}
                 onDoubleClick={() => onOpenTag(tag.id)}
               >
-                <span className={styles.swatch} style={{ background: tag.color }} />
-                {tag.icon} {tag.name}
+                <span className={styles.swatch} style={{ background: tagColor(tag) }} />
+                <TagName tag={tag} />
               </button>
               <span hidden id={`${words}-${tag.id}`}>
                 {lineWords(thread)}
@@ -121,7 +123,7 @@ export function Web(props: WebProps) {
               <g key={tag.id} data-line={tag.name} data-faded={isFaded([tag.id])}>
                 <path
                   d={path}
-                  {...tagLine(tag.color)}
+                  {...tagLine(tagColor(tag))}
                   stroke="currentcolor"
                   className={styles.line}
                 />
@@ -139,7 +141,7 @@ export function Web(props: WebProps) {
                 data-unplaced={scene.chapter === null}
                 data-dimmed={faded.has(scene.id)}
                 data-faded={isFaded(tags.map(({ tag }) => tag.id))}
-                {...(tags.length === 1 && tagLine(tags[0].tag.color))}
+                {...(tags.length === 1 && tagLine(tagColor(tags[0].tag)))}
                 className={styles.dot}
                 transform={`translate(${x} ${y})`}
                 onClick={() => onOpen(scene.id)}
@@ -191,7 +193,7 @@ export function Web(props: WebProps) {
               <strong>{labelOf(under)}</strong>
               {under.tags.map(({ tag, link, name }) => (
                 <span key={tag.id}>
-                  {[`${tag.icon} ${tag.name}`.trim(), under.tags.length > 1 && name, link.role]
+                  {[tagWords(tag), under.tags.length > 1 && name, link.role]
                     .filter(Boolean)
                     .join(" — ")}
                 </span>

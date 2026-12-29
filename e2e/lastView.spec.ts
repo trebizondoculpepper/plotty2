@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Story, Tag } from "../src/model/story.ts";
-import { BUILT_IN } from "../src/model/tagTypes.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu } from "./open.ts";
@@ -16,7 +15,7 @@ function tagged(): Story {
   const mara: Tag = {
     id: "tmara",
     name: "Mara",
-    type: BUILT_IN.character,
+    type: "character",
     icon: "",
     description: "",
     color: "#d6e4f7",

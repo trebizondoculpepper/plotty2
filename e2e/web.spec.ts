@@ -14,7 +14,7 @@ const columns = (page: Page) => page.locator("[data-column]");
 /** The shoe is in Ash, Rose and Fog, the clock in Snow and Rose, and the cat in no scene. */
 function tagged(): Story {
   const story = example();
-  const look = { type: "object", icon: "", description: "", otherNames: [], notes: "" };
+  const look = { type: "thing" as const, icon: "", description: "", otherNames: [], notes: "" };
   const links: Record<string, readonly (readonly [string, string])[]> = {
     Ash: [["tshoe", "made"]],
     Snow: [["tclock", ""]],

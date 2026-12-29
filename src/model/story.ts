@@ -4,7 +4,7 @@ import { ideaWords } from "./titles.ts";
 import { firstTitle, type StoryKind } from "./storyKind.ts";
 import type { Stamp } from "./stamps.ts";
 import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
-import { newTagTypes, type TagType } from "./tagTypes.ts";
+import type { TagTypeId } from "./tagTypes.ts";
 
 /** Text with the formatting that the specification allows, as HTML. */
 export type RichText = string;
@@ -61,12 +61,12 @@ export interface Tag {
   readonly id: string;
   /** No two tags have the same name. */
   readonly name: string;
-  /** The id of a type that the story has. */
-  readonly type: string;
-  /** One symbol, or empty. */
-  readonly icon: string;
+  readonly type: TagTypeId;
+  /** One symbol, or empty for none. Null while it is that of the type. */
+  readonly icon: string | null;
   readonly description: RichText;
-  readonly color: Color;
+  /** Null while it is that of the type. */
+  readonly color: Color | null;
   /** Two tags may share one of these. */
   readonly otherNames: readonly string[];
   /** Plain text. */
@@ -123,7 +123,6 @@ export interface Story {
   readonly chapters: readonly Chapter[];
   /** All scenes. Within a chapter, and among the unplaced ones, this is their order. */
   readonly scenes: readonly Scene[];
-  readonly tagTypes: readonly TagType[];
   readonly tags: readonly Tag[];
   readonly ideas: readonly Idea[];
   /** In the order in which they were made. */
@@ -155,7 +154,6 @@ export function newStory(title = ""): Story {
     kind: "novel",
     chapters: [{ id: newId([]), title: firstTitle("novel"), color: null, notes: "" }],
     scenes: [],
-    tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
     links: [],
@@ -286,6 +284,6 @@ export function replace<Thing extends { readonly id: string }>(
 
 /** An id that nothing in the story has, whatever sort of thing it is. */
 export function freshId(story: Story): string {
-  const { chapters, scenes, tagTypes, tags, ideas } = story;
-  return newId([...chapters, ...scenes, ...tagTypes, ...tags, ...ideas].map(({ id }) => id));
+  const { chapters, scenes, tags, ideas } = story;
+  return newId([...chapters, ...scenes, ...tags, ...ideas].map(({ id }) => id));
 }

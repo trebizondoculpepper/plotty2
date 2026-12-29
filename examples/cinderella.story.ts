@@ -1,4 +1,4 @@
-import type { Chapter, Scene, Story, Tag, TagType } from "plotty";
+import type { Chapter, Scene, Story, Tag } from "plotty";
 
 const chapter_household: Chapter = {
   title: "Household",
@@ -12,109 +12,73 @@ const chapter_aftermath: Chapter = {
   title: "Aftermath",
 };
 
-const type_character: TagType = {
-  name: "Character",
-};
-
-const type_emotion: TagType = {
-  name: "Emotion",
-};
-
-const type_sceneType: TagType = {
-  name: "Scene type",
-};
-
-const type_setup: TagType = {
-  name: "Setup",
-};
-
-const type_payoff: TagType = {
-  name: "Payoff",
-};
-
-const type_object: TagType = {
-  name: "Object",
-};
-
-const type_theme: TagType = {
-  name: "Theme",
-};
-
-const type_unknown: TagType = {
-  name: "Unknown",
-};
-
 const tag_cinders: Tag = {
   name: "Cinders",
-  type: type_character,
-  color: "#d6e4f7",
+  type: "character",
 };
 
 const tag_grizelda: Tag = {
   name: "Grizelda",
-  type: type_character,
-  color: "#d8eed8",
+  type: "character",
+  color: "#f4bddd",
 };
 
 const tag_crudella: Tag = {
   name: "Crudella",
-  type: type_character,
-  color: "#f1dff0",
+  type: "character",
+  color: "#f4bdbd",
 };
 
 const tag_desmond: Tag = {
   name: "Desmond",
-  type: type_character,
-  color: "#f6e8cc",
+  type: "character",
+  color: "#bdf4e7",
 };
 
 const tag_desdemona: Tag = {
   name: "Desdemona",
-  type: type_character,
-  color: "#e6e4df",
+  type: "character",
+  color: "#e7bdf4",
 };
 
 const tag_cindersHope: Tag = {
   name: "Cinders’ hope",
-  type: type_emotion,
-  color: "#f3d9c8",
+  type: "emotion",
 };
 
 const tag_crudellaControl: Tag = {
   name: "Crudella’s control",
-  type: type_emotion,
-  color: "#d6e4f7",
+  type: "emotion",
+  color: "#cbbdf4",
 };
 
 const tag_desdemonaApproval: Tag = {
   name: "Desdemona’s approval",
-  type: type_emotion,
-  color: "#d8eed8",
+  type: "emotion",
+  color: "#f4d1bd",
 };
 
 const tag_glassSlipper: Tag = {
   name: "Glass slipper",
-  type: type_object,
+  type: "thing",
   icon: "👠",
-  color: "#f1dff0",
 };
 
 const tag_stepfamilyCruelty: Tag = {
   name: "Stepfamily cruelty",
-  type: type_theme,
-  color: "#f6e8cc",
+  type: "theme",
+  color: "#f4bdbd",
 };
 
 const tag_desmondSearchForABride: Tag = {
   name: "Desmond’s search for a bride",
-  type: type_theme,
-  color: "#e6e4df",
+  type: "theme",
+  color: "#bdf4e7",
 };
 
 const tag_desdemonaSearchForASuitableMatch: Tag = {
   name: "Desdemona’s search for a suitable match",
-  type: type_theme,
-  color: "#f3d9c8",
+  type: "theme",
 };
 
 const scene_s01: Scene = {
@@ -390,16 +354,6 @@ export const story: Story = {
   format: 1,
   title: "Cinderella",
   chapters: [chapter_household, chapter_ball, chapter_aftermath],
-  tagTypes: [
-    type_character,
-    type_emotion,
-    type_sceneType,
-    type_setup,
-    type_payoff,
-    type_object,
-    type_theme,
-    type_unknown,
-  ],
   tags: [
     tag_cinders,
     tag_grizelda,

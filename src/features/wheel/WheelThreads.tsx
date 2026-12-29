@@ -1,5 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import { tagColor } from "../../model/tags.ts";
 import { useState, type KeyboardEvent } from "react";
 import type { Tag } from "../../model/story.ts";
 import { tagLine } from "../../ui/paint.ts";
@@ -50,7 +51,12 @@ export function WheelThreads(props: WheelThreadsProps) {
     <>
       <g className={styles.threads}>
         {threads.map(({ tag, lines }) => (
-          <g key={tag.id} data-faded={isFaded(tag)} {...tagLine(tag.color)} stroke="currentcolor">
+          <g
+            key={tag.id}
+            data-faded={isFaded(tag)}
+            {...tagLine(tagColor(tag))}
+            stroke="currentcolor"
+          >
             {lines.map(({ scene, path, look }) => (
               <path key={scene} d={path} data-look={look} />
             ))}
@@ -84,7 +90,7 @@ export function WheelThreads(props: WheelThreadsProps) {
       {from && reach && (
         <path
           d={`M ${from.x} ${from.y} L ${reach.x} ${reach.y}`}
-          {...tagLine(from.tag.color)}
+          {...tagLine(tagColor(from.tag))}
           stroke="currentcolor"
           className={styles.reach}
         />
@@ -142,7 +148,7 @@ function Dot({ thread, isPicked, isFaded, tabIndex, ...on }: DotProps) {
     >
       <title>{tag.name}</title>
       <rect x={-15} y={-7.5} width={30} height={15} className={styles.room} />
-      <circle r={6} {...tagLine(tag.color)} fill="currentcolor" />
+      <circle r={6} {...tagLine(tagColor(tag))} fill="currentcolor" />
       {isPicked && <circle r={8.5} className={styles.picked} />}
     </g>
   );

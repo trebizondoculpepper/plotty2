@@ -1,4 +1,5 @@
 import type { Idea, Story } from "../../model/story.ts";
+import { tagType } from "../../model/tagTypes.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./Ideas.module.css";
@@ -16,7 +17,7 @@ export function BecameLinks({ story, idea, onOpen, onLibrary }: BecameLinksProps
       {idea.became.map(({ kind, id }) => {
         const scene = story.scenes.find((each) => each.id === id);
         const tag = story.tags.find((each) => each.id === id);
-        const type = story.tagTypes.find((each) => each.id === tag?.type);
+        const type = tag && tagType(tag.type);
         return (
           <li key={id}>
             <button

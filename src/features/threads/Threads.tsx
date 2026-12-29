@@ -1,3 +1,5 @@
+import { tagColor } from "../../model/tags.ts";
+import { TagName } from "../../ui/TagName.tsx";
 import { useId, useMemo, useState } from "react";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
@@ -123,7 +125,7 @@ function Lane({ thread, isFaded, places, faded, current, onOpen, onOpenTag }: La
         data-unplaced={scene.chapter === null}
         data-dimmed={faded.has(scene.id)}
         title={linkWords(places.get(scene.id), link, faded.has(scene.id))}
-        style={{ "--tag": tag.color, "--tag-text": textOn(tag.color) }}
+        style={{ "--tag": tagColor(tag), "--tag-text": textOn(tagColor(tag)) }}
         onClick={() => onOpen(scene.id)}
       >
         <span>
@@ -138,7 +140,7 @@ function Lane({ thread, isFaded, places, faded, current, onOpen, onOpenTag }: La
     <section aria-labelledby={id} data-part="panel" className={styles.lane} data-faded={isFaded}>
       <h3>
         <button type="button" id={id} title="Open this tag" onClick={() => onOpenTag(tag.id)}>
-          {tag.icon} {tag.name}
+          <TagName tag={tag} />
         </button>
       </h3>
       {scenes.length === 0 && <p className={styles.quiet}>No scenes yet</p>}

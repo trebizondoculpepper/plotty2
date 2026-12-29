@@ -17,11 +17,10 @@ async function open(page: Page, placed: readonly string[], unplaced: readonly st
       `const s${i}: Scene = { ${i < placed.length ? "chapter: one, " : ""}title: ${JSON.stringify(title)} };`,
   );
   const file = [
-    'import type { Chapter, Scene, Story, TagType } from "plotty";',
+    'import type { Chapter, Scene, Story } from "plotty";',
     'const one: Chapter = { title: "One" };',
-    'const type_unknown: TagType = { name: "Unknown" };',
     ...scenes,
-    `export const story: Story = { format: 1, title: "Ball", chapters: [one], tagTypes: [type_unknown], scenes: [${titles.map((_, i) => `s${i}`).join(", ")}] };`,
+    `export const story: Story = { format: 1, title: "Ball", chapters: [one], scenes: [${titles.map((_, i) => `s${i}`).join(", ")}] };`,
   ];
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");

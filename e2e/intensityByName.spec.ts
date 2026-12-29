@@ -15,7 +15,7 @@ const field = (page: Page, tag: string, scene: string) =>
 /** Kindness is -3 in the first ball, 0 in the second and 2 in Fog. Envy is in the second. */
 function tagged(): Story {
   const story = example();
-  const look = { type: "theme", icon: "", description: "", otherNames: [], notes: "" };
+  const look = { type: "theme" as const, icon: "", description: "", otherNames: [], notes: "" };
   const links: Record<string, readonly (readonly [string, number, string])[]> = {
     sash: [["tkind", -3, "punished"]],
     ssnow: [

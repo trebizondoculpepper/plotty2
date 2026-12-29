@@ -1,5 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import { tagColor } from "../../model/tags.ts";
 import { useEffect, useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { overall, type GraphPoint, type IntensityGraph } from "../../model/intensityGraph.ts";
 import type { Tag } from "../../model/story.ts";
@@ -101,7 +102,7 @@ export function Graph(props: GraphProps) {
     const last = stretches.at(-1)?.to;
     return {
       line,
-      paint: tagLine(tag.color),
+      paint: tagLine(tagColor(tag)),
       passing: line.assumed
         .filter(({ x }) => x === column)
         .map(({ x, intensity }) => ({ x, intensity, top: height(x, intensity) })),

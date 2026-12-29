@@ -3,7 +3,7 @@ import type { Story, Tag } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { addTaggedScene, linkTag, unlinkTag } from "../model/tagLinks.ts";
-import { deleteTag, editTag } from "../model/tags.ts";
+import { deleteTag, editTag, tagIcon, tagWords } from "../model/tags.ts";
 import { threads } from "../model/threads.ts";
 import { attempt } from "../state/attempt.ts";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
@@ -40,7 +40,7 @@ export function TagWindow({ focusCount, onClose, ...props }: TagWindowProps) {
   return (
     <FloatingWindow
       label="Tag window"
-      title={`${tag.icon} ${tag.name}`.trim()}
+      title={tagWords(tag)}
       name="tag"
       start={{ x: (window.innerWidth - WIDTH) / 2, y: 80, width: WIDTH, height: 640 }}
       limits={LIMITS}
@@ -52,9 +52,9 @@ export function TagWindow({ focusCount, onClose, ...props }: TagWindowProps) {
           <label className={styles.part}>
             Tag
             <select value={tag.id} onChange={({ target }) => onOpenTag(target.value)}>
-              {story.tags.map(({ id, icon, name }) => (
-                <option key={id} value={id}>
-                  {`${icon} ${name}`.trim()}
+              {story.tags.map((each) => (
+                <option key={each.id} value={each.id}>
+                  {tagWords(each)}
                 </option>
               ))}
             </select>
@@ -83,7 +83,7 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
     <div className={styles.parts}>
       <DraftField
         label="Icon (one symbol, or none)"
-        value={tag.icon}
+        value={tagIcon(tag)}
         onSave={(icon) => {
           edit({ icon });
           return null;

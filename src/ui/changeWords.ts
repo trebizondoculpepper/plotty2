@@ -1,5 +1,4 @@
 import type { Chapter, Idea, Scene, Story, Tag } from "../model/story.ts";
-import type { TagType } from "../model/tagTypes.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "../model/titles.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { moveWords } from "./sceneMoves.ts";
@@ -67,12 +66,6 @@ export function changeWords(before: Story, after: Story): string {
         ["otherNames", "other names"],
         ["notes", "notes"],
       ],
-    }),
-    changesOf<TagType>(before, after, {
-      of: ({ tagTypes }) => tagTypes,
-      one: "type of tag",
-      nameOf: ({ name }) => name,
-      parts: [["name", "name"]],
     }),
     changesOf<Idea>(before, after, {
       of: ({ ideas }) => ideas,

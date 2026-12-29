@@ -1,3 +1,5 @@
+import { tagColor } from "../../model/tags.ts";
+import { TagName } from "../../ui/TagName.tsx";
 import { overall, type IntensityGraph } from "../../model/intensityGraph.ts";
 import type { Scene, Tag } from "../../model/story.ts";
 import { editTagLink, linkTag, unlinkTag } from "../../model/tagLinks.ts";
@@ -65,8 +67,8 @@ export function IntensityTable(props: IntensityTableProps) {
             <th scope="col">Scene</th>
             {threads.map(({ tag }) => (
               <th key={tag.id} scope="col">
-                <span aria-hidden="true" style={{ background: tag.color }} />
-                {tag.icon} {tag.name}
+                <span aria-hidden="true" style={{ background: tagColor(tag) }} />
+                <TagName tag={tag} />
               </th>
             ))}
             {hasOverall && <th scope="col">Overall</th>}

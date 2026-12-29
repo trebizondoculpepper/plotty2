@@ -28,7 +28,7 @@ function labelled(): Story {
     ideas: [note],
     tags: [
       {
-        ...{ id: "tmara", type: "character", name: "Mara", color: "#d6e4f7", icon: "" },
+        ...{ id: "tmara", type: "character", name: "Mara", color: null, icon: "" },
         ...{ description: "", otherNames: [], notes: "" },
       },
     ],
@@ -140,21 +140,24 @@ test("a tag takes the same labels, and keeps its own colour until then", async (
   await view(page, "Tags").click();
   await page.locator("button[data-tag]", { hasText: "Mara" }).click();
   const details = page.getByRole("region", { name: "The tag Mara" });
-  await button(details, "Colour: automatic").focus();
+  await button(details, "Colour: Blue, as its type").focus();
   await page.keyboard.press("Enter");
-  await expect(button(details, "Colour: automatic")).toHaveAttribute("aria-expanded", "true");
-  await expect(button(details, "Automatic colour")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(details, "Colour: Blue, as its type")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(button(details, "Colour of its type")).toHaveAttribute("aria-pressed", "true");
   await expect(labels(details).getByRole("button")).toHaveCount(32);
   await button(details, "Teal").click();
   await expect(button(details, "Colour: Teal")).toBeVisible();
   await expectAccessible(page);
   await page.clock.runFor(1000);
   await button(page, "Undo").click();
-  await expect(button(details, "Colour: automatic")).toBeVisible();
+  await expect(button(details, "Colour: Blue, as its type")).toBeVisible();
   await button(page, "Redo").click();
   await expect(button(details, "Colour: Teal")).toBeVisible();
-  await button(details, "Automatic colour").click();
-  await expect(button(details, "Colour: automatic")).toBeVisible();
+  await button(details, "Colour of its type").click();
+  await expect(button(details, "Colour: Blue, as its type")).toBeVisible();
 });
 
 test("a colour that isn’t a label stays, and the labels are the same in Neon", async ({ page }) => {
@@ -184,7 +187,7 @@ test.describe("on a phone", () => {
     await view(page, "Tags").tap();
     await page.locator("button[data-tag]", { hasText: "Mara" }).tap();
     const details = page.getByRole("region", { name: "The tag Mara" });
-    await button(details, "Colour: automatic").tap();
+    await button(details, "Colour: Blue, as its type").tap();
     await button(details, "Deep purple").tap();
     await expect(button(details, "Colour: Deep purple")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);

@@ -48,7 +48,7 @@ function example(): Story {
       { ...look, id: "tlonely", name: "Her loneliness", type: "theme", color: "#1565c0" },
       { ...look, id: "tprince", name: "His loneliness", type: "theme", color: "#aa3333" },
       { ...look, id: "tkind", name: "Kindness", type: "theme", color: "#2d7d32" },
-      { ...look, id: "tgun", name: "The gun", type: "object", color: "#444444" },
+      { ...look, id: "tgun", name: "The gun", type: "thing", color: "#444444" },
       { ...look, id: "tnone", name: "Hope", type: "theme", color: "#ffee88" },
     ],
   };
@@ -77,7 +77,7 @@ test("one type of tag shows at a time, with a point for each intensity that is s
   page,
 }) => {
   await open(page);
-  await expect(show(page).getByRole("option")).toHaveText(["Object (1)", "Theme (3)"]);
+  await expect(show(page).getByRole("option")).toHaveText(["Thing (1)", "Theme (3)"]);
   await expect(line(page, "The gun").getByRole("button")).toHaveCount(3);
   await expect(line(page, "Kindness")).toHaveCount(0);
   // The roles stand by their points.
