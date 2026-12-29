@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "tsc -b && vp build",
+    "build": "tsc -b && vp build --base=./",
     "check": "vp check",
     "test": "vp test",
     "test:coverage": "vp test --coverage",
