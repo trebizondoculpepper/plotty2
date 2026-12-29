@@ -36,16 +36,48 @@ _High priority: saving and loading stories is built early, and depends on this._
 - It is ordinary Markdown, which can be read as it stands in any text editor.
 - Its headings follow the book, in [story order](story-model.md#scenes-and-their-order), so that they can be written under.
 - Under a heading is what the plan says about that part, in words and not in codes.
-- It includes the [description](story-model.md#what-a-tag-has) of each tag that has one, so that whoever writes from it, a person or an AI, knows who Cinderella is.
+- A plan without any written text gives a complete outline.
 - Making it never changes the story. The same story always gives the same Markdown.
 - Going the other way is an [import](starting-a-story.md#importing-an-existing-story), which works the structure out and isn't an exact reverse.
 
+### What it shows
+
+The author chooses this for each [export](page-frame.md#export-markdown). What is empty is left out, apart from the headings.
+
+| Choice                            | In the outline                                                                                                                                                                                                                                                                                                                           | At first |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Story title                       | A heading `#`. "Untitled plot" without one                                                                                                                                                                                                                                                                                               | On       |
+| Chapter headings, or act headings | A heading `##` for each, also for one without scenes                                                                                                                                                                                                                                                                                     | On       |
+| Scene headings                    | A heading `###` for each                                                                                                                                                                                                                                                                                                                 | On       |
+| Précis                            | Ordinary paragraphs under the scene                                                                                                                                                                                                                                                                                                      | On       |
+| Written text                      | The whole text of the scene, under "**Text**"                                                                                                                                                                                                                                                                                            | Off      |
+| Tags                              | Under each scene, a list with the intensity, also when it is zero, and the role: "- Glass slipper, intensity 2.5: left behind". After the last chapter, "## Tags" has the [description](story-model.md#what-a-tag-has) of each tag that has one and is on a scene in the outline, so that whoever writes from it knows who Cinderella is | Off      |
+| Notes on passages                 | Under the scene, a list with each passage and what the note says                                                                                                                                                                                                                                                                         | Off      |
+| Jotter notes                      | "**Notes**" on the book, on each chapter and on each scene, below its heading                                                                                                                                                                                                                                                            | Off      |
+| Unplaced scenes                   | At the very end, under "## Unplaced scenes", in their order and with the same parts as the others                                                                                                                                                                                                                                        | Off      |
+
+```markdown
+# Cinderella
+
+## The Ball
+
+### Midnight
+
+Cinderella flees as the clock strikes twelve, leaving a glass slipper behind.
+```
+
+The layout of the tags is a first experiment, to look at again once authors have used it.
+
+**Formats:** bold, italic, lists and line breaks stay. Underlining and colours have no form in Markdown, so only their words stay. A character that Markdown would take for a sign gets a `\` before it. Where the signs for bold and italic wouldn't be understood, such as in the middle of a word beside a quote, it has `<b>` and `<i>`, which Markdown allows.
+
 ## What isn't decided
 
-No AI service has been chosen. Which parts of the plan the outline shows, and how importing it works, are open too. They are all in [Open questions](open-questions.md#still-open).
+No AI service has been chosen. How importing an outline works is open too. Both are in [Open questions](open-questions.md#still-open).
 
 ## Checks
 
 - Saving and loading a story that uses every field gives the same story.
 - Exporting the outline doesn't change the story, and doing it twice gives the same text.
 - The outline has no ids in it, and its headings are in story order.
+- Export a story with nothing written, one with some scenes written and one with all of them.
+- Anything typed in a story is read back from the outline as it was typed.

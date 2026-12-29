@@ -1,0 +1,140 @@
+import { expect, test } from "vite-plus/test";
+import { FIRST_PARTS, OUTLINE_PARTS, outlineOf } from "./outline.ts";
+import { newStory, type Idea, type Scene, type Story, type Tag } from "./story.ts";
+
+const scene = (id: string, chapter: string | null, title: string, more: Partial<Scene>): Scene => ({
+  ...{ id, chapter, title, prompt: "", precis: "", text: "", notes: "", tags: [], stamps: [] },
+  ...{ color: null, importance: 2, target: null },
+  ...more,
+});
+const tag = (id: string, name: string, description: string): Tag => ({
+  ...{ id, name, description, type: "character", color: "#f4bdbd", icon: "" },
+  ...{ otherNames: [], notes: "Secret" },
+});
+const note = (id: string, text: string, passage: string): Idea => ({
+  ...{ id, text, type: "event", x: 0, y: 0, where: "board", outcome: "", color: null },
+  ...{ became: [], drawing: "", about: { scene: "s1", passage } },
+});
+const link = (id: string, intensity: number, role: string) => ({ tag: id, intensity, role });
+
+const story: Story = {
+  ...newStory("Cinderella"),
+  notes: "<p>For Ann</p>",
+  chapters: [
+    { id: "c1", title: "The Ball", color: null, notes: "<p>Slow</p>" },
+    { id: "c2", title: "", color: null, notes: "" },
+  ],
+  // The order in the list isn't that of the story.
+  scenes: [
+    scene("s3", null, "The *cat*", { precis: "<p>It sleeps.</p>", tags: [link("t3", 1, "")] }),
+    scene("s2", "c1", "", { text: "<p>“Wait!”</p>" }),
+    scene("s1", "c1", "Midnight", {
+      precis:
+        '<p><mark data-n="i1">Cinderella</mark> flees.</p><p>A <b>slipper</b> stays <mark data-n="i2">behind</mark>.</p>',
+      notes: "<p>Rain?</p>",
+      tags: [link("t1", 2.5, "runs"), link("t2", 0, "")],
+    }),
+  ],
+  tags: [
+    tag("t1", "Cinderella", "<p>Kind.</p>"),
+    tag("t2", "Clock", ""),
+    tag("t3", "Cat", "<p>Grey.</p>"),
+  ],
+  ideas: [note("i1", "Alone?\nOr not", "Cinderella"), note("i2", "", "behind")],
+};
+
+test("at first it has the headings and the précis", () => {
+  expect(outlineOf(story, FIRST_PARTS)).toBe(`# Cinderella
+
+## The Ball
+
+### Untitled
+
+### Midnight
+
+Cinderella flees.
+
+A **slipper** stays behind.
+
+## Untitled chapter
+`);
+});
+
+test("everything that is chosen has its place, and unplaced scenes are last", () => {
+  expect(outlineOf(story, OUTLINE_PARTS)).toBe(`# Cinderella
+
+**Notes**
+
+For Ann
+
+## The Ball
+
+**Notes**
+
+Slow
+
+### Untitled
+
+**Text**
+
+“Wait!”
+
+### Midnight
+
+Cinderella flees.
+
+A **slipper** stays behind.
+
+**Tags**
+
+- Cinderella, intensity 2.5: runs
+- Clock, intensity 0
+
+**Notes on passages**
+
+- “Cinderella”: Alone?  
+  Or not
+- “behind”
+
+**Notes**
+
+Rain?
+
+## Untitled chapter
+
+## Tags
+
+### Cinderella
+
+Kind.
+
+### Cat
+
+Grey.
+
+## Unplaced scenes
+
+### The \\*cat\\*
+
+It sleeps.
+
+**Tags**
+
+- Cat, intensity 1
+`);
+});
+
+test("a tag that only an omitted scene has isn’t explained", () => {
+  expect(outlineOf(story, ["tags"])).toBe(
+    "**Tags**\n\n- Cinderella, intensity 2.5: runs\n- Clock, intensity 0\n\n## Tags\n\n### Cinderella\n\nKind.\n",
+  );
+});
+
+test("nothing chosen or nothing there gives nothing", () => {
+  expect(outlineOf(story, [])).toBe("");
+  const blank = newStory("");
+  expect(outlineOf(blank, ["precis", "text", "tags", "notes", "jotter", "unplaced"])).toBe("");
+  expect(outlineOf(blank, ["title"])).toBe("# Untitled plot\n");
+  expect(outlineOf({ ...blank, title: "In C #" }, ["title"])).toBe("# In C \\#\n");
+  expect(outlineOf({ ...story, kind: "play" }, ["chapters"])).toContain("## Untitled act\n");
+});
