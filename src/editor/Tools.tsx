@@ -2,6 +2,7 @@ import { useEditorState, type Editor } from "@tiptap/react";
 import type { MouseEvent, ReactNode } from "react";
 import { useSwitch } from "../state/useSwitch.ts";
 import { NAMED_TEXT_COLORS } from "../theme/palettes.ts";
+import { useHint } from "../ui/useHint.ts";
 import styles from "./RichTextEditor.module.css";
 
 const QUICK_COLORS = NAMED_TEXT_COLORS.filter(({ name }) =>
@@ -12,13 +13,16 @@ interface ToolsProps {
   readonly editor: Editor;
   /** The name of the field that the tools belong to. */
   readonly label: string;
+  /** Adds a note on the selected words, or gives a hint. Not every field has notes. */
+  readonly onAddNote?: () => string;
   /** Not every field has them. */
   readonly smartQuotes: { readonly on: boolean; readonly turn: () => void } | null;
 }
 
 /** The buttons above a field for formatted text. They act on the selected words and keep them. */
-export function Tools({ editor, label, smartQuotes }: ToolsProps) {
+export function Tools({ editor, label, onAddNote, smartQuotes }: ToolsProps) {
   const [colors, turnColors] = useSwitch("quick-colours", false);
+  const [hint, showHint] = useHint();
   const now = useEditorState({
     editor,
     selector: () => {
@@ -87,6 +91,12 @@ export function Tools({ editor, label, smartQuotes }: ToolsProps) {
           “”
         </Tool>
       )}
+      {onAddNote && (
+        <button type="button" onClick={() => showHint(onAddNote())}>
+          + Add note
+        </button>
+      )}
+      <output className={styles.count}>{hint}</output>
       {now.words > 0 && (
         <span className={styles.count}>{now.words.toLocaleString("en")} selected</span>
       )}

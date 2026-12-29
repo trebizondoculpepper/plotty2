@@ -1,4 +1,5 @@
 import type { Idea } from "../../model/story.ts";
+import { ideaWords } from "../../model/titles.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
 import styles from "./Ideas.module.css";
@@ -7,6 +8,9 @@ import { IdeaTypes } from "./IdeaTypes.tsx";
 interface IdeaDetailsProps {
   /** In the order in which they were selected. */
   readonly selected: readonly Idea[];
+  /** The title of the scene that the idea is a note on, for one that is. */
+  readonly source: string | null;
+  readonly onSource: () => void;
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
   readonly onPark: () => void;
   readonly onMerge: () => void;
@@ -14,7 +18,8 @@ interface IdeaDetailsProps {
 }
 
 /** What can be done with the selected cards. */
-export function IdeaDetails({ selected, onEdit, onPark, onMerge, onDelete }: IdeaDetailsProps) {
+export function IdeaDetails(props: IdeaDetailsProps) {
+  const { selected, source, onSource, onEdit, onPark, onMerge, onDelete } = props;
   const [idea] = selected;
   return (
     <section aria-label="Selected ideas" className={styles.details}>
@@ -27,11 +32,20 @@ export function IdeaDetails({ selected, onEdit, onPark, onMerge, onDelete }: Ide
             lines={5}
             value={idea.text}
             onSave={(text) => {
-              if (text.trim() === "") return "An idea needs words.";
+              // A note on a passage shows the passage instead.
+              if (text.trim() === "" && !idea.about) return "An idea needs words.";
               onEdit(idea.id, { text });
               return null;
             }}
           />
+          {idea.about && (
+            <div className={styles.source}>
+              <p>“{idea.about.passage}”</p>
+              <button type="button" title="Show it in Edit scene" onClick={onSource}>
+                ¶ {source}
+              </button>
+            </div>
+          )}
           <IdeaTypes label="Type" type={idea.type} onChange={(type) => onEdit(idea.id, { type })} />
           <div className={styles.row}>
             <button type="button" onClick={onPark}>
@@ -49,8 +63,8 @@ export function IdeaDetails({ selected, onEdit, onPark, onMerge, onDelete }: Ide
       {selected.length > 1 && (
         <>
           <ol>
-            {selected.map(({ id, text }) => (
-              <li key={id}>{text}</li>
+            {selected.map((each) => (
+              <li key={each.id}>{ideaWords(each)}</li>
             ))}
           </ol>
           <div className={styles.row}>

@@ -3,36 +3,6 @@
   gap: 12px;
 }
 
-.ideas [data-idea-type="place"],
-.place {
-  --card: var(--idea-place);
-  --card-text: var(--idea-place-text);
-}
-
-.ideas [data-idea-type="person"],
-.person {
-  --card: var(--idea-person);
-  --card-text: var(--idea-person-text);
-}
-
-.ideas [data-idea-type="event"],
-.event {
-  --card: var(--idea-event);
-  --card-text: var(--idea-event-text);
-}
-
-.ideas [data-idea-type="object"],
-.object {
-  --card: var(--idea-object);
-  --card-text: var(--idea-object-text);
-}
-
-.ideas [data-idea-type="theme"],
-.theme {
-  --card: var(--idea-theme);
-  --card-text: var(--idea-theme-text);
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -214,6 +184,23 @@
   border: 1px solid var(--line);
 }
 
+.card > small {
+  overflow: hidden;
+  align-self: end;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.card > small:hover {
+  text-decoration: underline;
+}
+
+.card:has(> small) > span {
+  -webkit-line-clamp: 3;
+}
+
 .dot {
   fill: var(--card);
   stroke: var(--card-text);
@@ -254,6 +241,23 @@
 .details li {
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+
+.source {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.source p,
+.source button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.source button {
+  text-align: start;
 }
 
 .aside {

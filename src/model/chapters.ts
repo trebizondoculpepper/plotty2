@@ -11,6 +11,8 @@ export interface ChapterContents {
   readonly words: number;
   /** The scenes with something in their Jotter, and the chapter itself if it has notes. */
   readonly notes: number;
+  /** The notes on passages of its scenes. They are ideas, and stay. */
+  readonly passageNotes: number;
   /** The names of tags that other chapters have too. */
   readonly sharedTags: readonly string[];
 }
@@ -54,6 +56,8 @@ export function chapterContents(story: Story, chapter: Chapter): ChapterContents
     scenes: scenes.length,
     words: scenes.reduce((sum, { precis, text }) => sum + countWords(precis) + countWords(text), 0),
     notes: [chapter, ...scenes].filter(({ notes }) => countWords(notes) > 0).length,
+    passageNotes: story.ideas.filter(({ about }) => scenes.some(({ id }) => id === about?.scene))
+      .length,
     sharedTags: story.tags
       .filter(({ id }) => has(scenes, id) && has(others, id))
       .map(({ name }) => name),

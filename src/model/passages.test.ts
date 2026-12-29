@@ -1,0 +1,138 @@
+// @vitest-environment jsdom
+import { expect, test } from "vite-plus/test";
+import { done } from "../testing/done.ts";
+import { chapterContents } from "./chapters.ts";
+import { cleanRichText } from "./cleanRichText.ts";
+import { deleteIdea, editIdea, mergeIdeas, promoteToTag } from "./ideas.ts";
+import { addNote, moveNote, notesOn, type Passage } from "./passages.ts";
+import { toPlainText } from "./richText.ts";
+import { addScene, deleteScenes, editScene, newStory, type Story } from "./story.ts";
+import { ideaWords } from "./titles.ts";
+
+const MISSING = { ok: false, problem: "missing" };
+const PRECIS = "<p>She <b>runs</b> from the ball at midnight.</p>";
+
+const start = () => {
+  const blank = newStory();
+  const { story, thing } = done(
+    addScene(blank, blank.chapters[0].id, { precis: PRECIS, text: "<p>The clock struck.</p>" }),
+  );
+  return { story, id: thing.id };
+};
+
+/** Highlights words, which stand in plain text, in a text that may have other highlights. */
+function passage(text: string, words: string): Passage {
+  return {
+    words,
+    highlighted: (id) =>
+      cleanRichText(text.replace(words, `<mark data-n="${id}">${words}</mark>`), {
+        passages: (each) => each,
+      }),
+  };
+}
+
+const sceneOf = (story: Story) => story.scenes[0];
+const show = (story: Story) =>
+  notesOn(story, sceneOf(story)).map(
+    ({ idea, place }) => `${place ? `${place.number} ${place.field}` : "gone"}: ${ideaWords(idea)}`,
+  );
+
+/** With notes on "midnight", "ball" and "clock", made in that order. */
+function withNotes() {
+  const { story, id } = start();
+  const one = done(addNote(story, id, "precis", passage(PRECIS, "midnight")));
+  const { precis } = sceneOf(one.story);
+  const two = done(addNote(one.story, id, "precis", passage(precis, "ball")));
+  const three = done(addNote(two.story, id, "text", passage(sceneOf(two.story).text, "clock")));
+  return { story: three.story, id, notes: [one.thing.id, two.thing.id, three.thing.id] };
+}
+
+test("a note highlights its passage, and is an event on the board without words", () => {
+  const { story, id, notes } = withNotes();
+  expect(sceneOf(story).precis).toBe(
+    `<p>She <b>runs</b> from the <mark data-n="${notes[1]}">ball</mark> at <mark data-n="${notes[0]}">midnight</mark>.</p>`,
+  );
+  expect(story.ideas[0]).toMatchObject({
+    text: "",
+    type: "event",
+    where: "board",
+    about: { scene: id, passage: "midnight" },
+  });
+  const spots = story.ideas.map(({ x, y }) => `${x} ${y}`);
+  expect(new Set(spots).size).toBe(3);
+});
+
+test("notes are numbered by the places of their passages, first in the précis", () => {
+  const { story, notes } = withNotes();
+  expect(show(story)).toEqual(["1 precis: “ball”", "2 precis: “midnight”", "3 text: “clock”"]);
+  const named = done(editIdea(story, notes[1], { text: "Too short" })).story;
+  expect(show(named)[0]).toBe("1 precis: Too short");
+});
+
+test("deleting a note takes off only its own highlight, and leaves every word", () => {
+  const { story, id, notes } = withNotes();
+  const inside = done(
+    addNote(story, id, "precis", {
+      words: "from the ball",
+      highlighted: (note) =>
+        cleanRichText(
+          sceneOf(story).precis.replace(
+            /from the (<mark.*?>ball<\/mark>)/,
+            `<mark data-n="${note}">from the $1</mark>`,
+          ),
+          { passages: (each) => each },
+        ),
+    }),
+  );
+  const left = done(deleteIdea(inside.story, inside.thing.id)).story;
+  expect(left).toEqual(story);
+  const other = done(deleteIdea(inside.story, notes[1])).story;
+  expect(show(other)).toEqual([
+    "1 precis: “from the ball”",
+    "2 precis: “midnight”",
+    "3 text: “clock”",
+  ]);
+  expect(toPlainText(sceneOf(other).precis)).toBe(toPlainText(PRECIS));
+});
+
+test("a note stays when its passage goes, and can get another one", () => {
+  const { story, id, notes } = withNotes();
+  const edited = done(editScene(story, id, { precis: "<p>She stays.</p>" })).story;
+  expect(show(edited)).toEqual(["1 text: “clock”", "gone: “midnight”", "gone: “ball”"]);
+  const again = done(moveNote(edited, notes[0], "precis", passage("<p>She stays.</p>", "stays")));
+  expect(show(again.story)).toEqual(["1 precis: “stays”", "2 text: “clock”", "gone: “ball”"]);
+  // It can also go from one text to the other.
+  const { precis } = sceneOf(again.story);
+  const moved = done(moveNote(again.story, notes[2], "precis", passage(precis, "She")));
+  expect(show(moved.story)[0]).toBe("1 precis: “She”");
+  expect(sceneOf(moved.story).text).toBe("<p>The clock struck.</p>");
+});
+
+test("a note outlives its scene, with the words of its passage if it has none", () => {
+  const { story, id, notes } = withNotes();
+  const named = done(editIdea(story, notes[0], { text: "Twelve strokes" })).story;
+  const { ideas } = done(deleteScenes(named, [id])).story;
+  expect(ideas.map(({ text, about }) => ({ text, about }))).toEqual([
+    { text: "Twelve strokes", about: null },
+    { text: "“ball”", about: null },
+    { text: "“clock”", about: null },
+  ]);
+  expect(chapterContents(named, named.chapters[0]).passageNotes).toBe(3);
+});
+
+test("a note without words is merged and promoted by its passage", () => {
+  const { story, notes } = withNotes();
+  expect(done(mergeIdeas(story, notes.slice(0, 2))).thing).toMatchObject({
+    text: "“midnight”\n“ball”",
+    about: null,
+  });
+  const tag = done(promoteToTag(story, notes[0]));
+  expect(tag.thing.name).toBe("“midnight”");
+  expect(tag.story.ideas[0].about?.passage).toBe("midnight");
+});
+
+test("a note needs a scene, and only a note can get another passage", () => {
+  const { story, id } = start();
+  expect(addNote(story, "gone", "precis", passage(PRECIS, "ball"))).toEqual(MISSING);
+  expect(moveNote(story, id, "precis", passage(PRECIS, "ball"))).toEqual(MISSING);
+});

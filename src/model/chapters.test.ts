@@ -101,12 +101,14 @@ test("what goes with a chapter is counted", () => {
     scenes: 2,
     words: 5,
     notes: 1,
+    passageNotes: 0,
     sharedTags: ["The mara"],
   });
   expect(chapterContents(story, { ...three, notes: "<p>Later</p>" })).toEqual({
     scenes: 0,
     words: 0,
     notes: 1,
+    passageNotes: 0,
     sharedTags: [],
   });
 });

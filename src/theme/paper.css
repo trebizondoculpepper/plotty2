@@ -85,3 +85,34 @@
   --ink-2: #23406e;
   --ink-3: #2d4f27;
 }
+
+/* The colours of whatever shows an idea of a type, or is about one. */
+[data-idea-type="place"],
+.idea-place {
+  --card: var(--idea-place);
+  --card-text: var(--idea-place-text);
+}
+
+[data-idea-type="person"],
+.idea-person {
+  --card: var(--idea-person);
+  --card-text: var(--idea-person-text);
+}
+
+[data-idea-type="event"],
+.idea-event {
+  --card: var(--idea-event);
+  --card-text: var(--idea-event-text);
+}
+
+[data-idea-type="object"],
+.idea-object {
+  --card: var(--idea-object);
+  --card-text: var(--idea-object-text);
+}
+
+[data-idea-type="theme"],
+.idea-theme {
+  --card: var(--idea-theme);
+  --card-text: var(--idea-theme-text);
+}

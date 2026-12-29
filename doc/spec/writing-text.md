@@ -98,19 +98,22 @@ The author can highlight some words in the précis or the main text and add a no
 "+ Add note", with words selected in one paragraph, highlights them and opens an empty note beside them, ready to type in. Its words are the words of the idea. Without a selection a hint shows for 3 seconds: "Highlight some text first", or "Highlight within one paragraph".
 
 - The new idea is on the board at the nearest free place, with the type Event, as every new idea has at first.
-- An idea without words shows its passage in quotation marks on its card.
+- An idea without words shows its passage in quotation marks on its card, and wherever else its words would show. When it is merged or promoted, the passage stands in for its words.
+- Each of the two texts has its own "+ Add note" among its tools. Spaces at the ends of the selection don't belong to the passage.
 - Adding a note is one step of Undo, which takes back the highlight and the idea.
 
 ### Highlights
 
 - The highlighted words have the colour of the idea, at 30%, with a line below them, and a number. Notes are numbered by the place of their passages, first in the précis and then in the main text, from 1.
 - One highlight can lie inside or across another. Deleting a note takes off only its own.
-- Clicking a highlight selects its note, and clicking a note scrolls to its passage.
+- Clicking a highlight selects its note, and clicking a note scrolls to its passage. Where highlights lie on the same words, a click selects the shortest. A main text that is folded unfolds for it.
+- A selected highlight has the colour of a selected note in [Appearance](appearance.md).
+- Typing inside a highlight makes it longer, and typing right behind it doesn't.
 - In [Text](text.md) and on cards no highlights show.
 
 ### The Notes column
 
-"Notes (3)" in Edit scene and in the scene text panel shows or hides a column with the notes of the scene. Whether it is open is remembered on this device. It starts closed, and opens when a note is added.
+"Notes (3)" in Edit scene and in the scene text panel shows or hides a column with the notes of the scene. Whether it is open is remembered on this device. It starts closed, and opens when a note is added. It stands beside the texts, or below them in a narrow window.
 
 A note shows its number, its passage in quotation marks, and a field with its words, which is the same text as on the board. It has "Open in Ideas", which selects the idea there, and "×", which deletes the idea with its highlight. The words of the scene stay. It needs no second click, and Undo brings it back. Web addresses in a note are listed below it, as in the [Jotter](finding.md#links).
 
@@ -118,9 +121,9 @@ Ideas that are parked or used stay in the column too, with a word that says so. 
 
 ### When the passage goes
 
-When the highlighted words are deleted, **the idea stays, and stays linked to the scene.** The column says "· passage gone" and keeps the words as they were. "Re-attach" gives it the words that are selected now.
+When the highlighted words are deleted, **the idea stays, and stays linked to the scene.** The column says "· passage gone" and keeps the words as they were. "Re-attach" gives it the words that are selected now, in the text where the author was last. They can be in the other text than before.
 
-When words inside a highlight are edited, the idea keeps the passage as it was when the note was made. A passage is found by its highlight, never by its words. When the scene is deleted, the idea stays on the board without the link.
+When words inside a highlight are edited, the idea keeps the passage as it was when the note was made. A passage is found by its highlight, never by its words. When the scene is deleted, the idea stays on the board without the link. If it had no words, it keeps those of its passage, in quotation marks.
 
 ## Tags of a scene in the editor
 

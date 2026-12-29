@@ -1,4 +1,5 @@
 import { cleanName, sameName } from "../model/names.ts";
+import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
@@ -49,7 +50,14 @@ export function brokenContracts(story: Story): string[] {
   }
   for (const { id, type } of tags) expect(typeIds.has(type), `tag ${id} has a type of the story`);
 
-  for (const { id, became, x, y } of ideas) {
+  for (const scene of scenes) {
+    const about = new Map(ideas.map((idea) => [idea.id, idea.about?.scene]));
+    const found = PASSAGE_FIELDS.flatMap((field) => highlightsIn(scene[field]));
+    const areNotes = found.every((idea) => about.get(idea) === scene.id);
+    expect(areNotes, `scene ${scene.id} has highlights only of its own notes`);
+  }
+  for (const { id, became, x, y, about } of ideas) {
+    expect(about === null || sceneIds.has(about.scene), `idea ${id} is about a scene of the story`);
     expect(Number.isInteger(x) && Number.isInteger(y), `idea ${id} lies on whole pixels`);
     const links = became.map((link) => `${link.kind} ${link.id}`);
     expect(new Set(links).size === links.length, `idea ${id} became each thing once`);

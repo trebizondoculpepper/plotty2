@@ -1,0 +1,145 @@
+import { getHTMLFromFragment, Mark, type Editor } from "@tiptap/core";
+import type { Node } from "@tiptap/pm/model";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { cleanRichText } from "../model/cleanRichText.ts";
+import type { Passage, PassageNote } from "../model/passages.ts";
+import styles from "./RichTextEditor.module.css";
+
+interface Range {
+  readonly id: string;
+  readonly from: number;
+  readonly to: number;
+}
+
+interface Shown {
+  readonly notes: readonly PassageNote[];
+  readonly selected: string | null;
+}
+
+const NOTHING: Shown = { notes: [], selected: null };
+const key = new PluginKey<{ readonly shown: Shown; readonly drawn: DecorationSet }>("passages");
+
+/** The highlight of a note. Several can lie on the same words. */
+export const PassageMark = Mark.create({
+  name: "passage",
+  excludes: "",
+  inclusive: false,
+  addAttributes: () => ({
+    id: {
+      default: "",
+      parseHTML: (element) => element.getAttribute("data-n"),
+      renderHTML: ({ id }) => ({ "data-n": String(id) }),
+    },
+  }),
+  parseHTML: () => [{ tag: "mark[data-n]" }],
+  renderHTML: ({ HTMLAttributes }) => ["mark", HTMLAttributes, 0],
+  addProseMirrorPlugins: () => [
+    new Plugin({
+      key,
+      state: {
+        init: () => ({ shown: NOTHING, drawn: DecorationSet.empty }),
+        apply(change, before) {
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- only showNotes sets it
+          const shown = (change.getMeta(key) as Shown | undefined) ?? before.shown;
+          if (shown === before.shown && !change.docChanged) return before;
+          return { shown, drawn: draw(change.doc, shown) };
+        },
+      },
+      props: { decorations: (state) => key.getState(state)?.drawn },
+    }),
+  ],
+});
+
+/** Gives the highlights their numbers and colours. */
+export function showNotes(editor: Editor, shown: Shown) {
+  editor.view.dispatch(editor.state.tr.setMeta(key, shown));
+}
+
+/** The note whose passage is at a place in the text. Of several, the shortest. */
+export function noteAt(doc: Node, at: number): string | undefined {
+  return rangesIn(doc)
+    .filter(({ from, to }) => from <= at && at <= to)
+    .sort((a, b) => a.to - a.from - (b.to - b.from))[0]?.id;
+}
+
+/** The selected words as a passage, or a hint when they can't be one. */
+export function selectedPassage(
+  { state, schema }: Editor,
+  isNote: (id: string) => boolean,
+): Passage | string {
+  const { from, to } = state.selection;
+  const parts: { readonly from: number; readonly words: string }[] = [];
+  state.doc.nodesBetween(from, to, (node, start) => {
+    if (!node.isTextblock) return true;
+    const [first, last] = [
+      Math.max(from - start - 1, 0),
+      Math.min(to - start - 1, node.content.size),
+    ];
+    // Everything in a paragraph takes one place for each letter, and one for a line break.
+    const words = first < last ? node.textBetween(first, last, "", " ") : "";
+    if (words.trim() !== "") {
+      const spaces = words.length - words.trimStart().length;
+      parts.push({ from: start + 1 + first + spaces, words: words.trim() });
+    }
+    return false;
+  });
+  if (parts.length === 0) return "Highlight some text first";
+  if (parts.length > 1) return "Highlight within one paragraph";
+  const [part] = parts;
+  return {
+    words: part.words,
+    highlighted(id) {
+      const mark = schema.marks.passage.create({ id });
+      const { doc } = state.tr
+        .removeMark(0, state.doc.content.size, mark)
+        .addMark(part.from, part.from + part.words.length, mark);
+      return cleanRichText(getHTMLFromFragment(doc.content, schema), {
+        passages: (each) => (each === id || isNote(each) ? each : null),
+      });
+    },
+  };
+}
+
+function rangesIn(doc: Node): readonly Range[] {
+  const ranges: Range[] = [];
+  doc.descendants((node, from) => {
+    if (!node.isInline) return;
+    const to = from + node.nodeSize;
+    for (const { type, attrs } of node.marks) {
+      if (type.name !== "passage") continue;
+      const id = String(attrs.id);
+      const last = ranges.findIndex((range) => range.id === id && range.to === from);
+      if (last < 0) ranges.push({ id, from, to });
+      else ranges[last] = { ...ranges[last], to };
+    }
+  });
+  return ranges;
+}
+
+function draw(doc: Node, { notes, selected }: Shown): DecorationSet {
+  const begun = new Set<string>();
+  const drawn = rangesIn(doc).flatMap(({ id, from, to }) => {
+    const note = notes.find(({ idea }) => idea.id === id);
+    if (!note?.place) return [];
+    const highlight = Decoration.inline(from, to, {
+      nodeName: "span",
+      class: styles.passage,
+      "data-note": id,
+      "data-idea-type": note.idea.type,
+      "data-selected": String(id === selected),
+    });
+    if (begun.has(id)) return [highlight];
+    begun.add(id);
+    const { number } = note.place;
+    const label = () => {
+      const element = document.createElement("sup");
+      element.className = styles.number;
+      element.dataset.number = String(number);
+      element.ariaHidden = "true";
+      return element;
+    };
+    return [Decoration.widget(from, label, { key: `${id} ${number}` }), highlight];
+  });
+  return DecorationSet.create(doc, drawn);
+}

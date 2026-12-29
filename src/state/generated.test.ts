@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
+import { highlightsIn } from "../model/passages.ts";
 import { newStory, type Story } from "../model/story.ts";
 import { brokenByEdit, brokenContracts } from "../testing/contracts.ts";
 import { anyEdit } from "../testing/edits.ts";
@@ -42,7 +44,7 @@ test("whatever is done to a story, its contracts hold, and undo and redo are exa
 
 test("the edits that are generated reach every part of a story", async () => {
   const seen = new Set<string>();
-  for (const all of await fc.sample(edits, { numRuns: 100, seed: 1 })) {
+  for (const all of await fc.sample(edits, { numRuns: 200, seed: 1 })) {
     const story = all.reduce((now, { run }) => run(now), newStory());
     if (story.scenes.some(({ chapter }) => chapter === null)) seen.add("unplaced");
     if (story.scenes.some(({ chapter }) => chapter !== null)) seen.add("placed");
@@ -52,11 +54,13 @@ test("the edits that are generated reach every part of a story", async () => {
     if (story.tags.some(({ type }) => type !== "unknown")) seen.add("typed");
     if (story.tagTypes.length < 8) seen.add("removed types");
     if (story.ideas.some(({ became }) => became.length > 1)) seen.add("used twice");
+    if (story.scenes.some(({ precis }) => highlightsIn(precis).length > 1)) seen.add("two notes");
   }
   expect([...seen].sort()).toEqual([
     "placed",
     "removed types",
     "several tags",
+    "two notes",
     "typed",
     "unplaced",
     "used twice",
@@ -70,7 +74,7 @@ test("the contracts notice what is wrong", () => {
     id: "s",
     title: "",
     prompt: "",
-    precis: "",
+    precis: '<p><mark data-n="s">Fog</mark></p>',
     text: "",
     notes: "",
     chapter: "gone",
@@ -91,6 +95,7 @@ test("the contracts notice what is wrong", () => {
       { kind: "tag", id: "gone" },
       { kind: "tag", id: "gone" },
     ],
+    about: { scene: "gone", passage: "" },
   } as const;
   const wrong = { ...story, chapters: [], scenes: [scene], ideas: [idea], tagTypes: [] };
   expect(brokenContracts(wrong)).toEqual([
@@ -102,6 +107,8 @@ test("the contracts notice what is wrong", () => {
     "scene s has an intensity that exists",
     "scene s has a clean role",
     "Unknown is the last type",
+    "scene s has highlights only of its own notes",
+    "idea s is about a scene of the story",
     "idea s lies on whole pixels",
     "idea s became each thing once",
     "idea s became things of the story",

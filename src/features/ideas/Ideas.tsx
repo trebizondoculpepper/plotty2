@@ -1,5 +1,5 @@
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
 import {
   boardFor,
@@ -21,7 +21,8 @@ import {
   orderIdea,
   putIdeas,
 } from "../../model/ideas.ts";
-import type { IdeaType } from "../../model/story.ts";
+import type { Idea, IdeaType } from "../../model/story.ts";
+import { ideaWords, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import { Board, BoardMap, type Placed } from "./Board.tsx";
@@ -47,7 +48,7 @@ export function Ideas(props: ViewProps) {
   );
 }
 
-function IdeasOnBoard({ story, change }: ViewProps) {
+function IdeasOnBoard({ story, change, wantedIdea, onOpen }: ViewProps) {
   const [text, setText] = useState("");
   const [type, setType] = useState<IdeaType>("event");
   const [isGrid, setIsGrid] = useState(false);
@@ -57,16 +58,29 @@ function IdeasOnBoard({ story, change }: ViewProps) {
   const [bursting, setBursting] = useState(false);
   const [news, setNews] = useState("");
   const [kept, setKept] = useState<readonly string[]>([]);
+  const [shown, setShown] = useState<ViewProps["wantedIdea"]>(null);
   const [held, setHeld] = useState<{
     readonly id: string;
     readonly cards: readonly Placed[];
   } | null>(null);
   const [overParked, setOverParked] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLInputElement>(null);
   const parked = useRef<HTMLElement>(null);
   const [area, setArea] = useState<HTMLElement | null>(null);
   const view = useSizeOf(area);
   const flow = useReactFlow();
+
+  if (wantedIdea !== shown) {
+    setShown(wantedIdea);
+    if (wantedIdea) setKept([wantedIdea.id]);
+  }
+  useEffect(() => {
+    // One that is on the board is found by the board.
+    if (!wantedIdea) return;
+    const place = `[data-idea="${CSS.escape(wantedIdea.id)}"]`;
+    root.current?.querySelector<HTMLElement>(place)?.focus();
+  }, [wantedIdea]);
 
   const all = story.ideas.filter(({ where }) => where === "board");
   const selected = kept.flatMap((id) => all.find((idea) => idea.id === id) ?? []);
@@ -85,6 +99,15 @@ function IdeasOnBoard({ story, change }: ViewProps) {
     return { x, y };
   });
   const board = boardFor(atRest, view);
+
+  function sourceOf({ about }: Idea): string | null {
+    const scene = story.scenes.find(({ id }) => id === about?.scene);
+    return scene ? sceneTitle(scene) : null;
+  }
+
+  function openSource({ id, about }: Idea) {
+    if (about) onOpen(about.scene, id);
+  }
 
   const clear = useCallback(() => setKept([]), []);
 
@@ -167,11 +190,11 @@ function IdeasOnBoard({ story, change }: ViewProps) {
     }
     const first = Math.floor(Math.random() * ideas.length);
     const second = (first + 1 + Math.floor(Math.random() * (ideas.length - 1))) % ideas.length;
-    setNews(`${ideas[first].text} + ${ideas[second].text} — what connects them?`);
+    setNews(`${ideaWords(ideas[first])} + ${ideaWords(ideas[second])} — what connects them?`);
   }
 
   return (
-    <div className={styles.ideas}>
+    <div ref={root} className={styles.ideas}>
       <form
         className={styles.row}
         onSubmit={(event) => {
@@ -269,6 +292,9 @@ function IdeasOnBoard({ story, change }: ViewProps) {
             <Board
               ideas={onBoard}
               spots={spots}
+              sourceOf={sourceOf}
+              onSource={openSource}
+              wanted={wantedIdea}
               board={board}
               view={view}
               selected={chosen}
@@ -286,6 +312,8 @@ function IdeasOnBoard({ story, change }: ViewProps) {
           <BoardMap board={board} view={view} />
           <IdeaDetails
             selected={selected}
+            source={selected.length === 1 ? sourceOf(selected[0]) : null}
+            onSource={() => openSource(selected[0])}
             onEdit={(id, words) => attempt(story, change, (now) => editIdea(now, id, words))}
             onPark={() => {
               park(chosen);

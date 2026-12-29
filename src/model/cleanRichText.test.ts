@@ -79,7 +79,7 @@ test("a passage stays only where passages can have notes, and only with a safe i
   const html =
     '<p><mark data-n="p1">a<mark data-n="p-2_x">b</mark></mark><mark data-n=\'"x\'>c</mark><mark>d</mark></p>';
   expect(cleanRichText(html)).toBe("<p>abcd</p>");
-  expect(cleanRichText(html, { passages: true })).toBe(
+  expect(cleanRichText(html, { passages: (id) => id })).toBe(
     '<p><mark data-n="p1">a<mark data-n="p-2_x">b</mark></mark>cd</p>',
   );
 });
@@ -145,9 +145,10 @@ const TAG =
 test("whatever the HTML, only the allowed forms are left, and cleaning again changes nothing", async () => {
   await fc.assert(
     fc.property(anyHtml, fc.boolean(), (html, passages) => {
-      const clean = cleanRichText(html, { passages });
+      const rules = passages ? { passages: (id: string) => id } : {};
+      const clean = cleanRichText(html, rules);
       expect(clean.replace(TAG, "")).not.toMatch(/[<>\u00a0\n]/);
-      expect(cleanRichText(clean, { passages })).toBe(clean);
+      expect(cleanRichText(clean, rules)).toBe(clean);
     }),
     { numRuns: 500 },
   );

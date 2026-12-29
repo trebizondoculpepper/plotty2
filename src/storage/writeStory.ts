@@ -1,4 +1,4 @@
-import type { Became, Story } from "../model/story.ts";
+import type { Became, RichText, Story } from "../model/story.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import type * as File from "./storyFile.ts";
@@ -53,8 +53,8 @@ export function writeStory(story: Story): string {
         chapter: scene.chapter === null ? null : nameOf("chapter", scene.chapter),
         title: quote(scene.title),
         prompt: text(scene.prompt),
-        precis: text(scene.precis),
-        text: text(scene.text),
+        precis: text(withNames(scene.precis)),
+        text: text(withNames(scene.text)),
         notes: text(scene.notes),
         tags: list(
           scene.tags.map(({ tag, intensity, role }) => {
@@ -77,6 +77,9 @@ export function writeStory(story: Story): string {
         where: idea.where === "board" ? null : quote(idea.where),
         outcome: text(idea.outcome),
         became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
+        about:
+          idea.about &&
+          `{ scene: ${nameOf("scene", idea.about.scene)}, passage: ${quote(idea.about.passage)} }`,
       }),
     ),
   ];
@@ -116,6 +119,11 @@ function define<Name extends Kind>(kind: Name, id: string, fields: Fields<Kinds[
 /** The name of a definition. It holds the id, so a thing keeps its name for good. */
 function nameOf(kind: Kind, id: string): string {
   return `${kind}_${id}`;
+}
+
+/** In a file a highlight has the name of its idea. */
+function withNames(words: RichText): RichText {
+  return words.replace(/<mark data-n="/g, `$&${nameOf("idea", "")}`);
 }
 
 function block(fields: Readonly<Record<string, string | null>>): string {

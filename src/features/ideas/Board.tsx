@@ -12,6 +12,7 @@ import {
   useEffect,
   useEffectEvent,
   useMemo,
+  useRef,
   useState,
   type KeyboardEvent,
   type WheelEvent,
@@ -24,10 +25,11 @@ import {
   type Spot,
 } from "../../model/ideaBoard.ts";
 import type { Idea } from "../../model/story.ts";
+import { ideaWords } from "../../model/titles.ts";
 import styles from "./Ideas.module.css";
 import { TYPE_WORDS } from "./types.ts";
 
-type CardNode = Node<{ readonly idea: Idea }, "idea">;
+type CardNode = Node<{ readonly idea: Idea; readonly source: string | null }, "idea">;
 
 export type Placed = Spot & { readonly id: string };
 
@@ -35,6 +37,11 @@ interface BoardProps {
   readonly ideas: readonly Idea[];
   /** Where each card lies, in the order of the ideas. */
   readonly spots: readonly Spot[];
+  /** The title of the scene that an idea is a note on, for one that is. */
+  readonly sourceOf: (idea: Idea) => string | null;
+  readonly onSource: (idea: Idea) => void;
+  /** An idea to go to, a new object each time. */
+  readonly wanted: { readonly id: string } | null;
   readonly board: BoardArea;
   /** The size of the part of the page that shows the board. */
   readonly view: Size;
@@ -69,10 +76,15 @@ const LABELS = {
   "minimap.ariaLabel": "Small map of the board",
 };
 
-function Card({ data: { idea } }: NodeProps<CardNode>) {
+function Card({ data: { idea, source } }: NodeProps<CardNode>) {
   return (
     <div className={styles.card} data-idea-type={idea.type}>
-      <span>{idea.text}</span>
+      <span>{ideaWords(idea)}</span>
+      {source !== null && (
+        <small data-source title="Show it in Edit scene">
+          ¶ {source}
+        </small>
+      )}
     </div>
   );
 }
@@ -85,7 +97,7 @@ export function BoardMap({ board, view }: Pick<BoardProps, "board" | "view">) {
       <MiniMap<CardNode>
         pannable
         style={{ width: 140, height: 90 }}
-        nodeClassName={({ data }) => `${styles.dot} ${styles[data.idea.type]}`}
+        nodeClassName={({ data }) => `${styles.dot} idea-${data.idea.type}`}
         onClick={(_, point) => {
           const zoom = flow.getZoom();
           const shown = { width: view.width / zoom, height: view.height / zoom };
@@ -103,6 +115,9 @@ export function Board(props: BoardProps) {
   const {
     ideas,
     spots,
+    sourceOf,
+    onSource,
+    wanted,
     board,
     view,
     selected,
@@ -114,6 +129,7 @@ export function Board(props: BoardProps) {
     onStep,
   } = props;
   const flow = useReactFlow<CardNode>();
+  const area = useRef<HTMLDivElement>(null);
   const [dragged, setDragged] = useState<string | null>(null);
 
   useEffect(() => {
@@ -134,18 +150,36 @@ export function Board(props: BoardProps) {
     return () => window.removeEventListener("pointermove", onMove);
   }, [dragged]);
 
+  const goTo = useEffectEvent((id: string) => {
+    const spot = spots[ideas.findIndex((idea) => idea.id === id)];
+    if (!spot) return;
+    const zoom = flow.getZoom();
+    const shown = { width: view.width / zoom, height: view.height / zoom };
+    const point = { x: spot.x + CARD.width / 2, y: spot.y + CARD.height / 2 };
+    const middle = middleFor(point, shown, board);
+    void flow.setCenter(middle.x, middle.y, { zoom });
+    area.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus();
+  });
+  useEffect(() => {
+    if (!wanted) return undefined;
+    // The board has its place and its cards only after it was drawn.
+    const frame = requestAnimationFrame(() => goTo(wanted.id));
+    return () => cancelAnimationFrame(frame);
+  }, [wanted]);
+
   const nodes = ideas.map((idea, i): CardNode => {
     const isSelected = selected.includes(idea.id);
+    const source = sourceOf(idea);
     const type = TYPE_WORDS.find(([each]) => each === idea.type)?.[1];
     return {
       id: idea.id,
       type: "idea",
       position: spots[i],
-      data: { idea },
+      data: { idea, source },
       ...CARD,
       selected: isSelected,
       ariaRole: "button",
-      ariaLabel: `${idea.text}, ${type}`,
+      ariaLabel: `${ideaWords(idea)}${source === null ? "" : ` ¶ ${source}`}, ${type}`,
       className: styles.spot,
       domAttributes: { "aria-roledescription": "card", "aria-pressed": isSelected },
     };
@@ -192,6 +226,7 @@ export function Board(props: BoardProps) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the cards take the keys
     <div
+      ref={area}
       className={styles.flow}
       onKeyDownCapture={onKeyDownCapture}
       onWheelCapture={onWheelCapture}
@@ -214,9 +249,11 @@ export function Board(props: BoardProps) {
         nodeDragThreshold={4}
         ariaLabelConfig={LABELS}
         onNodesChange={onNodesChange}
-        onNodeClick={({ metaKey, ctrlKey, shiftKey }, { id }) =>
-          onSelect(id, metaKey || ctrlKey || shiftKey)
-        }
+        onNodeClick={({ target, metaKey, ctrlKey, shiftKey }, { id, data }) => {
+          onSelect(id, metaKey || ctrlKey || shiftKey);
+          // The keyboard finds the same beside the board, because a card is a button itself.
+          if (target instanceof Element && target.closest("[data-source]")) onSource(data.idea);
+        }}
         onPaneClick={onClear}
         onNodeDragStart={(_, { id }) => {
           setDragged(id);

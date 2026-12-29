@@ -5,6 +5,7 @@ import { Fragment, Slice } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import { cleanPastedText } from "../model/cleanRichText.ts";
+import { PassageMark } from "./passages.ts";
 
 /** What the editor can do, which is only what rich text can hold. */
 export function extensions(placeholder: string): Extensions {
@@ -23,6 +24,7 @@ export function extensions(placeholder: string): Extensions {
     Color,
     BackgroundColor,
     Placeholder.configure({ placeholder }),
+    PassageMark,
     Pasting,
   ];
 }

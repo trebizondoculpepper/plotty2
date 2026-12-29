@@ -74,4 +74,6 @@ export interface Idea {
   /** What last happened to it, such as "New tag: Glass slippers". */
   outcome?: string;
   became?: (Scene | Tag)[];
+  /** For an idea that began as a note on a passage. The highlight has the idea's name. */
+  about?: { scene: Scene; passage: string };
 }

@@ -1,4 +1,5 @@
 import { freeSpot, type Spot } from "./ideaBoard.ts";
+import { withoutHighlight } from "./passages.ts";
 import { toRichText } from "./richText.ts";
 import {
   addScene,
@@ -15,7 +16,7 @@ import {
 } from "./story.ts";
 import { addTag, editTag } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
-import { sceneTitle } from "./titles.ts";
+import { ideaWords, sceneTitle } from "./titles.ts";
 
 /** The most characters that a title or name takes from an idea. */
 const LONGEST_NAME = 80;
@@ -53,6 +54,7 @@ export function addIdea(
     where: "board",
     outcome: "",
     became: [],
+    about: null,
   };
   return { ok: true, story: { ...story, ideas: [...story.ideas, thing] }, thing };
 }
@@ -118,29 +120,28 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   if (ideas.length < merged.length) return { ok: false, problem: "missing" };
   if (ideas.length < 2) return { ok: false, problem: "too few" };
   const [first] = ideas;
-  const text = ideas.map((idea) => idea.text).join("\n");
+  const text = ideas.map(ideaWords).join("\n");
   const made = addIdea(story, text, first.type, first);
   if (!made.ok) return { ok: false, problem: "blank" };
   const used = ideas.map((idea): Idea => ({ ...idea, where: "used", outcome: "Merged" }));
   return { ...made, story: { ...made.story, ideas: used.reduce(replace, made.story.ideas) } };
 }
 
-/** Deletes an idea. What it became stays. */
+/** Deletes an idea, and the highlight of its passage. The words there and what it became stay. */
 export function deleteIdea(story: Story, id: string): StoryEdit<Idea> {
   const thing = story.ideas.find((idea) => idea.id === id);
   if (!thing) return { ok: false, problem: "missing" };
-  return {
-    ok: true,
-    story: { ...story, ideas: story.ideas.filter((each) => each !== thing) },
-    thing,
-  };
+  const scene = story.scenes.find((each) => each.id === thing.about?.scene);
+  const scenes = scene ? replace(story.scenes, withoutHighlight(scene, id)) : story.scenes;
+  const ideas = story.ideas.filter((each) => each !== thing);
+  return { ok: true, story: { ...story, scenes, ideas }, thing };
 }
 
 /** Makes an unplaced scene from an idea, and keeps the two linked. */
 export function promoteToScene(story: Story, id: string): StoryEdit<Scene> {
   const idea = story.ideas.find((each) => each.id === id);
   if (!idea) return { ok: false, problem: "missing" };
-  const { name: title, rest: precis } = split(idea.text);
+  const { name: title, rest: precis } = split(ideaWords(idea));
   const made = addScene(story, null, { title, precis });
   if (!made.ok) return made;
   return used(made, idea, { kind: "scene", id: made.thing.id }, `New scene: ${title}`);
@@ -153,7 +154,7 @@ export function promoteToScene(story: Story, id: string): StoryEdit<Scene> {
 export function promoteToTag(story: Story, id: string): StoryEdit<Tag> {
   const idea = story.ideas.find((each) => each.id === id);
   if (!idea) return { ok: false, problem: "missing" };
-  const { name, rest: description } = split(idea.text);
+  const { name, rest: description } = split(ideaWords(idea));
   // By its id, so that a type that was renamed still matches, and a new one with an old name
   // doesn't.
   const match = story.tagTypes.find((type) => type.id === TAG_TYPES[idea.type]);
@@ -171,7 +172,7 @@ export function addIdeaToScene(story: Story, id: string, sceneId: string): Story
   const idea = story.ideas.find((each) => each.id === id);
   const scene = story.scenes.find((each) => each.id === sceneId);
   if (!idea || !scene) return { ok: false, problem: "missing" };
-  const edit = editScene(story, sceneId, { precis: scene.precis + toRichText(idea.text) });
+  const edit = editScene(story, sceneId, { precis: scene.precis + toRichText(ideaWords(idea)) });
   if (!edit.ok) return edit;
   return used(edit, idea, { kind: "scene", id: sceneId }, `Added to ${sceneTitle(scene)}`);
 }

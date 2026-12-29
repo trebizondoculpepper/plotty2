@@ -2,6 +2,7 @@ import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { sameName } from "../../model/names.ts";
 import type { Tag } from "../../model/story.ts";
 import { editTag } from "../../model/tags.ts";
+import { ideaWords } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
@@ -116,8 +117,8 @@ export function TagDetails({ story, change, tag, onDelete }: TagDetailsProps) {
         <section aria-label="From idea" className={styles.types}>
           <h4>From idea</h4>
           <ul>
-            {ideas.map(({ id, text }) => (
-              <li key={id}>{text}</li>
+            {ideas.map((idea) => (
+              <li key={idea.id}>{ideaWords(idea)}</li>
             ))}
           </ul>
         </section>
