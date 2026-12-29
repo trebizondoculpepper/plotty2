@@ -54,3 +54,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Typewriter          | Red isn’t the only sign of the open tab: its name is underlined too. Lines of writing have more room between them                                                           |
 | Swiss International | What is open has a thick red line below it as well as bold letters, so colour isn’t the only sign                                                                           |
 | Penguin             | Letters on the orange bands are black, which is easier to read there than white                                                                                             |
+| Psychedelic         | Nothing moves, whatever the device asks for. The pools of colour lie beside the page and behind no words, and go on a phone                                                 |

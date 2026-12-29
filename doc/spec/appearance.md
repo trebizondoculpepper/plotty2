@@ -147,6 +147,12 @@ A paperback of the early 1960s. Warm cream (`#f8f1df`), bands of burnt orange (`
 
 Pictures: [Wheel](../skins/penguin/wheel.webp), [Scenes](../skins/penguin/scenes.webp), [Edit scene](../skins/penguin/edit-scene.webp), [on a phone](../skins/penguin/narrow.webp).
 
+### Psychedelic
+
+A concert of about 1968, with coloured oil projected behind the band. Deep indigo (`#1b1040`) with violet, hot pink, electric orange and turquoise. Shapes are round with bright outlines, and headings are chunky. Pools of coloured light lie still at both edges of the window, and the same colours run along the bar and around the wheel. One writes with dark ink on warm ivory (`#fff8e8`), and Text is a page of the same ivory.
+
+Pictures: [Wheel](../skins/psychedelic/wheel.webp), [Scenes](../skins/psychedelic/scenes.webp), [Edit scene](../skins/psychedelic/edit-scene.webp), [on a phone](../skins/psychedelic/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
