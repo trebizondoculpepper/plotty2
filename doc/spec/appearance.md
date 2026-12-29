@@ -117,6 +117,12 @@ A horror story in weekly parts, found on a gaslit newsstand of the 1880s. Yellow
 
 Pictures: [Wheel](../skins/penny-dreadful/wheel.webp), [Scenes](../skins/penny-dreadful/scenes.webp), [Edit scene](../skins/penny-dreadful/edit-scene.webp), [on a phone](../skins/penny-dreadful/narrow.webp).
 
+### Gutenberg
+
+A decorated book from the first printing presses, about 1455. Rag paper (`#f1ead8`), near-black ink (`#1a1613`) and red marks (`#a02418`). Everything is set in a book serif with wide margins, and only the name of the app and the names of chapters in Text use black letters. Panels have double hairlines, scenes have fine black rules, and the open tab begins with a red `¶`. The wheel is a woodcut, with hatching between two black lines.
+
+Pictures: [Wheel](../skins/gutenberg/wheel.webp), [Scenes](../skins/gutenberg/scenes.webp), [Edit scene](../skins/gutenberg/edit-scene.webp), [on a phone](../skins/gutenberg/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
