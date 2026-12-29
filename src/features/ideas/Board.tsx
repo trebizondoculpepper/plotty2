@@ -27,6 +27,7 @@ import {
 import { SHEET } from "../../model/drawing.ts";
 import type { Idea } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
+import { ideaPaint } from "../../ui/paint.ts";
 import { Drawing } from "./Drawing.tsx";
 import styles from "./Ideas.module.css";
 import { TYPE_WORDS } from "./types.ts";
@@ -86,7 +87,7 @@ const LABELS = {
 
 function Card({ data: { idea, source } }: NodeProps<CardNode>) {
   return (
-    <div className={styles.card} data-idea-type={idea.type}>
+    <div className={styles.card} {...ideaPaint(idea)}>
       <span>{ideaWords(idea)}</span>
       {source !== null && (
         <small data-source title="Show it in Edit scene">
@@ -110,6 +111,8 @@ export function BoardMap({ board, view }: Pick<BoardProps, "board" | "view">) {
       <MiniMap<CardNode>
         pannable
         style={{ width: 140, height: 90 }}
+        // On top of the class, where an idea has a colour of its own.
+        nodeColor={({ data }) => data.idea.color ?? ""}
         nodeClassName={({ data }) => `${styles.dot} idea-${data.idea.type}`}
         onClick={(_, point) => {
           const zoom = flow.getZoom();

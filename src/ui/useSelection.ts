@@ -1,6 +1,7 @@
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { choose, NOTHING, present, step } from "../state/selection.ts";
 import { keysAreTaken } from "./keys.ts";
+import { useTellSelected } from "./useTellSelected.ts";
 
 interface SelectionOptions {
   /** The scenes that the view shows, in the order in which it shows them. */
@@ -9,6 +10,7 @@ interface SelectionOptions {
   readonly current: string | null;
   readonly onCurrent: (id: string) => void;
   readonly onOpen: (id: string) => void;
+  readonly onSelected: (ids: readonly string[]) => void;
   /** What a double click does, where it isn't to open the scene. */
   readonly onDoubleClick?: (id: string) => void;
 }
@@ -26,11 +28,13 @@ export function useSelection({
   current,
   onCurrent,
   onOpen,
+  onSelected,
   onDoubleClick = onOpen,
 }: SelectionOptions) {
   const [kept, setSelection] = useState(NOTHING);
   const selection = present(kept, order);
   const { chosen } = selection;
+  useTellSelected(chosen, onSelected);
 
   useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent) {

@@ -93,7 +93,7 @@
 }
 
 .passage {
-  border-bottom: 2px solid var(--card-text);
+  border-bottom: 2px solid var(--card-line);
   background: color-mix(in srgb, var(--card) 30%, transparent);
 }
 

@@ -14,6 +14,7 @@ import { addSceneAt, storyOrder, type SceneSpot } from "../../model/sceneOrder.t
 import type { Scene } from "../../model/story.ts";
 import { chapterTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
+import { ownPaint, type Paint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
@@ -68,6 +69,7 @@ export function Detail(props: DetailProps) {
     current,
     onCurrent,
     onOpen,
+    onSelected: props.onSelected,
   });
 
   // Once, and only when everything has its size.
@@ -122,6 +124,7 @@ export function Detail(props: DetailProps) {
         story={story}
         change={change}
         onOpen={onOpen}
+        onSceneColor={props.onSceneColor}
         scene={scene}
         before={own[i - 1]?.id}
         after={own[i + 1]?.id}
@@ -180,6 +183,7 @@ export function Detail(props: DetailProps) {
                   <Group
                     key={chapter.id}
                     chapter={chapter.id}
+                    paint={ownPaint(chapter.color)}
                     heading={
                       <button
                         type="button"
@@ -218,6 +222,7 @@ export function Detail(props: DetailProps) {
 
 interface GroupProps {
   readonly chapter: string | null;
+  readonly paint?: Paint;
   readonly heading: ReactNode;
   readonly cards: readonly ReactNode[];
   /** What it says without any. */
@@ -229,7 +234,7 @@ interface GroupProps {
 
 /** The scenes of a chapter, or the unplaced ones. */
 function Group(props: GroupProps) {
-  const { chapter, heading, cards, empty, isFolded = false, isList, onAdd } = props;
+  const { chapter, paint, heading, cards, empty, isFolded = false, isList, onAdd } = props;
   const id = useId();
   const { className, ...drop } = useDropEnd(chapter);
   return (
@@ -239,7 +244,9 @@ function Group(props: GroupProps) {
       data-group={chapter ?? ""}
       className={`${styles.group} ${className}`}
     >
-      <h2 id={id}>{heading}</h2>
+      <h2 id={id} {...paint}>
+        {heading}
+      </h2>
       {!isFolded && (
         <div className={styles.cards}>
           {cards.length === 0 ? (

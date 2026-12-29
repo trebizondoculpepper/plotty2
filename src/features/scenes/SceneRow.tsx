@@ -1,7 +1,9 @@
 // A line holds more than the words of an option.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import type { Quarter } from "../../model/quarters.ts";
 import type { Scene, Story } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { scenePaint } from "../../ui/paint.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useMovableScene } from "../../ui/useMovableScene.ts";
@@ -13,7 +15,7 @@ interface SceneRowProps {
   readonly story: Story;
   readonly scene: Scene;
   readonly selecting: Selecting;
-  readonly quarter: number | undefined;
+  readonly quarter: Quarter | undefined;
   readonly isCurrent: boolean;
   readonly isFaded: boolean;
   /** Whether the author came here to see this scene. */
@@ -38,7 +40,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       className={`${styles.row} ${className}`}
     >
       <SceneGrip />
-      <span data-quarter={quarter} className={`${look.card} ${styles.mark}`} />
+      <span {...scenePaint(scene.color, quarter)} className={`${look.card} ${styles.mark}`} />
       <span className={styles.title}>{sceneTitle(scene)}</span>
       <Stamps scene={scene} />
       {/* The heading of its list says it to a screen reader. */}

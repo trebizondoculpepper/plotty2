@@ -13,12 +13,6 @@ export function hsl(hue: number, saturation: number, lightness: number): Color {
   return fromChannels([channel(0), channel(8), channel(4)]);
 }
 
-/** The border of a scene that has a colour of its own. */
-export function borderOf(color: Color): Color {
-  const [red, green, blue] = channelsOf(color);
-  return fromChannels([red * 0.7, green * 0.7, blue * 0.7]);
-}
-
 /** How well two colours can be told apart: from 1, not at all, to 21. */
 export function contrast(a: Color, b: Color): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((one, other) => other - one);

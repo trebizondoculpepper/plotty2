@@ -9,6 +9,7 @@ import { linkTag } from "../../model/tagLinks.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { slots, wedges } from "../../model/wheelPlaces.ts";
 import { attempt } from "../../state/attempt.ts";
+import { scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
@@ -54,6 +55,7 @@ export function BookWheel(props: BookWheelProps) {
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
   const stampsOf = (id: string) => scenes.find((scene) => scene.id === id)?.stamps ?? [];
+  const colorOf = (id: string) => scenes.find((scene) => scene.id === id)?.color ?? null;
   const colors = quarters(story);
   const measure = useMemo(() => measureOnPage(), []);
   const selecting = useSelection({
@@ -61,6 +63,7 @@ export function BookWheel(props: BookWheelProps) {
     current,
     onCurrent,
     onOpen,
+    onSelected: props.onSelected,
   });
   const { selected, sceneProps } = selecting;
   const { followed, picked, standOut, tagsOf, toggle, setHovered } = following;
@@ -85,6 +88,7 @@ export function BookWheel(props: BookWheelProps) {
   });
   const optionProps = (scene: string, title: string) => ({
     ...sceneProps(scene),
+    ...scenePaint(colorOf(scene), colors.get(scene)),
     scene,
     isSelected: selected.includes(scene),
     role: "option",
@@ -160,11 +164,7 @@ export function BookWheel(props: BookWheelProps) {
                   {ring.length > 0 && (
                     <g role="group" aria-label="Placed scenes">
                       {ring.map(({ scene, title, arc, path }) => (
-                        <WheelScene
-                          key={scene}
-                          {...optionProps(scene, title)}
-                          data-quarter={colors.get(scene)}
-                        >
+                        <WheelScene key={scene} {...optionProps(scene, title)}>
                           <title>{title}</title>
                           <path d={path} />
                           <RingLabel

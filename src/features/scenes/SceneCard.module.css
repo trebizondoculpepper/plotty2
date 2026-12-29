@@ -1,28 +1,9 @@
 /* What a scene has in common on the board and in Cards. */
 .card {
-  border: 1px solid var(--unplaced-line);
+  border: 1px solid var(--paint-line);
   border-radius: 6px;
-  background: var(--unplaced);
-}
-
-.card[data-quarter="1"] {
-  border-color: var(--quarter-1-line);
-  background: var(--quarter-1);
-}
-
-.card[data-quarter="2"] {
-  border-color: var(--quarter-2-line);
-  background: var(--quarter-2);
-}
-
-.card[data-quarter="3"] {
-  border-color: var(--quarter-3-line);
-  background: var(--quarter-3);
-}
-
-.card[data-quarter="4"] {
-  border-color: var(--quarter-4-line);
-  background: var(--quarter-4);
+  background: var(--paint);
+  color: var(--paint-text);
 }
 
 .title {

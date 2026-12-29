@@ -26,6 +26,7 @@ function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
       where: "board",
       outcome: "",
       became: [],
+      color: null,
       drawing: "",
       about: null,
       ...idea,
@@ -274,6 +275,7 @@ test.describe("on a phone", () => {
 
   test("a long press opens the menu", async ({ page }) => {
     await open(page, withIdeas({ text: "Glass slippers" }));
+    await card(page, "Glass slippers").scrollIntoViewIfNeeded();
     const at = await card(page, "Glass slippers").boundingBox();
     if (!at) throw new Error("Not on the page");
     const touch = await page.context().newCDPSession(page);

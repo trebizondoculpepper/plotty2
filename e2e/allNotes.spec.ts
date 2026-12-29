@@ -15,7 +15,17 @@ const mark = (id: string, words: string) => `<p><mark data-n="${id}">${words}</m
 function withNotes(): Story {
   const story = example();
   const note = (id: string, scene: string, passage: string, text: string): Idea => ({
-    ...{ id, text, type: "event", x: 0, y: 0, where: "board", outcome: "", drawing: "" },
+    ...{
+      id,
+      text,
+      type: "event",
+      x: 0,
+      y: 0,
+      where: "board",
+      outcome: "",
+      color: null,
+      drawing: "",
+    },
     became: [],
     about: { scene, passage },
   });

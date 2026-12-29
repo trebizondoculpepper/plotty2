@@ -11,11 +11,13 @@ interface TabsProps {
   readonly label: string;
   readonly tabs: readonly Tab[];
   readonly open: string;
+  /** The id of the part of the page that the tabs belong to. */
+  readonly panel?: string;
   readonly onOpen: (id: string) => void;
 }
 
-/** One tab for each view. `Tab` reaches the open one, and the arrow keys go to the others. */
-export function Tabs({ label, tabs, open, onOpen }: TabsProps) {
+/** One tab for each view, or for each part of a window. `Tab` reaches the open one, and the arrow keys go to the others. */
+export function Tabs({ label, tabs, open, panel = PANEL_ID, onOpen }: TabsProps) {
   const list = useRef<HTMLDivElement>(null);
 
   function onKeyDown(event: KeyboardEvent) {
@@ -43,7 +45,7 @@ export function Tabs({ label, tabs, open, onOpen }: TabsProps) {
           role="tab"
           id={tabId(id)}
           aria-selected={id === open}
-          aria-controls={id === open ? PANEL_ID : undefined}
+          aria-controls={id === open ? panel : undefined}
           tabIndex={id === open ? 0 : -1}
           onClick={() => onOpen(id)}
           onKeyDown={onKeyDown}

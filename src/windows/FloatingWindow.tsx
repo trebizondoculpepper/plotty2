@@ -10,6 +10,7 @@ import type { Place } from "../storage/device.ts";
 import { useWindowPlace } from "../state/useWindowPlace.ts";
 import type { WindowLimits } from "../state/windowPlace.ts";
 import { keysAreTaken } from "../ui/keys.ts";
+import type { Paint } from "../ui/paint.ts";
 import styles from "./FloatingWindow.module.css";
 
 interface FloatingWindowProps {
@@ -26,6 +27,8 @@ interface FloatingWindowProps {
   /** What Escape does, where it isn't to close the window. */
   readonly onEscape?: () => void;
   readonly children: ReactNode;
+  /** The colour of what the window is about. */
+  readonly paint?: Paint;
   /** For a window that can be reduced to its title. */
   readonly collapsing?: { readonly isCollapsed: boolean; readonly turn: () => void };
 }
@@ -51,6 +54,7 @@ export function FloatingWindow({
   onClose,
   onEscape: escape = onClose,
   children,
+  paint,
   collapsing,
 }: FloatingWindowProps) {
   const area = useRef<HTMLElement>(null);
@@ -108,7 +112,8 @@ export function FloatingWindow({
       data-window={name}
       tabIndex={-1}
       className={styles.window}
-      style={{ left: x, top: y, width, height: isCollapsed ? undefined : height }}
+      {...paint}
+      style={{ ...paint?.style, left: x, top: y, width, height: isCollapsed ? undefined : height }}
     >
       <header className={styles.bar}>
         <h2>

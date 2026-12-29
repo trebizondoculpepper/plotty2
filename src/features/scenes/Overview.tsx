@@ -17,6 +17,7 @@ import { addSceneAt, storyOrder, type SceneSpot } from "../../model/sceneOrder.t
 import { chapterTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
+import { ownPaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
@@ -38,7 +39,7 @@ interface OverviewProps extends ViewProps {
 
 /** A board with a column for each chapter, and one for the unplaced scenes. */
 export function Overview({ onDetail, ...props }: OverviewProps) {
-  const { story, change, undo, chosenChapters, current, onCurrent, onOpen } = props;
+  const { story, change, undo, chosenChapters, current, onCurrent, onOpen, onSelected } = props;
   const [folded, setFolded] = useState<readonly string[]>(() =>
     window.innerWidth < NARROW ? [UNPLACED] : [],
   );
@@ -59,6 +60,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     current,
     onCurrent,
     onOpen,
+    onSelected,
     onDoubleClick: onDetail,
   });
 
@@ -194,6 +196,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
                 return (
                   <button
                     key={chapter.id}
+                    {...ownPaint(chapter.color)}
                     type="button"
                     aria-label={`${name}: go to this chapter`}
                     title={name}
@@ -216,6 +219,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
                   chapter={chapter}
                   scenes={inColumn(chapter.id)}
                   isFolded={isFolded(chapter.id)}
+                  onColor={() => props.onChapterColor(chapter.id)}
                   onFold={canFold ? () => fold(chapter.id) : null}
                   onStep={(by) => step(chapter.id, by)}
                 />

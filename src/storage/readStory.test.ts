@@ -66,7 +66,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
   expect(mistakes).toEqual([]);
   expect(story).toEqual({
     title: "Cinder",
-    chapters: [{ id: "a1", title: 'The "Ball"', notes: "" }],
+    chapters: [{ id: "a1", title: 'The "Ball"', color: null, notes: "" }],
     tagTypes: [
       { id: "object", name: "Prop" },
       { id: "unknown", name: "Unknown" },
@@ -89,6 +89,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         chapter: "a1",
         title: "The Gift",
         prompt: "",
+        color: null,
         precis: "<p>Made.</p>",
         text: "",
         notes: "",
@@ -107,6 +108,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         text: "",
         notes: "",
         tags: [],
+        color: null,
         stamps: [],
       },
     ],
@@ -119,6 +121,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         y: 14,
         where: "board",
         outcome: "",
+        color: null,
         drawing: "",
         became: [
           { kind: "tag", id: "k1" },
@@ -345,6 +348,16 @@ test.each([
     'color: "red"',
     "10: “color” isn't a colour such as #d8eed8. It has the next one for tags.",
   ],
+  [
+    '{ title: "Midnight" }',
+    '{ title: "Midnight", color: 5 }',
+    "21: “color” isn't a colour such as #d8eed8. It has the one of its place.",
+  ],
+  [
+    'text: "Glass",',
+    'text: "Glass", color: "#fff",',
+    "22: “color” isn't a colour such as #d8eed8. It has the one of its type.",
+  ],
   ['  color: "#D8EED8",', "", "7: “color” is missing. It has the next colour for tags."],
   ['name: "Prop"', 'name: "unknown"', "5: Another one is called “unknown”. This is “unknown 2”."],
   ['name: "Unknown"', 'name: "Other"', "6: Unknown can't have another name. It is Unknown."],
@@ -514,4 +527,16 @@ test("a note keeps its passage, and a highlight without a note goes", () => {
   expect(note('"scene_m1"', html)).toMatchObject({ precis: "<p>Made.</p>", about: null });
   expect(note("{ scene: tag_k1 }", html)).toMatchObject({ precis: "<p>Made.</p>", about: null });
   expect(read("became: [tag_k1, scene_m1]", "").mistakes).toEqual([]);
+});
+
+test("scenes, chapters and ideas can have a colour, and have none without", () => {
+  const { story, mistakes } = read(
+    '{ title: "Midnight" }',
+    '{ title: "Midnight", color: "#F6C9C9" }',
+  );
+  expect(mistakes).toEqual([]);
+  expect(story.scenes.map(({ color }) => color)).toEqual([null, "#f6c9c9"]);
+  expect(read('text: "Glass",', 'text: "Glass", color: "#e4d3f0",').story.ideas).toMatchObject([
+    { color: "#e4d3f0" },
+  ]);
 });

@@ -61,29 +61,13 @@
 }
 
 .scene > path {
-  fill: var(--unplaced);
-  stroke: var(--unplaced-line);
+  fill: var(--paint);
+  stroke: var(--paint-line);
   stroke-width: 1.5;
 }
 
-.scene[data-quarter="1"] > path {
-  fill: var(--quarter-1);
-  stroke: var(--quarter-1-line);
-}
-
-.scene[data-quarter="2"] > path {
-  fill: var(--quarter-2);
-  stroke: var(--quarter-2-line);
-}
-
-.scene[data-quarter="3"] > path {
-  fill: var(--quarter-3);
-  stroke: var(--quarter-3-line);
-}
-
-.scene[data-quarter="4"] > path {
-  fill: var(--quarter-4);
-  stroke: var(--quarter-4-line);
+.wheel .scene text {
+  fill: var(--paint-text);
 }
 
 .scene[aria-selected="true"],

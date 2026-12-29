@@ -3,6 +3,7 @@ import styles from "./App.module.css";
 import { AutosaveMenu, AutosaveNews, CopyProblems } from "./frame/AutosaveMenu.tsx";
 import { PANEL_ID, tabId } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
+import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
 import { FileButtons, FileState } from "./frame/Files.tsx";
@@ -12,6 +13,7 @@ import { Tabs } from "./frame/Tabs.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
+import { quarters } from "./model/quarters.ts";
 import { newStory, renameStory, type Story } from "./model/story.ts";
 import { storyFrom, type Template } from "./model/template.ts";
 import { NEW_CHOICE } from "./model/tagChoice.ts";
@@ -23,16 +25,20 @@ import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
 import { Dialog } from "./ui/Dialog.tsx";
+import { ColorDot } from "./ui/ColorDot.tsx";
+import { scenePaint } from "./ui/paint.ts";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
 import { AllNotes } from "./windows/AllNotes.tsx";
+import { ColorsWindow } from "./windows/ColorsWindow.tsx";
 import { EditScene } from "./windows/EditScene.tsx";
 import { Jotter } from "./windows/Jotter.tsx";
 import { StampsWindow } from "./windows/StampsWindow.tsx";
 import { TagWindow } from "./windows/TagWindow.tsx";
+import { useColoring } from "./windows/useColoring.ts";
 import { useStamping } from "./windows/useStamping.ts";
 
 interface AppProps {
@@ -72,6 +78,11 @@ export function App({ views, opened }: AppProps) {
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
   const stamping = useStamping({ story, change });
+  const coloring = useColoring({
+    current: story.scenes.some(({ id }) => id === current) ? current : null,
+    chosenChapters: chapterChoice.chosen,
+    hasIdeas: views.find(({ id }) => id === openId)?.hasIdeas ?? false,
+  });
   const { dimmedBy, setDimmedBy } = stamping;
   const filter = useMemo(() => filterBy(story, filterTag, dimmedBy), [story, filterTag, dimmedBy]);
   const isNarrowed =
@@ -124,6 +135,7 @@ export function App({ views, opened }: AppProps) {
   function setScene(id: string) {
     if (id !== current) setNote(null);
     setCurrent(id);
+    coloring.follow(id);
   }
 
   function openView(id: string | undefined) {
@@ -225,6 +237,9 @@ export function App({ views, opened }: AppProps) {
     undo: history.undo,
     current,
     onCurrent: setScene,
+    onSelected: coloring.select,
+    onSceneColor: coloring.openScene,
+    onChapterColor: coloring.openChapter,
     wantedIdea,
     onIdea: showIdea,
     onJotter: openJotter,
@@ -245,7 +260,7 @@ export function App({ views, opened }: AppProps) {
   };
 
   return (
-    <>
+    <TextColoringContext value={coloring.text}>
       <title>{title === "" ? "Plotty" : `${title} — Plotty`}</title>
       <header className={styles.top}>
         <h1>Plotty</h1>
@@ -261,6 +276,14 @@ export function App({ views, opened }: AppProps) {
           }}
         >
           Clear filters
+        </button>
+        <button
+          ref={coloring.button}
+          type="button"
+          aria-expanded={coloring.isOpen}
+          onClick={() => (coloring.isOpen ? coloring.close() : coloring.open())}
+        >
+          Colours
         </button>
         <FileButtons
           onLoad={(file) => void files.load(file)}
@@ -289,11 +312,23 @@ export function App({ views, opened }: AppProps) {
         story={story}
         change={change}
         choice={chapterChoice}
-        onChoose={setChapterChoice}
+        onChoose={(choice) => {
+          coloring.chooseChapters();
+          setChapterChoice(choice);
+        }}
         onSave={files.save}
       />
       <section aria-label="This view" className={styles.view}>
-        <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+        <div className={styles.current}>
+          {scene && (
+            <ColorDot
+              name="the scene clicked last"
+              paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+              onClick={() => coloring.openScene(scene.id)}
+            />
+          )}
+          <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+        </div>
         <button
           ref={editButton}
           type="button"
@@ -344,6 +379,7 @@ export function App({ views, opened }: AppProps) {
             turnNotes={turnNotes}
             onOpenInIdeas={showIdea}
             onClose={closeEditor}
+            onColor={coloring.openScene}
             onDeleted={() => {
               turnEditing();
               editButton.current?.focus();
@@ -363,6 +399,11 @@ export function App({ views, opened }: AppProps) {
             collapsing={{ isCollapsed, turn: turnCollapsed }}
             onClose={closeJotter}
           />
+        </ViewGuard>
+      )}
+      {coloring.isOpen && (
+        <ViewGuard name="Colours">
+          <ColorsWindow story={story} change={change} coloring={coloring} />
         </ViewGuard>
       )}
       {stamping.isOpen && (
@@ -422,6 +463,6 @@ export function App({ views, opened }: AppProps) {
       <footer>
         <VersionLabel {...__BUILD__} />
       </footer>
-    </>
+    </TextColoringContext>
   );
 }

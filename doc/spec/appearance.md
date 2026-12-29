@@ -74,7 +74,7 @@ The colours that placed scenes start with. They have no meaning, and the author 
 | 3       | `#eadfce` | `#c4a77d` |
 | 4       | `#dbeef2` | `#8fc3cf` |
 
-An unplaced scene is `#f0eeec` with the border `#c9c4bd`. A scene with a colour of its own has a border 30% darker: each of red, green and blue times 0.7, rounded.
+An unplaced scene is `#f0eeec` with the border `#c9c4bd`. A scene with a colour of its own has a border 30% darker: each of red, green and blue times 0.7. A colour in a file that is darker than the palette is shown with a lightness of 77%, so that its title can be read, and is saved as it was.
 
 ### Scenes, ideas and chapters
 

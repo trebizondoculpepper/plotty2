@@ -1,0 +1,37 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.button:hover {
+  border-color: var(--text-quiet);
+}
+
+.dot {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 50%;
+  background: var(--paint, var(--surface));
+}
+
+/* A line across says that there is no colour, so that it doesn't look like a checkbox. */
+.dot:not([data-paint]) {
+  background: linear-gradient(
+    to top right,
+    var(--surface) 45%,
+    var(--text-quiet) 45% 55%,
+    var(--surface) 55%
+  );
+}
+
+.dot[data-square="true"] {
+  border-radius: 4px;
+}

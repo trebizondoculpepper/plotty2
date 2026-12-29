@@ -32,6 +32,7 @@ import { ideaWords, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { SceneMenu, type MenuItems } from "../../ui/SceneMenu.tsx";
 import { useAfterClosing } from "../../ui/useAfterClosing.ts";
+import { useTellSelected } from "../../ui/useTellSelected.ts";
 import { useMenuPress } from "../../ui/useMenuPress.ts";
 import type { ViewProps } from "../../view.ts";
 import { AddToScene } from "./AddToScene.tsx";
@@ -70,7 +71,7 @@ export function Ideas(props: ViewProps) {
   );
 }
 
-function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProps) {
+function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary }: ViewProps) {
   const [text, setText] = useState("");
   const [type, setType] = useState<IdeaType>("event");
   const [isGrid, setIsGrid] = useState(false);
@@ -115,6 +116,7 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProp
   const all = story.ideas.filter(({ where }) => where === "board");
   const selected = kept.flatMap((id) => all.find((idea) => idea.id === id) ?? []);
   const chosen = selected.map(({ id }) => id);
+  useTellSelected(chosen, onSelected);
 
   // While a card is held over the grid, the others make room for it.
   const lifted = isGrid && held ? held.cards.find(({ id }) => id === held.id) : undefined;

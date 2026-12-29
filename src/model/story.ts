@@ -15,6 +15,7 @@ export interface Chapter {
   readonly id: string;
   /** Can be empty. titles.ts gives the words to show. */
   readonly title: string;
+  readonly color: Color | null;
   readonly notes: RichText;
 }
 
@@ -25,6 +26,8 @@ export interface Scene {
   readonly chapter: string | null;
   readonly title: string;
   readonly prompt: string;
+  /** Without one it has a colour by its place. See quarters.ts. */
+  readonly color: Color | null;
   /** What happens in the scene. */
   readonly precis: RichText;
   /** The scene as it is written, which is optional. */
@@ -86,6 +89,8 @@ export interface Idea {
   readonly where: "board" | "parked" | "used";
   /** What last happened to it, such as "New tag: Glass slippers". Empty until then. */
   readonly outcome: string;
+  /** Without one it has the colour of its type. */
+  readonly color: Color | null;
   /** In the order in which it became them, without repeats. */
   readonly became: readonly Became[];
   /** The strokes of its sketch, as text. Empty without one. */
@@ -112,8 +117,8 @@ export interface Story {
 }
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
-export type ChapterWords = Omit<Chapter, "id">;
-export type SceneWords = Omit<Scene, "id" | "chapter" | "tags" | "stamps">;
+export type ChapterWords = Omit<Chapter, "id" | "color">;
+export type SceneWords = Omit<Scene, "id" | "chapter" | "color" | "tags" | "stamps">;
 
 /** What a change gives. A refused one changes nothing. "missing" means that the story has no such thing. */
 export type StoryEdit<Thing, Problem = "missing"> =
@@ -126,7 +131,7 @@ const MISSING = { ok: false, problem: "missing" } as const;
 export function newStory(title = ""): Story {
   return {
     title,
-    chapters: [{ id: newId([]), title: "Chapter 1", notes: "" }],
+    chapters: [{ id: newId([]), title: "Chapter 1", color: null, notes: "" }],
     scenes: [],
     tagTypes: newTagTypes(),
     tags: [],
@@ -150,7 +155,7 @@ export function addChapter(
   story: Story,
   { title = "", notes = "" }: Partial<ChapterWords> = {},
 ): { readonly story: Story; readonly thing: Chapter } {
-  const thing = { id: freshId(story), title, notes };
+  const thing = { id: freshId(story), title, color: null, notes };
   return { story: { ...story, chapters: [...story.chapters, thing] }, thing };
 }
 
@@ -168,7 +173,7 @@ export function addScene(
 ): StoryEdit<Scene> {
   if (chapter !== null && !story.chapters.some(({ id }) => id === chapter)) return MISSING;
   const words = { title, prompt, precis, text, notes };
-  const thing = { id: freshId(story), chapter, ...words, tags: [], stamps: [] };
+  const thing = { id: freshId(story), chapter, ...words, color: null, tags: [], stamps: [] };
   return { ok: true, story: { ...story, scenes: [...story.scenes, thing] }, thing };
 }
 

@@ -40,6 +40,15 @@
   text-underline-offset: 6px;
 }
 
+.tabs [data-paint] [data-stop] {
+  background: var(--paint);
+  color: var(--paint-text);
+}
+
+.tabs [data-paint] [aria-pressed="true"] {
+  border-color: var(--paint-text);
+}
+
 .tab {
   position: relative;
 }

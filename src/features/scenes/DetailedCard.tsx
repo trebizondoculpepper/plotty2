@@ -2,15 +2,18 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { RichTextEditor, type PassageFinder } from "../../editor/RichTextEditor.tsx";
 import { editIdea } from "../../model/ideas.ts";
 import { addNote, notesOn } from "../../model/passages.ts";
+import type { Quarter } from "../../model/quarters.ts";
 import { countWords, toPlainText } from "../../model/richText.ts";
 import { moveScenes, type SceneSpot } from "../../model/sceneOrder.ts";
 import { editScene, type Scene } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ChapterSelect } from "../../ui/ChapterSelect.tsx";
+import { ColorDot } from "../../ui/ColorDot.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
 import { FormattedText } from "../../ui/FormattedText.tsx";
+import { scenePaint } from "../../ui/paint.ts";
 import { useSceneActions } from "../../ui/SceneActions.tsx";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { SceneTags } from "../../ui/SceneTags.tsx";
@@ -25,12 +28,15 @@ import styles from "./DetailedCard.module.css";
 import look from "./SceneCard.module.css";
 import { TitleField } from "./TitleField.tsx";
 
-interface DetailedCardProps extends Pick<ViewProps, "story" | "change" | "onOpen"> {
+interface DetailedCardProps extends Pick<
+  ViewProps,
+  "story" | "change" | "onOpen" | "onSceneColor"
+> {
   readonly scene: Scene;
   /** The scenes next to it in its group, by their ids. */
   readonly before: string | undefined;
   readonly after: string | undefined;
-  readonly quarter: number | undefined;
+  readonly quarter: Quarter | undefined;
   readonly isCurrent: boolean;
   readonly isFaded: boolean;
   /** Whether the author came here to see this scene. */
@@ -47,6 +53,7 @@ export function DetailedCard(props: DetailedCardProps) {
   const { story, change, scene, before, after, isCurrent, onOpen, onCurrent, onAdd } = props;
   const { id, chapter, text, notes } = scene;
   const name = sceneTitle(scene);
+  const paint = scenePaint(scene.color, props.quarter);
   const { moveProps, gripRef } = useMovableScene(id);
   const { className, ...move } = moveProps;
   const actions = useSceneActions();
@@ -90,7 +97,7 @@ export function DetailedCard(props: DetailedCardProps) {
         tabIndex={-1}
         aria-label={name}
         aria-current={isCurrent}
-        data-quarter={props.quarter}
+        {...paint}
         data-dimmed={props.isFaded}
         data-start={props.isStart}
         className={`${look.card} ${styles.card}`}
@@ -101,6 +108,7 @@ export function DetailedCard(props: DetailedCardProps) {
         <div className={styles.head}>
           <SceneGrip gripRef={gripRef} />
           <TitleField story={story} change={change} scene={scene} />
+          <ColorDot name={name} paint={paint} onClick={() => props.onSceneColor(id)} />
           {step("up", before === undefined ? null : { before })}
           {step("down", after === undefined ? null : { after })}
         </div>

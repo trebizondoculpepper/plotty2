@@ -41,8 +41,16 @@
 }
 
 /* The name changes while a scene is pressed, and must not move what is below it. */
-.view span {
+.current {
+  display: flex;
   flex: 1 0 100%;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.current > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -57,8 +65,7 @@
     flex-wrap: nowrap;
   }
 
-  .view span {
+  .current {
     flex: 0 1 auto;
-    min-width: 0;
   }
 }

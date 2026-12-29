@@ -7,7 +7,15 @@ import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 
 /** Changes the story from inside a view, and selects scenes. */
-export function TrialScenes({ story, change, undo, current, onCurrent, onOpen }: ViewProps) {
+export function TrialScenes({
+  story,
+  change,
+  undo,
+  current,
+  onCurrent,
+  onOpen,
+  onSelected,
+}: ViewProps) {
   const [opened, setOpened] = useState("nothing");
   const scenes = storyOrder(story);
   const titleOf = (id: string) => scenes.find((scene) => scene.id === id)?.title ?? "";
@@ -19,6 +27,7 @@ export function TrialScenes({ story, change, undo, current, onCurrent, onOpen }:
       setOpened(titleOf(id));
       onOpen(id);
     },
+    onSelected,
   });
   const { selected, sceneProps } = selecting;
   const add = () =>

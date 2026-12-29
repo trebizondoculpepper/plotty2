@@ -1,9 +1,12 @@
 // A card has fields and buttons, so a column is a grid of rows, which can be selected.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useId, type KeyboardEvent, type ReactNode } from "react";
+import type { Quarter } from "../../model/quarters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import type { Chapter, Scene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { ColorDot } from "../../ui/ColorDot.tsx";
+import { ownPaint, scenePaint, type Paint } from "../../ui/paint.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useDropEnd, useMovableChapter, useMovableScene } from "../../ui/useMovableScene.ts";
@@ -17,7 +20,7 @@ import { TitleField } from "./TitleField.tsx";
 interface CardsProps extends Pick<ViewProps, "story" | "change" | "current"> {
   readonly selecting: Selecting;
   /** The colour that each placed scene has by its place. */
-  readonly colors: ReadonlyMap<string, number>;
+  readonly colors: ReadonlyMap<string, Quarter>;
   /** The scenes that a filter leaves out. */
   readonly faded: ReadonlySet<string>;
   readonly onAdd: (spot: SceneSpot) => void;
@@ -33,10 +36,11 @@ interface ChapterColumnProps extends ColumnProps {
   /** Null for a chapter that is alone, which can't be folded. */
   readonly onFold: (() => void) | null;
   readonly onStep: (by: 1 | -1) => void;
+  readonly onColor: () => void;
 }
 
 /** A chapter with its placed scenes, which can be moved as a whole. */
-export function ChapterColumn({ chapter, onFold, onStep, ...rest }: ChapterColumnProps) {
+export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: ChapterColumnProps) {
   const { moveProps, side, gripRef } = useMovableChapter(chapter.id);
   const title = chapterTitle(chapter);
   const name = `${title} (${rest.scenes.length})`;
@@ -54,6 +58,7 @@ export function ChapterColumn({ chapter, onFold, onStep, ...rest }: ChapterColum
       <Column
         {...rest}
         spotAtEnd={{ endOf: chapter.id }}
+        paint={ownPaint(chapter.color)}
         heading={
           <>
             {onFold && <SceneGrip gripRef={gripRef} />}
@@ -73,6 +78,9 @@ export function ChapterColumn({ chapter, onFold, onStep, ...rest }: ChapterColum
                 name
               )}
             </h2>
+            {!rest.isFolded && (
+              <ColorDot name={title} paint={ownPaint(chapter.color)} isSquare onClick={onColor} />
+            )}
           </>
         }
       />
@@ -101,10 +109,11 @@ export function UnplacedColumn({ onFold, ...rest }: ColumnProps & { readonly onF
 
 interface AnyColumnProps extends ColumnProps {
   readonly heading: ReactNode;
+  readonly paint?: Paint;
   readonly spotAtEnd: { readonly endOf: string | null };
 }
 
-function Column({ scenes, isFolded, heading, spotAtEnd, ...cards }: AnyColumnProps) {
+function Column({ scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyColumnProps) {
   const id = useId();
   const { className, ...drop } = useDropEnd(spotAtEnd.endOf);
   return (
@@ -114,7 +123,7 @@ function Column({ scenes, isFolded, heading, spotAtEnd, ...cards }: AnyColumnPro
       data-folded={isFolded}
       className={`${styles.column} ${className}`}
     >
-      <header id={id} className={styles.heading}>
+      <header id={id} {...paint} className={styles.heading}>
         {heading}
       </header>
       {!isFolded && (
@@ -156,7 +165,7 @@ function Card({
       aria-label={sceneTitle(scene)}
       aria-selected={selecting.selected.includes(id)}
       aria-current={id === current}
-      data-quarter={colors.get(id)}
+      {...scenePaint(scene.color, colors.get(id))}
       data-dimmed={faded.has(id)}
       className={`${look.card} ${styles.card} ${className}`}
     >

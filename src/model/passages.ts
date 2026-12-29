@@ -45,6 +45,7 @@ export function addNote(
     ...freeSpot(story.ideas),
     where: "board",
     outcome: "",
+    color: null,
     became: [],
     drawing: "",
     about: { scene: sceneId, passage: words },

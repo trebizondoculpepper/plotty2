@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { deleteIdea, editIdea } from "../model/ideas.ts";
+import { ideaPaint } from "../ui/paint.ts";
 import type { PassageNote } from "../model/passages.ts";
 import { attempt } from "../state/attempt.ts";
 import { DraftField } from "../ui/DraftField.tsx";
@@ -36,14 +37,14 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
       )}
       <output className={styles.hint}>{hint}</output>
       <ol ref={list}>
-        {notes.map(({ idea: { id, text, type, where, about }, place }) => {
+        {notes.map(({ idea: { id, text, type, color, where, about }, place }) => {
           const passage = `“${about?.passage ?? ""}”`;
           const isChosen = chosen?.id === id;
           return (
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- only follows the focus
             <li
               key={id}
-              data-idea-type={type}
+              {...ideaPaint({ type, color })}
               data-chosen={isChosen}
               onFocus={() => {
                 if (!isChosen) onChoose({ id, why: "note" });

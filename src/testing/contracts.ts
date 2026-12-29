@@ -2,6 +2,7 @@ import { FULL, readDrawing, writeDrawing } from "../model/drawing.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, sameHub } from "../model/hub.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
+import { isColor } from "../model/recolor.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 import { newStamp, withStamp, type Stamp } from "../model/stamps.ts";
@@ -23,6 +24,9 @@ export function brokenContracts(story: Story): string[] {
   const all = [...chapters, ...scenes, ...tagTypes, ...tags, ...ideas];
   expect(ids(all).size === all.length, "no two things have the same id");
   expect(chapters.length > 0, "a story has a chapter");
+  for (const { id, color } of [...chapters, ...scenes, ...ideas]) {
+    expect(color === null || isColor(color), `${id} has a colour, or none`);
+  }
 
   for (const { id, chapter, tags: links, stamps } of scenes) {
     const clean = stamps.reduce<readonly Stamp[]>(

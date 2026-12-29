@@ -25,8 +25,16 @@
   list-style: none;
 }
 
+.head {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+
 .title {
   display: grid;
+  flex: 1;
+  min-width: 0;
   gap: 4px;
   font-family: var(--font-typewriter);
 }

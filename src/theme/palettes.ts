@@ -12,9 +12,30 @@ interface NamedColor {
 }
 
 /** Rows from light to dark or dark to light, with a column for each hue and one for greys. */
-type Table = readonly (readonly Color[])[];
+export type Table = readonly (readonly Color[])[];
 
 const HUES = [0, 22, 42, 65, 120, 165, 195, 215, 255, 285, 325];
+
+/** What the columns are called, for a screen reader and for the pointer. */
+const HUE_NAMES = [
+  "Red",
+  "Orange",
+  "Yellow",
+  "Lime",
+  "Green",
+  "Teal",
+  "Light blue",
+  "Blue",
+  "Violet",
+  "Purple",
+  "Pink",
+  "Grey",
+];
+
+/** Such as "Pink, shade 2 of 5". */
+export function swatchName(column: number, row: number, { length }: Table): string {
+  return `${HUE_NAMES[column]}, shade ${row + 1} of ${length}`;
+}
 
 function table(saturation: number, rows: readonly (readonly [color: number, grey: number])[]) {
   return rows.map(([lightness, grey]) => [
