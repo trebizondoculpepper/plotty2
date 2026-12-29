@@ -25,7 +25,8 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
   useEffect(() => {
     const note = list.current?.querySelector<HTMLElement>("[data-chosen='true']");
     if (chosen?.why === "new") note?.querySelector("textarea")?.focus();
-    if (chosen?.why === "highlight") note?.scrollIntoView({ block: "nearest" });
+    if (chosen?.why === "highlight" || chosen?.why === "list")
+      note?.scrollIntoView({ block: "nearest" });
   }, [chosen]);
 
   return (

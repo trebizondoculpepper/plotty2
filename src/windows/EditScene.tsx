@@ -20,6 +20,9 @@ interface NoteProps {
   readonly note: NoteChoice | null;
   readonly onNote: (note: NoteChoice | null) => void;
   readonly onOpenInIdeas: (id: string) => void;
+  /** Whether the column with the notes is open, and what opens or closes it. */
+  readonly showsNotes: boolean;
+  readonly turnNotes: () => void;
 }
 
 interface EditSceneProps extends Pick<ViewProps, "story" | "change" | "current">, NoteProps {
@@ -77,6 +80,7 @@ interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProp
 
 function SceneFields(props: SceneFieldsProps) {
   const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas } = props;
+  const { showsNotes, turnNotes } = props;
   const { id, title, chapter, prompt, precis, text } = scene;
   const keep = (words: Partial<SceneWords>) =>
     attempt(story, change, (now) => editScene(now, id, words));
@@ -87,11 +91,10 @@ function SceneFields(props: SceneFieldsProps) {
   const finders = { precis: useRef<PassageFinder>(null), text: useRef<PassageFinder>(null) };
   /** Where the author wrote or selected last. */
   const lastField = useRef<PassageField>("precis");
-  const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [hint, showHint] = useHint();
   const notesId = useId();
   const notes = useMemo(() => notesOn(story, scene), [story, scene]);
-  const goTo = note?.why === "note" ? note : null;
+  const goTo = note?.why === "note" || note?.why === "list" ? note : null;
 
   useEffect(() => {
     if (!goTo) return undefined;

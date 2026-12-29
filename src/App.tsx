@@ -11,6 +11,7 @@ import { useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
+import type { FoundNote } from "./model/allNotes.ts";
 import { newStory, renameStory, type Story } from "./model/story.ts";
 import { storyFrom, type Template } from "./model/template.ts";
 import { NEW_CHOICE } from "./model/tagChoice.ts";
@@ -23,9 +24,11 @@ import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
 import { Dialog } from "./ui/Dialog.tsx";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
+import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
+import { AllNotes } from "./windows/AllNotes.tsx";
 import { EditScene } from "./windows/EditScene.tsx";
 import { TagWindow } from "./windows/TagWindow.tsx";
 
@@ -52,6 +55,9 @@ export function App({ views, opened }: AppProps) {
   const files = useFiles({ story, autosave, inFile: saving.inFile, onOpen: show });
   const [current, setCurrent] = useState<string | null>(null);
   const [note, setNote] = useState<NoteChoice | null>(null);
+  const [showsNotes, turnNotes] = useSwitch("notes", false);
+  const [isListingNotes, setIsListingNotes] = useState(false);
+  const afterList = useAfterClosing(isListingNotes);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const [filterTag, setFilterTag] = useState<string | null>(null);
@@ -123,6 +129,17 @@ export function App({ views, opened }: AppProps) {
     openedFrom.current = document.activeElement;
     if (!editing) turnEditing();
     setFocusCount((count) => count + 1);
+  }
+
+  function showNote({ idea, scene: { id, chapter } }: FoundNote) {
+    setIsListingNotes(false);
+    if (chapter !== null && !chapterChoice.chosen.includes(chapter)) setChapterChoice(NOTHING);
+    afterList(() => {
+      setCurrent(id);
+      setNote({ id: idea.id, why: "list" });
+      if (!showsNotes) turnNotes();
+      openEditor();
+    });
   }
 
   function closeEditor() {
@@ -225,6 +242,9 @@ export function App({ views, opened }: AppProps) {
         />
         <FileState inFile={saving.inFile} />
         <AutosaveMenu autosave={autosave} state={saving} />
+        <button type="button" onClick={() => setIsListingNotes(true)}>
+          All notes
+        </button>
       </section>
       <CopyProblems problems={problems} />
       {saving.isNews && <AutosaveNews autosave={autosave} />}
@@ -267,6 +287,8 @@ export function App({ views, opened }: AppProps) {
             focusCount={focusCount}
             note={note}
             onNote={setNote}
+            showsNotes={showsNotes}
+            turnNotes={turnNotes}
             onOpenInIdeas={showIdea}
             onClose={closeEditor}
             onDeleted={() => {
@@ -307,6 +329,9 @@ export function App({ views, opened }: AppProps) {
             <library.Screen {...viewProps} wantedTag={libraryTag} />
           </ViewGuard>
         </Dialog>
+      )}
+      {isListingNotes && (
+        <AllNotes story={story} onOpen={showNote} onClose={() => setIsListingNotes(false)} />
       )}
       {beginning && (
         <NewStory

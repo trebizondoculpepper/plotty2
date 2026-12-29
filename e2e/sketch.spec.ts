@@ -259,8 +259,18 @@ test.describe("on a phone", () => {
     await expectAccessible(page);
     const touch = await page.context().newCDPSession(page);
     const scrolled = () => page.evaluate(() => window.scrollY);
-    const swipe = async () => {
-      const [from, to] = [await on(page, 200, 400), await on(page, 200, 100)];
+    const swipe = async (start: number, end: number) => {
+      // The bar at the top stays in sight, and would cover a sheet that is just below the edge.
+      // The page can still glide from the last swipe, so this waits until it stays there.
+      await sheet(page).evaluate(async (element) => {
+        for (let still = 0, last = Number.NaN; still < 10;) {
+          element.scrollIntoView({ block: "center" });
+          await new Promise((done) => requestAnimationFrame(done));
+          still = scrollY === last ? still + 1 : 0;
+          last = scrollY;
+        }
+      });
+      const [from, to] = [await on(page, 200, start), await on(page, 200, end)];
       // Only now, since finding the places can scroll the page.
       const before = await scrolled();
       const move = (part: number) => [{ x: from.x, y: from.y + (to.y - from.y) * part }];
@@ -275,17 +285,16 @@ test.describe("on a phone", () => {
       await page.clock.runFor(1000);
       return { from: before, to: await scrolled() };
     };
-    await sheet(page).scrollIntoViewIfNeeded();
-    const start = await scrolled();
-    await swipe();
-    await expect.poll(scrolled).toBeGreaterThan(start);
+    const { from } = await swipe(400, 100);
+    await expect.poll(scrolled).toBeGreaterThan(from);
     await expect(strokes(page)).toHaveCount(0);
 
     await page.getByRole("checkbox", { name: "Finger draws" }).check();
-    await sheet(page).scrollIntoViewIfNeeded();
-    const moved = await swipe();
+    // Down, since the page can be at its end already.
+    const moved = await swipe(100, 400);
     await expect(strokes(page)).toHaveCount(1);
-    expect(moved.to).toBe(moved.from);
+    // The rows above can get a line more or less when the story changes. The finger went further.
+    expect(Math.abs(moved.to - moved.from)).toBeLessThan(40);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
 });

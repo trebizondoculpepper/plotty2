@@ -1,0 +1,142 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Idea, Story } from "../src/model/story.ts";
+import { expectAccessible } from "./accessible.ts";
+import { example, openScenes } from "./scenes.ts";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const list = (page: Page) => page.getByRole("dialog", { name: /^All notes/ });
+const rows = (page: Page) => list(page).getByRole("listitem");
+const search = (page: Page) => list(page).getByRole("textbox", { name: "Search notes" });
+const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+
+const LONG = Array.from({ length: 60 }, (_, i) => `<p>Line ${i + 1} of the night.</p>`).join("");
+const mark = (id: string, words: string) => `<p><mark data-n="${id}">${words}</mark></p>`;
+
+function withNotes(): Story {
+  const story = example();
+  const note = (id: string, scene: string, passage: string, text: string): Idea => ({
+    ...{ id, text, type: "event", x: 0, y: 0, where: "board", outcome: "", drawing: "" },
+    became: [],
+    about: { scene, passage },
+  });
+  const [type] = story.tagTypes;
+  const texts: Readonly<Record<string, object>> = {
+    sash: { precis: mark("na", "a grey morning") },
+    srose: { text: LONG + mark("nr", "the last petal") },
+    sfog: { precis: mark("nf", "no way back") },
+  };
+  return {
+    ...story,
+    scenes: story.scenes.map((scene) => ({ ...scene, ...texts[scene.id] })),
+    tags: [
+      {
+        ...{ id: "tg", name: "Grief", type: type.id, icon: "", description: "", color: "#aa0000" },
+        ...{ otherNames: [], notes: "" },
+      },
+    ],
+    ideas: [
+      note("nf", "sfog", "no way back", ""),
+      {
+        ...note("nr", "srose", "the last petal", "Who saw it?"),
+        became: [{ kind: "tag", id: "tg" }],
+      },
+      note("na", "sash", "a grey morning", "Colder"),
+    ],
+  };
+}
+
+test("all notes are listed in story order, searched and narrowed down", async ({ page }) => {
+  await openScenes(page, withNotes());
+  await button(page, "All notes").click();
+  await expect(list(page)).toHaveAccessibleName("All notes: 3 notes in 3 scenes");
+  await expect(search(page)).toBeFocused();
+  await expect(rows(page)).toHaveText([
+    /Ash · Arrival.*“a grey morning”.*Colder/,
+    /Rose · Storm.*“the last petal”.*Who saw it\?.*Tag: Grief/,
+    /Fog · unplaced.*“no way back”/,
+  ]);
+  await expectAccessible(page);
+
+  await search(page).fill("GRE");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).locator("mark")).toHaveText(["gre"]);
+  await expectAccessible(page);
+  await search(page).fill("nothing like it");
+  await expect(list(page).getByText("No notes match.")).toBeVisible();
+  await search(page).fill("");
+
+  await list(page).getByLabel("Order").selectOption("By tag");
+  await expect(rows(page).first()).toContainText("Rose");
+  await button(page, "Grief").click();
+  await expect(rows(page)).toHaveCount(1);
+  await list(page).getByLabel("Chapter").selectOption("Arrival");
+  await expect(rows(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(list(page)).toHaveCount(0);
+  await expect(button(page, "All notes")).toBeFocused();
+});
+
+test("a row goes to the note and its passage, also in a chapter that doesn't show", async ({
+  page,
+}) => {
+  await openScenes(page, withNotes());
+  const bar = page.getByRole("region", { name: "Chapters", exact: true });
+  await bar.getByRole("button", { name: "Arrival" }).click();
+  await expect(page.locator('[data-scene="srose"]')).toHaveCount(0);
+  await button(page, "All notes").click();
+  await search(page).fill("petal");
+  await page.keyboard.press("Tab");
+  await rows(page).getByRole("button").focus();
+  await page.keyboard.press("Enter");
+  await expect(list(page)).toHaveCount(0);
+  await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("Rose");
+  await expect(editor(page).locator('[data-note="nr"]')).toBeInViewport();
+  const notes = editor(page).getByRole("region", { name: "Notes" });
+  await expect(notes.locator('[data-chosen="true"]')).toContainText("the last petal");
+  await expect(page.locator('[data-scene="srose"]')).toHaveCount(1);
+  expect(await page.evaluate(() => document.activeElement?.closest("dialog"))).toBeNull();
+  await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
+  await expect(button(page, "All notes")).toBeFocused();
+});
+
+test("the list follows changes, and says when it is empty", async ({ page }) => {
+  await page.clock.install();
+  await openScenes(page, withNotes());
+  await button(page, "All notes").click();
+  await rows(page).first().getByRole("button").click();
+  const words = editor(page).getByRole("textbox", { name: "Note on “a grey morning”" });
+  await words.fill("Warmer");
+  await words.blur();
+  await button(page, "All notes").click();
+  await expect(rows(page).first()).toContainText("Warmer");
+  await button(page, "Close").click();
+  await page.clock.runFor(1000);
+  await editor(page).getByRole("button", { name: "Delete the note on “a grey morning”" }).click();
+  await button(page, "All notes").click();
+  await expect(list(page)).toHaveAccessibleName("All notes: 2 notes in 2 scenes");
+  await page.mouse.click(2, 2);
+  await expect(list(page)).toHaveCount(0);
+  await button(page, "Undo").click();
+  await button(page, "All notes").click();
+  await expect(rows(page)).toHaveCount(3);
+});
+
+test("without notes it says how to add one", async ({ page }) => {
+  await openScenes(page);
+  await button(page, "All notes").click();
+  await expect(list(page)).toContainText("No notes yet. Highlight a passage in a scene");
+  await expectAccessible(page);
+});
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+
+  test("the list fits, and a tap goes to the passage", async ({ page }) => {
+    await openScenes(page, withNotes());
+    await button(page, "All notes").tap();
+    await expectAccessible(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await rows(page).nth(1).getByRole("button").tap();
+    await expect(editor(page).locator('[data-note="nr"]')).toBeInViewport();
+  });
+});

@@ -4,17 +4,18 @@ All notes and the Jotter. Both can be opened from any view.
 
 ## All notes
 
-"All notes" in the row with the title opens a list of every [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea), which are ideas, and every tag of a scene that has a comment or a passage. Its heading counts them all: "12 notes in 5 scenes".
+"All notes" in the row with the title opens a list of every [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea), which are ideas. Its heading counts them all: "All notes: 12 notes in 5 scenes". The tags of a note are those that its idea [was made into or added to](ideas.md).
 
-- **Tabs:** All, Notes and Tags.
+Once tags of a scene can have a comment or a passage, those are in the list too, with tabs All, Notes and Tags. A row then says "Tagged for the whole scene" for a tag without a passage.
+
 - **"Search notes":** keeps notes where the words typed are in the note, its passage, the scene's title or the tag. Capitals don't matter. What was found is marked. The field has the focus when the list opens.
-- **Chapter:** "All chapters" or one of them. This is separate from the chapter bar.
-- **Order:** "Story order" or "By tag". The second sorts by the tag's name, with notes that have none at the end, and keep story order within a name.
-- **Tags:** a button for each tag that has a note. Choosing some shows only their notes.
+- **Chapter:** "All chapters", with the unplaced scenes, or one of them. This is separate from the chapter bar.
+- **Order:** "Story order" or "By tag". The second sorts by the tag's name, with notes that have none at the end, and keeps story order within a name. A note with several tags goes by the first of their names. The menu shows only when a note has a tag.
+- **Tags:** a button for each tag that has a note. Choosing some shows the notes that have at least one of them.
 
-A row shows the scene's title, its chapter and "· unplaced"; the passage, or "Tagged for the whole scene"; the note as plain text; and "Tag: name".
+A row shows the scene's title, its chapter and "· unplaced"; the passage, with "· passage gone" if it is; the note as plain text; and "Tag: name".
 
-Clicking a row closes the list, opens the scene in [Edit scene](shared-windows.md#edit-scene) with the Notes column, and selects the note or tag. If the scene's chapter isn't showing, every chapter is shown first.
+Clicking a row closes the list, opens the scene in [Edit scene](shared-windows.md#edit-scene) with the Notes column, and selects the note. If the scene's chapter isn't showing, every chapter is shown first.
 
 With no notes it says "No notes yet. Highlight a passage in a scene and use + Add note." When nothing is left it says "No notes match." "Close", `Escape` or a click outside closes the list.
 

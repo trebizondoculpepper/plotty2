@@ -7,8 +7,8 @@ import type { TagFilter } from "./model/tagFilter.ts";
 export interface NoteChoice {
   /** The id of its idea. */
   readonly id: string;
-  /** What was clicked, or that the note was just added. */
-  readonly why: "highlight" | "note" | "new";
+  /** What was clicked, which "list" is a list of all notes for, or that the note was just added. */
+  readonly why: "highlight" | "note" | "list" | "new";
 }
 
 export interface ViewProps {

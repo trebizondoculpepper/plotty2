@@ -1,0 +1,72 @@
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: end;
+}
+
+.search label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.search input,
+.search select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+}
+
+.search .words {
+  flex: 1 1 200px;
+}
+
+.tags {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tags button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tags button[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.notes {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  border-inline-start: 6px solid var(--card-text);
+  padding: 8px 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.notes small {
+  color: var(--text-quiet);
+}
+
+.text {
+  white-space: pre-line;
+}

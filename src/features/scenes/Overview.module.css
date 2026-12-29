@@ -29,7 +29,8 @@
 .frame {
   display: flex;
   gap: 12px;
-  height: max(360px, 100dvh - 358px);
+  /* To the bottom of the window, with room for the version. */
+  height: max(360px, 100dvh - var(--above) - 48px);
 }
 
 .board {
