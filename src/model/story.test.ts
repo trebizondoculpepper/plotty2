@@ -57,6 +57,7 @@ test("a new scene has a title and a prompt, and nothing else", () => {
     precis: "",
     text: "",
     notes: "",
+    tags: [],
   });
 });
 

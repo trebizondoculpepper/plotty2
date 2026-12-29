@@ -65,7 +65,7 @@ It has the scene's colour, and holds:
 - "Jotter", folded: the scene's notes, which say "Jot ideas, quotes or citations here..." when empty, and the links in them.
 - "Notes on passages (3)", folded, when there are any. They are [ideas](writing-text.md#a-note-on-a-passage-becomes-an-idea).
 - Delete, which needs a second click within 3 seconds.
-- "Tags": its tags, each with its icon, its intensity and its [verb](story-model.md#the-verb), which can be changed, and "×", and a field "+ tag". `Return` adds the tag with that name, and makes a new one if there is none. The field suggests the tags it doesn't have.
+- "Tags": its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag". `Return` adds the tag with that name, and makes a new one if there is none. The field suggests the tags it doesn't have.
 
 Everything is saved as it is typed. Pressing a key inside a card never moves or deletes the scene.
 

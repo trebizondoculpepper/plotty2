@@ -28,7 +28,7 @@ const scene_m1: Scene = {
   prompt: "What change turns the plot?",
   place: { on: "wheel", start: 0, width: 45 },
   precis: "<p>The slippers are made.</p>",
-  tags: [{ tag: tag_k1, verb: "made" }],
+  tags: [{ tag: tag_k1, role: "made" }],
 };
 
 const scene_m2: Scene = {
@@ -36,7 +36,7 @@ const scene_m2: Scene = {
   title: "Midnight",
   prompt: "What change turns the plot?",
   place: { on: "track", angle: 120 },
-  tags: [{ tag: tag_k1, intensity: 3, verb: "lost", passage: "the slipper" }],
+  tags: [{ tag: tag_k1, intensity: 3, role: "lost", passage: "the slipper" }],
 };
 
 const idea_p1: Idea = {
@@ -156,7 +156,7 @@ interface TagLink {
   /** From -5 to 5 in steps of 0.5. 1 when left out. */
   intensity?: number;
   /** An optional label: what happens to the tag in the scene, such as "fired". */
-  verb?: string;
+  role?: string;
   passage?: string;
   comment?: RichText;
 }

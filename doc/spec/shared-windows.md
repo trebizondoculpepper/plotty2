@@ -19,7 +19,7 @@ It holds, from top to bottom:
 - "Words". For a scene with text this shows the count and can't be typed in.
 - "↑" and "↓", which move the scene one place earlier or later, as `Cmd`+arrow keys do.
 - Delete, which needs a second click within 3 seconds and closes the window.
-- Its tags, each with its icon, its intensity and its [verb](story-model.md#the-verb), which can be changed, and "×", and a field "+ tag", as on [a card](scenes.md#a-card). A tag the scene already has isn't added twice.
+- Its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag", as on [a card](scenes.md#a-card). A tag the scene already has isn't added twice.
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
 - "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything. Whether it is folded is remembered on this device for scenes that have a text.
 - "From idea:" with the ideas it [came from](ideas.md#the-link-back), if any.

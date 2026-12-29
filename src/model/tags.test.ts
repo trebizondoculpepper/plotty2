@@ -1,5 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { addScene, newStory, type Story, type StoryEdit, type Tag } from "./story.ts";
+import { linkTag } from "./tagLinks.ts";
 import { addTag, addType, deleteTag, editTag, removeType, renameType, TAG_COLORS } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
 
@@ -147,13 +148,21 @@ test("a refused change to a type changes nothing", () => {
   expect(addType(story, " ")).toEqual({ ok: false, problem: "blank" });
 });
 
-test("deleting a tag leaves every scene and every other tag", () => {
-  const scene = done(addScene(newStory(), null)).story;
-  const { story, tag } = withSlippers(done(addTag(scene, "Mara")).story);
-  const deleted = done(deleteTag(story, tag.id));
+test("deleting a tag takes it out of every scene, and leaves the scenes and the other tags", () => {
+  const ball = done(addScene(newStory(), null));
+  const home = done(addScene(ball.story, null));
+  const mara = done(addTag(home.story, "Mara"));
+  const { story, tag } = withSlippers(mara.story);
+  const both = done(linkTag(story, ball.thing.id, tag.id)).story;
+  const linked = done(linkTag(both, ball.thing.id, mara.thing.id)).story;
+
+  const deleted = done(deleteTag(linked, tag.id));
   expect(deleted.thing).toEqual(tag);
-  expect(deleted.story.tags.map(({ name }) => name)).toEqual(["Mara"]);
-  expect(deleted.story.scenes).toEqual(story.scenes);
+  expect(deleted.story.tags).toEqual([mara.thing]);
+  expect(deleted.story.scenes).toEqual([
+    { ...ball.thing, tags: [{ tag: mara.thing.id, intensity: 1, role: "" }] },
+    home.thing,
+  ]);
 });
 
 test("a tag that isn't in the story can't be edited or deleted", () => {

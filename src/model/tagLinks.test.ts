@@ -1,0 +1,115 @@
+import { expect, test } from "vite-plus/test";
+import { addScene, newStory, type Story, type StoryEdit } from "./story.ts";
+import { editTagLink, INTENSITY, linkTag, unlinkTag } from "./tagLinks.ts";
+import { addTag, removeType } from "./tags.ts";
+import { BUILT_IN } from "./tagTypes.ts";
+
+const MISSING = { ok: false, problem: "missing" };
+
+function done<Thing>(edit: StoryEdit<Thing, string>): { story: Story; thing: Thing } {
+  if (!edit.ok) throw new Error(`Refused: ${edit.problem}`);
+  return edit;
+}
+
+const ball = done(addScene(newStory(), null));
+const home = done(addScene(ball.story, null));
+const gun = done(addTag(home.story, "Gun", BUILT_IN.object));
+const mara = done(addTag(gun.story, "Mara"));
+/** Two scenes and two tags, with no links between them. */
+const story = mara.story;
+const [scene, tag] = [ball.thing.id, gun.thing.id];
+
+const linked = done(linkTag(story, scene, tag, { intensity: 3, role: "revealed" })).story;
+
+test("a new link has the intensity 1 and no role", () => {
+  const { story: now, thing } = done(linkTag(story, scene, tag));
+  expect(thing).toEqual({ tag, intensity: 1, role: "" });
+  expect(now.scenes).toEqual([{ ...ball.thing, tags: [thing] }, home.thing]);
+  expect(now.tags).toBe(story.tags);
+});
+
+test("a scene can have several tags, and a tag several scenes", () => {
+  const two = done(linkTag(linked, scene, mara.thing.id)).story;
+  const three = done(linkTag(two, home.thing.id, tag, { role: "fired" })).story;
+  expect(three.scenes.map(({ tags }) => tags)).toEqual([
+    [
+      { tag, intensity: 3, role: "revealed" },
+      { tag: mara.thing.id, intensity: 1, role: "" },
+    ],
+    [{ tag, intensity: 1, role: "fired" }],
+  ]);
+});
+
+test("linking twice keeps the link that is there", () => {
+  const again = done(linkTag(linked, scene, tag, { intensity: 5, role: "fired" }));
+  expect(again.thing).toEqual({ tag, intensity: 3, role: "revealed" });
+  expect(again.story).toBe(linked);
+});
+
+test("a role is one text in any words, without spaces at the ends", () => {
+  const edited = done(editTagLink(linked, scene, tag, { role: " drawn and fired " }));
+  expect(edited.thing).toEqual({ tag, intensity: 3, role: "drawn and fired" });
+  expect(edited.story.scenes[0].tags).toEqual([edited.thing]);
+  expect(done(editTagLink(linked, scene, tag, { role: "" })).thing.role).toBe("");
+});
+
+test("editing one link leaves the others", () => {
+  const two = done(linkTag(linked, scene, mara.thing.id)).story;
+  const edited = done(editTagLink(two, scene, mara.thing.id, { intensity: -2 })).story;
+  expect(edited.scenes[0].tags).toEqual([
+    { tag, intensity: 3, role: "revealed" },
+    { tag: mara.thing.id, intensity: -2, role: "" },
+  ]);
+});
+
+test("a cleared intensity goes back to 1 and keeps the role", () => {
+  expect(done(editTagLink(linked, scene, tag, { intensity: null })).thing).toEqual({
+    tag,
+    intensity: 1,
+    role: "revealed",
+  });
+});
+
+test("an intensity of zero keeps the link", () => {
+  const zero = done(editTagLink(linked, scene, tag, { intensity: 0 })).story;
+  expect(zero.scenes[0].tags).toEqual([{ tag, intensity: 0, role: "revealed" }]);
+  expect(done(linkTag(story, scene, tag, { intensity: -0 })).thing.intensity).toBe(0);
+});
+
+test("every half step from -5 to 5 is an intensity", () => {
+  const values = Array.from({ length: 21 }, (_, i) => -5 + i / 2);
+  expect([values[0], values[20]]).toEqual([INTENSITY.min, INTENSITY.max]);
+  for (const intensity of values) {
+    expect(done(editTagLink(linked, scene, tag, { intensity })).thing.intensity).toBe(intensity);
+  }
+});
+
+test.each([5.5, -5.5, 0.25, 1.1, NaN, Infinity, -Infinity])(
+  "%d is refused as an intensity",
+  (intensity) => {
+    const refused = { ok: false, problem: "intensity" };
+    expect(linkTag(story, scene, tag, { intensity })).toEqual(refused);
+    expect(editTagLink(linked, scene, tag, { intensity })).toEqual(refused);
+  },
+);
+
+test("unlinking takes the tag off that scene only", () => {
+  const both = done(linkTag(linked, home.thing.id, tag)).story;
+  const { story: now, thing } = done(unlinkTag(both, scene, tag));
+  expect(thing).toEqual({ tag, intensity: 3, role: "revealed" });
+  expect(now.scenes).toEqual([ball.thing, both.scenes[1]]);
+  expect(now.tags).toBe(both.tags);
+});
+
+test("links stay when the type of their tag is removed", () => {
+  expect(done(removeType(linked, BUILT_IN.object)).story.scenes).toBe(linked.scenes);
+});
+
+test("a scene, tag or link that the story doesn't have is refused", () => {
+  expect(linkTag(story, "x9", tag)).toEqual(MISSING);
+  expect(linkTag(story, scene, "x9")).toEqual(MISSING);
+  expect(editTagLink(story, "x9", tag, {})).toEqual(MISSING);
+  expect(editTagLink(story, scene, tag, { role: "fired" })).toEqual(MISSING);
+  expect(unlinkTag(story, "x9", tag)).toEqual(MISSING);
+  expect(unlinkTag(story, scene, tag)).toEqual(MISSING);
+});
