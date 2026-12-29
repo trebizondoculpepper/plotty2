@@ -7,6 +7,7 @@ import { Tabs } from "./frame/Tabs.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import { renameStory } from "./model/story.ts";
+import { NEW_CHOICE } from "./model/tagChoice.ts";
 import { sceneTitle } from "./model/titles.ts";
 import type { OpenedStory } from "./state/autosave.ts";
 import { useAutosave } from "./state/useAutosave.ts";
@@ -28,6 +29,7 @@ export function App({ views, opened }: AppProps) {
   const saving = useAutosave(autosave, story);
   const [openId, setOpenId] = useState(() => openingView(views)?.id);
   const [current, setCurrent] = useState<string | null>(null);
+  const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const open = views.find(({ id }) => id === openId);
   const title = story.title.trim();
   const scene = story.scenes.find(({ id }) => id === current);
@@ -99,6 +101,8 @@ export function App({ views, opened }: AppProps) {
                 change={change}
                 current={current}
                 onCurrent={setCurrent}
+                tagChoice={tagChoice}
+                onTagChoice={setTagChoice}
                 onOpen={(id) => {
                   setCurrent(id);
                   openEditor();

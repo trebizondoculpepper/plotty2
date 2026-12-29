@@ -3,7 +3,7 @@ import styles from "./Dialog.module.css";
 
 interface DialogProps {
   readonly title: string;
-  /** Also called for Escape. */
+  /** Also called for Escape, and for a click outside. */
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly buttons: ReactNode;
@@ -22,6 +22,7 @@ export function Dialog({ title, onClose, children, buttons }: DialogProps) {
   return (
     <dialog
       ref={dialog}
+      closedby="any"
       aria-labelledby={id}
       className={styles.dialog}
       onCancel={(event) => {

@@ -24,7 +24,7 @@ test("the title shows in the field, the browser's tab and the views", async ({ p
   await title(page).fill("The Ball");
   await expect(page).toHaveTitle("The Ball — Plotty");
   await tab(page, "Trial notes").click();
-  await expect(page.getByRole("tabpanel")).toHaveText("“The Ball” has 0 scenes.");
+  await expect(page.getByRole("tabpanel")).toContainText("“The Ball” has 0 scenes.");
   await title(page).fill("  ");
   await expect(page).toHaveTitle("Plotty");
 });
@@ -34,7 +34,7 @@ test("the story stays as it is while the views change", async ({ page }) => {
   await page.getByRole("button", { name: "Add a scene" }).click();
   await page.getByRole("button", { name: "Add a scene" }).click();
   await tab(page, "Trial notes").click();
-  await expect(page.getByRole("tabpanel", { name: "Trial notes" })).toHaveText(
+  await expect(page.getByRole("tabpanel", { name: "Trial notes" })).toContainText(
     "“The Ball” has 2 scenes.",
   );
   await tab(page, "Trial scenes").click();

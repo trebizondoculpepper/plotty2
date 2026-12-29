@@ -16,6 +16,7 @@ async function place(page: Page, ...titles: string[]) {
 
 /** Five scenes, of which 1, 2 and 4 have the tag, and the first four are in the chapter. */
 test.beforeEach(async ({ page }) => {
+  await page.clock.install();
   await page.goto("./");
   await open(page, "Tags");
   await page.getByRole("button", { name: "+ New tag" }).click();
@@ -80,6 +81,124 @@ test("without a tag in a scene, the view says what to do", async ({ page }) => {
   await open(page, "Threads");
   await expect(page.getByText("No tags yet. Tag a scene to follow it here.")).toBeVisible();
   await expectAccessible(page);
+});
+
+const list = (page: Page) => page.getByRole("region", { name: "Tags to show" });
+const tick = (page: Page, name: string) => list(page).getByRole("checkbox", { name, exact: true });
+const lanes = (page: Page) => page.getByRole("tabpanel").getByRole("heading", { level: 3 });
+const lane = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+
+async function addTag(page: Page, name: string) {
+  await list(page).getByRole("button", { name: "+ New tag" }).click();
+  await page.keyboard.type(name);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+test("the choice of tags is the same in every view, and follows what happens to them", async ({
+  page,
+}) => {
+  await open(page, "Trial notes");
+  await expect(page.getByText("Tags to show: Slippers")).toBeVisible();
+  await open(page, "Threads");
+  await addTag(page, "Pumpkin");
+  // No scene has it yet.
+  await expect(tick(page, "Show Pumpkin")).not.toBeChecked();
+  await expect(tick(page, "Show all of Unknown")).toBeChecked({ indeterminate: true });
+  await tick(page, "Show Pumpkin").check();
+  await expect(lane(page, "Pumpkin")).toContainText("No scenes yet");
+  await tick(page, "Show Slippers").focus();
+  await page.keyboard.press("Space");
+  await expect(lane(page, "Slippers")).toHaveCount(0);
+  await expectAccessible(page);
+
+  await open(page, "Trial notes");
+  await expect(page.getByText("Tags to show: Pumpkin")).toBeVisible();
+  await page.getByRole("button", { name: "Show no tags" }).click();
+  await open(page, "Threads");
+  await expect(page.getByText("Choose a tag to see its thread.")).toBeVisible();
+  await tick(page, "Show all of Unknown").check();
+  await expect(tick(page, "Show Slippers")).toBeChecked();
+
+  await open(page, "Tags");
+  await page.getByText("Types of tags").click();
+  await page.getByRole("button", { name: "Pumpkin" }).first().click();
+  await page.getByRole("combobox", { name: "Type" }).selectOption("Object");
+  const type = page.getByRole("textbox", { name: "Object" });
+  await type.fill("Thing");
+  await type.press("Enter");
+  await open(page, "Threads");
+  await tick(page, "Show all of Thing").uncheck();
+  await expect(lane(page, "Pumpkin")).toHaveCount(0);
+  await open(page, "Tags");
+  await page.getByRole("button", { name: "Slippers" }).first().click();
+  // Far enough from the change before to be a step of undo of its own.
+  await page.clock.runFor(1000);
+  await page.getByRole("button", { name: "Delete the tag Slippers" }).click();
+  await page.getByRole("button", { name: "Delete tag from 3 scenes?" }).click();
+  await open(page, "Threads");
+  await expect(tick(page, "Show Slippers")).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(tick(page, "Show Slippers")).toBeChecked();
+});
+
+test("a tag that is picked out stands out, and searching narrows down what All ticks", async ({
+  page,
+}) => {
+  await open(page, "Threads");
+  await addTag(page, "Pumpkin");
+  const pick = (name: string) => list(page).getByRole("button", { name, exact: true });
+  await pick("Pumpkin").click();
+  await expect(tick(page, "Show Pumpkin")).toBeChecked();
+  await expect(pick("Pumpkin")).toHaveAttribute("aria-pressed", "true");
+  await expect(lane(page, "Slippers").last()).toHaveCSS("opacity", "0.35");
+  await lane(page, "Slippers").last().getByRole("button").first().focus();
+  await expect(lane(page, "Slippers").last()).toHaveCSS("opacity", "1");
+  await pick("Pumpkin").click();
+  await expect(pick("Pumpkin")).toHaveAttribute("aria-pressed", "false");
+
+  await list(page).getByRole("button", { name: "None" }).click();
+  await list(page).getByRole("searchbox", { name: "Search tags" }).fill("PUMP");
+  await expect(tick(page, "Show Slippers")).toHaveCount(0);
+  await list(page).getByRole("button", { name: "All" }).click();
+  await expect(lanes(page).filter({ hasText: "Pumpkin" })).toBeVisible();
+  await expect(lanes(page).filter({ hasText: "Slippers" })).toHaveCount(0);
+  await list(page).getByRole("searchbox", { name: "Search tags" }).fill("coach");
+  await expect(list(page).getByText("No tag matches.")).toBeVisible();
+});
+
+test("the threads follow the order that is chosen", async ({ page }) => {
+  await open(page, "Threads");
+  await addTag(page, "Ash");
+  await tick(page, "Show Ash").check();
+  const names = lanes(page).filter({ hasNot: page.getByRole("checkbox") });
+  await expect(names).toHaveText(["Slippers", "Ash"]);
+  await page.getByRole("combobox", { name: "Order" }).selectOption("By name");
+  await expect(names).toHaveText(["Ash", "Slippers"]);
+  await open(page, "Tags");
+  await open(page, "Threads");
+  await expect(names).toHaveText(["Ash", "Slippers"]);
+});
+
+test("the window of a new tag closes without one by Escape, Cancel and a click outside", async ({
+  page,
+}) => {
+  await open(page, "Threads");
+  const button = list(page).getByRole("button", { name: "+ New tag" });
+  const dialog = page.getByRole("dialog", { name: "New tag" });
+  for (const close of [
+    () => page.keyboard.press("Escape"),
+    () => dialog.getByRole("button", { name: "Cancel" }).click(),
+    () => page.mouse.click(5, 5),
+  ]) {
+    await button.click();
+    await expect(dialog.getByRole("textbox")).toBeFocused();
+    await page.keyboard.type("Ghost");
+    await close();
+    await expect(dialog).toHaveCount(0);
+    await expect(button).toBeFocused();
+  }
+  await expect(list(page).getByText("Ghost")).toHaveCount(0);
 });
 
 test.describe("on a phone", () => {

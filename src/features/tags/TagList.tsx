@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
-import { cleanName } from "../../model/names.ts";
 import type { Story, Tag } from "../../model/story.ts";
-import { addTag } from "../../model/tags.ts";
+import { addTag, isFoundBy } from "../../model/tags.ts";
 import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
@@ -17,7 +16,7 @@ interface TagListProps extends Pick<ViewProps, "story" | "change"> {
 export function TagList({ story, change, chosen, onChoose, onAdded }: TagListProps) {
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
-  const found = story.tags.filter((tag) => fits(tag, search));
+  const found = story.tags.filter((tag) => isFoundBy(tag, search));
 
   function add(name: string) {
     const edit = attempt(story, change, (now) => addTag(now, name));
@@ -124,9 +123,4 @@ function TagGroup({ name, tags, story, chosen, onChoose }: TagGroupProps) {
 
 function scenesOf({ scenes }: Story, tag: Tag): number {
   return scenes.filter(({ tags }) => tags.some((link) => link.tag === tag.id)).length;
-}
-
-function fits({ name, otherNames }: Tag, search: string): boolean {
-  const words = cleanName(search).toLowerCase();
-  return [name, ...otherNames].some((each) => each.toLowerCase().includes(words));
 }
