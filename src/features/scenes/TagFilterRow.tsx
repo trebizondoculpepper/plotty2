@@ -14,6 +14,7 @@ import { useHint } from "../../ui/useHint.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagFilterRow.module.css";
+import { useSaid } from "../../ui/useSaid.ts";
 
 type TagFilterRowProps = Pick<
   ViewProps,
@@ -37,7 +38,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
   const field = useRef<HTMLInputElement>(null);
   const [typeId, setTypeId] = useState(ALL);
   const [hint, showHint] = useHint();
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const types = story.tagTypes.filter(({ id }) => story.tags.some(({ type }) => type === id));
   // The menu goes when there is nothing to choose, and then it chooses nothing.
   const type = types.length > 1 ? types.find(({ id }) => id === typeId) : undefined;
@@ -99,7 +100,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
                       label="×"
                       name={`Delete ${tag.name} from ${count(used, "scene")}`}
                       question="delete?"
-                      onAsk={() => setSaid(`Delete ${tag.name} from ${count(used, "scene")}?`)}
+                      asks={`Delete ${tag.name} from ${count(used, "scene")}?`}
                       onConfirm={() => remove(tag)}
                     />
                   ) : (

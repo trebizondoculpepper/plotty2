@@ -45,12 +45,12 @@ export function AutosaveMenu({ autosave, state }: AutosaveMenuProps) {
   const [deleted, setDeleted] = useState(false);
   return (
     <div className={styles.state}>
-      <span>{words(state)}</span>
+      <span id={`${id}-state`}>{words(state)}</span>
       {/* Only a failure is worth interrupting for. The time changes too often. */}
       <output className={styles.unseen}>
         {state.failed && state.place !== "off" && "Autosave is unavailable."}
       </output>
-      <button type="button" popoverTarget={id}>
+      <button type="button" popoverTarget={id} aria-describedby={`${id}-state`}>
         Autosave
       </button>
       <section

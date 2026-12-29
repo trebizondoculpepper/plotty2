@@ -71,7 +71,7 @@ test("a type says what removing it does, and Escape cancels", async ({ page }) =
   await page.getByText("Types of tags").press("Enter");
   const remove = button(page, "Remove the type Emotion");
   await remove.press("Enter");
-  await said(page, "Remove Emotion? 1 tag will be Unknown.");
+  await said(page, "Remove Emotion? 1 tag will be Unknown. Press again to confirm.");
   await page.keyboard.press("Escape");
   await expect(remove).toBeFocused();
   await expect(field(page, "Name of the type Emotion")).toBeVisible();
@@ -110,7 +110,7 @@ test("a new tag says what became of its name", async ({ page }) => {
   await said(page, "There is already a tag “Kindness”. It is open.");
 
   await button(page, "Delete the tag Kindness").press("Enter");
-  await said(page, "Delete tag from 2 scenes?");
+  await said(page, "Delete tag from 2 scenes? Press again to confirm.");
   await page.keyboard.press("Enter");
   await said(page, "Kindness deleted. Kind Tom is open: Character, 1 scene.");
   await expect(button(page, "Kind Tom 1 scene")).toBeFocused();
@@ -160,7 +160,7 @@ test("the filter in Scenes says what it does, and is cleared with the keys", asy
   await said(page, "Fog deleted.");
   await expect(field(page, "Add tag")).toBeFocused();
   await button(page, "Delete Kindness from 2 scenes").press("Enter");
-  await said(page, "Delete Kindness from 2 scenes?");
+  await said(page, "Delete Kindness from 2 scenes? Press again to confirm.");
   await page.keyboard.press("Escape");
   await expect(chip).toBeVisible();
 });

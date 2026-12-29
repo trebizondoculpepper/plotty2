@@ -1,6 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useRef, useState, type MouseEvent } from "react";
+import { useRef, type MouseEvent } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
@@ -50,6 +50,7 @@ import { AddOnWheel } from "./AddOnWheel.tsx";
 import { placeOnTrack, placesIn } from "./addPlaces.ts";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews } from "./usePreviews.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
@@ -65,7 +66,7 @@ interface BookWheelProps extends ViewProps {
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
   const { size, turn, onTurn, hasThreads, following, onOpenTag } = props;
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));

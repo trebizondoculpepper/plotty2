@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { overall, type IntensityGraph } from "../../model/intensityGraph.ts";
 import type { Scene, Tag } from "../../model/story.ts";
 import { editTagLink, linkTag, unlinkTag } from "../../model/tagLinks.ts";
@@ -11,6 +10,7 @@ import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
 import { INTENSITY_HINT, typedIntensity } from "../../ui/typedIntensity.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./IntensityTable.module.css";
+import { useSaid } from "../../ui/useSaid.ts";
 
 interface IntensityTableProps extends Pick<ViewProps, "story" | "change" | "current" | "onOpen"> {
   readonly graph: IntensityGraph;
@@ -24,7 +24,7 @@ interface IntensityTableProps extends Pick<ViewProps, "story" | "change" | "curr
 /** The graph in numbers, which can be read and changed without a pointer. */
 export function IntensityTable(props: IntensityTableProps) {
   const { story, change, current, onOpen, graph, threads, hasOverall, faded } = props;
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const { columns, unplaced, lines } = graph;
   const sums = overall(lines, columns.length);
   const rows = [

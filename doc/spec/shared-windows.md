@@ -18,7 +18,7 @@ It holds, from top to bottom:
 - A menu "Chapter" with "Unplaced" and every chapter. Choosing one moves the scene to the end of it.
 - "Words". For a scene with text this shows the count and can't be typed in.
 - "↑" and "↓" for a placed scene, which move it one place earlier or later, as `Cmd`+arrow keys do.
-- Delete, which needs a second click within 3 seconds and closes the window.
+- Delete, which needs a [second click](common-rules.md#deleting) and closes the window. "“Ash” deleted. Undo brings it back." is said for a screen reader.
 - "Importance", a menu with "1 Minor", "2 Standard", "3 Major" and "4 Pivotal", and "Target words", a field that can stay empty. Both are described in [Story model](story-model.md#importance-and-target). Anything but a whole number is refused: "Type a whole number of words, up to 1,000,000."
 - Its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag", as on [a card](scenes.md#a-card). A tag the scene already has isn't added twice.
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
@@ -92,7 +92,7 @@ A row above all of Scenes: "Tags", a chip for each tag with the number of scenes
 - With a stamp or a [colour](common-rules.md#by-colour) chosen as well, a scene must have all of them: "Filtering: scenes tagged Mara and coloured Red — 1 of 20 shown, others dimmed".
 - The filter works in every view. Views without the row say "Tag filter: scenes tagged Mara (4 of 20); others dimmed", with "Clear filter". That ends the tag, the stamp and the colour together, and gives the focus to the tab of the view.
 - **"Add tag…":** `Return` makes a tag with that name, with the type that is chosen in the menu, or Unknown when it shows all. If the name exists, nothing changes, and a line says so for 3 seconds.
-- **"×" on a chip** deletes the tag from every scene. A tag in use first asks "delete?", for 3 seconds. An unused one goes at once.
+- **"×" on a chip** deletes the tag from every scene. A tag in use first asks "delete?". An unused one goes at once.
 - **The menu of types,** "Type: all", shows only the tags of one type. It is there when tags have more than one type.
 - **"Library…"** opens the [tag library](tags.md) over the view, and "Scan for tags…" opens it with the scan.
 

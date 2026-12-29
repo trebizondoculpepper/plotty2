@@ -130,7 +130,6 @@ export function TagDetails(props: TagDetailsProps) {
           label="Delete"
           name={`Delete the tag ${tag.name}`}
           question={scenes === 0 ? "Delete tag?" : `Delete tag from ${count(scenes, "scene")}?`}
-          onAsk={onSay}
           onConfirm={onDelete}
         />
       </div>

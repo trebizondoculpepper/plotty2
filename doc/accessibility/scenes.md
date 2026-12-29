@@ -46,8 +46,8 @@ The test is [e2e/scenesByName.spec.ts](../../e2e/scenesByName.spec.ts), where no
 
 ## Gaps
 
-| Gap | What is missing                                                                                                   | Ticket |
-| --- | ----------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | "Undo" and "Redo" don't say what came back                                                                        | #148   |
-| 2   | The scene menu has no button of its own. It needs the menu key, a right-click or a long press                     | #148   |
-| 3   | Scenes that aren't next to each other can be selected together only with `Cmd`+click. Each can be moved by itself | #148   |
+| Gap | What is missing                                                                                                                         | Ticket |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Mended with #148: "Undo" and "Redo" didn't say what came back                                                                           |        |
+| 2   | Mended with #148: the scene menu had no button of its own. It needed the menu key, a right-click or a long press                        |        |
+| 3   | Mended with #148: scenes that aren't next to each other could be selected together only with `Cmd`+click. Each could be moved by itself |        |

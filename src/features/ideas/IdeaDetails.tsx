@@ -28,8 +28,6 @@ interface IdeaDetailsProps {
   readonly onAdd: (() => void) | null;
   /** Asks for its place among the others, if there are any. */
   readonly onMove: (() => void) | null;
-  /** Something for screen readers. */
-  readonly onSay: (words: string) => void;
   readonly onMerge: () => void;
   readonly onDelete: (id: string) => void;
 }
@@ -38,7 +36,7 @@ interface IdeaDetailsProps {
 export function IdeaDetails(props: IdeaDetailsProps) {
   const { selected, source, onSource, links, onLink, became, sketch } = props;
   const { onEdit, onColor, onPark, onMerge, onDelete } = props;
-  const { onPromote, onAdd, onMove, onSay } = props;
+  const { onPromote, onAdd, onMove } = props;
   const [idea] = selected;
   return (
     <section aria-label="Selected ideas" className={styles.details}>
@@ -57,7 +55,7 @@ export function IdeaDetails(props: IdeaDetailsProps) {
               key={idea.id}
               label="Delete"
               question="Sure?"
-              onAsk={() => onSay("Delete this idea? Press again to confirm.")}
+              asks="Delete this idea?"
               onConfirm={() => onDelete(idea.id)}
             />
           </div>

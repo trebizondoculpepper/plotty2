@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./App.module.css";
 import { AutosaveMenu, AutosaveNews, CopyProblems } from "./frame/AutosaveMenu.tsx";
-import { PANEL_ID, tabId } from "./frame/tabIds.ts";
+import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
 import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
@@ -34,6 +34,10 @@ import { ColorDot } from "./ui/ColorDot.tsx";
 import { scenePaint } from "./ui/paint.ts";
 import { FOLLOWED_ID } from "./ui/followedId.ts";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
+import { BarContext } from "./ui/barContext.ts";
+import { changeWords } from "./ui/changeWords.ts";
+import { Said } from "./ui/Said.tsx";
+import { TurnsContext, useSaid } from "./ui/useSaid.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { CINDERELLA } from "./examples.ts";
@@ -69,7 +73,9 @@ function begun(name: string, from: Start): Story {
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
-  const { story, change, replace, start, ...history } = useStory(opened.story);
+  const { story, change, replace, start, turn, turns, ...history } = useStory(opened.story);
+  const [said, setSaid] = useSaid(turns);
+  const [bar, setBar] = useState<HTMLElement | null>(null);
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, story);
   const [openId, setOpenId] = useState(
@@ -84,7 +90,7 @@ export function App({ views, opened }: AppProps) {
     keptChapters,
     story.chapters.map(({ id }) => id),
   );
-  const files = useFiles({ story, autosave, inFile: saving.inFile, onOpen: show });
+  const files = useFiles({ story, autosave, inFile: saving.inFile, onOpen: show, onSay: setSaid });
   const [current, setCurrent] = useState<string | null>(null);
   const [isJotting, turnJotting] = useSwitch("jotter-open", false);
   const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
@@ -117,7 +123,7 @@ export function App({ views, opened }: AppProps) {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.getElementById(FOLLOWED_ID)?.focus({ preventScroll: true });
   }, [followCount]);
-  const stamping = useStamping({ story, change });
+  const stamping = useStamping({ story, change, turns });
   const coloring = useColoring({
     current: story.scenes.some(({ id }) => id === current) ? current : null,
     chosenChapters: chapterChoice.chosen,
@@ -150,7 +156,7 @@ export function App({ views, opened }: AppProps) {
   if (openTag && !tagInWindow) setOpenTag(null);
   const library = views.find(({ isLibrary }) => isLibrary);
   const open = views.find(({ id }) => id === openId);
-  const title = story.title.trim();
+  const title = [story.title.trim(), open?.name ?? "", "Plotty"].filter((part) => part !== "");
   const scene = story.scenes.find(({ id }) => id === current);
 
   const [editing, turnEditing] = useSwitch("edit-scene-open", false);
@@ -360,233 +366,257 @@ export function App({ views, opened }: AppProps) {
   };
 
   return (
-    <TextColoringContext value={coloring.text}>
-      <title>{title === "" ? "Plotty" : `${title} — Plotty`}</title>
-      <header className={styles.top}>
-        <h1>Plotty</h1>
-        {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={openView} />}
-        <UndoButtons {...history} />
-        {isNarrowed && (
-          <button
-            type="button"
-            onClick={() => {
-              clearFilter();
-              setColors(ANY_COLOR);
-              setFollowedId(null);
-              setPickedTags([]);
-            }}
-          >
-            Clear filters
-          </button>
-        )}
-        <output className={styles.unseen}>
-          {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
-        </output>
-        <output className={styles.unseen}>
-          {files.exported !== null && !isExporting && `Exported ${files.exported}`}
-        </output>
-        <MainMenu
-          onNew={() => setBeginning("asked")}
-          onLoad={(file) => void files.load(file)}
-          onSave={files.askToSave}
-          onExport={() => setIsExporting(true)}
-          onStorySettings={() => setIsInStorySettings(true)}
-          onSettings={() => setIsInSettings(true)}
-        />
-      </header>
-      <section aria-label="Story" className={styles.story}>
-        <input
-          type="text"
-          aria-label="Title of the story"
-          placeholder="Untitled plot"
-          autoComplete="off"
-          value={story.title}
-          onChange={({ target }) => change((now) => renameStory(now, target.value))}
-        />
-        <FileState inFile={saving.inFile} />
-        <AutosaveMenu autosave={autosave} state={saving} />
-        <button type="button" onClick={() => setIsListingNotes(true)}>
-          All notes
-        </button>
-      </section>
-      <CopyProblems problems={problems} />
-      {saving.isNews && <AutosaveNews autosave={autosave} />}
-      <ChapterBar
-        story={story}
-        change={change}
-        choice={chapterChoice}
-        onChoose={(choice) => {
-          coloring.chooseChapters();
-          setChapterChoice(choice);
-        }}
-        filterColor={colors.chapter}
-        onFilterColor={(color) => filterColor("chapter", color)}
-        onColor={coloring.openChosenChapters}
-        onSave={files.save}
-      />
-      <section aria-label="This view" className={styles.view}>
-        <div className={styles.current}>
-          {scene && (
-            <ColorDot
-              name="the scene clicked last"
-              paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-              onClick={() => coloring.openScene(scene.id)}
-            />
-          )}
-          <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-        </div>
-        <button
-          ref={editButton}
-          type="button"
-          aria-expanded={editing}
-          onClick={editing ? closeEditor : openEditor}
-        >
-          Edit scene
-        </button>
-        <button
-          ref={jotterButton}
-          type="button"
-          aria-expanded={isJotting}
-          onClick={() => (isJotting ? closeJotter() : openJotter(null))}
-        >
-          Jotter
-        </button>
-        <button
-          ref={stamping.button}
-          type="button"
-          aria-expanded={stamping.isOpen}
-          onClick={stamping.isOpen ? stamping.close : stamping.open}
-        >
-          Stamps
-        </button>
-      </section>
-      <main>
+    <TurnsContext value={turns}>
+      <TextColoringContext value={coloring.text}>
+        <title>{title.join(" — ")}</title>
         {open && (
-          <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
-            {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
-              <FilterNews story={story} filter={filter} onClear={clearFilter} />
-            )}
-            <ViewGuard key={open.id} name={open.name}>
-              <open.Screen {...viewProps} />
-            </ViewGuard>
-          </div>
+          <a href={`#${VIEW_START_ID}`} className={styles.skip}>
+            Skip to the view
+          </a>
         )}
-      </main>
-      {editing && (
-        <ViewGuard name="Edit scene">
-          <EditScene
-            story={story}
-            change={change}
-            current={current}
-            focusCount={focusCount}
-            note={note}
-            onNote={setNote}
-            showsNotes={showsNotes}
-            turnNotes={turnNotes}
-            onOpenInIdeas={showIdea}
-            onClose={closeEditor}
-            onColor={coloring.openScene}
-            onNoteColor={coloring.openNote}
-            onDeleted={() => {
-              turnEditing();
-              editButton.current?.focus();
-            }}
-          />
-        </ViewGuard>
-      )}
-      {isJotting && (
-        <ViewGuard name="Jotter">
-          <Jotter
-            story={story}
-            change={change}
-            current={current}
-            chosenChapters={chapterChoice.chosen}
-            wantedChapter={jotterChapter}
-            focusCount={jotterFocus}
-            collapsing={{ isCollapsed, turn: turnCollapsed }}
-            onClose={closeJotter}
-          />
-        </ViewGuard>
-      )}
-      {coloring.isOpen && (
-        <ViewGuard name="Colours">
-          <ColorsWindow story={story} change={change} coloring={coloring} />
-        </ViewGuard>
-      )}
-      {stamping.isOpen && (
-        <ViewGuard name="Stamps">
-          <StampsWindow story={story} change={change} stamping={stamping} />
-        </ViewGuard>
-      )}
-      {openTag && tagInWindow && (
-        <ViewGuard name="Tag window">
-          <TagWindow
-            story={story}
-            change={change}
-            tag={tagInWindow}
-            current={current}
-            focusCount={openTag.focusCount}
-            onOpenTag={showTag}
-            onFollow={follow}
-            onOpen={viewProps.onOpen}
-            onLibrary={openLibrary}
-            onClose={() => closeTag()}
-            onDeleted={() => closeTag(true)}
-          />
-        </ViewGuard>
-      )}
-      {isLibraryOpen && library && (
-        <Dialog
-          title="Tag library"
-          holdsView
-          onClose={() => setIsLibraryOpen(false)}
-          buttons={
-            <button type="button" onClick={() => setIsLibraryOpen(false)}>
-              Close
+        <header className={styles.top}>
+          <h1>Plotty</h1>
+          {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={openView} />}
+          <UndoButtons {...history} />
+          {isNarrowed && (
+            <button
+              type="button"
+              onClick={() => {
+                clearFilter();
+                setColors(ANY_COLOR);
+                setFollowedId(null);
+                setPickedTags([]);
+              }}
+            >
+              Clear filters
             </button>
-          }
-        >
-          <ViewGuard name={library.name}>
-            <library.Screen {...viewProps} wantedTag={libraryTag} />
-          </ViewGuard>
-        </Dialog>
-      )}
-      {isExporting && (
-        <ExportMarkdown
+          )}
+          <output className={styles.unseen}>
+            {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
+          </output>
+          <Said>{said}</Said>
+          <output className={styles.unseen}>
+            {turn && (
+              // The same words twice are said twice.
+              <span key={turns}>
+                {turn.how}. {changeWords(turn.before, turn.after)}
+              </span>
+            )}
+          </output>
+          <MainMenu
+            onNew={() => setBeginning("asked")}
+            onLoad={(file) => void files.load(file)}
+            onSave={files.askToSave}
+            onExport={() => setIsExporting(true)}
+            onStorySettings={() => setIsInStorySettings(true)}
+            onSettings={() => setIsInSettings(true)}
+          />
+        </header>
+        <section aria-label="Story" className={styles.story}>
+          <input
+            type="text"
+            aria-label="Title of the story"
+            placeholder="Untitled plot"
+            autoComplete="off"
+            value={story.title}
+            onChange={({ target }) => change((now) => renameStory(now, target.value))}
+          />
+          <FileState inFile={saving.inFile} />
+          <AutosaveMenu autosave={autosave} state={saving} />
+          <button type="button" onClick={() => setIsListingNotes(true)}>
+            All notes
+          </button>
+        </section>
+        <CopyProblems problems={problems} />
+        {saving.isNews && <AutosaveNews autosave={autosave} />}
+        <ChapterBar
           story={story}
-          initial={lastParts()}
-          onExport={files.exportOutline}
-          onClose={() => setIsExporting(false)}
-        />
-      )}
-      {isInStorySettings && (
-        <StorySettings story={story} change={change} onClose={() => setIsInStorySettings(false)} />
-      )}
-      {isInSettings && (
-        <SystemSettings onClose={() => setIsInSettings(false)} onTellAgain={autosave.tellAgain} />
-      )}
-      {isListingNotes && (
-        <AllNotes story={story} onOpen={showNote} onClose={() => setIsListingNotes(false)} />
-      )}
-      {beginning && (
-        <NewStory
-          autosave={autosave}
-          templates={TEMPLATES}
-          example={CINDERELLA}
-          isFirst={beginning === "first"}
-          isUnsaved={saving.inFile === null && !autosave.isUntouched()}
-          onCreate={create}
-          onOpenCopy={files.openCopy}
-          onLoad={(file) => void files.load(file)}
+          change={change}
+          choice={chapterChoice}
+          onChoose={(choice) => {
+            coloring.chooseChapters();
+            setChapterChoice(choice);
+          }}
+          filterColor={colors.chapter}
+          onFilterColor={(color) => filterColor("chapter", color)}
+          onColor={coloring.openChosenChapters}
           onSave={files.save}
-          onClose={() => setBeginning(null)}
         />
-      )}
-      <FileMessages message={files.message} onClose={files.closeMessage} onSave={files.save} />
-      <footer>
-        <VersionLabel {...__BUILD__} />
-      </footer>
-    </TextColoringContext>
+        <section aria-label="This view" className={styles.view}>
+          <div className={styles.current}>
+            {scene && (
+              <ColorDot
+                name="the scene clicked last"
+                paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                onClick={() => coloring.openScene(scene.id)}
+              />
+            )}
+            <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+          </div>
+          <button
+            ref={editButton}
+            type="button"
+            aria-expanded={editing}
+            onClick={editing ? closeEditor : openEditor}
+          >
+            Edit scene
+          </button>
+          <button
+            ref={jotterButton}
+            type="button"
+            aria-expanded={isJotting}
+            onClick={() => (isJotting ? closeJotter() : openJotter(null))}
+          >
+            Jotter
+          </button>
+          <button
+            ref={stamping.button}
+            type="button"
+            aria-expanded={stamping.isOpen}
+            onClick={stamping.isOpen ? stamping.close : stamping.open}
+          >
+            Stamps
+          </button>
+          <span ref={setBar} className={styles.bar} />
+        </section>
+        <main>
+          {open && (
+            <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
+              <p id={VIEW_START_ID} tabIndex={-1} className={styles.skip}>
+                {open.name}
+              </p>
+              {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
+                <FilterNews story={story} filter={filter} onClear={clearFilter} />
+              )}
+              <ViewGuard key={open.id} name={open.name}>
+                <BarContext value={bar}>
+                  <open.Screen {...viewProps} />
+                </BarContext>
+              </ViewGuard>
+            </div>
+          )}
+        </main>
+        {editing && (
+          <ViewGuard name="Edit scene">
+            <EditScene
+              story={story}
+              change={change}
+              current={current}
+              focusCount={focusCount}
+              note={note}
+              onNote={setNote}
+              showsNotes={showsNotes}
+              turnNotes={turnNotes}
+              onOpenInIdeas={showIdea}
+              onClose={closeEditor}
+              onColor={coloring.openScene}
+              onNoteColor={coloring.openNote}
+              onDeleted={(name) => {
+                setSaid(`“${name}” deleted. Undo brings it back.`);
+                turnEditing();
+                editButton.current?.focus();
+              }}
+            />
+          </ViewGuard>
+        )}
+        {isJotting && (
+          <ViewGuard name="Jotter">
+            <Jotter
+              story={story}
+              change={change}
+              current={current}
+              chosenChapters={chapterChoice.chosen}
+              wantedChapter={jotterChapter}
+              focusCount={jotterFocus}
+              collapsing={{ isCollapsed, turn: turnCollapsed }}
+              onClose={closeJotter}
+            />
+          </ViewGuard>
+        )}
+        {coloring.isOpen && (
+          <ViewGuard name="Colours">
+            <ColorsWindow story={story} change={change} coloring={coloring} />
+          </ViewGuard>
+        )}
+        {stamping.isOpen && (
+          <ViewGuard name="Stamps">
+            <StampsWindow story={story} change={change} stamping={stamping} />
+          </ViewGuard>
+        )}
+        {openTag && tagInWindow && (
+          <ViewGuard name="Tag window">
+            <TagWindow
+              story={story}
+              change={change}
+              tag={tagInWindow}
+              current={current}
+              focusCount={openTag.focusCount}
+              onOpenTag={showTag}
+              onFollow={follow}
+              onOpen={viewProps.onOpen}
+              onLibrary={openLibrary}
+              onClose={() => closeTag()}
+              onDeleted={() => closeTag(true)}
+            />
+          </ViewGuard>
+        )}
+        {isLibraryOpen && library && (
+          <Dialog
+            title="Tag library"
+            holdsView
+            onClose={() => setIsLibraryOpen(false)}
+            buttons={
+              <button type="button" onClick={() => setIsLibraryOpen(false)}>
+                Close
+              </button>
+            }
+          >
+            <ViewGuard name={library.name}>
+              <library.Screen {...viewProps} wantedTag={libraryTag} />
+            </ViewGuard>
+          </Dialog>
+        )}
+        {isExporting && (
+          <ExportMarkdown
+            story={story}
+            initial={lastParts()}
+            onExport={files.exportOutline}
+            onClose={() => setIsExporting(false)}
+          />
+        )}
+        {isInStorySettings && (
+          <StorySettings
+            story={story}
+            change={change}
+            onClose={() => setIsInStorySettings(false)}
+          />
+        )}
+        {isInSettings && (
+          <SystemSettings onClose={() => setIsInSettings(false)} onTellAgain={autosave.tellAgain} />
+        )}
+        {isListingNotes && (
+          <AllNotes story={story} onOpen={showNote} onClose={() => setIsListingNotes(false)} />
+        )}
+        {beginning && (
+          <NewStory
+            autosave={autosave}
+            templates={TEMPLATES}
+            example={CINDERELLA}
+            isFirst={beginning === "first"}
+            isUnsaved={saving.inFile === null && !autosave.isUntouched()}
+            onCreate={create}
+            onOpenCopy={files.openCopy}
+            onLoad={(file) => void files.load(file)}
+            onSave={files.save}
+            onClose={() => setBeginning(null)}
+          />
+        )}
+        <FileMessages message={files.message} onClose={files.closeMessage} onSave={files.save} />
+        <footer>
+          <VersionLabel {...__BUILD__} />
+        </footer>
+      </TextColoringContext>
+    </TurnsContext>
   );
 }
 

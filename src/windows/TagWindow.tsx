@@ -17,6 +17,7 @@ import { Said } from "../ui/Said.tsx";
 import type { ViewProps } from "../view.ts";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import styles from "./TagWindow.module.css";
+import { useSaid } from "../ui/useSaid.ts";
 
 interface TagWindowProps extends Pick<
   ViewProps,
@@ -70,7 +71,7 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
   const { story, change, tag, current, onOpen, onFollow, onLibrary, onDeleted } = props;
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const list = useRef<HTMLUListElement>(null);
   const reading = useRef<HTMLButtonElement>(null);
   const scenes = threads(story).find((thread) => thread.tag.id === tag.id)?.scenes ?? [];
@@ -161,7 +162,7 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
         <ConfirmButton
           label="Delete this tag"
           question="Click again to confirm"
-          onAsk={() => setSaid(`Delete ${tag.name}? The scenes stay. Press again to confirm.`)}
+          asks={`Delete ${tag.name}? The scenes stay.`}
           onConfirm={() => {
             if (attempt(story, change, (now) => deleteTag(now, tag.id)).ok) onDeleted();
           }}

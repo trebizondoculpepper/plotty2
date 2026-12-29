@@ -60,7 +60,7 @@ The test is [e2e/ideasByName.spec.ts](../../e2e/ideasByName.spec.ts), where no o
 
 ## Gaps
 
-| Gap | What is missing                            | Ticket |
-| --- | ------------------------------------------ | ------ |
-| 1   | Faded cards have too little contrast       | #224   |
-| 2   | "Undo" and "Redo" don’t say what came back | #148   |
+| Gap | What is missing                                               | Ticket |
+| --- | ------------------------------------------------------------- | ------ |
+| 1   | Faded cards have too little contrast                          | #224   |
+| 2   | Mended with #148: "Undo" and "Redo" didn’t say what came back |        |

@@ -90,7 +90,7 @@ test("a new story takes the place of the open one, which can be saved first and 
   await expect(story(page)).toContainText("● Not saved to a file");
   await button(page, "Undo").click();
   await expect(title(page)).toHaveValue("Mine");
-  await expect(story(page)).toContainText("✓ Saved to a file");
+  await expect(story(page)).toContainText("✓ No changes since the last file");
 });
 
 test("the other copies in the browser are listed, and open again", async ({ page }) => {

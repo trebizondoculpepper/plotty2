@@ -70,6 +70,8 @@ test("an idea becomes a tag of a type, and keeps its links", async ({ page }) =>
   await add(page, "Cinderella", "Kindness repaid");
   await card(page, "Cinderella, Event").press("Enter");
   await link(page, "Kindness repaid", "hopes for");
+  // The focus comes a moment after the window has gone.
+  await expect(card(page, "Cinderella, Event")).toBeFocused();
   await links(page).getByRole("button", { name: "Go to Kindness repaid" }).press("Enter");
   await expect(card(page, "Kindness repaid, Event")).toBeFocused();
   await button(page, "Promote to tag").press("Enter");

@@ -11,7 +11,8 @@ import { divisionOf } from "../model/storyKind.ts";
 interface DeleteChapterProps {
   readonly story: Story;
   readonly chapter: Chapter;
-  readonly onSave: () => void;
+  /** Says what came of it, or gives null when it failed. */
+  readonly onSave: () => string | null;
   readonly onDelete: () => void;
   readonly onClose: () => void;
 }
@@ -19,7 +20,7 @@ interface DeleteChapterProps {
 /** Says what goes with a chapter, and asks for its name when it has scenes. */
 export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: DeleteChapterProps) {
   const [typed, setTyped] = useState("");
-  const [isSaved, setIsSaved] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
   const division = divisionOf(story);
   const title = chapterTitle(chapter, story);
   const { scenes, words, notes, passageNotes, sharedTags } = chapterContents(story, chapter);
@@ -67,15 +68,10 @@ export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: Del
       </p>
       {scenes > 0 && (
         <>
-          <button
-            type="button"
-            onClick={() => {
-              onSave();
-              setIsSaved(true);
-            }}
-          >
-            {isSaved ? "Copy downloaded" : "Download a copy of the story first"}
+          <button type="button" onClick={() => setSaved(onSave())}>
+            Download a copy of the story first
           </button>
+          <output>{saved !== null && <p>{saved}</p>}</output>
           <label className={styles.confirm}>
             Type the {division.one} name to confirm
             <input

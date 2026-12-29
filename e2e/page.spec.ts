@@ -25,7 +25,7 @@ test("the built page opens with every file it needs", async ({ page, baseURL }) 
     )) {
     expect(url).toMatch(/^\.\/assets\//);
   }
-  await expect(page).toHaveTitle("Plotty");
+  await expect(page).toHaveTitle("Wheel — Plotty");
   await expect(page.getByRole("heading", { level: 1, name: "Plotty" })).toBeVisible();
   expect(problems).toEqual([]);
   // The page, its script and its style sheet at least, and nothing from another site.

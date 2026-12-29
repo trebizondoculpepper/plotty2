@@ -233,7 +233,8 @@ test("an idea can be parked by dragging or with a button, and comes back to its 
   await expect(parked(page)).toHaveAttribute("data-target", "false");
   await parked(page).getByRole("button", { name: "Fog" }).click();
   expect(await at(page, "Fog")).toEqual({ x: 300, y: 200 });
-  await card(page, "Fog").focus();
+  // The focus comes a moment after the card.
+  await expect(card(page, "Fog")).toBeFocused();
   await page.keyboard.press("Enter");
   await button(page, "Park").press("Enter");
   await expect(parked(page).getByRole("button", { name: "Fog" })).toBeVisible();

@@ -10,9 +10,11 @@ What works the same everywhere, and what every part of the app must meet. A page
 | `Cmd`+click                                 | Adds it to the selection, or takes it out                                                                                                                                                                                   |
 | `Shift`+click                               | Selects from the last scene clicked without `Shift` to this one, in the view's order                                                                                                                                        |
 | Double-click, or `Return` with one selected | Opens it in Edit scene. In Overview a double-click [goes to its card](scenes.md#going-to-a-scene)                                                                                                                           |
-| Right-click, or press for 0.55 seconds      | Opens its [menu](shared-windows.md#scene-menu)                                                                                                                                                                              |
+| Right-click, or press for 0.55 seconds      | Opens its [menu](shared-windows.md#scene-menu). "Scene actions" above the view opens it for the selected scenes                                                                                                             |
 | Click an empty place, or `Escape`           | Clears the selection                                                                                                                                                                                                        |
 | Arrow keys                                  | Select the next or previous scene, and stop at the ends. From a scene that has the focus and isn't selected they go on from there. With none selected and the focus on the first scene, they start at the first or the last |
+| `Option`+`↑`, `Option`+`↓`                  | Moves only the focus to the scene before or after                                                                                                                                                                           |
+| `Cmd`+`Return`                              | Adds the scene that has the focus to the selection, or takes it out, like `Cmd`+click                                                                                                                                       |
 | `Shift`+arrow key                           | Makes the range longer or shorter                                                                                                                                                                                           |
 | Drag                                        | Moves it, where the view allows, as in [Dragging](#dragging)                                                                                                                                                                |
 
@@ -44,12 +46,13 @@ Each view has a selection of its own, which goes when the view changes. The scen
 
 - Every change to the story can be undone, also deleting, importing and starting over. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
 - Changes to the app rather than the story, such as the place of a window, aren't undone.
+- What came back or went again is said for a screen reader, such as "Undone. “Ash” is back." Older messages, such as where a scene was moved to, end with it.
 
 ## Deleting
 
 What can't easily be seen to be gone asks first:
 
-- A button that deletes needs a second click. The first changes its label for 3 seconds. `Escape` ends that.
+- A button that deletes needs a second click. The first changes its label to a question, which is also said for a screen reader. It stays as long as the button has the focus, so that nobody has to hurry, and otherwise for 3 seconds. `Escape` ends it.
 - Deleting a chapter needs its name typed.
 - Deleting with a key happens at once, with the message above. The message stays until the story changes again, since "Undo" would then take back something else. The focus goes to the next scene, which isn't selected, so that pressing the key again deletes nothing more.
 

@@ -53,7 +53,6 @@ export function TagTypes({ story, change, onSay }: TagTypesProps) {
                     ? `Remove ${name}?`
                     : `Remove ${name}? ${count(tags, "tag")} will be Unknown.`
                 }
-                onAsk={onSay}
                 onConfirm={() => {
                   if (!focusBeside(list.current, at)) summary.current?.focus();
                   attempt(story, change, (now) => removeType(now, id));

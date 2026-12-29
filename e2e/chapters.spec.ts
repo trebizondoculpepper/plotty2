@@ -93,7 +93,7 @@ test("the wheel shows the chosen chapters, and the unplaced scenes always", asyn
 
   await tab(page, "Storm").click();
   // The choice is no part of the story.
-  await expect(page.getByText("✓ Saved to a file")).toBeVisible();
+  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
   for (const view of ["Threads", "Tags"]) {
     await page.getByRole("tab", { name: view }).click();
     await expect(page.getByText("This view shows the whole story")).toBeVisible();
@@ -219,7 +219,9 @@ test("deleting a chapter with scenes asks for its name, and undo brings it back"
   const download = page.waitForEvent("download");
   await dialog(page).getByRole("button", { name: "Download a copy" }).click();
   expect((await download).suggestedFilename()).toBe("Cinder.story.ts");
-  await expect(dialog(page).getByRole("button", { name: "Copy downloaded" })).toBeVisible();
+  await expect(dialog(page).getByRole("status")).toHaveText(
+    "Cinder.story.ts was handed to the browser to download.",
+  );
   await dialog(page).getByRole("textbox").fill("Arrive");
   await expect(sure).toBeDisabled();
   await dialog(page).getByRole("textbox").fill(" arrival ");

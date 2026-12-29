@@ -28,6 +28,7 @@ import type { ViewProps } from "../../view.ts";
 import { ChapterColumn, UnplacedColumn } from "./Column.tsx";
 import styles from "./Overview.module.css";
 import { divisionOf } from "../../model/storyKind.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key scrolls the board, in pixels. */
 const STEP = 60;
@@ -46,7 +47,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
   const [folded, setFolded] = useState<readonly string[]>(() =>
     window.innerWidth < NARROW ? [UNPLACED] : [],
   );
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const board = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const above: CSSProperties & Record<"--above", string> = { "--above": `${useAbove(frame)}px` };

@@ -74,7 +74,7 @@ It has the scene's colour, and holds:
 - A list to choose its chapter from, or "Unplaced". It moves the scene to the end there.
 - The number of words of its main text, with the stamps and "+ Stamp" beside it. For a scene with text the count can't be typed in.
 - "Open", which opens Edit scene, where the main text is.
-- Delete, which needs a second click within 3 seconds.
+- Delete, which needs a [second click](common-rules.md#deleting).
 
 Everything is saved as it is typed. Cards aren't selected and have no menu, since all of it is on the card. So pressing a key on or inside a card never moves or deletes the scene. Whatever is clicked or gets the focus on a card makes it the scene that was last clicked.
 

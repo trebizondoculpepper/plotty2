@@ -13,7 +13,15 @@ import { quarters } from "../model/quarters.ts";
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
 import { importanceOf, IMPORTANCES, readTarget } from "../model/sceneWeight.ts";
-import { deleteScenes, weighScene, type Scene, type SceneWords } from "../model/story.ts";
+import {
+  deleteScenes,
+  weighScene,
+  type Scene,
+  type SceneWords,
+  type Story,
+  type StoryEdit,
+} from "../model/story.ts";
+import { sceneTitle } from "../model/titles.ts";
 import { writeScene } from "../model/tagLinks.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
@@ -23,8 +31,11 @@ import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { DraftField } from "../ui/DraftField.tsx";
 import { IdeaList } from "../ui/IdeaList.tsx";
 import { scenePaint } from "../ui/paint.ts";
+import { Said } from "../ui/Said.tsx";
+import { moveWords } from "../ui/sceneMoves.ts";
 import { SceneTags } from "../ui/SceneTags.tsx";
 import { useSceneNames } from "../ui/useSceneNames.ts";
+import { useSaid } from "../ui/useSaid.ts";
 import { useHint } from "../ui/useHint.ts";
 import type { NoteChoice, ViewProps } from "../view.ts";
 import styles from "./EditScene.module.css";
@@ -46,7 +57,8 @@ interface NoteProps {
 interface EditSceneProps extends Pick<ViewProps, "story" | "change" | "current">, NoteProps {
   readonly focusCount: number;
   readonly onClose: () => void;
-  readonly onDeleted: () => void;
+  /** Takes the title that the scene had. */
+  readonly onDeleted: (title: string) => void;
   readonly onColor: (id: string) => void;
 }
 
@@ -100,7 +112,8 @@ export function EditScene({
 
 interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProps {
   readonly scene: Scene;
-  readonly onDeleted: () => void;
+  /** Takes the title that the scene had. */
+  readonly onDeleted: (title: string) => void;
   /** Its colour. */
   readonly dot: ReactNode;
 }
@@ -112,6 +125,11 @@ function SceneFields(props: SceneFieldsProps) {
   const keep = (words: Partial<SceneWords>, named?: readonly string[]) =>
     attempt(story, change, (now) => writeScene(now, id, words, named));
   const names = useSceneNames(props, scene);
+  const [said, setSaid] = useSaid();
+  const move = (run: (now: Story) => StoryEdit<unknown, unknown>) => {
+    const edit = attempt(story, change, run);
+    if (edit.ok) setSaid(moveWords(story, edit.story, [id]));
+  };
   const ideas = story.ideas.filter(({ became }) => became.some((link) => link.id === id));
 
   const area = useRef<HTMLDivElement>(null);
@@ -182,7 +200,7 @@ function SceneFields(props: SceneFieldsProps) {
           <ChapterSelect
             story={story}
             value={chapter}
-            onChange={(endOf) => attempt(story, change, (now) => moveScenes(now, [id], { endOf }))}
+            onChange={(endOf) => move((now) => moveScenes(now, [id], { endOf }))}
           />
         </label>
         {chapter !== null &&
@@ -193,7 +211,9 @@ function SceneFields(props: SceneFieldsProps) {
               aria-label={`Move one place ${direction}`}
               title={`Move one place ${direction}`}
               aria-disabled={stepScenes(story, [id], direction) === story}
-              onClick={() => change((now) => stepScenes(now, [id], direction))}
+              onClick={() =>
+                move((now) => ({ ok: true, story: stepScenes(now, [id], direction), thing: null }))
+              }
             >
               <span aria-hidden="true">{direction === "earlier" ? "↑" : "↓"}</span>
             </button>
@@ -204,10 +224,12 @@ function SceneFields(props: SceneFieldsProps) {
           question="Delete scene?"
           onConfirm={() => {
             attempt(story, change, (now) => deleteScenes(now, [id]));
-            onDeleted();
+            onDeleted(sceneTitle(scene));
           }}
         />
       </div>
+
+      <Said>{said}</Said>
 
       <SceneWeights story={story} change={change} scene={scene} />
 

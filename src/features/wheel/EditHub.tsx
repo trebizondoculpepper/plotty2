@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import { editHub, FIRST_HUB, type Circle, type HubWords } from "../../model/hub.ts";
 import { Dialog } from "../../ui/Dialog.tsx";
+import { Said } from "../../ui/Said.tsx";
+import { useSaid } from "../../ui/useSaid.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./Wheel.module.css";
 
@@ -42,15 +44,20 @@ const GROUPS: readonly Group[] = [
 /** The button that opens the words of the hub, and their window. */
 export function EditHub({ story, change }: Pick<ViewProps, "story" | "change">) {
   const [isOpen, setIsOpen] = useState(false);
+  const [said, setSaid] = useSaid();
   return (
     <>
       <button type="button" onClick={() => setIsOpen(true)}>
         Hub
       </button>
+      <Said>{said}</Said>
       {isOpen && (
         <HubDialog
           words={story.hub}
-          onSave={(hub) => change((now) => editHub(now, hub))}
+          onSave={(hub) => {
+            change((now) => editHub(now, hub));
+            setSaid("The words in the hub are saved.");
+          }}
           onClose={() => setIsOpen(false)}
         />
       )}

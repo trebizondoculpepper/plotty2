@@ -15,6 +15,7 @@ import type { Item } from "../../ui/SceneMenu.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
 import type { Point } from "./previewPlaces.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 
 /** How long the pointer rests on a scene before its details show, in milliseconds. */
 const REST = 300;
@@ -34,7 +35,7 @@ export interface Shown {
 export function usePreviews(story: Story, selected: readonly string[]) {
   const [shown, setShown] = useState<Shown | null>(null);
   const [kept, setKept] = useState<readonly string[]>([]);
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const isThere = (id: string) => story.scenes.some((scene) => scene.id === id);
   const pinned = kept.filter(isThere);
 

@@ -2,28 +2,62 @@ import { useCallback, useReducer } from "react";
 import type { Story } from "../model/story.ts";
 import { changeStory, newHistory, redo, replaceStory, undo, type History } from "./history.ts";
 
-type Step = (history: History) => History;
+/** The last thing that was undone or redone. */
+interface Turn {
+  readonly how: "Undone" | "Redone";
+  readonly before: Story;
+  readonly after: Story;
+}
+
+interface Kept {
+  readonly history: History;
+  readonly turn: Turn | null;
+  /** How often something was undone or redone. */
+  readonly turns: number;
+}
+
+type Step = (kept: Kept) => Kept;
+
+const start = (story: Story): Kept => ({ history: newHistory(story), turn: null, turns: 0 });
+
+/** A step that only changes the history. */
+const inHistory =
+  (step: (history: History) => History): Step =>
+  (kept) => ({ ...kept, history: step(kept.history) });
+
+const turning =
+  (how: Turn["how"], step: (history: History) => History): Step =>
+  (kept) => {
+    const history = step(kept.history);
+    if (history === kept.history) return kept;
+    const turn = { how, before: kept.history.story, after: history.story };
+    return { history, turn, turns: kept.turns + 1 };
+  };
 
 /** The story that is open, with its undo. Every change to it goes through here. */
 export function useStory(opened: Story) {
-  const [{ story, past, future }, step] = useReducer(
-    (history: History, next: Step) => next(history),
+  const [{ history, turn, turns }, step] = useReducer(
+    (kept: Kept, next: Step) => next(kept),
     opened,
-    newHistory,
+    start,
   );
+  const { story, past, future } = history;
   const change = useCallback((edit: (story: Story) => Story) => {
     const at = Date.now();
-    step((history) => changeStory(history, edit, at));
+    step(inHistory((now) => changeStory(now, edit, at)));
   }, []);
   return {
     story,
     change,
-    replace: useCallback((other: Story) => step((history) => replaceStory(history, other)), []),
+    replace: useCallback((other: Story) => step(inHistory((now) => replaceStory(now, other))), []),
     /** Begins with another story, before which there was none. */
-    start: useCallback((other: Story) => step(() => newHistory(other)), []),
+    start: useCallback((other: Story) => step(inHistory(() => newHistory(other))), []),
+    /** What was undone or redone last, until the story changes again. */
+    turn: turn?.after === story ? turn : null,
+    turns,
     canUndo: past.length > 0,
     canRedo: future.length > 0,
-    undo: useCallback(() => step(undo), []),
-    redo: useCallback(() => step(redo), []),
+    undo: useCallback(() => step(turning("Undone", undo)), []),
+    redo: useCallback(() => step(turning("Redone", redo)), []),
   };
 }

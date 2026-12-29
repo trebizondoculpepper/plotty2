@@ -47,7 +47,7 @@ test("the first outline has the headings and the précis, and changes nothing", 
   await expect(button(page, "Menu")).toBeFocused();
   await expect(exported(page, "Cinder.md")).toHaveCount(1);
   // It is still the story that was loaded.
-  await expect(page.getByText("✓ Saved to a file")).toBeVisible();
+  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
 });
 
 test("the choices of the last file come back, and those of a cancelled one don’t", async ({

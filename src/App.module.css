@@ -19,7 +19,17 @@
   margin-inline-start: auto;
 }
 
+/* Shows only while it has the focus. */
+.skip:focus {
+  display: block;
+  width: fit-content;
+  margin: 4px 16px;
+  padding: 8px 16px;
+  color: var(--text);
+}
+
 /* For a screen reader only. */
+.skip:not(:focus),
 .unseen {
   position: absolute;
   width: 1px;
@@ -93,4 +103,9 @@
   .top button {
     padding: 0 8px;
   }
+}
+
+/* Takes up no room of its own when the view has nothing for the bar. */
+.bar {
+  display: contents;
 }

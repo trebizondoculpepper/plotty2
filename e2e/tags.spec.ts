@@ -112,13 +112,15 @@ test("a name that two tags share says so, and can be removed", async ({ page }) 
   await expect(page.getByText("Also a name of Ann.")).toHaveCount(0);
 });
 
-test("deleting needs a second click within three seconds", async ({ page }) => {
+test("deleting needs a second click before the focus goes elsewhere", async ({ page }) => {
   await page.clock.install();
   await add(page, "Mara");
   await add(page, "Fog");
   await page.getByRole("button", { name: "Delete the tag Fog" }).click();
   await expect(page.getByRole("button", { name: "Delete tag?" })).toBeVisible();
-  await page.clock.runFor(3100);
+  await page.clock.runFor(60_000);
+  await expect(page.getByRole("button", { name: "Delete tag?" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await page.getByRole("button", { name: "Delete the tag Fog" }).click();
   await page.getByRole("button", { name: "Delete tag?" }).click();
   await expect(inList(page, "Fog")).toHaveCount(0);

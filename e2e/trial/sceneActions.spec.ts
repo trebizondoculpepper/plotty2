@@ -90,11 +90,13 @@ test("the menu is for all selected scenes when the scene is one of them", async 
   await expect(page.getByRole("menuitem")).toHaveText(["Move 3 scenes to…", "Delete 3 scenes"]);
 });
 
-test("Delete in the menu needs a second click, within three seconds", async ({ page }) => {
+test("Delete in the menu needs a second click before another item is reached", async ({ page }) => {
   await scene(page, 5).click({ button: "right" });
   await item(page, "Delete").click();
   await expect(item(page, "Click again to confirm")).toBeVisible();
-  await page.clock.runFor(3100);
+  await page.clock.runFor(60_000);
+  await expect(item(page, "Click again to confirm")).toBeVisible();
+  await page.keyboard.press("ArrowUp");
   await item(page, "Delete").click();
   await expectLists(page, [1, 2, 3], [4, 5], [6]);
   await item(page, "Click again to confirm").click();

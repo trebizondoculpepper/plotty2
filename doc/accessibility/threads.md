@@ -51,4 +51,4 @@ The test is [e2e/threadsByName.spec.ts](../../e2e/threadsByName.spec.ts), where 
 | Gap | What is missing                                                            | Ticket |
 | --- | -------------------------------------------------------------------------- | ------ |
 | 1   | Faded words have too little contrast, here and in every view with a filter | #224   |
-| 2   | "Undo" and "Redo" don't say what came back                                 | #148   |
+| 2   | Mended with #148: "Undo" and "Redo" didn't say what came back              |        |
