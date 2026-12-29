@@ -4,15 +4,19 @@ What works the same everywhere, and what every part of the app must meet. A page
 
 ## Clicking and selecting
 
-| Action                                      | What it does                                                                           |
-| ------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Click a scene                               | Selects it, and makes it the scene that Edit scene, the Jotter and the text panel show |
-| `Cmd`+click                                 | Adds it to the selection, or takes it out                                              |
-| `Shift`+click                               | Selects from the last scene clicked without `Shift` to this one, in the view's order   |
-| Double-click, or `Return` with one selected | Opens it in Edit scene                                                                 |
-| Right-click, or press for 0.55 seconds      | Opens its [menu](shared-windows.md#scene-menu)                                         |
-| Click an empty place, or `Escape`           | Clears the selection                                                                   |
-| Drag                                        | Moves it, where the view allows                                                        |
+| Action                                      | What it does                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Click a scene                               | Selects it, and makes it the scene that Edit scene, the Jotter and the text panel show                           |
+| `Cmd`+click                                 | Adds it to the selection, or takes it out                                                                        |
+| `Shift`+click                               | Selects from the last scene clicked without `Shift` to this one, in the view's order                             |
+| Double-click, or `Return` with one selected | Opens it in Edit scene                                                                                           |
+| Right-click, or press for 0.55 seconds      | Opens its [menu](shared-windows.md#scene-menu)                                                                   |
+| Click an empty place, or `Escape`           | Clears the selection                                                                                             |
+| Arrow keys                                  | Select the next or previous scene, and stop at the ends. With none selected, they start at the first or the last |
+| `Shift`+arrow key                           | Makes the range longer or shorter                                                                                |
+| Drag                                        | Moves it, where the view allows                                                                                  |
+
+Of the scenes in a view, `Tab` reaches only the one that was last clicked, or else the first, and the arrow keys go on from there. Fields and buttons inside scenes are reached as well. In a field or a button inside a scene, keys belong to that field or button.
 
 Each view has a selection of its own, which goes when the view changes. The scene that was last clicked stays. `Escape` closes one thing at a time: a menu, dialog or window first, then a picked stamp, then the selection.
 

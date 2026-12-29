@@ -1,0 +1,94 @@
+import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { choose, NOTHING, present, step } from "../state/selection.ts";
+import { keysAreTaken } from "./keys.ts";
+
+interface SelectionOptions {
+  /** The scenes that the view shows, in the order in which it shows them. */
+  readonly order: readonly string[];
+  /** The scene that was last clicked, in any view. */
+  readonly current: string | null;
+  readonly onCurrent: (id: string) => void;
+  readonly onOpen: (id: string) => void;
+}
+
+const CONTROLS = "[data-scene], a, button, input, select, textarea, [contenteditable]";
+
+/**
+ * Selecting scenes, the same in every view. A view puts `areaProps` on the part that holds the
+ * scenes and `sceneProps(id)` on each scene, and says with `aria-selected` which are selected.
+ * The selection goes when the view does.
+ */
+export function useSelection({ order, current, onCurrent, onOpen }: SelectionOptions) {
+  const [kept, setSelection] = useState(NOTHING);
+  const selection = present(kept, order);
+  const { chosen } = selection;
+
+  useEffect(() => {
+    function onKeyDown(event: globalThis.KeyboardEvent) {
+      // Whatever else closes with Escape does so first, and says so.
+      if (event.key !== "Escape" || event.defaultPrevented || keysAreTaken(event.target)) return;
+      setSelection(NOTHING);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  function open(id: string) {
+    setSelection(choose(selection, id, order));
+    onCurrent(id);
+    onOpen(id);
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    const { target, currentTarget, key } = event;
+    // Not from a field or a button inside a scene.
+    if (!(target instanceof HTMLElement) || target.dataset.scene === undefined) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (key === "Enter") {
+      if (chosen.length > 1) return;
+      event.preventDefault();
+      open(chosen[0] ?? target.dataset.scene);
+      return;
+    }
+    const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[key];
+    if (direction !== 1 && direction !== -1) return;
+    event.preventDefault();
+    const next = step(selection, order, direction, event.shiftKey);
+    if (next.last === null) return;
+    setSelection(next);
+    onCurrent(next.last);
+    currentTarget.querySelector<HTMLElement>(`[data-scene="${CSS.escape(next.last)}"]`)?.focus();
+  }
+
+  // The one scene that Tab reaches. The arrow keys go on from there.
+  const entry = [selection.last, current].find((id) => id !== null && order.includes(id));
+
+  return {
+    selected: chosen,
+    areaProps: {
+      onKeyDown,
+      onClick({ target }: MouseEvent) {
+        if (target instanceof Element && !target.closest(CONTROLS)) setSelection(NOTHING);
+      },
+    },
+    sceneProps: (id: string) => ({
+      "data-scene": id,
+      tabIndex: id === (entry ?? order[0]) ? 0 : -1,
+      onMouseDown(event: MouseEvent<HTMLElement>) {
+        // Shift would mark the text in between.
+        if (!event.shiftKey || keysAreTaken(event.target)) return;
+        event.preventDefault();
+        event.currentTarget.focus();
+      },
+      onClick(event: MouseEvent) {
+        const typing = keysAreTaken(event.target);
+        const toggle = !typing && (event.metaKey || event.ctrlKey);
+        setSelection(choose(selection, id, order, { toggle, range: !typing && event.shiftKey }));
+        onCurrent(id);
+      },
+      onDoubleClick(event: MouseEvent) {
+        if (!keysAreTaken(event.target)) open(id);
+      },
+    }),
+  };
+}
