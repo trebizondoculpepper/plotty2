@@ -15,7 +15,7 @@ interface PointerDragOptions {
   readonly onEnd: (isDropped: boolean) => void;
 }
 
-/** Dragging a part of a drawing that isn't a scene. Gives what goes on that part. */
+/** Dragging what isn't a scene, such as a part of a drawing. Gives what goes on that part. */
 export function usePointerDrag(options: PointerDragOptions) {
   const { isForFingers, isUpright = false, onStart, onMove, onEnd } = options;
   const drag = useRef<{ x: number; y: number; isOn: boolean } | null>(null);
@@ -31,7 +31,7 @@ export function usePointerDrag(options: PointerDragOptions) {
   }
 
   return {
-    onPointerDown(event: PointerEvent<SVGElement>) {
+    onPointerDown(event: PointerEvent<Element>) {
       wasDragged.current = false;
       if (event.button !== 0 || event.ctrlKey || !event.isPrimary) return;
       if (event.pointerType === "touch" && !isForFingers) return;

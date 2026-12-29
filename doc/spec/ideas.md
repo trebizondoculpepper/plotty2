@@ -21,7 +21,7 @@ A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-pa
 
 ## The board
 
-A card is 132 by 84 pixels and shows its words and a small copy of its sketch.
+A card is 132 by 84 pixels and shows its words and a small copy of its sketch, in which the lines of the pen are four times as wide, so that they show.
 
 ### Free
 
@@ -52,7 +52,7 @@ Tidy up and Shuffle are each one step of Undo.
 - Click selects a card and opens the Sketch panel if it is closed. `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board, or `Escape`, clears the selection.
 - From the keyboard, `Return` selects the card that has the focus, and `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
 - With two or more cards selected, "Park N cards" sets them all aside.
-- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. The originals go to Used with the note "Merged". If the sketches together are too large, only the first one's is kept. A line says "N ideas merged. Undo brings them back."
+- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. The originals go to Used with the note "Merged". An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged. Undo brings them back."
 
 ### Linking ideas
 
@@ -118,7 +118,7 @@ The column "Turn into scenes" has "+ New unplaced scene, drop an idea here", and
 
 ## Sketch panel
 
-A panel at the right with an upright tab named "SKETCH". Clicking the tab opens the panel at 380 pixels or closes it. Dragging the tab resizes it, up to 620 pixels, or less if the window leaves no room. It starts closed. With no card selected it says "Tap a card to write or sketch on it."
+A panel at the right with an upright tab named "SKETCH". Clicking the tab opens the panel at 380 pixels or closes it. Dragging the tab resizes it, up to 620 pixels, or less if the window leaves no room. With the focus on the tab, the left and right arrow keys change the width by 20. It is at least 280 wide, and the board keeps some room. In a window up to 800 pixels wide the panel is below the board and as wide as the window, and its tab lies flat. It starts closed. Dragging a card doesn't open it, because the board would change under the pointer. When it opens and would cover the card that was clicked, the board scrolls. With no card selected it says "Tap a card to write or sketch on it."
 
 For the selected card, it has:
 
@@ -135,7 +135,7 @@ For the selected card, it has:
 - The drawing area is 620 by 520 units and scales to the panel.
 - Widths are 3 units for the pen, 14 for the marker and 22 for the eraser. The marker is see-through, at 40%. The eraser takes away only what it touches.
 - Choosing an ink colour while the eraser is on switches to the pen.
-- A pencil or stylus draws, wider with more pressure: the width times (0.6 + pressure), where pressure is from 0 to 1. A finger scrolls the page, unless "Finger draws" is ticked. A mouse draws.
+- A pencil or stylus draws, wider with more pressure: the width times (0.6 + pressure), where pressure is from 0 to 1. A stroke has one width, which goes by the average pressure. A finger scrolls the page, unless "Finger draws" is ticked. A mouse draws.
 - A tap makes a dot. Points less than 3 units apart, across and down together, are left out.
 - "Undo" here takes back the last stroke only. "Clear" asks "Sure?" and then removes the whole drawing. The words stay.
 - Each finished stroke is saved with the story, and can also be undone with the app's Undo.
@@ -156,11 +156,11 @@ Base 36 uses the digits 0 to 9 and the small letters a to z. Differences can be 
 
 Example: `p0:u:2s.1e.5.-3/e0:64:0.0` is a pen stroke in the first colour, 3 units wide, from (100, 50) to (105, 47), and then an eraser dot of 22 units at (0, 0).
 
-When reading, skip a stroke that has fewer than three parts, another kind, fewer than two numbers, or something that isn't a number. A colour that isn't a number is 0, and a width that isn't one is 3.
+When reading, skip a stroke that has fewer than three parts, another kind, fewer than two numbers, or something that isn't a number. A colour that isn't from 0 to 3 is 0, and a width that isn't a number above 0 is 3. A number beyond a million, up or down, isn't a place, and counts as no number. When a [story file](story-file.md#files-with-mistakes) has such strokes, the window about its mistakes says so.
 
 ## Not saved
 
-Free or Grid, the number of columns, snapping, the open panel, the tool and the selection start again each time the view opens.
+Free or Grid, the number of columns, snapping, the open panel and its width, the tool, the ink, "Finger draws" and the selection start again each time the view opens.
 
 ## Checks
 

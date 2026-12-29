@@ -87,18 +87,19 @@
 
 .middle {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px 220px;
+  grid-template: "board map panel" auto "board column panel" 1fr / minmax(0, 1fr) 220px auto;
   gap: 16px;
 }
 
 @media (max-width: 1100px) {
   .middle {
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template: "board panel" auto "map panel" 1fr "column column" auto / minmax(0, 1fr) auto;
   }
 }
 
 .board {
   position: relative;
+  grid-area: board;
   height: max(320px, 60vh);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -163,18 +164,14 @@
   cursor: grabbing;
 }
 
-.side {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-  min-width: 0;
-
+.map {
   --xy-minimap-background-color: var(--surface);
   --xy-minimap-mask-background-color: var(--window-shadow);
 }
 
 .map {
   display: flex;
+  grid-area: map;
   flex-wrap: wrap;
   gap: 8px;
   align-items: end;
@@ -205,6 +202,26 @@
 
 .card:has(> small) > span {
   -webkit-line-clamp: 3;
+}
+
+.card > svg {
+  align-self: end;
+  justify-self: end;
+  height: 34px;
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.card:has(> svg) > span {
+  -webkit-line-clamp: 2;
+}
+
+.card:has(> small):has(> svg) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.card:has(> small):has(> svg) > span {
+  grid-column: 1 / -1;
 }
 
 .dot {
@@ -344,11 +361,14 @@
 
 .column {
   display: grid;
+  grid-area: column;
+  align-self: start;
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: 8px;
   box-sizing: border-box;
   min-width: 0;
-  height: max(320px, 60vh);
+  /* The board without the map. */
+  height: max(240px, 60vh - 150px);
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -419,7 +439,6 @@
 /* Without room beside the board, it goes below. */
 @media (max-width: 1100px) {
   .column {
-    grid-column: 1 / -1;
     height: auto;
   }
 
@@ -430,6 +449,6 @@
 
 @media (max-width: 800px) {
   .middle {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: "board" "map" "panel" "column" / minmax(0, 1fr);
   }
 }

@@ -55,7 +55,7 @@ test.beforeEach(async ({ page }) => {
     Math.random = () => 0.9;
   });
   await page.clock.install();
-  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.setViewportSize({ width: 1700, height: 1100 });
   await openBlank(page);
   await page.getByRole("tab", { name: "Ideas" }).click();
 });
@@ -124,7 +124,7 @@ test("cards that are selected move together, by dragging and with the keys", asy
   await expect(card(page, "Fog")).toHaveAttribute("aria-pressed", "true");
   await expect(card(page, "Rain")).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("Escape");
-  await expect(details(page)).toContainText("Tap a card to write on it.");
+  await expect(details(page)).toContainText("Tap a card to write or sketch on it.");
   await card(page, "Fog").click();
   await board(page).click({ position: { x: 700, y: 500 } });
   await expect(card(page, "Fog")).toHaveAttribute("aria-pressed", "false");
@@ -244,6 +244,8 @@ test("an idea can be parked by dragging or with a button, and comes back to its 
 test("merging keeps the originals as used ones, and one undo brings them back", async ({
   page,
 }) => {
+  // The board gets smaller with the panel, and the cards then land where they can be seen.
+  await button(page, "SKETCH").click();
   await addApart(page, "Fog", "Rain", "Wind");
   await page.clock.runFor(1000);
   await card(page, "Wind").click();

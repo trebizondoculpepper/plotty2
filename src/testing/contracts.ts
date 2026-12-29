@@ -1,3 +1,4 @@
+import { FULL, readDrawing, writeDrawing } from "../model/drawing.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, sameHub } from "../model/hub.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
@@ -57,7 +58,11 @@ export function brokenContracts(story: Story): string[] {
     const areNotes = found.every((idea) => about.get(idea) === scene.id);
     expect(areNotes, `scene ${scene.id} has highlights only of its own notes`);
   }
-  for (const { id, became, x, y, about } of ideas) {
+  for (const { id, became, x, y, about, drawing } of ideas) {
+    expect(
+      drawing === writeDrawing(readDrawing(drawing)) && drawing.length <= FULL,
+      `idea ${id} has a clean sketch that isn't too large`,
+    );
     expect(about === null || sceneIds.has(about.scene), `idea ${id} is about a scene of the story`);
     expect(Number.isInteger(x) && Number.isInteger(y), `idea ${id} lies on whole pixels`);
     const links = became.map((link) => `${link.kind} ${link.id}`);

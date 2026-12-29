@@ -24,8 +24,10 @@ import {
   type Size,
   type Spot,
 } from "../../model/ideaBoard.ts";
+import { SHEET } from "../../model/drawing.ts";
 import type { Idea } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
+import { Drawing } from "./Drawing.tsx";
 import styles from "./Ideas.module.css";
 import { TYPE_WORDS } from "./types.ts";
 
@@ -47,6 +49,8 @@ interface BoardProps {
   readonly view: Size;
   readonly selected: readonly string[];
   readonly onSelect: (id: string, toggle: boolean) => void;
+  /** Called for a card that wasn't selected when it is dragged. */
+  readonly onLift: (id: string) => void;
   readonly onClear: () => void;
   /** Called while cards are dragged, with where they are. */
   readonly onHold: (cards: readonly Placed[], held: string) => void;
@@ -61,7 +65,7 @@ interface BoardProps {
 }
 
 const NODE_TYPES = { idea: Card };
-/** How far into a card its menu opens for the keyboard. */
+/** How far into a card its menu opens for the keyboard, and how far one stays from the edge. */
 const MENU = 16;
 const NO_EDGES: [] = [];
 const STEPS: Readonly<Partial<Record<string, Spot>>> = {
@@ -88,6 +92,11 @@ function Card({ data: { idea, source } }: NodeProps<CardNode>) {
         <small data-source title="Show it in Edit scene">
           ¶ {source}
         </small>
+      )}
+      {idea.drawing !== "" && (
+        <svg aria-hidden="true" viewBox={`0 0 ${SHEET.width} ${SHEET.height}`}>
+          <Drawing drawing={idea.drawing} isSmall />
+        </svg>
       )}
     </div>
   );
@@ -126,6 +135,7 @@ export function Board(props: BoardProps) {
     view,
     selected,
     onSelect,
+    onLift,
     onClear,
     onHold,
     onPoint,
@@ -172,6 +182,20 @@ export function Board(props: BoardProps) {
     return () => cancelAnimationFrame(frame);
   }, [wanted]);
 
+  // The panel that opens beside the board can cover the card that was clicked.
+  const uncover = useEffectEvent(() => {
+    const [id, ...others] = selected;
+    const spot = spots[ideas.findIndex((idea) => idea.id === id)];
+    if (!spot || others.length > 0 || dragged !== null) return;
+    const { x, y, zoom } = flow.getViewport();
+    const over = (spot.x + CARD.width + MENU) * zoom + x - view.width;
+    if (over > 0) void flow.setViewport({ x: x - over, y, zoom });
+  });
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => uncover());
+    return () => cancelAnimationFrame(frame);
+  }, [view.width]);
+
   const nodes = ideas.map((idea, i): CardNode => {
     const isSelected = selected.includes(idea.id);
     const source = sourceOf(idea);
@@ -184,7 +208,7 @@ export function Board(props: BoardProps) {
       ...CARD,
       selected: isSelected,
       ariaRole: "button",
-      ariaLabel: `${ideaWords(idea)}${source === null ? "" : ` ¶ ${source}`}, ${type}`,
+      ariaLabel: `${ideaWords(idea)}${source === null ? "" : ` ¶ ${source}`}, ${type}${idea.drawing === "" ? "" : ", with a sketch"}`,
       className: styles.spot,
       domAttributes: { "aria-roledescription": "card", "aria-pressed": isSelected },
     };
@@ -268,7 +292,7 @@ export function Board(props: BoardProps) {
         onPaneClick={onClear}
         onNodeDragStart={(_, { id }) => {
           setDragged(id);
-          if (!selected.includes(id)) onSelect(id, false);
+          if (!selected.includes(id)) onLift(id);
         }}
         onNodeDragStop={(event, { id }, moved) => {
           setDragged(null);

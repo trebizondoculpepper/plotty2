@@ -46,6 +46,7 @@ export function addNote(
     where: "board",
     outcome: "",
     became: [],
+    drawing: "",
     about: { scene: sceneId, passage: words },
   };
   const scenes = replace(story.scenes, { ...scene, [field]: highlighted(thing.id) });

@@ -26,6 +26,7 @@ function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
       where: "board",
       outcome: "",
       became: [],
+      drawing: "",
       about: null,
       ...idea,
     })),
@@ -234,7 +235,7 @@ test.describe("on a wide screen", () => {
     await button(page, "Grid").click();
     await card(page, "One").click();
     await card(page, "Two").click({ modifiers: ["Shift"] });
-    await hold(page, card(page, "Two"), column(page));
+    await hold(page, card(page, "Two"), place(page, "Mist"));
     const marked = column(page).locator('[data-target="true"]');
     const before = await marked.textContent();
     await page.mouse.wheel(0, 300);

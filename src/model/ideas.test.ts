@@ -1,11 +1,14 @@
 import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
+import { FULL, type Stroke } from "./drawing.ts";
 import {
   addIdea,
   addIdeaToScene,
+  addStroke,
   deleteIdea,
   eachIdea,
   editIdea,
+  eraseStrokes,
   mergeIdeas,
   moveIdeas,
   orderIdea,
@@ -36,6 +39,7 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
     where: "board",
     outcome: "",
     became: [],
+    drawing: "",
     about: null,
   });
   expect(done(addIdea(story, "The pier", "place")).story.ideas.map(({ type }) => type)).toEqual([
@@ -252,6 +256,40 @@ test("an idea takes the place of another in the list, before or after it", () =>
   expect(words(done(orderIdea(c.story, c.id, a.id)).story)).toBe("cab");
   expect(done(orderIdea(c.story, b.id, b.id)).story).toBe(c.story);
   expect(orderIdea(c.story, "x9", b.id)).toEqual(MISSING);
+});
+
+const DOT: Stroke = { tool: "pen", ink: 1, width: 3, points: [{ x: 1, y: 1 }] };
+
+test("strokes are added to a sketch and taken back, and the words stay", () => {
+  const { story, id } = withIdea("Fog");
+  const one = done(addStroke(story, id, DOT));
+  const two = done(addStroke(one.story, id, { ...DOT, tool: "eraser" }));
+  expect(two.thing).toEqual({ ...story.ideas[0], drawing: "p1:u:1.1/e1:u:1.1" });
+  expect(done(eraseStrokes(two.story, id, "last")).thing.drawing).toBe("p1:u:1.1");
+  expect(done(eraseStrokes(two.story, id, "all")).thing).toEqual(story.ideas[0]);
+  expect(done(eraseStrokes(story, id, "last")).story).toBe(story);
+  expect(addStroke(story, "x9", DOT)).toEqual(MISSING);
+  expect(eraseStrokes(story, "x9", "all")).toEqual(MISSING);
+});
+
+test("a stroke that a sketch has no room for is refused", () => {
+  const { story, id } = withIdea("Fog");
+  const points = Array.from({ length: FULL / 4 - 3 }, (_, i) => ({ x: i + 1, y: i + 1 }));
+  const nearly = done(addStroke(story, id, { ...DOT, points }));
+  const left = FULL - nearly.thing.drawing.length;
+  expect(left).toBeGreaterThan(0);
+  expect(left).toBeLessThan(9);
+  expect(addStroke(nearly.story, id, DOT)).toEqual({ ok: false, problem: "full" });
+});
+
+test("merging lays the sketches on top of each other", () => {
+  const a = withIdea("Fog");
+  const b = withIdea("Rain", "event", done(addStroke(a.story, a.id, DOT)).story);
+  const both = done(addStroke(b.story, b.id, { ...DOT, ink: 2 })).story;
+  const { story, thing } = done(mergeIdeas(both, [b.id, a.id]));
+  expect(thing.drawing).toBe("p2:u:1.1/p1:u:1.1");
+  expect(story.ideas.at(-1)).toEqual(thing);
+  expect(story.ideas[0].drawing).toBe("p1:u:1.1");
 });
 
 test("merging makes one idea in the order of choosing, and keeps the others as used ones", () => {

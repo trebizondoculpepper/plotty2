@@ -179,6 +179,7 @@ test.describe("on a wide screen", () => {
       where: "board",
       outcome: "",
       became: [],
+      drawing: "",
       about: { scene: "sash", passage: "It snows" },
     } as const;
     const precis = '<p><mark data-n="i1">It snows</mark> on the mill.</p>';

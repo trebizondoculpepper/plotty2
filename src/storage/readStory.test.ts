@@ -114,6 +114,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         y: 14,
         where: "board",
         outcome: "",
+        drawing: "",
         became: [
           { kind: "tag", id: "k1" },
           { kind: "scene", id: "m1" },
@@ -381,6 +382,21 @@ test("a story without anything but its definition opens as a blank one", () => {
     },
   });
   expect(result.ok && result.mistakes).toHaveLength(5);
+});
+
+test("a sketch keeps the strokes that make sense, and the rest is mentioned", () => {
+  const sketch = (text: string) => {
+    const { story, ...rest } = read('type: "object", ', `type: "object", drawing: ${text}, `);
+    return { drawing: story.ideas[0].drawing, ...rest };
+  };
+  const good = "p0:u:2s.1e.5.-3/e0:64:0.0";
+  expect(sketch(`"${good}"`)).toEqual({ drawing: good, mistakes: [] });
+  const some = sketch(`"${good}/q0:u:1.1"`);
+  expect(some.drawing).toBe(good);
+  expect(some.mistakes).toEqual([
+    expect.stringMatching(/A part of a sketch makes no sense. It was left out.$/),
+  ]);
+  expect(sketch("5")).toMatchObject({ drawing: "" });
 });
 
 test("an idea keeps its place, and one without a place gets a free one", () => {

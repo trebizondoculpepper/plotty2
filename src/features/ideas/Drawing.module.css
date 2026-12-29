@@ -1,0 +1,25 @@
+.drawing path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawing [data-tool="marker"] {
+  opacity: 0.4;
+}
+
+.drawing [data-ink="0"] {
+  stroke: var(--ink-0);
+}
+
+.drawing [data-ink="1"] {
+  stroke: var(--ink-1);
+}
+
+.drawing [data-ink="2"] {
+  stroke: var(--ink-2);
+}
+
+.drawing [data-ink="3"] {
+  stroke: var(--ink-3);
+}
