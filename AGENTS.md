@@ -2,6 +2,10 @@
 
 `CLAUDE.md` is a link to this file, so every agent reads the same rules.
 
+## Current priority
+
+First, show that planning a plot in Plotty is useful and fun. Prioritise changes an author can try in a demo, such as rearranging scenes on the wheel and seeing how a character’s thread changes. Keep existing work safe. Further improvements to saving, loading and convenience features, including cloud history, can wait until the core experience proves itself.
+
 ## Working rules
 
 - The [specification](doc/spec/index.md) says what to build. When it is wrong or silent, change it in the same piece of work as the code.
