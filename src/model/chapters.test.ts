@@ -4,6 +4,7 @@ import {
   deleteChapter,
   isChapterShown,
   moveChapter,
+  splitChapterAt,
   type ChapterSpot,
 } from "./chapters.ts";
 import { storyOrder } from "./sceneOrder.ts";
@@ -118,4 +119,43 @@ test("unplaced scenes show whichever chapters are chosen", () => {
   expect(isChapterShown(["two"], "one")).toBe(false);
   expect(isChapterShown(["two"], "two")).toBe(true);
   expect(isChapterShown(["two"], null)).toBe(true);
+});
+
+test("a chapter is split at a scene, and every scene keeps its place", () => {
+  const story: Story = {
+    ...blank,
+    chapters: ["one", "two"].map((id) => ({ id, title: id, notes: `Notes on ${id}` })),
+    scenes: [
+      scene("d", "two"),
+      scene("a", "one"),
+      scene("loose", null),
+      scene("b", "one", { precis: "<p>It snows.</p>" }),
+      scene("c", "one"),
+    ],
+  };
+  const order = storyOrder(story).map(({ id }) => id);
+  for (const [at, rest] of [
+    ["b", ["b", "c"]],
+    ["c", ["c"]],
+  ] as const) {
+    const edit = splitChapterAt(story, at);
+    if (!edit.ok) throw new Error(edit.problem);
+    const { chapters, scenes } = edit.story;
+    expect(chapters.map(({ title }) => title)).toEqual(["one", "New chapter", "two"]);
+    expect(chapters[0]).toBe(story.chapters[0]);
+    expect(scenes.filter(({ chapter }) => chapter === edit.thing.id).map(({ id }) => id)).toEqual(
+      rest,
+    );
+    expect(storyOrder(edit.story).map(({ id }) => id)).toEqual(order);
+    expect(scenes.map((each) => ({ ...each, chapter: null }))).toEqual(
+      story.scenes.map((each) => ({ ...each, chapter: null })),
+    );
+  }
+});
+
+test("there is nothing to split off at a first scene, or at an unplaced one", () => {
+  const story = { ...blank, scenes: [scene("a", blank.chapters[0].id), scene("loose", null)] };
+  expect(splitChapterAt(story, "a")).toEqual({ ok: false, problem: "first" });
+  expect(splitChapterAt(story, "loose")).toEqual({ ok: false, problem: "unplaced" });
+  expect(splitChapterAt(story, "gone")).toEqual({ ok: false, problem: "missing" });
 });

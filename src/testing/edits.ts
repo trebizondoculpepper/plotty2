@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { cleanRichText } from "../model/cleanRichText.ts";
-import { deleteChapter, moveChapter } from "../model/chapters.ts";
+import { deleteChapter, moveChapter, splitChapterAt } from "../model/chapters.ts";
 import {
   addIdea,
   addIdeaToScene,
@@ -69,6 +69,8 @@ const name = fc.constantFrom(
 const words = fc.oneof(name, fc.string({ unit: "grapheme", maxLength: 100 }));
 const rich = fc.constantFrom("", "<p>Fog</p>", "<p><b>Dark.</b></p>");
 const intensity = fc.oneof(
+  // A tag that stays at zero never matters, which the app tells apart.
+  fc.constant(0),
   fc.integer({ min: -10, max: 10 }).map((n) => n / 2),
   fc.constantFrom(null, 0.3, 7, -5.5, Number.NaN),
 );
@@ -166,6 +168,9 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       const spot = where === "before" ? { before: beside } : { after: beside };
       return moveChapter(story, chapter(story.chapters), spot);
     },
+  ),
+  edit("split a chapter", "chapters", [pick], (story, scene) =>
+    splitChapterAt(story, scene(story.scenes)),
   ),
   edit("delete a chapter", "chapters", [pick], (story, chapter) =>
     deleteChapter(story, chapter(story.chapters)),

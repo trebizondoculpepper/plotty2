@@ -134,6 +134,10 @@ export function App({ views, opened }: AppProps) {
   const viewProps: ViewProps = {
     story,
     chosenChapters: chapterChoice.chosen,
+    onShowChapter: (id) =>
+      setChapterChoice((choice) =>
+        choice.chosen.length === 0 ? choice : { ...choice, chosen: [...choice.chosen, id] },
+      ),
     change,
     undo: history.undo,
     current,

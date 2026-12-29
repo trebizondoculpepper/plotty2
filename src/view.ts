@@ -26,6 +26,8 @@ export interface ViewProps {
   readonly wantedIdea: { readonly id: string } | null;
   /** The chapters to show, by their ids. With none, a view shows all of them. */
   readonly chosenChapters: readonly string[];
+  /** Shows a chapter too, when the author has chosen which ones show. */
+  readonly onShowChapter: (id: string) => void;
   /** The tags to show, which every view that draws tags over time shares. */
   readonly tagChoice: TagChoice;
   readonly onTagChoice: (change: (choice: TagChoice) => TagChoice) => void;

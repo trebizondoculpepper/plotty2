@@ -172,6 +172,39 @@ test.describe("on a wide screen", () => {
     await expectCards(page, "Arrival", "Ash", "Snow");
   });
 
+  test("a chapter is split at a scene, and one Undo joins it again", async ({ page }) => {
+    await grip(card(page, "Ash")).dispatchEvent("contextmenu", { clientX: 200, clientY: 300 });
+    const item = page.getByRole("menuitem", { name: "Split here" });
+    await expect(page.getByRole("menuitem", { name: "Open" })).toBeVisible();
+    // Nothing would be left of the chapter.
+    await expect(item).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await card(page, "Fog").click({ button: "right", position: { x: 4, y: 26 } });
+    await expect(page.getByRole("menuitem", { name: "Open" })).toBeVisible();
+    await expect(item).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    // The new chapter shows also when only the old one is chosen. The last scene can be split off.
+    const bar = page.getByRole("region", { name: "Chapters", exact: true });
+    await bar.getByRole("button", { name: "Arrival", exact: true }).click();
+    await card(page, "Snow").click({ button: "right", position: { x: 4, y: 26 } });
+    await item.click();
+    await expectCards(page, "Arrival", "Ash");
+    await expectCards(page, "New chapter", "Snow");
+    await expect(card(page, "Snow")).toBeFocused();
+    await expect(page.getByText("New chapter made: chapter 2 of 4.")).toBeAttached();
+    await bar.getByRole("button", { name: "All", exact: true }).click();
+    await expect(page.locator("[data-column] h2")).toHaveText([
+      "Arrival (1)",
+      "New chapter (1)",
+      "Storm (1)",
+      "Home (0)",
+    ]);
+    await button(page, "Undo").click();
+    await expectCards(page, "Arrival", "Ash", "Snow");
+    await expect(column(page, "New chapter")).toHaveCount(0);
+  });
+
   test("a chapter that is alone has more room and can't be folded", async ({ page }) => {
     await page
       .getByRole("region", { name: "Chapters", exact: true })

@@ -11,13 +11,13 @@ import {
   type ReactNode,
 } from "react";
 import { addSceneAt, moveScenes, stepScenes } from "../model/sceneOrder.ts";
-import { deleteScenes, type Story, type StoryEdit } from "../model/story.ts";
+import { deleteScenes, type Scene, type Story, type StoryEdit } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import type { ViewProps } from "../view.ts";
 import { keysAreTaken } from "./keys.ts";
 import styles from "./SceneActions.module.css";
-import { SceneMenu, type MenuItems } from "./SceneMenu.tsx";
+import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { moveWords } from "./sceneMoves.ts";
 import { sceneOnPage } from "./sceneOnPage.ts";
 import type { Selecting } from "./useSelection.ts";
@@ -27,6 +27,8 @@ interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo">
   readonly selecting: Selecting;
   /** Whether the menu of a placed scene has "Split". */
   readonly canSplit?: boolean;
+  /** What else the menu of a single scene has in this view. */
+  readonly moreItems?: (scene: Scene) => readonly Item[];
   readonly className?: string;
   /** What shows the scenes. A click on an empty place in it clears the selection. */
   readonly children: ReactNode;
@@ -63,6 +65,7 @@ export function SceneActions({
   undo,
   selecting,
   canSplit = false,
+  moreItems,
   className,
   children,
 }: SceneActionsProps) {
@@ -250,6 +253,7 @@ export function SceneActions({
           },
         },
         canSplit && ids.length === 1 && placed === 1 && { label: "Split", run: () => split(id) },
+        ...(ids.length === 1 ? (moreItems?.(scenes[0]) ?? []) : []),
         placed > 0 && { label: several("Unplace", placed), run: () => unplace(ids) },
       ].filter((item) => item !== false),
       remove: { label: several("Delete", ids.length), run: () => remove(ids) },
