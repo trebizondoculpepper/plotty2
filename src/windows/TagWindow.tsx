@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Story, Tag } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
@@ -11,6 +11,9 @@ import { DraftField } from "../ui/DraftField.tsx";
 import { LinkFields } from "../ui/LinkFields.tsx";
 import { TagColor } from "../ui/TagColor.tsx";
 import { TagNameField } from "../ui/TagNameField.tsx";
+import { distinctTitles, scenePlaces } from "../ui/sceneMoves.ts";
+import { focusBeside } from "../ui/focusBeside.ts";
+import { Said } from "../ui/Said.tsx";
 import type { ViewProps } from "../view.ts";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import styles from "./TagWindow.module.css";
@@ -67,7 +70,14 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
   const { story, change, tag, current, onOpen, onFollow, onLibrary, onDeleted } = props;
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
+  const [said, setSaid] = useState("");
+  const list = useRef<HTMLUListElement>(null);
+  const reading = useRef<HTMLButtonElement>(null);
   const scenes = threads(story).find((thread) => thread.tag.id === tag.id)?.scenes ?? [];
+  const names = distinctTitles(
+    scenes.map(({ scene }) => scene),
+    scenePlaces(story),
+  );
   return (
     <div className={styles.parts}>
       <DraftField
@@ -85,19 +95,21 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
         <h3>Scenes with this tag</h3>
         {scenes.length === 0 && <p>None yet.</p>}
         <div>
-          <button type="button" onClick={() => onFollow(tag.id)}>
+          <button ref={reading} type="button" onClick={() => onFollow(tag.id)}>
             Read only its scenes
           </button>
         </div>
-        <ul>
-          {scenes.map(({ scene, link, name }) => {
+        <ul ref={list}>
+          {scenes.map(({ scene, link, name }, at) => {
             const title = sceneTitle(scene);
+            const own = names.get(scene.id) ?? title;
             return (
-              <li key={scene.id} aria-label={title} className={styles.scene}>
+              <li key={scene.id} aria-label={own} className={styles.scene}>
                 <div className={styles.row}>
                   <button
                     type="button"
                     aria-current={scene.id === current}
+                    aria-label={`${name} — ${own}`}
                     className={styles.title}
                     onClick={() => onOpen(scene.id)}
                   >
@@ -105,23 +117,31 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
                   </button>
                   <button
                     type="button"
-                    aria-label={`Untag ${title}`}
-                    onClick={() =>
-                      attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id))
-                    }
+                    aria-label={`Untag ${own}`}
+                    onClick={() => {
+                      if (!focusBeside(list.current, at)) reading.current?.focus();
+                      attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id));
+                      setSaid(`${tag.name} taken off ${own}.`);
+                    }}
                   >
                     ×
                   </button>
                 </div>
                 <div className={styles.link}>
-                  <LinkFields story={story} change={change} sceneId={scene.id} link={link} />
+                  <LinkFields
+                    story={story}
+                    change={change}
+                    sceneId={scene.id}
+                    link={link}
+                    where={own}
+                  />
                 </div>
               </li>
             );
           })}
         </ul>
-        <AddScene story={story} change={change} tag={tag} />
-        <NewCard story={story} change={change} tag={tag} />
+        <AddScene story={story} change={change} tag={tag} onSay={setSaid} />
+        <NewCard story={story} change={change} tag={tag} onSay={setSaid} />
       </section>
 
       <label className={styles.part}>
@@ -141,11 +161,13 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
         <ConfirmButton
           label="Delete this tag"
           question="Click again to confirm"
+          onAsk={() => setSaid(`Delete ${tag.name}? The scenes stay. Press again to confirm.`)}
           onConfirm={() => {
             if (attempt(story, change, (now) => deleteTag(now, tag.id)).ok) onDeleted();
           }}
         />
       </div>
+      <Said>{said}</Said>
     </div>
   );
 }
@@ -153,19 +175,22 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
 interface AddProps extends Pick<ViewProps, "change"> {
   readonly story: Story;
   readonly tag: Tag;
+  readonly onSay: (words: string) => void;
 }
 
 /** Gives the tag to a scene that doesn't have it. */
-function AddScene({ story, change, tag }: AddProps) {
+function AddScene({ story, change, tag, onSay }: AddProps) {
   const [wanted, setWanted] = useState("");
   const others = storyOrder(story).filter(({ tags }) => tags.every((link) => link.tag !== tag.id));
+  const names = distinctTitles(others, scenePlaces(story));
   const chosen = others.find(({ id }) => id === wanted)?.id ?? "";
   return (
     <form
       className={styles.row}
       onSubmit={(event) => {
         event.preventDefault();
-        attempt(story, change, (now) => linkTag(now, chosen, tag.id));
+        const edit = attempt(story, change, (now) => linkTag(now, chosen, tag.id));
+        if (edit.ok) onSay(`${names.get(chosen)} now has ${tag.name}.`);
       }}
     >
       <select
@@ -178,7 +203,7 @@ function AddScene({ story, change, tag }: AddProps) {
         <option value="">Choose a scene…</option>
         {others.map((scene) => (
           <option key={scene.id} value={scene.id}>
-            {sceneTitle(scene)}
+            {names.get(scene.id)}
           </option>
         ))}
       </select>
@@ -188,7 +213,7 @@ function AddScene({ story, change, tag }: AddProps) {
 }
 
 /** Asks for the title of a new scene that gets the tag. */
-function NewCard({ story, change, tag }: AddProps) {
+function NewCard({ story, change, tag, onSay }: AddProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState("");
   const id = useId();
@@ -213,7 +238,9 @@ function NewCard({ story, change, tag }: AddProps) {
             const words = title.trim();
             if (words === "") return;
             const edit = attempt(story, change, (now) => addTaggedScene(now, tag.id, words));
-            if (edit.ok) setTitle("");
+            if (!edit.ok) return;
+            setTitle("");
+            onSay(`${words} added, with ${tag.name}.`);
           }}
         >
           <div className={styles.row}>

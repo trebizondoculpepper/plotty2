@@ -1,14 +1,15 @@
 import { useId, useMemo, useState } from "react";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
-import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { sceneTitle } from "../../model/titles.ts";
 import { textOn } from "../../theme/colors.ts";
+import { scenePlaces } from "../../ui/sceneMoves.ts";
 import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
+import { linkWords } from "./linkWords.ts";
 import { Web } from "./Web.tsx";
-import { divisionOf } from "../../model/storyKind.ts";
 
 /** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
 export function Threads({
@@ -29,10 +30,7 @@ export function Threads({
   const all = useMemo(() => inThreadOrder(threads(story), order), [story, order]);
   const rows = all.filter((thread) => isChosen(tagChoice, thread));
   const picked = rows.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
-  const chapters = new Map<string | null, string>([
-    [null, `In no ${divisionOf(story).one}`],
-    ...story.chapters.map((chapter) => [chapter.id, chapterTitle(chapter, story)] as const),
-  ]);
+  const places = scenePlaces(story);
 
   function pick(id: string) {
     onPickTags(id === picked ? [] : [id]);
@@ -91,7 +89,7 @@ export function Threads({
                 key={thread.tag.id}
                 thread={thread}
                 isFaded={picked !== null && thread.tag.id !== picked}
-                chapters={chapters}
+                places={places}
                 current={current}
                 faded={filter.faded}
                 onOpen={onOpen}
@@ -108,13 +106,13 @@ interface LaneProps extends Pick<ViewProps, "current" | "onOpen" | "onOpenTag"> 
   readonly thread: Thread;
   /** Another tag is picked out. */
   readonly isFaded: boolean;
-  /** What to call each, and null for the unplaced scenes. */
-  readonly chapters: ReadonlyMap<string | null, string>;
+  /** Where each scene is, in words. */
+  readonly places: ReadonlyMap<string, string>;
   /** The scenes that a filter leaves out. */
   readonly faded: ReadonlySet<string>;
 }
 
-function Lane({ thread, isFaded, chapters, faded, current, onOpen, onOpenTag }: LaneProps) {
+function Lane({ thread, isFaded, places, faded, current, onOpen, onOpenTag }: LaneProps) {
   const { tag, scenes, goneFor } = thread;
   const id = useId();
   const box = ({ scene, link, name }: ThreadScene) => (
@@ -124,7 +122,7 @@ function Lane({ thread, isFaded, chapters, faded, current, onOpen, onOpenTag }: 
         aria-current={scene.id === current}
         data-unplaced={scene.chapter === null}
         data-dimmed={faded.has(scene.id)}
-        title={`${chapters.get(scene.chapter) ?? ""}, intensity ${link.intensity}`}
+        title={linkWords(places.get(scene.id), link, faded.has(scene.id))}
         style={{ background: tag.color, color: textOn(tag.color) }}
         onClick={() => onOpen(scene.id)}
       >

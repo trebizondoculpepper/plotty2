@@ -42,7 +42,7 @@ test("a row has a box for each scene with the tag, and follows the order of the 
     "not seen in the last 2 scenes",
     "Unplaced — Scene 4",
   ]);
-  await expect(boxes(page).first()).toHaveAttribute("title", "Chapter 1, intensity 1");
+  await expect(boxes(page).first()).toHaveAttribute("title", /^1 of \d+ in Chapter 1, intensity 1/);
   await expectAccessible(page);
 
   await open(page, "Trial scenes");
@@ -66,7 +66,7 @@ test("a role shows in its box as soon as it changes, and no role leaves nothing"
   await expect(boxes(page).first()).toHaveText("Introduced — Scene 1revealed");
   await page.getByRole("textbox", { name: "Intensity" }).fill("0");
   await page.keyboard.press("Tab");
-  await expect(boxes(page).first()).toHaveAttribute("title", "Chapter 1, intensity 0");
+  await expect(boxes(page).first()).toHaveAttribute("title", /^1 of \d+ in Chapter 1, intensity 0/);
   await expect(boxes(page)).toHaveCount(3);
   await expect(boxes(page).first()).toHaveAttribute("aria-current", "true");
   await role.fill("");

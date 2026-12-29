@@ -87,3 +87,20 @@ export function scenePlaces(story: Story): ReadonlyMap<string, string> {
   }
   return places;
 }
+
+/**
+ * What to call each of these scenes in the names of buttons and fields: its title, and also its
+ * place where another of them has the same title.
+ */
+export function distinctTitles(
+  scenes: readonly Scene[],
+  places: ReadonlyMap<string, string>,
+): ReadonlyMap<string, string> {
+  const titles = scenes.map(sceneTitle);
+  return new Map(
+    scenes.map(({ id }, i) => {
+      const isRepeated = titles.filter((title) => title === titles[i]).length > 1;
+      return [id, isRepeated ? `${titles[i]}, ${places.get(id)}` : titles[i]];
+    }),
+  );
+}

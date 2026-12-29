@@ -121,7 +121,7 @@ test("scenes of the same title are told apart, and the focus stays in its list",
 }) => {
   await openTags(page);
   await button(page, "Kindness 2 scenes").press("Enter");
-  const second = "The invitation, Arrival, scene 2";
+  const second = "The invitation, 2 of 2 in Arrival";
   await expect(page.getByLabel(`Role in this scene, ${second}`)).toBeVisible();
   await field(page, `Intensity, ${second}`).fill("9");
   await page.keyboard.press("Enter");
