@@ -5,6 +5,8 @@
   z-index: 20;
   /* Clicks go to whatever is underneath. */
   pointer-events: none;
+  /* A skin can draw something behind the page. */
+  background: var(--page);
   font-size: 10px;
   line-height: 1.2;
 }

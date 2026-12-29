@@ -105,6 +105,12 @@ A personal home page from the early web, made by hand. The page is midnight blue
 
 Pictures: [Wheel](../skins/geocities/wheel.webp), [Scenes](../skins/geocities/scenes.webp), [Edit scene](../skins/geocities/edit-scene.webp), [on a phone](../skins/geocities/narrow.webp).
 
+### Regency
+
+A letter on a private writing desk, about 1815. The page lies on dark walnut, which shows as a narrow edge and goes on a phone. Sheets are ivory (`#fdfaf1`) with soft shadows, and the ink is midnight blue (`#1c2747`). What is open has a little sage, and the open tab has two small sprigs. Everything is set in a graceful serif with hairline borders. The Jotter is a slip of another paper. Details beside the wheel have a folded edge. The hub has a small oval seal of burgundy wax. What one writes on has no ornament.
+
+Pictures: [Wheel](../skins/regency/wheel.webp), [Scenes](../skins/regency/scenes.webp), [Edit scene](../skins/regency/edit-scene.webp), [on a phone](../skins/regency/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.

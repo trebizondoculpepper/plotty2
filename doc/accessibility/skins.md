@@ -47,3 +47,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Parchment     | Red headings turn dark on a colour that the author chose. The star in the hub is pale and lies behind no words                                                              |
 | Frutiger Aero | Every view stands on a nearly opaque pale layer, so that no words lie on the hills. The version at the bottom of the window can, and is dark enough for it                  |
 | GeoCities     | The star on the open tab isn’t spoken. Pages for writing are light in a dark skin, so words that the author coloured keep their colour there and are made lighter elsewhere |
+| Regency       | The seal in the hub lies behind no words. The version at the bottom of the window has a plain background now, so that it can be read on the wood                            |
