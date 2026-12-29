@@ -16,7 +16,17 @@ import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
 import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
-import { bandPath, drawn, middle, RING, SIZE, TRACK, turned, wedgePath } from "./geometry.ts";
+import {
+  bandPath,
+  drawn,
+  middle,
+  middleOf,
+  RING,
+  SIZE,
+  TRACK,
+  turned,
+  wedgePath,
+} from "./geometry.ts";
 import { ChapterBand } from "./ChapterBand.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
 import { withSize } from "./sizeWords.ts";
@@ -31,11 +41,13 @@ import type { FollowedTags } from "./useFollowedTags.ts";
 import { useTurning } from "./useTurning.ts";
 import { WheelThreads } from "./WheelThreads.tsx";
 import styles from "./Wheel.module.css";
-import { Landing, WheelScene } from "./WheelScene.tsx";
+import { Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
 import { withStamps } from "../../model/stamps.ts";
 import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelStamps } from "./WheelStamps.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
+import { AddOnWheel } from "./AddOnWheel.tsx";
+import { placeOnTrack, placesIn } from "./addPlaces.ts";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews } from "./usePreviews.ts";
 
@@ -175,6 +187,22 @@ export function BookWheel(props: BookWheelProps) {
     if (!isBefore && inside.at(-1)?.scene === id) return `End of ${chapter.title}`;
     return `In ${chapter.title}`;
   }
+  const addPlaces = [
+    ...chapters
+      .filter((one) => one.isShown)
+      .flatMap(({ chapter, title, arc }) => {
+        const own = new Set(
+          story.scenes.filter((one) => one.chapter === chapter).map(({ id }) => id),
+        );
+        return placesIn({
+          chapter,
+          title,
+          arc,
+          scenes: ring.filter(({ scene }) => own.has(scene)),
+        });
+      }),
+    ...(isShown({ chapter: null }) ? [placeOnTrack(track)] : []),
+  ];
   const half = SIZE / 2;
   return (
     <>
@@ -296,6 +324,20 @@ export function BookWheel(props: BookWheelProps) {
                     onLink={link}
                   />
                 )}
+                <AddOnWheel
+                  label="Add a scene"
+                  drawing={drawing}
+                  size={SIZE}
+                  places={addPlaces}
+                  radiusOf={({ id, isFree }) =>
+                    id === "unplaced" ? middleOf(TRACK) : isFree ? middleOf(RING) : RING.inner
+                  }
+                  spotAt={spotAt}
+                  current={current}
+                  landing={(spot) => (
+                    <LandingAt spot={spot} ring={all} track={track} chapters={chapters} />
+                  )}
+                />
                 <Landing ring={all} track={track} chapters={chapters} />
               </svg>
             </ScenePreviews>

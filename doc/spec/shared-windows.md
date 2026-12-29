@@ -108,6 +108,8 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | "Open"                                     | One scene                                                                                                   |
 | "Split"                                    | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
+| "Add before"                               | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
+| "Show details" or "Hide details"           | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                |
 | "Split here"                               | In [Overview](scenes.md#splitting-a-chapter) only, for one placed scene that isn't the first of its chapter |
 | "Colour…", or "Colour 3 scenes…"           | Always. It opens [Colours](#colours)                                                                        |
 | "Unplace", or "Unplace 3 scenes"           | At least one of them is placed                                                                              |

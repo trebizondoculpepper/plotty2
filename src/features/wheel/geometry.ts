@@ -24,6 +24,11 @@ export interface Band {
   readonly outer: number;
 }
 
+/** Half way between its edges. */
+export function middleOf({ inner, outer }: Band): number {
+  return (inner + outer) / 2;
+}
+
 /** A band with the titles of scenes. */
 export interface Ring extends Band {
   readonly largest: number;
