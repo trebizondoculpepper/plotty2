@@ -17,6 +17,14 @@ test("the built page opens under /plotty2/ with every file it needs", async ({ p
 
   await page.goto("./", { waitUntil: "networkidle" });
 
+  // Production must also load at the root of the custom domain.
+  for (const url of await page
+    .locator("script[src], link[rel=stylesheet]")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("src") ?? node.getAttribute("href") ?? ""),
+    )) {
+    expect(new URL(url, "https://plotty.stodge.org/").pathname).toMatch(/^\/assets\//);
+  }
   await expect(page).toHaveTitle("Plotty");
   await expect(page.getByRole("heading", { level: 1, name: "Plotty" })).toBeVisible();
   expect(problems).toEqual([]);

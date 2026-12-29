@@ -8,7 +8,7 @@ const { BUILD_NUMBER = "0-dev", BUILD_COMMIT = "local" } = process.env;
 
 // https://vite.dev/config/
 export default defineConfig({
-  // GitHub Pages serves this project from /plotty2/.
+  // Keep local dev and preview under the original path. Production builds use relative URLs.
   base: "/plotty2/",
   define: {
     __BUILD__: { version: versionOf(packageJson.version, BUILD_NUMBER), commit: BUILD_COMMIT },
