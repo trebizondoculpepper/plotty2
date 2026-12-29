@@ -1,9 +1,10 @@
 import { useId, useState } from "react";
-import type { Story, Tag } from "../../model/story.ts";
-import { addTag, isFoundBy } from "../../model/tags.ts";
+import type { Color, Story, Tag } from "../../model/story.ts";
+import { addTag, isFoundBy, labelOf } from "../../model/tags.ts";
 import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
+import { ColorFilter } from "../../ui/ColorFilter.tsx";
 import { count } from "../../ui/words.ts";
 
 interface TagListProps extends Pick<ViewProps, "story" | "change"> {
@@ -16,7 +17,10 @@ interface TagListProps extends Pick<ViewProps, "story" | "change"> {
 export function TagList({ story, change, chosen, onChoose, onAdded }: TagListProps) {
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
-  const found = story.tags.filter((tag) => isFoundBy(tag, search));
+  const [color, setColor] = useState<Color | null>(null);
+  const found = story.tags.filter(
+    (tag) => isFoundBy(tag, search) && (color === null || labelOf(tag) === color),
+  );
 
   function add(name: string) {
     const edit = attempt(story, change, (now) => addTag(now, name));
@@ -24,6 +28,7 @@ export function TagList({ story, change, chosen, onChoose, onAdded }: TagListPro
     setAdding(false);
     // Otherwise the new tag might not show.
     setSearch("");
+    setColor(null);
     onAdded(edit.thing.id);
   }
 
@@ -36,6 +41,13 @@ export function TagList({ story, change, chosen, onChoose, onAdded }: TagListPro
         placeholder="Search tags…"
         value={search}
         onChange={({ target }) => setSearch(target.value)}
+      />
+      <ColorFilter
+        things="tags"
+        colors={story.tags.map(labelOf)}
+        chosen={color}
+        onChoose={setColor}
+        others="left out"
       />
       {adding ? (
         <input

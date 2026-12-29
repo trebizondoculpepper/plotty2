@@ -101,6 +101,7 @@ These were added, because everything must work without a mouse:
 
 Nobody has confirmed these:
 
+- For [filters by colour](common-rules.md#by-colour): that a filter of chapters fades only their tabs, that the library and All notes leave out what doesn't match, one colour at a time, and that only labels are offered, not other colours from older files.
 - For [names in a text](writing-text.md#names-in-the-text): that a name waits until the author has gone on, that suggestions start at the second letter and that none is chosen at first, `Alt`+`Return`, the lines and the "?", and the button "Names". The owner decided what tags a scene, what never does, and that an ambiguous name is for the author to choose.
 - Which 32 [labels](appearance.md#labels) there are, that they are all light, and that an [older colour of a tag](appearance.md#tags) counts as chosen by the author unless it is one of the six that new tags take. The owner decided that there are 32 named colours, the same for everything.
 - The details of the [types of tags](story-model.md#types-of-tags): that two types can't have the same name, that Unknown is the last, and that a built-in type which is removed and added again is a new one. The owner decided that authors can add, rename and remove types, that every tag has exactly one, and that Unknown is permanent and takes the tags of a type that is removed.

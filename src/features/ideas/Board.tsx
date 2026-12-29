@@ -28,7 +28,7 @@ import {
 } from "../../model/ideaBoard.ts";
 import { SHEET } from "../../model/drawing.ts";
 import type { Pair } from "../../model/ideaLinks.ts";
-import type { Idea, IdeaLink } from "../../model/story.ts";
+import type { Color, Idea, IdeaLink } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
 import { ideaPaint } from "../../ui/paint.ts";
 import { Drawing } from "./Drawing.tsx";
@@ -36,7 +36,10 @@ import styles from "./Ideas.module.css";
 import { LineEnds, LinkLine, type LinkEdge } from "./LinkLine.tsx";
 import { TYPE_WORDS } from "./types.ts";
 
-type CardNode = Node<{ readonly idea: Idea; readonly source: string | null }, "idea">;
+type CardNode = Node<
+  { readonly idea: Idea; readonly source: string | null; readonly isFaded: boolean },
+  "idea"
+>;
 
 export type Placed = Spot & { readonly id: string };
 
@@ -49,6 +52,8 @@ interface BoardProps {
   readonly onLink: (between: Pair) => void;
   /** The title of the scene that an idea is a note on, for one that is. */
   readonly sourceOf: (idea: Idea) => string | null;
+  /** Fades the ideas without this colour. */
+  readonly onlyColor: Color | null;
   readonly onSource: (idea: Idea) => void;
   /** An idea to go to, a new object each time. */
   readonly wanted: { readonly id: string } | null;
@@ -92,9 +97,9 @@ const LABELS = {
   "minimap.ariaLabel": "Small map of the board",
 };
 
-function Card({ data: { idea, source } }: NodeProps<CardNode>) {
+function Card({ data: { idea, source, isFaded } }: NodeProps<CardNode>) {
   return (
-    <div className={styles.card} {...ideaPaint(idea)}>
+    <div className={styles.card} data-dimmed={isFaded} {...ideaPaint(idea)}>
       <LineEnds />
       <span>{ideaWords(idea)}</span>
       {source !== null && (
@@ -140,6 +145,7 @@ export function Board(props: BoardProps) {
     links,
     onLink,
     sourceOf,
+    onlyColor,
     onSource,
     wanted,
     board,
@@ -216,7 +222,7 @@ export function Board(props: BoardProps) {
       id: idea.id,
       type: "idea",
       position: spots[i],
-      data: { idea, source },
+      data: { idea, source, isFaded: onlyColor !== null && idea.color !== onlyColor },
       ...CARD,
       selected: isSelected,
       zIndex: isSelected ? 1 : 0,

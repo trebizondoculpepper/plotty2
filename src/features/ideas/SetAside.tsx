@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Idea } from "../../model/story.ts";
+import type { Color, Idea } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
 import { ideaPaint } from "../../ui/paint.ts";
 import type { dropProps } from "./dropPlaces.ts";
@@ -9,6 +9,8 @@ interface SetAsideProps {
   readonly name: string;
   readonly hint: string;
   readonly ideas: readonly Idea[];
+  /** Fades the ideas without this colour. */
+  readonly onlyColor: Color | null;
   readonly onBack: (id: string) => void;
   /** What makes it a place to drop cards on. */
   readonly drop?: ReturnType<typeof dropProps>;
@@ -17,7 +19,7 @@ interface SetAsideProps {
 }
 
 /** Ideas that aren't on the board. */
-export function SetAside({ name, hint, ideas, onBack, drop, more }: SetAsideProps) {
+export function SetAside({ name, hint, ideas, onlyColor, onBack, drop, more }: SetAsideProps) {
   return (
     <section aria-label={name} className={styles.aside} {...drop}>
       <h2>{name}</h2>
@@ -28,6 +30,7 @@ export function SetAside({ name, hint, ideas, onBack, drop, more }: SetAsideProp
             <button
               type="button"
               data-idea={idea.id}
+              data-dimmed={onlyColor !== null && idea.color !== onlyColor}
               {...ideaPaint(idea)}
               onClick={() => onBack(idea.id)}
             >
