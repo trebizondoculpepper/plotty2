@@ -1,0 +1,250 @@
+/*
+ * The skin Amiga Workbench: the blue and orange desktop of a home computer of 1985. Sharp frames, white
+ * letters, and a light page for writing.
+ */
+:root {
+  --skin-name: "Amiga Workbench";
+  color-scheme: dark;
+
+  --font-page: "Lucida Console", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --font-typewriter: "Lucida Console", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --font-serif: "Iowan Old Style", Charter, Georgia, serif;
+
+  --page: #0050a8;
+  --surface: #00428c;
+  --text: #ffffff;
+  --text-quiet: #dce8ff;
+  --line: #a8c8f0;
+  --window-shadow: #00000060;
+  --backdrop: #00000090;
+
+  --bar: #00428c;
+  --view-tab: #ffffff;
+  --view-tab-text: #0a2a5c;
+  --view-tab-open: #ff8a00;
+  --view-tab-open-text: #000000;
+  --chapter-tab: #00428c;
+  --chapter-tab-text: #ffffff;
+  --chapter-tab-chosen: #ff8a00;
+  --chapter-tab-chosen-text: #000000;
+
+  --focus: #ffd08a;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #001a3c;
+  --action: #ff9c2a;
+  --action-text: #000000;
+  --undo: #00428c;
+  --undo-text: #ffffff;
+  --undo-line: #ffffff;
+  --danger: #ff8a00;
+  --danger-text: #ffc0a8;
+
+  --writing: #fafafa;
+  --writing-text: #10141c;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #4a5468;
+  --writing-rule: #dfe4ec;
+  --writing-margin: #f0b070;
+  --precis: #fafafa;
+  --precis-text: #10141c;
+  --jotter: #002a60;
+  --jotter-text: #ffe0b0;
+  --stamps: #003a7a;
+  --stamps-text: #ffffff;
+  --note: #5c3400;
+  --note-selected: #7a4600;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #003a7a;
+  --quarter-1-line: #7fb8ff;
+  --quarter-2: #6a3000;
+  --quarter-2-line: #ffa040;
+  --quarter-3: #004a54;
+  --quarter-3-line: #60d0dc;
+  --quarter-4: #3c3480;
+  --quarter-4-line: #b0a4ff;
+  --unplaced: #2a4a70;
+  --unplaced-line: #a8c8f0;
+
+  --stamp-question: #003a5c;
+  --stamp-question-text: #90dcff;
+  --stamp-fix: #6a2410;
+  --stamp-fix-text: #ffc0a8;
+  --stamp-keep: #0a4a34;
+  --stamp-keep-text: #90f0c0;
+  --stamp-star: #5c3400;
+  --stamp-star-text: #ffd08a;
+  --stamp-rewrite: #5a1e50;
+  --stamp-rewrite-text: #ffb8ec;
+  --stamp-words: #2a4a70;
+  --stamp-words-text: #ffffff;
+
+  --idea-place: #0a4a34;
+  --idea-place-text: #90f0c0;
+  --idea-person: #6a2410;
+  --idea-person-text: #ffc0a8;
+  --idea-event: #5c3400;
+  --idea-event-text: #ffd08a;
+  --idea-object: #003a5c;
+  --idea-object-text: #90dcff;
+  --idea-theme: #40308a;
+  --idea-theme-text: #d0c4ff;
+
+  --ink-0: #10141c;
+  --ink-1: #a83c00;
+  --ink-2: #003c8c;
+  --ink-3: #0a5c3c;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 68));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+/* The pages for writing are light, so there the colours are as they were chosen. */
+:is([data-part="paper"], [data-part="writing"], [data-part="precis"])
+  :is([contenteditable], [data-formatted])
+  [style*="color:"][style] {
+  -webkit-text-fill-color: currentcolor;
+}
+
+body {
+  font-size: 15px;
+}
+
+:root * {
+  border-radius: 0;
+}
+
+[data-part="top"] {
+  border-bottom: 4px solid #ff8a00;
+  background: #ffffff;
+}
+
+[data-part="top"] h1 {
+  color: #0a2a5c;
+  font-size: 18px;
+}
+
+button,
+input,
+select,
+textarea {
+  border: 2px solid #ffffff;
+}
+
+button {
+  border-radius: 0;
+}
+
+[data-part="top"] button {
+  border-color: #0a2a5c;
+}
+
+/* A second line beside what is open or chosen. */
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #0a2a5c;
+}
+
+[data-part="card"][data-selected="true"] {
+  box-shadow: 4px 4px 0 #ff8a00;
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 2px solid #ffffff;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-window]:not([data-paint]) [data-part="caption"],
+[data-part="heading"]:not([data-paint]),
+dialog > [data-part="caption"] {
+  border-bottom: 2px dashed #ff8a00;
+  --text: #0a2a5c;
+  --text-quiet: #0a2a5c;
+
+  background: #ffffff;
+  color: #0a2a5c;
+}
+
+[data-part="heading"][data-paint] {
+  border-bottom: 2px dashed #ff8a00;
+}
+
+[data-part="heading"]:not([data-paint]) button {
+  color: #0a2a5c;
+}
+
+dialog > [data-part="caption"] {
+  margin: -16px -16px 16px;
+  padding: 12px 16px;
+}
+
+:is([data-part="writing"], [data-part="precis"]) [contenteditable] {
+  --action: #003c8c;
+}
+
+[data-part="paper"] {
+  --text: #10141c;
+  --text-quiet: #4a5468;
+  --action: #003c8c;
+  --action-text: #ffffff;
+  --surface: #fafafa;
+  --page: #fafafa;
+
+  padding: 28px 0;
+  border: 0;
+  border-top: 10px solid #ff8a00;
+  background: #fafafa;
+  color: #10141c;
+}
+
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      transparent calc(var(--wheel-hub) - 1.4%),
+      #ff8a00 calc(var(--wheel-hub) - 1.3%) var(--wheel-hub),
+      var(--page) calc(var(--wheel-hub) + 0.1%) calc(var(--wheel-rim) + 1%),
+      transparent calc(var(--wheel-rim) + 1.1%)
+    ),
+    radial-gradient(
+      circle closest-side,
+      var(--page) var(--wheel-hub),
+      transparent calc(var(--wheel-hub) + 0.1%)
+    ),
+    repeating-conic-gradient(#ff8a00 0 4deg, #ffffff 4deg 8deg);
+}

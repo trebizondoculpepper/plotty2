@@ -171,6 +171,12 @@ A small computer of 1984 that could show only black and white. Grey is made of d
 
 Pictures: [Wheel](../skins/macintosh/wheel.webp), [Scenes](../skins/macintosh/scenes.webp), [Edit scene](../skins/macintosh/edit-scene.webp), [on a phone](../skins/macintosh/narrow.webp).
 
+### Amiga Workbench
+
+The desktop of a home computer of 1985. Cobalt (`#0050a8`) with white letters, sharp white frames and orange (`#ff8a00`) for what is open. Headings of chapters are white with a dashed orange line, and a chapter with a colour keeps it. The open tab has a second, offset line. The wheel has an orange ring around the hub and pixels of orange and white at the rim. One writes with dark ink on a light page.
+
+Pictures: [Wheel](../skins/amiga-workbench/wheel.webp), [Scenes](../skins/amiga-workbench/scenes.webp), [Edit scene](../skins/amiga-workbench/edit-scene.webp), [on a phone](../skins/amiga-workbench/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
