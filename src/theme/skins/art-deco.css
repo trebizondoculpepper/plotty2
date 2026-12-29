@@ -1,0 +1,279 @@
+/*
+ * The skin Art Deco: a railway poster from Paris, between the Belle Époque and the twenties. Ivory paper,
+ * petrol green, charcoal letters and antique brass.
+ */
+:root {
+  --skin-name: "Art Deco";
+  color-scheme: light;
+
+  --font-page: "Gill Sans", "Gill Sans MT", "Gill Sans Nova", Optima, Candara, sans-serif;
+  --font-typewriter: Futura, "Century Gothic", "Gill Sans", "Gill Sans MT", sans-serif;
+  --font-serif: "Bodoni 72", Didot, "Bodoni MT", Georgia, serif;
+
+  --page: #f6efdd;
+  --surface: #fdf9ee;
+  --text: #2a2c2e;
+  --text-quiet: #5e6060;
+  --line: #d5c9a8;
+  --window-shadow: #0f3b3f50;
+  --backdrop: #0f3b3f70;
+
+  --bar: #e6ddc2;
+  --view-tab: #0f4a4f;
+  --view-tab-text: #f3e7c4;
+  --view-tab-open: #fdf9ee;
+  --view-tab-open-text: #0f4a4f;
+  --chapter-tab: #f6efdd;
+  --chapter-tab-text: #2a2c2e;
+  --chapter-tab-chosen: #0f4a4f;
+  --chapter-tab-chosen-text: #fdf9ee;
+
+  --focus: #a8741a;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #fdf9ee;
+  --action: #0f4a4f;
+  --action-text: #fdf9ee;
+  --undo: #fdf9ee;
+  --undo-text: #0f4a4f;
+  --undo-line: #0f4a4f;
+  --danger: #b8352a;
+  --danger-text: #96281e;
+
+  --writing: #fdf9ee;
+  --writing-text: #2a2c2e;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #5e6060;
+  --writing-rule: #efe6cf;
+  --writing-margin: #d9bd80;
+  --precis: #fdf9ee;
+  --precis-text: #2a2c2e;
+  --jotter: #f5ebcb;
+  --jotter-text: #33301f;
+  --stamps: #e6eee6;
+  --stamps-text: #0f4a4f;
+  --note: #f5e6b4;
+  --note-selected: #e8cd76;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #d6e6da;
+  --quarter-1-line: #6a9a84;
+  --quarter-2: #f3dccf;
+  --quarter-2-line: #c08a70;
+  --quarter-3: #f3e3b6;
+  --quarter-3-line: #b0883a;
+  --quarter-4: #d3e5e6;
+  --quarter-4-line: #5f979a;
+  --unplaced: #ebe4d0;
+  --unplaced-line: #a89c7a;
+
+  --stamp-question: #d3e4e8;
+  --stamp-question-text: #114e66;
+  --stamp-fix: #f5d5cb;
+  --stamp-fix-text: #8c2a1c;
+  --stamp-keep: #dbe8cc;
+  --stamp-keep-text: #3a5a1c;
+  --stamp-star: #f5e2ac;
+  --stamp-star-text: #634600;
+  --stamp-rewrite: #f0d3d6;
+  --stamp-rewrite-text: #762840;
+  --stamp-words: #e8e1cc;
+  --stamp-words-text: #3a3a36;
+
+  --idea-place: #cfe2c8;
+  --idea-place-text: #28491f;
+  --idea-person: #f3cfc2;
+  --idea-person-text: #742416;
+  --idea-event: #f5e2ac;
+  --idea-event-text: #544000;
+  --idea-object: #cbe0e8;
+  --idea-object-text: #0f465c;
+  --idea-theme: #e2d5e4;
+  --idea-theme-text: #472a5a;
+
+  --ink-0: #2a2c2e;
+  --ink-1: #96281e;
+  --ink-2: #114e66;
+  --ink-3: #3a5a1c;
+
+  --brass: #a9873f;
+  --step: polygon(
+    0 6px,
+    3px 6px,
+    3px 3px,
+    6px 3px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 3px,
+    calc(100% - 3px) 3px,
+    calc(100% - 3px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 6px) calc(100% - 3px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 3px),
+    3px calc(100% - 3px),
+    3px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+[data-part="top"] {
+  background: #0f4a4f;
+  border-bottom: 2px solid var(--brass);
+  box-shadow:
+    0 3px var(--page),
+    0 5px var(--brass);
+}
+
+[data-part="top"] h1 {
+  color: #f3e7c4;
+  font-family: var(--font-typewriter);
+  font-size: 19px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+[data-part="top"] + * {
+  margin-top: 6px;
+}
+
+/* Short captions are in capitals. They are read out as they were written. */
+[role="tablist"] [role="tab"] {
+  border: 1px solid #5f8f8c;
+  font-family: var(--font-typewriter);
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border-color: var(--brass);
+  box-shadow:
+    inset 0 0 0 2px #fdf9ee,
+    inset 0 0 0 3px var(--brass);
+}
+
+h2,
+h3 {
+  font-family: var(--font-typewriter);
+  letter-spacing: 0.5px;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #4f7d7b;
+  border-radius: 0;
+}
+
+/* Paired rules around everything that is a panel. */
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 1px solid #0f4a4f;
+  border-radius: 0;
+  outline: 1px solid var(--brass);
+  outline-offset: 2px;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="column"] {
+  margin: 3px;
+  height: calc(100% - 6px);
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-radius: 0;
+}
+
+[data-window]:not([data-paint]) [data-part="caption"],
+dialog > [data-part="caption"] {
+  background: #0f4a4f;
+  color: #fdf9ee;
+}
+
+[data-part="caption"] > button {
+  color: var(--text);
+}
+
+dialog > [data-part="caption"] {
+  margin: -16px -16px 14px;
+  padding: 10px 16px;
+  clip-path: var(--step);
+}
+
+[data-part="card"] {
+  border-radius: 0;
+}
+
+[data-part="drawing"] {
+  background: var(--surface);
+}
+
+/* The curved ironwork of a station of the Métro, in the corners of the story. */
+[data-part="paper"] {
+  padding: 36px 0;
+  background:
+    radial-gradient(
+        circle at 0 0,
+        transparent 20px,
+        #0f4a4f 21px 23px,
+        transparent 24px 28px,
+        var(--brass) 29px 30px,
+        transparent 31px
+      )
+      no-repeat,
+    radial-gradient(
+        circle at 100% 0,
+        transparent 20px,
+        #0f4a4f 21px 23px,
+        transparent 24px 28px,
+        var(--brass) 29px 30px,
+        transparent 31px
+      )
+      no-repeat,
+    var(--surface);
+}
+
+/* A station clock, with a fan behind the middle of its hub. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, transparent 78%, var(--surface) 80%) 50% / 15% 15%
+      no-repeat,
+    repeating-conic-gradient(from -4.5deg, #a9873f70 0 1deg, transparent 1.2deg 9deg) 50% / 15% 15%
+      no-repeat,
+    radial-gradient(
+      circle closest-side,
+      var(--surface) calc(var(--wheel-hub) - 1.5%),
+      var(--brass) calc(var(--wheel-hub) - 1.4%) calc(var(--wheel-hub) - 1%),
+      var(--surface) calc(var(--wheel-hub) - 0.9%) calc(var(--wheel-hub) - 0.5%),
+      #0f4a4f calc(var(--wheel-hub) - 0.4%) var(--wheel-hub),
+      var(--surface) calc(var(--wheel-hub) + 0.1%) calc(var(--wheel-rim) + 0.6%),
+      transparent calc(var(--wheel-rim) + 0.7%) 98.4%,
+      #0f4a4f 98.5% 99.8%,
+      transparent 99.9%
+    ),
+    repeating-conic-gradient(from -0.5deg, #0f4a4f 0 1deg, #fdf9ee 1.1deg 6deg);
+}
