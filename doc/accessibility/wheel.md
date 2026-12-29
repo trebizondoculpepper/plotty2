@@ -1,6 +1,6 @@
 # Wheel: accessibility
 
-The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example. The other actions of the wheel follow in #144.
+The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, and the size of scenes. The other actions of the wheel follow in #144.
 
 ## Worked example: placing a scene
 
@@ -48,3 +48,34 @@ Only the criteria that this journey touches, of [WCAG 2.2](https://www.w3.org/TR
 | 2   | Choosing a chapter in Edit scene doesn't say where the scene is now                                                    | #148   |
 | 3   | A place inside a chapter can be reached only by dragging or with keys                                                  | #144   |
 | 4   | "Undo" and "Redo" don't say what came back, and an older message such as "Fog moved" stays for a screen reader to find | #148   |
+
+## Scene size
+
+> Show the scenes by importance. How large is Snow? Why are they all the same?
+
+### Actions
+
+| Spoken intent                   | Target                                            | Path                                                                        | Spoken result                                                                                  | How it is shown |
+| ------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------- |
+| "What do the widths stand for?" | The list "Scene size" in the bar                  | `Tab`                                                                       | Its name and value                                                                             | Test            |
+| "Show them by importance"       | The same list                                     | The arrow keys or the first letter, a click or a tap                        | Its new value. The focus stays on it                                                           | Test            |
+| "How large is Snow?"            | The scene, whose name still begins with its title | The arrow keys along the scenes                                             | "Snow, importance 4 Pivotal", "Snow, target 2,700 words", "Snow, no target" or "Snow, 0 words" | Test            |
+| "Why are they all the same?"    | A status under the bar                            | It is said when it appears, and can be read                                 | "No placed scene has a target yet, so all are equally wide."                                   | Test            |
+| "Go back to how it was"         | The list "Scene size"                             | Choosing "Equal". It is no change of the story, so "Undo" has no part in it | Its value                                                                                      | Test            |
+
+The test is [e2e/sceneSizes.spec.ts](../../e2e/sceneSizes.spec.ts). The order of the scenes and what can be done with them are the same in every size.
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                                        |
+| --------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text content            | Pass       | What a width stands for is in the name of the scene                                                                                             |
+| 1.4.10 Reflow                     | Pass       | At 320 pixels nothing scrolls sideways ([e2e/page.spec.ts](../../e2e/page.spec.ts))                                                             |
+| 2.1.1 Keyboard                    | Pass       | The test chooses a size with a key                                                                                                              |
+| 2.5.8 Target size (minimum)       | Unverified | In a long story the narrowest wedges are less than 24 pixels wide. The same scenes can be opened in Scenes, but nobody judged if that is enough |
+| 3.2.2 On input                    | Pass       | Only the drawing changes, and the focus stays                                                                                                   |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the test                                                                                                   |
+| 4.1.3 Status messages             | Pass       | The line about equal widths is a status                                                                                                         |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                  |
+
+No new gaps.

@@ -217,7 +217,7 @@ After "Got it" with the keyboard, the focus goes on to what comes next.
 - **Edit scene:** whether the main text is folded.
 - **Text:** folded chapters in the contents, their width and whether they show.
 - **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.
-- **Wheel:** its place and size.
+- **Wheel:** its place and size, and what the [size of a scene](wheel.md#scene-size) stands for.
 
 Everything else starts afresh: the selection, where the page was scrolled to, dimming by stamp, picked-out tags, chosen chapters, "Include unplaced", and the switches inside a view, such as Overview or List.
 

@@ -154,6 +154,16 @@
   border: 0;
 }
 
+.size {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.size select {
+  min-height: 36px;
+}
+
 .bar > button {
   margin-inline-start: auto;
 }
