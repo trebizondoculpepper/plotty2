@@ -1,0 +1,77 @@
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import type { Story } from "../../model/story.ts";
+
+interface Place {
+  readonly scene: string;
+  /** The paragraph within the scene, and its words, by which it is found again. */
+  readonly at: number;
+  readonly words: string;
+  readonly top: number;
+  /** Where on the screen reading starts, below the top of the page. */
+  readonly line: number;
+}
+
+const BLOCKS = "p, li";
+
+/**
+ * Keeps the line that is being read where it is on the screen when the text before it changes.
+ * The browser can't, because a scene that changes gets new paragraphs.
+ */
+export function useSamePlace(page: RefObject<HTMLElement | null>, story: Story, top: number) {
+  const place = useRef<Place | null>(null);
+  /** How far the page is scrolled after this moved it, which isn't the reader going on. */
+  const settled = useRef(-1);
+
+  useEffect(() => {
+    const look = () => {
+      if (window.scrollY === settled.current) return;
+      settled.current = -1;
+      place.current = placeIn(page.current, top);
+    };
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, [page, top]);
+
+  useLayoutEffect(() => {
+    const before = place.current;
+    if (!before || window.scrollY === 0) return;
+    const block = blockAt(page.current, before);
+    const by = block ? block.getBoundingClientRect().top - before.top : 0;
+    if (Math.abs(by) < 1) return;
+    window.scrollBy({ top: by, behavior: "instant" });
+    settled.current = window.scrollY;
+    // The browser rounds where it scrolls to. What was meant is kept, or it would add up.
+    const now = placeIn(page.current, before.line);
+    place.current = now && now.words === before.words ? { ...now, top: before.top } : now;
+  }, [page, story]);
+}
+
+function placeIn(page: HTMLElement | null, top: number): Place | null {
+  const scenes = page?.querySelectorAll<HTMLElement>("[data-reads]") ?? [];
+  for (const scene of scenes) {
+    if (scene.getBoundingClientRect().bottom <= top) continue;
+    const blocks = [...scene.querySelectorAll<HTMLElement>(BLOCKS)];
+    const at = blocks.findIndex((block) => block.getBoundingClientRect().bottom > top);
+    if (at < 0) continue;
+    return {
+      scene: scene.dataset.reads ?? "",
+      at,
+      words: blocks[at].textContent,
+      top: blocks[at].getBoundingClientRect().top,
+      line: top,
+    };
+  }
+  return null;
+}
+
+/** The paragraph with the same words that is nearest to where it was, or else the one there now. */
+function blockAt(page: HTMLElement | null, { scene, at, words }: Place): HTMLElement | undefined {
+  const inScene = `[data-reads="${CSS.escape(scene)}"] :is(${BLOCKS})`;
+  const blocks = [...(page?.querySelectorAll<HTMLElement>(inScene) ?? [])];
+  const same = blocks
+    .map((block, i) => ({ block, far: Math.abs(i - at) }))
+    .filter(({ block }) => block.textContent === words)
+    .sort((a, b) => a.far - b.far);
+  return same[0]?.block ?? blocks[Math.min(at, blocks.length - 1)];
+}
