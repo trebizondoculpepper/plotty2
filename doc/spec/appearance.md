@@ -207,6 +207,12 @@ The library of an old university. Dark green (`#1b2a22`), oxblood (`#54231f`), d
 
 Pictures: [Wheel](../skins/dark-academia/wheel.webp), [Scenes](../skins/dark-academia/scenes.webp), [Edit scene](../skins/dark-academia/edit-scene.webp), [on a phone](../skins/dark-academia/narrow.webp).
 
+### Synthwave
+
+The future as the 1980s drew it. Deep violet (`#1a0b2e`), coral, and cyan for what one can act on. A sunset in bands runs below the bar and around the wheel. Headings slant. Windows have two bright edges, pink and cyan, and a scene with a colour keeps its own instead of the pink. A floor of lines lies at the outer edges and doesn’t move. Prose is plain and sharp.
+
+Pictures: [Wheel](../skins/synthwave/wheel.webp), [Scenes](../skins/synthwave/scenes.webp), [Edit scene](../skins/synthwave/edit-scene.webp), [on a phone](../skins/synthwave/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
