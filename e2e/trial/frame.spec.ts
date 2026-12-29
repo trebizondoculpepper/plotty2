@@ -60,12 +60,7 @@ test("the keyboard alone reaches every view and the title", async ({ page }) => 
   for (const control of [
     page.getByRole("button", { name: "Undo" }),
     page.getByRole("button", { name: "Redo" }),
-    page.getByRole("button", { name: "Clear filters" }),
-    page.getByRole("button", { name: "Colours" }),
-    page.getByRole("button", { name: "Load story" }),
-    page.getByRole("button", { name: "Save story" }),
-    page.getByRole("button", { name: "New story" }),
-    page.getByRole("button", { name: "System settings" }),
+    page.getByRole("button", { name: "Menu" }),
     title(page),
   ]) {
     await page.keyboard.press("Tab");

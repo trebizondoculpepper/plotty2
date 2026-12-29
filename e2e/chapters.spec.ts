@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { closeAutosaveNews, openBlank } from "./open.ts";
+import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 
 const bar = (page: Page) => page.getByRole("region", { name: "Chapters", exact: true });
 const tab = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
@@ -67,7 +67,7 @@ function example(): Story {
 test.beforeEach(async ({ page }) => {
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
-  await button(page, "Load story").click();
+  await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "Cinder.story.ts", mimeType: "text/plain", buffer });
   await expectChapters(page, "Arrival", "Storm", "Home");
@@ -185,6 +185,7 @@ test("the keys reach, choose and move chapters", async ({ page }) => {
   await page.keyboard.press("Space");
   await page.keyboard.press("Tab");
   await expect(button(page, "Add a chapter")).toBeFocused();
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(button(page, "Move earlier")).toBeFocused();

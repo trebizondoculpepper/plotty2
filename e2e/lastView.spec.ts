@@ -3,6 +3,7 @@ import type { Story, Tag } from "../src/model/story.ts";
 import { BUILT_IN } from "../src/model/tagTypes.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -102,7 +103,7 @@ test("another story opens on its own view, and a new one on Wheel", async ({ pag
   await openScenes(page);
   await tab(page, "Ideas").click();
   await page.clock.runFor(2000);
-  await button(page, "New story").click();
+  await chooseInMenu(page, "New story");
   await page.getByRole("textbox", { name: "Name of the story" }).fill("Other");
   await page.keyboard.press("Enter");
   await expectOpen(page, "Wheel");
@@ -111,7 +112,7 @@ test("another story opens on its own view, and a new one on Wheel", async ({ pag
   await expect(page.getByRole("region", { name: "Story", exact: true })).toContainText(
     /autosaved \d/,
   );
-  await button(page, "New story").click();
+  await chooseInMenu(page, "New story");
   await page.getByRole("button", { name: /^Open Cinder/ }).click();
   await expect(title(page)).toHaveValue("Cinder");
   await expectOpen(page, "Ideas");

@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
-import { closeAutosaveNews, openBlank } from "./open.ts";
+import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 
 /** Drops something on a part of something else, given as shares of its width and height. */
 export async function drag(page: Page, from: Locator, onto: Locator, across = 0.5, down = 0.5) {
@@ -61,7 +61,7 @@ export function example(...more: string[]): Story {
 export async function openScenes(page: Page, story = example()) {
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Load story", exact: true }).click();
+  await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(story));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
   await expect(page).toHaveTitle("Cinder — Plotty");

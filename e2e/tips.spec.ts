@@ -4,6 +4,7 @@ import { addTag } from "../src/model/tags.ts";
 import { linkTag } from "../src/model/tagLinks.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const view = (page: Page, name: string) =>
@@ -84,7 +85,7 @@ test("Reset tips brings all of them back, and leaves the story alone", async ({ 
   await gotIt(page).click();
   await view(page, "Intensity").click();
   await gotIt(page).click();
-  await button(page, "System settings").click();
+  await chooseInMenu(page, "System settings");
   await button(page, "Reset tips").click();
   await expect(page.getByText("Tips show again until you close them.")).toBeVisible();
   await expectAccessible(page);

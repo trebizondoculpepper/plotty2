@@ -30,7 +30,14 @@ It starts at 560 by 480 pixels, 24 from the left and 240 from the top. It can be
 
 ## Colours
 
-One window for every colour in the story. It is opened by "Colours" in the top bar, a scene's colour dot, a chapter's square in [Scenes](scenes.md#overview), or A in the text tools. Whether it is open and where it is are remembered on this device. It starts near the top right.
+One window for every colour in the story. It opens from what it colours:
+
+- a scene's colour dot, which stands above every view for the scene clicked last, in Edit scene and on the cards of Detail,
+- a chapter's square in [Scenes](scenes.md#overview), or "Colour" in the [chapter bar](page-frame.md#chapter-bar) for the chosen chapters,
+- "Colour" beside the selected cards in [Ideas](ideas.md),
+- A in the text tools.
+
+Closing it gives the focus back to what opened it, or to the tab of the open view when that is gone. Whether it is open and where it is are remembered on this device. It starts near the top right.
 
 It has four tabs. The heading says what a click will change.
 

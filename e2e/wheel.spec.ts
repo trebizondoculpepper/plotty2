@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openBlank } from "./open.ts";
+import { chooseInMenu, openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const wheel = (page: Page) => page.getByRole("group", { name: "Wheel" });
@@ -25,7 +25,7 @@ async function open(page: Page, placed: readonly string[], unplaced: readonly st
   ];
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Load story" }).click();
+  await chooseInMenu(page, "Load story");
   await (
     await chooser
   ).setFiles({ name: "a.ts", mimeType: "text/plain", buffer: Buffer.from(file.join("\n")) });

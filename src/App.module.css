@@ -15,6 +15,19 @@
   font-size: 18px;
 }
 
+.top > button:last-of-type {
+  margin-inline-start: auto;
+}
+
+/* For a screen reader only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .story {
   display: flex;
   flex-wrap: wrap;

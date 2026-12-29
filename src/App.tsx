@@ -6,7 +6,8 @@ import { ChapterBar } from "./frame/ChapterBar.tsx";
 import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
-import { FileButtons, FileState } from "./frame/Files.tsx";
+import { MainMenu } from "./frame/MainMenu.tsx";
+import { FileState } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
 import { useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
@@ -87,6 +88,7 @@ export function App({ views, opened }: AppProps) {
     current: story.scenes.some(({ id }) => id === current) ? current : null,
     chosenChapters: chapterChoice.chosen,
     hasIdeas: views.find(({ id }) => id === openId)?.hasIdeas ?? false,
+    focusElsewhere: focusTab,
   });
   const { dimmedBy, setDimmedBy } = stamping;
   const filter = useMemo(() => filterBy(story, filterTag, dimmedBy), [story, filterTag, dimmedBy]);
@@ -98,6 +100,8 @@ export function App({ views, opened }: AppProps) {
     filter.tag !== null ||
     filter.stamp !== null ||
     story.tags.some(({ id }) => pickedTags.includes(id));
+  const [wasNarrowed, setWasNarrowed] = useState(false);
+  if (isNarrowed && !wasNarrowed) setWasNarrowed(true);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [libraryTag, setLibraryTag] = useState<string | null>(null);
   const [openTag, setOpenTag] = useState<{ id: string; focusCount: number } | null>(null);
@@ -123,6 +127,11 @@ export function App({ views, opened }: AppProps) {
     cameByItself.current = false;
     if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
   }, [beginning, openId]);
+
+  /** For when what had the focus is gone. */
+  function focusTab() {
+    if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
+  }
 
   function show(other: Story, screen: Screen | null) {
     replace(other);
@@ -225,11 +234,13 @@ export function App({ views, opened }: AppProps) {
     const from = isDeleted ? null : tagFrom.current;
     const canHaveFocus = from instanceof HTMLElement || from instanceof SVGElement;
     if (canHaveFocus && from.isConnected && from !== document.body) from.focus();
-    else if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
+    else focusTab();
     setOpenTag(null);
   }
 
   function clearFilter() {
+    // The button goes together with the filter.
+    focusTab();
     setFilterTag(null);
     setDimmedBy(null);
   }
@@ -253,6 +264,7 @@ export function App({ views, opened }: AppProps) {
     onSelected: coloring.select,
     onSceneColor: coloring.openScene,
     onChapterColor: coloring.openChapter,
+    onSelectedColor: coloring.openSelected,
     wantedIdea,
     onIdea: showIdea,
     onJotter: openJotter,
@@ -279,33 +291,26 @@ export function App({ views, opened }: AppProps) {
         <h1>Plotty</h1>
         {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={openView} />}
         <UndoButtons {...history} />
-        {/* Like those, it keeps the focus while it is off. */}
-        <button
-          type="button"
-          aria-disabled={!isNarrowed}
-          onClick={() => {
-            clearFilter();
-            setPickedTags([]);
-          }}
-        >
-          Clear filters
-        </button>
-        <button
-          ref={coloring.button}
-          type="button"
-          aria-expanded={coloring.isOpen}
-          onClick={() => (coloring.isOpen ? coloring.close() : coloring.open())}
-        >
-          Colours
-        </button>
-        <FileButtons
+        {isNarrowed && (
+          <button
+            type="button"
+            onClick={() => {
+              clearFilter();
+              setPickedTags([]);
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+        <output className={styles.unseen}>
+          {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
+        </output>
+        <MainMenu
+          onNew={() => setBeginning("asked")}
           onLoad={(file) => void files.load(file)}
           onSave={files.askToSave}
-          onNew={() => setBeginning("asked")}
+          onSettings={() => setIsInSettings(true)}
         />
-        <button type="button" onClick={() => setIsInSettings(true)}>
-          System settings
-        </button>
       </header>
       <section aria-label="Story" className={styles.story}>
         <input
@@ -332,6 +337,7 @@ export function App({ views, opened }: AppProps) {
           coloring.chooseChapters();
           setChapterChoice(choice);
         }}
+        onColor={coloring.openChosenChapters}
         onSave={files.save}
       />
       <section aria-label="This view" className={styles.view}>

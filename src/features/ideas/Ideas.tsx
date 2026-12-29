@@ -81,7 +81,8 @@ export function Ideas(props: ViewProps) {
   );
 }
 
-function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary }: ViewProps) {
+function IdeasOnBoard(props: ViewProps) {
+  const { story, change, wantedIdea, onOpen, onSelected, onSelectedColor, onLibrary } = props;
   const [text, setText] = useState("");
   const [type, setType] = useState<IdeaType>("event");
   const [isGrid, setIsGrid] = useState(false);
@@ -467,6 +468,7 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary
             selected={selected}
             source={selected.length === 1 ? sourceOf(selected[0]) : null}
             onSource={() => openSource(selected[0])}
+            onColor={onSelectedColor}
             links={
               selected.length === 1 && (
                 <IdeaLinks story={story} idea={selected[0]} onLink={setLinking} />

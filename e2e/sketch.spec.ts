@@ -4,6 +4,7 @@ import { FULL, writeDrawing, type Stroke } from "../src/model/drawing.ts";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const card = (page: Page, words: string) =>
@@ -88,7 +89,7 @@ async function colorAt(page: Page, x: number, y: number): Promise<readonly numbe
 }
 
 async function savedDrawing(page: Page): Promise<string> {
-  await button(page, "Save story").click();
+  await chooseInMenu(page, "Save story");
   const download = page.waitForEvent("download");
   await page.getByRole("dialog").getByRole("button", { name: /^Save/ }).click();
   return readFile(await (await download).path(), "utf8");

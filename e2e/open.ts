@@ -14,3 +14,9 @@ export async function closeAutosaveNews(page: Page): Promise<void> {
   const news = page.getByRole("region", { name: "About autosave" });
   await news.getByRole("button", { name: "Got it" }).click();
 }
+
+/** Chooses something in the menu at the top. */
+export async function chooseInMenu(page: Page, name: string): Promise<void> {
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}

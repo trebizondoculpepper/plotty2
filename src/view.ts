@@ -26,6 +26,8 @@ export interface ViewProps {
   readonly onSceneColor: (id: string) => void;
   /** Opens Colours for a chapter. */
   readonly onChapterColor: (id: string) => void;
+  /** Opens Colours for the scenes or ideas that are selected in the view. */
+  readonly onSelectedColor: () => void;
   /** Opens a scene in Edit scene, at the passage of a note if there is one, and makes it the one that was last clicked. */
   readonly onOpen: (id: string, note?: string) => void;
   /** An idea to show, which was asked for elsewhere. Each time it is a new object. */
