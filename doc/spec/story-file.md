@@ -7,17 +7,25 @@ The owner decided three things. A story file is written in **TypeScript** and de
 ## What a file looks like
 
 ```ts
-import type { Chapter, Idea, Scene, Story, Tag } from "plotty";
+import type { Chapter, Idea, Scene, Story, Tag, TagType } from "plotty";
 
 const chapter_a1: Chapter = {
   title: "The Ball",
 };
 
+const type_object: TagType = {
+  name: "Object",
+};
+
+const type_unknown: TagType = {
+  name: "Unknown",
+};
+
 const tag_k1: Tag = {
   name: "Glass slippers",
+  type: type_object,
   icon: "👠",
   description: "<p>Made by magic. They fit only one foot.</p>",
-  kind: "Object",
   color: "#d8eed8",
   otherNames: ["the slipper"],
 };
@@ -26,25 +34,19 @@ const scene_m1: Scene = {
   chapter: chapter_a1,
   title: "The Gift",
   prompt: "What change turns the plot?",
-  place: { on: "wheel", start: 0, width: 45 },
   precis: "<p>The slippers are made.</p>",
   tags: [{ tag: tag_k1, role: "made" }],
 };
 
 const scene_m2: Scene = {
-  chapter: chapter_a1,
   title: "Midnight",
-  prompt: "What change turns the plot?",
-  place: { on: "track", angle: 120 },
-  tags: [{ tag: tag_k1, intensity: 3, role: "lost", passage: "the slipper" }],
+  tags: [{ tag: tag_k1, intensity: 3, role: "lost" }],
 };
 
 const idea_p1: Idea = {
-  type: "Object",
-  words: "Shoes made of glass",
-  x: 120,
-  y: 80,
-  status: "used",
+  type: "object",
+  text: "Shoes made of glass",
+  where: "used",
   outcome: "New tag: Glass slippers",
   became: [tag_k1],
 };
@@ -52,8 +54,8 @@ const idea_p1: Idea = {
 export const story: Story = {
   format: 1,
   title: "Cinder",
-  kind: "novel",
   chapters: [chapter_a1],
+  tagTypes: [type_object, type_unknown],
   tags: [tag_k1],
   scenes: [scene_m1, scene_m2],
   ideas: [idea_p1],
@@ -61,6 +63,7 @@ export const story: Story = {
 ```
 
 - **Each thing is a definition with a name and a type.** The name is the thing's id. Another thing refers to it by that name, without quotation marks.
+- **A scene without a chapter is unplaced,** like Midnight here.
 - **`story` is last.** It lists everything that belongs to the story, and the order of each list is the order in the story.
 - **Why definitions, and not one long list:** a scene that names a tag which doesn't exist is then a mistake that any editor for TypeScript shows, without the app.
 
@@ -79,7 +82,7 @@ Only this:
 
 ## The types
 
-These say exactly what a story can have. `?` marks what can be left out. The app's source has them as one file, so that an editor can use them too.
+These say exactly what a story can have. `?` marks what can be left out. The app's source has them as one file, `src/storage/storyFile.ts`, so that an editor can use them too. It holds what is built so far, and each new part of a story adds its fields there.
 
 ```ts
 /** Text with the formatting in Writing text, as HTML. */
@@ -96,9 +99,11 @@ interface Story {
   kind?: StoryKind;
   /** At least one. */
   chapters: Chapter[];
+  /** In their order. type_unknown is always there, and last. */
+  tagTypes: TagType[];
   tags?: Tag[];
   references?: Reference[];
-  /** The list of all scenes, in its order. */
+  /** In story order. Those without a chapter come last. */
   scenes?: Scene[];
   /** In the order of the grid. */
   ideas?: Idea[];
@@ -113,12 +118,18 @@ interface Chapter {
   notes?: RichText;
 }
 
+interface TagType {
+  /** No two types have the same name. */
+  name: string;
+}
+
 interface Tag {
   /** No two tags have the same name. */
   name: string;
+  type: TagType;
+  /** One symbol. */
   icon?: string;
   description?: RichText;
-  kind?: string;
   color: Color;
   otherNames?: string[];
   notes?: string;
@@ -134,12 +145,10 @@ interface Reference {
 }
 
 interface Scene {
-  chapter: Chapter;
+  /** An unplaced scene has none. */
+  chapter?: Chapter;
   title: string;
-  prompt: string;
-  /** Degrees clockwise from the top. A scene on the wheel is placed. */
-  place: { on: "wheel"; start: number; width: number } | { on: "track"; angle?: number };
-  turningPoint?: true;
+  prompt?: string;
   color?: Color;
   stamps?: Stamp[];
   words?: number;
@@ -162,13 +171,14 @@ interface TagLink {
 }
 
 interface Idea {
-  type: "Place" | "Person" | "Event" | "Object" | "Theme";
-  words: string;
+  type: "place" | "person" | "event" | "object" | "theme";
+  text: string;
   /** The place on the board, in whole pixels. */
   x: number;
   y: number;
-  status: "board" | "parked" | "used";
-  /** What became of a used idea, such as "Merged". */
+  /** "board" when left out. */
+  where?: "parked" | "used";
+  /** What last happened to it, such as "New tag: Glass slippers". */
   outcome?: string;
   color?: Color;
   /** Written as described in Ideas. */
@@ -198,8 +208,10 @@ interface Hub {
 
 About some of them:
 
-- **What the app works out** isn't saved, such as automatic colours and [threads](story-model.md#threads). It follows from the rest.
+- **What the app works out** isn't saved, such as the places on the wheel, automatic colours and [threads](story-model.md#threads). It follows from the rest.
 - **`links`** holds the [links between ideas](ideas.md#linking-ideas), and also those that carried over to the scenes and tags which the ideas became. This is how they are kept in the background.
+- **A type that the app starts with** has a fixed name in the file, such as `type_character`, also after the author renames it. So [promoting an idea](ideas.md#promoting-an-idea) still finds it.
+- **A turning point** is a tag, and has no field.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
 - **What is still open can change the types:** the list of kinds, and links with a direction.
@@ -207,11 +219,11 @@ About some of them:
 ## Saving
 
 - The file is UTF-8, with line feeds, and its name ends in `.story.ts`.
-- Definitions come in this order: chapters, tags, scenes, ideas, `story`. Within each group they follow the story. A name is always defined before it is used.
+- Definitions come in this order: chapters, types, tags, scenes, ideas, `story`. Within each group they follow the story. A name is always defined before it is used.
 - References and links stand in the lists of `story` as objects, because nothing refers to them.
 - Fields come in the order of the types. A field that is empty, or has the value that it would have anyway, is left out.
 - Text is in double quotation marks, with `\"`, `\\`, `\n` and the other escapes of JSON. So every text comes back exactly as it was.
-- Numbers for places on the wheel have at most 6 decimals.
+- A list with one entry stands on the line of its field. In a longer one, each entry has a line.
 - Names are the kind of thing, `_` and a short id, such as `scene_m1`. A thing keeps its name for good, so that two versions of a file can be compared.
 - The same story always gives the same file.
 
@@ -235,17 +247,17 @@ A file with anything else in it is refused as a whole. Leaving that part out cou
 
 A file that holds only definitions opens, even if some of them are wrong:
 
-| Mistake                                                          | What happens                                                                                             |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| A name that isn't defined, or is another kind of thing           | That link or entry is left out. A scene without a chapter goes in the first one                          |
-| A field that is missing but needed                               | It gets the value that a new thing would have                                                            |
-| A field of the wrong type, or with a value that isn't allowed    | It is treated as missing                                                                                 |
-| A number that is too high or too low                             | The nearest one that is allowed                                                                          |
-| A field that the types don't have                                | It is left out                                                                                           |
-| Something defined but in no list of `story`                      | It is added at the end of its list                                                                       |
-| Two tags with the same name, or a scene linked to a tag twice    | The first link counts. The second tag gets a number after its name                                       |
-| Places on the wheel that overlap or don't follow the story order | The first of them stays. The others get a place by the [usual rules](story-model.md#places-on-the-wheel) |
-| No chapters                                                      | There is one, named "Chapter 1"                                                                          |
+| Mistake                                                       | What happens                                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| A name that isn't defined, or is another kind of thing        | That link or entry is left out. A scene whose chapter isn't there is unplaced |
+| A field that is missing but needed                            | It gets the value that a new thing would have                                 |
+| A field of the wrong type, or with a value that isn't allowed | It is treated as missing                                                      |
+| A number that is too high or too low                          | The nearest one that is allowed                                               |
+| A field that the types don't have                             | It is left out                                                                |
+| Something defined but in no list of `story`                   | It is added at the end of its list                                            |
+| Two tags with the same name, or a scene linked to a tag twice | The first link counts. The second tag gets a number after its name            |
+| No type Unknown, or not as the last                           | It is there, and last                                                         |
+| No chapters                                                   | There is one, named "Chapter 1"                                               |
 
 Then a window says "The story opened, but N things in the file weren't right." and lists each one with its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
 

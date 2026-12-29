@@ -1,0 +1,147 @@
+import type { Became, Story } from "../model/story.ts";
+import { storyOrder } from "../model/sceneOrder.ts";
+import { INTENSITY } from "../model/tagLinks.ts";
+import type * as File from "./storyFile.ts";
+
+/** The version of the format. It goes up when an older app could no longer read a file. */
+const FORMAT = 1;
+
+/** The kinds of things that have a definition of their own, by the start of its name. */
+interface Kinds {
+  readonly chapter: File.Chapter;
+  readonly type: File.TagType;
+  readonly tag: File.Tag;
+  readonly scene: File.Scene;
+  readonly idea: File.Idea;
+}
+type Kind = keyof Kinds;
+
+const TYPE_NAMES: Readonly<Record<Kind, string>> = {
+  chapter: "Chapter",
+  type: "TagType",
+  tag: "Tag",
+  scene: "Scene",
+  idea: "Idea",
+};
+
+/** Every field of a type in the file, as TypeScript, in the order in which they are written. */
+type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
+
+/** A story as TypeScript that only defines it. The same story always gives the same text. */
+export function writeStory(story: Story): string {
+  const { title, chapters, tagTypes, tags, ideas } = story;
+  const scenes = storyOrder(story);
+
+  const definitions = [
+    ...chapters.map(({ id, title: name, notes }) =>
+      define("chapter", id, { title: quote(name), notes: text(notes) }),
+    ),
+    ...tagTypes.map(({ id, name }) => define("type", id, { name: quote(name) })),
+    ...tags.map((tag) =>
+      define("tag", tag.id, {
+        name: quote(tag.name),
+        type: nameOf("type", tag.type),
+        icon: text(tag.icon),
+        description: text(tag.description),
+        color: quote(tag.color),
+        otherNames: list(tag.otherNames.map(quote)),
+        notes: text(tag.notes),
+      }),
+    ),
+    ...scenes.map((scene) =>
+      define("scene", scene.id, {
+        chapter: scene.chapter === null ? null : nameOf("chapter", scene.chapter),
+        title: quote(scene.title),
+        prompt: text(scene.prompt),
+        precis: text(scene.precis),
+        text: text(scene.text),
+        notes: text(scene.notes),
+        tags: list(
+          scene.tags.map(({ tag, intensity, role }) => {
+            const fields: Fields<File.TagLink> = {
+              tag: nameOf("tag", tag),
+              intensity: intensity === INTENSITY.initial ? null : String(intensity),
+              role: text(role),
+            };
+            return `{ ${present(fields).join(", ")} }`;
+          }),
+        ),
+      }),
+    ),
+    ...ideas.map((idea) =>
+      define("idea", idea.id, {
+        type: quote(idea.type),
+        text: quote(idea.text),
+        where: idea.where === "board" ? null : quote(idea.where),
+        outcome: text(idea.outcome),
+        became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
+      }),
+    ),
+  ];
+
+  const namesOf = (kind: Kind, things: readonly { readonly id: string }[]) =>
+    list(things.map(({ id }) => nameOf(kind, id)));
+  const whole: Fields<File.Story> = {
+    format: String(FORMAT),
+    title: quote(title),
+    chapters: namesOf("chapter", chapters),
+    tagTypes: namesOf("type", tagTypes),
+    tags: namesOf("tag", tags),
+    scenes: namesOf("scene", scenes),
+    ideas: namesOf("idea", ideas),
+  };
+
+  // Only the types that the file uses, as an editor marks the others.
+  const used = [
+    "Chapter",
+    ...(ideas.length > 0 ? ["Idea"] : []),
+    ...(scenes.length > 0 ? ["Scene"] : []),
+    "Story",
+    ...(tags.length > 0 ? ["Tag"] : []),
+    "TagType",
+  ];
+  return [
+    `import type { ${used.join(", ")} } from "plotty";\n`,
+    ...definitions,
+    `export const story: Story = ${block(whole)};\n`,
+  ].join("\n");
+}
+
+function define<Name extends Kind>(kind: Name, id: string, fields: Fields<Kinds[Name]>): string {
+  return `const ${nameOf(kind, id)}: ${TYPE_NAMES[kind]} = ${block(fields)};\n`;
+}
+
+/** The name of a definition. It holds the id, so a thing keeps its name for good. */
+function nameOf(kind: Kind, id: string): string {
+  return `${kind}_${id}`;
+}
+
+function block(fields: Readonly<Record<string, string | null>>): string {
+  return `{\n${present(fields)
+    .map((field) => `  ${field},\n`)
+    .join("")}}`;
+}
+
+function present(fields: Readonly<Record<string, string | null>>): string[] {
+  return Object.entries(fields).flatMap(([name, value]) =>
+    value === null ? [] : [`${name}: ${value}`],
+  );
+}
+
+/** One entry stands on the line of its field. More have a line each, so that versions compare. */
+function list(entries: readonly string[]): string | null {
+  if (entries.length === 0) return null;
+  if (entries.length === 1) return `[${entries[0]}]`;
+  return `[\n${entries.map((entry) => `    ${entry},\n`).join("")}  ]`;
+}
+
+function text(words: string): string | null {
+  return words === "" ? null : quote(words);
+}
+
+function quote(words: string): string {
+  // Some editors take these two signs for the end of a line.
+  return JSON.stringify(words)
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}

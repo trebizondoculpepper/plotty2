@@ -6,4 +6,5 @@ test("something without a title still has words to show", () => {
   expect(sceneTitle({ title: " " })).toBe("Untitled");
   expect(chapterTitle({ title: "One" })).toBe("One");
   expect(chapterTitle({ title: "" })).toBe("Untitled chapter");
+  expect(chapterTitle({ title: "  " })).toBe("Untitled chapter");
 });

@@ -12,7 +12,7 @@ export interface TagType {
 export const BUILT_IN = {
   character: "character",
   emotion: "emotion",
-  sceneType: "scene-type",
+  sceneType: "sceneType",
   setup: "setup",
   payoff: "payoff",
   object: "object",

@@ -2,7 +2,6 @@ import { expect, test } from "vite-plus/test";
 import {
   addChapter,
   addScene,
-  chapterTitle,
   editChapter,
   editScene,
   newStory,
@@ -35,12 +34,6 @@ test("a new chapter goes at the end, without scenes", () => {
   expect(story.chapters.map(({ title }) => title)).toEqual(["Chapter 1", "The Ball"]);
   expect(story.scenes).toEqual(before.scenes);
   expect(addChapter(before).thing.title).toBe("");
-});
-
-test("an empty chapter title shows as Untitled chapter", () => {
-  expect(chapterTitle({ title: "" })).toBe("Untitled chapter");
-  expect(chapterTitle({ title: "  " })).toBe("Untitled chapter");
-  expect(chapterTitle({ title: "The Ball" })).toBe("The Ball");
 });
 
 test("a new scene has a title and a prompt, and nothing else", () => {

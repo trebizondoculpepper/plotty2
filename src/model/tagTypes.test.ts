@@ -20,7 +20,7 @@ test("a new story starts with the built-in types, and Unknown last", () => {
   expect(newTagTypes()).toEqual([
     { id: "character", name: "Character" },
     { id: "emotion", name: "Emotion" },
-    { id: "scene-type", name: "Scene type" },
+    { id: "sceneType", name: "Scene type" },
     { id: "setup", name: "Setup" },
     { id: "payoff", name: "Payoff" },
     { id: "object", name: "Object" },

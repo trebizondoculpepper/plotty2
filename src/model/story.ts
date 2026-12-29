@@ -1,5 +1,4 @@
 import { newId } from "./id.ts";
-import { cleanName } from "./names.ts";
 import { newTagTypes, type TagType } from "./tagTypes.ts";
 
 /** Text with the formatting that the specification allows, as HTML. */
@@ -11,7 +10,7 @@ export type Color = `#${string}`;
 export interface Chapter {
   /** Stays the same whatever the author changes. */
   readonly id: string;
-  /** Can be empty. chapterTitle gives the words to show. */
+  /** Can be empty. titles.ts gives the words to show. */
   readonly title: string;
   readonly notes: RichText;
 }
@@ -119,10 +118,6 @@ export function newStory(title = ""): Story {
 
 export function renameStory(story: Story, title: string): Story {
   return { ...story, title };
-}
-
-export function chapterTitle({ title }: Pick<Chapter, "title">): string {
-  return cleanName(title) === "" ? "Untitled chapter" : title;
 }
 
 /** Adds a chapter without scenes at the end. */

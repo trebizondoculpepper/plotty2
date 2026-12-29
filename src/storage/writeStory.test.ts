@@ -1,0 +1,249 @@
+import * as fc from "fast-check";
+import { expect, test } from "vite-plus/test";
+import { newStory, type Story } from "../model/story.ts";
+import { newTagTypes } from "../model/tagTypes.ts";
+import { anyEdit } from "../testing/edits.ts";
+import { writeStory } from "./writeStory.ts";
+
+const CINDER: Story = {
+  title: "Cinder",
+  chapters: [
+    { id: "a1", title: "The Ball", notes: "" },
+    { id: "a2", title: "", notes: "<p>Later.</p>" },
+  ],
+  tagTypes: newTagTypes().filter(({ id }) => ["object", "sceneType", "unknown"].includes(id)),
+  tags: [
+    {
+      id: "k1",
+      name: "Glass slippers",
+      type: "object",
+      icon: "👠",
+      description: "<p>Made by magic.</p>",
+      color: "#d8eed8",
+      otherNames: ["the slipper"],
+      notes: "",
+    },
+    {
+      id: "k2",
+      name: "Midnight",
+      type: "unknown",
+      icon: "",
+      description: "",
+      color: "#f1dff0",
+      otherNames: ["twelve", "the last stroke"],
+      notes: "Two\nlines",
+    },
+  ],
+  scenes: [
+    {
+      id: "m3",
+      chapter: null,
+      title: "",
+      prompt: "",
+      precis: "",
+      text: "",
+      notes: "",
+      tags: [],
+    },
+    {
+      id: "m1",
+      chapter: "a1",
+      title: "The Gift",
+      prompt: "What changes?",
+      precis: "<p>The slippers are made.</p>",
+      text: "<p>Once.</p>",
+      notes: "<p>Short.</p>",
+      tags: [
+        { tag: "k1", intensity: 1, role: "made" },
+        { tag: "k2", intensity: 0, role: "" },
+      ],
+    },
+    {
+      id: "m2",
+      chapter: "a1",
+      title: "Midnight",
+      prompt: "",
+      precis: "",
+      text: "",
+      notes: "",
+      tags: [{ tag: "k1", intensity: -2.5, role: "lost" }],
+    },
+  ],
+  ideas: [
+    { id: "p1", text: "Fog", type: "event", where: "board", outcome: "", became: [] },
+    {
+      id: "p2",
+      text: "Shoes made of glass",
+      type: "object",
+      where: "used",
+      outcome: "New tag: Glass slippers",
+      became: [
+        { kind: "tag", id: "k1" },
+        { kind: "scene", id: "m1" },
+      ],
+    },
+  ],
+};
+
+test("a story becomes definitions, each before it is used, without what goes without saying", () => {
+  expect(writeStory(CINDER))
+    .toBe(`import type { Chapter, Idea, Scene, Story, Tag, TagType } from "plotty";
+
+const chapter_a1: Chapter = {
+  title: "The Ball",
+};
+
+const chapter_a2: Chapter = {
+  title: "",
+  notes: "<p>Later.</p>",
+};
+
+const type_sceneType: TagType = {
+  name: "Scene type",
+};
+
+const type_object: TagType = {
+  name: "Object",
+};
+
+const type_unknown: TagType = {
+  name: "Unknown",
+};
+
+const tag_k1: Tag = {
+  name: "Glass slippers",
+  type: type_object,
+  icon: "👠",
+  description: "<p>Made by magic.</p>",
+  color: "#d8eed8",
+  otherNames: ["the slipper"],
+};
+
+const tag_k2: Tag = {
+  name: "Midnight",
+  type: type_unknown,
+  color: "#f1dff0",
+  otherNames: [
+    "twelve",
+    "the last stroke",
+  ],
+  notes: "Two\\nlines",
+};
+
+const scene_m1: Scene = {
+  chapter: chapter_a1,
+  title: "The Gift",
+  prompt: "What changes?",
+  precis: "<p>The slippers are made.</p>",
+  text: "<p>Once.</p>",
+  notes: "<p>Short.</p>",
+  tags: [
+    { tag: tag_k1, role: "made" },
+    { tag: tag_k2, intensity: 0 },
+  ],
+};
+
+const scene_m2: Scene = {
+  chapter: chapter_a1,
+  title: "Midnight",
+  tags: [{ tag: tag_k1, intensity: -2.5, role: "lost" }],
+};
+
+const scene_m3: Scene = {
+  title: "",
+};
+
+const idea_p1: Idea = {
+  type: "event",
+  text: "Fog",
+};
+
+const idea_p2: Idea = {
+  type: "object",
+  text: "Shoes made of glass",
+  where: "used",
+  outcome: "New tag: Glass slippers",
+  became: [
+    tag_k1,
+    scene_m1,
+  ],
+};
+
+export const story: Story = {
+  format: 1,
+  title: "Cinder",
+  chapters: [
+    chapter_a1,
+    chapter_a2,
+  ],
+  tagTypes: [
+    type_sceneType,
+    type_object,
+    type_unknown,
+  ],
+  tags: [
+    tag_k1,
+    tag_k2,
+  ],
+  scenes: [
+    scene_m1,
+    scene_m2,
+    scene_m3,
+  ],
+  ideas: [
+    idea_p1,
+    idea_p2,
+  ],
+};
+`);
+});
+
+test("a blank story has only what it can't do without", () => {
+  const { chapters, ...rest } = newStory();
+  const file = writeStory({ ...rest, chapters: [{ ...chapters[0], id: "a1" }] });
+  expect(file).toMatch(/^import type \{ Chapter, Story, TagType \} from "plotty";\n/);
+  expect(file).toContain('  title: "",\n  chapters: [chapter_a1],\n  tagTypes: [\n');
+  expect(file).toMatch(/ {4}type_unknown,\n {2}\],\n\};\n$/);
+});
+
+test("any text stands on one line and comes back exactly", () => {
+  const texts = ['"', "\\", "${x}", "`*/ //", "a\nb\r\n\tc", "👩‍👧", "\u2028\u2029", "\ud800", "\0"];
+  for (const title of [...texts, texts.join("")]) {
+    const file = writeStory({ ...CINDER, title });
+    const [, written] = /^ {2}format: 1,\n {2}title: (.*),\n {2}chapters:/m.exec(file) ?? [];
+    expect(JSON.parse(written)).toBe(title);
+    expect(file).not.toMatch(/[\r\u2028\u2029]/);
+  }
+});
+
+test("changing one title changes one line", () => {
+  const before = writeStory(CINDER).split("\n");
+  const [loose, gift, midnight] = CINDER.scenes;
+  const scenes = [loose, { ...gift, title: "The Present" }, midnight];
+  const after = writeStory({ ...CINDER, scenes }).split("\n");
+  expect(after).toHaveLength(before.length);
+  expect(after.filter((line, i) => line !== before[i])).toEqual(['  title: "The Present",']);
+});
+
+test("the same story always gives the same file, however it was made", async () => {
+  await fc.assert(
+    fc.property(fc.array(anyEdit, { maxLength: 60, size: "max" }), (edits) => {
+      const story = edits.reduce((now, { run }) => run(now), newStory());
+      const file = writeStory(story);
+      expect(writeStory(story)).toBe(file);
+      expect(writeStory(backwards(story))).toBe(file);
+    }),
+  );
+});
+
+/** The same story, with the fields of everything in another order. */
+function backwards<Value>(value: Value): Value;
+function backwards(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((each: unknown) => backwards(each));
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .reverse()
+      .map(([name, each]) => [name, backwards(each)]),
+  );
+}
