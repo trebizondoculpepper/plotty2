@@ -17,6 +17,7 @@ All of these run on GitHub for every push to any branch, in [.github/workflows/c
 
 - **Unit tests** sit beside the file they test, as `name.test.ts`. Each one states the expected result in full.
 - **Browser tests** ([e2e](../e2e)) use the built site in Chromium. The first time, run `npx playwright install --only-shell chromium`. They choose a free port, so several worktrees can run them at the same time. To choose the port yourself, set `PLOTTY_TEST_PORT`.
+- **Trial views** try out the page and the shared parts before a real view uses them. They are the folders `src/features/trial-…`, and the tests in [e2e/trial](../e2e/trial) use them. Only a trial build has them. To see them, run `npx vp dev --mode trial`.
 
 ## Coverage
 

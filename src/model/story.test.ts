@@ -6,6 +6,7 @@ import {
   editChapter,
   editScene,
   newStory,
+  renameStory,
   type Story,
   type StoryEdit,
 } from "./story.ts";
@@ -147,4 +148,9 @@ test("an edit leaves the story it started from as it was", () => {
   addChapter(story);
   expect(story).toEqual(copy);
   expect(start.scenes).toEqual([]);
+});
+
+test("renaming the story changes only its title", () => {
+  const { story } = done(addScene(newStory("Slippers"), null));
+  expect(renameStory(story, "The Ball")).toEqual({ ...story, title: "The Ball" });
 });

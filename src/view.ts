@@ -1,0 +1,35 @@
+import type { ComponentType } from "react";
+import type { Story } from "./model/story.ts";
+
+export interface ViewProps {
+  readonly story: Story;
+  /** Changes the story. The function gets the story as it is by then. */
+  readonly change: (edit: (story: Story) => Story) => void;
+}
+
+/** What `view.ts` in the folder of a view exports, under the name `view`. */
+export interface View {
+  /** The words on its tab. */
+  readonly name: string;
+  /** Tabs stand in the order of these numbers. Leave gaps, so that others fit in between. */
+  readonly place: number;
+  /** A story opens on this view. Without one, it opens on the first. */
+  readonly opensFirst?: boolean;
+  readonly Screen: ComponentType<ViewProps>;
+}
+
+export interface FoundView extends View {
+  /** The name of its folder. */
+  readonly id: string;
+}
+
+/** Puts views in the order of their tabs, from the files that they were found in. */
+export function viewsIn(files: Readonly<Record<string, { readonly view: View }>>): FoundView[] {
+  return Object.entries(files)
+    .map(([path, { view }]) => ({ ...view, id: path.split("/").at(-2) ?? path }))
+    .sort((a, b) => a.place - b.place || a.id.localeCompare(b.id));
+}
+
+export function openingView(views: readonly FoundView[]): FoundView | undefined {
+  return views.find(({ opensFirst }) => opensFirst) ?? views[0];
+}

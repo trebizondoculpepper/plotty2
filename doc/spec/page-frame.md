@@ -10,6 +10,10 @@ One tab for each view. At first they are in this order: Scenes, Wheel, Ideas, Th
 
 A hidden view is in the menu "More ▾". While it is open, it shows as a tab too. On a device whose main input is touch, only Wheel and Ideas show at first.
 
+A view has a tab as soon as it is built, and none before. "More ▾" comes with Set up, so until then every view shows as a tab, also on touch.
+
+With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Home` and `End` open the others.
+
 The top bar stays at the top of the window while the page scrolls.
 
 ## Buttons
