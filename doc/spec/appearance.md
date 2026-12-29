@@ -86,6 +86,12 @@ A polished desktop of the early two-thousands. The page is porcelain (`#f8fafc`)
 
 Pictures: [Wheel](../skins/aqua/wheel.webp), [Scenes](../skins/aqua/scenes.webp), [Edit scene](../skins/aqua/edit-scene.webp), [on a phone](../skins/aqua/narrow.webp).
 
+### Parchment
+
+A handwritten folio, from before there was movable type. Warm vellum (`#f5e8c8`), brown ink (`#302318`), red for headings and what is chosen (`#862f27`), blue for the focus (`#244878`), and muted gold (`#a87a28`) where nothing is written. Everything is set in a book serif, and only the name of the app and the chapters in Text are written with a flourish. Panels have fine double rules, and the open tab has two gold corners. The wheel is a compass rose, with fine circles around it, a gold edge to its hub and a small star in the middle. What one writes on is plain.
+
+Pictures: [Wheel](../skins/parchment/wheel.webp), [Scenes](../skins/parchment/scenes.webp), [Edit scene](../skins/parchment/edit-scene.webp), [on a phone](../skins/parchment/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
