@@ -9,6 +9,7 @@ import type {
   Chapter,
   Color,
   Idea,
+  IdeaLink,
   RichText,
   Scene,
   Story,
@@ -98,6 +99,7 @@ class Reader {
       "tags",
       "scenes",
       "ideas",
+      "links",
       "notes",
       "hub",
     ]);
@@ -116,6 +118,7 @@ class Reader {
       tags: this.tags(this.listed("tag", fields.get("tags"))),
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
       ideas: this.ideas(this.listed("idea", fields.get("ideas"))),
+      links: this.links(fields.get("links")),
       notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
     };
@@ -351,6 +354,28 @@ class Reader {
       became,
       about: this.about(fields.get("about")),
     };
+  }
+
+  private links(field: Field | undefined): readonly IdeaLink[] {
+    const links: IdeaLink[] = [];
+    for (const entry of this.entries(field)) {
+      const fields = this.fieldsOf(entry, "The link", ["between", "label"]);
+      const named = this.entries(fields.get("between"));
+      const ideas = named.flatMap(
+        (value) => this.refer(value, ["idea"], "The link was left out.")?.id ?? [],
+      );
+      // What was wrong with a name has been said.
+      if (ideas.length < named.length) continue;
+      const [one, other] = ideas;
+      if (ideas.length !== 2 || one === other) {
+        this.note(entry.line, "A link needs two different ideas.", "It was left out.");
+      } else if (links.some(({ between }) => between.includes(one) && between.includes(other))) {
+        this.note(entry.line, "The two ideas are linked already.", "The first link counts.");
+      } else {
+        links.push({ between: [one, other], label: cleanName(this.optional(fields, "label")) });
+      }
+    }
+    return links;
   }
 
   private drawing(fields: ReadonlyMap<string, Field>): string {

@@ -23,6 +23,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
+    links: [],
     notes: "",
     hub: FIRST_HUB,
   });

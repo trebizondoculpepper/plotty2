@@ -104,7 +104,15 @@ test("the contracts notice what is wrong", () => {
     drawing: "p0:u",
     about: { scene: "gone", passage: "" },
   } as const;
-  const wrong: Story = { ...story, chapters: [], scenes: [scene], ideas: [idea], tagTypes: [] };
+  const link = { between: ["s", "gone"], label: " fog" } as const;
+  const wrong: Story = {
+    ...story,
+    chapters: [],
+    scenes: [scene],
+    ideas: [idea],
+    links: [link, link],
+    tagTypes: [],
+  };
   expect(brokenContracts(wrong)).toEqual([
     "no two things have the same id",
     "a story has a chapter",
@@ -122,6 +130,9 @@ test("the contracts notice what is wrong", () => {
     "idea s lies on whole pixels",
     "idea s became each thing once",
     "idea s became things of the story",
+    "two ideas have one link at most",
+    "links join ideas of the story",
+    "links have clean labels",
     "story order has every scene once",
     "the chapters fill the circle",
   ]);

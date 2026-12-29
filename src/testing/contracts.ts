@@ -13,7 +13,7 @@ import { PARTS, type AnyEdit } from "./edits.ts";
 
 /** What is wrong with a story that every story must have right, whatever was done to it. */
 export function brokenContracts(story: Story): string[] {
-  const { chapters, scenes, tagTypes, tags, ideas } = story;
+  const { chapters, scenes, tagTypes, tags, ideas, links } = story;
   const broken: string[] = [];
   const expect = (holds: boolean, contract: string) => {
     if (!holds) broken.push(contract);
@@ -84,6 +84,18 @@ export function brokenContracts(story: Story): string[] {
       const there = link.kind === "scene" ? sceneIds : tagIds;
       expect(there.has(link.id), `idea ${id} became things of the story`);
     }
+  }
+
+  const ideaIds = ids(ideas);
+  const pairs = links.map(({ between }) => between.toSorted().join(" "));
+  expect(new Set(pairs).size === pairs.length, "two ideas have one link at most");
+  for (const { between, label } of links) {
+    expect(between[0] !== between[1], "no idea is linked to itself");
+    expect(
+      between.every((id) => ideaIds.has(id)),
+      "links join ideas of the story",
+    );
+    expect(label === cleanName(label), "links have clean labels");
   }
 
   for (const circle of CIRCLES) {

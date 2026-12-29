@@ -124,6 +124,10 @@ const CINDER: Story = {
       about: { scene: "m2", passage: 'the "last" stroke' },
     },
   ],
+  links: [
+    { between: ["p1", "p2"], label: "hides" },
+    { between: ["p2", "p3"], label: "" },
+  ],
   notes: "",
   hub: FIRST_HUB,
 };
@@ -259,6 +263,10 @@ export const story: Story = {
     idea_p1,
     idea_p2,
     idea_p3,
+  ],
+  links: [
+    { between: [idea_p1, idea_p2], label: "hides" },
+    { between: [idea_p2, idea_p3] },
   ],
 };
 `);

@@ -27,11 +27,13 @@ import {
   type Spot,
 } from "../../model/ideaBoard.ts";
 import { SHEET } from "../../model/drawing.ts";
-import type { Idea } from "../../model/story.ts";
+import type { Pair } from "../../model/ideaLinks.ts";
+import type { Idea, IdeaLink } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
 import { ideaPaint } from "../../ui/paint.ts";
 import { Drawing } from "./Drawing.tsx";
 import styles from "./Ideas.module.css";
+import { LineEnds, LinkLine, type LinkEdge } from "./LinkLine.tsx";
 import { TYPE_WORDS } from "./types.ts";
 
 type CardNode = Node<{ readonly idea: Idea; readonly source: string | null }, "idea">;
@@ -42,6 +44,9 @@ interface BoardProps {
   readonly ideas: readonly Idea[];
   /** Where each card lies, in the order of the ideas. */
   readonly spots: readonly Spot[];
+  /** All links. Those between two cards on the board show. */
+  readonly links: readonly IdeaLink[];
+  readonly onLink: (between: Pair) => void;
   /** The title of the scene that an idea is a note on, for one that is. */
   readonly sourceOf: (idea: Idea) => string | null;
   readonly onSource: (idea: Idea) => void;
@@ -68,9 +73,9 @@ interface BoardProps {
 }
 
 const NODE_TYPES = { idea: Card };
+const EDGE_TYPES = { link: LinkLine };
 /** How far into a card its menu opens for the keyboard, and how far one stays from the edge. */
 const MENU = 16;
-const NO_EDGES: [] = [];
 const STEPS: Readonly<Partial<Record<string, Spot>>> = {
   ArrowLeft: { x: -1, y: 0 },
   ArrowRight: { x: 1, y: 0 },
@@ -90,6 +95,7 @@ const LABELS = {
 function Card({ data: { idea, source } }: NodeProps<CardNode>) {
   return (
     <div className={styles.card} {...ideaPaint(idea)}>
+      <LineEnds />
       <span>{ideaWords(idea)}</span>
       {source !== null && (
         <small data-source title="Show it in Edit scene">
@@ -131,6 +137,8 @@ export function Board(props: BoardProps) {
   const {
     ideas,
     spots,
+    links,
+    onLink,
     sourceOf,
     onSource,
     wanted,
@@ -146,14 +154,15 @@ export function Board(props: BoardProps) {
     onMenu,
     onStep,
   } = props;
-  const flow = useReactFlow<CardNode>();
+  const flow = useReactFlow<CardNode, LinkEdge>();
   const area = useRef<HTMLDivElement>(null);
   const [dragged, setDragged] = useState<string | null>(null);
 
   useEffect(() => {
     // Whatever else closes with Escape does so first, and says so.
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) onClear();
+      const inWindow = event.target instanceof Element && event.target.closest("dialog");
+      if (event.key === "Escape" && !event.defaultPrevented && !inWindow) onClear();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -210,11 +219,26 @@ export function Board(props: BoardProps) {
       data: { idea, source },
       ...CARD,
       selected: isSelected,
+      zIndex: isSelected ? 1 : 0,
       ariaRole: "button",
       ariaLabel: `${ideaWords(idea)}${source === null ? "" : ` ¶ ${source}`}, ${type}${idea.drawing === "" ? "" : ", with a sketch"}`,
       className: styles.spot,
       domAttributes: { "aria-roledescription": "card", "aria-pressed": isSelected },
     };
+  });
+  const edges = links.flatMap(({ between, label }): LinkEdge[] => {
+    const [one, other] = between.map((id) => ideas.find((idea) => idea.id === id));
+    if (!one || !other) return [];
+    return [
+      {
+        id: between.join(" "),
+        type: "link",
+        source: one.id,
+        target: other.id,
+        data: { label, between, onOpen: onLink },
+        ariaLabel: `Link: ${ideaWords(one)} – ${ideaWords(other)}${label === "" ? "" : `, ${label}`}`,
+      },
+    ];
   });
   const extent = useMemo<[[number, number], [number, number]]>(
     () => [
@@ -269,10 +293,15 @@ export function Board(props: BoardProps) {
       onKeyDownCapture={onKeyDownCapture}
       onWheelCapture={onWheelCapture}
     >
-      <ReactFlow<CardNode>
+      <ReactFlow<CardNode, LinkEdge>
         nodes={nodes}
-        edges={NO_EDGES}
+        edges={edges}
         nodeTypes={NODE_TYPES}
+        edgeTypes={EDGE_TYPES}
+        // Otherwise a line lies over a card that is selected.
+        zIndexMode="manual"
+        edgesFocusable={false}
+        onEdgeClick={(_, { data }) => data && onLink(data.between)}
         nodeExtent={extent}
         translateExtent={extent}
         minZoom={0.25}

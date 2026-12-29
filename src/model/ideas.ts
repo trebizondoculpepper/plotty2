@@ -9,6 +9,7 @@ import {
   replace,
   type Became,
   type Idea,
+  type IdeaLink,
   type IdeaType,
   type Scene,
   type Story,
@@ -153,17 +154,34 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   const thing = { ...made.thing, color, drawing: stacked(ideas.map(({ drawing }) => drawing)) };
   const used = ideas.map((idea): Idea => ({ ...idea, where: "used", outcome: "Merged" }));
   const all = [...used, thing].reduce(replace, made.story.ideas);
-  return { ok: true, story: { ...made.story, ideas: all }, thing };
+  const links = [...story.links, ...linksForMerged(story, ids, thing.id)];
+  return { ok: true, story: { ...made.story, ideas: all, links }, thing };
 }
 
-/** Deletes an idea, and the highlight of its passage. The words there and what it became stay. */
+/** The links that a merged idea gets: those of the ideas in it to any others. */
+function linksForMerged(story: Story, ids: readonly string[], merged: string): IdeaLink[] {
+  const links = new Map<string, IdeaLink>();
+  for (const { between, label } of story.links) {
+    const others = between.filter((id) => !ids.includes(id));
+    if (others.length !== 1) continue;
+    const [other] = others;
+    // When several were linked to the same one, the first words count.
+    links.set(other, { between: [merged, other], label: links.get(other)?.label || label });
+  }
+  return [...links.values()];
+}
+
+/** Deletes an idea, its links, and the highlight of its passage. The words there and what it became stay. */
 export function deleteIdea(story: Story, id: string): StoryEdit<Idea> {
   const thing = story.ideas.find((idea) => idea.id === id);
   if (!thing) return { ok: false, problem: "missing" };
   const scene = story.scenes.find((each) => each.id === thing.about?.scene);
   const scenes = scene ? replace(story.scenes, withoutHighlight(scene, id)) : story.scenes;
   const ideas = story.ideas.filter((each) => each !== thing);
-  return { ok: true, story: { ...story, scenes, ideas }, thing };
+  const links = story.links.some(({ between }) => between.includes(id))
+    ? story.links.filter(({ between }) => !between.includes(id))
+    : story.links;
+  return { ok: true, story: { ...story, scenes, ideas, links }, thing };
 }
 
 /** Makes an unplaced scene from an idea, and keeps the two linked. */

@@ -17,6 +17,7 @@ import {
   promoteToTag,
   putIdeas,
 } from "../model/ideas.ts";
+import { addLinkedIdea, labelLink, linkIdeas, unlinkIdeas, type Pair } from "../model/ideaLinks.ts";
 import {
   addNote,
   moveNote,
@@ -156,6 +157,13 @@ function allOf(story: Story, id: string, field: PassageField): Passage {
   };
 }
 
+/** Two ideas, which are often linked already. */
+function pairIn({ ideas, links }: Story, one: Pick, other: Pick): Pair {
+  const named = links.map(({ between }) => ({ id: between.join(" ") }));
+  const link = links.find(({ between }) => between.join(" ") === one(named));
+  return link ? [link.between[1], link.between[0]] : [one(ideas), other(ideas)];
+}
+
 // More often than the rest, or most stories would stay nearly empty.
 const adding = [
   edit("add a chapter", "chapters", [words], (story, title) => addChapter(story, { title }).story),
@@ -173,6 +181,9 @@ const adding = [
     "ideas",
     [words, fc.constantFrom("place", "person", "event", "object", "theme")],
     addIdea,
+  ),
+  edit("link ideas", null, [pick, pick, words], (story, one, other, label) =>
+    linkIdeas(story, [one(story.ideas), other(story.ideas)], label),
   ),
   edit(
     "note on a scene",
@@ -279,6 +290,15 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("edit an idea", null, [pick, words], (story, idea, text) =>
     editIdea(story, idea(story.ideas), { text }),
+  ),
+  edit("add a linked idea", "ideas", [pick, words, words], (story, idea, text, label) =>
+    addLinkedIdea(story, idea(story.ideas), { text, type: "event", label }),
+  ),
+  edit("label a link", null, [pick, pick, words], (story, one, other, label) =>
+    labelLink(story, pairIn(story, one, other), label),
+  ),
+  edit("unlink ideas", null, [pick, pick], (story, one, other) =>
+    unlinkIdeas(story, pairIn(story, one, other)),
   ),
   edit("draw on an idea", null, [pick, anyStroke], (story, idea, stroke) =>
     addStroke(story, idea(story.ideas), stroke),
