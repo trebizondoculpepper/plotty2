@@ -31,7 +31,7 @@ It has three tabs: Scene, Chapter and Book. It chooses one itself:
 2. Otherwise, if a single chapter is chosen, that chapter.
 3. Otherwise, the whole book.
 
-It follows each click on another scene. Choosing a tab by hand holds until another scene is clicked or other chapters are chosen. With a scene clicked, the Chapter tab is that scene's chapter.
+It follows each click on another scene. Choosing a tab by hand holds until another scene is clicked or other chapters are chosen. With a scene clicked, the Chapter tab is that scene's chapter. An unplaced scene has none, and then it is the only chapter that is chosen, if there is one.
 
 A tab that doesn't apply is off and says why:
 
@@ -39,6 +39,8 @@ A tab that doesn't apply is off and says why:
 | ------- | --------------------------------------------- |
 | Scene   | "Click a scene first"                         |
 | Chapter | "Select a chapter tab or click a scene first" |
+
+Clicking a tab that is off says why, for 3 seconds. "Jotter" on a [chapter's wheel](wheel.md) opens the window at that chapter, also when a scene was clicked, and opens it again if it was collapsed.
 
 Below the tabs is the name of the scene or chapter, or the story's title or "Whole book". The rest is a [note field](writing-text.md) that says "Jot something down..." and is saved as it is typed.
 

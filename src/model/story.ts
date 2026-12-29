@@ -103,6 +103,8 @@ export interface Story {
   readonly tagTypes: readonly TagType[];
   readonly tags: readonly Tag[];
   readonly ideas: readonly Idea[];
+  /** On the whole book. */
+  readonly notes: RichText;
   readonly hub: HubWords;
 }
 
@@ -126,12 +128,18 @@ export function newStory(title = ""): Story {
     tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
+    notes: "",
     hub: FIRST_HUB,
   };
 }
 
 export function renameStory(story: Story, title: string): Story {
   return { ...story, title };
+}
+
+/** Replaces the notes on the whole book. */
+export function editStoryNotes(story: Story, notes: RichText): Story {
+  return { ...story, notes };
 }
 
 /** Adds a chapter without scenes at the end. */

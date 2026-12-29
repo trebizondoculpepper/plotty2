@@ -122,6 +122,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         about: null,
       },
     ],
+    notes: "",
     hub: FIRST_HUB,
   } satisfies Story);
 });
@@ -141,6 +142,13 @@ test("saving, loading and saving again gives the same story and the same file", 
       expect(result.ok && writeStory(result.story)).toBe(file);
     }),
   );
+});
+
+test("notes on the whole book are read, and cleaned", () => {
+  const notes = (text: string) =>
+    read("  ideas: [idea_p1],\n", `  ideas: [idea_p1],\n  notes: ${text},\n`).story.notes;
+  expect(notes('"<p>Slower.</p>"')).toBe("<p>Slower.</p>");
+  expect(notes("\"<p><i onclick='x()'>Slower.</i></p>\"")).toBe("<p><i>Slower.</i></p>");
 });
 
 test("the hub is read, and what is wrong in it is what a new story has", () => {

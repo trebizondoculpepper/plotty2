@@ -96,6 +96,7 @@ class Reader {
       "tags",
       "scenes",
       "ideas",
+      "notes",
       "hub",
     ]);
     const { line } = this.story;
@@ -113,6 +114,7 @@ class Reader {
       tags: this.tags(this.listed("tag", fields.get("tags"))),
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
       ideas: this.ideas(this.listed("idea", fields.get("ideas"))),
+      notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
     };
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);

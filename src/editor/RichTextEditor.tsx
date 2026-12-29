@@ -76,6 +76,8 @@ export function RichTextEditor({
         return false;
       },
       handleTextInput: size === "page" && smart ? typeSmartly : undefined,
+      // The editor would keep this key to itself, for nothing, and then no window closes with it.
+      handleDOMEvents: { keydown: (_view, { key }) => key === "Escape" },
       attributes: {
         role: "textbox",
         "aria-multiline": "true",

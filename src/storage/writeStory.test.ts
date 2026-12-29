@@ -112,6 +112,7 @@ const CINDER: Story = {
       about: { scene: "m2", passage: 'the "last" stroke' },
     },
   ],
+  notes: "",
   hub: FIRST_HUB,
 };
 
@@ -249,6 +250,11 @@ test("a blank story has only what it can't do without", () => {
   expect(file).toMatch(/^import type \{ Chapter, Story, TagType \} from "plotty";\n/);
   expect(file).toContain('  title: "",\n  chapters: [chapter_a1],\n  tagTypes: [\n');
   expect(file).toMatch(/ {4}type_unknown,\n {2}\],\n\};\n$/);
+});
+
+test("notes on the whole book are written after the lists", () => {
+  const file = writeStory({ ...CINDER, notes: "<p>Slower.</p>" });
+  expect(file).toContain('  notes: "<p>Slower.</p>",\n};');
 });
 
 test("a hub with words of its own is written, a line for each circle", () => {

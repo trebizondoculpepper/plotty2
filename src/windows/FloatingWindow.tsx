@@ -24,6 +24,8 @@ interface FloatingWindowProps {
   readonly focusCount: number;
   readonly onClose: () => void;
   readonly children: ReactNode;
+  /** For a window that can be reduced to its title. */
+  readonly collapsing?: { readonly isCollapsed: boolean; readonly turn: () => void };
 }
 
 /** How far an arrow key moves or stretches a window, in pixels. */
@@ -46,8 +48,10 @@ export function FloatingWindow({
   focusCount,
   onClose,
   children,
+  collapsing,
 }: FloatingWindowProps) {
   const area = useRef<HTMLElement>(null);
+  const isCollapsed = collapsing?.isCollapsed ?? false;
   const { place, move, resize } = useWindowPlace(name, start, limits);
 
   useEffect(() => {
@@ -101,7 +105,7 @@ export function FloatingWindow({
       data-window={name}
       tabIndex={-1}
       className={styles.window}
-      style={{ left: x, top: y, width, height }}
+      style={{ left: x, top: y, width, height: isCollapsed ? undefined : height }}
     >
       <header className={styles.bar}>
         <h2>
@@ -114,18 +118,33 @@ export function FloatingWindow({
             {title}
           </button>
         </h2>
+        {collapsing && (
+          <button
+            type="button"
+            aria-label={isCollapsed ? `Open ${label} again` : `Collapse ${label}`}
+            aria-expanded={!isCollapsed}
+            onClick={collapsing.turn}
+          >
+            {isCollapsed ? "+" : "–"}
+          </button>
+        )}
         <button type="button" aria-label={`Close ${label}`} onClick={onClose}>
           ×
         </button>
       </header>
-      <div className={styles.content}>{children}</div>
-      <button
-        type="button"
-        className={styles.corner}
-        aria-label={`Size of ${label}`}
-        title="Drag this, or press the arrow keys, to change the size"
-        {...handle((right, down) => resize(width + right, height + down))}
-      />
+      {/* It stays, so that opening it again shows what was there. */}
+      <div className={styles.content} hidden={isCollapsed}>
+        {children}
+      </div>
+      {!isCollapsed && (
+        <button
+          type="button"
+          className={styles.corner}
+          aria-label={`Size of ${label}`}
+          title="Drag this, or press the arrow keys, to change the size"
+          {...handle((right, down) => resize(width + right, height + down))}
+        />
+      )}
     </section>
   );
 }
