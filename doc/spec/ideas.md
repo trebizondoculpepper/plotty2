@@ -78,7 +78,7 @@ When both ideas are promoted, the link carries over with its label and explanati
 Below the board:
 
 - **"Parked"**, "drag cards here to set them aside; tap one to bring it back". Clicking an idea there puts it back on the board where it was.
-- **"Used"**, "tap to bring an idea back to the board". It holds ideas that were promoted, added to a scene or merged. Below its words, each says what became of it. It shows only when there are any. Bringing one back changes neither what it became nor the link to it.
+- **"Used"**, "tap to bring an idea back to the board". It holds ideas that were promoted, added to a scene or merged. Below its words, each says what became of it, and has [a button for each thing that it became](#the-link-back). It shows only when there are any. Bringing one back changes neither what it became nor the link to it.
 
 ## Promoting an idea
 
@@ -98,6 +98,8 @@ Ideas may be promoted into other things later, so the menu, the links and the st
 - **To a tag:** the tag's [type](story-model.md#types-of-tags) follows from that of the idea: a Person becomes a Character, an Object an Object and a Theme a Theme. This goes by the built-in type itself, so it still holds when the author has renamed the type, and a type of the author's own never matches, whatever its name. A Place, an Event, and an idea whose type was removed from the story become Unknown. The tag's name is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the description. The tag isn't linked to any scene yet. The idea goes to Used with the note "New tag: name", and a line says "New tag made: name". If a tag with that name exists, no new one is made: the idea is linked to that tag, whose description stays as it is, and the note and the line say "Linked to the tag: name".
 - **Added to a scene:** the words become a new paragraph at the end of the précis, whose formatting stays. The idea goes to Used with the note "Added to title", and a line says so.
 
+"Add to scene…" opens a small window with a list of the scenes, and isn't in the menu while the story has none. After each of these the focus goes to the box for the next idea.
+
 A sketch isn't copied. It stays with the idea, and can be reached through the link. Each of these is one step of Undo.
 
 ### The link back
@@ -105,14 +107,14 @@ A sketch isn't copied. It stays with the idea, and can be reached through the li
 This is the link between an idea and what it became. It isn't one of the labelled links between ideas.
 
 - An idea is linked to every scene and tag that it was promoted into or added to. It can have several, because it can be brought back from Used and promoted again.
-- A used idea names what it became, and clicking that name opens the scene in Edit scene, or the tag in Tags.
-- Edit scene and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected.
+- A used idea names what it became, as "Scene: The ball" or "Tag: Glass slippers", with the name that this has now. Clicking the name opens the scene in Edit scene, or the tag in Tags, over the view. An idea that was brought back shows the same beside the board while it is selected.
+- Edit scene and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected, or with the focus on it when it is among the parked or used ones.
 - The words were copied, so changing one side doesn't change the other.
 - Deleting a scene, a tag or an idea ends its links, and leaves the other side as it is.
 
 ### Dragging onto a scene
 
-The column "Turn into scenes" has "+ New unplaced scene, drop an idea here", and below it the story's scenes: "Unplaced scenes" and then "Placed scenes". Dropping an idea there does the same as "Promote to scene" or "Add to scene…". The place under a dragged card is marked.
+The column "Turn into scenes" has "+ New unplaced scene, drop an idea here", and below it the story's scenes: "Unplaced scenes" and then "Placed scenes". Dropping an idea there does the same as "Promote to scene" or "Add to scene…". The place under a dragged card is marked. Near the top or bottom of the list, a held card scrolls it. Several selected cards that are dropped together each become a scene, or are added one after another in the order they were selected, in one step of Undo. In a window up to 1,100 pixels wide the column is below the board.
 
 ## Sketch panel
 

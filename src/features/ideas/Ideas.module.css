@@ -87,8 +87,14 @@
 
 .middle {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 280px 220px;
   gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .middle {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
 }
 
 .board {
@@ -298,7 +304,7 @@
   margin-top: 8px;
 }
 
-.aside button {
+.aside li > button {
   display: grid;
   max-width: 260px;
   padding: 6px 10px;
@@ -308,11 +314,118 @@
   text-align: start;
 }
 
-.aside button span,
-.aside button small {
+.aside li > button span,
+.aside li > button small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.became {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.became li {
+  max-width: 100%;
+}
+
+.became button {
+  max-width: min(260px, 100%);
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.column {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: max(320px, 60vh);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.column h2,
+.column h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.column h3 {
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.column > p {
+  margin: 0;
+  padding: 12px 8px;
+  border: 1px dashed var(--text-quiet);
+  border-radius: 6px;
+}
+
+.column > div {
+  overflow: hidden auto;
+}
+
+.column ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.column li {
+  padding: 8px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.column [data-target="true"] {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.adding {
+  display: grid;
+  gap: 12px;
+}
+
+.adding p {
+  max-height: 120px;
+  overflow: auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.adding label {
+  display: grid;
+  gap: 4px;
+}
+
+.adding select {
+  min-height: 36px;
+  max-width: 100%;
+}
+
+/* Without room beside the board, it goes below. */
+@media (max-width: 1100px) {
+  .column {
+    grid-column: 1 / -1;
+    height: auto;
+  }
+
+  .column > div {
+    max-height: 240px;
+  }
 }
 
 @media (max-width: 800px) {

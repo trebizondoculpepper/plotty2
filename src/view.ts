@@ -24,6 +24,8 @@ export interface ViewProps {
   readonly onOpen: (id: string, note?: string) => void;
   /** An idea to show, which was asked for elsewhere. Each time it is a new object. */
   readonly wantedIdea: { readonly id: string } | null;
+  /** Shows an idea in Ideas. */
+  readonly onIdea: (id: string) => void;
   /** The chapters to show, by their ids. With none, a view shows all of them. */
   readonly chosenChapters: readonly string[];
   /** Shows a chapter too, when the author has chosen which ones show. */

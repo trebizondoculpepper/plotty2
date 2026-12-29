@@ -4,6 +4,7 @@ import {
   addIdea,
   addIdeaToScene,
   deleteIdea,
+  eachIdea,
   editIdea,
   mergeIdeas,
   moveIdeas,
@@ -167,6 +168,16 @@ test("the words of an idea go to the end of a précis, whose formatting stays", 
     outcome: "Added to Untitled",
     became: [{ kind: "scene", id: scene.thing.id }],
   });
+});
+
+test("several ideas become scenes in one change, or none does", () => {
+  const first = withIdea("Fog");
+  const { story, id } = withIdea("Rain", "event", first.story);
+  const { story: now, thing } = done(eachIdea(story, [id, first.id], promoteToScene));
+  expect(thing.map(({ title }) => title)).toEqual(["Rain", "Fog"]);
+  expect(now.scenes).toEqual(thing);
+  expect(now.ideas.map(({ where }) => where)).toEqual(["used", "used"]);
+  expect(eachIdea(story, [id, "gone"], promoteToScene)).toEqual(MISSING);
 });
 
 test("an idea can come back and become more, and is linked to each thing once", () => {

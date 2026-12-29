@@ -4,11 +4,11 @@ import { addNote, moveNote, notesOn, type Passage, type PassageField } from "../
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
 import { deleteScenes, editScene, type Scene, type SceneWords } from "../model/story.ts";
-import { ideaWords } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import { ChapterSelect } from "../ui/ChapterSelect.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
+import { IdeaList } from "../ui/IdeaList.tsx";
 import { SceneTags } from "../ui/SceneTags.tsx";
 import { useHint } from "../ui/useHint.ts";
 import type { NoteChoice, ViewProps } from "../view.ts";
@@ -235,11 +235,7 @@ function SceneFields(props: SceneFieldsProps) {
       {ideas.length > 0 && (
         <section aria-label="From idea" className={styles.part}>
           <h3>From idea:</h3>
-          <ul>
-            {ideas.map((idea) => (
-              <li key={idea.id}>{ideaWords(idea)}</li>
-            ))}
-          </ul>
+          <IdeaList ideas={ideas} onIdea={onOpenInIdeas} />
         </section>
       )}
     </div>
