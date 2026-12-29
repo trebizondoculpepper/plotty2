@@ -1,4 +1,4 @@
-import type { Scene, Story, StoryEdit } from "./story.ts";
+import { addScene, type Scene, type Story, type StoryEdit } from "./story.ts";
 
 /** Where scenes can go. The end of null is the end of the unplaced scenes. */
 export type SceneSpot =
@@ -92,4 +92,14 @@ function insert(
 
 function placedScenes({ chapters, scenes }: Pick<Story, "chapters" | "scenes">): Scene[] {
   return chapters.flatMap(({ id }) => scenes.filter(({ chapter }) => chapter === id));
+}
+
+/** Adds a "New Card" right after a scene, in the same chapter or unplaced as well. */
+export function addSceneAfter(story: Story, id: string): StoryEdit<Scene> {
+  const before = story.scenes.find((scene) => scene.id === id);
+  if (!before) return { ok: false, problem: "missing" };
+  const added = addScene(story, before.chapter);
+  if (!added.ok) return added;
+  const moved = moveScenes(added.story, [added.thing.id], { after: id });
+  return moved.ok ? { ...added, story: moved.story } : moved;
 }

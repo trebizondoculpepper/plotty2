@@ -1,83 +1,29 @@
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
-import {
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import { moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { moveScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
-import { attempt } from "../state/attempt.ts";
 import { BY_GRIP, PLUGINS, pointerIn } from "./dragging.ts";
-import { keysAreTaken } from "./keys.ts";
-import { moveWords, movingWith, spotUnder } from "./sceneMoves.ts";
+import { useSceneActions } from "./SceneActions.tsx";
+import { movingWith, spotUnder } from "./sceneMoves.ts";
 import styles from "./SceneMoves.module.css";
 import { DragContext, NO_DRAG } from "./useMovableScene.ts";
 
 interface SceneMovesProps {
   readonly story: Story;
-  readonly change: (edit: (story: Story) => Story) => void;
   readonly selected: readonly string[];
   readonly children: ReactNode;
 }
 
 /**
- * Moving scenes, the same in every view that shows them in lists. A view puts this around its
- * scenes, and uses `useMovableScene` for each and `useDropEnd` for the rest of each list. The keys
- * act on the selected scenes. Each move is one change of the story, made when it ends.
+ * Dragging scenes, the same in every view that shows them in lists. A view puts this inside
+ * `SceneActions` and around its scenes, and uses `useMovableScene` for each and `useDropEnd` for
+ * the rest of each list. Each move is one change of the story, made at the drop.
  */
-export function SceneMoves({ story, change, selected, children }: SceneMovesProps) {
+export function SceneMoves({ story, selected, children }: SceneMovesProps) {
   const [drag, setDrag] = useState(NO_DRAG);
   const isDragging = drag !== NO_DRAG;
-  const [said, setSaid] = useState("");
-  // A scene that lands in another list is a new element there, and loses the focus.
-  const focused = useRef<string | null>(null);
-  useLayoutEffect(() => {
-    const id = focused.current;
-    focused.current = null;
-    if (id === null || document.activeElement !== document.body) return;
-    document.querySelector<HTMLElement>(`[data-scene="${CSS.escape(id)}"]`)?.focus();
-  }, [story]);
-
-  function move(ids: readonly string[], run: (story: Story) => ReturnType<typeof moveScenes>) {
-    const scene = document.activeElement?.closest<HTMLElement>("[data-scene]");
-    focused.current = scene?.dataset.scene ?? null;
-    const edit = attempt(story, change, run);
-    setSaid(edit.ok ? moveWords(story, edit.story, ids) : "Nothing moved.");
-  }
-
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    const { key, altKey, shiftKey, metaKey, ctrlKey } = event;
-    if (selected.length === 0 || event.defaultPrevented || keysAreTaken(event.target)) return;
-    if (altKey || shiftKey || isDragging) return;
-    if (metaKey || ctrlKey) {
-      if (key !== "ArrowLeft" && key !== "ArrowRight") return;
-      const direction = key === "ArrowLeft" ? "earlier" : "later";
-      move(selected, (now) => ({
-        ok: true,
-        story: stepScenes(now, selected, direction),
-        thing: [],
-      }));
-    } else if (key.toLowerCase() === "u") {
-      const placed = story.scenes.filter(
-        ({ id, chapter }) => chapter !== null && selected.includes(id),
-      );
-      const ids = placed.map(({ id }) => id);
-      move(ids, (now) => moveScenes(now, ids, { endOf: null }));
-    } else {
-      return;
-    }
-    // Otherwise the browser goes back a page.
-    event.preventDefault();
-  });
-  useEffect(() => {
-    const listen = (event: KeyboardEvent) => onKeyDown(event);
-    window.addEventListener("keydown", listen);
-    return () => window.removeEventListener("keydown", listen);
-  }, []);
+  const { move, pause } = useSceneActions();
 
   const pointer = useRef({ x: 0, y: 0 });
   function look() {
@@ -101,7 +47,7 @@ export function SceneMoves({ story, change, selected, children }: SceneMovesProp
       onDragStart={({ operation }) => {
         const id = String(operation.source?.id);
         setDrag({ moving: movingWith(id, selected), spot: null });
-        setSaid("");
+        pause(true);
       }}
       onDragMove={(event) => {
         pointer.current = pointerIn(event);
@@ -112,6 +58,7 @@ export function SceneMoves({ story, change, selected, children }: SceneMovesProp
         const { x, y } = pointerIn(event);
         const spot = event.canceled ? null : spotUnder(x, y);
         setDrag(NO_DRAG);
+        pause(false);
         if (spot) move(moving, (now) => moveScenes(now, moving, spot));
       }}
     >
@@ -123,7 +70,6 @@ export function SceneMoves({ story, change, selected, children }: SceneMovesProp
           </div>
         )}
       </DragOverlay>
-      <output className={styles.said}>{said}</output>
     </DragDropProvider>
   );
 }

@@ -100,7 +100,7 @@ A drag begins after 6 pixels. Less than that is a click.
 ## Adding a scene
 
 - **Insert:** hovering an empty stretch of the ring shows "+". Clicking adds a placed "New Card" there, by the same rules as dropping one.
-- **Split:** "Split" in the menu of a placed scene halves its wedge and puts a placed "New Card" in the second half, in the same chapter.
+- **Split:** "Split" in the menu of a placed scene puts a placed "New Card" right after it, in the same chapter. All wedges stay equally wide.
 
 Hovering an empty place on the track shows "+" there. Clicking adds an unplaced "New Card" at that angle. It belongs to the first of the chosen chapters. When every chapter shows, it belongs to the chapter of the last scene in the story's list.
 
@@ -185,7 +185,7 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 - Turning the wheel by any angle leaves no label upside down.
 - Pressing `Delete` while typing anywhere removes no scene.
 - In a new story from the template Story Circle, deleting Search leaves an empty stretch in the fourth section, and no other wedge moves. Undo brings it back to the same place.
-- Splitting You gives two wedges of 22.5° in the first section, and no other wedge moves.
+- After You is split, its new card stands right after it, and all wedges are equally wide.
 - After Change is deleted, dragging Return to the empty eighth section moves only that wedge.
 - After saving and loading, every wedge is where it was.
 - In Threads mode, dragging a tag's dot onto a scene links them, and doing it again changes nothing.

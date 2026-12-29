@@ -3,17 +3,16 @@
 import { useId } from "react";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import { addChapter, addScene, type Scene } from "../../model/story.ts";
+import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useDropEnd, useMovableScene } from "../../ui/useMovableScene.ts";
-import { useSelection } from "../../ui/useSelection.ts";
+import { useSelection, type Selecting } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TrialMoves.module.css";
 
-type Selecting = ReturnType<typeof useSelection>;
-
 /** Moves scenes between the lists of two chapters and the unplaced ones. */
-export function TrialMoves({ story, change, current, onCurrent, onOpen }: ViewProps) {
+export function TrialMoves({ story, change, undo, current, onCurrent, onOpen }: ViewProps) {
   const scenes = storyOrder(story);
   const selecting = useSelection({
     order: scenes.map(({ id }) => id),
@@ -35,12 +34,12 @@ export function TrialMoves({ story, change, current, onCurrent, onOpen }: ViewPr
     { id: null, name: "Unplaced" },
   ];
   return (
-    <div {...selecting.areaProps}>
+    <SceneActions story={story} change={change} undo={undo} selecting={selecting}>
       <button type="button" onClick={fill}>
         Fill the story
       </button>
       <input type="text" aria-label="Something to type" />
-      <SceneMoves story={story} change={change} selected={selecting.selected}>
+      <SceneMoves story={story} selected={selecting.selected}>
         <div className={styles.lists}>
           {lists.map(({ id, name }) => (
             <List
@@ -53,7 +52,7 @@ export function TrialMoves({ story, change, current, onCurrent, onOpen }: ViewPr
           ))}
         </div>
       </SceneMoves>
-    </div>
+    </SceneActions>
   );
 }
 

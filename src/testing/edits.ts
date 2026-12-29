@@ -12,11 +12,11 @@ import {
   promoteToTag,
   putIdeas,
 } from "../model/ideas.ts";
-import { moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
+import { addSceneAfter, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
   addChapter,
   addScene,
-  deleteScene,
+  deleteScenes,
   editChapter,
   editScene,
   renameStory,
@@ -132,7 +132,10 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     editScene(story, scene(story.scenes), { title, precis }),
   ),
   edit("delete a scene", "scenes", [pick], (story, scene) =>
-    deleteScene(story, scene(story.scenes)),
+    deleteScenes(story, [scene(story.scenes)]),
+  ),
+  edit("add a scene after another", "scenes", [pick], (story, scene) =>
+    addSceneAfter(story, scene(story.scenes)),
   ),
   edit(
     "move scenes",

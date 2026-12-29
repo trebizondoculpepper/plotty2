@@ -2,15 +2,16 @@ import { useState } from "react";
 import { moveScenes, storyOrder } from "../../model/sceneOrder.ts";
 import { addScene } from "../../model/story.ts";
 import { linkTag } from "../../model/tagLinks.ts";
+import { SceneActions } from "../../ui/SceneActions.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 
 /** Changes the story from inside a view, and selects scenes. */
-export function TrialScenes({ story, change, current, onCurrent, onOpen }: ViewProps) {
+export function TrialScenes({ story, change, undo, current, onCurrent, onOpen }: ViewProps) {
   const [opened, setOpened] = useState("nothing");
   const scenes = storyOrder(story);
   const titleOf = (id: string) => scenes.find((scene) => scene.id === id)?.title ?? "";
-  const { selected, areaProps, sceneProps } = useSelection({
+  const selecting = useSelection({
     order: scenes.map(({ id }) => id),
     current,
     onCurrent,
@@ -19,6 +20,7 @@ export function TrialScenes({ story, change, current, onCurrent, onOpen }: ViewP
       onOpen(id);
     },
   });
+  const { selected, sceneProps } = selecting;
   const add = () =>
     change((now) => {
       const edit = addScene(now, null, { title: `Scene ${now.scenes.length + 1}` });
@@ -37,7 +39,7 @@ export function TrialScenes({ story, change, current, onCurrent, onOpen }: ViewP
       return edit.ok ? edit.story : now;
     });
   return (
-    <div {...areaProps}>
+    <SceneActions story={story} change={change} undo={undo} selecting={selecting}>
       <p>Scenes: {scenes.length}</p>
       <p>Opened: {opened}</p>
       <button type="button" onClick={tag}>
@@ -65,6 +67,6 @@ export function TrialScenes({ story, change, current, onCurrent, onOpen }: ViewP
           </tbody>
         </table>
       )}
-    </div>
+    </SceneActions>
   );
 }

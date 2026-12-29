@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useConfirm } from "./useConfirm.ts";
 
 interface ConfirmButtonProps {
   readonly label: string;
@@ -9,26 +9,11 @@ interface ConfirmButtonProps {
   readonly name?: string;
 }
 
-/** How long the button waits for the second click, in milliseconds. */
-const WAIT = 3000;
-
 /** A button for what deletes something. It needs a second click. */
 export function ConfirmButton({ label, question, onConfirm, name }: ConfirmButtonProps) {
-  const [asking, setAsking] = useState(false);
-  useEffect(() => {
-    if (!asking) return undefined;
-    const timer = setTimeout(() => setAsking(false), WAIT);
-    return () => clearTimeout(timer);
-  }, [asking]);
+  const { asking, press } = useConfirm(onConfirm);
   return (
-    <button
-      type="button"
-      aria-label={asking ? undefined : name}
-      onClick={() => {
-        setAsking(!asking);
-        if (asking) onConfirm();
-      }}
-    >
+    <button type="button" aria-label={asking ? undefined : name} onClick={press}>
       {asking ? question : label}
     </button>
   );

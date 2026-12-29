@@ -33,9 +33,13 @@ export function useSelection({ order, current, onCurrent, onOpen }: SelectionOpt
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  function open(id: string) {
+  function select(id: string) {
     setSelection(choose(selection, id, order));
     onCurrent(id);
+  }
+
+  function open(id: string) {
+    select(id);
     onOpen(id);
   }
 
@@ -66,6 +70,9 @@ export function useSelection({ order, current, onCurrent, onOpen }: SelectionOpt
 
   return {
     selected: chosen,
+    /** Makes a scene the only one that is selected. */
+    select,
+    open,
     areaProps: {
       onKeyDown,
       onClick({ target }: MouseEvent) {
@@ -93,6 +100,8 @@ export function useSelection({ order, current, onCurrent, onOpen }: SelectionOpt
     }),
   };
 }
+
+export type Selecting = ReturnType<typeof useSelection>;
 
 /** A scene can be a row of a table as well as a part of a drawing. */
 function isOnPage(target: EventTarget | null): target is HTMLElement | SVGElement {

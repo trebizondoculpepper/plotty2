@@ -1,5 +1,5 @@
 import { countWords } from "./richText.ts";
-import { deleteScene, type Chapter, type Scene, type Story, type StoryEdit } from "./story.ts";
+import { deleteScenes, type Chapter, type Scene, type Story, type StoryEdit } from "./story.ts";
 
 /** Where a chapter lands among the others. */
 export type ChapterSpot = { readonly before: string } | { readonly after: string };
@@ -36,12 +36,13 @@ export function deleteChapter(story: Story, id: string): StoryEdit<Chapter, "mis
   const thing = story.chapters.find((chapter) => chapter.id === id);
   if (!thing) return { ok: false, problem: "missing" };
   if (story.chapters.length === 1) return { ok: false, problem: "last" };
-  const emptied = scenesOf(story, id).reduce((now, scene) => {
-    const edit = deleteScene(now, scene.id);
-    return edit.ok ? edit.story : now;
-  }, story);
+  const emptied = deleteScenes(
+    story,
+    scenesOf(story, id).map((scene) => scene.id),
+  );
+  if (!emptied.ok) return emptied;
   const chapters = story.chapters.filter((chapter) => chapter !== thing);
-  return { ok: true, story: { ...emptied, chapters }, thing };
+  return { ok: true, story: { ...emptied.story, chapters }, thing };
 }
 
 export function chapterContents(story: Story, chapter: Chapter): ChapterContents {

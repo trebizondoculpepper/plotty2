@@ -175,16 +175,14 @@ export function editScene(story: Story, id: string, words: Partial<SceneWords>):
   return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
 }
 
-/** Deletes a scene with everything in it. Its tags, and the ideas that it came from, stay. */
-export function deleteScene(story: Story, id: string): StoryEdit<Scene> {
-  const thing = story.scenes.find((scene) => scene.id === id);
-  if (!thing) return MISSING;
-  const scenes = story.scenes.filter((scene) => scene !== thing);
-  return {
-    ok: true,
-    story: { ...story, scenes, ideas: unlinked(story.ideas, "scene", id) },
-    thing,
-  };
+/** Deletes scenes with everything in them. Their tags, and the ideas that they came from, stay. */
+export function deleteScenes(story: Story, ids: readonly string[]): StoryEdit<readonly Scene[]> {
+  const chosen = new Set(ids);
+  const thing = story.scenes.filter(({ id }) => chosen.has(id));
+  if (thing.length < chosen.size) return MISSING;
+  const scenes = story.scenes.filter(({ id }) => !chosen.has(id));
+  const ideas = ids.reduce((left, id) => unlinked(left, "scene", id), story.ideas);
+  return { ok: true, story: { ...story, scenes, ideas }, thing };
 }
 
 /** The ideas without their links to something that goes. */

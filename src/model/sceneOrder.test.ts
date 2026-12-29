@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { moveScenes, stepScenes, storyOrder, type SceneSpot } from "./sceneOrder.ts";
-import { newStory, type Scene, type Story } from "./story.ts";
+import { addSceneAfter, moveScenes, stepScenes, storyOrder, type SceneSpot } from "./sceneOrder.ts";
+import { deleteScenes, newStory, type Scene, type Story } from "./story.ts";
 
 const MISSING = { ok: false, problem: "missing" };
 
@@ -162,4 +162,32 @@ test.each<[string, SceneSpot]>([
 ])("moving %s to where it is already changes nothing", (id, spot) => {
   const edit = moveScenes(story, [id], spot);
   expect(edit.ok && edit.story).toBe(story);
+});
+
+test.each([
+  ["a", "one"],
+  ["c", "one"],
+  ["x", null],
+])("a new scene comes right after %s, and is in the same chapter or none", (id, chapter) => {
+  const edit = addSceneAfter(story, id);
+  if (!edit.ok) throw new Error(edit.problem);
+  const before = storyOrder(story).map((each) => each.id);
+  const after = storyOrder(edit.story).map((each) => each.id);
+  expect(after).toEqual(before.toSpliced(before.indexOf(id) + 1, 0, edit.thing.id));
+  expect(edit.story.scenes.find((each) => each.id === edit.thing.id)).toMatchObject({
+    title: "New Card",
+    chapter,
+  });
+});
+
+test("several scenes are deleted at once, and the others stay as they are", () => {
+  const edit = deleteScenes(story, ["x", "a"]);
+  if (!edit.ok) throw new Error(edit.problem);
+  expect(edit.thing.map(({ id }) => id)).toEqual(["a", "x"]);
+  expect(edit.story.scenes).toEqual(story.scenes.filter(({ id }) => id !== "a" && id !== "x"));
+});
+
+test("a scene that the story doesn't have has nothing after it, and can't be deleted", () => {
+  expect(addSceneAfter(story, "gone")).toEqual(MISSING);
+  expect(deleteScenes(story, ["a", "gone"])).toEqual(MISSING);
 });
