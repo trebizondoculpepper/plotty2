@@ -49,3 +49,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | GeoCities      | The star on the open tab isn’t spoken. Pages for writing are light in a dark skin, so words that the author coloured keep their colour there and are made lighter elsewhere |
 | Regency        | The seal in the hub lies behind no words. The version at the bottom of the window has a plain background now, so that it can be read on the wood                            |
 | Penny Dreadful | The rose window in the hub is pale and lies behind no words. The hatching keeps to the outer 10 pixels                                                                      |
+| Gutenberg      | The red sign on the open tab isn’t spoken. Black letters are only in the name of the app and the names of chapters in Text, where the device has such a font                |
