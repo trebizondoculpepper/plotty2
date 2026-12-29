@@ -39,7 +39,10 @@ interface LandingProps {
   readonly chapters: readonly DrawnChapter[];
 }
 
-/** From the border of two chapters, so that it can be seen which of them a scene would join. */
+/**
+ * How far from the border of two chapters, so that it can be seen which of them a scene would join.
+ * Less in a scene that is narrower than this.
+ */
 const INSIDE = 0.8;
 
 /** Shows where scenes that are being dragged would land, and in which chapter. */
@@ -68,8 +71,9 @@ export function Landing({ ring, track, chapters }: LandingProps) {
   const angle = isBefore ? arc.start : arc.start + arc.width;
   const inside = arc.start + arc.width / 2;
   const chapter = onRing && chapters.find((one) => isIn(one.arc, inside));
-  const isAtBorder = chapter && !isIn(chapter.arc, angle + (isBefore ? -INSIDE : INSIDE));
-  const at = isAtBorder ? angle + (isBefore ? INSIDE : -INSIDE) : angle;
+  const step = Math.min(INSIDE, arc.width / 2) * (isBefore ? 1 : -1);
+  const isAtBorder = chapter && !isIn(chapter.arc, angle - step);
+  const at = isAtBorder ? angle + step : angle;
   return (
     <>
       {chapter && <LandingChapter {...chapter} />}
