@@ -18,12 +18,12 @@ The wheel stands for the arc of the story, and one circle represents the entire 
 
 The drawing scales with its box. It is described here on a square of 1100 by 1100 units, with its centre in the middle.
 
-| Part           | Distance from the centre | What it shows                                 |
-| -------------- | ------------------------ | --------------------------------------------- |
-| Journey stages | 105                      | Eight labels in lozenges, at every 45°        |
-| Contrasts      | 168                      | Four words on the axes, four on the diagonals |
-| Ring           | 190 to 460               | Placed scenes                                 |
-| Outer track    | 474 to 528               | Unplaced scenes                               |
+| Part           | Distance from the centre | What it shows                                                                   |
+| -------------- | ------------------------ | ------------------------------------------------------------------------------- |
+| Journey stages | 105                      | Eight labels in lozenges, one in the middle of each [section](#where-scenes-go) |
+| Contrasts      | 168                      | Four words on the axes, four on the diagonals                                   |
+| Ring           | 190 to 460               | Placed scenes                                                                   |
+| Outer track    | 474 to 528               | Unplaced scenes                                                                 |
 
 Angles are measured clockwise. 0° is at the right and -90° is at the top.
 
@@ -31,7 +31,7 @@ With no scenes, the wheel still draws, with its hub and an empty ring and track.
 
 ## Where scenes go
 
-**All placed scenes are equally wide, and follow each other in story order,** as in [Story model](story-model.md#places-on-the-wheel). Where the rest of this page has scenes that keep a place or a width of their own, or empty stretches between them, it is out of date.
+**All placed scenes are equally wide, and follow each other in story order,** as in [Story model](story-model.md#places-on-the-wheel). So nothing about their places is saved, and there are no empty stretches between them. Where [Dragging scenes](#dragging-scenes), [Adding a scene](#adding-a-scene) and the [checks](#checks) still have scenes that keep a place or a width of their own, they are out of date.
 
 The ring has eight **sections** of 45°, starting at the top, one for each stage in the hub. Two sections make a **quarter**. A scene is in the section where the middle of its wedge is. Scenes needn't line up with the sections. After a beat is deleted or moved they often won't.
 
@@ -41,11 +41,12 @@ A margin of 1.5° at the top is left free when drawing, so that the start of the
 
 A wedge has the scene's own colour, or else the automatic colour from its order in its chapter, as in [Story model](story-model.md#quarters). The colours say nothing about the quarters of the wheel.
 
-An unplaced scene sits on the track at its own saved angle. One without a saved angle takes the next free slot from the top: slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less. The scene in slot _i_, counting from 0, has its middle at -90° plus the width times (_i_ + 0.5).
+Unplaced scenes stand on the track one after the other from the top, in story order. Each has a slot: slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less. The scene in slot _i_, counting from 0, has its middle at -90° plus the width times (_i_ + 0.5).
 
 ## Labels
 
-- A wedge shows the scene's title. It runs along the radius, and is wrapped and made smaller to fit, from 12 units down to 8. If it doesn't fit even then, it is cut with "…".
+- The contrasts of the hub follow the circle, and its stages are level.
+- A wedge shows the scene's title. It runs along the radius, and is wrapped and made smaller to fit, from 12 units down to 8. If it doesn't fit even then, it is cut with "…". A wedge too narrow for that has no label. Pointing at a scene always gives its whole title.
 - A scene on the track shows its title in at most two lines along the curve, with small dots at one end as a grip.
 - Labels are always readable from below. None is upside down, however the wheel is turned.
 - Up to three stamps show on a scene, and then "+N" for the rest.
@@ -76,7 +77,7 @@ Hovering a scene shows a dark pop-up near the pointer with:
 ## Selecting and opening
 
 - Click, `Cmd`+click and `Shift`+click select as in every view. For a range, the order is the ring and then the track.
-- `Right` and `Left` select the next or previous placed scene, and stop at the ends. With none selected, `Right` starts at the first and `Left` at the last.
+- `Right` and `Left` select the next or previous scene, first round the ring and then along the track, and stop at the ends. With none selected, `Right` starts at the first and `Left` at the last.
 - `Escape` closes the pinned pop-ups and clears the selection. So does a click on empty space.
 - Double-click, or `Return` with one scene selected, opens Edit scene.
 - Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Open, Split, Unplace and Delete. Split is there for one placed scene.

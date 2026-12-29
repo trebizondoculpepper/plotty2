@@ -1,0 +1,116 @@
+.wheel {
+  width: 100%;
+  min-width: 300px;
+  max-width: 1100px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.wheel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.wheel text {
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.wheel .around,
+.wheel .axis,
+.wheel .diagonal {
+  dominant-baseline: auto;
+}
+
+.ring {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.track {
+  fill: none;
+  stroke: var(--unplaced-line);
+  stroke-dasharray: 4 6;
+}
+
+.scene {
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+}
+
+.scene > path {
+  fill: var(--unplaced);
+  stroke: var(--unplaced-line);
+  stroke-width: 1.5;
+}
+
+.scene[data-quarter="1"] > path {
+  fill: var(--quarter-1);
+  stroke: var(--quarter-1-line);
+}
+
+.scene[data-quarter="2"] > path {
+  fill: var(--quarter-2);
+  stroke: var(--quarter-2-line);
+}
+
+.scene[data-quarter="3"] > path {
+  fill: var(--quarter-3);
+  stroke: var(--quarter-3-line);
+}
+
+.scene[data-quarter="4"] > path {
+  fill: var(--quarter-4);
+  stroke: var(--quarter-4-line);
+}
+
+.scene[aria-selected="true"],
+.scene:focus-visible {
+  outline: none;
+}
+
+.scene:focus-visible > path {
+  stroke: var(--focus);
+  stroke-width: 8;
+}
+
+.selected {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 4;
+  pointer-events: none;
+}
+
+.hub {
+  pointer-events: none;
+}
+
+.axes {
+  stroke: var(--text-quiet);
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.pill {
+  fill: var(--surface);
+  stroke: var(--text-quiet);
+}
+
+.stage {
+  font-size: 14px;
+}
+
+.axis {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.diagonal {
+  font-size: 13px;
+}
