@@ -10,13 +10,15 @@ import {
 } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { readingOf, type ReadScene } from "../../model/reading.ts";
-import { addScene } from "../../model/story.ts";
+import { addScene, type Tag } from "../../model/story.ts";
+import { hasTag } from "../../model/tagFilter.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
 import { count } from "../../ui/words.ts";
+import { FOLLOWED_ID } from "../../ui/followedId.ts";
 import type { ViewProps } from "../../view.ts";
 import { Contents } from "./Contents.tsx";
 import { Edge } from "./Edge.tsx";
@@ -32,9 +34,11 @@ const OVER_TEXT = "(max-width: 700px)";
 /** The story to read from beginning to end, as close as possible to a book. */
 export function Text(props: ViewProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
+  const { followed, onFollow } = props;
+  const followedId = followed?.id ?? null;
   const { chapters, words } = useMemo(
-    () => readingOf(story, chosenChapters),
-    [story, chosenChapters],
+    () => readingOf(story, chosenChapters, followedId),
+    [story, chosenChapters, followedId],
   );
   const page = useRef<HTMLDivElement>(null);
   const [book, setBook] = useState<HTMLElement | null>(null);
@@ -46,9 +50,12 @@ export function Text(props: ViewProps) {
   // Reading starts below it.
   const top = useTopHeight();
   const [tapped, setTapped] = useState<string | null>(null);
-  const unplaced = story.scenes.filter(({ chapter }) => chapter === null).length;
+  const unplaced = story.scenes.filter(
+    (scene) => scene.chapter === null && (followedId === null || hasTag(scene, followedId)),
+  ).length;
 
-  const start = useRef(current);
+  // The scenes of a tag are read from the first.
+  const start = useRef(followed ? null : current);
   useLayoutEffect(() => {
     const id = start.current;
     // Once, and only when the top has its height.
@@ -58,9 +65,9 @@ export function Text(props: ViewProps) {
     scene?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [top]);
 
-  useSamePlace(page, story, top);
+  useSamePlace(page, story, followedId, top);
   const isAway = useAway();
-  const [read, go] = useRead(page, top, hasContents);
+  const [read, go] = useRead(page, top, hasContents, followedId);
 
   function goTo(id: string) {
     onCurrent(id);
@@ -112,6 +119,7 @@ export function Text(props: ViewProps) {
               change={change}
               undo={undo}
               chosenChapters={chosenChapters}
+              followed={followed}
               onOpen={onOpen}
               read={read}
               onRead={goTo}
@@ -121,7 +129,15 @@ export function Text(props: ViewProps) {
           </>
         )}
         <div ref={setBook} data-narrow={isNarrow} className={styles.page}>
-          {chapters.length === 0 ? (
+          {followed && (
+            <Followed
+              tag={followed}
+              scenes={chapters.reduce((sum, { scenes }) => sum + scenes.length, 0)}
+              isPart={chosenChapters.length > 0}
+              onEnd={() => onFollow(null)}
+            />
+          )}
+          {chapters.length === 0 && followed ? null : chapters.length === 0 ? (
             <div className={styles.nothing}>
               <p>Nothing to read yet. Write a précis or a main text for a scene.</p>
               <button type="button" onClick={add}>
@@ -155,6 +171,39 @@ export function Text(props: ViewProps) {
   );
 }
 
+interface FollowedProps {
+  readonly tag: Tag;
+  /** How many there are to read. */
+  readonly scenes: number;
+  /** Whether only some chapters show. */
+  readonly isPart: boolean;
+  readonly onEnd: () => void;
+}
+
+/** Says why most of the story is missing, and again when an edit changes how much. */
+function Followed({ tag, scenes, isPart, onEnd }: FollowedProps) {
+  const name = `${tag.icon} ${tag.name}`.trim();
+  return (
+    <section
+      id={FOLLOWED_ID}
+      aria-label="Following a tag"
+      tabIndex={-1}
+      className={styles.followed}
+    >
+      <output>
+        {scenes > 0
+          ? `Only ${count(scenes, "scene")} tagged ${name}, in story order`
+          : isPart
+            ? `No scene of the chosen chapters is tagged ${name}.`
+            : `No placed scene is tagged ${name} yet.`}
+      </output>
+      <button type="button" onClick={onEnd}>
+        Show the whole story
+      </button>
+    </section>
+  );
+}
+
 interface SceneTextProps extends ReadScene {
   readonly isFirst: boolean;
   readonly isDimmed: boolean;
@@ -165,8 +214,20 @@ interface SceneTextProps extends ReadScene {
 }
 
 function SceneText(props: SceneTextProps) {
-  const { scene, words, isPrecis, isFirst, isDimmed, isNarrow, isTapped, onTap, onEdit } = props;
+  const { scene, words, isPrecis, link, isFirst, isDimmed, isNarrow, isTapped, onTap, onEdit } =
+    props;
   const title = sceneTitle(scene);
+  const doing = useId();
+  const edit = (
+    <button
+      type="button"
+      aria-label={`Edit ${title}`}
+      aria-describedby={link ? doing : undefined}
+      onClick={onEdit}
+    >
+      Edit
+    </button>
+  );
 
   function onClick({ nativeEvent }: MouseEvent) {
     // A mouse has the margin, if there is one. Marking words isn't a tap.
@@ -184,16 +245,31 @@ function SceneText(props: SceneTextProps) {
         data-tapped={isTapped}
         className={styles.scene}
       >
-        <div className={styles.margin}>
-          <div className={styles.line}>
-            <span>
-              {title}
-              {isPrecis && " · précis"}
+        {link && (
+          <div className={styles.step}>
+            <h3>{title}</h3>
+            <span id={doing}>
+              {[
+                `Intensity ${String(link.intensity).replace("-", "−")}`,
+                link.role,
+                isPrecis ? "précis" : "",
+              ]
+                .filter((part) => part !== "")
+                .join(" · ")}
             </span>
-            <button type="button" aria-label={`Edit ${title}`} onClick={onEdit}>
-              Edit
-            </button>
+            {edit}
           </div>
+        )}
+        <div className={styles.margin}>
+          {!link && (
+            <div className={styles.line}>
+              <span>
+                {title}
+                {isPrecis && " · précis"}
+              </span>
+              {edit}
+            </div>
+          )}
         </div>
         {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the keys have the button in the margin */}
         <div
@@ -202,7 +278,11 @@ function SceneText(props: SceneTextProps) {
           onClick={onClick}
           onDoubleClick={onEdit}
         >
-          <FormattedText text={words} />
+          {words === "" ? (
+            <p className={styles.unwritten}>Nothing written yet.</p>
+          ) : (
+            <FormattedText text={words} />
+          )}
         </div>
         <div className={styles.margin} />
       </div>

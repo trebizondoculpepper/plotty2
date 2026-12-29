@@ -18,17 +18,17 @@ The top bar stays at the top of the window while the page scrolls.
 
 ## Buttons
 
-| Button                 | What it does                                                                                                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                                                                    |
-| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                         |
-| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                                       |
-| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                                        |
-| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                                                           |
-| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end |
-| **☰ Menu**            | Opens the [menu](#menu)                                                                                                                                               |
-| **Export Markdown**    | [Makes the readable outline](#export-markdown)                                                                                                                        |
-| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                                                             |
+| Button                 | What it does                                                                                                                                                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                                                                                                                                  |
+| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                                                                                       |
+| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                                                                                                     |
+| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                                                                                                      |
+| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                                                                                                                         |
+| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, [following a tag](tags.md#following-a-tag-through-the-story), "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end |
+| **☰ Menu**            | Opens the [menu](#menu)                                                                                                                                                                                                             |
+| **Export Markdown**    | [Makes the readable outline](#export-markdown)                                                                                                                                                                                      |
+| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                                                                                                                           |
 
 ### Menu
 
@@ -233,7 +233,7 @@ After "Got it" with the keyboard, the focus goes on to what comes next.
 - **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.
 - **Wheel:** its place and size, and what the [size of a scene](wheel.md#scene-size) stands for.
 
-Everything else starts afresh: the selection, where the page was scrolled to, dimming by stamp, picked-out tags, chosen chapters, "Include unplaced", and the switches inside a view, such as Overview or List.
+Everything else starts afresh: the selection, where the page was scrolled to, dimming by stamp, a followed tag, picked-out tags, chosen chapters, "Include unplaced", and the switches inside a view, such as Overview or List.
 
 If the browser gives nothing back, or something that makes no sense, use the starting values. Windows remembered in a place that is now off the screen open inside it.
 

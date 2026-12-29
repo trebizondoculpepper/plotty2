@@ -13,7 +13,10 @@ import styles from "./Intensity.module.css";
 export function Intensity(props: ViewProps) {
   const { story, change, chosenChapters, current, onCurrent, onOpen } = props;
   const { tagChoice, onTagChoice, filter, pickedTags, onPickTags, onOpenTag } = props;
-  const [typeId, setTypeId] = useState<string | null>(null);
+  // A tag that already stands out must be in sight.
+  const [typeId, setTypeId] = useState(
+    () => story.tags.find(({ id }) => pickedTags.includes(id))?.type ?? null,
+  );
   const [hasOverall, setHasOverall] = useState(false);
   const [pull, setPull] = useState<Pull | null>(null);
   // While a point is dragged the graph follows, and the story changes only at the end.

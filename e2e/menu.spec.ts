@@ -43,11 +43,15 @@ for (const width of [1500, 320]) {
 test("the menu asks for a file with the keyboard, and a click beside it closes it", async ({
   page,
 }) => {
+  // Playwright misses a file chooser that comes right after it begins to wait.
+  const chooser = page.waitForEvent("filechooser", { timeout: 20_000 });
   await openBlank(page);
   await button(page, "Menu").focus();
   await page.keyboard.press("Enter");
+  // Keys that come before the menu has the focus go elsewhere.
+  await expect(item(page, "New story")).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  const chooser = page.waitForEvent("filechooser");
+  await expect(item(page, "Load story")).toBeFocused();
   await page.keyboard.press("Enter");
   await chooser;
   await button(page, "Menu").click();

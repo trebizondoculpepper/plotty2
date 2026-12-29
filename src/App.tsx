@@ -18,7 +18,7 @@ import type { FoundNote } from "./model/allNotes.ts";
 import { quarters } from "./model/quarters.ts";
 import { newStory, renameStory, type Story } from "./model/story.ts";
 import { storyFrom, type Template } from "./model/template.ts";
-import { NEW_CHOICE } from "./model/tagChoice.ts";
+import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle } from "./model/titles.ts";
 import type { OpenedStory } from "./state/autosave.ts";
@@ -30,6 +30,7 @@ import { useSwitch } from "./state/useSwitch.ts";
 import { Dialog } from "./ui/Dialog.tsx";
 import { ColorDot } from "./ui/ColorDot.tsx";
 import { scenePaint } from "./ui/paint.ts";
+import { FOLLOWED_ID } from "./ui/followedId.ts";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
@@ -83,6 +84,19 @@ export function App({ views, opened }: AppProps) {
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const [filterTag, setFilterTag] = useState(() => tagIn(opened.story, opened.screen));
   const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
+  const [followedId, setFollowedId] = useState<string | null>(null);
+  const followed = story.tags.find(({ id }) => id === followedId) ?? null;
+  // It was deleted. Undo brings the tag back, but not the reading of it.
+  if (followedId !== null && !followed) {
+    setFollowedId(null);
+    setPickedTags([]);
+  }
+  const [followCount, setFollowCount] = useState(0);
+  useEffect(() => {
+    if (followCount === 0) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.getElementById(FOLLOWED_ID)?.focus({ preventScroll: true });
+  }, [followCount]);
   const stamping = useStamping({ story, change });
   const coloring = useColoring({
     current: story.scenes.some(({ id }) => id === current) ? current : null,
@@ -97,6 +111,7 @@ export function App({ views, opened }: AppProps) {
     if (openId !== undefined) autosave.look({ view: openId, tag: filteredBy });
   }, [autosave, openId, filteredBy]);
   const isNarrowed =
+    followed !== null ||
     filter.tag !== null ||
     filter.stamp !== null ||
     story.tags.some(({ id }) => pickedTags.includes(id));
@@ -135,8 +150,9 @@ export function App({ views, opened }: AppProps) {
 
   function show(other: Story, screen: Screen | null) {
     replace(other);
+    setFollowedId(null);
     if (screen) {
-      if (views.some(({ id }) => id === screen.view)) openView(screen.view);
+      if (views.some(({ id }) => id === screen.view)) openView(screen.view, null);
       setFilterTag(tagIn(other, screen));
     }
     setBeginning(null);
@@ -147,11 +163,12 @@ export function App({ views, opened }: AppProps) {
     setBeginning(null);
     // It is there already.
     if (beginning === "first" && isBlank) return;
+    setFollowedId(null);
     const story = template ? storyFrom(template, name) : newStory(name);
     autosave.begin(story, { isBlank });
     if (beginning === "first") start(story);
     else replace(story);
-    openView(openingView(views)?.id);
+    openView(openingView(views)?.id, null);
   }
 
   function setScene(id: string) {
@@ -160,10 +177,12 @@ export function App({ views, opened }: AppProps) {
     coloring.follow(id);
   }
 
-  function openView(id: string | undefined) {
+  /** Tags are picked out only for the view that it was done in, but one that is followed stays. */
+  function openView(id: string | undefined, following = followed) {
     setWantedIdea(null);
-    // Only for the view that they were picked out in.
-    setPickedTags([]);
+    setPickedTags(following ? [following.id] : []);
+    // It can't stand out where it doesn't show.
+    if (following) setTagChoice((choice) => chooseTags(choice, [following.id], true));
     setOpenId(id);
   }
 
@@ -238,6 +257,21 @@ export function App({ views, opened }: AppProps) {
     setOpenTag(null);
   }
 
+  function follow(id: string | null) {
+    setFollowedId(id);
+    setPickedTags(id === null ? [] : [id]);
+    if (id === null) {
+      focusTab();
+      return;
+    }
+    setTagChoice((choice) => chooseTags(choice, [id], true));
+    setOpenTag(null);
+    setIsLibraryOpen(false);
+    setWantedIdea(null);
+    setOpenId(views.find(({ isReading }) => isReading)?.id ?? openId);
+    setFollowCount((count) => count + 1);
+  }
+
   function clearFilter() {
     // The button goes together with the filter.
     focusTab();
@@ -274,6 +308,8 @@ export function App({ views, opened }: AppProps) {
     onFilter: setFilterTag,
     pickedTags,
     onPickTags: setPickedTags,
+    followed,
+    onFollow: follow,
     onLibrary: (tag) => openLibrary(tag ?? null),
     wantedTag: null,
     onOpenTag: showTag,
@@ -296,6 +332,7 @@ export function App({ views, opened }: AppProps) {
             type="button"
             onClick={() => {
               clearFilter();
+              setFollowedId(null);
               setPickedTags([]);
             }}
           >
@@ -442,6 +479,7 @@ export function App({ views, opened }: AppProps) {
             current={current}
             focusCount={openTag.focusCount}
             onOpenTag={showTag}
+            onFollow={follow}
             onOpen={viewProps.onOpen}
             onLibrary={openLibrary}
             onClose={() => closeTag()}
