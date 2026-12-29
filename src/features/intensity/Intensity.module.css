@@ -173,11 +173,6 @@ path.reach {
   stroke-width: 2;
 }
 
-.tip {
-  margin: 8px 0 0;
-  color: var(--text-quiet);
-}
-
 /* Only for screen readers. */
 .said {
   position: absolute;

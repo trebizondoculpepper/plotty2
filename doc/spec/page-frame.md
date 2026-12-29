@@ -21,7 +21,7 @@ The top bar stays at the top of the window while the page scrolls.
 | Button                 | What it does                                                                                                                                                |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                                                          |
-| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on                                                                                                  |
+| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                               |
 | **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                             |
 | **Colours**            | Opens or closes the [Colours window](shared-windows.md#colours)                                                                                             |
 | **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                              |
@@ -192,7 +192,14 @@ A bar for arranging the app. Everything in it is remembered on this device. Whil
 
 ## Tips
 
-Small bubbles that explain something once, in five places: the wheel's outer track, the dots in its Threads mode, the points in Intensity, the notes on a passage, and autosave. "Got it" closes one for good on this device. "Reset tips" brings them all back.
+Small bubbles that explain something once, in five places: the wheel's outer track, the dots in its Threads mode, the points in Intensity, the notes on a passage, and autosave. "Got it" closes one for good on this device. "Reset tips" brings them all back, and never changes the story.
+
+- **Outer track** and **dots:** above the wheel, as in [Wheel](wheel.md#tips).
+- **Points:** below the graph, as in [Intensity](intensity.md#changing-points).
+- **Notes:** above the notes of a scene that has some: "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage."
+- **Autosave:** the notice about the [first copy](#autosave).
+
+After "Got it" with the keyboard, the focus goes on to what comes next.
 
 ## Remembered on this device
 

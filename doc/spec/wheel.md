@@ -179,7 +179,7 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 ## Tips
 
 - "Drag an unplaced scene from the outer track onto the wheel to place it", when there are unplaced scenes.
-- "Drag a tag's dot onto a scene to link them", in Threads mode.
+- "Drag a tag's dot onto a scene to link them", in Threads mode with a chosen tag, in place of the other one.
 
 ## Checks
 

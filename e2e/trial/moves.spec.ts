@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
-import { openBlank } from "../open.ts";
+import { closeAutosaveNews, openBlank } from "../open.ts";
 import { swipe } from "../touch.ts";
 
 const list = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
@@ -54,7 +54,7 @@ test.beforeEach(async ({ page }) => {
   await expectLists(page, [1, 2, 3], [4, 5], [6]);
   await page.clock.runFor(1000);
   // The message about autosave would push the lists down in the middle of a drag.
-  await button(page, "Got it").click();
+  await closeAutosaveNews(page);
 });
 
 test("a scene is dragged before or after another, and one undo brings it back", async ({
