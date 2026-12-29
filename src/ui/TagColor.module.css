@@ -1,22 +1,20 @@
-.colors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
 .color {
   display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--text-quiet);
-  border-radius: 6px;
+  gap: 8px;
+  justify-items: start;
 }
 
-.color input {
-  margin: 0;
+.color > div {
+  width: 100%;
+  max-width: 400px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 4px;
+  vertical-align: -3px;
 }

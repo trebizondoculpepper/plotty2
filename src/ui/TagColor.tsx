@@ -1,55 +1,50 @@
-import { useId } from "react";
-import type { Color } from "../model/story.ts";
-import { isColor } from "../model/recolor.ts";
-import { TAG_COLORS } from "../model/tags.ts";
-import { STRONG_TAG_COLORS } from "../theme/palettes.ts";
+import { useId, useState } from "react";
+import { labelOf, recolorTag } from "../model/tags.ts";
+import type { Color, Tag } from "../model/story.ts";
+import { attempt } from "../state/attempt.ts";
+import { LABELS } from "../theme/palettes.ts";
+import type { ViewProps } from "../view.ts";
+import { Palette } from "./Palette.tsx";
 import styles from "./TagColor.module.css";
 
-const PALE_NAMES = ["Pale blue", "Pale green", "Pale pink", "Pale yellow", "Pale grey", "Peach"];
-const CHOICES = [
-  ...TAG_COLORS.map((color, i) => ({ name: PALE_NAMES[i], color })),
-  ...STRONG_TAG_COLORS,
-];
-
-interface TagColorProps {
-  readonly color: Color;
-  readonly onChange: (color: Color) => void;
+interface TagColorProps extends Pick<ViewProps, "story" | "change"> {
+  readonly tag: Tag;
 }
 
-/** The tag colours, or any other. */
-export function TagColor({ color, onChange }: TagColorProps) {
-  // The library can be open over the window of a tag.
-  const group = useId();
+/** The colour of a tag, and the labels to choose another from. */
+export function TagColor({ story, change, tag }: TagColorProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const id = useId();
+  const label = labelOf(tag);
+  const name =
+    label === null
+      ? "automatic"
+      : (LABELS.colors.find(({ color }) => color === label)?.name ?? "another one");
+  const pick = (color: Color | null) =>
+    void attempt(story, change, (now) => recolorTag(now, tag.id, color));
   return (
-    <fieldset className={styles.colors}>
-      <legend>Colour</legend>
-      {CHOICES.map((choice) => (
-        <label
-          key={choice.color}
-          className={styles.color}
-          style={{ background: choice.color }}
-          title={choice.name}
-        >
-          <input
-            type="radio"
-            name={group}
-            aria-label={choice.name}
-            checked={choice.color === color}
-            onChange={() => onChange(choice.color)}
+    <div className={styles.color}>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? id : undefined}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <span aria-hidden="true" className={styles.swatch} style={{ background: tag.color }} />
+        Colour: {name}
+      </button>
+      {isOpen && (
+        <div id={id}>
+          <Palette
+            none="Automatic colour"
+            table={LABELS}
+            label="Colour labels"
+            color={label}
+            isOff={false}
+            onPick={pick}
           />
-        </label>
-      ))}
-      <label>
-        Any other{" "}
-        <input
-          type="color"
-          value={color}
-          onChange={({ target }) => {
-            const { value } = target;
-            if (isColor(value)) onChange(value);
-          }}
-        />
-      </label>
-    </fieldset>
+        </div>
+      )}
+    </div>
   );
 }

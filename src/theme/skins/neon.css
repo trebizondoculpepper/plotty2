@@ -95,7 +95,8 @@
 
 /* A dark colour of the hue that the author chose, with a bright outline and light text. */
 [data-paint="own"] {
-  --paint: hsl(from var(--own) h calc(s * 0.6) 16);
+  /* A deep label is lighter here than a pale one, so that the shades of a hue differ. */
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
   --paint-line: hsl(from var(--own) h s 64);
 }
 

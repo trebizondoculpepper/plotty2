@@ -442,6 +442,7 @@ export function App({ views, opened }: AppProps) {
             onOpenInIdeas={showIdea}
             onClose={closeEditor}
             onColor={coloring.openScene}
+            onNoteColor={coloring.openNote}
             onDeleted={() => {
               turnEditing();
               editButton.current?.focus();

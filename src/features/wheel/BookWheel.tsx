@@ -182,6 +182,7 @@ export function BookWheel(props: BookWheelProps) {
           undo={undo}
           selecting={selecting}
           canSplit
+          onColor={props.onSceneColor}
           className={styles.wheel}
         >
           {scenes.length === 0 && (

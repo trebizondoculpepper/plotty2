@@ -69,6 +69,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
       undo={undo}
       selecting={selecting}
       canSplit
+      onColor={props.onSceneColor}
       className={styles.chapters}
     >
       <SceneMoves

@@ -40,6 +40,8 @@ interface NoteProps {
   readonly note: NoteChoice | null;
   readonly onNote: (note: NoteChoice | null) => void;
   readonly onOpenInIdeas: (id: string) => void;
+  /** Opens the colours for a note. */
+  readonly onNoteColor: (id: string) => void;
   /** Whether the column with the notes is open, and what opens or closes it. */
   readonly showsNotes: boolean;
   readonly turnNotes: () => void;
@@ -108,7 +110,7 @@ interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProp
 }
 
 function SceneFields(props: SceneFieldsProps) {
-  const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas } = props;
+  const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas, onNoteColor } = props;
   const { showsNotes, turnNotes } = props;
   const { id, title, chapter, prompt, precis, text } = scene;
   const keep = (words: Partial<SceneWords>) =>
@@ -261,6 +263,7 @@ function SceneFields(props: SceneFieldsProps) {
               chosen={note}
               onChoose={onNote}
               onOpenInIdeas={onOpenInIdeas}
+              onColor={onNoteColor}
               onReattach={reattach}
               onDeleted={() => notesButton.current?.focus()}
               hint={hint}

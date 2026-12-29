@@ -76,15 +76,25 @@ The colours that placed scenes start with. They have no meaning, and the author 
 
 An unplaced scene is `#f0eeec` with the border `#c9c4bd`. A scene with a colour of its own has a border 30% darker: each of red, green and blue times 0.7. A colour in a file that is darker than the palette is shown with a lightness of 77%, so that its title can be read, and is saved as it was.
 
-### Scenes, ideas and chapters
+### Labels
 
-A table of pale colours: a column for each hue of 0, 22, 42, 65, 120, 165, 195, 215, 255, 285 and 325, with saturation 72%, and rows of lightness 93, 89, 85, 81 and 77%. A last column has greys with lightness 97, 93, 89, 85 and 81%.
+The 32 colours that scenes, chapters, ideas and tags can have. They have the same names and values everywhere and in every skin. A story saves the values, so neither changes later.
+
+| Row | Names                                               | Saturation | Lightness             |
+| --- | --------------------------------------------------- | ---------- | --------------------- |
+| 1   | "Pale red", "Pale orange" and so on, "Pale grey"    | 72%        | 93%                   |
+| 2   | "Red", "Orange" and so on, "Grey"                   | 72%        | 85%, and 81% for grey |
+| 3   | "Deep red", "Deep orange" and so on, without a grey | 72%        | 77%                   |
+
+The columns are Red, Orange, Yellow, Lime, Green, Teal, Blue, Violet, Purple and Pink, with the hues 0, 22, 42, 65, 120, 165, 215, 255, 285 and 325, and Grey. **Why so light:** a title in black can be read on each, so a label looks the same on a scene as on a tag.
+
+There is no field for any other colour. A colour from an older file that isn't a label stays until the author chooses another.
 
 ### Text
 
 Default `#333333`, Red `#b3261e`, Orange `#c2570c`, Green `#2e7d32`, Teal `#00796b`, Blue `#1565c0`, Purple `#6a1b9a`, Grey `#8a8a8a`.
 
-Below these is a table with the same hues, with saturation 68% and lightness 28, 38, 48, 58 and 68%, and greys of 10, 28, 45, 62 and 78%. "Default" takes the colour off.
+Below these is a table with the hues 0, 22, 42, 65, 120, 165, 195, 215, 255, 285 and 325, with saturation 68% and lightness 28, 38, 48, 58 and 68%, and greys of 10, 28, 45, 62 and 78%. "Default" takes the colour off.
 
 ### Highlights
 
@@ -94,7 +104,7 @@ A table with the same hues, with saturation 92% and lightness 90, 83 and 76%, an
 
 A new tag takes the next of these six: `#d6e4f7`, `#d8eed8`, `#f1dff0`, `#f6e8cc`, `#e6e4df`, `#f3d9c8`.
 
-The author can also choose one of eight strong colours, or any other: Violet `#7f77dd`, Coral `#d85a30`, Teal `#1d9e75`, Pink `#d4537e`, Amber `#ba7517`, Blue `#378add`, Green `#639922`, Gray `#888780`.
+None of the six is a label. So the app can tell a colour that the author chose from one that the tag got by itself. The author can give it one of the [labels](#labels), or "Automatic colour", which is one of the six again.
 
 Where a tag is drawn as a line or a dot in Wheel, Web and Intensity, a colour that is too close to the page takes another shade of the same hue, so that it can be seen with a contrast of at least 3 to 1. The shade is darker on a light skin, and lighter on a dark one.
 

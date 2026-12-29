@@ -14,6 +14,8 @@ interface NotesProps extends Pick<ViewProps, "story" | "change"> {
   readonly chosen: NoteChoice | null;
   readonly onChoose: (choice: NoteChoice) => void;
   readonly onOpenInIdeas: (id: string) => void;
+  /** Opens the colours for a note. */
+  readonly onColor: (id: string) => void;
   readonly onReattach: (id: string) => void;
   /** Called when a note is deleted, whose button had the focus. */
   readonly onDeleted: () => void;
@@ -88,6 +90,13 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
                     Re-attach
                   </button>
                 )}
+                <button
+                  type="button"
+                  aria-label={`Colour of the note on ${passage}`}
+                  onClick={() => actions.onColor(id)}
+                >
+                  Colour
+                </button>
                 <button type="button" onClick={() => actions.onOpenInIdeas(id)}>
                   Open in Ideas
                 </button>

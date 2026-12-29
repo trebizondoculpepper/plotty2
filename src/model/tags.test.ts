@@ -1,7 +1,17 @@
 import { expect, test } from "vite-plus/test";
 import { addScene, newStory, type Story, type Tag } from "./story.ts";
 import { linkTag } from "./tagLinks.ts";
-import { addTag, addType, deleteTag, editTag, removeType, renameType, TAG_COLORS } from "./tags.ts";
+import {
+  addTag,
+  addType,
+  deleteTag,
+  editTag,
+  labelOf,
+  recolorTag,
+  removeType,
+  renameType,
+  TAG_COLORS,
+} from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
 import { done } from "../testing/done.ts";
 
@@ -165,4 +175,17 @@ test("a tag that isn't in the story can't be edited or deleted", () => {
   const refused = { ok: false, problem: "missing" };
   expect(editTag(newStory(), "x9", { name: "A" })).toEqual(refused);
   expect(deleteTag(newStory(), "x9")).toEqual(refused);
+});
+
+test("a tag has a label only from the author, and can go back to a colour of its own", () => {
+  const fog = done(addTag(newStory(), "Fog"));
+  expect(labelOf(fog.thing)).toBeNull();
+  const { story, thing } = done(addTag(fog.story, "Mara"));
+  const teal = done(recolorTag(story, thing.id, "#b1efe0"));
+  expect(labelOf(teal.thing)).toBe("#b1efe0");
+  expect(teal.story.tags[0]).toBe(story.tags[0]);
+  expect(recolorTag(teal.story, thing.id, "#b1efe0")).toMatchObject({ story: teal.story });
+  expect(done(recolorTag(teal.story, thing.id, null)).story).toEqual(story);
+  expect(done(recolorTag(story, thing.id, null)).story).toBe(story);
+  expect(recolorTag(story, "gone", null)).toEqual({ ok: false, problem: "missing" });
 });

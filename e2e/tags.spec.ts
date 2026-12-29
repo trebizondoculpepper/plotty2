@@ -44,7 +44,8 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(field(page, "Icon (one symbol, or none)")).toHaveValue("🗝️");
   await page.getByRole("combobox", { name: "Type" }).selectOption("Character");
-  await page.getByRole("radio", { name: "Violet" }).check();
+  await page.getByRole("button", { name: "Colour: automatic" }).click();
+  await page.getByRole("button", { name: "Violet", exact: true }).click();
   await field(page, "Description").click();
   await page.keyboard.type("The keeper.");
   await page.keyboard.press("Enter");
@@ -60,7 +61,7 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Character", exact: true })).toContainText(
     "🗝️ Mara Quill",
   );
-  await expect(page.getByRole("radio", { name: "Violet" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Colour: Violet" })).toBeVisible();
   await expect(field(page, "Description")).toContainText("She is <old> & kind.");
   await expect(field(page, "Notes")).toHaveValue("Ask about her age.");
   await expectAccessible(page);
@@ -170,8 +171,9 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "+ New tag" }).tap();
     await page.keyboard.type("A tag with a very long name that needs more than one line");
     await page.keyboard.press("Enter");
-    await page.getByRole("radio", { name: "Coral" }).tap();
-    await expect(page.getByRole("radio", { name: "Coral" })).toBeChecked();
+    await page.getByRole("button", { name: "Colour: automatic" }).tap();
+    await page.getByRole("button", { name: "Deep pink", exact: true }).tap();
+    await expect(page.getByRole("button", { name: "Colour: Deep pink" })).toBeVisible();
     await openTypes(page);
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

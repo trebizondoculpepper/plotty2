@@ -46,6 +46,7 @@ Each area of the app has a page in this folder with its actions, results and gap
 | Wheel                     | [Wheel](wheel.md), which is also the worked example           |
 | The page around the views | [The page around the views](page-frame.md)                    |
 | Text                      | [Text](text.md)                                               |
+| Colour labels             | [Colour labels](colors.md)                                    |
 | All others                | None yet. The tickets under #141 make them, one for each area |
 
 ## Voice
