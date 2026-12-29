@@ -1,0 +1,272 @@
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.tools,
+.squares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.squares {
+  gap: 4px;
+}
+
+.squares button {
+  min-width: 36px;
+  padding: 0 4px;
+}
+
+.tools select {
+  min-height: 36px;
+  max-width: 200px;
+}
+
+.frame {
+  display: flex;
+  gap: 12px;
+  height: max(360px, 100dvh - 260px);
+}
+
+.board {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  /* Room for the outlines, which would be cut off. */
+  padding: 4px;
+  margin: -4px;
+  overflow: auto hidden;
+}
+
+.place {
+  flex: none;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.place[data-side="before"] {
+  box-shadow: -4px 0 var(--focus);
+}
+
+.place[data-side="after"] {
+  box-shadow: 4px 0 var(--focus);
+}
+
+.board[data-only="true"] > .place {
+  flex: 0 1 640px;
+}
+
+.column {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  max-width: 100%;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--page);
+}
+
+.board[data-only="true"] .column {
+  width: 100%;
+}
+
+.unplaced .column {
+  border-style: dashed;
+  border-color: var(--text-quiet);
+}
+
+.heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.heading h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.heading h2 button {
+  width: 100%;
+  border-color: transparent;
+  padding: 4px;
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.column[data-folded="true"] {
+  width: 40px;
+}
+
+.column[data-folded="true"] .heading {
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+}
+
+.column[data-folded="true"] h2 {
+  min-height: 0;
+  padding: 0;
+}
+
+.column[data-folded="true"] h2 button {
+  width: 36px;
+  height: 100%;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cards {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px 16px;
+}
+
+.cards > p {
+  margin: 16px 0 4px;
+  color: var(--text-quiet);
+  text-align: center;
+}
+
+.card {
+  position: relative;
+  margin-top: 20px;
+  border: 1px solid var(--unplaced-line);
+  border-radius: 6px;
+  background: var(--unplaced);
+}
+
+.card[data-quarter="1"] {
+  border-color: var(--quarter-1-line);
+  background: var(--quarter-1);
+}
+
+.card[data-quarter="2"] {
+  border-color: var(--quarter-2-line);
+  background: var(--quarter-2);
+}
+
+.card[data-quarter="3"] {
+  border-color: var(--quarter-3-line);
+  background: var(--quarter-3);
+}
+
+.card[data-quarter="4"] {
+  border-color: var(--quarter-4-line);
+  background: var(--quarter-4);
+}
+
+.card[aria-current="true"] {
+  border-color: var(--text);
+}
+
+.card[aria-selected="true"] {
+  outline: 3px solid var(--action);
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  padding: 2px 4px 2px 0;
+}
+
+.title textarea {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  field-sizing: content;
+  min-height: 32px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+
+.title textarea:hover {
+  border-color: var(--text-quiet);
+}
+
+/* In the gap above the card, over its whole width. */
+.gap {
+  position: absolute;
+  inset: -21px 0 100%;
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 20px;
+  height: 20px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--action);
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+}
+
+.add:hover,
+.add:focus-visible {
+  opacity: 1;
+}
+
+.cards > .add {
+  height: 32px;
+  opacity: 1;
+}
+
+/* A finger doesn't come near before it touches. */
+@media (hover: none) {
+  .card {
+    margin-top: 32px;
+  }
+
+  .gap {
+    inset: -33px 0 100%;
+  }
+
+  .add {
+    height: 32px;
+    opacity: 1;
+  }
+}
+
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

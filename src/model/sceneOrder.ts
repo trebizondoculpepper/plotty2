@@ -94,12 +94,10 @@ function placedScenes({ chapters, scenes }: Pick<Story, "chapters" | "scenes">):
   return chapters.flatMap(({ id }) => scenes.filter(({ chapter }) => chapter === id));
 }
 
-/** Adds a "New Card" right after a scene, in the same chapter or unplaced as well. */
-export function addSceneAfter(story: Story, id: string): StoryEdit<Scene> {
-  const before = story.scenes.find((scene) => scene.id === id);
-  if (!before) return { ok: false, problem: "missing" };
-  const added = addScene(story, before.chapter);
+/** Adds a "New Card" at a place, in the chapter that is there, or unplaced as well. */
+export function addSceneAt(story: Story, spot: SceneSpot): StoryEdit<Scene> {
+  const added = addScene(story, null);
   if (!added.ok) return added;
-  const moved = moveScenes(added.story, [added.thing.id], { after: id });
-  return moved.ok ? { ...added, story: moved.story } : moved;
+  const moved = moveScenes(added.story, [added.thing.id], spot);
+  return moved.ok ? { ...moved, thing: moved.thing[0] } : moved;
 }

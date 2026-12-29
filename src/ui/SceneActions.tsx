@@ -10,7 +10,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { addSceneAfter, moveScenes, stepScenes } from "../model/sceneOrder.ts";
+import { addSceneAt, moveScenes, stepScenes } from "../model/sceneOrder.ts";
 import { deleteScenes, type Story, type StoryEdit } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
@@ -112,7 +112,7 @@ export function SceneActions({
   }
 
   function split(id: string) {
-    const edit = attempt(story, change, (now) => addSceneAfter(now, id));
+    const edit = attempt(story, change, (now) => addSceneAt(now, { after: id }));
     const scene = story.scenes.find((each) => each.id === id);
     if (edit.ok && scene) setSaid(`${sceneTitle(edit.thing)} added after “${sceneTitle(scene)}”.`);
   }
