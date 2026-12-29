@@ -1,15 +1,15 @@
 import { useCallback, useReducer } from "react";
-import { newStory, type Story } from "../model/story.ts";
+import type { Story } from "../model/story.ts";
 import { changeStory, newHistory, redo, undo, type History } from "./history.ts";
 
 type Step = (history: History) => History;
 
 /** The story that is open, with its undo. Every change to it goes through here. */
-export function useStory() {
+export function useStory(opened: Story) {
   const [{ story, past, future }, step] = useReducer(
     (history: History, next: Step) => next(history),
-    undefined,
-    () => newHistory(newStory()),
+    opened,
+    newHistory,
   );
   const change = useCallback((edit: (story: Story) => Story) => {
     const at = Date.now();

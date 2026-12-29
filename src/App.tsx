@@ -1,20 +1,30 @@
 import { useRef, useState } from "react";
 import styles from "./App.module.css";
+import { AutosaveMenu, AutosaveNews, CopyProblems } from "./frame/AutosaveMenu.tsx";
 import { PANEL_ID, tabId } from "./frame/tabIds.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import { renameStory } from "./model/story.ts";
 import { sceneTitle } from "./model/titles.ts";
+import type { OpenedStory } from "./state/autosave.ts";
+import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { openingView, type FoundView } from "./view.ts";
 import { EditScene } from "./windows/EditScene.tsx";
 
+interface AppProps {
+  readonly views: readonly FoundView[];
+  readonly opened: OpenedStory;
+}
+
 /** The page around the views. */
-export function App({ views }: { readonly views: readonly FoundView[] }) {
-  const { story, change, ...history } = useStory();
+export function App({ views, opened }: AppProps) {
+  const { story, change, ...history } = useStory(opened.story);
+  const { autosave, problems } = opened;
+  const saving = useAutosave(autosave, story);
   const [openId, setOpenId] = useState(() => openingView(views)?.id);
   const [current, setCurrent] = useState<string | null>(null);
   const open = views.find(({ id }) => id === openId);
@@ -62,7 +72,10 @@ export function App({ views }: { readonly views: readonly FoundView[] }) {
           value={story.title}
           onChange={({ target }) => change((now) => renameStory(now, target.value))}
         />
+        <AutosaveMenu autosave={autosave} state={saving} />
       </section>
+      <CopyProblems problems={problems} />
+      {saving.isNews && <AutosaveNews autosave={autosave} />}
       <section aria-label="This view" className={styles.view}>
         <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
         <button

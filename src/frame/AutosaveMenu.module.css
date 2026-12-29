@@ -1,0 +1,66 @@
+.state,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.state {
+  color: var(--text-quiet);
+}
+
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.menu {
+  box-sizing: border-box;
+  width: min(480px, 100vw - 32px);
+  padding: 16px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 28px var(--window-shadow);
+}
+
+.menu fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.menu legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.menu label {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  min-height: 36px;
+}
+
+.menu > button {
+  margin-top: 12px;
+}
+
+.notice {
+  margin: 12px 16px 0;
+  padding: 12px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--note);
+}
+
+.notice p {
+  margin: 0 0 8px;
+}

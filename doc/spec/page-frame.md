@@ -98,7 +98,9 @@ Beside the title:
 The browser remembers the story. Every change is kept in it by itself, so that refreshing or closing the page loses nothing.
 
 - It saves 1.2 seconds after the last change, and at once when the page is hidden or closed. A new story from a template is saved at once. A completely blank one without a name is saved once something changes.
-- There is one copy for each title, compared without spaces at its ends. Stories without a title share "Untitled". After the title is changed, the copy under the old title is removed.
+- Each story has one copy, which stays the same one when its title changes. Two stories can have the same title, and neither replaces the other.
+- If the same story is open in two tabs, the first change in the second one starts a copy of its own, so that neither tab writes over the other.
+- When the page closes before the browser's database is ready, the last change waits in the simpler store and goes to the database when the app opens next.
 - The newest 8 copies are kept.
 - If storing fails, for example because the browser is full, the state says so. The app keeps working.
 
@@ -119,6 +121,8 @@ The first time a copy is saved, a notice says: "Autosave is on: a copy of your w
 ### Coming back
 
 **When the page is refreshed, or closed and opened again, the story is simply there.** The app opens the copy that this tab last had, or else the newest one, with nothing to ask or press. The state of saving is as it was before. Undo starts afresh.
+
+A copy that can't be opened isn't deleted or replaced. A message names it and says why, and the next newest copy opens. If only parts of a copy can't be read, the rest opens, a message says so, and the story gets a new copy beside the damaged one.
 
 The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Opening one puts it in place of the story that is open, and can be undone.
 

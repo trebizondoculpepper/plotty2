@@ -23,6 +23,28 @@ export function keepSwitch(name: string, on: boolean): void {
   }
 }
 
+/** One of several choices. */
+export function readChoice<Choice extends string>(
+  name: string,
+  choices: readonly Choice[],
+  initial: Choice,
+): Choice {
+  try {
+    const kept = localStorage.getItem(PREFIX + name);
+    return choices.find((choice) => choice === kept) ?? initial;
+  } catch {
+    return initial;
+  }
+}
+
+export function keepChoice(name: string, choice: string): void {
+  try {
+    localStorage.setItem(PREFIX + name, choice);
+  } catch {
+    // As with a switch.
+  }
+}
+
 /** Where a window stands and how large it is, in pixels. */
 export interface Place {
   readonly x: number;

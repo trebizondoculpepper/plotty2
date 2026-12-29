@@ -1,0 +1,271 @@
+// @vitest-environment jsdom
+import { IDBFactory } from "fake-indexeddb";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { renameStory, type Story } from "../model/story.ts";
+import { keepCopy, readCopies, type Copy } from "../storage/copies.ts";
+import { openStory } from "./autosave.ts";
+
+beforeEach(() => {
+  vi.stubGlobal("indexedDB", new IDBFactory());
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+/** Lets the time pass that a copy waits, and the database do its work. */
+async function pass(time = 1200) {
+  await vi.advanceTimersByTimeAsync(time);
+  await readCopies();
+  await readCopies();
+}
+
+const titles = async () => (await readCopies()).map(({ title }) => title);
+
+/** Opens the page as another tab would, and gives its own tab back later. */
+async function openAsNewTab() {
+  const own = Object.entries(sessionStorage);
+  sessionStorage.clear();
+  const opened = await openStory();
+  const back = () => {
+    sessionStorage.clear();
+    for (const [key, value] of own) sessionStorage.setItem(key, String(value));
+  };
+  return { ...opened, back };
+}
+
+test("a change is kept after a pause, and is there when the page opens again", async () => {
+  const { story, autosave, problems } = await openStory();
+  expect(problems).toEqual([]);
+  expect(autosave.getState()).toEqual({
+    place: "browser",
+    savedAt: null,
+    failed: false,
+    isNews: false,
+  });
+  autosave.follow(renameStory(story, "Cin"));
+  await pass(1000);
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass(1000);
+  expect(await titles()).toEqual([]);
+  await pass(200);
+  expect(await titles()).toEqual(["Cinder"]);
+  expect(autosave.getState()).toMatchObject({ savedAt: Date.now(), isNews: true });
+
+  const again = await openStory();
+  expect(again.story).toEqual(renameStory(story, "Cinder"));
+  expect(again.autosave.getState().savedAt).toBe(autosave.getState().savedAt);
+  // The same copy goes on, whatever the title is by then.
+  again.autosave.follow(renameStory(again.story, "Ash"));
+  await pass();
+  expect(await titles()).toEqual(["Ash"]);
+});
+
+test("a page that closes at once loses nothing, even if the database does nothing more", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Cinder"));
+  const working = indexedDB;
+  vi.stubGlobal("indexedDB", undefined);
+  autosave.hurry();
+  await vi.advanceTimersByTimeAsync(0);
+  vi.stubGlobal("indexedDB", working);
+  expect((await openStory()).story.title).toBe("Cinder");
+  expect(await titles()).toEqual(["Cinder"]);
+  expect(Object.keys(localStorage).filter((key) => key.includes("moment"))).toEqual([]);
+});
+
+test("hurrying leaves one copy and nothing behind", async () => {
+  const { story, autosave } = await openStory();
+  autosave.hurry();
+  await pass();
+  expect(await titles()).toEqual([]);
+  autosave.follow(renameStory(story, "Cinder"));
+  autosave.hurry();
+  await pass();
+  expect(await titles()).toEqual(["Cinder"]);
+  expect(Object.keys(localStorage).filter((key) => key.includes("moment"))).toEqual([]);
+});
+
+test("two tabs with the same story don't write over each other", async () => {
+  const first = await openStory();
+  first.autosave.follow(renameStory(first.story, "Both"));
+  await pass();
+  const second = await openAsNewTab();
+  expect(second.story.title).toBe("Both");
+  second.autosave.follow(renameStory(second.story, "Second"));
+  await pass();
+  second.back();
+  const later = renameStory(first.story, "First");
+  first.autosave.follow(later);
+  await pass();
+  expect((await titles()).toSorted()).toEqual(["First", "Second"]);
+  // Each goes on with its own.
+  first.autosave.follow(renameStory(later, "First again"));
+  await pass();
+  expect((await titles()).toSorted()).toEqual(["First again", "Second"]);
+  expect((await openStory()).story.title).toBe("First again");
+});
+
+test("a story can get the title of another one, and both are kept", async () => {
+  const first = await openStory();
+  first.autosave.follow(renameStory(first.story, "Fog"));
+  await pass();
+  const other: Copy = { ...(await readCopies())[0], id: "other", title: "Rain", writer: "other" };
+  await keepCopy(other, null);
+  first.autosave.follow(renameStory(first.story, "Rain"));
+  await pass();
+  expect(await titles()).toEqual(["Rain", "Rain"]);
+  expect(await readCopies()).toContainEqual(other);
+});
+
+test("only the newest copies stay", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Own"));
+  await pass();
+  const [own] = await readCopies();
+  for (let i = 1; i <= 9; i++) {
+    await keepCopy({ ...own, id: `n${i}`, title: `N${i}`, savedAt: own.savedAt + i }, null);
+  }
+  expect(await titles()).toEqual(["N9", "N8", "N7", "N6", "N5", "N4", "N3", "N2"]);
+});
+
+test("a copy that can't be read is named, stays, and the next one opens", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Good"));
+  await pass();
+  const [good] = await readCopies();
+  const bad = {
+    ...good,
+    id: "bad",
+    title: " ",
+    file: "export const story: Story = {",
+    savedAt: good.savedAt + 5,
+  };
+  await keepCopy(bad, null);
+  sessionStorage.clear();
+  const again = await openStory();
+  expect(again.story.title).toBe("Good");
+  expect(again.problems).toEqual([
+    "The copy of “Untitled” in this browser can’t be opened, and is still there. This isn't a story file. The problem is on line 1.",
+  ]);
+  again.autosave.follow(renameStory(again.story, "Better"));
+  await pass();
+  expect(await readCopies()).toContainEqual(bad);
+});
+
+test("a copy with mistakes opens as far as it goes, and isn't replaced", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Fog"));
+  await pass();
+  const [copy] = await readCopies();
+  const damaged = { ...copy, file: copy.file.replace("format: 1", 'format: "x"') };
+  await keepCopy(damaged, copy.mark);
+  const again = await openStory();
+  expect(again.story.title).toBe("Fog");
+  expect(again.problems).toEqual([expect.stringContaining("Parts of the copy of “Fog”")]);
+  again.autosave.follow(renameStory(again.story, "Fog 2"));
+  await pass();
+  expect(await titles()).toHaveLength(2);
+  expect(await readCopies()).toContainEqual(damaged);
+});
+
+test("this tab only: nothing goes to the browser, and a refresh brings it back", async () => {
+  const { story, autosave } = await openStory();
+  autosave.choosePlace("tab");
+  await pass();
+  expect(autosave.getState()).toMatchObject({ place: "tab", savedAt: null });
+  autosave.follow(renameStory(story, "Secret"));
+  autosave.hurry();
+  await pass();
+  expect(await titles()).toEqual([]);
+  expect(JSON.stringify(Object.entries(localStorage))).not.toContain("Secret");
+  const again = await openStory();
+  expect(again.story.title).toBe("Secret");
+  expect(again.autosave.getState()).toMatchObject({ place: "tab", isNews: false });
+
+  again.autosave.choosePlace("browser");
+  await pass();
+  expect(await titles()).toEqual(["Secret"]);
+  expect(JSON.stringify(Object.entries(sessionStorage))).not.toContain("Secret");
+  const other = await openAsNewTab();
+  expect(other.story.title).toBe("Secret");
+});
+
+test("off: nothing is kept, and closing the page would lose the changes", async () => {
+  const { story, autosave } = await openStory();
+  autosave.choosePlace("off");
+  expect(autosave.wouldLose()).toBe(false);
+  autosave.follow(renameStory(story, "Cinder"));
+  autosave.hurry();
+  await pass();
+  expect(await titles()).toEqual([]);
+  expect(autosave.wouldLose()).toBe(true);
+  autosave.follow(story);
+  expect(autosave.wouldLose()).toBe(false);
+});
+
+test("a browser that refuses says so, and the next change tries again", async () => {
+  const working = indexedDB;
+  vi.stubGlobal("indexedDB", undefined);
+  const { story, autosave } = await openStory();
+  expect(autosave.getState().failed).toBe(true);
+  const seen = vi.fn<() => void>();
+  const stop = autosave.subscribe(seen);
+  const change = async (title: string): Promise<Story> => {
+    const changed = renameStory(story, title);
+    autosave.follow(changed);
+    await vi.advanceTimersByTimeAsync(1200);
+    return changed;
+  };
+  await change("Fog");
+  expect(autosave.getState()).toMatchObject({ failed: true, savedAt: null });
+  expect(autosave.wouldLose()).toBe(true);
+  expect(seen).toHaveBeenCalled();
+  stop();
+  vi.stubGlobal("indexedDB", working);
+  await change("Fog and rain");
+  await pass(0);
+  expect(await titles()).toEqual(["Fog and rain"]);
+  expect(autosave.getState().failed).toBe(false);
+  expect(autosave.wouldLose()).toBe(false);
+});
+
+test("deleting takes every copy, and the story is kept again after its next change", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Fog"));
+  await pass();
+  await autosave.deleteAll();
+  expect(await titles()).toEqual([]);
+  expect(autosave.getState().savedAt).toBeNull();
+  autosave.hurry();
+  await pass();
+  expect(await titles()).toEqual([]);
+  autosave.follow(renameStory(story, "Rain"));
+  await pass();
+  expect(await titles()).toEqual(["Rain"]);
+});
+
+test("the notice comes until the author has answered it", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Fog"));
+  await pass();
+  autosave.tell();
+  expect(autosave.getState().isNews).toBe(false);
+  autosave.follow(renameStory(story, "Rain"));
+  await pass();
+  expect(autosave.getState().isNews).toBe(false);
+});
+
+test("nonsense in the browser's stores does no harm", async () => {
+  localStorage.setItem("plotty.last-moment.a", "{");
+  localStorage.setItem("plotty.last-moment.b", '{"copy":{"id":1}}');
+  sessionStorage.setItem("plotty.tab-copy", '["x"]');
+  const { story, problems } = await openStory();
+  expect(story.title).toBe("");
+  expect(problems).toEqual([]);
+});

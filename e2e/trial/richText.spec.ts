@@ -123,7 +123,6 @@ test("quotes, dashes and dots become smart on a page, until that is turned off",
 
   await page.reload();
   await page.getByRole("tab", { name: "Trial text" }).click();
-  await page.getByRole("button", { name: "Add a scene to write in" }).click();
   await expect(tool(page, "Smart quotes")).toHaveAttribute("aria-pressed", "false");
 });
 
