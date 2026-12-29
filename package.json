@@ -41,6 +41,7 @@
     "fast-check": "^5.0.1",
     "jsdom": "^31.3.0",
     "knip": "6.59.0",
+    "micromark": "^4.0.3",
     "typescript": "~7.1.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vite-plus": "1.12.0"

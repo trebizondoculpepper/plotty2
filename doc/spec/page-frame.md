@@ -27,7 +27,6 @@ The top bar stays at the top of the window while the page scrolls.
 | **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                                                                                                                                            |
 | **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, filters by colour, [following a tag](tags.md#following-a-tag-through-the-story), "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end |
 | **☰ Menu**            | Opens the [menu](#menu)                                                                                                                                                                                                                                |
-| **Export Markdown**    | [Makes the readable outline](#export-markdown)                                                                                                                                                                                                         |
 | **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                                                                                                                                              |
 
 ### Menu
@@ -39,6 +38,7 @@ The top bar stays at the top of the window while the page scrolls.
 | **New story**       | [Begins a new story](#new-story)                    |
 | **Load story**      | [Opens a story file](#load)                         |
 | **Save story**      | [Saves the story as a file](#save)                  |
+| **Export Markdown** | [Makes the readable outline](#export-markdown)      |
 | **Story settings**  | Opens the [settings of this story](#story-settings) |
 | **System settings** | Opens the [settings of the app](#system-settings)   |
 
@@ -96,6 +96,12 @@ Reads a story file and puts it in place of the story.
 ### Export Markdown
 
 Makes the [readable outline](data-and-markdown.md#the-markdown) as a file with the ending `.md`, named like the story file. It isn't a way to save: the story doesn't count as saved after it.
+
+A window first asks what the outline shows, with a checkbox for [each part](data-and-markdown.md#what-it-shows).
+
+- "Export" makes the file and closes the window. "Exported Cinderella.md" is said for a screen reader.
+- The choices are remembered on this device once a file was made, and are there the next time. "Cancel" and `Escape` keep those from before. If they can't be read, they are as at first.
+- When the choices leave nothing to show, it says "There is nothing to export with these choices." and makes no file.
 
 ### New story
 
@@ -228,6 +234,7 @@ After "Got it" with the keyboard, the focus goes on to what comes next.
 - **Scenes:** folded chapters in Cards and List.
 - **Edit scene:** whether the main text is folded.
 - **Text:** folded chapters in the contents, their width and whether they show.
+- **Export Markdown:** what the last outline showed.
 - **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.
 - **Wheel:** its place and size, and what the [size of a scene](wheel.md#scene-size) stands for.
 

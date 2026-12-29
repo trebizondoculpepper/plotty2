@@ -6,10 +6,11 @@ import { ChapterBar } from "./frame/ChapterBar.tsx";
 import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
+import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
 import { MainMenu } from "./frame/MainMenu.tsx";
 import { FileState } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
-import { useFiles } from "./frame/useFiles.ts";
+import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { StorySettings } from "./frame/StorySettings.tsx";
 import { SystemSettings } from "./frame/SystemSettings.tsx";
@@ -84,6 +85,7 @@ export function App({ views, opened }: AppProps) {
   const [note, setNote] = useState<NoteChoice | null>(null);
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [isListingNotes, setIsListingNotes] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [isInStorySettings, setIsInStorySettings] = useState(false);
   const [isInSettings, setIsInSettings] = useState(false);
   const afterList = useAfterClosing(isListingNotes);
@@ -370,10 +372,14 @@ export function App({ views, opened }: AppProps) {
         <output className={styles.unseen}>
           {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
         </output>
+        <output className={styles.unseen}>
+          {files.exported !== null && !isExporting && `Exported ${files.exported}`}
+        </output>
         <MainMenu
           onNew={() => setBeginning("asked")}
           onLoad={(file) => void files.load(file)}
           onSave={files.askToSave}
+          onExport={() => setIsExporting(true)}
           onStorySettings={() => setIsInStorySettings(true)}
           onSettings={() => setIsInSettings(true)}
         />
@@ -534,6 +540,14 @@ export function App({ views, opened }: AppProps) {
             <library.Screen {...viewProps} wantedTag={libraryTag} />
           </ViewGuard>
         </Dialog>
+      )}
+      {isExporting && (
+        <ExportMarkdown
+          story={story}
+          initial={lastParts()}
+          onExport={files.exportOutline}
+          onClose={() => setIsExporting(false)}
+        />
       )}
       {isInStorySettings && (
         <StorySettings story={story} change={change} onClose={() => setIsInStorySettings(false)} />

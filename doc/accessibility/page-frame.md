@@ -1,6 +1,6 @@
 # The page around the views: accessibility
 
-The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, Story settings, and opening Colours. The rest follows in #148.
+The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, Story settings, Export Markdown, and opening Colours. The rest follows in #148.
 
 ## Coming back to the last view
 
@@ -102,3 +102,33 @@ The tests are in [e2e/play.spec.ts](../../e2e/play.spec.ts). One goes through ev
 | 3.2.4 Consistent identification   | Pass       | One word for the same thing in every view                                      |
 | 4.1.2 Name, role, value           | Pass       | `expectAccessible` with the window open                                        |
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                 |
+
+## Export Markdown
+
+> Export the outline. Include the written text. Leave out the scene headings. Export. Never mind.
+
+### Actions
+
+| Spoken intent                               | Target                                                                                                                   | Path                                                                 | Spoken result                                                                 | How it is shown |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------- |
+| "Export Markdown"                           | "Export Markdown" in the menu                                                                                            | The arrow keys or the first letters, then `Return`. A click or a tap | The dialog "Export Markdown". The focus is on "Story title", which is checked | Test            |
+| "Include the written text"                  | The checkbox "Written text" in the group "What the outline shows". Each part has one, and all of them can always be used | `Space`, a click or a tap                                            | Checked or not checked                                                        | Test            |
+| "Export"                                    | "Export"                                                                                                                 | `Return`, a click or a tap                                           | "Exported Cinder.md". The focus is on "Menu"                                  | Test            |
+| "Export", when that leaves nothing or fails | The same                                                                                                                 | The same                                                             | An alert says why. The window and the choices stay                            | Test            |
+| "Never mind"                                | "Cancel", `Escape`, or a click beside the window                                                                         | The same                                                             | The focus is on "Menu". The next time, the choices are those of the last file | Test            |
+
+The tests are in [e2e/exportMarkdown.spec.ts](../../e2e/exportMarkdown.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                       |
+| --------------------------------- | ---------- | -------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | A group with a name, and a checkbox with a label for each part |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in Paper and Neon                           |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and a look at it in Neon               |
+| 2.1.1 Keyboard                    | Pass       | The tests open, choose, export and cancel with keys            |
+| 2.4.3 Focus order                 | Pass       | The tests check where the focus is on opening and closing      |
+| 3.3.1 Error identification        | Pass       | The alert says why there is no file                            |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                |
+| 4.1.3 Status messages             | Pass       | A status names the file. The tests find it by its role         |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                 |

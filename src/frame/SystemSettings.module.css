@@ -17,10 +17,18 @@
 }
 
 .choice input {
+  flex: none;
   width: 18px;
   height: 18px;
   margin: 0;
   accent-color: var(--action);
+}
+
+/* One below the other, when there are many. */
+.choice[data-column] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
 }
 
 .about {
