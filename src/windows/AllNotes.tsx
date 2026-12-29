@@ -12,6 +12,7 @@ import { chapterTitle, sceneTitle } from "../model/titles.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { count } from "../ui/words.ts";
 import styles from "./AllNotes.module.css";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface AllNotesProps {
   readonly story: Story;
@@ -58,15 +59,15 @@ export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
           />
         </label>
         <label>
-          Chapter
+          {divisionOf(story).One}
           <select
             value={search.chapter ?? ""}
             onChange={({ target }) => look({ chapter: target.value === "" ? null : target.value })}
           >
-            <option value="">All chapters</option>
+            <option value="">All {divisionOf(story).many}</option>
             {story.chapters.map((chapter) => (
               <option key={chapter.id} value={chapter.id}>
-                {chapterTitle(chapter)}
+                {chapterTitle(chapter, story)}
               </option>
             ))}
           </select>
@@ -139,7 +140,7 @@ function Row({ story, note: { idea, scene, place, tags }, words }: RowProps) {
         <b>
           <Marked text={sceneTitle(scene)} words={words} />
         </b>{" "}
-        <small>· {chapter ? chapterTitle(chapter) : "unplaced"}</small>
+        <small>· {chapter ? chapterTitle(chapter, story) : "unplaced"}</small>
       </span>{" "}
       <span>
         “<Marked text={idea.about?.passage ?? ""} words={words} />”

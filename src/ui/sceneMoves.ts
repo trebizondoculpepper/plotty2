@@ -45,6 +45,6 @@ export function moveWords(before: Story, after: Story, ids: readonly string[]): 
   const beside = storyOrder(after).filter(({ chapter }) => chapter === scene.chapter);
   const chapter = after.chapters.find(({ id }) => id === scene.chapter);
   const place = `${beside.findIndex(({ id }) => id === scene.id) + 1} of ${beside.length}`;
-  const where = chapter ? `in ${chapterTitle(chapter)}` : "of the unplaced scenes";
+  const where = chapter ? `in ${chapterTitle(chapter, after)}` : "of the unplaced scenes";
   return `${sceneTitle(scene)} moved: ${place} ${where}.`;
 }

@@ -8,6 +8,7 @@ import { useHint } from "../ui/useHint.ts";
 import type { ViewProps } from "../view.ts";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import styles from "./Jotter.module.css";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface JotterProps extends Pick<ViewProps, "story" | "change" | "current" | "chosenChapters"> {
   /** A chapter that was asked for elsewhere. Each time it is a new object. */
@@ -17,9 +18,15 @@ interface JotterProps extends Pick<ViewProps, "story" | "change" | "current" | "
   readonly onClose: () => void;
 }
 
-const TABS: readonly { readonly tab: JotterTab; readonly name: string; readonly why: string }[] = [
+interface PageTab {
+  readonly tab: JotterTab;
+  readonly name: string;
+  readonly why: string;
+}
+
+const tabsOf = ({ One, a }: ReturnType<typeof divisionOf>): readonly PageTab[] => [
   { tab: "scene", name: "Scene", why: "Click a scene first" },
-  { tab: "chapter", name: "Chapter", why: "Select a chapter tab or click a scene first" },
+  { tab: "chapter", name: One, why: `Select ${a} tab or click a scene first` },
   { tab: "book", name: "Book", why: "" },
 ];
 const SIZE = { width: 310, height: 330 };
@@ -76,7 +83,7 @@ function Pages({ story, change, current, chosenChapters, wantedChapter }: PagesP
   }
   if (open === "chapter" && chapter) {
     ({ notes, id: key } = chapter);
-    name = chapterTitle(chapter);
+    name = chapterTitle(chapter, story);
     save = (words) =>
       void attempt(story, change, (now) => editChapter(now, chapter.id, { notes: words }));
   }
@@ -84,7 +91,7 @@ function Pages({ story, change, current, chosenChapters, wantedChapter }: PagesP
   return (
     <div className={styles.jotter}>
       <fieldset aria-label="Notes on" className={styles.tabs}>
-        {TABS.map(({ tab, name: words, why }) => (
+        {tabsOf(divisionOf(story)).map(({ tab, name: words, why }) => (
           <button
             key={tab}
             type="button"

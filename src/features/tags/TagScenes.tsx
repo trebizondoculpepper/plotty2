@@ -30,7 +30,9 @@ export function TagScenes({ story, change, tag, onFollow }: TagScenesProps) {
                 {title}
                 <br />
                 <span className={styles.quiet}>
-                  {place ? `${chapterTitle(place.chapter)}, scene ${place.number}` : "Unplaced"}
+                  {place
+                    ? `${chapterTitle(place.chapter, story)}, scene ${place.number}`
+                    : "Unplaced"}
                 </span>
               </p>
               <LinkFields story={story} change={change} sceneId={scene.id} link={link} />

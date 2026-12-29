@@ -10,6 +10,7 @@ import { BY_ITSELF, PLUGINS, pointerIn } from "../ui/dragging.ts";
 import { ownPaint } from "../ui/paint.ts";
 import styles from "./ChapterBar.module.css";
 import { DeleteChapter } from "./DeleteChapter.tsx";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface ChapterBarProps {
   readonly story: Story;
@@ -95,8 +96,9 @@ export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }:
     attempt(story, change, (now) => editChapter(now, chapter.id, { title: title.trim() }));
   }
 
+  const division = divisionOf(story);
   return (
-    <section ref={bar} aria-label="Chapters" className={styles.bar}>
+    <section ref={bar} aria-label={division.Many} className={styles.bar}>
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the tabs take the keys */}
       <div className={styles.tabs} onKeyDown={onKeyDown}>
         <button
@@ -127,13 +129,14 @@ export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }:
             chapter.id === editing ? (
               <ChapterField
                 key={chapter.id}
-                label={`New title of ${chapterTitle(chapter)}`}
+                label={`New title of ${chapterTitle(chapter, story)}`}
                 title={chapter.title}
                 onDone={(title, how) => finishNaming(chapter, title, how)}
               />
             ) : (
               <ChapterTab
                 key={chapter.id}
+                title={chapterTitle(chapter, story)}
                 chapter={chapter}
                 isChosen={chosen.includes(chapter.id)}
                 isReached={reached === chapter.id}
@@ -152,16 +155,16 @@ export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }:
         </DragDropProvider>
         {editing === ADD ? (
           <ChapterField
-            label="Title of the new chapter"
+            label={`Title of the new ${division.one}`}
             title=""
-            placeholder="Chapter title..."
+            placeholder={`${division.One} title...`}
             onDone={finishAdding}
           />
         ) : (
           <button
             type="button"
             data-stop={ADD}
-            aria-label="Add a chapter"
+            aria-label={`Add ${division.a}`}
             onClick={() => setEditing(ADD)}
           >
             +
@@ -170,7 +173,7 @@ export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }:
       </div>
       {chosen.length > 0 && (
         <fieldset
-          aria-label={only >= 0 ? "The chosen chapter" : "The chosen chapters"}
+          aria-label={`The chosen ${only >= 0 ? division.one : division.many}`}
           className={styles.tools}
         >
           <button type="button" onClick={onColor}>
@@ -227,6 +230,7 @@ export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }:
 
 interface ChapterTabProps {
   readonly chapter: Chapter;
+  readonly title: string;
   readonly isChosen: boolean;
   readonly isReached: boolean;
   /** Where the chapter that is being dragged would land. */
@@ -237,9 +241,8 @@ interface ChapterTabProps {
 }
 
 function ChapterTab(props: ChapterTabProps) {
-  const { chapter, isChosen, isReached, side, onClick, onRename, onDelete } = props;
+  const { chapter, title, isChosen, isReached, side, onClick, onRename, onDelete } = props;
   const { ref, handleRef } = useDraggable({ id: chapter.id });
-  const title = chapterTitle(chapter);
   return (
     <span
       ref={ref}

@@ -8,6 +8,7 @@ import type { ViewProps } from "../../view.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
 import { Web } from "./Web.tsx";
+import { divisionOf } from "../../model/storyKind.ts";
 
 /** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
 export function Threads({
@@ -28,7 +29,10 @@ export function Threads({
   const all = useMemo(() => inThreadOrder(threads(story), order), [story, order]);
   const rows = all.filter((thread) => isChosen(tagChoice, thread));
   const picked = rows.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
-  const chapters = new Map(story.chapters.map((chapter) => [chapter.id, chapterTitle(chapter)]));
+  const chapters = new Map<string | null, string>([
+    [null, `In no ${divisionOf(story).one}`],
+    ...story.chapters.map((chapter) => [chapter.id, chapterTitle(chapter, story)] as const),
+  ]);
 
   function pick(id: string) {
     onPickTags(id === picked ? [] : [id]);
@@ -40,7 +44,7 @@ export function Threads({
     <>
       <h2>Threads</h2>
       <p className={styles.quiet}>Each tag through the whole story.</p>
-      <WholeStory chosenChapters={chosenChapters} />
+      <WholeStory story={story} chosenChapters={chosenChapters} />
       <div className={styles.columns}>
         <TagChoiceList
           story={story}
@@ -104,7 +108,8 @@ interface LaneProps extends Pick<ViewProps, "current" | "onOpen" | "onOpenTag"> 
   readonly thread: Thread;
   /** Another tag is picked out. */
   readonly isFaded: boolean;
-  readonly chapters: ReadonlyMap<string, string>;
+  /** What to call each, and null for the unplaced scenes. */
+  readonly chapters: ReadonlyMap<string | null, string>;
   /** The scenes that a filter leaves out. */
   readonly faded: ReadonlySet<string>;
 }
@@ -119,7 +124,7 @@ function Lane({ thread, isFaded, chapters, faded, current, onOpen, onOpenTag }: 
         aria-current={scene.id === current}
         data-unplaced={scene.chapter === null}
         data-dimmed={faded.has(scene.id)}
-        title={`${chapters.get(scene.chapter ?? "") ?? "In no chapter"}, intensity ${link.intensity}`}
+        title={`${chapters.get(scene.chapter) ?? ""}, intensity ${link.intensity}`}
         style={{ background: tag.color, color: textOn(tag.color) }}
         onClick={() => onOpen(scene.id)}
       >

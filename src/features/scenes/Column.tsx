@@ -42,7 +42,7 @@ interface ChapterColumnProps extends ColumnProps {
 /** A chapter with its placed scenes, which can be moved as a whole. */
 export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: ChapterColumnProps) {
   const { moveProps, side, gripRef } = useMovableChapter(chapter.id);
-  const title = chapterTitle(chapter);
+  const title = chapterTitle(chapter, rest.story);
   const name = `${title} (${rest.scenes.length})`;
 
   function onKeyDown(event: KeyboardEvent) {

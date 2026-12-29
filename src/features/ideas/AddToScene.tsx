@@ -64,7 +64,7 @@ export function AddToScene({ story, idea, onAdd, onClose }: AddToSceneProps) {
             {story.chapters
               .filter(({ id }) => scenes.some(({ chapter }) => chapter === id))
               .map((chapter) => (
-                <optgroup key={chapter.id} label={chapterTitle(chapter)}>
+                <optgroup key={chapter.id} label={chapterTitle(chapter, story)}>
                   {options(chapter.id)}
                 </optgroup>
               ))}

@@ -8,6 +8,7 @@ import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
 import { Graph, type Pull } from "./Graph.tsx";
 import styles from "./Intensity.module.css";
+import { divisionOf } from "../../model/storyKind.ts";
 
 /** How much the tags of one type matter, scene by scene. */
 export function Intensity(props: ViewProps) {
@@ -82,13 +83,11 @@ export function Intensity(props: ViewProps) {
           <div className={styles.main}>
             {shown.length === 0 && <p>Choose a tag to see its line.</p>}
             {shown.length > 0 && graph.lines.length === 0 && (
-              <p>None of these tags is in the chosen chapters.</p>
+              <p>None of these tags is in the chosen {divisionOf(story).many}.</p>
             )}
             {graph.lines.length > 0 && (
               <Graph
                 graph={graph}
-                chapters={story.chapters}
-                tags={story.tags}
                 hasOverall={hasOverall}
                 picked={picked}
                 onPick={pick}

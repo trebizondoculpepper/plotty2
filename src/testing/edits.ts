@@ -48,6 +48,7 @@ import {
   removeStamp,
   STAMPS,
 } from "../model/stamps.ts";
+import { chooseKind, STORY_KINDS } from "../model/storyKind.ts";
 import {
   addTaggedScene,
   editTagLink,
@@ -203,6 +204,7 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ...adding,
   ...adding,
   edit("rename the story", null, [words], renameStory),
+  edit("choose the kind", null, [fc.constantFrom(...STORY_KINDS)], chooseKind),
   edit("note on the book", null, [rich], editStoryNotes),
   edit(
     "change the hub",

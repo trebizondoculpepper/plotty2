@@ -90,12 +90,12 @@ type RichText = string;
 /** Such as "#d8eed8". */
 type Color = `#${string}`;
 
-type StoryKind = "novel" | "novella" | "short story" | "play" | "solo speech";
+type StoryKind = "novel" | "play";
 
 interface Story {
   format: 1;
   title: string;
-  /** Without one, the words are those of a novel. */
+  /** A novel when left out. A play has acts where a novel has chapters. */
   kind?: StoryKind;
   /** At least one. */
   chapters: Chapter[];
@@ -219,7 +219,6 @@ About some of them:
 - **A turning point** is a tag, and has no field.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
-- **What is still open can change the types:** the list of kinds.
 
 ## Saving
 
@@ -272,7 +271,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | Two ideas that are linked twice                               | The first link counts                                                         |
 | No type Unknown, or not as the last                           | It is there, and last                                                         |
 | A circle of the hub with too few or too many words            | The missing ones are those of a new story. The rest is left out               |
-| No chapters                                                   | There is one, named "Chapter 1"                                               |
+| No chapters                                                   | There is one, named "Chapter 1", or "Act 1" in a play                         |
 
 Then a window says "The story opened, but N things in the file weren't right." and lists each one with its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
 

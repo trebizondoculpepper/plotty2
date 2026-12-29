@@ -12,6 +12,8 @@ type Color = `#${string}`;
 export interface Story {
   format: 1;
   title: string;
+  /** A novel when left out. A play has acts where a novel has chapters. */
+  kind?: "novel" | "play";
   /** At least one, in their order. */
   chapters: Chapter[];
   /** In their order. type_unknown is always there, and last. */

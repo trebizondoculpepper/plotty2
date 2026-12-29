@@ -1,6 +1,7 @@
 import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
 import { ideaWords } from "./titles.ts";
+import { firstTitle, type StoryKind } from "./storyKind.ts";
 import type { Stamp } from "./stamps.ts";
 import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
 import { newTagTypes, type TagType } from "./tagTypes.ts";
@@ -117,6 +118,7 @@ export interface IdeaLink {
 
 export interface Story {
   readonly title: string;
+  readonly kind: StoryKind;
   /** In their order. There is always at least one. */
   readonly chapters: readonly Chapter[];
   /** All scenes. Within a chapter, and among the unplaced ones, this is their order. */
@@ -150,7 +152,8 @@ const MISSING = { ok: false, problem: "missing" } as const;
 export function newStory(title = ""): Story {
   return {
     title,
-    chapters: [{ id: newId([]), title: "Chapter 1", color: null, notes: "" }],
+    kind: "novel",
+    chapters: [{ id: newId([]), title: firstTitle("novel"), color: null, notes: "" }],
     scenes: [],
     tagTypes: newTagTypes(),
     tags: [],

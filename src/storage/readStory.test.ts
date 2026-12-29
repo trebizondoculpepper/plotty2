@@ -3,6 +3,7 @@ import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { FIRST_HUB } from "../model/hub.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
+import { chooseKind } from "../model/storyKind.ts";
 import { newStory, type Story } from "../model/story.ts";
 import { brokenContracts } from "../testing/contracts.ts";
 import { anyEdit } from "../testing/edits.ts";
@@ -137,6 +138,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
     links: [],
     notes: "",
     hub: FIRST_HUB,
+    kind: "novel",
   } satisfies Story);
 });
 
@@ -155,6 +157,16 @@ test("saving, loading and saving again gives the same story and the same file", 
       expect(result.ok && writeStory(result.story)).toBe(file);
     }),
   );
+});
+
+test("a play is read as one, and any other kind is a novel", () => {
+  const play = writeStory(chooseKind(newStory(), "play"));
+  expect(play).toContain('kind: "play"');
+  const read = readStory(play);
+  expect(read.ok && read.story.kind).toBe("play");
+  expect(writeStory(newStory())).not.toContain("kind");
+  const poem = readStory(play.replace('"play"', '"poem"'));
+  expect(poem.ok && [poem.story.kind, poem.mistakes.length]).toEqual(["novel", 1]);
 });
 
 test("notes on the whole book are read, and cleaned", () => {

@@ -27,6 +27,7 @@ import { AddHere } from "./AddHere.tsx";
 import styles from "./DetailedCard.module.css";
 import look from "./SceneCard.module.css";
 import { TitleField } from "./TitleField.tsx";
+import { divisionOf } from "../../model/storyKind.ts";
 
 interface DetailedCardProps extends Pick<
   ViewProps,
@@ -151,8 +152,8 @@ export function DetailedCard(props: DetailedCardProps) {
         </div>
         <div className={styles.foot}>
           <ChapterSelect
-            label={`Chapter of ${name}`}
-            chapters={story.chapters}
+            label={`${divisionOf(story).One} of ${name}`}
+            story={story}
             value={chapter}
             onChange={(endOf) => actions.move([id], (now) => moveScenes(now, [id], { endOf }))}
           />
