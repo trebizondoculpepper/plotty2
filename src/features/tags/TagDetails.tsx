@@ -9,7 +9,7 @@ import type { ViewProps } from "../../view.ts";
 import { TagColor } from "./TagColor.tsx";
 import styles from "./TagLibrary.module.css";
 import { TagScenes } from "./TagScenes.tsx";
-import { count } from "./words.ts";
+import { count } from "../../ui/words.ts";
 
 interface TagDetailsProps extends Pick<ViewProps, "story" | "change"> {
   readonly tag: Tag;

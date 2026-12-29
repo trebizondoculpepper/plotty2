@@ -1,8 +1,10 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useId, useMemo } from "react";
+import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
+import type { Scene } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { slots, wedges } from "../../model/wheelPlaces.ts";
 import { useSelection } from "../../ui/useSelection.ts";
@@ -26,8 +28,9 @@ import { measureOnPage } from "./measure.ts";
 import styles from "./Wheel.module.css";
 
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
-export function Wheel({ story, current, onCurrent, onOpen }: ViewProps) {
-  const scenes = storyOrder(story);
+export function Wheel({ story, chosenChapters, current, onCurrent, onOpen }: ViewProps) {
+  const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
+  const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
   const colors = quarters(story);
   const measure = useMemo(() => measureOnPage(), []);
@@ -37,11 +40,15 @@ export function Wheel({ story, current, onCurrent, onOpen }: ViewProps) {
     onCurrent,
     onOpen,
   });
-  const ring = wedges(story).map(({ scene, ...arc }) => {
+  const all = wedges(story).map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
     const place = drawn(arc);
     return { scene, title, arc: place, path: wedgePath(RING, place) };
   });
+  // Scenes of other chapters keep their places, so that these don't look empty.
+  const [ring, others] = [true, false].map((wanted) =>
+    all.filter(({ scene }) => titles.has(scene) === wanted),
+  );
   const track = slots(story).map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
     return { scene, title, arc, path: wedgePath(TRACK, arc) };
@@ -56,7 +63,9 @@ export function Wheel({ story, current, onCurrent, onOpen }: ViewProps) {
   const half = SIZE / 2;
   return (
     <div className={styles.wheel} {...areaProps}>
-      {scenes.length === 0 && <p>No scenes yet.</p>}
+      {scenes.length === 0 && (
+        <p>{others.length === 0 ? "No scenes yet." : "No scenes in the chosen chapters."}</p>
+      )}
       <svg
         viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
         role="group"
@@ -65,6 +74,9 @@ export function Wheel({ story, current, onCurrent, onOpen }: ViewProps) {
       >
         <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
         <path d={bandPath(TRACK)} fillRule="evenodd" className={styles.track} />
+        {others.map(({ scene, path }) => (
+          <path key={scene} d={path} className={styles.elsewhere} />
+        ))}
         <Hub />
         {scenes.length > 0 && (
           <g role="listbox" aria-label="Scenes" aria-multiselectable="true">

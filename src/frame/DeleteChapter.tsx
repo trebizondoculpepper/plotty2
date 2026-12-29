@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { chapterContents } from "../model/chapters.ts";
+import { sameName } from "../model/names.ts";
+import type { Chapter, Story } from "../model/story.ts";
+import { chapterTitle } from "../model/titles.ts";
+import { Dialog } from "../ui/Dialog.tsx";
+import { count, listed } from "../ui/words.ts";
+import styles from "./ChapterBar.module.css";
+
+interface DeleteChapterProps {
+  readonly story: Story;
+  readonly chapter: Chapter;
+  readonly onSave: () => void;
+  readonly onDelete: () => void;
+  readonly onClose: () => void;
+}
+
+/** Says what goes with a chapter, and asks for its name when it has scenes. */
+export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: DeleteChapterProps) {
+  const [typed, setTyped] = useState("");
+  const [isSaved, setIsSaved] = useState(false);
+  const title = chapterTitle(chapter);
+  const { scenes, words, notes, sharedTags } = chapterContents(story, chapter);
+  const losses = [
+    count(scenes, "scene"),
+    ...(words > 0 ? [`${count(words, "word")} of text`] : []),
+    ...(notes > 0 ? [`${count(notes, "note")} from the Jotter`] : []),
+  ];
+  const isSure = scenes === 0 || sameName(typed, title);
+  return (
+    <Dialog
+      title={`Delete “${title}”?`}
+      onClose={onClose}
+      buttons={
+        <>
+          <button type="button" data-focus-first onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className={styles.danger} disabled={!isSure} onClick={onDelete}>
+            Delete chapter
+          </button>
+        </>
+      }
+    >
+      {scenes === 0 ? (
+        <p>This chapter has no scenes.</p>
+      ) : (
+        <p>This will permanently remove {listed(losses)}.</p>
+      )}
+      {sharedTags.length > 0 && (
+        <p>
+          Tags that are also in other chapters: {sharedTags.join(", ")}. Their threads may break.
+        </p>
+      )}
+      <p>
+        Undo brings the chapter back straight afterwards, but not once you close or reload this
+        page.
+      </p>
+      {scenes > 0 && (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              onSave();
+              setIsSaved(true);
+            }}
+          >
+            {isSaved ? "Copy downloaded" : "Download a copy of the story first"}
+          </button>
+          <label className={styles.confirm}>
+            Type the chapter name to confirm
+            <input
+              type="text"
+              autoComplete="off"
+              value={typed}
+              onChange={({ target }) => setTyped(target.value)}
+            />
+          </label>
+        </>
+      )}
+    </Dialog>
+  );
+}

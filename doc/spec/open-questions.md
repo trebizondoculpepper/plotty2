@@ -115,6 +115,7 @@ Nobody has confirmed these:
 - The details of the ["Unplaced" column](scenes.md#overview): one for all chapters, last, always in sight, and naming each scene's chapter.
 - That the arrow keys [select scenes](common-rules.md#clicking-and-selecting) in every view, and that `Shift` with them makes a range.
 - How [dragging](common-rules.md#dragging) works in every view: 6 pixels, that a selected scene takes the others along, what shows during a drag, and what a screen reader says.
+- In the [chapter bar](page-frame.md#chapter-bar): that unplaced scenes show whichever chapters are chosen, and the buttons for the chosen chapter that serve touch and the keys.
 - That typing never makes a list or a format by itself, such as after "1. " or `**`. Only the tools and their keys do.
 - That the author manages the [types of tags](tags.md#types) in the tag library.
 - The details of [promoting an idea](ideas.md#promoting-an-idea): what is copied, that places and events become Unknown tags, that the idea then goes to Used, where the link shows and how it is saved. The owner decided that an idea can be promoted into a scene or a tag from its right-click menu, that it keeps the link, and that other targets may follow.

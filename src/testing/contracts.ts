@@ -73,8 +73,13 @@ export function brokenContracts(story: Story): string[] {
 
 /** What an edit added or removed that it shouldn't have. */
 export function brokenByEdit(before: Story, after: Story, { mayChange }: AnyEdit): string[] {
+  // A chapter that is deleted takes its scenes along, and nothing else.
+  const kept = new Set(after.chapters.map(({ id }) => id));
+  const scenes = before.scenes.filter(({ chapter }) => chapter === null || kept.has(chapter));
   return PARTS.flatMap((part) => {
-    const [old, now] = [before, after].map((story) => story[part].map(({ id }) => id));
+    const [old, now] = [{ ...before, scenes }, after].map((story) =>
+      story[part].map(({ id }) => id),
+    );
     const changed =
       old.filter((id) => !now.includes(id)).length + now.filter((id) => !old.includes(id)).length;
     return changed <= (part === mayChange ? 1 : 0) ? [] : [`the edit leaves the other ${part}`];

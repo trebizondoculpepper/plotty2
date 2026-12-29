@@ -4,7 +4,7 @@ import { addTag, isFoundBy } from "../../model/tags.ts";
 import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
-import { count } from "./words.ts";
+import { count } from "../../ui/words.ts";
 
 interface TagListProps extends Pick<ViewProps, "story" | "change"> {
   readonly chosen: string | null;

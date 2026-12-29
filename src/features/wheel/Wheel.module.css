@@ -36,6 +36,11 @@
   stroke-dasharray: 4 6;
 }
 
+.elsewhere {
+  fill: none;
+  stroke: var(--line);
+}
+
 .scene {
   cursor: pointer;
   outline: none;

@@ -164,7 +164,7 @@ test("while someone types, the keys belong to the text", async ({ page }) => {
 });
 
 test.describe("on a phone", () => {
-  test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
 
   test("a finger drags by the grip, and scrolls elsewhere", async ({ page }) => {
     const finger = await page.context().newCDPSession(page);
