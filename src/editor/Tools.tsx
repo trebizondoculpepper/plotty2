@@ -17,12 +17,14 @@ interface ToolsProps {
   readonly onAddNote?: () => string;
   /** Opens the Colours window, and says whether the keyboard asked for it. */
   readonly onColor: ((withKeys: boolean) => void) | null;
+  /** The button for the names of tags, in a field where they are found. */
+  readonly names?: ReactNode;
   /** Not every field has them. */
   readonly smartQuotes: { readonly on: boolean; readonly turn: () => void } | null;
 }
 
 /** The buttons above a field for formatted text. They act on the selected words and keep them. */
-export function Tools({ editor, label, onAddNote, onColor, smartQuotes }: ToolsProps) {
+export function Tools({ editor, label, onAddNote, onColor, names, smartQuotes }: ToolsProps) {
   const [colors, turnColors] = useSwitch("quick-colours", false);
   const [hint, showHint] = useHint();
   const now = useEditorState({
@@ -108,6 +110,7 @@ export function Tools({ editor, label, onAddNote, onColor, smartQuotes }: ToolsP
           + Add note
         </button>
       )}
+      {names}
       <output>{hint}</output>
       {now.words > 0 && <span>{now.words.toLocaleString("en")} selected</span>}
     </div>

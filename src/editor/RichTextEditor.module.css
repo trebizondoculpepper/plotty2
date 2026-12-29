@@ -101,6 +101,106 @@
   background: var(--note-selected);
 }
 
+/* The name of a tag. The line is broken while the scene doesn't have the tag. */
+.name {
+  text-decoration: underline 1px var(--action);
+  text-underline-offset: 4px;
+}
+
+.name[data-tag-name="free"],
+.name[data-tag-name="choose"] {
+  text-decoration-style: dashed;
+}
+
+.choose::before {
+  padding: 0 2px;
+  color: var(--action);
+  font-weight: bold;
+  font-size: 11px;
+  line-height: 1;
+  content: "?";
+}
+
+.field {
+  position: relative;
+  min-width: 0;
+  anchor-scope: --names;
+}
+
+.anchor {
+  anchor-name: --names;
+}
+
+.box {
+  position: absolute;
+  z-index: 2;
+  position-anchor: --names;
+  position-area: bottom span-right;
+  /* It never covers the words that it is about, even where the text ends too soon for it. */
+  align-self: unsafe start;
+  position-try-fallbacks: flip-inline, flip-block;
+  display: grid;
+  width: max-content;
+  max-width: min(280px, 100vw - 32px);
+  padding: 6px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.box [role="option"] {
+  padding: 4px 8px;
+  border-radius: 4px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.box [role="option"][aria-selected="true"] {
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.switches {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.switches p {
+  margin: 0 4px 0 0;
+}
+
+.switches [aria-pressed="true"] {
+  border-color: var(--action);
+}
+
+.all {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 200px;
+  padding: 6px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  overflow: auto;
+}
+
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The number isn't part of the text, so that it can't be copied or found there. */
 .number {
   padding: 0 2px;

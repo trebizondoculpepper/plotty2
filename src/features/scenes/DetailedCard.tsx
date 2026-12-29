@@ -7,11 +7,13 @@ import { countWords, toPlainText } from "../../model/richText.ts";
 import { moveScenes, type SceneSpot } from "../../model/sceneOrder.ts";
 import { editScene, type Scene } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
+import { writeScene } from "../../model/tagLinks.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ChapterSelect } from "../../ui/ChapterSelect.tsx";
 import { ColorDot } from "../../ui/ColorDot.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
+import { useSceneNames } from "../../ui/useSceneNames.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { scenePaint } from "../../ui/paint.ts";
 import { useSceneActions } from "../../ui/SceneActions.tsx";
@@ -184,6 +186,7 @@ interface PrecisProps extends DetailedCardProps {
 function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProps) {
   const { id, precis, prompt } = scene;
   const name = sceneTitle(scene);
+  const names = useSceneNames({ story, change }, scene);
   const area = useRef<HTMLDivElement>(null);
   const finder = useRef<PassageFinder>(null);
   useEffect(() => {
@@ -205,9 +208,10 @@ function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProp
           size="note"
           placeholder={placeholder}
           value={precis}
-          onChange={(words) =>
-            attempt(story, change, (now) => editScene(now, id, { precis: words }))
+          onChange={(words, named) =>
+            attempt(story, change, (now) => writeScene(now, id, { precis: words }, named))
           }
+          names={names}
           passages={{
             notes: notesOn(story, scene),
             selected: null,

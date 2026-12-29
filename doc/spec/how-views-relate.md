@@ -71,14 +71,14 @@ The [word meter](page-frame.md#word-meter) leaves out the words of unplaced scen
 
 ## What goes along from view to view
 
-| What                                    | How far it reaches                                                                                          |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **The scene last clicked**              | Every view. Edit scene, the Jotter and the scene text panel follow it, and Text scrolls to it when it opens |
-| **The chosen chapters**                 | Wheel, Scenes, Text and Intensity. Threads, Tags and the word meter always cover the whole book             |
-| **The tag filter and dimming by stamp** | Every view that shows scenes, where they fade the others.                                                   |
-| **The tags chosen to show**             | Threads, Intensity and the wheel's Threads mode                                                             |
-| **The selection**                       | Only its own view. It goes when the view changes                                                            |
-| **A tag that is picked out**            | Only its own view                                                                                           |
+| What                                    | How far it reaches                                                                              |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **The scene last clicked**              | Every view. Edit scene and the Jotter follow it, and Text scrolls to it when it opens           |
+| **The chosen chapters**                 | Wheel, Scenes, Text and Intensity. Threads, Tags and the word meter always cover the whole book |
+| **The tag filter and dimming by stamp** | Every view that shows scenes, where they fade the others.                                       |
+| **The tags chosen to show**             | Threads, Intensity and the wheel's Threads mode                                                 |
+| **The selection**                       | Only its own view. It goes when the view changes                                                |
+| **A tag that is picked out**            | Only its own view                                                                               |
 
 These never change the story.
 

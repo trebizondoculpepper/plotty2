@@ -1,8 +1,6 @@
 # Writing text
 
-> **Partly in question.** Whether there is a [scene text panel](#the-scene-text-panel) beside other views is [open](open-questions.md#still-open). Ask the owner before building it.
-
-The editor for formatted text, the notes on passages, and the panel that shows a scene's text beside other views.
+The editor for formatted text, the notes on passages, and the tags that a text names.
 
 There are two sizes of the same editor:
 
@@ -113,7 +111,7 @@ The author can highlight some words in the précis or the main text and add a no
 
 ### The Notes column
 
-"Notes (3)" in Edit scene and in the scene text panel shows or hides a column with the notes of the scene. Whether it is open is remembered on this device. It starts closed, and opens when a note is added. It stands beside the texts, or below them in a narrow window.
+"Notes (3)" in Edit scene shows or hides a column with the notes of the scene. Whether it is open is remembered on this device. It starts closed, and opens when a note is added. It stands beside the texts, or below them in a narrow window.
 
 A note shows its number, its passage in quotation marks, and a field with its words, which is the same text as on the board. It has "Open in Ideas", which selects the idea there, and "×", which deletes the idea with its highlight. The words of the scene stay. It needs no second click, and Undo brings it back. Web addresses in a note are listed below it, as in the [Jotter](finding.md#links).
 
@@ -127,7 +125,32 @@ When words inside a highlight are edited, the idea keeps the passage as it was w
 
 ## Tags of a scene in the editor
 
-Beside "+ Add note" are two tools for [tags](story-model.md#tags):
+### Names in the text
+
+Plotty finds the [names and other names](story-model.md#finding-names) of the story's tags in the précis and the main text, in Edit scene and on the cards of Detail. This is an experiment: the owner wants to see whether tagging while writing works better than tagging by hand.
+
+**A whole name tags the scene by itself.** The new link has the intensity 1 and no role. What the author wrote stays as it is.
+
+- A name counts when the author has finished it. While the caret is right behind it, or while it can still become a longer name, it waits. So "Ann" isn't tagged on the way to "Annabel", nor "Magic" on the way to "Magic Slippers". Leaving the text finishes it too.
+- Every edit of a text looks for the names in all of that text. Opening a scene doesn't, and neither does Undo.
+- A scene that has the tag already keeps its link as it is, with its intensity, also 0, and its role. Naming a tag again doesn't add a second link.
+- **Changing or deleting text never untags a scene.** Only the author does, with "×" or a switch.
+- Nothing remembers that a tag was taken off. The next edit of a text that names it can tag the scene again. A name that is too common can be changed, or taken out of the other names.
+- The tag and the words that were typed with it are one step of Undo.
+
+**A name of several tags never tags by itself.** The author chooses, and can leave it.
+
+**Suggestions.** From the second letter of a name, a list below the words shows up to 8 names that begin so, each with its type, and with the tag's name when it is another name. The arrow keys choose one and `Return` accepts it. A click or a tap does too. Accepting completes the name and tags the scene, also when several tags have the name. Nothing is chosen at first, so `Return` still makes a new paragraph. `Escape` closes the list and leaves the window open.
+
+**In the text** each name has a line below it: a solid one when the scene has the tag, and a dashed one when it hasn't. A name that waits for a choice has a "?" behind it, which isn't part of the text.
+
+- Clicking a name, or `Alt`+`Return` with the caret on it, opens a box with a switch for each tag that it can mean. A click leaves the focus in the text, and the key takes it to the switches. `Escape` goes back.
+- "Names (3, 1 to choose)" among the tools lists all the names in that text with the same switches.
+- A screen reader hears "Tagged: Cinderella", how many tags are suggested, and that a name can be several tags.
+
+### By hand
+
+These parts come later. Beside "+ Add note" are two tools for [tags](story-model.md#tags):
 
 - **"Tag"** opens a box "Tag this scene", with the selected words as the passage, if there are any, and "×" to go without one.
 - **"Detect tags"** looks for the names of all tags in this scene.
@@ -152,30 +175,12 @@ A box "Tags found in this scene" lists each tag whose names are in the précis o
 
 How names are found is in [Story model](story-model.md#finding-names).
 
-## The scene text panel
-
-A scene's main text beside any other view: Scenes, Wheel (not by chapter), Threads, Tags and Intensity. "Scene text" in the bar above the view opens and closes it. Whether it is open is remembered on this device.
-
-- It shows the scene last clicked in any view, and stays with it when the view changes. With none it says "Click a scene to write or read its text here."
-- It has the colour dot, title and chapter, stamps, words, "+ Add note", Notes and all tools.
-- When several scenes are selected in the view, or the window of a tag shows several, it shows them one after another in story order, as in [Text](text.md).
-- While the text has the focus, keys act on the text only and never on the scenes selected in the view.
-
-### Where it is
-
-- It stands at the right side of the view or in a drawer along the bottom. A button moves it, for every view that isn't locked.
-- **Lock** keeps this view's own side, whatever the others do. Unlocking makes it follow the others again. "Reset layout" in [Set up](page-frame.md#set-up) unlocks every view.
-- At the side it starts at half the width of the view, and in the drawer at half its height. Its edge can be dragged. It is at least 340 pixels wide, plus 272 while the Notes column is open, and at least 260 high in the drawer.
-- Dragging the edge further, or dragging the panel by its heading, slides it out of the way. Dragging back brings it in, and so does pressing "Scene text" again.
-- Side, size, sliding and locks are remembered on this device.
-- The panel lies over the view and covers part of it. The view keeps its size underneath, and sliding the panel out of the way shows all of it. Only Cards and List use the room that is left, to choose between [wide and narrow](scenes.md#wide-and-narrow).
-
-### Only the text
-
-`Cmd`+`Shift`+`Return`, or the grip at the left of the heading, brings the panel to the middle and dims the rest. The same key, `Escape` or a click outside goes back.
-
 ## Checks
 
+- With the tag "Cinderella", typing "Cin", `↓` and `Return` gives "Cinderella" and tags the scene with the intensity 1.
+- With the tag "Magic Slippers" at 0 and its other names "Slippers" and "Shoes", writing all three keeps one link, at 0.
+- With two tags that share the name "The keeper", writing it tags nothing until the author chooses one.
+- Deleting all the text of a scene leaves its tags.
 - Cleaning `<div onclick="x()">Hi <strong>there</strong><script>y()</script></div>` gives `<p>Hi <b>there</b></p>`.
 - Pasting blue text keeps it blue. Pasting text in `#000000` or `#ffffff` leaves out the colour.
 - Typing `"It's late..."` gives “It’s late…”.

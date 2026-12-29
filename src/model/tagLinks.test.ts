@@ -9,6 +9,7 @@ import {
   nearestIntensity,
   unlinkTag,
   unlinkTags,
+  writeScene,
 } from "./tagLinks.ts";
 import { addTag, removeType } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
@@ -165,4 +166,28 @@ test("a tag can be linked by its name, and is made if there is none", () => {
   expect(done(linkTagNamed(linked, scene, "Gun")).story).toBe(linked);
   expect(linkTagNamed(story, scene, " ")).toEqual({ ok: false, problem: "blank" });
   expect(linkTagNamed(story, "gone", "Fog")).toEqual(MISSING);
+});
+
+test("writing links the tags that the text names, once and with the intensity 1", () => {
+  const other = mara.thing.id;
+  const words = { precis: "<p>Mara, and Mara’s gun</p>" };
+  const now = done(writeScene(story, scene, words, [other, tag, other, "gone"])).thing;
+  expect(now.precis).toBe(words.precis);
+  expect(now.tags).toEqual([
+    { tag: other, intensity: 1, role: "" },
+    { tag, intensity: 1, role: "" },
+  ]);
+  expect(writeScene(story, "gone", words, [tag])).toEqual(MISSING);
+});
+
+test("writing keeps the links that are there, also at zero, and takes none away", () => {
+  const zero = done(editTagLink(linked, scene, tag, { intensity: 0 })).story;
+  const links = done(writeScene(zero, scene, { text: "<p>The gun</p>" }, [tag])).thing.tags;
+  expect(links).toEqual([{ tag, intensity: 0, role: "revealed" }]);
+  expect(done(writeScene(zero, scene, { text: "" })).thing.tags).toEqual(links);
+  // Nothing remembers that a tag was taken off.
+  const off = done(unlinkTag(zero, scene, tag)).story;
+  expect(done(writeScene(off, scene, { text: "<p>The gun.</p>" }, [tag])).thing.tags).toEqual([
+    { tag, intensity: 1, role: "" },
+  ]);
 });
