@@ -55,3 +55,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Swiss International | What is open has a thick red line below it as well as bold letters, so colour isn’t the only sign                                                                           |
 | Penguin             | Letters on the orange bands are black, which is easier to read there than white                                                                                             |
 | Psychedelic         | Nothing moves, whatever the device asks for. The pools of colour lie beside the page and behind no words, and go on a phone                                                 |
+| Green Screen        | Only headings glow, never the words one writes. A tag’s colour in Edit scene has a thin line on both sides now, so that a colour like that of the page can still be seen    |
