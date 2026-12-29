@@ -27,6 +27,15 @@ The version is at the bottom right of the page. Its first two parts are set by h
 - **Accessibility** is checked in the browser tests with [axe](https://github.com/dequelabs/axe-core-npm), through `expectAccessible` in [e2e/accessible.ts](../e2e/accessible.ts). It finds missing names, wrong roles, text that is hard to read and targets that are too small. The keyboard and touch need tests of their own, and so does what a screen reader hears. [Accessibility: plan and evidence](accessibility/index.md) says what else a change needs.
 - **Trial views** try out the page and the shared parts before a real view uses them. They are the folders `src/features/trial-…`, and the tests in [e2e/trial](../e2e/trial) use them. Only a trial build has them. To see them, run `npx vp dev --mode trial`.
 
+## Reviews
+
+Two reviewers comment on pull requests, each paid for by a subscription of the owner:
+
+- **Claude** reviews in [.github/workflows/review.yml](../.github/workflows/review.yml), once the secret `CLAUDE_CODE_OAUTH_TOKEN` is set. It reviews a pull request that isn't a draft, and skips one that it has commented on already.
+- **Codex** reviews through its own connection to GitHub, once the owner has turned that on. It has no workflow here.
+
+Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules). They only comment: neither of them blocks a merge or replaces a check. Pull requests from forks get no review by Claude, because GitHub keeps the secret from them.
+
 ## Coverage
 
 At least 90% of statements, branches, functions and lines in `src/model`, `src/storage` and `src/state`. The hooks in `src/state` are covered by the browser tests instead. Reach the limit with more tests, not by leaving files out.
