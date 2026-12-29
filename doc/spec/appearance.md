@@ -25,6 +25,7 @@ What these look like in detail isn't described yet.
 Skins can be radically different. Besides colours and effects, a skin can have its own fonts, sizes, borders and shapes, and things may stand in other places, as far as a style sheet can do that.
 
 - **Every feature works in every skin.** Nothing is missing, out of reach or harder to read, and the words on the screen are the same.
+- **Quiet text can be read** on the page and on cards, at 4.5:1 or more, since [what fades](common-rules.md#how-things-fade) is written in it.
 - **What the app does never depends on the skin.** Only the way it is drawn does.
 - **Paper and Neon** share their fonts, sizes and layout, and differ in colours and effects. The sizes and places in this specification are theirs.
 

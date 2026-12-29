@@ -3,6 +3,7 @@ import { newStory, type Scene, type Story, type Tag } from "../src/model/story.t
 import { BUILT_IN } from "../src/model/tagTypes.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
+import { expectReadable, isFaded } from "./fading.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -88,13 +89,13 @@ test("a chip fades the scenes without its tag, and they can still be used", asyn
   await expect(filtering(page)).toHaveText(
     "Filtering: scenes tagged Mara — 2 of 4 shown, others dimmed",
   );
-  await expect(card(page, "Snow")).toHaveCSS("opacity", "0.3");
-  await expect(card(page, "Rose")).toHaveCSS("opacity", "0.3");
-  await expect(card(page, "Ash")).toHaveCSS("opacity", "1");
-  await expect(card(page, "Fog")).toHaveCSS("opacity", "1");
+  expect(await isFaded(card(page, "Snow"))).toBe(true);
+  expect(await isFaded(card(page, "Rose"))).toBe(true);
+  expect(await isFaded(card(page, "Ash"))).toBe(false);
+  expect(await isFaded(card(page, "Fog"))).toBe(false);
   await card(page, "Snow").click({ position: { x: 4, y: 26 } });
   await expect(card(page, "Snow")).toHaveAttribute("aria-selected", "true");
-  await expect(card(page, "Snow")).toHaveCSS("opacity", "1");
+  expect(await isFaded(card(page, "Snow"))).toBe(false);
 
   // Another chip takes its place, and only the scenes that show are counted.
   await chip(page, /^Glass shoe 1/).click();
@@ -123,7 +124,7 @@ test("the filter works in every view, until it is cleared", async ({ page }) => 
   await expect(news).toBeVisible();
   await expectDimmed(page, "Snow", "Rose");
   await page.mouse.move(0, 0);
-  await expect(page.getByRole("option", { name: "Snow" })).toHaveCSS("opacity", "0.15");
+  await expectReadable(page, 2);
   await tab(page, "Text").click();
   await expectDimmed(page, "Snow falls.", "Rose falls.");
   await tab(page, "Threads").click();
@@ -218,7 +219,7 @@ test.describe("on a phone", () => {
     await open(page);
     await expectAccessible(page);
     await chip(page, /^Mara 2/).tap();
-    await expect(card(page, "Snow")).toHaveCSS("opacity", "0.3");
+    expect(await isFaded(card(page, "Snow"))).toBe(true);
     const isWide = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );

@@ -132,8 +132,7 @@ test("tags are shown and hidden, and the one that is picked out opens", async ({
   await said(page, "Delete Kindness? The scenes stay. Press again to confirm.");
   await page.keyboard.press("Escape");
   await expect(tag.getByRole("button", { name: "Delete this tag" })).toBeFocused();
-  // The other threads are faded, which is ticket 224.
-  await expectAccessible(page, ["color-contrast"]);
+  await expectAccessible(page);
   await page.keyboard.press("Escape");
   await expect(tag).toHaveCount(0);
   await expect(button(page, "Open the tag Kindness")).toBeFocused();
@@ -150,7 +149,7 @@ test.describe("on a phone", () => {
     await button(page, "Kindness").first().tap();
     await button(page, "Open the tag Kindness").tap();
     await expect(page.getByRole("region", { name: "Tag window" })).toBeVisible();
-    await expectAccessible(page, ["color-contrast"]);
+    await expectAccessible(page);
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

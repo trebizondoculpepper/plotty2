@@ -43,24 +43,24 @@ The test is [e2e/ideasByName.spec.ts](../../e2e/ideasByName.spec.ts), where no o
 
 ## Results
 
-| Criterion                         | Result     | Evidence                                                                                                             |
-| --------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| 1.1.1 Non-text content            | Pass       | A line between cards has its two ideas and its words as a name. A drawing says how much there is, and can’t say what |
-| 1.3.1 Info and relationships      | Pass       | Links are in the description of each card, and in a list                                                             |
-| 1.4.1 Use of color                | Pass       | Every card says its type                                                                                             |
-| 1.4.3 Contrast (minimum)          | Fail       | Cards that the filter by colour leaves out: gap 1. The rest passes `expectAccessible`                                |
-| 1.4.10 Reflow                     | Pass       | The test at 320 pixels. The board scrolls by itself                                                                  |
-| 2.1.1 Keyboard                    | Pass       | The tests use keys, except for drawing                                                                               |
-| 2.4.3 Focus order                 | Pass       | The focus stays on the card after moving and linking, and near an idea that leaves its list                          |
-| 2.5.1 Pointer gestures            | Pass       | "Zoom in" and "Zoom out" do what pinching does                                                                       |
-| 2.5.7 Dragging movements          | Pass       | "Move to…", "Park", the ways to promote, "Wider" and "Narrower". Drawing is the exception that the criterion allows  |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the tests                                                                       |
-| 4.1.3 Status messages             | Pass       | The rows above. The message above the board is now on the page before it has words                                   |
-| By voice, or with a screen reader | Unverified | No screen reader, speech input or outside assistant was tried                                                        |
+| Criterion                         | Result     | Evidence                                                                                                                                                                                                                     |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text content            | Pass       | A line between cards has its two ideas and its words as a name. A drawing says how much there is, and can’t say what                                                                                                         |
+| 1.3.1 Info and relationships      | Pass       | Links are in the description of each card, and in a list                                                                                                                                                                     |
+| 1.4.1 Use of color                | Pass       | Every card says its type                                                                                                                                                                                                     |
+| 1.4.3 Contrast (minimum)          | Pass       | What fades keeps its words in the quiet colour, which a unit test holds at 4.5:1 in every skin. [e2e/fading.spec.ts](../../e2e/fading.spec.ts) checks each faded word, in Paper and Neon. The rest passes `expectAccessible` |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels. The board scrolls by itself                                                                                                                                                                          |
+| 2.1.1 Keyboard                    | Pass       | The tests use keys, except for drawing                                                                                                                                                                                       |
+| 2.4.3 Focus order                 | Pass       | The focus stays on the card after moving and linking, and near an idea that leaves its list                                                                                                                                  |
+| 2.5.1 Pointer gestures            | Pass       | "Zoom in" and "Zoom out" do what pinching does                                                                                                                                                                               |
+| 2.5.7 Dragging movements          | Pass       | "Move to…", "Park", the ways to promote, "Wider" and "Narrower". Drawing is the exception that the criterion allows                                                                                                          |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the tests                                                                                                                                                                               |
+| 4.1.3 Status messages             | Pass       | The rows above. The message above the board is now on the page before it has words                                                                                                                                           |
+| By voice, or with a screen reader | Unverified | No screen reader, speech input or outside assistant was tried                                                                                                                                                                |
 
 ## Gaps
 
 | Gap | What is missing                                               | Ticket |
 | --- | ------------------------------------------------------------- | ------ |
-| 1   | Faded cards have too little contrast                          | #224   |
+| 1   | Mended with #224: Faded cards had too little contrast         |        |
 | 2   | Mended with #148: "Undo" and "Redo" didn’t say what came back |        |
