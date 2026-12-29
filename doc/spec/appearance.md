@@ -183,6 +183,12 @@ A programming environment on a screen of 80 columns. Deep blue (`#0000a0`), whit
 
 Pictures: [Wheel](../skins/turbo-pascal/wheel.webp), [Scenes](../skins/turbo-pascal/scenes.webp), [Edit scene](../skins/turbo-pascal/edit-scene.webp), [on a phone](../skins/turbo-pascal/narrow.webp).
 
+### Mission Control
+
+The consoles of about 1969. Off-white enamel (`#dfe0d8`), dark grey panels (`#3a4247`) and orange (`#f58220`) for what is on. Headings are narrow and tightly set, and every panel has a strip that says what it is for, with an orange edge. Fields are a little recessed. The wheel sits in the round frame of an instrument with four orange marks. There are no gauges or lights that mean nothing.
+
+Pictures: [Wheel](../skins/mission-control/wheel.webp), [Scenes](../skins/mission-control/scenes.webp), [Edit scene](../skins/mission-control/edit-scene.webp), [on a phone](../skins/mission-control/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
