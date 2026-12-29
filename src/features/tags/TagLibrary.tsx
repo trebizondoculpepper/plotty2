@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from "react";
+import { deleteTag } from "../../model/tags.ts";
+import type { ViewProps } from "../../view.ts";
+import { TagDetails } from "./TagDetails.tsx";
+import styles from "./TagLibrary.module.css";
+import { TagList } from "./TagList.tsx";
+import { TagTypes } from "./TagTypes.tsx";
+
+/** Every tag of the story, and everything about the one that is chosen. */
+export function TagLibrary({ story, change }: ViewProps) {
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const focusOn = useRef<string | null>(null);
+  const area = useRef<HTMLDivElement>(null);
+  const chosen = story.tags.find(({ id }) => id === chosenId);
+
+  // The button of a new tag is there only after the story has changed.
+  useEffect(() => {
+    if (focusOn.current === null) return;
+    area.current
+      ?.querySelector<HTMLElement>(`[data-tag="${CSS.escape(focusOn.current)}"]`)
+      ?.focus();
+    focusOn.current = null;
+  });
+
+  return (
+    <div ref={area}>
+      <h2>Tag library</h2>
+      <div className={styles.columns}>
+        <div className={styles.side}>
+          <TagList
+            story={story}
+            change={change}
+            chosen={chosen?.id ?? null}
+            onChoose={setChosenId}
+            onAdded={(id) => {
+              setChosenId(id);
+              focusOn.current = id;
+            }}
+          />
+          <TagTypes story={story} change={change} />
+        </div>
+        {chosen ? (
+          <TagDetails
+            key={chosen.id}
+            story={story}
+            change={change}
+            tag={chosen}
+            onDelete={() => {
+              const at = story.tags.indexOf(chosen);
+              const next = story.tags[at + 1] ?? story.tags[at - 1];
+              change((now) => {
+                const edit = deleteTag(now, chosen.id);
+                return edit.ok ? edit.story : now;
+              });
+              setChosenId(next?.id ?? null);
+              focusOn.current = next?.id ?? "new";
+            }}
+          />
+        ) : (
+          story.tags.length > 0 && <p>Choose a tag to see and change what it has.</p>
+        )}
+      </div>
+    </div>
+  );
+}

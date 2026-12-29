@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import { addScene } from "../../model/story.ts";
+import { linkTag } from "../../model/tagLinks.ts";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 
@@ -20,10 +21,20 @@ export function TrialScenes({ story, change, current, onCurrent }: ViewProps) {
       const edit = addScene(now, null, { title: `Scene ${now.scenes.length + 1}` });
       return edit.ok ? edit.story : now;
     });
+  const tag = () =>
+    change((now) =>
+      selected.reduce((story, id) => {
+        const edit = linkTag(story, id, now.tags[0]?.id ?? "");
+        return edit.ok ? edit.story : story;
+      }, now),
+    );
   return (
     <div {...areaProps}>
       <p>Scenes: {scenes.length}</p>
       <p>Opened: {opened}</p>
+      <button type="button" onClick={tag}>
+        Give the first tag
+      </button>
       <button type="button" onClick={add}>
         Add a scene
       </button>

@@ -1,0 +1,156 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.side,
+.details {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.columns h3,
+.columns h4 {
+  margin: 0 0 6px;
+}
+
+.columns ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.groups {
+  display: grid;
+  gap: 12px;
+}
+
+.tag {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  border-color: var(--line);
+  text-align: start;
+}
+
+.tag[aria-current="true"] {
+  border-color: var(--action);
+  font-weight: 600;
+  box-shadow: inset 4px 0 0 var(--action);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  color: var(--text-quiet);
+  font-weight: 400;
+}
+
+.swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 4px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.row > :first-child {
+  flex: 1;
+}
+
+.types {
+  display: grid;
+  gap: 8px;
+}
+
+.types summary {
+  min-height: 36px;
+  line-height: 36px;
+  cursor: pointer;
+}
+
+.details select {
+  min-height: 36px;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.color {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+}
+
+.color input {
+  margin: 0;
+}
+
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.scene p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .groups {
+    max-height: 40vh;
+    overflow-y: auto;
+    /* Room for the outline of the focus. */
+    padding: 5px;
+  }
+
+  .scene {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .scene > button {
+    place-self: end start;
+  }
+}

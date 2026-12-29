@@ -1,0 +1,96 @@
+import { useId, useState, type KeyboardEvent } from "react";
+import styles from "./DraftField.module.css";
+
+interface DraftFieldProps {
+  readonly label: string;
+  /** For a field in a list, where the words before it already say what it is. */
+  readonly hideLabel?: boolean;
+  readonly value: string;
+  /** Keeps what was typed, or says why it can't. */
+  readonly onSave: (value: string) => string | null;
+  readonly lines?: number;
+  readonly placeholder?: string;
+  readonly inputMode?: "decimal";
+  /** Words that the field suggests. */
+  readonly suggestions?: readonly string[];
+}
+
+/**
+ * A field whose text is kept when the author leaves it or, on one line, presses Return. Escape
+ * brings back what was there. What is refused goes when the author leaves the field.
+ */
+export function DraftField({
+  label,
+  hideLabel = false,
+  value,
+  onSave,
+  lines = 1,
+  suggestions,
+  ...rest
+}: DraftFieldProps) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  function save(): boolean {
+    if (draft === null) return true;
+    const refused = draft === value ? null : onSave(draft);
+    setProblem(refused);
+    if (refused === null) setDraft(null);
+    return refused === null;
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === "Escape" && draft !== null) {
+      event.preventDefault();
+      setDraft(null);
+      setProblem(null);
+    }
+    // Return also ends a word that is being composed, such as one in Japanese.
+    if (event.key === "Enter" && lines === 1 && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      save();
+    }
+  }
+
+  const props = {
+    ...rest,
+    id,
+    value: draft ?? value,
+    "aria-label": hideLabel ? label : undefined,
+    "aria-invalid": problem !== null,
+    "aria-describedby": problem === null ? undefined : `${id}-problem`,
+    onKeyDown,
+    onBlur() {
+      if (!save()) setDraft(null);
+    },
+  };
+  return (
+    <div className={styles.field}>
+      {!hideLabel && <label htmlFor={id}>{label}</label>}
+      {lines === 1 ? (
+        <input
+          {...props}
+          type="text"
+          autoComplete="off"
+          list={suggestions && `${id}-suggestions`}
+          onChange={({ target }) => setDraft(target.value)}
+        />
+      ) : (
+        <textarea {...props} rows={lines} onChange={({ target }) => setDraft(target.value)} />
+      )}
+      {suggestions && (
+        <datalist id={`${id}-suggestions`}>
+          {suggestions.map((words) => (
+            <option key={words}>{words}</option>
+          ))}
+        </datalist>
+      )}
+      {problem !== null && (
+        <p role="alert" id={`${id}-problem`} className={styles.problem}>
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}
