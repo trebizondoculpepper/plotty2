@@ -2,7 +2,7 @@
 
 Plotty is a tool for planning plots. An author makes scenes, arranges them in chapters, tags them with people, places and themes, and follows each tag through the story. It is a single web page that needs no server or account, and the story stays on the writer's device.
 
-This repository is a new implementation, built from its specification. So far it is an empty page with the tooling around it.
+This repository is a new implementation, built from its specification. It is at an early stage: so far there is a page with a title, undo and redo, and no views yet. Every change that reaches `main` is published at https://trebizondoculpepper.github.io/plotty2/.
 
 ## Commands
 

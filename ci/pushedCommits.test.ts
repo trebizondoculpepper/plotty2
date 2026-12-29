@@ -1,38 +1,24 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vite-plus/test";
 import { pushedCommits } from "./pushedCommits.ts";
+import { testFolder } from "./testFolder.ts";
 
 const NEW_BRANCH = "0".repeat(40);
-let folder: string;
-
-function git(...args: string[]): string {
-  const who = ["-c", "user.name=Test", "-c", "user.email=test@example.com"];
-  // Without the settings of this computer, such as signing or hooks.
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
-  for (const name of ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"])
-    Reflect.deleteProperty(env, name);
-  return execFileSync("git", [...who, ...args], { cwd: folder, encoding: "utf8", env }).trim();
-}
-
-function commit(message: string): string {
-  git("commit", "--allow-empty", "--quiet", "--message", message);
-  return git("rev-parse", "HEAD");
-}
+type Folder = ReturnType<typeof testFolder>;
+let folder: Folder["folder"];
+let git: Folder["git"];
+let commit: Folder["commit"];
+let remove: Folder["remove"];
 
 /** Notes where main is on GitHub. */
 const publishMain = () => git("update-ref", "refs/remotes/origin/main", "main");
 
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), "pushed-commits-"));
-  git("init", "--quiet", "--initial-branch=main");
+  ({ folder, git, commit, remove } = testFolder());
   commit("start");
   publishMain();
 });
 
-afterEach(() => rmSync(folder, { recursive: true }));
+afterEach(() => remove());
 
 test("every commit of a push is tested, and none from before it", () => {
   git("switch", "--quiet", "--create", "work");
