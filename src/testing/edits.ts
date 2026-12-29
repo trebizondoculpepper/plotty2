@@ -56,6 +56,7 @@ import {
   linkTagNamed,
   unlinkTag,
   unlinkTags,
+  writeScene,
 } from "../model/tagLinks.ts";
 import {
   addTag,
@@ -245,6 +246,9 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("edit a scene", null, [pick, words, rich], (story, scene, title, precis) =>
     editScene(story, scene(story.scenes), { title, precis }),
+  ),
+  edit("write a scene that names a tag", null, [pick, rich, pick], (story, scene, text, tag) =>
+    writeScene(story, scene(story.scenes), { text }, [tag(story.tags)]),
   ),
   edit(
     "weigh a scene",

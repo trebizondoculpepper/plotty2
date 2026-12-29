@@ -97,8 +97,6 @@ From top to bottom:
 8. **"Open in the library"** shows its description, kind and other names.
 9. **"Delete this tag":** needs a second click within 3 seconds. The scenes stay.
 
-If there is a [scene text panel](writing-text.md#the-scene-text-panel), which is [open](open-questions.md#still-open), the window also gets "Show scene text" with the texts of all the tag's scenes in story order, and clicking a scene shows its text there. `Cmd`+click and `Shift`+click then show several.
-
 ## Checks
 
 - With a tag linked to scenes A, B and C in the order C, A, B, the row shows A Introduced, B Step 1 and C Last seen.

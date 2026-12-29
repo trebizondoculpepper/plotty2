@@ -58,7 +58,7 @@ Scenes in full, under the headings of their chapters. "Detail" above the view sh
 - **Wide,** with at least 735 pixels free: two columns that scroll separately. At the left are the chapters with their placed scenes. A chapter without any says "No placed scenes yet. Drop a scene here." At the right is "Unplaced" with the number of scenes, or "No unplaced scenes."
 - **Narrow:** one column. Unplaced scenes are together in a dashed block, "Unplaced (3)", after the last chapter. "Show only unplaced" hides the placed ones.
 
-Once wide, it goes back to narrow only below 685 pixels, so that it doesn't flicker. The scene text panel takes away from the free width.
+Once wide, it goes back to narrow only below 685 pixels, so that it doesn't flicker.
 
 ### A card
 

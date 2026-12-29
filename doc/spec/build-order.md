@@ -63,7 +63,6 @@ Each row can have an agent of its own. The first four make the basic version: wi
 | What                                                                           | What it waits for                                         |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------- |
 | The [outline in Markdown](data-and-markdown.md#the-markdown)                   | What it shows is open                                     |
-| The [scene text panel](writing-text.md#the-scene-text-panel)                   | Whether it is needed is open                              |
 | [Importing a manuscript](import.md)                                            | Whether it is needed is open                              |
 | [Importing an existing story](starting-a-story.md#importing-an-existing-story) | The owner wants it late, and most of how it works is open |
 

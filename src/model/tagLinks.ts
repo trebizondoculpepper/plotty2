@@ -2,8 +2,10 @@ import { cleanName } from "./names.ts";
 import { addTag } from "./tags.ts";
 import {
   addScene,
+  editScene,
   replace,
   type Scene,
+  type SceneWords,
   type Story,
   type StoryEdit,
   type TagLink,
@@ -38,6 +40,28 @@ export function linkTag(
   const thing = linkOf(tagId, intensity, role);
   if (!thing) return { ok: false, problem: "intensity" };
   return { ok: true, story: withLinks(story, scene, [...scene.tags, thing]), thing };
+}
+
+/**
+ * Keeps what the author wrote in a scene, and links the tags that it names. Links that the scene
+ * has already stay as they are, and none goes.
+ */
+export function writeScene(
+  story: Story,
+  sceneId: string,
+  words: Partial<SceneWords>,
+  named: readonly string[] = [],
+): StoryEdit<Scene> {
+  const edit = editScene(story, sceneId, words);
+  if (!edit.ok) return edit;
+  const has = (id: string) => edit.thing.tags.some(({ tag }) => tag === id);
+  const isNew = (id: string) => !has(id) && story.tags.some((tag) => tag.id === id);
+  const links = [...new Set(named)].filter(isNew).map((tag) => ({
+    ...{ tag, intensity: INTENSITY.initial, role: "" },
+  }));
+  if (links.length === 0) return edit;
+  const thing = { ...edit.thing, tags: [...edit.thing.tags, ...links] };
+  return { ok: true, story: withLinks(edit.story, edit.thing, thing.tags), thing };
 }
 
 /** Adds an unplaced scene that has the tag. */

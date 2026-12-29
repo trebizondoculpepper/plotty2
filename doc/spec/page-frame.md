@@ -191,7 +191,6 @@ Above every view: "This view" and its name, the view's own switches, and these t
 | **Jotter**     | Opens the [Jotter](finding.md#jotter)                                                                |
 | **Stamps**     | Opens the [Stamps window](shared-windows.md#stamps)                                                  |
 | **Edit scene** | Opens the [scene's window](shared-windows.md#edit-scene)                                             |
-| **Scene text** | Opens the [scene text panel](writing-text.md#the-scene-text-panel), in the views that have it        |
 | **Word meter** | See below                                                                                            |
 
 The scene that was last clicked is shared by all views. Changing the view keeps it.
@@ -206,9 +205,8 @@ A bar for arranging the app. Everything in it is remembered on this device. Whil
 
 - **"⚙ Tabs"** opens a list of the views: "Drag a row or use the arrows to reorder. Untick to move a tab into the More menu. The dot marks the tab that opens first. Saved in this browser." It has "Reset to default" and "Done". A view in the More menu can still be the one that opens first.
 - **Wheel:** "Left", "Centre", "Right" and a size from 40% to 160%. While Set up is open the wheel can also be dragged on the Wheel tab, as described in [Wheel](wheel.md#place-and-size).
-- **Scene text panel:** "Side" or "Drawer", and how much of the view it "starts covering", from 10% to 100%.
 - **Show:** "Hub button", "Outer track" and "Word meter". Hiding a part of the page never changes the story.
-- **"Reset layout"** puts the wheel, the text panels, the Jotter, Edit scene, Colours, Stamps, the window of a tag and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
+- **"Reset layout"** puts the wheel, the Jotter, Edit scene, Colours, Stamps, the window of a tag and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
 - **"Done"** closes it.
 
 ## Tips
@@ -226,7 +224,7 @@ After "Got it" with the keyboard, the focus goes on to what comes next.
 
 - **The page:** the skin, full width, tabs, hidden parts, tips that were seen, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back).
-- **Windows and panels:** place and size of the Jotter, Edit scene, Colours, Stamps, the window of a tag and the scene text panel, and which of them are open. All notes and dialogs always start closed.
+- **Windows and panels:** place and size of the Jotter, Edit scene, Colours, Stamps and the window of a tag, and which of them are open. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **Edit scene:** whether the main text is folded.
 - **Text:** folded chapters in the contents, their width and whether they show.

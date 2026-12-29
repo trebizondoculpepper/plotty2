@@ -13,13 +13,8 @@ import { quarters } from "../model/quarters.ts";
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
 import { importanceOf, IMPORTANCES, readTarget } from "../model/sceneWeight.ts";
-import {
-  deleteScenes,
-  editScene,
-  weighScene,
-  type Scene,
-  type SceneWords,
-} from "../model/story.ts";
+import { deleteScenes, weighScene, type Scene, type SceneWords } from "../model/story.ts";
+import { writeScene } from "../model/tagLinks.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import { ChapterSelect } from "../ui/ChapterSelect.tsx";
@@ -29,6 +24,7 @@ import { DraftField } from "../ui/DraftField.tsx";
 import { IdeaList } from "../ui/IdeaList.tsx";
 import { scenePaint } from "../ui/paint.ts";
 import { SceneTags } from "../ui/SceneTags.tsx";
+import { useSceneNames } from "../ui/useSceneNames.ts";
 import { useHint } from "../ui/useHint.ts";
 import type { NoteChoice, ViewProps } from "../view.ts";
 import styles from "./EditScene.module.css";
@@ -113,8 +109,9 @@ function SceneFields(props: SceneFieldsProps) {
   const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas, onNoteColor } = props;
   const { showsNotes, turnNotes } = props;
   const { id, title, chapter, prompt, precis, text } = scene;
-  const keep = (words: Partial<SceneWords>) =>
-    attempt(story, change, (now) => editScene(now, id, words));
+  const keep = (words: Partial<SceneWords>, named?: readonly string[]) =>
+    attempt(story, change, (now) => writeScene(now, id, words, named));
+  const names = useSceneNames(props, scene);
   const ideas = story.ideas.filter(({ became }) => became.some((link) => link.id === id));
 
   const area = useRef<HTMLDivElement>(null);
@@ -239,7 +236,8 @@ function SceneFields(props: SceneFieldsProps) {
               size="note"
               placeholder={prompt.trim() === "" ? "What happens in this scene?" : prompt}
               value={precis}
-              onChange={(value) => keep({ precis: value })}
+              onChange={(value, named) => keep({ precis: value }, named)}
+              names={names}
               {...passagesOf("precis")}
             />
           </div>
@@ -250,7 +248,8 @@ function SceneFields(props: SceneFieldsProps) {
                 ? goTo
                 : null
             }
-            onChange={(value) => keep({ text: value })}
+            onChange={(value, named) => keep({ text: value }, named)}
+            names={names}
             {...passagesOf("text")}
           />
         </div>
@@ -326,7 +325,7 @@ function SceneWeights({
 
 interface MainTextProps extends Pick<
   ComponentProps<typeof RichTextEditor>,
-  "onChange" | "onFocus" | "passages"
+  "onChange" | "onFocus" | "passages" | "names"
 > {
   readonly text: string;
   /** A note whose passage in the text is to be shown. */
