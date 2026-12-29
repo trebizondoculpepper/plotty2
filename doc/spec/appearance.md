@@ -219,6 +219,12 @@ A console from the future as television imagined it. Black, with muted apricot (
 
 Pictures: [Wheel](../skins/lcars-inspired/wheel.webp), [Scenes](../skins/lcars-inspired/scenes.webp), [Edit scene](../skins/lcars-inspired/edit-scene.webp), [on a phone](../skins/lcars-inspired/narrow.webp).
 
+### Risograph
+
+A small press that prints with two inks. Deep indigo (`#25256b`) and bright coral (`#ff6f61`) on rough cream paper. The coral outline of scene cards, windows and the bar lies a little beside the indigo one, as when a sheet has slipped. Coarse dots of both inks fill the narrow margins and the rim of the wheel. Words, controls and the focus are never displaced.
+
+Pictures: [Wheel](../skins/risograph/wheel.webp), [Scenes](../skins/risograph/scenes.webp), [Edit scene](../skins/risograph/edit-scene.webp), [on a phone](../skins/risograph/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
