@@ -11,3 +11,16 @@ export function toRichText(text: string): RichText {
     .map((line) => `<p>${line.replace(/[&<>]/g, (sign) => ESCAPES[sign])}</p>`)
     .join("");
 }
+
+const SIGNS: Readonly<Record<string, string>> = { "&amp;": "&", "&lt;": "<", "&gt;": ">" };
+
+/** The words of formatted text, with a line for each paragraph, list item and line break. */
+export function toPlainText(text: RichText): string {
+  return text
+    .replace(/<br>|<\/?(?:p|ul|ol|li)>/g, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(?:amp|lt|gt);/g, (sign) => SIGNS[sign])
+    .split("\n")
+    .filter((line) => line !== "")
+    .join("\n");
+}

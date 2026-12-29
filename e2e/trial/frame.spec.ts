@@ -10,7 +10,9 @@ test.beforeEach(async ({ page }) => {
 test("tabs stand in the order of their places, and the page opens on the view that says so", async ({
   page,
 }) => {
-  await expect(page.getByRole("tab")).toHaveText(["Trial notes", "Trial scenes", "Trial broken"]);
+  // The trial views have the lowest numbers, and the real ones follow.
+  const names = await page.getByRole("tab").allTextContents();
+  expect(names.slice(0, 3)).toEqual(["Trial notes", "Trial scenes", "Trial broken"]);
   await expect(tab(page, "Trial scenes")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel", { name: "Trial scenes" })).toContainText("Scenes: 0");
 });
@@ -41,13 +43,14 @@ test("the story stays as it is while the views change", async ({ page }) => {
 });
 
 test("the keyboard alone reaches every view and the title", async ({ page }) => {
+  const last = await page.getByRole("tab").last().innerText();
   await page.keyboard.press("Tab");
   await expect(tab(page, "Trial scenes")).toBeFocused();
   for (const [key, name] of [
     ["ArrowLeft", "Trial notes"],
-    ["ArrowLeft", "Trial broken"],
+    ["ArrowLeft", last],
     ["ArrowRight", "Trial notes"],
-    ["End", "Trial broken"],
+    ["End", last],
     ["Home", "Trial notes"],
   ]) {
     await page.keyboard.press(key);

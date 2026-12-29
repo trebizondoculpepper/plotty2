@@ -16,7 +16,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 
 ### One tag
 
-- **"Rename":** `Return` or leaving the field saves, and `Escape` cancels. The name of another tag is refused: "Another tag is already called “Mara”."
+- **"Name":** `Return` or leaving the field saves, and `Escape` cancels. The other fields work the same. The name of another tag is refused: "Another tag is already called “Mara”."
 - **"Icon":** a single Unicode symbol, or none. It shows before the tag's name wherever the name shows.
 - **"Description":** what the tag is or means, as formatted text. It is [optional](story-model.md#what-a-tag-has), and the field is simply empty without one.
 - **"Type":** a menu of the story's [types](story-model.md#types-of-tags). A tag always has one.
@@ -26,6 +26,10 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 - **"Merge into…":** a menu of the other tags. Choosing one asks for a second click, and then gives all of this tag's scenes and names to that one. It says "Merged “A” into “B”. Its names are now aliases of “B”."
 - **"Delete":** becomes "Delete tag from 4 scenes?" for 3 seconds, and deletes on the second click.
 - **"Names & aliases":** the name and the other names, each with how often it is found in all scenes. "+ alias" adds one and "×" removes one. If another tag has the same name, a line says that it is also a name of that tag, so that scans list it under By reference and don't tag with it.
+
+### Types
+
+"Types of tags", below the list, opens the story's own [types](story-model.md#types-of-tags). Each has a field with its name and "Remove", which becomes "Remove? 2 tags will be Unknown." and removes on the second click. "New type" adds one. Unknown has neither, and says that it is always there.
 
 ### Its scenes
 

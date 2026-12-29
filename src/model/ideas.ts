@@ -14,6 +14,7 @@ import {
 } from "./story.ts";
 import { addTag, editTag } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
+import { sceneTitle } from "./titles.ts";
 
 /** The most characters that a title or name takes from an idea. */
 const LONGEST_NAME = 80;
@@ -107,8 +108,7 @@ export function addIdeaToScene(story: Story, id: string, sceneId: string): Story
   if (!idea || !scene) return { ok: false, problem: "missing" };
   const edit = editScene(story, sceneId, { precis: scene.precis + toRichText(idea.text) });
   if (!edit.ok) return edit;
-  const title = scene.title.trim() === "" ? "Untitled" : scene.title;
-  return used(edit, idea, { kind: "scene", id: sceneId }, `Added to ${title}`);
+  return used(edit, idea, { kind: "scene", id: sceneId }, `Added to ${sceneTitle(scene)}`);
 }
 
 function withIdea(story: Story, id: string, edit: (old: Idea) => Idea): StoryEdit<Idea> {

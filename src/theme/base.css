@@ -6,7 +6,8 @@ body {
 }
 
 main {
-  padding: 16px;
+  /* The version stands over the bottom, so the last control must scroll clear of it. */
+  padding: 16px 16px 40px;
 }
 
 button {
@@ -20,7 +21,9 @@ button {
   cursor: pointer;
 }
 
-input {
+input,
+select,
+textarea {
   border: 1px solid var(--text-quiet);
   border-radius: 6px;
   background: var(--surface);
