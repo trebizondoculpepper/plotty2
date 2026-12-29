@@ -57,3 +57,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Psychedelic         | Nothing moves, whatever the device asks for. The pools of colour lie beside the page and behind no words, and go on a phone                                                 |
 | Green Screen        | Only headings glow, never the words one writes. A tag’s colour in Edit scene has a thin line on both sides now, so that a colour like that of the page can still be seen    |
 | Teletext            | The open tab is white with a thick black line below its name. The strips are paler than on television, so that black words can be read on them                              |
+| Macintosh           | The focus is a thick black outline with a white gap, so it shows beside black buttons too. The stripes of a title bar run along its edges, and the dots lie beside the page |
