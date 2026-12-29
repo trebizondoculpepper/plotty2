@@ -7,6 +7,7 @@ import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
 import { Graph, type Pull } from "./Graph.tsx";
+import { IntensityTable } from "./IntensityTable.tsx";
 import styles from "./Intensity.module.css";
 import { divisionOf } from "../../model/storyKind.ts";
 
@@ -18,6 +19,7 @@ export function Intensity(props: ViewProps) {
   const [typeId, setTypeId] = useState(
     () => story.tags.find(({ id }) => pickedTags.includes(id))?.type ?? null,
   );
+  const [isTable, setIsTable] = useState(false);
   const [hasOverall, setHasOverall] = useState(false);
   const [pull, setPull] = useState<Pull | null>(null);
   // While a point is dragged the graph follows, and the story changes only at the end.
@@ -81,11 +83,31 @@ export function Intensity(props: ViewProps) {
             </label>
           </div>
           <div className={styles.main}>
+            <fieldset aria-label="Layout" className={styles.layout}>
+              <button type="button" aria-pressed={!isTable} onClick={() => setIsTable(false)}>
+                Graph
+              </button>
+              <button type="button" aria-pressed={isTable} onClick={() => setIsTable(true)}>
+                Table
+              </button>
+            </fieldset>
             {shown.length === 0 && <p>Choose a tag to see its line.</p>}
-            {shown.length > 0 && graph.lines.length === 0 && (
+            {isTable && shown.length > 0 && (
+              <IntensityTable
+                story={story}
+                change={change}
+                graph={graph}
+                threads={shown}
+                hasOverall={hasOverall}
+                current={current}
+                faded={filter.faded}
+                onOpen={onOpen}
+              />
+            )}
+            {!isTable && shown.length > 0 && graph.lines.length === 0 && (
               <p>None of these tags is in the chosen {divisionOf(story).many}.</p>
             )}
-            {graph.lines.length > 0 && (
+            {!isTable && graph.lines.length > 0 && (
               <Graph
                 graph={graph}
                 hasOverall={hasOverall}
@@ -100,7 +122,7 @@ export function Intensity(props: ViewProps) {
                 change={change}
               />
             )}
-            {graph.lines.length > 0 && (
+            {!isTable && graph.lines.length > 0 && (
               <Tip name="points">
                 Drag a point up or down to set its intensity; double-click it to open the scene.
               </Tip>

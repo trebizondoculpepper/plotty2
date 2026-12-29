@@ -88,6 +88,16 @@ Hovering a point shows small arrows for up and down, and a pop-up: the scene's t
 
 "Overall" shows or hides a band below the graph, which is hidden at first. It adds up the intensities that are set in each scene, for the lines that show. A negative one counts by its size, because a theme that is turned against also stirs the story. The highest point fills the band. Whether this stays is [open](open-questions.md#still-open).
 
+## The table
+
+"Graph" and "Table" above the graph switch between two ways to see the same. The table has the numbers, for those who can't see the graph or would rather type.
+
+- A row for each scene that the graph has, in story order, with its number, its title and its chapter. The unplaced ones come last. Clicking a title opens the scene.
+- A column for each tag that shows, with the intensity in a field and the role under it. A scene without the tag says "not tagged", so that it can be told from 0.
+- Typing a number sets the intensity. In a field that says "not tagged" it links the tag. `Escape` cancels. Anything outside the [range](story-model.md#the-range-of-an-intensity), also an emptied field, gives "From -5 to 5, in steps of 0.5." and changes nothing.
+- "×" takes the tag off the scene.
+- "Overall" adds a column with the sums.
+
 ## Changing points
 
 - Dragging a point up or down by 4 pixels or more sets its intensity, in the steps and within the range. The graph follows while dragging, and one Undo reverts it. `Escape` puts it back. A finger drags a point that is selected, and scrolls on the others.
@@ -96,7 +106,7 @@ Hovering a point shows small arrows for up and down, and a pop-up: the scene's t
 - Double-click opens the scene in Edit scene.
 - `Delete` takes the tags of the selected points off their scenes. The scenes stay.
 - Right-click, or press and hold, opens a menu: "Open" for a single point, and "Untag" or "Untag N scenes", which needs a second click.
-- On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in [Edit scene](shared-windows.md#edit-scene).
+- On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in the [table](#the-table).
 
 Below the graph a [tip](page-frame.md#tips) says "Drag a point up or down to set its intensity; double-click it to open the scene".
 
