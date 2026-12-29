@@ -111,6 +111,12 @@ A letter on a private writing desk, about 1815. The page lies on dark walnut, wh
 
 Pictures: [Wheel](../skins/regency/wheel.webp), [Scenes](../skins/regency/scenes.webp), [Edit scene](../skins/regency/edit-scene.webp), [on a phone](../skins/regency/narrow.webp).
 
+### Penny Dreadful
+
+A horror story in weekly parts, found on a gaslit newsstand of the 1880s. Yellowed newsprint (`#e9dcb8`), dense black (`#15110c`) and blood red (`#7e1717`). Headlines are bold and condensed. Scenes are instalments with a heavy rule above, and chapters in Text have a line of thorns below their name. Engraved hatching runs down both edges of the page. The hub holds the tracery of a rose window, between a thick and a thin ring, and the rim repeats it in black and red. None of it lies behind prose.
+
+Pictures: [Wheel](../skins/penny-dreadful/wheel.webp), [Scenes](../skins/penny-dreadful/scenes.webp), [Edit scene](../skins/penny-dreadful/edit-scene.webp), [on a phone](../skins/penny-dreadful/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
