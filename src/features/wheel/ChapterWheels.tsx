@@ -27,6 +27,8 @@ import { spotInChapter, type Drawn } from "./drop.ts";
 import { bandPath, CHAPTER_RING, drawn, middle, point, turned, wedgePath } from "./geometry.ts";
 import { ringLabel } from "./labels.ts";
 import { RingLabel } from "./RingLabel.tsx";
+import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
+import { usePreviews, type Previews } from "./usePreviews.ts";
 import { withStamps } from "../../model/stamps.ts";
 import { onRing, roomFor } from "./stampPlaces.ts";
 import { WheelStamps } from "./WheelStamps.tsx";
@@ -59,8 +61,18 @@ export function ChapterWheels(props: ChapterWheelsProps) {
     onSelected: props.onSelected,
   });
   const { selected } = selecting;
+  const previews = usePreviews(story, selected);
+  const [turns, setTurns] = useState<Readonly<Record<string, number>>>({});
   const measure = useMeasure();
   const colors = quarters(story);
+  function edgeOf(id: string): Edge | null {
+    const chapter = scenes.find((scene) => scene.id === id)?.chapter ?? null;
+    if (chapter === null) return null;
+    const arc = chapterWedges(story, chapter, size).find(({ scene }) => scene === id);
+    if (!arc) return null;
+    const angle = middle(turned(drawn(arc), turns[chapter] ?? 0));
+    return { angle, radius: CHAPTER_RING.outer / HALF };
+  }
   const spots = useRef(new Map<string, SpotAt>());
   return (
     <SceneActions
@@ -70,6 +82,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
       selecting={selecting}
       canSplit
       onColor={props.onSceneColor}
+      moreItems={({ id }) => [previews.menuItem(id)]}
       className={styles.chapters}
     >
       <SceneMoves
@@ -81,47 +94,61 @@ export function ChapterWheels(props: ChapterWheelsProps) {
           return spots.current.get(under?.dataset.wheel ?? "")?.(x, y) ?? null;
         }}
       >
-        {unplaced.length > 0 && (
-          <section aria-label="Unplaced" className={styles.unplaced}>
-            <h2>Unplaced ({unplaced.length})</h2>
-            <div role="listbox" aria-label="Unplaced scenes" aria-multiselectable="true">
-              {unplaced.map((scene) => (
-                <Unplaced
-                  key={scene.id}
-                  {...selecting.sceneProps(scene.id)}
-                  scene={scene.id}
-                  isSelected={selected.includes(scene.id)}
-                  {...scenePaint(scene.color, undefined)}
-                  aria-current={scene.id === current}
-                  data-dimmed={faded.has(scene.id)}
-                >
-                  {sceneTitle(scene)} <Stamps scene={scene} />
-                </Unplaced>
-              ))}
-            </div>
-          </section>
-        )}
-        <div className={styles.wheels} data-line={isInLine}>
-          {chapters.map((chapter) => (
-            <ChapterWheel
-              key={chapter.id}
-              story={story}
-              change={change}
-              current={current}
-              chapter={chapter}
-              size={size}
-              selecting={selecting}
-              colors={colors}
-              faded={faded}
-              measure={measure}
-              onJotter={onJotter}
-              onSpots={(spotAt) => {
-                spots.current.set(chapter.id, spotAt);
-                return () => spots.current.delete(chapter.id);
-              }}
-            />
-          ))}
-        </div>
+        <ScenePreviews
+          story={story}
+          previews={previews}
+          edgeOf={edgeOf}
+          placeOf={({ chapter }) => {
+            const own = story.chapters.find(({ id }) => id === chapter);
+            return own ? chapterTitle(own, story) : "Unplaced";
+          }}
+        >
+          {unplaced.length > 0 && (
+            <section aria-label="Unplaced" className={styles.unplaced}>
+              <h2>Unplaced ({unplaced.length})</h2>
+              <div role="listbox" aria-label="Unplaced scenes" aria-multiselectable="true">
+                {unplaced.map((scene) => (
+                  <Unplaced
+                    key={scene.id}
+                    {...selecting.sceneProps(scene.id)}
+                    scene={scene.id}
+                    isSelected={selected.includes(scene.id)}
+                    {...scenePaint(scene.color, undefined)}
+                    aria-current={scene.id === current}
+                    aria-describedby={previews.describedBy(scene.id)}
+                    data-dimmed={faded.has(scene.id)}
+                  >
+                    {sceneTitle(scene)} <Stamps scene={scene} />
+                  </Unplaced>
+                ))}
+              </div>
+            </section>
+          )}
+          <div className={styles.wheels} data-line={isInLine}>
+            {chapters.map((chapter) => (
+              <ChapterWheel
+                key={chapter.id}
+                story={story}
+                change={change}
+                current={current}
+                chapter={chapter}
+                size={size}
+                selecting={selecting}
+                colors={colors}
+                faded={faded}
+                measure={measure}
+                previews={previews}
+                turn={turns[chapter.id] ?? 0}
+                onTurn={(turn) => setTurns({ ...turns, [chapter.id]: turn })}
+                onJotter={onJotter}
+                onSpots={(spotAt) => {
+                  spots.current.set(chapter.id, spotAt);
+                  return () => spots.current.delete(chapter.id);
+                }}
+              />
+            ))}
+          </div>
+        </ScenePreviews>
       </SceneMoves>
     </SceneActions>
   );
@@ -160,6 +187,10 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "curren
   readonly colors: ReadonlyMap<string, Quarter>;
   readonly faded: ReadonlySet<string>;
   readonly measure: Measure;
+  readonly previews: Previews;
+  /** How far it is turned, in degrees. */
+  readonly turn: number;
+  readonly onTurn: (turn: number) => void;
   /** Says where scenes land that are dropped on this wheel. */
   readonly onSpots: (spotAt: SpotAt) => () => void;
 }
@@ -167,8 +198,8 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "curren
 function ChapterWheel(props: ChapterWheelProps) {
   const { story, change, current, chapter, size, selecting, colors, faded, measure, onSpots } =
     props;
+  const { previews, turn, onTurn } = props;
   const hasNotes = chapter.notes !== "";
-  const [turn, setTurn] = useState(0);
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter, story);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
@@ -206,14 +237,14 @@ function ChapterWheel(props: ChapterWheelProps) {
             min={0}
             max={359}
             value={turn}
-            onChange={({ target }) => setTurn(target.valueAsNumber)}
+            onChange={({ target }) => onTurn(target.valueAsNumber)}
           />
         </label>
         <button
           type="button"
           aria-label={`Reset ${title}`}
           disabled={turn === 0}
-          onClick={() => setTurn(0)}
+          onClick={() => onTurn(0)}
         >
           Reset
         </button>
@@ -248,11 +279,11 @@ function ChapterWheel(props: ChapterWheelProps) {
                   aria-label={withStamps(whole, stamps)}
                   aria-selected={selected.includes(scene)}
                   aria-current={scene === current}
+                  aria-describedby={previews.describedBy(scene)}
                   {...scenePaint(color, colors.get(scene))}
                   data-dimmed={faded.has(scene)}
                   className={wheel.scene}
                 >
-                  <title>{whole}</title>
                   <path d={path} />
                   <RingLabel
                     label={ringLabel(name, arc, measure, roomFor(stamps, CHAPTER_RING))}

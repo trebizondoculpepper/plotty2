@@ -1,6 +1,6 @@
 # Wheel: accessibility
 
-The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, the size of scenes, and turning. The other actions of the wheel follow in #144.
+The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, the size of scenes, turning, and the details of a scene. The other actions of the wheel follow in #144.
 
 ## Worked example: placing a scene
 
@@ -110,3 +110,39 @@ The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts).
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried. Twisting was tried only with made-up events, not in Safari |
 
 No new gaps.
+
+## Details of a scene
+
+> What happens in Snow? Keep that open. Show me the next one too. Close them.
+
+### Actions
+
+| Spoken intent           | Target                                                 | Path                                                                                                  | Spoken result                                                                    | How it is shown                |
+| ----------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------ |
+| "What happens in Snow?" | The scene, in either kind of wheel                     | `Tab` and the arrow keys, or resting the pointer on it                                                | The details as the description of the scene: title, précis, words, tags, chapter | Test                           |
+| "Keep that open"        | The same scene                                         | `Space`, or "Show details" in the scene menu, which a right-click, a long press or the menu key opens | "Details of Snow stay open." The focus stays on the scene                        | Test, with keys and with a tap |
+| "Read them"             | A region "Details of Snow" after the wheel             | Reading on                                                                                            | The same words                                                                   | Test                           |
+| "Close them"            | "Close details of Snow", or "Hide details" in the menu | `Return`, a click or a tap, or `Space` on the scene again                                             | "Details of Snow are closed." The focus is on the scene                          | Test                           |
+| "Never mind"            | Whatever shows                                         | `Escape`, without moving the pointer                                                                  | They are gone, and so is the selection                                           | Test                           |
+
+The test is [e2e/scenePreview.spec.ts](../../e2e/scenePreview.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                       |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | The details describe their scene, and those that stay open are regions named after it          |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and pictures in Paper and Neon                                         |
+| 1.4.13 Content on hover or focus  | Pass       | The test moves the pointer onto the details, where they stay, and closes them with `Escape`    |
+| 2.1.1 Keyboard                    | Pass       | The test shows, keeps and closes details with keys                                             |
+| 2.4.3 Focus order                 | Pass       | Closing with the button gives the focus back to the scene                                      |
+| 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the test. The button is larger for a finger                              |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the test                                                  |
+| 4.1.3 Status messages             | Pass       | Keeping open and closing are said by a status                                                  |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried. The long press was tried only as a right-click |
+
+### Gaps
+
+| Gap | What is missing                                                                         | Ticket |
+| --- | --------------------------------------------------------------------------------------- | ------ |
+| 5   | A scene doesn't say in its name that its details stay open. Its menu and the regions do | #144   |

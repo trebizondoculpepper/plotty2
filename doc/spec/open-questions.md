@@ -167,3 +167,4 @@ Nobody has confirmed these:
 - For the [importance and target](story-model.md#importance-and-target) of a scene: that both show only in Edit scene, that a target of zero isn't the same as none, and the highest target. The owner chose the four steps, and that they are independent of tags and of length.
 - That a skin in [System settings](page-frame.md#system-settings) is put on as soon as it is clicked.
 - How the [example story](starting-a-story.md#the-example-story) was taken over from the owner's older file: that a scene without any words was left out, that "Desdamona" is spelled "Desdemona" everywhere, the order of the first scenes in Aftermath, and the words on its card.
+- In the [details of a scene](wheel.md#reading-a-scene) on the wheel: that they begin with the title, that they have the colours of the skin and aren't always dark, how long the pointer rests before they show, that the keyboard shows them too, and that "Show details" is in the scene menu.
