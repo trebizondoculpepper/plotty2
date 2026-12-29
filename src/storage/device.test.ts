@@ -4,10 +4,12 @@ import {
   keepChoice,
   keepList,
   keepPlace,
+  keepSize,
   keepSwitch,
   readChoice,
   readList,
   readPlace,
+  readSize,
   readSwitch,
 } from "./device.ts";
 
@@ -46,6 +48,14 @@ test("a place is kept, and anything else in its stead counts as none", () => {
   }
 });
 
+test("a size is kept, and else it is what it starts with", () => {
+  expect(readSize("contents", 300)).toBe(300);
+  keepSize("contents", 420.5);
+  expect(readSize("contents", 300)).toBe(420.5);
+  localStorage.setItem("plotty.device.contents", "wide");
+  expect(readSize("contents", 300)).toBe(300);
+});
+
 test("a list is kept, without what makes no sense and what is too much", () => {
   expect(readList("folded")).toEqual([]);
   keepList("folded", ["a", "b"]);
@@ -75,6 +85,8 @@ test("a browser that keeps nothing does no harm", () => {
   expect(readPlace("scene")).toBeNull();
   keepChoice("autosave", "tab");
   expect(readChoice("autosave", ["tab"], "tab")).toBe("tab");
+  keepSize("contents", 400);
+  expect(readSize("contents", 300)).toBe(300);
   keepList("folded", ["a"]);
   expect(readList("folded")).toEqual([]);
 });

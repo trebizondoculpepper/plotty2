@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { useFolded } from "../../state/useFolded.ts";
 import type { ViewProps } from "../../view.ts";
 import { Detail } from "./Detail.tsx";
 import { Overview } from "./Overview.tsx";
 import styles from "./Scenes.module.css";
 import { TagFilterRow } from "./TagFilterRow.tsx";
-import { useFolded } from "./useFolded.ts";
 
 const FORMS = ["Overview", "Detail"] as const;
 const DETAILS = ["Cards", "List"] as const;
@@ -14,12 +14,12 @@ export function Scenes(props: ViewProps) {
   const { story, current } = props;
   const [form, setForm] = useState<(typeof FORMS)[number]>("Overview");
   const [detail, setDetail] = useState<(typeof DETAILS)[number]>("Cards");
-  const [folded, fold] = useFolded();
+  const [folded, fold] = useFolded("folded-chapters");
 
   /** Detail opens at a scene, also in a folded chapter. */
   function goTo(id: string | null, how = detail) {
     const chapter = story.scenes.find((scene) => scene.id === id)?.chapter;
-    if (chapter) fold(chapter, false);
+    if (chapter) fold([chapter], false);
     setDetail(how);
     setForm("Detail");
   }

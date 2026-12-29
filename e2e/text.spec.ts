@@ -197,6 +197,8 @@ test("a story of 300,000 words opens and follows typing without a delay", async 
   await tab(page, "Text").click();
   await expect(book(page)).toBeVisible();
   const opened = Date.now() - start;
+  await button(page, "Contents").click();
+  await expect(page.getByRole("navigation").getByRole("listitem")).toHaveCount(1000);
   await button(page, "Edit N0").focus();
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: "Précis", exact: true }).focus();
