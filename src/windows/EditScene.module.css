@@ -92,3 +92,31 @@
 .precis [role="textbox"] p + p {
   margin-top: 0;
 }
+
+.scene {
+  container-type: inline-size;
+}
+
+.texts {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+
+.notes {
+  min-width: 0;
+}
+
+/* Beside the texts where there is room, and else below them. */
+@container (min-width: 500px) {
+  .texts[data-notes="true"] {
+    grid-template-columns: minmax(0, 1fr) 200px;
+  }
+}
+
+@container (min-width: 760px) {
+  .texts[data-notes="true"] {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}

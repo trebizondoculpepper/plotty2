@@ -20,7 +20,7 @@ import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
-import { openingView, type FoundView } from "./view.ts";
+import { openingView, type FoundView, type NoteChoice } from "./view.ts";
 import { EditScene } from "./windows/EditScene.tsx";
 
 interface AppProps {
@@ -45,6 +45,8 @@ export function App({ views, opened }: AppProps) {
   );
   const files = useFiles({ story, autosave, inFile: saving.inFile, onOpen: show });
   const [current, setCurrent] = useState<string | null>(null);
+  const [note, setNote] = useState<NoteChoice | null>(null);
+  const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const open = views.find(({ id }) => id === openId);
   const title = story.title.trim();
@@ -81,6 +83,21 @@ export function App({ views, opened }: AppProps) {
     setOpenId(openingView(views)?.id);
   }
 
+  function setScene(id: string) {
+    if (id !== current) setNote(null);
+    setCurrent(id);
+  }
+
+  function openView(id: string) {
+    setWantedIdea(null);
+    setOpenId(id);
+  }
+
+  function showIdea(id: string) {
+    setOpenId(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
+    setWantedIdea({ id });
+  }
+
   function openEditor() {
     openedFrom.current = document.activeElement;
     if (!editing) turnEditing();
@@ -97,6 +114,7 @@ export function App({ views, opened }: AppProps) {
       from !== document.body;
     const back = isStillThere ? from : sceneOnPage(current);
     (back ?? editButton.current)?.focus();
+    setNote(null);
     turnEditing();
   }
 
@@ -105,7 +123,7 @@ export function App({ views, opened }: AppProps) {
       <title>{title === "" ? "Plotty" : `${title} — Plotty`}</title>
       <header className={styles.top}>
         <h1>Plotty</h1>
-        {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={setOpenId} />}
+        {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={openView} />}
         <UndoButtons {...history} />
         <FileButtons
           onLoad={(file) => void files.load(file)}
@@ -155,11 +173,13 @@ export function App({ views, opened }: AppProps) {
                 change={change}
                 undo={history.undo}
                 current={current}
-                onCurrent={setCurrent}
+                onCurrent={setScene}
+                wantedIdea={wantedIdea}
                 tagChoice={tagChoice}
                 onTagChoice={setTagChoice}
-                onOpen={(id) => {
+                onOpen={(id, about) => {
                   setCurrent(id);
+                  setNote(about === undefined ? null : { id: about, why: "note" });
                   openEditor();
                 }}
               />
@@ -174,6 +194,9 @@ export function App({ views, opened }: AppProps) {
             change={change}
             current={current}
             focusCount={focusCount}
+            note={note}
+            onNote={setNote}
+            onOpenInIdeas={showIdea}
             onClose={closeEditor}
             onDeleted={() => {
               turnEditing();

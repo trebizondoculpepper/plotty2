@@ -32,8 +32,8 @@ type Block = { readonly tag: "p"; readonly pieces: readonly Piece[] } | List;
 interface Rules {
   /** Text from somewhere else: spaces are as a browser shows them, and less is kept. */
   readonly pasted: boolean;
-  /** Whether passages can have notes here. */
-  readonly passages: boolean;
+  /** The id that a passage gets, or null for one that is no passage here. */
+  readonly passages: (id: string) => string | null;
 }
 
 /** Where the reader puts what it finds. */
@@ -52,6 +52,8 @@ const PLAIN: Look = {
   highlight: null,
   passages: [],
 };
+
+const NO_PASSAGES = () => null;
 
 const GONE = new Set(["script", "style", "meta", "head", "title", "link", "template"]);
 const HEADINGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
@@ -92,7 +94,10 @@ const NAMED_COLORS: Readonly<Record<string, Color>> = {
  * Reduces any HTML to the forms of rich text in the specification, always written the same way.
  * Nothing in it is run or loaded, and what is clean already doesn't change.
  */
-export function cleanRichText(html: string, { passages = false } = {}): RichText {
+export function cleanRichText(
+  html: string,
+  { passages = NO_PASSAGES }: Partial<Pick<Rules, "passages">> = {},
+): RichText {
   return write(read(parse(html), { pasted: false, passages }));
 }
 
@@ -100,7 +105,7 @@ export function cleanRichText(html: string, { passages = false } = {}): RichText
 export function cleanPastedText(html: string): RichText {
   const body = parse(html);
   applyStyleSheets(body.ownerDocument);
-  return write(read(body, { pasted: true, passages: false }));
+  return write(read(body, { pasted: true, passages: NO_PASSAGES }));
 }
 
 function parse(html: string): HTMLElement {
@@ -299,9 +304,10 @@ function lookOf(element: Element, around: Look, rules: Rules): Look {
   if (name === "i" || name === "em") italic = true;
   if (name === "u") underline = true;
   if (name === "font") color = readColor(element.getAttribute("color") ?? "", color, rules);
-  if (name === "mark" && rules.passages) {
-    const id = element.getAttribute("data-n") ?? "";
-    if (/^[\w-]+$/.test(id) && !passages.includes(id)) passages = [...passages, id];
+  if (name === "mark") {
+    const written = element.getAttribute("data-n") ?? "";
+    const id = /^[\w-]+$/.test(written) ? rules.passages(written) : null;
+    if (id !== null && !passages.includes(id)) passages = [...passages, id];
   }
   if (element instanceof HTMLElement) {
     const { style } = element;

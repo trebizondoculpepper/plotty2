@@ -35,6 +35,7 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
     where: "board",
     outcome: "",
     became: [],
+    about: null,
   });
   expect(done(addIdea(story, "The pier", "place")).story.ideas.map(({ type }) => type)).toEqual([
     "event",

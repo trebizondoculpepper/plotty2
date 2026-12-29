@@ -1,4 +1,5 @@
 import { newId } from "./id.ts";
+import { ideaWords } from "./titles.ts";
 import { newTagTypes, type TagType } from "./tagTypes.ts";
 
 /** Text with the formatting that the specification allows, as HTML. */
@@ -83,6 +84,11 @@ export interface Idea {
   readonly outcome: string;
   /** In the order in which it became them, without repeats. */
   readonly became: readonly Became[];
+  /**
+   * For a note on a passage: the id of its scene, and the words as they were when the note was
+   * made. The highlight in the scene has the id of the idea.
+   */
+  readonly about: { readonly scene: string; readonly passage: string } | null;
 }
 
 export interface Story {
@@ -181,7 +187,13 @@ export function deleteScenes(story: Story, ids: readonly string[]): StoryEdit<re
   const thing = story.scenes.filter(({ id }) => chosen.has(id));
   if (thing.length < chosen.size) return MISSING;
   const scenes = story.scenes.filter(({ id }) => !chosen.has(id));
-  const ideas = ids.reduce((left, id) => unlinked(left, "scene", id), story.ideas);
+  const unlinkedIdeas = ids.reduce((left, id) => unlinked(left, "scene", id), story.ideas);
+  const ideas = unlinkedIdeas.map((idea) =>
+    // A note without words of its own keeps those of its passage.
+    idea.about && chosen.has(idea.about.scene)
+      ? { ...idea, text: ideaWords(idea), about: null }
+      : idea,
+  );
   return { ok: true, story: { ...story, scenes, ideas }, thing };
 }
 

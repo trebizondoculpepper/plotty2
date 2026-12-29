@@ -259,6 +259,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A field of the wrong type, or with a value that isn't allowed | It is treated as missing                                                      |
 | An intensity that is too high, too low or between two steps   | The nearest one that is allowed                                               |
 | A field that the types don't have                             | It is left out                                                                |
+| The highlight of a note that isn't an idea about this scene   | It is left out. The words stay                                                |
 | Something defined but in no list of `story`                   | It is added at the end of its list                                            |
 | Two tags with the same name, or a scene linked to a tag twice | The first link counts. The second tag gets a number after its name            |
 | No type Unknown, or not as the last                           | It is there, and last                                                         |

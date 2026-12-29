@@ -1,18 +1,27 @@
-import { useState } from "react";
-import { RichTextEditor } from "../editor/RichTextEditor.tsx";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps } from "react";
+import { RichTextEditor, type PassageFinder } from "../editor/RichTextEditor.tsx";
+import { addNote, moveNote, notesOn, type Passage, type PassageField } from "../model/passages.ts";
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
 import { deleteScenes, editScene, type Scene, type SceneWords } from "../model/story.ts";
-import { chapterTitle } from "../model/titles.ts";
+import { chapterTitle, ideaWords } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
-import type { ViewProps } from "../view.ts";
+import { useHint } from "../ui/useHint.ts";
+import type { NoteChoice, ViewProps } from "../view.ts";
 import styles from "./EditScene.module.css";
 import { FloatingWindow } from "./FloatingWindow.tsx";
+import { Notes } from "./Notes.tsx";
 import { SceneTags } from "./SceneTags.tsx";
 
-interface EditSceneProps extends Pick<ViewProps, "story" | "change" | "current"> {
+interface NoteProps {
+  readonly note: NoteChoice | null;
+  readonly onNote: (note: NoteChoice | null) => void;
+  readonly onOpenInIdeas: (id: string) => void;
+}
+
+interface EditSceneProps extends Pick<ViewProps, "story" | "change" | "current">, NoteProps {
   readonly focusCount: number;
   readonly onClose: () => void;
   readonly onDeleted: () => void;
@@ -29,6 +38,7 @@ export function EditScene({
   focusCount,
   onClose,
   onDeleted,
+  ...notes
 }: EditSceneProps) {
   const scene = story.scenes.find(({ id }) => id === current);
   const chapter = story.chapters.findIndex(({ id }) => id === scene?.chapter);
@@ -50,6 +60,7 @@ export function EditScene({
           change={change}
           scene={scene}
           onDeleted={onDeleted}
+          {...notes}
         />
       ) : (
         <p>Click a scene to edit it here. The panel follows the scene you click.</p>
@@ -58,18 +69,68 @@ export function EditScene({
   );
 }
 
-interface SceneFieldsProps extends Pick<ViewProps, "story" | "change"> {
+interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProps {
   readonly scene: Scene;
   readonly onDeleted: () => void;
 }
 
-function SceneFields({ story, change, scene, onDeleted }: SceneFieldsProps) {
+function SceneFields(props: SceneFieldsProps) {
+  const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas } = props;
   const { id, title, chapter, prompt, precis, text } = scene;
   const keep = (words: Partial<SceneWords>) =>
     attempt(story, change, (now) => editScene(now, id, words));
   const ideas = story.ideas.filter(({ became }) => became.some((link) => link.id === id));
+
+  const area = useRef<HTMLDivElement>(null);
+  const notesButton = useRef<HTMLButtonElement>(null);
+  const finders = { precis: useRef<PassageFinder>(null), text: useRef<PassageFinder>(null) };
+  /** Where the author wrote or selected last. */
+  const lastField = useRef<PassageField>("precis");
+  const [showsNotes, turnNotes] = useSwitch("notes", false);
+  const [hint, showHint] = useHint();
+  const notesId = useId();
+  const notes = useMemo(() => notesOn(story, scene), [story, scene]);
+  const goTo = note?.why === "note" ? note : null;
+
+  useEffect(() => {
+    if (!goTo) return undefined;
+    // The window can get the focus at the same moment, which would scroll it to the top.
+    const frame = requestAnimationFrame(() => {
+      const passage = area.current?.querySelector(`[data-note="${CSS.escape(goTo.id)}"]`);
+      passage?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [goTo]);
+
+  function add(field: PassageField, passage: Passage) {
+    const edit = attempt(story, change, (now) => addNote(now, id, field, passage));
+    if (!edit.ok) return;
+    if (!showsNotes) turnNotes();
+    onNote({ id: edit.thing.id, why: "new" });
+  }
+
+  function reattach(idea: string) {
+    const field = lastField.current;
+    const passage = finders[field].current?.find() ?? "Highlight some text first";
+    if (typeof passage === "string") showHint(passage);
+    else attempt(story, change, (now) => moveNote(now, idea, field, passage));
+  }
+
+  const passagesOf = (field: PassageField) => ({
+    onFocus() {
+      lastField.current = field;
+    },
+    passages: {
+      notes,
+      selected: note?.id ?? null,
+      onSelect: (idea: string) => onNote({ id: idea, why: "highlight" }),
+      onAdd: (passage: Passage) => add(field, passage),
+      finder: finders[field],
+    },
+  });
+
   return (
-    <div className={styles.fields}>
+    <div ref={area} className={`${styles.scene} ${styles.fields}`}>
       <label className={styles.title}>
         Title
         <input
@@ -125,24 +186,67 @@ function SceneFields({ story, change, scene, onDeleted }: SceneFieldsProps) {
 
       <SceneTags story={story} change={change} scene={scene} />
 
-      <div className={`${styles.part} ${styles.precis}`}>
-        <h3>Précis</h3>
-        <RichTextEditor
-          label="Précis"
-          size="note"
-          placeholder={prompt.trim() === "" ? "What happens in this scene?" : prompt}
-          value={precis}
-          onChange={(value) => keep({ precis: value })}
-        />
+      <div className={styles.row}>
+        <button
+          ref={notesButton}
+          type="button"
+          aria-expanded={showsNotes}
+          aria-controls={showsNotes ? notesId : undefined}
+          onClick={() => {
+            onNote(null);
+            turnNotes();
+          }}
+        >
+          Notes{notes.length > 0 && ` (${notes.length})`}
+        </button>
       </div>
-      <MainText text={text} onChange={(value) => keep({ text: value })} />
+      <div className={styles.texts} data-notes={showsNotes}>
+        <div className={styles.fields}>
+          <div className={`${styles.part} ${styles.precis}`}>
+            <h3>Précis</h3>
+            <RichTextEditor
+              label="Précis"
+              size="note"
+              placeholder={prompt.trim() === "" ? "What happens in this scene?" : prompt}
+              value={precis}
+              onChange={(value) => keep({ precis: value })}
+              {...passagesOf("precis")}
+            />
+          </div>
+          <MainText
+            text={text}
+            wanted={
+              notes.some(({ idea, place }) => idea.id === goTo?.id && place?.field === "text")
+                ? goTo
+                : null
+            }
+            onChange={(value) => keep({ text: value })}
+            {...passagesOf("text")}
+          />
+        </div>
+        {showsNotes && (
+          <div id={notesId} className={styles.notes}>
+            <Notes
+              story={story}
+              change={change}
+              notes={notes}
+              chosen={note}
+              onChoose={onNote}
+              onOpenInIdeas={onOpenInIdeas}
+              onReattach={reattach}
+              onDeleted={() => notesButton.current?.focus()}
+              hint={hint}
+            />
+          </div>
+        )}
+      </div>
 
       {ideas.length > 0 && (
         <section aria-label="From idea" className={styles.part}>
           <h3>From idea:</h3>
           <ul>
             {ideas.map((idea) => (
-              <li key={idea.id}>{idea.text}</li>
+              <li key={idea.id}>{ideaWords(idea)}</li>
             ))}
           </ul>
         </section>
@@ -151,16 +255,25 @@ function SceneFields({ story, change, scene, onDeleted }: SceneFieldsProps) {
   );
 }
 
-interface MainTextProps {
+interface MainTextProps extends Pick<
+  ComponentProps<typeof RichTextEditor>,
+  "onChange" | "onFocus" | "passages"
+> {
   readonly text: string;
-  readonly onChange: (text: string) => void;
+  /** A note whose passage in the text is to be shown. */
+  readonly wanted: NoteChoice | null;
 }
 
 /** The whole text of the scene, which an author may never write here. */
-function MainText({ text, onChange }: MainTextProps) {
+function MainText({ text, wanted, ...field }: MainTextProps) {
   const [unfolded, turn] = useSwitch("main-text", true);
   // It never folds by itself while the author writes, whether the first word or the last one goes.
   const [open, setOpen] = useState(text !== "" && unfolded);
+  const [shown, setShown] = useState<NoteChoice | null>(null);
+  if (wanted !== shown) {
+    setShown(wanted);
+    if (wanted) setOpen(true);
+  }
   const words = countWords(text);
   return (
     <div className={styles.part}>
@@ -185,7 +298,7 @@ function MainText({ text, onChange }: MainTextProps) {
           size="page"
           placeholder="Write or paste this scene's text here..."
           value={text}
-          onChange={onChange}
+          {...field}
         />
       )}
     </div>

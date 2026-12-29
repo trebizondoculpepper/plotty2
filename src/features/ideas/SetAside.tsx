@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 import type { Idea } from "../../model/story.ts";
+import { ideaWords } from "../../model/titles.ts";
 import styles from "./Ideas.module.css";
 
 interface SetAsideProps {
@@ -19,11 +20,16 @@ export function SetAside({ name, hint, ideas, onBack, isTarget = false, ref }: S
       <h2>{name}</h2>
       <p>{hint}</p>
       <ul>
-        {ideas.map(({ id, text, type, where, outcome }) => (
-          <li key={id}>
-            <button type="button" data-idea-type={type} onClick={() => onBack(id)}>
-              <span>{text}</span>
-              {where === "used" && outcome !== "" && <small>{outcome}</small>}
+        {ideas.map((idea) => (
+          <li key={idea.id}>
+            <button
+              type="button"
+              data-idea={idea.id}
+              data-idea-type={idea.type}
+              onClick={() => onBack(idea.id)}
+            >
+              <span>{ideaWords(idea)}</span>
+              {idea.where === "used" && idea.outcome !== "" && <small>{idea.outcome}</small>}
             </button>
           </li>
         ))}

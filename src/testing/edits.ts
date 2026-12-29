@@ -1,4 +1,5 @@
 import * as fc from "fast-check";
+import { cleanRichText } from "../model/cleanRichText.ts";
 import { deleteChapter, moveChapter } from "../model/chapters.ts";
 import {
   addIdea,
@@ -12,6 +13,13 @@ import {
   promoteToTag,
   putIdeas,
 } from "../model/ideas.ts";
+import {
+  addNote,
+  moveNote,
+  PASSAGE_FIELDS,
+  type Passage,
+  type PassageField,
+} from "../model/passages.ts";
 import { addSceneAfter, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
   addChapter,
@@ -86,6 +94,16 @@ function edit<Values extends unknown[]>(
   }));
 }
 
+/** The whole of a text, as a passage. */
+function allOf(story: Story, id: string, field: PassageField): Passage {
+  const text = story.scenes.find((scene) => scene.id === id)?.[field] || "<p>Fog</p>";
+  return {
+    words: "Fog",
+    highlighted: (idea) =>
+      cleanRichText(`<mark data-n="${idea}">${text}</mark>`, { passages: (each) => each }),
+  };
+}
+
 // More often than the rest, or most stories would stay nearly empty.
 const adding = [
   edit("add a chapter", "chapters", [words], (story, title) => addChapter(story, { title }).story),
@@ -103,6 +121,15 @@ const adding = [
     "ideas",
     [words, fc.constantFrom("place", "person", "event", "object", "theme")],
     addIdea,
+  ),
+  edit(
+    "note on a scene",
+    "ideas",
+    [pick, fc.constantFrom(...PASSAGE_FIELDS)],
+    (story, id, field) => {
+      const scene = id(story.scenes);
+      return addNote(story, scene, field, allOf(story, scene, field));
+    },
   ),
 ];
 
@@ -211,6 +238,11 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       ideas.map((idea) => idea(story.ideas)),
     ),
   ),
+  edit("move a note", null, [pick, fc.constantFrom(...PASSAGE_FIELDS)], (story, id, field) => {
+    const note = story.ideas.find((idea) => idea.id === id(story.ideas));
+    const scene = note?.about?.scene ?? "gone";
+    return moveNote(story, note?.id ?? "gone", field, allOf(story, scene, field));
+  }),
   edit("delete an idea", "ideas", [pick], (story, idea) => deleteIdea(story, idea(story.ideas))),
   edit("make a scene of an idea", "scenes", [pick], (story, idea) =>
     promoteToScene(story, idea(story.ideas)),

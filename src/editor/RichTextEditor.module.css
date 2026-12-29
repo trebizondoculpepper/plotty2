@@ -89,3 +89,33 @@
 .page .text > p {
   text-indent: 1.5em;
 }
+
+/* A highlight whose note is gone shows as plain words. */
+.text mark {
+  background: none;
+  color: inherit;
+}
+
+.passage {
+  border-bottom: 2px solid var(--card-text);
+  background: color-mix(in srgb, var(--card) 30%, transparent);
+}
+
+.passage[data-selected="true"] {
+  background: var(--note-selected);
+}
+
+/* The number isn't part of the text, so that it can't be copied or found there. */
+.number {
+  padding: 0 2px;
+  color: var(--text-quiet);
+  font-family: var(--font-typewriter);
+  font-size: 11px;
+  line-height: 1;
+  text-indent: 0;
+  user-select: none;
+}
+
+.number::before {
+  content: attr(data-number);
+}

@@ -212,8 +212,8 @@ class Reader {
         (chapter && this.refer(chapter.value, ["chapter"], "The scene is unplaced.")?.id) ?? null,
       title: this.text(fields, "title", definition.line),
       prompt: this.optional(fields, "prompt"),
-      precis: this.richText(fields, "precis", true),
-      text: this.richText(fields, "text", true),
+      precis: this.richText(fields, "precis", definition.name),
+      text: this.richText(fields, "text", definition.name),
       notes: this.richText(fields, "notes"),
       tags,
     };
@@ -281,6 +281,7 @@ class Reader {
       "where",
       "outcome",
       "became",
+      "about",
     ]);
     const became: Became[] = [];
     for (const entry of this.entries(fields.get("became"))) {
@@ -303,7 +304,20 @@ class Reader {
       where: this.oneOf(fields.get("where"), ["board", "parked", "used"]) ?? "board",
       outcome: this.optional(fields, "outcome"),
       became,
+      about: this.about(fields.get("about")),
     };
+  }
+
+  private about(field: Field | undefined): Idea["about"] {
+    if (!field) return null;
+    const fields = this.fieldsOf(field.value, "“about”", ["scene", "passage"]);
+    const scene = fields.get("scene");
+    if (!scene) {
+      this.note(field.line, "A note on a passage names no scene.", "It is an idea like any other.");
+      return null;
+    }
+    const thing = this.refer(scene.value, ["scene"], "The idea is about no scene.");
+    return thing && { scene: thing.id, passage: this.text(fields, "passage", field.line) };
   }
 
   /** The things of one kind, as the story lists them, and then those that it forgot. */
@@ -384,8 +398,24 @@ class Reader {
     return "";
   }
 
-  private richText(fields: ReadonlyMap<string, Field>, name: string, passages = false): RichText {
-    return cleanRichText(this.optional(fields, name), { passages });
+  /** Only the texts of a scene can have the highlights of notes. */
+  private richText(
+    fields: ReadonlyMap<string, Field>,
+    name: string,
+    scene: string | null = null,
+  ): RichText {
+    return cleanRichText(this.optional(fields, name), {
+      passages: (idea) => {
+        const thing = this.things.get(idea);
+        const isNote = scene !== null && thing?.kind === "idea" && isAbout(thing.definition, scene);
+        if (isNote) return thing.id;
+        const line = fields.get(name)?.line;
+        if (scene !== null && line !== undefined) {
+          this.note(line, `${idea} isn't a note on ${scene}.`, "Its highlight was left out.");
+        }
+        return null;
+      },
+    });
   }
 
   private color(fields: ReadonlyMap<string, Field>, line: number): Color | null {
@@ -441,4 +471,12 @@ class Reader {
   private note(line: number, problem: string, result: string): void {
     this.mistakes.push({ line, problem, result });
   }
+}
+
+/** Whether an idea says that it is a note on the scene with a name. */
+function isAbout({ value }: Definition, scene: string): boolean {
+  const about = value.kind === "object" && value.fields.find(({ name }) => name === "about");
+  if (!about || about.value.kind !== "object") return false;
+  const named = about.value.fields.find(({ name }) => name === "scene")?.value;
+  return named?.kind === "name" && named.name === scene;
 }

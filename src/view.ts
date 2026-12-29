@@ -2,6 +2,14 @@ import type { ComponentType } from "react";
 import type { Story } from "./model/story.ts";
 import type { TagChoice } from "./model/tagChoice.ts";
 
+/** A note on a passage, chosen in Edit scene or from elsewhere. Each choice is a new object. */
+export interface NoteChoice {
+  /** The id of its idea. */
+  readonly id: string;
+  /** What was clicked, or that the note was just added. */
+  readonly why: "highlight" | "note" | "new";
+}
+
 export interface ViewProps {
   readonly story: Story;
   /** Changes the story. The function gets the story as it is by then. */
@@ -11,8 +19,10 @@ export interface ViewProps {
   /** The id of the scene that was last clicked, which all views share. It can be gone by now. */
   readonly current: string | null;
   readonly onCurrent: (id: string) => void;
-  /** Opens a scene in Edit scene, and makes it the one that was last clicked. */
-  readonly onOpen: (id: string) => void;
+  /** Opens a scene in Edit scene, at the passage of a note if there is one, and makes it the one that was last clicked. */
+  readonly onOpen: (id: string, note?: string) => void;
+  /** An idea to show, which was asked for elsewhere. Each time it is a new object. */
+  readonly wantedIdea: { readonly id: string } | null;
   /** The chapters to show, by their ids. With none, a view shows all of them. */
   readonly chosenChapters: readonly string[];
   /** The tags to show, which every view that draws tags over time shares. */
@@ -28,6 +38,8 @@ export interface View {
   readonly place: number;
   /** A story opens on this view. Without one, it opens on the first. */
   readonly opensFirst?: boolean;
+  /** Whether this is where ideas are shown. */
+  readonly hasIdeas?: boolean;
   readonly Screen: ComponentType<ViewProps>;
 }
 

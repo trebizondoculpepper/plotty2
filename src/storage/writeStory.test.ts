@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { newStory, type Story } from "../model/story.ts";
@@ -63,14 +64,24 @@ const CINDER: Story = {
       chapter: "a1",
       title: "Midnight",
       prompt: "",
-      precis: "",
+      precis: '<p>Then <mark data-n="p3">the "last" stroke</mark>. &lt;mark data-n="p3"&gt;</p>',
       text: "",
       notes: "",
       tags: [{ tag: "k1", intensity: -2.5, role: "lost" }],
     },
   ],
   ideas: [
-    { id: "p1", text: "Fog", type: "event", x: 14, y: 0, where: "board", outcome: "", became: [] },
+    {
+      id: "p1",
+      text: "Fog",
+      type: "event",
+      x: 14,
+      y: 0,
+      where: "board",
+      outcome: "",
+      became: [],
+      about: null,
+    },
     {
       id: "p2",
       text: "Shoes made of glass",
@@ -83,6 +94,18 @@ const CINDER: Story = {
         { kind: "tag", id: "k1" },
         { kind: "scene", id: "m1" },
       ],
+      about: null,
+    },
+    {
+      id: "p3",
+      text: "",
+      type: "event",
+      x: 0,
+      y: 0,
+      where: "board",
+      outcome: "",
+      became: [],
+      about: { scene: "m2", passage: 'the "last" stroke' },
     },
   ],
 };
@@ -148,6 +171,7 @@ const scene_m1: Scene = {
 const scene_m2: Scene = {
   chapter: chapter_a1,
   title: "Midnight",
+  precis: "<p>Then <mark data-n=\\"idea_p3\\">the \\"last\\" stroke</mark>. &lt;mark data-n=\\"p3\\"&gt;</p>",
   tags: [{ tag: tag_k1, intensity: -2.5, role: "lost" }],
 };
 
@@ -175,6 +199,14 @@ const idea_p2: Idea = {
   ],
 };
 
+const idea_p3: Idea = {
+  type: "event",
+  text: "",
+  x: 0,
+  y: 0,
+  about: { scene: scene_m2, passage: "the \\"last\\" stroke" },
+};
+
 export const story: Story = {
   format: 1,
   title: "Cinder",
@@ -199,6 +231,7 @@ export const story: Story = {
   ideas: [
     idea_p1,
     idea_p2,
+    idea_p3,
   ],
 };
 `);

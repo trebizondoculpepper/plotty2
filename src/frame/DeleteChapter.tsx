@@ -20,7 +20,7 @@ export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: Del
   const [typed, setTyped] = useState("");
   const [isSaved, setIsSaved] = useState(false);
   const title = chapterTitle(chapter);
-  const { scenes, words, notes, sharedTags } = chapterContents(story, chapter);
+  const { scenes, words, notes, passageNotes, sharedTags } = chapterContents(story, chapter);
   const losses = [
     count(scenes, "scene"),
     ...(words > 0 ? [`${count(words, "word")} of text`] : []),
@@ -46,6 +46,12 @@ export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: Del
         <p>This chapter has no scenes.</p>
       ) : (
         <p>This will permanently remove {listed(losses)}.</p>
+      )}
+      {passageNotes > 0 && (
+        <p>
+          {passageNotes === 1 ? "A note" : `${passageNotes} notes`} on its passages will stay in
+          Ideas.
+        </p>
       )}
       {sharedTags.length > 0 && (
         <p>

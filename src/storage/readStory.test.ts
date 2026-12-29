@@ -117,6 +117,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
           { kind: "tag", id: "k1" },
           { kind: "scene", id: "m1" },
         ],
+        about: null,
       },
     ],
   } satisfies Story);
@@ -407,4 +408,35 @@ test("whatever is in a file, reading it ends in a story or a message", async () 
     ),
     { numRuns: 500 },
   );
+});
+
+test("a note keeps its passage, and a highlight without a note goes", () => {
+  const from = 'text: "Glass", became: [tag_k1, scene_m1] }';
+  const note = (fields: string, html: string) => {
+    const file = FILE.replace(from, `text: "", about: ${fields} }`).replace(
+      "<p onclick='x()'>Made.</p>",
+      html,
+    );
+    const result = readStory(file);
+    if (!result.ok) throw new Error(result.message);
+    expect(brokenContracts(result.story)).toEqual([]);
+    const [{ precis }] = result.story.scenes;
+    const problems = result.mistakes.map(({ problem }) => problem);
+    return { precis, about: result.story.ideas[0].about, problems };
+  };
+  const html = "<p><mark data-n='idea_p1'>Made</mark>.</p>";
+  expect(note('{ scene: scene_m1, passage: "Made" }', html)).toEqual({
+    precis: '<p><mark data-n="p1">Made</mark>.</p>',
+    about: { scene: "m1", passage: "Made" },
+    problems: [],
+  });
+  const other = note('{ scene: scene_m2, passage: "Made" }', html);
+  expect(other.precis).toBe("<p>Made.</p>");
+  expect(other.about?.scene).toBe("m2");
+  expect(other.problems).toEqual(["idea_p1 isn't a note on scene_m1."]);
+  expect(note("{ scene: scene_m1 }", html).problems).toEqual(["“passage” is missing."]);
+  expect(note('{ passage: "Made" }', html)).toMatchObject({ precis: "<p>Made.</p>", about: null });
+  expect(note('"scene_m1"', html)).toMatchObject({ precis: "<p>Made.</p>", about: null });
+  expect(note("{ scene: tag_k1 }", html)).toMatchObject({ precis: "<p>Made.</p>", about: null });
+  expect(read("became: [tag_k1, scene_m1]", "").mistakes).toEqual([]);
 });
