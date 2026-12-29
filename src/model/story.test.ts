@@ -25,6 +25,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     chapters: [{ id: story.chapters[0].id, title: "Chapter 1", notes: "" }],
     scenes: [],
     tagTypes: newTagTypes(),
+    tags: [],
   });
   expect(firstChapter(story)).toMatch(/^[0-9a-z]{6}$/);
   expect(newStory().title).toBe("");

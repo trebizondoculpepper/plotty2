@@ -20,7 +20,7 @@ export const BUILT_IN = {
   unknown: "unknown",
 } as const;
 
-type TagTypeProblem =
+export type TagTypeProblem =
   /** The name is empty. */
   | "blank"
   /** Another type has the name. */

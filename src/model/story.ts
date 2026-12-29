@@ -5,6 +5,9 @@ import { newTagTypes, type TagType } from "./tagTypes.ts";
 /** Text with the formatting that the specification allows, as HTML. */
 type RichText = string;
 
+/** Such as "#d8eed8". */
+export type Color = `#${string}`;
+
 export interface Chapter {
   /** Stays the same whatever the author changes. */
   readonly id: string;
@@ -27,6 +30,24 @@ export interface Scene {
   readonly notes: RichText;
 }
 
+/** One general idea that the author follows through the story, such as a person or a theme. */
+export interface Tag {
+  /** Stays the same whatever the author changes. */
+  readonly id: string;
+  /** No two tags have the same name. */
+  readonly name: string;
+  /** The id of a type that the story has. */
+  readonly type: string;
+  /** One symbol, or empty. */
+  readonly icon: string;
+  readonly description: RichText;
+  readonly color: Color;
+  /** Two tags may share one of these. */
+  readonly otherNames: readonly string[];
+  /** Plain text. */
+  readonly notes: string;
+}
+
 export interface Story {
   readonly title: string;
   /** In their order. There is always at least one. */
@@ -34,16 +55,17 @@ export interface Story {
   /** All scenes. Within a chapter, and among the unplaced ones, this is their order. */
   readonly scenes: readonly Scene[];
   readonly tagTypes: readonly TagType[];
+  readonly tags: readonly Tag[];
 }
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
 export type ChapterWords = Omit<Chapter, "id">;
 export type SceneWords = Omit<Scene, "id" | "chapter">;
 
-export type StoryEdit<Thing> =
+/** What a change gives. A refused one changes nothing. "missing" means that the story has no such thing. */
+export type StoryEdit<Thing, Problem = "missing"> =
   | { readonly ok: true; readonly story: Story; readonly thing: Thing }
-  /** The story has no such chapter or scene. Nothing is changed. */
-  | { readonly ok: false; readonly problem: "missing" };
+  | { readonly ok: false; readonly problem: Problem };
 
 const MISSING = { ok: false, problem: "missing" } as const;
 
@@ -54,6 +76,7 @@ export function newStory(title = ""): Story {
     chapters: [{ id: newId([]), title: "Chapter 1", notes: "" }],
     scenes: [],
     tagTypes: newTagTypes(),
+    tags: [],
   };
 }
 
@@ -113,11 +136,16 @@ export function editScene(story: Story, id: string, words: Partial<SceneWords>):
   return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
 }
 
-function replace<Thing extends { readonly id: string }>(things: readonly Thing[], thing: Thing) {
+export function replace<Thing extends { readonly id: string }>(
+  things: readonly Thing[],
+  thing: Thing,
+) {
   return things.map((other) => (other.id === thing.id ? thing : other));
 }
 
 /** An id that nothing in the story has, whatever sort of thing it is. */
-function freshId(story: Story): string {
-  return newId([...story.chapters, ...story.scenes, ...story.tagTypes].map(({ id }) => id));
+export function freshId(story: Story): string {
+  return newId(
+    [...story.chapters, ...story.scenes, ...story.tagTypes, ...story.tags].map(({ id }) => id),
+  );
 }

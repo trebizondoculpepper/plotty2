@@ -126,7 +126,7 @@ Beside "+ Add note" are two tools for [tags](story-model.md#tags):
 - **"Tag"** opens a box "Tag this scene", with the selected words as the passage, if there are any, and "×" to go without one.
 - **"Detect tags"** looks for the names of all tags in this scene.
 
-Below the notes, the column lists the tags of the scene. Each shows its icon, name and kind, its intensity and [verb](story-model.md#the-verb), which can be changed, its passage or "Tagged for the whole scene.", a field "Comment on this tag...", and "×" to untag the scene.
+Below the notes, the column lists the tags of the scene. Each shows its icon, name and type, its intensity and [verb](story-model.md#the-verb), which can be changed, its passage or "Tagged for the whole scene.", a field "Comment on this tag...", and "×" to untag the scene.
 
 ### The box for a tag
 
@@ -134,7 +134,7 @@ It has a field "Tag name...".
 
 - Up to 8 tags show that aren't on the scene and whose name or other name contains what is typed. Clicking one links it.
 - `Return` links the tag that has exactly that name or other name. If there is none, it makes a new tag. `Escape` cancels.
-- For a new name there is also a field "Kind of the new tag (optional)", which suggests the kinds in [Story model](story-model.md#what-a-tag-has) and those in use, and a button "+ New tag “name”".
+- For a new name there is also a menu "Type of the new tag", with the story's [types](story-model.md#types-of-tags), which starts on Unknown, and a button "+ New tag “name”".
 - With no tags it says "No tags yet. Type a name to make one."
 
 ### Detect tags
