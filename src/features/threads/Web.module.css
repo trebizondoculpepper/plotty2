@@ -1,0 +1,179 @@
+.web {
+  display: flex;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+/* These stay in sight while the scenes scroll. */
+.names {
+  flex: none;
+  box-sizing: border-box;
+  width: 160px;
+  margin: 0;
+  padding: 0;
+  border-inline-end: 1px solid var(--line);
+  list-style: none;
+}
+
+.names li {
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  padding: 0 4px;
+}
+
+.names button {
+  overflow: hidden;
+  width: 100%;
+  border-color: transparent;
+  padding: 0 6px;
+  font-weight: 600;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.names button[aria-pressed="true"] {
+  border-color: var(--action);
+}
+
+/* Quieter, and still easy to read. */
+.names li[data-faded="true"]:not(:hover, :focus-within) button {
+  color: var(--text-quiet);
+  font-weight: 400;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 4px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 50%;
+}
+
+.quiet {
+  padding: 0 7px;
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.scroller {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.sheet {
+  position: relative;
+}
+
+.sheet > svg {
+  position: relative;
+  display: block;
+}
+
+.chapter,
+.title,
+.role {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapter {
+  top: 0;
+  padding: 6px 8px;
+  border-inline-start: 2px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.title {
+  z-index: 1;
+  top: 28px;
+  padding: 0 8px;
+  color: var(--text-quiet);
+  font-size: 12px;
+  text-align: center;
+}
+
+.title[aria-current="true"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.role {
+  padding: 0 8px;
+  font-size: 11px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.sheet [data-faded="true"]:not(:hover, :focus-within) {
+  opacity: 0.2;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.dot {
+  color: var(--text-quiet);
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+}
+
+.spot {
+  fill: currentcolor;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.dot[data-unplaced="true"] .spot {
+  fill: var(--surface);
+  stroke-dasharray: 3 2;
+}
+
+.current {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+/* What a finger or the pointer can miss a little. */
+.reach {
+  fill: transparent;
+}
+
+.dot:focus-visible > .reach {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+.popUp {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--window-shadow);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .names {
+    width: 110px;
+  }
+}

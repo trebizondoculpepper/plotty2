@@ -1,4 +1,4 @@
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
@@ -7,6 +7,7 @@ import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
+import { Web } from "./Web.tsx";
 
 /** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
 export function Threads({
@@ -22,6 +23,7 @@ export function Threads({
   onPickTags,
   onOpenTag,
 }: ViewProps) {
+  const [isWeb, setIsWeb] = useState(false);
   const { order } = tagChoice;
   const all = useMemo(() => inThreadOrder(threads(story), order), [story, order]);
   const rows = all.filter((thread) => isChosen(tagChoice, thread));
@@ -51,7 +53,15 @@ export function Threads({
           onOpenTag={onOpenTag}
           canAdd
         />
-        <div>
+        <div className={styles.main}>
+          <fieldset aria-label="Layout" className={styles.layout}>
+            <button type="button" aria-pressed={!isWeb} onClick={() => setIsWeb(false)}>
+              Swimlanes
+            </button>
+            <button type="button" aria-pressed={isWeb} onClick={() => setIsWeb(true)}>
+              Web
+            </button>
+          </fieldset>
           {rows.length === 0 && (
             <p>
               {all.length === 0
@@ -59,18 +69,31 @@ export function Threads({
                 : "Choose a tag to see its thread."}
             </p>
           )}
-          {rows.map((thread) => (
-            <Lane
-              key={thread.tag.id}
-              thread={thread}
-              isFaded={picked !== null && thread.tag.id !== picked}
-              chapters={chapters}
-              current={current}
+          {isWeb && rows.length > 0 && (
+            <Web
+              story={story}
+              threads={rows}
+              picked={picked}
+              onPick={pick}
               faded={filter.faded}
+              current={current}
               onOpen={onOpen}
               onOpenTag={onOpenTag}
             />
-          ))}
+          )}
+          {!isWeb &&
+            rows.map((thread) => (
+              <Lane
+                key={thread.tag.id}
+                thread={thread}
+                isFaded={picked !== null && thread.tag.id !== picked}
+                chapters={chapters}
+                current={current}
+                faded={filter.faded}
+                onOpen={onOpen}
+                onOpenTag={onOpenTag}
+              />
+            ))}
         </div>
       </div>
     </>

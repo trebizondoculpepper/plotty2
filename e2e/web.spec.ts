@@ -1,0 +1,147 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Story } from "../src/model/story.ts";
+import { expectAccessible } from "./accessible.ts";
+import { example, openScenes } from "./scenes.ts";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const web = (page: Page) => page.getByRole("group", { name: "Web", exact: true });
+const dot = (page: Page, name: string) => web(page).getByRole("button", { name, exact: true });
+const line = (page: Page, tag: string) => page.locator(`[data-line="${tag}"]`);
+const names = (page: Page) => page.getByRole("list", { name: "Tags in the web" });
+const columns = (page: Page) => page.locator("[data-column]");
+
+/** The shoe is in Ash, Rose and Fog, the clock in Snow and Rose, and the cat in no scene. */
+function tagged(): Story {
+  const story = example();
+  const look = { type: "object", icon: "", description: "", otherNames: [], notes: "" };
+  const links: Record<string, readonly (readonly [string, string])[]> = {
+    Ash: [["tshoe", "made"]],
+    Snow: [["tclock", ""]],
+    Rose: [
+      ["tshoe", "lost"],
+      ["tclock", "strikes"],
+    ],
+    Fog: [["tshoe", ""]],
+  };
+  return {
+    ...story,
+    tags: [
+      { ...look, id: "tshoe", name: "Shoe", color: "#1565c0" },
+      { ...look, id: "tclock", name: "Clock", color: "#aa3333" },
+      { ...look, id: "tcat", name: "Cat", color: "#228833" },
+    ],
+    scenes: story.scenes.map((one) => ({
+      ...one,
+      tags: (links[one.title] ?? []).map(([tag, role]) => ({ tag, intensity: 1, role })),
+    })),
+  };
+}
+
+async function open(page: Page) {
+  await page.clock.install();
+  await openScenes(page, tagged());
+  await page.getByRole("tab", { name: "Threads" }).click();
+  await button(page, "Web").click();
+}
+
+test.describe("on a wide screen", () => {
+  test.beforeEach(({ page }) => open(page));
+
+  test("lines run through the scenes, and meet where tags do", async ({ page }) => {
+    await expect(columns(page)).toHaveText(["Ash", "Snow", "Rose", "Fog"]);
+    await expect(web(page).getByRole("button")).toHaveCount(4);
+    await expect(line(page, "Shoe")).toHaveCount(1);
+    await expect(line(page, "Clock")).toHaveCount(1);
+    await expect(dot(page, "Unplaced — Fog")).toHaveAttribute("data-unplaced", "true");
+    await expect(dot(page, "Introduced — Ash")).toHaveCSS("color", "rgb(21, 101, 192)");
+    await expect(page.getByText("made", { exact: true })).toBeVisible();
+    // Where several meet, their roles show on hovering.
+    await expect(page.getByText("lost")).toHaveCount(0);
+    await dot(page, "Rose").hover();
+    await expect(page.getByRole("tooltip")).toContainText("Shoe — Last seen — lost");
+    await expect(page.getByRole("tooltip")).toContainText("Clock — Last seen — strikes");
+    await dot(page, "Introduced — Ash").hover();
+    await expect(page.getByRole("tooltip")).toContainText("Introduced — Ash");
+    await expectAccessible(page);
+  });
+
+  test("the columns follow the order of the chapters", async ({ page }) => {
+    await page.getByRole("tab", { name: "Scenes" }).click();
+    await page
+      .getByRole("region", { name: "Chapters" })
+      .getByRole("button", { name: "Arrival", exact: true })
+      .click();
+    await button(page, "Move later").click();
+    await page.getByRole("tab", { name: "Threads" }).click();
+    await button(page, "Web").click();
+    await expect(columns(page)).toHaveText(["Rose", "Ash", "Snow", "Fog"]);
+    await expect(dot(page, "Last seen — Ash")).toBeVisible();
+  });
+
+  test("a tag is picked out in either layout, and the choice is the same", async ({ page }) => {
+    await names(page).getByRole("button", { name: "Clock" }).click();
+    await expect(line(page, "Shoe")).toHaveCSS("opacity", "0.2");
+    await expect(line(page, "Clock")).toHaveCSS("opacity", "1");
+    await expect(dot(page, "Introduced — Ash")).toHaveCSS("opacity", "0.2");
+    await expect(dot(page, "Rose")).toHaveCSS("opacity", "1");
+    const list = page.getByRole("region", { name: "Tags to show" });
+    await expect(list.getByRole("button", { name: "Clock", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await list.getByRole("checkbox", { name: "Show Shoe" }).uncheck();
+    await list.getByRole("checkbox", { name: "Show Cat" }).check();
+    await expect(line(page, "Shoe")).toHaveCount(0);
+    // Alone at Rose now, and Fog has no other tag.
+    await expect(dot(page, "Last seen — Rose")).toBeVisible();
+    await expect(columns(page)).toHaveText(["Ash", "Snow", "Rose"]);
+    await expect(names(page)).toContainText("No scenes yet");
+
+    await button(page, "Swimlanes").click();
+    await expect(web(page)).toHaveCount(0);
+    const lane = (name: string) => page.getByRole("region", { name, exact: true });
+    await expect(lane("Shoe")).toHaveCount(0);
+    await expect(lane("Clock")).toHaveAttribute("data-faded", "false");
+    await expect(lane("Cat")).toHaveAttribute("data-faded", "true");
+    await button(page, "Clear filters").click();
+    await button(page, "Web").click();
+    await expect(names(page).getByRole("button", { name: "Clock" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  test("scenes and tags open with the pointer and the keyboard", async ({ page }) => {
+    await dot(page, "Introduced — Ash").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(dot(page, "Introduced — Snow")).toBeFocused();
+    await expect(page.getByRole("tooltip")).toContainText("Introduced — Snow");
+    await page.keyboard.press("Enter");
+    const title = page
+      .getByRole("region", { name: "Edit scene" })
+      .getByRole("textbox", { name: "Title" });
+    await expect(title).toHaveValue("Snow");
+    await button(page, "Close Edit scene").click();
+    await expect(dot(page, "Introduced — Snow")).toBeFocused();
+    await dot(page, "Rose").click();
+    await expect(title).toHaveValue("Rose");
+    await expect(dot(page, "Rose")).toHaveAttribute("aria-current", "true");
+    await button(page, "Close Edit scene").click();
+    await names(page).getByRole("button", { name: "Shoe" }).dblclick();
+    await expect(page.getByRole("region", { name: "Tag window" })).toBeVisible();
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+
+  test("only the drawing scrolls sideways, and a tap opens a scene", async ({ page }) => {
+    await open(page);
+    await expectAccessible(page);
+    await dot(page, "Unplaced — Fog").tap();
+    await expect(
+      page.getByRole("region", { name: "Edit scene" }).getByRole("textbox", { name: "Title" }),
+    ).toHaveValue("Fog");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
+});
