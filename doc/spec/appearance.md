@@ -195,6 +195,12 @@ A black-and-white film of the 1940s. Only black, white and greys without a tint.
 
 Pictures: [Wheel](../skins/noir/wheel.webp), [Scenes](../skins/noir/scenes.webp), [Edit scene](../skins/noir/edit-scene.webp), [on a phone](../skins/noir/narrow.webp).
 
+### Blueprint
+
+An architect’s drawing. White letters and pale cyan lines on Prussian blue (`#0c3158`), with a faint grid of 20 pixels behind what is empty. Panels have a second fine line around them, and scene cards a double line at the foot, like the title block of a drawing. Fine circles of a pair of compasses go around the hub and the wheel. There are no measurements that could be taken for part of the story.
+
+Pictures: [Wheel](../skins/blueprint/wheel.webp), [Scenes](../skins/blueprint/scenes.webp), [Edit scene](../skins/blueprint/edit-scene.webp), [on a phone](../skins/blueprint/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
