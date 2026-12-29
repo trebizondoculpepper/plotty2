@@ -165,6 +165,12 @@ The pages that British televisions showed between programmes. Black, with the ta
 
 Pictures: [Wheel](../skins/teletext/wheel.webp), [Scenes](../skins/teletext/scenes.webp), [Edit scene](../skins/teletext/edit-scene.webp), [on a phone](../skins/teletext/narrow.webp).
 
+### Macintosh
+
+A small computer of 1984 that could show only black and white. Grey is made of dots, and lies only beside the page, around the wheel and behind an open dialog. Title bars have stripes along both edges and none behind the name. Buttons are rounded, windows have a hard shadow, and what is open or pressed is white on black. Scenes and cards without a colour are white. The author’s own colours stay as they are.
+
+Pictures: [Wheel](../skins/macintosh/wheel.webp), [Scenes](../skins/macintosh/scenes.webp), [Edit scene](../skins/macintosh/edit-scene.webp), [on a phone](../skins/macintosh/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
