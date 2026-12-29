@@ -66,3 +66,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Dark Academia       | The gilded lines on headings run above and below the words                                                                                                                          |
 | Synthwave           | The lines of the floor lie still beside the page, and go on a phone. No words glow                                                                                                  |
 | LCARS-inspired      | Colours only group the controls that are there already. The order for reading and for the keyboard stays the same                                                                   |
+| Risograph           | Only decoration is printed beside its place. Words, controls and the focus are exactly where they belong                                                                            |

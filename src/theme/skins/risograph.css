@@ -1,0 +1,214 @@
+/*
+ * The skin Risograph: a small press that prints with two inks. Deep indigo and bright coral on rough
+ * cream paper, one print a little beside the other.
+ */
+:root {
+  --skin-name: "Risograph";
+  color-scheme: light;
+
+  --font-page: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  --font-typewriter: Futura, "Century Gothic", "Avenir Next", Avenir, sans-serif;
+  --font-serif: "Iowan Old Style", Charter, Georgia, serif;
+
+  --page: #f6f0e2;
+  --surface: #fcf8ee;
+  --text: #25256b;
+  --text-quiet: #55558a;
+  --line: #c9c2d0;
+  --window-shadow: #25256b40;
+  --backdrop: #25256b60;
+
+  --bar: #f6f0e2;
+  --view-tab: #fcf8ee;
+  --view-tab-text: #25256b;
+  --view-tab-open: #ff6f61;
+  --view-tab-open-text: #1a1a50;
+  --chapter-tab: #f6f0e2;
+  --chapter-tab-text: #25256b;
+  --chapter-tab-chosen: #ff6f61;
+  --chapter-tab-chosen-text: #1a1a50;
+
+  --focus: #25256b;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #fcf8ee;
+  --action: #2e2e80;
+  --action-text: #fcf8ee;
+  --undo: #fcf8ee;
+  --undo-text: #25256b;
+  --undo-line: #25256b;
+  --danger: #c22a1e;
+  --danger-text: #a81f14;
+
+  --writing: #fcf8ee;
+  --writing-text: #20204f;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #55558a;
+  --writing-rule: #e6dfe0;
+  --writing-margin: #ffb4aa;
+  --precis: #fcf8ee;
+  --precis-text: #20204f;
+  --jotter: #ffdcd4;
+  --jotter-text: #2a1a4c;
+  --stamps: #e4e2f0;
+  --stamps-text: #25256b;
+  --note: #ffd9cf;
+  --note-selected: #ffb4a6;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #dcdcf0;
+  --quarter-1-line: #7c7cbc;
+  --quarter-2: #ffd6ce;
+  --quarter-2-line: #e0705f;
+  --quarter-3: #f0dce6;
+  --quarter-3-line: #b0709a;
+  --quarter-4: #e8e4f4;
+  --quarter-4-line: #9088c0;
+  --unplaced: #ece6da;
+  --unplaced-line: #a49cac;
+
+  --stamp-question: #dcdcf0;
+  --stamp-question-text: #25256b;
+  --stamp-fix: #ffd6ce;
+  --stamp-fix-text: #8a1c10;
+  --stamp-keep: #e4e2f0;
+  --stamp-keep-text: #2e2e80;
+  --stamp-star: #ffe4d4;
+  --stamp-star-text: #7a3010;
+  --stamp-rewrite: #f4d8e4;
+  --stamp-rewrite-text: #702050;
+  --stamp-words: #ece6da;
+  --stamp-words-text: #38385a;
+
+  --idea-place: #dcdcf0;
+  --idea-place-text: #25256b;
+  --idea-person: #ffd6ce;
+  --idea-person-text: #7c180c;
+  --idea-event: #ffe8d8;
+  --idea-event-text: #6a3410;
+  --idea-object: #e4e0f6;
+  --idea-object-text: #34348a;
+  --idea-theme: #f4d8e6;
+  --idea-theme-text: #682050;
+
+  --ink-0: #20204f;
+  --ink-1: #a81f14;
+  --ink-2: #2e2e80;
+  --ink-3: #702050;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+/* Coarse dots of coral at the edges of the sheet, away from the words. */
+body {
+  background:
+    radial-gradient(circle, #ff6f6180 0 1.2px, transparent 1.6px) 0 0 / 6px 6px fixed,
+    radial-gradient(circle, #25256b40 0 0.8px, transparent 1.2px) 2px 3px / 7px 5px fixed,
+    #f6f0e2;
+}
+
+#root {
+  min-height: 100vh;
+  background: var(--page);
+}
+
+@media (min-width: 700px) {
+  #root {
+    margin: 0 18px;
+  }
+}
+
+[data-part="top"] {
+  border-bottom: 4px solid #25256b;
+  box-shadow: 0 3px 0 #ff6f61;
+}
+
+[data-part="top"] h1 {
+  font-family: var(--font-typewriter);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+h2 {
+  font-weight: 700;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #25256b;
+  border-radius: 2px;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid #7c7cbc;
+}
+
+/* The second ink, a little beside the first. */
+[data-window],
+dialog {
+  border: 2px solid #25256b;
+  border-radius: 2px;
+  box-shadow: 6px 6px 0 #ff6f61;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 2px solid #25256b;
+  border-radius: 2px;
+}
+
+[data-part="card"] {
+  border-color: #25256b;
+  border-radius: 2px;
+}
+
+[data-part="card"]:not(:focus-visible) {
+  outline: 1px solid #ff6f61;
+  outline-offset: -5px;
+  box-shadow: 3px 3px 0 -1px #ff6f61;
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-radius: 0;
+}
+
+dialog > [data-part="caption"] {
+  margin: -16px -16px 16px;
+  padding: 12px 16px;
+  background: #ff6f61;
+  color: #1a1a50;
+}
+
+[data-part="drawing"],
+[data-part="paper"] {
+  background: var(--surface);
+}
+
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      var(--page) calc(var(--wheel-rim) + 1%),
+      #25256b calc(var(--wheel-rim) + 1.1%) calc(var(--wheel-rim) + 1.3%),
+      transparent calc(var(--wheel-rim) + 1.4%)
+    ),
+    radial-gradient(circle, #25256b 0 1px, transparent 1.4px) 3px 2px / 7px 7px,
+    radial-gradient(circle, #ff6f61 0 2.2px, transparent 2.6px) 0 0 / 7px 7px;
+}
