@@ -10,31 +10,32 @@ The board reads down one column and then on to the next at its right. Chapters r
 
 Each chapter is a column, 280 pixels wide, in the order of the story. When only one chapter shows, its column may be up to 640 wide. The heading has a "⋮⋮" grip, the chapter's title, a square button for its colour, which opens [Colours](shared-windows.md#colours) on that chapter, and the number of placed scenes. The column holds the chapter's placed scenes in story order.
 
-**Unplaced scenes have a column of their own,** "Unplaced", with their number. They are the scenes in the outer ring of the [wheel](wheel.md). The column holds those of every chapter that shows, in story order, each with the name of its chapter. It is the last column, and stays in sight at the right edge while the chapters scroll sideways, so that a scene can always be dragged from it or to it. It shows even when it is empty.
+**Unplaced scenes have a column of their own,** "Unplaced", with their number. They are the scenes in the outer ring of the [wheel](wheel.md). They are in no chapter, so they show whichever chapters are chosen. It is the last column, and stays in sight at the right edge while the chapters scroll sideways, so that a scene can always be dragged from it or to it. It shows even when it is empty.
 
 An empty column says "No cards". A long column scrolls by itself.
 
-- A scene is a small card with its title, which can be edited there, a "⋮⋮" grip and its stamps.
-- Between any two scenes, and above the first, "+" shows when the pointer comes near or it gets the focus. It adds a scene named "New Card" there, placed in a chapter's column and unplaced in "Unplaced". In "Unplaced" it gets the chapter of the scene above it, or else of the one below. With no scenes there, it gets the first chapter that shows.
-- Double-clicking a scene goes to it in Cards. "Open" in the menu and `Return` open Edit scene.
+- A scene is a small card in its colour, with its title, which can be edited there and takes as many lines as it needs. `Return` in a title goes back to the scene. The card also has a "⋮⋮" grip and its stamps.
+- Between any two scenes, and above the first, "+" shows when the pointer comes near or it gets the focus. The one below the last scene always shows, and so do all of them on a touch screen. It adds a scene named "New Card" there, placed in a chapter's column and unplaced in "Unplaced". The new scene is selected, and its title is ready to be typed.
+- Double-clicking a scene goes to it in Cards, and opens Edit scene until Cards is built. "Open" in the menu and `Return` open Edit scene.
 
 ### Folding and moving around
 
 With more than one chapter showing:
 
-- Clicking a heading, also that of "Unplaced", folds the column into an upright strip 40 pixels wide, with its title and number of scenes. Clicking the strip unfolds it. At first every chapter is unfolded.
-- "Expand all" and "Collapse all" do it for every chapter.
-- "Jump to..." and a row of small squares, one for each chapter, unfold a chapter and scroll to it.
+- Clicking a heading, also that of "Unplaced", folds the column into an upright strip 40 pixels wide, with its title and number of scenes. Clicking the strip unfolds it. At first every chapter is unfolded. "Unplaced" can also be folded when only one chapter shows. In a window narrower than 600 pixels it starts folded, to leave room for a chapter.
+- "Expand all" and "Collapse all" do it for every chapter, and leave "Unplaced" as it is.
+- Scenes in a folded column aren't selected, and the arrow keys pass over them.
+- "Jump to..." and a row of small squares, one for each chapter with its number, unfold a chapter and scroll to it.
 
-The board scrolls sideways. With no scene field in use, `←` and `→` scroll it by 60 pixels.
+The board scrolls sideways. `←` and `→` scroll it by 60 pixels, unless a scene has the focus, where they [select](common-rules.md#clicking-and-selecting) the next one, or something else that uses them.
 
 ### Dragging
 
 A scene is dragged by its grip.
 
-- Onto the top or bottom half of a scene: before or after it, in that chapter, and placed or unplaced like it. A line shows where.
+- Onto the top or bottom half of a scene: before or after it, in that chapter, or unplaced like it. A line shows where.
 - Onto the rest of a chapter's column: placed, at the end of that chapter.
-- Onto the rest of "Unplaced": unplaced, at the end. It keeps its chapter.
+- Onto the rest of "Unplaced": unplaced, at the end, and in no chapter any more.
 - Onto a folded strip: the same, and the column stays folded.
 - Near an edge of the board or a column, it scrolls: within 56 pixels of the sides, or 48 of the top and bottom.
 
@@ -87,7 +88,7 @@ When another part of the app opens a scene here, its chapter is unfolded, the pa
 
 - Dragging the first chapter's heading to the end moves its scenes to the end in Text, Web and Intensity.
 - Dragging an unplaced scene between two placed ones in another chapter places it there, in that chapter.
-- In Overview, no chapter's column has an unplaced scene. Dragging a scene of chapter 2 to "Unplaced" shows it there with the name of chapter 2.
+- In Overview, no chapter's column has an unplaced scene. Dragging a scene of chapter 2 to "Unplaced" takes it out of chapter 2.
 - Dropping a scene on a folded chapter puts it last, and the chapter stays folded.
 - Pressing `Delete` with two scenes selected in List removes both, and Undo brings both back to their places.
 - Typing "u" in a title doesn't unplace the scene.

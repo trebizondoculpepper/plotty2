@@ -1,17 +1,20 @@
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import type { ChapterSpot } from "../model/chapters.ts";
 import { moveScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
-import { sceneTitle } from "../model/titles.ts";
+import { chapterTitle, sceneTitle } from "../model/titles.ts";
 import { BY_GRIP, PLUGINS, pointerIn } from "./dragging.ts";
 import { useSceneActions } from "./SceneActions.tsx";
-import { movingWith, spotUnder } from "./sceneMoves.ts";
+import { chapterSpotUnder, movingWith, spotUnder } from "./sceneMoves.ts";
 import styles from "./SceneMoves.module.css";
-import { DragContext, NO_DRAG } from "./useMovableScene.ts";
+import { CHAPTER, DragContext, NO_DRAG } from "./useMovableScene.ts";
 
 interface SceneMovesProps {
   readonly story: Story;
   readonly selected: readonly string[];
+  /** For a view where chapters can be dragged too. */
+  readonly onMoveChapter?: (id: string, spot: ChapterSpot) => void;
   readonly children: ReactNode;
 }
 
@@ -20,13 +23,19 @@ interface SceneMovesProps {
  * `SceneActions` and around its scenes, and uses `useMovableScene` for each and `useDropEnd` for
  * the rest of each list. Each move is one change of the story, made at the drop.
  */
-export function SceneMoves({ story, selected, children }: SceneMovesProps) {
+export function SceneMoves({ story, selected, onMoveChapter, children }: SceneMovesProps) {
   const [drag, setDrag] = useState(NO_DRAG);
+  const [chapter, setChapter] = useState<string | null>(null);
   const isDragging = drag !== NO_DRAG;
   const { move, pause } = useSceneActions();
 
   const pointer = useRef({ x: 0, y: 0 });
   function look() {
+    if (chapter !== null) {
+      const chapterSpot = chapterSpotUnder(pointer.current.x, pointer.current.y);
+      setDrag((now) => (isSame(now.chapterSpot, chapterSpot) ? now : { ...now, chapterSpot }));
+      return;
+    }
     const spot = spotUnder(pointer.current.x, pointer.current.y);
     setDrag((now) => (isSame(now.spot, spot) ? now : { ...now, spot }));
   }
@@ -40,13 +49,18 @@ export function SceneMoves({ story, selected, children }: SceneMovesProps) {
   }, [isDragging]);
 
   const first = story.scenes.find(({ id }) => id === drag.moving[0]);
+  const held = story.chapters.find(({ id }) => id === chapter);
+  const several = drag.moving.length > 1 ? `${drag.moving.length} scenes` : undefined;
+  const label = held ? chapterTitle(held) : (several ?? (first && sceneTitle(first)));
   return (
     <DragDropProvider
       sensors={BY_GRIP}
       plugins={PLUGINS}
       onDragStart={({ operation }) => {
         const id = String(operation.source?.id);
-        setDrag({ moving: movingWith(id, selected), spot: null });
+        const isChapter = operation.source?.type === CHAPTER;
+        setChapter(isChapter ? id : null);
+        setDrag({ ...NO_DRAG, moving: isChapter ? [] : movingWith(id, selected) });
         pause(true);
       }}
       onDragMove={(event) => {
@@ -54,19 +68,26 @@ export function SceneMoves({ story, selected, children }: SceneMovesProps) {
         look();
       }}
       onDragEnd={(event) => {
-        const moving = movingWith(String(event.operation.source?.id), selected);
+        const id = String(event.operation.source?.id);
+        const moving = movingWith(id, selected);
         const { x, y } = pointerIn(event);
         const spot = event.canceled ? null : spotUnder(x, y);
         setDrag(NO_DRAG);
+        setChapter(null);
         pause(false);
+        if (event.operation.source?.type === CHAPTER) {
+          const to = event.canceled ? null : chapterSpotUnder(x, y);
+          if (to) onMoveChapter?.(id, to);
+          return;
+        }
         if (spot) move(moving, (now) => moveScenes(now, moving, spot));
       }}
     >
       <DragContext value={drag}>{children}</DragContext>
       <DragOverlay className={styles.overlay} dropAnimation={null}>
-        {first && (
+        {label !== undefined && (
           <div aria-hidden="true" className={styles.label}>
-            {drag.moving.length > 1 ? `${drag.moving.length} scenes` : sceneTitle(first)}
+            {label}
           </div>
         )}
       </DragOverlay>
@@ -74,6 +95,9 @@ export function SceneMoves({ story, selected, children }: SceneMovesProps) {
   );
 }
 
-function isSame(one: SceneSpot | null, other: SceneSpot | null): boolean {
+function isSame(
+  one: SceneSpot | ChapterSpot | null,
+  other: SceneSpot | ChapterSpot | null,
+): boolean {
   return JSON.stringify(one) === JSON.stringify(other);
 }

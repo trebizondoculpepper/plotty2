@@ -20,7 +20,7 @@ import {
   type Passage,
   type PassageField,
 } from "../model/passages.ts";
-import { addSceneAfter, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
+import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
   addChapter,
   addScene,
@@ -94,6 +94,21 @@ function edit<Values extends unknown[]>(
   }));
 }
 
+const spotKind = fc.constantFrom("before", "after", "endOf", "unplace");
+
+function spotIn(
+  story: Story,
+  where: "before" | "after" | "endOf" | "unplace",
+  target: Pick,
+): SceneSpot {
+  return {
+    before: { before: target(story.scenes) },
+    after: { after: target(story.scenes) },
+    endOf: { endOf: target(story.chapters) },
+    unplace: { endOf: null },
+  }[where];
+}
+
 /** The whole of a text, as a passage. */
 function allOf(story: Story, id: string, field: PassageField): Passage {
   const text = story.scenes.find((scene) => scene.id === id)?.[field] || "<p>Fog</p>";
@@ -161,30 +176,19 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("delete a scene", "scenes", [pick], (story, scene) =>
     deleteScenes(story, [scene(story.scenes)]),
   ),
-  edit("add a scene after another", "scenes", [pick], (story, scene) =>
-    addSceneAfter(story, scene(story.scenes)),
+  edit("add a scene at a place", "scenes", [spotKind, pick], (story, where, target) =>
+    addSceneAt(story, spotIn(story, where, target)),
   ),
   edit(
     "move scenes",
     null,
-    [
-      fc.array(pick, { maxLength: 4 }),
-      fc.constantFrom("before", "after", "endOf", "unplace"),
-      pick,
-    ],
-    (story, scenes, where, target) => {
-      const spots: Record<typeof where, SceneSpot> = {
-        before: { before: target(story.scenes) },
-        after: { after: target(story.scenes) },
-        endOf: { endOf: target(story.chapters) },
-        unplace: { endOf: null },
-      };
-      return moveScenes(
+    [fc.array(pick, { maxLength: 4 }), spotKind, pick],
+    (story, scenes, where, target) =>
+      moveScenes(
         story,
         scenes.map((scene) => scene(story.scenes)),
-        spots[where],
-      );
-    },
+        spotIn(story, where, target),
+      ),
   ),
   edit("step scenes", null, [fc.array(pick, { maxLength: 4 }), direction], (story, scenes, way) =>
     stepScenes(
