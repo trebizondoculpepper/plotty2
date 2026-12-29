@@ -1,3 +1,4 @@
+import type { Measure } from "../../ui/measure.ts";
 import { RING, TRACK, type Arc } from "./geometry.ts";
 
 const LARGEST = 12;
@@ -16,9 +17,6 @@ export interface Label {
   /** The room that each line has. */
   readonly length: number;
 }
-
-/** How wide a text is in letters of size 1. */
-export type Measure = (text: string) => number;
 
 /** The words of a scene in the ring. They run along the radius, against its outer edge. */
 export function ringLabel(title: string, { width }: Arc, measure: Measure): Label {

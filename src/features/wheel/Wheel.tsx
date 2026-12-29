@@ -24,7 +24,7 @@ import {
 } from "./geometry.ts";
 import { Hub } from "./Hub.tsx";
 import { LINE, ringLabel, trackLabel, type Label } from "./labels.ts";
-import { measureOnPage } from "./measure.ts";
+import { measureOnPage } from "../../ui/measure.ts";
 import styles from "./Wheel.module.css";
 
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */

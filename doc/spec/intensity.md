@@ -51,7 +51,8 @@ With no tags that are linked to scenes it says "No tags yet. Tag a scene to see 
 - Upright lines separate chapters, with the chapter's title above.
 - The axis goes over the whole [range](story-model.md#the-range-of-an-intensity), so that the same height always means the same. Zero is a heavier line in the middle, and each whole step has a thin one.
 - Each line has the colour of its tag, and the tag's icon and name stand beside its right end. Names are moved apart so that they don't cover each other.
-- Lines that run at the same height are drawn beside each other, so that each can be seen.
+- Lines that run at the same height are drawn beside each other, so that each can be seen. All together they take up less than half a step.
+- A colour that is too light for a line is drawn in a darker shade of itself.
 - Unplaced scenes stand apart at the right, with points and no lines, because they have no place in time yet.
 
 ### Solid and dotted
@@ -62,7 +63,7 @@ With no tags that are linked to scenes it says "No tags yet. Tag a scene to see 
 - **Dotted:** where a scene doesn't have the tag, the intensity is assumed to stay the same. The line goes on, level and dotted, from the last scene that has it, and then to the next one that has it.
 - **Before the first scene with the tag** there is no line.
 - **After the last one** it goes on dotted to the end of the story.
-- When only some chapters show, a line that began in an earlier chapter comes in dotted at the height it had.
+- When only some chapters show, a line that began in an earlier chapter comes in dotted at the height it had. Scenes that only stand next to each other because a chapter between them is hidden are joined by a dotted line. The numbers of the scenes stay those of the whole story.
 
 A dotted line says nothing about a scene. The scene doesn't have the tag, and nothing is saved.
 
@@ -79,7 +80,9 @@ A link whose intensity was never set is at 1. An intensity of 0 is a point on th
 
 The [role](story-model.md#the-role) of a link stands in small letters above its point. When there is no room for all of them, those of the tag that is hovered, picked out or whose point is selected show, and the others don't.
 
-Hovering a point shows small arrows for up and down, and a pop-up: the scene's title; its chapter, and "Unplaced" if it is; the tag, its place in the thread, its role and "intensity N"; and "Also:" with the scene's other tags. Where several points are in the same spot, the pop-up lists them all.
+Hovering a point shows small arrows for up and down, and a pop-up: the scene's title; its chapter, and "Unplaced" if it is; the tag, its place in the thread, its role and "intensity N"; and "Also:" with the scene's other tags. Where several points are in the same spot, the pop-up lists them all. It also shows for a point that has the focus or was tapped.
+
+`Tab` goes from line to line, and `←` and `→` go along one. `Return` opens the scene. A click makes it the scene that was last clicked.
 
 ### Overall
 

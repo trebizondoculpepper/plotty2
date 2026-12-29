@@ -1,0 +1,83 @@
+import { expect, test } from "vite-plus/test";
+import type { GraphLine } from "../../model/intensityGraph.ts";
+import type { Tag } from "../../model/story.ts";
+import { BOTTOM, haveRoom, layOut, sideBySide, spreadNames, TOP, yOf } from "./layout.ts";
+
+const measure = (text: string) => text.length;
+const tag = (name: string): Tag => ({
+  id: name,
+  name,
+  otherNames: [],
+  type: "theme",
+  color: "#aa3333",
+  icon: "",
+  description: "",
+  notes: "",
+});
+const line = (name: string, ...heights: number[]): GraphLine => ({
+  tag: tag(name),
+  points: [],
+  unplaced: [],
+  stretches: heights.slice(1).map((intensity, x) => ({
+    from: { x, intensity: heights[x] },
+    to: { x: x + 1, intensity },
+    isSolid: true,
+  })),
+});
+
+test("the range fills the height, with zero in the middle", () => {
+  expect(yOf(5)).toBe(TOP);
+  expect(yOf(-5)).toBe(BOTTOM);
+  expect(yOf(0)).toBe((TOP + BOTTOM) / 2);
+});
+
+test("columns share the room, and are at least 44 wide", () => {
+  const scene = {
+    scene: {
+      id: "",
+      chapter: "",
+      title: "",
+      prompt: "",
+      precis: "",
+      text: "",
+      notes: "",
+      tags: [],
+    },
+    number: 1,
+  };
+  const graph = { columns: [scene, scene], unplaced: [], lines: [line("ab")] };
+  const wide = layOut(graph, 652, measure);
+  expect(wide.columnWidth).toBe((652 - 28 - 24) / 2);
+  expect(wide.width).toBe(652);
+  const narrow = layOut({ ...graph, unplaced: [scene.scene] }, 50, measure);
+  expect(narrow.columnWidth).toBe(44);
+  expect(narrow.x(1)).toBe(66);
+  expect(narrow.unplacedX(0)).toBeGreaterThan(narrow.namesAt + narrow.namesWidth);
+});
+
+test("lines at the same height stand beside each other, and only there", () => {
+  const offset = sideBySide([line("a", 1, 2), line("b", 1, 3)]);
+  expect(offset("a", 0, 1)).toBe(-2.5);
+  expect(offset("b", 0, 1)).toBe(2.5);
+  expect(offset("a", 1, 2)).toBe(0);
+  expect(offset("gone", 0, 1)).toBe(0);
+  const many = Array.from({ length: 21 }, (_, i) => line(`${i}`, 0, 0));
+  expect(sideBySide(many)("0", 0, 0)).toBe(-8);
+});
+
+test("names move apart, and stay as near to their lines as they can", () => {
+  expect(spreadNames([100, 300])).toEqual([100, 300]);
+  expect(spreadNames([100, 100, 90])).toEqual([110, 130, 90]);
+  expect(spreadNames([BOTTOM, BOTTOM])).toEqual([BOTTOM - 20, BOTTOM]);
+  const many = spreadNames(Array.from({ length: 40 }, () => 200));
+  expect(Math.min(...many)).toBe(TOP - 20);
+  expect(new Set(many).size).toBe(40);
+  expect(spreadNames([])).toEqual([]);
+});
+
+test("roles show together only when none covers another", () => {
+  const role = (text: string, x: number, y = 100) => ({ tag: "a", text, x, y });
+  expect(haveRoom([role("ab", 0), role("ab", 40)], measure)).toBe(true);
+  expect(haveRoom([role("ab", 0), role("abcd", 30)], measure)).toBe(false);
+  expect(haveRoom([role("ab", 0), role("abcd", 30, 120)], measure)).toBe(true);
+});

@@ -1,9 +1,9 @@
 import { useId, useState } from "react";
-import type { TagType } from "../../model/tagTypes.ts";
-import { chooseTags, isChosen, THREAD_ORDERS, type ThreadOrder } from "../../model/tagChoice.ts";
-import { isFoundBy } from "../../model/tags.ts";
-import type { Thread } from "../../model/threads.ts";
-import type { ViewProps } from "../../view.ts";
+import type { TagType } from "../model/tagTypes.ts";
+import { chooseTags, isChosen, THREAD_ORDERS, type ThreadOrder } from "../model/tagChoice.ts";
+import { isFoundBy } from "../model/tags.ts";
+import type { Thread } from "../model/threads.ts";
+import type { ViewProps } from "../view.ts";
 import { NewTag } from "./NewTag.tsx";
 import styles from "./TagChoiceList.module.css";
 
@@ -17,14 +17,16 @@ interface TagChoiceListProps extends Pick<
   ViewProps,
   "story" | "change" | "tagChoice" | "onTagChoice"
 > {
-  /** Of every tag, in the order that is chosen. */
+  /** Of the tags to choose from, in the order that is chosen. */
   readonly threads: readonly Thread[];
   /** The tag that stands out. */
   readonly picked: string | null;
   readonly onPick: (id: string) => void;
+  /** Whether a new tag would show up in this list. */
+  readonly canAdd?: boolean;
 }
 
-/** All tags by type, each with a tick that says whether its thread shows. */
+/** Tags by type, each with a tick that says whether its thread shows. */
 export function TagChoiceList({
   story,
   change,
@@ -33,6 +35,7 @@ export function TagChoiceList({
   onTagChoice,
   picked,
   onPick,
+  canAdd = false,
 }: TagChoiceListProps) {
   const [search, setSearch] = useState("");
   const found = threads.filter(({ tag }) => isFoundBy(tag, search));
@@ -76,7 +79,7 @@ export function TagChoiceList({
         <button type="button" onClick={() => show(found, false)}>
           None
         </button>
-        <NewTag story={story} change={change} onAdded={() => setSearch("")} />
+        {canAdd && <NewTag story={story} change={change} onAdded={() => setSearch("")} />}
       </div>
       {found.length === 0 && <p>No tag matches.</p>}
       <div className={styles.groups}>

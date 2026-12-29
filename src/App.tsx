@@ -90,7 +90,8 @@ export function App({ views, opened }: AppProps) {
     const from = openedFrom.current;
     // From a scene, back to the scene that the window shows by now.
     const back =
-      from instanceof HTMLElement && from.dataset.scene === undefined
+      (from instanceof HTMLElement || from instanceof SVGElement) &&
+      from.dataset.scene === undefined
         ? from
         : document.querySelector<HTMLElement>(`[data-scene="${CSS.escape(current ?? "")}"]`);
     if (back?.isConnected && back !== document.body) back.focus();
