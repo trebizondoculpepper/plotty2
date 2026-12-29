@@ -4,8 +4,14 @@
   gap: 12px;
 }
 
-.forms {
+.forms,
+.forms fieldset {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.forms fieldset {
   gap: 8px;
   margin: 0;
   padding: 0;

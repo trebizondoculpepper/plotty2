@@ -2,7 +2,7 @@
 
 Every scene of the story under its chapter, to plan and arrange. It has two forms: **Overview**, a board with a column for each chapter and one for unplaced scenes, and **Detail**, a page of scenes in full. Detail shows either **Cards** or a **List**. It opens on Overview.
 
-The [tag filter](shared-windows.md#tag-filter) is above Overview and Cards. The view follows the chapter bar. Clicking, selecting, keys and the menu are as in [Rules for every view](common-rules.md).
+The [tag filter](shared-windows.md#tag-filter) is above both. The view follows the chapter bar. Clicking, selecting, keys and the menu are as in [Rules for every view](common-rules.md).
 
 ## Overview
 
@@ -84,7 +84,12 @@ Everything is saved as it is typed. Cards aren't selected and have no menu, sinc
 
 ## List
 
-The same as Cards, with the same groups, folding and widths, but one line for each scene: a mark in its colour, its title, its stamps, and "Unplaced" or its chapter. Rows can be selected, dragged as a whole, and have the menu with stamps. With nothing to show it says "No scenes to show."
+The same as Cards, with the same groups, folding and widths, but one line for each scene: a mark in its colour, its title, its stamps, and "Unplaced" or its chapter. "Cards" and "List" beside "Detail" choose between them, and "Detail" comes back to the last one.
+
+- Lines are [selected](common-rules.md#clicking-and-selecting), and have the keys and the [menu](shared-windows.md#scene-menu) with stamps. Scenes in a folded chapter aren't selected, and the arrow keys pass over them.
+- A line is dragged as a whole. With a finger it is dragged by its grip, since elsewhere a finger scrolls or opens the menu.
+- "+ New Card", and "+" at the end of each group, add a scene and open it in Edit scene, where it gets its title.
+- With nothing to show it says "No scenes to show."
 
 ## Going to a scene
 
