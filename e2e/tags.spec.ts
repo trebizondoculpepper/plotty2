@@ -44,7 +44,12 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
   await expect(field(page, "Icon (one symbol, or none)")).toHaveValue("🗝️");
   await page.getByRole("combobox", { name: "Type" }).selectOption("Character");
   await page.getByRole("radio", { name: "Violet" }).check();
-  await field(page, "Description").fill("The keeper.\nShe is <old> & kind.");
+  await field(page, "Description").click();
+  await page.keyboard.type("The keeper.");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("She is <old> & ");
+  await page.keyboard.press("ControlOrMeta+b");
+  await page.keyboard.type("kind.");
   await field(page, "Notes").fill("Ask about her age.");
   await page.keyboard.press("Tab");
 
@@ -55,7 +60,7 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
     "🗝️ Mara Quill",
   );
   await expect(page.getByRole("radio", { name: "Violet" })).toBeChecked();
-  await expect(field(page, "Description")).toHaveValue("The keeper.\nShe is <old> & kind.");
+  await expect(field(page, "Description")).toContainText("She is <old> & kind.");
   await expect(field(page, "Notes")).toHaveValue("Ask about her age.");
   await expectAccessible(page);
 

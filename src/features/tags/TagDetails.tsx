@@ -1,5 +1,5 @@
+import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { sameName } from "../../model/names.ts";
-import { toPlainText, toRichText } from "../../model/richText.ts";
 import type { Tag } from "../../model/story.ts";
 import { editTag } from "../../model/tags.ts";
 import { attempt } from "../../state/attempt.ts";
@@ -65,12 +65,15 @@ export function TagDetails({ story, change, tag, onDelete }: TagDetailsProps) {
         </select>
       </label>
       <TagColor color={tag.color} onChange={(color) => edit({ color })} />
-      <DraftField
-        label="Description"
-        lines={3}
-        value={toPlainText(tag.description)}
-        onSave={(text) => keep({ description: toRichText(text) })}
-      />
+      <div className={styles.types}>
+        <span aria-hidden="true">Description</span>
+        <RichTextEditor
+          label="Description"
+          size="note"
+          value={tag.description}
+          onChange={(description) => edit({ description })}
+        />
+      </div>
       <DraftField label="Notes" lines={4} value={tag.notes} onSave={(notes) => keep({ notes })} />
 
       <section aria-label="Other names" className={styles.types}>

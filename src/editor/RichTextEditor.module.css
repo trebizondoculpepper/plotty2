@@ -1,0 +1,91 @@
+.page,
+.note {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.tools button {
+  min-width: 36px;
+}
+
+.tools [aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.color {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.count {
+  color: var(--text-quiet);
+}
+
+.text {
+  box-sizing: border-box;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.text p {
+  margin: 0;
+}
+
+.text ul,
+.text ol {
+  display: block;
+  margin: 0;
+  padding: 0 0 0 1.6em;
+  list-style: revert;
+}
+
+/* The words that an empty field shows. */
+.text :global(p.is-editor-empty:first-child)::before {
+  float: left;
+  height: 0;
+  color: var(--text-quiet);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.note .text {
+  min-height: 80px;
+  padding: 6px 8px;
+  background: var(--surface);
+}
+
+.note .text p + p {
+  margin-top: 0.4em;
+}
+
+.page .text {
+  --line-height: 28px;
+  min-height: calc(12 * var(--line-height));
+  padding: 0 16px 0 40px;
+  background:
+    linear-gradient(to right, transparent 28px, var(--writing-margin) 28px 29px, transparent 29px),
+    repeating-linear-gradient(
+      var(--writing) 0 calc(var(--line-height) - 1px),
+      var(--writing-rule) calc(var(--line-height) - 1px) var(--line-height)
+    );
+  font-family: var(--font-serif);
+  line-height: var(--line-height);
+}
+
+.page .text > p {
+  text-indent: 1.5em;
+}
