@@ -15,6 +15,8 @@ interface SceneMovesProps {
   readonly selected: readonly string[];
   /** For a view where chapters can be dragged too. */
   readonly onMoveChapter?: (id: string, spot: ChapterSpot) => void;
+  /** Where scenes land that are dropped at a point of the window, for a view that isn't a list. */
+  readonly spotAt?: (x: number, y: number) => SceneSpot | null;
   readonly children: ReactNode;
 }
 
@@ -23,7 +25,13 @@ interface SceneMovesProps {
  * `SceneActions` and around its scenes, and uses `useMovableScene` for each and `useDropEnd` for
  * the rest of each list. Each move is one change of the story, made at the drop.
  */
-export function SceneMoves({ story, selected, onMoveChapter, children }: SceneMovesProps) {
+export function SceneMoves({
+  story,
+  selected,
+  onMoveChapter,
+  spotAt = spotUnder,
+  children,
+}: SceneMovesProps) {
   const [drag, setDrag] = useState(NO_DRAG);
   const [chapter, setChapter] = useState<string | null>(null);
   const isDragging = drag !== NO_DRAG;
@@ -36,7 +44,7 @@ export function SceneMoves({ story, selected, onMoveChapter, children }: SceneMo
       setDrag((now) => (isSame(now.chapterSpot, chapterSpot) ? now : { ...now, chapterSpot }));
       return;
     }
-    const spot = spotUnder(pointer.current.x, pointer.current.y);
+    const spot = spotAt(pointer.current.x, pointer.current.y);
     setDrag((now) => (isSame(now.spot, spot) ? now : { ...now, spot }));
   }
   const onScroll = useEffectEvent(look);
@@ -71,7 +79,7 @@ export function SceneMoves({ story, selected, onMoveChapter, children }: SceneMo
         const id = String(event.operation.source?.id);
         const moving = movingWith(id, selected);
         const { x, y } = pointerIn(event);
-        const spot = event.canceled ? null : spotUnder(x, y);
+        const spot = event.canceled ? null : spotAt(x, y);
         setDrag(NO_DRAG);
         setChapter(null);
         pause(false);

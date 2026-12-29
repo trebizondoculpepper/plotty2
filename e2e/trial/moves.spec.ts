@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
 import { openBlank } from "../open.ts";
+import { swipe } from "../touch.ts";
 
 const list = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const scene = (page: Page, n: number) =>
@@ -167,25 +168,10 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
 
   test("a finger drags by the grip, and scrolls elsewhere", async ({ page }) => {
-    const finger = await page.context().newCDPSession(page);
-    const swipe = async (from: readonly [number, number], to: readonly [number, number]) => {
-      const point = (at: number) => [
-        { x: from[0] + (to[0] - from[0]) * at, y: from[1] + (to[1] - from[1]) * at },
-      ];
-      await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: point(0) });
-      for (const at of [0.2, 0.4, 0.6, 0.8, 1]) {
-        await finger.send("Input.dispatchTouchEvent", {
-          type: "touchMove",
-          touchPoints: point(at),
-        });
-        await page.clock.runFor(50);
-      }
-      await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    };
-    await swipe((await places(page, 1)).grip, (await places(page, 5)).top);
+    await swipe(page, (await places(page, 1)).grip, (await places(page, 5)).top);
     await expectLists(page, [2, 3], [4, 1, 5], [6]);
     const { grip } = await places(page, 2);
-    await swipe([grip[0] + 80, grip[1]], [grip[0] - 40, grip[1]]);
+    await swipe(page, [grip[0] + 80, grip[1]], [grip[0] - 40, grip[1]]);
     await expectLists(page, [2, 3], [4, 1, 5], [6]);
     await expectAccessible(page);
   });

@@ -1,0 +1,42 @@
+import type { SceneSpot } from "../../model/sceneOrder.ts";
+import { middle, RING, TRACK, type Arc } from "./geometry.ts";
+
+export interface Drawn {
+  readonly scene: string;
+  readonly arc: Arc;
+}
+
+interface Places {
+  /** Every placed scene, clockwise, also those of chapters that don't show. */
+  readonly ring: readonly Drawn[];
+  readonly track: readonly Drawn[];
+  readonly isShown: (scene: string) => boolean;
+  /** Where the first scene of the ring goes. */
+  readonly chapter: string;
+}
+
+/** A little into the hub still counts as the ring. */
+const INTO_HUB = 10;
+/** So does the space beyond the track for the track. */
+const BEYOND = 20;
+
+/** Where scenes land that are dropped at a point of the wheel, seen from its centre. */
+export function spotOn(x: number, y: number, places: Places): SceneSpot | null {
+  const radius = Math.hypot(x, y);
+  const angle = ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
+  if (radius < RING.inner - INTO_HUB || radius > TRACK.outer + BEYOND) return null;
+
+  if (radius > (RING.outer + TRACK.inner) / 2) {
+    const beside = places.track.find(({ arc }) => angle < arc.start + arc.width);
+    return beside ? sideOf(beside, angle) : { endOf: null };
+  }
+  const { ring, isShown, chapter } = places;
+  if (!ring.some(({ scene }) => isShown(scene))) return { endOf: chapter };
+  // The gap at the top belongs to the scenes on both sides of it.
+  const beside = ring.find(({ arc }) => angle < arc.start + arc.width) ?? ring[ring.length - 1];
+  return isShown(beside.scene) ? sideOf(beside, angle) : null;
+}
+
+function sideOf({ scene, arc }: Drawn, angle: number): SceneSpot {
+  return angle < middle(arc) ? { before: scene } : { after: scene };
+}

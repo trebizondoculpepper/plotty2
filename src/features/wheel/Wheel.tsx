@@ -1,6 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, useMemo } from "react";
+import { useId, useMemo, useRef } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
@@ -8,6 +8,7 @@ import type { Scene } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { slots, wedges } from "../../model/wheelPlaces.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
+import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import {
@@ -23,10 +24,12 @@ import {
   wedgePath,
   type Arc,
 } from "./geometry.ts";
+import { spotOn } from "./drop.ts";
 import { Hub } from "./Hub.tsx";
 import { LINE, ringLabel, trackLabel, type Label } from "./labels.ts";
 import { measureOnPage } from "../../ui/measure.ts";
 import styles from "./Wheel.module.css";
+import { Landing, WheelScene } from "./WheelScene.tsx";
 
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function Wheel(props: ViewProps) {
@@ -58,12 +61,27 @@ export function Wheel(props: ViewProps) {
   });
   const optionProps = (scene: string, title: string) => ({
     ...sceneProps(scene),
+    scene,
+    isSelected: selected.includes(scene),
     role: "option",
     "aria-label": title,
     "aria-selected": selected.includes(scene),
     "aria-current": scene === current,
     "data-dimmed": filter.faded.has(scene),
   });
+  const drawing = useRef<SVGSVGElement>(null);
+  function spotAt(x: number, y: number) {
+    const toWindow = drawing.current?.getScreenCTM();
+    if (!toWindow) return null;
+    const place = new DOMPoint(x, y).matrixTransform(toWindow.inverse());
+    return spotOn(place.x, place.y, {
+      ring: all,
+      track,
+      isShown: (scene) => titles.has(scene),
+      chapter:
+        story.chapters.find(({ id }) => isShown({ chapter: id }))?.id ?? story.chapters[0].id,
+    });
+  }
   const half = SIZE / 2;
   return (
     <SceneActions
@@ -77,55 +95,58 @@ export function Wheel(props: ViewProps) {
       {scenes.length === 0 && (
         <p>{others.length === 0 ? "No scenes yet." : "No scenes in the chosen chapters."}</p>
       )}
-      <svg
-        viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
-        role="group"
-        aria-label="Wheel"
-        fontFamily="inherit"
-      >
-        <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
-        <path d={bandPath(TRACK)} fillRule="evenodd" className={styles.track} />
-        {others.map(({ scene, path }) => (
-          <path key={scene} d={path} className={styles.elsewhere} />
-        ))}
-        <Hub />
-        {scenes.length > 0 && (
-          <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
-            {ring.length > 0 && (
-              <g role="group" aria-label="Placed scenes">
-                {ring.map(({ scene, title, arc, path }) => (
-                  <g
-                    key={scene}
-                    {...optionProps(scene, title)}
-                    data-quarter={colors.get(scene)}
-                    className={styles.scene}
-                  >
-                    <title>{title}</title>
-                    <path d={path} />
-                    <RingLabel label={ringLabel(title, arc, measure)} angle={middle(arc)} />
-                  </g>
-                ))}
-              </g>
-            )}
-            {track.length > 0 && (
-              <g role="group" aria-label="Unplaced scenes">
-                {track.map(({ scene, title, arc, path }) => (
-                  <g key={scene} {...optionProps(scene, title)} className={styles.scene}>
-                    <title>{title}</title>
-                    <path d={path} />
-                    <TrackLabel label={trackLabel(title, arc, measure)} arc={arc} />
-                  </g>
-                ))}
-              </g>
-            )}
-          </g>
-        )}
-        {/* Over everything, since a wedge covers half of the edge of the one before it. */}
-        {[...ring, ...track].map(
-          ({ scene, path }) =>
-            selected.includes(scene) && <path key={scene} d={path} className={styles.selected} />,
-        )}
-      </svg>
+      <SceneMoves story={story} selected={selected} spotAt={spotAt}>
+        <svg
+          ref={drawing}
+          viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
+          role="group"
+          aria-label="Wheel"
+          fontFamily="inherit"
+        >
+          <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
+          <path d={bandPath(TRACK)} fillRule="evenodd" className={styles.track} />
+          {others.map(({ scene, path }) => (
+            <path key={scene} d={path} className={styles.elsewhere} />
+          ))}
+          <Hub />
+          {scenes.length > 0 && (
+            <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
+              {ring.length > 0 && (
+                <g role="group" aria-label="Placed scenes">
+                  {ring.map(({ scene, title, arc, path }) => (
+                    <WheelScene
+                      key={scene}
+                      {...optionProps(scene, title)}
+                      data-quarter={colors.get(scene)}
+                    >
+                      <title>{title}</title>
+                      <path d={path} />
+                      <RingLabel label={ringLabel(title, arc, measure)} angle={middle(arc)} />
+                    </WheelScene>
+                  ))}
+                </g>
+              )}
+              {track.length > 0 && (
+                <g role="group" aria-label="Unplaced scenes">
+                  {track.map(({ scene, title, arc, path }) => (
+                    <WheelScene key={scene} {...optionProps(scene, title)}>
+                      <title>{title}</title>
+                      <path d={path} />
+                      <TrackLabel label={trackLabel(title, arc, measure)} arc={arc} />
+                    </WheelScene>
+                  ))}
+                </g>
+              )}
+            </g>
+          )}
+          {/* Over everything, since a wedge covers half of the edge of the one before it. */}
+          {[...ring, ...track].map(
+            ({ scene, path }) =>
+              selected.includes(scene) && <path key={scene} d={path} className={styles.selected} />,
+          )}
+          <Landing ring={all} track={track} />
+        </svg>
+      </SceneMoves>
     </SceneActions>
   );
 }
