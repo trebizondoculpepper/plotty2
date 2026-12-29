@@ -35,6 +35,8 @@
   overflow: hidden;
   width: 100%;
   border-color: transparent;
+  background: transparent;
+  color: inherit;
   font-family: var(--font-typewriter);
   font-weight: 700;
   text-align: start;
@@ -68,4 +70,9 @@
 
 .corner:focus-visible {
   clip-path: none;
+}
+
+[data-window="jotter"].window {
+  background: var(--jotter);
+  color: var(--jotter-text);
 }

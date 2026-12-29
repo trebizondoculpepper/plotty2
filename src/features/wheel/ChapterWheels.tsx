@@ -35,6 +35,7 @@ interface ChapterWheelsProps extends ViewProps {
 /** A smaller wheel for each chapter. Unplaced scenes are in no chapter, and wait above them. */
 export function ChapterWheels(props: ChapterWheelsProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, isInLine } = props;
+  const { onJotter } = props;
   const { faded } = props.filter;
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
   const scenes = storyOrder(story).filter(({ chapter }) => isChapterShown(chosenChapters, chapter));
@@ -99,6 +100,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
               colors={colors}
               faded={faded}
               measure={measure}
+              onJotter={onJotter}
               onSpots={(spotAt) => {
                 spots.current.set(chapter.id, spotAt);
                 return () => spots.current.delete(chapter.id);
@@ -137,7 +139,7 @@ function Unplaced({ scene, isSelected, children, ...props }: UnplacedProps) {
   );
 }
 
-interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "current"> {
+interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "current" | "onJotter"> {
   readonly chapter: Chapter;
   readonly selecting: Selecting;
   readonly colors: ReadonlyMap<string, Quarter>;
@@ -149,6 +151,7 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "curren
 
 function ChapterWheel(props: ChapterWheelProps) {
   const { story, change, current, chapter, selecting, colors, faded, measure, onSpots } = props;
+  const hasNotes = chapter.notes !== "";
   const [turn, setTurn] = useState(0);
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter);
@@ -167,6 +170,13 @@ function ChapterWheel(props: ChapterWheelProps) {
     <section aria-label={title} className={styles.wheel}>
       <header>
         <ChapterName story={story} change={change} chapter={chapter} />
+        <button
+          type="button"
+          aria-label={`Jotter of ${title}${hasNotes ? ", has notes" : ""}`}
+          onClick={() => props.onJotter(chapter.id)}
+        >
+          {hasNotes && <span aria-hidden="true">● </span>}Jotter
+        </button>
         <span>{count(ring.length, "scene")}</span>
         <label>
           Rotate

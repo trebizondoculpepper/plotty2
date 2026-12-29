@@ -26,6 +26,8 @@ export interface ViewProps {
   readonly wantedIdea: { readonly id: string } | null;
   /** Shows an idea in Ideas. */
   readonly onIdea: (id: string) => void;
+  /** Opens the Jotter at a chapter. */
+  readonly onJotter: (chapter: string) => void;
   /** The chapters to show, by their ids. With none, a view shows all of them. */
   readonly chosenChapters: readonly string[];
   /** Shows a chapter too, when the author has chosen which ones show. */

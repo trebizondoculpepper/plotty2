@@ -20,6 +20,8 @@ export interface Story {
   /** In story order. Those without a chapter come last. */
   scenes?: Scene[];
   ideas?: Idea[];
+  /** On the whole book. */
+  notes?: RichText;
   /** The words of the Story Circle when left out. */
   hub?: Hub;
 }

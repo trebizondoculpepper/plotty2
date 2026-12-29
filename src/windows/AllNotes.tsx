@@ -9,6 +9,7 @@ import {
 import type { Story } from "../model/story.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
 import { Dialog } from "../ui/Dialog.tsx";
+import { count } from "../ui/words.ts";
 import styles from "./AllNotes.module.css";
 
 interface AllNotesProps {
@@ -163,8 +164,4 @@ function Marked({ text, words }: { readonly text: string; readonly words: string
     // oxlint-disable-next-line react/no-array-index-key -- the parts have nothing else, and keep nothing
     i % 2 === 1 ? <mark key={i}>{part}</mark> : part,
   );
-}
-
-function count(number: number, thing: string): string {
-  return `${number} ${thing}${number === 1 ? "" : "s"}`;
 }

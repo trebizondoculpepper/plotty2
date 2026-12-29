@@ -1,0 +1,49 @@
+.jotter {
+  display: grid;
+  /* The notes take the room that is left. */
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 100%;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tabs button[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.hint:empty {
+  display: none;
+}
+
+.jotter h3 {
+  margin: 0;
+  font-family: var(--font-typewriter);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.jotter [role="textbox"] {
+  background: transparent;
+  color: inherit;
+}
+
+/* The field fills the window. */
+.jotter > :last-child {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.jotter > :last-child > :last-child {
+  display: grid;
+}

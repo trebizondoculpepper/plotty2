@@ -23,6 +23,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
+    notes: "",
     hub: FIRST_HUB,
   });
   expect(firstChapter(story)).toMatch(/^[0-9a-z]{6}$/);

@@ -30,6 +30,7 @@ import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
 import { AllNotes } from "./windows/AllNotes.tsx";
 import { EditScene } from "./windows/EditScene.tsx";
+import { Jotter } from "./windows/Jotter.tsx";
 import { TagWindow } from "./windows/TagWindow.tsx";
 
 interface AppProps {
@@ -54,6 +55,12 @@ export function App({ views, opened }: AppProps) {
   );
   const files = useFiles({ story, autosave, inFile: saving.inFile, onOpen: show });
   const [current, setCurrent] = useState<string | null>(null);
+  const [isJotting, turnJotting] = useSwitch("jotter-open", false);
+  const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
+  const [jotterFocus, setJotterFocus] = useState(0);
+  const [jotterChapter, setJotterChapter] = useState<{ readonly id: string } | null>(null);
+  const jotterFrom = useRef<Element | null>(null);
+  const jotterButton = useRef<HTMLButtonElement>(null);
   const [note, setNote] = useState<NoteChoice | null>(null);
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [isListingNotes, setIsListingNotes] = useState(false);
@@ -156,6 +163,23 @@ export function App({ views, opened }: AppProps) {
     turnEditing();
   }
 
+  function openJotter(chapter: string | null) {
+    if (!isJotting) {
+      jotterFrom.current = document.activeElement;
+      turnJotting();
+    }
+    if (chapter !== null && isCollapsed) turnCollapsed();
+    setJotterChapter(chapter === null ? null : { id: chapter });
+    setJotterFocus((count) => count + 1);
+  }
+
+  function closeJotter() {
+    const from = jotterFrom.current;
+    const isThere = from instanceof HTMLElement && from.isConnected && from !== document.body;
+    (isThere ? from : jotterButton.current)?.focus();
+    turnJotting();
+  }
+
   function showTag(id: string) {
     if (!openTag) tagFrom.current = document.activeElement;
     // Choosing another tag in the window leaves the focus there.
@@ -191,6 +215,7 @@ export function App({ views, opened }: AppProps) {
     onCurrent: setScene,
     wantedIdea,
     onIdea: showIdea,
+    onJotter: openJotter,
     tagChoice,
     onTagChoice: setTagChoice,
     filter,
@@ -265,6 +290,14 @@ export function App({ views, opened }: AppProps) {
         >
           Edit scene
         </button>
+        <button
+          ref={jotterButton}
+          type="button"
+          aria-expanded={isJotting}
+          onClick={() => (isJotting ? closeJotter() : openJotter(null))}
+        >
+          Jotter
+        </button>
       </section>
       <main>
         {open && (
@@ -295,6 +328,20 @@ export function App({ views, opened }: AppProps) {
               turnEditing();
               editButton.current?.focus();
             }}
+          />
+        </ViewGuard>
+      )}
+      {isJotting && (
+        <ViewGuard name="Jotter">
+          <Jotter
+            story={story}
+            change={change}
+            current={current}
+            chosenChapters={chapterChoice.chosen}
+            wantedChapter={jotterChapter}
+            focusCount={jotterFocus}
+            collapsing={{ isCollapsed, turn: turnCollapsed }}
+            onClose={closeJotter}
           />
         </ViewGuard>
       )}

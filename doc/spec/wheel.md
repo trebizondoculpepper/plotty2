@@ -152,7 +152,7 @@ In Threads mode, a list of tags stands beside the wheel. It has the chosen tags 
 
 A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Book" and "By chapter" in the bar switch between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub, no outer track and no Threads mode. An empty chapter has an empty ring and says "No scenes yet".
 
-- Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button once there is a [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Turning one doesn't turn the others.
+- Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Turning one doesn't turn the others.
 - Double-clicking the title renames the chapter, as "✎" does. `Return` or leaving the field saves, and `Escape` cancels. An empty title is ignored.
 - "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
 - "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
