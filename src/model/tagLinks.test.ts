@@ -1,15 +1,11 @@
 import { expect, test } from "vite-plus/test";
-import { addScene, newStory, type Story, type StoryEdit } from "./story.ts";
+import { addScene, newStory } from "./story.ts";
 import { editTagLink, INTENSITY, linkTag, unlinkTag } from "./tagLinks.ts";
 import { addTag, removeType } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
+import { done } from "../testing/done.ts";
 
 const MISSING = { ok: false, problem: "missing" };
-
-function done<Thing>(edit: StoryEdit<Thing, string>): { story: Story; thing: Thing } {
-  if (!edit.ok) throw new Error(`Refused: ${edit.problem}`);
-  return edit;
-}
 
 const ball = done(addScene(newStory(), null));
 const home = done(addScene(ball.story, null));

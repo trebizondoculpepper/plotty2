@@ -8,14 +8,9 @@ import {
   newStory,
   renameStory,
   type Story,
-  type StoryEdit,
 } from "./story.ts";
 import { newTagTypes } from "./tagTypes.ts";
-
-function done<Thing>(edit: StoryEdit<Thing>): { story: Story; thing: Thing } {
-  if (!edit.ok) throw new Error(`Refused: ${edit.problem}`);
-  return edit;
-}
+import { done } from "../testing/done.ts";
 
 const firstChapter = (story: Story) => story.chapters[0].id;
 
@@ -27,6 +22,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     scenes: [],
     tagTypes: newTagTypes(),
     tags: [],
+    ideas: [],
   });
   expect(firstChapter(story)).toMatch(/^[0-9a-z]{6}$/);
   expect(newStory().title).toBe("");

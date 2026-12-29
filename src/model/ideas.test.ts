@@ -1,0 +1,217 @@
+import { expect, test } from "vite-plus/test";
+import { done } from "../testing/done.ts";
+import {
+  addIdea,
+  addIdeaToScene,
+  deleteIdea,
+  editIdea,
+  promoteToScene,
+  promoteToTag,
+  putIdea,
+} from "./ideas.ts";
+import { addScene, deleteScene, newStory, type IdeaType, type Story } from "./story.ts";
+import { addTag, addType, deleteTag, editTag, removeType, renameType } from "./tags.ts";
+import { BUILT_IN } from "./tagTypes.ts";
+
+const MISSING = { ok: false, problem: "missing" };
+
+function withIdea(text: string, type?: IdeaType, from = newStory()): { story: Story; id: string } {
+  const { story, thing } = done(addIdea(from, text, type));
+  return { story, id: thing.id };
+}
+
+test("a new idea is on the board, and an Event unless told otherwise", () => {
+  const { story, thing } = done(addIdea(newStory(), " Fog \n"));
+  expect(story.ideas).toEqual([thing]);
+  expect(thing).toEqual({
+    id: thing.id,
+    text: "Fog",
+    type: "event",
+    where: "board",
+    outcome: "",
+    became: [],
+  });
+  expect(done(addIdea(story, "The pier", "place")).story.ideas.map(({ type }) => type)).toEqual([
+    "event",
+    "place",
+  ]);
+  expect(addIdea(story, " \n ")).toEqual({ ok: false, problem: "blank" });
+});
+
+test("an idea can be changed, set aside, brought back and deleted", () => {
+  const first = withIdea("Fog");
+  const { story, id } = withIdea("Rain", "event", first.story);
+  const edited = done(editIdea(story, id, { text: "Snow", type: "theme" }));
+  expect(edited.thing).toMatchObject({ id, text: "Snow", type: "theme" });
+  expect(edited.story.ideas[0]).toBe(story.ideas[0]);
+  const parked = done(putIdea(edited.story, id, "parked"));
+  expect(parked.thing.where).toBe("parked");
+  expect(done(putIdea(parked.story, id, "board")).story.ideas).toEqual(edited.story.ideas);
+  expect(done(deleteIdea(story, id)).story).toEqual(first.story);
+});
+
+test("an idea becomes an unplaced scene, and the two stay linked", () => {
+  const { story, id } = withIdea("Midnight strikes");
+  const { story: now, thing } = done(promoteToScene(story, id));
+  expect(now.scenes).toEqual([thing]);
+  expect(thing).toMatchObject({ chapter: null, title: "Midnight strikes", precis: "" });
+  expect(now.ideas).toEqual([
+    {
+      ...story.ideas[0],
+      where: "used",
+      outcome: "New scene: Midnight strikes",
+      became: [{ kind: "scene", id: thing.id }],
+    },
+  ]);
+});
+
+test("a title has 80 characters at most, and the précis then has them all", () => {
+  const exact = withIdea("x".repeat(80));
+  expect(done(promoteToScene(exact.story, exact.id)).thing).toMatchObject({
+    title: "x".repeat(80),
+    precis: "",
+  });
+  const long = withIdea("👩‍👧".repeat(81));
+  expect(done(promoteToScene(long.story, long.id)).thing).toMatchObject({
+    title: "👩‍👧".repeat(80),
+    precis: `<p>${"👩‍👧".repeat(81)}</p>`,
+  });
+});
+
+test("the lines of an idea become paragraphs, and signs in it stay signs", () => {
+  const { story, id } = withIdea("Fog & <b>rain</b>\r\n\nOn the pier");
+  expect(done(promoteToScene(story, id)).thing).toMatchObject({
+    title: "Fog & <b>rain</b>",
+    precis: "<p>Fog &amp; &lt;b&gt;rain&lt;/b&gt;</p><p>On the pier</p>",
+  });
+});
+
+test("an idea without words gets a name", () => {
+  const { story, id } = withIdea("Fog");
+  const empty = done(editIdea(story, id, { text: " " })).story;
+  expect(done(promoteToScene(empty, id)).thing).toMatchObject({ title: "New idea", precis: "" });
+  expect(done(promoteToTag(empty, id)).thing).toMatchObject({ name: "New idea", description: "" });
+});
+
+test("an idea becomes a tag that no scene has, and the two stay linked", () => {
+  const scene = done(addScene(newStory(), null)).story;
+  const { story, id } = withIdea("Glass slippers\nThey fit one foot.", "object", scene);
+  const { story: now, thing } = done(promoteToTag(story, id));
+  expect(now.tags).toEqual([thing]);
+  expect(thing).toMatchObject({
+    name: "Glass slippers",
+    type: BUILT_IN.object,
+    description: "<p>Glass slippers</p><p>They fit one foot.</p>",
+  });
+  expect(now.scenes).toBe(story.scenes);
+  expect(now.ideas[0]).toMatchObject({
+    where: "used",
+    outcome: "New tag: Glass slippers",
+    became: [{ kind: "tag", id: thing.id }],
+  });
+});
+
+test.each<[IdeaType, string]>([
+  ["person", BUILT_IN.character],
+  ["object", BUILT_IN.object],
+  ["theme", BUILT_IN.theme],
+  ["place", BUILT_IN.unknown],
+  ["event", BUILT_IN.unknown],
+])("a %s becomes a tag of the type %s", (type, expected) => {
+  const { story, id } = withIdea("Fog", type);
+  expect(done(promoteToTag(story, id)).thing.type).toBe(expected);
+});
+
+test("a type that was renamed still matches", () => {
+  const renamed = done(renameType(newStory(), BUILT_IN.character, "Cast")).story;
+  const { story, id } = withIdea("Mara", "person", renamed);
+  expect(done(promoteToTag(story, id)).thing.type).toBe(BUILT_IN.character);
+});
+
+test("a type that was removed leaves Unknown, also when another has its name", () => {
+  const removed = done(removeType(newStory(), BUILT_IN.object)).story;
+  const custom = done(addType(done(addType(removed, "Object")).story, "Place")).story;
+  for (const type of ["object", "place"] as const) {
+    const { story, id } = withIdea("The pier", type, custom);
+    expect(done(promoteToTag(story, id)).thing.type).toBe(BUILT_IN.unknown);
+  }
+});
+
+test("a tag that has the name already is linked, and stays as it is", () => {
+  const mara = done(addTag(newStory(), "Mara", BUILT_IN.theme));
+  const described = done(editTag(mara.story, mara.thing.id, { description: "<p>The keeper.</p>" }));
+  const { story, id } = withIdea("mara\nA girl", "person", described.story);
+  const { story: now, thing } = done(promoteToTag(story, id));
+  expect(thing).toEqual(described.thing);
+  expect(now.tags).toBe(story.tags);
+  expect(now.ideas[0]).toMatchObject({
+    where: "used",
+    outcome: "Linked to the tag: Mara",
+    became: [{ kind: "tag", id: mara.thing.id }],
+  });
+});
+
+test("the words of an idea go to the end of a précis, whose formatting stays", () => {
+  const scene = done(addScene(newStory(), null, { title: "", precis: "<p><b>Dark.</b></p>" }));
+  const { story, id } = withIdea("Fog", "event", scene.story);
+  const { story: now, thing } = done(addIdeaToScene(story, id, scene.thing.id));
+  expect(thing).toEqual({ ...scene.thing, precis: "<p><b>Dark.</b></p><p>Fog</p>" });
+  expect(now.ideas[0]).toMatchObject({
+    where: "used",
+    outcome: "Added to Untitled",
+    became: [{ kind: "scene", id: scene.thing.id }],
+  });
+});
+
+test("an idea can come back and become more, and is linked to each thing once", () => {
+  const { story, id } = withIdea("Glass slippers", "object");
+  const tag = done(promoteToTag(story, id));
+  const back = done(putIdea(tag.story, id, "board"));
+  expect(back.thing.became).toEqual([{ kind: "tag", id: tag.thing.id }]);
+  const scene = done(promoteToScene(back.story, id));
+  const again = done(addIdeaToScene(scene.story, id, scene.thing.id)).story;
+  expect(again.ideas[0].became).toEqual([
+    { kind: "tag", id: tag.thing.id },
+    { kind: "scene", id: scene.thing.id },
+  ]);
+});
+
+test("changing either side leaves the other, and the link", () => {
+  const { story, id } = withIdea("Glass slippers");
+  const { story: now, thing } = done(promoteToTag(story, id));
+  const edited = done(editIdea(now, id, { text: "Shoes" })).story;
+  expect(edited.tags).toBe(now.tags);
+  expect(edited.ideas[0].became).toEqual([{ kind: "tag", id: thing.id }]);
+  expect(done(editTag(now, thing.id, { name: "Shoes" })).story.ideas).toBe(now.ideas);
+});
+
+test("deleting either side ends the link and leaves the other side", () => {
+  const { story, id } = withIdea("Glass slippers");
+  const tag = done(promoteToTag(story, id));
+  const { story: both, thing: scene } = done(promoteToScene(tag.story, id));
+  const [idea] = both.ideas;
+
+  const noIdea = done(deleteIdea(both, id)).story;
+  expect([noIdea.tags, noIdea.scenes, noIdea.ideas]).toEqual([both.tags, both.scenes, []]);
+  expect(done(deleteTag(both, tag.thing.id)).story.ideas).toEqual([
+    { ...idea, became: [{ kind: "scene", id: scene.id }] },
+  ]);
+  const noScene = done(deleteScene(both, scene.id));
+  expect(noScene.thing).toEqual(scene);
+  expect(noScene.story).toEqual({
+    ...both,
+    scenes: [],
+    ideas: [{ ...idea, became: [{ kind: "tag", id: tag.thing.id }] }],
+  });
+});
+
+test("an idea or scene that the story doesn't have is refused", () => {
+  const { story, id } = withIdea("Fog");
+  expect(editIdea(story, "x9", { text: "A" })).toEqual(MISSING);
+  expect(putIdea(story, "x9", "parked")).toEqual(MISSING);
+  expect(deleteIdea(story, "x9")).toEqual(MISSING);
+  expect(promoteToScene(story, "x9")).toEqual(MISSING);
+  expect(promoteToTag(story, "x9")).toEqual(MISSING);
+  expect(addIdeaToScene(story, id, "x9")).toEqual(MISSING);
+  expect(deleteScene(story, "x9")).toEqual(MISSING);
+});

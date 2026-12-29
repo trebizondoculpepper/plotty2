@@ -1,13 +1,9 @@
 import { expect, test } from "vite-plus/test";
-import { addScene, newStory, type Story, type StoryEdit, type Tag } from "./story.ts";
+import { addScene, newStory, type Story, type Tag } from "./story.ts";
 import { linkTag } from "./tagLinks.ts";
 import { addTag, addType, deleteTag, editTag, removeType, renameType, TAG_COLORS } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
-
-function done<Thing>(edit: StoryEdit<Thing, string>): { story: Story; thing: Thing } {
-  if (!edit.ok) throw new Error(`Refused: ${edit.problem}`);
-  return edit;
-}
+import { done } from "../testing/done.ts";
 
 /** A tag with something in every field. */
 const slippers = {

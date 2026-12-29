@@ -1,14 +1,10 @@
 import { expect, test } from "vite-plus/test";
 import { moveScenes } from "../model/sceneOrder.ts";
-import { addScene, newStory, renameStory, type Story, type StoryEdit } from "../model/story.ts";
+import { addScene, newStory, renameStory, type Story } from "../model/story.ts";
 import { linkTag } from "../model/tagLinks.ts";
 import { addTag, addType, deleteTag, removeType } from "../model/tags.ts";
 import { changeStory, newHistory, redo, undo, type History } from "./history.ts";
-
-function done<Thing>(edit: StoryEdit<Thing, string>): { story: Story; thing: Thing } {
-  if (!edit.ok) throw new Error(`Refused: ${edit.problem}`);
-  return edit;
-}
+import { done } from "../testing/done.ts";
 
 const rename = (title: string) => (story: Story) => renameStory(story, title);
 
