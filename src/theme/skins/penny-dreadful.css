@@ -1,0 +1,244 @@
+/*
+ * The skin Penny Dreadful: a horror story in weekly parts, found on a gaslit newsstand of the 1880s.
+ * Yellowed newsprint, dense black, and a little blood.
+ */
+:root {
+  --skin-name: "Penny Dreadful";
+  color-scheme: light;
+
+  --font-page:
+    "Century Schoolbook", "New Century Schoolbook", Century, "Bookman Old Style", Georgia, serif;
+  --font-typewriter:
+    "Bodoni 72 Smallcaps", "Bodoni 72", Didot, "Century Schoolbook", Georgia, serif;
+  --font-serif:
+    "Century Schoolbook", "New Century Schoolbook", Century, "Bookman Old Style", Georgia, serif;
+
+  --page: #e9dcb8;
+  --surface: #f4ebce;
+  --text: #15110c;
+  --text-quiet: #564a38;
+  --line: #b7a67c;
+  --window-shadow: #15110c60;
+  --backdrop: #15110c80;
+
+  --bar: #d8c899;
+  --view-tab: #e9dcb8;
+  --view-tab-text: #2b2318;
+  --view-tab-open: #15110c;
+  --view-tab-open-text: #f4ebce;
+  --chapter-tab: #e9dcb8;
+  --chapter-tab-text: #2b2318;
+  --chapter-tab-chosen: #f4ebce;
+  --chapter-tab-chosen-text: #7e1717;
+
+  --focus: #7e1717;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #f4ebce;
+  --action: #7e1717;
+  --action-text: #f7f0da;
+  --undo: #f4ebce;
+  --undo-text: #15110c;
+  --undo-line: #15110c;
+  --danger: #a31818;
+  --danger-text: #7e1717;
+
+  --writing: #f7f0da;
+  --writing-text: #15110c;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #564a38;
+  --writing-rule: #eadfbf;
+  --writing-margin: #cfa79a;
+  --precis: #f7f0da;
+  --precis-text: #15110c;
+  --jotter: #efe2b8;
+  --jotter-text: #2a2010;
+  --stamps: #e4d5a6;
+  --stamps-text: #7e1717;
+  --note: #f1dd94;
+  --note-selected: #e3c258;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #dcdcae;
+  --quarter-1-line: #7d7a3c;
+  --quarter-2: #e8c6b2;
+  --quarter-2-line: #a05f4a;
+  --quarter-3: #ecd79a;
+  --quarter-3-line: #a4822e;
+  --quarter-4: #cdd2c2;
+  --quarter-4-line: #6f7a68;
+  --unplaced: #dfd2ae;
+  --unplaced-line: #9a8a62;
+
+  --stamp-question: #cdd6d6;
+  --stamp-question-text: #1d3f58;
+  --stamp-fix: #efc4b4;
+  --stamp-fix-text: #7e1717;
+  --stamp-keep: #d5dba8;
+  --stamp-keep-text: #3b4a0c;
+  --stamp-star: #f1d98a;
+  --stamp-star-text: #5e4200;
+  --stamp-rewrite: #e6bfc0;
+  --stamp-rewrite-text: #6b1530;
+  --stamp-words: #dccfa8;
+  --stamp-words-text: #33291a;
+
+  --idea-place: #d0d6a0;
+  --idea-place-text: #33400c;
+  --idea-person: #edbfae;
+  --idea-person-text: #6e1414;
+  --idea-event: #f1d98a;
+  --idea-event-text: #523a00;
+  --idea-object: #c5d1d4;
+  --idea-object-text: #1a3a52;
+  --idea-theme: #d6c6d2;
+  --idea-theme-text: #43204a;
+
+  --ink-0: #15110c;
+  --ink-1: #7e1717;
+  --ink-2: #1d3f58;
+  --ink-3: #3b4a0c;
+
+  --hatching: repeating-linear-gradient(135deg, #15110c 0 1px, transparent 1px 4px);
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+/* Engraved shading at both edges of the page. */
+body {
+  background:
+    var(--hatching) 0 0 / 10px 100% repeat-y fixed,
+    var(--hatching) 100% 0 / 10px 100% repeat-y fixed,
+    var(--page);
+}
+
+body {
+  font-variant-numeric: lining-nums;
+}
+
+[data-part="top"] {
+  border-bottom: 6px double #15110c;
+}
+
+[data-part="top"] h1 {
+  font-family: "Bodoni 72 Smallcaps", "Bodoni 72", Didot, "Playbill", var(--font-serif);
+  font-size: 24px;
+  font-stretch: condensed;
+  font-weight: 700;
+}
+
+h2 {
+  font-family: "Bodoni 72", Didot, "Bodoni MT", var(--font-serif);
+  font-stretch: condensed;
+  font-weight: 800;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #15110c;
+  border-radius: 0;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid #15110c;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  box-shadow: inset 0 -4px #7e1717;
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 1px solid #15110c;
+  border-radius: 0;
+}
+
+[data-part="column"],
+[data-part="preview"],
+[data-window],
+dialog {
+  border-top-width: 6px;
+}
+
+[data-part="drawing"],
+[data-part="paper"] {
+  background: var(--surface);
+}
+
+[data-part="paper"] {
+  padding: 28px 0;
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-radius: 0;
+  border-bottom: 3px double #15110c;
+}
+
+/* Thorns below the name of a chapter in the story. */
+[data-part="paper"] h2::after {
+  display: block;
+  width: 180px;
+  height: 12px;
+  margin: 10px auto 0;
+  background:
+    linear-gradient(#15110c, #15110c) 50% 50% / 100% 2px no-repeat,
+    conic-gradient(from 150deg at 50% 0, #15110c 60deg, transparent 0) 0 6px / 20px 6px repeat-x,
+    conic-gradient(from -30deg at 50% 100%, #15110c 60deg, transparent 0) 10px 0 / 20px 6px repeat-x;
+  content: "" / "";
+}
+
+/* An instalment has a heavy rule above it. */
+[data-part="card"] {
+  border-top: 5px solid #15110c;
+  border-radius: 0;
+}
+
+/* The tracery of a rose window around the wheel, and a thick and a thin ring. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+        circle closest-side,
+        var(--surface) 0 16%,
+        #15110c50 18% 21%,
+        transparent 23% 90%,
+        #15110c50 92% 96%,
+        var(--surface) 98%
+      )
+      50% / 14% 14% no-repeat,
+    repeating-conic-gradient(from -16deg, #15110c50 0 2deg, transparent 2deg 30deg) 50% / 13% 13%
+      no-repeat,
+    radial-gradient(
+      circle closest-side,
+      var(--surface) calc(var(--wheel-hub) - 2.2%),
+      #15110c calc(var(--wheel-hub) - 2.1%) calc(var(--wheel-hub) - 1.8%),
+      var(--surface) calc(var(--wheel-hub) - 1.7%) calc(var(--wheel-hub) - 0.9%),
+      #15110c calc(var(--wheel-hub) - 0.8%) var(--wheel-hub),
+      var(--surface) calc(var(--wheel-hub) + 0.1%) calc(var(--wheel-rim) + 0.7%),
+      #15110c calc(var(--wheel-rim) + 0.8%) calc(var(--wheel-rim) + 1.1%),
+      transparent calc(var(--wheel-rim) + 1.2%) 98.9%,
+      #15110c 99% 99.8%,
+      transparent 99.9%
+    ),
+    repeating-conic-gradient(
+      from -1.5deg,
+      #15110c 0 3deg,
+      #f4ebce 3deg 5.5deg,
+      #7e1717 5.5deg 6.5deg,
+      #f4ebce 6.5deg 9deg
+    );
+}
