@@ -18,7 +18,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 10. **Working out the structure of an existing story.** It makes the [scenes, tags and chapters](starting-a-story.md#importing-an-existing-story). Does it also place the scenes on the wheel, which is likely, and infer the intensity of each link? What becomes of a source with neither acts nor chapters, or with both? What does the reading? An AI is likely, but the owner hasn't chosen, and it could mean sending the story to a service. Which kinds of file can it read?
 11. **[Templates](templates.md).** The owner chose nine structures and six genres.
     - Does a genre also bring tags to begin with, such as "Clue" and "Red herring" for a murder mystery? This is a suggestion.
-    - Are the beats of the genres right? They are put together from several sources, and those of body horror follow one film.
+    - Are the beats of the genres right? They are in the app for authors to try. They are put together from several sources, and those of body horror follow one film.
     - Save the Cat, Story Circle and others are methods with names that belong to other people. The names, and the use of their beats, need checking before the app has them.
     - Do the words in the [hub](wheel.md#hub) follow the template? Until this is decided, every story starts with those of the Story Circle.
     - Do the two plays also set the [kind of story](story-model.md#kind-of-story) to a play?

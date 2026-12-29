@@ -60,7 +60,7 @@ Nothing else follows from a template. The story doesn't remember which one it ca
 
 **A template is definitions, not code.** Its chapters and scenes are written in the form of a [story file](story-file.md), with nothing in it but titles, prompts and places. Beside them stand its name, description, icon and link. Adding one means adding such a file, `src/templates/….template.ts`. No other part of the app changes, and none asks which template was used.
 
-**The app has only Completely blank so far.** Everything else on this page is built and tested with three made-up templates, which only a build for the tests has. The names and beats below go in once the owner has [confirmed them](open-questions.md#still-open).
+**The app has Completely blank and the six genres so far.** The structures go in once their names and beats have been [checked](open-questions.md#still-open). What the genres don't use, such as several chapters, is tested with made-up templates that only a build for the tests has.
 
 ## The beats of the structures
 
@@ -302,5 +302,6 @@ A genre template could also bring [tags](story-model.md#tags) to begin with, suc
 - Starting from Three-act play gives three chapters with three scenes each, in Scenes, Text and Intensity too.
 - Every template has an icon and a description. Every link opens a page about that structure.
 - Choosing a template and pressing Undo brings back the story from before.
+- Two stories from one template have nothing in common, so changing one leaves the other, and the template, as they were.
 - Adding another template in a test needs a file of definitions, and no change to any view.
 - A story from Story Circle with the kind "play" has the same beats as one with the kind "novel".

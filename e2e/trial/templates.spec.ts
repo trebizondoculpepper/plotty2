@@ -57,7 +57,8 @@ test("without a name it is kept too, and Undo brings the story from before back"
   await expect(link).toHaveAttribute("href", "https://example.com/errand");
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noreferrer");
-  await expect(screen(page).getByRole("link")).toHaveCount(2);
+  // One without a page about it has no link.
+  await expect(screen(page).getByRole("link", { name: /Trial play/ })).toHaveCount(0);
   await screen(page).getByRole("button", { name: "Create story" }).click();
   await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("");
   await expect(page.getByRole("region", { name: "Story", exact: true })).toContainText(
