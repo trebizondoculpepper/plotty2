@@ -141,6 +141,12 @@ Graphic design from the Switzerland of the 1950s. White, black and vermilion (`#
 
 Pictures: [Wheel](../skins/swiss-international/wheel.webp), [Scenes](../skins/swiss-international/scenes.webp), [Edit scene](../skins/swiss-international/edit-scene.webp), [on a phone](../skins/swiss-international/narrow.webp).
 
+### Penguin
+
+A paperback of the early 1960s. Warm cream (`#f8f1df`), bands of burnt orange (`#ea7a2e`) and black letters without serifs. The bands are the bar at the top, the headings of columns and dialogs, and the top of the page in Text. A scene or chapter with a colour keeps it, below a narrow band. The wheel has an orange ring around the hub and at the rim. There is no emblem of any publisher.
+
+Pictures: [Wheel](../skins/penguin/wheel.webp), [Scenes](../skins/penguin/scenes.webp), [Edit scene](../skins/penguin/edit-scene.webp), [on a phone](../skins/penguin/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
