@@ -128,10 +128,10 @@ function writeLine(runs: Line): string {
   const start = text.length - text.replace(/^ +/, "").length;
   const line = text.slice(start).replace(/ +$/, "");
   if (line.trim() === "") return "";
-  const signs = escaped(line);
   const bold = spansOf(runs, "bold", line, start);
   const italic = spansOf(runs, "italic", line, start);
   const spans = [...bold, ...italic.flatMap((span) => cutBy(bold, span, line))];
+  const signs = escaped(line, new Set(spans.flatMap(({ from, to }) => [from, to])));
   // Signs of two formats side by side, such as "**a***b*", are hard to tell apart.
   const areApart = spans.every(({ to }) => spans.every(({ from }) => from !== to));
   const isClear = areApart && spans.every((span) => isUnderstood(line, span));
@@ -183,7 +183,7 @@ function spansOf(runs: Line, format: Format, line: string, start: number): reado
     const last = found.at(-1);
     if (run[format]) {
       // Only spaces between two parts don't divide them.
-      if (last && line.slice(last.to, Math.max(0, at)).trim() === "") last.to = end;
+      if (last && line.slice(Math.max(0, last.to), Math.max(0, at)).trim() === "") last.to = end;
       else found.push({ from: at, to: end });
     }
     at = end;
@@ -204,8 +204,11 @@ function isUnderstood(line: string, { from, to }: Span): boolean {
   return (isLetter(first) || !isLetter(before)) && (isLetter(last) || !isLetter(after));
 }
 
-/** The characters of a line, with a "\" before those that Markdown would take for a sign. */
-function escaped(line: string): string[] {
+/**
+ * The characters of a line, with a "\" before those that Markdown would take for a sign. Where a
+ * format begins or ends, its own sign comes between two letters.
+ */
+function escaped(line: string, edges: ReadonlySet<number> = new Set()): string[] {
   const atStart = /^(?:[-+](?= |$)|[-=]+ *$|(?:- *){3,}$|#{1,6}(?= |$)|>|\[[ xX]\] )/.test(line)
     ? 0
     : -1;
@@ -215,11 +218,16 @@ function escaped(line: string): string[] {
     const sign = line[at];
     const rest = line.slice(at + 1);
     const before = line[at - 1] ?? "";
+    const isInWord =
+      /[\p{L}\p{N}]$/u.test(before) &&
+      /^[\p{L}\p{N}]/u.test(rest) &&
+      !edges.has(at) &&
+      !edges.has(at + 1);
     const isSign =
       at === atStart ||
       at === number?.[0].length ||
       "\\`*".includes(sign) ||
-      (sign === "_" && !(/[\p{L}\p{N}]$/u.test(before) && /^[\p{L}\p{N}]/u.test(rest))) ||
+      (sign === "_" && !isInWord) ||
       (sign === "]" && /^[(:[]/.test(rest)) ||
       (sign === "<" && /^[a-z/!?]/i.test(rest)) ||
       (sign === "&" && /^#?\w+;/.test(rest)) ||

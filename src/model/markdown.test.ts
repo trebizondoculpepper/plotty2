@@ -33,6 +33,9 @@ test("a format in the middle of a word or beside a quote isn’t lost", () => {
   expect(toMarkdown("<p>un<i>believ</i>able</p>")).toBe("un*believ*able");
   expect(toMarkdown("<p>so<b>“now”</b>then</p>")).toBe("so<b>“now”</b>then");
   expect(toMarkdown("<p><b>one <i>two</i></b><i> three</i></p>")).toBe("**one *two*** *three*");
+  expect(toMarkdown("<p><b> </b> a<b>b</b></p>")).toBe("a**b**");
+  // Between two formats an underscore isn’t inside a word any more.
+  expect(toMarkdown("<p><i>a</i>_a_<i>a</i></p>")).toBe("*a*\\_a\\_*a*");
 });
 
 /** What a reader of Markdown sees, in the elements that Plotty uses. */
