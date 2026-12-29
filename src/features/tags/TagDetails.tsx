@@ -37,7 +37,8 @@ export function TagDetails(props: TagDetailsProps) {
     return null;
   };
   const scenes = story.scenes.filter(({ tags }) => tags.some((link) => link.tag === tag.id)).length;
-  const ideas = story.ideas.filter(({ became }) => became.some(({ id }) => id === tag.id));
+  const sources = story.ideas.filter(({ became }) => became.some(({ id }) => id === tag.id));
+  const tagged = story.ideas.filter(({ tags }) => tags.includes(tag.id));
   const shared = (name: string) =>
     story.tags.filter(
       (other) =>
@@ -128,10 +129,16 @@ export function TagDetails(props: TagDetailsProps) {
         </div>
       </section>
 
-      {ideas.length > 0 && (
+      {sources.length > 0 && (
         <section aria-label="From idea" className={styles.types}>
           <h4>From idea:</h4>
-          <IdeaList ideas={ideas} onIdea={onIdea} />
+          <IdeaList ideas={sources} onIdea={onIdea} />
+        </section>
+      )}
+      {tagged.length > 0 && (
+        <section aria-label="On ideas" className={styles.types}>
+          <h4>On ideas:</h4>
+          <IdeaList ideas={tagged} onIdea={onIdea} />
         </section>
       )}
 

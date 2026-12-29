@@ -29,12 +29,13 @@ import {
 } from "../../model/ideaBoard.ts";
 import { SHEET } from "../../model/drawing.ts";
 import type { Pair } from "../../model/ideaLinks.ts";
+import type { HiddenPath } from "../../model/ideaPaths.ts";
 import type { Color, Idea, IdeaLink } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
 import { ideaPaint } from "../../ui/paint.ts";
 import { Drawing } from "./Drawing.tsx";
 import styles from "./Ideas.module.css";
-import { LineEnds, LinkLine, type LinkEdge } from "./LinkLine.tsx";
+import { HiddenLine, LineEnds, LinkLine, type HiddenEdge, type LinkEdge } from "./LinkLine.tsx";
 import { TYPE_WORDS } from "./types.ts";
 
 type CardNode = Node<
@@ -55,6 +56,8 @@ interface BoardProps {
   /** All links. Those between two cards on the board show. */
   readonly links: readonly IdeaLink[];
   readonly onLink: (between: Pair) => void;
+  /** The ways between cards through ideas that don't show. */
+  readonly paths: readonly HiddenPath[];
   /** The title of the scene that an idea is a note on, for one that is. */
   readonly sourceOf: (idea: Idea) => string | null;
   /** Fades the ideas without this colour. */
@@ -82,8 +85,10 @@ interface BoardProps {
   readonly onStep: (id: string, by: Spot, far: boolean) => void;
 }
 
+type BoardEdge = LinkEdge | HiddenEdge;
+
 const NODE_TYPES = { idea: Card };
-const EDGE_TYPES = { link: LinkLine };
+const EDGE_TYPES = { link: LinkLine, hidden: HiddenLine };
 /** How far into a card its menu opens for the keyboard, and how far one stays from the edge. */
 const MENU = 16;
 const STEPS: Readonly<Partial<Record<string, Spot>>> = {
@@ -151,6 +156,7 @@ export function Board(props: BoardProps) {
     aboutCard,
     links,
     onLink,
+    paths,
     sourceOf,
     onlyColor,
     onSource,
@@ -167,7 +173,7 @@ export function Board(props: BoardProps) {
     onMenu,
     onStep,
   } = props;
-  const flow = useReactFlow<CardNode, LinkEdge>();
+  const flow = useReactFlow<CardNode, BoardEdge>();
   const area = useRef<HTMLDivElement>(null);
   const about = useId();
   const [dragged, setDragged] = useState<string | null>(null);
@@ -175,7 +181,10 @@ export function Board(props: BoardProps) {
   useEffect(() => {
     // Whatever else closes with Escape does so first, and says so.
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      const inWindow = event.target instanceof Element && event.target.closest("dialog");
+      // The focus can be nowhere for a moment, while something in a window closes.
+      const inWindow =
+        document.querySelector("dialog:modal") !== null ||
+        (event.target instanceof Element && event.target.closest("dialog") !== null);
       if (event.key === "Escape" && !event.defaultPrevented && !inWindow) onClear();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -244,6 +253,15 @@ export function Board(props: BoardProps) {
       },
     };
   });
+  const dashed = paths.map(({ between: [source, target] }): HiddenEdge => ({
+    id: `hidden ${source} ${target}`,
+    type: "hidden",
+    source,
+    target,
+    selectable: false,
+    // The card says it.
+    domAttributes: { "aria-hidden": true },
+  }));
   const edges = links.flatMap(({ between, label }): LinkEdge[] => {
     const [one, other] = between.map((id) => ideas.find((idea) => idea.id === id));
     if (!one || !other) return [];
@@ -319,15 +337,15 @@ export function Board(props: BoardProps) {
         ))}
         <span id={about}>{HOW}</span>
       </div>
-      <ReactFlow<CardNode, LinkEdge>
+      <ReactFlow<CardNode, BoardEdge>
         nodes={nodes}
-        edges={edges}
+        edges={[...dashed, ...edges]}
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         // Otherwise a line lies over a card that is selected.
         zIndexMode="manual"
         edgesFocusable={false}
-        onEdgeClick={(_, { data }) => data && onLink(data.between)}
+        onEdgeClick={(_, edge) => edge.type === "link" && edge.data && onLink(edge.data.between)}
         nodeExtent={extent}
         translateExtent={extent}
         minZoom={0.25}

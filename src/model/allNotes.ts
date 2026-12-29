@@ -1,3 +1,4 @@
+import { tagsOfIdea } from "./ideas.ts";
 import { notesOn, type PassageNote } from "./passages.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import type { Color, Scene, Story, Tag } from "./story.ts";
@@ -6,7 +7,7 @@ import { sceneTitle } from "./titles.ts";
 /** A note on a passage, with what it is about. */
 export interface FoundNote extends PassageNote {
   readonly scene: Scene;
-  /** The tags that its idea was made into or added to, by their names. */
+  /** The tags of its idea, by their names. */
   readonly tags: readonly Tag[];
 }
 
@@ -29,8 +30,8 @@ export function allNotes(story: Story): readonly FoundNote[] {
     .filter(({ id }) => about.has(id))
     .flatMap((scene) =>
       notesOn(story, scene).map((note) => {
-        const links = note.idea.became.filter(({ kind }) => kind === "tag");
-        const tags = story.tags.filter(({ id }) => links.some((link) => link.id === id));
+        const own = tagsOfIdea(note.idea);
+        const tags = story.tags.filter(({ id }) => own.includes(id));
         return { ...note, scene, tags: tags.toSorted(byName) };
       }),
     );

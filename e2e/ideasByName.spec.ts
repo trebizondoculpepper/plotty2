@@ -78,10 +78,10 @@ test("an idea becomes a tag of a type, and keeps its links", async ({ page }) =>
   await button(page, "Promote to tag").press("Enter");
   await said(page, "New tag made: Kindness repaid");
   await said(page, "Its type is Unknown.");
-  await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
+  await expect(button(page, "Promote to tag")).toBeFocused();
+  await expect(card(page, "Kindness repaid, Event")).toHaveAttribute("aria-pressed", "true");
 
-  const used = page.getByRole("region", { name: "Used" });
-  const became = used.getByRole("button", { name: "Tag: Kindness repaid", exact: true });
+  const became = button(page, "Tag: Kindness repaid");
   await became.press("Enter");
   await chooseType(page, "Emotion");
   await page.keyboard.press("Escape");
@@ -91,12 +91,8 @@ test("an idea becomes a tag of a type, and keeps its links", async ({ page }) =>
   // The link is still there, and says what the idea became.
   await card(page, "Cinderella, Event").press("Enter");
   const goTo = links(page).getByRole("button", { name: "Go to Kindness repaid" });
-  await expect(goTo).toHaveAccessibleDescription("Event, used. Tag: Kindness repaid, Emotion.");
+  await expect(goTo).toHaveAccessibleDescription("Event. Tag: Kindness repaid, Emotion.");
   await goTo.press("Enter");
-  const idea = used.getByRole("button", { name: /^Kindness repaid/ });
-  await expect(idea).toBeFocused();
-  await idea.press("Enter");
-  await said(page, "Kindness repaid is back on the board.");
   await expect(card(page, "Kindness repaid, Event")).toBeFocused();
 });
 

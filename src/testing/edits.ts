@@ -15,7 +15,8 @@ import {
   orderIdea,
   promoteToScene,
   promoteToTag,
-  bringBackIdea,
+  tagIdea,
+  unlinkFromStory,
   retireIdeas,
   unretireIdea,
 } from "../model/ideas.ts";
@@ -30,6 +31,7 @@ import {
 import { recolor } from "../model/recolor.ts";
 import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
+  type Became,
   addChapter,
   addScene,
   deleteScenes,
@@ -321,9 +323,18 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("retire an idea", null, [pick], (story, idea) => retireIdeas(story, [idea(story.ideas)])),
   edit("unretire an idea", null, [pick], (story, idea) => unretireIdea(story, idea(story.ideas))),
-  edit("bring an idea back", null, [pick], (story, idea) =>
-    bringBackIdea(story, idea(story.ideas)),
+  edit("tag an idea", null, [pick, pick], (story, idea, tag) =>
+    tagIdea(story, idea(story.ideas), tag(story.tags)),
   ),
+  edit("unlink an idea", null, [pick, pick], (story, id, link) => {
+    const idea = story.ideas.find((each) => each.id === id(story.ideas));
+    const links = [
+      ...(idea?.became ?? []),
+      ...(idea?.tags ?? []).map((tag): Became => ({ kind: "tag", id: tag })),
+    ];
+    const thing = links.find((each) => each.id === link(links)) ?? { kind: "tag", id: "gone" };
+    return unlinkFromStory(story, idea?.id ?? "gone", thing);
+  }),
   edit(
     "move ideas",
     null,

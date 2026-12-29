@@ -95,13 +95,15 @@ export interface Idea {
   x?: number;
   y?: number;
   /** "board" when left out. */
-  where?: "retired" | "used";
-  /** What last happened to it, such as "New tag: Glass slippers". */
-  outcome?: string;
+  where?: "retired";
+  /** Why it is retired, such as "Merged". */
+  reason?: string;
   /** That of its type when left out. */
   color?: Color;
   /** Its sketch: strokes as text, as the specification of Ideas describes. */
   drawing?: string;
+  /** Those that it became aren't here too. */
+  tags?: Tag[];
   became?: (Scene | Tag)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };

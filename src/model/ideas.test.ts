@@ -18,7 +18,10 @@ import {
   promoteToScene,
   promoteToTag,
   retireIdeas,
-  bringBackIdea,
+  isUsed,
+  tagIdea,
+  tagsOfIdea,
+  unlinkFromStory,
   unretireIdea,
 } from "./ideas.ts";
 import { addScene, deleteScenes, newStory, type IdeaType, type Story } from "./story.ts";
@@ -41,7 +44,8 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
     x: 14,
     y: 14,
     where: "board",
-    outcome: "",
+    reason: "",
+    tags: [],
     became: [],
     color: null,
     drawing: "",
@@ -75,8 +79,8 @@ test("an idea becomes an unplaced scene, and the two stay linked", () => {
   expect(now.ideas).toEqual([
     {
       ...story.ideas[0],
-      where: "used",
-      outcome: "New scene: Midnight strikes",
+      where: "board",
+      tags: [],
       became: [{ kind: "scene", id: thing.id }],
     },
   ]);
@@ -122,8 +126,8 @@ test("an idea becomes a tag that no scene has, and the two stay linked", () => {
   });
   expect(now.scenes).toBe(story.scenes);
   expect(now.ideas[0]).toMatchObject({
-    where: "used",
-    outcome: "New tag: Glass slippers",
+    where: "board",
+    tags: [],
     became: [{ kind: "tag", id: thing.id }],
   });
 });
@@ -147,8 +151,8 @@ test("a tag that has the name already is linked, and stays as it is", () => {
   expect(thing).toEqual(described.thing);
   expect(now.tags).toBe(story.tags);
   expect(now.ideas[0]).toMatchObject({
-    where: "used",
-    outcome: "Linked to the tag: Mara",
+    where: "board",
+    tags: [],
     became: [{ kind: "tag", id: mara.thing.id }],
   });
 });
@@ -159,8 +163,8 @@ test("the words of an idea go to the end of a précis, whose formatting stays", 
   const { story: now, thing } = done(addIdeaToScene(story, id, scene.thing.id));
   expect(thing).toEqual({ ...scene.thing, precis: "<p><b>Dark.</b></p><p>Fog</p>" });
   expect(now.ideas[0]).toMatchObject({
-    where: "used",
-    outcome: "Added to Untitled",
+    where: "board",
+    tags: [],
     became: [{ kind: "scene", id: scene.thing.id }],
   });
 });
@@ -171,16 +175,14 @@ test("several ideas become scenes in one change, or none does", () => {
   const { story: now, thing } = done(eachIdea(story, [id, first.id], promoteToScene));
   expect(thing.map(({ title }) => title)).toEqual(["Rain", "Fog"]);
   expect(now.scenes).toEqual(thing);
-  expect(now.ideas.map(({ where }) => where)).toEqual(["used", "used"]);
+  expect(now.ideas.map(isUsed)).toEqual([true, true]);
   expect(eachIdea(story, [id, "gone"], promoteToScene)).toEqual(MISSING);
 });
 
-test("an idea can come back and become more, and is linked to each thing once", () => {
+test("an idea can become more than one thing, and is linked to each thing once", () => {
   const { story, id } = withIdea("Glass slippers", "object");
   const tag = done(promoteToTag(story, id));
-  const back = done(bringBackIdea(tag.story, id));
-  expect(back.thing.became).toEqual([{ kind: "tag", id: tag.thing.id }]);
-  const scene = done(promoteToScene(back.story, id));
+  const scene = done(promoteToScene(tag.story, id));
   const again = done(addIdeaToScene(scene.story, id, scene.thing.id)).story;
   expect(again.ideas[0].became).toEqual([
     { kind: "tag", id: tag.thing.id },
@@ -290,7 +292,7 @@ test("merging makes one idea in the order of choosing, and retires the others", 
   const { story, thing } = done(mergeIdeas(b.story, [b.id, a.id, b.id]));
   expect(thing).toMatchObject({ text: "Rain\nand wind\nFog", type: "theme", where: "board" });
   expect(thing).toMatchObject({ x: b.story.ideas[1].x, y: b.story.ideas[1].y });
-  expect(story.ideas.map(({ where, outcome }) => [where, outcome])).toEqual([
+  expect(story.ideas.map(({ where, reason }) => [where, reason])).toEqual([
     ["retired", "Merged"],
     ["retired", "Merged"],
     ["board", ""],
@@ -325,6 +327,7 @@ test("retiring ends every link of an idea, and keeps its contents and what it wa
   expect(retired.ideas[0]).toMatchObject({
     text: "Fog\n“grey”",
     where: "retired",
+    tags: [],
     became: [],
     about: null,
   });
@@ -363,8 +366,73 @@ test("a merged idea gets the links of the others and what they became, and they 
   expect(now.links[0].between).toContain(thing.id);
   // One of the originals can come back alone. The new card lies where it was, so it lies beside that.
   const back = done(unretireIdea(now, mist.thing.id));
-  expect(back.thing).toMatchObject({ text: "Mist", where: "board", outcome: "", became: [] });
+  expect(back.thing).toMatchObject({ text: "Mist", where: "board", reason: "", became: [] });
   expect({ x: back.thing.x, y: back.thing.y }).not.toEqual({ x: thing.x, y: thing.y });
   expect(back.story.ideas.find((idea) => idea.id === id)?.where).toBe("retired");
   expect(back.story.ideas.find((idea) => idea.id === thing.id)).toEqual(thing);
+});
+
+test("an idea gets tags without being promoted, and loses them without deleting any", () => {
+  const { story, id } = withIdea("She leaves a shoe behind");
+  const mara = done(addTag(story, "Mara"));
+  const shoe = done(addTag(mara.story, "Shoe"));
+  const one = done(tagIdea(shoe.story, id, mara.thing.id));
+  const two = done(tagIdea(one.story, id, shoe.thing.id));
+  expect(two.thing).toEqual({ ...story.ideas[0], tags: [mara.thing.id, shoe.thing.id] });
+  expect(done(tagIdea(two.story, id, mara.thing.id)).story).toBe(two.story);
+  expect(isUsed(two.thing)).toBe(true);
+
+  const link = { kind: "tag", id: mara.thing.id } as const;
+  const less = done(unlinkFromStory(two.story, id, link));
+  expect(less.thing.tags).toEqual([shoe.thing.id]);
+  expect(isUsed(less.thing)).toBe(true);
+  expect(less.story.tags).toBe(two.story.tags);
+  const none = done(unlinkFromStory(less.story, id, { kind: "tag", id: shoe.thing.id }));
+  expect(none.story).toEqual(shoe.story);
+  expect(isUsed(none.thing)).toBe(false);
+  expect(done(deleteTag(two.story, mara.thing.id)).story.ideas[0].tags).toEqual([shoe.thing.id]);
+
+  expect(tagIdea(story, id, "x9")).toEqual(MISSING);
+  expect(tagIdea(shoe.story, "x9", mara.thing.id)).toEqual(MISSING);
+  const retired = done(retireIdeas(two.story, [id])).story;
+  expect(retired.ideas[0].tags).toEqual([]);
+  expect(tagIdea(retired, id, mara.thing.id)).toEqual(MISSING);
+});
+
+test("a promoted idea has its new tag beside the ones it had, and each once", () => {
+  const { story, id } = withIdea("Shoe");
+  const mara = done(addTag(story, "Mara"));
+  const shoe = done(addTag(mara.story, "Shoe"));
+  const tagged = done(
+    tagIdea(done(tagIdea(shoe.story, id, shoe.thing.id)).story, id, mara.thing.id),
+  );
+  const { story: now } = done(promoteToTag(tagged.story, id));
+  expect(tagsOfIdea(now.ideas[0])).toEqual([mara.thing.id, shoe.thing.id]);
+  expect(now.ideas[0].became).toEqual([{ kind: "tag", id: shoe.thing.id }]);
+  const { x, y, where } = story.ideas[0];
+  expect(now.ideas[0]).toMatchObject({ x, y, where });
+});
+
+test("links between ideas don't make them used, and a scene does until it is unlinked", () => {
+  const fog = withIdea("Fog");
+  const { story, id } = withIdea("Rain", "event", fog.story);
+  const linkedIdeas = done(linkIdeas(story, [fog.id, id])).story;
+  expect(linkedIdeas.ideas.map(isUsed)).toEqual([false, false]);
+  const scene = done(promoteToScene(linkedIdeas, id));
+  expect(scene.story.ideas.map(isUsed)).toEqual([false, true]);
+  const apart = done(unlinkFromStory(scene.story, id, { kind: "scene", id: scene.thing.id }));
+  expect(apart.story.ideas.map(isUsed)).toEqual([false, false]);
+  expect(apart.story.scenes).toBe(scene.story.scenes);
+});
+
+test("a merged idea has the tags of all of them", () => {
+  const { story, id } = withIdea("Mara");
+  const rain = done(addIdea(story, "Rain"));
+  const shoe = done(addTag(rain.story, "Shoe"));
+  const made = done(promoteToTag(shoe.story, id));
+  let now = done(tagIdea(made.story, rain.thing.id, shoe.thing.id)).story;
+  now = done(tagIdea(now, rain.thing.id, made.thing.id)).story;
+  const { thing } = done(mergeIdeas(now, [id, rain.thing.id]));
+  expect(thing.tags).toEqual([shoe.thing.id]);
+  expect(thing.became).toEqual([{ kind: "tag", id: made.thing.id }]);
 });

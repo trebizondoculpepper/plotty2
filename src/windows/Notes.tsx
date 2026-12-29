@@ -46,7 +46,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
       )}
       <output className={styles.hint}>{hint}</output>
       <ol ref={list}>
-        {notes.map(({ idea: { id, text, type, color, where, about }, place }) => {
+        {notes.map(({ idea: { id, text, type, color, about }, place }) => {
           const passage = `“${about?.passage ?? ""}”`;
           const isChosen = chosen?.id === id;
           return (
@@ -72,7 +72,6 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
               ) : (
                 <p>{passage} · passage gone</p>
               )}
-              {where === "used" && <p>Used</p>}
               <DraftField
                 label={`Note on ${passage}`}
                 hideLabel

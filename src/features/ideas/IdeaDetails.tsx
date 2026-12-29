@@ -16,8 +16,8 @@ interface IdeaDetailsProps {
   readonly links: ReactNode;
   /** Makes a link between the two that are selected, unless they have one. */
   readonly onLink: (() => void) | null;
-  /** Links to what the idea became. */
-  readonly became: ReactNode;
+  /** Its links to scenes and tags. */
+  readonly inStory: ReactNode;
   /** What to draw with, and on. */
   readonly sketch: ReactNode;
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
@@ -34,7 +34,7 @@ interface IdeaDetailsProps {
 
 /** What can be done with the selected cards. */
 export function IdeaDetails(props: IdeaDetailsProps) {
-  const { selected, source, onSource, links, onLink, became, sketch } = props;
+  const { selected, source, onSource, links, onLink, inStory, sketch } = props;
   const { onEdit, onColor, onRetire, onMerge, onDelete } = props;
   const { onPromote, onAdd, onMove } = props;
   const [idea] = selected;
@@ -98,7 +98,7 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             </div>
           )}
           {links}
-          {became}
+          {inStory}
           {sketch}
         </>
       )}

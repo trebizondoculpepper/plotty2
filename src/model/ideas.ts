@@ -7,6 +7,7 @@ import {
   editScene,
   freshId,
   replace,
+  unlinked,
   type Became,
   type Idea,
   type IdeaLink,
@@ -18,7 +19,7 @@ import {
 } from "./story.ts";
 import { addTag, editTag } from "./tags.ts";
 import type { TagTypeId } from "./tagTypes.ts";
-import { ideaWords, sceneTitle } from "./titles.ts";
+import { ideaWords } from "./titles.ts";
 
 /** The most characters that a title or name takes from an idea. */
 const LONGEST_NAME = 80;
@@ -55,8 +56,9 @@ export function addIdea(
     type,
     ...rounded(spot),
     where: "board",
-    outcome: "",
+    reason: "",
     color: null,
+    tags: [],
     became: [],
     drawing: "",
     about: null,
@@ -101,7 +103,7 @@ export function eraseStrokes(story: Story, id: string, which: "last" | "all"): S
 export function retireIdeas(
   story: Story,
   ids: readonly string[],
-  outcome = "",
+  reason = "",
 ): StoryEdit<readonly Idea[]> {
   const old = ids.flatMap((id) => activeIdea(story, id) ?? []);
   if (old.length < ids.length) return { ok: false, problem: "missing" };
@@ -109,7 +111,8 @@ export function retireIdeas(
     ...idea,
     text: wordsWithPassage(idea),
     where: "retired",
-    outcome,
+    reason,
+    tags: [],
     became: [],
     about: null,
   }));
@@ -128,14 +131,34 @@ export function unretireIdea(story: Story, id: string): StoryEdit<Idea> {
   const others = story.ideas.filter((idea) => idea.where === "board" && idea.id !== id);
   return withIdea(story, id, (old) =>
     old.where === "retired"
-      ? { ...old, ...rounded(spotAgain(old, others)), where: "board", outcome: "" }
+      ? { ...old, ...rounded(spotAgain(old, others)), where: "board", reason: "" }
       : old,
   );
 }
 
-/** Brings a used idea back to the board. What it became stays as it is. */
-export function bringBackIdea(story: Story, id: string): StoryEdit<Idea> {
-  return withIdea(story, id, (old) => (old.where === "used" ? { ...old, where: "board" } : old));
+/** Whether an idea is linked to anything in the story besides other ideas. */
+export function isUsed({ tags, became, about }: Idea): boolean {
+  return tags.length > 0 || became.length > 0 || about !== null;
+}
+
+/** All tags of an idea, by their ids: those that the author gave it, and then those that it became. */
+export function tagsOfIdea({ tags, became }: Idea): readonly string[] {
+  return [...tags, ...became.flatMap(({ kind, id }) => (kind === "tag" ? [id] : []))];
+}
+
+/** Gives an idea a tag that the story has. It isn't promoted by that. */
+export function tagIdea(story: Story, id: string, tag: string): StoryEdit<Idea> {
+  if (!activeIdea(story, id) || !story.tags.some((each) => each.id === tag)) {
+    return { ok: false, problem: "missing" };
+  }
+  return withIdea(story, id, (old) =>
+    tagsOfIdea(old).includes(tag) ? old : { ...old, tags: [...old.tags, tag] },
+  );
+}
+
+/** Ends the link between an idea and a tag or a scene, however it was made. Both stay. */
+export function unlinkFromStory(story: Story, id: string, { kind, id: thing }: Became) {
+  return withIdea(story, id, (old) => unlinked([old], kind, thing)[0]);
 }
 
 /** Lays cards elsewhere on the board, all in one step. */
@@ -170,8 +193,8 @@ export function orderIdea(story: Story, id: string, otherId: string): StoryEdit<
 /**
  * Makes one new idea of several, with the words of each on lines of their own, in the given order.
  * It lies where the first one was, and has its type and colour. Their sketches lie on top of each other, or
- * only the first one's is there when they are too large together. It gets their links, and what they
- * became. The others are retired.
+ * only the first one's is there when they are too large together. It gets their links and tags,
+ * and what they became. The others are retired.
  */
 export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea, MergeProblem> {
   const merged = [...new Set(ids)].map((id) => activeIdea(story, id));
@@ -184,7 +207,11 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   if (!made.ok) return { ok: false, problem: "blank" };
   const { color } = first;
   const drawing = stacked(ideas.map((idea) => idea.drawing));
-  const thing: Idea = { ...made.thing, color, drawing, became: allBecame(ideas) };
+  const became = allBecame(ideas);
+  const tags = [...new Set(ideas.flatMap((idea) => idea.tags))].filter(
+    (tag) => !became.some((link) => link.id === tag),
+  );
+  const thing: Idea = { ...made.thing, color, drawing, tags, became };
   const all = replace(made.story.ideas, thing);
   const links = [...story.links, ...linksForMerged(story, ids, thing.id)];
   const retired = retireIdeas(
@@ -234,7 +261,7 @@ export function promoteToScene(story: Story, id: string): StoryEdit<Scene> {
   const { name: title, rest: precis } = split(ideaWords(idea));
   const made = addScene(story, null, { title, precis });
   if (!made.ok) return made;
-  return used(made, idea, { kind: "scene", id: made.thing.id }, `New scene: ${title}`);
+  return linked(made, idea, { kind: "scene", id: made.thing.id });
 }
 
 /**
@@ -248,10 +275,10 @@ export function promoteToTag(story: Story, id: string): StoryEdit<Tag> {
   const made = addTag(story, name, TAG_TYPES[idea.type]);
   if (!made.ok) return { ok: false, problem: "missing" };
   const link: Became = { kind: "tag", id: made.thing.id };
-  if (made.story === story) return used(made, idea, link, `Linked to the tag: ${made.thing.name}`);
+  if (made.story === story) return linked(made, idea, link);
   const full = editTag(made.story, made.thing.id, { description });
   if (!full.ok) return { ok: false, problem: "missing" };
-  return used(full, idea, link, `New tag: ${name}`);
+  return linked(full, idea, link);
 }
 
 /** Adds the words of an idea to the end of a scene's précis, and links the two. */
@@ -261,7 +288,7 @@ export function addIdeaToScene(story: Story, id: string, sceneId: string): Story
   if (!idea || !scene) return { ok: false, problem: "missing" };
   const edit = editScene(story, sceneId, { precis: scene.precis + toRichText(ideaWords(idea)) });
   if (!edit.ok) return edit;
-  return used(edit, idea, { kind: "scene", id: sceneId }, `Added to ${sceneTitle(scene)}`);
+  return linked(edit, idea, { kind: "scene", id: sceneId });
 }
 
 /** Does the same with several ideas, one after another, as a single change. */
@@ -311,14 +338,13 @@ function withIdea(story: Story, id: string, edit: (old: Idea) => Idea): StoryEdi
   return { ok: true, story: { ...story, ideas: replace(story.ideas, thing) }, thing };
 }
 
-function used<Thing>(
+function linked<Thing>(
   { story, thing }: { readonly story: Story; readonly thing: Thing },
   idea: Idea,
   link: Became,
-  outcome: string,
 ): StoryEdit<Thing> {
-  const others = idea.became.filter(({ kind, id }) => kind !== link.kind || id !== link.id);
-  const now: Idea = { ...idea, where: "used", outcome, became: [...others, link] };
+  const [apart] = unlinked([idea], link.kind, link.id);
+  const now: Idea = { ...apart, became: [...apart.became, link] };
   return { ok: true, story: { ...story, ideas: replace(story.ideas, now) }, thing };
 }
 

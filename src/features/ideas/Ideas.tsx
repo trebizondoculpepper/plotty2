@@ -1,6 +1,6 @@
 import { tagType } from "../../model/tagTypes.ts";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
 import {
   boardFor,
@@ -18,17 +18,19 @@ import {
   addIdea,
   addIdeaToScene,
   addStroke,
-  bringBackIdea,
   deleteIdea,
   eachIdea,
   editIdea,
   eraseStrokes,
+  isUsed,
   mergeIdeas,
   moveIdeas,
   orderIdea,
   promoteToScene,
   promoteToTag,
   retireIdeas,
+  tagIdea,
+  unlinkFromStory,
   unretireIdea,
 } from "../../model/ideas.ts";
 import {
@@ -41,7 +43,8 @@ import {
   unlinkIdeas,
   type Pair,
 } from "../../model/ideaLinks.ts";
-import type { Idea, IdeaType, Story, StoryEdit } from "../../model/story.ts";
+import { hiddenPaths } from "../../model/ideaPaths.ts";
+import type { Idea, IdeaType, Became, Story, StoryEdit } from "../../model/story.ts";
 import { ideaWords, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { Said } from "../../ui/Said.tsx";
@@ -62,7 +65,6 @@ import { useTellSelected } from "../../ui/useTellSelected.ts";
 import { useMenuPress } from "../../ui/useMenuPress.ts";
 import type { ViewProps } from "../../view.ts";
 import { AddToScene } from "./AddToScene.tsx";
-import { BecameLinks } from "./BecameLinks.tsx";
 import { Board, BoardMap, type Placed } from "./Board.tsx";
 import { dropProps, placeUnder } from "./dropPlaces.ts";
 import { Sketch } from "./Sketch.tsx";
@@ -76,7 +78,7 @@ import styles from "./Ideas.module.css";
 import { IdeaLinks, LinkWindow, type Linking } from "./IdeaLinks.tsx";
 import { IdeaTypes } from "./IdeaTypes.tsx";
 import { Retired } from "./Retired.tsx";
-import { SetAside } from "./SetAside.tsx";
+import { StoryLinks } from "./StoryLinks.tsx";
 import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key moves a card, in pixels, without and with Shift. */
@@ -87,6 +89,17 @@ const COLUMNS = [2, 3, 4, 5, 6, 7, 8];
 const EDGE = 20;
 
 const FIRST_PEN: Pen = { tool: "pen", ink: 0, fingerDraws: false };
+
+type Usage = "all" | "used" | "unused";
+const USAGES = [
+  ["all", "All"],
+  ["used", "Used"],
+  ["unused", "Unused"],
+] as const satisfies readonly (readonly [Usage, string])[];
+
+function isOf(usage: Usage, idea: Idea): boolean {
+  return usage === "all" || isUsed(idea) === (usage === "used");
+}
 
 /** The cards on the board, as the library marks them. */
 const CARDS = ".react-flow__node";
@@ -109,6 +122,8 @@ function IdeasOnBoard(props: ViewProps) {
   const [columns, setColumns] = useState(4);
   const [snaps, setSnaps] = useState(false);
   const [several, setSeveral] = useState(false);
+  /** Which ideas show. It changes nothing in the story. */
+  const [usage, setUsage] = useState<Usage>("all");
   const [bursting, setBursting] = useState(false);
   const [news, setNews] = useState("");
   /** For screen readers, about what everyone else sees. */
@@ -142,21 +157,18 @@ function IdeasOnBoard(props: ViewProps) {
     setGoing(wantedIdea);
     if (wantedIdea) {
       setKept([wantedIdea.id]);
+      reveal(wantedIdea.id);
       setIsSketching(true);
     }
   }
-  useEffect(() => {
-    // One that is on the board is found by the board.
-    if (!going) return;
-    const place = `[data-idea="${CSS.escape(going.id)}"]`;
-    root.current?.querySelector<HTMLElement>(place)?.focus();
-  }, [going]);
-
   const names = ideaNames(story.ideas);
   const numbers = ideaNumbers(story.ideas);
   const nameOf = (id: string) => names.get(id) ?? "";
   const all = story.ideas.filter(({ where }) => where === "board");
-  const selected = kept.flatMap((id) => all.find((idea) => idea.id === id) ?? []);
+  const shownIdeas = all.filter((idea) => isOf(usage, idea));
+  const shownIds = new Set(shownIdeas.map(({ id }) => id));
+  const paths = shownIdeas.length < all.length ? hiddenPaths(story.links, shownIds) : [];
+  const selected = kept.flatMap((id) => shownIdeas.find((idea) => idea.id === id) ?? []);
   const chosen = selected.map(({ id }) => id);
   useTellSelected(chosen, onSelected);
 
@@ -173,6 +185,35 @@ function IdeasOnBoard(props: ViewProps) {
     return { x, y };
   });
   const board = boardFor(atRest, view);
+  // The hidden ones keep their places, also in the grid.
+  const cards = onBoard.flatMap((idea, i) =>
+    shownIds.has(idea.id) ? [{ idea, spot: spots[i] }] : [],
+  );
+
+  /** Shows all ideas again when the filter hides this one. */
+  function reveal(id: string, now = story) {
+    const idea = now.ideas.find((each) => each.id === id);
+    if (idea && !isOf(usage, idea)) setUsage("all");
+  }
+
+  function filter(next: Usage) {
+    setUsage(next);
+    const many = all.filter((idea) => isOf(next, idea)).length;
+    setSaid(`${many} of ${count(all.length, "idea")} shown.`);
+  }
+
+  /** Whether the filter hides ideas after a change to how they are used, and then says so. */
+  function hides(ids: readonly string[], now: Story, words = ""): boolean {
+    const isGone = now.ideas.some((idea) => ids.includes(idea.id) && !isOf(usage, idea));
+    const more = isGone ? `The filter hides ${ids.length === 1 ? "it" : "them"} now.` : "";
+    setSaid([words, more].filter(Boolean).join(" "));
+    return isGone;
+  }
+
+  /** What has the focus may have gone with its card. */
+  function stayNear(isGone: boolean) {
+    if (isGone) box.current?.focus();
+  }
 
   function sourceOf({ about }: Idea): string | null {
     const scene = story.scenes.find(({ id }) => id === about?.scene);
@@ -210,7 +251,10 @@ function IdeasOnBoard(props: ViewProps) {
   function add() {
     const spot = randomSpot(seen(), Math.random, EDGE);
     const edit = attempt(story, change, (now) => addIdea(now, text, type, spot));
-    if (edit.ok) setText("");
+    if (edit.ok) {
+      setText("");
+      reveal(edit.thing.id, edit.story);
+    }
     setNews("");
     setSaid(edit.ok ? `Idea added: ${ideaNames(edit.story.ideas).get(edit.thing.id)}.` : "");
   }
@@ -223,9 +267,9 @@ function IdeasOnBoard(props: ViewProps) {
     if (place?.kind === "retired") {
       retire(ids);
     } else if (place?.kind === "new") {
-      makeScenes(ids);
+      stayNear(makeScenes(ids));
     } else if (place) {
-      addTo(place.id, ids);
+      stayNear(addTo(place.id, ids));
     } else if (isGrid) {
       if (from >= 0) attempt(story, change, (now) => orderIdea(now, id, all[to].id));
     } else {
@@ -283,60 +327,83 @@ function IdeasOnBoard(props: ViewProps) {
   }
 
   function unretire(id: string, isOnly: boolean) {
-    attempt(story, change, (now) => unretireIdea(now, id));
+    const edit = attempt(story, change, (now) => unretireIdea(now, id));
+    if (!edit.ok) return;
+    reveal(id, edit.story);
     setSaid(`${nameOf(id)} is back on the board, without links.`);
     // Nothing else is left in the list that could have the focus.
     if (isOnly) setGoing({ id });
   }
 
-  function bringBack(id: string, isOnly: boolean) {
-    attempt(story, change, (now) => bringBackIdea(now, id));
-    setSaid(`${nameOf(id)} is back on the board.`);
-    // Nothing else is left in the list that could have the focus.
-    if (isOnly) setGoing({ id });
+  function goTo({ id }: Idea) {
+    reveal(id);
+    setKept([id]);
+    setGoing({ id });
   }
 
-  function goTo({ id, where }: Idea) {
-    if (where === "board") setKept([id]);
-    setGoing({ id });
+  /** What an idea is joined to through hidden ones. */
+  function throughHidden(id: string): readonly string[] {
+    return paths.flatMap(({ between, hidden }) => {
+      const other = between.find((each) => each !== id);
+      if (!between.includes(id) || other === undefined) return [];
+      return [`${nameOf(other)}, via ${count(hidden, "hidden idea")}`];
+    });
   }
 
   /** What a card says after its name. */
   function aboutCard(id: string): string {
-    const links = linksOf(story, id).map(
-      ({ idea, label }) => `${nameOf(idea.id)}${label === "" ? "" : `, ${label}`}`,
-    );
-    return links.length === 0
-      ? "Not linked."
-      : `Linked to ${count(links.length, "idea")}: ${links.join("; ")}.`;
+    const links = linksOf(story, id)
+      .filter(({ idea }) => shownIds.has(idea.id))
+      .map(({ idea, label }) => `${nameOf(idea.id)}${label === "" ? "" : `, ${label}`}`);
+    const through = throughHidden(id);
+    const direct =
+      links.length === 0
+        ? "Not linked."
+        : `Linked to ${count(links.length, "idea")}: ${links.join("; ")}.`;
+    return through.length === 0 ? direct : `${direct} Through hidden ideas: ${through.join("; ")}.`;
   }
 
-  function makeScenes(ids: readonly string[]) {
+  function makeScenes(ids: readonly string[]): boolean {
     const edit = attempt(story, change, (now) => eachIdea(now, ids, promoteToScene));
-    if (!edit.ok) return;
+    if (!edit.ok) return false;
     const [scene] = edit.thing;
     setNews(
       ids.length === 1
         ? `New unplaced scene made: ${sceneTitle(scene)}`
         : `${ids.length} new unplaced scenes made.`,
     );
+    return hides(ids, edit.story);
   }
 
-  function makeTag(id: string) {
+  function makeTag(id: string): boolean {
     const edit = attempt(story, change, (now) => promoteToTag(now, id));
-    if (!edit.ok) return;
+    if (!edit.ok) return false;
     const isNew = edit.story.tags.length > story.tags.length;
     setNews(`${isNew ? "New tag made" : "Linked to the tag"}: ${edit.thing.name}`);
-    setSaid(`Its type is ${tagType(edit.thing.type).name}.`);
+    return hides([id], edit.story, `Its type is ${tagType(edit.thing.type).name}.`);
   }
 
-  function addTo(sceneId: string, ids: readonly string[]) {
+  function addTo(sceneId: string, ids: readonly string[]): boolean {
     const edit = attempt(story, change, (now) =>
       eachIdea(now, ids, (each, id) => addIdeaToScene(each, id, sceneId)),
     );
-    if (!edit.ok) return;
+    if (!edit.ok) return false;
     const title = sceneTitle(edit.thing[0]);
     setNews(ids.length === 1 ? `Added to ${title}` : `${ids.length} ideas added to ${title}`);
+    return hides(ids, edit.story);
+  }
+
+  function tag(id: string, tagId: string): boolean {
+    const edit = attempt(story, change, (now) => tagIdea(now, id, tagId));
+    if (!edit.ok) return false;
+    const name = story.tags.find((each) => each.id === tagId)?.name;
+    return hides([id], edit.story, `${nameOf(id)} has the tag ${name}.`);
+  }
+
+  function unlink(id: string, link: Became, name: string): boolean {
+    const edit = attempt(story, change, (now) => unlinkFromStory(now, id, link));
+    if (!edit.ok) return false;
+    return hides([id], edit.story, `${nameOf(id)} is no longer linked to ${name}.`);
   }
 
   function openMenu(id: string, x: number, y: number) {
@@ -353,8 +420,21 @@ function IdeasOnBoard(props: ViewProps) {
   function itemsFor(id: string): MenuItems {
     return {
       actions: [
-        { label: "Promote to scene", run: () => makeScenes([id]) },
-        { label: "Promote to tag", run: () => makeTag(id) },
+        {
+          label: "Promote to scene",
+          run: () => {
+            makeScenes([id]);
+            // It shows the way to the scene.
+            setIsSketching(true);
+          },
+        },
+        {
+          label: "Promote to tag",
+          run: () => {
+            makeTag(id);
+            setIsSketching(true);
+          },
+        },
         story.scenes.length > 0 && {
           label: "Add to scene…",
           run: () => afterMenu(() => setAdding(id)),
@@ -407,6 +487,7 @@ function IdeasOnBoard(props: ViewProps) {
     );
     if (!edit.ok) return;
     setKept([edit.thing.id]);
+    reveal(edit.thing.id, edit.story);
     setIsSketching(true);
     setNews(`Linked idea added: ${ideaWords(edit.thing)}`);
     closeLinking(edit.thing.id);
@@ -420,14 +501,11 @@ function IdeasOnBoard(props: ViewProps) {
 
   const ideaToMove = all.find(({ id }) => id === moving);
   const ideaToAdd = story.ideas.find(({ id }) => id === adding);
-  const became = (idea: Idea) => (
-    <BecameLinks story={story} idea={idea} onOpen={onOpen} onLibrary={onLibrary} />
-  );
-
   function merge() {
     const edit = attempt(story, change, (now) => mergeIdeas(now, chosen));
     if (!edit.ok) return;
     setKept([edit.thing.id]);
+    reveal(edit.thing.id, edit.story);
     setNews(`${chosen.length} ideas merged, and retired. Undo brings them back.`);
   }
 
@@ -439,7 +517,7 @@ function IdeasOnBoard(props: ViewProps) {
   }
 
   function pair() {
-    const ideas = story.ideas.filter(({ where }) => where === "board");
+    const ideas = shownIdeas;
     if (ideas.length < 2) {
       setNews("Add at least two ideas to pair.");
       return;
@@ -532,6 +610,21 @@ function IdeasOnBoard(props: ViewProps) {
             5-min burst
           </button>
         )}
+        <label>
+          Show{" "}
+          <select
+            value={usage}
+            onChange={({ target }) =>
+              filter(USAGES.find(([each]) => each === target.value)?.[0] ?? "all")
+            }
+          >
+            {USAGES.map(([each, name]) => (
+              <option key={each} value={each}>
+                {name} ({all.filter((idea) => isOf(each, idea)).length})
+              </option>
+            ))}
+          </select>
+        </label>
         <ColorFilter
           things="ideas"
           colors={story.ideas.map(({ color }) => color)}
@@ -560,10 +653,11 @@ function IdeasOnBoard(props: ViewProps) {
         >
           {view.width > 0 && (
             <Board
-              ideas={onBoard}
+              ideas={cards.map(({ idea }) => idea)}
               numbers={numbers}
               aboutCard={aboutCard}
-              spots={spots}
+              spots={cards.map(({ spot }) => spot)}
+              paths={paths}
               links={story.links}
               onLink={(between) => setLinking({ kind: "link", between })}
               sourceOf={sourceOf}
@@ -584,6 +678,7 @@ function IdeasOnBoard(props: ViewProps) {
             />
           )}
           {all.length === 0 && <p>No ideas yet. Type one above.</p>}
+          {all.length > 0 && shownIdeas.length === 0 && <p>No {usage} ideas.</p>}
         </section>
         <BoardMap board={board} view={view} />
         <SketchPanel isOpen={isSketching} onOpen={setIsSketching}>
@@ -600,6 +695,8 @@ function IdeasOnBoard(props: ViewProps) {
                   names={names}
                   onLink={setLinking}
                   onGoTo={goTo}
+                  isShown={({ id }) => shownIds.has(id)}
+                  through={throughHidden(selected[0].id)}
                 />
               )
             }
@@ -608,7 +705,19 @@ function IdeasOnBoard(props: ViewProps) {
                 ? () => link([chosen[0], chosen[1]])
                 : null
             }
-            became={selected.length === 1 && became(selected[0])}
+            inStory={
+              selected.length === 1 && (
+                <StoryLinks
+                  key={`story-${chosen[0]}`}
+                  story={story}
+                  idea={selected[0]}
+                  onOpen={onOpen}
+                  onLibrary={onLibrary}
+                  onTag={(tagId) => stayNear(tag(chosen[0], tagId))}
+                  onUnlink={(link, name) => stayNear(unlink(chosen[0], link, name))}
+                />
+              )
+            }
             sketch={
               selected.length === 1 && (
                 <Sketch
@@ -630,9 +739,7 @@ function IdeasOnBoard(props: ViewProps) {
               box.current?.focus();
             }}
             onPromote={(to) => {
-              if (to === "scene") makeScenes(chosen);
-              else makeTag(chosen[0]);
-              box.current?.focus();
+              stayNear(to === "scene" ? makeScenes(chosen) : makeTag(chosen[0]));
             }}
             onAdd={story.scenes.length > 0 ? () => setAdding(chosen[0]) : null}
             onMove={all.length > 1 ? () => setMoving(chosen[0]) : null}
@@ -653,17 +760,6 @@ function IdeasOnBoard(props: ViewProps) {
         drop={dropProps({ kind: "retired" }, over)}
         onUnretire={unretire}
       />
-      {story.ideas.some(({ where }) => where === "used") && (
-        <SetAside
-          name="Used"
-          onlyColor={ideaColor}
-          hint="Tap to bring an idea back to the board."
-          ideas={story.ideas.filter(({ where }) => where === "used")}
-          more={became}
-          numbers={numbers}
-          onBack={bringBack}
-        />
-      )}
       {menu && (
         <SceneMenu
           of="Idea"
@@ -700,7 +796,7 @@ function IdeasOnBoard(props: ViewProps) {
       {ideaToMove && (
         <MoveIdea
           idea={ideaToMove}
-          others={all.filter(({ id }) => id !== moving)}
+          others={shownIdeas.filter(({ id }) => id !== moving)}
           names={names}
           isGrid={isGrid}
           onMove={(place, other) => {
@@ -716,7 +812,7 @@ function IdeasOnBoard(props: ViewProps) {
           idea={ideaToAdd}
           onAdd={(scene) => {
             addTo(scene, [ideaToAdd.id]);
-            closeAdding(() => box.current);
+            closeAdding(() => cardOrBox(ideaToAdd.id));
           }}
           onClose={() => closeAdding(() => cardOrBox(ideaToAdd.id))}
         />

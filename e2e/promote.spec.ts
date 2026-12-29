@@ -10,13 +10,12 @@ import { example, openScenes } from "./scenes.ts";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const board = (page: Page) => page.getByRole("region", { name: "Board" });
 const card = (page: Page, words: string) => board(page).getByRole("button", { name: words });
-const used = (page: Page) => page.getByRole("region", { name: "Used" });
+const inStory = (page: Page) => page.getByRole("region", { name: "In the story" });
 const column = (page: Page) => page.getByRole("region", { name: "Turn into scenes" });
 const place = (page: Page, title: string) =>
   column(page).getByRole("listitem").filter({ hasText: title });
 const item = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
 const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
-const box = (page: Page) => page.getByRole("textbox", { name: "New idea" });
 
 function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
   return {
@@ -28,7 +27,8 @@ function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
       x: 14 + 146 * i,
       y: 14,
       where: "board",
-      outcome: "",
+      reason: "",
+      tags: [],
       became: [],
       color: null,
       drawing: "",
@@ -73,9 +73,8 @@ test.describe("on a wide screen", () => {
     await expectAccessible(page);
     await item(page, "Promote to scene").click();
     await expect(page.getByText("New unplaced scene made: Glass slippers")).toBeVisible();
-    await expect(card(page, "Glass slippers")).toHaveCount(0);
-    await expect(box(page)).toBeFocused();
-    await expect(used(page)).toContainText("New scene: Glass slippers");
+    // The card stays where it is.
+    await expect(card(page, "Glass slippers")).toBeFocused();
     await expect(place(page, "Glass slippers")).toBeVisible();
     await expectAccessible(page);
 
@@ -95,10 +94,10 @@ test.describe("on a wide screen", () => {
     await expect(back).toHaveText(/^Glass slippers/);
     await back.click();
     await expect(page.getByRole("tab", { name: "Ideas" })).toHaveAttribute("aria-selected", "true");
-    await expect(used(page).getByRole("button", { name: "Glass slippers" }).first()).toBeFocused();
+    await expect(card(page, "Glass slippers")).toBeFocused();
   });
 
-  test("an idea becomes a tag, comes back, and becomes a scene as well", async ({ page }) => {
+  test("an idea becomes a tag, and a scene as well", async ({ page }) => {
     await open(page, withIdeas({ text: "Glass slippers", type: "object" }));
     await card(page, "Glass slippers").click({ button: "right" });
     await item(page, "Promote to tag").click();
@@ -108,18 +107,14 @@ test.describe("on a wide screen", () => {
     await expect(typeOf(library)).toHaveAccessibleName("Thing Type");
     await library.getByRole("region", { name: "From idea" }).getByRole("button").click();
     await expect(library).toHaveCount(0);
-    const words = used(page).getByRole("button", { name: /^Glass slippers/ });
-    await expect(words).toBeFocused();
-
-    await page.keyboard.press("Enter");
+    await expect(card(page, "Glass slippers")).toBeFocused();
     await page.clock.runFor(1000);
-    await card(page, "Glass slippers").click();
-    await expect(button(page, "Tag: Glass slippers")).toBeVisible();
     await card(page, "Glass slippers").click({ button: "right" });
     await item(page, "Promote to scene").click();
-    await expect(used(page).getByRole("list", { name: "What it became" })).toContainText(
-      "Tag: Glass slippersScene: Glass slippers",
-    );
+    await expect(inStory(page).getByRole("listitem")).toHaveText([
+      /^Tag: Glass slippers/,
+      /^Scene: Glass slippers/,
+    ]);
     await page.clock.runFor(1000);
     await button(page, "Undo").click();
     await expect(place(page, "Glass slippers")).toHaveCount(0);
@@ -133,7 +128,11 @@ test.describe("on a wide screen", () => {
     await card(page, "mara, Place").click({ button: "right" });
     await item(page, "Promote to tag").click();
     await expect(page.getByText("Linked to the tag: Mara", { exact: true }).first()).toBeVisible();
-    await expect(button(page, "Tag: Mara")).toHaveCount(2);
+    await button(page, "Tag: Mara").click();
+    const library = page.getByRole("dialog", { name: "Tag library" });
+    await expect(
+      library.getByRole("region", { name: "From idea" }).getByRole("button"),
+    ).toHaveCount(2);
   });
 
   test("the keys open the menu, and a dialog asks for the scene", async ({ page }) => {
@@ -166,7 +165,8 @@ test.describe("on a wide screen", () => {
     await scenes.selectOption("Snow");
     await button(page, "Add").click();
     await expect(page.getByText("Added to Snow").first()).toBeVisible();
-    await expect(box(page)).toBeFocused();
+    await expect(card(page, "Fog bank")).toBeFocused();
+    await page.keyboard.press("Enter");
     await button(page, "Scene: Snow").click();
     const precis = editor(page).getByRole("textbox", { name: "Précis" });
     await expect(precis.locator("p")).toHaveText(["It snows.", "Fog bank"]);
@@ -189,16 +189,18 @@ test.describe("on a wide screen", () => {
     await expect(place(page, "Rose")).toHaveAttribute("data-target", "true");
     await page.mouse.up();
     await expect(page.getByText("2 ideas added to Rose")).toBeVisible();
-    await button(page, "Scene: Rose").first().click();
+    await card(page, "Two").click();
+    await button(page, "Scene: Rose").click();
     await expect(editor(page).getByRole("textbox", { name: "Précis" }).locator("p")).toHaveText([
       "Three",
       "Two",
     ]);
     await page.clock.runFor(1000);
     await button(page, "Undo").click();
-    await expect(card(page, "Two")).toBeVisible();
-    await expect(card(page, "Three")).toBeVisible();
-    await expect(card(page, "One")).toHaveCount(0);
+    await card(page, "Two").click();
+    await expect(inStory(page).getByRole("listitem")).toHaveCount(0);
+    await card(page, "One").click();
+    await expect(inStory(page).getByRole("listitem")).toHaveCount(1);
   });
 
   test("several cards in the grid go together, to the place that the wheel brought there", async ({
@@ -223,7 +225,8 @@ test.describe("on a wide screen", () => {
     const after = await marked.textContent();
     await page.mouse.up();
     await expect(page.getByText(`2 ideas added to ${after}`)).toBeVisible();
-    await expect(used(page).getByRole("button", { name: `Scene: ${after}` })).toHaveCount(2);
+    await card(page, "One").click();
+    await expect(button(page, `Scene: ${after}`)).toBeVisible();
   });
 
   test("a card held at the edge of a long list scrolls it", async ({ page }) => {
@@ -279,7 +282,7 @@ test("a place becomes a Location with the keys, tags a scene, filters, and is sa
   await button(page, "Promote to tag").press("Enter");
   await expectSaid(page, "New tag made: The pier");
   await expectSaid(page, "Its type is Location.");
-  await expect(box(page)).toBeFocused();
+  await expect(button(page, "Promote to tag")).toBeFocused();
 
   await page.getByRole("tab", { name: "Scenes" }).press("Enter");
   await page.getByRole("row", { name: "Snow" }).press("Enter");

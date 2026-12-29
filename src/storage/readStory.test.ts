@@ -121,9 +121,10 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         x: 14,
         y: 14,
         where: "board",
-        outcome: "",
+        reason: "",
         color: null,
         drawing: "",
+        tags: [],
         became: [
           { kind: "tag", id: "k1" },
           { kind: "scene", id: "m1" },
@@ -604,4 +605,16 @@ test("a retired idea is joined to nothing, whatever the file says", () => {
   const { story, mistakes } = read('type: "object",', 'type: "object", where: "retired",');
   expect(story.ideas[0]).toMatchObject({ text: "Glass", where: "retired", became: [] });
   expect(mistakes).toEqual(["22: idea_p1 is retired, and linked. Its links were left out."]);
+});
+
+test("the tags of an idea are in the file, each once", () => {
+  const { story, mistakes } = read("became: [tag_k1, scene_m1]", "tags: [tag_k1, tag_k1]");
+  expect(story.ideas[0]).toMatchObject({ tags: ["k1"], became: [] });
+  expect(mistakes).toEqual(["22: The idea has this tag already. The first link counts."]);
+});
+
+test("only a retired idea has a reason", () => {
+  const { story, mistakes } = read("became: [tag_k1, scene_m1]", 'reason: "Merged"');
+  expect(story.ideas[0]).toMatchObject({ where: "board", reason: "" });
+  expect(mistakes).toEqual(["22: Only a retired idea has a reason. It was left out."]);
 });

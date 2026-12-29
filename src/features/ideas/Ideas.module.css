@@ -181,6 +181,10 @@
   stroke-width: 2px;
 }
 
+.line[data-hidden="true"] {
+  stroke-dasharray: 6 6;
+}
+
 /* A line is too thin for a finger. */
 .lineReach {
   fill: none;
@@ -414,23 +418,6 @@
   margin-top: 8px;
 }
 
-.aside li > button {
-  display: grid;
-  max-width: 260px;
-  padding: 6px 10px;
-  border-color: var(--card-line);
-  background: var(--card);
-  color: var(--card-text);
-  text-align: start;
-}
-
-.aside li > button span,
-.aside li > button small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .retired li {
   display: grid;
   gap: 6px;
@@ -453,30 +440,10 @@
 }
 
 .retired li svg {
-  width: 100%;
+  width: 132px;
+  max-width: 100%;
   border-radius: 3px;
   background: var(--surface);
-}
-
-.became {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.became li {
-  max-width: 100%;
-}
-
-.became button {
-  max-width: min(260px, 100%);
-  overflow: hidden;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .column {
