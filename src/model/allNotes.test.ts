@@ -8,7 +8,16 @@ function example(): Story {
   const blank = newStory();
   const scene = (id: string, chapter: string | null, title: string, precis: string): Scene => ({
     ...{ id, chapter, title, precis },
-    ...{ prompt: "", text: "", notes: "", tags: [], color: null, stamps: [] },
+    ...{
+      prompt: "",
+      text: "",
+      notes: "",
+      tags: [],
+      color: null,
+      stamps: [],
+      importance: 2,
+      target: null,
+    },
   });
   const note = (
     id: string,

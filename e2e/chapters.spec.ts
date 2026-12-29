@@ -27,7 +27,17 @@ async function expectScenes(page: Page, ...names: string[]) {
 function example(): Story {
   const blank = newStory("Cinder");
   const scene = (title: string, chapter: string | null, words: Partial<Scene> = {}): Scene => {
-    const rest = { prompt: "", precis: "", text: "", notes: "", tags: [], color: null, stamps: [] };
+    const rest = {
+      prompt: "",
+      precis: "",
+      text: "",
+      notes: "",
+      tags: [],
+      color: null,
+      stamps: [],
+      importance: 2 as const,
+      target: null,
+    };
     return { id: `s${title.toLowerCase()}`, chapter, title, ...rest, ...words };
   };
   const mara = { tag: "tmara", intensity: 0, role: "" };

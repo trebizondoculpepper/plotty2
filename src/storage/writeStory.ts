@@ -1,6 +1,7 @@
 import { FIRST_HUB, sameHub, type HubWords } from "../model/hub.ts";
 import type { Became, RichText, Story } from "../model/story.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
+import { FIRST_IMPORTANCE } from "../model/sceneWeight.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import type * as File from "./storyFile.ts";
 
@@ -73,6 +74,8 @@ export function writeStory(story: Story): string {
             kind === "words" ? `{ words: ${quote(words)} }` : quote(kind),
           ),
         ),
+        importance: scene.importance === FIRST_IMPORTANCE ? null : String(scene.importance),
+        target: scene.target === null ? null : String(scene.target),
       }),
     ),
     ...ideas.map((idea) =>

@@ -16,6 +16,7 @@ import type {
   Tag,
   TagLink,
 } from "../model/story.ts";
+import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
 import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
 import { isColor } from "../model/recolor.ts";
 import { nearestIntensity } from "../model/tagLinks.ts";
@@ -212,6 +213,8 @@ class Reader {
       "notes",
       "tags",
       "stamps",
+      "importance",
+      "target",
     ]);
     const chapter = fields.get("chapter");
     const tags: TagLink[] = [];
@@ -236,7 +239,23 @@ class Reader {
       notes: this.richText(fields, "notes"),
       tags,
       stamps: this.stamps(fields.get("stamps")),
+      importance: this.importance(fields.get("importance")),
+      target: this.target(fields.get("target")),
     };
+  }
+
+  private importance(field: Field | undefined): Importance {
+    if (!field) return FIRST_IMPORTANCE;
+    const importance = field.value.kind === "number" ? importanceOf(field.value.number) : null;
+    if (importance === null) this.wrong(field.line, field.name);
+    return importance ?? FIRST_IMPORTANCE;
+  }
+
+  private target(field: Field | undefined): number | null {
+    if (!field) return null;
+    if (field.value.kind === "number" && isTarget(field.value.number)) return field.value.number;
+    this.wrong(field.line, field.name);
+    return null;
   }
 
   private stamps(field: Field | undefined): readonly Stamp[] {

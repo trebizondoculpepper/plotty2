@@ -26,6 +26,8 @@ const scene = (title: string, inChapter: string | null, words: Partial<Scene> = 
   tags: [],
   color: null,
   stamps: [],
+  importance: 2,
+  target: null,
   ...words,
 });
 

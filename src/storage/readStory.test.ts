@@ -27,7 +27,7 @@ const scene_m1: Scene = {
   chapter: chapter_a1,
   title: "The Gift",
   precis: "<p onclick='x()'>Made.</p>",
-  tags: [{ tag: tag_k1, intensity: -2.5, role: "made" }], stamps: [{ words: " too slow" }, "star"],
+  tags: [{ tag: tag_k1, intensity: -2.5, role: "made" }], stamps: [{ words: " too slow" }, "star"], importance: 4, target: 1200,
 };
 const scene_m2: Scene = { title: "Midnight" }
 const idea_p1: Idea = { type: "object", text: "Glass", became: [tag_k1, scene_m1] };
@@ -98,6 +98,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
           { kind: "star", words: "" },
           { kind: "words", words: "too slow" },
         ],
+        importance: 4,
+        target: 1200,
       },
       {
         id: "m2",
@@ -110,6 +112,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         tags: [],
         color: null,
         stamps: [],
+        importance: 2,
+        target: null,
       },
     ],
     ideas: [
@@ -302,6 +306,14 @@ test.each([
     'intensity: "3"',
     "19: “intensity” isn't what it should be. It was left out.",
   ],
+  ["importance: 4", "importance: 5", "19: “importance” isn't what it should be. It was left out."],
+  [
+    "importance: 4",
+    "importance: 1.5",
+    "19: “importance” isn't what it should be. It was left out.",
+  ],
+  ["target: 1200", "target: -3", "19: “target” isn't what it should be. It was left out."],
+  ["target: 1200", 'target: "many"', "19: “target” isn't what it should be. It was left out."],
   [
     "chapter: chapter_a1",
     "chapter: null",

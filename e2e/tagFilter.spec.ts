@@ -37,6 +37,8 @@ function example(): Story {
     tags: tags.map((id) => ({ tag: id, intensity: 1, role: "", passage: "" })),
     color: null,
     stamps: [],
+    importance: 2,
+    target: null,
   });
   return {
     ...blank,

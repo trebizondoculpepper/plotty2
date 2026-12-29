@@ -87,6 +87,9 @@ test("the contracts notice what is wrong", () => {
       { kind: "star", words: "" },
       { kind: "star", words: "" },
     ],
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a wrong one on purpose
+    importance: 9 as Scene["importance"],
+    target: -1,
   };
   const idea = {
     id: "s",
@@ -117,6 +120,8 @@ test("the contracts notice what is wrong", () => {
     "no two things have the same id",
     "a story has a chapter",
     "s has a colour, or none",
+    "scene s has an importance that exists",
+    "scene s has a target in whole words, or none",
     "scene s has clean stamps, one of each kind",
     "scene s is in a chapter of the story",
     "scene s has a tag once",
