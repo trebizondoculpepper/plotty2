@@ -5,7 +5,7 @@
   padding-inline-end: 8px;
   border-bottom: 1px solid var(--line);
   border-radius: 4px;
-  cursor: default;
+  cursor: var(--arrow, default);
 }
 
 .row[aria-current="true"] .title {

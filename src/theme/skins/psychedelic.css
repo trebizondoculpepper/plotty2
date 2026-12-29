@@ -94,6 +94,12 @@
   --ink-1: #b01468;
   --ink-2: #3a2ca0;
   --ink-3: #0a625a;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2c12 1 24 6 24 15a9 9 0 0 1-9 9C8 26 3 14 2 2z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2c12 1 24 6 24 15a9 9 0 0 1-9 9C8 26 3 14 2 2z' fill='%23ff3fa4' stroke='%231b1040' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2c3 10 7 18 15 18 4 0 7-1 9-3a9 9 0 0 1-9 9C8 26 3 14 2 2z' fill='%2325c9bc'/%3e%3c/svg%3e")
+      2 2,
+    auto;
 }
 
 /* A dark colour of the hue that the author chose, with a bright outline and light text. */

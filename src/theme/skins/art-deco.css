@@ -118,6 +118,12 @@
     3px calc(100% - 6px),
     0 calc(100% - 6px)
   );
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2l15 6-2 2 4 4-2 2 9 9-3 3-9-9-2 2-4-4-2 2z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2l15 6-2 2 4 4-2 2 9 9-3 3-9-9-2 2-4-4-2 2z' fill='%23c39a48' stroke='%230f3a3e' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2l19 19' fill='none' stroke='%230f3a3e' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e")
+      2 2,
+    auto;
 }
 
 [data-paint="own"] {

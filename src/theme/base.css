@@ -1,3 +1,19 @@
+/*
+ * The pointer of a skin takes the place of the ordinary arrow only. Whatever has a pointer of its
+ * own, such as a button, a field or an edge that can be dragged, keeps it.
+ */
+@media not (forced-colors: active) {
+  :root[data-themed-pointers] {
+    --arrow: var(--pointer, default);
+
+    cursor: var(--pointer, auto);
+  }
+
+  :where(:root[data-themed-pointers]) :where([contenteditable], [data-part="paper"] p) {
+    cursor: text;
+  }
+}
+
 body {
   margin: 0;
   background: var(--page);
@@ -38,7 +54,7 @@ textarea {
 
 button:disabled,
 [aria-disabled="true"] {
-  cursor: default;
+  cursor: var(--arrow, default);
   opacity: 0.45;
 }
 

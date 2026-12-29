@@ -225,6 +225,45 @@ A small press that prints with two inks. Deep indigo (`#25256b`) and bright cora
 
 Pictures: [Wheel](../skins/risograph/wheel.webp), [Scenes](../skins/risograph/scenes.webp), [Edit scene](../skins/risograph/edit-scene.webp), [on a phone](../skins/risograph/narrow.webp).
 
+## Pointers
+
+Each skin has a mouse pointer of its own, 32 pixels square. It takes the place of the ordinary arrow only. Whatever has a pointer that says what it does, such as a button, a field, an edge or a card that can be dragged, keeps the one of the computer.
+
+| Skin                | Pointer                                              |
+| ------------------- | ---------------------------------------------------- |
+| Aqua                | A dark, polished arrow with a light rim              |
+| Amiga Workbench     | A chunky orange arrow of pixels                      |
+| Art Deco            | A stepped spearhead of brass                         |
+| Blueprint           | A pair of compasses, with the point of one leg       |
+| Dark Academia       | The nib of a fountain pen                            |
+| Frutiger Aero       | An arrow of blue glass                               |
+| GeoCities           | A pointing hand of pixels                            |
+| Green Screen        | A green wedge of pixels                              |
+| Gutenberg           | The pointing hand of a printer                       |
+| LCARS-inspired      | Two arcs that close in on a dot, which clicks        |
+| Macintosh           | A small black arrow of pixels with a white rim       |
+| Mission Control     | The needle of an instrument                          |
+| Neon                | An arrow with a glowing outline                      |
+| Noir                | A dark shape in a wedge of light                     |
+| Paper               | A sharpened pencil                                   |
+| Parchment           | A quill, with the end of its nib                     |
+| Penguin             | The folded corner of an orange page                  |
+| Penny Dreadful      | The head of a raven, with the end of its beak        |
+| Psychedelic         | A drop of liquid in two colours                      |
+| Regency             | A steel nib in a thin holder                         |
+| Risograph           | An arrow of two inks, one a little beside the other  |
+| Swiss International | A black wedge with a red dot                         |
+| Synthwave           | A triangle of bright lines                           |
+| Teletext            | A stepped triangle of coloured blocks                |
+| Turbo Pascal        | A stepped cyan arrow                                 |
+| Typewriter          | The arm of a typewriter, with the corner of its type |
+| Windows NT 4        | A white arrow of pixels with a dark outline          |
+
+- A skin draws its pointer in its style sheet, as `--pointer`: a small SVG, the point in it that clicks, and `auto` for a browser that can't draw it. The point is at the tip that one would expect, and something is drawn there. Nothing is fetched, follows the pointer or moves.
+- A skin without `--pointer` has the arrow of the computer.
+- **"Themed pointers"** in [System settings](page-frame.md#system-settings) turns all of them off. They start on. The choice is remembered on this device, for every skin.
+- They are off when the computer has its own high-contrast colours. A person may have chosen a pointer there that they can see.
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
@@ -313,5 +352,6 @@ The four inks for sketches, by number:
 - Every check in this specification passes in every skin, apart from exact sizes and places.
 - Measure any control in Paper and in Neon: its place and size are the same.
 - Adding a skin with other colours, a larger font and thicker borders needs a new style sheet, and no change to any view.
+- With "Themed pointers" off, the pointer of the computer shows in every skin, also after a reload.
 - A story saved in one skin is the same file as in any other.
 - A tag has the same colour in Wheel, Threads and Intensity.
