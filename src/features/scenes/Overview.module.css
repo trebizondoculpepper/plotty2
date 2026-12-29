@@ -29,7 +29,7 @@
 .frame {
   display: flex;
   gap: 12px;
-  height: max(360px, 100dvh - 260px);
+  height: max(360px, 100dvh - 310px);
 }
 
 .board {

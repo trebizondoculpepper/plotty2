@@ -30,6 +30,8 @@ interface GraphProps extends Pick<ViewProps, "current" | "onCurrent" | "onOpen">
   /** The tag whose line stands out. */
   readonly picked: string | null;
   readonly onPick: (tag: string) => void;
+  /** The scenes that a filter leaves out. */
+  readonly faded: ReadonlySet<string>;
 }
 
 interface DrawnPoint extends GraphPoint {
@@ -49,7 +51,8 @@ const WHOLE_STEPS = Array.from(
 
 /** The lines of the tags, over an axis that stays in sight while the scenes scroll. */
 export function Graph(props: GraphProps) {
-  const { graph, chapters, tags, hasOverall, picked, onPick, current, onCurrent, onOpen } = props;
+  const { graph, chapters, tags, hasOverall, picked, onPick, faded } = props;
+  const { current, onCurrent, onOpen } = props;
   const { columns, unplaced, lines } = graph;
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const { width: room } = useSizeOf(box);
@@ -168,6 +171,7 @@ export function Graph(props: GraphProps) {
                 x={layout.x(i)}
                 y={NUMBERS}
                 className={scene.id === current ? styles.current : styles.number}
+                data-dimmed={faded.has(scene.id)}
               >
                 <title>{sceneTitle(scene)}</title>
                 {number}
@@ -227,6 +231,7 @@ export function Graph(props: GraphProps) {
                     aria-label={`${tag.name}, intensity ${point.intensity}, in ${sceneTitle(point.scene)}`}
                     aria-describedby={point === under ? popUp : undefined}
                     className={styles.point}
+                    data-dimmed={faded.has(point.scene.id)}
                     transform={`translate(${point.left} ${point.top})`}
                     onPointerEnter={() => setSeen({ tag: tag.id, scene: point.scene.id })}
                     onPointerLeave={() => setSeen(null)}

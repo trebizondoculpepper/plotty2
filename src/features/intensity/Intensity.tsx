@@ -10,9 +10,8 @@ import styles from "./Intensity.module.css";
 /** How much the tags of one type matter, scene by scene. */
 export function Intensity(props: ViewProps) {
   const { story, change, chosenChapters, current, onCurrent, onOpen } = props;
-  const { tagChoice, onTagChoice } = props;
+  const { tagChoice, onTagChoice, filter, pickedTags, onPickTags } = props;
   const [typeId, setTypeId] = useState<string | null>(null);
-  const [pickedId, setPickedId] = useState<string | null>(null);
   const [hasOverall, setHasOverall] = useState(false);
   const { order } = tagChoice;
   const linked = useMemo(
@@ -25,11 +24,11 @@ export function Intensity(props: ViewProps) {
   const type = types.find(({ id }) => id === typeId) ?? types.at(0);
   const own = linked.filter(({ tag }) => tag.type === type?.id);
   const shown = own.filter((thread) => isChosen(tagChoice, thread));
-  const picked = shown.find(({ tag }) => tag.id === pickedId)?.tag.id ?? null;
+  const picked = shown.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
   const graph = intensityGraph(story, shown, chosenChapters);
 
   function pick(id: string) {
-    setPickedId(id === picked ? null : id);
+    onPickTags(id === picked ? [] : [id]);
     // A line that doesn't show can't stand out.
     if (id !== picked) onTagChoice((choice) => chooseTags(choice, [id], true));
   }
@@ -84,6 +83,7 @@ export function Intensity(props: ViewProps) {
                 picked={picked}
                 onPick={pick}
                 current={current}
+                faded={filter.faded}
                 onCurrent={onCurrent}
                 onOpen={onOpen}
               />

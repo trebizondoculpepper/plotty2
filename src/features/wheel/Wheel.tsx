@@ -30,7 +30,7 @@ import styles from "./Wheel.module.css";
 
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function Wheel(props: ViewProps) {
-  const { story, change, undo, chosenChapters, current, onCurrent, onOpen } = props;
+  const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
@@ -62,6 +62,7 @@ export function Wheel(props: ViewProps) {
     "aria-label": title,
     "aria-selected": selected.includes(scene),
     "aria-current": scene === current,
+    "data-dimmed": filter.faded.has(scene),
   });
   const half = SIZE / 2;
   return (

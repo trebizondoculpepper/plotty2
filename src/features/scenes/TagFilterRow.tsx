@@ -1,0 +1,136 @@
+import { useId, useRef, useState } from "react";
+import { isChapterShown } from "../../model/chapters.ts";
+import type { Tag } from "../../model/story.ts";
+import { hasTag } from "../../model/tagFilter.ts";
+import { addTag, deleteTag } from "../../model/tags.ts";
+import { attempt } from "../../state/attempt.ts";
+import { textOn } from "../../theme/colors.ts";
+import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
+import { useHint } from "../../ui/useHint.ts";
+import { count } from "../../ui/words.ts";
+import type { ViewProps } from "../../view.ts";
+import styles from "./TagFilterRow.module.css";
+
+type TagFilterRowProps = Pick<
+  ViewProps,
+  "story" | "change" | "chosenChapters" | "filter" | "onFilter" | "onLibrary"
+>;
+
+const ALL = "";
+
+/** The tags as chips. Clicking one fades the scenes without it. */
+export function TagFilterRow(props: TagFilterRowProps) {
+  const { story, change, chosenChapters, filter, onFilter, onLibrary } = props;
+  const label = useId();
+  const field = useRef<HTMLInputElement>(null);
+  const [typeId, setTypeId] = useState(ALL);
+  const [hint, showHint] = useHint();
+  const types = story.tagTypes.filter(({ id }) => story.tags.some(({ type }) => type === id));
+  // The menu goes when there is nothing to choose, and then it chooses nothing.
+  const type = types.length > 1 ? types.find(({ id }) => id === typeId) : undefined;
+  const tags = story.tags.filter((tag) => type === undefined || tag.type === type.id);
+  const shown = story.scenes.filter(({ chapter }) => isChapterShown(chosenChapters, chapter));
+
+  function add(name: string) {
+    const edit = attempt(story, change, (now) => addTag(now, name, type?.id));
+    if (!edit.ok) return;
+    if (edit.story === story) showHint(`There is already a tag “${edit.thing.name}”.`);
+    else if (field.current) field.current.value = "";
+  }
+
+  function remove(tag: Tag) {
+    attempt(story, change, (now) => deleteTag(now, tag.id));
+    // The button that had the focus goes with the tag.
+    field.current?.focus();
+  }
+
+  return (
+    <section aria-labelledby={label} className={styles.filter}>
+      <div className={styles.row}>
+        <strong id={label}>Tags</strong>
+        {tags.length > 0 && (
+          <ul>
+            {tags.map((tag) => {
+              const used = story.scenes.filter((scene) => hasTag(scene, tag.id)).length;
+              const isOn = tag.id === filter.tag?.id;
+              return (
+                <li
+                  key={tag.id}
+                  data-on={isOn}
+                  style={{ background: tag.color, color: textOn(tag.color) }}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={isOn}
+                    onClick={() => onFilter(isOn ? null : tag.id)}
+                  >
+                    {isOn && <span aria-hidden="true">✓ </span>}
+                    {tag.icon} {tag.name} {used}
+                  </button>
+                  {used > 0 ? (
+                    <ConfirmButton
+                      label="×"
+                      name={`Delete ${tag.name} from ${count(used, "scene")}`}
+                      question="delete?"
+                      onConfirm={() => remove(tag)}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${tag.name}`}
+                      onClick={() => remove(tag)}
+                    >
+                      ×
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <input
+          ref={field}
+          type="text"
+          aria-label="Add tag"
+          placeholder="Add tag…"
+          autoComplete="off"
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            add(event.currentTarget.value);
+          }}
+        />
+        {types.length > 1 && (
+          <select
+            aria-label="Type of the tags"
+            value={type?.id ?? ALL}
+            onChange={({ target }) => setTypeId(target.value)}
+          >
+            <option value={ALL}>Type: all</option>
+            {types.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
+        <button type="button" onClick={onLibrary}>
+          Library…
+        </button>
+      </div>
+      <output>{hint}</output>
+      {filter.tag && (
+        <div className={styles.news}>
+          <output>
+            Filtering: scenes tagged {filter.tag.name} —{" "}
+            {shown.filter(({ id }) => !filter.faded.has(id)).length} of {shown.length} shown, others
+            dimmed
+          </output>
+          <button type="button" onClick={() => onFilter(null)}>
+            Clear filter
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

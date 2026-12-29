@@ -11,6 +11,7 @@ import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import { ChapterColumn, UnplacedColumn } from "./Column.tsx";
 import styles from "./Overview.module.css";
+import { TagFilterRow } from "./TagFilterRow.tsx";
 
 /** How far an arrow key scrolls the board, in pixels. */
 const STEP = 60;
@@ -110,85 +111,93 @@ export function Overview(props: ViewProps) {
     move(id, by > 0 ? { after: next.id } : { before: next.id });
   }
 
-  const column = { story, change, selecting, colors, current, onAdd: add };
+  const { faded } = props.filter;
+  const column = { story, change, selecting, colors, current, faded, onAdd: add };
   const inColumn = (id: string | null) => scenes.filter(({ chapter }) => chapter === id);
   return (
-    <SceneActions
-      story={story}
-      change={change}
-      undo={undo}
-      selecting={selecting}
-      className={styles.overview}
-    >
-      {canFold && (
-        <div className={styles.tools}>
-          <button type="button" onClick={() => setFolded(folded.filter((id) => id === UNPLACED))}>
-            Expand all
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              setFolded([
-                ...folded.filter((id) => id === UNPLACED),
-                ...story.chapters.map(({ id }) => id),
-              ])
-            }
-          >
-            Collapse all
-          </button>
-          <select aria-label="Jump to..." value="" onChange={({ target }) => jumpTo(target.value)}>
-            <option value="" disabled>
-              Jump to...
-            </option>
-            {chapters.map((chapter) => (
-              <option key={chapter.id} value={chapter.id}>
-                {chapterTitle(chapter)}
+    <>
+      <TagFilterRow {...props} />
+      <SceneActions
+        story={story}
+        change={change}
+        undo={undo}
+        selecting={selecting}
+        className={styles.overview}
+      >
+        {canFold && (
+          <div className={styles.tools}>
+            <button type="button" onClick={() => setFolded(folded.filter((id) => id === UNPLACED))}>
+              Expand all
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setFolded([
+                  ...folded.filter((id) => id === UNPLACED),
+                  ...story.chapters.map(({ id }) => id),
+                ])
+              }
+            >
+              Collapse all
+            </button>
+            <select
+              aria-label="Jump to..."
+              value=""
+              onChange={({ target }) => jumpTo(target.value)}
+            >
+              <option value="" disabled>
+                Jump to...
               </option>
-            ))}
-          </select>
-          <div className={styles.squares}>
-            {chapters.map((chapter) => {
-              const number = story.chapters.indexOf(chapter) + 1;
-              const name = `${number}. ${chapterTitle(chapter)}`;
-              return (
-                <button
+              {chapters.map((chapter) => (
+                <option key={chapter.id} value={chapter.id}>
+                  {chapterTitle(chapter)}
+                </option>
+              ))}
+            </select>
+            <div className={styles.squares}>
+              {chapters.map((chapter) => {
+                const number = story.chapters.indexOf(chapter) + 1;
+                const name = `${number}. ${chapterTitle(chapter)}`;
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    aria-label={`${name}: go to this chapter`}
+                    title={name}
+                    onClick={() => jumpTo(chapter.id)}
+                  >
+                    {number}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <SceneMoves story={story} selected={selecting.selected} onMoveChapter={move}>
+          <div className={styles.frame}>
+            <div ref={board} className={styles.board} data-only={!canFold}>
+              {chapters.map((chapter) => (
+                <ChapterColumn
                   key={chapter.id}
-                  type="button"
-                  aria-label={`${name}: go to this chapter`}
-                  title={name}
-                  onClick={() => jumpTo(chapter.id)}
-                >
-                  {number}
-                </button>
-              );
-            })}
+                  {...column}
+                  chapter={chapter}
+                  scenes={inColumn(chapter.id)}
+                  isFolded={isFolded(chapter.id)}
+                  onFold={canFold ? () => fold(chapter.id) : null}
+                  onStep={(by) => step(chapter.id, by)}
+                />
+              ))}
+            </div>
+            <UnplacedColumn
+              {...column}
+              scenes={inColumn(null)}
+              isFolded={isFolded(UNPLACED)}
+              onFold={() => fold(UNPLACED)}
+            />
           </div>
-        </div>
-      )}
-      <SceneMoves story={story} selected={selecting.selected} onMoveChapter={move}>
-        <div className={styles.frame}>
-          <div ref={board} className={styles.board} data-only={!canFold}>
-            {chapters.map((chapter) => (
-              <ChapterColumn
-                key={chapter.id}
-                {...column}
-                chapter={chapter}
-                scenes={inColumn(chapter.id)}
-                isFolded={isFolded(chapter.id)}
-                onFold={canFold ? () => fold(chapter.id) : null}
-                onStep={(by) => step(chapter.id, by)}
-              />
-            ))}
-          </div>
-          <UnplacedColumn
-            {...column}
-            scenes={inColumn(null)}
-            isFolded={isFolded(UNPLACED)}
-            onFold={() => fold(UNPLACED)}
-          />
-        </div>
-      </SceneMoves>
-      <output className={styles.said}>{said}</output>
-    </SceneActions>
+        </SceneMoves>
+        <output className={styles.said}>{said}</output>
+      </SceneActions>
+    </>
   );
 }

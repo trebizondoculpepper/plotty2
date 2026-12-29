@@ -7,10 +7,12 @@ interface DialogProps {
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly buttons: ReactNode;
+  /** It holds a view, which has a heading of its own and needs room. */
+  readonly holdsView?: boolean;
 }
 
 /** A window that needs an answer. It keeps the focus, and gives it back when it closes. */
-export function Dialog({ title, onClose, children, buttons }: DialogProps) {
+export function Dialog({ title, onClose, children, buttons, holdsView = false }: DialogProps) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -25,14 +27,16 @@ export function Dialog({ title, onClose, children, buttons }: DialogProps) {
     <dialog
       ref={dialog}
       closedby="any"
-      aria-labelledby={id}
+      aria-label={holdsView ? title : undefined}
+      aria-labelledby={holdsView ? undefined : id}
+      data-wide={holdsView}
       className={styles.dialog}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
-      <h2 id={id}>{title}</h2>
+      {!holdsView && <h2 id={id}>{title}</h2>}
       {children}
       <div className={styles.buttons}>{buttons}</div>
     </dialog>

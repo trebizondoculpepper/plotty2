@@ -56,6 +56,11 @@ textarea {
   outline-width: 4px;
 }
 
+/* Still there to look at and to use, and clear again as soon as one does. */
+[data-dimmed="true"]:not(:hover, :focus-within) {
+  opacity: 0.3;
+}
+
 /* A long press opens the menu of a scene, and doesn't mark its words. */
 @media (pointer: coarse) {
   [data-scene] {

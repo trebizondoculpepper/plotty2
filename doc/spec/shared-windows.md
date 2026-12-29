@@ -73,10 +73,10 @@ They show on the wheel, in Overview, on cards, in List, in the contents of Text 
 
 A row above Overview and Cards in Scenes: "Tags", a chip for each tag with the number of scenes that have it, "Add tag…", a menu of types, "Library…" and "Scan for tags…".
 
-- **Clicking a chip** filters by that tag: scenes without it fade to 30%. Clicking it again ends that. One tag at a time. A line says "Filtering: scenes tagged Mara — 4 of 20 shown, others dimmed" with "Clear filter". Faded scenes can still be used.
+- **Clicking a chip** filters by that tag: scenes without it fade to 30%. Clicking it again ends that. One tag at a time. A line says "Filtering: scenes tagged Mara — 4 of 20 shown, others dimmed" with "Clear filter". Faded scenes can still be used, and are clear while the pointer or the keyboard is on them. The numbers count the scenes of the chosen chapters and the unplaced ones, and a chip counts those of the whole story.
 - With a stamp chosen as well, a scene must have both.
 - The filter works in every view. Views without the row say "Tag filter: scenes tagged Mara (4 of 20); others dimmed", with "Clear filter".
-- **"Add tag…":** `Return` makes a tag with that name, with the type that is chosen in the menu, or Unknown when it shows all. If the name exists, nothing changes.
+- **"Add tag…":** `Return` makes a tag with that name, with the type that is chosen in the menu, or Unknown when it shows all. If the name exists, nothing changes, and a line says so for 3 seconds.
 - **"×" on a chip** deletes the tag from every scene. A tag in use first asks "delete?", for 3 seconds. An unused one goes at once.
 - **The menu of types,** "Type: all", shows only the tags of one type. It is there when tags have more than one type.
 - **"Library…"** opens the [tag library](tags.md) over the view, and "Scan for tags…" opens it with the scan.
