@@ -180,10 +180,13 @@ test.describe("on a wide screen", () => {
 });
 
 test("the board scrolls to a chapter, and the unplaced scenes stay in sight", async ({ page }) => {
-  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.setViewportSize({ width: 1000, height: 1000 });
   await openScenes(page, example("Night", "Dawn", "Noon"));
   await expect(column(page, "Noon")).not.toBeInViewport();
-  await expect(column(page, "Unplaced")).toBeInViewport({ ratio: 0.9 });
+  await expect(column(page, "Unplaced")).toBeInViewport({ ratio: 0.99 });
+  // Columns end at the bottom of the window, however many lines the rows above them take.
+  await page.addStyleTag({ content: '[aria-label="This view"] { padding-top: 60px !important }' });
+  await expect(column(page, "Unplaced")).toBeInViewport({ ratio: 0.99 });
   // On the tab, the arrow keys go to the next one.
   await page.getByRole("heading", { name: "Plotty" }).click();
   await page.keyboard.press("ArrowRight");

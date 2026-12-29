@@ -24,7 +24,8 @@
 
 .area[data-wide="true"] {
   grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
-  height: max(360px, 100dvh - 358px);
+  /* To the bottom of the window, with room for the version. */
+  height: max(360px, 100dvh - var(--above) - 48px);
 }
 
 .area[data-wide="true"] > div {

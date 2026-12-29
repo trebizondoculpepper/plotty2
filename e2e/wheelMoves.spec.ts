@@ -43,7 +43,11 @@ async function hold(page: Page, from: readonly [number, number], to: readonly [n
 
 async function drag(page: Page, from: readonly [number, number], to: readonly [number, number]) {
   await hold(page, from, to);
+  await expect(page.locator('[data-moving="true"]')).not.toHaveCount(0);
   await page.mouse.up();
+  // One that comes too soon after another doesn't begin.
+  await expect(page.locator('[data-moving="true"], [data-dnd-dragging]')).toHaveCount(0);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
 }
 
 // Ash and Snow are in Arrival, Rose is in Storm, each 120 degrees wide. Fog and Mist are unplaced.

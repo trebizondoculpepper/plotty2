@@ -17,6 +17,7 @@ import { attempt } from "../../state/attempt.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
+import { useAbove } from "../../ui/useAbove.ts";
 import { useDropEnd } from "../../ui/useMovableScene.ts";
 import { useSelection } from "../../ui/useSelection.ts";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
@@ -52,6 +53,7 @@ export function Detail(props: DetailProps) {
   const onlyUnplaced = wantsUnplaced && !isWide;
   const [writing, setWriting] = useState<string | null>(null);
   const top = useTopHeight();
+  const above = useAbove(area);
 
   const colors = quarters(story);
   const scenes = storyOrder(story);
@@ -135,7 +137,10 @@ export function Detail(props: DetailProps) {
     ));
   };
   const unplaced = cardsOf(null);
-  const offset: CSSProperties & Record<"--top", string> = { "--top": `${isWide ? 0 : top}px` };
+  const offset: CSSProperties & Record<"--top" | "--above", string> = {
+    "--top": `${isWide ? 0 : top}px`,
+    "--above": `${above}px`,
+  };
   return (
     <SceneActions
       story={story}

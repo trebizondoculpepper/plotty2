@@ -1,4 +1,11 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   isChapterShown,
   moveChapter,
@@ -12,6 +19,7 @@ import { attempt } from "../../state/attempt.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
+import { useAbove } from "../../ui/useAbove.ts";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import { ChapterColumn, UnplacedColumn } from "./Column.tsx";
@@ -36,6 +44,8 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
   );
   const [said, setSaid] = useState("");
   const board = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  const above: CSSProperties & Record<"--above", string> = { "--above": `${useAbove(frame)}px` };
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
   const canFold = chapters.length > 1;
   const isFolded = (id: string) => folded.includes(id) && (canFold || id === UNPLACED);
@@ -197,7 +207,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
           </div>
         )}
         <SceneMoves story={story} selected={selecting.selected} onMoveChapter={move}>
-          <div className={styles.frame}>
+          <div ref={setFrame} className={styles.frame} style={above}>
             <div ref={board} className={styles.board} data-only={!canFold}>
               {chapters.map((chapter) => (
                 <ChapterColumn
