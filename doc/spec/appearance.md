@@ -201,6 +201,12 @@ An architect’s drawing. White letters and pale cyan lines on Prussian blue (`#
 
 Pictures: [Wheel](../skins/blueprint/wheel.webp), [Scenes](../skins/blueprint/scenes.webp), [Edit scene](../skins/blueprint/edit-scene.webp), [on a phone](../skins/blueprint/narrow.webp).
 
+### Dark Academia
+
+The library of an old university. Dark green (`#1b2a22`), oxblood (`#54231f`), dark wood beside the page and antique brass (`#d2ad5a`) for lines and for what is open. Everything is set in a book serif. Headings of chapters look like the back of a book lying down, with two gilded lines. The hub is framed like the seal of a library, and a scene’s preview is a card from the catalogue. One writes with dark ink on a cream page.
+
+Pictures: [Wheel](../skins/dark-academia/wheel.webp), [Scenes](../skins/dark-academia/scenes.webp), [Edit scene](../skins/dark-academia/edit-scene.webp), [on a phone](../skins/dark-academia/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
