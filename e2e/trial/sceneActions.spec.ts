@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
-import { openBlank } from "../open.ts";
+import { closeAutosaveNews, openBlank } from "../open.ts";
 
 const list = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const scene = (page: Page, n: number) =>
@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
   await button(page, "Fill the story").click();
   await expectLists(page, [1, 2, 3], [4, 5], [6]);
   await page.clock.runFor(1000);
-  await button(page, "Got it").click();
+  await closeAutosaveNews(page);
 });
 
 test("a right click opens a menu for that scene, which the keys go through", async ({ page }) => {

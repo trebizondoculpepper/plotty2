@@ -251,6 +251,13 @@ export class Autosave {
     this.set({ isNews: false });
   };
 
+  /** Tells the author again, as soon as there is a copy. */
+  readonly tellAgain = () => {
+    keepSwitch("autosave-told", false);
+    const { place, savedAt, failed } = this.state;
+    this.set({ isNews: place === "browser" && savedAt !== null && !failed });
+  };
+
   /** Deletes every copy. The story stays open, and is kept again after its next change. */
   readonly deleteAll = (): Promise<void> => {
     clearTimeout(this.timer);

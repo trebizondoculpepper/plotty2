@@ -157,4 +157,5 @@ Nobody has confirmed these:
 - The limits for speed and size in [Rules for every view](common-rules.md#speed-and-safety).
 - That `Escape` closes one thing at a time.
 - How to show story colours in [Neon](appearance.md#story-colours-in-neon): 16% lightness for the card and 64% for its outline, at least 68% for coloured words, and highlights as pale as on Paper. The prototype has a rule for changing any colour, which isn't repeated here.
+- For [tips](page-frame.md#tips): what the one about notes says, that the line below the graph in Intensity is one of them, that the wheel shows one at a time, and that "Reset tips" is in System settings as long as there is no help.
 - That a skin in [System settings](page-frame.md#system-settings) is put on as soon as it is clicked.

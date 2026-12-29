@@ -448,7 +448,9 @@ export function App({ views, opened }: AppProps) {
           </ViewGuard>
         </Dialog>
       )}
-      {isInSettings && <SystemSettings onClose={() => setIsInSettings(false)} />}
+      {isInSettings && (
+        <SystemSettings onClose={() => setIsInSettings(false)} onTellAgain={autosave.tellAgain} />
+      )}
       {isListingNotes && (
         <AllNotes story={story} onOpen={showNote} onClose={() => setIsListingNotes(false)} />
       )}

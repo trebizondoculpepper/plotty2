@@ -13,6 +13,7 @@ import { scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
+import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
 import {
   bandPath,
@@ -132,6 +133,14 @@ export function BookWheel(props: BookWheelProps) {
             ? "No tags yet. Tag a scene to follow it here."
             : "Choose a tag in Threads to see it here."}
         </p>
+      )}
+      {!hasThreads && track.length > 0 && (
+        <Tip name="track">
+          Drag an unplaced scene from the outer track onto the wheel to place it
+        </Tip>
+      )}
+      {hasThreads && followed.length > 0 && (
+        <Tip name="dots">Drag a tag’s dot onto a scene to link them</Tip>
       )}
       <div className={styles.columns} data-panel={hasThreads && followed.length > 0}>
         <SceneActions

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank } from "./open.ts";
+import { closeAutosaveNews, openBlank } from "./open.ts";
 
 const bar = (page: Page) => page.getByRole("region", { name: "Chapters", exact: true });
 const tab = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
@@ -61,7 +61,7 @@ test.beforeEach(async ({ page }) => {
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "Cinder.story.ts", mimeType: "text/plain", buffer });
   await expectChapters(page, "Arrival", "Storm", "Home");
-  await button(page, "Got it").click();
+  await closeAutosaveNews(page);
 });
 
 test("the wheel shows the chosen chapters, and the unplaced scenes always", async ({ page }) => {

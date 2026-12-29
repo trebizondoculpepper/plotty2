@@ -8,3 +8,9 @@ export async function openBlank(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
   await expect(screen).toHaveCount(0);
 }
+
+/** Closes the notice that copies are kept. Tips have buttons of the same name. */
+export async function closeAutosaveNews(page: Page): Promise<void> {
+  const news = page.getByRole("region", { name: "About autosave" });
+  await news.getByRole("button", { name: "Got it" }).click();
+}

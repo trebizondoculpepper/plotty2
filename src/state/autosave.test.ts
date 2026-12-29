@@ -258,6 +258,9 @@ test("the notice comes until the author has answered it", async () => {
   await pass();
   autosave.tell();
   expect(autosave.getState().isNews).toBe(false);
+  autosave.tellAgain();
+  expect(autosave.getState().isNews).toBe(true);
+  autosave.tell();
   autosave.follow(renameStory(story, "Rain"));
   await pass();
   expect(autosave.getState().isNews).toBe(false);
