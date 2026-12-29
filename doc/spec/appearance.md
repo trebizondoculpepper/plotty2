@@ -123,6 +123,12 @@ A decorated book from the first printing presses, about 1455. Rag paper (`#f1ead
 
 Pictures: [Wheel](../skins/gutenberg/wheel.webp), [Scenes](../skins/gutenberg/scenes.webp), [Edit scene](../skins/gutenberg/edit-scene.webp), [on a phone](../skins/gutenberg/narrow.webp).
 
+### Art Deco
+
+A railway poster from Paris, between the Belle Époque and the twenties. Ivory paper (`#f6efdd`), petrol green (`#0f4a4f`), charcoal letters and antique brass (`#a9873f`). Tabs and the name of the app are in geometric capitals. Panels have paired rules, titles of dialogs have stepped corners, and the story in Text has the curved ironwork of the Métro in its upper corners. The wheel is a station clock with a mark every six degrees and a symmetrical fan in its hub. What one writes on is plain.
+
+Pictures: [Wheel](../skins/art-deco/wheel.webp), [Scenes](../skins/art-deco/scenes.webp), [Edit scene](../skins/art-deco/edit-scene.webp), [on a phone](../skins/art-deco/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
