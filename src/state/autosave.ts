@@ -14,6 +14,14 @@ import {
   type Copy,
 } from "../storage/copies.ts";
 import { keepChoice, keepSwitch, readChoice, readSwitch } from "../storage/device.ts";
+import {
+  dropScreens,
+  keepScreen,
+  keepTabScreen,
+  readScreen,
+  readTabScreen,
+  type Screen,
+} from "../storage/screens.ts";
 import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 
@@ -38,6 +46,8 @@ export interface OpenedStory {
   readonly autosave: Autosave;
   /** What is wrong with copies that couldn't be opened as they were. They are still there. */
   readonly problems: readonly string[];
+  /** What the author last looked at in this story, or null if that isn't known. */
+  readonly screen: Screen | null;
   /** The browser had no story, so this is a blank one. */
   readonly isNew: boolean;
 }
@@ -62,6 +72,8 @@ export async function openStory(): Promise<OpenedStory> {
   for (const copy of candidates) {
     if (!copy) continue;
     const name = copy.title.trim() === "" ? "Untitled" : copy.title;
+    const isOfTab = copy === ofTab || copy === first;
+    const screen = (isOfTab ? readTabScreen() : null) ?? readScreen(copy.id);
     const read = readStory(copy.file);
     if (!read.ok) {
       problems.push(
@@ -75,6 +87,7 @@ export async function openStory(): Promise<OpenedStory> {
         story: read.story,
         autosave: new Autosave(read.story, copy, { failed, isSafe }),
         problems,
+        screen,
         isNew: false,
       };
     }
@@ -85,12 +98,13 @@ export async function openStory(): Promise<OpenedStory> {
       story: read.story,
       autosave: new Autosave(read.story, null, { failed }),
       problems,
+      screen,
       isNew: false,
     };
   }
   const story = newStory();
   const autosave = new Autosave(story, null, { failed, isBlank: true });
-  return { story, autosave, problems, isNew: problems.length === 0 };
+  return { story, autosave, problems, screen: null, isNew: problems.length === 0 };
 }
 
 interface Beginning {
@@ -132,6 +146,7 @@ export class Autosave {
   /** Blank stories to which nothing has happened, which aren't worth a copy. */
   private readonly blanks = new WeakSet<Story>();
   private story: Story;
+  private screen: Screen | null = null;
   /** The story as it was kept last, or as it was opened. */
   private kept: Story;
   /** The story as the browser itself keeps it, which closing this tab leaves alone. */
@@ -172,6 +187,7 @@ export class Autosave {
     if (story === this.story) return;
     this.story = story;
     this.own = this.openedAs.get(story) ?? this.own;
+    this.keepScreen();
     this.lookAtFile();
     clearTimeout(this.timer);
     if (this.isBehind() && this.state.place !== "off") {
@@ -179,11 +195,21 @@ export class Autosave {
     }
   };
 
+  /** Tells it what the author looks at now, for when the story opens again. */
+  readonly look = (screen: Screen) => {
+    this.screen = screen;
+    this.keepScreen();
+  };
+
+  /** What the author last looked at in a story that has a copy. */
+  readonly screenOf = ({ id }: Copy) => readScreen(id);
+
   /** Keeps what there is at once, because the page may be about to close. */
   readonly hurry = () => {
     if (!this.isBehind() || this.state.place === "off") return;
     if (this.state.place === "browser") {
       keepLastMoment(this.copy(this.story, this.own), this.own.base);
+      this.keepScreen(true);
     }
     void this.save();
   };
@@ -262,6 +288,7 @@ export class Autosave {
   readonly deleteAll = (): Promise<void> => {
     clearTimeout(this.timer);
     return this.next(async () => {
+      dropScreens();
       await deleteCopies();
       this.own.base = null;
       this.safe = null;
@@ -289,6 +316,7 @@ export class Autosave {
       // Another story has taken its place in the meantime.
       if (own !== this.own) return;
       keepTab(own.id);
+      this.keepScreen();
       this.kept = story;
       const told = readSwitch("autosave-told", false);
       this.set({
@@ -317,6 +345,14 @@ export class Autosave {
       file: writeStory(story),
       ...(filed?.story === story && { inFile: filed.name }),
     };
+  }
+
+  /** Only beside a copy, and in the same place as that. Without one there is nothing to open. */
+  private keepScreen(hasCopy = this.own.base !== null): void {
+    const { screen, own, state } = this;
+    if (!screen || !hasCopy || state.place === "off") return;
+    keepTabScreen(screen);
+    if (state.place === "browser") keepScreen(own.id, screen);
   }
 
   private lookAtFile(): void {
