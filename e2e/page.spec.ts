@@ -32,15 +32,18 @@ test("the page names its version and commit", async ({ page }) => {
   await expect(label).toHaveAttribute("data-commit", /.+/);
 });
 
-test("the page doesn't scroll sideways on a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await openBlank(page);
-  await expect(page.getByRole("heading", { name: "Plotty" })).toBeVisible();
-  const { content, room } = await page.evaluate(() => ({
-    content: document.documentElement.scrollWidth,
-    room: document.documentElement.clientWidth,
-  }));
-  expect(content).toBeLessThanOrEqual(room);
+test("no view scrolls the page sideways in a very narrow window", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openScenes(page);
+  for (const tab of await page.getByRole("tab").all()) {
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    const { content, room } = await page.evaluate(() => ({
+      content: document.documentElement.scrollWidth,
+      room: document.documentElement.clientWidth,
+    }));
+    expect(content).toBeLessThanOrEqual(room);
+  }
 });
 
 test("the trial views aren't in the published page", async ({ page }) => {
