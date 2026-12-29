@@ -28,14 +28,16 @@ A card is 132 by 84 pixels and shows its words and a small copy of its sketch.
 Cards lie where they are put.
 
 - The board is as high as its area and twice as wide. It scrolls sideways by swiping, scrolling, or dragging an empty place. Near the left or right edge, a card that is being dragged scrolls the board.
-- A small map, 140 pixels wide, shows all cards and the part in view. Clicking it centres the board there.
+- A small map, 140 pixels wide, shows all cards and the part in view. It stands beside the board, or below it in a narrow window, so that it covers no card. Clicking it centres the board there.
+- "Zoom in" and "Zoom out" beside the map, and pinching, show the board from a quarter of its size to twice as large. "Show all cards" fits all of them in view. Scrolling up and down scrolls the page, unless the board is higher than its area.
+- The arrow keys move a card that has the focus, and with it the others when it is selected: 10 pixels, 50 with `Shift`, or one place of the grid while snapping.
 - A card dropped partly outside the board is moved inside.
 - "Snap while dragging" puts a dropped card at the nearest place on a grid. Places are 146 pixels apart across and 98 down, and start 14 pixels from the corner.
 - Every card can always be reached. If a card was placed outside the board, for example in a wider window, the board grows to include it.
 
 ### Grid
 
-Cards fill rows in the order of the story's list of ideas. "Columns" goes from 2 to 8 and starts at 4. While a card is dragged the others make room, and on dropping the new order is kept. The places in Free aren't changed by it.
+Cards fill rows in the order of the story's list of ideas. "Columns" goes from 2 to 8 and starts at 4. While a card is dragged the others make room, and on dropping the new order is kept. The arrow keys move a card one place, or one row. The places in Free aren't changed by it.
 
 ### Tidy, shuffle and pair
 
@@ -47,7 +49,9 @@ Tidy up and Shuffle are each one step of Undo.
 
 ### Selecting and merging
 
-- Click selects a card and opens the Sketch panel if it is closed. `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board clears the selection.
+- Click selects a card and opens the Sketch panel if it is closed. `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board, or `Escape`, clears the selection.
+- From the keyboard, `Return` selects the card that has the focus, and `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
+- With two or more cards selected, "Park N cards" sets them all aside.
 - With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. The originals go to Used with the note "Merged". If the sketches together are too large, only the first one's is kept. A line says "N ideas merged. Undo brings them back."
 
 ### Linking ideas
@@ -74,7 +78,7 @@ When both ideas are promoted, the link carries over with its label and explanati
 Below the board:
 
 - **"Parked"**, "drag cards here to set them aside; tap one to bring it back". Clicking an idea there puts it back on the board where it was.
-- **"Used"**, "tap to bring an idea back to the board". It holds ideas that were promoted, added to a scene or merged. Hovering says what became of it. It shows only when there are any. Bringing one back changes neither what it became nor the link to it.
+- **"Used"**, "tap to bring an idea back to the board". It holds ideas that were promoted, added to a scene or merged. Below its words, each says what became of it. It shows only when there are any. Bringing one back changes neither what it became nor the link to it.
 
 ## Promoting an idea
 

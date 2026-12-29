@@ -4,9 +4,12 @@ import {
   addIdeaToScene,
   deleteIdea,
   editIdea,
+  mergeIdeas,
+  moveIdeas,
+  orderIdea,
   promoteToScene,
   promoteToTag,
-  putIdea,
+  putIdeas,
 } from "../model/ideas.ts";
 import { moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
@@ -60,6 +63,7 @@ const intensity = fc.oneof(
   fc.integer({ min: -10, max: 10 }).map((n) => n / 2),
   fc.constantFrom(null, 0.3, 7, -5.5, Number.NaN),
 );
+const pixels = fc.double({ min: -5000, max: 5000, noNaN: true });
 const direction = fc.constantFrom("earlier" as const, "later" as const);
 
 const orSame = <Thing, Problem>(story: Story, edit: StoryEdit<Thing, Problem>) =>
@@ -169,7 +173,26 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     editIdea(story, idea(story.ideas), { text }),
   ),
   edit("put an idea", null, [pick, fc.constantFrom("board", "parked")], (story, idea, where) =>
-    putIdea(story, idea(story.ideas), where),
+    putIdeas(story, [idea(story.ideas)], where),
+  ),
+  edit(
+    "move ideas",
+    null,
+    [fc.array(fc.tuple(pick, pixels, pixels), { maxLength: 4 })],
+    (story, spots) =>
+      moveIdeas(
+        story,
+        spots.map(([idea, x, y]) => ({ id: idea(story.ideas), x, y })),
+      ),
+  ),
+  edit("order an idea", null, [pick, pick], (story, idea, other) =>
+    orderIdea(story, idea(story.ideas), other(story.ideas)),
+  ),
+  edit("merge ideas", "ideas", [fc.array(pick, { maxLength: 4 })], (story, ideas) =>
+    mergeIdeas(
+      story,
+      ideas.map((idea) => idea(story.ideas)),
+    ),
   ),
   edit("delete an idea", "ideas", [pick], (story, idea) => deleteIdea(story, idea(story.ideas))),
   edit("make a scene of an idea", "scenes", [pick], (story, idea) =>

@@ -1,0 +1,318 @@
+.ideas {
+  display: grid;
+  gap: 12px;
+}
+
+.ideas [data-idea-type="place"],
+.place {
+  --card: var(--idea-place);
+  --card-text: var(--idea-place-text);
+}
+
+.ideas [data-idea-type="person"],
+.person {
+  --card: var(--idea-person);
+  --card-text: var(--idea-person-text);
+}
+
+.ideas [data-idea-type="event"],
+.event {
+  --card: var(--idea-event);
+  --card-text: var(--idea-event-text);
+}
+
+.ideas [data-idea-type="object"],
+.object {
+  --card: var(--idea-object);
+  --card-text: var(--idea-object-text);
+}
+
+.ideas [data-idea-type="theme"],
+.theme {
+  --card: var(--idea-theme);
+  --card-text: var(--idea-theme-text);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.row > input[type="text"] {
+  box-sizing: border-box;
+  flex: 1 1 260px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.row select {
+  min-height: 36px;
+}
+
+.row > label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+}
+
+.row button[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.types {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+  padding: 0 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.types legend {
+  color: var(--text-quiet);
+  font-size: 12px;
+}
+
+.types label {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--card-text);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.types input {
+  margin: 0;
+}
+
+.types span {
+  min-width: 56px;
+  padding-inline-start: 4px;
+}
+
+.burst {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.burst progress {
+  flex: 1 1 200px;
+  accent-color: var(--action);
+}
+
+.news:empty {
+  display: none;
+}
+
+.middle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+}
+
+.board {
+  position: relative;
+  height: max(320px, 60vh);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.board > p {
+  position: absolute;
+  inset: 40% 0 auto;
+  margin: 0;
+  color: var(--text-quiet);
+  text-align: center;
+  pointer-events: none;
+}
+
+.flow {
+  height: 100%;
+
+  --xy-background-color: transparent;
+}
+
+.flow a {
+  color: var(--text-quiet);
+}
+
+.spot {
+  border-radius: 6px;
+}
+
+.card {
+  box-sizing: border-box;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 8px;
+  border: 1px solid var(--card-text);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--card-text);
+  font-size: 13px;
+  line-height: 16px;
+  cursor: grab;
+}
+
+.card > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.spot[aria-pressed="true"] > .card {
+  outline: 3px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.spot:global(.dragging) > .card {
+  box-shadow: 0 4px 12px var(--window-shadow);
+  cursor: grabbing;
+}
+
+.side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: var(--window-shadow);
+}
+
+.map {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+/* The component would lay them over the board. */
+.map > :global(.react-flow__panel) {
+  position: static;
+  margin: 0;
+}
+
+.map > :global(.react-flow__minimap) {
+  border: 1px solid var(--line);
+}
+
+.dot {
+  fill: var(--card);
+  stroke: var(--card-text);
+  stroke-width: 4px;
+}
+
+.map button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+}
+
+.map button svg {
+  width: 14px;
+  height: 14px;
+  fill: currentcolor;
+}
+
+.details {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.details p,
+.details ol {
+  margin: 0;
+}
+
+.details ol {
+  max-height: 240px;
+  overflow: auto;
+  padding-inline-start: 24px;
+}
+
+.details li {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.aside {
+  padding: 8px 12px 12px;
+  border: 1px dashed var(--text-quiet);
+  border-radius: 6px;
+}
+
+.aside[data-target="true"] {
+  outline: 3px solid var(--focus);
+}
+
+.aside h2 {
+  display: inline;
+  margin: 0;
+  font-size: 16px;
+}
+
+.aside p {
+  display: inline;
+  margin: 0 0 0 8px;
+  color: var(--text-quiet);
+}
+
+.aside ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 240px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aside li {
+  max-width: 100%;
+  margin-top: 8px;
+}
+
+.aside button {
+  display: grid;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-color: var(--card-text);
+  background: var(--card);
+  color: var(--card-text);
+  text-align: start;
+}
+
+.aside button span,
+.aside button small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  .middle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -5,9 +5,12 @@ import {
   addIdeaToScene,
   deleteIdea,
   editIdea,
+  mergeIdeas,
+  moveIdeas,
+  orderIdea,
   promoteToScene,
   promoteToTag,
-  putIdea,
+  putIdeas,
 } from "./ideas.ts";
 import { addScene, deleteScene, newStory, type IdeaType, type Story } from "./story.ts";
 import { addTag, addType, deleteTag, editTag, removeType, renameType } from "./tags.ts";
@@ -27,6 +30,8 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
     id: thing.id,
     text: "Fog",
     type: "event",
+    x: 14,
+    y: 14,
     where: "board",
     outcome: "",
     became: [],
@@ -44,9 +49,9 @@ test("an idea can be changed, set aside, brought back and deleted", () => {
   const edited = done(editIdea(story, id, { text: "Snow", type: "theme" }));
   expect(edited.thing).toMatchObject({ id, text: "Snow", type: "theme" });
   expect(edited.story.ideas[0]).toBe(story.ideas[0]);
-  const parked = done(putIdea(edited.story, id, "parked"));
-  expect(parked.thing.where).toBe("parked");
-  expect(done(putIdea(parked.story, id, "board")).story.ideas).toEqual(edited.story.ideas);
+  const parked = done(putIdeas(edited.story, [id], "parked"));
+  expect(parked.thing[0].where).toBe("parked");
+  expect(done(putIdeas(parked.story, [id], "board")).story.ideas).toEqual(edited.story.ideas);
   expect(done(deleteIdea(story, id)).story).toEqual(first.story);
 });
 
@@ -166,8 +171,8 @@ test("the words of an idea go to the end of a précis, whose formatting stays", 
 test("an idea can come back and become more, and is linked to each thing once", () => {
   const { story, id } = withIdea("Glass slippers", "object");
   const tag = done(promoteToTag(story, id));
-  const back = done(putIdea(tag.story, id, "board"));
-  expect(back.thing.became).toEqual([{ kind: "tag", id: tag.thing.id }]);
+  const back = done(putIdeas(tag.story, [id], "board"));
+  expect(back.thing[0].became).toEqual([{ kind: "tag", id: tag.thing.id }]);
   const scene = done(promoteToScene(back.story, id));
   const again = done(addIdeaToScene(scene.story, id, scene.thing.id)).story;
   expect(again.ideas[0].became).toEqual([
@@ -208,10 +213,49 @@ test("deleting either side ends the link and leaves the other side", () => {
 test("an idea or scene that the story doesn't have is refused", () => {
   const { story, id } = withIdea("Fog");
   expect(editIdea(story, "x9", { text: "A" })).toEqual(MISSING);
-  expect(putIdea(story, "x9", "parked")).toEqual(MISSING);
+  expect(putIdeas(story, ["x9"], "parked")).toEqual(MISSING);
   expect(deleteIdea(story, "x9")).toEqual(MISSING);
   expect(promoteToScene(story, "x9")).toEqual(MISSING);
   expect(promoteToTag(story, "x9")).toEqual(MISSING);
   expect(addIdeaToScene(story, id, "x9")).toEqual(MISSING);
   expect(deleteScene(story, "x9")).toEqual(MISSING);
+});
+
+test("moving ideas is one change, in whole pixels, and leaves the rest", () => {
+  const { story, id } = withIdea("Fog");
+  const more = withIdea("Rain", "event", story);
+  expect(more.story.ideas[1]).toMatchObject({ x: 160, y: 14 });
+  const moved = done(moveIdeas(more.story, [{ id, x: -0.4, y: 99.6 }]));
+  expect(moved.story.ideas).toEqual([{ ...story.ideas[0], x: 0, y: 100 }, more.story.ideas[1]]);
+  expect(done(moveIdeas(moved.story, [{ id, x: 0, y: 100 }])).story).toBe(moved.story);
+  expect(moveIdeas(story, [{ id: "x9", x: 0, y: 0 }])).toEqual(MISSING);
+});
+
+test("an idea takes the place of another in the list, before or after it", () => {
+  const a = withIdea("a");
+  const b = withIdea("b", "event", a.story);
+  const c = withIdea("c", "event", b.story);
+  const words = (story: Story) => story.ideas.map(({ text }) => text).join("");
+  expect(words(done(orderIdea(c.story, a.id, c.id)).story)).toBe("bca");
+  expect(words(done(orderIdea(c.story, c.id, a.id)).story)).toBe("cab");
+  expect(done(orderIdea(c.story, b.id, b.id)).story).toBe(c.story);
+  expect(orderIdea(c.story, "x9", b.id)).toEqual(MISSING);
+});
+
+test("merging makes one idea in the order of choosing, and keeps the others as used ones", () => {
+  const a = withIdea("Fog", "place");
+  const b = withIdea("Rain\nand wind", "theme", a.story);
+  const { story, thing } = done(mergeIdeas(b.story, [b.id, a.id, b.id]));
+  expect(thing).toMatchObject({ text: "Rain\nand wind\nFog", type: "theme", where: "board" });
+  expect(thing).toMatchObject({ x: b.story.ideas[1].x, y: b.story.ideas[1].y });
+  expect(story.ideas.map(({ where, outcome }) => [where, outcome])).toEqual([
+    ["used", "Merged"],
+    ["used", "Merged"],
+    ["board", ""],
+  ]);
+  expect(mergeIdeas(b.story, [a.id, a.id])).toEqual({ ok: false, problem: "too few" });
+  expect(mergeIdeas(b.story, [a.id, "x9"])).toEqual(MISSING);
+  const empty = done(editIdea(b.story, a.id, { text: "" })).story;
+  const none = done(editIdea(empty, b.id, { text: " " })).story;
+  expect(mergeIdeas(none, [a.id, b.id])).toEqual({ ok: false, problem: "blank" });
 });

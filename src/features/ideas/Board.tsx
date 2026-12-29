@@ -1,0 +1,238 @@
+import {
+  Controls,
+  MiniMap,
+  ReactFlow,
+  useReactFlow,
+  type Node,
+  type NodeChangeset,
+  type NodeProps,
+} from "@xyflow/react";
+import "@xyflow/react/dist/base.css";
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+  type WheelEvent,
+} from "react";
+import {
+  CARD,
+  middleFor,
+  type Board as BoardArea,
+  type Size,
+  type Spot,
+} from "../../model/ideaBoard.ts";
+import type { Idea } from "../../model/story.ts";
+import styles from "./Ideas.module.css";
+import { TYPE_WORDS } from "./types.ts";
+
+type CardNode = Node<{ readonly idea: Idea }, "idea">;
+
+export type Placed = Spot & { readonly id: string };
+
+interface BoardProps {
+  readonly ideas: readonly Idea[];
+  /** Where each card lies, in the order of the ideas. */
+  readonly spots: readonly Spot[];
+  readonly board: BoardArea;
+  /** The size of the part of the page that shows the board. */
+  readonly view: Size;
+  readonly selected: readonly string[];
+  readonly onSelect: (id: string, toggle: boolean) => void;
+  readonly onClear: () => void;
+  /** Called while cards are dragged, with where they are. */
+  readonly onHold: (cards: readonly Placed[], held: string) => void;
+  /** Called while cards are dragged, with the point on the page. */
+  readonly onPoint: (at: Spot) => void;
+  /** Called when cards are let go, with the point on the page. */
+  readonly onDrop: (cards: readonly Placed[], held: string, at: Spot) => void;
+  /** An arrow key on a card: one step across or down. */
+  readonly onStep: (id: string, by: Spot, far: boolean) => void;
+}
+
+const NODE_TYPES = { idea: Card };
+const NO_EDGES: [] = [];
+const STEPS: Readonly<Partial<Record<string, Spot>>> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
+const LABELS = {
+  "node.a11yDescription.default":
+    "Enter selects the card, and Space adds it to the selection or takes it out. The arrow keys move it.",
+  "controls.ariaLabel": "Zoom",
+  "controls.zoomIn.ariaLabel": "Zoom in",
+  "controls.zoomOut.ariaLabel": "Zoom out",
+  "controls.fitView.ariaLabel": "Show all cards",
+  "minimap.ariaLabel": "Small map of the board",
+};
+
+function Card({ data: { idea } }: NodeProps<CardNode>) {
+  return (
+    <div className={styles.card} data-idea-type={idea.type}>
+      <span>{idea.text}</span>
+    </div>
+  );
+}
+
+/** A small map of the board, and the buttons that zoom. They stand beside it, to cover no card. */
+export function BoardMap({ board, view }: Pick<BoardProps, "board" | "view">) {
+  const flow = useReactFlow<CardNode>();
+  return (
+    <div className={styles.map}>
+      <MiniMap<CardNode>
+        pannable
+        style={{ width: 140, height: 90 }}
+        nodeClassName={({ data }) => `${styles.dot} ${styles[data.idea.type]}`}
+        onClick={(_, point) => {
+          const zoom = flow.getZoom();
+          const shown = { width: view.width / zoom, height: view.height / zoom };
+          const middle = middleFor(point, shown, board);
+          void flow.setCenter(middle.x, middle.y, { zoom });
+        }}
+      />
+      <Controls orientation="horizontal" showInteractive={false} />
+    </div>
+  );
+}
+
+/** The cards on the board, which can be dragged, and the board, which can be moved and zoomed. */
+export function Board(props: BoardProps) {
+  const {
+    ideas,
+    spots,
+    board,
+    view,
+    selected,
+    onSelect,
+    onClear,
+    onHold,
+    onPoint,
+    onDrop,
+    onStep,
+  } = props;
+  const flow = useReactFlow<CardNode>();
+  const [dragged, setDragged] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Whatever else closes with Escape does so first, and says so.
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) onClear();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClear]);
+
+  // A card stops at the edge of the board, and the pointer may go on.
+  const follow = useEffectEvent(({ clientX: x, clientY: y }: PointerEvent) => onPoint({ x, y }));
+  useEffect(() => {
+    if (dragged === null) return undefined;
+    const onMove = (event: PointerEvent) => follow(event);
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [dragged]);
+
+  const nodes = ideas.map((idea, i): CardNode => {
+    const isSelected = selected.includes(idea.id);
+    const type = TYPE_WORDS.find(([each]) => each === idea.type)?.[1];
+    return {
+      id: idea.id,
+      type: "idea",
+      position: spots[i],
+      data: { idea },
+      ...CARD,
+      selected: isSelected,
+      ariaRole: "button",
+      ariaLabel: `${idea.text}, ${type}`,
+      className: styles.spot,
+      domAttributes: { "aria-roledescription": "card", "aria-pressed": isSelected },
+    };
+  });
+  const extent = useMemo<[[number, number], [number, number]]>(
+    () => [
+      [board.x, board.y],
+      [board.x + board.width, board.y + board.height],
+    ],
+    [board.x, board.y, board.width, board.height],
+  );
+
+  function onNodesChange(changes: NodeChangeset<CardNode>) {
+    // The selection is ours, so only cards that move are of interest.
+    const moved = changes
+      .getByType("position")
+      .flatMap((change) =>
+        change.dragging && change.position
+          ? [{ id: change.id, x: change.position.x, y: change.position.y }]
+          : [],
+      );
+    if (moved.length > 0 && dragged !== null) onHold(moved, dragged);
+  }
+
+  function onKeyDownCapture(event: KeyboardEvent) {
+    const { target, key, shiftKey, metaKey, ctrlKey, altKey } = event;
+    const id = target instanceof HTMLElement ? target.dataset.id : undefined;
+    if (id === undefined || metaKey || ctrlKey || altKey) return;
+    const by = STEPS[key];
+    if (by) onStep(id, by, shiftKey);
+    else if (key === "Enter" || key === " ") onSelect(id, key === " " || shiftKey);
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function onWheelCapture(event: WheelEvent) {
+    // A board that is no higher than its place leaves scrolling up and down to the page.
+    const isSideways = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    if (event.ctrlKey || event.metaKey || isSideways) return;
+    if (board.height * flow.getZoom() <= view.height + 1) event.stopPropagation();
+  }
+
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the cards take the keys
+    <div
+      className={styles.flow}
+      onKeyDownCapture={onKeyDownCapture}
+      onWheelCapture={onWheelCapture}
+    >
+      <ReactFlow<CardNode>
+        nodes={nodes}
+        edges={NO_EDGES}
+        nodeTypes={NODE_TYPES}
+        nodeExtent={extent}
+        translateExtent={extent}
+        minZoom={0.25}
+        maxZoom={2}
+        panOnScroll
+        panOnScrollSpeed={1}
+        zoomOnDoubleClick={false}
+        nodesConnectable={false}
+        deleteKeyCode={null}
+        selectionKeyCode={null}
+        multiSelectionKeyCode={null}
+        nodeDragThreshold={4}
+        ariaLabelConfig={LABELS}
+        onNodesChange={onNodesChange}
+        onNodeClick={({ metaKey, ctrlKey, shiftKey }, { id }) =>
+          onSelect(id, metaKey || ctrlKey || shiftKey)
+        }
+        onPaneClick={onClear}
+        onNodeDragStart={(_, { id }) => {
+          setDragged(id);
+          if (!selected.includes(id)) onSelect(id, false);
+        }}
+        onNodeDragStop={(event, { id }, moved) => {
+          setDragged(null);
+          const { clientX: x, clientY: y } =
+            "changedTouches" in event ? event.changedTouches[0] : event;
+          onDrop(
+            moved.map((node) => ({ id: node.id, ...node.position })),
+            id,
+            { x, y },
+          );
+        }}
+      />
+    </div>
+  );
+}

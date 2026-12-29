@@ -70,11 +70,13 @@ const CINDER: Story = {
     },
   ],
   ideas: [
-    { id: "p1", text: "Fog", type: "event", where: "board", outcome: "", became: [] },
+    { id: "p1", text: "Fog", type: "event", x: 14, y: 0, where: "board", outcome: "", became: [] },
     {
       id: "p2",
       text: "Shoes made of glass",
       type: "object",
+      x: -20,
+      y: 112,
       where: "used",
       outcome: "New tag: Glass slippers",
       became: [
@@ -156,11 +158,15 @@ const scene_m3: Scene = {
 const idea_p1: Idea = {
   type: "event",
   text: "Fog",
+  x: 14,
+  y: 0,
 };
 
 const idea_p2: Idea = {
   type: "object",
   text: "Shoes made of glass",
+  x: -20,
+  y: 112,
   where: "used",
   outcome: "New tag: Glass slippers",
   became: [

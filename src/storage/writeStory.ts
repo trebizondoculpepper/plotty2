@@ -72,6 +72,8 @@ export function writeStory(story: Story): string {
       define("idea", idea.id, {
         type: quote(idea.type),
         text: quote(idea.text),
+        x: String(idea.x),
+        y: String(idea.y),
         where: idea.where === "board" ? null : quote(idea.where),
         outcome: text(idea.outcome),
         became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
