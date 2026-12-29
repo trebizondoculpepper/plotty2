@@ -41,10 +41,11 @@ A reviewer sends a change back when it affects an author action and its plan or 
 
 Each area of the app has a page in this folder with its actions, results and gaps. A change to an area updates its page in the same pull request. An area without a page gets one with its first change.
 
-| Area       | Page                                                          |
-| ---------- | ------------------------------------------------------------- |
-| Wheel      | [Wheel](wheel.md), which is also the worked example           |
-| All others | None yet. The tickets under #141 make them, one for each area |
+| Area                      | Page                                                          |
+| ------------------------- | ------------------------------------------------------------- |
+| Wheel                     | [Wheel](wheel.md), which is also the worked example           |
+| The page around the views | [The page around the views](page-frame.md)                    |
+| All others                | None yet. The tickets under #141 make them, one for each area |
 
 ## Voice
 

@@ -123,6 +123,13 @@ The first time a copy is saved, a notice says: "Autosave is on: a copy of your w
 
 **When the page is refreshed, or closed and opened again, the story is simply there.** The app opens the copy that this tab last had, or else the newest one, with nothing to ask or press. The state of saving is as it was before. Undo starts afresh.
 
+**The story opens on the view that the author had open last in it,** and filtered by the same [tag](shared-windows.md#tag-filter), which the line about the filter says. The same goes for opening one of the other copies below.
+
+- Each story has its own, for as long as it has a copy. A tab that is refreshed comes back to its own view, also when another tab shows the same story.
+- A view that is gone, or a tag that was deleted, is left out: the story then opens on the view that opens first, or without a filter. A new story always opens on that view, and a story that is loaded from a file on the view that is open.
+- It follows the [choice for autosave](#choosing-how): with "This tab only" it goes with the tab, and with "Off" nothing is remembered. "Delete autosaved copies" deletes it too.
+- It is kept apart from the copies and holds no words of the story. If it is damaged, the story opens all the same, and no copy changes.
+
 A copy that can't be opened isn't deleted or replaced. A message names it and says why, and the next newest copy opens. If only parts of a copy can't be read, the rest opens, a message says so, and the story gets a new copy beside the damaged one.
 
 The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Opening one puts it in place of the story that is open, and can be undone.
@@ -204,6 +211,7 @@ After "Got it" with the keyboard, the focus goes on to what comes next.
 ## Remembered on this device
 
 - **The page:** the skin, full width, tabs, hidden parts, tips that were seen, how autosave works, and the copies.
+- **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back).
 - **Windows and panels:** place and size of the Jotter, Edit scene, Colours, Stamps, the window of a tag and the scene text panel, and which of them are open. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **Edit scene:** whether the main text is folded.
@@ -211,7 +219,7 @@ After "Got it" with the keyboard, the focus goes on to what comes next.
 - **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.
 - **Wheel:** its place and size.
 
-Everything else starts afresh: the selection, filters, chosen chapters, "Include unplaced", and the switches inside a view, such as Overview or List.
+Everything else starts afresh: the selection, where the page was scrolled to, dimming by stamp, picked-out tags, chosen chapters, "Include unplaced", and the switches inside a view, such as Overview or List.
 
 If the browser gives nothing back, or something that makes no sense, use the starting values. Windows remembered in a place that is now off the screen open inside it.
 
@@ -220,6 +228,8 @@ If the browser gives nothing back, or something that makes no sense, use the sta
 - Type a title "A/B: the _end_". The saved file is named "AB the _end_.story.ts".
 - Change something, wait two seconds, refresh the page: the same story is open, with the change.
 - Change something and refresh at once: the change is there too.
+- Open Ideas and refresh: Ideas is open. With a tag filter, that is there again too. After the tag is deleted it isn't.
+- With nonsense in place of the remembered view, the story opens on Wheel, and its copy is as it was.
 - With no copies in the browser, the app opens on the New story screen.
 - With autosave off, changing something and closing the page makes the browser ask.
 - Loading a file and pressing Undo brings back the story from before.

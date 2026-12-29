@@ -22,6 +22,7 @@ import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle } from "./model/titles.ts";
 import type { OpenedStory } from "./state/autosave.ts";
 import { NOTHING, present } from "./state/selection.ts";
+import type { Screen } from "./storage/screens.ts";
 import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
@@ -52,7 +53,9 @@ export function App({ views, opened }: AppProps) {
   const { story, change, replace, start, ...history } = useStory(opened.story);
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, story);
-  const [openId, setOpenId] = useState(() => openingView(views)?.id);
+  const [openId, setOpenId] = useState(
+    () => (views.find(({ id }) => id === opened.screen?.view) ?? openingView(views))?.id,
+  );
   // The screen for a new story shows by itself when there is none, and at any time when asked for.
   const [beginning, setBeginning] = useState<"first" | "asked" | null>(
     opened.isNew ? "first" : null,
@@ -77,7 +80,7 @@ export function App({ views, opened }: AppProps) {
   const afterList = useAfterClosing(isListingNotes);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
-  const [filterTag, setFilterTag] = useState<string | null>(null);
+  const [filterTag, setFilterTag] = useState(() => tagIn(opened.story, opened.screen));
   const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
   const stamping = useStamping({ story, change });
   const coloring = useColoring({
@@ -87,6 +90,10 @@ export function App({ views, opened }: AppProps) {
   });
   const { dimmedBy, setDimmedBy } = stamping;
   const filter = useMemo(() => filterBy(story, filterTag, dimmedBy), [story, filterTag, dimmedBy]);
+  const filteredBy = filter.tag?.id ?? null;
+  useEffect(() => {
+    if (openId !== undefined) autosave.look({ view: openId, tag: filteredBy });
+  }, [autosave, openId, filteredBy]);
   const isNarrowed =
     filter.tag !== null ||
     filter.stamp !== null ||
@@ -117,8 +124,12 @@ export function App({ views, opened }: AppProps) {
     if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
   }, [beginning, openId]);
 
-  function show(other: Story) {
+  function show(other: Story, screen: Screen | null) {
     replace(other);
+    if (screen) {
+      if (views.some(({ id }) => id === screen.view)) openView(screen.view);
+      setFilterTag(tagIn(other, screen));
+    }
     setBeginning(null);
   }
 
@@ -473,4 +484,9 @@ export function App({ views, opened }: AppProps) {
       </footer>
     </TextColoringContext>
   );
+}
+
+/** The tag that a story was filtered by, unless it is gone. */
+function tagIn({ tags }: Story, screen: Screen | null): string | null {
+  return tags.find(({ id }) => id === screen?.tag)?.id ?? null;
 }

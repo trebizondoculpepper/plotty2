@@ -421,3 +421,94 @@ test("a browser that refuses has no other copies", async () => {
   vi.stubGlobal("indexedDB", undefined);
   expect(await autosave.otherCopies()).toEqual([]);
 });
+
+test("a story opens with what its author last looked at", async () => {
+  const { story, autosave, screen } = await openStory();
+  expect(screen).toBeNull();
+  const wheel = { view: "wheel", tag: null };
+  const text = { view: "text", tag: "tmara" };
+  autosave.look(wheel);
+  // Without a copy there is nothing to come back to.
+  expect([localStorage.length, sessionStorage.length]).toEqual([0, 0]);
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  expect((await openStory()).screen).toEqual(wheel);
+  autosave.look(text);
+  expect((await openStory()).screen).toEqual(text);
+
+  // A second tab starts with the same, and then each has its own.
+  const other = await openAsNewTab();
+  expect(other.screen).toEqual(text);
+  other.autosave.look(wheel);
+  other.back();
+  expect((await openStory()).screen).toEqual(text);
+});
+
+test("another story has a screen of its own, and undo goes back to that of the one before", async () => {
+  const { story, autosave } = await openStory();
+  const first = renameStory(story, "Cinder");
+  autosave.look({ view: "text", tag: null });
+  autosave.follow(first);
+  await pass();
+  const second = renameStory(newStory(), "Ash");
+  autosave.begin(second);
+  autosave.follow(second);
+  autosave.look({ view: "wheel", tag: null });
+  await pass();
+  // Both are kept in the same moment, so their order says nothing.
+  const views = async () =>
+    Object.fromEntries(
+      (await readCopies()).map((copy) => [copy.title, autosave.screenOf(copy)?.view]),
+    );
+  expect(await views()).toEqual({ Ash: "wheel", Cinder: "text" });
+  autosave.follow(first);
+  autosave.look({ view: "ideas", tag: null });
+  await pass();
+  expect(await views()).toEqual({ Ash: "wheel", Cinder: "ideas" });
+});
+
+test("a page that closes before the first copy still comes back to its view", async () => {
+  const { story, autosave } = await openStory();
+  autosave.look({ view: "ideas", tag: null });
+  autosave.follow(renameStory(story, "Cinder"));
+  autosave.hurry();
+  const again = await openStory();
+  expect([again.story.title, again.screen?.view]).toEqual(["Cinder", "ideas"]);
+});
+
+test("the screen is kept only where copies are, and is deleted with them", async () => {
+  const { story, autosave } = await openStory();
+  autosave.choosePlace("tab");
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  autosave.look({ view: "text", tag: null });
+  expect((await openStory()).screen?.view).toBe("text");
+  expect(localStorage.getItem("plotty.screens")).toBeNull();
+
+  autosave.choosePlace("off");
+  autosave.look({ view: "ideas", tag: null });
+  expect((await openStory()).screen?.view).toBe("text");
+
+  autosave.choosePlace("browser");
+  await pass();
+  expect(localStorage.getItem("plotty.screens")).toContain("ideas");
+  await autosave.deleteAll();
+  autosave.look({ view: "wheel", tag: null });
+  expect(localStorage.getItem("plotty.screens")).toBeNull();
+  expect(sessionStorage.getItem("plotty.tab-screen")).toBeNull();
+});
+
+test("a damaged screen never touches the copy", async () => {
+  const { story, autosave } = await openStory();
+  autosave.look({ view: "text", tag: null });
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  const before = await readCopies();
+  for (const nonsense of ["{", "[[[]]]", "null"]) {
+    localStorage.setItem("plotty.screens", nonsense);
+    sessionStorage.setItem("plotty.tab-screen", nonsense);
+    const again = await openStory();
+    expect([again.story.title, again.screen, again.problems]).toEqual(["Cinder", null, []]);
+    expect(await readCopies()).toEqual(before);
+  }
+});

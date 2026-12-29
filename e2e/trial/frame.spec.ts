@@ -93,6 +93,16 @@ test("a view that fails says so, and the rest of the page still works", async ({
   await expect(page.getByRole("tabpanel")).toHaveText("Repaired");
 });
 
+test("a story that comes back to a view that fails still opens", async ({ page }) => {
+  await title(page).fill("The Ball");
+  await tab(page, "Trial broken").click();
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Trial broken can’t be shown");
+  await expect(title(page)).toHaveValue("The Ball");
+  await tab(page, "Trial scenes").click();
+  await expect(page.getByRole("tabpanel")).toContainText("Scenes: 0");
+});
+
 test("the tabs stay at the top while the page scrolls", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 200 });
   await page.addStyleTag({ content: "main { height: 2000px }" });
