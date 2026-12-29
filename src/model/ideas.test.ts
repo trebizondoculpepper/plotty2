@@ -127,7 +127,7 @@ test.each<[IdeaType, string]>([
   ["person", BUILT_IN.character],
   ["object", BUILT_IN.object],
   ["theme", BUILT_IN.theme],
-  ["place", BUILT_IN.unknown],
+  ["place", BUILT_IN.location],
   ["event", BUILT_IN.unknown],
 ])("a %s becomes a tag of the type %s", (type, expected) => {
   const { story, id } = withIdea("Fog", type);
@@ -143,7 +143,7 @@ test("a type that was renamed still matches", () => {
 test("a type that was removed leaves Unknown, also when another has its name", () => {
   const removed = done(removeType(newStory(), BUILT_IN.object)).story;
   const custom = done(addType(done(addType(removed, "Object")).story, "Place")).story;
-  for (const type of ["object", "place"] as const) {
+  for (const type of ["object", "event"] as const) {
     const { story, id } = withIdea("The pier", type, custom);
     expect(done(promoteToTag(story, id)).thing.type).toBe(BUILT_IN.unknown);
   }

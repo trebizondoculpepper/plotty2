@@ -10,6 +10,7 @@ export interface TagType {
 
 /** The ids of the types that every new story starts with. */
 export const BUILT_IN = {
+  location: "location",
   character: "character",
   emotion: "emotion",
   sceneType: "sceneType",
@@ -37,6 +38,7 @@ export type TagTypeEdit =
 /** The types of a new story. Each story has a list of its own. Unknown is always the last. */
 export function newTagTypes(): readonly TagType[] {
   return [
+    { id: BUILT_IN.location, name: "Location" },
     { id: BUILT_IN.character, name: "Character" },
     { id: BUILT_IN.emotion, name: "Emotion" },
     { id: BUILT_IN.sceneType, name: "Scene type" },

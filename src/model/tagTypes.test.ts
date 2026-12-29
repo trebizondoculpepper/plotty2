@@ -18,6 +18,7 @@ const names = (types: readonly TagType[]) => types.map(({ name }) => name);
 
 test("a new story starts with the built-in types, and Unknown last", () => {
   expect(newTagTypes()).toEqual([
+    { id: "location", name: "Location" },
     { id: "character", name: "Character" },
     { id: "emotion", name: "Emotion" },
     { id: "sceneType", name: "Scene type" },
@@ -47,7 +48,7 @@ test("a type keeps its id and its place through renames", () => {
   const once = done(renameTagType(newTagTypes(), BUILT_IN.character, "Person"));
   const twice = done(renameTagType(once.types, BUILT_IN.character, " Player "));
   expect(twice.type).toEqual({ id: "character", name: "Player" });
-  expect(names(twice.types).slice(0, 2)).toEqual(["Player", "Emotion"]);
+  expect(names(twice.types).slice(0, 2)).toEqual(["Location", "Player"]);
 });
 
 test("a rename can change only the capitals", () => {

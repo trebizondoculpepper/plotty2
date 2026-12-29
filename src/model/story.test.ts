@@ -137,7 +137,7 @@ test("every id in a story is different", () => {
     story = done(addScene(story, i % 2 ? firstChapter(story) : null)).story;
   }
   const ids = [...story.chapters, ...story.scenes, ...story.tagTypes].map(({ id }) => id);
-  expect(new Set(ids).size).toBe(51 + 50 + 8);
+  expect(new Set(ids).size).toBe(51 + 50 + 9);
 });
 
 test("an edit leaves the story it started from as it was", () => {
