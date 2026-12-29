@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
+import { expectSaid } from "./byName.ts";
+import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -291,4 +294,41 @@ test.describe("on a phone", () => {
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
+});
+
+test("a place becomes a Location with the keys, tags a scene, filters, and is saved", async ({
+  page,
+}) => {
+  await openScenes(page, withIdeas({ text: "The pier", type: "place" }));
+  await page.getByRole("tab", { name: "Ideas" }).press("Enter");
+  await card(page, "The pier, Place").press("Enter");
+  await button(page, "Promote to tag").press("Enter");
+  await expectSaid(page, "New tag made: The pier");
+  await expectSaid(page, "Its type is Location.");
+  await expect(box(page)).toBeFocused();
+
+  await page.getByRole("tab", { name: "Scenes" }).press("Enter");
+  await page.getByRole("row", { name: "Snow" }).press("Enter");
+  const field = { name: "+ tag" };
+  await editor(page)
+    .getByRole("textbox", field)
+    .or(editor(page).getByRole("combobox", field))
+    .fill("the pier");
+  await page.keyboard.press("Enter");
+  await expectSaid(page, "Tagged The pier.");
+  await expect(editor(page).getByLabel("Role in this scene, The pier")).toHaveCount(1);
+  await button(page, "Close Edit scene").press("Enter");
+
+  const row = page.getByRole("region", { name: "Tags", exact: true });
+  await row.getByRole("button", { name: /^The pier 1$/ }).press("Enter");
+  await expect(page.getByText(/^Filtering: /)).toContainText("scenes tagged The pier — 1 of");
+
+  const download = page.waitForEvent("download");
+  await chooseInMenu(page, "Save story");
+  const buffer = readFileSync(await (await download).path());
+  const chooser = page.waitForEvent("filechooser");
+  await chooseInMenu(page, "Load story");
+  await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
+  await page.getByRole("tab", { name: "Tags" }).press("Enter");
+  await expect(page.getByRole("region", { name: "Location" })).toContainText("The pier");
 });

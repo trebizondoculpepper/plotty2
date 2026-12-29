@@ -25,6 +25,7 @@ const LONGEST_NAME = 80;
 
 /** The type of the tag that an idea becomes. The rest have no match, and become Unknown. */
 const TAG_TYPES: Readonly<Partial<Record<IdeaType, string>>> = {
+  place: BUILT_IN.location,
   person: BUILT_IN.character,
   object: BUILT_IN.object,
   theme: BUILT_IN.theme,

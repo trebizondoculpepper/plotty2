@@ -138,6 +138,7 @@ test("types can be added, renamed and removed, and Unknown takes the tags", asyn
   await add(page, "The pier");
   await type.selectOption("Place");
   await expect(type.getByRole("option")).toHaveText([
+    "Location",
     "Character",
     "Emotion",
     "Scene type",

@@ -130,8 +130,9 @@ Tags are the main way to describe a scene. A tag is one general idea: a thing wi
 
 ### Types of tags
 
-Each story has its own list of types. A new story starts with Character, Emotion, Scene type, Setup, Payoff, Object, Theme and Unknown. A theme and a concept are roughly the same thing, so Theme covers both, and there is no type named Concept.
+Each story has its own list of types. A new story starts with Location, Character, Emotion, Scene type, Setup, Payoff, Object, Theme and Unknown. A theme and a concept are roughly the same thing, so Theme covers both, and there is no type named Concept.
 
+- **Who, where and what:** Character tags say who is in a scene, and the [role](#linking-a-tag-to-a-scene) of each link what they do there. Location tags say where it happens. A scene needs none of them.
 - The author can add, rename and remove types, the built-in ones too. **Unknown is permanent:** it can't be renamed or removed, and is always the last.
 - **Removing a type loses no tags.** Its tags become Unknown, and keep everything else.
 - A type stays the same type when its name changes, and its tags stay with it.
