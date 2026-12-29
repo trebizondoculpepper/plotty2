@@ -7,6 +7,7 @@ import { linkTag } from "../src/model/tagLinks.ts";
 import { hsl } from "../src/theme/colors.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const view = (page: Page, name: string) =>
@@ -14,7 +15,7 @@ const view = (page: Page, name: string) =>
 const settings = (page: Page) => page.getByRole("dialog", { name: "System settings" });
 
 async function choose(page: Page, skin: string) {
-  await button(page, "System settings").click();
+  await chooseInMenu(page, "System settings");
   await page.getByRole("radio", { name: skin }).check();
   await page.keyboard.press("Escape");
   await expect(settings(page)).toHaveCount(0);
@@ -97,7 +98,7 @@ test("the skin is chosen in System settings, with the keyboard too, and is remem
   page,
 }) => {
   await openScenes(page);
-  await button(page, "System settings").click();
+  await chooseInMenu(page, "System settings");
   await expect(page.getByRole("radio")).toHaveCount(2);
   await expect(page.getByRole("radio", { name: "Paper" })).toBeFocused();
   await expect(page.getByRole("radio", { name: "Paper" })).toBeChecked();
@@ -105,7 +106,7 @@ test("the skin is chosen in System settings, with the keyboard too, and is remem
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(2, 3, 10)");
   await expectAccessible(page);
   await page.keyboard.press("Escape");
-  await expect(button(page, "System settings")).toBeFocused();
+  await expect(button(page, "Menu")).toBeFocused();
   // The story is as it was.
   await expect(page.getByText("✓ Saved to a file")).toBeVisible();
   await page.reload();
@@ -149,8 +150,13 @@ test("the windows can be read too", async ({ page }) => {
   await openScenes(page, colorful());
   await choose(page, "Neon");
   await page.locator('[data-scene="sash"]').click({ position: { x: 100, y: 4 } });
-  for (const name of ["Stamps", "Jotter", "Colours", "Edit scene"]) {
-    await button(page, name).click();
+  for (const [name, opener] of [
+    ["Stamps", "Stamps"],
+    ["Jotter", "Jotter"],
+    ["Colours", "Colour of the scene clicked last"],
+    ["Edit scene", "Edit scene"],
+  ]) {
+    await button(page, opener).click();
     await expectAccessible(page);
     await button(page, `Close ${name}`).click();
   }
@@ -163,7 +169,7 @@ test("the story file is the same in every skin", async ({ page }) => {
     await choose(page, skin);
     await page.getByRole("textbox", { name: "Title of the story" }).fill(`Skin ${files.length}`);
     const download = page.waitForEvent("download");
-    await button(page, "Save story").click();
+    await chooseInMenu(page, "Save story");
     files.push(readFileSync(await (await download).path(), "utf8").replaceAll(/Skin \d/g, "Skin"));
   }
   expect(files[1]).toBe(files[0]);
@@ -175,7 +181,7 @@ test.describe("on a phone", () => {
 
   test("a finger changes the skin", async ({ page }) => {
     await openScenes(page, colorful());
-    await button(page, "System settings").tap();
+    await chooseInMenu(page, "System settings");
     await page.getByText("Neon").tap();
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(2, 3, 10)");
     await button(page, "Close").tap();

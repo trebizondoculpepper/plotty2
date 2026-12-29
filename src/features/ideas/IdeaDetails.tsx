@@ -21,6 +21,7 @@ interface IdeaDetailsProps {
   /** What to draw with, and on. */
   readonly sketch: ReactNode;
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
+  readonly onColor: () => void;
   readonly onPark: () => void;
   readonly onMerge: () => void;
   readonly onDelete: (id: string) => void;
@@ -29,7 +30,7 @@ interface IdeaDetailsProps {
 /** What can be done with the selected cards. */
 export function IdeaDetails(props: IdeaDetailsProps) {
   const { selected, source, onSource, links, onLink, became, sketch } = props;
-  const { onEdit, onPark, onMerge, onDelete } = props;
+  const { onEdit, onColor, onPark, onMerge, onDelete } = props;
   const [idea] = selected;
   return (
     <section aria-label="Selected ideas" className={styles.details}>
@@ -38,6 +39,9 @@ export function IdeaDetails(props: IdeaDetailsProps) {
         <>
           <IdeaTypes label="Type" type={idea.type} onChange={(type) => onEdit(idea.id, { type })} />
           <div className={styles.row}>
+            <button type="button" onClick={onColor}>
+              Colour
+            </button>
             <button type="button" onClick={onPark}>
               Park
             </button>
@@ -88,6 +92,9 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             )}
             <button type="button" onClick={onMerge}>
               Merge {selected.length} cards
+            </button>
+            <button type="button" onClick={onColor}>
+              Colour
             </button>
             <button type="button" onClick={onPark}>
               Park {selected.length} cards

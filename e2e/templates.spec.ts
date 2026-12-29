@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
+import { chooseInMenu } from "./open.ts";
 
 /** The genres in their order, with the number of beats and the first and the last of them. */
 const GENRES = [
@@ -59,7 +60,7 @@ for (const [name, count, first, last] of GENRES) {
     await page.keyboard.press("Escape");
     await expect(scenes(page).first()).toContainText("The Milk Run");
 
-    await button(page, "New story").click();
+    await chooseInMenu(page, "New story");
     await card(page, name).click();
     await create(page);
     await expect(scenes(page)).toHaveCount(count);

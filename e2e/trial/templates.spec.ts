@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
-import { openBlank } from "../open.ts";
+import { chooseInMenu, openBlank } from "../open.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
 const card = (page: Page, name: string) => screen(page).getByRole("radio", { name, exact: true });
@@ -50,7 +50,7 @@ test("without a name it is kept too, and Undo brings the story from before back"
 }) => {
   await openBlank(page);
   await page.getByRole("textbox", { name: "Title of the story" }).fill("Mine");
-  await button(page, "New story").click();
+  await chooseInMenu(page, "New story");
   await card(page, "Trial errand").click();
   await expect(beats(page)).toContainText("What it depends on: The reader has to want the thing");
   const link = screen(page).getByRole("link", { name: "Read more about Trial errand" });

@@ -53,6 +53,7 @@ Tidy up and Shuffle are each one step of Undo.
 - From the keyboard, `Return` selects the card that has the focus, and `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
 - With two cards selected that aren't linked, "Link 2 cards" [links](#linking-ideas) them.
 - With two or more cards selected, "Park N cards" sets them all aside.
+- "Colour" opens the [Colours window](shared-windows.md#colours) for the selected cards.
 - With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. The originals go to Used with the note "Merged". An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged. Undo brings them back."
 
 ### Linking ideas

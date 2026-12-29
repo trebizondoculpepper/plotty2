@@ -23,7 +23,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
     - Do the words in the [hub](wheel.md#hub) follow the template? Until this is decided, every story starts with those of the Story Circle.
     - Do the two plays also set the [kind of story](story-model.md#kind-of-story) to a play?
 12. **The [kind of story](story-model.md#kind-of-story).** The owner's examples are a novel, a novella, a short story, a play and a solo speech. Are there others? What does each call its divisions, and which other words does it change? How does it guide importing and writing? Does an import work out the kind?
-13. **[Settings](page-frame.md#settings).** Story settings hold the kind of story, and System settings the skin. What else belongs in each? Which other buttons move from the top, and does Set up become a part of System settings?
+13. **[Settings](page-frame.md#settings).** Story settings hold the kind of story, and System settings the skin. What else belongs in each? New story, Load story, Save story and System settings are in a menu now. Which other buttons move from the top, and does Set up become a part of System settings?
 14. **[Skins](appearance.md#skins).** Which come first, and what does each look like? Do Paper and Neon keep the same layout as each other?
 15. **What belongs in a tool for planning plots.** The owner said that Plotty is one. A scene has a précis and an optional [main text](story-model.md#a-scenes-précis-and-main-text), and both are written in [Edit scene](shared-windows.md#edit-scene). Nothing has been removed, but these parts are in question:
     - The [scene text panel](writing-text.md#the-scene-text-panel) beside other views. Edit scene and the [Text](text.md) view may be enough.
@@ -115,6 +115,7 @@ Nobody has confirmed these:
 - The details of the ["Unplaced" column](scenes.md#overview): one for the whole story, last, always in sight, and folded at first in a narrow window.
 - That the arrow keys [select scenes](common-rules.md#clicking-and-selecting) in every view, and that `Shift` with them makes a range.
 - How [dragging](common-rules.md#dragging) works in every view: 6 pixels, that a selected scene takes the others along, what shows during a drag, and what a screen reader says.
+- In the [menu](page-frame.md#menu): the order of its items, that "Colour" in the chapter bar and in Ideas takes the place of the button at the top, and the words "Nothing is filtered now."
 - In the [chapter bar](page-frame.md#chapter-bar): that unplaced scenes show whichever chapters are chosen, and the buttons for the chosen chapter that serve touch and the keys.
 - That typing never makes a list or a format by itself, such as after "1. " or `**`. Only the tools and their keys do.
 - That the author manages the [types of tags](tags.md#types) in the tag library.
