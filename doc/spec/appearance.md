@@ -153,6 +153,12 @@ A concert of about 1968, with coloured oil projected behind the band. Deep indig
 
 Pictures: [Wheel](../skins/psychedelic/wheel.webp), [Scenes](../skins/psychedelic/scenes.webp), [Edit scene](../skins/psychedelic/edit-scene.webp), [on a phone](../skins/psychedelic/narrow.webp).
 
+### Green Screen
+
+A video terminal of about 1980. Luminous green (`#5dfc8a`) on a screen that is nearly black (`#040a05`), letters of one width and thin square borders. What is open or pressed is shown the other way round, dark on green, and the focus is a separate, paler outline. Headings glow a little, prose never. Nothing blinks or flickers, and there are no scan lines. The author’s own colours stay.
+
+Pictures: [Wheel](../skins/green-screen/wheel.webp), [Scenes](../skins/green-screen/scenes.webp), [Edit scene](../skins/green-screen/edit-scene.webp), [on a phone](../skins/green-screen/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
