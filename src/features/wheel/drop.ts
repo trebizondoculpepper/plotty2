@@ -1,8 +1,23 @@
 import type { SceneSpot } from "../../model/sceneOrder.ts";
-import { CHAPTER_RING, middle, RING, TRACK, type Arc } from "./geometry.ts";
+import {
+  CHAPTER_RING,
+  CHAPTERS,
+  into,
+  middle,
+  onCircle,
+  RING,
+  TRACK,
+  type Arc,
+} from "./geometry.ts";
 
 export interface Drawn {
   readonly scene: string;
+  readonly arc: Arc;
+}
+
+/** A chapter without scenes, which has a small part of the ring to put some there. */
+interface EmptyPart {
+  readonly chapter: string;
   readonly arc: Arc;
 }
 
@@ -10,9 +25,9 @@ interface Places {
   /** Every placed scene, clockwise, also those of chapters that don't show. */
   readonly ring: readonly Drawn[];
   readonly track: readonly Drawn[];
-  readonly isShown: (scene: string) => boolean;
-  /** Where the first scene of the ring goes. */
-  readonly chapter: string;
+  readonly empty: readonly EmptyPart[];
+  /** Whether a scene shows, or a chapter without any. */
+  readonly isShown: (id: string) => boolean;
 }
 
 /** A little into the hub still counts as the ring. */
@@ -26,15 +41,14 @@ export function spotOn(x: number, y: number, places: Places): SceneSpot | null {
   const angle = ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
   if (radius < RING.inner - INTO_HUB || radius > TRACK.outer + BEYOND) return null;
 
-  if (radius > (RING.outer + TRACK.inner) / 2) {
+  if (radius > (CHAPTERS.outer + TRACK.inner) / 2) {
     const beside = places.track.find(({ arc }) => angle < arc.start + arc.width);
     return beside ? sideOf(beside, angle) : { endOf: null };
   }
-  const { ring, isShown, chapter } = places;
-  if (!ring.some(({ scene }) => isShown(scene))) return { endOf: chapter };
-  // The gap at the top belongs to the scenes on both sides of it.
-  const beside = ring.find(({ arc }) => angle < arc.start + arc.width) ?? ring[ring.length - 1];
-  return isShown(beside.scene) ? sideOf(beside, angle) : null;
+  const under = nearest([...places.ring, ...places.empty], angle);
+  if (!under) return null;
+  if ("chapter" in under) return places.isShown(under.chapter) ? { endOf: under.chapter } : null;
+  return places.isShown(under.scene) ? sideOf(under, angle) : null;
 }
 
 /**
@@ -48,14 +62,23 @@ export function spotInChapter(
   chapter: string,
 ): SceneSpot | null {
   if (Math.hypot(x, y) > CHAPTER_RING.outer + BEYOND) return null;
-  if (ring.length === 0) return { endOf: chapter };
   const angle = ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
-  // How far each begins before this angle. The one that begins last is under it.
-  const from = ({ arc }: Drawn) => (angle - arc.start + 720) % 360;
-  const beside = ring.reduce((best, one) => (from(one) < from(best) ? one : best));
-  return from(beside) < beside.arc.width / 2 ? { before: beside.scene } : { after: beside.scene };
+  const beside = nearest(ring, angle);
+  return beside ? sideOf(beside, angle) : { endOf: chapter };
+}
+
+/** The part under an angle. The gap where the story starts belongs to what is on each side. */
+function nearest<Part extends { readonly arc: Arc }>(
+  parts: readonly Part[],
+  angle: number,
+): Part | undefined {
+  const away = ({ arc }: Part) => {
+    const past = into(arc, angle);
+    return past < arc.width ? 0 : Math.min(past - arc.width, 360 - past);
+  };
+  return parts.toSorted((a, b) => away(a) - away(b)).at(0);
 }
 
 function sideOf({ scene, arc }: Drawn, angle: number): SceneSpot {
-  return angle < middle(arc) ? { before: scene } : { after: scene };
+  return onCircle(angle - middle(arc)) >= 180 ? { before: scene } : { after: scene };
 }

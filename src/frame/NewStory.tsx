@@ -77,11 +77,7 @@ export function NewStory({
           <input type="text" name="title" autoComplete="off" />
         </label>
         <p>You can leave it empty, and change it at any time.</p>
-        {templates.length > 0 ? (
-          <TemplateChoice templates={templates} chosen={template} onChoose={setTemplate} />
-        ) : (
-          <p>The story starts completely blank, with one chapter and no scenes.</p>
-        )}
+        <TemplateChoice templates={templates} chosen={template} onChoose={setTemplate} />
       </form>
       {isUnsaved && (
         <div className={styles.unsaved}>

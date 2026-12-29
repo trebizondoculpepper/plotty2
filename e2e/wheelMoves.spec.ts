@@ -50,7 +50,8 @@ async function drag(page: Page, from: readonly [number, number], to: readonly [n
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
 }
 
-// Ash and Snow are in Arrival, Rose is in Storm, each 120 degrees wide. Fog and Mist are unplaced.
+// Ash and Snow are in Arrival, Rose is in Storm, each 116 degrees wide. Home has 12 degrees at the
+// end, from 348, and no scenes. Fog and Mist are unplaced.
 const RING = 400;
 const TRACK = 500;
 
@@ -117,10 +118,73 @@ test.describe("on a wide screen", () => {
     await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
   });
 
+  test("where two chapters meet, a scene joins the one that is shown while dragging", async ({
+    page,
+  }) => {
+    const landing = (chapter: string) => page.locator(`[data-landing-in="${chapter}"]`);
+    // On both sides of 232 degrees, where Arrival ends and Storm begins.
+    await hold(page, [TRACK, 7], [RING, 228]);
+    await expect(landing("carrival")).toBeVisible();
+    await expect(page.getByText("End of Arrival")).toBeVisible();
+    await page.mouse.move(...(await on(page, RING, 236)));
+    await expect(landing("cstorm")).toBeVisible();
+    await expect(landing("carrival")).toHaveCount(0);
+    await expect(page.getByText("Start of Storm")).toBeVisible();
+    await page.mouse.up();
+    await expect(page.getByText("Fog moved: 1 of 2 in Storm.")).toBeAttached();
+    await expectWheel(page, ["Ash", "Snow", "Fog", "Rose"], ["Mist"]);
+    await page.clock.runFor(1000);
+    await button(page, "Undo").click();
+
+    await drag(page, [TRACK, 7], [RING, 228]);
+    await expect(page.getByText("Fog moved: 3 of 3 in Arrival.")).toBeAttached();
+    await expectWheel(page, ["Ash", "Snow", "Fog", "Rose"], ["Mist"]);
+  });
+
+  test("a chapter without scenes has a place for some, also beside the top", async ({ page }) => {
+    const chapters = page.getByRole("img", { name: /^Chapters: / });
+    await expect(chapters).toHaveAccessibleName(
+      "Chapters: Arrival, 2 scenes; Storm, 1 scene; Home, 0 scenes.",
+    );
+    await hold(page, [TRACK, 7], [RING, 356]);
+    await expect(page.locator('[data-landing-in="chome"]')).toBeVisible();
+    await expect(page.getByText("Into Home")).toBeVisible();
+    // On the other side of the top the first chapter begins.
+    await page.mouse.move(...(await on(page, RING, 3)));
+    await expect(page.getByText("Start of Arrival")).toBeVisible();
+    // Given up, nothing has changed.
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
+    await expect(page.locator("[data-landing-in]")).toHaveCount(0);
+
+    await drag(page, [TRACK, 7], [RING, 354]);
+    await expect(page.getByText("Fog moved: 1 of 1 in Home.")).toBeAttached();
+    await expectWheel(page, ["Ash", "Snow", "Rose", "Fog"], ["Mist"]);
+    await page.clock.runFor(1000);
+    // The last scene of a chapter leaves its place behind. Rose is the third of four.
+    await drag(page, [RING, 225], [TRACK, 200]);
+    await expect(chapters).toHaveAccessibleName(/Storm, 0 scenes; Home, 1 scene/);
+    await page.clock.runFor(1000);
+    await button(page, "Undo").click();
+    await button(page, "Undo").click();
+    await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
+  });
+
+  test("the keyboard puts a scene in a chapter without any", async ({ page }) => {
+    await scene(page, "Fog").focus();
+    await page.keyboard.press("Enter");
+    const list = page.getByRole("combobox", { name: "Chapter", exact: true });
+    await list.focus();
+    await list.selectOption("chome");
+    await page.keyboard.press("Escape");
+    await expectWheel(page, ["Ash", "Snow", "Rose", "Fog"], ["Mist"]);
+  });
+
   test("selected scenes move together", async ({ page }) => {
     await scene(page, "Fog").click();
     await scene(page, "Mist").click({ modifiers: ["Shift"] });
-    await drag(page, [TRACK, 7], [RING, 350]);
+    await drag(page, [TRACK, 7], [RING, 335]);
     await expectWheel(page, ["Ash", "Snow", "Rose", "Fog", "Mist"], []);
     await expect(page.getByText("2 scenes moved.")).toBeAttached();
   });
@@ -132,9 +196,10 @@ test.describe("on a wide screen", () => {
     await expect(within(page, "Unplaced scenes")).toHaveCount(2);
     await drag(page, [TRACK, 7], [RING, 250]);
     await expectWheel(page, ["Fog", "Rose"], ["Mist"]);
-    // An empty chapter takes them anywhere on the ring.
     await bar.getByRole("button", { name: "Home", exact: true }).click();
     await drag(page, [TRACK, 7], [RING, 100]);
+    await expect(within(page, "Unplaced scenes")).toHaveCount(1);
+    await drag(page, [TRACK, 7], [RING, 354]);
     await expect(page.getByText("Mist moved: 1 of 1 in Home.")).toBeAttached();
   });
 });
@@ -152,5 +217,23 @@ test.describe("on a phone", () => {
     await swipe(page, await on(page, RING, 180), await on(page, RING, 20));
     await expectWheel(page, ["Snow", "Ash", "Rose"], ["Fog", "Mist"]);
     await expectAccessible(page);
+    // Into the chapter without scenes.
+    await swipe(page, await on(page, RING, 60), await on(page, RING, 354));
+    await expect(page.getByText("Snow moved: 1 of 1 in Home.")).toBeAttached();
+  });
+
+  test("chapters share the wheel while none has scenes", async ({ page }) => {
+    await page.clock.install();
+    await openScenes(page, {
+      ...example(),
+      scenes: example().scenes.filter(({ chapter }) => !chapter),
+    });
+    await page.getByRole("tab", { name: "Wheel" }).tap();
+    await expectAccessible(page);
+    await scene(page, "Fog").tap();
+    // Near an edge of the window the page would scroll under the finger.
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await swipe(page, await on(page, TRACK, 7), await on(page, RING, 180));
+    await expect(page.getByText("Fog moved: 1 of 1 in Storm.")).toBeAttached();
   });
 });

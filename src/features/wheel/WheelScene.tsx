@@ -2,7 +2,8 @@ import { useDraggable } from "@dnd-kit/react";
 import { useContext, type ReactNode, type SVGProps } from "react";
 import { GRIP } from "../../ui/dragging.ts";
 import { DragContext } from "../../ui/useMovableScene.ts";
-import { bandPath, point, RING, TRACK } from "./geometry.ts";
+import { bandPath, CHAPTERS, into, point, RING, TRACK, wedgePath, type Arc } from "./geometry.ts";
+import type { DrawnChapter } from "./ChapterBand.tsx";
 import type { Drawn } from "./drop.ts";
 import styles from "./Wheel.module.css";
 
@@ -35,19 +36,30 @@ export function WheelScene({ scene, isSelected, children, ...props }: WheelScene
 interface LandingProps {
   readonly ring: readonly Drawn[];
   readonly track: readonly Drawn[];
+  readonly chapters: readonly DrawnChapter[];
 }
 
-/** Shows where scenes that are being dragged would land. */
-export function Landing({ ring, track }: LandingProps) {
+/**
+ * How far from the border of two chapters, so that it can be seen which of them a scene would join.
+ * Less in a scene that is narrower than this.
+ */
+const INSIDE = 0.8;
+
+/** Shows where scenes that are being dragged would land, and in which chapter. */
+export function Landing({ ring, track, chapters }: LandingProps) {
   const { spot } = useContext(DragContext);
   if (spot === null) return null;
   if ("endOf" in spot) {
+    const empty = chapters.find(({ chapter }) => chapter === spot.endOf);
     return (
-      <path
-        data-landing="end"
-        d={bandPath(spot.endOf === null ? TRACK : RING)}
-        className={styles.landing}
-      />
+      <>
+        <path
+          data-landing="end"
+          d={empty ? wedgePath(RING, empty.arc) : bandPath(TRACK)}
+          className={styles.landing}
+        />
+        {empty && <LandingChapter {...empty} />}
+      </>
     );
   }
   const beside = "before" in spot ? spot.before : spot.after;
@@ -55,12 +67,30 @@ export function Landing({ ring, track }: LandingProps) {
   const arc = (onRing ?? track.find(({ scene }) => scene === beside))?.arc;
   if (!arc) return null;
   const { inner, outer } = onRing ? RING : TRACK;
-  const angle = "before" in spot ? arc.start : arc.start + arc.width;
+  const isBefore = "before" in spot;
+  const angle = isBefore ? arc.start : arc.start + arc.width;
+  const inside = arc.start + arc.width / 2;
+  const chapter = onRing && chapters.find((one) => isIn(one.arc, inside));
+  const step = Math.min(INSIDE, arc.width / 2) * (isBefore ? 1 : -1);
+  const isAtBorder = chapter && !isIn(chapter.arc, angle - step);
+  const at = isAtBorder ? angle + step : angle;
   return (
-    <path
-      data-landing={"before" in spot ? "before" : "after"}
-      d={`M ${point(inner - 6, angle)} L ${point(outer + 6, angle)}`}
-      className={styles.landing}
-    />
+    <>
+      {chapter && <LandingChapter {...chapter} />}
+      <path
+        data-landing={isBefore ? "before" : "after"}
+        d={`M ${point(inner - 6, at)} L ${point(outer, at)}`}
+        className={styles.landing}
+      />
+    </>
   );
+}
+
+function LandingChapter({ chapter, arc }: Pick<DrawnChapter, "chapter" | "arc">) {
+  return <path data-landing-in={chapter} d={wedgePath(CHAPTERS, arc)} className={styles.landing} />;
+}
+
+function isIn(arc: Arc, angle: number): boolean {
+  const past = into(arc, angle);
+  return past > 0 && past < arc.width;
 }

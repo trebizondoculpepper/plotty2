@@ -25,7 +25,7 @@ A rule holds for every story, whatever the author does. These are the first ones
 - Every link joins two things that exist, and a scene is linked to a tag at most once.
 - Every [intensity](story-model.md#the-range-of-an-intensity) is within the range and on a step.
 - Moving scenes or chapters loses nothing and doubles nothing.
-- The placed scenes divide the wheel equally, without gaps or overlaps, in story order.
+- The placed scenes divide the wheel without gaps or overlaps, in story order, whichever [size](wheel.md#scene-size) is chosen. With "Equal" they are equally wide.
 - Undo and then redo gives exactly the same story.
 - Saving, loading and saving again gives the same file.
 

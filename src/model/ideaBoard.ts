@@ -3,6 +3,8 @@ import type { Idea } from "./story.ts";
 /** The size of a card, and how far cards stand apart when they are in rows, in pixels. */
 export const CARD = { width: 132, height: 84 } as const;
 export const APART = { x: 146, y: 98 } as const;
+/** How far a card lies from the one that it was made from, so that the line between them shows. */
+const LINKED = { x: 250, y: 150 } as const;
 const MARGIN = 14;
 
 /** Where a card lies on the board, in whole pixels. */
@@ -74,6 +76,35 @@ export function freeSpot(cards: readonly Spot[]): Spot {
       Math.abs(x - spot.x) < CARD.width && Math.abs(y - spot.y) < CARD.height;
     if (!cards.some(touches)) return spot;
   }
+}
+
+/**
+ * The nearest free spot to a card that leaves room for a line between the two. If there is one in
+ * the part of the board that is seen, it is that one.
+ */
+export function spotBeside(card: Spot, cards: readonly Spot[], seen?: Board): Spot {
+  const isFree = (spot: Spot) =>
+    !cards.some(({ x, y }) => Math.abs(x - spot.x) < APART.x && Math.abs(y - spot.y) < APART.y);
+  const isSeen = ({ x, y }: Spot) =>
+    seen !== undefined &&
+    x >= seen.x &&
+    y >= seen.y &&
+    x + CARD.width <= seen.x + seen.width &&
+    y + CARD.height <= seen.y + seen.height;
+  // With so many places, some are free unless the cards were piled up by the hundred.
+  const steps = [0, 1, -1, 2, -2, 3, -3, 4, -4];
+  const spots = steps
+    .flatMap((down) => steps.map((across) => ({ across, down })))
+    .filter(({ across, down }) => across !== 0 || down !== 0)
+    .map(({ across, down }) => ({
+      x: card.x + across * LINKED.x,
+      y: card.y + down * LINKED.y,
+      far: Math.hypot(across * LINKED.x, down * LINKED.y),
+    }))
+    .filter((spot) => spot.x >= 0 && spot.y >= 0 && isFree(spot))
+    .toSorted((a, b) => Number(isSeen(b)) - Number(isSeen(a)) || a.far - b.far);
+  const [{ x, y }] = [...spots, freeSpot(cards)];
+  return { x, y };
 }
 
 /** The board without cards is as high as the part of the page that it has, and twice as wide. */

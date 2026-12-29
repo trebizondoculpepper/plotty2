@@ -5,15 +5,17 @@ import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { isColor } from "../model/recolor.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
+import { importanceOf, isTarget } from "../model/sceneWeight.ts";
 import { newStamp, withStamp, type Stamp } from "../model/stamps.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import { BUILT_IN } from "../model/tagTypes.ts";
-import { wedges } from "../model/wheelPlaces.ts";
+import { SCENE_SIZES } from "../model/sceneSizes.ts";
+import { bookCircle } from "../model/wheelPlaces.ts";
 import { PARTS, type AnyEdit } from "./edits.ts";
 
 /** What is wrong with a story that every story must have right, whatever was done to it. */
 export function brokenContracts(story: Story): string[] {
-  const { chapters, scenes, tagTypes, tags, ideas } = story;
+  const { chapters, scenes, tagTypes, tags, ideas, links } = story;
   const broken: string[] = [];
   const expect = (holds: boolean, contract: string) => {
     if (!holds) broken.push(contract);
@@ -28,7 +30,9 @@ export function brokenContracts(story: Story): string[] {
     expect(color === null || isColor(color), `${id} has a colour, or none`);
   }
 
-  for (const { id, chapter, tags: links, stamps } of scenes) {
+  for (const { id, chapter, tags: links, stamps, importance, target } of scenes) {
+    expect(importanceOf(importance) !== null, `scene ${id} has an importance that exists`);
+    expect(target === null || isTarget(target), `scene ${id} has a target in whole words, or none`);
     const clean = stamps.reduce<readonly Stamp[]>(
       (all, { kind, words }) => withStamp(all, newStamp(kind, words)),
       [],
@@ -86,6 +90,18 @@ export function brokenContracts(story: Story): string[] {
     }
   }
 
+  const ideaIds = ids(ideas);
+  const pairs = links.map(({ between }) => between.toSorted().join(" "));
+  expect(new Set(pairs).size === pairs.length, "two ideas have one link at most");
+  for (const { between, label } of links) {
+    expect(between[0] !== between[1], "no idea is linked to itself");
+    expect(
+      between.every((id) => ideaIds.has(id)),
+      "links join ideas of the story",
+    );
+    expect(label === cleanName(label), "links have clean labels");
+  }
+
   for (const circle of CIRCLES) {
     const words = story.hub[circle];
     expect(words.length === FIRST_HUB[circle].length, `the ${circle} circle has all its words`);
@@ -94,13 +110,38 @@ export function brokenContracts(story: Story): string[] {
 
   const order = storyOrder(story);
   expect(order.length === scenes.length, "story order has every scene once");
-  const circle = wedges(story);
   const placed = order.filter(({ chapter }) => chapter !== null).map(({ id }) => id);
-  expect(circle.map(({ scene }) => scene).join() === placed.join(), "the circle has story order");
-  circle.forEach(({ start, width }, i) => {
-    expect(width === 360 / placed.length, "every scene is equally wide on the circle");
-    expect(Math.abs(start - i * width) < 1e-9, "scenes on the circle don't overlap or leave gaps");
-  });
+  const near = (one: number, other: number) => Math.abs(one - other) < 1e-9;
+  for (const size of SCENE_SIZES) {
+    const circle = bookCircle(story, size);
+    expect(
+      circle.scenes.map(({ scene }) => scene).join() === placed.join(),
+      "the circle has story order",
+    );
+    let end = 0;
+    for (const { chapter, start, width, isEmpty } of circle.chapters) {
+      expect(near(start, end), "chapters on the circle don't overlap or leave gaps");
+      expect(width > 0, "every chapter has a part of the circle");
+      const own = circle.scenes.filter(({ scene }) =>
+        scenes.some(({ id, chapter: its }) => id === scene && its === chapter),
+      );
+      expect(isEmpty === (own.length === 0), "the circle knows which chapters have no scenes");
+      for (const scene of own) {
+        expect(scene.width > 0, "every scene on the circle can be seen");
+        if (size === "equal") {
+          expect(
+            near(scene.width, circle.scenes[0].width),
+            "scenes on the circle are equally wide",
+          );
+        }
+        expect(near(scene.start, end), "scenes fill the part of their chapter");
+        end = scene.start + scene.width;
+      }
+      if (!isEmpty) expect(near(start + width, end), "a chapter ends with its scenes");
+      end = start + width;
+    }
+    expect(near(end, 360), "the chapters fill the circle");
+  }
   return [...new Set(broken)];
 }
 

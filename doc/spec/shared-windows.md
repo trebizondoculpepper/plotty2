@@ -19,6 +19,7 @@ It holds, from top to bottom:
 - "Words". For a scene with text this shows the count and can't be typed in.
 - "↑" and "↓" for a placed scene, which move it one place earlier or later, as `Cmd`+arrow keys do.
 - Delete, which needs a second click within 3 seconds and closes the window.
+- "Importance", a menu with "1 Minor", "2 Standard", "3 Major" and "4 Pivotal", and "Target words", a field that can stay empty. Both are described in [Story model](story-model.md#importance-and-target). Anything but a whole number is refused: "Type a whole number of words, up to 1,000,000."
 - Its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag", as on [a card](scenes.md#a-card). A tag the scene already has isn't added twice.
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
 - "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything, and it never folds by itself while the author writes. Whether it is folded is remembered on this device for scenes that have a text.
@@ -29,7 +30,14 @@ It starts at 560 by 480 pixels, 24 from the left and 240 from the top. It can be
 
 ## Colours
 
-One window for every colour in the story. It is opened by "Colours" in the top bar, a scene's colour dot, a chapter's square in [Scenes](scenes.md#overview), or A in the text tools. Whether it is open and where it is are remembered on this device. It starts near the top right.
+One window for every colour in the story. It opens from what it colours:
+
+- a scene's colour dot, which stands above every view for the scene clicked last, in Edit scene and on the cards of Detail,
+- a chapter's square in [Scenes](scenes.md#overview), or "Colour" in the [chapter bar](page-frame.md#chapter-bar) for the chosen chapters,
+- "Colour" beside the selected cards in [Ideas](ideas.md),
+- A in the text tools.
+
+Closing it gives the focus back to what opened it, or to the tab of the open view when that is gone. Whether it is open and where it is are remembered on this device. It starts near the top right.
 
 It has four tabs. The heading says what a click will change.
 

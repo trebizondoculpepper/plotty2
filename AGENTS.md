@@ -10,6 +10,8 @@ First, show that planning a plot in Plotty is useful and fun. Prioritise changes
 
 - The [specification](doc/spec/index.md) says what to build. When it is wrong or silent, change it in the same piece of work as the code.
 - Work on tickets. Each ticket has its own branch and its own worktree, and reaches `main` through a pull request whose checks pass.
+- If you are the implementer, ask your questions on the ticket and not in chat with a person. Write the question as a comment, and mark the ticket as needing human attention. `pdb needs-human N --designer NAME --why TEXT --question TEXT` does both. Then go on with the next ticket. Never stop work because a question has no answer yet.
+- Before you code anything that an author sees or does, write its accessibility plan, and bring evidence to the review, as in [Accessibility: plan and evidence](doc/accessibility/index.md). A reviewer sends visual work without them back.
 - Never let two agents share a folder. The commit hook can mix up or lose their changes.
 - Run `npm ci` first in every new worktree, and again whenever `package-lock.json` has changed. Until then the commit hook doesn't run.
 - Never force push `main` or rewrite its history.

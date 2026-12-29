@@ -60,12 +60,7 @@ test("the keyboard alone reaches every view and the title", async ({ page }) => 
   for (const control of [
     page.getByRole("button", { name: "Undo" }),
     page.getByRole("button", { name: "Redo" }),
-    page.getByRole("button", { name: "Clear filters" }),
-    page.getByRole("button", { name: "Colours" }),
-    page.getByRole("button", { name: "Load story" }),
-    page.getByRole("button", { name: "Save story" }),
-    page.getByRole("button", { name: "New story" }),
-    page.getByRole("button", { name: "System settings" }),
+    page.getByRole("button", { name: "Menu" }),
     title(page),
   ]) {
     await page.keyboard.press("Tab");
@@ -91,6 +86,16 @@ test("a view that fails says so, and the rest of the page still works", async ({
   await page.getByRole("button", { name: "Add a scene" }).click();
   await tab(page, "Trial broken").click();
   await expect(page.getByRole("tabpanel")).toHaveText("Repaired");
+});
+
+test("a story that comes back to a view that fails still opens", async ({ page }) => {
+  await title(page).fill("The Ball");
+  await tab(page, "Trial broken").click();
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Trial broken can’t be shown");
+  await expect(title(page)).toHaveValue("The Ball");
+  await tab(page, "Trial scenes").click();
+  await expect(page.getByRole("tabpanel")).toContainText("Scenes: 0");
 });
 
 test("the tabs stay at the top while the page scrolls", async ({ page }) => {

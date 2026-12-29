@@ -27,7 +27,7 @@ const scene_m1: Scene = {
   chapter: chapter_a1,
   title: "The Gift",
   precis: "<p onclick='x()'>Made.</p>",
-  tags: [{ tag: tag_k1, intensity: -2.5, role: "made" }], stamps: [{ words: " too slow" }, "star"],
+  tags: [{ tag: tag_k1, intensity: -2.5, role: "made" }], stamps: [{ words: " too slow" }, "star"], importance: 4, target: 1200,
 };
 const scene_m2: Scene = { title: "Midnight" }
 const idea_p1: Idea = { type: "object", text: "Glass", became: [tag_k1, scene_m1] };
@@ -98,6 +98,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
           { kind: "star", words: "" },
           { kind: "words", words: "too slow" },
         ],
+        importance: 4,
+        target: 1200,
       },
       {
         id: "m2",
@@ -110,6 +112,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         tags: [],
         color: null,
         stamps: [],
+        importance: 2,
+        target: null,
       },
     ],
     ideas: [
@@ -130,6 +134,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         about: null,
       },
     ],
+    links: [],
     notes: "",
     hub: FIRST_HUB,
   } satisfies Story);
@@ -301,6 +306,14 @@ test.each([
     'intensity: "3"',
     "19: “intensity” isn't what it should be. It was left out.",
   ],
+  ["importance: 4", "importance: 5", "19: “importance” isn't what it should be. It was left out."],
+  [
+    "importance: 4",
+    "importance: 1.5",
+    "19: “importance” isn't what it should be. It was left out.",
+  ],
+  ["target: 1200", "target: -3", "19: “target” isn't what it should be. It was left out."],
+  ["target: 1200", 'target: "many"', "19: “target” isn't what it should be. It was left out."],
   [
     "chapter: chapter_a1",
     "chapter: null",
@@ -538,5 +551,38 @@ test("scenes, chapters and ideas can have a colour, and have none without", () =
   expect(story.scenes.map(({ color }) => color)).toEqual([null, "#f6c9c9"]);
   expect(read('text: "Glass",', 'text: "Glass", color: "#e4d3f0",').story.ideas).toMatchObject([
     { color: "#e4d3f0" },
+  ]);
+});
+
+test("a link needs two different ideas of the story, and two ideas have one", () => {
+  const links = (list: string) => {
+    const { story, mistakes } = read(
+      "\nexport const story: Story = {\n",
+      `const idea_p2: Idea = { type: "event", text: "Fog" };\nexport const story: Story = {\n  links: [${list}],\n`,
+    );
+    // The file doesn't list the second idea.
+    return { links: story.links, mistakes: mistakes.slice(1).map((each) => each.slice(4)) };
+  };
+  const linked = [{ between: ["p1", "p2"], label: "hides" }];
+  const LEFT_OUT = "It was left out.";
+  expect(links('{ between: [idea_p1, idea_p2], label: " hides " }').links).toEqual(linked);
+  expect(
+    links('{ between: [idea_p1, idea_p2], label: "hides" }, { between: [idea_p2, idea_p1] }'),
+  ).toEqual({
+    links: linked,
+    mistakes: ["The two ideas are linked already. The first link counts."],
+  });
+  for (const between of ["[idea_p1, idea_p1]", "[idea_p1]", "[]"]) {
+    expect(links(`{ between: ${between} }`)).toEqual({
+      links: [],
+      mistakes: [`A link needs two different ideas. ${LEFT_OUT}`],
+    });
+  }
+  expect(links("{ between: [idea_p1, idea_x9] }")).toEqual({
+    links: [],
+    mistakes: ["idea_x9 isn't defined. The link was left out."],
+  });
+  expect(links("{ between: [idea_p1, tag_k1] }").mistakes).toEqual([
+    "tag_k1 is something else. The link was left out.",
   ]);
 });

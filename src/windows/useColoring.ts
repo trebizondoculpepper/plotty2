@@ -10,10 +10,13 @@ interface ColoringOptions {
   readonly chosenChapters: readonly string[];
   /** Whether the open view selects ideas rather than scenes. */
   readonly hasIdeas: boolean;
+  /** Moves the focus when what opened the window is gone. */
+  readonly focusElsewhere: () => void;
 }
 
 /** What the Colours window changes, which follows what the author clicks on the page. */
-export function useColoring({ current, chosenChapters, hasIdeas }: ColoringOptions) {
+export function useColoring(options: ColoringOptions) {
+  const { current, chosenChapters, hasIdeas, focusElsewhere } = options;
   const [isOpen, turn] = useSwitch("colours-open", false);
   const [tab, setTab] = useState<ColorTab>("scene");
   const [selected, setSelected] = useState<readonly string[]>([]);
@@ -22,7 +25,6 @@ export function useColoring({ current, chosenChapters, hasIdeas }: ColoringOptio
   const [chapter, setChapter] = useState<string | null>(null);
   const [field, setField] = useState<ColoredField | null>(null);
   const [focusCount, setFocusCount] = useState(0);
-  const button = useRef<HTMLButtonElement>(null);
   const from = useRef<Element | null>(null);
 
   function open(withFocus = true) {
@@ -36,7 +38,8 @@ export function useColoring({ current, chosenChapters, hasIdeas }: ColoringOptio
   function close() {
     const back = from.current;
     const isThere = back instanceof HTMLElement && back.isConnected && back !== document.body;
-    (isThere ? back : button.current)?.focus();
+    if (isThere) back.focus();
+    else focusElsewhere();
     turn();
   }
 
@@ -66,9 +69,6 @@ export function useColoring({ current, chosenChapters, hasIdeas }: ColoringOptio
     tab,
     setTab,
     focusCount,
-    /** Of the button that opens the window. */
-    button,
-    open,
     close,
     text,
     field,
@@ -91,6 +91,16 @@ export function useColoring({ current, chosenChapters, hasIdeas }: ColoringOptio
     openScene: (id: string) => {
       setScene(id);
       setTab("scene");
+      open();
+    },
+    openSelected: () => {
+      setScene(null);
+      setTab("scene");
+      open();
+    },
+    openChosenChapters: () => {
+      setChapter(null);
+      setTab("chapter");
       open();
     },
     openChapter: (id: string) => {

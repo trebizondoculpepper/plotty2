@@ -12,11 +12,16 @@ interface IdeaDetailsProps {
   /** The title of the scene that the idea is a note on, for one that is. */
   readonly source: string | null;
   readonly onSource: () => void;
+  /** Its links to other ideas. */
+  readonly links: ReactNode;
+  /** Makes a link between the two that are selected, unless they have one. */
+  readonly onLink: (() => void) | null;
   /** Links to what the idea became. */
   readonly became: ReactNode;
   /** What to draw with, and on. */
   readonly sketch: ReactNode;
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
+  readonly onColor: () => void;
   readonly onPark: () => void;
   readonly onMerge: () => void;
   readonly onDelete: (id: string) => void;
@@ -24,7 +29,8 @@ interface IdeaDetailsProps {
 
 /** What can be done with the selected cards. */
 export function IdeaDetails(props: IdeaDetailsProps) {
-  const { selected, source, onSource, became, sketch, onEdit, onPark, onMerge, onDelete } = props;
+  const { selected, source, onSource, links, onLink, became, sketch } = props;
+  const { onEdit, onColor, onPark, onMerge, onDelete } = props;
   const [idea] = selected;
   return (
     <section aria-label="Selected ideas" className={styles.details}>
@@ -33,6 +39,9 @@ export function IdeaDetails(props: IdeaDetailsProps) {
         <>
           <IdeaTypes label="Type" type={idea.type} onChange={(type) => onEdit(idea.id, { type })} />
           <div className={styles.row}>
+            <button type="button" onClick={onColor}>
+              Colour
+            </button>
             <button type="button" onClick={onPark}>
               Park
             </button>
@@ -63,6 +72,7 @@ export function IdeaDetails(props: IdeaDetailsProps) {
               </button>
             </div>
           )}
+          {links}
           {became}
           {sketch}
         </>
@@ -75,8 +85,16 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             ))}
           </ol>
           <div className={styles.row}>
+            {onLink && (
+              <button type="button" onClick={onLink}>
+                Link 2 cards
+              </button>
+            )}
             <button type="button" onClick={onMerge}>
               Merge {selected.length} cards
+            </button>
+            <button type="button" onClick={onColor}>
+              Colour
             </button>
             <button type="button" onClick={onPark}>
               Park {selected.length} cards

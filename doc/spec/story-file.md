@@ -107,6 +107,7 @@ interface Story {
   scenes?: Scene[];
   /** In the order of the grid. */
   ideas?: Idea[];
+  /** In the order in which they were made. */
   links?: Link[];
   notes?: RichText;
   hub?: Hub;
@@ -152,6 +153,10 @@ interface Scene {
   color?: Color;
   stamps?: Stamp[];
   words?: number;
+  /** 1 is minor, 2 standard, 3 major and 4 pivotal. 2 when left out. */
+  importance?: 1 | 2 | 3 | 4;
+  /** How many words the text is meant to have. */
+  target?: number;
   precis?: RichText;
   text?: RichText;
   notes?: RichText;
@@ -188,11 +193,11 @@ interface Idea {
   about?: { scene: Scene; passage: string };
 }
 
+/** A line between two ideas. It has no direction, and two ideas have one at most. */
 interface Link {
-  /** In the order in which they were linked. */
-  between: [Idea, Idea] | [Scene | Tag, Scene | Tag];
+  between: [Idea, Idea];
+  /** A few words on the line. */
   label?: string;
-  explanation?: string;
 }
 
 interface Hub {
@@ -209,12 +214,12 @@ interface Hub {
 About some of them:
 
 - **What the app works out** isn't saved, such as the places on the wheel, automatic colours and [threads](story-model.md#threads). It follows from the rest.
-- **`links`** holds the [links between ideas](ideas.md#linking-ideas), and also those that carried over to the scenes and tags which the ideas became. This is how they are kept in the background.
+- **`links`** holds the [links between ideas](ideas.md#linking-ideas), also those that don't show because an idea isn't on the board.
 - **A type that the app starts with** has a fixed name in the file, such as `type_character`, also after the author renames it. So [promoting an idea](ideas.md#promoting-an-idea) still finds it.
 - **A turning point** is a tag, and has no field.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
-- **What is still open can change the types:** the list of kinds, and links with a direction.
+- **What is still open can change the types:** the list of kinds.
 
 ## Saving
 
@@ -263,6 +268,8 @@ A file that holds only definitions opens, even if some of them are wrong:
 | The highlight of a note that isn't an idea about this scene   | It is left out. The words stay                                                |
 | Something defined but in no list of `story`                   | It is added at the end of its list                                            |
 | Two tags with the same name, or a scene linked to a tag twice | The first link counts. The second tag gets a number after its name            |
+| A link that doesn't join two different ideas                  | It is left out                                                                |
+| Two ideas that are linked twice                               | The first link counts                                                         |
 | No type Unknown, or not as the last                           | It is there, and last                                                         |
 | A circle of the hub with too few or too many words            | The missing ones are those of a new story. The rest is left out               |
 | No chapters                                                   | There is one, named "Chapter 1"                                               |

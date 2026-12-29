@@ -13,13 +13,14 @@ import styles from "./TagLibrary.module.css";
 import { TagScenes } from "./TagScenes.tsx";
 import { count } from "../../ui/words.ts";
 
-interface TagDetailsProps extends Pick<ViewProps, "story" | "change" | "onIdea"> {
+interface TagDetailsProps extends Pick<ViewProps, "story" | "change" | "onIdea" | "onFollow"> {
   readonly tag: Tag;
   readonly onDelete: () => void;
 }
 
 /** Everything that one tag has. */
-export function TagDetails({ story, change, tag, onIdea, onDelete }: TagDetailsProps) {
+export function TagDetails(props: TagDetailsProps) {
+  const { story, change, tag, onIdea, onFollow, onDelete } = props;
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
   const keep = (details: Partial<Omit<Tag, "id">>) => {
@@ -111,7 +112,7 @@ export function TagDetails({ story, change, tag, onIdea, onDelete }: TagDetailsP
         </section>
       )}
 
-      <TagScenes story={story} change={change} tag={tag} />
+      <TagScenes story={story} change={change} tag={tag} onFollow={onFollow} />
 
       <div>
         <ConfirmButton

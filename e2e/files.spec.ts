@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { openBlank } from "./open.ts";
+import { chooseInMenu, openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
@@ -8,16 +8,17 @@ const story = (page: Page) => page.getByRole("region", { name: "Story", exact: t
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 /** Saves, and gives the file. */
-async function save(page: Page, name = "Save story") {
+async function save(page: Page, name?: string) {
   const download = page.waitForEvent("download");
-  await button(page, name).click();
+  if (name === undefined) await chooseInMenu(page, "Save story");
+  else await button(page, name).click();
   const file = await download;
   return { name: file.suggestedFilename(), text: await readFile(await file.path(), "utf8") };
 }
 
 async function load(page: Page, name: string, text: string) {
   const chooser = page.waitForEvent("filechooser");
-  await button(page, "Load story").click();
+  await chooseInMenu(page, "Load story");
   await (await chooser).setFiles({ name, mimeType: "video/mp2t", buffer: Buffer.from(text) });
 }
 
@@ -43,14 +44,14 @@ test("a saved story opens again, and saving it once more gives the same file", a
   await expect(page.locator("button[data-tag]", { hasText: "Mara" })).toBeVisible();
   await expect(story(page)).toContainText("✓ Saved to a file");
 
-  await button(page, "Save story").click();
+  await chooseInMenu(page, "Save story");
   const question = page.getByRole("dialog", { name: "No changes since you last saved" });
   await expect(question).toContainText(`would be identical to ${first.name}.`);
   await expectAccessible(page);
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(question).toBeHidden();
-  await expect(button(page, "Save story")).toBeFocused();
-  await button(page, "Save story").click();
+  await expect(button(page, "Menu")).toBeFocused();
+  await chooseInMenu(page, "Save story");
   expect(await save(page, "Save anyway")).toEqual(first);
   await expect(question).toBeHidden();
 });
@@ -75,7 +76,7 @@ test("choosing no file changes nothing", async ({ page }) => {
       this.dispatchEvent(new Event("cancel", { bubbles: true }));
     };
   });
-  await button(page, "Load story").click();
+  await chooseInMenu(page, "Load story");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(title(page)).toHaveValue("Mine");
 });

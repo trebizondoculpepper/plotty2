@@ -41,6 +41,27 @@
   stroke: var(--line);
 }
 
+.chapter path {
+  fill: var(--paint, var(--surface));
+  stroke: var(--paint-line, var(--text-quiet));
+}
+
+.wheel .chapter text {
+  fill: var(--paint-text, var(--text));
+}
+
+.chapter text path {
+  fill: none;
+  stroke: none;
+}
+
+/* Nothing is wrong with it. It only shows that scenes can go there. */
+.emptyChapter {
+  fill: none;
+  stroke: var(--text-quiet);
+  stroke-dasharray: 4 6;
+}
+
 .scene {
   cursor: pointer;
   outline: none;
@@ -131,6 +152,28 @@
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.size {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rotate {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rotate input {
+  width: 140px;
+  min-height: 36px;
+  margin: 0;
+}
+
+.size select {
+  min-height: 36px;
 }
 
 .bar > button {

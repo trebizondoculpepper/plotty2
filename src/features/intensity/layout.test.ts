@@ -45,6 +45,8 @@ test("columns share the room, and are at least 44 wide", () => {
       tags: [],
       color: null,
       stamps: [],
+      importance: 2 as const,
+      target: null,
     },
     number: 1,
   };

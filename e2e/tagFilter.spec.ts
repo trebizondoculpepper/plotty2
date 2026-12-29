@@ -3,7 +3,7 @@ import { newStory, type Scene, type Story, type Tag } from "../src/model/story.t
 import { BUILT_IN } from "../src/model/tagTypes.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { closeAutosaveNews, openBlank } from "./open.ts";
+import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
@@ -37,6 +37,8 @@ function example(): Story {
     tags: tags.map((id) => ({ tag: id, intensity: 1, role: "", passage: "" })),
     color: null,
     stamps: [],
+    importance: 2,
+    target: null,
   });
   return {
     ...blank,
@@ -63,7 +65,7 @@ function example(): Story {
 async function open(page: Page) {
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
-  await button(page, "Load story").click();
+  await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
   await expect(page).toHaveTitle("Cinder — Plotty");
@@ -80,7 +82,7 @@ async function expectDimmed(page: Page, ...titles: string[]) {
 test("a chip fades the scenes without its tag, and they can still be used", async ({ page }) => {
   await open(page);
   await expectAccessible(page);
-  await expect(button(page, "Clear filters")).toBeDisabled();
+  await expect(button(page, "Clear filters")).toHaveCount(0);
   await chip(page, /^Mara 2/).click();
   await expect(chip(page, /Mara 2/)).toHaveAttribute("aria-pressed", "true");
   await expect(filtering(page)).toHaveText(
@@ -139,8 +141,9 @@ test("the filter works in every view, until it is cleared", async ({ page }) => 
   await tab(page, "Wheel").click();
   await button(page, "Clear filters").click();
   await expectDimmed(page);
-  await expect(button(page, "Clear filters")).toBeDisabled();
-  await expect(button(page, "Clear filters")).toBeFocused();
+  await expect(button(page, "Clear filters")).toHaveCount(0);
+  await expect(page.getByText("Nothing is filtered now.")).toHaveCount(1);
+  await expect(tab(page, "Wheel")).toBeFocused();
   await tab(page, "Scenes").click();
   await expect(chip(page, /^Mara 2/)).toHaveAttribute("aria-pressed", "false");
 });
@@ -157,7 +160,7 @@ test("Clear filters also lets go of a tag that is picked out", async ({ page }) 
   await expect(mara).toHaveAttribute("aria-pressed", "false");
   await mara.click();
   await tab(page, "Intensity").click();
-  await expect(button(page, "Clear filters")).toBeDisabled();
+  await expect(button(page, "Clear filters")).toHaveCount(0);
 });
 
 test("tags are added and deleted here, and the menu shows those of one type", async ({ page }) => {

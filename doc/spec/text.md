@@ -16,7 +16,7 @@ The same story as in the other views, seen as text. One scene follows another, a
 - A long story opens and scrolls without a delay that can be seen.
 - With nothing to read it says "Nothing to read yet. Write a précis or a main text for a scene." and offers "+ Add scene".
 
-A tag or stamp filter fades the other scenes to 30%.
+A tag or stamp filter fades the other scenes to 30%. [Following a tag](tags.md#following-a-tag-through-the-story) leaves them out, and shows the title of each scene.
 
 ## What appears when asked for
 

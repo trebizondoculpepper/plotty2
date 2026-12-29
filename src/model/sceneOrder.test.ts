@@ -16,6 +16,8 @@ function scene(id: string, chapter: string | null): Scene {
     notes: `<p>Notes on ${id}</p>`,
     tags: [{ tag: "t", intensity: 0, role: `Role in ${id}` }],
     stamps: [{ kind: "words", words: `Words on ${id}` }],
+    importance: 4,
+    target: 1200,
   };
 }
 

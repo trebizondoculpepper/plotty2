@@ -1,0 +1,53 @@
+# Accessibility: plan and evidence
+
+The rules are in [Rules for every view](../spec/common-rules.md#accessibility), and only there. This page says how to plan for them before coding, and how to show afterwards that they are met.
+
+This holds for every change that adds or changes something an author sees or does. For any other change, the pull request says "No author action is affected" and why.
+
+## Before coding: the plan
+
+Write the plan on the ticket, or in the pull request while it is still a draft. A ticket that only says what a feature looks like isn't ready: work out its plan first, and ask on the ticket about what you can't settle. Work that is already in progress gets its plan before review.
+
+**List every author action that the change affects.** Include reading what is there, menus, gestures, cancelling, and what happens after a mistake. For each, fill in a row:
+
+| Column          | What goes in it                                                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| Spoken intent   | What an author might say, such as "Put Midnight at the end of The Ball". An example, not a command to build |
+| Target          | How it is found without sight: its role and name, and what tells it from another of the same name           |
+| Path            | The keys, and the way by click or tap that needs no dragging or hovering                                    |
+| Spoken result   | What is said afterwards, also after a mistake, cancelling and undo                                          |
+| How it is shown | The test, or the inspection                                                                                 |
+
+**Then say, where it applies:**
+
+- the order of the focus, and where it goes when something closes, moves or is deleted,
+- names, roles and states,
+- the same information as words, for whatever is only drawn,
+- contrast in every skin, and the sign besides colour,
+- what moves, and what happens with reduced motion.
+
+## Before review: the evidence
+
+- **Automatic tests that use roles and names.** At least the main journey runs with `getByRole` and keys alone, without places on the screen or test ids. Every new state of the page goes through `expectAccessible`.
+- **An inspection of the affected journeys.** Read the accessibility tree, for example with Playwright's `ariaSnapshot()`, as if there were no picture. Go through with the keyboard alone. Try a window 320 pixels wide, and every skin.
+- **Screen readers and speech input,** where they are available. Write down the system, browser, tool, version, and every moment where someone had to help.
+- **One result for each criterion that applies:** pass, fail or unverified, with its evidence. Fix what fails. What can't be fixed in this change goes on a ticket, and the table names the ticket.
+
+**Never write "pass" for what nobody checked.** A tool that wasn't available makes it "unverified". Passing tests don't show that Plotty conforms to WCAG, or that it can be used by voice alone. Nobody has to be recruited, and the owner doesn't have to test, for a change to be merged.
+
+A reviewer sends a change back when it affects an author action and its plan or its evidence is missing.
+
+## Where it is kept
+
+Each area of the app has a page in this folder with its actions, results and gaps. A change to an area updates its page in the same pull request. An area without a page gets one with its first change.
+
+| Area                      | Page                                                          |
+| ------------------------- | ------------------------------------------------------------- |
+| Wheel                     | [Wheel](wheel.md), which is also the worked example           |
+| The page around the views | [The page around the views](page-frame.md)                    |
+| Text                      | [Text](text.md)                                               |
+| All others                | None yet. The tickets under #141 make them, one for each area |
+
+## Voice
+
+Plotty has no speech recognition of its own. An outside app hears the author, and works the page through its ordinary controls, as a keyboard or a screen reader does. So it needs no access of its own to Plotty, and gets the same checks, questions and undo as everybody else. What makes that possible is in the [rules](../spec/common-rules.md#using-plotty-by-voice).

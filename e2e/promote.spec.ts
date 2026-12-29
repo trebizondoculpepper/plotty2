@@ -62,6 +62,7 @@ test.describe("on a wide screen", () => {
       "Promote to scene",
       "Promote to tag",
       "Add to scene…",
+      "New linked idea…",
       "Park",
     ]);
     await expectAccessible(page);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openBlank } from "./open.ts";
+import { chooseInMenu, openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const wheel = (page: Page) => page.getByRole("group", { name: "Wheel" });
@@ -25,7 +25,7 @@ async function open(page: Page, placed: readonly string[], unplaced: readonly st
   ];
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Load story" }).click();
+  await chooseInMenu(page, "Load story");
   await (
     await chooser
   ).setFiles({ name: "a.ts", mimeType: "text/plain", buffer: Buffer.from(file.join("\n")) });
@@ -41,7 +41,7 @@ test("a story opens on the wheel, which draws without any scene", async ({ page 
   await expect(page.getByRole("tab", { name: "Wheel" })).toHaveAttribute("aria-selected", "true");
   await expect(wheel(page).getByRole("img", { name: /You, Need, Go, Search/ })).toBeVisible();
   await expect(page.getByText("No scenes yet.")).toBeVisible();
-  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(wheel(page).getByRole("option")).toHaveCount(0);
   await expectAccessible(page);
 });
 
@@ -82,7 +82,7 @@ test("scenes are selected and opened with the pointer and the keyboard", async (
   await page.keyboard.press("ArrowRight");
   await expect(scene(page, "Scene 3")).toBeFocused();
   await page.keyboard.press("Shift+ArrowRight");
-  await expect(page.getByRole("option", { selected: true })).toHaveCount(2);
+  await expect(wheel(page).getByRole("option", { selected: true })).toHaveCount(2);
   await expect(scene(page, "Loose")).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowRight");
@@ -96,7 +96,7 @@ test("scenes are selected and opened with the pointer and the keyboard", async (
   await page.getByRole("button", { name: "Close Edit scene" }).click();
   await expect(scene(page, "Found")).toBeFocused();
   await wheel(page).click({ position: { x: 5, y: 5 } });
-  await expect(page.getByRole("option", { selected: true })).toHaveCount(0);
+  await expect(wheel(page).getByRole("option", { selected: true })).toHaveCount(0);
 });
 
 test("long titles stay inside their wedges, also when there are many", async ({ page }) => {

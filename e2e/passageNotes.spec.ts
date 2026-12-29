@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank } from "./open.ts";
+import { chooseInMenu, openBlank } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const panel = (page: Page) => page.getByRole("region", { name: "Edit scene" });
@@ -28,7 +28,16 @@ const LONG = Array.from({ length: 40 }, (_, i) => `<p>Line ${i + 1} of the night
 
 function example(): Story {
   const blank = newStory("Cinderella");
-  const rest = { prompt: "", notes: "", tags: [], color: null, stamps: [], chapter: "cone" };
+  const rest = {
+    prompt: "",
+    notes: "",
+    tags: [],
+    color: null,
+    stamps: [],
+    importance: 2 as const,
+    target: null,
+    chapter: "cone",
+  };
   return {
     ...blank,
     chapters: [{ id: "cone", title: "The palace", color: null, notes: "" }],
@@ -102,7 +111,7 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
-  await button(page, "Load story").click();
+  await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
   await expect(page).toHaveTitle("Cinderella — Plotty");

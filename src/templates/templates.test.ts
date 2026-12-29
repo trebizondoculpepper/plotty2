@@ -3,10 +3,11 @@ import { expect, test } from "vite-plus/test";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { firstSymbol } from "../model/tags.ts";
 import { storyFrom, templatesOf, type Template } from "../model/template.ts";
-import { wedges } from "../model/wheelPlaces.ts";
+import { bookCircle } from "../model/wheelPlaces.ts";
 import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 import { TEMPLATES } from "../templates.ts";
+import specification from "../../doc/spec/templates.md?raw";
 
 const files = import.meta.glob<{ readonly template: Template }>("./*.template.ts", { eager: true });
 const all = Object.values(files).map(({ template }) => template);
@@ -17,6 +18,36 @@ const trial = (name: string) => {
 
 test("no template is in the app that was only made up for the tests", () => {
   expect(TEMPLATES.filter(({ name }) => name.startsWith("Trial"))).toEqual([]);
+});
+
+/** The rows of the first table in a part of the specification, with the signs that the app uses. */
+function tableUnder(heading: string): string[][] {
+  const part = specification.split(`\n${heading}\n`)[1].split(/\n#+ /)[0];
+  return [...part.replaceAll("'", "’").matchAll(/^\|(.*)\|$/gm)]
+    .slice(2)
+    .map(([, row]) => row.split("|").map((cell) => cell.trim()));
+}
+
+test("the genres are those of the specification, with its beats in its order", () => {
+  const genres = tableUnder("### Genres");
+  expect(genres).toHaveLength(6);
+  const inApp = templatesOf(TEMPLATES, "genre");
+  expect(
+    inApp.map(({ name, icon, chapters, scenes, description }) => [
+      `**${name}**`,
+      icon,
+      String(chapters.length),
+      String(scenes.length),
+      description,
+    ]),
+  ).toEqual(genres.map((row) => row.slice(0, 5)));
+  inApp.forEach(({ name, chapters, scenes, link }, i) => {
+    expect(genres[i][5]).toContain(`(${link})`);
+    expect(chapters).toEqual([{ title: "Chapter 1" }]);
+    expect(scenes.map(({ title, prompt }) => [title, prompt])).toEqual(
+      tableUnder(`### ${name}`).map(([title, prompt]) => [title, prompt]),
+    );
+  });
 });
 
 test.each(all.map((template) => [template.name, template] as const))(
@@ -48,7 +79,7 @@ test.each(all.map((template) => [template.name, template] as const))(
 
 test("the beats share the circle equally, from the top", () => {
   const story = storyFrom(trial("walk"), "");
-  expect(wedges(story).map(({ start, width }) => [start, width])).toEqual([
+  expect(bookCircle(story).scenes.map(({ start, width }) => [start, width])).toEqual([
     [0, 120],
     [120, 120],
     [240, 120],

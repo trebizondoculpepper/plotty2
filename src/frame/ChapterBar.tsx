@@ -17,6 +17,8 @@ interface ChapterBarProps {
   /** The chapters that the views show. With none, they show all. */
   readonly choice: Selection;
   readonly onChoose: (choice: Selection) => void;
+  /** Opens Colours for the chosen chapters. */
+  readonly onColor: () => void;
   readonly onSave: () => void;
 }
 
@@ -24,7 +26,7 @@ const ALL = "all";
 const ADD = "add";
 
 /** Chooses which chapters the views show, and adds, names, orders and deletes them. */
-export function ChapterBar({ story, change, choice, onChoose, onSave }: ChapterBarProps) {
+export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }: ChapterBarProps) {
   const { chapters } = story;
   const { chosen } = choice;
   const bar = useRef<HTMLDivElement>(null);
@@ -166,29 +168,39 @@ export function ChapterBar({ story, change, choice, onChoose, onSave }: ChapterB
           </button>
         )}
       </div>
-      {only >= 0 && (
-        <fieldset aria-label="The chosen chapter" className={styles.tools}>
-          <button type="button" onClick={() => setEditing(order[only])}>
-            Rename
+      {chosen.length > 0 && (
+        <fieldset
+          aria-label={only >= 0 ? "The chosen chapter" : "The chosen chapters"}
+          className={styles.tools}
+        >
+          <button type="button" onClick={onColor}>
+            Colour
           </button>
-          <button
-            type="button"
-            disabled={only === 0}
-            onClick={() => move(order[only], { before: order[only - 1] })}
-          >
-            Move earlier
-          </button>
-          <button
-            type="button"
-            disabled={only === order.length - 1}
-            onClick={() => move(order[only], { after: order[only + 1] })}
-          >
-            Move later
-          </button>
-          {chapters.length > 1 && (
-            <button type="button" onClick={() => setDeleting(order[only])}>
-              Delete
-            </button>
+          {only >= 0 && (
+            <>
+              <button type="button" onClick={() => setEditing(order[only])}>
+                Rename
+              </button>
+              <button
+                type="button"
+                disabled={only === 0}
+                onClick={() => move(order[only], { before: order[only - 1] })}
+              >
+                Move earlier
+              </button>
+              <button
+                type="button"
+                disabled={only === order.length - 1}
+                onClick={() => move(order[only], { after: order[only + 1] })}
+              >
+                Move later
+              </button>
+              {chapters.length > 1 && (
+                <button type="button" onClick={() => setDeleting(order[only])}>
+                  Delete
+                </button>
+              )}
+            </>
           )}
         </fieldset>
       )}

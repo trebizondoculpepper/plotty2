@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { Story } from "./model/story.ts";
+import type { Story, Tag } from "./model/story.ts";
 import type { TagChoice } from "./model/tagChoice.ts";
 import type { TagFilter } from "./model/tagFilter.ts";
 
@@ -26,6 +26,8 @@ export interface ViewProps {
   readonly onSceneColor: (id: string) => void;
   /** Opens Colours for a chapter. */
   readonly onChapterColor: (id: string) => void;
+  /** Opens Colours for the scenes or ideas that are selected in the view. */
+  readonly onSelectedColor: () => void;
   /** Opens a scene in Edit scene, at the passage of a note if there is one, and makes it the one that was last clicked. */
   readonly onOpen: (id: string, note?: string) => void;
   /** An idea to show, which was asked for elsewhere. Each time it is a new object. */
@@ -48,6 +50,10 @@ export interface ViewProps {
   /** The tags that stand out in this view, by their ids. They can be gone by now. */
   readonly pickedTags: readonly string[];
   readonly onPickTags: (tags: readonly string[]) => void;
+  /** The tag whose scenes are the only ones to read. */
+  readonly followed: Tag | null;
+  /** Reads only the scenes of a tag, by its id, or the whole story again. */
+  readonly onFollow: (tag: string | null) => void;
   /** Opens the tag library over the view, at a tag if there is one. */
   readonly onLibrary: (tag?: string) => void;
   /** The tag at which the library opens. */
@@ -66,6 +72,8 @@ export interface View {
   readonly opensFirst?: boolean;
   /** Whether this is where ideas are shown. */
   readonly hasIdeas?: boolean;
+  /** Whether the story is read here. */
+  readonly isReading?: boolean;
   /** Whether this is the tag library, which other views can open over them. */
   readonly isLibrary?: boolean;
   /** Whether it shows the tag filter itself, so that the page needn't say that there is one. */

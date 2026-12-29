@@ -2,6 +2,7 @@ import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
 import { ideaWords } from "./titles.ts";
 import type { Stamp } from "./stamps.ts";
+import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
 import { newTagTypes, type TagType } from "./tagTypes.ts";
 
 /** Text with the formatting that the specification allows, as HTML. */
@@ -37,6 +38,10 @@ export interface Scene {
   readonly tags: readonly TagLink[];
   /** One of each kind at most, in their order. See stamps.ts. */
   readonly stamps: readonly Stamp[];
+  /** Neither the tags nor the length of the scene say anything about it. */
+  readonly importance: Importance;
+  /** How many words the author means the text to have. Zero isn't the same as none. */
+  readonly target: number | null;
 }
 
 /** That a tag is at work in a scene. */
@@ -102,6 +107,14 @@ export interface Idea {
   readonly about: { readonly scene: string; readonly passage: string } | null;
 }
 
+/** A line between two ideas. It has no direction. */
+export interface IdeaLink {
+  /** The ids of two different ideas. No other link has the same two. */
+  readonly between: readonly [string, string];
+  /** A few words on the line, or none. */
+  readonly label: string;
+}
+
 export interface Story {
   readonly title: string;
   /** In their order. There is always at least one. */
@@ -111,6 +124,8 @@ export interface Story {
   readonly tagTypes: readonly TagType[];
   readonly tags: readonly Tag[];
   readonly ideas: readonly Idea[];
+  /** In the order in which they were made. */
+  readonly links: readonly IdeaLink[];
   /** On the whole book. */
   readonly notes: RichText;
   readonly hub: HubWords;
@@ -118,7 +133,11 @@ export interface Story {
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
 export type ChapterWords = Omit<Chapter, "id" | "color">;
-export type SceneWords = Omit<Scene, "id" | "chapter" | "color" | "tags" | "stamps">;
+export type SceneWords = Omit<
+  Scene,
+  "id" | "chapter" | "color" | "tags" | "stamps" | keyof SceneWeight
+>;
+export type SceneWeight = Pick<Scene, "importance" | "target">;
 
 /** What a change gives. A refused one changes nothing. "missing" means that the story has no such thing. */
 export type StoryEdit<Thing, Problem = "missing"> =
@@ -136,6 +155,7 @@ export function newStory(title = ""): Story {
     tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
+    links: [],
     notes: "",
     hub: FIRST_HUB,
   };
@@ -173,7 +193,16 @@ export function addScene(
 ): StoryEdit<Scene> {
   if (chapter !== null && !story.chapters.some(({ id }) => id === chapter)) return MISSING;
   const words = { title, prompt, precis, text, notes };
-  const thing = { id: freshId(story), chapter, ...words, color: null, tags: [], stamps: [] };
+  const thing = {
+    id: freshId(story),
+    chapter,
+    ...words,
+    color: null,
+    tags: [],
+    stamps: [],
+    importance: FIRST_IMPORTANCE,
+    target: null,
+  };
   return { ok: true, story: { ...story, scenes: [...story.scenes, thing] }, thing };
 }
 
@@ -200,6 +229,20 @@ export function editScene(story: Story, id: string, words: Partial<SceneWords>):
     notes = old.notes,
   } = words;
   const thing = { ...old, title, prompt, precis, text, notes };
+  return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
+}
+
+/** Changes how much a scene matters, or how long it is meant to be. What is left out stays. */
+export function weighScene(
+  story: Story,
+  id: string,
+  weight: Partial<SceneWeight>,
+): StoryEdit<Scene, "missing" | "target"> {
+  const old = story.scenes.find((scene) => scene.id === id);
+  if (!old) return MISSING;
+  const { importance = old.importance, target = old.target } = weight;
+  if (target !== null && !isTarget(target)) return { ok: false, problem: "target" };
+  const thing = { ...old, importance, target };
   return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
 }
 

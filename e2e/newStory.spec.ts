@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank } from "./open.ts";
+import { chooseInMenu, openBlank } from "./open.ts";
 
 const SAVED = /autosaved \d\d:\d\d/;
 
@@ -11,7 +11,7 @@ const story = (page: Page) => page.getByRole("region", { name: "Story", exact: t
 const button = (page: Page, text: string) => page.getByRole("button", { name: text, exact: true });
 
 async function create(page: Page, text: string) {
-  await button(page, "New story").click();
+  await chooseInMenu(page, "New story");
   await name(page).fill(text);
   await screen(page).getByRole("button", { name: "Create story" }).click();
   await expect(screen(page)).toHaveCount(0);
@@ -55,12 +55,12 @@ test("Cancel, Escape and a click outside leave the open story as it is", async (
     () => page.keyboard.press("Escape"),
     () => page.mouse.click(5, 5),
   ]) {
-    await button(page, "New story").click();
+    await chooseInMenu(page, "New story");
     await page.keyboard.type("Other");
     await close();
     await expect(screen(page)).toHaveCount(0);
     await expect(title(page)).toHaveValue("Mine");
-    await expect(button(page, "New story")).toBeFocused();
+    await expect(button(page, "Menu")).toBeFocused();
   }
 });
 
@@ -68,7 +68,7 @@ test("a new story takes the place of the open one, which can be saved first and 
   page,
 }) => {
   await openBlank(page);
-  await button(page, "New story").click();
+  await chooseInMenu(page, "New story");
   const warning = screen(page).getByText("has changes that aren’t saved to a file");
   // The story that is open is blank.
   await expect(warning).toHaveCount(0);
@@ -76,7 +76,7 @@ test("a new story takes the place of the open one, which can be saved first and 
   await title(page).fill("Mine");
   await page.getByRole("tab", { name: "Ideas" }).click();
 
-  await button(page, "New story").click();
+  await chooseInMenu(page, "New story");
   await expect(warning).toBeVisible();
   await expectAccessible(page);
   const download = page.waitForEvent("download");
@@ -98,7 +98,7 @@ test("the other copies in the browser are listed, and open again", async ({ page
   await title(page).fill("Mine");
   await create(page, "Other");
   await expect(story(page)).toContainText(SAVED);
-  await button(page, "New story").click();
+  await chooseInMenu(page, "New story");
   const copies = screen(page).getByRole("region", { name: "Autosaved in this browser" });
   await expect(copies.getByRole("listitem")).toHaveText([/^Mine\d+ \w+, \d\d:\d\dOpen$/]);
   await expectAccessible(page);
@@ -107,7 +107,7 @@ test("the other copies in the browser are listed, and open again", async ({ page
   await expect(title(page)).toHaveValue("Mine");
   await page.reload();
   await expect(title(page)).toHaveValue("Mine");
-  await button(page, "New story").click();
+  await chooseInMenu(page, "New story");
   await expect(copies.getByRole("listitem")).toHaveText([/^Other/]);
 });
 
@@ -115,9 +115,9 @@ test("a file can be loaded from the screen, and a bad one leaves it open", async
   await openBlank(page);
   await title(page).fill("Mine");
   const download = page.waitForEvent("download");
-  await button(page, "Save story").click();
+  await chooseInMenu(page, "Save story");
   const path = await (await download).path();
-  await page.getByRole("button", { name: "New story" }).click();
+  await chooseInMenu(page, "New story");
   const load = async (file: string | { name: string; mimeType: string; buffer: Buffer }) => {
     const chooser = page.waitForEvent("filechooser");
     await screen(page).getByRole("button", { name: "Load story" }).click();

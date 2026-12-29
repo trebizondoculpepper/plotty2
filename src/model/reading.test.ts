@@ -13,6 +13,8 @@ const scene = (id: string, chapter: string | null, words: Partial<Scene> = {}): 
   tags: [],
   color: null,
   stamps: [],
+  importance: 2,
+  target: null,
   ...words,
 });
 
@@ -47,4 +49,31 @@ test("only the chosen chapters are read and counted", () => {
   expect(read(["three"])).toEqual([["three", "last: <p>The end.</p>"]]);
   expect(readingOf(story, ["three"]).words).toBe(2);
   expect(readingOf(story, ["two"])).toEqual({ chapters: [], words: 0 });
+});
+
+test("with a tag only its scenes are read, also at zero and without a word", () => {
+  const has = (intensity: number, role = "") => ({ tags: [{ tag: "gun", intensity, role }] });
+  const armed: Story = {
+    ...story,
+    scenes: [
+      scene("fired", "three", { text: "<p>Bang.</p>", ...has(5, "fired") }),
+      scene("without", "one", { text: "<p>No gun here.</p>" }),
+      scene("hangs", "one", { precis: "<p>On the wall.</p>", ...has(0) }),
+      scene("blank", "two", has(-1)),
+      scene("loose", null, { text: "<p>Nowhere yet.</p>", ...has(1) }),
+    ],
+  };
+  const { chapters, words } = readingOf(armed, [], "gun");
+  expect(
+    chapters.flatMap(({ scenes }) =>
+      scenes.map((each) => [each.scene.id, each.words, each.link?.intensity, each.link?.role]),
+    ),
+  ).toEqual([
+    ["hangs", "<p>On the wall.</p>", 0, ""],
+    ["blank", "", -1, ""],
+    ["fired", "<p>Bang.</p>", 5, "fired"],
+  ]);
+  expect(words).toBe(1);
+  expect(readingOf(armed, ["two"], "gun").chapters).toHaveLength(1);
+  expect(readingOf(armed, [], "rose").chapters).toEqual([]);
 });

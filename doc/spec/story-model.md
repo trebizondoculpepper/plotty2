@@ -4,13 +4,13 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 
 ## What a story holds
 
-| Thing       | What it has                                                                                                                                                      |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Story**   | title, [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, notes on the whole book, and the words in the hub of the wheel |
-| **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                     |
-| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, colour, stamps, tags, place on the wheel or on the outer track                    |
-| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                    |
-| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, and links to the scenes and tags it became                                |
+| Thing       | What it has                                                                                                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Story**   | title, [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, notes on the whole book, and the words in the hub of the wheel                               |
+| **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                                                   |
+| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the wheel or on the outer track |
+| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                  |
+| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, and links to the scenes and tags it became                                                              |
 
 Ids are short, unique and never shown.
 
@@ -46,9 +46,9 @@ A scene without a main text isn't unfinished, and no view or message says so. Bo
 
 ### Places on the wheel
 
-The [wheel](wheel.md#where-scenes-go) divides the circle **equally** among the placed scenes, in story order, clockwise from the top. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and all are equally wide again.
+The [wheel](wheel.md#where-scenes-go) divides the circle among the placed scenes, equally or by a [size](wheel.md#scene-size) that the author chooses to look at, in story order, clockwise from the top. Only a chapter without scenes takes a [small part](wheel.md#chapters-on-the-wheel) for itself. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and they share the circle anew.
 
-[Dragging](wheel.md#dragging-scenes) a scene on the wheel changes its place in the story. Which chapter a scene joins when it is dropped on the wheel between two chapters is [open](open-questions.md#still-open). For the time being it is that of the scene under the pointer.
+[Dragging](wheel.md#dragging-scenes) a scene on the wheel changes its place in the story. Between two chapters it joins the one on whose side of the border it is dropped.
 
 ### Even spread
 
@@ -56,11 +56,20 @@ Deal the scenes, in story order, over eight sections of 45°. With _n_ scenes, e
 
 Example: with 10 scenes, sections 1 and 2 hold two scenes each and the others one.
 
-It is used for automatic colours. The places on the wheels, also on those by chapter, are equally wide.
+It is used for automatic colours. The places on the wheels, also on those by chapter, follow the chosen [size](wheel.md#scene-size) instead.
 
 ### A new scene
 
-It has the title "New Card", the prompt "What change turns the plot?", no colour and nothing else. Where it goes depends on the view.
+It has the title "New Card", the prompt "What change turns the plot?", the importance Standard, no colour and nothing else. Where it goes depends on the view.
+
+### Importance and target
+
+Two numbers say how a scene is meant to weigh in the story. Both are set in [Edit scene](shared-windows.md#edit-scene), and neither changes anything else.
+
+- **Importance** is 1 Minor, 2 Standard, 3 Major or 4 Pivotal. A new scene is Standard.
+- **A target** is the number of words that the author means the main text to have. It is optional, and a whole number from 0 to 1,000,000. An empty one is none, which isn't the same as zero.
+
+**They are independent of the tags and of what is written.** A scene with a strong [intensity](#linking-a-tag-to-a-scene) can be minor, and a pivotal one can be short. The app never works one out from the other, and says nothing when a text is longer or shorter than its target.
 
 ### Major turning point
 
@@ -97,7 +106,7 @@ A chapter and an act are the same concept: a play has acts, and a book has chapt
 
 A new story gets the chapters and beats of its [template](templates.md), or none. It has the title that the author gave it, or "". A completely blank one has one chapter, named "Chapter 1", and no scenes.
 
-A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, notes, ideas about a passage, tags, colour, words or stamps. Its chapter doesn't matter. "Clear unused beats" and the manuscript import remove only untouched ones.
+A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, notes, ideas about a passage, tags, colour, words, target or stamps, and is of standard importance. Its chapter doesn't matter. "Clear unused beats" and the manuscript import remove only untouched ones.
 
 ## Threads
 

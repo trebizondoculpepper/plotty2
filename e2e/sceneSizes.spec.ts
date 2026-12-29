@@ -1,0 +1,159 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Story } from "../src/model/story.ts";
+import { expectAccessible } from "./accessible.ts";
+import { example, openScenes } from "./scenes.ts";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const size = (page: Page) => page.getByRole("combobox", { name: "Scene size" });
+const placed = (page: Page) =>
+  page.getByRole("group", { name: "Placed scenes", exact: true }).getByRole("option");
+
+/** Ash is minor with 900 words to write, Snow pivotal with 2,700, and Rose has a short text. */
+function weighed(): Story {
+  const story = example();
+  const own: Readonly<Record<string, object>> = {
+    sash: { importance: 1, target: 900 },
+    ssnow: { importance: 4, target: 2700 },
+    srose: { importance: 3, text: "<p>One two three</p>" },
+  };
+  return { ...story, scenes: story.scenes.map((scene) => ({ ...scene, ...own[scene.id] })) };
+}
+
+/** How many degrees each placed scene takes, from the corners of its wedge. */
+async function widths(page: Page) {
+  const paths = await placed(page)
+    .locator("path:first-of-type")
+    .evaluateAll((all) => all.map((path) => path.getAttribute("d") ?? ""));
+  return paths.map((path) => {
+    const [x, y] = path.split(" L ")[1].split(" ").map(Number);
+    const [endX, endY] = path.split(" L ")[2].split(" ").map(Number);
+    const degrees = ((Math.atan2(endX, -endY) - Math.atan2(x, -y)) * 180) / Math.PI;
+    return Math.round((degrees + 360) % 360);
+  });
+}
+
+async function names(page: Page, wanted: readonly string[]) {
+  await expect(placed(page)).toHaveCount(wanted.length);
+  for (const [i, name] of wanted.entries()) {
+    await expect(placed(page).nth(i)).toHaveAccessibleName(name);
+  }
+}
+
+test("the keyboard chooses what the widths stand for, and each scene says its own", async ({
+  page,
+}) => {
+  await openScenes(page, weighed());
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await expect(size(page)).toHaveValue("equal");
+  await names(page, ["Ash", "Snow", "Rose"]);
+  // Home, without scenes, has 12 degrees in each size.
+  expect(await widths(page)).toEqual([116, 116, 116]);
+  await size(page).focus();
+  await page.keyboard.press("i");
+  await names(page, [
+    "Ash, importance 1 Minor",
+    "Snow, importance 4 Pivotal",
+    "Rose, importance 3 Major",
+  ]);
+  expect(await widths(page)).toEqual([43, 173, 130]);
+  await expect(size(page)).toBeFocused();
+  // Its width on the outer track says nothing.
+  await expect(page.getByRole("option", { name: "Fog", exact: true })).toBeVisible();
+  await expectAccessible(page);
+
+  await size(page).selectOption({ label: "Target words" });
+  await names(page, ["Ash, target 900 words", "Snow, target 2,700 words", "Rose, no target"]);
+  // Rose has a quarter of what it would have if all were equal.
+  expect(await widths(page)).toEqual([79, 238, 29]);
+
+  await size(page).selectOption({ label: "Actual words" });
+  await names(page, ["Ash, 0 words", "Snow, 0 words", "Rose, 3 words"]);
+  expect(await widths(page)).toEqual([29, 29, 289]);
+
+  // It is a way of looking, and no change of the story.
+  await expect(page.getByText("✓ Saved to a file")).toBeVisible();
+  await page.reload();
+  await expect(size(page)).toHaveValue("actual");
+  await names(page, ["Ash, 0 words", "Snow, 0 words", "Rose, 3 words"]);
+});
+
+test("each wheel by chapter shares its own circle, by the same size", async ({ page }) => {
+  await openScenes(page, weighed());
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await size(page).selectOption({ label: "Importance" });
+  await button(page, "By chapter").click();
+  await expect(size(page)).toHaveValue("importance");
+  const arrival = page.getByRole("listbox", { name: "Scenes of Arrival" }).getByRole("option");
+  await expect(arrival.nth(0)).toHaveAccessibleName("Ash, importance 1 Minor");
+  await expect(arrival.nth(1)).toHaveAccessibleName("Snow, importance 4 Pivotal");
+  await expect(
+    page.getByRole("listbox", { name: "Scenes of Storm" }).getByRole("option"),
+  ).toHaveAccessibleName("Rose, importance 3 Major");
+  await expectAccessible(page);
+});
+
+test("without any targets or text it says why all are equal", async ({ page }) => {
+  await openScenes(page);
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  const news = page.getByRole("status").filter({ hasText: "so all are equally wide." });
+  await size(page).selectOption({ label: "Target words" });
+  await expect(news).toHaveText("No placed scene has a target yet, so all are equally wide.");
+  expect(await widths(page)).toEqual([116, 116, 116]);
+  await size(page).selectOption({ label: "Actual words" });
+  await expect(news).toHaveText("No placed scene has any text yet, so all are equally wide.");
+  await expectAccessible(page);
+  await size(page).selectOption({ label: "Importance" });
+  await expect(news).toHaveCount(0);
+});
+
+test("a scene that is dragged lands where the line shows, and takes its size along", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 1400 });
+  await openScenes(page, weighed());
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await size(page).selectOption({ label: "Target words" });
+  const box = await page.getByRole("group", { name: "Wheel" }).boundingBox();
+  if (!box) throw new Error("There is no wheel");
+  const on = (radius: number, angle: number) => {
+    const [unit, radians] = [box.width / 1100, (angle * Math.PI) / 180];
+    return [
+      box.x + box.width / 2 + radius * unit * Math.sin(radians),
+      box.y + box.height / 2 - radius * unit * Math.cos(radians),
+    ] as const;
+  };
+  // From the second half of Snow, which goes from 80 to 318 degrees, into the empty part of Home.
+  await page.mouse.move(...on(400, 260));
+  await page.mouse.down();
+  await page.mouse.move(...on(380, 262));
+  await page.mouse.move(...on(400, 40), { steps: 3 });
+  await expect(page.locator("[data-landing]")).toHaveAttribute("data-landing", "before");
+  await page.mouse.move(...on(400, 353), { steps: 3 });
+  await expect(page.locator('[data-landing-in="chome"]')).toBeVisible();
+  await expect(page.getByText("Into Home")).toBeVisible();
+  await page.mouse.up();
+  await names(page, ["Ash, target 900 words", "Rose, no target", "Snow, target 2,700 words"]);
+  await page.keyboard.press("ControlOrMeta+z");
+  await names(page, ["Ash, target 900 words", "Snow, target 2,700 words", "Rose, no target"]);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+
+  test("the size is chosen by touch, and nothing is wider than the page", async ({ page }) => {
+    await openScenes(page, weighed());
+    await page.getByRole("tab", { name: "Wheel" }).tap();
+    await size(page).tap();
+    await size(page).selectOption({ label: "Importance" });
+    await names(page, [
+      "Ash, importance 1 Minor",
+      "Snow, importance 4 Pivotal",
+      "Rose, importance 3 Major",
+    ]);
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra).toBeLessThanOrEqual(0);
+    await expectAccessible(page);
+  });
+});
