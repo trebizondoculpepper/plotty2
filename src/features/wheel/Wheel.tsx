@@ -5,6 +5,8 @@ import type { ViewProps } from "../../view.ts";
 import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
 import { EditHub } from "./EditHub.tsx";
+import { onCircle } from "./geometry.ts";
+import { Turning } from "./Turning.tsx";
 import { useFollowedTags } from "./useFollowedTags.ts";
 import styles from "./Wheel.module.css";
 
@@ -27,6 +29,7 @@ export function Wheel(props: ViewProps) {
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
   const [hasThreads, setHasThreads] = useState(false);
+  const [turn, setTurn] = useState(0);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const placed = story.scenes.filter(({ chapter }) => chapter !== null);
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
@@ -104,6 +107,7 @@ export function Wheel(props: ViewProps) {
                 ))}
               </fieldset>
             )}
+            <Turning {...props} size={size} turn={turn} onTurn={setTurn} />
             <EditHub story={story} change={change} />
           </>
         )}
@@ -112,7 +116,14 @@ export function Wheel(props: ViewProps) {
       {isByChapter ? (
         <ChapterWheels {...props} size={size} isInLine={isInLine} />
       ) : (
-        <BookWheel {...props} size={size} hasThreads={hasThreads} following={following} />
+        <BookWheel
+          {...props}
+          size={size}
+          turn={turn}
+          onTurn={(by) => setTurn((now) => onCircle(now + by))}
+          hasThreads={hasThreads}
+          following={following}
+        />
       )}
     </>
   );

@@ -1,6 +1,16 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
-import { alongRadius, drawn, point, RING, textPath, wedgePath } from "./geometry.ts";
+import {
+  alongRadius,
+  drawn,
+  into,
+  middle,
+  point,
+  RING,
+  textPath,
+  turned,
+  wedgePath,
+} from "./geometry.ts";
 
 test("angles go clockwise from the top", () => {
   expect([0, 90, 180, 270].map((angle) => point(100, angle))).toEqual([
@@ -41,4 +51,15 @@ test("no words stand on their heads, whatever the angle", () => {
       expect(Number(toX)).toBeGreaterThanOrEqual(Number(fromX));
     }),
   );
+});
+
+test("a part keeps its width and its place among the others when the wheel turns", () => {
+  expect(turned({ start: 300, width: 80 }, 0)).toEqual({ start: 300, width: 80 });
+  expect(turned({ start: 300, width: 80 }, 90)).toEqual({ start: 30, width: 80 });
+  // Across the top.
+  expect(middle({ start: 300, width: 80 })).toBe(340);
+  expect(middle({ start: 340, width: 80 })).toBe(20);
+  expect(middle({ start: -45, width: 90 })).toBe(0);
+  expect(into({ start: 340, width: 80 }, 10)).toBe(30);
+  expect(into({ start: 10, width: 80 }, 0)).toBe(350);
 });

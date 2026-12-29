@@ -2,7 +2,7 @@ import { useDraggable } from "@dnd-kit/react";
 import { useContext, type ReactNode, type SVGProps } from "react";
 import { GRIP } from "../../ui/dragging.ts";
 import { DragContext } from "../../ui/useMovableScene.ts";
-import { bandPath, CHAPTERS, point, RING, TRACK, wedgePath, type Arc } from "./geometry.ts";
+import { bandPath, CHAPTERS, into, point, RING, TRACK, wedgePath, type Arc } from "./geometry.ts";
 import type { DrawnChapter } from "./ChapterBand.tsx";
 import type { Drawn } from "./drop.ts";
 import styles from "./Wheel.module.css";
@@ -90,6 +90,7 @@ function LandingChapter({ chapter, arc }: Pick<DrawnChapter, "chapter" | "arc">)
   return <path data-landing-in={chapter} d={wedgePath(CHAPTERS, arc)} className={styles.landing} />;
 }
 
-function isIn({ start, width }: Arc, angle: number): boolean {
-  return angle > start && angle < start + width;
+function isIn(arc: Arc, angle: number): boolean {
+  const past = into(arc, angle);
+  return past > 0 && past < arc.width;
 }

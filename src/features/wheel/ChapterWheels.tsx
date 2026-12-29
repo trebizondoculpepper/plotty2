@@ -24,7 +24,7 @@ import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import { withSize } from "./sizeWords.ts";
 import { spotInChapter, type Drawn } from "./drop.ts";
-import { bandPath, CHAPTER_RING, drawn, middle, point, wedgePath } from "./geometry.ts";
+import { bandPath, CHAPTER_RING, drawn, middle, point, turned, wedgePath } from "./geometry.ts";
 import { ringLabel } from "./labels.ts";
 import { RingLabel } from "./RingLabel.tsx";
 import { withStamps } from "../../model/stamps.ts";
@@ -172,8 +172,7 @@ function ChapterWheel(props: ChapterWheelProps) {
   const title = chapterTitle(chapter);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
   const ring = chapterWedges(story, chapter.id, size).map(({ scene, ...arc }) => {
-    const { start, width } = drawn(arc);
-    const place = { start: start + turn, width };
+    const place = turned(drawn(arc), turn);
     const own = scenes.get(scene);
     const title = sceneTitle(own ?? { title: "" });
     return {
@@ -256,7 +255,7 @@ function ChapterWheel(props: ChapterWheelProps) {
                   <path d={path} />
                   <RingLabel
                     label={ringLabel(name, arc, measure, roomFor(stamps, CHAPTER_RING))}
-                    angle={middle(arc) % 360}
+                    angle={middle(arc)}
                     ring={CHAPTER_RING}
                   />
                   <WheelStamps scene={scene} stamps={stamps} placeOf={onRing(CHAPTER_RING, arc)} />

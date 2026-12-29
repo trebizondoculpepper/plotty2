@@ -1,0 +1,77 @@
+import { useRef, useState } from "react";
+import { isChapterShown } from "../../model/chapters.ts";
+import type { SceneSize } from "../../model/sceneSizes.ts";
+import { sceneTitle } from "../../model/titles.ts";
+import { bookCircle } from "../../model/wheelPlaces.ts";
+import type { ViewProps } from "../../view.ts";
+import { drawn, into, middle, onCircle } from "./geometry.ts";
+import styles from "./Wheel.module.css";
+
+interface TurningProps extends Pick<ViewProps, "story" | "chosenChapters" | "current"> {
+  readonly size: SceneSize;
+  /** In degrees, from 0 up to 360. */
+  readonly turn: number;
+  readonly onTurn: (turn: number) => void;
+}
+
+/** Turns the wheel of the whole story, which changes nothing in the story. */
+export function Turning(props: TurningProps) {
+  const { story, chosenChapters, current, size, turn, onTurn } = props;
+  const slider = useRef<HTMLInputElement>(null);
+  const [brought, setBrought] = useState<{ readonly title: string; readonly to: number } | null>(
+    null,
+  );
+  const placed = bookCircle(story, size).scenes.flatMap(({ scene: id, ...arc }) => {
+    const scene = story.scenes.find((one) => one.id === id);
+    return scene && isChapterShown(chosenChapters, scene.chapter)
+      ? [{ id, title: sceneTitle(scene), arc }]
+      : [];
+  });
+  const degrees = Math.round(turn) % 360;
+  const top = placed.find(({ arc }) => into(arc, -turn) < arc.width);
+  const chosen = placed.find(({ id }) => id === current);
+  return (
+    <fieldset aria-label="Turning">
+      <label className={styles.rotate}>
+        Rotate
+        <input
+          ref={slider}
+          type="range"
+          min={0}
+          max={359}
+          value={degrees}
+          aria-valuetext={`${degrees}°${top ? `, ${top.title} at the top` : ""}`}
+          onChange={({ target }) => onTurn(target.valueAsNumber)}
+        />
+      </label>
+      <button
+        type="button"
+        disabled={turn === 0}
+        onClick={() => {
+          onTurn(0);
+          // This button can't keep the focus.
+          slider.current?.focus();
+        }}
+      >
+        Reset
+      </button>
+      <button
+        type="button"
+        aria-label={chosen && `Scene to the top: ${chosen.title}`}
+        title={chosen ? undefined : "Select a scene of the ring first"}
+        disabled={!chosen}
+        onClick={() => {
+          if (!chosen) return;
+          const to = onCircle(-middle(drawn(chosen.arc)));
+          onTurn(to);
+          setBrought({ title: chosen.title, to });
+        }}
+      >
+        Scene to the top
+      </button>
+      <output className={styles.said}>
+        {brought?.to === turn && `${brought.title} is at the top.`}
+      </output>
+    </fieldset>
+  );
+}

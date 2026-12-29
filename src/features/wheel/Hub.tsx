@@ -16,12 +16,14 @@ const ROOM = { axis: 148, diagonal: 108 };
 interface HubProps {
   readonly words: HubWords;
   readonly measure: Measure;
+  /** How far the wheel is turned, in degrees. The words stay level, or follow the circle. */
+  readonly turn: number;
   /** Otherwise the dots and lines of tags take their place, and that of the dotted cross. */
   readonly hasStages: boolean;
 }
 
 /** The words in the middle. They don't depend on the scenes. */
-export function Hub({ words, measure, hasStages }: HubProps) {
+export function Hub({ words, measure, turn, hasStages }: HubProps) {
   const { inner, middle, outer, hidden } = words;
   const isShown = (circle: Circle) => !hidden.includes(circle) && (hasStages || circle !== "inner");
   const contrasts = [...(isShown("outer") ? outer : []), ...(isShown("middle") ? middle : [])];
@@ -35,12 +37,16 @@ export function Hub({ words, measure, hasStages }: HubProps) {
   return (
     <g role="img" aria-label={said.join(" ")} className={styles.hub}>
       {hasStages && isShown("outer") && (
-        <path d="M 0 -152 V 152 M -152 0 H 152" className={styles.axes} />
+        <path
+          d="M 0 -152 V 152 M -152 0 H 152"
+          transform={`rotate(${turn})`}
+          className={styles.axes}
+        />
       )}
       {isShown("inner") &&
         inner.map((word, i) => {
           // In the middle of its section, of which the first begins at the top.
-          const angle = ((i + 0.5) * Math.PI) / 4;
+          const angle = ((i + 0.5) / 4 + turn / 180) * Math.PI;
           const x = STAGE_RADIUS * Math.sin(angle);
           const y = -STAGE_RADIUS * Math.cos(angle);
           const { size, lines } = hubLabel(word, 14, PILL.width - 12, measure);
@@ -63,13 +69,17 @@ export function Hub({ words, measure, hasStages }: HubProps) {
             key={i}
             // Capitals have a space of 1 between them, and are bold.
             label={hubLabel(word.toUpperCase(), 13, ROOM.axis, (text) => measure(text) * 1.17)}
-            angle={i * 90}
+            angle={i * 90 + turn}
             className={styles.axis}
           />
         ))}
       {isShown("middle") &&
         middle.map((word, i) => (
-          <Around key={i} label={hubLabel(word, 13, ROOM.diagonal, measure)} angle={i * 90 + 45} />
+          <Around
+            key={i}
+            label={hubLabel(word, 13, ROOM.diagonal, measure)}
+            angle={i * 90 + 45 + turn}
+          />
         ))}
     </g>
   );

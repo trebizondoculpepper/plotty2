@@ -82,15 +82,16 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 
 ## Tools
 
-In the bar above the view: "Story" and "Threads", "Book" or "By chapter", ["Scene size"](#scene-size), "Rotate" with "Reset", and "Hub".
+In the bar above the view: "Story" and "Threads", "Book" or "By chapter", ["Scene size"](#scene-size), "Rotate" with "Reset" and "Scene to the top", and "Hub".
 
 ### Turning
 
-- The Rotate slider goes from 0° to 359°. Reset is off at 0°.
-- Swiping sideways with two fingers, or a sideways scroll wheel, turns the wheel by a quarter of a degree for each pixel. Scrolling up and down scrolls the page as usual.
-- Twisting on a trackpad that supports it turns the wheel by the same angle.
-- The ring and the words of the hub turn together. The scenes on the outer track stay where they are. The order doesn't change.
-- The angle isn't saved. The wheel opens unturned.
+- The Rotate slider goes from 0° to 359°, clockwise. For a screen reader it also says which scene is at the top. Reset is off at 0°.
+- "Scene to the top" turns the wheel until the middle of the scene that was last clicked is at the top. It is off while that scene isn't in the ring.
+- Swiping sideways with two fingers, or a sideways scroll wheel, turns the wheel by a quarter of a degree for each pixel, so that its top goes where the fingers go. Scrolling up and down scrolls the page as usual.
+- Twisting on a trackpad turns the wheel by the same angle, in a browser that reports it, which is Safari. The first 10° don't count, because fingers that pinch turn a little too. A pinch zooms the page as usual.
+- The ring and the words of the hub turn together. The words stay readable. The scenes on the outer track stay where they are, and so do the dots of [Threads](#threads-mode), whose lines follow their scenes. The order doesn't change, and a scene that is dropped lands at what is under the pointer.
+- The angle isn't saved, and turning can't be undone with "Undo". It stays while the author looks at the wheels by chapter. The wheel opens unturned.
 
 ## Reading a scene
 

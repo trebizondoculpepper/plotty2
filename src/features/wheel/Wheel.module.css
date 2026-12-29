@@ -160,6 +160,18 @@
   align-items: center;
 }
 
+.rotate {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rotate input {
+  width: 140px;
+  min-height: 36px;
+  margin: 0;
+}
+
 .size select {
   min-height: 36px;
 }

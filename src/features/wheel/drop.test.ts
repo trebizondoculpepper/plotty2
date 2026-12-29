@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { spotInChapter, spotOn } from "./drop.ts";
-import { CHAPTER_RING, drawn, RING, TRACK } from "./geometry.ts";
+import { CHAPTER_RING, drawn, RING, TRACK, turned } from "./geometry.ts";
 
 const four = ["a", "b", "c", "d"].map((scene, i) => ({
   scene,
@@ -90,4 +90,22 @@ test("in a chapter, a scene lands at the nearest edge, however the wheel is turn
   expect(drop(20, 0, 5)).toEqual({ before: "a" });
   expect(drop(20, 0, CHAPTER_RING.outer + 21)).toBeNull();
   expect(spotInChapter(0, 0, [], "one")).toEqual({ endOf: "one" });
+});
+
+test("on a turned wheel the ring takes drops where it is drawn, and the track where it was", () => {
+  const empty = [{ chapter: "one", arc: drawn({ start: 0, width: 12 }) }];
+  const ring = ["a", "b", "c"].map((scene, i) => ({
+    scene,
+    arc: drawn({ start: 12 + i * 116, width: 116 }),
+  }));
+  for (const turn of [0, 1, 90, 200.25, 345, 359]) {
+    const now = {
+      ring: ring.map(({ scene, arc }) => ({ scene, arc: turned(arc, turn) })),
+      empty: empty.map(({ chapter, arc }) => ({ chapter, arc: turned(arc, turn) })),
+    };
+    for (const angle of [0.1, 5, 20, 100, 130, 200, 250, 340, 359.9]) {
+      expect(at(300, angle + turn, now)).toEqual(at(300, angle, { ring, empty }));
+    }
+    expect(at(500, 2, now)).toEqual({ before: "x" });
+  }
 });

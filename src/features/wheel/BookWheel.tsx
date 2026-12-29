@@ -16,7 +16,7 @@ import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
 import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
-import { bandPath, drawn, middle, RING, SIZE, TRACK, wedgePath } from "./geometry.ts";
+import { bandPath, drawn, middle, RING, SIZE, TRACK, turned, wedgePath } from "./geometry.ts";
 import { ChapterBand } from "./ChapterBand.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
 import { withSize } from "./sizeWords.ts";
@@ -28,6 +28,7 @@ import { drawThreads } from "./threadLines.ts";
 import { RingLabel } from "./RingLabel.tsx";
 import { ThreadsPanel } from "./ThreadsPanel.tsx";
 import type { FollowedTags } from "./useFollowedTags.ts";
+import { useTurning } from "./useTurning.ts";
 import { WheelThreads } from "./WheelThreads.tsx";
 import styles from "./Wheel.module.css";
 import { Landing, WheelScene } from "./WheelScene.tsx";
@@ -38,6 +39,9 @@ import { WheelStamps } from "./WheelStamps.tsx";
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
   readonly size: SceneSize;
+  /** How far it is turned, in degrees from 0 up to 360. */
+  readonly turn: number;
+  readonly onTurn: (by: number) => void;
   readonly hasThreads: boolean;
   readonly following: FollowedTags;
 }
@@ -45,7 +49,7 @@ interface BookWheelProps extends ViewProps {
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
-  const { size, hasThreads, following, onOpenTag } = props;
+  const { size, turn, onTurn, hasThreads, following, onOpenTag } = props;
   const [said, setSaid] = useState("");
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
@@ -72,7 +76,7 @@ export function BookWheel(props: BookWheelProps) {
   const circle = bookCircle(story, size);
   const all = circle.scenes.map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
-    const place = drawn(arc);
+    const place = turned(drawn(arc), turn);
     return { scene, title, arc: place, path: wedgePath(RING, place) };
   });
   // Scenes of other chapters keep their places, so that these don't look empty.
@@ -85,7 +89,7 @@ export function BookWheel(props: BookWheelProps) {
     color: story.chapters[i].color,
     scenes: story.scenes.filter(({ chapter }) => chapter === id).length,
     isEmpty,
-    arc: drawn(arc),
+    arc: turned(drawn(arc), turn),
     isShown: isShown({ chapter: id }),
   }));
   const track = slots(story).map(({ scene, ...arc }) => {
@@ -118,6 +122,7 @@ export function BookWheel(props: BookWheelProps) {
     },
   });
   const drawing = useRef<SVGSVGElement>(null);
+  useTurning(drawing, onTurn);
   /** A point of the window, in the units of the drawing. */
   function placeOf(x: number, y: number) {
     const toWindow = drawing.current?.getScreenCTM();
@@ -195,7 +200,7 @@ export function BookWheel(props: BookWheelProps) {
                 <path key={scene} d={path} className={styles.elsewhere} />
               ))}
               <ChapterBand chapters={chapters} measure={measure} />
-              <Hub words={story.hub} measure={measure} hasStages={!hasThreads} />
+              <Hub words={story.hub} measure={measure} turn={turn} hasStages={!hasThreads} />
               {scenes.length > 0 && (
                 <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
                   {ring.length > 0 && (
