@@ -1,7 +1,8 @@
 import type { ChapterSpot } from "../model/chapters.ts";
 import type { SceneSpot } from "../model/sceneOrder.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
-import type { Scene, Story } from "../model/story.ts";
+import type { Chapter, Scene, Story } from "../model/story.ts";
+import { divisionOf } from "../model/storyKind.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
 
 /** Marks what scenes can be dropped on: another scene. */
@@ -66,13 +67,22 @@ function placeWords(story: Story, { id, chapter }: Scene): string {
 /** The element with the words for where a scene is. See `ScenePlaces`. */
 export const placeId = (scene: string) => `place-${scene}`;
 
-/** Where each scene is: "2 of 3 in Arrival". It tells scenes of the same title apart. */
+/**
+ * Where each scene is: "2 of 3 in Arrival". It tells scenes of the same title apart, and also
+ * chapters: "1 of 3 in The Ball, chapter 2".
+ */
 export function scenePlaces(story: Story): ReadonlyMap<string, string> {
   const order = storyOrder(story);
   const places = new Map<string, string>();
+  const titles = story.chapters.map((chapter) => chapterTitle(chapter, story));
+  const nameOf = (chapter: Chapter) => {
+    const title = chapterTitle(chapter, story);
+    if (titles.filter((each) => each === title).length === 1) return title;
+    return `${title}, ${divisionOf(story).one} ${story.chapters.indexOf(chapter) + 1}`;
+  };
   for (const chapter of [...story.chapters, null]) {
     const own = order.filter((scene) => scene.chapter === (chapter?.id ?? null));
-    const where = chapter ? `in ${chapterTitle(chapter, story)}` : "of the unplaced scenes";
+    const where = chapter ? `in ${nameOf(chapter)}` : "of the unplaced scenes";
     own.forEach(({ id }, i) => places.set(id, `${i + 1} of ${own.length} ${where}`));
   }
   return places;

@@ -48,7 +48,8 @@ test.describe("on a wide screen", () => {
 
     for (const name of ["Ash", "Snow", "Rose"]) {
       // With none selected, the first one, and then the next of the last that was clicked.
-      await placed(page).first().focus();
+      // The one that Tab reaches.
+      await placed(page).and(page.locator('[tabindex="0"]')).focus();
       await page.keyboard.press("ArrowRight");
       await expect(scene(page, name)).toBeFocused();
       await button(page, `Scene to the top: ${name}`).focus();
@@ -90,7 +91,7 @@ test.describe("on a wide screen", () => {
     await page.mouse.down();
     await page.mouse.move(x + 8, y + 8);
     await page.mouse.move(endX, endY, { steps: 4 });
-    await expect(page.getByText("In Arrival")).toBeVisible();
+    await expect(page.getByText("In Arrival", { exact: true })).toBeVisible();
     await expect(page.locator('[data-landing="after"]')).toHaveCount(1);
     await expect(page.locator('[data-landing-in="carrival"]')).toHaveCount(1);
     await page.mouse.up();

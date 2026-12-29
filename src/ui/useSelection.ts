@@ -61,16 +61,21 @@ export function useSelection({
     // Not from a field or a button inside a scene.
     if (!isOnPage(target) || target.dataset.scene === undefined) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const from = target.dataset.scene;
+    const isChosen = chosen.includes(from);
     if (key === "Enter") {
-      if (chosen.length > 1) return;
+      if (isChosen && chosen.length > 1) return;
       event.preventDefault();
-      open(chosen[0] ?? target.dataset.scene);
+      open(from);
       return;
     }
     const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[key];
     if (direction !== 1 && direction !== -1) return;
     event.preventDefault();
-    const next = step(selection, order, direction, event.shiftKey);
+    // A screen reader can take the focus to a scene that isn't selected.
+    const isElsewhere = !isChosen && (chosen.length > 0 || from !== order[0]);
+    const start = isElsewhere ? choose(NOTHING, from, order) : selection;
+    const next = step(start, order, direction, event.shiftKey);
     if (next.last === null) return;
     setSelection(next);
     onCurrent(next.last);

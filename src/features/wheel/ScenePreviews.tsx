@@ -3,6 +3,9 @@ import { toPlainText } from "../../model/richText.ts";
 import { writtenWords } from "../../model/sceneSizes.ts";
 import type { Scene, Story } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
+import { Said } from "../../ui/Said.tsx";
+import { scenePlaces } from "../../ui/sceneMoves.ts";
+import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
 import { besidePointer, besideScenes, type Card, type Point } from "./previewPlaces.ts";
@@ -20,6 +23,8 @@ export interface Edge {
 interface ScenePreviewsProps {
   readonly story: Story;
   readonly previews: Previews;
+  /** The scenes that a filter leaves out. */
+  readonly faded: ReadonlySet<string>;
   /** Nothing for a scene that isn't part of a drawing. */
   readonly edgeOf: (id: string) => Edge | null;
   /** The chapter, and where in it. */
@@ -28,7 +33,8 @@ interface ScenePreviewsProps {
 }
 
 /** The details of scenes beside their places on a wheel. It goes around the wheel. */
-export function ScenePreviews({ story, previews, edgeOf, placeOf, children }: ScenePreviewsProps) {
+export function ScenePreviews(props: ScenePreviewsProps) {
+  const { story, previews, faded, edgeOf, placeOf, children } = props;
   const { shown, pinned, close, areaProps } = previews;
   const area = useRef<HTMLDivElement>(null);
   const sceneOf = (id: string) => story.scenes.find((scene) => scene.id === id);
@@ -106,7 +112,8 @@ export function ScenePreviews({ story, previews, edgeOf, placeOf, children }: Sc
           </section>
         );
       })}
-      <output className={styles.said}>{previews.said}</output>
+      <ScenePlaces places={scenePlaces(story)} faded={faded} detailed={pinned} />
+      <Said>{previews.said}</Said>
     </div>
   );
 }

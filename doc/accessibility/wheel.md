@@ -1,6 +1,6 @@
 # Wheel: accessibility
 
-The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, the size of scenes, turning, the details of a scene, and adding one. The other actions of the wheel follow in #144.
+The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). It covers reading and placing scenes, the size of scenes, turning, the wheels of the chapters, the details of a scene, and adding one. The threads on the wheel follow in #145, and the window for the words of the hub in #148.
 
 ## Worked example: placing a scene
 
@@ -8,16 +8,18 @@ The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it c
 
 ### Actions
 
-| Spoken intent                    | Target                                                                                                    | Path                                                                                                                  | Spoken result                                                                                               | How it is shown      |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |
-| "Which chapters are there?"      | An image named "Chapters: Arrival, 2 scenes; Storm, 1 scene; Home, 0 scenes."                             | Reading on                                                                                                            | The name itself                                                                                             | Test                 |
-| "Which scenes are on the wheel?" | The list "Scenes", with the groups "Placed scenes" and "Unplaced scenes" in story order                   | `Tab` to the list, then the arrow keys                                                                                | The title of each scene. Its chapter isn't said: gap 1                                                      | Test, and inspection |
-| "Open Fog"                       | The option "Fog"                                                                                          | `Return`, or a double-click                                                                                           | Edit scene opens. It is a region of that name                                                               | Test                 |
-| "Put it at the end of Arrival"   | The list "Chapter" in Edit scene, with numbered chapters, so that two of the same title can be told apart | Choosing "1. Arrival", by key, click or tap                                                                           | The list says its new value. Where the scene landed isn't said: gap 2                                       | Test, and inspection |
-| "Close"                          | "Close Edit scene"                                                                                        | `Escape`, or the button                                                                                               | The focus is on "Fog" again                                                                                 | Test                 |
-| "One place earlier"              | The option "Fog", which still has the focus                                                               | `Cmd`+`←`, or "Move to…" in the scene menu                                                                            | "Fog moved: 2 of 3 in Arrival. Between Ash and Snow."                                                       | Test                 |
-| "Undo"                           | The button "Undo"                                                                                         | `Cmd`+`Z`, or the button                                                                                              | Nothing is said, and the last message stays: gap 4. The scene is back, and with the keys it keeps the focus | Test, and inspection |
-| "Never mind"                     | Any of these                                                                                              | `Escape` closes Edit scene. The list "Chapter" changes the story at once, so a wrong choice is taken back with "Undo" | As for "Close" and "Undo"                                                                                   | Test                 |
+| Spoken intent                               | Target                                                                                                    | Path                                                                                                                  | Spoken result                                                                                                                                               | How it is shown                                                 |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| "Which chapters are there?"                 | An image named "Chapters: Arrival, 2 scenes; Storm, 1 scene; Home, 0 scenes."                             | Reading on                                                                                                            | The name itself                                                                                                                                             | Test                                                            |
+| "Which scenes are on the wheel?"            | The list "Scenes", with the groups "Placed scenes" and "Unplaced scenes" in story order                   | `Tab` to the list, then the arrow keys                                                                                | The title, then "2 of 2 in Arrival" or "1 of 2 of the unplaced scenes", then its details. "Left out by the filter" and "Its details stay open" are said too | Test, in both kinds of wheel, with two scenes of the same title |
+| "Open Fog"                                  | The option "Fog"                                                                                          | `Return`, or a double-click                                                                                           | Edit scene opens. It is a region of that name                                                                                                               | Test                                                            |
+| "Put it at the end of Arrival"              | The list "Chapter" in Edit scene, with numbered chapters, so that two of the same title can be told apart | Choosing "1. Arrival", by key, click or tap                                                                           | The list says its new value. Where the scene landed isn't said: gap 2                                                                                       | Test, and inspection                                            |
+| "Close"                                     | "Close Edit scene"                                                                                        | `Escape`, or the button                                                                                               | The focus is on "Fog" again                                                                                                                                 | Test                                                            |
+| "One place earlier"                         | The option "Fog", which still has the focus                                                               | `Cmd`+`←`                                                                                                             | "Fog moved: 2 of 3 in Arrival. Between Ash and Snow."                                                                                                       | Test                                                            |
+| "Put it at the start of Storm", "into Home" | "Move to…" in the scene menu, which `Shift`+`F10`, the menu key, a right-click or a long press opens      | Two lists, "Chapter" and "Position", then "Move"                                                                      | "Fog moved: 1 of 2 in Storm. Before Midnight." The focus is on the scene                                                                                    | Test, on both sides of a border and in an empty chapter         |
+| "Take it out"                               | "Unplace" in the menu, or `U`                                                                             | The same                                                                                                              | The scene, now "3 of 3 of the unplaced scenes"                                                                                                              | Test, with undoing                                              |
+| "Undo"                                      | The button "Undo"                                                                                         | `Cmd`+`Z`, or the button                                                                                              | Nothing is said, and the last message stays: gap 4. The scene is back, and with the keys it keeps the focus                                                 | Test, and inspection                                            |
+| "Never mind"                                | Any of these                                                                                              | `Escape` closes Edit scene. The list "Chapter" changes the story at once, so a wrong choice is taken back with "Undo" | As for "Close" and "Undo"                                                                                                                                   | Test                                                            |
 
 The test is [e2e/wheelByName.spec.ts](../../e2e/wheelByName.spec.ts). The inspection was of the accessibility tree in Chromium on 29 December 2026.
 
@@ -27,12 +29,12 @@ Only the criteria that this journey touches, of [WCAG 2.2](https://www.w3.org/TR
 
 | Criterion                         | Result     | Evidence                                                                                                                                         |
 | --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1.3.1 Info and relationships      | Fail       | A scene doesn't say its chapter (gap 1)                                                                                                          |
+| 1.3.1 Info and relationships      | Pass       | The description of a scene says its chapter and place. Chapters of the same title add their number                                               |
 | 1.4.3 Contrast (minimum)          | Pass       | `expectAccessible` in the test, in Paper and Neon. Axe can't judge every text over a drawing                                                     |
 | 1.4.10 Reflow                     | Pass       | At 320 pixels nothing scrolls sideways ([e2e/page.spec.ts](../../e2e/page.spec.ts))                                                              |
 | 2.1.1 Keyboard                    | Pass       | The test runs with keys, except for the list "Chapter", which is the browser’s own and chosen by script                                          |
 | 2.4.3 Focus order                 | Pass       | The focus comes back to the scene after closing, moving and undoing with the keys                                                                |
-| 2.4.11 Focus not obscured         | Unverified | Nobody checked whether the bar at the top covers a wedge that has the focus                                                                      |
+| 2.4.11 Focus not obscured         | Pass       | The test goes through all scenes in a window of 1000 × 420 and of 320 × 500 pixels, and some of each always shows                                |
 | 2.5.3 Label in name               | Pass       | The name of a wedge is its whole title, also where the drawing cuts it short                                                                     |
 | 2.5.7 Dragging movements          | Pass       | "Move to…" in the scene menu reaches every place ([e2e/scenesByName.spec.ts](../../e2e/scenesByName.spec.ts)). The menu is the same on the wheel |
 | 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the test. A very narrow wedge isn't covered by it                                                                          |
@@ -44,7 +46,7 @@ Only the criteria that this journey touches, of [WCAG 2.2](https://www.w3.org/TR
 
 | Gap | What is missing                                                                                                        | Ticket |
 | --- | ---------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | A scene says only its title. Two scenes of the same title sound the same, and neither says its chapter or place        | #144   |
+| 1   | Mended with #144: a scene said only its title                                                                          |        |
 | 2   | Choosing a chapter in Edit scene doesn't say where the scene is now                                                    | #148   |
 | 3   | Mended with #142: a place inside a chapter could be reached only by dragging or with keys                              |        |
 | 4   | "Undo" and "Redo" don't say what came back, and an older message such as "Fog moved" stays for a screen reader to find | #148   |
@@ -111,6 +113,23 @@ The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts).
 
 No new gaps.
 
+## The wheels of the chapters
+
+> Show each chapter by itself. Turn the wheel of Arrival. Put it back.
+
+### Actions
+
+| Spoken intent                      | Target                                                     | Path                                                        | Spoken result                                                                     | How it is shown                                                                           |
+| ---------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| "Show each chapter by itself"      | "By chapter" in the bar, which says whether it is on       | `Return`, a click or a tap                                  | Its state                                                                         | Test                                                                                      |
+| "Read the scenes"                  | The lists "Unplaced scenes", "Scenes of Arrival" and so on | `Tab`, then the arrow keys, which go on from wheel to wheel | The title, its place and its details                                              | Test                                                                                      |
+| "Turn the wheel of Arrival"        | The slider "Rotate Arrival"                                | The arrow keys, a click or a tap                            | "90°, Snow at the top"                                                            | Test                                                                                      |
+| "Put it back"                      | "Reset Arrival"                                            | `Return`, a click or a tap                                  | The focus goes to the slider, because the button is off now: "0°, Ash at the top" | Test                                                                                      |
+| "Rename Arrival", "Open its notes" | "Rename Arrival" and "Jotter of Arrival"                   | The same                                                    | The field "New title of Arrival", or the Jotter                                   | [e2e/chapterWheels.spec.ts](../../e2e/chapterWheels.spec.ts)                              |
+| "Put Fog into Storm"               | "Move to…" in the scene menu                               | As on the whole wheel                                       | As on the whole wheel                                                             | [e2e/scenesByName.spec.ts](../../e2e/scenesByName.spec.ts), for the same window in Scenes |
+
+The test is [e2e/wheelByName.spec.ts](../../e2e/wheelByName.spec.ts), where no other is named. The criteria are those of the whole wheel, with the same results.
+
 ## Details of a scene
 
 > What happens in Snow? Keep that open. Show me the next one too. Close them.
@@ -143,9 +162,9 @@ The test is [e2e/scenePreview.spec.ts](../../e2e/scenePreview.spec.ts).
 
 ### Gaps
 
-| Gap | What is missing                                                                         | Ticket |
-| --- | --------------------------------------------------------------------------------------- | ------ |
-| 5   | A scene doesn't say in its name that its details stay open. Its menu and the regions do | #144   |
+| Gap | What is missing                                                 | Ticket |
+| --- | --------------------------------------------------------------- | ------ |
+| 5   | Mended with #144: a scene didn’t say that its details stay open |        |
 
 ## Adding a scene
 
