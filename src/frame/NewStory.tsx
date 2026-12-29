@@ -1,17 +1,21 @@
 import { useEffect, useId, useState } from "react";
 import type { Autosave } from "../state/autosave.ts";
+import type { Template } from "../model/template.ts";
 import type { Copy } from "../storage/copies.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { LoadButton } from "./Files.tsx";
 import styles from "./NewStory.module.css";
+import { TemplateChoice } from "./TemplateChoice.tsx";
 
 interface NewStoryProps {
   readonly autosave: Autosave;
+  readonly templates: readonly Template[];
   /** The browser has no story yet, so there is nothing to go back to. */
   readonly isFirst: boolean;
   /** The story that is open would be lost with the browser's copies. */
   readonly isUnsaved: boolean;
-  readonly onCreate: (title: string) => void;
+  /** Without a template the story is completely blank. */
+  readonly onCreate: (title: string, template: Template | null) => void;
   readonly onOpenCopy: (copy: Copy) => void;
   readonly onLoad: (file: File) => void;
   readonly onSave: () => void;
@@ -21,6 +25,7 @@ interface NewStoryProps {
 /** Asks for a name and makes a story, or opens one that is there already. */
 export function NewStory({
   autosave,
+  templates,
   isFirst,
   isUnsaved,
   onCreate,
@@ -30,6 +35,7 @@ export function NewStory({
   onClose,
 }: NewStoryProps) {
   const form = useId();
+  const [template, setTemplate] = useState<Template | null>(null);
   const [copies, setCopies] = useState<readonly Copy[]>([]);
   useEffect(() => {
     let isOpen = true;
@@ -63,7 +69,7 @@ export function NewStory({
         onSubmit={(event) => {
           event.preventDefault();
           const title = new FormData(event.currentTarget).get("title");
-          onCreate(typeof title === "string" ? title.trim() : "");
+          onCreate(typeof title === "string" ? title.trim() : "", template);
         }}
       >
         <label>
@@ -71,7 +77,11 @@ export function NewStory({
           <input type="text" name="title" autoComplete="off" />
         </label>
         <p>You can leave it empty, and change it at any time.</p>
-        <p>The story starts completely blank, with one chapter and no scenes.</p>
+        {templates.length > 0 ? (
+          <TemplateChoice templates={templates} chosen={template} onChoose={setTemplate} />
+        ) : (
+          <p>The story starts completely blank, with one chapter and no scenes.</p>
+        )}
       </form>
       {isUnsaved && (
         <div className={styles.unsaved}>

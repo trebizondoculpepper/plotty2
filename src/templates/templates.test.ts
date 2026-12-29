@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { expect, test } from "vite-plus/test";
+import { storyOrder } from "../model/sceneOrder.ts";
+import { firstSymbol } from "../model/tags.ts";
+import { storyFrom, templatesOf, type Template } from "../model/template.ts";
+import { wedges } from "../model/wheelPlaces.ts";
+import { readStory } from "../storage/readStory.ts";
+import { writeStory } from "../storage/writeStory.ts";
+import { TEMPLATES } from "../templates.ts";
+
+const files = import.meta.glob<{ readonly template: Template }>("./*.template.ts", { eager: true });
+const all = Object.values(files).map(({ template }) => template);
+const trial = (name: string) => {
+  const found = files[`./trial-${name}.template.ts`];
+  return found.template;
+};
+
+test("no template is in the app that was only made up for the tests", () => {
+  expect(TEMPLATES.filter(({ name }) => name.startsWith("Trial"))).toEqual([]);
+});
+
+test.each(all.map((template) => [template.name, template] as const))(
+  "%s has all that the New story screen shows, and gives a story that can be saved",
+  (_, template) => {
+    expect(all.filter(({ name }) => name === template.name)).toEqual([template]);
+    expect(template.description).not.toBe("");
+    expect(template.icon).toBe(firstSymbol(template.icon));
+    expect(template.link ?? "https://").toMatch(/^https:\/\//);
+    expect(template.dependsOn !== undefined).toBe(template.group === "genre");
+    expect(template.chapters.length).toBeGreaterThan(0);
+
+    const story = storyFrom(template, "Cinder");
+    expect(story.title).toBe("Cinder");
+    expect(story.chapters.map(({ title }) => title)).toEqual(
+      template.chapters.map(({ title }) => title),
+    );
+    // Its list of beats is in story order already, and none is unplaced.
+    expect(
+      storyOrder(story).map(({ chapter, title, prompt }) => [
+        story.chapters.find(({ id }) => id === chapter)?.title,
+        title,
+        prompt,
+      ]),
+    ).toEqual(template.scenes.map(({ chapter, title, prompt }) => [chapter.title, title, prompt]));
+    expect(readStory(writeStory(story))).toEqual({ ok: true, story, mistakes: [] });
+  },
+);
+
+test("the beats share the circle equally, from the top", () => {
+  const story = storyFrom(trial("walk"), "");
+  expect(wedges(story).map(({ start, width }) => [start, width])).toEqual([
+    [0, 120],
+    [120, 120],
+    [240, 120],
+  ]);
+});
+
+test("two stories from one template have nothing in common", () => {
+  const template = trial("play");
+  const before = structuredClone(template);
+  const [one, two] = [storyFrom(template, "One"), storyFrom(template, "Two")];
+  const ids = [one, two].flatMap(({ chapters, scenes }) => [...chapters, ...scenes]);
+  expect(new Set(ids.map(({ id }) => id)).size).toBe(10);
+  expect(new Set(ids).size).toBe(10);
+  expect(template).toEqual(before);
+});
+
+test("structures and genres are listed apart, each in their order", () => {
+  const names = (group: Template["group"]) =>
+    templatesOf([trial("play"), trial("errand"), trial("walk")], group).map(({ name }) => name);
+  expect(names("structure")).toEqual(["Trial walk", "Trial play"]);
+  expect(names("genre")).toEqual(["Trial errand"]);
+});
