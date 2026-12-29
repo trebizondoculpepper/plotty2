@@ -2,9 +2,12 @@
  * The wheel is drawn on a square of 1100 units with its centre at 0, 0. Angles are in degrees,
  * clockwise from the top.
  */
-export const RING = { inner: 190, outer: 460 } as const;
+/** The size of the letters goes from the largest down to the smallest that can be read. */
+export const RING: Ring = { inner: 190, outer: 460, largest: 12, smallest: 8 };
 export const TRACK = { inner: 474, outer: 528 } as const;
 export const SIZE = 1100;
+/** The ring of a wheel for a single chapter, which has no track and nothing in its middle. */
+export const CHAPTER_RING: Ring = { inner: 95, outer: 230, largest: 16, smallest: 11 };
 
 /** Left free on each side of the top, so that the start of the story can be seen. */
 const MARGIN = 0.75;
@@ -14,9 +17,15 @@ export interface Arc {
   readonly width: number;
 }
 
-interface Band {
+export interface Band {
   readonly inner: number;
   readonly outer: number;
+}
+
+/** A band with the titles of scenes. */
+export interface Ring extends Band {
+  readonly largest: number;
+  readonly smallest: number;
 }
 
 /** Where a part of the story's circle is drawn, which leaves the margin at the top free. */

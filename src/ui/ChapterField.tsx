@@ -8,7 +8,7 @@ interface ChapterFieldProps {
   readonly onDone: (title: string | null, how: "key" | "left") => void;
 }
 
-/** Takes the title of a chapter in its place in the bar. */
+/** Takes the title of a chapter where it stands. */
 export function ChapterField({ label, title, placeholder, onDone }: ChapterFieldProps) {
   // The field goes when it is done, and is left by that.
   const isDone = useRef(false);

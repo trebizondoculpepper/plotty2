@@ -1,0 +1,165 @@
+import { expect, test, type Page } from "@playwright/test";
+import { expectAccessible } from "./accessible.ts";
+import { drag, openScenes } from "./scenes.ts";
+import { swipe } from "./touch.ts";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const chapter = (page: Page, name: string) =>
+  page.getByRole("tabpanel").getByRole("region", { name, exact: true });
+const wheel = (page: Page, name: string) => page.getByRole("group", { name: `Wheel of ${name}` });
+const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
+const unplaced = (page: Page) =>
+  page.getByRole("listbox", { name: "Unplaced scenes" }).getByRole("option");
+
+async function expectScenes(page: Page, name: string, ...titles: string[]) {
+  const scenes = wheel(page, name).getByRole("option");
+  await expect(scenes).toHaveCount(titles.length);
+  for (const [i, title] of titles.entries()) {
+    await expect(scenes.nth(i)).toHaveAccessibleName(title);
+  }
+}
+
+async function open(page: Page) {
+  await page.clock.install();
+  await openScenes(page);
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await button(page, "By chapter").click();
+  await page.clock.runFor(1000);
+}
+
+test.describe("on a wide screen", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 1100 });
+    await open(page);
+  });
+
+  test("each chapter has a wheel of its own scenes, and the unplaced ones have none", async ({
+    page,
+  }) => {
+    await expectScenes(page, "Arrival", "Ash", "Snow");
+    await expectScenes(page, "Storm", "Rose");
+    await expectScenes(page, "Home");
+    await expect(chapter(page, "Arrival")).toContainText("2 scenes");
+    await expect(chapter(page, "Home")).toContainText("0 scenes");
+    await expect(wheel(page, "Home")).toContainText("No scenes yet");
+    await expect(unplaced(page)).toHaveText(["Fog", "Mist"]);
+    // Half of the circle each.
+    const [ash, snow] = [
+      await scene(page, "Ash").boundingBox(),
+      await scene(page, "Snow").boundingBox(),
+    ];
+    expect(ash?.width).toBeCloseTo(snow?.width ?? 0, 0);
+    expect(ash?.height).toBeCloseTo(snow?.height ?? 0, 0);
+    await expectAccessible(page);
+
+    // The chapter bar chooses among them.
+    await page
+      .getByRole("region", { name: "Chapters" })
+      .getByRole("button", { name: "Storm" })
+      .click();
+    await expect(wheel(page, "Arrival")).toHaveCount(0);
+    await expectScenes(page, "Storm", "Rose");
+
+    await button(page, "Book").click();
+    await expect(page.getByRole("group", { name: "Wheel", exact: true })).toBeVisible();
+    await expect(wheel(page, "Storm")).toHaveCount(0);
+  });
+
+  test("an unplaced scene is dropped into a chapter, at the nearest edge", async ({ page }) => {
+    await drag(page, scene(page, "Fog"), wheel(page, "Home"));
+    await expectScenes(page, "Home", "Fog");
+    await page.clock.runFor(1000);
+    // Ash is the right half of its wheel: a drop low on the right is nearest to where it ends.
+    await drag(page, scene(page, "Mist"), wheel(page, "Arrival"), 0.7, 0.8);
+    await expectScenes(page, "Arrival", "Ash", "Mist", "Snow");
+    await expect(unplaced(page)).toHaveCount(0);
+    await page.clock.runFor(1000);
+    await button(page, "Undo").click();
+    await expectScenes(page, "Arrival", "Ash", "Snow");
+    await expect(unplaced(page)).toHaveText(["Mist"]);
+    // From ring to ring nothing moves.
+    await drag(page, scene(page, "Rose"), wheel(page, "Arrival"));
+    await expectScenes(page, "Storm", "Rose");
+    await expectScenes(page, "Arrival", "Ash", "Snow");
+  });
+
+  test("one wheel turns, and its drops turn with it", async ({ page }) => {
+    const path = (name: string) => scene(page, name).locator("path").getAttribute("d");
+    const [ash, rose] = [await path("Ash"), await path("Rose")];
+    await page.getByRole("slider", { name: "Rotate Arrival" }).fill("180");
+    expect(await path("Ash")).not.toBe(ash);
+    expect(await path("Rose")).toBe(rose);
+    await expect(button(page, "Reset Storm")).toBeDisabled();
+    // Now Snow is the right half, from the top down.
+    await drag(page, scene(page, "Fog"), wheel(page, "Arrival"), 0.7, 0.2);
+    await expectScenes(page, "Arrival", "Ash", "Fog", "Snow");
+    await button(page, "Reset Arrival").click();
+    await expect(button(page, "Reset Arrival")).toBeDisabled();
+  });
+
+  test("a chapter is renamed on its wheel", async ({ page }) => {
+    await chapter(page, "Storm").getByRole("heading").dblclick();
+    await page.keyboard.type("Flood");
+    await page.keyboard.press("Enter");
+    await expect(button(page, "Rename Flood")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Nothing");
+    await page.keyboard.press("Escape");
+    await button(page, "Rename Flood").click();
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Enter");
+    await expect(chapter(page, "Flood").getByRole("heading")).toHaveText("Flood");
+  });
+
+  test("the keys work on what was selected last", async ({ page }) => {
+    // It is the whole ring, with nothing in its middle.
+    await scene(page, "Rose").click({ position: { x: 30, y: 150 } });
+    await expect(scene(page, "Rose")).toHaveAttribute("aria-selected", "true");
+    await scene(page, "Ash").click();
+    await page.keyboard.press("ArrowRight");
+    await expect(scene(page, "Snow")).toBeFocused();
+    await page.keyboard.press("Delete");
+    await expectScenes(page, "Arrival", "Ash");
+    await expectScenes(page, "Storm", "Rose");
+    await scene(page, "Ash").click({ position: { x: 30, y: 150 } });
+    await page.keyboard.press("u");
+    await expectScenes(page, "Arrival");
+    await expect(unplaced(page).filter({ hasText: "Ash" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("region", { name: "Edit scene" }).getByRole("textbox", { name: "Title" }),
+    ).toHaveValue("Ash");
+  });
+
+  test("in one line only the wheels scroll sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    const top = async (name: string) => (await wheel(page, name).boundingBox())?.y;
+    expect(await top("Home")).not.toBe(await top("Arrival"));
+    await button(page, "Continuum").click();
+    expect(await top("Home")).toBe(await top("Arrival"));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(800);
+    await expectAccessible(page);
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 1000 } });
+
+  test("a finger places a scene once it is selected", async ({ page }) => {
+    await open(page);
+    await expectAccessible(page);
+    await scene(page, "Fog").tap();
+    await scene(page, "Fog").evaluate((element) => element.scrollIntoView({ block: "center" }));
+    const [from, to] = [
+      await scene(page, "Fog").boundingBox(),
+      await wheel(page, "Arrival").boundingBox(),
+    ];
+    if (!from || !to) throw new Error("Not on the page");
+    await swipe(
+      page,
+      [from.x + from.width / 2, from.y + from.height / 2],
+      [to.x + to.width * 0.3, to.y + to.height * 0.2],
+    );
+    await expectScenes(page, "Arrival", "Ash", "Snow", "Fog");
+  });
+});

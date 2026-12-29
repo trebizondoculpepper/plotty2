@@ -1,8 +1,6 @@
 import type { Measure } from "../../ui/measure.ts";
-import { RING, TRACK, type Arc } from "./geometry.ts";
+import { RING, TRACK, type Arc, type Ring } from "./geometry.ts";
 
-const LARGEST = 12;
-const SMALLEST = 8;
 /** From one line to the next, as a share of the size of the letters. */
 export const LINE = 1.2;
 /** Between words and the edge of what they stand in. */
@@ -19,13 +17,24 @@ export interface Label {
 }
 
 /** The words of a scene in the ring. They run along the radius, against its outer edge. */
-export function ringLabel(title: string, { width }: Arc, measure: Measure): Label {
-  return fit(title, measure, MOST_LINES, (size, lines) => {
-    // Near the hub a wedge is narrow. The block of lines begins where it is high enough.
-    const half = Math.min(width / 2, 89) * (Math.PI / 180);
-    const needed = (lines * size * LINE) / 2 / Math.tan(half);
-    return RING.outer - PADDING - Math.max(RING.inner + PADDING, needed);
-  });
+export function ringLabel(
+  title: string,
+  { width }: Arc,
+  measure: Measure,
+  ring: Ring = RING,
+): Label {
+  return fit(
+    title,
+    measure,
+    MOST_LINES,
+    (size, lines) => {
+      // Near the hub a wedge is narrow. The block of lines begins where it is high enough.
+      const half = Math.min(width / 2, 89) * (Math.PI / 180);
+      const needed = (lines * size * LINE) / 2 / Math.tan(half);
+      return ring.outer - PADDING - Math.max(ring.inner + PADDING, needed);
+    },
+    ring,
+  );
 }
 
 /** The words of a scene on the outer track, which run along the circle. */
@@ -37,7 +46,7 @@ export function trackLabel(title: string, { width }: Arc, measure: Measure): Lab
 
 /** A word of the hub, on one line. */
 export function hubLabel(word: string, largest: number, room: number, measure: Measure): Label {
-  return fit(word, measure, 1, () => room, largest);
+  return fit(word, measure, 1, () => room, { ...RING, largest });
 }
 
 /** The largest letters in which a title fits, in as few lines as it needs. Else it is cut short. */
@@ -46,24 +55,24 @@ function fit(
   measure: Measure,
   mostLines: number,
   room: (size: number, lines: number) => number,
-  largest = LARGEST,
+  { largest, smallest }: Pick<Ring, "largest" | "smallest"> = RING,
 ): Label {
   const words = title.trim().split(/\s+/);
-  for (let size = largest; size >= SMALLEST; size--) {
+  for (let size = largest; size >= smallest; size--) {
     for (let count = 1; count <= mostLines; count++) {
       const length = room(size, count);
       const lines = wrap(words, length / size, measure);
       if (lines && lines.length <= count) return { size, lines, length };
     }
   }
-  let best: Label = { size: SMALLEST, lines: [], length: 0 };
+  let best: Label = { size: smallest, lines: [], length: 0 };
   let most = 0;
   for (let count = 1; count <= mostLines; count++) {
-    const length = room(SMALLEST, count);
-    const lines = cut(words, length / SMALLEST, count, measure);
+    const length = room(smallest, count);
+    const lines = cut(words, length / smallest, count, measure);
     const shown = lines.join("").length;
     if (shown > most) {
-      best = { size: SMALLEST, lines, length };
+      best = { size: smallest, lines, length };
       most = shown;
     }
   }

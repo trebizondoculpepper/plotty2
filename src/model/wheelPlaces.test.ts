@@ -1,8 +1,8 @@
 import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
 import { moveScenes } from "./sceneOrder.ts";
-import { addScene, newStory } from "./story.ts";
-import { slots, wedges } from "./wheelPlaces.ts";
+import { addChapter, addScene, newStory } from "./story.ts";
+import { chapterWedges, slots, wedges } from "./wheelPlaces.ts";
 
 test("placed scenes share the circle equally, and unplaced ones have no part of it", () => {
   let story = newStory();
@@ -24,6 +24,25 @@ test("placed scenes share the circle equally, and unplaced ones have no part of 
     { scene: ids[1], start: 0, width: 180 },
     { scene: ids[2], start: 180, width: 180 },
   ]);
+});
+
+test("each chapter has a circle of its own, without the unplaced scenes", () => {
+  const start = newStory();
+  const [first] = start.chapters;
+  const second = addChapter(start, { title: "Two" });
+  let { story } = second;
+  const ids: string[] = [];
+  for (const chapter of [first.id, second.thing.id, null, second.thing.id]) {
+    const added = done(addScene(story, chapter));
+    ({ story } = added);
+    ids.push(added.thing.id);
+  }
+  expect(chapterWedges(story, first.id)).toEqual([{ scene: ids[0], start: 0, width: 360 }]);
+  expect(chapterWedges(story, second.thing.id)).toEqual([
+    { scene: ids[1], start: 0, width: 180 },
+    { scene: ids[3], start: 180, width: 180 },
+  ]);
+  expect(chapterWedges(newStory(), "none")).toEqual([]);
 });
 
 test("unplaced scenes wait one after the other, closer together when there are many", () => {
