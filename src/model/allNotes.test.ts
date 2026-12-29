@@ -73,7 +73,7 @@ function example(): Story {
 
 const look = (search: Partial<NoteSearch>) =>
   searchNotes(allNotes(example()), {
-    ...{ words: "", chapter: null, tags: [], order: "story" },
+    ...{ words: "", chapter: null, tags: [], color: null, order: "story" },
     ...search,
   }).map(({ idea }) => idea.id);
 
@@ -100,6 +100,7 @@ test("a chapter and tags narrow the notes down", () => {
 });
 
 test("by tag, notes go by the first name, and those without one are last in story order", () => {
+  expect(look({ color: "#bdf4e7" })).toEqual([]);
   expect(look({ order: "tag" })).toEqual(["n2", "n4", "n5", "n3", "n1"]);
 });
 

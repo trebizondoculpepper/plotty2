@@ -1,11 +1,12 @@
 import { DragDropProvider, useDraggable } from "@dnd-kit/react";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { deleteChapter, moveChapter, type ChapterSpot } from "../model/chapters.ts";
-import { addChapter, editChapter, type Chapter, type Story } from "../model/story.ts";
+import { addChapter, editChapter, type Chapter, type Color, type Story } from "../model/story.ts";
 import { chapterTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { choose, NOTHING, type HowToChoose, type Selection } from "../state/selection.ts";
 import { ChapterField } from "../ui/ChapterField.tsx";
+import { ColorFilter } from "../ui/ColorFilter.tsx";
 import { BY_ITSELF, PLUGINS, pointerIn } from "../ui/dragging.ts";
 import { ownPaint } from "../ui/paint.ts";
 import styles from "./ChapterBar.module.css";
@@ -18,6 +19,9 @@ interface ChapterBarProps {
   /** The chapters that the views show. With none, they show all. */
   readonly choice: Selection;
   readonly onChoose: (choice: Selection) => void;
+  /** The colour of the chapters that don't fade, or null while none does. */
+  readonly filterColor: Color | null;
+  readonly onFilterColor: (color: Color | null) => void;
   /** Opens Colours for the chosen chapters. */
   readonly onColor: () => void;
   readonly onSave: () => void;
@@ -27,7 +31,8 @@ const ALL = "all";
 const ADD = "add";
 
 /** Chooses which chapters the views show, and adds, names, orders and deletes them. */
-export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }: ChapterBarProps) {
+export function ChapterBar(props: ChapterBarProps) {
+  const { story, change, choice, onChoose, onColor, onSave, filterColor, onFilterColor } = props;
   const { chapters } = story;
   const { chosen } = choice;
   const bar = useRef<HTMLDivElement>(null);
@@ -139,6 +144,7 @@ export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }:
                 title={chapterTitle(chapter, story)}
                 chapter={chapter}
                 isChosen={chosen.includes(chapter.id)}
+                isFaded={filterColor !== null && chapter.color !== filterColor}
                 isReached={reached === chapter.id}
                 side={sideOf(spot, chapter.id)}
                 onClick={(event) =>
@@ -171,6 +177,13 @@ export function ChapterBar({ story, change, choice, onChoose, onColor, onSave }:
           </button>
         )}
       </div>
+      <ColorFilter
+        things={division.many}
+        colors={chapters.map(({ color }) => color)}
+        chosen={filterColor}
+        onChoose={onFilterColor}
+        others="dimmed"
+      />
       {chosen.length > 0 && (
         <fieldset
           aria-label={`The chosen ${only >= 0 ? division.one : division.many}`}
@@ -232,6 +245,7 @@ interface ChapterTabProps {
   readonly chapter: Chapter;
   readonly title: string;
   readonly isChosen: boolean;
+  readonly isFaded: boolean;
   readonly isReached: boolean;
   /** Where the chapter that is being dragged would land. */
   readonly side: "before" | "after" | undefined;
@@ -241,7 +255,8 @@ interface ChapterTabProps {
 }
 
 function ChapterTab(props: ChapterTabProps) {
-  const { chapter, title, isChosen, isReached, side, onClick, onRename, onDelete } = props;
+  const { chapter, title, isChosen, isFaded, isReached, side } = props;
+  const { onClick, onRename, onDelete } = props;
   const { ref, handleRef } = useDraggable({ id: chapter.id });
   return (
     <span
@@ -249,6 +264,7 @@ function ChapterTab(props: ChapterTabProps) {
       {...ownPaint(chapter.color)}
       data-chapter={chapter.id}
       data-side={side}
+      data-dimmed={isFaded}
       className={styles.tab}
     >
       <button

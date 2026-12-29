@@ -17,7 +17,7 @@ import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
 import { quarters } from "./model/quarters.ts";
-import { newStory, renameStory, type Story } from "./model/story.ts";
+import { newStory, renameStory, type Color, type Story } from "./model/story.ts";
 import { storyFrom, type Template } from "./model/template.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
@@ -50,6 +50,11 @@ interface AppProps {
   readonly views: readonly FoundView[];
   readonly opened: OpenedStory;
 }
+
+/** The colours that filter the things of each kind. */
+type Colors = Readonly<Record<"scene" | "chapter" | "idea", Color | null>>;
+
+const ANY_COLOR: Colors = { scene: null, chapter: null, idea: null };
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
@@ -85,6 +90,7 @@ export function App({ views, opened }: AppProps) {
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const [filterTag, setFilterTag] = useState(() => tagIn(opened.story, opened.screen));
+  const [colors, setColors] = useState(ANY_COLOR);
   const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
   const [followedId, setFollowedId] = useState<string | null>(null);
   const followed = story.tags.find(({ id }) => id === followedId) ?? null;
@@ -107,7 +113,10 @@ export function App({ views, opened }: AppProps) {
     focusElsewhere: focusTab,
   });
   const { dimmedBy, setDimmedBy } = stamping;
-  const filter = useMemo(() => filterBy(story, filterTag, dimmedBy), [story, filterTag, dimmedBy]);
+  const filter = useMemo(
+    () => filterBy(story, filterTag, dimmedBy, colors.scene),
+    [story, filterTag, dimmedBy, colors.scene],
+  );
   const filteredBy = filter.tag?.id ?? null;
   useEffect(() => {
     if (openId !== undefined) autosave.look({ view: openId, tag: filteredBy });
@@ -116,6 +125,7 @@ export function App({ views, opened }: AppProps) {
     followed !== null ||
     filter.tag !== null ||
     filter.stamp !== null ||
+    colors !== ANY_COLOR ||
     story.tags.some(({ id }) => pickedTags.includes(id));
   const [wasNarrowed, setWasNarrowed] = useState(false);
   if (isNarrowed && !wasNarrowed) setWasNarrowed(true);
@@ -153,6 +163,7 @@ export function App({ views, opened }: AppProps) {
   function show(other: Story, screen: Screen | null) {
     replace(other);
     setFollowedId(null);
+    setColors(ANY_COLOR);
     if (screen) {
       if (views.some(({ id }) => id === screen.view)) openView(screen.view, null);
       setFilterTag(tagIn(other, screen));
@@ -166,6 +177,7 @@ export function App({ views, opened }: AppProps) {
     // It is there already.
     if (beginning === "first" && isBlank) return;
     setFollowedId(null);
+    setColors(ANY_COLOR);
     const story = template ? storyFrom(template, name) : newStory(name);
     autosave.begin(story, { isBlank });
     if (beginning === "first") start(story);
@@ -274,11 +286,20 @@ export function App({ views, opened }: AppProps) {
     setFollowCount((count) => count + 1);
   }
 
+  /** Of the things of one kind, those with another colour fade. */
+  function filterColor(kind: keyof Colors, color: Color | null) {
+    setColors((now) => {
+      const next = { ...now, [kind]: color };
+      return Object.values(next).every((each) => each === null) ? ANY_COLOR : next;
+    });
+  }
+
   function clearFilter() {
     // The button goes together with the filter.
     focusTab();
     setFilterTag(null);
     setDimmedBy(null);
+    filterColor("scene", null);
   }
 
   function openLibrary(tag: string | null) {
@@ -308,6 +329,10 @@ export function App({ views, opened }: AppProps) {
     onTagChoice: setTagChoice,
     filter,
     onFilter: setFilterTag,
+    onFilterColor: (color) => filterColor("scene", color),
+    onClearFilter: clearFilter,
+    ideaColor: colors.idea,
+    onIdeaColor: (color) => filterColor("idea", color),
     pickedTags,
     onPickTags: setPickedTags,
     followed,
@@ -334,6 +359,7 @@ export function App({ views, opened }: AppProps) {
             type="button"
             onClick={() => {
               clearFilter();
+              setColors(ANY_COLOR);
               setFollowedId(null);
               setPickedTags([]);
             }}
@@ -377,6 +403,8 @@ export function App({ views, opened }: AppProps) {
           coloring.chooseChapters();
           setChapterChoice(choice);
         }}
+        filterColor={colors.chapter}
+        onFilterColor={(color) => filterColor("chapter", color)}
         onColor={coloring.openChosenChapters}
         onSave={files.save}
       />
@@ -419,7 +447,7 @@ export function App({ views, opened }: AppProps) {
       <main>
         {open && (
           <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
-            {!(open.hasTagFilter && filter.tag) && (
+            {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
               <FilterNews story={story} filter={filter} onClear={clearFilter} />
             )}
             <ViewGuard key={open.id} name={open.name}>

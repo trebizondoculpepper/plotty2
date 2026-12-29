@@ -9,6 +9,7 @@ All notes and the Jotter. Both can be opened from any view.
 Once tags of a scene can have a comment or a passage, those are in the list too, with tabs All, Notes and Tags. A row then says "Tagged for the whole scene" for a tag without a passage.
 
 - **"Search notes":** keeps notes where the words typed are in the note, its passage, the scene's title or the tag. Capitals don't matter. What was found is marked. The field has the focus when the list opens.
+- **"Filter by colour":** keeps notes with [that colour](common-rules.md#by-colour).
 - **Chapter:** "All chapters", with the unplaced scenes, or one of them. This is separate from the chapter bar.
 - **Order:** "Story order" or "By tag". The second sorts by the tag's name, with notes that have none at the end, and keeps story order within a name. A note with several tags goes by the first of their names. The menu shows only when a note has a tag.
 - **Tags:** a button for each tag that has a note. Choosing some shows the notes that have at least one of them.

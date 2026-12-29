@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { labelOf, recolorTag } from "../model/tags.ts";
 import type { Color, Tag } from "../model/story.ts";
 import { attempt } from "../state/attempt.ts";
-import { LABELS } from "../theme/palettes.ts";
+import { LABELS, nameOfLabel } from "../theme/palettes.ts";
 import type { ViewProps } from "../view.ts";
 import { Palette } from "./Palette.tsx";
 import styles from "./TagColor.module.css";
@@ -16,10 +16,7 @@ export function TagColor({ story, change, tag }: TagColorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const id = useId();
   const label = labelOf(tag);
-  const name =
-    label === null
-      ? "automatic"
-      : (LABELS.colors.find(({ color }) => color === label)?.name ?? "another one");
+  const name = label === null ? "automatic" : nameOfLabel(label);
   const pick = (color: Color | null) =>
     void attempt(story, change, (now) => recolorTag(now, tag.id, color));
   return (

@@ -10,7 +10,7 @@ It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", whi
 
 ### The list
 
-Tags grouped by [type](story-model.md#types-of-tags), in the order of the story's types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. If nothing fits it says "No tag matches." "+ New tag" opens a field "Tag name, then Enter".
+Tags grouped by [type](story-model.md#types-of-tags), in the order of the story's types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too. If nothing fits it says "No tag matches." "+ New tag" opens a field "Tag name, then Enter".
 
 With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in Edit scene."
 

@@ -6,6 +6,8 @@ import { hasTag } from "../../model/tagFilter.ts";
 import { addTag, deleteTag } from "../../model/tags.ts";
 import { attempt } from "../../state/attempt.ts";
 import { textOn } from "../../theme/colors.ts";
+import { nameOfLabel } from "../../theme/palettes.ts";
+import { ColorFilter } from "../../ui/ColorFilter.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { useHint } from "../../ui/useHint.ts";
 import { count } from "../../ui/words.ts";
@@ -14,7 +16,14 @@ import styles from "./TagFilterRow.module.css";
 
 type TagFilterRowProps = Pick<
   ViewProps,
-  "story" | "change" | "chosenChapters" | "filter" | "onFilter" | "onLibrary"
+  | "story"
+  | "change"
+  | "chosenChapters"
+  | "filter"
+  | "onFilter"
+  | "onFilterColor"
+  | "onClearFilter"
+  | "onLibrary"
 >;
 
 const ALL = "";
@@ -22,6 +31,7 @@ const ALL = "";
 /** The tags as chips. Clicking one fades the scenes without it. */
 export function TagFilterRow(props: TagFilterRowProps) {
   const { story, change, chosenChapters, filter, onFilter, onLibrary } = props;
+  const { onFilterColor, onClearFilter } = props;
   const label = useId();
   const field = useRef<HTMLInputElement>(null);
   const [typeId, setTypeId] = useState(ALL);
@@ -31,6 +41,16 @@ export function TagFilterRow(props: TagFilterRowProps) {
   const type = types.length > 1 ? types.find(({ id }) => id === typeId) : undefined;
   const tags = story.tags.filter((tag) => type === undefined || tag.type === type.id);
   const shown = story.scenes.filter(({ chapter }) => isChapterShown(chosenChapters, chapter));
+
+  // The page itself says what only a stamp filters.
+  const what =
+    filter.tag || filter.color !== null
+      ? [
+          filter.tag && `tagged ${filter.tag.name}`,
+          filter.stamp && `with the stamp “${STAMP_LOOKS[filter.stamp].name}”`,
+          filter.color !== null && `coloured ${nameOfLabel(filter.color)}`,
+        ].filter(Boolean)
+      : [];
 
   function add(name: string) {
     const edit = attempt(story, change, (now) => addTag(now, name, type?.id));
@@ -118,17 +138,22 @@ export function TagFilterRow(props: TagFilterRowProps) {
         <button type="button" onClick={() => onLibrary()}>
           Library…
         </button>
+        <ColorFilter
+          things="scenes"
+          colors={story.scenes.map(({ color }) => color)}
+          chosen={filter.color}
+          onChoose={onFilterColor}
+        />
       </div>
       <output>{hint}</output>
-      {filter.tag && (
+      {what.length > 0 && (
         <div className={styles.news}>
           <output>
-            Filtering: scenes tagged {filter.tag.name}
-            {filter.stamp && ` and with the stamp “${STAMP_LOOKS[filter.stamp].name}”`} —{" "}
+            Filtering: scenes {what.join(" and ")} —{" "}
             {shown.filter(({ id }) => !filter.faded.has(id)).length} of {shown.length} shown, others
             dimmed
           </output>
-          <button type="button" onClick={() => onFilter(null)}>
+          <button type="button" onClick={onClearFilter}>
             Clear filter
           </button>
         </div>
