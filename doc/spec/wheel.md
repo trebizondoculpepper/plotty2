@@ -150,15 +150,16 @@ In Threads mode, a list of tags stands beside the wheel. It has the chosen tags 
 
 ## By chapter
 
-A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. The ring goes from 95 to 230 units and the track from 240 to 276. There is no hub and no Threads mode.
+A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Book" and "By chapter" in the bar switch between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub, no outer track and no Threads mode. An empty chapter has an empty ring and says "No scenes yet".
 
-- Above each wheel: the chapter's title, a "Jotter" button, the number of scenes, and its own Rotate and Reset. Turning one doesn't turn the others.
-- Double-clicking the title renames the chapter. `Return` or leaving the field saves, and `Escape` cancels. An empty title is ignored.
+- Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button once there is a [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Turning one doesn't turn the others.
+- Double-clicking the title renames the chapter, as "✎" does. `Return` or leaving the field saves, and `Escape` cancels. An empty title is ignored.
 - "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
 - "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
-- These wheels don't use the places on the big wheel. They spread the scenes of a chapter evenly, as in [Story model](story-model.md#even-spread).
-- Dropping a scene from the track goes to the nearest boundary between two wedges, and places it there in the story. A drag from ring to ring changes nothing here.
-- Keys act only on the wheel where scenes were last selected.
+- **The scenes of a chapter are equally wide** and share its whole circle, in story order from the top. So these wheels don't use the places on the big wheel.
+- **Unplaced scenes are in no chapter.** They stand together above the wheels, whichever chapters are chosen, and belong to none of them.
+- Dropping an unplaced scene on a wheel puts it in that chapter, at the nearest boundary between two wedges. In an empty chapter that is anywhere on the wheel. A drag from ring to ring changes nothing here.
+- There is one selection for all the wheels, as in Scenes, and the keys act on what is selected. The arrow keys go on from the last scene of a wheel to the first of the next, and then to the unplaced ones.
 
 ## Matching on the wheel
 
@@ -182,7 +183,7 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 
 ## Checks
 
-- On the wheels by chapter, a chapter with 10 placed scenes has its wedges spread 2, 2, 1, 1, 1, 1, 1, 1.
+- On the wheels by chapter, a chapter with 10 placed scenes has ten wedges that are equally wide. An unplaced scene is on none of the wheels.
 - Dropping a track scene on the second half of the last scene of chapter 1 puts it at the end of chapter 1.
 - Dragging a scene from the ring onto the track takes it out of its chapter, and it is under "Unplaced" in Scenes.
 - Turning the wheel by any angle leaves no label upside down.

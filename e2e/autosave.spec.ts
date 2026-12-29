@@ -159,7 +159,7 @@ test("a damaged copy is named and stays, and a blank story opens", async ({ page
   await expect(page.getByRole("alert")).toContainText("The copy of “Cinder”");
   await expect(title(page)).toHaveValue("");
   await expectAccessible(page);
-  await page.getByRole("button", { name: "OK" }).click();
+  await page.getByRole("button", { name: "OK", exact: true }).click();
   await title(page).fill("New");
   await expect(story(page)).toContainText(SAVED);
   expect(await change(null)).toContain("alert(1)");

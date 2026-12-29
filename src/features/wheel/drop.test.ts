@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { spotOn } from "./drop.ts";
-import { drawn, RING, TRACK } from "./geometry.ts";
+import { spotInChapter, spotOn } from "./drop.ts";
+import { CHAPTER_RING, drawn, RING, TRACK } from "./geometry.ts";
 
 const four = ["a", "b", "c", "d"].map((scene, i) => ({
   scene,
@@ -46,4 +46,24 @@ test("scenes of chapters that don't show take nothing beside them", () => {
   // A chapter without scenes takes them anywhere on the ring.
   expect(at(300, 20, { isShown: () => false })).toEqual({ endOf: "one" });
   expect(at(300, 20, { ring: [] })).toEqual({ endOf: "one" });
+});
+
+test("in a chapter, a scene lands at the nearest edge, however the wheel is turned", () => {
+  const drop = (angle: number, turn = 0, radius = 150) => {
+    const radians = (angle * Math.PI) / 180;
+    const ring = four.map(({ scene, arc }) => ({
+      scene,
+      arc: { start: arc.start + turn, width: arc.width },
+    }));
+    return spotInChapter(radius * Math.sin(radians), -radius * Math.cos(radians), ring, "one");
+  };
+  expect(drop(20)).toEqual({ before: "a" });
+  expect(drop(70)).toEqual({ after: "a" });
+  expect(drop(359.9)).toEqual({ after: "d" });
+  expect(drop(20, 350)).toEqual({ before: "a" });
+  expect(drop(345, 350)).toEqual({ after: "d" });
+  expect(drop(20, 180)).toEqual({ before: "c" });
+  expect(drop(20, 0, 5)).toEqual({ before: "a" });
+  expect(drop(20, 0, CHAPTER_RING.outer + 21)).toBeNull();
+  expect(spotInChapter(0, 0, [], "one")).toEqual({ endOf: "one" });
 });

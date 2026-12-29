@@ -1,5 +1,5 @@
 import { storyOrder } from "./sceneOrder.ts";
-import type { Story } from "./story.ts";
+import type { Scene, Story } from "./story.ts";
 
 /** The part of the ring or of the outer track that a scene takes, in degrees clockwise from the top. */
 export interface Wedge {
@@ -10,9 +10,20 @@ export interface Wedge {
 
 /** The circle, divided equally among the placed scenes in story order. */
 export function wedges(story: Pick<Story, "chapters" | "scenes">): readonly Wedge[] {
-  const placed = storyOrder(story).filter(({ chapter }) => chapter !== null);
-  const width = 360 / placed.length;
-  return placed.map(({ id }, i) => ({ scene: id, start: (i * 360) / placed.length, width }));
+  return share(storyOrder(story).filter(({ chapter }) => chapter !== null));
+}
+
+/** The circle of one chapter, divided equally among its own scenes. */
+export function chapterWedges(
+  story: Pick<Story, "chapters" | "scenes">,
+  id: string,
+): readonly Wedge[] {
+  return share(storyOrder(story).filter(({ chapter }) => chapter === id));
+}
+
+function share(scenes: readonly Scene[]): readonly Wedge[] {
+  const width = 360 / scenes.length;
+  return scenes.map(({ id }, i) => ({ scene: id, start: (i * 360) / scenes.length, width }));
 }
 
 const SLOT = 14;

@@ -5,9 +5,9 @@ import { addChapter, editChapter, type Chapter, type Story } from "../model/stor
 import { chapterTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { choose, NOTHING, type HowToChoose, type Selection } from "../state/selection.ts";
+import { ChapterField } from "../ui/ChapterField.tsx";
 import { BY_ITSELF, PLUGINS, pointerIn } from "../ui/dragging.ts";
 import styles from "./ChapterBar.module.css";
-import { ChapterField } from "./ChapterField.tsx";
 import { DeleteChapter } from "./DeleteChapter.tsx";
 
 interface ChapterBarProps {

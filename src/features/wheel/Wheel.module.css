@@ -149,7 +149,7 @@
   border: 0;
 }
 
-.bar > :last-child {
+.bar > button {
   margin-inline-start: auto;
 }
 

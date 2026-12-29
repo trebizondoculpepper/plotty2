@@ -1,5 +1,6 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
+import { CHAPTER_RING } from "./geometry.ts";
 import { ringLabel, trackLabel, type Label } from "./labels.ts";
 
 /** Every letter is half as wide as it is high. */
@@ -9,6 +10,13 @@ const arc = (width: number) => ({ start: 0, width });
 test("a short title is large and on one line", () => {
   expect(ringLabel("The Ball", arc(45), measure)).toMatchObject({ size: 12, lines: ["The Ball"] });
   expect(trackLabel("The Ball", arc(14), measure)).toMatchObject({ size: 12, lines: ["The Ball"] });
+});
+
+test("a wheel that is drawn smaller has larger letters", () => {
+  expect(ringLabel("The Ball", arc(45), measure, CHAPTER_RING)).toMatchObject({
+    size: 16,
+    lines: ["The Ball"],
+  });
 });
 
 test("a longer one is wrapped, and then made smaller", () => {

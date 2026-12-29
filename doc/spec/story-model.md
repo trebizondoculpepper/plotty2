@@ -56,7 +56,7 @@ Deal the scenes, in story order, over eight sections of 45°. With _n_ scenes, e
 
 Example: with 10 scenes, sections 1 and 2 hold two scenes each and the others one.
 
-It is used for the wheels by chapter, and for automatic colours.
+It is used for automatic colours. The places on the wheels, also on those by chapter, are equally wide.
 
 ### A new scene
 
