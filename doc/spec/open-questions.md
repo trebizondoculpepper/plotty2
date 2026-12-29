@@ -128,6 +128,7 @@ Nobody has confirmed these:
 - How [Threads](threads.md) works for tags: the names Introduced, Step and Last seen, the choice of tags that Threads, Intensity and the wheel share, that a tag linked later joins it, that picking out a tag ticks it, that the threads are ordered as one list and not by type, the words about how long a tag has been gone, that unplaced scenes don't count for that, and that notes and the window went from threads to tags. The owner decided that a thread is a view of a tag over time, and that it is there to see the timeline of anything in the story.
 - That a tag which falls to zero after it has mattered gets no warning.
 - On the [wheel](wheel.md#parts-of-the-wheel): that the stages stand in the middle of their sections, that unplaced scenes always stand in story order from the top, and that the arrow keys go on from the ring to the track.
+- That a finger drags a point of [Intensity](intensity.md#changing-points) only once it is selected.
 - In the window for the [hub](wheel.md#hub), each field is named by its place: "Stage 1" to "Stage 8", "Top right" and so on.
 - That a finger drags a scene on the [wheel](wheel.md#dragging-scenes) only once it is selected.
 - That a scene which the [tag filter](shared-windows.md#tag-filter) fades is clear again while the pointer or the keyboard is on it, as a faded [thread](threads.md) is.

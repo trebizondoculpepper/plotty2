@@ -67,6 +67,19 @@ export function unlinkTag(story: Story, sceneId: string, tagId: string): StoryEd
   return { ok: true, story: withLinks(story, scene, links), thing: link };
 }
 
+/** Takes tags off scenes, in one step. What isn't linked is left as it is. */
+export function unlinkTags(
+  story: Story,
+  links: readonly { readonly scene: string; readonly tag: string }[],
+): StoryEdit<null> {
+  const after = links.reduce((now, { scene, tag }) => {
+    const edit = unlinkTag(now, scene, tag);
+    return edit.ok ? edit.story : now;
+  }, story);
+  if (after === story) return { ok: false, problem: "missing" };
+  return { ok: true, story: after, thing: null };
+}
+
 /** The intensity that a link gets for any number. null gives the one of a new link. */
 export function nearestIntensity(number: number | null): number {
   if (number === null) return INTENSITY.initial;

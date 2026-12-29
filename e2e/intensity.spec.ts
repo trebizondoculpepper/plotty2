@@ -3,6 +3,7 @@ import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { openBlank } from "./open.ts";
+import { swipe } from "./touch.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const graph = (page: Page) => page.getByRole("group", { name: "Graph", exact: true });
@@ -178,6 +179,190 @@ test("overall adds up what is set in each scene", async ({ page }) => {
   await expect(graph(page).getByRole("img", { name: "Overall: 3, 4, 3, 9" })).toBeVisible();
 });
 
+/** A whole step of the graph, in pixels. */
+const STEP = 44;
+
+/** Presses a point and moves it down by so many pixels, without letting go. */
+async function pull(page: Page, tag: string, scene: string, down: number) {
+  await point(page, tag, scene).hover();
+  const box = await point(page, tag, scene).locator("circle").first().boundingBox();
+  if (!box) throw new Error("There is no such point");
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  // The pointer can leave the point sideways.
+  await page.mouse.move(x + 30, y + down / 2);
+  await page.mouse.move(x + 30, y + down);
+}
+
+const named = (tag: string, intensity: number, scene: string) =>
+  `${tag}, intensity ${intensity}, in ${scene}`;
+
+test.describe("changing points", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 1100 });
+    await page.clock.install();
+    await open(page);
+    await show(page).selectOption("Theme (3)");
+    await page.clock.runFor(1000);
+  });
+
+  test("a point is dragged by half steps and never out of the range", async ({ page }) => {
+    const kindness = point(page, "Kindness", "Morning");
+    await pull(page, "Kindness", "Morning", STEP * -1.5);
+    // The graph follows, and the story doesn't yet.
+    await expect(kindness).toHaveAccessibleName(named("Kindness", -1.5, "Morning"));
+    await expect(page.getByText("Not saved to a file")).toHaveCount(0);
+    await page.mouse.up();
+    await expect(page.getByText("Not saved to a file")).toBeVisible();
+    await expect(kindness).toHaveAccessibleName(named("Kindness", -1.5, "Morning"));
+    await expect(kindness).toHaveAttribute("aria-pressed", "false");
+    await expectAccessible(page);
+
+    // Another view has the same.
+    await page.getByRole("tab", { name: "Scenes" }).click();
+    await button(page, "Detail").click();
+    const card = page.getByRole("article", { name: "Morning" });
+    await expect(
+      card.getByRole("listitem", { name: "Kindness" }).getByRole("textbox", { name: "Intensity" }),
+    ).toHaveValue("-1.5");
+    await page.getByRole("tab", { name: "Intensity" }).click();
+    await show(page).selectOption("Theme (3)");
+
+    await page.clock.runFor(1000);
+    await pull(page, "Kindness", "Morning", -600);
+    await page.mouse.up();
+    await expect(kindness).toHaveAccessibleName(named("Kindness", 5, "Morning"));
+    await page.clock.runFor(1000);
+    await pull(page, "Kindness", "Morning", STEP * 5);
+    await page.mouse.up();
+    // At zero the scene still has the tag.
+    await expect(kindness).toHaveAccessibleName(named("Kindness", 0, "Morning"));
+    await page.clock.runFor(1000);
+    await pull(page, "Kindness", "Morning", 900);
+    await page.mouse.up();
+    await expect(kindness).toHaveAccessibleName(named("Kindness", -5, "Morning"));
+
+    for (const before of [0, 5, -1.5, -3]) {
+      await button(page, "Undo").click();
+      await expect(kindness).toHaveAccessibleName(named("Kindness", before, "Morning"));
+    }
+  });
+
+  test("Escape, a small movement and the way back change nothing", async ({ page }) => {
+    const kindness = point(page, "Kindness", "Alone");
+    await pull(page, "Kindness", "Alone", STEP * 2);
+    await expect(kindness).toHaveAccessibleName(named("Kindness", 2, "Alone"));
+    await page.keyboard.press("Escape");
+    await expect(kindness).toHaveAccessibleName(named("Kindness", 4, "Alone"));
+    await page.mouse.move(600, 300);
+    await page.mouse.up();
+    await expect(kindness).toHaveAccessibleName(named("Kindness", 4, "Alone"));
+    await expect(kindness).toHaveAttribute("aria-pressed", "false");
+
+    await pull(page, "Kindness", "Alone", STEP * 2);
+    await page.mouse.move(600, 0);
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    // Not even as a drag, so this is a click.
+    await pull(page, "Kindness", "Alone", 3);
+    await page.mouse.up();
+    await expect(kindness).toHaveAccessibleName(named("Kindness", 4, "Alone"));
+    await expect(page.getByText("Not saved to a file")).toHaveCount(0);
+  });
+
+  test("the keys change a point by a step", async ({ page }) => {
+    const lonely = point(page, "Her loneliness", "Fireplace");
+    await lonely.focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(lonely).toHaveAccessibleName(named("Her loneliness", 4.5, "Fireplace"));
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    await expect(lonely).toHaveAccessibleName(named("Her loneliness", 5, "Fireplace"));
+    await expect(page.locator("output", { hasText: "Intensity 5" })).toBeAttached();
+    await page.keyboard.press("ArrowDown");
+    await expect(lonely).toHaveAccessibleName(named("Her loneliness", 4.5, "Fireplace"));
+    await expect(lonely).toBeFocused();
+  });
+
+  test("selected points lose their tags, and the scenes stay", async ({ page }) => {
+    const pressed = graph(page).locator('[aria-pressed="true"]');
+    await point(page, "Kindness", "Morning").click();
+    await point(page, "Kindness", "Alone").click({ modifiers: ["Shift"] });
+    await point(page, "Kindness", "Dream").click({ modifiers: ["ControlOrMeta"] });
+    await expect(pressed).toHaveCount(3);
+    await expectAccessible(page);
+    await point(page, "Kindness", "Dream").click({ modifiers: ["ControlOrMeta"] });
+    await expect(pressed).toHaveCount(2);
+    await page.keyboard.press("Escape");
+    await expect(pressed).toHaveCount(0);
+
+    await point(page, "Kindness", "Morning").focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Shift+Space");
+    await expect(pressed).toHaveCount(2);
+    await page.keyboard.press("Delete");
+    await expect(line(page, "Kindness").getByRole("button")).toHaveCount(1);
+    await expect(point(page, "Kindness", "Dream")).toBeFocused();
+    await page.keyboard.press("Delete");
+    await expect(line(page, "Kindness").getByRole("button")).toHaveCount(1);
+    await button(page, "Undo").click();
+    await expect(line(page, "Kindness").getByRole("button")).toHaveCount(3);
+
+    await point(page, "Kindness", "Morning").click();
+    await graph(page).click({ position: { x: 5, y: 60 } });
+    await expect(pressed).toHaveCount(0);
+  });
+
+  test("the menu opens the scene, or takes the tag off after a second click", async ({ page }) => {
+    const items = page.getByRole("menuitem");
+    await point(page, "His loneliness", "Search").click({ button: "right" });
+    await expect(items).toHaveText(["Open", "Untag"]);
+    await items.getByText("Open").click();
+    const editor = page.getByRole("region", { name: "Edit scene" });
+    await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Search");
+    await button(page, "Close Edit scene").click();
+
+    await point(page, "Kindness", "Morning").click();
+    await point(page, "Kindness", "Alone").click({ modifiers: ["Shift"] });
+    await point(page, "Kindness", "Alone").click({ button: "right" });
+    await expect(items).toHaveText(["Untag 2 scenes"]);
+    await expectAccessible(page);
+    await items.click();
+    await expect(items).toHaveText(["Click again to confirm"]);
+    await items.click();
+    await expect(line(page, "Kindness").getByRole("button")).toHaveCount(1);
+    await expect(point(page, "Kindness", "Dream")).toBeFocused();
+    await page.getByRole("tab", { name: "Scenes" }).click();
+    await expect(page.getByText("Morning").first()).toBeVisible();
+  });
+
+  test("a scene that a line only passes gets the tag with a click", async ({ page }) => {
+    const add = page.getByRole("button", { name: /^Tag / });
+    await expect(add).toHaveCount(0);
+    await point(page, "His loneliness", "Search").hover();
+    // Two lines pass here, and the third has its first point.
+    await expect(add).toHaveCount(2);
+    await page.getByRole("button", { name: "Tag Search with Kindness, intensity -3" }).click();
+    const kindness = point(page, "Kindness", "Search");
+    await expect(kindness).toHaveAccessibleName(named("Kindness", -3, "Search"));
+    await expect(kindness).toBeFocused();
+    await expect(kindness).toHaveAttribute("aria-pressed", "true");
+    await expect(add).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await expect(add).toHaveCount(0);
+    await button(page, "Undo").click();
+    await expect(kindness).toHaveCount(0);
+  });
+
+  test("a double click opens the scene", async ({ page }) => {
+    await point(page, "Kindness", "Alone").dblclick();
+    const editor = page.getByRole("region", { name: "Edit scene" });
+    await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Alone");
+  });
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
 
@@ -187,6 +372,27 @@ test.describe("on a phone", () => {
     await point(page, "Kindness", "Alone").tap();
     await expect(page.getByRole("tooltip")).toContainText("Kindness: Last seen, intensity 4");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await expectAccessible(page);
+  });
+
+  test("a finger drags a point once it is selected", async ({ page }) => {
+    await page.clock.install();
+    await open(page);
+    await show(page).selectOption("Theme (3)");
+    const kindness = point(page, "Kindness", "Morning");
+    const drag = async () => {
+      await kindness.scrollIntoViewIfNeeded();
+      const box = await kindness.locator("circle").first().boundingBox();
+      if (!box) throw new Error("There is no such point");
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await swipe(page, [x, y], [x, y - STEP * 2]);
+    };
+    await drag();
+    await expect(kindness).toHaveAccessibleName(named("Kindness", -3, "Morning"));
+    await kindness.tap();
+    await expect(kindness).toHaveAttribute("aria-pressed", "true");
+    await drag();
+    await expect(kindness).toHaveAccessibleName(named("Kindness", -1, "Morning"));
     await expectAccessible(page);
   });
 });

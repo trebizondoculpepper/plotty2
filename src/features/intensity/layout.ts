@@ -1,5 +1,5 @@
 import type { GraphLine, IntensityGraph } from "../../model/intensityGraph.ts";
-import { INTENSITY } from "../../model/tagLinks.ts";
+import { INTENSITY, nearestIntensity } from "../../model/tagLinks.ts";
 import type { Measure } from "../../ui/measure.ts";
 
 /** The height of one whole step of intensity, in pixels like everything here. */
@@ -30,6 +30,11 @@ export interface Layout {
   /** Where the names of the lines begin. */
   readonly namesAt: number;
   readonly namesWidth: number;
+}
+
+/** The intensity after a point that had `from` was dragged down by so many pixels. */
+export function pulledTo(from: number, down: number): number {
+  return nearestIntensity(from - down / STEP);
 }
 
 export function yOf(intensity: number): number {

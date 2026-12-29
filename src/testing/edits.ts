@@ -32,7 +32,7 @@ import {
   type Story,
   type StoryEdit,
 } from "../model/story.ts";
-import { editTagLink, linkTag, linkTagNamed, unlinkTag } from "../model/tagLinks.ts";
+import { editTagLink, linkTag, linkTagNamed, unlinkTag, unlinkTags } from "../model/tagLinks.ts";
 import { addTag, addType, deleteTag, editTag, removeType, renameType } from "../model/tags.ts";
 
 export const PARTS = ["chapters", "scenes", "tagTypes", "tags", "ideas"] as const;
@@ -232,6 +232,12 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("unlink a tag", null, [pick, pick], (story, scene, tag) =>
     unlinkTag(story, scene(story.scenes), tag(story.tags)),
+  ),
+  edit("unlink several tags", null, [pick, pick, pick, pick], (story, scene, tag, other, more) =>
+    unlinkTags(story, [
+      { scene: scene(story.scenes), tag: tag(story.tags) },
+      { scene: other(story.scenes), tag: more(story.tags) },
+    ]),
   ),
   edit("edit an idea", null, [pick, words], (story, idea, text) =>
     editIdea(story, idea(story.ideas), { text }),

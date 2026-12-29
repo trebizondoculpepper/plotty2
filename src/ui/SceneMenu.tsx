@@ -16,17 +16,19 @@ export interface MenuItems {
 }
 
 interface SceneMenuProps {
+  /** What it is the menu of. */
+  readonly of?: string;
   /** Where the pointer is in the window. */
   readonly x: number;
   readonly y: number;
   readonly items: MenuItems;
   readonly onClose: () => void;
   /** What gets the focus when the menu closes. With nothing, the focus stays where it went. */
-  readonly focusAfter: () => HTMLElement | null;
+  readonly focusAfter: () => HTMLElement | SVGElement | null;
 }
 
-/** The menu of one or more scenes, beside the pointer. */
-export function SceneMenu({ x, y, items, onClose, focusAfter }: SceneMenuProps) {
+/** The menu of one or more scenes, or of points in a graph, beside the pointer. */
+export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: SceneMenuProps) {
   // The library wants an element, although the menu stands beside a point.
   const page = useRef(document.body);
   const { asking, press } = useConfirm(() => {
@@ -52,7 +54,7 @@ export function SceneMenu({ x, y, items, onClose, focusAfter }: SceneMenuProps) 
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose();
       }}
-      aria-label="Scene menu"
+      aria-label={`${of} menu`}
       triggerRef={page}
       getTargetRect={() => new DOMRect(x, y, 0, 0)}
       placement="bottom start"
@@ -63,7 +65,7 @@ export function SceneMenu({ x, y, items, onClose, focusAfter }: SceneMenuProps) 
     >
       {/* A menu that opens takes the focus, and gives it back. */}
       {/* oxlint-disable-next-line jsx-a11y/no-autofocus */}
-      <Menu aria-label="Scene" autoFocus="first" onClose={onClose} className={styles.menu}>
+      <Menu aria-label={of} autoFocus="first" onClose={onClose} className={styles.menu}>
         {items.actions.map(({ label, run }) => (
           <MenuItem key={label} id={label} onAction={run} className={styles.item}>
             {label}

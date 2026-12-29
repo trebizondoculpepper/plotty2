@@ -36,6 +36,8 @@ export interface GraphLine {
   readonly tag: Tag;
   readonly points: readonly GraphPoint[];
   readonly stretches: readonly Stretch[];
+  /** Where the line goes through a scene that doesn't have the tag. */
+  readonly assumed: readonly Spot[];
   /** In columns of the unplaced scenes, which no line joins. */
   readonly unplaced: readonly GraphPoint[];
 }
@@ -126,6 +128,10 @@ function lineOf(
     tag,
     points: pointsIn(columns.map(({ scene }) => scene)),
     stretches,
+    assumed: columns.flatMap(({ scene, number }, column) => {
+      const intensity = known[number - 1];
+      return intensity === null || set.has(scene.id) ? [] : [{ x: column, intensity }];
+    }),
     unplaced: pointsIn(unplaced),
   };
 }

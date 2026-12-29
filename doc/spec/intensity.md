@@ -82,7 +82,7 @@ The [role](story-model.md#the-role) of a link stands in small letters above its 
 
 Hovering a point shows small arrows for up and down, and a pop-up: the scene's title; its chapter, and "Unplaced" if it is; the tag, its place in the thread, its role and "intensity N"; and "Also:" with the scene's other tags. Where several points are in the same spot, the pop-up lists them all. It also shows for a point that has the focus or was tapped.
 
-`Tab` goes from line to line, and `←` and `→` go along one. `Return` opens the scene. A click makes it the scene that was last clicked.
+`Tab` goes from line to line, and `←` and `→` go along one. `Return` opens the scene. A click or `Space` makes it the scene that was last clicked.
 
 ### Overall
 
@@ -90,15 +90,15 @@ Hovering a point shows small arrows for up and down, and a pop-up: the scene's t
 
 ## Changing points
 
-- Dragging a point up or down by 4 pixels or more sets its intensity, in the steps and within the range. The graph follows while dragging, and one Undo reverts it.
+- Dragging a point up or down by 4 pixels or more sets its intensity, in the steps and within the range. The graph follows while dragging, and one Undo reverts it. `Escape` puts it back. A finger drags a point that is selected, and scrolls on the others.
 - With a point focused, `Up` and `Down` change its intensity by one step.
-- Click selects a point. `Cmd`+click or `Shift`+click adds or removes one. There is no range of scenes to select here. `Escape` or a click on empty space clears the selection.
+- Click selects a point, and so does `Space`. `Cmd`+click, `Shift`+click or `Shift`+`Space` adds or removes one. A selected point has a ring. There is no range of scenes to select here. `Escape` or a click on empty space clears the selection.
 - Double-click opens the scene in Edit scene.
 - `Delete` takes the tags of the selected points off their scenes. The scenes stay.
 - Right-click, or press and hold, opens a menu: "Open" for a single point, and "Untag" or "Untag N scenes", which needs a second click.
-- On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed.
+- On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in [Edit scene](shared-windows.md#edit-scene).
 
-A tip says "Drag a point up or down to set its intensity; double-click it to open the scene".
+Below the graph it says "Drag a point up or down to set its intensity; double-click it to open the scene".
 
 ## Checks
 

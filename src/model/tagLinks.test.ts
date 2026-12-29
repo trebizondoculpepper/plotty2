@@ -7,6 +7,7 @@ import {
   linkTagNamed,
   nearestIntensity,
   unlinkTag,
+  unlinkTags,
 } from "./tagLinks.ts";
 import { addTag, removeType } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
@@ -102,6 +103,24 @@ test("unlinking takes the tag off that scene only", () => {
   expect(thing).toEqual({ tag, intensity: 3, role: "revealed" });
   expect(now.scenes).toEqual([ball.thing, both.scenes[1]]);
   expect(now.tags).toBe(both.tags);
+});
+
+test("several tags are taken off their scenes in one step", () => {
+  const all = [
+    [scene, tag],
+    [scene, mara.thing.id],
+    [home.thing.id, tag],
+  ] as const;
+  const linkedAll = all.reduce((now, [to, what]) => done(linkTag(now, to, what)).story, story);
+  const gone = [
+    { scene, tag },
+    { scene: home.thing.id, tag },
+    { scene: "x9", tag },
+  ];
+  const { story: now } = done(unlinkTags(linkedAll, gone));
+  expect(now.scenes.map(({ tags }) => tags.map((link) => link.tag))).toEqual([[mara.thing.id], []]);
+  expect(now.tags).toBe(linkedAll.tags);
+  expect(unlinkTags(now, gone)).toEqual(MISSING);
 });
 
 test("links stay when the type of their tag is removed", () => {
