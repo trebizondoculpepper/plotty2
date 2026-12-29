@@ -8,9 +8,59 @@ export interface Wedge {
   readonly width: number;
 }
 
-/** The circle, divided equally among the placed scenes in story order. */
-export function wedges(story: Pick<Story, "chapters" | "scenes">): readonly Wedge[] {
-  return share(storyOrder(story).filter(({ chapter }) => chapter !== null));
+/** The part of the circle that a chapter takes. */
+export interface ChapterPart {
+  readonly chapter: string;
+  readonly start: number;
+  readonly width: number;
+  /** It has no scenes, and a part of its own only so that they can be put there. */
+  readonly isEmpty: boolean;
+}
+
+export interface BookCircle {
+  readonly scenes: readonly Wedge[];
+  /** All chapters in their order, each as wide as its scenes together. */
+  readonly chapters: readonly ChapterPart[];
+}
+
+/** How wide a chapter without scenes is. */
+const EMPTY = 12;
+/** What all of those take together at most, while there are scenes. */
+const MOST_EMPTY = 90;
+
+/**
+ * The circle of the book in story order. Its placed scenes are equally wide, and a chapter without
+ * scenes has a small part between them. If no chapter has any, they share the circle.
+ */
+export function bookCircle(story: Pick<Story, "chapters" | "scenes">): BookCircle {
+  const ofChapter = story.chapters.map(({ id }) => ({
+    id,
+    scenes: story.scenes.filter(({ chapter }) => chapter === id),
+  }));
+  const placed = ofChapter.reduce((sum, { scenes }) => sum + scenes.length, 0);
+  const empty = ofChapter.filter(({ scenes }) => scenes.length === 0).length;
+  const emptyWidth =
+    placed === 0 ? 360 / empty : empty === 0 ? 0 : Math.min(EMPTY, MOST_EMPTY / empty);
+  const width = placed === 0 ? 0 : (360 - empty * emptyWidth) / placed;
+
+  const scenes: Wedge[] = [];
+  const chapters: ChapterPart[] = [];
+  let before = 0;
+  for (const one of ofChapter) {
+    const isEmpty = one.scenes.length === 0;
+    const start = scenes.length * width + before * emptyWidth;
+    chapters.push({
+      chapter: one.id,
+      start,
+      width: isEmpty ? emptyWidth : one.scenes.length * width,
+      isEmpty,
+    });
+    if (isEmpty) before++;
+    for (const [i, { id }] of one.scenes.entries()) {
+      scenes.push({ scene: id, start: start + i * width, width });
+    }
+  }
+  return { scenes, chapters };
 }
 
 /** The circle of one chapter, divided equally among its own scenes. */

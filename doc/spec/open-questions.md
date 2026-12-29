@@ -31,8 +31,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 16. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
 17. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
 18. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
-19. **Dropping a scene between two chapters on the wheel.** Which of the two does it join? What about the top of the circle, and chapters without scenes? For now it joins the one whose scene is under the pointer, and a drop on a ring without scenes goes to the first chapter that shows.
-20. **Selecting several scenes by touch.** `Cmd`, `Shift` and the arrow keys need a keyboard. How does one do it with a finger alone? It could be an item in the menu of a scene.
+19. **Selecting several scenes by touch.** `Cmd`, `Shift` and the arrow keys need a keyboard. How does one do it with a finger alone? It could be an item in the menu of a scene.
 
 ## Later ideas
 
@@ -157,5 +156,6 @@ Nobody has confirmed these:
 - The limits for speed and size in [Rules for every view](common-rules.md#speed-and-safety).
 - That `Escape` closes one thing at a time.
 - How to show story colours in [Neon](appearance.md#story-colours-in-neon): 16% lightness for the card and 64% for its outline, at least 68% for coloured words, and highlights as pale as on Paper. The prototype has a rule for changing any colour, which isn't repeated here.
+- How [chapters show on the wheel](wheel.md#chapters-on-the-wheel): a band between the ring and the track, how wide a chapter without scenes is, that such chapters share the circle when there are no scenes, and the words beside the pointer. The owner decided that a chapter spans its scenes, that an empty one has a small usable part and no warning, and that the end of one chapter and the start of the next are two different places.
 - For [tips](page-frame.md#tips): what the one about notes says, that the line below the graph in Intensity is one of them, that the wheel shows one at a time, and that "Reset tips" is in System settings as long as there is no help.
 - That a skin in [System settings](page-frame.md#system-settings) is put on as soon as it is clicked.

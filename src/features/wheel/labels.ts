@@ -1,5 +1,5 @@
 import type { Measure } from "../../ui/measure.ts";
-import { RING, TRACK, type Arc, type Ring } from "./geometry.ts";
+import { CHAPTERS, RING, TRACK, type Arc, type Ring } from "./geometry.ts";
 
 /** From one line to the next, as a share of the size of the letters. */
 export const LINE = 1.2;
@@ -42,6 +42,13 @@ export function trackLabel(title: string, { width }: Arc, measure: Measure): Lab
   const radius = (TRACK.inner + TRACK.outer) / 2;
   const length = radius * width * (Math.PI / 180) - 2 * PADDING;
   return fit(title, measure, MOST_ON_TRACK, () => length);
+}
+
+/** The title of a chapter, which runs along its band. */
+export function chapterLabel(title: string, { width }: Arc, measure: Measure): Label {
+  const radius = (CHAPTERS.inner + CHAPTERS.outer) / 2;
+  const length = radius * width * (Math.PI / 180) - 2 * PADDING;
+  return fit(title, measure, 1, () => length, { ...RING, largest: 14 });
 }
 
 /** A word of the hub, on one line. */
