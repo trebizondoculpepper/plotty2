@@ -4,7 +4,7 @@ import { Popover } from "react-aria-components/Popover";
 import styles from "./SceneMenu.module.css";
 import { useConfirm } from "./useConfirm.ts";
 
-interface Item {
+export interface Item {
   readonly label: string;
   readonly run: () => void;
 }

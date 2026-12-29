@@ -45,6 +45,10 @@ A chapter is moved by dragging its heading, or its folded strip, by the grip. A 
 
 Folding every chapter with "Collapse all" makes a long story easy to rearrange. Chapters can also be moved in the [chapter bar](page-frame.md#chapter-bar).
 
+### Splitting a chapter
+
+"Split here" in the menu of a placed scene makes a new chapter of this scene and those below it in its column. The new chapter is named "New chapter", stands right after the old one, and shows also when only some chapters are chosen. No scene changes its place in the story. The old chapter keeps its title and its notes. One Undo joins them again. The first scene of a chapter doesn't have it, because nothing would be left in the old chapter, and neither do unplaced scenes.
+
 ## Cards
 
 Scenes in full, under the headings of their chapters. Clicking a heading folds or unfolds its chapter. The heading stays at the top while its chapter scrolls. What is folded is remembered on this device, separately from Overview.

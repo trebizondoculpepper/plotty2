@@ -1,5 +1,10 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { isChapterShown, moveChapter, type ChapterSpot } from "../../model/chapters.ts";
+import {
+  isChapterShown,
+  moveChapter,
+  splitChapterAt,
+  type ChapterSpot,
+} from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { addSceneAt, storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import { chapterTitle } from "../../model/titles.ts";
@@ -104,6 +109,15 @@ export function Overview(props: ViewProps) {
     setSaid(`${chapterTitle(edit.thing)} moved: chapter ${place} of ${story.chapters.length}.`);
   }
 
+  function split(id: string) {
+    const edit = attempt(story, change, (now) => splitChapterAt(now, id));
+    if (!edit.ok) return;
+    props.onShowChapter(edit.thing.id);
+    setGoal({ column: edit.thing.id });
+    const place = edit.story.chapters.indexOf(edit.thing) + 1;
+    setSaid(`${chapterTitle(edit.thing)} made: chapter ${place} of ${edit.story.chapters.length}.`);
+  }
+
   function step(id: string, by: 1 | -1) {
     const next = chapters[chapters.findIndex((chapter) => chapter.id === id) + by];
     if (!next) return;
@@ -122,6 +136,11 @@ export function Overview(props: ViewProps) {
         change={change}
         undo={undo}
         selecting={selecting}
+        moreItems={({ id, chapter }) =>
+          chapter === null || inColumn(chapter)[0].id === id
+            ? []
+            : [{ label: "Split here", run: () => split(id) }]
+        }
         className={styles.overview}
       >
         {canFold && (

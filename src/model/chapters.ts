@@ -1,5 +1,12 @@
 import { countWords } from "./richText.ts";
-import { deleteScenes, type Chapter, type Scene, type Story, type StoryEdit } from "./story.ts";
+import {
+  deleteScenes,
+  freshId,
+  type Chapter,
+  type Scene,
+  type Story,
+  type StoryEdit,
+} from "./story.ts";
 
 /** Where a chapter lands among the others. */
 export type ChapterSpot = { readonly before: string } | { readonly after: string };
@@ -31,6 +38,34 @@ export function moveChapter(story: Story, id: string, spot: ChapterSpot): StoryE
   const moved = rest.toSpliced(at, 0, thing);
   if (moved.every((chapter, i) => chapter === chapters[i])) return { ok: true, story, thing };
   return { ok: true, story: { ...story, chapters: moved }, thing };
+}
+
+/**
+ * Makes a new chapter, right after that of a scene, of this scene and those that follow it there.
+ * Every scene keeps its place in the story. Before a first scene there is nothing to split off.
+ */
+export function splitChapterAt(
+  story: Story,
+  sceneId: string,
+): StoryEdit<Chapter, "missing" | "unplaced" | "first"> {
+  const scene = story.scenes.find(({ id }) => id === sceneId);
+  if (!scene) return { ok: false, problem: "missing" };
+  if (scene.chapter === null) return { ok: false, problem: "unplaced" };
+  const own = scenesOf(story, scene.chapter);
+  const at = own.indexOf(scene);
+  if (at === 0) return { ok: false, problem: "first" };
+  const thing: Chapter = { id: freshId(story), title: "New chapter", notes: "" };
+  const moved = new Set(own.slice(at));
+  const after = story.chapters.findIndex(({ id }) => id === scene.chapter) + 1;
+  return {
+    ok: true,
+    story: {
+      ...story,
+      chapters: story.chapters.toSpliced(after, 0, thing),
+      scenes: story.scenes.map((each) => (moved.has(each) ? { ...each, chapter: thing.id } : each)),
+    },
+    thing,
+  };
 }
 
 /** Deletes a chapter with its scenes. Unplaced scenes are in no chapter, and stay. */
