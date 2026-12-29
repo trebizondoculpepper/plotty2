@@ -1,6 +1,13 @@
 import { expect, test } from "vite-plus/test";
 import { addScene, newStory } from "./story.ts";
-import { nearestIntensity, editTagLink, INTENSITY, linkTag, unlinkTag } from "./tagLinks.ts";
+import {
+  editTagLink,
+  INTENSITY,
+  linkTag,
+  linkTagNamed,
+  nearestIntensity,
+  unlinkTag,
+} from "./tagLinks.ts";
 import { addTag, removeType } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
 import { done } from "../testing/done.ts";
@@ -114,4 +121,16 @@ test("the nearest intensity is within the range and on a step", () => {
   expect([null, 0, -0, 0.3, 0.2, 2.5, 9, -9].map(nearestIntensity)).toEqual([
     1, 0, 0, 0.5, 0, 2.5, 5, -5,
   ]);
+});
+
+test("a tag can be linked by its name, and is made if there is none", () => {
+  const old = done(linkTagNamed(story, scene, " gun "));
+  expect(old.thing.tag).toBe(tag);
+  expect(old.story.tags).toBe(story.tags);
+  const fresh = done(linkTagNamed(story, scene, "Fog"));
+  expect(fresh.story.tags.at(-1)).toMatchObject({ id: fresh.thing.tag, name: "Fog" });
+  // A tag that it has keeps what it does there.
+  expect(done(linkTagNamed(linked, scene, "Gun")).story).toBe(linked);
+  expect(linkTagNamed(story, scene, " ")).toEqual({ ok: false, problem: "blank" });
+  expect(linkTagNamed(story, "gone", "Fog")).toEqual(MISSING);
 });

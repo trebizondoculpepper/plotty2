@@ -22,3 +22,31 @@ export function keepSwitch(name: string, on: boolean): void {
     // The browser is full or keeps nothing. The choice then lasts until the page closes.
   }
 }
+
+/** Where a window stands and how large it is, in pixels. */
+export interface Place {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Nothing when none was kept, or something that makes no sense. */
+export function readPlace(name: string): Place | null {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(PREFIX + name) ?? "null");
+    if (!Array.isArray(kept) || kept.length !== 4 || !kept.every(Number.isFinite)) return null;
+    const [x, y, width, height] = kept.map(Number);
+    return { x, y, width, height };
+  } catch {
+    return null;
+  }
+}
+
+export function keepPlace(name: string, { x, y, width, height }: Place): void {
+  try {
+    localStorage.setItem(PREFIX + name, JSON.stringify([x, y, width, height]));
+  } catch {
+    // As with a switch.
+  }
+}

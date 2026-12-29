@@ -2,26 +2,26 @@
 
 Windows and menus that work the same in several views: Edit scene, Colours, Stamps, the filters and the scene menu.
 
-Edit scene, the Jotter, Colours, Stamps and the window of a tag float over the page. Each is dragged by its title, stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
+Edit scene, the Jotter, Colours, Stamps and the window of a tag float over the page. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
 
 ## Edit scene
 
 Shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." It opens with "Edit scene" above the view, by double-clicking a scene, with `Return`, or with "Open" in its menu.
 
-Its heading says "SCENE / CH 3", or "UNPLACED / CH 3", with the number of the chapter in the book. The window has the scene's colour.
+Its heading says "SCENE / CH 3", with the number of the chapter in the book, or "UNPLACED". The window has the scene's colour.
 
 This is where an author works on a scene: its title, its tags, a rough [précis](story-model.md#a-scenes-précis-and-main-text) of what happens, and, if they like, the main text.
 
 It holds, from top to bottom:
 
 - The title and its colour dot, which opens Colours.
-- A menu "Placed" or "Unplaced".
+- A menu "Chapter" with "Unplaced" and every chapter. Choosing one moves the scene to the end of it.
 - "Words". For a scene with text this shows the count and can't be typed in.
-- "↑" and "↓", which move the scene one place earlier or later, as `Cmd`+arrow keys do.
+- "↑" and "↓" for a placed scene, which move it one place earlier or later, as `Cmd`+arrow keys do.
 - Delete, which needs a second click within 3 seconds and closes the window.
 - Its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag", as on [a card](scenes.md#a-card). A tag the scene already has isn't added twice.
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
-- "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything. Whether it is folded is remembered on this device for scenes that have a text.
+- "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything, and it never folds by itself while the author writes. Whether it is folded is remembered on this device for scenes that have a text.
 - "From idea:" with the ideas it [came from](ideas.md#the-link-back), if any.
 - "Notes" and "Tag", for [notes on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) of the précis or the main text, which become ideas, and for tags with a passage.
 

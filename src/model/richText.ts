@@ -12,6 +12,11 @@ export function toRichText(text: string): RichText {
     .join("");
 }
 
+/** A word is anything without a space in it. */
+export function countWords(text: RichText): number {
+  return toPlainText(text).match(/\S+/g)?.length ?? 0;
+}
+
 const SIGNS: Readonly<Record<string, string>> = { "&amp;": "&", "&lt;": "<", "&gt;": ">" };
 
 /** The words of formatted text, with a line for each paragraph, list item and line break. */

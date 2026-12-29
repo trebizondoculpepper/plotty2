@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { keepSwitch, readSwitch } from "./device.ts";
+import { keepPlace, keepSwitch, readPlace, readSwitch } from "./device.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -17,6 +17,17 @@ test("a switch keeps its place, and starts as it is told", () => {
   expect(readSwitch("colours", false)).toBe(false);
 });
 
+test("a place is kept, and anything else in its stead counts as none", () => {
+  const place = { x: -5, y: 6.5, width: 500, height: 400 };
+  expect(readPlace("scene")).toBeNull();
+  keepPlace("scene", place);
+  expect(readPlace("scene")).toEqual(place);
+  for (const nonsense of ["", "{", "[1,2,3]", '[1,2,3,"4"]', "[1,2,3,null]", '{"x":1}', "5"]) {
+    localStorage.setItem("plotty.device.scene", nonsense);
+    expect(readPlace("scene")).toBeNull();
+  }
+});
+
 test("a browser that keeps nothing does no harm", () => {
   const refuse = () => {
     throw new DOMException("No", "SecurityError");
@@ -25,4 +36,6 @@ test("a browser that keeps nothing does no harm", () => {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(refuse);
   keepSwitch("quotes", false);
   expect(readSwitch("quotes", true)).toBe(true);
+  keepPlace("scene", { x: 1, y: 2, width: 3, height: 4 });
+  expect(readPlace("scene")).toBeNull();
 });

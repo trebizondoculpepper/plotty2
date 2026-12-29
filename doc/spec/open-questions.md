@@ -127,6 +127,7 @@ Nobody has confirmed these:
 - That a tag which falls to zero after it has mattered gets no warning.
 - How [Text](text.md) works: a précis in a lighter style where a scene has no main text, scene breaks without titles, unplaced scenes left out, a bar that slides away, and the contents, which come from the prototype's list and start hidden. The owner said that Text is a text-centred view of the same content, one scene after another, that looks continuous and is as close as possible to reading a book.
 - Moving chapters by their headings in [Scenes](scenes.md#moving-chapters).
+- That the menu in Edit scene names the chapters, since a scene is placed by putting it in one, that opening the window puts the cursor in the title, and that closing it goes back to the scene.
 - That the main text is folded in Edit scene while it is empty, and how that looks. The owner said that a scene has a title, tags and a précis, and that its main text can be written too.
 - How [Intensity](intensity.md) works in detail: that one kind shows at a time, that all lines share the same axes with zero in the middle, that each line is named on the graph in the colour of its tag, that lines can be hidden or picked out, that a line goes on dotted to the end of the story after the last scene with the tag, and the "+" on a dotted line. The owner decided on one single graph for a kind of tag, and on a dotted line where the intensity is assumed to stay the same.
 - That what was called the strength of a tag is the same number as its intensity, so that there is one word for it.

@@ -63,9 +63,14 @@ test("the arrow keys select, and the focus goes along", async ({ page }) => {
 test("a double click opens a scene, and so does Return with one selected", async ({ page }) => {
   await title(page, 3).dblclick();
   await expect(page.getByText("Opened: Scene 3")).toBeVisible();
+  // Edit scene has the focus now, and gives it back.
+  await page.keyboard.press("Escape");
+  await expect(row(page, 3)).toBeFocused();
+  await expectSelected(page, 3);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Opened: Scene 4")).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Shift+ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Opened: Scene 4")).toBeVisible();

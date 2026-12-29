@@ -1,0 +1,66 @@
+.window {
+  position: fixed;
+  z-index: 20;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--text-quiet);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 28px var(--window-shadow);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+}
+
+.title {
+  overflow: hidden;
+  width: 100%;
+  border-color: transparent;
+  font-family: var(--font-typewriter);
+  font-weight: 700;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: move;
+  touch-action: none;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* Room below for the corner. */
+  padding: 12px 12px 40px;
+}
+
+.corner {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(135deg, transparent 50%, var(--text-quiet) 50%);
+  clip-path: inset(6px 6px 6px 6px);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.corner:focus-visible {
+  clip-path: none;
+}
