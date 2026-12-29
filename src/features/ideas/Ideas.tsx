@@ -1,5 +1,6 @@
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useSizeOf } from "../../ui/useSizeOf.ts";
 import {
   boardFor,
   indexInRows,
@@ -9,7 +10,6 @@ import {
   randomSpot,
   snapped,
   tidied,
-  type Size,
   type Spot,
 } from "../../model/ideaBoard.ts";
 import {
@@ -317,18 +317,4 @@ function IdeasOnBoard({ story, change }: ViewProps) {
       )}
     </div>
   );
-}
-
-/** The size of an element, also after it changes. */
-function useSizeOf(element: HTMLElement | null): Size {
-  const [size, setSize] = useState<Size>({ width: 0, height: 0 });
-  useEffect(() => {
-    if (!element) return undefined;
-    const observer = new ResizeObserver(() =>
-      setSize({ width: element.clientWidth, height: element.clientHeight }),
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element]);
-  return size;
 }

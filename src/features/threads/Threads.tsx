@@ -5,7 +5,7 @@ import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { textOn } from "../../theme/colors.ts";
 import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
-import { TagChoiceList } from "./TagChoiceList.tsx";
+import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
 
 /** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
@@ -45,6 +45,7 @@ export function Threads({
           onTagChoice={onTagChoice}
           picked={picked}
           onPick={pick}
+          canAdd
         />
         <div>
           {rows.length === 0 && (

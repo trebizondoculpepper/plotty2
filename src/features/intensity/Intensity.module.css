@@ -1,0 +1,193 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.show {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.show select {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.main {
+  min-width: 0;
+}
+
+.graph {
+  display: flex;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.axis {
+  flex: none;
+}
+
+.axis text {
+  fill: var(--text-quiet);
+  font-size: 12px;
+  text-anchor: end;
+  dominant-baseline: central;
+}
+
+.scroller {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.sheet {
+  position: relative;
+}
+
+.sheet > svg {
+  display: block;
+}
+
+.step,
+.chapter {
+  stroke: var(--line);
+}
+
+.zero {
+  stroke: var(--text-quiet);
+  stroke-width: 2;
+}
+
+.chapter {
+  stroke-width: 2;
+}
+
+.heading {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.number,
+.current,
+.role {
+  fill: var(--text-quiet);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.current {
+  fill: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.role {
+  fill: var(--text);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.name {
+  fill: var(--text);
+  font-size: 14px;
+}
+
+.solid,
+.dotted,
+.leader {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.dotted {
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.leader {
+  stroke-width: 1;
+}
+
+/* What a finger or the pointer can miss a little. */
+.reach {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: all;
+}
+
+path.reach {
+  pointer-events: stroke;
+}
+
+.sheet g[data-faded] {
+  cursor: pointer;
+}
+
+.sheet [data-faded="true"] {
+  opacity: 0.2;
+}
+
+.point {
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+}
+
+.point:focus-visible > .reach {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+.hollow,
+.dashed {
+  fill: var(--surface);
+  stroke: currentcolor;
+  stroke-width: 2.5;
+}
+
+.dashed {
+  stroke-dasharray: 3 2;
+}
+
+.filled {
+  fill: currentcolor;
+}
+
+.overall {
+  fill: var(--unplaced-line);
+}
+
+.popUp {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--window-shadow);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

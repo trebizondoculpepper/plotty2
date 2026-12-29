@@ -1,4 +1,5 @@
-import type { Measure } from "./labels.ts";
+/** How wide a text is in letters of size 1. */
+export type Measure = (text: string) => number;
 
 /** Many fonts set small letters wider apart, so the smallest ones that a label has are measured. */
 const SIZE = 8;

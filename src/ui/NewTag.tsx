@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
-import { addTag } from "../../model/tags.ts";
-import { attempt } from "../../state/attempt.ts";
-import { Dialog } from "../../ui/Dialog.tsx";
-import type { ViewProps } from "../../view.ts";
+import { addTag } from "../model/tags.ts";
+import { attempt } from "../state/attempt.ts";
+import { Dialog } from "./Dialog.tsx";
+import type { ViewProps } from "../view.ts";
 import styles from "./TagChoiceList.module.css";
 
 interface NewTagProps extends Pick<ViewProps, "story" | "change"> {
