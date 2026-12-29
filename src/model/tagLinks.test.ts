@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { addScene, newStory } from "./story.ts";
-import { editTagLink, INTENSITY, linkTag, unlinkTag } from "./tagLinks.ts";
+import { nearestIntensity, editTagLink, INTENSITY, linkTag, unlinkTag } from "./tagLinks.ts";
 import { addTag, removeType } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
 import { done } from "../testing/done.ts";
@@ -108,4 +108,10 @@ test("a scene, tag or link that the story doesn't have is refused", () => {
   expect(editTagLink(story, scene, tag, { role: "fired" })).toEqual(MISSING);
   expect(unlinkTag(story, "x9", tag)).toEqual(MISSING);
   expect(unlinkTag(story, scene, tag)).toEqual(MISSING);
+});
+
+test("the nearest intensity is within the range and on a step", () => {
+  expect([null, 0, -0, 0.3, 0.2, 2.5, 9, -9].map(nearestIntensity)).toEqual([
+    1, 0, 0, 0.5, 0, 2.5, 5, -5,
+  ]);
 });

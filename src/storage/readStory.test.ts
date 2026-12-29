@@ -1,0 +1,396 @@
+// @vitest-environment jsdom
+import * as fc from "fast-check";
+import { expect, test } from "vite-plus/test";
+import { storyOrder } from "../model/sceneOrder.ts";
+import { newStory, type Story } from "../model/story.ts";
+import { brokenContracts } from "../testing/contracts.ts";
+import { anyEdit } from "../testing/edits.ts";
+import { readStory } from "./readStory.ts";
+import { writeStory } from "./writeStory.ts";
+
+const FILE = `import type { Chapter, Idea, Scene, Story, Tag, TagType } from "plotty";
+
+// A comment, and an unknown sign in it: \`
+const chapter_a1: Chapter = { title: 'The "Ball"' };
+const type_object: TagType = { name: "Prop" };
+const type_unknown: TagType = { name: "Unknown" };
+const tag_k1: Tag = {
+  name: "Slippers",
+  type: type_object,
+  color: "#D8EED8",
+  otherNames: ["the slipper"],
+};
+/* Two
+   lines */
+const scene_m1: Scene = {
+  chapter: chapter_a1,
+  title: "The Gift",
+  precis: "<p onclick='x()'>Made.</p>",
+  tags: [{ tag: tag_k1, intensity: -2.5, role: "made" }],
+};
+const scene_m2: Scene = { title: "Midnight" }
+const idea_p1: Idea = { type: "object", text: "Glass", became: [tag_k1, scene_m1] };
+
+export const story: Story = {
+  format: 1,
+  title: "Cinder",
+  chapters: [chapter_a1],
+  tagTypes: [type_object, type_unknown],
+  tags: [tag_k1],
+  scenes: [scene_m1, scene_m2],
+  ideas: [idea_p1],
+};
+`;
+
+/** The story after a change to the file, and what was wrong with it. */
+function read(from = "", to = "") {
+  if (!FILE.includes(from)) throw new Error(`Not in the file: ${from}`);
+  const result = readStory(FILE.replace(from, () => to));
+  if (!result.ok) throw new Error(result.message);
+  expect(brokenContracts(result.story)).toEqual([]);
+  const mistakes = result.mistakes.map(
+    ({ line, problem, result: done }) => `${line}: ${problem} ${done}`,
+  );
+  return { story: result.story, mistakes };
+}
+
+function refusal(file: string): string {
+  const result = readStory(file);
+  if (result.ok) throw new Error("It opened");
+  return result.message;
+}
+
+test("a file that was written by hand opens, and its formatted text is cleaned", () => {
+  const { story, mistakes } = read();
+  expect(mistakes).toEqual([]);
+  expect(story).toEqual({
+    title: "Cinder",
+    chapters: [{ id: "a1", title: 'The "Ball"', notes: "" }],
+    tagTypes: [
+      { id: "object", name: "Prop" },
+      { id: "unknown", name: "Unknown" },
+    ],
+    tags: [
+      {
+        id: "k1",
+        name: "Slippers",
+        type: "object",
+        icon: "",
+        description: "",
+        color: "#d8eed8",
+        otherNames: ["the slipper"],
+        notes: "",
+      },
+    ],
+    scenes: [
+      {
+        id: "m1",
+        chapter: "a1",
+        title: "The Gift",
+        prompt: "",
+        precis: "<p>Made.</p>",
+        text: "",
+        notes: "",
+        tags: [{ tag: "k1", intensity: -2.5, role: "made" }],
+      },
+      {
+        id: "m2",
+        chapter: null,
+        title: "Midnight",
+        prompt: "",
+        precis: "",
+        text: "",
+        notes: "",
+        tags: [],
+      },
+    ],
+    ideas: [
+      {
+        id: "p1",
+        text: "Glass",
+        type: "object",
+        where: "board",
+        outcome: "",
+        became: [
+          { kind: "tag", id: "k1" },
+          { kind: "scene", id: "m1" },
+        ],
+      },
+    ],
+  } satisfies Story);
+});
+
+test("saving, loading and saving again gives the same story and the same file", async () => {
+  await fc.assert(
+    fc.property(fc.array(anyEdit, { maxLength: 60, size: "max" }), (edits) => {
+      const story = edits.reduce((now, { run }) => run(now), newStory());
+      const file = writeStory(story);
+      const result = readStory(file);
+      // The file has the scenes in story order.
+      expect(result).toEqual({
+        ok: true,
+        story: { ...story, scenes: storyOrder(story) },
+        mistakes: [],
+      });
+      expect(result.ok && writeStory(result.story)).toBe(file);
+    }),
+  );
+});
+
+test("any text comes back unchanged", async () => {
+  const check = (title: string) => {
+    expect(readStory(writeStory({ ...newStory(), title }))).toMatchObject({ story: { title } });
+  };
+  check("\" ' \\ ${x} `a` */ // \n\r\n\t\0 👩‍👧 \u2028 \ud800");
+  await fc.assert(fc.property(fc.string({ unit: "binary" }), check));
+});
+
+test("the escapes of TypeScript are read as TypeScript reads them", () => {
+  const { story } = read(
+    '"Cinder"',
+    String.raw`'\x41\u0042\u{1F460}\'\"\
+\q\0'`,
+  );
+  expect(story.title).toBe("AB👠'\"q\0");
+});
+
+test("lines count whichever way they end, and a sign before the text does no harm", () => {
+  const mistake = FILE.replace("chapter: chapter_a1", "chapter: chapter_x");
+  for (const file of [mistake, mistake.replaceAll("\n", "\r\n"), `\ufeff${mistake}`]) {
+    expect(readStory(file)).toMatchObject({ ok: true, mistakes: [{ line: 16 }] });
+  }
+});
+
+test.each([
+  ["", "This isn't a story file."],
+  ["Once upon a time", "This isn't a story file."],
+  ["const story: Story = {};", "This isn't a story file."],
+  ["export const story: Story = {", "This isn't a story file. The problem is on line 1."],
+  [
+    "\nexport const story: Story = { title: }",
+    "This isn't a story file. The problem is on line 2.",
+  ],
+  [
+    'export const story: Story = {\n title: "a\n };',
+    "This isn't a story file. The problem is on line 2.",
+  ],
+  [
+    'export const story: Story = { title: "\\u12" };',
+    "This isn't a story file. The problem is on line 1.",
+  ],
+  [
+    'export const story: Story = { title: "\\u{110000}" };',
+    "This isn't a story file. The problem is on line 1.",
+  ],
+  [
+    "export const story: Story = { a: 1 b: 2 };",
+    "This isn't a story file. The problem is on line 1.",
+  ],
+  ["export const story: Story = { a: 1x };", "This isn't a story file. The problem is on line 1."],
+  [
+    'import type { A } of "b"; export const story: Story = {};',
+    "This isn't a story file. The problem is on line 1.",
+  ],
+  [
+    "export const story: Story = { format: 2, new: [1] };",
+    "This story was saved by a newer version of the app.",
+  ],
+])("a file that isn't a story is refused: %s", (file, message) => {
+  expect(refusal(file)).toBe(message);
+});
+
+test.each([
+  ['title: "Cinder"', 'title: "A" + "B"'],
+  ['title: "Cinder"', "title: alert(1)"],
+  ['title: "Cinder"', "title: `a`"],
+  ['title: "Cinder"', "title: `${alert(1)}`"],
+  ['title: "Cinder"', "title: () => 1"],
+  ['title: "Cinder"', "...chapter_a1"],
+  ['title: "Cinder"', 'title: true ? "a" : "b"'],
+  ['title: "Cinder"', "title: a.b"],
+  ['title: "Cinder"', `title: ${"[".repeat(9999)}`],
+  ["export const story", "alert(1);\nexport const story"],
+  ["export const story", "function f() {}\nexport const story"],
+  ["export const story", 'import type { A } from "b";\nexport const story'],
+  ["export const story", "export const other: Tag = {};\nexport const story"],
+  ["import type {", "import {"],
+  ["// A comment", "let x = 1; //"],
+])("a file with more than definitions is refused: %s becomes %s", (from, to) => {
+  const at = FILE.slice(0, FILE.indexOf(from)).split("\n").length;
+  expect(refusal(FILE.replace(from, () => to))).toBe(
+    `This file has more than definitions in it, on line ${at}. A story file only describes a story, so it wasn't opened.`,
+  );
+});
+
+test.each([
+  ["[{ tag: tag_k1,", "[{ tag: tag_x9,", "19: tag_x9 isn't defined. The link was left out."],
+  [
+    "[{ tag: tag_k1,",
+    "[{ tag: scene_m1,",
+    "19: scene_m1 is something else. The link was left out.",
+  ],
+  [
+    "[{ tag: tag_k1,",
+    '[{ tag: "k1",',
+    "19: The name of a definition belongs here. The link was left out.",
+  ],
+  ["[{ tag: tag_k1,", "[{", "19: A link to a tag names no tag. The link was left out."],
+  [
+    "[{ tag: tag_k1,",
+    "[{ tag: tag_k1 }, { tag: tag_k1,",
+    "19: The scene has this tag already. The first link counts.",
+  ],
+  ["intensity: -2.5", "intensity: 7", "19: There is no intensity of 7. It is 5."],
+  ["intensity: -2.5", "intensity: 0.3", "19: There is no intensity of 0.3. It is 0.5."],
+  [
+    "intensity: -2.5",
+    'intensity: "3"',
+    "19: “intensity” isn't what it should be. It was left out.",
+  ],
+  [
+    "chapter: chapter_a1",
+    "chapter: null",
+    "16: The name of a definition belongs here. The scene is unplaced.",
+  ],
+  ['title: "Midnight"', "", "21: “title” is missing. It is empty."],
+  ['title: "Midnight"', "title: 5", "21: “title” isn't what it should be. It was left out."],
+  [
+    'title: "Midnight"',
+    'title: "a", place: 3',
+    "21: scene_m2 can't have “place”. It was left out.",
+  ],
+  [
+    'title: "Midnight"',
+    'title: "a", title: "b"',
+    "21: scene_m2 has “title” twice. The first one counts.",
+  ],
+  [
+    '{ title: "Midnight" }',
+    '{ title: "", tags: tag_k1 }',
+    "21: “tags” isn't what it should be. It was left out.",
+  ],
+  ['name: "Slippers"', 'name: " "', "8: A tag needs a name. It is “Tag”."],
+  [
+    'otherNames: ["the slipper"]',
+    "otherNames: [1]",
+    "11: “otherNames” isn't what it should be. It was left out.",
+  ],
+  ["type: type_object", "type: type_x", "9: type_x isn't defined. It is Unknown."],
+  ["  type: type_object,", "", "7: tag_k1 has no type. It is Unknown."],
+  [
+    'color: "#D8EED8"',
+    'color: "red"',
+    "10: “color” isn't a colour such as #d8eed8. It has the next one for tags.",
+  ],
+  ['  color: "#D8EED8",', "", "7: “color” is missing. It has the next colour for tags."],
+  ['name: "Prop"', 'name: "unknown"', "5: Another one is called “unknown”. This is “unknown 2”."],
+  ['name: "Unknown"', 'name: "Other"', "6: Unknown can't have another name. It is Unknown."],
+  [
+    "[type_object, type_unknown]",
+    "[type_unknown, type_object]",
+    "24: The type Unknown isn't there, or isn't the last. It is there, and last.",
+  ],
+  ['type: "object"', 'type: "animal"', "22: “type” isn't what it should be. It was left out."],
+  ['type: "object", ', "", "22: idea_p1 has no type. It is an event."],
+  [
+    "became: [tag_k1",
+    "became: [chapter_a1, tag_k1",
+    "22: chapter_a1 is something else. It was left out.",
+  ],
+  [
+    "became: [tag_k1",
+    "became: [tag_k1, tag_k1",
+    "22: The idea is linked to this already. The first link counts.",
+  ],
+  [
+    "scenes: [scene_m1, scene_m2]",
+    "scenes: [scene_m1]",
+    "21: The story doesn't list scene_m2. It is at the end of its list.",
+  ],
+  [
+    "scenes: [scene_m1,",
+    "scenes: [scene_m1, scene_m1,",
+    "30: scene_m1 is listed twice. The first one counts.",
+  ],
+  ["format: 1", 'format: "1"', "25: The format isn't right. It was read as 1."],
+  [
+    "const scene_m2: Scene",
+    "const scene_m1: Scene = {};\nconst scene_m2: Scene",
+    "21: scene_m1 is defined twice. The first one counts.",
+  ],
+  [
+    "const scene_m2: Scene",
+    "const x: Place = {};\nconst scene_m2: Scene",
+    "21: x has the type Place, which doesn't exist. It was left out.",
+  ],
+])("a mistake is named and costs little: %s becomes %s", (from, to, mistake) => {
+  expect(read(from, to).mistakes).toEqual([mistake]);
+});
+
+test("a story without anything but its definition opens as a blank one", () => {
+  const result = readStory("export const story: Story = [];");
+  expect(result).toMatchObject({
+    ok: true,
+    story: {
+      title: "",
+      chapters: [{ title: "Chapter 1" }],
+      tagTypes: [{ id: "unknown", name: "Unknown" }],
+      scenes: [],
+    },
+  });
+  expect(result.ok && result.mistakes).toHaveLength(5);
+});
+
+test("two tags with one name keep their own links", () => {
+  const { story, mistakes } = read(
+    "const scene_m1: Scene",
+    'const tag_k2: Tag = { name: "slippers", type: type_unknown, color: "#000000" };\nconst scene_m1: Scene',
+  );
+  expect(story.tags.map(({ id, name }) => `${id} ${name}`)).toEqual([
+    "k1 Slippers",
+    "k2 slippers 2",
+  ]);
+  expect(mistakes).toHaveLength(2);
+});
+
+test("things with names of the author's own open, each with an id of its own", () => {
+  const file = FILE.replaceAll("tag_k1", "slippers").replaceAll("scene_m2", "scene_a1");
+  const result = readStory(file);
+  if (!result.ok) throw new Error(result.message);
+  expect(result.mistakes).toEqual([]);
+  expect(brokenContracts(result.story)).toEqual([]);
+  expect(result.story.tags[0].id).toBe("slippers");
+  expect(result.story.scenes[0].tags[0].tag).toBe("slippers");
+});
+
+test("names that mean something to JavaScript are only names", () => {
+  const { mistakes } = read(
+    'title: "Midnight"',
+    'title: "a", __proto__: { polluted: 1 }, constructor: 1',
+  );
+  expect(mistakes).toHaveLength(2);
+  expect("polluted" in {}).toBe(false);
+});
+
+test("whatever is in a file, reading it ends in a story or a message", async () => {
+  const pieces = FILE.split(/(?<=[\s{}[\],;:"])/);
+  await fc.assert(
+    fc.property(
+      fc.array(
+        fc.tuple(fc.nat(pieces.length - 1), fc.constantFrom(...pieces, "`", "(", "=>", "\\", "'")),
+        {
+          minLength: 1,
+          maxLength: 4,
+        },
+      ),
+      (changes) => {
+        const changed = [...pieces];
+        for (const [at, piece] of changes) changed[at] = piece;
+        const result = readStory(changed.join(""));
+        if (result.ok) expect(brokenContracts(result.story)).toEqual([]);
+        else expect(result.message).not.toBe("");
+      },
+    ),
+    { numRuns: 500 },
+  );
+});

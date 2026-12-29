@@ -55,6 +55,15 @@ export function unlinkTag(story: Story, sceneId: string, tagId: string): StoryEd
   return { ok: true, story: withLinks(story, scene, links), thing: link };
 }
 
+/** The intensity that a link gets for any number. null gives the one of a new link. */
+export function nearestIntensity(number: number | null): number {
+  if (number === null) return INTENSITY.initial;
+  const { min, max, step } = INTENSITY;
+  const steps = Math.round((Math.min(max, Math.max(min, number)) - min) / step);
+  // Adding 0 turns -0 into 0.
+  return min + steps * step + 0;
+}
+
 function find(story: Story, sceneId: string, tagId: string) {
   const scene = story.scenes.find(({ id }) => id === sceneId);
   return { scene, link: scene?.tags.find(({ tag }) => tag === tagId) };

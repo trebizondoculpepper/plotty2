@@ -4,7 +4,7 @@ import { INTENSITY } from "../model/tagLinks.ts";
 import type * as File from "./storyFile.ts";
 
 /** The version of the format. It goes up when an older app could no longer read a file. */
-const FORMAT = 1;
+export const FORMAT = 1;
 
 /** The kinds of things that have a definition of their own, by the start of its name. */
 interface Kinds {
@@ -14,9 +14,9 @@ interface Kinds {
   readonly scene: File.Scene;
   readonly idea: File.Idea;
 }
-type Kind = keyof Kinds;
+export type Kind = keyof Kinds;
 
-const TYPE_NAMES: Readonly<Record<Kind, string>> = {
+export const TYPE_NAMES: Readonly<Record<Kind, string>> = {
   chapter: "Chapter",
   type: "TagType",
   tag: "Tag",
