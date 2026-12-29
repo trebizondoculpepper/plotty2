@@ -92,6 +92,12 @@ A handwritten folio, from before there was movable type. Warm vellum (`#f5e8c8`)
 
 Pictures: [Wheel](../skins/parchment/wheel.webp), [Scenes](../skins/parchment/scenes.webp), [Edit scene](../skins/parchment/edit-scene.webp), [on a phone](../skins/parchment/narrow.webp).
 
+### Frutiger Aero
+
+A sunlit workspace with sky, water and greenery. A pale blue sky (`#9fdcf7` to `#e9fbff`) stands behind the page, and green hills roll behind the bottom of the window. Every view stands on a nearly opaque pale layer in front of them, and what one writes on is white. Buttons and captions are glass, with a bright upper half. The open tab is green and has the shape of a leaf. The wheel has a pool of water around its hub, and a rim of water and grass. Nothing moves, and there is no blur.
+
+Pictures: [Wheel](../skins/frutiger-aero/wheel.webp), [Scenes](../skins/frutiger-aero/scenes.webp), [Edit scene](../skins/frutiger-aero/edit-scene.webp), [on a phone](../skins/frutiger-aero/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
