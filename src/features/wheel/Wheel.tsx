@@ -7,6 +7,7 @@ import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Scene } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { slots, wedges } from "../../model/wheelPlaces.ts";
+import { SceneActions } from "../../ui/SceneActions.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import {
@@ -28,18 +29,20 @@ import { measureOnPage } from "../../ui/measure.ts";
 import styles from "./Wheel.module.css";
 
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
-export function Wheel({ story, chosenChapters, current, onCurrent, onOpen }: ViewProps) {
+export function Wheel(props: ViewProps) {
+  const { story, change, undo, chosenChapters, current, onCurrent, onOpen } = props;
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
   const colors = quarters(story);
   const measure = useMemo(() => measureOnPage(), []);
-  const { selected, areaProps, sceneProps } = useSelection({
+  const selecting = useSelection({
     order: scenes.map(({ id }) => id),
     current,
     onCurrent,
     onOpen,
   });
+  const { selected, sceneProps } = selecting;
   const all = wedges(story).map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
     const place = drawn(arc);
@@ -62,7 +65,14 @@ export function Wheel({ story, chosenChapters, current, onCurrent, onOpen }: Vie
   });
   const half = SIZE / 2;
   return (
-    <div className={styles.wheel} {...areaProps}>
+    <SceneActions
+      story={story}
+      change={change}
+      undo={undo}
+      selecting={selecting}
+      canSplit
+      className={styles.wheel}
+    >
       {scenes.length === 0 && (
         <p>{others.length === 0 ? "No scenes yet." : "No scenes in the chosen chapters."}</p>
       )}
@@ -115,7 +125,7 @@ export function Wheel({ story, chosenChapters, current, onCurrent, onOpen }: Vie
             selected.includes(scene) && <path key={scene} d={path} className={styles.selected} />,
         )}
       </svg>
-    </div>
+    </SceneActions>
   );
 }
 

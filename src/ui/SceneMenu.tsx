@@ -1,0 +1,84 @@
+import { useEffect, useEffectEvent, useRef } from "react";
+import { Menu, MenuItem } from "react-aria-components/Menu";
+import { Popover } from "react-aria-components/Popover";
+import styles from "./SceneMenu.module.css";
+import { useConfirm } from "./useConfirm.ts";
+
+interface Item {
+  readonly label: string;
+  readonly run: () => void;
+}
+
+export interface MenuItems {
+  readonly actions: readonly Item[];
+  /** Needs a second click. */
+  readonly remove: Item;
+}
+
+interface SceneMenuProps {
+  /** Where the pointer is in the window. */
+  readonly x: number;
+  readonly y: number;
+  readonly items: MenuItems;
+  readonly onClose: () => void;
+  /** What gets the focus when the menu closes. With nothing, the focus stays where it went. */
+  readonly focusAfter: () => HTMLElement | null;
+}
+
+/** The menu of one or more scenes, beside the pointer. */
+export function SceneMenu({ x, y, items, onClose, focusAfter }: SceneMenuProps) {
+  // The library wants an element, although the menu stands beside a point.
+  const page = useRef(document.body);
+  const { asking, press } = useConfirm(() => {
+    items.remove.run();
+    onClose();
+  });
+
+  const close = useEffectEvent(onClose);
+  useEffect(() => {
+    // The page itself can't scroll while a menu is open, so this goes by what would scroll it.
+    const listen = () => close();
+    window.addEventListener("wheel", listen, { passive: true });
+    window.addEventListener("resize", listen);
+    return () => {
+      window.removeEventListener("wheel", listen);
+      window.removeEventListener("resize", listen);
+    };
+  }, []);
+
+  return (
+    <Popover
+      isOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
+      aria-label="Scene menu"
+      triggerRef={page}
+      getTargetRect={() => new DOMRect(x, y, 0, 0)}
+      placement="bottom start"
+      // Otherwise letting go of the button would already choose the first item.
+      offset={4}
+      restoreFocus={focusAfter}
+      className={styles.popover}
+    >
+      {/* A menu that opens takes the focus, and gives it back. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-autofocus */}
+      <Menu aria-label="Scene" autoFocus="first" onClose={onClose} className={styles.menu}>
+        {items.actions.map(({ label, run }) => (
+          <MenuItem key={label} id={label} onAction={run} className={styles.item}>
+            {label}
+          </MenuItem>
+        ))}
+        <MenuItem
+          id="delete"
+          textValue={items.remove.label}
+          shouldCloseOnSelect={false}
+          onAction={press}
+          className={styles.item}
+        >
+          {asking ? "Click again to confirm" : items.remove.label}
+        </MenuItem>
+      </Menu>
+    </Popover>
+  );
+}

@@ -55,3 +55,15 @@ textarea {
 [data-scene][aria-selected="true"]:focus-visible {
   outline-width: 4px;
 }
+
+/* A long press opens the menu of a scene, and doesn't mark its words. */
+@media (pointer: coarse) {
+  [data-scene] {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  [data-scene] :is(input, textarea, [contenteditable]) {
+    user-select: text;
+  }
+}

@@ -18,6 +18,7 @@ import { NOTHING, present } from "./state/selection.ts";
 import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
+import { sceneOnPage } from "./ui/sceneOnPage.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { openingView, type FoundView } from "./view.ts";
 import { EditScene } from "./windows/EditScene.tsx";
@@ -89,13 +90,13 @@ export function App({ views, opened }: AppProps) {
   function closeEditor() {
     const from = openedFrom.current;
     // From a scene, back to the scene that the window shows by now.
-    const back =
+    const isStillThere =
       (from instanceof HTMLElement || from instanceof SVGElement) &&
-      from.dataset.scene === undefined
-        ? from
-        : document.querySelector<HTMLElement>(`[data-scene="${CSS.escape(current ?? "")}"]`);
-    if (back?.isConnected && back !== document.body) back.focus();
-    else editButton.current?.focus();
+      from.dataset.scene === undefined &&
+      from.isConnected &&
+      from !== document.body;
+    const back = isStillThere ? from : sceneOnPage(current);
+    (back ?? editButton.current)?.focus();
     turnEditing();
   }
 
@@ -152,6 +153,7 @@ export function App({ views, opened }: AppProps) {
                 story={story}
                 chosenChapters={chapterChoice.chosen}
                 change={change}
+                undo={history.undo}
                 current={current}
                 onCurrent={setCurrent}
                 tagChoice={tagChoice}

@@ -6,6 +6,8 @@ export interface ViewProps {
   readonly story: Story;
   /** Changes the story. The function gets the story as it is by then. */
   readonly change: (edit: (story: Story) => Story) => void;
+  /** Takes back the last change, for a message that offers it. */
+  readonly undo: () => void;
   /** The id of the scene that was last clicked, which all views share. It can be gone by now. */
   readonly current: string | null;
   readonly onCurrent: (id: string) => void;

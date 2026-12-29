@@ -2,7 +2,7 @@ import { useState } from "react";
 import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
-import { deleteScene, editScene, type Scene, type SceneWords } from "../model/story.ts";
+import { deleteScenes, editScene, type Scene, type SceneWords } from "../model/story.ts";
 import { chapterTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
@@ -117,7 +117,7 @@ function SceneFields({ story, change, scene, onDeleted }: SceneFieldsProps) {
           name="Delete this scene"
           question="Delete scene?"
           onConfirm={() => {
-            attempt(story, change, (now) => deleteScene(now, id));
+            attempt(story, change, (now) => deleteScenes(now, [id]));
             onDeleted();
           }}
         />

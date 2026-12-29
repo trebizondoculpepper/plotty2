@@ -100,7 +100,10 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. If
 - "Stamp: Aa" asks for the words in a dialog. Cancelling it adds nothing.
 - Stamping several scenes adds the stamp to those that lack it, and leaves the others.
 - The menu stays inside the window. It closes with `Escape`, on a click outside, and when the page scrolls. The arrow keys move through it.
-- A long press doesn't also select or drag. Moving more than 8 pixels before the time is up cancels it.
+- A long press doesn't also drag. Moving more than 8 pixels before the time is up cancels it.
+- Over a field inside a scene, the menu is the browser's own.
+- After "Delete", a message names what is gone and offers "Undo", as it does [after the key](common-rules.md#deleting).
+- When the menu closes, the focus is on the scene. After deleting, it is on the next scene, which isn't selected.
 
 Overview, List and Wheel have this menu. In [Intensity](intensity.md) it has other items. Text has none.
 

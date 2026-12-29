@@ -12,7 +12,7 @@ import {
   promoteToTag,
   putIdeas,
 } from "./ideas.ts";
-import { addScene, deleteScene, newStory, type IdeaType, type Story } from "./story.ts";
+import { addScene, deleteScenes, newStory, type IdeaType, type Story } from "./story.ts";
 import { addTag, addType, deleteTag, editTag, removeType, renameType } from "./tags.ts";
 import { BUILT_IN } from "./tagTypes.ts";
 
@@ -201,8 +201,8 @@ test("deleting either side ends the link and leaves the other side", () => {
   expect(done(deleteTag(both, tag.thing.id)).story.ideas).toEqual([
     { ...idea, became: [{ kind: "scene", id: scene.id }] },
   ]);
-  const noScene = done(deleteScene(both, scene.id));
-  expect(noScene.thing).toEqual(scene);
+  const noScene = done(deleteScenes(both, [scene.id]));
+  expect(noScene.thing).toEqual([scene]);
   expect(noScene.story).toEqual({
     ...both,
     scenes: [],
@@ -218,7 +218,7 @@ test("an idea or scene that the story doesn't have is refused", () => {
   expect(promoteToScene(story, "x9")).toEqual(MISSING);
   expect(promoteToTag(story, "x9")).toEqual(MISSING);
   expect(addIdeaToScene(story, id, "x9")).toEqual(MISSING);
-  expect(deleteScene(story, "x9")).toEqual(MISSING);
+  expect(deleteScenes(story, ["x9"])).toEqual(MISSING);
 });
 
 test("moving ideas is one change, in whole pixels, and leaves the rest", () => {

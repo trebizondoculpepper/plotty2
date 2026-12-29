@@ -150,3 +150,29 @@ test.describe("on a phone", () => {
     await expectAccessible(page);
   });
 });
+
+test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
+  await page.clock.install();
+  await open(page, numbers(3, "Scene"), ["Loose"]);
+  await page.clock.runFor(1000);
+  const items = page.getByRole("menuitem");
+  await scene(page, "Scene 1").click({ button: "right" });
+  await expect(items).toHaveText(["Open", "Split", "Unplace", "Delete"]);
+  await items.getByText("Split").click();
+  await expect(ring(page)).toHaveText([/Scene 1/, /New Card/, /Scene 2/, /Scene 3/]);
+  await expect(scene(page, "Scene 1")).toBeFocused();
+  await page.clock.runFor(1000);
+  await scene(page, "Scene 2").click({ button: "right" });
+  await items.getByText("Unplace").click();
+  await expect(track(page)).toHaveText([/Loose/, /Scene 2/]);
+  await expect(scene(page, "Scene 2")).toBeFocused();
+  await scene(page, "Loose").click({ button: "right" });
+  await expect(items).toHaveText(["Open", "Delete"]);
+  await page.keyboard.press("Escape");
+  await page.clock.runFor(1000);
+  await page.keyboard.press("Delete");
+  await expect(track(page)).toHaveCount(1);
+  await page.locator("output").getByRole("button", { name: "Undo" }).click();
+  await expect(track(page)).toHaveCount(2);
+  await expectAccessible(page);
+});
