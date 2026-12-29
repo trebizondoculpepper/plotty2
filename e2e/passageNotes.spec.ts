@@ -28,7 +28,7 @@ const LONG = Array.from({ length: 40 }, (_, i) => `<p>Line ${i + 1} of the night
 
 function example(): Story {
   const blank = newStory("Cinderella");
-  const rest = { prompt: "", notes: "", tags: [], chapter: "cone" };
+  const rest = { prompt: "", notes: "", tags: [], stamps: [], chapter: "cone" };
   return {
     ...blank,
     chapters: [{ id: "cone", title: "The palace", notes: "" }],

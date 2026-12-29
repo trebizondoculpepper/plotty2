@@ -1,0 +1,281 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Story } from "../src/model/story.ts";
+import { newStamp } from "../src/model/stamps.ts";
+import { expectAccessible } from "./accessible.ts";
+import { example, openScenes } from "./scenes.ts";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const card = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
+const sheet = (page: Page) => page.getByRole("region", { name: "Stamps", exact: true });
+const kind = (page: Page, name: string) => sheet(page).getByRole("button", { name, exact: true });
+const stamps = (page: Page) => page.locator("main [data-stamp]");
+const edit = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const undo = (page: Page) => button(page, "Undo").first().click();
+
+/** Opens the window, and moves it away from the scenes. */
+async function openSheet(page: Page) {
+  await button(page, "Stamps").click();
+  await expect(kind(page, "Question")).toBeFocused();
+  const title = await kind(page, "STAMPS").boundingBox();
+  if (!title) throw new Error("Not on the page");
+  await page.mouse.move(title.x + 20, title.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(title.x + 896, title.y + 10, { steps: 2 });
+  await page.mouse.up();
+}
+
+/** Ash has five stamps, and Fog one with words. */
+function stamped(): Story {
+  const story = example();
+  const own: Record<string, Story["scenes"][number]["stamps"]> = {
+    sash: (["question", "fix", "keep", "star", "rewrite"] as const).map((each) => newStamp(each)),
+    sfog: [newStamp("words", "too slow")],
+  };
+  return {
+    ...story,
+    scenes: story.scenes.map((scene) => ({ ...scene, stamps: own[scene.id] ?? [] })),
+  };
+}
+
+test.describe("on a wide screen", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1000 });
+    await page.clock.install();
+  });
+
+  test("a picked stamp goes on scenes and off again, and they aren't selected", async ({
+    page,
+  }) => {
+    await openScenes(page);
+    await openSheet(page);
+    await expectAccessible(page);
+    await expect(sheet(page)).toContainText("0 PLACED");
+    await kind(page, "Star").click();
+    await expect(sheet(page)).toContainText("Click a scene to place this stamp.");
+    await card(page, "Ash").click();
+    await expect(card(page, "Ash").getByRole("img", { name: "Stamp: Star" })).toBeVisible();
+    await expect(sheet(page)).toContainText("“Star” put on Ash.");
+    await expect(card(page, "Ash")).toHaveAttribute("aria-selected", "false");
+    await expect(page.getByText("click a scene", { exact: true })).toBeVisible();
+    // With the keyboard, and then also with a double click, which is two clicks.
+    await card(page, "Snow").focus();
+    await page.keyboard.press("Enter");
+    await expect(stamps(page)).toHaveCount(2);
+    await expect(edit(page)).toHaveCount(0);
+    await card(page, "Rose").dblclick();
+    await expect(stamps(page)).toHaveCount(2);
+    await card(page, "Snow").click();
+    await expect(sheet(page)).toContainText("“Star” taken off Snow.");
+    await expect(sheet(page)).toContainText("1 PLACED");
+    await expectAccessible(page);
+
+    // First the stamp is put down, and then the window closes.
+    await page.keyboard.press("Escape");
+    await expect(kind(page, "Star")).toHaveAttribute("aria-pressed", "false");
+    await card(page, "Rose").click();
+    await expect(card(page, "Rose")).toHaveAttribute("aria-selected", "true");
+    await expect(stamps(page)).toHaveCount(1);
+    // A field on the page keeps the key for itself.
+    await card(page, "Rose").focus();
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(button(page, "Stamps")).toBeFocused();
+    await expect(card(page, "Rose")).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("a scene can still be dragged while a stamp is picked", async ({ page }) => {
+    await openScenes(page);
+    await openSheet(page);
+    await kind(page, "Fix").click();
+    await card(page, "Fog").scrollIntoViewIfNeeded();
+    const [from, to] = [
+      await card(page, "Fog").boundingBox(),
+      await card(page, "Rose").boundingBox(),
+    ];
+    if (!from || !to) throw new Error("Not on the page");
+    await page.mouse.move(from.x + 14, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x - 40, from.y + 30, { steps: 3 });
+    await page.mouse.move(to.x + 60, to.y + to.height - 4, { steps: 4 });
+    await page.mouse.up();
+    await expect(page.getByText("Fog moved: 2 of 2 in Storm.")).toBeAttached();
+    await expect(stamps(page)).toHaveCount(0);
+  });
+
+  test("stamps go on in every view", async ({ page }) => {
+    await openScenes(page);
+    await openSheet(page);
+    await kind(page, "Text").click();
+    await sheet(page).getByRole("textbox", { name: "Stamp text (for Aa)" }).fill("too slow");
+    await button(page, "Detail").click();
+    await page
+      .getByRole("article", { name: "Snow" })
+      .getByText("Chapter", { exact: false })
+      .count();
+    await page.getByRole("article", { name: "Snow" }).getByText("0 words").click();
+    await expect(
+      page.getByRole("article", { name: "Snow" }).getByRole("img", { name: "Stamp: too slow" }),
+    ).toBeVisible();
+    await button(page, "List").click();
+    await page.getByRole("option", { name: /^Rose/ }).click();
+    await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(0);
+    await expect(stamps(page)).toHaveCount(2);
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    await page
+      .getByRole("option", { name: "Fog", exact: true })
+      .click({ position: { x: 5, y: 12 } });
+    await expect(page.getByRole("option", { name: "Fog, stamps: too slow" })).toBeVisible();
+    await expect(sheet(page)).toContainText("3 PLACED");
+    await button(page, "By chapter").click();
+    await page.getByRole("option", { name: "Mist", exact: true }).click();
+    await expect(sheet(page)).toContainText("4 PLACED");
+    await page.getByRole("tab", { name: "Text" }).click();
+    await button(page, "Contents").click();
+    await page
+      .getByRole("navigation", { name: "Contents" })
+      .getByRole("button", { name: /^Ash/ })
+      .click();
+    await expect(sheet(page)).toContainText("5 PLACED");
+    await expect(stamps(page)).toHaveCount(5);
+    await expect(edit(page)).toHaveCount(0);
+    await expectAccessible(page);
+  });
+
+  test("the wheel shows three stamps and counts the rest", async ({ page }) => {
+    await openScenes(page, stamped());
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    const ash = page.getByRole("option", {
+      name: "Ash, stamps: Question, Fix, Keep, Star, Rewrite",
+    });
+    await expect(ash.locator("[data-stamp]")).toHaveCount(3);
+    await expect(ash.getByText("+2", { exact: true })).toBeVisible();
+    // It takes the signs for words of the label. The name has them in words, after the title.
+    await expectAccessible(page, ["label-content-name-mismatch"]);
+    // A double click takes one off, and doesn't open the scene.
+    await ash.locator('[data-stamp="fix"]').dblclick();
+    await expect(
+      page.getByRole("option", { name: "Ash, stamps: Question, Keep, Star, Rewrite" }),
+    ).toBeVisible();
+    await expect(edit(page)).toHaveCount(0);
+    await button(page, "By chapter").click();
+    await expect(page.locator('[data-wheel="carrival"] [data-stamp]')).toHaveCount(3);
+  });
+
+  test("scenes without a stamp fade in every view, also with a tag filter", async ({ page }) => {
+    await openScenes(page, stamped());
+    await openSheet(page);
+    await sheet(page).getByRole("combobox", { name: "Dim scenes without" }).selectOption("star");
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(4);
+    await expect(card(page, "Ash")).toHaveAttribute("data-dimmed", "false");
+    await expect(
+      page.getByText("Stamps: scenes with the stamp “Star” (1 of 5); others dimmed"),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(4);
+    await button(page, "Clear filters").click();
+    await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(0);
+    await expect(button(page, "Clear filters")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  test("clearing all stamps asks first, for 6 seconds, and can be undone", async ({ page }) => {
+    await openScenes(page, stamped());
+    await openSheet(page);
+    await button(page, "CLEAR STAMPS").click();
+    await expect(sheet(page).getByText("Remove all 6 stamps?")).toBeVisible();
+    await expectAccessible(page);
+    await page.clock.runFor(6100);
+    await expect(button(page, "Yes, remove all")).toHaveCount(0);
+    await button(page, "CLEAR STAMPS").click();
+    await button(page, "Yes, remove all").click();
+    await expect(stamps(page)).toHaveCount(0);
+    await expect(button(page, "CLEAR STAMPS")).toHaveAttribute("aria-disabled", "true");
+    await undo(page);
+    await expect(stamps(page)).toHaveCount(6);
+  });
+
+  test("a card has a menu of stamps, and one with words", async ({ page }) => {
+    await openScenes(page, stamped());
+    await button(page, "Detail").click();
+    const open = () => button(page, "+ Stamp on Fog").click();
+    const menu = page.getByRole("dialog", { name: "Stamps of Fog" });
+    await open();
+    await expect(menu.getByRole("button", { name: "Text" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expectAccessible(page);
+    await menu.getByRole("button", { name: "Keep" }).click();
+    await expect(menu).toHaveCount(0);
+    await expect(button(page, "+ Stamp on Fog")).toBeFocused();
+    const fog = page.getByRole("article", { name: "Fog" });
+    await expect(fog.getByRole("img")).toHaveCount(2);
+    await open();
+    await menu.getByRole("textbox").fill("shorter");
+    await page.keyboard.press("Enter");
+    await expect(fog.getByRole("img", { name: "Stamp: shorter" })).toBeVisible();
+    await expect(fog.getByRole("img")).toHaveCount(2);
+    await fog.getByRole("img", { name: "Stamp: shorter" }).dblclick();
+    await expect(fog.getByRole("img")).toHaveCount(1);
+  });
+
+  test("the menu in List stamps those that lack it, and all of them can lose it", async ({
+    page,
+  }) => {
+    await openScenes(page, stamped());
+    await button(page, "Detail").click();
+    await button(page, "List").click();
+    const fog = page.getByRole("option", { name: /^Fog/ });
+    const mist = page.getByRole("option", { name: /^Mist/ });
+    await fog.click();
+    await mist.click({ modifiers: ["Shift"] });
+    await mist.click({ button: "right" });
+    await expectAccessible(page);
+    await page.getByRole("menuitem", { name: "Stamp: Aa" }).click();
+    const dialog = page.getByRole("dialog", { name: "Stamp text" });
+    await expect(dialog.getByRole("textbox")).toBeFocused();
+    await expectAccessible(page);
+    await dialog.getByRole("textbox").fill("longer");
+    await page.keyboard.press("Enter");
+    await expect(
+      mist.getByRole("img", { name: "Stamp: longer", includeHidden: true }),
+    ).toBeVisible();
+    await expect(fog.locator('[title="too slow"]')).toBeVisible();
+    await mist.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Remove stamp: Aa" }).click();
+    await expect(fog.locator("[data-stamp]")).toHaveCount(0);
+    await expect(mist.locator("[data-stamp]")).toHaveCount(0);
+  });
+
+  test("the window and the stamps are there after a reload", async ({ page }) => {
+    await openScenes(page, stamped());
+    await openSheet(page);
+    await kind(page, "Star").click();
+    await card(page, "Mist").click();
+    await page.clock.runFor(3000);
+    await expect(page.getByText(/^autosaved/)).toBeVisible();
+    await page.reload();
+    await expect(sheet(page)).toContainText("7 PLACED");
+    await expect(kind(page, "Star")).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a finger puts stamps on", async ({ page }) => {
+    await openScenes(page);
+    await button(page, "Stamps").tap();
+    await kind(page, "Rewrite").tap();
+    await expectAccessible(page);
+    await page.evaluate(() =>
+      document.querySelector('[data-scene="srose"]')?.scrollIntoView({ block: "center" }),
+    );
+    const isWide = () =>
+      page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(await isWide()).toBe(false);
+    await card(page, "Snow").dispatchEvent("click");
+    await expect(stamps(page)).toHaveCount(1);
+  });
+});

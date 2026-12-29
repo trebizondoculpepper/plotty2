@@ -1,0 +1,76 @@
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  font-family: var(--font-serif);
+}
+
+.sheet p {
+  margin: 0;
+}
+
+.sheet .postage {
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds button {
+  min-height: 48px;
+  font-size: 20px;
+}
+
+.kinds button[aria-pressed="true"] {
+  border-style: solid;
+  border-width: 3px;
+}
+
+.sheet label {
+  display: grid;
+  gap: 4px;
+}
+
+.sheet :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+}
+
+.said {
+  min-height: 1.4em;
+  overflow-wrap: anywhere;
+}
+
+.placed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px dashed currentcolor;
+  padding-top: 8px;
+}
+
+.question {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question output {
+  flex-basis: 100%;
+}

@@ -67,6 +67,11 @@ export function writeStory(story: Story): string {
             return `{ ${present(fields).join(", ")} }`;
           }),
         ),
+        stamps: list(
+          scene.stamps.map(({ kind, words }) =>
+            kind === "words" ? `{ words: ${quote(words)} }` : quote(kind),
+          ),
+        ),
       }),
     ),
     ...ideas.map((idea) =>

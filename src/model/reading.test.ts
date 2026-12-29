@@ -11,6 +11,7 @@ const scene = (id: string, chapter: string | null, words: Partial<Scene> = {}): 
   text: "",
   notes: "",
   tags: [],
+  stamps: [],
   ...words,
 });
 

@@ -15,6 +15,7 @@ import type {
   Tag,
   TagLink,
 } from "../model/story.ts";
+import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
 import { nearestIntensity } from "../model/tagLinks.ts";
 import { differentNames, firstSymbol, TAG_COLORS } from "../model/tags.ts";
 import { BUILT_IN, type TagType } from "../model/tagTypes.ts";
@@ -200,6 +201,7 @@ class Reader {
       "text",
       "notes",
       "tags",
+      "stamps",
     ]);
     const chapter = fields.get("chapter");
     const tags: TagLink[] = [];
@@ -222,7 +224,32 @@ class Reader {
       text: this.richText(fields, "text", definition.name),
       notes: this.richText(fields, "notes"),
       tags,
+      stamps: this.stamps(fields.get("stamps")),
     };
+  }
+
+  private stamps(field: Field | undefined): readonly Stamp[] {
+    let stamps: readonly Stamp[] = [];
+    for (const entry of this.entries(field)) {
+      const kind = STAMPS.find((each) => entry.kind === "text" && entry.text === each);
+      const isOwn = entry.kind === "object";
+      if (!isOwn && (kind === undefined || kind === "words")) {
+        this.note(entry.line, "There is no such stamp.", "It was left out.");
+        continue;
+      }
+      const stamp = isOwn
+        ? newStamp(
+            "words",
+            this.text(this.fieldsOf(entry, "A stamp", ["words"]), "words", entry.line),
+          )
+        : newStamp(kind ?? "words");
+      if (stamps.some((other) => other.kind === stamp.kind)) {
+        this.note(entry.line, "The scene has this stamp already.", "The first one counts.");
+      } else {
+        stamps = withStamp(stamps, stamp);
+      }
+    }
+    return stamps;
   }
 
   private link(entry: Value): TagLink | null {

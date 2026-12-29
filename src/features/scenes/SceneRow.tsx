@@ -3,6 +3,7 @@
 import type { Scene, Story } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
+import { Stamps } from "../../ui/Stamps.tsx";
 import { useMovableScene } from "../../ui/useMovableScene.ts";
 import type { Selecting } from "../../ui/useSelection.ts";
 import look from "./SceneCard.module.css";
@@ -39,6 +40,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       <SceneGrip />
       <span data-quarter={quarter} className={`${look.card} ${styles.mark}`} />
       <span className={styles.title}>{sceneTitle(scene)}</span>
+      <Stamps scene={scene} />
       {/* The heading of its list says it to a screen reader. */}
       <span aria-hidden="true" className={styles.where}>
         {chapter ? chapterTitle(chapter) : "Unplaced"}

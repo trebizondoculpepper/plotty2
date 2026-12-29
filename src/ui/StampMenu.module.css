@@ -1,0 +1,30 @@
+.kinds {
+  display: grid;
+  gap: 2px;
+  min-width: 200px;
+  padding: 6px;
+}
+
+.kinds button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-color: transparent;
+  text-align: start;
+}
+
+.on {
+  width: 16px;
+}
+
+.sign {
+  width: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.kinds label {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+}

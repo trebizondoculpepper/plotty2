@@ -51,6 +51,7 @@ test("a new scene has a title and a prompt, and nothing else", () => {
     text: "",
     notes: "",
     tags: [],
+    stamps: [],
   });
 });
 

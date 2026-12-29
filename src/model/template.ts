@@ -55,6 +55,7 @@ export function storyFrom(template: Template, title: string): Story {
       text: "",
       notes: "",
       tags: [],
+      stamps: [],
     })),
   };
 }

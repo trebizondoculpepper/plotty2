@@ -4,6 +4,7 @@ import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
+import { newStamp, withStamp, type Stamp } from "../model/stamps.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import { BUILT_IN } from "../model/tagTypes.ts";
 import { wedges } from "../model/wheelPlaces.ts";
@@ -23,7 +24,15 @@ export function brokenContracts(story: Story): string[] {
   expect(ids(all).size === all.length, "no two things have the same id");
   expect(chapters.length > 0, "a story has a chapter");
 
-  for (const { id, chapter, tags: links } of scenes) {
+  for (const { id, chapter, tags: links, stamps } of scenes) {
+    const clean = stamps.reduce<readonly Stamp[]>(
+      (all, { kind, words }) => withStamp(all, newStamp(kind, words)),
+      [],
+    );
+    expect(
+      JSON.stringify(clean) === JSON.stringify(stamps),
+      `scene ${id} has clean stamps, one of each kind`,
+    );
     expect(chapter === null || chapterIds.has(chapter), `scene ${id} is in a chapter of the story`);
     expect(
       new Set(links.map(({ tag }) => tag)).size === links.length,

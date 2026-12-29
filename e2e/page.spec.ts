@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openBlank } from "./open.ts";
+import { example, openScenes } from "./scenes.ts";
 
 test("the built page opens under /plotty2/ with every file it needs", async ({ page, baseURL }) => {
   const requests: string[] = [];
@@ -47,3 +48,31 @@ test("the trial views aren't in the published page", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: "Title of the story" })).toBeVisible();
   await expect(page.getByText("Trial")).toHaveCount(0);
 });
+
+for (const [width, height] of [
+  [390, 844],
+  [640, 800],
+  [1280, 800],
+]) {
+  test(`choosing a scene moves nothing on a page ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const story = example();
+    const title = "A very long title that goes on and on, ".repeat(6);
+    const scenes = story.scenes.map((scene) =>
+      scene.id === "ssnow" ? { ...scene, title } : scene,
+    );
+    await openScenes(page, { ...story, scenes });
+    await page.getByRole("button", { name: "Detail", exact: true }).click();
+    const top = async () => (await page.getByRole("tablist", { name: "Views" }).boundingBox())?.y;
+    const heading = page.getByRole("heading", { name: /Arrival \(2\)/ });
+    const place = async () => ((await heading.boundingBox())?.y ?? 0) - ((await top()) ?? 0);
+    const before = await place();
+    for (const id of ["sash", "ssnow"]) {
+      await page.locator(`[data-scene="${id}"]`).evaluate((scene: HTMLElement) => {
+        scene.focus({ preventScroll: true });
+      });
+      await expect(page.locator(`[data-scene="${id}"]`)).toHaveAttribute("aria-current", "true");
+      expect(await place()).toBe(before);
+    }
+  });
+}

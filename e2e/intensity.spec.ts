@@ -26,6 +26,7 @@ function example(): Story {
     text: "",
     notes: "",
     tags,
+    stamps: [],
   });
   return {
     ...blank,

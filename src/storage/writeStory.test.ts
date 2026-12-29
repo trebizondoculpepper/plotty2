@@ -46,6 +46,7 @@ const CINDER: Story = {
       text: "",
       notes: "",
       tags: [],
+      stamps: [],
     },
     {
       id: "m1",
@@ -59,6 +60,10 @@ const CINDER: Story = {
         { tag: "k1", intensity: 1, role: "made" },
         { tag: "k2", intensity: 0, role: "" },
       ],
+      stamps: [
+        { kind: "keep", words: "" },
+        { kind: "words", words: 'too "slow"' },
+      ],
     },
     {
       id: "m2",
@@ -69,6 +74,7 @@ const CINDER: Story = {
       text: "",
       notes: "",
       tags: [{ tag: "k1", intensity: -2.5, role: "lost" }],
+      stamps: [{ kind: "star", words: "" }],
     },
   ],
   ideas: [
@@ -172,6 +178,10 @@ const scene_m1: Scene = {
     { tag: tag_k1, role: "made" },
     { tag: tag_k2, intensity: 0 },
   ],
+  stamps: [
+    "keep",
+    { words: "too \\"slow\\"" },
+  ],
 };
 
 const scene_m2: Scene = {
@@ -179,6 +189,7 @@ const scene_m2: Scene = {
   title: "Midnight",
   precis: "<p>Then <mark data-n=\\"idea_p3\\">the \\"last\\" stroke</mark>. &lt;mark data-n=\\"p3\\"&gt;</p>",
   tags: [{ tag: tag_k1, intensity: -2.5, role: "lost" }],
+  stamps: ["star"],
 };
 
 const scene_m3: Scene = {

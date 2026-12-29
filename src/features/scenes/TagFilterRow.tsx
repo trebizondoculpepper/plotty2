@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
+import { STAMP_LOOKS } from "../../model/stamps.ts";
 import type { Tag } from "../../model/story.ts";
 import { hasTag } from "../../model/tagFilter.ts";
 import { addTag, deleteTag } from "../../model/tags.ts";
@@ -122,7 +123,8 @@ export function TagFilterRow(props: TagFilterRowProps) {
       {filter.tag && (
         <div className={styles.news}>
           <output>
-            Filtering: scenes tagged {filter.tag.name} —{" "}
+            Filtering: scenes tagged {filter.tag.name}
+            {filter.stamp && ` and with the stamp “${STAMP_LOOKS[filter.stamp].name}”`} —{" "}
             {shown.filter(({ id }) => !filter.faded.has(id)).length} of {shown.length} shown, others
             dimmed
           </output>

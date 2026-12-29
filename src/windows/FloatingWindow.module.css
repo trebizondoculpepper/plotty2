@@ -76,3 +76,8 @@
   background: var(--jotter);
   color: var(--jotter-text);
 }
+
+[data-window="stamps"].window {
+  background: var(--stamps);
+  color: var(--stamps-text);
+}

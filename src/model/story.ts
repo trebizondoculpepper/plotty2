@@ -1,6 +1,7 @@
 import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
 import { ideaWords } from "./titles.ts";
+import type { Stamp } from "./stamps.ts";
 import { newTagTypes, type TagType } from "./tagTypes.ts";
 
 /** Text with the formatting that the specification allows, as HTML. */
@@ -31,6 +32,8 @@ export interface Scene {
   readonly notes: RichText;
   /** One link at most for each tag. See tagLinks.ts. */
   readonly tags: readonly TagLink[];
+  /** One of each kind at most, in their order. See stamps.ts. */
+  readonly stamps: readonly Stamp[];
 }
 
 /** That a tag is at work in a scene. */
@@ -110,7 +113,7 @@ export interface Story {
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
 export type ChapterWords = Omit<Chapter, "id">;
-export type SceneWords = Omit<Scene, "id" | "chapter" | "tags">;
+export type SceneWords = Omit<Scene, "id" | "chapter" | "tags" | "stamps">;
 
 /** What a change gives. A refused one changes nothing. "missing" means that the story has no such thing. */
 export type StoryEdit<Thing, Problem = "missing"> =
@@ -164,7 +167,8 @@ export function addScene(
   }: Partial<SceneWords> = {},
 ): StoryEdit<Scene> {
   if (chapter !== null && !story.chapters.some(({ id }) => id === chapter)) return MISSING;
-  const thing = { id: freshId(story), chapter, title, prompt, precis, text, notes, tags: [] };
+  const words = { title, prompt, precis, text, notes };
+  const thing = { id: freshId(story), chapter, ...words, tags: [], stamps: [] };
   return { ok: true, story: { ...story, scenes: [...story.scenes, thing] }, thing };
 }
 

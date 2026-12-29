@@ -40,9 +40,25 @@
   padding: 8px 16px 0;
 }
 
+/* The name changes while a scene is pressed, and must not move what is below it. */
 .view span {
+  flex: 1 0 100%;
   overflow: hidden;
-  max-width: 100%;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.view button {
+  flex: none;
+}
+
+@media (min-width: 640px) {
+  .view {
+    flex-wrap: nowrap;
+  }
+
+  .view span {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
 }

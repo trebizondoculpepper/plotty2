@@ -37,6 +37,15 @@ import {
   type StoryEdit,
 } from "../model/story.ts";
 import {
+  addStamp,
+  clearStamps,
+  clickStamp,
+  newStamp,
+  putStamp,
+  removeStamp,
+  STAMPS,
+} from "../model/stamps.ts";
+import {
   addTaggedScene,
   editTagLink,
   linkTag,
@@ -87,6 +96,7 @@ const intensity = fc.oneof(
   fc.constantFrom(null, 0.3, 7, -5.5, Number.NaN),
 );
 const pixels = fc.double({ min: -5000, max: 5000, noNaN: true });
+const stamp = fc.tuple(fc.constantFrom(...STAMPS), words).map(([kind, own]) => newStamp(kind, own));
 const direction = fc.constantFrom("earlier" as const, "later" as const);
 
 /** Any stroke that can be drawn. */
@@ -308,6 +318,16 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("make a tag of an idea", "tags", [pick], (story, idea) =>
     promoteToTag(story, idea(story.ideas)),
   ),
+  edit("click with a stamp", null, [pick, stamp], (story, scene, mark) =>
+    clickStamp(story, scene(story.scenes), mark),
+  ),
+  edit("stamp scenes", null, [pick, pick, stamp, fc.boolean()], (story, one, other, mark, isNew) =>
+    (isNew ? putStamp : addStamp)(story, [one(story.scenes), other(story.scenes)], mark),
+  ),
+  edit("remove a stamp", null, [pick, fc.constantFrom(...STAMPS)], (story, scene, kind) =>
+    removeStamp(story, [scene(story.scenes)], kind),
+  ),
+  edit("clear the stamps", null, [], clearStamps),
   edit("add an idea to a scene", null, [pick, pick], (story, idea, scene) =>
     addIdeaToScene(story, idea(story.ideas), scene(story.scenes)),
   ),
