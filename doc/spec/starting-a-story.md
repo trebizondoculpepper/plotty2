@@ -30,7 +30,7 @@ Choosing a card shows its beats in order in it, under the description, and for a
 
 "Create story" stays in sight while the cards scroll. It makes the story and opens it on the view that opens first, with all its chapters showing.
 
-While the app has no other template than Completely blank, a line says so and there are no cards. Below the cards are the other ways to start: the stories autosaved in this browser, "Load story", and "Scenes imported from Scrivener", which makes a blank story and opens the [manuscript import](import.md).
+A group without templates doesn't show. Below the cards are the other ways to start: the stories autosaved in this browser, "Load story", and "Scenes imported from Scrivener", which makes a blank story and opens the [manuscript import](import.md).
 
 **When it shows:**
 
