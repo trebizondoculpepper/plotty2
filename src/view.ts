@@ -11,6 +11,8 @@ export interface ViewProps {
   readonly onCurrent: (id: string) => void;
   /** Opens a scene in Edit scene, and makes it the one that was last clicked. */
   readonly onOpen: (id: string) => void;
+  /** The chapters to show, by their ids. With none, a view shows all of them. */
+  readonly chosenChapters: readonly string[];
   /** The tags to show, which every view that draws tags over time shares. */
   readonly tagChoice: TagChoice;
   readonly onTagChoice: (change: (choice: TagChoice) => TagChoice) => void;

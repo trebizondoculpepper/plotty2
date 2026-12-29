@@ -1,0 +1,104 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 8px 16px 0;
+}
+
+/* Scrolls by itself, since a book can have many chapters. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  margin: -4px;
+  overflow-x: auto;
+}
+
+.tabs > button,
+.tabs > input,
+.tab {
+  flex: none;
+}
+
+.tabs button {
+  max-width: 240px;
+  overflow: hidden;
+  border-color: transparent;
+  background: var(--chapter-tab);
+  color: var(--chapter-tab-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabs [aria-pressed="true"] {
+  border-color: var(--chapter-tab-text);
+  background: var(--chapter-tab-chosen);
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+
+.tab {
+  position: relative;
+}
+
+.tab[data-side="before"] {
+  box-shadow: -4px 0 var(--focus);
+}
+
+.tab[data-side="after"] {
+  box-shadow: 4px 0 var(--focus);
+}
+
+.tab .delete {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: none;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+}
+
+@media (hover: hover) {
+  /* Leaves room for the button that comes with the pointer. */
+  .tab:not(:only-of-type) > [aria-pressed] {
+    padding-right: 28px;
+  }
+
+  .tab:hover .delete {
+    display: block;
+  }
+}
+
+.tools {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.confirm {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.confirm input {
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.danger:disabled {
+  opacity: 0.5;
+}
+
+.danger:enabled {
+  background: var(--danger-text);
+  color: var(--action-text);
+}

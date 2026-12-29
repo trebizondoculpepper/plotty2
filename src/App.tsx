@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./App.module.css";
 import { AutosaveMenu, AutosaveNews, CopyProblems } from "./frame/AutosaveMenu.tsx";
 import { PANEL_ID, tabId } from "./frame/tabIds.ts";
+import { ChapterBar } from "./frame/ChapterBar.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
 import { FileButtons, FileState } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
@@ -13,6 +14,7 @@ import { newStory, renameStory, type Story } from "./model/story.ts";
 import { NEW_CHOICE } from "./model/tagChoice.ts";
 import { sceneTitle } from "./model/titles.ts";
 import type { OpenedStory } from "./state/autosave.ts";
+import { NOTHING, present } from "./state/selection.ts";
 import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
@@ -34,6 +36,11 @@ export function App({ views, opened }: AppProps) {
   // The screen for a new story shows by itself when there is none, and at any time when asked for.
   const [beginning, setBeginning] = useState<"first" | "asked" | null>(
     opened.isNew ? "first" : null,
+  );
+  const [keptChapters, setChapterChoice] = useState(NOTHING);
+  const chapterChoice = present(
+    keptChapters,
+    story.chapters.map(({ id }) => id),
   );
   const files = useFiles({ story, autosave, inFile: saving.inFile, onOpen: show });
   const [current, setCurrent] = useState<string | null>(null);
@@ -118,6 +125,13 @@ export function App({ views, opened }: AppProps) {
       </section>
       <CopyProblems problems={problems} />
       {saving.isNews && <AutosaveNews autosave={autosave} />}
+      <ChapterBar
+        story={story}
+        change={change}
+        choice={chapterChoice}
+        onChoose={setChapterChoice}
+        onSave={files.save}
+      />
       <section aria-label="This view" className={styles.view}>
         <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
         <button
@@ -135,6 +149,7 @@ export function App({ views, opened }: AppProps) {
             <ViewGuard key={open.id} name={open.name}>
               <open.Screen
                 story={story}
+                chosenChapters={chapterChoice.chosen}
                 change={change}
                 current={current}
                 onCurrent={setCurrent}

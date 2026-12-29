@@ -1,17 +1,4 @@
-import {
-  AutoScroller,
-  Cursor,
-  Feedback,
-  PointerActivationConstraints,
-  PointerSensor,
-  PreventSelection,
-} from "@dnd-kit/dom";
-import {
-  DragDropProvider,
-  DragOverlay,
-  type DragEndEvent,
-  type DragMoveEvent,
-} from "@dnd-kit/react";
+import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import {
   useEffect,
   useEffectEvent,
@@ -24,6 +11,7 @@ import { moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
+import { BY_GRIP, PLUGINS, pointerIn } from "./dragging.ts";
 import { keysAreTaken } from "./keys.ts";
 import { moveWords, movingWith, spotUnder } from "./sceneMoves.ts";
 import styles from "./SceneMoves.module.css";
@@ -35,16 +23,6 @@ interface SceneMovesProps {
   readonly selected: readonly string[];
   readonly children: ReactNode;
 }
-
-/** Less than this, in pixels, is a click. */
-const CLICK = 6;
-const SENSORS = [
-  PointerSensor.configure({
-    activationConstraints: () => [new PointerActivationConstraints.Distance({ value: CLICK })],
-  }),
-];
-// Not the one that tells screen readers to drag with keys, since other keys do that here.
-const PLUGINS = [AutoScroller, Cursor, Feedback, PreventSelection];
 
 /**
  * Moving scenes, the same in every view that shows them in lists. A view puts this around its
@@ -118,7 +96,7 @@ export function SceneMoves({ story, change, selected, children }: SceneMovesProp
   const first = story.scenes.find(({ id }) => id === drag.moving[0]);
   return (
     <DragDropProvider
-      sensors={SENSORS}
+      sensors={BY_GRIP}
       plugins={PLUGINS}
       onDragStart={({ operation }) => {
         const id = String(operation.source?.id);
@@ -148,14 +126,6 @@ export function SceneMoves({ story, change, selected, children }: SceneMovesProp
       <output className={styles.said}>{said}</output>
     </DragDropProvider>
   );
-}
-
-/** The library is a moment behind the pointer, and a quick drop would land in the last place. */
-function pointerIn({ operation, nativeEvent }: DragMoveEvent | DragEndEvent) {
-  if (nativeEvent instanceof PointerEvent) {
-    return { x: nativeEvent.clientX, y: nativeEvent.clientY };
-  }
-  return operation.position.current;
 }
 
 function isSame(one: SceneSpot | null, other: SceneSpot | null): boolean {

@@ -137,11 +137,12 @@ The browser asks before the page is closed if there are changes that aren't save
 
 Chooses which chapters the views show. It has "All", a tab for each chapter in its colour, and "+".
 
-- Clicking a tab shows that chapter only. `Cmd`+click adds or removes one. `Shift`+click takes all from the last one clicked to this one. Removing the last one chosen goes back to All.
+- Clicking a tab shows that chapter only. `Cmd`+click adds or removes one. `Shift`+click takes all from the last one clicked to this one. Removing the last one chosen goes back to All. Unplaced scenes are in no chapter, and show whichever chapters are chosen.
 - **Adding:** "+" becomes a field "Chapter title...". `Return` or leaving the field adds the chapter at the end, without scenes. The chapters that show stay as they were. `Escape` cancels, and so does an empty title.
 - **Renaming:** double-click the tab. `Return` or leaving the field saves, and `Escape` cancels.
 - **Reordering:** drag a tab. A line shows where it would land. It becomes the order of the story everywhere.
 - **Deleting:** "×" shows when the pointer is over a tab. It isn't there when only one chapter is left.
+- **By touch or with the keys:** when one chapter is chosen, "Rename", "Move earlier", "Move later" and "Delete" stand after the tabs. `Tab` reaches one tab, and the arrow keys go to the others. `Return` or `Space` chooses, also with `Cmd` or `Shift`. A finger drags a tab after holding it for a moment, and otherwise scrolls the bar.
 - The choice isn't saved. A chapter that is deleted leaves the choice.
 
 What Threads and Tags do with the choice: they show the whole story and say so. Wheels By chapter, Overview and the rest follow it.
@@ -150,7 +151,7 @@ What Threads and Tags do with the choice: they show the whole story and say so. 
 
 A dialog "Delete “title”?" says what goes with it:
 
-- "This chapter has no scenes.", or "This will permanently remove 5 scenes, 3,200 words of text, and 4 notes (jotter entries and notes on passages)." Notes on passages are ideas: the dialog adds that they stay in Ideas.
+- "This chapter has no scenes.", or "This will permanently remove 5 scenes, 3,200 words of text and 4 notes from the Jotter.", without what there is none of. The words are those of the précis and the main texts. Every scene with something in its Jotter counts as one note, and so does the chapter. Notes on passages are ideas: when there are any, the dialog adds that they stay in Ideas.
 - "Tags that are also in other chapters: Mara, The storm. Their threads may break.", if there are any.
 - "Undo brings the chapter back straight afterwards, but not once you close or reload this page."
 - "Download a copy of the story first", which saves it and then says "Copy downloaded".

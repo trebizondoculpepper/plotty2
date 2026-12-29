@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { deleteTag } from "../../model/tags.ts";
+import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
 import { TagDetails } from "./TagDetails.tsx";
 import styles from "./TagLibrary.module.css";
@@ -7,7 +8,7 @@ import { TagList } from "./TagList.tsx";
 import { TagTypes } from "./TagTypes.tsx";
 
 /** Every tag of the story, and everything about the one that is chosen. */
-export function TagLibrary({ story, change }: ViewProps) {
+export function TagLibrary({ story, change, chosenChapters }: ViewProps) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const focusOn = useRef<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -25,6 +26,7 @@ export function TagLibrary({ story, change }: ViewProps) {
   return (
     <div ref={area}>
       <h2>Tag library</h2>
+      <WholeStory chosenChapters={chosenChapters} />
       <div className={styles.columns}>
         <div className={styles.side}>
           <TagList

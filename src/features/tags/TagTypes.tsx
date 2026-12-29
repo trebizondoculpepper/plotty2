@@ -5,7 +5,7 @@ import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
-import { count } from "./words.ts";
+import { count } from "../../ui/words.ts";
 
 /** The story's own list of types. Unknown is always there. */
 export function TagTypes({ story, change }: Pick<ViewProps, "story" | "change">) {

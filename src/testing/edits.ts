@@ -1,4 +1,5 @@
 import * as fc from "fast-check";
+import { deleteChapter, moveChapter } from "../model/chapters.ts";
 import {
   addIdea,
   addIdeaToScene,
@@ -113,6 +114,19 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("rename the story", null, [words], renameStory),
   edit("edit a chapter", null, [pick, words], (story, chapter, title) =>
     editChapter(story, chapter(story.chapters), { title }),
+  ),
+  edit(
+    "move a chapter",
+    null,
+    [pick, fc.constantFrom("before", "after"), pick],
+    (story, chapter, where, target) => {
+      const beside = target(story.chapters);
+      const spot = where === "before" ? { before: beside } : { after: beside };
+      return moveChapter(story, chapter(story.chapters), spot);
+    },
+  ),
+  edit("delete a chapter", "chapters", [pick], (story, chapter) =>
+    deleteChapter(story, chapter(story.chapters)),
   ),
   edit("edit a scene", null, [pick, words, rich], (story, scene, title, precis) =>
     editScene(story, scene(story.scenes), { title, precis }),

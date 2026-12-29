@@ -3,12 +3,21 @@ import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { textOn } from "../../theme/colors.ts";
+import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
 import { TagChoiceList } from "./TagChoiceList.tsx";
 import styles from "./Threads.module.css";
 
 /** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
-export function Threads({ story, change, current, onOpen, tagChoice, onTagChoice }: ViewProps) {
+export function Threads({
+  story,
+  change,
+  chosenChapters,
+  current,
+  onOpen,
+  tagChoice,
+  onTagChoice,
+}: ViewProps) {
   const [pickedId, setPickedId] = useState<string | null>(null);
   const { order } = tagChoice;
   const all = useMemo(() => inThreadOrder(threads(story), order), [story, order]);
@@ -26,6 +35,7 @@ export function Threads({ story, change, current, onOpen, tagChoice, onTagChoice
     <>
       <h2>Threads</h2>
       <p className={styles.quiet}>Each tag through the whole story.</p>
+      <WholeStory chosenChapters={chosenChapters} />
       <div className={styles.columns}>
         <TagChoiceList
           story={story}

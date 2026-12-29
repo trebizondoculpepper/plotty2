@@ -16,6 +16,8 @@ export function Dialog({ title, onClose, children, buttons }: DialogProps) {
   useLayoutEffect(() => {
     const open = dialog.current;
     open?.showModal();
+    // Otherwise the first field or button gets the focus.
+    open?.querySelector<HTMLElement>("[data-focus-first]")?.focus();
     // Closing gives the focus back, and only works while the window is still on the page.
     return () => open?.close();
   }, []);
