@@ -1,3 +1,4 @@
+import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
 import { ideaWords } from "./titles.ts";
 import { newTagTypes, type TagType } from "./tagTypes.ts";
@@ -100,6 +101,7 @@ export interface Story {
   readonly tagTypes: readonly TagType[];
   readonly tags: readonly Tag[];
   readonly ideas: readonly Idea[];
+  readonly hub: HubWords;
 }
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
@@ -122,6 +124,7 @@ export function newStory(title = ""): Story {
     tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
+    hub: FIRST_HUB,
   };
 }
 

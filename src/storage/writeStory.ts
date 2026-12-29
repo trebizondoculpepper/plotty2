@@ -1,3 +1,4 @@
+import { FIRST_HUB, sameHub, type HubWords } from "../model/hub.ts";
 import type { Became, RichText, Story } from "../model/story.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
@@ -29,7 +30,7 @@ type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
 
 /** A story as TypeScript that only defines it. The same story always gives the same text. */
 export function writeStory(story: Story): string {
-  const { title, chapters, tagTypes, tags, ideas } = story;
+  const { title, chapters, tagTypes, tags, ideas, hub } = story;
   const scenes = storyOrder(story);
 
   const definitions = [
@@ -94,6 +95,7 @@ export function writeStory(story: Story): string {
     tags: namesOf("tag", tags),
     scenes: namesOf("scene", scenes),
     ideas: namesOf("idea", ideas),
+    hub: sameHub(hub, FIRST_HUB) ? null : circles(hub),
   };
 
   // Only the types that the file uses, as an editor marks the others.
@@ -114,6 +116,20 @@ export function writeStory(story: Story): string {
 
 function define<Name extends Kind>(kind: Name, id: string, fields: Fields<Kinds[Name]>): string {
   return `const ${nameOf(kind, id)}: ${TYPE_NAMES[kind]} = ${block(fields)};\n`;
+}
+
+/** Each circle has a line, so that versions compare. */
+function circles({ inner, middle, outer, hidden }: HubWords): string {
+  const words = (all: readonly string[]) => `[${all.map(quote).join(", ")}]`;
+  const fields: Fields<File.Hub> = {
+    inner: words(inner),
+    middle: words(middle),
+    outer: words(outer),
+    hidden: hidden.length === 0 ? null : words(hidden),
+  };
+  return `{\n${present(fields)
+    .map((field) => `    ${field},\n`)
+    .join("")}  }`;
 }
 
 /** The name of a definition. It holds the id, so a thing keeps its name for good. */

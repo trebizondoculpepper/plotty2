@@ -35,15 +35,21 @@ export function trackLabel(title: string, { width }: Arc, measure: Measure): Lab
   return fit(title, measure, MOST_ON_TRACK, () => length);
 }
 
+/** A word of the hub, on one line. */
+export function hubLabel(word: string, largest: number, room: number, measure: Measure): Label {
+  return fit(word, measure, 1, () => room, largest);
+}
+
 /** The largest letters in which a title fits, in as few lines as it needs. Else it is cut short. */
 function fit(
   title: string,
   measure: Measure,
   mostLines: number,
   room: (size: number, lines: number) => number,
+  largest = LARGEST,
 ): Label {
   const words = title.trim().split(/\s+/);
-  for (let size = LARGEST; size >= SMALLEST; size--) {
+  for (let size = largest; size >= SMALLEST; size--) {
     for (let count = 1; count <= mostLines; count++) {
       const length = room(size, count);
       const lines = wrap(words, length / size, measure);

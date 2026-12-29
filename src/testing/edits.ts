@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { deleteChapter, moveChapter, splitChapterAt } from "../model/chapters.ts";
+import { CIRCLES, editHub } from "../model/hub.ts";
 import {
   addIdea,
   addIdeaToScene,
@@ -156,6 +157,16 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ...adding,
   ...adding,
   edit("rename the story", null, [words], renameStory),
+  edit(
+    "change the hub",
+    null,
+    [fc.nat({ max: 7 }), words, fc.subarray([...CIRCLES])],
+    (story, i, word, hidden) => {
+      const change = (all: readonly string[]) => all.map((old, n) => (n === i ? word : old));
+      const { inner, middle, outer } = story.hub;
+      return editHub(story, { inner: change(inner), middle: change(middle), outer, hidden });
+    },
+  ),
   edit("edit a chapter", null, [pick, words], (story, chapter, title) =>
     editChapter(story, chapter(story.chapters), { title }),
   ),
