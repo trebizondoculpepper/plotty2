@@ -49,7 +49,8 @@ export function brokenContracts(story: Story): string[] {
   }
   for (const { id, type } of tags) expect(typeIds.has(type), `tag ${id} has a type of the story`);
 
-  for (const { id, became } of ideas) {
+  for (const { id, became, x, y } of ideas) {
+    expect(Number.isInteger(x) && Number.isInteger(y), `idea ${id} lies on whole pixels`);
     const links = became.map((link) => `${link.kind} ${link.id}`);
     expect(new Set(links).size === links.length, `idea ${id} became each thing once`);
     for (const link of became) {

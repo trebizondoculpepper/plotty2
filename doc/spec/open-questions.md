@@ -117,6 +117,7 @@ Nobody has confirmed these:
 - That typing never makes a list or a format by itself, such as after "1. " or `**`. Only the tools and their keys do.
 - That the author manages the [types of tags](tags.md#types) in the tag library.
 - The details of [promoting an idea](ideas.md#promoting-an-idea): what is copied, that places and events become Unknown tags, that the idea then goes to Used, where the link shows and how it is saved. The owner decided that an idea can be promoted into a scene or a tag from its right-click menu, that it keeps the link, and that other targets may follow.
+- On the [ideas board](ideas.md#the-board): how far it zooms, that the map stands beside it, that a card moves with the arrow keys, and "Select several" for touch.
 - How links between ideas are made, changed and shown, and what merging, parking and deleting do to them. The owner decided that ideas can be linked, that links can have labels, and that a label's meaning can be explained.
 - That every feature works in every skin. The owner decided only that skins can be radically different, and that things needn't stay in the same place.
 - The word "skin". The owner said that the appearance should be skinnable, and apart from the themes of a story.

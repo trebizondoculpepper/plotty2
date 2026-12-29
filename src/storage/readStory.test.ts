@@ -109,6 +109,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         id: "p1",
         text: "Glass",
         type: "object",
+        x: 14,
+        y: 14,
         where: "board",
         outcome: "",
         became: [
@@ -293,6 +295,11 @@ test.each([
   ['type: "object"', 'type: "animal"', "22: “type” isn't what it should be. It was left out."],
   ['type: "object", ', "", "22: idea_p1 has no type. It is an event."],
   [
+    'type: "object", ',
+    'type: "object", x: "left", ',
+    "22: “x” isn't what it should be. It was left out.",
+  ],
+  [
     "became: [tag_k1",
     "became: [chapter_a1, tag_k1",
     "22: chapter_a1 is something else. It was left out.",
@@ -339,6 +346,13 @@ test("a story without anything but its definition opens as a blank one", () => {
     },
   });
   expect(result.ok && result.mistakes).toHaveLength(5);
+});
+
+test("an idea keeps its place, and one without a place gets a free one", () => {
+  const ideas = (fields: string) =>
+    read('type: "object", ', `type: "object", ${fields}`).story.ideas.map(({ x, y }) => ({ x, y }));
+  expect(ideas("x: -20, y: 112.4, ")).toEqual([{ x: -20, y: 112 }]);
+  expect(ideas("x: 300, ")).toEqual([{ x: 14, y: 14 }]);
 });
 
 test("two tags with one name keep their own links", () => {

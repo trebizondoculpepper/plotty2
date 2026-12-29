@@ -1,3 +1,4 @@
+import { freeSpot, type Spot } from "./ideaBoard.ts";
 import { toRichText } from "./richText.ts";
 import {
   addScene,
@@ -26,13 +27,21 @@ const TAG_TYPES: Readonly<Partial<Record<IdeaType, string>>> = {
   theme: BUILT_IN.theme,
 };
 
+type MergeProblem =
+  | "missing"
+  /** It takes two. */
+  | "too few"
+  /** None of them has any words. */
+  | "blank";
+
 type IdeaWords = Pick<Idea, "text" | "type">;
 
-/** Writes down an idea, on the board. */
+/** Writes down an idea, on the board. Without a spot it gets the first free one. */
 export function addIdea(
   story: Story,
   text: string,
   type: IdeaType = "event",
+  spot: Spot = freeSpot(story.ideas),
 ): StoryEdit<Idea, "blank"> {
   const clean = text.trim();
   if (clean === "") return { ok: false, problem: "blank" };
@@ -40,6 +49,7 @@ export function addIdea(
     id: freshId(story),
     text: clean,
     type,
+    ...rounded(spot),
     where: "board",
     outcome: "",
     became: [],
@@ -55,9 +65,64 @@ export function editIdea(story: Story, id: string, words: Partial<IdeaWords>): S
   });
 }
 
-/** Sets an idea aside, or brings it back to the board. What it became stays as it is. */
-export function putIdea(story: Story, id: string, where: "board" | "parked"): StoryEdit<Idea> {
-  return withIdea(story, id, (old) => ({ ...old, where }));
+/** Sets ideas aside, or brings them back to the board. What they became stays as it is. */
+export function putIdeas(
+  story: Story,
+  ids: readonly string[],
+  where: "board" | "parked",
+): StoryEdit<readonly Idea[]> {
+  const thing = ids.flatMap((id) => {
+    const old = story.ideas.find((idea) => idea.id === id);
+    return old ? [{ ...old, where }] : [];
+  });
+  if (thing.length < ids.length) return { ok: false, problem: "missing" };
+  return { ok: true, story: { ...story, ideas: thing.reduce(replace, story.ideas) }, thing };
+}
+
+/** Lays cards elsewhere on the board, all in one step. */
+export function moveIdeas(
+  story: Story,
+  spots: readonly (Spot & { readonly id: string })[],
+): StoryEdit<readonly Idea[]> {
+  const thing = spots.flatMap(({ id, x, y }) => {
+    const old = story.ideas.find((idea) => idea.id === id);
+    return old ? [{ ...old, ...rounded({ x, y }) }] : [];
+  });
+  if (thing.length < spots.length) return { ok: false, problem: "missing" };
+  const moved = thing.filter((now) => {
+    const old = story.ideas.find(({ id }) => id === now.id);
+    return old?.x !== now.x || old.y !== now.y;
+  });
+  if (moved.length === 0) return { ok: true, story, thing };
+  return { ok: true, story: { ...story, ideas: moved.reduce(replace, story.ideas) }, thing };
+}
+
+/** Puts an idea in the place that another one has in the story's list. Its card stays. */
+export function orderIdea(story: Story, id: string, otherId: string): StoryEdit<Idea> {
+  const from = story.ideas.findIndex((idea) => idea.id === id);
+  const to = story.ideas.findIndex((idea) => idea.id === otherId);
+  if (from < 0 || to < 0) return { ok: false, problem: "missing" };
+  const thing = story.ideas[from];
+  if (from === to) return { ok: true, story, thing };
+  const ideas = story.ideas.toSpliced(from, 1).toSpliced(to, 0, thing);
+  return { ok: true, story: { ...story, ideas }, thing };
+}
+
+/**
+ * Makes one new idea of several, with the words of each on lines of their own, in the given order.
+ * It lies where the first one was, and has its type. The others stay, as used ones.
+ */
+export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea, MergeProblem> {
+  const merged = [...new Set(ids)].map((id) => story.ideas.find((idea) => idea.id === id));
+  const ideas = merged.filter((idea) => idea !== undefined);
+  if (ideas.length < merged.length) return { ok: false, problem: "missing" };
+  if (ideas.length < 2) return { ok: false, problem: "too few" };
+  const [first] = ideas;
+  const text = ideas.map((idea) => idea.text).join("\n");
+  const made = addIdea(story, text, first.type, first);
+  if (!made.ok) return { ok: false, problem: "blank" };
+  const used = ideas.map((idea): Idea => ({ ...idea, where: "used", outcome: "Merged" }));
+  return { ...made, story: { ...made.story, ideas: used.reduce(replace, made.story.ideas) } };
 }
 
 /** Deletes an idea. What it became stays. */
@@ -109,6 +174,11 @@ export function addIdeaToScene(story: Story, id: string, sceneId: string): Story
   const edit = editScene(story, sceneId, { precis: scene.precis + toRichText(idea.text) });
   if (!edit.ok) return edit;
   return used(edit, idea, { kind: "scene", id: sceneId }, `Added to ${sceneTitle(scene)}`);
+}
+
+function rounded({ x, y }: Spot): Spot {
+  // Adding 0 turns -0 into 0.
+  return { x: Math.round(x) + 0, y: Math.round(y) + 0 };
 }
 
 function withIdea(story: Story, id: string, edit: (old: Idea) => Idea): StoryEdit<Idea> {

@@ -75,6 +75,9 @@ export interface Idea {
   /** Plain text, of one or more lines. */
   readonly text: string;
   readonly type: IdeaType;
+  /** Where its card lies on the board, in whole pixels. */
+  readonly x: number;
+  readonly y: number;
   readonly where: "board" | "parked" | "used";
   /** What last happened to it, such as "New tag: Glass slippers". Empty until then. */
   readonly outcome: string;

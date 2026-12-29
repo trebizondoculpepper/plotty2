@@ -83,6 +83,8 @@ test("the contracts notice what is wrong", () => {
     id: "s",
     text: "",
     type: "event",
+    x: 0.5,
+    y: 0,
     where: "used",
     outcome: "",
     became: [
@@ -100,6 +102,7 @@ test("the contracts notice what is wrong", () => {
     "scene s has an intensity that exists",
     "scene s has a clean role",
     "Unknown is the last type",
+    "idea s lies on whole pixels",
     "idea s became each thing once",
     "idea s became things of the story",
     "story order has every scene once",

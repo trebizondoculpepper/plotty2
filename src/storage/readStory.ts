@@ -1,4 +1,5 @@
 import { cleanRichText } from "../model/cleanRichText.ts";
+import { freeSpot, type Spot } from "../model/ideaBoard.ts";
 import { newId } from "../model/id.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import type {
@@ -108,7 +109,7 @@ class Reader {
       tagTypes: this.tagTypes(this.listed("type", fields.get("tagTypes")), line),
       tags: this.tags(this.listed("tag", fields.get("tags"))),
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
-      ideas: this.listed("idea", fields.get("ideas")).map((thing) => this.idea(thing)),
+      ideas: this.ideas(this.listed("idea", fields.get("ideas"))),
     };
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
     return { ok: true, story, mistakes };
@@ -245,11 +246,38 @@ class Reader {
     return nearest;
   }
 
-  private idea({ id, definition }: Thing): Idea {
+  private ideas(things: readonly Thing[]): readonly Idea[] {
+    const ideas = things.map((thing) => this.idea(thing));
+    // Those that have a spot keep it, whichever comes first.
+    const taken: Spot[] = ideas.flatMap(({ x, y }) => (x === null || y === null ? [] : [{ x, y }]));
+    return ideas.map((idea) => {
+      const { x, y } = idea;
+      if (x !== null && y !== null) return { ...idea, x, y };
+      const spot = freeSpot(taken);
+      taken.push(spot);
+      return { ...idea, ...spot };
+    });
+  }
+
+  private pixels(field: Field | undefined): number | null {
+    if (!field) return null;
+    if (field.value.kind === "number" && Number.isFinite(field.value.number)) {
+      return Math.round(field.value.number) + 0;
+    }
+    this.wrong(field.line, field.name);
+    return null;
+  }
+
+  private idea({
+    id,
+    definition,
+  }: Thing): Omit<Idea, "x" | "y"> & { readonly [Side in "x" | "y"]: number | null } {
     const { line } = definition;
     const fields = this.fieldsOf(definition.value, definition.name, [
       "type",
       "text",
+      "x",
+      "y",
       "where",
       "outcome",
       "became",
@@ -270,6 +298,8 @@ class Reader {
       text: this.text(fields, "text", line),
       type:
         this.oneOf(fields.get("type"), ["place", "person", "event", "object", "theme"]) ?? "event",
+      x: this.pixels(fields.get("x")),
+      y: this.pixels(fields.get("y")),
       where: this.oneOf(fields.get("where"), ["board", "parked", "used"]) ?? "board",
       outcome: this.optional(fields, "outcome"),
       became,

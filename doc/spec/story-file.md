@@ -173,9 +173,9 @@ interface TagLink {
 interface Idea {
   type: "place" | "person" | "event" | "object" | "theme";
   text: string;
-  /** The place on the board, in whole pixels. */
-  x: number;
-  y: number;
+  /** The place on the board, in whole pixels. The next free place when left out. */
+  x?: number;
+  y?: number;
   /** "board" when left out. */
   where?: "parked" | "used";
   /** What last happened to it, such as "New tag: Glass slippers". */
