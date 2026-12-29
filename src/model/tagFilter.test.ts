@@ -1,9 +1,11 @@
 import { expect, test } from "vite-plus/test";
 import { newStamp, putStamp } from "./stamps.ts";
 import { linkTagNamed } from "./tagLinks.ts";
+import { recolor } from "./recolor.ts";
 import { filterBy } from "./tagFilter.ts";
 import { addScene, newStory, type Story } from "./story.ts";
-import { deleteTag } from "./tags.ts";
+import { deleteTag, recolorTag } from "./tags.ts";
+import { done } from "../testing/done.ts";
 
 const [chapter] = newStory().chapters;
 const twoScenes = [chapter.id, null].reduce<Story>(
@@ -25,11 +27,12 @@ test("a filter leaves out the scenes without its tag, placed or not", () => {
 });
 
 test("without a tag, or with one that is gone, nothing is left out", () => {
-  expect(filterBy(story, null)).toEqual({ tag: null, stamp: null, faded: new Set() });
+  expect(filterBy(story, null)).toEqual({ tag: null, stamp: null, color: null, faded: new Set() });
   const without = deleteTag(story, mara.id);
   expect(filterBy(without.ok ? without.story : story, mara.id)).toEqual({
     tag: null,
     stamp: null,
+    color: null,
     faded: new Set(),
   });
 });
@@ -39,4 +42,14 @@ test("with a stamp as well, a scene must have both", () => {
   const both = stamped.ok ? stamped.story : story;
   expect([...filterBy(both, null, "star").faded]).toEqual([first.id]);
   expect([...filterBy(both, mara.id, "star").faded]).toEqual([first.id, second.id]);
+});
+
+test("a colour matches only the scenes that the author gave it", () => {
+  const red = "#f4bdbd";
+  const { story: scene } = done(recolor(story, "scenes", [second.id], red));
+  const { story: both } = done(recolorTag(scene, mara.id, red));
+  // The first scene has only a red tag, and a colour that comes by itself.
+  expect([...filterBy(both, null, null, red).faded]).toEqual([first.id]);
+  expect([...filterBy(both, mara.id, null, red).faded]).toEqual([first.id, second.id]);
+  expect([...filterBy(both, null, null, "#bdf4e7").faded]).toEqual([first.id, second.id]);
 });

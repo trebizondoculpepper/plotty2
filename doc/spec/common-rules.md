@@ -59,6 +59,26 @@ No message may say that something can't be undone when Undo brings it back.
 
 A filter fades scenes and never hides them. Only the chapter bar and [following a tag](tags.md#following-a-tag-through-the-story) hide. Faded scenes are at 30%, or 15% on the wheel, and can still be used. Filters and chosen chapters never change the story, and aren't saved in it.
 
+### By colour
+
+"Filter by colour" opens a list of the [labels](appearance.md#labels) that are in use, each with its name, its swatch and how many things have it. Choosing one narrows down to those things, and "All colours" ends that. The button then says "Filter by colour: Red". What a colour means is up to the author.
+
+- **Only a colour that the author gave counts,** and only the thing's own. A scene with a colour that it got by itself doesn't match, nor does one whose tag or chapter is red. Colours of words and highlights don't count.
+- Each kind of thing has its own filter, where that kind is listed:
+
+| Things            | Where                                                        | What becomes of the others                    |
+| ----------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| Scenes            | In the row of the [tag filter](shared-windows.md#tag-filter) | They fade in every view, as with a tag        |
+| Chapters          | In the [chapter bar](page-frame.md#chapter-bar)              | Their tabs fade. The scenes stay as they are  |
+| Ideas             | Above the [board](ideas.md#the-board)                        | They fade on the board and in Parked and Used |
+| Tags              | In the [library](tags.md#by-tag)                             | They are left out, as by the search           |
+| Notes on passages | In [All notes](finding.md#all-notes)                         | They are left out, as by the search           |
+
+- It works together with the tag, the stamp and the words that are searched for: a thing must match all of them.
+- A line says what is filtered, with the number: "1 of 3 chapters coloured Teal, others dimmed". It follows every change, also Undo. A chosen colour that nothing has any more stays chosen, with 0.
+- "Clear filters" ends the filters of scenes, chapters and ideas. So does opening another story. None of them is remembered.
+- The button is there only while something of its kind has a label.
+
 ## Touch
 
 - Everything can be done by touch: a long press opens menus, and things can be dragged by finger.

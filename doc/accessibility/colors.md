@@ -21,6 +21,17 @@ The [plan and evidence](index.md) for the [32 labels](../spec/appearance.md#labe
 
 The tests are [e2e/labels.spec.ts](../../e2e/labels.spec.ts), [e2e/colors.spec.ts](../../e2e/colors.spec.ts) and [e2e/tags.spec.ts](../../e2e/tags.spec.ts).
 
+### Filtering by a colour
+
+| Spoken intent             | Target                                                                                                 | Path                                 | Spoken result                                                                                   | How it is shown |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------- | --------------- |
+| "Filter scenes by colour" | "Filter by colour, scenes". The same words with chapters, ideas, tags or notes, where those are listed | `Return`, a click or a tap           | The dialog "Colours of the scenes", with a button for each colour in use: "Red, 1"              | Test            |
+| "Red"                     | "Red, 1" in that dialog                                                                                | `Tab` and `Return`, a click or a tap | "Filtering: scenes coloured Red — 1 of 5 shown, others dimmed". The focus is back on the button | Test            |
+| "All colours"             | The first button in the dialog                                                                         | The same                             | The line about the filter goes, and the button says no colour                                   | Test            |
+| "Clear filter"            | "Clear filter" beside the line, or "Clear filters" at the top                                          | The same                             | "Nothing is filtered now." The focus is on the tab of the view                                  | Test            |
+
+The tests are in [e2e/colorFilter.spec.ts](../../e2e/colorFilter.spec.ts).
+
 ## Results
 
 | Criterion                         | Result     | Evidence                                                                                   |
@@ -37,6 +48,7 @@ The tests are [e2e/labels.spec.ts](../../e2e/labels.spec.ts), [e2e/colors.spec.t
 
 ## Gaps
 
-| Gap | What is missing                                                                                                      | Ticket     |
-| --- | -------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 1   | On the wheel, on cards and in lists, nothing says the colour of a thing in words. It is said only where it is chosen | #142, #144 |
+| Gap | What is missing                                                                                                                                                       | Ticket     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1   | On the wheel, on cards and in lists, nothing says the colour of a thing in words. It is said only where it is chosen                                                  | #142, #144 |
+| 2   | A thing that a filter fades has a low contrast while neither the pointer nor the focus is on it, as with every filter. Its row or card says nothing about being faded | #142       |

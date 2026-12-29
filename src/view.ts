@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { Story, Tag } from "./model/story.ts";
+import type { Color, Story, Tag } from "./model/story.ts";
 import type { TagChoice } from "./model/tagChoice.ts";
 import type { TagFilter } from "./model/tagFilter.ts";
 
@@ -47,6 +47,13 @@ export interface ViewProps {
   readonly filter: TagFilter;
   /** Filters by a tag, by its id, or ends that. */
   readonly onFilter: (tag: string | null) => void;
+  /** Filters the scenes by a colour that the author gave them, or ends that. */
+  readonly onFilterColor: (color: Color | null) => void;
+  /** Ends every filter of the scenes, and gives the focus to the view. */
+  readonly onClearFilter: () => void;
+  /** The colour of the ideas that Ideas doesn't fade. */
+  readonly ideaColor: Color | null;
+  readonly onIdeaColor: (color: Color | null) => void;
   /** The tags that stand out in this view, by their ids. They can be gone by now. */
   readonly pickedTags: readonly string[];
   readonly onPickTags: (tags: readonly string[]) => void;
