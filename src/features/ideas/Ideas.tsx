@@ -27,6 +27,15 @@ import {
   promoteToTag,
   putIdeas,
 } from "../../model/ideas.ts";
+import {
+  addLinkedIdea,
+  labelLink,
+  linkable,
+  linkBetween,
+  linkIdeas,
+  unlinkIdeas,
+  type Pair,
+} from "../../model/ideaLinks.ts";
 import type { Idea, IdeaType } from "../../model/story.ts";
 import { ideaWords, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
@@ -47,6 +56,7 @@ import { useDropPlace } from "./useDropPlace.ts";
 import { Burst } from "./Burst.tsx";
 import { IdeaDetails } from "./IdeaDetails.tsx";
 import styles from "./Ideas.module.css";
+import { IdeaLinks, LinkWindow, type Linking } from "./IdeaLinks.tsx";
 import { IdeaTypes } from "./IdeaTypes.tsx";
 import { SetAside } from "./SetAside.tsx";
 
@@ -89,10 +99,12 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary
   const { over, list, hold, look, release } = useDropPlace();
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
+  const [linking, setLinking] = useState<Linking | null>(null);
   const [isSketching, setIsSketching] = useState(wantedIdea !== null);
   const [pen, setPen] = useState(FIRST_PEN);
   const afterMenu = useAfterClosing(menu !== null);
   const afterAdding = useAfterClosing(adding !== null);
+  const afterLinking = useAfterClosing(linking !== null);
   const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLInputElement>(null);
   const [area, setArea] = useState<HTMLElement | null>(null);
@@ -154,15 +166,19 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary
     else setKept(chosen.includes(id) ? chosen.filter((each) => each !== id) : [...chosen, id]);
   }
 
-  function add() {
+  /** The part of the board that can be seen. */
+  function seen() {
     const { x, y, zoom } = flow.getViewport();
-    const seen = {
+    return {
       x: -x / zoom,
       y: -y / zoom,
       width: view.width / zoom,
       height: view.height / zoom,
     };
-    const spot = randomSpot(seen, Math.random, EDGE);
+  }
+
+  function add() {
+    const spot = randomSpot(seen(), Math.random, EDGE);
     if (attempt(story, change, (now) => addIdea(now, text, type, spot)).ok) setText("");
     setNews("");
   }
@@ -255,6 +271,11 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary
           label: "Add to scene…",
           run: () => afterMenu(() => setAdding(id)),
         },
+        { label: "New linked idea…", run: () => afterMenu(() => setLinking({ kind: "new", id })) },
+        linkable(story, id).length > 0 && {
+          label: "Link to…",
+          run: () => afterMenu(() => setLinking({ kind: "to", id })),
+        },
         { label: "Park", run: () => park([id]) },
       ].filter((item) => item !== false),
     };
@@ -263,6 +284,33 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary
   function closeAdding(focusAfter: () => HTMLElement | null) {
     afterAdding(() => focusAfter()?.focus());
     setAdding(null);
+  }
+
+  function closeLinking(cardAfter?: string) {
+    // Otherwise the window gives the focus back to where it was.
+    if (cardAfter !== undefined) {
+      // The board has a new card only after it was drawn.
+      afterLinking(() => requestAnimationFrame(() => cardOrBox(cardAfter)?.focus()));
+    }
+    setLinking(null);
+  }
+
+  function addLinked(id: string, words: string, label: string) {
+    const edit = attempt(story, change, (now) =>
+      addLinkedIdea(now, id, { text: words, type, label }, seen()),
+    );
+    if (!edit.ok) return;
+    setKept([edit.thing.id]);
+    setIsSketching(true);
+    setNews(`Linked idea added: ${ideaWords(edit.thing)}`);
+    closeLinking(edit.thing.id);
+  }
+
+  function link(between: Pair, label = "") {
+    const edit = attempt(story, change, (now) => linkIdeas(now, between, label));
+    if (!edit.ok) return;
+    const [one, other] = between.map((id) => story.ideas.find((idea) => idea.id === id));
+    if (one && other) setNews(`Linked: ${ideaWords(one)} and ${ideaWords(other)}`);
   }
 
   const ideaToAdd = story.ideas.find(({ id }) => id === adding);
@@ -393,6 +441,8 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary
             <Board
               ideas={onBoard}
               spots={spots}
+              links={story.links}
+              onLink={(between) => setLinking({ kind: "link", between })}
               sourceOf={sourceOf}
               onSource={openSource}
               wanted={wantedIdea}
@@ -417,6 +467,16 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary
             selected={selected}
             source={selected.length === 1 ? sourceOf(selected[0]) : null}
             onSource={() => openSource(selected[0])}
+            links={
+              selected.length === 1 && (
+                <IdeaLinks story={story} idea={selected[0]} onLink={setLinking} />
+              )
+            }
+            onLink={
+              selected.length === 2 && !linkBetween(story, [chosen[0], chosen[1]])
+                ? () => link([chosen[0], chosen[1]])
+                : null
+            }
             became={selected.length === 1 && became(selected[0])}
             sketch={
               selected.length === 1 && (
@@ -471,6 +531,27 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onSelected, onLibrary
           items={itemsFor(menu.id)}
           onClose={() => setMenu(null)}
           focusAfter={() => cardOrBox(menu.id)}
+        />
+      )}
+      {linking && (
+        <LinkWindow
+          story={story}
+          linking={linking}
+          onNew={addLinked}
+          onLink={(between, label) => {
+            link(between, label);
+            closeLinking(between[0]);
+          }}
+          onLabel={(between, label) => {
+            attempt(story, change, (now) => labelLink(now, between, label));
+            closeLinking();
+          }}
+          onDelete={(between) => {
+            attempt(story, change, (now) => unlinkIdeas(now, between));
+            setNews("Link deleted.");
+            closeLinking(between[0]);
+          }}
+          onClose={() => closeLinking(linking.kind === "link" ? undefined : linking.id)}
         />
       )}
       {ideaToAdd && (

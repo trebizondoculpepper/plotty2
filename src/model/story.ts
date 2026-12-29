@@ -102,6 +102,14 @@ export interface Idea {
   readonly about: { readonly scene: string; readonly passage: string } | null;
 }
 
+/** A line between two ideas. It has no direction. */
+export interface IdeaLink {
+  /** The ids of two different ideas. No other link has the same two. */
+  readonly between: readonly [string, string];
+  /** A few words on the line, or none. */
+  readonly label: string;
+}
+
 export interface Story {
   readonly title: string;
   /** In their order. There is always at least one. */
@@ -111,6 +119,8 @@ export interface Story {
   readonly tagTypes: readonly TagType[];
   readonly tags: readonly Tag[];
   readonly ideas: readonly Idea[];
+  /** In the order in which they were made. */
+  readonly links: readonly IdeaLink[];
   /** On the whole book. */
   readonly notes: RichText;
   readonly hub: HubWords;
@@ -136,6 +146,7 @@ export function newStory(title = ""): Story {
     tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
+    links: [],
     notes: "",
     hub: FIRST_HUB,
   };

@@ -10,7 +10,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 2. **The warning about a tag that never matters.** Where does it show? Can the author dismiss it?
 3. **Tagging by names.** Tags found in a précis or a main text get an intensity of 1. Is that right for a name that is only mentioned?
 4. **Only the scenes of a tag.** Does [that](tags.md#following-a-tag-through-the-story) work in every view? Can it take several tags at once?
-5. **Links between ideas.** Does the explanation of a label belong to one [link](ideas.md#linking-ideas), or to every link with that label? Has a link a direction, as in "A creates B"? A link carries over when both ideas are promoted. Does it then show between the tags or scenes, or stay in the background?
+5. **Links between ideas.** They are plain lines with a label for now. What do authors miss after trying them: [an explanation, a direction, kinds of links, or links between what the ideas became](ideas.md#linking-ideas)?
 6. **Editing a story file by hand.** A [story file](story-file.md) can be read and changed in an editor. Does the author want to do that? Then comments might have to be kept when the app saves.
 7. **The outline in Markdown.** Which parts of the plan does it show: précis, tags and intensities, notes, text that is written already? What are its headings: chapters, scenes?
 8. **Importing into an open story.** Reading Markdown back in is an [import](starting-a-story.md#importing-an-existing-story) that works out the structure, not an exact reverse. When a story is already open, does the import match its scenes, for example after someone filled in the outline, or does it always start a new story?
@@ -118,7 +118,7 @@ Nobody has confirmed these:
 - That the author manages the [types of tags](tags.md#types) in the tag library.
 - The details of [promoting an idea](ideas.md#promoting-an-idea): what is copied, that places and events become Unknown tags, that the idea then goes to Used, where the link shows and how it is saved. The owner decided that an idea can be promoted into a scene or a tag from its right-click menu, that it keeps the link, and that other targets may follow.
 - On the [ideas board](ideas.md#the-board): how far it zooms, that the map stands beside it, that a card moves with the arrow keys, and "Select several" for touch.
-- How links between ideas are made, changed and shown, and what merging, parking and deleting do to them. The owner decided that ideas can be linked, that links can have labels, and that a label's meaning can be explained.
+- How [links between ideas](ideas.md#linking-ideas) are made, changed and shown, where the card of a new linked idea lands, that two ideas have one link at most, that cards lie over the lines, and what merging, parking and deleting do to links. The owner decided that a new idea can be made from any card, that two cards can be joined by a plain line with an optional label, and that the rest waits for what authors say.
 - That every feature works in every skin. The owner decided only that skins can be radically different, and that things needn't stay in the same place.
 - The word "skin". The owner said that the appearance should be skinnable, and apart from the themes of a story.
 - That changing the [kind of story](story-model.md#kind-of-story) leaves the author's own words alone, and that a story without one uses the words of a novel.

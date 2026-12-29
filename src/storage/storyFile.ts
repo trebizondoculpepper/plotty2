@@ -20,6 +20,8 @@ export interface Story {
   /** In story order. Those without a chapter come last. */
   scenes?: Scene[];
   ideas?: Idea[];
+  /** In the order in which they were made. */
+  links?: Link[];
   /** On the whole book. */
   notes?: RichText;
   /** The words of the Story Circle when left out. */
@@ -92,6 +94,13 @@ export interface Idea {
   became?: (Scene | Tag)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };
+}
+
+/** A line between two ideas. It has no direction, and two ideas have one at most. */
+export interface Link {
+  between: [Idea, Idea];
+  /** A few words on the line. */
+  label?: string;
 }
 
 export interface Hub {
