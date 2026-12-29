@@ -1,0 +1,64 @@
+.filter {
+  margin-bottom: 12px;
+}
+
+.row,
+.row ul,
+.news {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* A story can have many tags, and the scenes matter more. */
+.row ul {
+  gap: 6px;
+  max-height: 88px;
+  margin: 0;
+  /* Room for the outlines, which would be cut off. */
+  padding: 4px;
+  overflow: auto;
+  list-style: none;
+}
+
+.row li {
+  display: flex;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.row li[data-on="true"] {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+.row li button {
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+.row li button + button {
+  min-width: 36px;
+  padding: 0 8px;
+}
+
+.row input {
+  box-sizing: border-box;
+  width: 130px;
+  min-height: 36px;
+  padding: 0 8px;
+}
+
+.row select {
+  max-width: 200px;
+  min-height: 36px;
+}
+
+.news {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}

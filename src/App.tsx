@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./App.module.css";
 import { AutosaveMenu, AutosaveNews, CopyProblems } from "./frame/AutosaveMenu.tsx";
 import { PANEL_ID, tabId } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
+import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
 import { FileButtons, FileState } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
@@ -13,16 +14,18 @@ import { ViewGuard } from "./frame/ViewGuard.tsx";
 import { newStory, renameStory, type Story } from "./model/story.ts";
 import { storyFrom, type Template } from "./model/template.ts";
 import { NEW_CHOICE } from "./model/tagChoice.ts";
+import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle } from "./model/titles.ts";
 import type { OpenedStory } from "./state/autosave.ts";
 import { NOTHING, present } from "./state/selection.ts";
 import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
+import { Dialog } from "./ui/Dialog.tsx";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { TEMPLATES } from "./templates.ts";
-import { openingView, type FoundView, type NoteChoice } from "./view.ts";
+import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
 import { EditScene } from "./windows/EditScene.tsx";
 
 interface AppProps {
@@ -50,6 +53,12 @@ export function App({ views, opened }: AppProps) {
   const [note, setNote] = useState<NoteChoice | null>(null);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
+  const [filterTag, setFilterTag] = useState<string | null>(null);
+  const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
+  const filter = useMemo(() => filterBy(story, filterTag), [story, filterTag]);
+  const isNarrowed = filter.tag !== null || story.tags.some(({ id }) => pickedTags.includes(id));
+  const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+  const library = views.find(({ isLibrary }) => isLibrary);
   const open = views.find(({ id }) => id === openId);
   const title = story.title.trim();
   const scene = story.scenes.find(({ id }) => id === current);
@@ -82,7 +91,7 @@ export function App({ views, opened }: AppProps) {
     autosave.begin(story, { isBlank });
     if (beginning === "first") start(story);
     else replace(story);
-    setOpenId(openingView(views)?.id);
+    openView(openingView(views)?.id);
   }
 
   function setScene(id: string) {
@@ -90,13 +99,15 @@ export function App({ views, opened }: AppProps) {
     setCurrent(id);
   }
 
-  function openView(id: string) {
+  function openView(id: string | undefined) {
     setWantedIdea(null);
+    // Only for the view that they were picked out in.
+    setPickedTags([]);
     setOpenId(id);
   }
 
   function showIdea(id: string) {
-    setOpenId(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
+    openView(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
     setWantedIdea({ id });
   }
 
@@ -120,6 +131,28 @@ export function App({ views, opened }: AppProps) {
     turnEditing();
   }
 
+  const viewProps: ViewProps = {
+    story,
+    chosenChapters: chapterChoice.chosen,
+    change,
+    undo: history.undo,
+    current,
+    onCurrent: setScene,
+    wantedIdea,
+    tagChoice,
+    onTagChoice: setTagChoice,
+    filter,
+    onFilter: setFilterTag,
+    pickedTags,
+    onPickTags: setPickedTags,
+    onLibrary: () => setIsLibraryOpen(true),
+    onOpen: (id, about) => {
+      setCurrent(id);
+      setNote(about === undefined ? null : { id: about, why: "note" });
+      openEditor();
+    },
+  };
+
   return (
     <>
       <title>{title === "" ? "Plotty" : `${title} — Plotty`}</title>
@@ -127,6 +160,17 @@ export function App({ views, opened }: AppProps) {
         <h1>Plotty</h1>
         {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={openView} />}
         <UndoButtons {...history} />
+        {/* Like those, it keeps the focus while it is off. */}
+        <button
+          type="button"
+          aria-disabled={!isNarrowed}
+          onClick={() => {
+            setFilterTag(null);
+            setPickedTags([]);
+          }}
+        >
+          Clear filters
+        </button>
         <FileButtons
           onLoad={(file) => void files.load(file)}
           onSave={files.askToSave}
@@ -168,23 +212,11 @@ export function App({ views, opened }: AppProps) {
       <main>
         {open && (
           <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
+            {!open.hasTagFilter && (
+              <FilterNews story={story} filter={filter} onClear={() => setFilterTag(null)} />
+            )}
             <ViewGuard key={open.id} name={open.name}>
-              <open.Screen
-                story={story}
-                chosenChapters={chapterChoice.chosen}
-                change={change}
-                undo={history.undo}
-                current={current}
-                onCurrent={setScene}
-                wantedIdea={wantedIdea}
-                tagChoice={tagChoice}
-                onTagChoice={setTagChoice}
-                onOpen={(id, about) => {
-                  setCurrent(id);
-                  setNote(about === undefined ? null : { id: about, why: "note" });
-                  openEditor();
-                }}
-              />
+              <open.Screen {...viewProps} />
             </ViewGuard>
           </div>
         )}
@@ -206,6 +238,22 @@ export function App({ views, opened }: AppProps) {
             }}
           />
         </ViewGuard>
+      )}
+      {isLibraryOpen && library && (
+        <Dialog
+          title="Tag library"
+          holdsView
+          onClose={() => setIsLibraryOpen(false)}
+          buttons={
+            <button type="button" onClick={() => setIsLibraryOpen(false)}>
+              Close
+            </button>
+          }
+        >
+          <ViewGuard name={library.name}>
+            <library.Screen {...viewProps} />
+          </ViewGuard>
+        </Dialog>
       )}
       {beginning && (
         <NewStory

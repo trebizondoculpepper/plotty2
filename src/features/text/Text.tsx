@@ -22,7 +22,7 @@ import { useSamePlace } from "./useSamePlace.ts";
 const NARROW = "(max-width: 1000px)";
 
 /** The story to read from beginning to end, as close as possible to a book. */
-export function Text({ story, change, chosenChapters, current, onOpen }: ViewProps) {
+export function Text({ story, change, chosenChapters, current, onOpen, filter }: ViewProps) {
   const { chapters, words } = useMemo(
     () => readingOf(story, chosenChapters),
     [story, chosenChapters],
@@ -90,6 +90,7 @@ export function Text({ story, change, chosenChapters, current, onOpen }: ViewPro
                   key={each.scene.id}
                   {...each}
                   isFirst={i === 0}
+                  isDimmed={filter.faded.has(each.scene.id)}
                   isTapped={each.scene.id === tapped}
                   onTap={() => setTapped(each.scene.id === tapped ? null : each.scene.id)}
                   onEdit={() => onOpen(each.scene.id)}
@@ -105,13 +106,14 @@ export function Text({ story, change, chosenChapters, current, onOpen }: ViewPro
 
 interface SceneTextProps extends ReadScene {
   readonly isFirst: boolean;
+  readonly isDimmed: boolean;
   readonly isTapped: boolean;
   readonly onTap: () => void;
   readonly onEdit: () => void;
 }
 
 function SceneText(props: SceneTextProps) {
-  const { scene, words, isPrecis, isFirst, isTapped, onTap, onEdit } = props;
+  const { scene, words, isPrecis, isFirst, isDimmed, isTapped, onTap, onEdit } = props;
   const title = sceneTitle(scene);
 
   function onClick({ nativeEvent }: MouseEvent) {
@@ -124,7 +126,12 @@ function SceneText(props: SceneTextProps) {
   return (
     <>
       {!isFirst && <hr />}
-      <div data-reads={scene.id} data-tapped={isTapped} className={styles.scene}>
+      <div
+        data-reads={scene.id}
+        data-dimmed={isDimmed}
+        data-tapped={isTapped}
+        className={styles.scene}
+      >
         <div className={styles.margin}>
           <div className={styles.line}>
             <span>

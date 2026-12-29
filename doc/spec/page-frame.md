@@ -18,22 +18,22 @@ The top bar stays at the top of the window while the page scrolls.
 
 ## Buttons
 
-| Button                 | What it does                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                              |
-| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on                                                                      |
-| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device |
-| **Colours**            | Opens or closes the [Colours window](shared-windows.md#colours)                                                                 |
-| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                  |
-| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                     |
-| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, "Show only unplaced", and the picked-out tag or scene       |
-| **Load story**         | [Opens a story file](#load)                                                                                                     |
-| **Save story**         | [Saves the story as a file](#save)                                                                                              |
-| **Export Markdown**    | [Makes the readable outline](#export-markdown)                                                                                  |
-| **New story**          | [Begins a new story](#new-story)                                                                                                |
-| **Story settings**     | Opens the [settings of this story](#story-settings)                                                                             |
-| **System settings**    | Opens the [settings of the app](#system-settings)                                                                               |
-| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                       |
+| Button                 | What it does                                                                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                                                          |
+| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on                                                                                                  |
+| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                             |
+| **Colours**            | Opens or closes the [Colours window](shared-windows.md#colours)                                                                                             |
+| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                              |
+| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                                                 |
+| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, "Show only unplaced", and the picked-out tag or scene. Off when there is nothing to end |
+| **Load story**         | [Opens a story file](#load)                                                                                                                                 |
+| **Save story**         | [Saves the story as a file](#save)                                                                                                                          |
+| **Export Markdown**    | [Makes the readable outline](#export-markdown)                                                                                                              |
+| **New story**          | [Begins a new story](#new-story)                                                                                                                            |
+| **Story settings**     | Opens the [settings of this story](#story-settings)                                                                                                         |
+| **System settings**    | Opens the [settings of the app](#system-settings)                                                                                                           |
+| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                                                   |
 
 The second row has the title, the state of saving, "Autosave", "All notes", and "Clear unused beats (N)".
 

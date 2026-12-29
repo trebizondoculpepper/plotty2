@@ -13,6 +13,10 @@
   box-shadow: 0 8px 28px var(--window-shadow);
 }
 
+.dialog[data-wide="true"] {
+  width: min(1200px, 100vw - 32px);
+}
+
 .dialog::backdrop {
   background: var(--window-shadow);
 }

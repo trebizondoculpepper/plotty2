@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { Story } from "./model/story.ts";
 import type { TagChoice } from "./model/tagChoice.ts";
+import type { TagFilter } from "./model/tagFilter.ts";
 
 /** A note on a passage, chosen in Edit scene or from elsewhere. Each choice is a new object. */
 export interface NoteChoice {
@@ -28,6 +29,15 @@ export interface ViewProps {
   /** The tags to show, which every view that draws tags over time shares. */
   readonly tagChoice: TagChoice;
   readonly onTagChoice: (change: (choice: TagChoice) => TagChoice) => void;
+  /** The scenes that a view must fade, with `data-dimmed` on each. */
+  readonly filter: TagFilter;
+  /** Filters by a tag, by its id, or ends that. */
+  readonly onFilter: (tag: string | null) => void;
+  /** The tags that stand out in this view, by their ids. They can be gone by now. */
+  readonly pickedTags: readonly string[];
+  readonly onPickTags: (tags: readonly string[]) => void;
+  /** Opens the tag library over the view. */
+  readonly onLibrary: () => void;
 }
 
 /** What `view.ts` in the folder of a view exports, under the name `view`. */
@@ -40,6 +50,10 @@ export interface View {
   readonly opensFirst?: boolean;
   /** Whether this is where ideas are shown. */
   readonly hasIdeas?: boolean;
+  /** Whether this is the tag library, which other views can open over them. */
+  readonly isLibrary?: boolean;
+  /** Whether it shows the tag filter itself, so that the page needn't say that there is one. */
+  readonly hasTagFilter?: boolean;
   readonly Screen: ComponentType<ViewProps>;
 }
 

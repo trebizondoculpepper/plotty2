@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
@@ -17,16 +17,18 @@ export function Threads({
   onOpen,
   tagChoice,
   onTagChoice,
+  filter,
+  pickedTags,
+  onPickTags,
 }: ViewProps) {
-  const [pickedId, setPickedId] = useState<string | null>(null);
   const { order } = tagChoice;
   const all = useMemo(() => inThreadOrder(threads(story), order), [story, order]);
   const rows = all.filter((thread) => isChosen(tagChoice, thread));
-  const picked = rows.find(({ tag }) => tag.id === pickedId)?.tag.id ?? null;
+  const picked = rows.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
   const chapters = new Map(story.chapters.map((chapter) => [chapter.id, chapterTitle(chapter)]));
 
   function pick(id: string) {
-    setPickedId(id === picked ? null : id);
+    onPickTags(id === picked ? [] : [id]);
     // A tag that doesn't show can't stand out.
     if (id !== picked) onTagChoice((choice) => chooseTags(choice, [id], true));
   }
@@ -62,6 +64,7 @@ export function Threads({
               isFaded={picked !== null && thread.tag.id !== picked}
               chapters={chapters}
               current={current}
+              faded={filter.faded}
               onOpen={onOpen}
             />
           ))}
@@ -76,9 +79,12 @@ interface LaneProps extends Pick<ViewProps, "current" | "onOpen"> {
   /** Another tag is picked out. */
   readonly isFaded: boolean;
   readonly chapters: ReadonlyMap<string, string>;
+  /** The scenes that a filter leaves out. */
+  readonly faded: ReadonlySet<string>;
 }
 
-function Lane({ thread: { tag, scenes, goneFor }, isFaded, chapters, current, onOpen }: LaneProps) {
+function Lane({ thread, isFaded, chapters, faded, current, onOpen }: LaneProps) {
+  const { tag, scenes, goneFor } = thread;
   const id = useId();
   const box = ({ scene, link, name }: ThreadScene) => (
     <li key={scene.id}>
@@ -86,6 +92,7 @@ function Lane({ thread: { tag, scenes, goneFor }, isFaded, chapters, current, on
         type="button"
         aria-current={scene.id === current}
         data-unplaced={scene.chapter === null}
+        data-dimmed={faded.has(scene.id)}
         title={`${chapters.get(scene.chapter ?? "") ?? "In no chapter"}, intensity ${link.intensity}`}
         style={{ background: tag.color, color: textOn(tag.color) }}
         onClick={() => onOpen(scene.id)}

@@ -47,6 +47,10 @@
   box-shadow: none;
 }
 
+.scene[data-dimmed="true"]:not(:hover, :focus-within) {
+  opacity: 0.15;
+}
+
 .scene > path {
   fill: var(--unplaced);
   stroke: var(--unplaced-line);

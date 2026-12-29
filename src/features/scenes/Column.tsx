@@ -15,6 +15,8 @@ interface CardsProps extends Pick<ViewProps, "story" | "change" | "current"> {
   readonly selecting: Selecting;
   /** The colour that each placed scene has by its place. */
   readonly colors: ReadonlyMap<string, number>;
+  /** The scenes that a filter leaves out. */
+  readonly faded: ReadonlySet<string>;
   readonly onAdd: (spot: SceneSpot) => void;
 }
 
@@ -137,6 +139,7 @@ function Card({
   current,
   selecting,
   colors,
+  faded,
   onAdd,
 }: CardsProps & { readonly scene: Scene }) {
   const { id, title } = scene;
@@ -151,6 +154,7 @@ function Card({
       aria-selected={selecting.selected.includes(id)}
       aria-current={id === current}
       data-quarter={colors.get(id)}
+      data-dimmed={faded.has(id)}
       className={`${styles.card} ${className}`}
     >
       <div role="gridcell" className={styles.gap}>
