@@ -31,7 +31,7 @@ With no scenes, the wheel still draws, with its hub and an empty ring and track.
 
 ## Where scenes go
 
-**All placed scenes are equally wide, and follow each other in story order,** as in [Story model](story-model.md#places-on-the-wheel). So nothing about their places is saved, and there are no empty stretches between them. Where [Dragging scenes](#dragging-scenes), [Adding a scene](#adding-a-scene) and the [checks](#checks) still have scenes that keep a place or a width of their own, they are out of date.
+**All placed scenes are equally wide, and follow each other in story order,** as in [Story model](story-model.md#places-on-the-wheel). So nothing about their places is saved, and there are no empty stretches between them. Where [Adding a scene](#adding-a-scene) still has empty stretches, it is out of date.
 
 The ring has eight **sections** of 45°, starting at the top, one for each stage in the hub. Two sections make a **quarter**. A scene is in the section where the middle of its wedge is. Scenes needn't line up with the sections. After a beat is deleted or moved they often won't.
 
@@ -86,16 +86,16 @@ Hovering a scene shows a dark pop-up near the pointer with:
 
 ## Dragging scenes
 
-A drag begins after 6 pixels. Less than that is a click.
+As in [Rules for every view](common-rules.md#dragging), also for several selected scenes at once. After a drop all wedges are equally wide again, so the others shift.
 
-- **Onto an empty stretch of the ring,** from the track or from elsewhere on the ring: the scene goes there, with its middle at the pointer, moved as far as needed to fit. It keeps the width it had, or takes 45° if it comes from the track, and is made narrower if the stretch is too small.
-- **Onto another scene's wedge:** that wedge is split in two halves. The dragged scene takes the half under the pointer, and the other scene keeps the other half.
-- While dragging, the wedge it would get is shown, and the dragged scene's old place counts as empty.
-- The scene then comes after the one before it on the circle, in the story too, and takes its chapter. When it becomes the first, it takes the chapter of the scene after it.
-- **From the ring outwards onto the track:** the scene becomes unplaced and stays at the angle where it was dropped. It keeps its chapter.
-- **Along the track:** the scene moves to that angle, which is saved in the story.
-- With the keys, `Alt`+`Left` or `Right` moves the selected scene by 5° within the empty stretch around it.
-- Dropping in the hub counts as the ring if it is no more than 10 units inside it. Further in, nothing changes.
+- **Onto the ring:** the scene goes before the one under the pointer if that is on the first half of its wedge, and after it on the second half. It takes the chapter of that scene. At a border between two chapters this is a rule for the time being. Which rule it should be is [open](open-questions.md#still-open).
+- **Onto the ring when it shows no scenes:** the scene goes to the end of the first chapter that shows.
+- **Onto the track:** the scene becomes unplaced and is in no chapter any more. It goes before or after the scene under the pointer, or to the end where there is none. Scenes on the track are moved in the same way.
+- While dragging, a line shows where the scene would land, or an outline round the whole ring or track.
+- With only some chapters showing, nothing lands on the outlines of other scenes.
+- Dropping in the hub counts as the ring if it is no more than 10 units inside it, and outside the wheel as the track for 20 units. Further away, nothing changes.
+- A finger drags a scene that is selected. On the others it scrolls the page.
+- With the keys, `Cmd`+`Left` or `Right` and `U` do the same, and the list of chapters in [Edit scene](shared-windows.md#edit-scene) places a scene from the track.
 
 ## Adding a scene
 
@@ -180,12 +180,10 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 ## Checks
 
 - On the wheels by chapter, a chapter with 10 placed scenes has its wedges spread 2, 2, 1, 1, 1, 1, 1, 1.
-- Dropping a track scene between scenes of chapters 1 and 2 puts it in chapter 1.
-- After saving and loading, unplaced scenes are at the same angles.
+- Dropping a track scene on the second half of the last scene of chapter 1 puts it at the end of chapter 1.
+- Dragging a scene from the ring onto the track takes it out of its chapter, and it is under "Unplaced" in Scenes.
 - Turning the wheel by any angle leaves no label upside down.
 - Pressing `Delete` while typing anywhere removes no scene.
-- In a new story from the template Story Circle, deleting Search leaves an empty stretch in the fourth section, and no other wedge moves. Undo brings it back to the same place.
+- Deleting one of eight scenes leaves seven wedges that are equally wide. Undo brings it back to the same place.
 - After You is split, its new card stands right after it, and all wedges are equally wide.
-- After Change is deleted, dragging Return to the empty eighth section moves only that wedge.
-- After saving and loading, every wedge is where it was.
 - In Threads mode, dragging a tag's dot onto a scene links them, and doing it again changes nothing.

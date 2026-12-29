@@ -51,6 +51,15 @@
   opacity: 0.15;
 }
 
+.scene[data-moving="true"] {
+  opacity: 0.4;
+}
+
+/* A finger on it drags it. */
+.scene[data-grip] {
+  touch-action: none;
+}
+
 .scene > path {
   fill: var(--unplaced);
   stroke: var(--unplaced-line);
@@ -91,6 +100,14 @@
   fill: none;
   stroke: var(--action);
   stroke-width: 4;
+  pointer-events: none;
+}
+
+.landing {
+  fill: none;
+  stroke: var(--focus);
+  stroke-linecap: round;
+  stroke-width: 6;
   pointer-events: none;
 }
 

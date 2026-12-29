@@ -31,7 +31,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 16. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
 17. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
 18. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
-19. **Dropping a scene between two chapters on the wheel.** Which of the two does it join? What about the top of the circle, and chapters without scenes?
+19. **Dropping a scene between two chapters on the wheel.** Which of the two does it join? What about the top of the circle, and chapters without scenes? For now it joins the one whose scene is under the pointer, and a drop on a ring without scenes goes to the first chapter that shows.
 20. **Selecting several scenes by touch.** `Cmd`, `Shift` and the arrow keys need a keyboard. How does one do it with a finger alone? It could be an item in the menu of a scene.
 
 ## Later ideas
@@ -50,7 +50,6 @@ The owner asked for these:
 
 - **The app is called Plotty.** The prototype's page says Story Shape.
 - **Tags** have an icon, a description, and an intensity and a role in each scene. There is a warning for what never matters, Intensity plots any tags, and one tag can be followed. In the prototype a tag was only on a scene or not.
-- **A scene stays where the author puts it** on the wheel. The prototype spread all scenes evenly after every change.
 - **There is no Book view,** and chapters aren't grouped into parts, [for now](#later-ideas).
 - **There is no Count view,** and there are no word goals or targets, [for now](#later-ideas).
 - **A new story starts from a [template](templates.md).** The prototype offered its seven starter scenes or an empty story, behind a button "Start Over".
@@ -129,6 +128,7 @@ Nobody has confirmed these:
 - How [Threads](threads.md) works for tags: the names Introduced, Step and Last seen, the choice of tags that Threads, Intensity and the wheel share, that a tag linked later joins it, that picking out a tag ticks it, that the threads are ordered as one list and not by type, the words about how long a tag has been gone, that unplaced scenes don't count for that, and that notes and the window went from threads to tags. The owner decided that a thread is a view of a tag over time, and that it is there to see the timeline of anything in the story.
 - That a tag which falls to zero after it has mattered gets no warning.
 - On the [wheel](wheel.md#parts-of-the-wheel): that the stages stand in the middle of their sections, that unplaced scenes always stand in story order from the top, and that the arrow keys go on from the ring to the track.
+- That a finger drags a scene on the [wheel](wheel.md#dragging-scenes) only once it is selected.
 - That a scene which the [tag filter](shared-windows.md#tag-filter) fades is clear again while the pointer or the keyboard is on it, as a faded [thread](threads.md) is.
 - That a chapter which is [split off](scenes.md#splitting-a-chapter) is named "New chapter", and that a chapter can't be split at its first scene.
 - That [Cards](scenes.md#a-card) has no selection and no menu, that a précis there is opened for writing with a click, and that a card has a list of chapters instead of the words "Placed" and "Unplaced".
