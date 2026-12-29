@@ -1,0 +1,85 @@
+import type { Scene, Story, StoryEdit } from "./story.ts";
+
+/** Where scenes can go. The end of null is the end of the unplaced scenes. */
+export type SceneSpot =
+  | { readonly before: string }
+  | { readonly after: string }
+  | { readonly endOf: string | null };
+
+type Direction = "earlier" | "later";
+
+/** The placed scenes, chapter by chapter, and then the unplaced ones. */
+export function storyOrder(story: Pick<Story, "chapters" | "scenes">): readonly Scene[] {
+  return [...placedScenes(story), ...story.scenes.filter(({ chapter }) => chapter === null)];
+}
+
+/**
+ * Moves scenes to one place, where they follow each other in story order. They take the chapter
+ * that they land in, or none, and nothing else about them changes.
+ */
+export function moveScenes(
+  story: Story,
+  ids: readonly string[],
+  spot: SceneSpot,
+): StoryEdit<readonly Scene[]> {
+  const chosen = new Set(ids);
+  const moving = storyOrder(story).filter(({ id }) => chosen.has(id));
+  if (moving.length < chosen.size) return { ok: false, problem: "missing" };
+
+  const rest = story.scenes.filter(({ id }) => !chosen.has(id));
+  let chapter: string | null;
+  let at: number;
+  if ("endOf" in spot) {
+    chapter = spot.endOf;
+    if (chapter !== null && !story.chapters.some(({ id }) => id === chapter)) {
+      return { ok: false, problem: "missing" };
+    }
+    const last = rest.findLastIndex((scene) => scene.chapter === chapter);
+    at = last < 0 ? rest.length : last + 1;
+  } else {
+    const besideId = "before" in spot ? spot.before : spot.after;
+    const beside = story.scenes.find(({ id }) => id === besideId);
+    if (!beside) return { ok: false, problem: "missing" };
+    if (chosen.has(besideId)) return { ok: true, story, thing: moving };
+    chapter = beside.chapter;
+    at = rest.indexOf(beside) + ("before" in spot ? 0 : 1);
+  }
+  if (moving.length === 0) return { ok: true, story, thing: moving };
+
+  return { ok: true, ...insert(story, rest, at, moving, chapter) };
+}
+
+/**
+ * Moves placed scenes one step through the story. Each passes the scene next to it and takes that
+ * scene's chapter. One that would pass another chosen scene, or the end of the story, stays.
+ * Unplaced scenes don't move.
+ */
+export function stepScenes(story: Story, ids: readonly string[], direction: Direction): Story {
+  const chosen = new Set(ids);
+  const later = direction === "later";
+  const queue = placedScenes(story).filter(({ id }) => chosen.has(id));
+  if (later) queue.reverse();
+  return queue.reduce((now, { id }) => {
+    const placed = placedScenes(now);
+    const next = placed[placed.findIndex((scene) => scene.id === id) + (later ? 1 : -1)];
+    if (!next || chosen.has(next.id)) return now;
+    const moving = placed.filter((scene) => scene.id === id);
+    const rest = now.scenes.filter((scene) => scene.id !== id);
+    return insert(now, rest, rest.indexOf(next) + (later ? 1 : 0), moving, next.chapter).story;
+  }, story);
+}
+
+function insert(
+  story: Story,
+  rest: readonly Scene[],
+  at: number,
+  moving: readonly Scene[],
+  chapter: string | null,
+): { readonly story: Story; readonly thing: readonly Scene[] } {
+  const thing = moving.map((scene) => ({ ...scene, chapter }));
+  return { story: { ...story, scenes: rest.toSpliced(at, 0, ...thing) }, thing };
+}
+
+function placedScenes({ chapters, scenes }: Pick<Story, "chapters" | "scenes">): Scene[] {
+  return chapters.flatMap(({ id }) => scenes.filter(({ chapter }) => chapter === id));
+}

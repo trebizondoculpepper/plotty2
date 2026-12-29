@@ -37,19 +37,18 @@ A scene without a main text isn't unfinished, and no view or message says so. Bo
 
 - **Before or after another scene:** it takes that scene's chapter and moves next to it in the list. It also takes that scene's placing. A placed scene dropped next to an unplaced one becomes unplaced, and the other way round.
 - **To a chapter's end:** it takes that chapter and goes after the chapter's last scene.
+- **To the unplaced scenes:** it leaves its chapter and goes after the last of them, with everything that is written in it.
+- **Several at once:** they land together and follow each other in story order, whatever order they were selected in.
 - **Becoming placed** clears its place on the outer track.
-- Dropping a scene on itself changes nothing.
-- **One step earlier or later** (`Cmd`+arrow): the selected placed scenes each swap with the next placed scene in story order, and take that scene's chapter. Several selected scenes move together and keep their order. A scene that would have to pass another selected one, or the end of the story, stays. Unplaced scenes don't move.
+- Dropping a scene on itself, or on another scene that moves with it, changes nothing.
+- **One step earlier or later** (`Cmd`+arrow): the selected placed scenes each swap with the next placed scene in story order, and take that scene's chapter. Several selected scenes move together and keep their order. A scene that would have to pass another selected one, or the end of the story, stays. Unplaced scenes don't move. A step back undoes a step within a chapter. A scene that stepped into another chapter stays in that one when it steps back past the same scene.
 - **Up or down inside a group** (arrow buttons on a card): it swaps with its neighbour in the group that is shown.
 
 ### Places on the wheel
 
-Each placed scene has a **place** on the circle of the [wheel](wheel.md#where-scenes-go): where it starts, in degrees clockwise from the top, and its width. Places never overlap or cross the top, and going round clockwise gives the story order. The author decides where a scene goes. The rules below follow from that.
+The [wheel](wheel.md#where-scenes-go) divides the circle **equally** among the placed scenes, in story order, clockwise from the top. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and all are equally wide again.
 
-- **Deleting or unplacing** a scene leaves its stretch empty. No other scene moves.
-- **Reordering** scenes in any view, or chapters, keeps the places on the circle as they are. The scenes take them in the new order.
-- **A scene that becomes placed without a chosen place,** such as in Scenes, takes the empty stretch between its neighbours in story order, at most 45° of it, from the start. If there is none, the wedge of the scene before it is split in half, and it takes the second half. If it is the first, it takes the first half of the scene after it.
-- **Several at once,** such as those of an import, share such a stretch equally, each at most 45° wide.
+The pages about the [wheel](wheel.md) and the [story file](story-file.md) still describe places and widths that the author chooses. They are out of date there, and change when those parts are built. Which chapter a scene joins when it is dropped on the wheel between two chapters is [open](open-questions.md#still-open).
 
 ### Even spread
 
