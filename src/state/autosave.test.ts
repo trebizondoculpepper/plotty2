@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { renameStory, type Story } from "../model/story.ts";
+import { newStory, renameStory, type Story } from "../model/story.ts";
 import { keepCopy, readCopies, type Copy } from "../storage/copies.ts";
 import { openStory } from "./autosave.ts";
 
@@ -47,6 +47,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     savedAt: null,
     failed: false,
     isNews: false,
+    inFile: null,
   });
   autosave.follow(renameStory(story, "Cin"));
   await pass(1000);
@@ -268,4 +269,94 @@ test("nonsense in the browser's stores does no harm", async () => {
   const { story, problems } = await openStory();
   expect(story.title).toBe("");
   expect(problems).toEqual([]);
+});
+
+test("a story counts as saved to a file until it changes, also after a refresh", async () => {
+  const { story, autosave } = await openStory();
+  const cinder = renameStory(story, "Cinder");
+  autosave.follow(cinder);
+  await pass();
+  autosave.inFile(cinder, "Cinder.story.ts");
+  await pass(0);
+  expect(autosave.getState().inFile).toBe("Cinder.story.ts");
+  const again = await openStory();
+  expect(again.autosave.getState().inFile).toBe("Cinder.story.ts");
+  again.autosave.follow(renameStory(again.story, "Ash"));
+  expect(again.autosave.getState().inFile).toBeNull();
+  await pass();
+  expect((await openStory()).autosave.getState().inFile).toBeNull();
+  // As undo does.
+  again.autosave.follow(again.story);
+  expect(again.autosave.getState().inFile).toBe("Cinder.story.ts");
+});
+
+test("another story gets a copy of its own, and the last change to the one before is kept", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Cinder"));
+  const other = renameStory(newStory(), "Snow");
+  autosave.begin(other, "Snow.story.ts");
+  autosave.follow(other);
+  await pass();
+  await pass(0);
+  expect([...(await titles())].sort()).toEqual(["Cinder", "Snow"]);
+  expect(autosave.getState().inFile).toBe("Snow.story.ts");
+  expect(autosave.getState().savedAt).not.toBeNull();
+  const again = await openStory();
+  expect(again.story.title).toBe("Snow");
+  // One that opened with mistakes is in no file.
+  again.autosave.begin(renameStory(newStory(), "Rose"), null);
+  expect(again.autosave.getState().inFile).toBeNull();
+  await pass(0);
+  expect(await titles()).toHaveLength(3);
+});
+
+test("closing a tab that keeps the only copy would lose the story, unless a file has it", async () => {
+  const { story, autosave } = await openStory();
+  autosave.choosePlace("tab");
+  expect(autosave.wouldLose()).toBe(false);
+  const cinder = renameStory(story, "Cinder");
+  autosave.follow(cinder);
+  await pass();
+  expect(autosave.wouldLose()).toBe(true);
+  const again = await openStory();
+  expect(again.autosave.wouldLose()).toBe(true);
+  again.autosave.inFile(again.story, "Cinder.story.ts");
+  expect(again.autosave.wouldLose()).toBe(false);
+  autosave.choosePlace("off");
+  expect(autosave.wouldLose()).toBe(true);
+  autosave.inFile(cinder, "Cinder.story.ts");
+  expect(autosave.wouldLose()).toBe(false);
+});
+
+test("a copy in the browser is safe, also when only the tab keeps later ones", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  autosave.choosePlace("tab");
+  expect(autosave.wouldLose()).toBe(false);
+  await pass();
+  autosave.follow(renameStory(story, "Ash"));
+  expect(autosave.wouldLose()).toBe(true);
+});
+
+test("undoing the opening of another story goes back to the copy of the one before", async () => {
+  const { story, autosave } = await openStory();
+  const cinder = renameStory(story, "Cinder");
+  autosave.follow(cinder);
+  autosave.inFile(cinder, "Cinder.story.ts");
+  const snow = renameStory(newStory(), "Snow");
+  autosave.begin(snow, null);
+  autosave.follow(renameStory(snow, "Snow and ice"));
+  await pass();
+  autosave.follow(cinder);
+  expect(autosave.getState().inFile).toBe("Cinder.story.ts");
+  autosave.follow(renameStory(cinder, "Ash"));
+  await pass();
+  expect([...(await titles())].sort()).toEqual(["Ash", "Snow and ice"]);
+  // As redo does.
+  autosave.follow(snow);
+  expect(autosave.getState().inFile).toBeNull();
+  await pass();
+  expect([...(await titles())].sort()).toEqual(["Ash", "Snow"]);
+  expect((await openStory()).story.title).toBe("Snow");
 });

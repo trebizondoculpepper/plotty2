@@ -13,6 +13,8 @@ export interface Copy {
   /** Different after each writing. */
   readonly mark: string;
   readonly file: string;
+  /** The name of the file that the author saved or loaded, if the story is still the same. */
+  readonly inFile?: string;
 }
 
 const MOST_COPIES = 8;
@@ -127,7 +129,8 @@ function isCopy(value: unknown): value is Copy {
   return (
     isRecord(value) &&
     Number.isFinite(value.savedAt) &&
-    ["id", "title", "writer", "mark", "file"].every((name) => typeof value[name] === "string")
+    ["id", "title", "writer", "mark", "file"].every((name) => typeof value[name] === "string") &&
+    ["string", "undefined"].includes(typeof value.inFile)
   );
 }
 

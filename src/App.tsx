@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import styles from "./App.module.css";
 import { AutosaveMenu, AutosaveNews, CopyProblems } from "./frame/AutosaveMenu.tsx";
 import { PANEL_ID, tabId } from "./frame/tabIds.ts";
+import { FileButtons, FileState } from "./frame/Files.tsx";
 import { Tabs } from "./frame/Tabs.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
@@ -22,7 +23,7 @@ interface AppProps {
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
-  const { story, change, ...history } = useStory(opened.story);
+  const { story, change, replace, ...history } = useStory(opened.story);
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, story);
   const [openId, setOpenId] = useState(() => openingView(views)?.id);
@@ -62,6 +63,7 @@ export function App({ views, opened }: AppProps) {
         <h1>Plotty</h1>
         {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={setOpenId} />}
         <UndoButtons {...history} />
+        <FileButtons story={story} autosave={autosave} inFile={saving.inFile} onLoad={replace} />
       </header>
       <section aria-label="Story" className={styles.story}>
         <input
@@ -72,6 +74,7 @@ export function App({ views, opened }: AppProps) {
           value={story.title}
           onChange={({ target }) => change((now) => renameStory(now, target.value))}
         />
+        <FileState inFile={saving.inFile} />
         <AutosaveMenu autosave={autosave} state={saving} />
       </section>
       <CopyProblems problems={problems} />
