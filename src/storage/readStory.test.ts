@@ -599,3 +599,9 @@ test("a link needs two different ideas of the story, and two ideas have one", ()
     "tag_k1 is something else. The link was left out.",
   ]);
 });
+
+test("a retired idea is joined to nothing, whatever the file says", () => {
+  const { story, mistakes } = read('type: "object",', 'type: "object", where: "retired",');
+  expect(story.ideas[0]).toMatchObject({ text: "Glass", where: "retired", became: [] });
+  expect(mistakes).toEqual(["22: idea_p1 is retired, and linked. Its links were left out."]);
+});

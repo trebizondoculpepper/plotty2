@@ -43,7 +43,7 @@ function colored(): Story {
     ideas: [
       idea("ia", "Too soon?", RED, { about: { scene: "sash", passage: "grey" } }),
       idea("ib", "Too late?", null, { x: 240, about: { scene: "sash", passage: "dawn" } }),
-      idea("ic", "A parked one", TEAL, { where: "parked" }),
+      idea("ic", "A retired one", TEAL, { where: "retired" }),
     ],
     scenes: story.scenes.map((scene) => ({
       ...scene,
@@ -145,7 +145,7 @@ test("ideas fade on the board and beside it", async ({ page }) => {
   await view(page, "Ideas").click();
   await filterBy(page, page, "ideas", "Red, 1");
   await expect(said(page, "1 of 3 ideas coloured Red, others dimmed")).toBeVisible();
-  await expect(page.locator('main [data-dimmed="true"]')).toHaveText([/Too late/, /A parked one/]);
+  await expect(page.locator('main [data-dimmed="true"]')).toHaveText([/Too late/, /A retired one/]);
   await filterBy(page, page, "ideas", "Teal, 1");
   await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(2);
   // It is there again after another view.

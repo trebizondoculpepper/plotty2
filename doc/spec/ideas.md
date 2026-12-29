@@ -17,7 +17,7 @@ The colours of the types are in [Appearance](appearance.md#ideas). A card can ha
 
 ### From a passage
 
-A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in Edit scene, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted, parked or linked to another, and it doesn't make the idea a used one.
+A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in Edit scene, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it doesn't make the idea a used one. It ends when the idea is [retired](#retired).
 
 ## The board
 
@@ -53,9 +53,9 @@ Tidy up and Shuffle are each one step of Undo.
 - Click selects a card and opens the Sketch panel if it is closed. `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board, or `Escape`, clears the selection.
 - From the keyboard, `Return` selects the card that has the focus, and `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
 - With two cards selected that aren't linked, "Link 2 cards" [links](#linking-ideas) them.
-- With two or more cards selected, "Park N cards" sets them all aside.
+- With two or more cards selected, "Retire N cards" [retires](#retired) them all.
 - "Colour" opens the [Colours window](shared-windows.md#colours) for the selected cards.
-- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. The originals go to Used with the note "Merged". An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged. Undo brings them back."
+- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. It also gets the scenes and tags that they became. The originals are [retired](#retired), with "Merged" as the reason. An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged, and retired. Undo brings them back."
 
 ### Linking ideas
 
@@ -64,7 +64,7 @@ Any two ideas can be linked. A link shows as a plain line between their cards on
 - **A new idea from a card:** "New linked idea…" in the [menu](#promoting-an-idea) of an idea, or beside the board while its card is selected, asks for the words of a new idea and, if the author likes, a few words on the line. The new idea has the type that is chosen for the next one. Its card lies near the first, clear of the others and where it can be seen if there is room, and is selected, so that the next one can follow from it.
 - **Two cards that are there:** "Link 2 cards" while two are selected, or "Link to…" in the menu or beside the board, and then the other idea.
 - **A link can have a label,** a few words on the line. "The fairy godmother" and "Glass slippers" could be joined by "creates".
-- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". While a card is selected, its links are listed beside the board, and do the same. That is also the way for the keyboard. Under each stands the type of the other idea, whether it is parked or used, and the scene or tag that it became, with the type of the tag. "Go to" beside it selects the other card, or gives the focus to it among the parked or used ones. Deleting a link leaves both ideas as they are.
+- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". While a card is selected, its links are listed beside the board, and do the same. That is also the way for the keyboard. Under each stands the type of the other idea, whether it is used, and the scene or tag that it became, with the type of the tag. "Go to" beside it selects the other card, or gives the focus to it among the used ones. Deleting a link leaves both ideas as they are.
 - An idea can have any number of links. It can't be linked to itself, and two ideas have one link at most.
 - Moving a card moves the ends of its links, also while it is dragged and in Grid. Cards lie over the lines. The line to a card that isn't on the board doesn't show, and is there again when the card comes back. The list beside the board has the link all the time.
 - When ideas are merged, the new card gets their links to other ideas. If two of them were linked to the same one, the first label counts. Deleting an idea deletes its links, and the highlight of its passage if it has one.
@@ -80,12 +80,22 @@ This is the first version, to find out what authors do with it. These wait until
 
 "5-min burst" shows a bar that fills in five minutes, with "1:20 elapsed, 3:40 left", and puts the focus in the box. At the end it says "Time's up" with "Close". "Stop" ends it early.
 
-## Parked and Used
+## Retired and Used
 
 Below the board:
 
-- **"Parked"**, "drag cards here to set them aside; tap one to bring it back". Clicking an idea there puts it back on the board where it was.
-- **"Used"**, "tap to bring an idea back to the board". It holds ideas that were promoted, added to a scene or merged. Below its words, each says what became of it, and has [a button for each thing that it became](#the-link-back). It shows only when there are any. Bringing one back changes neither what it became nor the link to it.
+- **"Retired"** holds the ideas that the author has done with, and the originals of merged ones. [More about it](#retired) is below.
+- **"Used"**, "tap to bring an idea back to the board". It holds ideas that were promoted or added to a scene. Below its words, each says what became of it, and has [a button for each thing that it became](#the-link-back). It shows only when there are any. Bringing one back changes neither what it became nor the link to it.
+
+### Retired
+
+Any idea on the board can be retired: with "Retire" in its menu or beside the board, or by dragging its card to "Retired". Merging retires the originals. Nothing else does.
+
+- **What it keeps:** its words, type, colour and sketch, all of which can be read there, and the reason "Merged" if there was one. A note on a passage also keeps the words of the passage, on a line of their own.
+- **What it loses:** its links to other ideas, to the scenes and tags that it became, and to its passage, whose highlight goes too. Those scenes, tags and ideas stay as they are, and no longer name it.
+- **"Unretire"** beside each brings that one back, with its contents and no links. Its card lies where it was, or beside that if another card is there now. The other originals of a merge stay retired, and the merged idea stays as it is.
+- **Undo** of retiring or merging brings everything back, with the links.
+- A retired idea is never on the board, whatever is filtered or reloaded, and takes no part in "Pair".
 
 ## Promoting an idea
 
@@ -99,7 +109,7 @@ Right-clicking an idea opens its menu. A long press does the same by touch, and 
 | **"New linked idea…"** | Makes [a new idea that is linked](#linking-ideas) to this one          |
 | **"Move to…"**         | Moves the card [beside another](#free)                                 |
 | **"Link to…"**         | [Links](#linking-ideas) the idea to another idea                       |
-| **"Park"**             | Sets the idea aside                                                    |
+| **"Retire"**           | [Retires](#retired) the idea                                           |
 
 Ideas may be promoted into other things later, so the menu, the links and the story file must have room for more kinds of target. There are none besides scenes and tags now.
 
@@ -117,7 +127,7 @@ This is the link between an idea and what it became. It isn't one of the labelle
 
 - An idea is linked to every scene and tag that it was promoted into or added to. It can have several, because it can be brought back from Used and promoted again.
 - A used idea names what it became, as "Scene: The ball" or "Tag: Glass slippers", with the name that this has now. Clicking the name opens the scene in Edit scene, or the tag in Tags, over the view. An idea that was brought back shows the same beside the board while it is selected.
-- Edit scene and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected, or with the focus on it when it is among the parked or used ones.
+- Edit scene and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected, or with the focus on it when it is among the used ones.
 - The words were copied, so changing one side doesn't change the other.
 - Deleting a scene, a tag or an idea ends its links, and leaves the other side as it is.
 
@@ -132,7 +142,7 @@ A panel at the right with an upright tab named "SKETCH". Clicking the tab opens 
 For the selected card, it has:
 
 - The dots for its type.
-- "Park".
+- "Retire".
 - "Move to…", "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).
 - "Delete", which asks "Sure?" and deletes on the second click. Undo brings the idea back.
 - A field with its words.

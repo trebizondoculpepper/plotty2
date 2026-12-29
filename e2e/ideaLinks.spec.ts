@@ -188,18 +188,35 @@ test.describe("on a wide screen", () => {
     await expect(card(page, "Godmother")).toBeFocused();
   });
 
-  test("a link to a card that isn't on the board is back with it", async ({ page }) => {
+  test("retiring a card ends its links, also after saving, and Undo brings them back", async ({
+    page,
+  }) => {
     await add(page, "Godmother");
     await card(page, "Godmother").click();
     await addLinked(page, "Slippers", "creates");
-    await button(page, "Park").click();
+    await button(page, "Promote to scene").click();
+    const used = page.getByRole("region", { name: "Used" });
+    await used.getByRole("button", { name: /^Slippers/ }).click();
+    await card(page, "Slippers").click();
+    await page.clock.runFor(1000);
+    await button(page, "Retire").click();
     await expect(lines(page)).toHaveCount(0);
-    await card(page, "Godmother").click();
-    // The list says where the other one is.
-    await expect(links(page)).toContainText("Event, parked.");
-    await page.getByRole("region", { name: "Parked" }).getByRole("button").click();
+    await button(page, "Undo").click();
     await expect(lines(page)).toHaveCount(1);
-    await expect(links(page)).toHaveCount(1);
+    await button(page, "Redo").click();
+    await expect(lines(page)).toHaveCount(0);
+    await page.clock.runFor(1000);
+    await page.reload();
+    await page.getByRole("tab", { name: "Ideas" }).click();
+    const retired = page.getByRole("region", { name: "Retired" });
+    await expect(retired.getByRole("listitem")).toHaveText(/^Slippers/);
+    await retired.getByRole("button", { name: "Unretire Slippers" }).click();
+    await card(page, "Slippers").click();
+    await expect(links(page)).toHaveCount(0);
+    await expect(page.getByRole("list", { name: "What it became" })).toHaveCount(0);
+    await expect(lines(page)).toHaveCount(0);
+    await page.getByRole("tab", { name: "Scenes" }).click();
+    await expect(page.getByRole("tabpanel")).toContainText("Slippers");
   });
 });
 

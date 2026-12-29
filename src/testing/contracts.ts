@@ -87,6 +87,14 @@ export function brokenContracts(story: Story): string[] {
     }
   }
 
+  for (const { id, where, became, about } of ideas) {
+    const isJoined = links.some(({ between }) => between.includes(id));
+    expect(
+      where !== "retired" || (became.length === 0 && about === null && !isJoined),
+      `idea ${id} is joined to nothing while it is retired`,
+    );
+  }
+
   const ideaIds = ids(ideas);
   const pairs = links.map(({ between }) => between.toSorted().join(" "));
   expect(new Set(pairs).size === pairs.length, "two ideas have one link at most");

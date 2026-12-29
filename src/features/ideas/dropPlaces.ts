@@ -1,6 +1,6 @@
 /** Where an idea can be dropped, besides the board. */
 export type DropPlace =
-  | { readonly kind: "parked" }
+  | { readonly kind: "retired" }
   /** It becomes a new scene. */
   | { readonly kind: "new" }
   | { readonly kind: "scene"; readonly id: string };
@@ -22,6 +22,6 @@ function idOf(place: DropPlace): string | undefined {
 export function placeUnder(x: number, y: number): DropPlace | null {
   const found = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop-idea]");
   const { dropIdea: kind, dropId: id } = found?.dataset ?? {};
-  if (kind === "parked" || kind === "new") return { kind };
+  if (kind === "retired" || kind === "new") return { kind };
   return id === undefined ? null : { kind: "scene", id };
 }
