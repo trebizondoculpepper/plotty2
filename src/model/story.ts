@@ -92,6 +92,10 @@ export function newStory(title = ""): Story {
   };
 }
 
+export function renameStory(story: Story, title: string): Story {
+  return { ...story, title };
+}
+
 export function chapterTitle({ title }: Pick<Chapter, "title">): string {
   return cleanName(title) === "" ? "Untitled chapter" : title;
 }

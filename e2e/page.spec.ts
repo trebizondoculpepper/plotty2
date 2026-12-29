@@ -40,3 +40,9 @@ test("the page doesn't scroll sideways on a phone", async ({ page }) => {
   }));
   expect(content).toBeLessThanOrEqual(room);
 });
+
+test("the trial views aren't in the published page", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("textbox", { name: "Title of the story" })).toBeVisible();
+  await expect(page.getByText("Trial")).toHaveCount(0);
+});

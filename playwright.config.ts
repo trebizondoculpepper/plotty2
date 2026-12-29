@@ -16,9 +16,12 @@ function freePort(): Promise<string> {
   });
 }
 
-// Each test worker reads this file again, and must get the port that the first reading chose.
+// Each test worker reads this file again, and must get the ports that the first reading chose.
 process.env.PLOTTY_TEST_PORT ??= await freePort();
-const address = `http://localhost:${process.env.PLOTTY_TEST_PORT}/plotty2/`;
+process.env.PLOTTY_TRIAL_PORT ??= await freePort();
+const { PLOTTY_TEST_PORT, PLOTTY_TRIAL_PORT } = process.env;
+const address = (port: string) => `http://localhost:${port}/plotty2/`;
+const trialFolder = "node_modules/.tmp/trial";
 
 export default defineConfig({
   testDir: "e2e",
@@ -27,15 +30,27 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: "list",
   use: {
-    baseURL: address,
+    ...devices["Desktop Chrome"],
     actionTimeout: 4000,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // Tests the production build, so build first.
-  webServer: {
-    command: `npx vp preview --port ${process.env.PLOTTY_TEST_PORT} --strictPort`,
-    url: address,
-    reuseExistingServer: false,
-  },
+  projects: [
+    { name: "page", testIgnore: "trial/**", use: { baseURL: address(PLOTTY_TEST_PORT) } },
+    { name: "trial", testMatch: "trial/**", use: { baseURL: address(PLOTTY_TRIAL_PORT) } },
+  ],
+  webServer: [
+    // The production build, so build first.
+    {
+      command: `npx vp preview --port ${PLOTTY_TEST_PORT} --strictPort`,
+      url: address(PLOTTY_TEST_PORT),
+      reuseExistingServer: false,
+    },
+    // The same app with the trial views, which production leaves out. Two previews of one
+    // project are meant here, as each serves a folder of its own.
+    {
+      command: `npx vp build --mode trial --outDir ${trialFolder} && npx vp preview --outDir ${trialFolder} --port ${PLOTTY_TRIAL_PORT} --strictPort --bypass-lock`,
+      url: address(PLOTTY_TRIAL_PORT),
+      reuseExistingServer: false,
+    },
+  ],
 });
