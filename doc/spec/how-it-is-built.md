@@ -77,7 +77,7 @@ The owner asked for popular, well-designed components to reuse, so that the app 
 Try these in a small sample before building on them:
 
 - **React Flow** shows a small link to its makers in a corner of the map. The licence is free, but they [ask to keep the link](https://reactflow.dev/learn/troubleshooting/remove-attribution) unless one pays for a subscription. Its documentation doesn't say how to make a link with the keyboard, so "Link to…" in the menu must do that.
-- **dnd kit** for React hasn't reached version 1.0, so an update can change how it is used. Fix the version. The older package, `@dnd-kit/core`, had its last release in 2024.
+- **dnd kit** for React hasn't reached version 1.0, so an update can change how it is used. Fix the version. The older package, `@dnd-kit/core`, had its last release in 2024. It passed its trial with mouse, finger and `Escape`. It is used for following the pointer, for the label beside it and for scrolling near an edge. Where a scene lands is read from the page itself at the drop, since the library's own answer can be a moment old after a quick movement.
 - **Holding a finger** on a scene both starts a drag and [opens its menu](common-rules.md#clicking-and-selecting). dnd kit and React Aria must agree on which it is: holding and moving drags, and holding still opens the menu.
 - **Motion** adds about 33 kB when used in the simplest way, and [can't animate](https://motion.dev/docs/react-layout-animations) changes of layout inside drawings such as the Wheel.
 - **Large stories.** None of these has been tried with [1,000 scenes](common-rules.md#speed-and-safety).

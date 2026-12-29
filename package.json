@@ -16,6 +16,8 @@
     "prepare": "vp config"
   },
   "dependencies": {
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/react": "0.5.4",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-text-style": "^3.35.3",
     "@tiptap/extensions": "^3.35.3",

@@ -153,3 +153,13 @@ test("a step leaves the ends of the story and unplaced scenes as they are", () =
   expect(stepScenes(story, ["e"], "later")).toBe(story);
   expect(stepScenes(story, ["x", "y"], "earlier")).toBe(story);
 });
+
+test.each<[string, SceneSpot]>([
+  ["b", { after: "a" }],
+  ["b", { before: "c" }],
+  ["c", { endOf: "one" }],
+  ["y", { endOf: null }],
+])("moving %s to where it is already changes nothing", (id, spot) => {
+  const edit = moveScenes(story, [id], spot);
+  expect(edit.ok && edit.story).toBe(story);
+});

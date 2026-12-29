@@ -14,7 +14,7 @@ What works the same everywhere, and what every part of the app must meet. A page
 | Click an empty place, or `Escape`           | Clears the selection                                                                                             |
 | Arrow keys                                  | Select the next or previous scene, and stop at the ends. With none selected, they start at the first or the last |
 | `Shift`+arrow key                           | Makes the range longer or shorter                                                                                |
-| Drag                                        | Moves it, where the view allows                                                                                  |
+| Drag                                        | Moves it, where the view allows, as in [Dragging](#dragging)                                                     |
 
 Of the scenes in a view, `Tab` reaches only the one that was last clicked, or else the first, and the arrow keys go on from there. Fields and buttons inside scenes are reached as well. In a field or a button inside a scene, keys belong to that field or button.
 
@@ -31,6 +31,14 @@ Each view has a selection of its own, which goes when the view changes. The scen
 **These keys never act while someone is typing,** in any field or formatted text, or while a dialog is open. Then they belong to the text.
 
 `Cmd`+`Z` undoes, and `Cmd`+`Shift`+`Z` or `Cmd`+`Y` does it again. In a field they act on the typing in that field only.
+
+## Dragging
+
+- A drag begins after 6 pixels. Less than that is a click.
+- A selected scene takes the other selected scenes along. A scene that isn't selected moves alone, and the selection stays.
+- A line shows where the scene would land, or a dashed outline round a list that takes it at its end. A label beside the pointer says what moves.
+- The story changes only at the drop, in one step. `Escape`, a drop outside every list, and a drop where the scene was already change nothing.
+- After a move the focus stays on the scene, and a screen reader says where it is now, such as "The mill moved: 2 of 5 in Chapter 3."
 
 ## Undo
 
