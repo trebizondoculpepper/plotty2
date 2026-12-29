@@ -1,0 +1,110 @@
+import { useEditorState, type Editor } from "@tiptap/react";
+import type { MouseEvent, ReactNode } from "react";
+import { useSwitch } from "../state/useSwitch.ts";
+import { NAMED_TEXT_COLORS } from "../theme/palettes.ts";
+import styles from "./RichTextEditor.module.css";
+
+const QUICK_COLORS = NAMED_TEXT_COLORS.filter(({ name }) =>
+  ["Default", "Red", "Green", "Blue", "Purple", "Grey"].includes(name),
+);
+
+interface ToolsProps {
+  readonly editor: Editor;
+  /** The name of the field that the tools belong to. */
+  readonly label: string;
+  /** Not every field has them. */
+  readonly smartQuotes: { readonly on: boolean; readonly turn: () => void } | null;
+}
+
+/** The buttons above a field for formatted text. They act on the selected words and keep them. */
+export function Tools({ editor, label, smartQuotes }: ToolsProps) {
+  const [colors, turnColors] = useSwitch("quick-colours", false);
+  const now = useEditorState({
+    editor,
+    selector: () => {
+      const { state } = editor;
+      const { from, to } = state.selection;
+      const words = state.doc.textBetween(from, to, " ", " ").match(/\S+/g);
+      return {
+        bold: editor.isActive("bold"),
+        italic: editor.isActive("italic"),
+        underline: editor.isActive("underline"),
+        bullets: editor.isActive("bulletList"),
+        numbers: editor.isActive("orderedList"),
+        words: words?.length ?? 0,
+      };
+    },
+  });
+  const run = () => editor.chain();
+
+  return (
+    <div
+      role="toolbar"
+      tabIndex={-1}
+      aria-label={`Format of ${label}`}
+      className={styles.tools}
+      // Otherwise a click would take the focus from the text.
+      onMouseDown={(event: MouseEvent) => event.preventDefault()}
+    >
+      <Tool name="Bold" on={now.bold} onUse={() => run().toggleBold().run()}>
+        <b>B</b>
+      </Tool>
+      <Tool name="Italic" on={now.italic} onUse={() => run().toggleItalic().run()}>
+        <i>I</i>
+      </Tool>
+      <Tool name="Underline" on={now.underline} onUse={() => run().toggleUnderline().run()}>
+        <u>U</u>
+      </Tool>
+      <Tool name="Bulleted list" on={now.bullets} onUse={() => run().toggleBulletList().run()}>
+        •
+      </Tool>
+      <Tool name="1. Numbered list" on={now.numbers} onUse={() => run().toggleOrderedList().run()}>
+        1.
+      </Tool>
+      <button type="button" aria-label="Quick colours" aria-expanded={colors} onClick={turnColors}>
+        <span aria-hidden="true">{colors ? "◂" : "▸"}</span>
+      </button>
+      {colors &&
+        QUICK_COLORS.map(({ name, color }) => (
+          <button
+            key={name}
+            type="button"
+            aria-label={`${name} text`}
+            title={name}
+            onClick={() => {
+              if (name === "Default") run().unsetColor().run();
+              else run().setColor(color).run();
+            }}
+          >
+            <span className={styles.color} style={{ background: color }} />
+          </button>
+        ))}
+      <button type="button" onClick={() => run().unsetAllMarks().run()}>
+        Clear
+      </button>
+      {smartQuotes && (
+        <Tool name="Smart quotes" on={smartQuotes.on} onUse={smartQuotes.turn}>
+          “”
+        </Tool>
+      )}
+      {now.words > 0 && (
+        <span className={styles.count}>{now.words.toLocaleString("en")} selected</span>
+      )}
+    </div>
+  );
+}
+
+interface ToolProps {
+  readonly name: string;
+  readonly on: boolean;
+  readonly onUse: () => void;
+  readonly children: ReactNode;
+}
+
+function Tool({ name, on, onUse, children }: ToolProps) {
+  return (
+    <button type="button" aria-label={name} title={name} aria-pressed={on} onClick={onUse}>
+      <span aria-hidden="true">{children}</span>
+    </button>
+  );
+}

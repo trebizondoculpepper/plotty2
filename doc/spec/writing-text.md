@@ -16,7 +16,7 @@ There are two sizes of the same editor:
 | **B I U** | Bold, italic, underline. Also `Cmd`+`B`, `I` and `U`. Pressing again takes it off                                                                                 |
 | **•**     | Turns the paragraphs into a bulleted list, or back                                                                                                                |
 | **1.**    | The same with a numbered list                                                                                                                                     |
-| **A**     | Opens the Colours window on Text                                                                                                                                  |
+| **A**     | Opens the [Colours window](shared-windows.md#colours) on Text                                                                                                     |
 | **▸**     | Shows or hides a strip of six quick colours beside A: Default, Red, Green, Blue, Purple and Grey. Whether it shows is remembered on this device. It starts hidden |
 | **Clear** | Takes the formatting off the selected words                                                                                                                       |
 | **“”**    | Turns smart quotes on or off. It starts on and is remembered on this device                                                                                       |
@@ -49,7 +49,8 @@ When it is on, these change as they are typed, one character at a time. Pasted t
 - **Headings** become bold paragraphs.
 - Word processors often put their formatting in style sheets in the pasted HTML. Those are applied before cleaning, without running or loading anything.
 - A text colour is kept only if its lightness is above 45 and below 225 on a scale to 255. Lightness is (299 × red + 587 × green + 114 × blue) / 1000. So black, white and near-white text takes the colour of the page.
-- Plain text is pasted as it is.
+- Plain text is pasted as it is, with a paragraph for each line, also an empty one.
+- Several spaces in a row, and spaces at the ends of a paragraph, are only the layout of the HTML and go.
 
 ## Rich text
 
@@ -81,6 +82,8 @@ Everything that comes from a file, from pasting or from the editor itself is red
 10. If no text is left, the result is empty.
 
 Cleaning something that is clean already changes nothing.
+
+The same look is always written the same way: from the outside in, `mark`, `b`, `i`, `u`, the text colour and the highlight. A line break stands inside what the words on both sides share. Colours are written as `#rrggbb`. Of the colours that have names, the twenty most common ones are known, and the others are dropped. A row of a table has a space between its cells. In a list, what follows an inner list is an item of its own.
 
 Pasting adds three rules: no `mark`, no highlight, and the limit on colours above.
 
