@@ -28,6 +28,18 @@ export interface Scene {
   /** The scene as it is written, which is optional. */
   readonly text: RichText;
   readonly notes: RichText;
+  /** One link at most for each tag. See tagLinks.ts. */
+  readonly tags: readonly TagLink[];
+}
+
+/** That a tag is at work in a scene. */
+export interface TagLink {
+  /** The id of a tag that the story has. */
+  readonly tag: string;
+  /** How strongly. Zero isn't the same as no link: the tag is in view, but plays no part yet. */
+  readonly intensity: number;
+  /** What the tag does in the scene, in any words, such as "drawn and fired". Empty without one. */
+  readonly role: string;
 }
 
 /** One general idea that the author follows through the story, such as a person or a theme. */
@@ -60,7 +72,7 @@ export interface Story {
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
 export type ChapterWords = Omit<Chapter, "id">;
-export type SceneWords = Omit<Scene, "id" | "chapter">;
+export type SceneWords = Omit<Scene, "id" | "chapter" | "tags">;
 
 /** What a change gives. A refused one changes nothing. "missing" means that the story has no such thing. */
 export type StoryEdit<Thing, Problem = "missing"> =
@@ -106,7 +118,7 @@ export function addScene(
   }: Partial<SceneWords> = {},
 ): StoryEdit<Scene> {
   if (chapter !== null && !story.chapters.some(({ id }) => id === chapter)) return MISSING;
-  const thing = { id: freshId(story), chapter, title, prompt, precis, text, notes };
+  const thing = { id: freshId(story), chapter, title, prompt, precis, text, notes, tags: [] };
   return { ok: true, story: { ...story, scenes: [...story.scenes, thing] }, thing };
 }
 

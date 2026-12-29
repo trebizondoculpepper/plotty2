@@ -27,7 +27,7 @@ The reward for her kindness can also be a theme of its own, which rises only tow
 
 **Chekhov's gun,** as a tag:
 
-| Scene                                         | Intensity | [Verb](story-model.md#the-verb) | What the line does          |
+| Scene                                         | Intensity | [Role](story-model.md#the-role) | What the line does          |
 | --------------------------------------------- | --------- | ------------------------------- | --------------------------- |
 | Act One, Scene One: the gun hangs on the wall | 0         | revealed                        | Starts at zero              |
 | It is in the room, unremarked                 | 0         |                                 | Runs flat                   |
@@ -77,9 +77,9 @@ A dotted line says nothing about a scene. The scene doesn't have the tag, and no
 
 A link whose intensity was never set is at 1. An intensity of 0 is a point on the zero line, so that it can be told from a scene without the tag, which has no point.
 
-The [verb](story-model.md#the-verb) of a link stands in small letters above its point. When there is no room for all of them, those of the tag that is hovered, picked out or whose point is selected show, and the others don't.
+The [role](story-model.md#the-role) of a link stands in small letters above its point. When there is no room for all of them, those of the tag that is hovered, picked out or whose point is selected show, and the others don't.
 
-Hovering a point shows small arrows for up and down, and a pop-up: the scene's title; its chapter, and "Unplaced" if it is; the tag, its place in the thread, its verb and "intensity N"; and "Also:" with the scene's other tags. Where several points are in the same spot, the pop-up lists them all.
+Hovering a point shows small arrows for up and down, and a pop-up: the scene's title; its chapter, and "Unplaced" if it is; the tag, its place in the thread, its role and "intensity N"; and "Also:" with the scene's other tags. Where several points are in the same spot, the pop-up lists them all.
 
 ### Overall
 

@@ -1,0 +1,74 @@
+import { cleanName } from "./names.ts";
+import { replace, type Scene, type Story, type StoryEdit, type TagLink } from "./story.ts";
+
+/** The intensities that a link can have. Everything that shows or checks one takes them from here. */
+export const INTENSITY = { min: -5, max: 5, step: 0.5, initial: 1 } as const;
+
+interface LinkDetails {
+  /** null is an emptied field, and gives the initial intensity. */
+  readonly intensity: number | null;
+  readonly role: string;
+}
+
+type LinkProblem =
+  /** The story has no such scene or tag, or they aren't linked. */
+  | "missing"
+  /** The intensity is outside the range or between two steps. */
+  | "intensity";
+
+/** Links a tag to a scene. If they are linked already, this gives that link, unchanged. */
+export function linkTag(
+  story: Story,
+  sceneId: string,
+  tagId: string,
+  { intensity = null, role = "" }: Partial<LinkDetails> = {},
+): StoryEdit<TagLink, LinkProblem> {
+  const { scene, link } = find(story, sceneId, tagId);
+  if (!scene || !story.tags.some(({ id }) => id === tagId))
+    return { ok: false, problem: "missing" };
+  if (link) return { ok: true, story, thing: link };
+  const thing = linkOf(tagId, intensity, role);
+  if (!thing) return { ok: false, problem: "intensity" };
+  return { ok: true, story: withLinks(story, scene, [...scene.tags, thing]), thing };
+}
+
+export function editTagLink(
+  story: Story,
+  sceneId: string,
+  tagId: string,
+  details: Partial<LinkDetails>,
+): StoryEdit<TagLink, LinkProblem> {
+  const { scene, link } = find(story, sceneId, tagId);
+  if (!scene || !link) return { ok: false, problem: "missing" };
+  const { intensity = link.intensity, role = link.role } = details;
+  const thing = linkOf(tagId, intensity, role);
+  if (!thing) return { ok: false, problem: "intensity" };
+  const links = scene.tags.map((other) => (other === link ? thing : other));
+  return { ok: true, story: withLinks(story, scene, links), thing };
+}
+
+/** Takes a tag off a scene. Both stay in the story. */
+export function unlinkTag(story: Story, sceneId: string, tagId: string): StoryEdit<TagLink> {
+  const { scene, link } = find(story, sceneId, tagId);
+  if (!scene || !link) return { ok: false, problem: "missing" };
+  const links = scene.tags.filter((other) => other !== link);
+  return { ok: true, story: withLinks(story, scene, links), thing: link };
+}
+
+function find(story: Story, sceneId: string, tagId: string) {
+  const scene = story.scenes.find(({ id }) => id === sceneId);
+  return { scene, link: scene?.tags.find(({ tag }) => tag === tagId) };
+}
+
+function withLinks(story: Story, scene: Scene, tags: readonly TagLink[]): Story {
+  return { ...story, scenes: replace(story.scenes, { ...scene, tags }) };
+}
+
+/** Nothing when a link can't have the intensity. */
+function linkOf(tag: string, intensity: number | null, role: string): TagLink | undefined {
+  const value = intensity ?? INTENSITY.initial;
+  const { min, max, step } = INTENSITY;
+  if (!(value >= min && value <= max && Number.isInteger((value - min) / step))) return undefined;
+  // Adding 0 turns -0 into 0.
+  return { tag, intensity: value + 0, role: cleanName(role) };
+}

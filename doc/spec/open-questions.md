@@ -26,14 +26,13 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 13. **The [kind of story](story-model.md#kind-of-story).** The owner's examples are a novel, a novella, a short story, a play and a solo speech. Are there others? What does each call its divisions, and which other words does it change? How does it guide importing and writing? Does an import work out the kind?
 14. **[Settings](page-frame.md#settings).** Story settings hold the kind of story, and System settings the skin. What else belongs in each? Which other buttons move from the top, and does Set up become a part of System settings?
 15. **[Skins](appearance.md#skins).** Which come first, and what does each look like? Do Paper and Neon keep the same layout as each other?
-16. **Several [verbs](story-model.md#the-verb) on one link.** Can a link have more than one, when more than one thing happens to a tag in a scene?
-17. **What belongs in a tool for planning plots.** The owner said that Plotty is one. A scene has a précis and an optional [main text](story-model.md#a-scenes-précis-and-main-text), and both are written in [Edit scene](shared-windows.md#edit-scene). Nothing has been removed, but these parts are in question:
+16. **What belongs in a tool for planning plots.** The owner said that Plotty is one. A scene has a précis and an optional [main text](story-model.md#a-scenes-précis-and-main-text), and both are written in [Edit scene](shared-windows.md#edit-scene). Nothing has been removed, but these parts are in question:
     - The [scene text panel](writing-text.md#the-scene-text-panel) beside other views. Edit scene and the [Text](text.md) view may be enough.
     - [Importing a manuscript](import.md) with its text, as opposed to working out the plan of an existing story.
-18. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
-19. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
-20. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
-21. **Dropping a scene between two chapters on the wheel.** Which of the two does it join? What about the top of the circle, and chapters without scenes?
+17. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
+18. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
+19. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
+20. **Dropping a scene between two chapters on the wheel.** Which of the two does it join? What about the top of the circle, and chapters without scenes?
 
 ## Later ideas
 
@@ -50,7 +49,7 @@ These are for a future version. Don't design or build them now.
 The owner asked for these:
 
 - **The app is called Plotty.** The prototype's page says Story Shape.
-- **Tags** have an icon, a description, and an intensity and a verb in each scene. There is a warning for what never matters, Intensity plots any tags, and one tag can be followed. In the prototype a tag was only on a scene or not.
+- **Tags** have an icon, a description, and an intensity and a role in each scene. There is a warning for what never matters, Intensity plots any tags, and one tag can be followed. In the prototype a tag was only on a scene or not.
 - **A scene stays where the author puts it** on the wheel. The prototype spread all scenes evenly after every change.
 - **There is no Book view,** and chapters aren't grouped into parts, [for now](#later-ideas).
 - **There is no Count view,** and there are no word goals or targets, [for now](#later-ideas).
@@ -129,7 +128,7 @@ Nobody has confirmed these:
 - How [Intensity](intensity.md) works in detail: that one kind shows at a time, that all lines share the same axes with zero in the middle, that each line is named on the graph in the colour of its tag, that lines can be hidden or picked out, that a line goes on dotted to the end of the story after the last scene with the tag, and the "+" on a dotted line. The owner decided on one single graph for a kind of tag, and on a dotted line where the intensity is assumed to stay the same.
 - That what was called the strength of a tag is the same number as its intensity, so that there is one word for it.
 - How a [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) works: that it is possible in the précis too, and that the idea stays, linked to the scene, when the passage goes. The owner decided that a note becomes an idea, which can be elaborated on and linked.
-- Where the verb of a link shows and is changed, that it can be any words, and that the field suggests verbs already used in the story. The owner said that it is an optional label on the link.
+- Where the role of a link shows and is changed, that it can be any words, and that the field suggests roles already used in the story. The owner decided that it is one optional piece of free text for each link.
 - How icons, descriptions and intensities are saved, and where an intensity can be changed.
 - The limits for speed and size in [Rules for every view](common-rules.md#speed-and-safety).
 - That `Escape` closes one thing at a time.

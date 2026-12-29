@@ -126,7 +126,7 @@ Beside "+ Add note" are two tools for [tags](story-model.md#tags):
 - **"Tag"** opens a box "Tag this scene", with the selected words as the passage, if there are any, and "×" to go without one.
 - **"Detect tags"** looks for the names of all tags in this scene.
 
-Below the notes, the column lists the tags of the scene. Each shows its icon, name and type, its intensity and [verb](story-model.md#the-verb), which can be changed, its passage or "Tagged for the whole scene.", a field "Comment on this tag...", and "×" to untag the scene.
+Below the notes, the column lists the tags of the scene. Each shows its icon, name and type, its intensity and [role](story-model.md#the-role), which can be changed, its passage or "Tagged for the whole scene.", a field "Comment on this tag...", and "×" to untag the scene.
 
 ### The box for a tag
 

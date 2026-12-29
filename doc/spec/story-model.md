@@ -157,20 +157,22 @@ A feeling is a tag like any other, and a tag belongs to nobody by itself. **When
 
 An intensity goes **from -5 to 5, in steps of 0.5**. Five is an arbitrary number. So the range and the step are defined in one place in the app, and every view, field and check takes them from there. Changing them there is enough.
 
+A field for an intensity that is emptied goes back to 1. The tag stays linked, also at zero, until the author unlinks it.
+
 **Why it can be negative:** stories often defy expectations on purpose. A tag can be at work in a scene by being turned against, such as kindness that is punished. That isn't the same as the tag being weak or missing.
 
-### The verb
+### The role
 
-A link can have a **verb**, which is an optional label that says what happens to the tag in that scene.
+A link can have a **role**, which says what the tag does in that scene, or what happens to it there. Its field is named "Role in this scene", and it is optional.
 
-- **Without a verb,** the link simply says that the tag is there. Chekhov's gun can be linked to every scene where the gun is visible.
-- **With a verb,** it says what happens. The gun is **revealed** in Act One, Scene One, but only **fired** in Act Three, Scene Three.
+- **Without a role,** the link simply says that the tag is there. Chekhov's gun can be linked to every scene where the gun is visible.
+- **With a role,** it says what happens. The gun is **revealed** in Act One, Scene One, but only **fired** in Act Three, Scene Three.
 
-The intensity says how much the tag matters there, and the verb says what becomes of it. Read along the [thread](threads.md), the verbs tell the tag's own story.
+The intensity says how much the tag matters there, and the role says what becomes of it. Read along the [thread](threads.md), the roles tell the tag's own story.
 
-The author types any word or words, such as "revealed" or "taken down". There is no set list. The field suggests verbs that are already used in the story. The app draws no conclusions from a verb.
+A role is one piece of free text, such as "revealed" or "taken down". When more than one thing happens to a tag in a scene, the author writes them together: "drawn and fired". There is no set list. The field suggests roles that are already used in the story. The app draws no conclusions from a role.
 
-[Links between ideas](ideas.md#linking-ideas) have optional labels too, but they join different things. That label says how two ideas belong together: the fairy godmother "creates" the glass slippers. A verb says what happens to one tag in one scene: the slippers are "lost". So the two are kept apart, and neither suggests words from the other.
+[Links between ideas](ideas.md#linking-ideas) have optional labels too, but they join different things. That label says how two ideas belong together: the fairy godmother "creates" the glass slippers. A role says what happens to one tag in one scene: the slippers are "lost". So the two are kept apart, and neither suggests words from the other.
 
 ### A gun that never fires
 
@@ -185,7 +187,7 @@ A gun that works is introduced passively, perhaps with a reminder on the way, an
 - Names are compared without regard to capitals or spaces at the ends. Two tags can't have the same main name. Adding a tag whose name exists gives the existing tag.
 - A new tag takes the next of the six tag colours in [Appearance](appearance.md#tags), going round.
 - A tag's **other names** (aliases) are also searched for. Adding one that the tag already has changes nothing. The same alias may belong to two tags, and is then a shared name.
-- **Merging** tag A into tag B: A's name and other names become other names of B. Links to A become links to B, with their intensities and verbs, unless the scene already has B, in which case A's link goes. Ideas linked to A are linked to B. References and decisions that named A name B. B keeps its own colour, description and notes. Then A goes.
+- **Merging** tag A into tag B: A's name and other names become other names of B. Links to A become links to B, with their intensities and roles, unless the scene already has B, in which case A's link goes. Ideas linked to A are linked to B. References and decisions that named A name B. B keeps its own colour, description and notes. Then A goes.
 - **Deleting** a tag removes its links, takes it out of every reference, and removes decisions that chose it. A reference set to Assign that has no tags left becomes Ignore.
 
 ### References and decisions

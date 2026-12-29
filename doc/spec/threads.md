@@ -49,7 +49,7 @@ The choice and the order start afresh when the page is opened again.
 
 ## Swimlanes
 
-One row for each chosen tag: its name, and its scenes in story order joined by short lines. A scene is a box in the tag's colour with "Introduced — title", "Step 1 — title" "Last seen — title" or "Unplaced — title". Under that is the [verb](story-model.md#the-verb), if the link has one: Chekhov's gun reads "revealed" in its first box and "fired" in its last. Hovering shows the chapter and the [intensity](story-model.md#linking-a-tag-to-a-scene).
+One row for each chosen tag: its name, and its scenes in story order joined by short lines. A scene is a box in the tag's colour with "Introduced — title", "Step 1 — title" "Last seen — title" or "Unplaced — title". Under that is the [role](story-model.md#the-role), if the link has one: Chekhov's gun reads "revealed" in its first box and "fired" in its last. Hovering shows the chapter and the [intensity](story-model.md#linking-a-tag-to-a-scene).
 
 After the box of Last seen the row says how long the tag has been gone, unless that is the last placed scene of the story. Unplaced boxes come after that, with a dashed outline. A tag without scenes says "No scenes yet". Long rows wrap or scroll inside the page.
 
@@ -61,7 +61,7 @@ Each chosen tag is a line that runs from left to right through its scenes.
 - Each tag has a level of its own, 64 pixels apart, in the order of the list. Its name is at the left.
 - A scene with one of the tags is a dot of radius 6 in the tag's colour, at the tag's level. A scene with several is one grey dot of radius 8, halfway between their levels on average. All their lines run through it.
 - A line begins at the scene that introduces the tag, and ends at the one where it is last seen. Unplaced scenes stand apart at the right, with dashed dots, and no line runs to them.
-- The verb stands in small letters above the dot of a scene with one of the tags. In a scene with several it shows on hovering, after the name of each tag.
+- The role stands in small letters above the dot of a scene with one of the tags. In a scene with several it shows on hovering, after the name of each tag.
 - Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title.
 - With a tag picked out, other lines and dots fade to 20%.
 - The drawing scrolls sideways when it is wide.
@@ -87,7 +87,7 @@ From top to bottom:
 2. **The icon and the name,** in fields. `Return` or leaving the field renames the tag everywhere. An empty name goes back to the one before. The name of another tag is refused, as in the [library](tags.md#one-tag).
 3. **"Show scene text"** opens the scene text panel with the texts of all the tag's scenes, in story order.
 4. **"Colour",** as in the library.
-5. **"Scenes with this tag":** each with Introduced, Step N, Last seen or Unplaced, its title, its intensity and its verb, which can be changed, and "×" to take the tag off. Clicking one shows its text in the scene text panel. `Cmd`+click and `Shift`+click show several. With none it says "None yet."
+5. **"Scenes with this tag":** each with Introduced, Step N, Last seen or Unplaced, its title, its intensity and its role, which can be changed, and "×" to take the tag off. Clicking one shows its text in the scene text panel. `Cmd`+click and `Shift`+click show several. With none it says "None yet."
 6. **"Choose a scene…" and "+ Add scene":** tags a scene. The menu offers only scenes that don't have the tag.
 7. **"+ New unplaced card":** asks for a title. `Return` or "Create" makes an unplaced scene with that title, in the last chapter of the story, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
 8. **"Notes / commentary":** plain text, saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."

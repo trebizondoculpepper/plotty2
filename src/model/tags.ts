@@ -81,11 +81,17 @@ export function editTag(
   return { ok: true, story: { ...story, tags: replace(story.tags, thing) }, thing };
 }
 
-/** Takes a tag out of the story. Every scene stays. */
+/** Takes a tag out of the story and out of every scene. The scenes stay. */
 export function deleteTag(story: Story, id: string): StoryEdit<Tag> {
   const thing = story.tags.find((tag) => tag.id === id);
   if (!thing) return { ok: false, problem: "missing" };
-  return { ok: true, story: { ...story, tags: story.tags.filter((tag) => tag !== thing) }, thing };
+  const tags = story.tags.filter((tag) => tag !== thing);
+  const scenes = story.scenes.map((scene) =>
+    scene.tags.some((link) => link.tag === id)
+      ? { ...scene, tags: scene.tags.filter((link) => link.tag !== id) }
+      : scene,
+  );
+  return { ok: true, story: { ...story, tags, scenes }, thing };
 }
 
 export function addType(story: Story, name: string): StoryEdit<TagType, TagTypeProblem> {

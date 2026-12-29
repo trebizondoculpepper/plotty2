@@ -13,6 +13,7 @@ function scene(id: string, chapter: string | null): Scene {
     precis: `<p>Précis of ${id}</p>`,
     text: `<p>Text of ${id}</p>`,
     notes: `<p>Notes on ${id}</p>`,
+    tags: [{ tag: "t", intensity: 0, role: `Role in ${id}` }],
   };
 }
 

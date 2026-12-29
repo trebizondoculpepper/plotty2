@@ -32,7 +32,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 Below that, "Scenes — 4 tagged, 2 found but not tagged".
 
 - Each row shows the chapter with the scene's number in it, its title, and the form found most often with its count, such as "Miss Quill ×3". Clicking a row opens the scene in Edit scene.
-- **Tagged** scenes come first. Each shows its intensity, its [verb](story-model.md#the-verb) and the passage of its tag, which can all be edited, and "×" to untag it. An empty passage means the whole scene.
+- **Tagged** scenes come first. Each shows its intensity, its [role](story-model.md#the-role) and the passage of its tag, which can all be edited, and "×" to untag it. An empty passage means the whole scene.
 - **Found but not tagged** scenes stand out and have "Tag scene". "Tag all 2" does them all. The passage is the form found most often, in the précis if it is there.
 - With none it says "No scene has this tag yet."
 
@@ -41,7 +41,7 @@ Below that, "Scenes — 4 tagged, 2 found but not tagged".
 There are two ways to follow a tag:
 
 - **Its [thread](threads.md)** shows the tag over time, against the whole story: where it is introduced, where it is seen again, and where it disappears. "Show its thread" opens Threads with this tag picked out.
-- **"Only its scenes"** shows the scenes that have the tag, such as those with the fairy godmother in them, and nothing else. They follow each other in story order, each with its intensity and verb.
+- **"Only its scenes"** shows the scenes that have the tag, such as those with the fairy godmother in them, and nothing else. They follow each other in story order, each with its intensity and role.
 
 The second is there to check continuity. Every object needs it. The glass slippers of Cinderella are made, one of them is lost, and at the end it is back on her foot. Read one after another, the scenes with that tag show whether each step is there and whether they make sense together.
 
