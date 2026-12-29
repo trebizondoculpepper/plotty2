@@ -57,7 +57,7 @@ export function TagDetails(props: TagDetailsProps) {
           ))}
         </select>
       </label>
-      <TagColor color={tag.color} onChange={(color) => edit({ color })} />
+      <TagColor key={tag.id} story={story} change={change} tag={tag} />
       <div className={styles.types}>
         <span aria-hidden="true">Description</span>
         <RichTextEditor

@@ -45,6 +45,8 @@ interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo">
   readonly hasStamps?: boolean;
   /** What else the menu of a single scene has in this view. */
   readonly moreItems?: (scene: Scene) => readonly Item[];
+  /** Opens the colours for a scene, and for the others when it is selected with them. */
+  readonly onColor?: (id: string) => void;
   readonly className?: string;
   /** What shows the scenes. A click on an empty place in it clears the selection. */
   readonly children: ReactNode;
@@ -85,6 +87,7 @@ export function SceneActions({
   canSplit = false,
   hasStamps = false,
   moreItems,
+  onColor,
   className,
   children,
 }: SceneActionsProps) {
@@ -185,7 +188,16 @@ export function SceneActions({
   };
   return (
     <ActionsContext value={{ move, remove, pause }}>
-      <div className={className} {...areaProps} {...(hasMenu && pressing)}>
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the scenes take the keys */}
+      <div
+        className={className}
+        {...areaProps}
+        {...(hasMenu && pressing)}
+        onKeyDown={(event) => {
+          if (hasMenu) pressing.onKeyDown(event);
+          areaProps.onKeyDown?.(event);
+        }}
+      >
         {children}
       </div>
       {menu && (
@@ -266,6 +278,17 @@ export function SceneActions({
         canSplit && ids.length === 1 && placed === 1 && { label: "Split", run: () => split(id) },
         ...(ids.length === 1 ? (moreItems?.(scenes[0]) ?? []) : []),
         ...(hasStamps ? STAMPS.map((kind) => stampItem(ids, scenes, kind)) : []),
+        onColor !== undefined && {
+          label: `${several("Colour", ids.length)}…`,
+          run() {
+            wanted.current = null;
+            afterMenu(() => {
+              // The window of the colours gives the focus back to the scene.
+              sceneOnPage(id)?.focus();
+              onColor(id);
+            });
+          },
+        },
         placed > 0 && { label: several("Unplace", placed), run: () => unplace(ids) },
       ].filter((item) => item !== false),
       remove: { label: several("Delete", ids.length), run: () => remove(ids) },

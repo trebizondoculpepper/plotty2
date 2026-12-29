@@ -23,6 +23,8 @@ export function useColoring(options: ColoringOptions) {
   /** The scene or chapter whose own button was pressed. */
   const [scene, setScene] = useState<string | null>(null);
   const [chapter, setChapter] = useState<string | null>(null);
+  /** The note on a passage whose button was pressed, which is an idea. */
+  const [note, setNote] = useState<string | null>(null);
   const [field, setField] = useState<ColoredField | null>(null);
   const [focusCount, setFocusCount] = useState(0);
   const from = useRef<Element | null>(null);
@@ -56,7 +58,7 @@ export function useColoring(options: ColoringOptions) {
     },
   };
 
-  const isAboutIdeas = hasIdeas && scene === null;
+  const isAboutIdeas = note !== null || (hasIdeas && scene === null);
   const one = scene ?? current;
   const scenes =
     selected.length > 0 && (scene === null || selected.includes(scene))
@@ -74,27 +76,36 @@ export function useColoring(options: ColoringOptions) {
     field,
     isAboutIdeas,
     /** The ids of the scenes or ideas, and of the chapters, that a click would change. */
-    things: isAboutIdeas ? selected : scenes,
+    things: note !== null ? [note] : isAboutIdeas ? selected : scenes,
     chapters: chapter === null ? chosenChapters : [chapter],
     /** Called with the scenes or ideas that a view has selected. */
     select: (ids: readonly string[]) => {
       setSelected(ids);
       setScene(null);
+      setNote(null);
       if (ids.length > 0) setTab("scene");
     },
     /** Called when a scene was clicked. */
     follow: (id: string) => {
       if (id !== scene) setScene(null);
+      setNote(null);
       setTab("scene");
     },
     chooseChapters: () => setChapter(null),
     openScene: (id: string) => {
       setScene(id);
+      setNote(null);
       setTab("scene");
       open();
     },
     openSelected: () => {
       setScene(null);
+      setNote(null);
+      setTab("scene");
+      open();
+    },
+    openNote: (id: string) => {
+      setNote(id);
       setTab("scene");
       open();
     },

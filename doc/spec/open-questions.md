@@ -102,6 +102,7 @@ These were added, because everything must work without a mouse:
 
 Nobody has confirmed these:
 
+- Which 32 [labels](appearance.md#labels) there are, that they are all light, and that an [older colour of a tag](appearance.md#tags) counts as chosen by the author unless it is one of the six that new tags take. The owner decided that there are 32 named colours, the same for everything.
 - The details of the [types of tags](story-model.md#types-of-tags): that two types can't have the same name, that Unknown is the last, and that a built-in type which is removed and added again is a new one. The owner decided that authors can add, rename and remove types, that every tag has exactly one, and that Unknown is permanent and takes the tags of a type that is removed.
 - That changes [merge by themselves](how-it-is-built.md#what-must-change-in-the-new-repository) once every test has passed, and that `main` takes in only branches that are up to date. The owner said that the app is to be developed autonomously, with tickets, branches, worktrees and several agents at the same time, and that it is published on every merge to main.
 - That the descriptions of tags are part of the [outline in Markdown](data-and-markdown.md#the-markdown). The owner said that tags can have descriptions, and that some need none.

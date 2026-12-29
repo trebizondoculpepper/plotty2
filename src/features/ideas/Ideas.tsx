@@ -277,6 +277,15 @@ function IdeasOnBoard(props: ViewProps) {
           label: "Link to…",
           run: () => afterMenu(() => setLinking({ kind: "to", id })),
         },
+        {
+          label: "Colour…",
+          run: () =>
+            afterMenu(() => {
+              // The window of the colours gives the focus back to the card.
+              cardOnPage(id)?.focus();
+              onSelectedColor();
+            }),
+        },
         { label: "Park", run: () => park([id]) },
       ].filter((item) => item !== false),
     };
@@ -575,4 +584,8 @@ function IdeasOnBoard(props: ViewProps) {
 function cardAt(target: EventTarget): string | null {
   if (!(target instanceof Element)) return null;
   return target.closest<HTMLElement>(CARDS)?.dataset.id ?? null;
+}
+
+function cardOnPage(id: string): HTMLElement | null {
+  return document.querySelector(`${CARDS}[data-id="${CSS.escape(id)}"]`);
 }

@@ -155,6 +155,7 @@ export function Detail(props: DetailProps) {
       }
       hasMenu={isList}
       hasStamps
+      onColor={props.onSceneColor}
       className={styles.view}
     >
       <div className={styles.tools}>

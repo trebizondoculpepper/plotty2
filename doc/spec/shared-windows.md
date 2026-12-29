@@ -34,12 +34,15 @@ One window for every colour in the story. It opens from what it colours:
 
 - a scene's colour dot, which stands above every view for the scene clicked last, in Edit scene and on the cards of Detail,
 - a chapter's square in [Scenes](scenes.md#overview), or "Colour" in the [chapter bar](page-frame.md#chapter-bar) for the chosen chapters,
-- "Colour" beside the selected cards in [Ideas](ideas.md),
+- "Colour" beside the selected cards in [Ideas](ideas.md), and beside each [note on a passage](writing-text.md#the-notes-column), which is an idea too,
+- "Colour…" in the right-click menu of a scene or an idea,
 - A in the text tools.
 
 Closing it gives the focus back to what opened it, or to the tab of the open view when that is gone. Whether it is open and where it is are remembered on this device. It starts near the top right.
 
-It has four tabs. The heading says what a click will change.
+It has four tabs. The heading says what a click will change, and a line below it which colour that has now: "Colour: Teal", "Automatic colour", "Several colours", or "Colour: another one" for a colour from an older file. A screen reader says it when it changes.
+
+Scenes, chapters, ideas and notes share the [32 labels](appearance.md#labels), and so do [tags](tags.md), which have them in their own window. The labels have no meaning of their own. The author decides what each stands for.
 
 | Tab           | What it colours                                                                              | Heading                                                                                                         | To go back         |
 | ------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------ |
@@ -99,13 +102,14 @@ The filter isn't saved.
 
 ## Scene menu
 
-Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. If the scene is one of several that are selected, the menu is for all of them. Otherwise the scene becomes the selection.
+Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So does the menu key or `Shift`+`F10` while the scene has the focus. If the scene is one of several that are selected, the menu is for all of them. Otherwise the scene becomes the selection.
 
 | Item                                       | When                                                                                                        |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | "Open"                                     | One scene                                                                                                   |
 | "Split"                                    | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
 | "Split here"                               | In [Overview](scenes.md#splitting-a-chapter) only, for one placed scene that isn't the first of its chapter |
+| "Colour…", or "Colour 3 scenes…"           | Always. It opens [Colours](#colours)                                                                        |
 | "Unplace", or "Unplace 3 scenes"           | At least one of them is placed                                                                              |
 | "Stamp: ?" and so on, or "Remove stamp: ?" | In List only. It says "Remove" when all of them have that stamp                                             |
 | "Delete", or "Delete 3 scenes"             | Always. It becomes "Click again to confirm" and deletes on the second click                                 |

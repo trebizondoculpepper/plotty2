@@ -18,7 +18,7 @@ import {
   type TagTypeProblem,
 } from "./tagTypes.ts";
 
-/** New tags take these in turn. */
+/** New tags take these in turn. None is among the labels that an author can choose. */
 export const TAG_COLORS: readonly Color[] = [
   "#d6e4f7",
   "#d8eed8",
@@ -87,6 +87,24 @@ export function editTag(
   const otherNames = differentNames(details.otherNames ?? old.otherNames);
   const thing = { id, name, type, icon, description, color, otherNames, notes };
   return { ok: true, story: { ...story, tags: replace(story.tags, thing) }, thing };
+}
+
+/** The colour that the author gave a tag, or null while it has the one that it got by itself. */
+export function labelOf({ color }: Pick<Tag, "color">): Color | null {
+  return TAG_COLORS.includes(color) ? null : color;
+}
+
+/** Gives a tag a colour, or with null one of those that new tags take. */
+export function recolorTag(
+  story: Story,
+  id: string,
+  color: Color | null,
+): StoryEdit<Tag, TagProblem> {
+  const at = story.tags.findIndex((tag) => tag.id === id);
+  if (at < 0) return { ok: false, problem: "missing" };
+  const old = story.tags[at];
+  if (labelOf(old) === color) return { ok: true, story, thing: old };
+  return editTag(story, id, { color: color ?? TAG_COLORS[at % TAG_COLORS.length] });
 }
 
 /** Takes a tag out of the story and out of every scene. The scenes stay. */

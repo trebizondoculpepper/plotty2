@@ -110,7 +110,7 @@ Hovering a scene shows a dark pop-up near the pointer with:
 - `Right` and `Left` select the next or previous scene, first round the ring and then along the track, and stop at the ends. With none selected, `Right` starts at the first and `Left` at the last.
 - `Escape` closes the pinned pop-ups and clears the selection. So does a click on empty space.
 - Double-click, or `Return` with one scene selected, opens Edit scene.
-- Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Open, Split, Unplace and Delete. Split is there for one placed scene.
+- Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Open, Split, Colour, Unplace and Delete. Split is there for one placed scene.
 - `Delete` removes the selected scenes, and a message offers Undo.
 - `Cmd`+`Left` or `Right` moves the selected scenes one place in the story. They trade places on the circle with the scenes they pass.
 

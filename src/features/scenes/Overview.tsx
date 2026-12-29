@@ -163,6 +163,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
             ? []
             : [{ label: "Split here", run: () => split(id) }]
         }
+        onColor={props.onSceneColor}
         className={styles.overview}
       >
         {canFold && (

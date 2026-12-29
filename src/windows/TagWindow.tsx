@@ -79,7 +79,7 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
         }}
       />
       <TagNameField story={story} change={change} tag={tag} />
-      <TagColor color={tag.color} onChange={(color) => edit({ color })} />
+      <TagColor key={tag.id} story={story} change={change} tag={tag} />
 
       <section aria-label="Scenes with this tag" className={styles.part}>
         <h3>Scenes with this tag</h3>

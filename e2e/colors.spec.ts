@@ -12,8 +12,8 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const row = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
 const sheet = (page: Page) => page.getByRole("region", { name: "Colours", exact: true });
 const swatch = (page: Page, name: string) => sheet(page).getByRole("button", { name, exact: true });
-const pink = (page: Page) => swatch(page, "Pink, shade 5 of 5");
-const blue = (page: Page) => swatch(page, "Blue, shade 1 of 5");
+const pink = (page: Page) => swatch(page, "Deep pink");
+const blue = (page: Page) => swatch(page, "Pale blue");
 const part = (page: Page, name: string) => sheet(page).getByRole("tab", { name });
 const view = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "Views" }).getByRole("tab", { name });

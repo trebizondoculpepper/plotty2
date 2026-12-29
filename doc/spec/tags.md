@@ -20,7 +20,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 - **"Icon":** a single Unicode symbol, or none. It shows before the tag's name wherever the name shows.
 - **"Description":** what the tag is or means, as formatted text. It is [optional](story-model.md#what-a-tag-has), and the field is simply empty without one.
 - **"Type":** a menu of the story's [types](story-model.md#types-of-tags). A tag always has one.
-- **"Colour":** the tag colours in [Appearance](appearance.md#tags), or any other.
+- **"Colour: Teal":** a button with the name of its colour, or "automatic". It opens the [labels](appearance.md#labels) below it, and closes them.
 - **"Notes":** commentary and quotations.
 - **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any.
 - **"Merge into…":** a menu of the other tags. Choosing one asks for a second click, and then gives all of this tag's scenes and names to that one. It says "Merged “A” into “B”. Its names are now aliases of “B”."

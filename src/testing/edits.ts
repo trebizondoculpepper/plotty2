@@ -57,7 +57,15 @@ import {
   unlinkTag,
   unlinkTags,
 } from "../model/tagLinks.ts";
-import { addTag, addType, deleteTag, editTag, removeType, renameType } from "../model/tags.ts";
+import {
+  addTag,
+  addType,
+  deleteTag,
+  editTag,
+  recolorTag,
+  removeType,
+  renameType,
+} from "../model/tags.ts";
 
 export const PARTS = ["chapters", "scenes", "tagTypes", "tags", "ideas"] as const;
 type Part = (typeof PARTS)[number];
@@ -282,6 +290,12 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("edit a tag", null, [pick, name, pick, words], (story, tag, to, type, icon) =>
     editTag(story, tag(story.tags), { name: to, type: type(story.tagTypes), icon }),
+  ),
+  edit(
+    "recolour a tag",
+    null,
+    [pick, fc.constantFrom("#d8eed8", "#abcdef", null)],
+    (story, tag, color) => recolorTag(story, tag(story.tags), color),
   ),
   edit("delete a tag", "tags", [pick], (story, tag) => deleteTag(story, tag(story.tags))),
   edit("link a tag by its name", "tags", [pick, name], (story, scene, tag) =>
