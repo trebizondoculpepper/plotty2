@@ -159,6 +159,12 @@ A video terminal of about 1980. Luminous green (`#5dfc8a`) on a screen that is n
 
 Pictures: [Wheel](../skins/green-screen/wheel.webp), [Scenes](../skins/green-screen/scenes.webp), [Edit scene](../skins/green-screen/edit-scene.webp), [on a phone](../skins/green-screen/narrow.webp).
 
+### Teletext
+
+The pages that British televisions showed between programmes. Black, with the tabs as strips of red, green, yellow and blue in turn, and black words on them. The open tab is white with a thick line below its name, and the focus is a separate pink outline. Letters are of one width. Headings are yellow on blue or yellow on black, and smaller ones cyan. A row of coarse blocks runs below the bar, and blocks of the four colours go around the wheel. Nothing flashes, and there are no page numbers or emblems.
+
+Pictures: [Wheel](../skins/teletext/wheel.webp), [Scenes](../skins/teletext/scenes.webp), [Edit scene](../skins/teletext/edit-scene.webp), [on a phone](../skins/teletext/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
