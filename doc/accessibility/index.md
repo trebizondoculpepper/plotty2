@@ -53,6 +53,7 @@ Each area of the app has a page in this folder with its actions, results and gap
 | Text                      | [Text](text.md)                                               |
 | Names in a text           | [Names in a text](names.md)                                   |
 | Colour labels             | [Colour labels](colors.md)                                    |
+| Skins                     | [Skins](skins.md)                                             |
 | All others                | None yet. The tickets under #141 make them, one for each area |
 
 ## Voice

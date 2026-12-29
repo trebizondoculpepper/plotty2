@@ -541,7 +541,13 @@ function IdeasOnBoard(props: ViewProps) {
       <output className={styles.news}>{news}</output>
       <Said>{said}</Said>
       <div className={styles.middle}>
-        <section ref={setArea} aria-label="Board" className={styles.board} {...pressing}>
+        <section
+          ref={setArea}
+          aria-label="Board"
+          data-part="drawing"
+          className={styles.board}
+          {...pressing}
+        >
           {view.width > 0 && (
             <Board
               ideas={onBoard}

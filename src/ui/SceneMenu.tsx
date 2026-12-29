@@ -65,8 +65,14 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
       className={styles.popover}
     >
       {/* A menu that opens takes the focus, and gives it back. */}
-      {/* oxlint-disable-next-line jsx-a11y/no-autofocus */}
-      <Menu aria-label={of} autoFocus="first" onClose={onClose} className={styles.menu}>
+      <Menu
+        aria-label={of}
+        // oxlint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus="first"
+        onClose={onClose}
+        data-part="menu"
+        className={styles.menu}
+      >
         {items.actions.map(({ label, run }) => (
           <MenuItem key={label} id={label} onAction={run} className={styles.item}>
             {label}

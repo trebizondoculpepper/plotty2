@@ -82,7 +82,7 @@ export function Contents(props: ContentsProps) {
     />
   );
   return (
-    <nav id={id} aria-label="Contents" className={styles.contents}>
+    <nav id={id} aria-label="Contents" data-part="panel" className={styles.contents}>
       <header>
         <h2>Contents</h2>
         <button

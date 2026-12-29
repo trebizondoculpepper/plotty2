@@ -135,7 +135,7 @@ function Lane({ thread, isFaded, places, faded, current, onOpen, onOpenTag }: La
   );
   const placed = scenes.filter(({ scene }) => scene.chapter !== null);
   return (
-    <section aria-labelledby={id} className={styles.lane} data-faded={isFaded}>
+    <section aria-labelledby={id} data-part="panel" className={styles.lane} data-faded={isFaded}>
       <h3>
         <button type="button" id={id} title="Open this tag" onClick={() => onOpenTag(tag.id)}>
           {tag.icon} {tag.name}

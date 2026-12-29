@@ -252,6 +252,7 @@ export function BookWheel(props: BookWheelProps) {
                 ref={drawing}
                 viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
                 role="group"
+                data-part="wheel"
                 aria-label="Wheel"
                 fontFamily="inherit"
               >

@@ -6,13 +6,7 @@ The skins, and the palettes of colours that writers can choose from.
 
 A **skin** is what the app looks like. The author chooses one in [System settings](page-frame.md#system-settings), and can change it at any time. A skin isn't a theme: in this app a theme belongs to a story, and is a kind of [tag](story-model.md#tags), like an emotion or a character.
 
-There are two skins now, Paper and Neon. More will follow. The owner's examples are:
-
-- **Frutiger Aero,** which makes everything look a bit like Windows Vista.
-- **Cyberpunk.**
-- **Windows NT Server.**
-
-What these look like in detail isn't described yet.
+The app starts in Paper. The others are listed below it by name. Each has its own part under [Each skin](#each-skin).
 
 **A skin is a style sheet, and nothing else.** Changing the skin changes the style sheet under the app, and the app itself stays the same. The style sheet holds everything that belongs to the skin: its colours for each part in the tables below, its fonts, sizes and shapes, how it arranges things, and its effects. So adding a skin means adding a style sheet. It changes no view, and no view asks which skin is on.
 
@@ -30,6 +24,24 @@ Skins can be radically different. Besides colours and effects, a skin can have i
 - **Paper and Neon** share their fonts, sizes and layout, and differ in colours and effects. The sizes and places in this specification are theirs.
 
 The choice is remembered on this device. It never changes the story: colours are saved as they were chosen, whichever skin is on.
+
+### What a skin takes hold of
+
+Class names change with every build, so a skin doesn't use them. It uses the names of colours that `paper.css` lists, roles and tags, and these marks in the page:
+
+| Mark                                            | What it is on                                                                                                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-part="top"`, `"bar"`                      | The bar at the top, and each row of controls below it                                                                                |
+| `data-part="caption"`, `"content"`, `"buttons"` | The bar of a shared window or the title of a dialog, what is in it, and its buttons                                                  |
+| `data-part="column"`, `"heading"`, `"card"`     | A chapter in Scenes, its title, and a scene                                                                                          |
+| `data-part="wheel"`                             | The drawing of a wheel. `--wheel-hub` and `--wheel-rim` are the radius of its hub and of its outermost circle, as a part of its half |
+| `data-part="preview"`, `"menu"`                 | The details of a scene beside the wheel, and a menu                                                                                  |
+| `data-part="drawing"`                           | The board of Ideas, the web of Threads and the graph of Intensity                                                                    |
+| `data-part="paper"`, `"panel"`, `"writing"`     | The whole story in Text, a panel beside or among other things, and a page for writing                                                |
+| `data-window`                                   | A shared window, by its name                                                                                                         |
+| `data-paint`, `data-idea-type`, `data-tag-line` | What has the colour of a scene or chapter, of an idea, or of a tag                                                                   |
+
+A skin may draw behind these, and never over them. What it draws takes no clicks and has no name for a screen reader. It isn't behind words, unless the words stay as easy to read.
 
 ### Main colours
 
@@ -58,9 +70,19 @@ The bright colours of Neon are cyan `#00e5ff`, pink `#ff2bd6`, green `#39ff14`, 
 
 The colours of scenes, chapters and ideas are pale and made for paper. In Neon, show each as a dark colour of the same hue with a bright outline of that hue, and light text on it. The small squares that one clicks to choose a colour show the real one. Coloured text stays readable: shift its lightness, keep its hue. A highlight stays as pale as it was chosen, and the words on it are dark. A dot for the colour of a scene, or the square of a chapter, has the bright colour of the outline. Tags keep their colours.
 
+## Each skin
+
+Paper and Neon are above. Each of the others has a style sheet with its name in `src/theme/skins/`, and four pictures of the same story in `doc/skins/`.
+
+### Windows NT 4
+
+A workstation of the middle nineties. The whole page is one silver window (`#c0c0c0`) on a teal desktop (`#008080`), which goes on a phone. Corners are square. Buttons have a two-tone bevel and sink in while they are pressed. Fields, the wheel, the board and the story are white and sunken. The views are the tabs of a property sheet. Windows and dialogs have a navy caption (`#000080`) with white words. In Edit scene, the colour of the scene is a line below the caption. What has the focus shows dots inside, and the usual ring around it.
+
+Pictures: [Wheel](../skins/windows-nt-4/wheel.webp), [Scenes](../skins/windows-nt-4/scenes.webp), [Edit scene](../skins/windows-nt-4/edit-scene.webp), [on a phone](../skins/windows-nt-4/narrow.webp).
+
 ## Fonts
 
-These are the fonts of Paper and Neon. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
+These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
 
 ## Palettes
 

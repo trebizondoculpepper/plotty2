@@ -86,6 +86,7 @@ export function ScenePreviews(props: ScenePreviewsProps) {
           role="tooltip"
           data-details={now.id}
           data-by={shown.at ? "pointer" : "keys"}
+          data-part="preview"
           className={styles.card}
         >
           <Details story={story} scene={now} place={placeOf(now)} />
@@ -102,6 +103,7 @@ export function ScenePreviews(props: ScenePreviewsProps) {
             key={id}
             aria-label={`Details of ${title}`}
             data-details={id}
+            data-part="preview"
             className={styles.card}
             onClick={() => close(id)}
           >

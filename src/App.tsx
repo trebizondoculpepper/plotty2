@@ -374,7 +374,7 @@ export function App({ views, opened }: AppProps) {
             Skip to the view
           </a>
         )}
-        <header className={styles.top}>
+        <header data-part="top" className={styles.top}>
           <h1>Plotty</h1>
           {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={openView} />}
           <UndoButtons {...history} />
@@ -412,7 +412,7 @@ export function App({ views, opened }: AppProps) {
             onSettings={() => setIsInSettings(true)}
           />
         </header>
-        <section aria-label="Story" className={styles.story}>
+        <section aria-label="Story" data-part="bar" className={styles.story}>
           <input
             type="text"
             aria-label="Title of the story"
@@ -442,7 +442,7 @@ export function App({ views, opened }: AppProps) {
           onColor={coloring.openChosenChapters}
           onSave={files.save}
         />
-        <section aria-label="This view" className={styles.view}>
+        <section aria-label="This view" data-part="bar" className={styles.view}>
           <div className={styles.current}>
             {scene && (
               <ColorDot

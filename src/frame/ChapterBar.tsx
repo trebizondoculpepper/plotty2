@@ -103,7 +103,7 @@ export function ChapterBar(props: ChapterBarProps) {
 
   const division = divisionOf(story);
   return (
-    <section ref={bar} aria-label={division.Many} className={styles.bar}>
+    <section ref={bar} aria-label={division.Many} data-part="bar" className={styles.bar}>
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the tabs take the keys */}
       <div className={styles.tabs} onKeyDown={onKeyDown}>
         <button
