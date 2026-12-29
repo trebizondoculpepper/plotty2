@@ -43,7 +43,7 @@ const GROUPS: readonly Group[] = [
 export function EditHub({ story, change }: Pick<ViewProps, "story" | "change">) {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <div className={styles.bar}>
+    <>
       <button type="button" onClick={() => setIsOpen(true)}>
         Hub
       </button>
@@ -54,7 +54,7 @@ export function EditHub({ story, change }: Pick<ViewProps, "story" | "change">) 
           onClose={() => setIsOpen(false)}
         />
       )}
-    </div>
+    </>
   );
 }
 

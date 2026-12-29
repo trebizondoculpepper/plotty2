@@ -13,7 +13,8 @@ interface SelectionOptions {
   readonly onDoubleClick?: (id: string) => void;
 }
 
-const CONTROLS = "[data-scene], a, button, input, select, textarea, [contenteditable]";
+const CONTROLS =
+  "[data-scene], [role=button], a, button, input, select, textarea, [contenteditable]";
 
 /**
  * Selecting scenes, the same in every view. A view puts `areaProps` on the part that holds the
