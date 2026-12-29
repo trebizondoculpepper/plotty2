@@ -1,0 +1,414 @@
+import { cleanRichText } from "../model/cleanRichText.ts";
+import { newId } from "../model/id.ts";
+import { cleanName, sameName } from "../model/names.ts";
+import type {
+  Became,
+  Chapter,
+  Color,
+  Idea,
+  RichText,
+  Scene,
+  Story,
+  Tag,
+  TagLink,
+} from "../model/story.ts";
+import { nearestIntensity } from "../model/tagLinks.ts";
+import { differentNames, firstSymbol, TAG_COLORS } from "../model/tags.ts";
+import { BUILT_IN, type TagType } from "../model/tagTypes.ts";
+import { readDefinitions, type Definition, type Field, type Value } from "./definitions.ts";
+import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
+
+/** Something in a file that wasn't right, and what became of it. */
+interface Mistake {
+  readonly line: number;
+  readonly problem: string;
+  readonly result: string;
+}
+
+export type ReadStory =
+  | { readonly ok: true; readonly story: Story; readonly mistakes: readonly Mistake[] }
+  /** The message says why the file doesn't open. */
+  | { readonly ok: false; readonly message: string };
+
+/** Reads a story file as data. A mistake costs as little of the story as possible. */
+export function readStory(file: string): ReadStory {
+  // Some editors put this sign before the text.
+  const read = readDefinitions(file.replace(/^\ufeff/, ""));
+  if (!read.ok) {
+    const { problem, line } = read;
+    if (problem === "more") {
+      return {
+        ok: false,
+        message: `This file has more than definitions in it, on line ${line}. A story file only describes a story, so it wasn't opened.`,
+      };
+    }
+    const where = line === null ? "" : ` The problem is on line ${line}.`;
+    return { ok: false, message: `This isn't a story file.${where}` };
+  }
+  return new Reader(read.definitions).read();
+}
+
+const KINDS: readonly Kind[] = ["chapter", "type", "tag", "scene", "idea"];
+
+/** One thing in the file, with the id that it gets in the story. */
+interface Thing {
+  readonly id: string;
+  readonly kind: Kind;
+  readonly definition: Definition;
+}
+
+class Reader {
+  private readonly mistakes: Mistake[] = [];
+  private readonly things = new Map<string, Thing>();
+  private readonly story: Definition | undefined;
+
+  constructor(definitions: readonly Definition[]) {
+    this.story = definitions.find(({ name }) => name === "story");
+    const ids = new Set<string>(Object.values(BUILT_IN));
+    for (const definition of definitions) {
+      const { name, type, line } = definition;
+      if (definition === this.story) continue;
+      const kind = KINDS.find((each) => TYPE_NAMES[each] === type);
+      if (!kind) {
+        this.note(line, `${name} has the type ${type}, which doesn't exist.`, "It was left out.");
+      } else if (this.things.has(name) || name === "story") {
+        this.note(line, `${name} is defined twice.`, "The first one counts.");
+      } else {
+        const own = name.startsWith(`${kind}_`) ? name.slice(kind.length + 1) : name;
+        const builtIn = kind === "type" && Object.values<string>(BUILT_IN).includes(own);
+        const id = own !== "" && (builtIn || !ids.has(own)) ? own : newId(ids);
+        ids.add(id);
+        this.things.set(name, { id, kind, definition });
+      }
+    }
+  }
+
+  read(): ReadStory {
+    if (!this.story) return { ok: false, message: "This isn't a story file." };
+    const fields = this.fieldsOf(this.story.value, "story", [
+      "format",
+      "title",
+      "chapters",
+      "tagTypes",
+      "tags",
+      "scenes",
+      "ideas",
+    ]);
+    const { line } = this.story;
+    const format = fields.get("format")?.value;
+    if (format?.kind === "number" && format.number > FORMAT) {
+      return { ok: false, message: "This story was saved by a newer version of the app." };
+    }
+    if (format?.kind !== "number" || format.number !== FORMAT) {
+      this.note(format?.line ?? line, "The format isn't right.", `It was read as ${FORMAT}.`);
+    }
+    const story: Story = {
+      title: this.text(fields, "title", line),
+      chapters: this.chapters(this.listed("chapter", fields.get("chapters")), line),
+      tagTypes: this.tagTypes(this.listed("type", fields.get("tagTypes")), line),
+      tags: this.tags(this.listed("tag", fields.get("tags"))),
+      scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
+      ideas: this.listed("idea", fields.get("ideas")).map((thing) => this.idea(thing)),
+    };
+    const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
+    return { ok: true, story, mistakes };
+  }
+
+  private chapters(things: readonly Thing[], line: number): readonly Chapter[] {
+    if (things.length === 0) {
+      this.note(line, "The story has no chapters.", "It has one now.");
+      const taken = [...this.things.values()].map(({ id }) => id);
+      return [{ id: newId(taken), title: "Chapter 1", notes: "" }];
+    }
+    return things.map(({ id, definition }) => {
+      const fields = this.fieldsOf(definition.value, definition.name, ["title", "notes"]);
+      return {
+        id,
+        title: this.text(fields, "title", definition.line),
+        notes: this.richText(fields, "notes"),
+      };
+    });
+  }
+
+  private tagTypes(things: readonly Thing[], line: number): readonly TagType[] {
+    const unknown: TagType = { id: BUILT_IN.unknown, name: "Unknown" };
+    const types: TagType[] = [];
+    // Its name is taken from the start, as it can't be another.
+    const names = [unknown.name];
+    for (const { id, definition } of things) {
+      const fields = this.fieldsOf(definition.value, definition.name, ["name"]);
+      const written = this.name(fields, "Type", definition.line);
+      if (id !== BUILT_IN.unknown) {
+        types.push({ id, name: this.ownName(written, names, definition.line) });
+      } else if (written !== unknown.name) {
+        this.note(definition.line, "Unknown can't have another name.", "It is Unknown.");
+      }
+    }
+    if (things.at(-1)?.id !== BUILT_IN.unknown) {
+      this.note(line, "The type Unknown isn't there, or isn't the last.", "It is there, and last.");
+    }
+    return [...types, unknown];
+  }
+
+  private tags(things: readonly Thing[]): readonly Tag[] {
+    const names: string[] = [];
+    return things.map(({ id, definition }, i) => {
+      const { line } = definition;
+      const fields = this.fieldsOf(definition.value, definition.name, [
+        "name",
+        "type",
+        "icon",
+        "description",
+        "color",
+        "otherNames",
+        "notes",
+      ]);
+      const type = fields.get("type");
+      if (!type) this.note(line, `${definition.name} has no type.`, "It is Unknown.");
+      return {
+        id,
+        name: this.ownName(this.name(fields, "Tag", line), names, line),
+        type: (type && this.refer(type.value, ["type"], "It is Unknown.")?.id) ?? BUILT_IN.unknown,
+        icon: firstSymbol(this.optional(fields, "icon")),
+        description: this.richText(fields, "description"),
+        color: this.color(fields, line) ?? TAG_COLORS[i % TAG_COLORS.length],
+        otherNames: differentNames(
+          this.entries(fields.get("otherNames")).flatMap((entry) => {
+            if (entry.kind === "text") return [entry.text];
+            this.wrong(entry.line, "otherNames");
+            return [];
+          }),
+        ),
+        notes: this.optional(fields, "notes"),
+      };
+    });
+  }
+
+  private scene({ id, definition }: Thing): Scene {
+    const fields = this.fieldsOf(definition.value, definition.name, [
+      "chapter",
+      "title",
+      "prompt",
+      "precis",
+      "text",
+      "notes",
+      "tags",
+    ]);
+    const chapter = fields.get("chapter");
+    const tags: TagLink[] = [];
+    for (const entry of this.entries(fields.get("tags"))) {
+      const link = this.link(entry);
+      if (!link) continue;
+      if (tags.some(({ tag }) => tag === link.tag)) {
+        this.note(entry.line, "The scene has this tag already.", "The first link counts.");
+      } else {
+        tags.push(link);
+      }
+    }
+    return {
+      id,
+      chapter:
+        (chapter && this.refer(chapter.value, ["chapter"], "The scene is unplaced.")?.id) ?? null,
+      title: this.text(fields, "title", definition.line),
+      prompt: this.optional(fields, "prompt"),
+      precis: this.richText(fields, "precis", true),
+      text: this.richText(fields, "text", true),
+      notes: this.richText(fields, "notes"),
+      tags,
+    };
+  }
+
+  private link(entry: Value): TagLink | null {
+    const fields = this.fieldsOf(entry, "The link", ["tag", "intensity", "role"]);
+    const tag = fields.get("tag");
+    if (!tag) {
+      this.note(entry.line, "A link to a tag names no tag.", "The link was left out.");
+      return null;
+    }
+    const thing = this.refer(tag.value, ["tag"], "The link was left out.");
+    if (!thing) return null;
+    const role = cleanName(this.optional(fields, "role"));
+    return { tag: thing.id, intensity: this.intensity(fields.get("intensity")), role };
+  }
+
+  private intensity(field: Field | undefined): number {
+    if (!field) return nearestIntensity(null);
+    if (field.value.kind !== "number") {
+      this.wrong(field.line, field.name);
+      return nearestIntensity(null);
+    }
+    const { number } = field.value;
+    const nearest = nearestIntensity(number);
+    if (nearest !== number) {
+      this.note(field.line, `There is no intensity of ${number}.`, `It is ${nearest}.`);
+    }
+    return nearest;
+  }
+
+  private idea({ id, definition }: Thing): Idea {
+    const { line } = definition;
+    const fields = this.fieldsOf(definition.value, definition.name, [
+      "type",
+      "text",
+      "where",
+      "outcome",
+      "became",
+    ]);
+    const became: Became[] = [];
+    for (const entry of this.entries(fields.get("became"))) {
+      const thing = this.refer(entry, ["scene", "tag"], "It was left out.");
+      if (!thing) continue;
+      if (became.some((other) => other.id === thing.id)) {
+        this.note(entry.line, "The idea is linked to this already.", "The first link counts.");
+      } else {
+        became.push({ kind: thing.kind === "tag" ? "tag" : "scene", id: thing.id });
+      }
+    }
+    if (!fields.has("type")) this.note(line, `${definition.name} has no type.`, "It is an event.");
+    return {
+      id,
+      text: this.text(fields, "text", line),
+      type:
+        this.oneOf(fields.get("type"), ["place", "person", "event", "object", "theme"]) ?? "event",
+      where: this.oneOf(fields.get("where"), ["board", "parked", "used"]) ?? "board",
+      outcome: this.optional(fields, "outcome"),
+      became,
+    };
+  }
+
+  /** The things of one kind, as the story lists them, and then those that it forgot. */
+  private listed(kind: Kind, field: Field | undefined): readonly Thing[] {
+    const things: Thing[] = [];
+    for (const entry of this.entries(field)) {
+      const thing = this.refer(entry, [kind], "It was left out.");
+      if (!thing) continue;
+      if (things.includes(thing)) {
+        this.note(entry.line, `${thing.definition.name} is listed twice.`, "The first one counts.");
+      } else {
+        things.push(thing);
+      }
+    }
+    for (const thing of this.things.values()) {
+      if (thing.kind !== kind || things.includes(thing)) continue;
+      const { name, line } = thing.definition;
+      this.note(line, `The story doesn't list ${name}.`, "It is at the end of its list.");
+      things.push(thing);
+    }
+    return things;
+  }
+
+  /** The thing that a name stands for. */
+  private refer(value: Value, kinds: readonly Kind[], otherwise: string): Thing | null {
+    if (value.kind !== "name") {
+      this.note(value.line, "The name of a definition belongs here.", otherwise);
+      return null;
+    }
+    const thing = this.things.get(value.name);
+    if (!thing) {
+      this.note(value.line, `${value.name} isn't defined.`, otherwise);
+      return null;
+    }
+    if (!kinds.includes(thing.kind)) {
+      this.note(value.line, `${value.name} is something else.`, otherwise);
+      return null;
+    }
+    return thing;
+  }
+
+  private fieldsOf(value: Value, name: string, known: readonly string[]): Map<string, Field> {
+    const fields = new Map<string, Field>();
+    if (value.kind !== "object") {
+      this.note(value.line, `${name} isn't an object in { }.`, "It was read as an empty one.");
+      return fields;
+    }
+    for (const field of value.fields) {
+      if (!known.includes(field.name)) {
+        this.note(field.line, `${name} can't have “${field.name}”.`, "It was left out.");
+      } else if (fields.has(field.name)) {
+        this.note(field.line, `${name} has “${field.name}” twice.`, "The first one counts.");
+      } else {
+        fields.set(field.name, field);
+      }
+    }
+    return fields;
+  }
+
+  private entries(field: Field | undefined): readonly Value[] {
+    if (!field) return [];
+    if (field.value.kind === "list") return field.value.entries;
+    this.wrong(field.line, field.name);
+    return [];
+  }
+
+  /** A text that has to be there. */
+  private text(fields: ReadonlyMap<string, Field>, name: string, line: number): string {
+    if (!fields.has(name)) this.note(line, `“${name}” is missing.`, "It is empty.");
+    return this.optional(fields, name);
+  }
+
+  private optional(fields: ReadonlyMap<string, Field>, name: string): string {
+    const field = fields.get(name);
+    if (!field) return "";
+    if (field.value.kind === "text") return field.value.text;
+    this.wrong(field.line, name);
+    return "";
+  }
+
+  private richText(fields: ReadonlyMap<string, Field>, name: string, passages = false): RichText {
+    return cleanRichText(this.optional(fields, name), { passages });
+  }
+
+  private color(fields: ReadonlyMap<string, Field>, line: number): Color | null {
+    const field = fields.get("color");
+    if (!field) {
+      this.note(line, "“color” is missing.", "It has the next colour for tags.");
+      return null;
+    }
+    const { value } = field;
+    if (value.kind === "text" && /^#[0-9a-f]{6}$/i.test(value.text)) {
+      return `#${value.text.slice(1).toLowerCase()}`;
+    }
+    this.note(
+      field.line,
+      "“color” isn't a colour such as #d8eed8.",
+      "It has the next one for tags.",
+    );
+    return null;
+  }
+
+  private oneOf<Word extends string>(
+    field: Field | undefined,
+    words: readonly Word[],
+  ): Word | undefined {
+    if (!field) return undefined;
+    const { value } = field;
+    const word = words.find((each) => value.kind === "text" && value.text === each);
+    if (word === undefined) this.wrong(field.line, field.name);
+    return word;
+  }
+
+  private name(fields: ReadonlyMap<string, Field>, otherwise: string, line: number): string {
+    const name = cleanName(this.optional(fields, "name"));
+    if (name !== "") return name;
+    const at = fields.get("name")?.line ?? line;
+    this.note(at, `A ${otherwise.toLowerCase()} needs a name.`, `It is “${otherwise}”.`);
+    return otherwise;
+  }
+
+  /** A name that no other thing in `names` has, with a number if need be. */
+  private ownName(name: string, names: string[], line: number): string {
+    let own = name;
+    for (let n = 2; names.some((other) => sameName(other, own)); n++) own = `${name} ${n}`;
+    if (own !== name) this.note(line, `Another one is called “${name}”.`, `This is “${own}”.`);
+    names.push(own);
+    return own;
+  }
+
+  private wrong(line: number, name: string): void {
+    this.note(line, `“${name}” isn't what it should be.`, "It was left out.");
+  }
+
+  private note(line: number, problem: string, result: string): void {
+    this.mistakes.push({ line, problem, result });
+  }
+}

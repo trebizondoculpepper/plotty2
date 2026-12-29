@@ -222,6 +222,7 @@ About some of them:
 - Definitions come in this order: chapters, types, tags, scenes, ideas, `story`. Within each group they follow the story. A name is always defined before it is used.
 - References and links stand in the lists of `story` as objects, because nothing refers to them.
 - Fields come in the order of the types. A field that is empty, or has the value that it would have anyway, is left out.
+- The scenes stand in story order.
 - Text is in double quotation marks, with `\"`, `\\`, `\n` and the other escapes of JSON. So every text comes back exactly as it was.
 - A list with one entry stands on the line of its field. In a longer one, each entry has a line.
 - Names are the kind of thing, `_` and a short id, such as `scene_m1`. A thing keeps its name for good, so that two versions of a file can be compared.
@@ -241,6 +242,10 @@ The story that is open stays as it is, and a message says why:
 | It holds [anything else](#what-a-file-may-contain) | "This file has more than definitions in it, on line 12. A story file only describes a story, so it wasn't opened." |
 | Its `format` is higher than the app knows          | "This story was saved by a newer version of the app."                                                              |
 
+The words of TypeScript that a story file never uses, such as `function`, count as anything else, and a file that breaks off or lacks a sign counts as no story file.
+
+Whoever writes a file by hand has some freedom: single quotation marks, any order of the definitions, and any names. The app then saves it in its own form.
+
 A file with anything else in it is refused as a whole. Leaving that part out could lose a piece of the story without the author knowing.
 
 ### Files with mistakes
@@ -252,7 +257,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A name that isn't defined, or is another kind of thing        | That link or entry is left out. A scene whose chapter isn't there is unplaced |
 | A field that is missing but needed                            | It gets the value that a new thing would have                                 |
 | A field of the wrong type, or with a value that isn't allowed | It is treated as missing                                                      |
-| A number that is too high or too low                          | The nearest one that is allowed                                               |
+| An intensity that is too high, too low or between two steps   | The nearest one that is allowed                                               |
 | A field that the types don't have                             | It is left out                                                                |
 | Something defined but in no list of `story`                   | It is added at the end of its list                                            |
 | Two tags with the same name, or a scene linked to a tag twice | The first link counts. The second tag gets a number after its name            |

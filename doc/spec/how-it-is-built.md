@@ -34,7 +34,7 @@ A rule holds for every story, whatever the author does. These are the first ones
 | Way                                                                                                                   | When                                                       | What it does                                                                                                                                                                                                                             |
 | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Property-based tests,** with [fast-check](https://fast-check.dev/docs/introduction/what-is-property-based-testing/) | While building, on every change to the code                | Makes many stories at random, does [random series of actions](https://fast-check.dev/docs/advanced/model-based-testing/) to them, and checks the rules after each. When one breaks, it looks for the smallest story that still breaks it |
-| **[Zod](https://zod.dev/)**                                                                                           | Whenever a story comes in, from a file or from the browser | Checks that the data has the right shape. It finds the mistakes, and the app then deals with each as [Story file](story-file.md#files-with-mistakes) says, so one mistake doesn't refuse the whole story                                 |
+| **A reader of our own**                                                                                               | Whenever a story comes in, from a file or from the browser | Checks that the data has the right shape. It finds the mistakes, and the app then deals with each as [Story file](story-file.md#files-with-mistakes) says, so one mistake doesn't refuse the whole story                                 |
 | **Small checks in key functions**                                                                                     | While the app runs                                         | Check what a function is given and what it returns. When one fails, the change isn't made, the story stays as it was, and a message says so                                                                                              |
 
 This tests the rules on many examples. It doesn't prove them.
@@ -90,7 +90,7 @@ No ready-made component fits these, because they are particular to this app:
 - Dragging points in Intensity.
 - The freehand drawing on an idea.
 - Windows that float over a view, such as Edit scene and the Jotter, which can be moved and resized while the view stays in use.
-- Reading a story file without running it. An existing parser, such as [Babel's](https://babeljs.io/docs/babel-parser), can take the file apart. The app then has to allow only what [a story file may contain](story-file.md#what-a-file-may-contain).
+- Reading a story file without running it. What [a story file may contain](story-file.md#what-a-file-may-contain) is so little of TypeScript that the app takes it apart itself, in `src/storage/definitions.ts`. A parser for the whole language would only bring in what must then be refused.
 
 ## Build tooling
 
@@ -128,7 +128,7 @@ In the old repository all work goes straight to `main`. In the new one it arrive
 5. **Pages.** Choose "GitHub Actions" as the source, under Settings and then Pages, before the first publish. Allow only `main` in the environment `github-pages`. On a free account, [Pages needs a public repository](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
 6. **Other settings.** Files don't carry over the settings for Dependabot, secret scanning and push protection. Turn them on again.
 7. **Name and number.** Change `name` in `package.json`, the title in `index.html`, and the first two parts of the version. The new app starts at 2.0, so that no version is mistaken for one of the old app. The last part starts again at 1 whenever the first two change, and counts commits instead of runs, so that no run on a branch uses up a number.
-8. **Packages.** Take out what only the old app needs, add the [chosen components](#recommended), Zod and fast-check, and make a new `package-lock.json`.
+8. **Packages.** Take out what only the old app needs, add the [chosen components](#recommended) and fast-check, and make a new `package-lock.json`.
 9. **Folders.** The coverage limits and the rules on which layer may use which, in `vite.config.ts`, name `src/model`, `src/storage`, `src/state` and others. Keep those names or change the rules with them.
 
 ### Several agents at once

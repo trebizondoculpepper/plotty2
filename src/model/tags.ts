@@ -135,12 +135,13 @@ function hasType(story: Story, id: string): boolean {
 }
 
 /** The first symbol as a reader sees it, which can be several characters to a computer. */
-function firstSymbol(text: string): string {
+export function firstSymbol(text: string): string {
   const [first] = new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text.trim());
   return first?.segment ?? "";
 }
 
-function differentNames(names: readonly string[]): readonly string[] {
+/** Clean names, each once. */
+export function differentNames(names: readonly string[]): readonly string[] {
   const kept: string[] = [];
   for (const name of names.map(cleanName)) {
     if (name !== "" && !kept.some((other) => sameName(other, name))) kept.push(name);
