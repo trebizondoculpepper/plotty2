@@ -32,6 +32,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 17. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
 18. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
 19. **Dropping a scene between two chapters on the wheel.** Which of the two does it join? What about the top of the circle, and chapters without scenes?
+20. **Selecting several scenes by touch.** `Cmd`, `Shift` and the arrow keys need a keyboard. How does one do it with a finger alone? It could be an item in the menu of a scene.
 
 ## Later ideas
 
@@ -112,6 +113,7 @@ Nobody has confirmed these:
 - On the [New story screen](starting-a-story.md#the-new-story-screen): that it takes the place of Start Over and shows when the browser has no story, that a chosen card shows its beats, and that loading and importing are offered there too. The owner asked for a tentative name, and then a choice of structures with a title, a description, a link and an icon.
 - How the browser [remembers the story](page-frame.md#coming-back): that every change is kept, which story comes back, and where older copies are listed. The owner decided that a refresh brings the story back by itself. The prototype asked first, in a banner.
 - The details of the ["Unplaced" column](scenes.md#overview): one for all chapters, last, always in sight, and naming each scene's chapter.
+- That the arrow keys [select scenes](common-rules.md#clicking-and-selecting) in every view, and that `Shift` with them makes a range.
 - The details of [promoting an idea](ideas.md#promoting-an-idea): what is copied, that places and events become Unknown tags, that the idea then goes to Used, where the link shows and how it is saved. The owner decided that an idea can be promoted into a scene or a tag from its right-click menu, that it keeps the link, and that other targets may follow.
 - How links between ideas are made, changed and shown, and what merging, parking and deleting do to them. The owner decided that ideas can be linked, that links can have labels, and that a label's meaning can be explained.
 - That every feature works in every skin. The owner decided only that skins can be radically different, and that things needn't stay in the same place.

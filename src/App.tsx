@@ -13,6 +13,7 @@ import { openingView, type FoundView } from "./view.ts";
 export function App({ views }: { readonly views: readonly FoundView[] }) {
   const { story, change, ...history } = useStory();
   const [openId, setOpenId] = useState(() => openingView(views)?.id);
+  const [current, setCurrent] = useState<string | null>(null);
   const open = views.find(({ id }) => id === openId);
   const title = story.title.trim();
 
@@ -38,7 +39,7 @@ export function App({ views }: { readonly views: readonly FoundView[] }) {
         {open && (
           <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
             <ViewGuard key={open.id} name={open.name}>
-              <open.Screen story={story} change={change} />
+              <open.Screen story={story} change={change} current={current} onCurrent={setCurrent} />
             </ViewGuard>
           </div>
         )}
