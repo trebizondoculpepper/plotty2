@@ -1,8 +1,9 @@
 import type { TagLink } from "../model/story.ts";
-import { editTagLink, INTENSITY } from "../model/tagLinks.ts";
+import { editTagLink } from "../model/tagLinks.ts";
 import { attempt } from "../state/attempt.ts";
 import type { ViewProps } from "../view.ts";
 import { DraftField } from "./DraftField.tsx";
+import { INTENSITY_HINT, typedIntensity } from "./typedIntensity.ts";
 
 interface LinkFieldsProps extends Pick<ViewProps, "story" | "change"> {
   readonly sceneId: string;
@@ -25,13 +26,11 @@ export function LinkFields({ story, change, sceneId, link, where }: LinkFieldsPr
         value={String(link.intensity)}
         onSave={(text) => {
           // Empty is null, which gives the initial intensity.
-          const typed = text.trim().replace("−", "-").replace(",", ".");
-          const intensity = typed === "" ? null : Number(typed);
+          const intensity = typedIntensity(text);
           const edit = attempt(story, change, (now) =>
             editTagLink(now, sceneId, link.tag, { intensity }),
           );
-          const { min, max, step } = INTENSITY;
-          return edit.ok ? null : `From ${min} to ${max}, in steps of ${step}.`;
+          return edit.ok ? null : INTENSITY_HINT;
         }}
       />
       <DraftField

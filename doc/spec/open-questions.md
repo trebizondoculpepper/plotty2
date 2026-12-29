@@ -173,3 +173,4 @@ Nobody has confirmed these:
 - That `Escape` cancels a button that has asked for a second click, that a scene of the same title as another gets its chapter and number in the [tag library](tags.md#its-scenes) names, and that the messages of the library are for screen readers only.
 - That the arrow keys go on from the scene that has the focus when it isn’t selected, and `Return` opens that one, since a screen reader can move the focus by itself.
 - That "✎" beside a tag that is picked out opens its window from the [list of tags](threads.md#the-list-of-tags), since a double-click was the only way there.
+- For the [table of intensities](intensity.md#the-table): that it has a column for each tag, that emptying a field is refused and doesn’t take the tag off, and that Intensity opens with the graph each time.

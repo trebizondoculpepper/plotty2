@@ -1,11 +1,13 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { overall, type GraphPoint, type IntensityGraph } from "../../model/intensityGraph.ts";
 import type { Tag } from "../../model/story.ts";
 import { INTENSITY } from "../../model/tagLinks.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { tagLine } from "../../ui/paint.ts";
+import { Said } from "../../ui/Said.tsx";
+import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
 import type { ViewProps } from "../../view.ts";
@@ -68,7 +70,18 @@ export function Graph(props: GraphProps) {
   const [seen, setSeen] = useState<PointId | null>(null);
   /** The column that the pointer is over. */
   const [column, setColumn] = useState<number | null>(null);
-  const popUp = useId();
+  const words = useId();
+  const isSeen = seen !== null;
+  useEffect(() => {
+    if (!isSeen) return undefined;
+    const onEscape = ({ key }: globalThis.KeyboardEvent) => {
+      if (key === "Escape") setSeen(null);
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [isSeen]);
+  const places = scenePlaces(story);
+  const titles = distinctTitles([...columns.map(({ scene }) => scene), ...unplaced], places);
 
   const actions = usePointActions({
     story,
@@ -306,8 +319,8 @@ export function Graph(props: GraphProps) {
                     }
                     onSet={(intensity) => actions.set(idOf(point), intensity)}
                     tabIndex={i === 0 ? 0 : -1}
-                    aria-label={`${tag.name}, intensity ${point.intensity}, in ${sceneTitle(point.scene)}`}
-                    aria-describedby={point === under ? popUp : undefined}
+                    aria-label={`${tag.name}, intensity ${point.intensity}, in ${titles.get(point.scene.id)}`}
+                    aria-describedby={`${words}-${tag.id}-${point.scene.id}`}
                     data-dimmed={faded.has(point.scene.id)}
                     transform={`translate(${point.left} ${point.top})`}
                     onPointerEnter={() => setSeen(idOf(point))}
@@ -352,10 +365,23 @@ export function Graph(props: GraphProps) {
               </g>
             ))}
           </svg>
+          <div hidden>
+            {all.map(({ tag, scene, name, role }) => (
+              <span key={`${tag.id} ${scene.id}`} id={`${words}-${tag.id}-${scene.id}`}>
+                {[
+                  places.get(scene.id),
+                  name !== "Unplaced" && name,
+                  role || "no role",
+                  faded.has(scene.id) && "left out by the filter",
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
+            ))}
+          </div>
           {under && (
             <div
               role="tooltip"
-              id={popUp}
               className={styles.popUp}
               style={
                 under.left > layout.width / 2
@@ -369,7 +395,7 @@ export function Graph(props: GraphProps) {
         </div>
       </div>
       {actions.menu}
-      <output className={styles.said}>{actions.said}</output>
+      <Said>{actions.said}</Said>
     </div>
   );
 }
