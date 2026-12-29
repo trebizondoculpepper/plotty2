@@ -163,6 +163,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
     "Add before",
     "Show details",
     "Colour…",
+    "Move to…",
     "Unplace",
     "Delete",
   ]);
@@ -175,7 +176,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await expect(track(page)).toHaveText([/Loose/, /Scene 2/]);
   await expect(scene(page, "Scene 2")).toBeFocused();
   await scene(page, "Loose").click({ button: "right" });
-  await expect(items).toHaveText(["Open", "Show details", "Colour…", "Delete"]);
+  await expect(items).toHaveText(["Open", "Show details", "Colour…", "Move to…", "Delete"]);
   await page.keyboard.press("Escape");
   await page.clock.runFor(1000);
   await page.keyboard.press("Delete");

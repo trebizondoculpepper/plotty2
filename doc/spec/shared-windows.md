@@ -112,10 +112,12 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 | "Show details" or "Hide details"           | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                |
 | "Split here"                               | In [Overview](scenes.md#splitting-a-chapter) only, for one placed scene that isn't the first of its chapter |
 | "Colour…", or "Colour 3 scenes…"           | Always. It opens [Colours](#colours)                                                                        |
+| "Move to…", or "Move 3 scenes to…"         | Always. It opens a window with two lists, for the chapter and the position                                  |
 | "Unplace", or "Unplace 3 scenes"           | At least one of them is placed                                                                              |
 | "Stamp: ?" and so on, or "Remove stamp: ?" | In List only. It says "Remove" when all of them have that stamp                                             |
 | "Delete", or "Delete 3 scenes"             | Always. It becomes "Click again to confirm" and deletes on the second click                                 |
 
+- **"Move to…"** does with two lists what dragging does. "Chapter" has every chapter with its number, and "Unplaced". "Position" has "At the start", and "After 2. Snow" for each scene there. It begins with where the scene is now. After choosing another chapter it is at the end. "Cancel", `Escape` and a click outside change nothing.
 - "Stamp: Aa" asks for the words in a dialog. Cancelling it adds nothing.
 - Stamping several scenes adds the stamp to those that lack it, and leaves the others.
 - The menu stays inside the window. It closes with `Escape`, on a click outside, and when the page scrolls. The arrow keys move through it.

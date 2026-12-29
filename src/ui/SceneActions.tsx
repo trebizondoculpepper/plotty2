@@ -8,7 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
+import {
+  addSceneAt,
+  moveScenes,
+  stepScenes,
+  storyOrder,
+  type SceneSpot,
+} from "../model/sceneOrder.ts";
 import {
   addStamp,
   hasStamp,
@@ -27,6 +33,7 @@ import styles from "./SceneActions.module.css";
 import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { addWords, moveWords } from "./sceneMoves.ts";
 import { StampWords } from "./StampWords.tsx";
+import { MoveScenes } from "./MoveScenes.tsx";
 import { sceneOnPage } from "./sceneOnPage.ts";
 import { useAfterClosing } from "./useAfterClosing.ts";
 import { useMenuPress } from "./useMenuPress.ts";
@@ -99,6 +106,8 @@ export function SceneActions({
   const [menu, setMenu] = useState<{ ids: readonly string[]; x: number; y: number } | null>(null);
   /** The scenes that are about to get a stamp with words. */
   const [wording, setWording] = useState<readonly string[] | null>(null);
+  /** The scenes that are about to be moved to a place that is chosen from lists. */
+  const [placing, setPlacing] = useState<readonly string[] | null>(null);
   // The message goes as soon as "Undo" would take back something else.
   const [deleted, setDeleted] = useState<{ words: string; first: string; story: Story } | null>(
     null,
@@ -109,6 +118,9 @@ export function SceneActions({
 
   // A scene that moves can be a new element in its new place, and one that is deleted is gone.
   const wanted = useRef<string | null>(null);
+  /** The scene that has the focus, or something in it. */
+  const held = useRef<string | null>(null);
+  const earlier = useRef(story);
   const added = useRef<{ scene: string; from: string; isNew: boolean } | null>(null);
   useLayoutEffect(() => {
     if (added.current) {
@@ -120,7 +132,14 @@ export function SceneActions({
       }
       added.current = element ? { scene, from, isNew: false } : null;
     }
-    if (document.activeElement !== document.body || wanted.current === null) return;
+    const before = earlier.current;
+    earlier.current = story;
+    if (document.activeElement !== document.body) return;
+    if (wanted.current === null) {
+      // The change came from elsewhere, such as "Undo", and took the scene with the focus along.
+      if (held.current !== null) sceneOrNeighbor(held.current, before)?.focus();
+      return;
+    }
     (sceneOnPage(wanted.current) ?? undoButton.current)?.focus();
     // While a menu closes, the page can't have the focus yet, and the menu gives it a moment later.
     if (document.activeElement !== document.body) wanted.current = null;
@@ -215,6 +234,13 @@ export function SceneActions({
         className={className}
         {...areaProps}
         {...(hasMenu && pressing)}
+        onFocus={({ target }) => {
+          held.current = target.closest<HTMLElement>("[data-scene]")?.dataset.scene ?? null;
+        }}
+        // Not when the scene itself goes from the page.
+        onBlur={() => {
+          held.current = null;
+        }}
         onKeyDown={(event) => {
           if (hasMenu) pressing.onKeyDown(event);
           areaProps.onKeyDown?.(event);
@@ -242,6 +268,18 @@ export function SceneActions({
             setWording(null);
           }}
           onClose={() => setWording(null)}
+        />
+      )}
+      {placing && (
+        <MoveScenes
+          story={story}
+          ids={placing}
+          onMove={(spot) => {
+            wanted.current = placing[0];
+            move(placing, (now) => moveScenes(now, placing, spot));
+            setPlacing(null);
+          }}
+          onClose={() => setPlacing(null)}
         />
       )}
       <output className={styles.said}>{said}</output>
@@ -320,6 +358,17 @@ export function SceneActions({
             });
           },
         },
+        {
+          label: ids.length === 1 ? "Move to…" : `Move ${count(ids.length, "scene")} to…`,
+          run() {
+            wanted.current = null;
+            afterMenu(() => {
+              // The window gives the focus back to the scene.
+              sceneOnPage(id)?.focus();
+              setPlacing(ids);
+            });
+          },
+        },
         placed > 0 && { label: several("Unplace", placed), run: () => unplace(ids) },
       ].filter((item) => item !== false),
       remove: { label: several("Delete", ids.length), run: () => remove(ids) },
@@ -331,6 +380,14 @@ export function SceneActions({
 function sceneAt(target: EventTarget): string | null {
   if (!(target instanceof Element) || keysAreTaken(target)) return null;
   return target.closest<HTMLElement>("[data-scene]")?.dataset.scene ?? null;
+}
+
+/** What shows a scene, or if it is gone, the next one that was there with it. */
+function sceneOrNeighbor(id: string, story: Story): HTMLElement | null {
+  const order = storyOrder(story).map((scene) => scene.id);
+  const at = order.indexOf(id);
+  const nearby = [id, ...order.slice(at + 1), ...order.slice(0, Math.max(0, at)).toReversed()];
+  return nearby.reduce<HTMLElement | null>((found, each) => found ?? sceneOnPage(each), null);
 }
 
 /** The scene that follows these in the view, or else the one before them. */

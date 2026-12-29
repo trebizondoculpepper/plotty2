@@ -19,7 +19,9 @@ import { attempt } from "../../state/attempt.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
+import { addWords, scenePlaces } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
+import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
@@ -69,10 +71,16 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     board.current?.querySelector<HTMLElement>(`[data-column="${CSS.escape(id)}"]`);
 
   // Only once the page has the column at its full width, or the new scene.
-  const [goal, setGoal] = useState<{ readonly column?: string; readonly scene?: string }>({});
+  const [goal, setGoal] = useState<{
+    readonly column?: string;
+    readonly scene?: string;
+    readonly isEntered?: boolean;
+  }>({});
   useLayoutEffect(() => {
     if (goal.column !== undefined) {
-      columnOf(goal.column)?.scrollIntoView({ inline: "start", block: "nearest" });
+      const column = columnOf(goal.column);
+      if (goal.isEntered) column?.querySelector<HTMLElement>("h2 button")?.focus();
+      column?.scrollIntoView({ inline: "start", block: "nearest" });
     }
     if (goal.scene !== undefined) {
       const title = board.current?.querySelector<HTMLTextAreaElement>(
@@ -109,9 +117,9 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     setFolded(isFolded(id) ? folded.filter((other) => other !== id) : [...folded, id]);
   }
 
-  function jumpTo(id: string) {
+  function jumpTo(id: string, isEntered: boolean) {
     setFolded(folded.filter((other) => other !== id));
-    setGoal({ column: id });
+    setGoal({ column: id, isEntered });
   }
 
   function add(spot: SceneSpot) {
@@ -119,6 +127,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     if (!edit.ok) return;
     selecting.select(edit.thing.id);
     setGoal({ scene: edit.thing.id });
+    setSaid(addWords(edit.story, edit.thing));
   }
 
   function move(id: string, spot: ChapterSpot) {
@@ -168,24 +177,31 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
       >
         {canFold && (
           <div className={styles.tools}>
-            <button type="button" onClick={() => setFolded(folded.filter((id) => id === UNPLACED))}>
+            <button
+              type="button"
+              onClick={() => {
+                setFolded(folded.filter((id) => id === UNPLACED));
+                setSaid(`All ${division.many} are unfolded.`);
+              }}
+            >
               Expand all
             </button>
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
                 setFolded([
                   ...folded.filter((id) => id === UNPLACED),
                   ...story.chapters.map(({ id }) => id),
-                ])
-              }
+                ]);
+                setSaid(`All ${division.many} are folded.`);
+              }}
             >
               Collapse all
             </button>
             <select
               aria-label="Jump to..."
               value=""
-              onChange={({ target }) => jumpTo(target.value)}
+              onChange={({ target }) => jumpTo(target.value, false)}
             >
               <option value="" disabled>
                 Jump to...
@@ -207,7 +223,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
                     type="button"
                     aria-label={`${name}: go to this ${division.one}`}
                     title={name}
-                    onClick={() => jumpTo(chapter.id)}
+                    onClick={() => jumpTo(chapter.id, true)}
                   >
                     {number}
                   </button>
@@ -240,6 +256,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
             />
           </div>
         </SceneMoves>
+        <ScenePlaces places={scenePlaces(story)} faded={faded} />
         <output className={styles.said}>{said}</output>
       </SceneActions>
     </>

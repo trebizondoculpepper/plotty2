@@ -7,6 +7,7 @@ import type { Chapter, Scene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { ColorDot } from "../../ui/ColorDot.tsx";
 import { ownPaint, scenePaint, type Paint } from "../../ui/paint.ts";
+import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useDropEnd, useMovableChapter, useMovableScene } from "../../ui/useMovableScene.ts";
@@ -57,6 +58,7 @@ export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: Cha
     <div {...moveProps} data-side={side} data-column={chapter.id} className={styles.place}>
       <Column
         {...rest}
+        name={title}
         spotAtEnd={{ endOf: chapter.id }}
         paint={ownPaint(chapter.color)}
         heading={
@@ -94,6 +96,7 @@ export function UnplacedColumn({ onFold, ...rest }: ColumnProps & { readonly onF
     <div className={`${styles.place} ${styles.unplaced}`}>
       <Column
         {...rest}
+        name="Unplaced"
         spotAtEnd={{ endOf: null }}
         heading={
           <h2>
@@ -108,12 +111,13 @@ export function UnplacedColumn({ onFold, ...rest }: ColumnProps & { readonly onF
 }
 
 interface AnyColumnProps extends ColumnProps {
+  readonly name: string;
   readonly heading: ReactNode;
   readonly paint?: Paint;
   readonly spotAtEnd: { readonly endOf: string | null };
 }
 
-function Column({ scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyColumnProps) {
+function Column({ name, scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyColumnProps) {
   const id = useId();
   const { className, ...drop } = useDropEnd(spotAtEnd.endOf);
   return (
@@ -137,7 +141,10 @@ function Column({ scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyCo
               ))}
             </div>
           )}
-          <AddHere name="Add a scene at the end" onAdd={() => cards.onAdd(spotAtEnd)} />
+          <AddHere
+            name={`Add a scene at the end of ${name}`}
+            onAdd={() => cards.onAdd(spotAtEnd)}
+          />
         </div>
       )}
     </section>
@@ -163,6 +170,7 @@ function Card({
       {...move}
       role="row"
       aria-label={sceneTitle(scene)}
+      aria-describedby={placeId(id)}
       aria-selected={selecting.selected.includes(id)}
       aria-current={id === current}
       {...scenePaint(scene.color, colors.get(id))}

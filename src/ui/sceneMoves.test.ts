@@ -21,7 +21,9 @@ test("a move is put in words", () => {
     const edit = moveScenes(story, moving, spot);
     return moveWords(story, edit.ok ? edit.story : story, moving);
   };
-  expect(move([ids[0]], { after: ids[1] })).toBe("Ash moved: 2 of 3 in Chapter 1.");
+  expect(move([ids[0]], { after: ids[1] })).toBe(
+    "Ash moved: 2 of 3 in Chapter 1. Between Snow and Untitled.",
+  );
   expect(move([ids[2]], { endOf: null })).toBe("Untitled moved: 1 of 1 of the unplaced scenes.");
   expect(move([ids[0], ids[1]], { endOf: null })).toBe("2 scenes moved.");
   expect(move([ids[0]], { before: ids[0] })).toBe("Nothing moved.");
