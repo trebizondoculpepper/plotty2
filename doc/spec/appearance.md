@@ -37,14 +37,14 @@ The choice is remembered on this device. It never changes the story: colours are
 | Page                              | `#fdfdfc`                                              | `#02030a`                                                 |
 | Windows and cards                 | `#ffffff`                                              | `#06080f`                                                 |
 | Text                              | `#222222`                                              | `#cfffff`                                                 |
-| Quiet text                        | `#777777`                                              | `#63bacb`                                                 |
+| Quiet text                        | `#707070`                                              | `#63bacb`                                                 |
 | Lines                             | `#dddddd`                                              | `#161f3a`, or `#1f3a55` where they matter                 |
 | Top bar                           | `#bdb9b0`                                              | `#02030a`                                                 |
 | View tabs                         | `#c4d3b3` with `#44593a`; the open one `#f0f5e9`       | `#02030a` with `#4aa8b8`; the open one `#00e5ff`, glowing |
 | Chapter tabs                      | `#c9dcf5` with `#2a4a7a`; chosen ones white            | `#02030a` with `#9be9f5`; chosen ones have `#ffe600`      |
 | Selection and focus               | `#378add`                                              | `#00e5ff`                                                 |
 | Undo and Redo                     | `#185fa5` with white                                   | Outline and text `#ff2bd6`                                |
-| Danger                            | `#e24b4a`                                              | `#f83534`                                                 |
+| Danger                            | `#e24b4a`, and `#c93231` as text                       | `#f83534`                                                 |
 | Page for writing                  | White, blue rules `#d3e3f5`, red margin line `#e9a0a0` | `#03060e`, rules `#1a4163`, margin line `#ff2bd6`         |
 | Précis                            | `#fdfcf6` with `#2b2b28`                               | `#050a14` with `#cfffff`                                  |
 | Jotter                            | `#fff9c9` with `#3b3200`                               | `#020804` with `#7fff9a`, like a green screen             |
@@ -59,7 +59,7 @@ The colours of scenes, chapters and ideas are pale and made for paper. In Neon, 
 
 ## Fonts
 
-These are the fonts of Paper and Neon. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere.
+These are the fonts of Paper and Neon. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
 
 ## Palettes
 

@@ -5,17 +5,14 @@
 }
 
 .tabs button {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-bottom-width: 3px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+  border: 0;
+  background: var(--view-tab);
+  color: var(--view-tab-text);
 }
 
 .tabs [aria-selected="true"] {
-  border-bottom-color: currentColor;
+  background: var(--view-tab-open);
   font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
 }

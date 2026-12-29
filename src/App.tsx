@@ -24,7 +24,7 @@ export function App({ views }: { readonly views: readonly FoundView[] }) {
         {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={setOpenId} />}
         <UndoButtons {...history} />
       </header>
-      <div className={styles.story}>
+      <section aria-label="Story" className={styles.story}>
         <input
           type="text"
           aria-label="Title of the story"
@@ -33,7 +33,7 @@ export function App({ views }: { readonly views: readonly FoundView[] }) {
           value={story.title}
           onChange={({ target }) => change((now) => renameStory(now, target.value))}
         />
-      </div>
+      </section>
       <main>
         {open && (
           <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
@@ -43,7 +43,9 @@ export function App({ views }: { readonly views: readonly FoundView[] }) {
           </div>
         )}
       </main>
-      <VersionLabel {...__BUILD__} />
+      <footer>
+        <VersionLabel {...__BUILD__} />
+      </footer>
     </>
   );
 }

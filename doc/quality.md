@@ -17,11 +17,16 @@ All of these run on GitHub for every push to any branch, in [.github/workflows/c
 
 - **Unit tests** sit beside the file they test, as `name.test.ts`. Each one states the expected result in full.
 - **Browser tests** ([e2e](../e2e)) use the built site in Chromium. The first time, run `npx playwright install --only-shell chromium`. They choose a free port, so several worktrees can run them at the same time. To choose the port yourself, set `PLOTTY_TEST_PORT`.
+- **Accessibility** is checked in the browser tests with [axe](https://github.com/dequelabs/axe-core-npm), through `expectAccessible` in [e2e/accessible.ts](../e2e/accessible.ts). It finds missing names, wrong roles and text that is hard to read. The keyboard and touch need tests of their own.
 - **Trial views** try out the page and the shared parts before a real view uses them. They are the folders `src/features/trial-…`, and the tests in [e2e/trial](../e2e/trial) use them. Only a trial build has them. To see them, run `npx vp dev --mode trial`.
 
 ## Coverage
 
 At least 90% of statements, branches, functions and lines in `src/model`, `src/storage` and `src/state`. The hooks in `src/state` are covered by the browser tests instead. Reach the limit with more tests, not by leaving files out.
+
+## Colours and fonts
+
+Style sheets use the names in [src/theme/paper.css](../src/theme/paper.css), such as `var(--surface)`, and never a colour or a font of their own. A skin is such a file with other values. The colours that authors choose from are in [src/theme/palettes.ts](../src/theme/palettes.ts).
 
 ## Unused code
 

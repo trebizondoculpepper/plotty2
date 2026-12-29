@@ -4,11 +4,7 @@
 }
 
 .buttons button {
-  min-height: 36px;
-  padding: 0 12px;
-  font: inherit;
-}
-
-.buttons [aria-disabled="true"] {
-  opacity: 0.45;
+  border: 0;
+  background: var(--action);
+  color: var(--action-text);
 }
