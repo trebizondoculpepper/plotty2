@@ -55,14 +55,16 @@ After the box of Last seen the row says how long the tag has been gone, unless t
 
 ## Web
 
+"Swimlanes" and "Web" above the threads switch between the two. The tags, their order and the one that is picked out stay the same.
+
 Each chosen tag is a line that runs from left to right through its scenes.
 
-- Every placed scene has a column of its own, in story order, and so has every unplaced scene with a chosen tag. Columns are 140 pixels apart. So a line that stops early leaves an empty stretch after it that can be seen.
-- Each tag has a level of its own, 64 pixels apart, in the order of the list. Its name is at the left.
-- A scene with one of the tags is a dot of radius 6 in the tag's colour, at the tag's level. A scene with several is one grey dot of radius 8, halfway between their levels on average. All their lines run through it.
-- A line begins at the scene that introduces the tag, and ends at the one where it is last seen. Unplaced scenes stand apart at the right, with dashed dots, and no line runs to them.
+- Every placed scene has a column of its own, in story order, and so has every unplaced scene with a chosen tag. Columns are 140 pixels apart. The titles of its chapter and of the scene stand above it. So a line that stops early leaves an empty stretch after it that can be seen.
+- Each tag has a level of its own, 64 pixels apart, in the order of the list. Its name is at the left, and stays there while the drawing scrolls. Clicking it picks the tag out. A tag without scenes says "No scenes yet".
+- A scene with one of the tags is a dot of radius 6 in the tag's colour, at the tag's level. A scene with several is one grey dot of radius 8, halfway between their levels on average. All their lines run through it. If that would put it on the line of a tag that the scene doesn't have, it stands 20 pixels beside that line.
+- A line begins at the scene that introduces the tag, and ends at the one where it is last seen. Between its scenes it runs along its own level. Unplaced scenes stand apart at the right, with dashed dots, and no line runs to them.
 - The role stands in small letters above the dot of a scene with one of the tags. In a scene with several it shows on hovering, after the name of each tag.
-- Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title.
+- Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title. The keyboard does the same: `Tab` reaches the dots, `Left` and `Right` go from one to the next, and `Return` or `Space` opens the scene.
 - With a tag picked out, other lines and dots fade to 20%.
 - The drawing scrolls sideways when it is wide.
 
