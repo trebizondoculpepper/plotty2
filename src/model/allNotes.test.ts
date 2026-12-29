@@ -33,10 +33,11 @@ function example(): Story {
       x: 0,
       y: 0,
       where: "board",
-      outcome: "",
+      reason: "",
       color: null,
       drawing: "",
     },
+    tags: [],
     became: tags.map((tag) => ({ kind: "tag", id: tag })),
     about: { scene: about, passage },
   });

@@ -43,7 +43,7 @@ export function Retired({ ideas, names, onlyColor, drop, onUnretire }: RetiredPr
             )}
             <small>
               {TYPE_WORDS.find(([type]) => type === idea.type)?.[1]}
-              {idea.outcome !== "" && ` · ${idea.outcome}`}
+              {idea.reason !== "" && ` · ${idea.reason}`}
             </small>
             <button
               type="button"

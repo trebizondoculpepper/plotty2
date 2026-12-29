@@ -2,7 +2,7 @@ import { readDrawing, writeDrawing } from "../model/drawing.ts";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { freeSpot, type Spot } from "../model/ideaBoard.ts";
 import { linksOf } from "../model/ideaLinks.ts";
-import { retireIdeas } from "../model/ideas.ts";
+import { isUsed, retireIdeas } from "../model/ideas.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
 import { cleanName, sameName } from "../model/names.ts";
@@ -308,13 +308,13 @@ class Reader {
 
   /** A retired idea is joined to nothing, whatever the file says. */
   private withoutLinks(story: Story, idea: Idea): Story {
-    const { id, where, became, about, outcome } = idea;
+    const { id, where, reason } = idea;
     if (where !== "retired") return story;
-    if (became.length === 0 && !about && linksOf(story, id).length === 0) return story;
+    if (!isUsed(idea) && linksOf(story, id).length === 0) return story;
     const line = this.things.get(`idea_${id}`)?.definition.line ?? 0;
     this.note(line, `idea_${id} is retired, and linked.`, "Its links were left out.");
     const active: Story = { ...story, ideas: replace(story.ideas, { ...idea, where: "board" }) };
-    const edit = retireIdeas(active, [id], outcome);
+    const edit = retireIdeas(active, [id], reason);
     return edit.ok ? edit.story : story;
   }
 
@@ -338,9 +338,10 @@ class Reader {
       "x",
       "y",
       "where",
-      "outcome",
+      "reason",
       "color",
       "drawing",
+      "tags",
       "became",
       "about",
     ]);
@@ -354,7 +355,22 @@ class Reader {
         became.push({ kind: thing.kind === "tag" ? "tag" : "scene", id: thing.id });
       }
     }
+    const tags: string[] = [];
+    for (const entry of this.entries(fields.get("tags"))) {
+      const tag = this.refer(entry, ["tag"], "It was left out.");
+      if (!tag) continue;
+      if (tags.includes(tag.id) || became.some(({ id: other }) => other === tag.id)) {
+        this.note(entry.line, "The idea has this tag already.", "The first link counts.");
+      } else {
+        tags.push(tag.id);
+      }
+    }
     if (!fields.has("type")) this.note(line, `${definition.name} has no type.`, "It is an event.");
+    const where = this.oneOf(fields.get("where"), ["board", "retired"]) ?? "board";
+    const reason = this.optional(fields, "reason");
+    if (where === "board" && reason !== "") {
+      this.note(line, "Only a retired idea has a reason.", "It was left out.");
+    }
     return {
       id,
       text: this.text(fields, "text", line),
@@ -362,10 +378,11 @@ class Reader {
         this.oneOf(fields.get("type"), ["place", "person", "event", "object", "theme"]) ?? "event",
       x: this.pixels(fields.get("x")),
       y: this.pixels(fields.get("y")),
-      where: this.oneOf(fields.get("where"), ["board", "retired", "used"]) ?? "board",
-      outcome: this.optional(fields, "outcome"),
+      where,
+      reason: where === "retired" ? reason : "",
       color: this.color(fields, "It has the one of its type."),
       drawing: this.drawing(fields),
+      tags,
       became,
       about: this.about(fields.get("about")),
     };

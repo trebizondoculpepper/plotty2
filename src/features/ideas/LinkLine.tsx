@@ -52,3 +52,11 @@ export function LinkLine({ sourceX, sourceY, targetX, targetY, data }: EdgeProps
     </>
   );
 }
+
+export type HiddenEdge = Edge<Record<string, never>, "hidden">;
+
+/** The dashed line between two cards that are joined through ideas that don't show. */
+export function HiddenLine({ sourceX, sourceY, targetX, targetY }: EdgeProps<HiddenEdge>) {
+  const [path] = getStraightPath({ sourceX, sourceY, targetX, targetY });
+  return <path d={path} data-hidden="true" className={styles.line} />;
+}

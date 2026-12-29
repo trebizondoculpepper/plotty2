@@ -22,10 +22,15 @@ interface IdeaLinksProps {
   readonly onLink: (linking: Linking) => void;
   /** Goes to a linked idea, wherever it is. */
   readonly onGoTo: (idea: Idea) => void;
+  /** Those of the filter. */
+  readonly isShown: (idea: Idea) => boolean;
+  /** What the idea is joined to through hidden ones, in words. */
+  readonly through: readonly string[];
 }
 
 /** The links of the selected idea, and the buttons that make new ones. */
-export function IdeaLinks({ story, idea, names, onLink, onGoTo }: IdeaLinksProps) {
+export function IdeaLinks(props: IdeaLinksProps) {
+  const { story, idea, names, onLink, onGoTo, isShown, through } = props;
   const about = useId();
   const links = linksOf(story, idea.id);
   return (
@@ -61,25 +66,26 @@ export function IdeaLinks({ story, idea, names, onLink, onGoTo }: IdeaLinksProps
               >
                 Go to
               </button>
-              <small id={`${about}-${other.id}`}>{kindOf(story, other)}</small>
+              <small id={`${about}-${other.id}`}>{kindOf(story, other, isShown(other))}</small>
             </li>
           ))}
         </ul>
       )}
+      {through.length > 0 && <p>Through hidden ideas: {through.join("; ")}.</p>}
     </section>
   );
 }
 
-/** "Theme, used. Tag: Kindness repaid, Emotion." */
-function kindOf(story: Story, idea: Idea): string {
+/** "Theme, hidden now. Tag: Kindness repaid, Emotion." */
+function kindOf(story: Story, idea: Idea, isShown: boolean): string {
   const type = TYPE_WORDS.find(([each]) => each === idea.type)?.[1];
-  const became = idea.became.flatMap(({ id }) => {
+  const things = [...idea.tags, ...idea.became.map(({ id }) => id)].flatMap((id) => {
     const scene = story.scenes.find((each) => each.id === id);
     const tag = story.tags.find((each) => each.id === id);
     if (scene) return ` Scene: ${sceneTitle(scene)}.`;
     return tag ? ` Tag: ${tag.name}, ${tagType(tag.type).name}.` : [];
   });
-  return `${type}${idea.where === "board" ? "" : `, ${idea.where}`}.${became.join("")}`;
+  return `${type}${isShown ? "" : ", hidden now"}.${things.join("")}`;
 }
 
 interface LinkWindowProps {

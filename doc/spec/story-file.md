@@ -38,8 +38,6 @@ const scene_m2: Scene = {
 const idea_p1: Idea = {
   type: "object",
   text: "Shoes made of glass",
-  where: "used",
-  outcome: "New tag: Glass slippers",
   became: [tag_k1],
 };
 
@@ -178,12 +176,14 @@ interface Idea {
   x?: number;
   y?: number;
   /** "board" when left out. */
-  where?: "retired" | "used";
-  /** What last happened to it, such as "New tag: Glass slippers". */
-  outcome?: string;
+  where?: "retired";
+  /** Why it is retired, such as "Merged". */
+  reason?: string;
   color?: Color;
   /** Written as described in Ideas. */
   drawing?: string;
+  /** Those that it became aren't here too. */
+  tags?: Tag[];
   became?: (Scene | Tag)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };

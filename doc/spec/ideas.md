@@ -1,6 +1,6 @@
 # Ideas
 
-A labelled mind map: a place to associate freely, come up with ideas, and join them with links that say how they belong together. An idea can later be **promoted** into a scene or a tag, and keeps a link to what it became.
+A labelled mind map: a place to associate freely, come up with ideas, and join them with links that say how they belong together. An idea can have the story's tags, and can later be **promoted** into a scene or a tag. It stays on the board, with a link to what it became.
 
 An idea can be of any size. It may be as major as a character or the main thrust of the story. It may be as small as a detail of a costume, or of a setting, such as the particular winter in which some historical event happened. So nothing has to be decided when an idea is written down, and the app never asks how important it is or where it belongs.
 
@@ -17,7 +17,7 @@ The colours of the types are in [Appearance](appearance.md#ideas). A card can ha
 
 ### From a passage
 
-A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in Edit scene, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it doesn't make the idea a used one. It ends when the idea is [retired](#retired).
+A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in Edit scene, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. It ends when the idea is [retired](#retired).
 
 ## The board
 
@@ -55,7 +55,7 @@ Tidy up and Shuffle are each one step of Undo.
 - With two cards selected that aren't linked, "Link 2 cards" [links](#linking-ideas) them.
 - With two or more cards selected, "Retire N cards" [retires](#retired) them all.
 - "Colour" opens the [Colours window](shared-windows.md#colours) for the selected cards.
-- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. It also gets the scenes and tags that they became. The originals are [retired](#retired), with "Merged" as the reason. An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged, and retired. Undo brings them back."
+- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. It also gets their tags, and the scenes and tags that they became. The originals are [retired](#retired), with "Merged" as the reason. An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged, and retired. Undo brings them back."
 
 ### Linking ideas
 
@@ -64,7 +64,7 @@ Any two ideas can be linked. A link shows as a plain line between their cards on
 - **A new idea from a card:** "New linked idea…" in the [menu](#promoting-an-idea) of an idea, or beside the board while its card is selected, asks for the words of a new idea and, if the author likes, a few words on the line. The new idea has the type that is chosen for the next one. Its card lies near the first, clear of the others and where it can be seen if there is room, and is selected, so that the next one can follow from it.
 - **Two cards that are there:** "Link 2 cards" while two are selected, or "Link to…" in the menu or beside the board, and then the other idea.
 - **A link can have a label,** a few words on the line. "The fairy godmother" and "Glass slippers" could be joined by "creates".
-- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". While a card is selected, its links are listed beside the board, and do the same. That is also the way for the keyboard. Under each stands the type of the other idea, whether it is used, and the scene or tag that it became, with the type of the tag. "Go to" beside it selects the other card, or gives the focus to it among the used ones. Deleting a link leaves both ideas as they are.
+- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". While a card is selected, its links are listed beside the board, and do the same. That is also the way for the keyboard. Under each stands the type of the other idea, whether the [filter](#used-and-unused) hides it now, and its scenes and tags, with the type of each tag. "Go to" beside it selects the other card, and shows all ideas again if that one was hidden. Deleting a link leaves both ideas as they are.
 - An idea can have any number of links. It can't be linked to itself, and two ideas have one link at most.
 - Moving a card moves the ends of its links, also while it is dragged and in Grid. Cards lie over the lines. The line to a card that isn't on the board doesn't show, and is there again when the card comes back. The list beside the board has the link all the time.
 - When ideas are merged, the new card gets their links to other ideas. If two of them were linked to the same one, the first label counts. Deleting an idea deletes its links, and the highlight of its passage if it has one.
@@ -80,19 +80,45 @@ This is the first version, to find out what authors do with it. These wait until
 
 "5-min burst" shows a bar that fills in five minutes, with "1:20 elapsed, 3:40 left", and puts the focus in the box. At the end it says "Time's up" with "Close". "Stop" ends it early.
 
-## Retired and Used
+## Used and Unused
 
-Below the board:
+"Show" above the board filters the ideas on it: "All", "Used" or "Unused", each with how many there are. It starts on All.
 
-- **"Retired"** holds the ideas that the author has done with, and the originals of merged ones. [More about it](#retired) is below.
-- **"Used"**, "tap to bring an idea back to the board". It holds ideas that were promoted or added to a scene. Below its words, each says what became of it, and has [a button for each thing that it became](#the-link-back). It shows only when there are any. Bringing one back changes neither what it became nor the link to it.
+- **Used** is an idea with at least one link to something in the story besides other ideas: a tag that it has, a scene or a tag that it became or was added to, or the passage that it is a note on. Links to other ideas don't count.
+- It follows from the links as they are now. An idea whose last such link ends, for example because the tag is deleted, is unused again. Undo brings the link back, and with it "Used".
+- The filter only changes what shows. The other cards leave the board, and nothing moves, changes or is saved. "All" shows everything as it was, with the links and places.
+- [Retired](#retired) ideas are never counted or shown by it.
+- A line says "3 of 5 ideas shown." If a change makes the filter hide a card, a line says "The filter hides it now." and the focus goes to the box for the next idea. A new idea, and one that a link or "Go to" leads to, is always shown: if the filter would hide it, "Show" goes back to All.
+- "Tidy up" and "Shuffle" still arrange all cards, so that none lies on a hidden one. "Pair" picks from those that show.
 
-### Retired
+### Links through hidden ideas
+
+Where hidden ideas lie between two that show, a dashed line joins those two, so that the board still says what belongs together.
+
+- If A is linked to B, and B to C, hiding B gives a dashed line between A and C. A hidden idea with three visible ones around it gives a line between each two of them. Several hidden ideas in a row join the visible ones at their ends.
+- A line stops at the first idea that shows. Two ideas have one dashed line at most, also when several ways lead from one to the other. Links between visible ideas stay, with their labels.
+- A dashed line has no label, can't be clicked, and is never saved.
+- In words it is "Through hidden ideas: Clock, via 1 hidden idea.", in the description of the card for a screen reader, and under the links beside the board. The number is that of the shortest way.
+
+## Tags on ideas
+
+While one card is selected, "In the story" beside the board lists its scenes and tags. An idea can have any of the story's tags without being promoted.
+
+- **"Tag" and "Add tag"** give it a tag from a list of those that it hasn't. New tags aren't made here, but in [Tags](tags.md) or with [Promote to tag](#promoting-an-idea).
+- **"Tag: Kindness"** opens the tag, and **"Scene: The ball"** opens the scene.
+- **"×"** beside each ends that link. The tag or the scene stays, and so does the idea.
+- A tag on an idea isn't in any scene by that. It changes no thread, and no number of scenes.
+- The page of a tag lists the ideas that have it under "On ideas:". Those that became the tag are under "From idea:".
+- Each is one step of Undo, and is saved with the story.
+
+## Retired
+
+"Retired", below the board, holds the ideas that the author has done with, and the originals of merged ones.
 
 Any idea on the board can be retired: with "Retire" in its menu or beside the board, or by dragging its card to "Retired". Merging retires the originals. Nothing else does.
 
 - **What it keeps:** its words, type, colour and sketch, all of which can be read there, and the reason "Merged" if there was one. A note on a passage also keeps the words of the passage, on a line of their own.
-- **What it loses:** its links to other ideas, to the scenes and tags that it became, and to its passage, whose highlight goes too. Those scenes, tags and ideas stay as they are, and no longer name it.
+- **What it loses:** its links to other ideas, to its scenes and tags, and to its passage, whose highlight goes too. Those scenes, tags and ideas stay as they are, and no longer name it.
 - **"Unretire"** beside each brings that one back, with its contents and no links. Its card lies where it was, or beside that if another card is there now. The other originals of a merge stay retired, and the merged idea stays as it is.
 - **Undo** of retiring or merging brings everything back, with the links.
 - A retired idea is never on the board, whatever is filtered or reloaded, and takes no part in "Pair".
@@ -113,11 +139,11 @@ Right-clicking an idea opens its menu. A long press does the same by touch, and 
 
 Ideas may be promoted into other things later, so the menu, the links and the story file must have room for more kinds of target. There are none besides scenes and tags now.
 
-- **To a scene:** the scene is unplaced, and goes after the other unplaced ones. Its title is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the précis. The idea goes to Used with the note "New scene: title", and a line says "New unplaced scene made: title".
-- **To a tag:** the tag's [type](story-model.md#types-of-tags) follows from that of the idea: a Place becomes a Location, a Person a Character, an Object a Thing and a Theme a Theme. An Event becomes Unknown, since that is also what an idea is when nobody chose its type. Promoting never makes a new type. The tag's name is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the description. The tag isn't linked to any scene yet. The idea goes to Used with the note "New tag: name", and a line says "New tag made: name". If a tag with that name exists, no new one is made: the idea is linked to that tag, whose description stays as it is, and the note and the line say "Linked to the tag: name".
-- **Added to a scene:** the words become a new paragraph at the end of the précis, whose formatting stays. The idea goes to Used with the note "Added to title", and a line says so.
+- **To a scene:** the scene is unplaced, and goes after the other unplaced ones. Its title is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the précis. A line says "New unplaced scene made: title".
+- **To a tag:** the tag's [type](story-model.md#types-of-tags) follows from that of the idea: a Place becomes a Location, a Person a Character, an Object a Thing and a Theme a Theme. An Event becomes Unknown, since that is also what an idea is when nobody chose its type. Promoting never makes a new type. The tag's name is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the description. The tag isn't linked to any scene yet. The idea keeps the tags that it had, and gets this one besides. A line says "New tag made: name". If a tag with that name exists, no new one is made: the idea is linked to that tag, whose description stays as it is, and the line says "Linked to the tag: name".
+- **Added to a scene:** the words become a new paragraph at the end of the précis, whose formatting stays. A line says "Added to title".
 
-"Add to scene…" opens a small window with a list of the scenes, and isn't in the menu while the story has none. After each of these the focus goes to the box for the next idea.
+"Add to scene…" opens a small window with a list of the scenes, and isn't in the menu while the story has none. After each of these the idea stays on the board where it was, with its links and labels, and the focus stays on it or on the button.
 
 A sketch isn't copied. It stays with the idea, and can be reached through the link. Each of these is one step of Undo.
 
@@ -125,9 +151,9 @@ A sketch isn't copied. It stays with the idea, and can be reached through the li
 
 This is the link between an idea and what it became. It isn't one of the labelled links between ideas.
 
-- An idea is linked to every scene and tag that it was promoted into or added to. It can have several, because it can be brought back from Used and promoted again.
-- A used idea names what it became, as "Scene: The ball" or "Tag: Glass slippers", with the name that this has now. Clicking the name opens the scene in Edit scene, or the tag in Tags, over the view. An idea that was brought back shows the same beside the board while it is selected.
-- Edit scene and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected, or with the focus on it when it is among the used ones.
+- An idea is linked to every scene and tag that it was promoted into or added to. It can have several, because it stays on the board and can be promoted again.
+- While its card is selected, [beside the board](#tags-on-ideas) stands what it became, as "Scene: The ball" or "Tag: Glass slippers", with the name that this has now. Clicking the name opens the scene in Edit scene, or the tag in Tags, over the view. "×" ends the link.
+- Edit scene and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected and shown.
 - The words were copied, so changing one side doesn't change the other.
 - Deleting a scene, a tag or an idea ends its links, and leaves the other side as it is.
 
@@ -146,6 +172,7 @@ For the selected card, it has:
 - "Move to…", "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).
 - "Delete", which asks "Sure?" and deletes on the second click. Undo brings the idea back.
 - A field with its words.
+- Its [links](#linking-ideas), and its [scenes and tags](#tags-on-ideas).
 - "Pen", "Marker" and "Eraser", four ink colours, "Undo" and "Clear".
 - The drawing area, and "Finger draws".
 - The size, as "12.4 KB of 100 KB."
@@ -185,13 +212,14 @@ Ideas may have the same words. Their cards, and all lists and messages, then cal
 
 ## Not saved
 
-Free or Grid, the number of columns, snapping, the open panel and its width, the tool, the ink, "Finger draws" and the selection start again each time the view opens.
+Free or Grid, the filter, the number of columns, snapping, the open panel and its width, the tool, the ink, "Finger draws" and the selection start again each time the view opens.
 
 ## Checks
 
 - Linking two ideas with the label "creates", moving both, and saving and loading the story leaves them joined, with the label. Deleting one of them removes the link, and Undo brings back both.
-- Promoting the idea "Glass slippers" to a tag makes a tag with that name and no scenes. The tag shows "From idea: Glass slippers", and the used idea names the tag. After saving and loading the story, both still do.
-- Bringing that idea back and promoting it to a scene leaves it linked to both.
+- Promoting the idea "Glass slippers" to a tag makes a tag with that name and no scenes. The tag shows "From idea: Glass slippers", and the idea, still in its place, names the tag. After saving and loading the story, both still do.
+- Promoting that idea to a scene too leaves it linked to both. Removing one link leaves it used, and removing the other makes it unused. Undo and loading a saved story agree with that.
+- With A linked to B, B to C, and only B used, "Unused" shows A and C with a dashed line. "All" shows the three as they were.
 - With an idea "Fog" on the board, dropping it on a scene whose précis is one bold paragraph gives that paragraph, still bold, and then "Fog".
 - An idea of 81 characters makes a scene whose title has 80, and whose précis has all 81.
 - Reading and writing the example drawing gives the same text.

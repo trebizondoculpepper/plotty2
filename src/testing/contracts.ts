@@ -1,5 +1,6 @@
 import { FULL, readDrawing, writeDrawing } from "../model/drawing.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, sameHub } from "../model/hub.ts";
+import { isUsed } from "../model/ideas.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { isColor } from "../model/recolor.ts";
@@ -87,12 +88,22 @@ export function brokenContracts(story: Story): string[] {
     }
   }
 
-  for (const { id, where, became, about } of ideas) {
+  for (const { id, tags: own, became } of ideas) {
+    const all = [...own, ...became.map((link) => link.id)];
+    expect(new Set(all).size === all.length, `idea ${id} has each tag once`);
+    expect(
+      own.every((tag) => tagIds.has(tag)),
+      `idea ${id} has tags of the story`,
+    );
+  }
+  for (const idea of ideas) {
+    const { id, where, reason } = idea;
     const isJoined = links.some(({ between }) => between.includes(id));
     expect(
-      where !== "retired" || (became.length === 0 && about === null && !isJoined),
+      where !== "retired" || !(isUsed(idea) || isJoined),
       `idea ${id} is joined to nothing while it is retired`,
     );
+    expect(where === "retired" || reason === "", `idea ${id} has a reason only when it is retired`);
   }
 
   const ideaIds = ids(ideas);

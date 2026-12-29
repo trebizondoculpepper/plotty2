@@ -20,8 +20,14 @@ const colorOf = (name: string) => LABELS.colors.find((each) => each.name === nam
 function labelled(): Story {
   const story = example();
   const note: Idea = {
-    ...{ id: "in", text: "Too soon?", type: "event", x: 0, y: 0, where: "board", outcome: "" },
-    ...{ color: null, drawing: "", became: [], about: { scene: "sash", passage: "grey" } },
+    ...{ id: "in", text: "Too soon?", type: "event", x: 0, y: 0, where: "board", reason: "" },
+    ...{
+      color: null,
+      drawing: "",
+      tags: [],
+      became: [],
+      about: { scene: "sash", passage: "grey" },
+    },
   };
   return {
     ...story,

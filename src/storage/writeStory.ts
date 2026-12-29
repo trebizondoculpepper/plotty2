@@ -82,9 +82,10 @@ export function writeStory(story: Story): string {
         x: String(idea.x),
         y: String(idea.y),
         where: idea.where === "board" ? null : quote(idea.where),
-        outcome: text(idea.outcome),
+        reason: text(idea.reason),
         color: text(idea.color ?? ""),
         drawing: text(idea.drawing),
+        tags: list(idea.tags.map((tag) => nameOf("tag", tag))),
         became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
         about:
           idea.about &&

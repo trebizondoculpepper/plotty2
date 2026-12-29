@@ -195,9 +195,7 @@ test.describe("on a wide screen", () => {
     await card(page, "Godmother").click();
     await addLinked(page, "Slippers", "creates");
     await button(page, "Promote to scene").click();
-    const used = page.getByRole("region", { name: "Used" });
-    await used.getByRole("button", { name: /^Slippers/ }).click();
-    await card(page, "Slippers").click();
+    await expect(button(page, "Scene: Slippers")).toBeVisible();
     await page.clock.runFor(1000);
     await button(page, "Retire").click();
     await expect(lines(page)).toHaveCount(0);
@@ -213,7 +211,7 @@ test.describe("on a wide screen", () => {
     await retired.getByRole("button", { name: "Unretire Slippers" }).click();
     await card(page, "Slippers").click();
     await expect(links(page)).toHaveCount(0);
-    await expect(page.getByRole("list", { name: "What it became" })).toHaveCount(0);
+    await expect(button(page, "Scene: Slippers")).toHaveCount(0);
     await expect(lines(page)).toHaveCount(0);
     await page.getByRole("tab", { name: "Scenes" }).click();
     await expect(page.getByRole("tabpanel")).toContainText("Slippers");

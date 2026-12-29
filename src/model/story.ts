@@ -92,12 +92,14 @@ export interface Idea {
   /** Where its card lies on the board, in whole pixels. */
   readonly x: number;
   readonly y: number;
-  readonly where: "board" | "retired" | "used";
-  /** What last happened to it, such as "New tag: Glass slippers". Empty until then. */
-  readonly outcome: string;
+  readonly where: "board" | "retired";
+  /** Why it is retired, such as "Merged". Empty when the author gave none. */
+  readonly reason: string;
   /** Without one it has the colour of its type. */
   readonly color: Color | null;
-  /** In the order in which it became them, without repeats. */
+  /** The tags that the author gave it, by their ids. Those that it became aren't among them. */
+  readonly tags: readonly string[];
+  /** The scenes and tags that it was made into or added to, in that order, without repeats. */
   readonly became: readonly Became[];
   /** The strokes of its sketch, as text. Empty without one. */
   readonly drawing: string;
@@ -270,9 +272,15 @@ export function unlinked(
   id: string,
 ): readonly Idea[] {
   const isIt = (link: Became) => link.kind === kind && link.id === id;
-  return ideas.map((idea) =>
-    idea.became.some(isIt) ? { ...idea, became: idea.became.filter((link) => !isIt(link)) } : idea,
-  );
+  return ideas.map((idea) => {
+    const isTagged = kind === "tag" && idea.tags.includes(id);
+    if (!isTagged && !idea.became.some(isIt)) return idea;
+    return {
+      ...idea,
+      tags: isTagged ? idea.tags.filter((tag) => tag !== id) : idea.tags,
+      became: idea.became.filter((link) => !isIt(link)),
+    };
+  });
 }
 
 export function replace<Thing extends { readonly id: string }>(

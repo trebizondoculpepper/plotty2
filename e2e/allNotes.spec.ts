@@ -22,10 +22,11 @@ function withNotes(): Story {
       x: 0,
       y: 0,
       where: "board",
-      outcome: "",
+      reason: "",
       color: null,
       drawing: "",
     },
+    tags: [],
     became: [],
     about: { scene, passage },
   });
@@ -47,6 +48,7 @@ function withNotes(): Story {
       note("nf", "sfog", "no way back", ""),
       {
         ...note("nr", "srose", "the last petal", "Who saw it?"),
+        tags: [],
         became: [{ kind: "tag", id: "tg" }],
       },
       note("na", "sash", "a grey morning", "Colder"),
