@@ -14,6 +14,8 @@ interface IdeaDetailsProps {
   readonly onSource: () => void;
   /** Links to what the idea became. */
   readonly became: ReactNode;
+  /** What to draw with, and on. */
+  readonly sketch: ReactNode;
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
   readonly onPark: () => void;
   readonly onMerge: () => void;
@@ -22,13 +24,25 @@ interface IdeaDetailsProps {
 
 /** What can be done with the selected cards. */
 export function IdeaDetails(props: IdeaDetailsProps) {
-  const { selected, source, onSource, became, onEdit, onPark, onMerge, onDelete } = props;
+  const { selected, source, onSource, became, sketch, onEdit, onPark, onMerge, onDelete } = props;
   const [idea] = selected;
   return (
     <section aria-label="Selected ideas" className={styles.details}>
-      {!idea && <p>Tap a card to write on it.</p>}
+      {!idea && <p>Tap a card to write or sketch on it.</p>}
       {selected.length === 1 && (
         <>
+          <IdeaTypes label="Type" type={idea.type} onChange={(type) => onEdit(idea.id, { type })} />
+          <div className={styles.row}>
+            <button type="button" onClick={onPark}>
+              Park
+            </button>
+            <ConfirmButton
+              key={idea.id}
+              label="Delete"
+              question="Sure?"
+              onConfirm={() => onDelete(idea.id)}
+            />
+          </div>
           <DraftField
             key={idea.id}
             label="Words"
@@ -50,18 +64,7 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             </div>
           )}
           {became}
-          <IdeaTypes label="Type" type={idea.type} onChange={(type) => onEdit(idea.id, { type })} />
-          <div className={styles.row}>
-            <button type="button" onClick={onPark}>
-              Park
-            </button>
-            <ConfirmButton
-              key={idea.id}
-              label="Delete"
-              question="Sure?"
-              onConfirm={() => onDelete(idea.id)}
-            />
-          </div>
+          {sketch}
         </>
       )}
       {selected.length > 1 && (

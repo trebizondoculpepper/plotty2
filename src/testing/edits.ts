@@ -1,12 +1,15 @@
 import * as fc from "fast-check";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { deleteChapter, moveChapter, splitChapterAt } from "../model/chapters.ts";
+import { INKS, SHEET, type Stroke } from "../model/drawing.ts";
 import { CIRCLES, editHub } from "../model/hub.ts";
 import {
   addIdea,
   addIdeaToScene,
+  addStroke,
   deleteIdea,
   editIdea,
+  eraseStrokes,
   mergeIdeas,
   moveIdeas,
   orderIdea,
@@ -84,6 +87,17 @@ const intensity = fc.oneof(
 );
 const pixels = fc.double({ min: -5000, max: 5000, noNaN: true });
 const direction = fc.constantFrom("earlier" as const, "later" as const);
+
+/** Any stroke that can be drawn. */
+export const anyStroke: fc.Arbitrary<Stroke> = fc.record({
+  tool: fc.constantFrom("pen", "marker", "eraser"),
+  ink: fc.constantFrom(...INKS),
+  width: fc.integer({ min: 1, max: 400 }).map((tenths) => tenths / 10),
+  points: fc.array(
+    fc.record({ x: fc.nat({ max: SHEET.width }), y: fc.nat({ max: SHEET.height }) }),
+    { minLength: 1, maxLength: 8 },
+  ),
+});
 
 const orSame = <Thing, Problem>(story: Story, edit: StoryEdit<Thing, Problem>) =>
   edit.ok ? edit.story : story;
@@ -251,6 +265,12 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("edit an idea", null, [pick, words], (story, idea, text) =>
     editIdea(story, idea(story.ideas), { text }),
+  ),
+  edit("draw on an idea", null, [pick, anyStroke], (story, idea, stroke) =>
+    addStroke(story, idea(story.ideas), stroke),
+  ),
+  edit("erase a sketch", null, [pick, fc.constantFrom("last", "all")], (story, idea, which) =>
+    eraseStrokes(story, idea(story.ideas), which),
   ),
   edit("put an idea", null, [pick, fc.constantFrom("board", "parked")], (story, idea, where) =>
     putIdeas(story, [idea(story.ideas)], where),

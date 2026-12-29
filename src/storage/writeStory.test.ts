@@ -80,6 +80,7 @@ const CINDER: Story = {
       y: 0,
       where: "board",
       outcome: "",
+      drawing: "",
       became: [],
       about: null,
     },
@@ -91,6 +92,7 @@ const CINDER: Story = {
       y: 112,
       where: "used",
       outcome: "New tag: Glass slippers",
+      drawing: "p0:u:2s.1e.5.-3/e0:64:0.0",
       became: [
         { kind: "tag", id: "k1" },
         { kind: "scene", id: "m1" },
@@ -105,6 +107,7 @@ const CINDER: Story = {
       y: 0,
       where: "board",
       outcome: "",
+      drawing: "",
       became: [],
       about: { scene: "m2", passage: 'the "last" stroke' },
     },
@@ -195,6 +198,7 @@ const idea_p2: Idea = {
   y: 112,
   where: "used",
   outcome: "New tag: Glass slippers",
+  drawing: "p0:u:2s.1e.5.-3/e0:64:0.0",
   became: [
     tag_k1,
     scene_m1,

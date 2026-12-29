@@ -146,6 +146,7 @@ Nobody has confirmed these:
 - That what was called the strength of a tag is the same number as its intensity, so that there is one word for it.
 - In the [contents](text.md#the-contents) of Text: that the unplaced scenes are a group of their own, that a scene with nothing to read opens in Edit scene, that `Cmd`+arrow keys move a scene there, and that on a phone the list lies over the text.
 - That several cards dropped on "Turn into scenes" each become a scene, that the tag an idea became opens over Ideas, and that the menu is only on cards on the board, not on parked or used ideas.
+- In the [Sketch panel](ideas.md#sketch-panel): that the width of a stroke goes by its average pressure, that dragging a card doesn't open the panel, and that in merged sketches a later eraser takes away from the earlier ones too.
 - How a [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) works: that it is possible in the précis too, that the idea stays, linked to the scene, when the passage goes, that a note without words is known by its passage everywhere, and that such an idea keeps the passage as its words when the scene is deleted. The owner decided that a note becomes an idea, which can be elaborated on and linked.
 - Where the role of a link shows and is changed, that it can be any words, and that the field suggests roles already used in the story. The owner decided that it is one optional piece of free text for each link.
 - How icons, descriptions and intensities are saved, and where an intensity can be changed.

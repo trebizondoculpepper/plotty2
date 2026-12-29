@@ -95,6 +95,7 @@ test("the contracts notice what is wrong", () => {
       { kind: "tag", id: "gone" },
       { kind: "tag", id: "gone" },
     ],
+    drawing: "p0:u",
     about: { scene: "gone", passage: "" },
   } as const;
   const wrong = { ...story, chapters: [], scenes: [scene], ideas: [idea], tagTypes: [] };
@@ -108,6 +109,7 @@ test("the contracts notice what is wrong", () => {
     "scene s has a clean role",
     "Unknown is the last type",
     "scene s has highlights only of its own notes",
+    "idea s has a clean sketch that isn't too large",
     "idea s is about a scene of the story",
     "idea s lies on whole pixels",
     "idea s became each thing once",

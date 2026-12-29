@@ -75,6 +75,8 @@ export interface Idea {
   where?: "parked" | "used";
   /** What last happened to it, such as "New tag: Glass slippers". */
   outcome?: string;
+  /** Its sketch: strokes as text, as the specification of Ideas describes. */
+  drawing?: string;
   became?: (Scene | Tag)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };

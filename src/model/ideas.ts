@@ -1,3 +1,4 @@
+import { FULL, stacked, withoutLast, writeStroke, type Stroke } from "./drawing.ts";
 import { freeSpot, type Spot } from "./ideaBoard.ts";
 import { withoutHighlight } from "./passages.ts";
 import { toRichText } from "./richText.ts";
@@ -54,6 +55,7 @@ export function addIdea(
     where: "board",
     outcome: "",
     became: [],
+    drawing: "",
     about: null,
   };
   return { ok: true, story: { ...story, ideas: [...story.ideas, thing] }, thing };
@@ -65,6 +67,28 @@ export function editIdea(story: Story, id: string, words: Partial<IdeaWords>): S
     const { text = old.text, type = old.type } = words;
     return { ...old, text, type };
   });
+}
+
+/** Draws one more stroke on an idea, unless its sketch would be too large. */
+export function addStroke(
+  story: Story,
+  id: string,
+  stroke: Stroke,
+): StoryEdit<Idea, "missing" | "full"> {
+  const old = story.ideas.find((idea) => idea.id === id);
+  if (!old) return { ok: false, problem: "missing" };
+  const drawing = [...(old.drawing === "" ? [] : [old.drawing]), writeStroke(stroke)].join("/");
+  if (drawing.length > FULL) return { ok: false, problem: "full" };
+  return withIdea(story, id, (idea) => ({ ...idea, drawing }));
+}
+
+/** Takes the last stroke of a sketch away, or all of them. The words stay. */
+export function eraseStrokes(story: Story, id: string, which: "last" | "all"): StoryEdit<Idea> {
+  return withIdea(story, id, (idea) =>
+    idea.drawing === ""
+      ? idea
+      : { ...idea, drawing: which === "all" ? "" : withoutLast(idea.drawing) },
+  );
 }
 
 /** Sets ideas aside, or brings them back to the board. What they became stays as it is. */
@@ -112,7 +136,8 @@ export function orderIdea(story: Story, id: string, otherId: string): StoryEdit<
 
 /**
  * Makes one new idea of several, with the words of each on lines of their own, in the given order.
- * It lies where the first one was, and has its type. The others stay, as used ones.
+ * It lies where the first one was, and has its type. Their sketches lie on top of each other, or
+ * only the first one's is there when they are too large together. The others stay, as used ones.
  */
 export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea, MergeProblem> {
   const merged = [...new Set(ids)].map((id) => story.ideas.find((idea) => idea.id === id));
@@ -123,8 +148,10 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   const text = ideas.map(ideaWords).join("\n");
   const made = addIdea(story, text, first.type, first);
   if (!made.ok) return { ok: false, problem: "blank" };
+  const thing = { ...made.thing, drawing: stacked(ideas.map(({ drawing }) => drawing)) };
   const used = ideas.map((idea): Idea => ({ ...idea, where: "used", outcome: "Merged" }));
-  return { ...made, story: { ...made.story, ideas: used.reduce(replace, made.story.ideas) } };
+  const all = [...used, thing].reduce(replace, made.story.ideas);
+  return { ok: true, story: { ...made.story, ideas: all }, thing };
 }
 
 /** Deletes an idea, and the highlight of its passage. The words there and what it became stay. */
@@ -203,6 +230,7 @@ function withIdea(story: Story, id: string, edit: (old: Idea) => Idea): StoryEdi
   const old = story.ideas.find((idea) => idea.id === id);
   if (!old) return { ok: false, problem: "missing" };
   const thing = edit(old);
+  if (thing === old) return { ok: true, story, thing };
   return { ok: true, story: { ...story, ideas: replace(story.ideas, thing) }, thing };
 }
 

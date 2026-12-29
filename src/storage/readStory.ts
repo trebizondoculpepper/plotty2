@@ -1,3 +1,4 @@
+import { readDrawing, writeDrawing } from "../model/drawing.ts";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { freeSpot, type Spot } from "../model/ideaBoard.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
@@ -283,6 +284,7 @@ class Reader {
       "y",
       "where",
       "outcome",
+      "drawing",
       "became",
       "about",
     ]);
@@ -306,9 +308,21 @@ class Reader {
       y: this.pixels(fields.get("y")),
       where: this.oneOf(fields.get("where"), ["board", "parked", "used"]) ?? "board",
       outcome: this.optional(fields, "outcome"),
+      drawing: this.drawing(fields),
       became,
       about: this.about(fields.get("about")),
     };
+  }
+
+  private drawing(fields: ReadonlyMap<string, Field>): string {
+    const text = this.optional(fields, "drawing");
+    const strokes = readDrawing(text);
+    const parts = text === "" ? 0 : text.split("/").length;
+    if (strokes.length < parts) {
+      const line = fields.get("drawing")?.line ?? 0;
+      this.note(line, "A part of a sketch makes no sense.", "It was left out.");
+    }
+    return writeDrawing(strokes);
   }
 
   private about(field: Field | undefined): Idea["about"] {

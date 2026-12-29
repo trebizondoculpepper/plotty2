@@ -85,6 +85,8 @@ export interface Idea {
   readonly outcome: string;
   /** In the order in which it became them, without repeats. */
   readonly became: readonly Became[];
+  /** The strokes of its sketch, as text. Empty without one. */
+  readonly drawing: string;
   /**
    * For a note on a passage: the id of its scene, and the words as they were when the note was
    * made. The highlight in the scene has the id of the idea.

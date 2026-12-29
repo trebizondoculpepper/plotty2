@@ -15,9 +15,11 @@ import {
 import {
   addIdea,
   addIdeaToScene,
+  addStroke,
   deleteIdea,
   eachIdea,
   editIdea,
+  eraseStrokes,
   mergeIdeas,
   moveIdeas,
   orderIdea,
@@ -36,6 +38,9 @@ import { AddToScene } from "./AddToScene.tsx";
 import { BecameLinks } from "./BecameLinks.tsx";
 import { Board, BoardMap, type Placed } from "./Board.tsx";
 import { dropProps, placeUnder } from "./dropPlaces.ts";
+import { Sketch } from "./Sketch.tsx";
+import { SketchPanel } from "./SketchPanel.tsx";
+import type { Pen } from "./useDrawing.ts";
 import { SceneColumn } from "./SceneColumn.tsx";
 import { useDropPlace } from "./useDropPlace.ts";
 import { Burst } from "./Burst.tsx";
@@ -50,6 +55,8 @@ const FAR = 50;
 const COLUMNS = [2, 3, 4, 5, 6, 7, 8];
 /** How far a new card stays from the edge of what can be seen. */
 const EDGE = 20;
+
+const FIRST_PEN: Pen = { tool: "pen", ink: 0, fingerDraws: false };
 
 /** The cards on the board, as the library marks them. */
 const CARDS = ".react-flow__node";
@@ -81,6 +88,8 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProp
   const { over, list, hold, look, release } = useDropPlace();
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
+  const [isSketching, setIsSketching] = useState(wantedIdea !== null);
+  const [pen, setPen] = useState(FIRST_PEN);
   const afterMenu = useAfterClosing(menu !== null);
   const afterAdding = useAfterClosing(adding !== null);
   const root = useRef<HTMLDivElement>(null);
@@ -91,7 +100,10 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProp
 
   if (wantedIdea !== shown) {
     setShown(wantedIdea);
-    if (wantedIdea) setKept([wantedIdea.id]);
+    if (wantedIdea) {
+      setKept([wantedIdea.id]);
+      setIsSketching(true);
+    }
   }
   useEffect(() => {
     // One that is on the board is found by the board.
@@ -130,6 +142,12 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProp
   const clear = useCallback(() => setKept([]), []);
 
   function select(id: string, toggle: boolean) {
+    choose(id, toggle);
+    setIsSketching(true);
+  }
+
+  /** Without opening the panel, since nothing on the page may move while a card is dragged. */
+  function choose(id: string, toggle: boolean) {
     if (!toggle && !several) setKept([id]);
     else setKept(chosen.includes(id) ? chosen.filter((each) => each !== id) : [...chosen, id]);
   }
@@ -380,6 +398,7 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProp
               view={view}
               selected={chosen}
               onSelect={select}
+              onLift={(id) => choose(id, false)}
               onClear={clear}
               onHold={(cards, id) => setHeld({ id, cards })}
               onPoint={hold}
@@ -390,13 +409,28 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProp
           )}
           {all.length === 0 && <p>No ideas yet. Type one above.</p>}
         </section>
-        <div className={styles.side}>
-          <BoardMap board={board} view={view} />
+        <BoardMap board={board} view={view} />
+        <SketchPanel isOpen={isSketching} onOpen={setIsSketching}>
           <IdeaDetails
             selected={selected}
             source={selected.length === 1 ? sourceOf(selected[0]) : null}
             onSource={() => openSource(selected[0])}
             became={selected.length === 1 && became(selected[0])}
+            sketch={
+              selected.length === 1 && (
+                <Sketch
+                  idea={selected[0]}
+                  pen={pen}
+                  onPen={setPen}
+                  onStroke={(stroke) =>
+                    attempt(story, change, (now) => addStroke(now, selected[0].id, stroke)).ok
+                  }
+                  onErase={(which) =>
+                    attempt(story, change, (now) => eraseStrokes(now, selected[0].id, which))
+                  }
+                />
+              )
+            }
             onEdit={(id, words) => attempt(story, change, (now) => editIdea(now, id, words))}
             onPark={() => {
               park(chosen);
@@ -408,7 +442,7 @@ function IdeasOnBoard({ story, change, wantedIdea, onOpen, onLibrary }: ViewProp
               box.current?.focus();
             }}
           />
-        </div>
+        </SketchPanel>
         <SceneColumn story={story} over={over} listRef={list} onScroll={look} />
       </div>
       <SetAside
