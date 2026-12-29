@@ -95,20 +95,23 @@ In the bar above the view: "Story" and "Threads", "Book" or "By chapter", ["Scen
 
 ## Reading a scene
 
-Hovering a scene shows a dark pop-up near the pointer with:
+Resting the pointer on a scene shows its details beside the pointer. Reaching a scene with the keyboard shows them outside the wheel, beside the scene. They have:
 
-1. Its précis, in at most two lines, with "…" if there is more.
-2. "820 words", or nothing if it has none.
-3. Its tags.
-4. "Chapter title · name of the quarter", or "Unplaced · Chapter title". The quarter's name is the word on that diagonal of the hub.
+1. Its title, in full.
+2. Its précis, in at most two lines, with "…" if there is more.
+3. "820 words", or nothing if it has none.
+4. Its tags.
+5. "Chapter title · name of the quarter", or "Unplaced". The quarter's name is the word on that diagonal of the hub. It is left out when the hub hides those words, and on the wheels by chapter.
 
-`Space` keeps the pop-ups of the selected scenes open. They stand outside the ring beside their scenes and are moved apart so that they don't cover each other. `Space` again, a click on a pop-up, or `Escape` closes them.
+The pointer can move onto the details, and they stay while it is there. They go when it leaves, when a button is pressed, and with `Escape`. For a screen reader they are the description of the scene.
+
+`Space` keeps the details of the selected scenes open, or those of the scene with the focus when none is selected. "Show details" in the scene menu does the same for one scene, also with a finger. They stand outside the ring beside their scenes and are moved apart so that they don't cover each other. On a narrow page they stand below the wheel if there is room. `Space` again, "Hide details", a click on them, or `Escape` closes them.
 
 ## Selecting and opening
 
 - Click, `Cmd`+click and `Shift`+click select as in every view. For a range, the order is the ring and then the track.
 - `Right` and `Left` select the next or previous scene, first round the ring and then along the track, and stop at the ends. With none selected, `Right` starts at the first and `Left` at the last.
-- `Escape` closes the pinned pop-ups and clears the selection. So does a click on empty space.
+- `Escape` closes the details that are kept open and clears the selection. So does a click on empty space.
 - Double-click, or `Return` with one scene selected, opens Edit scene.
 - Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Open, Split, Colour, Unplace and Delete. Split is there for one placed scene.
 - `Delete` removes the selected scenes, and a message offers Undo.
