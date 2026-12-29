@@ -3,7 +3,7 @@ import { cleanName } from "./names.ts";
 import { newTagTypes, type TagType } from "./tagTypes.ts";
 
 /** Text with the formatting that the specification allows, as HTML. */
-type RichText = string;
+export type RichText = string;
 
 /** Such as "#d8eed8". */
 export type Color = `#${string}`;
@@ -60,6 +60,29 @@ export interface Tag {
   readonly notes: string;
 }
 
+export type IdeaType = "place" | "person" | "event" | "object" | "theme";
+
+/** Something that an idea was made into or added to. More kinds may follow. */
+export interface Became {
+  readonly kind: "scene" | "tag";
+  /** The id of a scene or tag that the story has. */
+  readonly id: string;
+}
+
+/** Anything that the author writes down before it has a place in the story. */
+export interface Idea {
+  /** Stays the same whatever the author changes. */
+  readonly id: string;
+  /** Plain text, of one or more lines. */
+  readonly text: string;
+  readonly type: IdeaType;
+  readonly where: "board" | "parked" | "used";
+  /** What last happened to it, such as "New tag: Glass slippers". Empty until then. */
+  readonly outcome: string;
+  /** In the order in which it became them, without repeats. */
+  readonly became: readonly Became[];
+}
+
 export interface Story {
   readonly title: string;
   /** In their order. There is always at least one. */
@@ -68,6 +91,7 @@ export interface Story {
   readonly scenes: readonly Scene[];
   readonly tagTypes: readonly TagType[];
   readonly tags: readonly Tag[];
+  readonly ideas: readonly Idea[];
 }
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
@@ -89,6 +113,7 @@ export function newStory(title = ""): Story {
     scenes: [],
     tagTypes: newTagTypes(),
     tags: [],
+    ideas: [],
   };
 }
 
@@ -152,6 +177,30 @@ export function editScene(story: Story, id: string, words: Partial<SceneWords>):
   return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
 }
 
+/** Deletes a scene with everything in it. Its tags, and the ideas that it came from, stay. */
+export function deleteScene(story: Story, id: string): StoryEdit<Scene> {
+  const thing = story.scenes.find((scene) => scene.id === id);
+  if (!thing) return MISSING;
+  const scenes = story.scenes.filter((scene) => scene !== thing);
+  return {
+    ok: true,
+    story: { ...story, scenes, ideas: unlinked(story.ideas, "scene", id) },
+    thing,
+  };
+}
+
+/** The ideas without their links to something that goes. */
+export function unlinked(
+  ideas: readonly Idea[],
+  kind: Became["kind"],
+  id: string,
+): readonly Idea[] {
+  const isIt = (link: Became) => link.kind === kind && link.id === id;
+  return ideas.map((idea) =>
+    idea.became.some(isIt) ? { ...idea, became: idea.became.filter((link) => !isIt(link)) } : idea,
+  );
+}
+
 export function replace<Thing extends { readonly id: string }>(
   things: readonly Thing[],
   thing: Thing,
@@ -161,7 +210,6 @@ export function replace<Thing extends { readonly id: string }>(
 
 /** An id that nothing in the story has, whatever sort of thing it is. */
 export function freshId(story: Story): string {
-  return newId(
-    [...story.chapters, ...story.scenes, ...story.tagTypes, ...story.tags].map(({ id }) => id),
-  );
+  const { chapters, scenes, tagTypes, tags, ideas } = story;
+  return newId([...chapters, ...scenes, ...tagTypes, ...tags, ...ideas].map(({ id }) => id));
 }

@@ -11,28 +11,27 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 3. **Tagging by names.** Tags found in a précis or a main text get an intensity of 1. Is that right for a name that is only mentioned?
 4. **Only the scenes of a tag.** Does [that](tags.md#following-a-tag-through-the-story) work in every view? Can it take several tags at once?
 5. **Links between ideas.** Does the explanation of a label belong to one [link](ideas.md#linking-ideas), or to every link with that label? Has a link a direction, as in "A creates B"? A link carries over when both ideas are promoted. Does it then show between the tags or scenes, or stay in the background?
-6. **Types of ideas and types of tags.** Ideas are Place, Person, Event, Object or Theme. Tags have [types](story-model.md#types-of-tags), such as Character, Object and Theme. Are they the same list, and does a promoted idea give its type to the tag? Until this is decided, the new tag is Unknown.
-7. **Editing a story file by hand.** A [story file](story-file.md) can be read and changed in an editor. Does the author want to do that? Then comments might have to be kept when the app saves.
-8. **The outline in Markdown.** Which parts of the plan does it show: précis, tags and intensities, notes, text that is written already? What are its headings: chapters, scenes?
-9. **Importing into an open story.** Reading Markdown back in is an [import](starting-a-story.md#importing-an-existing-story) that works out the structure, not an exact reverse. When a story is already open, does the import match its scenes, for example after someone filled in the outline, or does it always start a new story?
-10. **Writing with an AI.** Does it happen in the app, or outside it with the exported Markdown? Writing in the app would send the story to a service, while today [nothing is sent anywhere](common-rules.md#speed-and-safety).
-11. **Working out the structure of an existing story.** It makes the [scenes, tags and chapters](starting-a-story.md#importing-an-existing-story). Does it also place the scenes on the wheel, which is likely, and infer the intensity of each link? What becomes of a source with neither acts nor chapters, or with both? What does the reading? An AI is likely, but the owner hasn't chosen, and it could mean sending the story to a service. Which kinds of file can it read?
-12. **[Templates](templates.md).** The owner chose nine structures and six genres.
+6. **Editing a story file by hand.** A [story file](story-file.md) can be read and changed in an editor. Does the author want to do that? Then comments might have to be kept when the app saves.
+7. **The outline in Markdown.** Which parts of the plan does it show: précis, tags and intensities, notes, text that is written already? What are its headings: chapters, scenes?
+8. **Importing into an open story.** Reading Markdown back in is an [import](starting-a-story.md#importing-an-existing-story) that works out the structure, not an exact reverse. When a story is already open, does the import match its scenes, for example after someone filled in the outline, or does it always start a new story?
+9. **Writing with an AI.** Does it happen in the app, or outside it with the exported Markdown? Writing in the app would send the story to a service, while today [nothing is sent anywhere](common-rules.md#speed-and-safety).
+10. **Working out the structure of an existing story.** It makes the [scenes, tags and chapters](starting-a-story.md#importing-an-existing-story). Does it also place the scenes on the wheel, which is likely, and infer the intensity of each link? What becomes of a source with neither acts nor chapters, or with both? What does the reading? An AI is likely, but the owner hasn't chosen, and it could mean sending the story to a service. Which kinds of file can it read?
+11. **[Templates](templates.md).** The owner chose nine structures and six genres.
     - Does a genre also bring tags to begin with, such as "Clue" and "Red herring" for a murder mystery? This is a suggestion.
     - Are the beats of the genres right? They are put together from several sources, and those of body horror follow one film.
     - Save the Cat, Story Circle and others are methods with names that belong to other people. The names, and the use of their beats, need checking before the app has them.
     - Do the words in the [hub](wheel.md#hub) follow the template? Until this is decided, every story starts with those of the Story Circle.
     - Do the two plays also set the [kind of story](story-model.md#kind-of-story) to a play?
-13. **The [kind of story](story-model.md#kind-of-story).** The owner's examples are a novel, a novella, a short story, a play and a solo speech. Are there others? What does each call its divisions, and which other words does it change? How does it guide importing and writing? Does an import work out the kind?
-14. **[Settings](page-frame.md#settings).** Story settings hold the kind of story, and System settings the skin. What else belongs in each? Which other buttons move from the top, and does Set up become a part of System settings?
-15. **[Skins](appearance.md#skins).** Which come first, and what does each look like? Do Paper and Neon keep the same layout as each other?
-16. **What belongs in a tool for planning plots.** The owner said that Plotty is one. A scene has a précis and an optional [main text](story-model.md#a-scenes-précis-and-main-text), and both are written in [Edit scene](shared-windows.md#edit-scene). Nothing has been removed, but these parts are in question:
+12. **The [kind of story](story-model.md#kind-of-story).** The owner's examples are a novel, a novella, a short story, a play and a solo speech. Are there others? What does each call its divisions, and which other words does it change? How does it guide importing and writing? Does an import work out the kind?
+13. **[Settings](page-frame.md#settings).** Story settings hold the kind of story, and System settings the skin. What else belongs in each? Which other buttons move from the top, and does Set up become a part of System settings?
+14. **[Skins](appearance.md#skins).** Which come first, and what does each look like? Do Paper and Neon keep the same layout as each other?
+15. **What belongs in a tool for planning plots.** The owner said that Plotty is one. A scene has a précis and an optional [main text](story-model.md#a-scenes-précis-and-main-text), and both are written in [Edit scene](shared-windows.md#edit-scene). Nothing has been removed, but these parts are in question:
     - The [scene text panel](writing-text.md#the-scene-text-panel) beside other views. Edit scene and the [Text](text.md) view may be enough.
     - [Importing a manuscript](import.md) with its text, as opposed to working out the plan of an existing story.
-17. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
-18. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
-19. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
-20. **Dropping a scene between two chapters on the wheel.** Which of the two does it join? What about the top of the circle, and chapters without scenes?
+16. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
+17. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
+18. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
+19. **Dropping a scene between two chapters on the wheel.** Which of the two does it join? What about the top of the circle, and chapters without scenes?
 
 ## Later ideas
 
@@ -113,7 +112,7 @@ Nobody has confirmed these:
 - On the [New story screen](starting-a-story.md#the-new-story-screen): that it takes the place of Start Over and shows when the browser has no story, that a chosen card shows its beats, and that loading and importing are offered there too. The owner asked for a tentative name, and then a choice of structures with a title, a description, a link and an icon.
 - How the browser [remembers the story](page-frame.md#coming-back): that every change is kept, which story comes back, and where older copies are listed. The owner decided that a refresh brings the story back by itself. The prototype asked first, in a banner.
 - The details of the ["Unplaced" column](scenes.md#overview): one for all chapters, last, always in sight, and naming each scene's chapter.
-- The details of [promoting an idea](ideas.md#promoting-an-idea): what is copied, that the idea then goes to Used, where the link shows and how it is saved. The owner decided that an idea can be promoted into a scene or a tag from its right-click menu, that it keeps the link, and that other targets may follow.
+- The details of [promoting an idea](ideas.md#promoting-an-idea): what is copied, that places and events become Unknown tags, that the idea then goes to Used, where the link shows and how it is saved. The owner decided that an idea can be promoted into a scene or a tag from its right-click menu, that it keeps the link, and that other targets may follow.
 - How links between ideas are made, changed and shown, and what merging, parking and deleting do to them. The owner decided that ideas can be linked, that links can have labels, and that a label's meaning can be explained.
 - That every feature works in every skin. The owner decided only that skins can be radically different, and that things needn't stay in the same place.
 - The word "skin". The owner said that the appearance should be skinnable, and apart from the themes of a story.

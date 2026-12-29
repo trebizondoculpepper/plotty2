@@ -1,5 +1,13 @@
 import { cleanName, sameName } from "./names.ts";
-import { freshId, replace, type Color, type Story, type StoryEdit, type Tag } from "./story.ts";
+import {
+  freshId,
+  replace,
+  unlinked,
+  type Color,
+  type Story,
+  type StoryEdit,
+  type Tag,
+} from "./story.ts";
 import {
   addTagType,
   BUILT_IN,
@@ -91,7 +99,8 @@ export function deleteTag(story: Story, id: string): StoryEdit<Tag> {
       ? { ...scene, tags: scene.tags.filter((link) => link.tag !== id) }
       : scene,
   );
-  return { ok: true, story: { ...story, tags, scenes }, thing };
+  const ideas = unlinked(story.ideas, "tag", id);
+  return { ok: true, story: { ...story, tags, scenes, ideas }, thing };
 }
 
 export function addType(story: Story, name: string): StoryEdit<TagType, TagTypeProblem> {
