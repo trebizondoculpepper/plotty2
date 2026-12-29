@@ -431,6 +431,33 @@
   white-space: nowrap;
 }
 
+.retired li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: start;
+  box-sizing: border-box;
+  width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--card-text);
+}
+
+.retired li p {
+  margin: 0;
+  color: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.retired li svg {
+  width: 100%;
+  border-radius: 3px;
+  background: var(--surface);
+}
+
 .became {
   display: flex;
   flex-wrap: wrap;

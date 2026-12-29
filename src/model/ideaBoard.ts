@@ -109,6 +109,11 @@ export function spotBeside(card: Spot, cards: readonly Spot[], seen?: Board): Sp
 export const SIDES = ["right", "left", "above", "below"] as const;
 export type Side = (typeof SIDES)[number];
 
+/** Where a card was, or beside that when another one lies there now. */
+export function spotAgain(card: Spot, cards: readonly Spot[]): Spot {
+  return cards.some((other) => overlap(other, card)) ? spotBeside(card, cards) : card;
+}
+
 /** The first place on one side of a card that is clear of the others. */
 export function spotOnSide(card: Spot, side: Side, others: readonly Spot[]): Spot {
   const across = { right: 1, left: -1, above: 0, below: 0 }[side] * APART.x;

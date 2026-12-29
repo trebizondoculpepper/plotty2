@@ -88,6 +88,6 @@ test("a merged idea is linked to the others that its ideas were linked to", () =
   expect(linksOf(merged.story, merged.thing.id)).toMatchObject([
     { idea: { id: c }, label: "hides" },
   ]);
-  // Those that were merged keep theirs, for when they come back.
-  expect(merged.story.links).toHaveLength(5);
+  // Those that were merged have none any more.
+  expect(merged.story.links).toHaveLength(2);
 });

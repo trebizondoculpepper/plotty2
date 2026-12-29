@@ -178,7 +178,7 @@ interface Idea {
   x?: number;
   y?: number;
   /** "board" when left out. */
-  where?: "parked" | "used";
+  where?: "retired" | "used";
   /** What last happened to it, such as "New tag: Glass slippers". */
   outcome?: string;
   color?: Color;
@@ -253,21 +253,22 @@ A file with anything else in it is refused as a whole. Leaving that part out cou
 
 A file that holds only definitions opens, even if some of them are wrong:
 
-| Mistake                                                       | What happens                                                                  |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| A name that isn't defined, or is another kind of thing        | That link or entry is left out. A scene whose chapter isn't there is unplaced |
-| A field that is missing but needed                            | It gets the value that a new thing would have                                 |
-| A field of the wrong type, or with a value that isn't allowed | It is treated as missing                                                      |
-| An intensity that is too high, too low or between two steps   | The nearest one that is allowed                                               |
-| A field that the types don't have                             | It is left out                                                                |
-| The highlight of a note that isn't an idea about this scene   | It is left out. The words stay                                                |
-| Something defined but in no list of `story`                   | It is added at the end of its list                                            |
-| Two tags with the same name, or a scene linked to a tag twice | The first link counts. The second tag gets a number after its name            |
-| A link that doesn't join two different ideas                  | It is left out                                                                |
-| Two ideas that are linked twice                               | The first link counts                                                         |
-| A tag without a type, or with one that doesn't exist          | It is Unknown                                                                 |
-| A circle of the hub with too few or too many words            | The missing ones are those of a new story. The rest is left out               |
-| No chapters                                                   | There is one, named "Chapter 1", or "Act 1" in a play                         |
+| Mistake                                                                | What happens                                                                  |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| A name that isn't defined, or is another kind of thing                 | That link or entry is left out. A scene whose chapter isn't there is unplaced |
+| A field that is missing but needed                                     | It gets the value that a new thing would have                                 |
+| A field of the wrong type, or with a value that isn't allowed          | It is treated as missing                                                      |
+| An intensity that is too high, too low or between two steps            | The nearest one that is allowed                                               |
+| A field that the types don't have                                      | It is left out                                                                |
+| The highlight of a note that isn't an idea about this scene            | It is left out. The words stay                                                |
+| Something defined but in no list of `story`                            | It is added at the end of its list                                            |
+| Two tags with the same name, or a scene linked to a tag twice          | The first link counts. The second tag gets a number after its name            |
+| A link that doesn't join two different ideas                           | It is left out                                                                |
+| A retired idea with links, a scene or tag that it became, or a passage | They are left out                                                             |
+| Two ideas that are linked twice                                        | The first link counts                                                         |
+| A tag without a type, or with one that doesn't exist                   | It is Unknown                                                                 |
+| A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out               |
+| No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                         |
 
 Then a window says "The story opened, but N things in the file weren't right." and lists each one with its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
 

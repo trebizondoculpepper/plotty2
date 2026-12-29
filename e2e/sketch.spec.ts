@@ -10,7 +10,8 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const card = (page: Page, words: string) =>
   page.getByRole("region", { name: "Board" }).getByRole("button", { name: words });
 const tab = (page: Page) => button(page, "SKETCH");
-const sheet = (page: Page) => page.getByRole("img", { name: /^Sketch of/ });
+const sheet = (page: Page) =>
+  page.getByRole("region", { name: "Selected ideas" }).getByRole("img", { name: /^Sketch of/ });
 const strokes = (page: Page) => sheet(page).locator("path");
 
 const stroke = (more: Partial<Stroke> = {}): Stroke => ({

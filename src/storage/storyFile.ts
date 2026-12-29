@@ -95,7 +95,7 @@ export interface Idea {
   x?: number;
   y?: number;
   /** "board" when left out. */
-  where?: "parked" | "used";
+  where?: "retired" | "used";
   /** What last happened to it, such as "New tag: Glass slippers". */
   outcome?: string;
   /** That of its type when left out. */

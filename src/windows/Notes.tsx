@@ -72,7 +72,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
               ) : (
                 <p>{passage} · passage gone</p>
               )}
-              {where !== "board" && <p>{where === "used" ? "Used" : "Parked"}</p>}
+              {where === "used" && <p>Used</p>}
               <DraftField
                 label={`Note on ${passage}`}
                 hideLabel

@@ -4,8 +4,7 @@ import { expectAccessible } from "./accessible.ts";
 
 const card = (page: Page, words: string) => board(page).getByRole("button", { name: words });
 const board = (page: Page) => page.getByRole("region", { name: "Board" });
-const parked = (page: Page) => page.getByRole("region", { name: "Parked" });
-const used = (page: Page) => page.getByRole("region", { name: "Used" });
+const retired = (page: Page) => page.getByRole("region", { name: "Retired" });
 const details = (page: Page) => page.getByRole("region", { name: "Selected ideas" });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
@@ -220,31 +219,29 @@ test("tidying and shuffling are one step of undo each", async ({ page }) => {
   expect(await at(page, "Rain")).toEqual({ x: 210, y: 140 });
 });
 
-test("an idea can be parked by dragging or with a button, and comes back to its place", async ({
+test("an idea can be retired by dragging or with a button, and comes back to its place", async ({
   page,
 }) => {
   await add(page, "Fog");
   await drag(page, "Fog", 300, 200);
-  const target = (await parked(page).boundingBox())!;
+  const target = (await retired(page).boundingBox())!;
   await dragTo(page, card(page, "Fog"), target.x + 40, target.y + 10);
-  await expect(parked(page)).toHaveAttribute("data-target", "true");
+  await expect(retired(page)).toHaveAttribute("data-target", "true");
   await page.mouse.up();
   await expect(card(page, "Fog")).toHaveCount(0);
-  await expect(parked(page)).toHaveAttribute("data-target", "false");
-  await parked(page).getByRole("button", { name: "Fog" }).click();
+  await expect(retired(page)).toHaveAttribute("data-target", "false");
+  await retired(page).getByRole("button", { name: "Unretire Fog" }).click();
   expect(await at(page, "Fog")).toEqual({ x: 300, y: 200 });
   // The focus comes a moment after the card.
   await expect(card(page, "Fog")).toBeFocused();
   await page.keyboard.press("Enter");
-  await button(page, "Park").press("Enter");
-  await expect(parked(page).getByRole("button", { name: "Fog" })).toBeVisible();
+  await button(page, "Retire").press("Enter");
+  await expect(retired(page).getByRole("button", { name: "Unretire Fog" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
   await expectAccessible(page);
 });
 
-test("merging keeps the originals as used ones, and one undo brings them back", async ({
-  page,
-}) => {
+test("merging retires the originals, and one undo brings them back", async ({ page }) => {
   // The board gets smaller with the panel, and the cards then land where they can be seen.
   await button(page, "SKETCH").click();
   await addApart(page, "Fog", "Rain", "Wind");
@@ -253,17 +250,17 @@ test("merging keeps the originals as used ones, and one undo brings them back", 
   await card(page, "Fog").click({ modifiers: ["ControlOrMeta"] });
   await card(page, "Rain").click({ modifiers: ["ControlOrMeta"] });
   await button(page, "Merge 3 cards").click();
-  await expect(page.getByText("3 ideas merged. Undo brings them back.")).toBeVisible();
+  await expect(page.getByText("3 ideas merged, and retired. Undo brings them back.")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Wind\nFog\nRain");
-  await expect(used(page).getByRole("button")).toHaveText([/Fog.*Merged/, /Rain/, /Wind/]);
+  await expect(retired(page).getByRole("listitem")).toHaveText([/Fog.*Merged/, /Rain/, /Wind/]);
   await expectAccessible(page);
   await page.clock.runFor(1000);
-  await used(page).getByRole("button", { name: "Rain" }).click();
+  await retired(page).getByRole("button", { name: "Unretire Rain" }).click();
   await expect(card(page, "Rain, Event").first()).toBeVisible();
   await page.clock.runFor(1000);
   await button(page, "Undo").click();
   await button(page, "Undo").click();
-  await expect(used(page)).toHaveCount(0);
+  await expect(retired(page).getByRole("listitem")).toHaveCount(0);
   await expect(board(page).locator(".react-flow__node")).toHaveCount(3);
 });
 
@@ -312,7 +309,7 @@ test("two ideas can be paired, and a burst lasts five minutes", async ({ page })
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true });
 
-  test("ideas can be selected, merged and parked by touch", async ({ page }) => {
+  test("ideas can be selected, merged and retired by touch", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await add(page, "Fog", "Rain");
     await button(page, "Tidy up").tap();
@@ -322,8 +319,8 @@ test.describe("on a phone", () => {
     await card(page, "Rain").tap();
     await button(page, "Merge 2 cards").tap();
     await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Fog\nRain");
-    await button(page, "Park").tap();
-    await expect(parked(page).getByRole("button")).toHaveCount(1);
+    await button(page, "Retire").tap();
+    await expect(retired(page).getByRole("button")).toHaveCount(3);
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

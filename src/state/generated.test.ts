@@ -54,11 +54,13 @@ test("the edits that are generated reach every part of a story", async () => {
     if (story.tags.some(({ type }) => type !== "unknown")) seen.add("typed");
     if (story.tags.some(({ icon, color }) => icon !== null && color === null)) seen.add("own icon");
     if (story.ideas.some(({ became }) => became.length > 1)) seen.add("used twice");
+    if (story.ideas.some(({ where }) => where === "retired")) seen.add("retired");
     if (story.scenes.some(({ precis }) => highlightsIn(precis).length > 1)) seen.add("two notes");
   }
   expect([...seen].sort()).toEqual([
     "own icon",
     "placed",
+    "retired",
     "several tags",
     "two notes",
     "typed",
@@ -97,7 +99,7 @@ test("the contracts notice what is wrong", () => {
     type: "event",
     x: 0.5,
     y: 0,
-    where: "used",
+    where: "retired",
     outcome: "",
     color: null,
     became: [
@@ -133,6 +135,7 @@ test("the contracts notice what is wrong", () => {
     "idea s lies on whole pixels",
     "idea s became each thing once",
     "idea s became things of the story",
+    "idea s is joined to nothing while it is retired",
     "two ideas have one link at most",
     "links join ideas of the story",
     "links have clean labels",

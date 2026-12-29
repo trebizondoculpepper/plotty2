@@ -22,7 +22,7 @@ interface IdeaDetailsProps {
   readonly sketch: ReactNode;
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
   readonly onColor: () => void;
-  readonly onPark: () => void;
+  readonly onRetire: () => void;
   readonly onPromote: (to: "scene" | "tag") => void;
   /** Asks for the scene that gets its words, if there is one. */
   readonly onAdd: (() => void) | null;
@@ -35,7 +35,7 @@ interface IdeaDetailsProps {
 /** What can be done with the selected cards. */
 export function IdeaDetails(props: IdeaDetailsProps) {
   const { selected, source, onSource, links, onLink, became, sketch } = props;
-  const { onEdit, onColor, onPark, onMerge, onDelete } = props;
+  const { onEdit, onColor, onRetire, onMerge, onDelete } = props;
   const { onPromote, onAdd, onMove } = props;
   const [idea] = selected;
   return (
@@ -48,8 +48,8 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             <button type="button" onClick={onColor}>
               Colour
             </button>
-            <button type="button" onClick={onPark}>
-              Park
+            <button type="button" onClick={onRetire}>
+              Retire
             </button>
             <ConfirmButton
               key={idea.id}
@@ -121,8 +121,8 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             <button type="button" onClick={onColor}>
               Colour
             </button>
-            <button type="button" onClick={onPark}>
-              Park {selected.length} cards
+            <button type="button" onClick={onRetire}>
+              Retire {selected.length} cards
             </button>
           </div>
         </>

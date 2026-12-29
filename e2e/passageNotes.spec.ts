@@ -245,13 +245,13 @@ test("the note is an idea on the board, with a way to the passage and back", asy
   const named = board(page).getByRole("button", { name: "Count them ¶ The flight, Event" });
   await expect(named).toHaveAttribute("aria-pressed", "true");
   await expect(named).toBeFocused();
-  // Parked, it is still a note on its passage.
-  await button(page, "Park").click();
-  await expect(notes(page)).toContainText("Parked");
-  await page.getByRole("button", { name: /^Open in Ideas/ }).click();
-  await expect(
-    page.getByRole("region", { name: "Parked" }).getByRole("button", { name: "Count them" }),
-  ).toBeFocused();
+  // Retired, it is no longer a note, and keeps the words of its passage.
+  await button(page, "Retire").click();
+  await expect(notes(page)).not.toContainText("twelve");
+  await expect(page.getByRole("region", { name: "Retired" }).getByRole("listitem")).toContainText(
+    "Count them\n“twelve”",
+    { useInnerText: true },
+  );
 });
 
 test("the button beside the board opens the scene too, and unfolds its text", async ({ page }) => {

@@ -3,7 +3,6 @@ import type { Color, Idea } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
 import { focusBeside } from "../../ui/focusBeside.ts";
 import { ideaPaint } from "../../ui/paint.ts";
-import type { dropProps } from "./dropPlaces.ts";
 import styles from "./Ideas.module.css";
 
 interface SetAsideProps {
@@ -16,17 +15,15 @@ interface SetAsideProps {
   readonly numbers: ReadonlyMap<string, string>;
   /** Also says whether it was the only one. */
   readonly onBack: (id: string, isOnly: boolean) => void;
-  /** What makes it a place to drop cards on. */
-  readonly drop?: ReturnType<typeof dropProps>;
   /** What else belongs to an idea. */
   readonly more?: (idea: Idea) => ReactNode;
 }
 
 /** Ideas that aren't on the board. */
 export function SetAside(props: SetAsideProps) {
-  const { name, hint, ideas, numbers, onlyColor, onBack, drop, more } = props;
+  const { name, hint, ideas, numbers, onlyColor, onBack, more } = props;
   return (
-    <section aria-label={name} className={styles.aside} {...drop}>
+    <section aria-label={name} className={styles.aside}>
       <h2>{name}</h2>
       <p>{hint}</p>
       <ul>

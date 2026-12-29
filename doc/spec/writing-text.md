@@ -117,7 +117,7 @@ A note shows its number, its passage in quotation marks, and a field with its wo
 
 `Option`+`Return` (`Alt`+`Return` on Windows) with the caret in a highlight opens the column at its note. Where the caret is on a [name](#names-in-the-text) too, it opens that instead.
 
-Ideas that are parked or used stay in the column too, with a word that says so. With no notes it says "Highlight a passage and press Add note. The note becomes an idea."
+Ideas that are used stay in the column too, with a word that says so. One that is [retired](ideas.md#retired) leaves it. With no notes it says "Highlight a passage and press Add note. The note becomes an idea."
 
 ### When the passage goes
 

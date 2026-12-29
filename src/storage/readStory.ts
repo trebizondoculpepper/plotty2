@@ -1,20 +1,23 @@
 import { readDrawing, writeDrawing } from "../model/drawing.ts";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { freeSpot, type Spot } from "../model/ideaBoard.ts";
+import { linksOf } from "../model/ideaLinks.ts";
+import { retireIdeas } from "../model/ideas.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
 import { cleanName, sameName } from "../model/names.ts";
-import type {
-  Became,
-  Chapter,
-  Color,
-  Idea,
-  IdeaLink,
-  RichText,
-  Scene,
-  Story,
-  Tag,
-  TagLink,
+import {
+  replace,
+  type Became,
+  type Chapter,
+  type Color,
+  type Idea,
+  type IdeaLink,
+  type RichText,
+  type Scene,
+  type Story,
+  type Tag,
+  type TagLink,
 } from "../model/story.ts";
 import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
 import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
@@ -124,8 +127,9 @@ class Reader {
       notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
     };
+    const apart = story.ideas.reduce((now, idea) => this.withoutLinks(now, idea), story);
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
-    return { ok: true, story, mistakes };
+    return { ok: true, story: apart, mistakes };
   }
 
   private chapters(things: readonly Thing[], line: number, kind: StoryKind): readonly Chapter[] {
@@ -302,6 +306,18 @@ class Reader {
     });
   }
 
+  /** A retired idea is joined to nothing, whatever the file says. */
+  private withoutLinks(story: Story, idea: Idea): Story {
+    const { id, where, became, about, outcome } = idea;
+    if (where !== "retired") return story;
+    if (became.length === 0 && !about && linksOf(story, id).length === 0) return story;
+    const line = this.things.get(`idea_${id}`)?.definition.line ?? 0;
+    this.note(line, `idea_${id} is retired, and linked.`, "Its links were left out.");
+    const active: Story = { ...story, ideas: replace(story.ideas, { ...idea, where: "board" }) };
+    const edit = retireIdeas(active, [id], outcome);
+    return edit.ok ? edit.story : story;
+  }
+
   private pixels(field: Field | undefined): number | null {
     if (!field) return null;
     if (field.value.kind === "number" && Number.isFinite(field.value.number)) {
@@ -346,7 +362,7 @@ class Reader {
         this.oneOf(fields.get("type"), ["place", "person", "event", "object", "theme"]) ?? "event",
       x: this.pixels(fields.get("x")),
       y: this.pixels(fields.get("y")),
-      where: this.oneOf(fields.get("where"), ["board", "parked", "used"]) ?? "board",
+      where: this.oneOf(fields.get("where"), ["board", "retired", "used"]) ?? "board",
       outcome: this.optional(fields, "outcome"),
       color: this.color(fields, "It has the one of its type."),
       drawing: this.drawing(fields),

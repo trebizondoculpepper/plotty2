@@ -18,6 +18,7 @@ import {
   addIdea,
   addIdeaToScene,
   addStroke,
+  bringBackIdea,
   deleteIdea,
   eachIdea,
   editIdea,
@@ -27,7 +28,8 @@ import {
   orderIdea,
   promoteToScene,
   promoteToTag,
-  putIdeas,
+  retireIdeas,
+  unretireIdea,
 } from "../../model/ideas.ts";
 import {
   addLinkedIdea,
@@ -73,6 +75,7 @@ import { IdeaDetails } from "./IdeaDetails.tsx";
 import styles from "./Ideas.module.css";
 import { IdeaLinks, LinkWindow, type Linking } from "./IdeaLinks.tsx";
 import { IdeaTypes } from "./IdeaTypes.tsx";
+import { Retired } from "./Retired.tsx";
 import { SetAside } from "./SetAside.tsx";
 import { useSaid } from "../../ui/useSaid.ts";
 
@@ -217,8 +220,8 @@ function IdeasOnBoard(props: ViewProps) {
     release();
     const place = placeUnder(at.x, at.y);
     const ids = chosen.filter((each) => cards.some((card) => card.id === each));
-    if (place?.kind === "parked") {
-      park(ids);
+    if (place?.kind === "retired") {
+      retire(ids);
     } else if (place?.kind === "new") {
       makeScenes(ids);
     } else if (place) {
@@ -274,13 +277,20 @@ function IdeasOnBoard(props: ViewProps) {
     move(id, (now) => moveIdeas(now, moved));
   }
 
-  function park(ids: readonly string[]) {
-    if (!attempt(story, change, (now) => putIdeas(now, ids, "parked")).ok) return;
-    setSaid(ids.length === 1 ? `${nameOf(ids[0])} parked.` : `${ids.length} ideas parked.`);
+  function retire(ids: readonly string[]) {
+    if (!attempt(story, change, (now) => retireIdeas(now, ids)).ok) return;
+    setSaid(ids.length === 1 ? `${nameOf(ids[0])} retired.` : `${ids.length} ideas retired.`);
+  }
+
+  function unretire(id: string, isOnly: boolean) {
+    attempt(story, change, (now) => unretireIdea(now, id));
+    setSaid(`${nameOf(id)} is back on the board, without links.`);
+    // Nothing else is left in the list that could have the focus.
+    if (isOnly) setGoing({ id });
   }
 
   function bringBack(id: string, isOnly: boolean) {
-    attempt(story, change, (now) => putIdeas(now, [id], "board"));
+    attempt(story, change, (now) => bringBackIdea(now, id));
     setSaid(`${nameOf(id)} is back on the board.`);
     // Nothing else is left in the list that could have the focus.
     if (isOnly) setGoing({ id });
@@ -367,7 +377,7 @@ function IdeasOnBoard(props: ViewProps) {
               onSelectedColor();
             }),
         },
-        { label: "Park", run: () => park([id]) },
+        { label: "Retire", run: () => retire([id]) },
       ].filter((item) => item !== false),
     };
   }
@@ -418,7 +428,7 @@ function IdeasOnBoard(props: ViewProps) {
     const edit = attempt(story, change, (now) => mergeIdeas(now, chosen));
     if (!edit.ok) return;
     setKept([edit.thing.id]);
-    setNews(`${chosen.length} ideas merged. Undo brings them back.`);
+    setNews(`${chosen.length} ideas merged, and retired. Undo brings them back.`);
   }
 
   function arrange(place: typeof tidied<(typeof all)[number]>) {
@@ -429,7 +439,7 @@ function IdeasOnBoard(props: ViewProps) {
   }
 
   function pair() {
-    const ideas = story.ideas.filter(({ where }) => where !== "used");
+    const ideas = story.ideas.filter(({ where }) => where === "board");
     if (ideas.length < 2) {
       setNews("Add at least two ideas to pair.");
       return;
@@ -615,8 +625,8 @@ function IdeasOnBoard(props: ViewProps) {
               )
             }
             onEdit={(id, words) => attempt(story, change, (now) => editIdea(now, id, words))}
-            onPark={() => {
-              park(chosen);
+            onRetire={() => {
+              retire(chosen);
               box.current?.focus();
             }}
             onPromote={(to) => {
@@ -636,14 +646,12 @@ function IdeasOnBoard(props: ViewProps) {
         </SketchPanel>
         <SceneColumn story={story} over={over} listRef={list} onScroll={look} />
       </div>
-      <SetAside
-        name="Parked"
+      <Retired
+        ideas={story.ideas.filter(({ where }) => where === "retired")}
+        names={names}
         onlyColor={ideaColor}
-        hint="Drag cards here to set them aside; tap one to bring it back."
-        ideas={story.ideas.filter(({ where }) => where === "parked")}
-        drop={dropProps({ kind: "parked" }, over)}
-        numbers={numbers}
-        onBack={bringBack}
+        drop={dropProps({ kind: "retired" }, over)}
+        onUnretire={unretire}
       />
       {story.ideas.some(({ where }) => where === "used") && (
         <SetAside
