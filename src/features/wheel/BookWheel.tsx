@@ -5,6 +5,7 @@ import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { Scene } from "../../model/story.ts";
+import type { SceneSize } from "../../model/sceneSizes.ts";
 import { linkTag } from "../../model/tagLinks.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { bookCircle, slots } from "../../model/wheelPlaces.ts";
@@ -18,6 +19,7 @@ import type { ViewProps } from "../../view.ts";
 import { bandPath, drawn, middle, RING, SIZE, TRACK, wedgePath } from "./geometry.ts";
 import { ChapterBand } from "./ChapterBand.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
+import { withSize } from "./sizeWords.ts";
 import { spotOn } from "./drop.ts";
 import { Hub } from "./Hub.tsx";
 import { ringLabel, trackLabel } from "./labels.ts";
@@ -34,6 +36,8 @@ import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelStamps } from "./WheelStamps.tsx";
 
 interface BookWheelProps extends ViewProps {
+  /** What the width of a placed scene stands for. */
+  readonly size: SceneSize;
   readonly hasThreads: boolean;
   readonly following: FollowedTags;
 }
@@ -41,7 +45,7 @@ interface BookWheelProps extends ViewProps {
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
-  const { hasThreads, following, onOpenTag } = props;
+  const { size, hasThreads, following, onOpenTag } = props;
   const [said, setSaid] = useState("");
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
@@ -65,7 +69,7 @@ export function BookWheel(props: BookWheelProps) {
     const name = story.tags.find((tag) => tag.id === tagId)?.name ?? "";
     if (edit.ok) setSaid(`${scene} ${edit.story === story ? "already has" : "now has"} ${name}.`);
   }
-  const circle = bookCircle(story);
+  const circle = bookCircle(story, size);
   const all = circle.scenes.map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
     const place = drawn(arc);
@@ -88,13 +92,18 @@ export function BookWheel(props: BookWheelProps) {
     const title = titles.get(scene) ?? "";
     return { scene, title, arc, path: wedgePath(TRACK, arc) };
   });
+  /** The title, and in words what the width shows. */
+  const whole = (id: string, title: string) => {
+    const scene = scenes.find((one) => one.id === id);
+    return scene ? withSize(title, scene, size) : title;
+  };
   const optionProps = (scene: string, title: string) => ({
     ...sceneProps(scene),
     ...scenePaint(colorOf(scene), colors.get(scene)),
     scene,
     isSelected: selected.includes(scene),
     role: "option",
-    "aria-label": withStamps(title, stampsOf(scene)),
+    "aria-label": withStamps(whole(scene, title), stampsOf(scene)),
     "aria-selected": selected.includes(scene),
     "aria-current": scene === current,
     "data-dimmed":
@@ -193,7 +202,7 @@ export function BookWheel(props: BookWheelProps) {
                     <g role="group" aria-label="Placed scenes">
                       {ring.map(({ scene, title, arc, path }) => (
                         <WheelScene key={scene} {...optionProps(scene, title)}>
-                          <title>{title}</title>
+                          <title>{whole(scene, title)}</title>
                           <path d={path} />
                           <RingLabel
                             label={ringLabel(title, arc, measure, roomFor(stampsOf(scene), RING))}
@@ -212,7 +221,7 @@ export function BookWheel(props: BookWheelProps) {
                     <g role="group" aria-label="Unplaced scenes">
                       {track.map(({ scene, title, arc, path }) => (
                         <WheelScene key={scene} {...optionProps(scene, title)}>
-                          <title>{title}</title>
+                          <title>{whole(scene, title)}</title>
                           <path d={path} />
                           <CurvedLabel
                             label={trackLabel(title, arc, measure)}

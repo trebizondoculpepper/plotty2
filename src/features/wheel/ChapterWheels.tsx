@@ -5,6 +5,7 @@ import { useContext, useRef, useState, type HTMLAttributes } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters, type Quarter } from "../../model/quarters.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
+import type { SceneSize } from "../../model/sceneSizes.ts";
 import { editChapter, type Chapter } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { chapterWedges } from "../../model/wheelPlaces.ts";
@@ -21,6 +22,7 @@ import { DragContext } from "../../ui/useMovableScene.ts";
 import { useSelection, type Selecting } from "../../ui/useSelection.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
+import { withSize } from "./sizeWords.ts";
 import { spotInChapter, type Drawn } from "./drop.ts";
 import { bandPath, CHAPTER_RING, drawn, middle, point, wedgePath } from "./geometry.ts";
 import { ringLabel } from "./labels.ts";
@@ -34,13 +36,15 @@ import wheel from "./Wheel.module.css";
 const HALF = CHAPTER_RING.outer + 12;
 
 interface ChapterWheelsProps extends ViewProps {
+  /** What the width of a placed scene stands for. */
+  readonly size: SceneSize;
   /** All wheels in one line that scrolls sideways. */
   readonly isInLine: boolean;
 }
 
 /** A smaller wheel for each chapter. Unplaced scenes are in no chapter, and wait above them. */
 export function ChapterWheels(props: ChapterWheelsProps) {
-  const { story, change, undo, chosenChapters, current, onCurrent, onOpen, isInLine } = props;
+  const { story, change, undo, chosenChapters, current, onCurrent, onOpen, size, isInLine } = props;
   const { onJotter } = props;
   const { faded } = props.filter;
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
@@ -104,6 +108,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
               change={change}
               current={current}
               chapter={chapter}
+              size={size}
               selecting={selecting}
               colors={colors}
               faded={faded}
@@ -149,6 +154,7 @@ function Unplaced({ scene, isSelected, children, ...props }: UnplacedProps) {
 
 interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "current" | "onJotter"> {
   readonly chapter: Chapter;
+  readonly size: SceneSize;
   readonly selecting: Selecting;
   readonly colors: ReadonlyMap<string, Quarter>;
   readonly faded: ReadonlySet<string>;
@@ -158,18 +164,22 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "curren
 }
 
 function ChapterWheel(props: ChapterWheelProps) {
-  const { story, change, current, chapter, selecting, colors, faded, measure, onSpots } = props;
+  const { story, change, current, chapter, size, selecting, colors, faded, measure, onSpots } =
+    props;
   const hasNotes = chapter.notes !== "";
   const [turn, setTurn] = useState(0);
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
-  const ring = chapterWedges(story, chapter.id).map(({ scene, ...arc }) => {
+  const ring = chapterWedges(story, chapter.id, size).map(({ scene, ...arc }) => {
     const { start, width } = drawn(arc);
     const place = { start: start + turn, width };
+    const own = scenes.get(scene);
+    const title = sceneTitle(own ?? { title: "" });
     return {
       scene,
-      title: sceneTitle(scenes.get(scene) ?? { title: "" }),
+      title,
+      whole: own ? withSize(title, own, size) : title,
       color: scenes.get(scene)?.color ?? null,
       stamps: scenes.get(scene)?.stamps ?? [],
       arc: place,
@@ -230,19 +240,19 @@ function ChapterWheel(props: ChapterWheelProps) {
           {ring.length === 0 && <text fontSize={16}>No scenes yet</text>}
           {ring.length > 0 && (
             <g role="listbox" aria-label={`Scenes of ${title}`} aria-multiselectable="true">
-              {ring.map(({ scene, title: name, color, stamps, arc, path }) => (
+              {ring.map(({ scene, title: name, whole, color, stamps, arc, path }) => (
                 <g
                   key={scene}
                   {...sceneProps(scene)}
                   role="option"
-                  aria-label={withStamps(name, stamps)}
+                  aria-label={withStamps(whole, stamps)}
                   aria-selected={selected.includes(scene)}
                   aria-current={scene === current}
                   {...scenePaint(color, colors.get(scene))}
                   data-dimmed={faded.has(scene)}
                   className={wheel.scene}
                 >
-                  <title>{name}</title>
+                  <title>{whole}</title>
                   <path d={path} />
                   <RingLabel
                     label={ringLabel(name, arc, measure, roomFor(stamps, CHAPTER_RING))}

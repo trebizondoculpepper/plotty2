@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { hasSizes, SCENE_SIZES, type SceneSize } from "../../model/sceneSizes.ts";
+import { useChoice } from "../../state/useChoice.ts";
 import type { ViewProps } from "../../view.ts";
 import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
@@ -6,12 +8,28 @@ import { EditHub } from "./EditHub.tsx";
 import { useFollowedTags } from "./useFollowedTags.ts";
 import styles from "./Wheel.module.css";
 
+const SIZE_NAMES: Readonly<Record<SceneSize, string>> = {
+  equal: "Equal",
+  importance: "Importance",
+  target: "Target words",
+  actual: "Actual words",
+};
+
+/** Said when there is nothing yet that a size could show. */
+const NOTHING_YET: Partial<Record<SceneSize, string>> = {
+  target: "No placed scene has a target yet, so all are equally wide.",
+  actual: "No placed scene has any text yet, so all are equally wide.",
+};
+
 /** The story as one circle, or each chapter as one. */
 export function Wheel(props: ViewProps) {
   const { story, change, onPickTags, onOpenTag } = props;
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
   const [hasThreads, setHasThreads] = useState(false);
+  const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
+  const placed = story.scenes.filter(({ chapter }) => chapter !== null);
+  const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
   const following = useFollowedTags(props, hasThreads);
   const { followed, picked, toggle } = following;
   return (
@@ -25,6 +43,21 @@ export function Wheel(props: ViewProps) {
             By chapter
           </button>
         </fieldset>
+        <label className={styles.size}>
+          Scene size
+          <select
+            value={size}
+            onChange={({ target }) =>
+              setSize(SCENE_SIZES.find((each) => each === target.value) ?? "equal")
+            }
+          >
+            {SCENE_SIZES.map((each) => (
+              <option key={each} value={each}>
+                {SIZE_NAMES[each]}
+              </option>
+            ))}
+          </select>
+        </label>
         {isByChapter ? (
           <fieldset aria-label="Arrangement">
             <button type="button" aria-pressed={!isInLine} onClick={() => setIsInLine(false)}>
@@ -75,10 +108,11 @@ export function Wheel(props: ViewProps) {
           </>
         )}
       </div>
+      <output>{news !== undefined && <p>{news}</p>}</output>
       {isByChapter ? (
-        <ChapterWheels {...props} isInLine={isInLine} />
+        <ChapterWheels {...props} size={size} isInLine={isInLine} />
       ) : (
-        <BookWheel {...props} hasThreads={hasThreads} following={following} />
+        <BookWheel {...props} size={size} hasThreads={hasThreads} following={following} />
       )}
     </>
   );

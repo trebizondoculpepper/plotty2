@@ -46,7 +46,7 @@ A scene without a main text isn't unfinished, and no view or message says so. Bo
 
 ### Places on the wheel
 
-The [wheel](wheel.md#where-scenes-go) divides the circle **equally** among the placed scenes, in story order, clockwise from the top. Only a chapter without scenes takes a [small part](wheel.md#chapters-on-the-wheel) for itself. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and all are equally wide again.
+The [wheel](wheel.md#where-scenes-go) divides the circle among the placed scenes, equally or by a [size](wheel.md#scene-size) that the author chooses to look at, in story order, clockwise from the top. Only a chapter without scenes takes a [small part](wheel.md#chapters-on-the-wheel) for itself. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and they share the circle anew.
 
 [Dragging](wheel.md#dragging-scenes) a scene on the wheel changes its place in the story. Between two chapters it joins the one on whose side of the border it is dropped.
 
@@ -56,7 +56,7 @@ Deal the scenes, in story order, over eight sections of 45°. With _n_ scenes, e
 
 Example: with 10 scenes, sections 1 and 2 hold two scenes each and the others one.
 
-It is used for automatic colours. The places on the wheels, also on those by chapter, are equally wide.
+It is used for automatic colours. The places on the wheels, also on those by chapter, follow the chosen [size](wheel.md#scene-size) instead.
 
 ### A new scene
 
