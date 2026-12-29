@@ -153,6 +153,10 @@ interface Scene {
   color?: Color;
   stamps?: Stamp[];
   words?: number;
+  /** 1 is minor, 2 standard, 3 major and 4 pivotal. 2 when left out. */
+  importance?: 1 | 2 | 3 | 4;
+  /** How many words the text is meant to have. */
+  target?: number;
   precis?: RichText;
   text?: RichText;
   notes?: RichText;

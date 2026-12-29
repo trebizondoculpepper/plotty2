@@ -64,6 +64,10 @@ export interface Scene {
   tags?: TagLink[];
   /** One of each kind at most. */
   stamps?: Stamp[];
+  /** 1 is minor, 2 standard, 3 major and 4 pivotal. 2 when left out. */
+  importance?: 1 | 2 | 3 | 4;
+  /** How many words the text is meant to have. */
+  target?: number;
 }
 
 /** Something to fix, a tick and a rewrite are "fix", "keep" and "rewrite". */

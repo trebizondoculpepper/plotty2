@@ -48,6 +48,8 @@ const CINDER: Story = {
       tags: [],
       color: null,
       stamps: [],
+      importance: 2,
+      target: 0,
     },
     {
       id: "m1",
@@ -66,6 +68,8 @@ const CINDER: Story = {
         { kind: "keep", words: "" },
         { kind: "words", words: 'too "slow"' },
       ],
+      importance: 4,
+      target: 1200,
     },
     {
       id: "m2",
@@ -78,6 +82,8 @@ const CINDER: Story = {
       notes: "",
       tags: [{ tag: "k1", intensity: -2.5, role: "lost" }],
       stamps: [{ kind: "star", words: "" }],
+      importance: 2,
+      target: null,
     },
   ],
   ideas: [
@@ -194,6 +200,8 @@ const scene_m1: Scene = {
     "keep",
     { words: "too \\"slow\\"" },
   ],
+  importance: 4,
+  target: 1200,
 };
 
 const scene_m2: Scene = {
@@ -206,6 +214,7 @@ const scene_m2: Scene = {
 
 const scene_m3: Scene = {
   title: "",
+  target: 0,
 };
 
 const idea_p1: Idea = {

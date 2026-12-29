@@ -1,4 +1,5 @@
 import { newId } from "./id.ts";
+import { FIRST_IMPORTANCE } from "./sceneWeight.ts";
 import { newStory, type Story } from "./story.ts";
 
 interface TemplateChapter {
@@ -58,6 +59,8 @@ export function storyFrom(template: Template, title: string): Story {
       notes: "",
       tags: [],
       stamps: [],
+      importance: FIRST_IMPORTANCE,
+      target: null,
     })),
   };
 }

@@ -5,6 +5,7 @@ import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { isColor } from "../model/recolor.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
+import { importanceOf, isTarget } from "../model/sceneWeight.ts";
 import { newStamp, withStamp, type Stamp } from "../model/stamps.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import { BUILT_IN } from "../model/tagTypes.ts";
@@ -28,7 +29,9 @@ export function brokenContracts(story: Story): string[] {
     expect(color === null || isColor(color), `${id} has a colour, or none`);
   }
 
-  for (const { id, chapter, tags: links, stamps } of scenes) {
+  for (const { id, chapter, tags: links, stamps, importance, target } of scenes) {
+    expect(importanceOf(importance) !== null, `scene ${id} has an importance that exists`);
+    expect(target === null || isTarget(target), `scene ${id} has a target in whole words, or none`);
     const clean = stamps.reduce<readonly Stamp[]>(
       (all, { kind, words }) => withStamp(all, newStamp(kind, words)),
       [],

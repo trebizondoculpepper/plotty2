@@ -164,6 +164,90 @@ test("a scene can be placed, moved and unplaced", async ({ page }) => {
   await expect(heading(page)).toHaveText("UNPLACED");
 });
 
+test("a scene has an importance and a target, whatever its tags and its text", async ({ page }) => {
+  await open(page, "Scene 1");
+  const importance = combo(page, "Importance");
+  const target = field(page, "Target words");
+  await expect(importance.getByRole("option")).toHaveText([
+    "1 Minor",
+    "2 Standard",
+    "3 Major",
+    "4 Pivotal",
+  ]);
+  await expect(importance).toHaveValue("2");
+  await expect(target).toHaveValue("");
+  await addTag(page, "Mara");
+  await pause(page);
+
+  await importance.focus();
+  await page.keyboard.type("4");
+  await expect(importance).toHaveValue("4");
+  await pause(page);
+  await target.fill("1500");
+  await page.keyboard.press("Enter");
+  await expect(target).toHaveValue("1,500");
+  await expect(tag(page, "Mara").getByRole("textbox", { name: "Intensity" })).toHaveValue("1");
+  await pause(page);
+  await button(page, "Main text").click();
+  await field(page, "Main text").click();
+  await page.keyboard.type("Fog comes in.");
+  await expect(target).toHaveValue("1,500");
+  await expectAccessible(page);
+
+  // Another scene has its own.
+  await row(page, "Scene 2").click({ position: { x: 5, y: 5 } });
+  await expect(importance).toHaveValue("2");
+  await expect(target).toHaveValue("");
+  await row(page, "Scene 1").click({ position: { x: 5, y: 5 } });
+  await expect(importance).toHaveValue("4");
+
+  await pause(page);
+  await undo(page).click();
+  await undo(page).click();
+  await expect(target).toHaveValue("");
+  await expect(importance).toHaveValue("4");
+  await undo(page).click();
+  await expect(importance).toHaveValue("2");
+});
+
+test("a target that is no number of words is refused, and an empty one is none", async ({
+  page,
+}) => {
+  await open(page, "Scene 1");
+  const target = field(page, "Target words");
+  const before = await target.boundingBox();
+  await target.fill("many");
+  await page.keyboard.press("Enter");
+  await expect(panel(page).getByRole("alert")).toHaveText(
+    "Type a whole number of words, up to 1,000,000.",
+  );
+  // The message doesn't push the field away.
+  expect(await target.boundingBox()).toEqual(before);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(panel(page).getByRole("alert")).toHaveCount(0);
+  await expect(target).toHaveValue("");
+  await target.fill("0");
+  await page.keyboard.press("Tab");
+  await expect(target).toHaveValue("0");
+  await target.fill("");
+  await page.keyboard.press("Tab");
+  await expect(target).toHaveValue("");
+});
+
+test("importance and target are there after a refresh", async ({ page }) => {
+  await open(page, "Scene 1");
+  await combo(page, "Importance").selectOption("3 Major");
+  await field(page, "Target words").fill("800");
+  await page.keyboard.press("Enter");
+  await pause(page);
+  await pause(page);
+  await page.reload();
+  await row(page, "Scene 1").click({ position: { x: 5, y: 5 } });
+  await expect(combo(page, "Importance")).toHaveValue("3");
+  await expect(field(page, "Target words")).toHaveValue("800");
+});
+
 test("deleting needs a second click, closes the window and can be undone", async ({ page }) => {
   await open(page, "Scene 2");
   await addTag(page, "Mara");
@@ -262,7 +346,11 @@ test.describe("on a phone", () => {
     await openButton(page).tap();
     await expect.poll(() => placeOf(page)).toEqual({ x: 0, y: 240, width: 390, height: 480 });
     await addTag(page, "A tag with a very long name that needs more than one line");
+    await combo(page, "Importance").selectOption("1 Minor");
+    await field(page, "Target words").tap();
+    await page.keyboard.type("250");
     await button(page, "Main text").tap();
+    await expect(field(page, "Target words")).toHaveValue("250");
     await field(page, "Main text").tap();
     await page.keyboard.type("Fog");
     const extra = await panel(page).evaluate((element) =>

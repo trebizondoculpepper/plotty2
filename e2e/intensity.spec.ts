@@ -28,6 +28,8 @@ function example(): Story {
     tags,
     color: null,
     stamps: [],
+    importance: 2,
+    target: null,
   });
   return {
     ...blank,

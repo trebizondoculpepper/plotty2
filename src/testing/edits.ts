@@ -37,6 +37,7 @@ import {
   renameStory,
   type Story,
   type StoryEdit,
+  weighScene,
 } from "../model/story.ts";
 import {
   addStamp,
@@ -234,6 +235,17 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("edit a scene", null, [pick, words, rich], (story, scene, title, precis) =>
     editScene(story, scene(story.scenes), { title, precis }),
+  ),
+  edit(
+    "weigh a scene",
+    null,
+    [
+      pick,
+      fc.constantFrom(1, 2, 3, 4),
+      fc.oneof(fc.nat({ max: 5000 }), fc.constantFrom(null, 0, -1, 0.5, 1e9)),
+    ],
+    (story, scene, importance, target) =>
+      weighScene(story, scene(story.scenes), { importance, target }),
   ),
   edit("delete a scene", "scenes", [pick], (story, scene) =>
     deleteScenes(story, [scene(story.scenes)]),

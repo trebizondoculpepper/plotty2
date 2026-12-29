@@ -13,6 +13,8 @@ const scene = (id: string, chapter: string | null, words: Partial<Scene> = {}): 
   tags: [],
   color: null,
   stamps: [],
+  importance: 2,
+  target: null,
   ...words,
 });
 

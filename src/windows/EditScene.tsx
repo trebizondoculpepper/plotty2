@@ -12,12 +12,20 @@ import { addNote, moveNote, notesOn, type Passage, type PassageField } from "../
 import { quarters } from "../model/quarters.ts";
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
-import { deleteScenes, editScene, type Scene, type SceneWords } from "../model/story.ts";
+import { importanceOf, IMPORTANCES, readTarget } from "../model/sceneWeight.ts";
+import {
+  deleteScenes,
+  editScene,
+  weighScene,
+  type Scene,
+  type SceneWords,
+} from "../model/story.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import { ChapterSelect } from "../ui/ChapterSelect.tsx";
 import { ColorDot } from "../ui/ColorDot.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
+import { DraftField } from "../ui/DraftField.tsx";
 import { IdeaList } from "../ui/IdeaList.tsx";
 import { scenePaint } from "../ui/paint.ts";
 import { SceneTags } from "../ui/SceneTags.tsx";
@@ -201,6 +209,8 @@ function SceneFields(props: SceneFieldsProps) {
         />
       </div>
 
+      <SceneWeights story={story} change={change} scene={scene} />
+
       <SceneTags label="Tags of this scene" story={story} change={change} scene={scene} />
 
       <div className={styles.row}>
@@ -264,6 +274,48 @@ function SceneFields(props: SceneFieldsProps) {
           <IdeaList ideas={ideas} onIdea={onOpenInIdeas} />
         </section>
       )}
+    </div>
+  );
+}
+
+/** How much the scene matters and how long it is meant to be, which the wheel can show. */
+function SceneWeights({
+  story,
+  change,
+  scene,
+}: Pick<SceneFieldsProps, "story" | "change" | "scene">) {
+  const { id, importance, target } = scene;
+  return (
+    <div className={`${styles.row} ${styles.weights}`}>
+      <label>
+        Importance{" "}
+        <select
+          value={importance}
+          onChange={(event) => {
+            const chosen = importanceOf(Number(event.target.value));
+            if (chosen === null) return;
+            attempt(story, change, (now) => weighScene(now, id, { importance: chosen }));
+          }}
+        >
+          {IMPORTANCES.map(({ value, name }) => (
+            <option key={value} value={value}>
+              {value} {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <DraftField
+        label="Target words"
+        inputMode="numeric"
+        placeholder="None"
+        value={target === null ? "" : target.toLocaleString("en")}
+        onSave={(typed) => {
+          const words = readTarget(typed);
+          if (words === "wrong") return "Type a whole number of words, up to 1,000,000.";
+          attempt(story, change, (now) => weighScene(now, id, { target: words }));
+          return null;
+        }}
+      />
     </div>
   );
 }

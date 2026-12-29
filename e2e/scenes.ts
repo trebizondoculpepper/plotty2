@@ -22,7 +22,17 @@ export async function drag(page: Page, from: Locator, onto: Locator, across = 0.
 /** Arrival has Ash and Snow, Storm has Rose, Home is empty, and Fog and Mist are unplaced. */
 export function example(...more: string[]): Story {
   const blank = newStory("Cinder");
-  const rest = { prompt: "", precis: "", text: "", notes: "", tags: [], color: null, stamps: [] };
+  const rest = {
+    prompt: "",
+    precis: "",
+    text: "",
+    notes: "",
+    tags: [],
+    color: null,
+    stamps: [],
+    importance: 2 as const,
+    target: null,
+  };
   const scene = (name: string, chapter: string | null): Scene => ({
     ...rest,
     id: `s${name.toLowerCase()}`,

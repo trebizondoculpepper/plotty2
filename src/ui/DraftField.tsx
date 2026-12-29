@@ -10,7 +10,7 @@ interface DraftFieldProps {
   readonly onSave: (value: string) => string | null;
   readonly lines?: number;
   readonly placeholder?: string;
-  readonly inputMode?: "decimal";
+  readonly inputMode?: "decimal" | "numeric";
   /** Words that the field suggests. */
   readonly suggestions?: readonly string[];
 }
