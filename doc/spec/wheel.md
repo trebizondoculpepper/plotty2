@@ -31,7 +31,7 @@ With no scenes, the wheel still draws, with its hub and an empty ring and track.
 
 ## Where scenes go
 
-**Each placed scene keeps the place on the circle that the author gave it.** Nothing is spread out again when scenes are added, moved or deleted. An empty stretch shows where the story isn't written yet. The details of how places are given are in [Story model](story-model.md#places-on-the-wheel).
+**All placed scenes are equally wide, and follow each other in story order,** as in [Story model](story-model.md#places-on-the-wheel). Where the rest of this page has scenes that keep a place or a width of their own, or empty stretches between them, it is out of date.
 
 The ring has eight **sections** of 45°, starting at the top, one for each stage in the hub. Two sections make a **quarter**. A scene is in the section where the middle of its wedge is. Scenes needn't line up with the sections. After a beat is deleted or moved they often won't.
 
