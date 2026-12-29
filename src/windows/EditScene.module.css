@@ -1,0 +1,94 @@
+.fields,
+.part {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.part {
+  gap: 6px;
+}
+
+.fields h3,
+.fields p,
+.fields ul {
+  margin: 0;
+}
+
+.fields h3 {
+  font-family: var(--font-typewriter);
+  font-size: 15px;
+}
+
+.fields ul {
+  padding: 0;
+  list-style: none;
+}
+
+.title {
+  display: grid;
+  gap: 4px;
+  font-family: var(--font-typewriter);
+}
+
+.fields input,
+.fields select {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.title input {
+  width: 100%;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tag {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(64px, 1fr) minmax(0, 3fr) auto;
+  gap: 8px;
+  align-items: end;
+  padding: 6px 0;
+}
+
+.name {
+  align-self: center;
+  padding-inline-start: 8px;
+  border-inline-start: 6px solid;
+  overflow-wrap: anywhere;
+}
+
+.fold {
+  border-color: transparent;
+  padding: 0 4px;
+}
+
+.quiet {
+  color: var(--text-quiet);
+}
+
+/* Ruled paper, with a line below each line of text. */
+.precis [role="textbox"] {
+  --line-height: 24px;
+  padding: 0 8px;
+  min-height: calc(4 * var(--line-height));
+  background: repeating-linear-gradient(
+    var(--precis) 0 calc(var(--line-height) - 1px),
+    var(--writing-rule) calc(var(--line-height) - 1px) var(--line-height)
+  );
+  color: var(--precis-text);
+  line-height: var(--line-height);
+}
+
+.precis [role="textbox"] p + p {
+  margin-top: 0;
+}

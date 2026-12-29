@@ -1,0 +1,128 @@
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import type { Place } from "../storage/device.ts";
+import { useWindowPlace } from "../state/useWindowPlace.ts";
+import type { WindowLimits } from "../state/windowPlace.ts";
+import { keysAreTaken } from "../ui/keys.ts";
+import styles from "./FloatingWindow.module.css";
+
+interface FloatingWindowProps {
+  /** What the window is, for a screen reader, whatever its title says. */
+  readonly label: string;
+  readonly title: string;
+  /** The name under which this device remembers its place. */
+  readonly name: string;
+  readonly start: Place;
+  readonly limits: WindowLimits;
+  /** Each time this grows, the focus goes to what has `data-first` in the window. */
+  readonly focusCount: number;
+  readonly onClose: () => void;
+  readonly children: ReactNode;
+}
+
+/** How far an arrow key moves or stretches a window, in pixels. */
+const STEP = 20;
+
+const ARROWS: Readonly<Record<string, readonly [number, number] | undefined>> = {
+  ArrowLeft: [-STEP, 0],
+  ArrowRight: [STEP, 0],
+  ArrowUp: [0, -STEP],
+  ArrowDown: [0, STEP],
+};
+
+/** A window over the page. What is behind it can still be used. */
+export function FloatingWindow({
+  label,
+  title,
+  name,
+  start,
+  limits,
+  focusCount,
+  onClose,
+  children,
+}: FloatingWindowProps) {
+  const area = useRef<HTMLElement>(null);
+  const { place, move, resize } = useWindowPlace(name, start, limits);
+
+  useEffect(() => {
+    if (focusCount === 0) return;
+    (area.current?.querySelector<HTMLElement>("[data-first]") ?? area.current)?.focus();
+  }, [focusCount]);
+
+  const onEscape = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    const within = event.target instanceof Node && area.current?.contains(event.target);
+    // A field elsewhere on the page has its own use for the key.
+    if (!within && keysAreTaken(event.target)) return;
+    event.preventDefault();
+    onClose();
+  });
+  useEffect(() => {
+    // Parts of the page come first, and the selection, which listens on the window, comes after.
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, []);
+
+  /** Follows the pointer from where it went down, and turns arrow keys into steps. */
+  const handle = (by: (x: number, y: number) => void) => ({
+    onPointerDown({ button, currentTarget, pointerId, clientX, clientY }: PointerEvent) {
+      if (button !== 0) return;
+      const follow = (event: globalThis.PointerEvent) =>
+        by(event.clientX - clientX, event.clientY - clientY);
+      const stop = new AbortController();
+      const { signal } = stop;
+      currentTarget.setPointerCapture(pointerId);
+      const target = currentTarget;
+      if (!(target instanceof HTMLElement)) return;
+      target.addEventListener("pointermove", follow, { signal });
+      target.addEventListener("lostpointercapture", () => stop.abort(), { signal });
+    },
+    onKeyDown(event: KeyboardEvent) {
+      const arrow = ARROWS[event.key];
+      if (!arrow || event.metaKey || event.ctrlKey || event.altKey) return;
+      event.preventDefault();
+      by(...arrow);
+    },
+  });
+  const { x, y, width, height } = place;
+
+  return (
+    <section
+      ref={area}
+      aria-label={label}
+      tabIndex={-1}
+      className={styles.window}
+      style={{ left: x, top: y, width, height }}
+    >
+      <header className={styles.bar}>
+        <h2>
+          <button
+            type="button"
+            className={styles.title}
+            title="Drag this, or press the arrow keys, to move the window"
+            {...handle((right, down) => move(x + right, y + down))}
+          >
+            {title}
+          </button>
+        </h2>
+        <button type="button" aria-label={`Close ${label}`} onClick={onClose}>
+          ×
+        </button>
+      </header>
+      <div className={styles.content}>{children}</div>
+      <button
+        type="button"
+        className={styles.corner}
+        aria-label={`Size of ${label}`}
+        title="Drag this, or press the arrow keys, to change the size"
+        {...handle((right, down) => resize(width + right, height + down))}
+      />
+    </section>
+  );
+}

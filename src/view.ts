@@ -8,6 +8,8 @@ export interface ViewProps {
   /** The id of the scene that was last clicked, which all views share. It can be gone by now. */
   readonly current: string | null;
   readonly onCurrent: (id: string) => void;
+  /** Opens a scene in Edit scene, and makes it the one that was last clicked. */
+  readonly onOpen: (id: string) => void;
 }
 
 /** What `view.ts` in the folder of a view exports, under the name `view`. */

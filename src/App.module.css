@@ -27,3 +27,18 @@
   padding: 4px 8px;
   font-size: 18px;
 }
+
+.view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 8px 16px 0;
+}
+
+.view span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

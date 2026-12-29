@@ -1,4 +1,5 @@
 import { cleanName } from "./names.ts";
+import { addTag } from "./tags.ts";
 import { replace, type Scene, type Story, type StoryEdit, type TagLink } from "./story.ts";
 
 /** The intensities that a link can have. Everything that shows or checks one takes them from here. */
@@ -30,6 +31,17 @@ export function linkTag(
   const thing = linkOf(tagId, intensity, role);
   if (!thing) return { ok: false, problem: "intensity" };
   return { ok: true, story: withLinks(story, scene, [...scene.tags, thing]), thing };
+}
+
+/** Links the tag with a name to a scene, and makes that tag if there is none. */
+export function linkTagNamed(
+  story: Story,
+  sceneId: string,
+  name: string,
+): StoryEdit<TagLink, LinkProblem | "blank"> {
+  const added = addTag(story, name);
+  if (!added.ok) return { ok: false, problem: "blank" };
+  return linkTag(added.story, sceneId, added.thing.id);
 }
 
 export function editTagLink(

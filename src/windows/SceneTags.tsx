@@ -1,0 +1,75 @@
+import { useId, useRef, useState } from "react";
+import type { Scene } from "../model/story.ts";
+import { linkTagNamed, unlinkTag } from "../model/tagLinks.ts";
+import { attempt } from "../state/attempt.ts";
+import { LinkFields } from "../ui/LinkFields.tsx";
+import type { ViewProps } from "../view.ts";
+import styles from "./EditScene.module.css";
+
+interface SceneTagsProps extends Pick<ViewProps, "story" | "change"> {
+  readonly scene: Scene;
+}
+
+/** The tags of a scene, each with what it does there, and a field for one more. */
+export function SceneTags({ story, change, scene }: SceneTagsProps) {
+  const id = useId();
+  const [name, setName] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const has = (tagId: string) => scene.tags.some(({ tag }) => tag === tagId);
+  return (
+    <section aria-label="Tags" className={styles.part}>
+      <h3>Tags</h3>
+      {scene.tags.length > 0 && (
+        <ul>
+          {scene.tags.map((link) => {
+            const tag = story.tags.find((each) => each.id === link.tag);
+            if (!tag) return null;
+            return (
+              <li key={tag.id} className={styles.tag} aria-label={tag.name}>
+                <span className={styles.name} style={{ borderColor: tag.color }}>
+                  {tag.icon} {tag.name}
+                </span>
+                <LinkFields story={story} change={change} sceneId={scene.id} link={link} />
+                <button
+                  type="button"
+                  aria-label={`Untag ${tag.name}`}
+                  onClick={() => {
+                    attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id));
+                    field.current?.focus();
+                  }}
+                >
+                  ×
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const edit = attempt(story, change, (now) => linkTagNamed(now, scene.id, name));
+          if (edit.ok) setName("");
+        }}
+      >
+        <input
+          ref={field}
+          type="text"
+          aria-label="+ tag"
+          placeholder="+ tag"
+          autoComplete="off"
+          list={id}
+          value={name}
+          onChange={({ target }) => setName(target.value)}
+        />
+        <datalist id={id}>
+          {story.tags
+            .filter((tag) => !has(tag.id))
+            .map((tag) => (
+              <option key={tag.id}>{tag.name}</option>
+            ))}
+        </datalist>
+      </form>
+    </section>
+  );
+}
