@@ -80,6 +80,12 @@ A workstation of the middle nineties. The whole page is one silver window (`#c0c
 
 Pictures: [Wheel](../skins/windows-nt-4/wheel.webp), [Scenes](../skins/windows-nt-4/scenes.webp), [Edit scene](../skins/windows-nt-4/edit-scene.webp), [on a phone](../skins/windows-nt-4/narrow.webp).
 
+### Aqua
+
+A polished desktop of the early two-thousands. The page is porcelain (`#f8fafc`), and what one writes on is white. The bars have fine stripes and brushed silver. Buttons are round drops of glass with a tight reflection at the top and a darker lower edge, and the open tab is blue glass. Windows have a silver caption, or the colour of their scene. The wheel lies in a satin bezel, and its hub has a polished blue edge. Nothing pulses.
+
+Pictures: [Wheel](../skins/aqua/wheel.webp), [Scenes](../skins/aqua/scenes.webp), [Edit scene](../skins/aqua/edit-scene.webp), [on a phone](../skins/aqua/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
