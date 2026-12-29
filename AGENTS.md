@@ -21,6 +21,15 @@
 - Built with Vite+. `./dev-server.sh` installs what is needed and starts the app at `/plotty2/`.
 - How to check the code, and what the linter enforces, is in [doc/quality.md](doc/quality.md).
 
+## Code Review Rules
+
+For whoever reviews a pull request here. The checks already cover types, lint, formatting, tests and unused code, so leave those out.
+
+- **No author loses work.** Flag a change that can drop or alter part of a story on saving, loading, autosaving or Undo. A new field of a story needs all of: `src/storage/storyFile.ts`, the writer, the reader and `doc/spec/story-file.md`. An older file must still load.
+- **Everything can be done by keyboard, by touch and by name.** Flag a control without a name or without keys, a focus that gets lost, and a state shown by colour alone.
+- **The specification agrees with the code.** Flag a change in behaviour that `doc/spec/` doesn't have, or that contradicts it.
+- **Nothing private is published.** Flag email addresses, keys and internal addresses, and anything that sends a story off the device.
+
 <!-- pdb:coordination:start -->
 
 ## Coordination with Presidential Daily Briefing (pdb)
