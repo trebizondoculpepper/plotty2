@@ -1,6 +1,6 @@
 # Wheel: accessibility
 
-The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, and the size of scenes. The other actions of the wheel follow in #144.
+The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, the size of scenes, and turning. The other actions of the wheel follow in #144.
 
 ## Worked example: placing a scene
 
@@ -77,5 +77,36 @@ The test is [e2e/sceneSizes.spec.ts](../../e2e/sceneSizes.spec.ts). The order of
 | 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the test                                                                                                   |
 | 4.1.3 Status messages             | Pass       | The line about equal widths is a status                                                                                                         |
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                  |
+
+No new gaps.
+
+## Turning
+
+> Turn the wheel. Bring Rose to the top. Put it back.
+
+### Actions
+
+| Spoken intent           | Target                                         | Path                                                                    | Spoken result                                                                | How it is shown |
+| ----------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
+| "Turn the wheel"        | The slider "Rotate" in the bar                 | The arrow keys, a click or a tap on it. Swiping and twisting are extras | "90°, Snow at the top"                                                       | Test            |
+| "Bring Rose to the top" | "Scene to the top: Rose", after selecting Rose | `Return`, a click or a tap                                              | "Rose is at the top." The focus stays on the button                          | Test            |
+| "Put it back"           | "Reset"                                        | `Return`, a click or a tap                                              | The focus goes to "Rotate", because "Reset" is off now: "0°, Ash at the top" | Test            |
+| "Read the scenes"       | The list "Scenes"                              | The arrow keys                                                          | The same scenes in the same order, whatever the angle                        | Test            |
+
+The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                   |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| 1.3.2 Meaningful sequence         | Pass       | The order of the scenes in the page doesn't change with the angle                                          |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and pictures in Paper and Neon                                                     |
+| 2.1.1 Keyboard                    | Pass       | The test brings each scene to the top and resets with keys                                                 |
+| 2.4.3 Focus order                 | Pass       | The focus is never lost, also after "Reset"                                                                |
+| 2.5.1 Pointer gestures            | Pass       | The slider and the buttons do all that swiping and twisting do                                             |
+| 2.5.3 Label in name               | Pass       | "Scene to the top: Rose" begins with the words that show                                                   |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the values in the test                                                             |
+| 4.1.3 Status messages             | Pass       | "Rose is at the top." is a status                                                                          |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried. Twisting was tried only with made-up events, not in Safari |
 
 No new gaps.

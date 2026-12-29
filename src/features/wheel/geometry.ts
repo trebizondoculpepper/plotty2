@@ -36,8 +36,25 @@ export function drawn({ start, width }: Arc): Arc {
   return { start: MARGIN + start * share, width: width * share };
 }
 
+/** The same part on a wheel that is turned by so many degrees. */
+export function turned({ start, width }: Arc, turn: number): Arc {
+  return { start: onCircle(start + turn), width };
+}
+
+/** The angle of its middle, from 0 up to 360. */
 export function middle({ start, width }: Arc): number {
-  return start + width / 2;
+  return onCircle(start + width / 2);
+}
+
+/** How far an angle is from where a part begins, clockwise. */
+export function into({ start }: Arc, angle: number): number {
+  return onCircle(angle - start);
+}
+
+/** The same direction, from 0 up to 360. */
+export function onCircle(angle: number): number {
+  const rest = angle % 360;
+  return rest < 0 ? rest + 360 : rest;
 }
 
 export function point(radius: number, angle: number): string {
@@ -78,9 +95,9 @@ export function isBelow(angle: number): boolean {
 export function textPath(radius: number, arc: Arc): string {
   const large = arc.width > 180 ? 1 : 0;
   const ends = [point(radius, arc.start), point(radius, arc.start + arc.width)];
-  const turned = isBelow(middle(arc));
-  const [from, to] = turned ? ends.toReversed() : ends;
-  return `M ${from} A ${radius} ${radius} 0 ${large} ${turned ? 0 : 1} ${to}`;
+  const isBack = isBelow(middle(arc));
+  const [from, to] = isBack ? ends.toReversed() : ends;
+  return `M ${from} A ${radius} ${radius} 0 ${large} ${isBack ? 0 : 1} ${to}`;
 }
 
 /** How far words along the radius are turned, from -90 to 90 degrees, and on which side they are. */
