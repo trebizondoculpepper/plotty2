@@ -256,7 +256,7 @@ function SceneFields(props: SceneFieldsProps) {
       </div>
       <div className={styles.texts} data-notes={showsNotes}>
         <div className={styles.fields}>
-          <div className={`${styles.part} ${styles.precis}`}>
+          <div data-part="precis" className={`${styles.part} ${styles.precis}`}>
             <h3>Précis</h3>
             <RichTextEditor
               label="Précis"

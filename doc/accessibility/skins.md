@@ -40,9 +40,10 @@ The tests are [e2e/everySkin.spec.ts](../../e2e/everySkin.spec.ts), which goes t
 
 What was looked at in pictures: the seven views, Edit scene and Scenes on a phone, all with a story in which scenes, chapters, ideas, tags and words have colours of their own.
 
-| Skin          | What was found                                                                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows NT 4  | The caption of Edit scene is navy, so the colour of the scene is a line below it                                                                           |
-| Aqua          | Reflections end above the words of a button. The hub has a pale blue edge below its outer words, on which they have 11 to 1                                |
-| Parchment     | Red headings turn dark on a colour that the author chose. The star in the hub is pale and lies behind no words                                             |
-| Frutiger Aero | Every view stands on a nearly opaque pale layer, so that no words lie on the hills. The version at the bottom of the window can, and is dark enough for it |
+| Skin          | What was found                                                                                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows NT 4  | The caption of Edit scene is navy, so the colour of the scene is a line below it                                                                                            |
+| Aqua          | Reflections end above the words of a button. The hub has a pale blue edge below its outer words, on which they have 11 to 1                                                 |
+| Parchment     | Red headings turn dark on a colour that the author chose. The star in the hub is pale and lies behind no words                                                              |
+| Frutiger Aero | Every view stands on a nearly opaque pale layer, so that no words lie on the hills. The version at the bottom of the window can, and is dark enough for it                  |
+| GeoCities     | The star on the open tab isn’t spoken. Pages for writing are light in a dark skin, so words that the author coloured keep their colour there and are made lighter elsewhere |

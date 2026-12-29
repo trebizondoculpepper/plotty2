@@ -69,6 +69,7 @@
 }
 
 .page .text {
+  --text-quiet: var(--writing-quiet);
   --line-height: 28px;
   min-height: calc(12 * var(--line-height));
   padding: 0 16px 0 40px;
@@ -78,6 +79,7 @@
       var(--writing) 0 calc(var(--line-height) - 1px),
       var(--writing-rule) calc(var(--line-height) - 1px) var(--line-height)
     );
+  color: var(--writing-text);
   font-family: var(--font-serif);
   line-height: var(--line-height);
 }
@@ -98,6 +100,7 @@
 }
 
 .passage[data-selected="true"] {
+  color: var(--text);
   background: var(--note-selected);
 }
 

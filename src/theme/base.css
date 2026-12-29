@@ -148,6 +148,7 @@ button:disabled,
   --text: var(--text-quiet);
   --precis: var(--surface);
   --precis-text: var(--text-quiet);
+  --writing-quiet: var(--text-quiet);
   --jotter: var(--surface);
   --jotter-text: var(--text-quiet);
   --chapter-tab: var(--surface);

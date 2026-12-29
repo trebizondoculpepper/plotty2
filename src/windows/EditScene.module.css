@@ -96,6 +96,7 @@
 
 /* Ruled paper, with a line below each line of text. */
 .precis [role="textbox"] {
+  --text-quiet: var(--writing-quiet);
   --line-height: 24px;
   padding: 0 8px;
   min-height: calc(4 * var(--line-height));
