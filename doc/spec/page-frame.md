@@ -63,7 +63,7 @@ The skin has no button at the top. Which other buttons move into settings is [op
 
 ### Save
 
-Saves the story as a file that the browser downloads, as described in [Story file](story-file.md). The name is the title with `.story.ts`. The characters `\ / : * ? " < > |` and control characters are left out, and runs of spaces become one. Without a title it is `untitled.story.ts`.
+Saves the story as a file that the browser downloads, as described in [Story file](story-file.md). The name is the title with `.story.ts`. The characters `\ / : * ? " < > |` and control characters are left out, and runs of spaces become one. A very long title is cut off, since computers allow only about 255 characters. Without a title it is `untitled.story.ts`.
 
 If nothing changed since the story was last saved or loaded, it first asks. "No changes since you last saved": "Nothing has changed since you last saved or loaded, so a new file would be identical to name." with "Cancel" and "Save anyway".
 
@@ -72,6 +72,7 @@ If nothing changed since the story was last saved or loaded, it first asks. "No 
 Reads a story file and puts it in place of the story.
 
 - It can be undone, which brings the story from before back.
+- The copies in the browser stay apart: the story from before keeps its own copy, and the loaded one gets a new one.
 - If the file has no title, the title is the file's name without its ending.
 - All chapters are shown.
 - The loaded story counts as saved until it is changed.

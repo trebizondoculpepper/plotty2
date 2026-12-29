@@ -20,7 +20,7 @@ import { readDefinitions, type Definition, type Field, type Value } from "./defi
 import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
 
 /** Something in a file that wasn't right, and what became of it. */
-interface Mistake {
+export interface Mistake {
   readonly line: number;
   readonly problem: string;
   readonly result: string;

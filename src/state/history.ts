@@ -31,6 +31,11 @@ export function changeStory(history: History, edit: (story: Story) => Story, at:
   };
 }
 
+/** Puts another story in place of this one, as a step of its own however fast it follows. */
+export function replaceStory({ past, story: before }: History, story: Story): History {
+  return { past: [...past, before].slice(-MOST_STEPS), story, future: [], changedAt: null };
+}
+
 export function undo(history: History): History {
   const { past, story, future } = history;
   const before = past.at(-1);

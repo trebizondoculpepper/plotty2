@@ -1,6 +1,6 @@
 import { useCallback, useReducer } from "react";
 import type { Story } from "../model/story.ts";
-import { changeStory, newHistory, redo, undo, type History } from "./history.ts";
+import { changeStory, newHistory, redo, replaceStory, undo, type History } from "./history.ts";
 
 type Step = (history: History) => History;
 
@@ -18,6 +18,7 @@ export function useStory(opened: Story) {
   return {
     story,
     change,
+    replace: useCallback((other: Story) => step((history) => replaceStory(history, other)), []),
     canUndo: past.length > 0,
     canRedo: future.length > 0,
     undo: useCallback(() => step(undo), []),

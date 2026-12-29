@@ -3,7 +3,7 @@ import { moveScenes } from "../model/sceneOrder.ts";
 import { addScene, newStory, renameStory, type Story } from "../model/story.ts";
 import { linkTag } from "../model/tagLinks.ts";
 import { addTag, addType, deleteTag, removeType } from "../model/tags.ts";
-import { changeStory, newHistory, redo, undo, type History } from "./history.ts";
+import { changeStory, newHistory, redo, replaceStory, undo, type History } from "./history.ts";
 import { done } from "../testing/done.ts";
 
 const rename = (title: string) => (story: Story) => renameStory(story, title);
@@ -98,4 +98,14 @@ test("removing a type or a tag is one step, and undo restores every tag and link
   const deleted = changed(newHistory(story), (now) => done(deleteTag(now, gun.thing.id)).story);
   expect(deleted.story.scenes[0].tags).toEqual([]);
   expect(undo(deleted).story).toBe(story);
+});
+
+test("another story is a step of its own, right after a change and right before one", () => {
+  const typed = changeStory(start, rename("B"), 1000);
+  const loaded = replaceStory(typed, newStory("Other"));
+  const edited = changeStory(loaded, rename("Other one"), 1001);
+  expect(undo(edited).story).toBe(loaded.story);
+  expect(undo(undo(edited)).story).toBe(typed.story);
+  expect(undo(undo(undo(edited))).story).toBe(start.story);
+  expect(replaceStory(undo(edited), newStory()).future).toEqual([]);
 });
