@@ -7,7 +7,7 @@ The same story as in the other views, seen as text. One scene follows another, a
 ## The page
 
 - Scenes of the chosen chapters follow each other in story order and scroll as one text. There are no boxes, cards, buttons, tags, stamps, colours or word counts in it.
-- A chapter begins as in a book: with some space, and its title as a heading.
+- A chapter begins as in a book: with some space, and its title as a heading. The [single chapter that the app made](story-model.md#kind-of-story) has no heading.
 - Between two scenes of a chapter there is only a scene break, as in a printed book: a wider space with a small ornament. The titles of scenes don't show.
 - The text is set like a page of a book. The column is about 65 characters wide with wide margins, the letters and lines are roomy, and the first line of a paragraph is indented, except after a heading or a scene break. There are no ruled lines. A [skin](appearance.md#what-a-skin-may-change) can change the look, but must keep it comfortable to read for a long time.
 - A scene shows its [main text](story-model.md#a-scenes-précis-and-main-text). **Without one, it shows its précis,** in a lighter style, so that a plan of précis can be read from start to finish too. A scene with neither is left out of the reading, and so is a chapter without anything to read.

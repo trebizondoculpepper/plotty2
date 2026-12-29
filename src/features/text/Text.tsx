@@ -27,6 +27,7 @@ import { useContentsWidth } from "./useContentsWidth.ts";
 import { useIsNarrow } from "./useIsNarrow.ts";
 import { useRead } from "./useRead.ts";
 import { useSamePlace } from "./useSamePlace.ts";
+import { divisionOf, isImplicit } from "../../model/storyKind.ts";
 
 /** Here the contents lie over the text, as in the styles. */
 const OVER_TEXT = "(max-width: 700px)";
@@ -134,6 +135,7 @@ export function Text(props: ViewProps) {
               tag={followed}
               scenes={chapters.reduce((sum, { scenes }) => sum + scenes.length, 0)}
               isPart={chosenChapters.length > 0}
+              many={divisionOf(story).many}
               onEnd={() => onFollow(null)}
             />
           )}
@@ -147,8 +149,8 @@ export function Text(props: ViewProps) {
           ) : (
             <article aria-label="The story" className={styles.book}>
               {chapters.map(({ chapter, scenes }) => (
-                <section key={chapter.id} aria-label={chapterTitle(chapter)}>
-                  <h2>{chapterTitle(chapter)}</h2>
+                <section key={chapter.id} aria-label={chapterTitle(chapter, story)}>
+                  {(followed || !isImplicit(story)) && <h2>{chapterTitle(chapter, story)}</h2>}
                   {scenes.map((each, i) => (
                     <SceneText
                       key={each.scene.id}
@@ -177,11 +179,13 @@ interface FollowedProps {
   readonly scenes: number;
   /** Whether only some chapters show. */
   readonly isPart: boolean;
+  /** The word for chapters. */
+  readonly many: string;
   readonly onEnd: () => void;
 }
 
 /** Says why most of the story is missing, and again when an edit changes how much. */
-function Followed({ tag, scenes, isPart, onEnd }: FollowedProps) {
+function Followed({ tag, scenes, isPart, many, onEnd }: FollowedProps) {
   const name = `${tag.icon} ${tag.name}`.trim();
   return (
     <section
@@ -194,7 +198,7 @@ function Followed({ tag, scenes, isPart, onEnd }: FollowedProps) {
         {scenes > 0
           ? `Only ${count(scenes, "scene")} tagged ${name}, in story order`
           : isPart
-            ? `No scene of the chosen chapters is tagged ${name}.`
+            ? `No scene of the chosen ${many} is tagged ${name}.`
             : `No placed scene is tagged ${name} yet.`}
       </output>
       <button type="button" onClick={onEnd}>

@@ -35,6 +35,7 @@ import { Landing, WheelScene } from "./WheelScene.tsx";
 import { withStamps } from "../../model/stamps.ts";
 import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelStamps } from "./WheelStamps.tsx";
+import { divisionOf } from "../../model/storyKind.ts";
 
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
@@ -85,7 +86,7 @@ export function BookWheel(props: BookWheelProps) {
   );
   const chapters = circle.chapters.map(({ chapter: id, isEmpty, ...arc }, i) => ({
     chapter: id,
-    title: chapterTitle(story.chapters[i]),
+    title: chapterTitle(story.chapters[i], story),
     color: story.chapters[i].color,
     scenes: story.scenes.filter(({ chapter }) => chapter === id).length,
     isEmpty,
@@ -184,7 +185,11 @@ export function BookWheel(props: BookWheelProps) {
           className={styles.wheel}
         >
           {scenes.length === 0 && (
-            <p>{others.length === 0 ? "No scenes yet." : "No scenes in the chosen chapters."}</p>
+            <p>
+              {others.length === 0
+                ? "No scenes yet."
+                : `No scenes in the chosen ${divisionOf(story).many}.`}
+            </p>
           )}
           <SceneMoves story={story} selected={selected} spotAt={spotAt} spotWords={spotWords}>
             <svg
@@ -199,7 +204,7 @@ export function BookWheel(props: BookWheelProps) {
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />
               ))}
-              <ChapterBand chapters={chapters} measure={measure} />
+              <ChapterBand story={story} chapters={chapters} measure={measure} />
               <Hub words={story.hub} measure={measure} turn={turn} hasStages={!hasThreads} />
               {scenes.length > 0 && (
                 <g role="listbox" aria-label="Scenes" aria-multiselectable="true">

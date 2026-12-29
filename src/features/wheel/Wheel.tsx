@@ -9,6 +9,7 @@ import { onCircle } from "./geometry.ts";
 import { Turning } from "./Turning.tsx";
 import { useFollowedTags } from "./useFollowedTags.ts";
 import styles from "./Wheel.module.css";
+import { divisionOf } from "../../model/storyKind.ts";
 
 const SIZE_NAMES: Readonly<Record<SceneSize, string>> = {
   equal: "Equal",
@@ -31,6 +32,7 @@ export function Wheel(props: ViewProps) {
   const [hasThreads, setHasThreads] = useState(false);
   const [turn, setTurn] = useState(0);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
+  const division = divisionOf(story);
   const placed = story.scenes.filter(({ chapter }) => chapter !== null);
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
   const following = useFollowedTags(props, hasThreads);
@@ -38,12 +40,12 @@ export function Wheel(props: ViewProps) {
   return (
     <>
       <div className={styles.bar}>
-        <fieldset aria-label="Book or chapters">
+        <fieldset aria-label={`Book or ${division.many}`}>
           <button type="button" aria-pressed={!isByChapter} onClick={() => setIsByChapter(false)}>
             Book
           </button>
           <button type="button" aria-pressed={isByChapter} onClick={() => setIsByChapter(true)}>
-            By chapter
+            By {division.one}
           </button>
         </fieldset>
         <label className={styles.size}>

@@ -105,7 +105,7 @@ export function Contents(props: ContentsProps) {
       >
         <SceneMoves story={story} selected={[]}>
           <div ref={list} className={styles.groups}>
-            {chapters.map((chapter) => group(chapter.id, chapterTitle(chapter)))}
+            {chapters.map((chapter) => group(chapter.id, chapterTitle(chapter, story)))}
             {!followed && group(null, "Unplaced")}
           </div>
         </SceneMoves>

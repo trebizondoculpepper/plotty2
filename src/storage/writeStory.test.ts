@@ -9,6 +9,7 @@ import { writeStory } from "./writeStory.ts";
 
 const CINDER: Story = {
   title: "Cinder",
+  kind: "play",
   chapters: [
     { id: "a1", title: "The Ball", color: "#c9dcf5", notes: "" },
     { id: "a2", title: "", color: null, notes: "<p>Later.</p>" },
@@ -250,6 +251,7 @@ const idea_p3: Idea = {
 export const story: Story = {
   format: 1,
   title: "Cinder",
+  kind: "play",
   chapters: [
     chapter_a1,
     chapter_a2,
@@ -312,7 +314,7 @@ test("any text stands on one line and comes back exactly", () => {
   const texts = ['"', "\\", "${x}", "`*/ //", "a\nb\r\n\tc", "👩‍👧", "\u2028\u2029", "\ud800", "\0"];
   for (const title of [...texts, texts.join("")]) {
     const file = writeStory({ ...CINDER, title });
-    const [, written] = /^ {2}format: 1,\n {2}title: (.*),\n {2}chapters:/m.exec(file) ?? [];
+    const [, written] = /^ {2}format: 1,\n {2}title: (.*),\n {2}kind:/m.exec(file) ?? [];
     expect(JSON.parse(written)).toBe(title);
     expect(file).not.toMatch(/[\r\u2028\u2029]/);
   }

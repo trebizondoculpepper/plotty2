@@ -45,7 +45,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       <Stamps scene={scene} />
       {/* The heading of its list says it to a screen reader. */}
       <span aria-hidden="true" className={styles.where}>
-        {chapter ? chapterTitle(chapter) : "Unplaced"}
+        {chapter ? chapterTitle(chapter, story) : "Unplaced"}
       </span>
     </div>
   );

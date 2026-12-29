@@ -191,7 +191,7 @@ export function Detail(props: DetailProps) {
                         onClick={() => onFold([chapter.id], !isFolded)}
                       >
                         <span aria-hidden="true">{isFolded ? "▸" : "▾"}</span>{" "}
-                        {chapterTitle(chapter)} ({own.length})
+                        {chapterTitle(chapter, story)} ({own.length})
                       </button>
                     }
                     empty="No placed scenes yet. Drop a scene here."

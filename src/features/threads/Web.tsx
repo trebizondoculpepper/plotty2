@@ -70,7 +70,7 @@ export function Web(props: WebProps) {
               className={styles.chapter}
               style={{ left: x, width: count * COLUMN, height }}
             >
-              {chapterTitle(chapter)}
+              {chapterTitle(chapter, story)}
             </div>
           ))}
           {unplaced.length > 0 && (

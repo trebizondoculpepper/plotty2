@@ -10,11 +10,13 @@ interface MainMenuProps {
   readonly onNew: () => void;
   readonly onLoad: (file: File) => void;
   readonly onSave: () => void;
+  readonly onStorySettings: () => void;
   readonly onSettings: () => void;
 }
 
 /** What is done to the story as a whole or to the app, and not all the time. */
-export function MainMenu({ onNew, onLoad, onSave, onSettings }: MainMenuProps) {
+export function MainMenu(props: MainMenuProps) {
+  const { onNew, onLoad, onSave, onStorySettings, onSettings } = props;
   const [isOpen, setIsOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const chooser = useRef<HTMLInputElement>(null);
@@ -44,6 +46,9 @@ export function MainMenu({ onNew, onLoad, onSave, onSettings }: MainMenuProps) {
             </MenuItem>
             <MenuItem className={menu.item} onAction={() => choose(onSave)}>
               Save story
+            </MenuItem>
+            <MenuItem className={menu.item} onAction={() => choose(onStorySettings)}>
+              Story settings
             </MenuItem>
             <MenuItem className={menu.item} onAction={() => choose(onSettings)}>
               System settings

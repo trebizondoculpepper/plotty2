@@ -27,7 +27,7 @@ export function TagLibrary(props: ViewProps) {
   return (
     <div ref={area}>
       <h2>Tag library</h2>
-      <WholeStory chosenChapters={chosenChapters} />
+      <WholeStory story={story} chosenChapters={chosenChapters} />
       <div className={styles.columns}>
         <div className={styles.side}>
           <TagList

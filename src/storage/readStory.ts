@@ -19,6 +19,7 @@ import type {
 import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
 import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
 import { isColor } from "../model/recolor.ts";
+import { divisionOf, firstTitle, STORY_KINDS, type StoryKind } from "../model/storyKind.ts";
 import { nearestIntensity } from "../model/tagLinks.ts";
 import { differentNames, firstSymbol, TAG_COLORS } from "../model/tags.ts";
 import { BUILT_IN, type TagType } from "../model/tagTypes.ts";
@@ -95,6 +96,7 @@ class Reader {
     const fields = this.fieldsOf(this.story.value, "story", [
       "format",
       "title",
+      "kind",
       "chapters",
       "tagTypes",
       "tags",
@@ -112,9 +114,11 @@ class Reader {
     if (format?.kind !== "number" || format.number !== FORMAT) {
       this.note(format?.line ?? line, "The format isn't right.", `It was read as ${FORMAT}.`);
     }
+    const kind = this.oneOf(fields.get("kind"), STORY_KINDS) ?? "novel";
     const story: Story = {
       title: this.text(fields, "title", line),
-      chapters: this.chapters(this.listed("chapter", fields.get("chapters")), line),
+      kind,
+      chapters: this.chapters(this.listed("chapter", fields.get("chapters")), line, kind),
       tagTypes: this.tagTypes(this.listed("type", fields.get("tagTypes")), line),
       tags: this.tags(this.listed("tag", fields.get("tags"))),
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
@@ -127,11 +131,12 @@ class Reader {
     return { ok: true, story, mistakes };
   }
 
-  private chapters(things: readonly Thing[], line: number): readonly Chapter[] {
+  private chapters(things: readonly Thing[], line: number, kind: StoryKind): readonly Chapter[] {
     if (things.length === 0) {
-      this.note(line, "The story has no chapters.", "It has one now.");
+      const { many } = divisionOf({ kind });
+      this.note(line, `The story has no ${many}.`, "It has one now.");
       const taken = [...this.things.values()].map(({ id }) => id);
-      return [{ id: newId(taken), title: "Chapter 1", color: null, notes: "" }];
+      return [{ id: newId(taken), title: firstTitle(kind), color: null, notes: "" }];
     }
     return things.map(({ id, definition }) => {
       const fields = this.fieldsOf(definition.value, definition.name, ["title", "color", "notes"]);

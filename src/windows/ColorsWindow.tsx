@@ -20,6 +20,7 @@ import type { ViewProps } from "../view.ts";
 import styles from "./ColorsWindow.module.css";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import type { Coloring, ColorTab } from "./useColoring.ts";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface ColorsWindowProps extends Pick<ViewProps, "story" | "change"> {
   readonly coloring: Coloring;
@@ -38,7 +39,7 @@ export function ColorsWindow({ story, change, coloring }: ColorsWindowProps) {
   const [start] = useState(() => ({ ...SIZE, x: window.innerWidth - SIZE.width - 24, y: 120 }));
   const tabs: readonly { readonly id: ColorTab; readonly name: string }[] = [
     { id: "scene", name: isAboutIdeas ? "Idea" : "Scene" },
-    { id: "chapter", name: "Chapter" },
+    { id: "chapter", name: divisionOf(story).One },
     { id: "text", name: "Text" },
     { id: "highlight", name: "Highlight" },
   ];
@@ -96,11 +97,11 @@ export function ColorsWindow({ story, change, coloring }: ColorsWindowProps) {
   );
 }
 
-const HINTS: Readonly<Record<Colored, string>> = {
+const hintsOf = ({ a }: ReturnType<typeof divisionOf>): Readonly<Record<Colored, string>> => ({
   scenes: "Click a scene to choose what to recolour",
   ideas: "Click an idea to choose what to recolour",
-  chapters: "Choose a chapter tab, or press a chapter’s colour square in Scenes",
-};
+  chapters: `Choose ${a} tab, or press ${a}’s colour square in Scenes`,
+});
 
 interface ThingColorsProps extends Pick<ViewProps, "story" | "change"> {
   readonly part: Colored;
@@ -109,17 +110,18 @@ interface ThingColorsProps extends Pick<ViewProps, "story" | "change"> {
 
 /** The colours for scenes, chapters or ideas. */
 function ThingColors({ story, change, part, ids }: ThingColorsProps) {
+  const division = divisionOf(story);
   const things = colored(story, part).filter(({ id }) => ids.includes(id));
   const names = {
     scenes: things.length === 1 ? things[0].name : count(things.length, "scene"),
-    chapters: things.length === 1 ? things[0].name : count(things.length, "chapter"),
+    chapters: things.length === 1 ? things[0].name : count(things.length, division.one),
     ideas: count(things.length, "idea"),
   };
   const [first] = things;
   const isSame = things.every(({ color }) => color === first.color);
   return (
     <Palette
-      heading={things.length === 0 ? HINTS[part] : `Recolouring: ${names[part]}`}
+      heading={things.length === 0 ? hintsOf(division)[part] : `Recolouring: ${names[part]}`}
       none={part === "chapters" ? "No colour" : "Automatic colour"}
       table={PALE_COLORS}
       isOff={things.length === 0}
@@ -143,7 +145,7 @@ function colored(story: Story, part: Colored) {
     return story.scenes.map((scene) => ({ ...scene, name: sceneTitle(scene) }));
   }
   if (part === "chapters") {
-    return story.chapters.map((chapter) => ({ ...chapter, name: chapterTitle(chapter) }));
+    return story.chapters.map((chapter) => ({ ...chapter, name: chapterTitle(chapter, story) }));
   }
   return story.ideas.map((idea) => ({ ...idea, name: ideaWords(idea) }));
 }

@@ -34,6 +34,7 @@ import type { NoteChoice, ViewProps } from "../view.ts";
 import styles from "./EditScene.module.css";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import { Notes } from "./Notes.tsx";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface NoteProps {
   readonly note: NoteChoice | null;
@@ -68,7 +69,7 @@ export function EditScene({
   const scene = story.scenes.find(({ id }) => id === current);
   const paint = scene && scenePaint(scene.color, quarters(story).get(scene.id));
   const chapter = story.chapters.findIndex(({ id }) => id === scene?.chapter);
-  const title = chapter < 0 ? "UNPLACED" : `SCENE / CH ${chapter + 1}`;
+  const title = chapter < 0 ? "UNPLACED" : `SCENE / ${divisionOf(story).short} ${chapter + 1}`;
   return (
     <FloatingWindow
       label="Edit scene"
@@ -178,9 +179,9 @@ function SceneFields(props: SceneFieldsProps) {
       </div>
       <div className={styles.row}>
         <label>
-          Chapter{" "}
+          {divisionOf(story).One}{" "}
           <ChapterSelect
-            chapters={story.chapters}
+            story={story}
             value={chapter}
             onChange={(endOf) => attempt(story, change, (now) => moveScenes(now, [id], { endOf }))}
           />

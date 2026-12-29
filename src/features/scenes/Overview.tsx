@@ -25,6 +25,7 @@ import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import { ChapterColumn, UnplacedColumn } from "./Column.tsx";
 import styles from "./Overview.module.css";
+import { divisionOf } from "../../model/storyKind.ts";
 
 /** How far an arrow key scrolls the board, in pixels. */
 const STEP = 60;
@@ -103,6 +104,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     return () => window.removeEventListener("keydown", listen);
   }, []);
 
+  const division = divisionOf(story);
   function fold(id: string) {
     setFolded(isFolded(id) ? folded.filter((other) => other !== id) : [...folded, id]);
   }
@@ -123,7 +125,9 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, spot));
     if (!edit.ok || edit.story === story) return;
     const place = edit.story.chapters.findIndex((chapter) => chapter.id === id) + 1;
-    setSaid(`${chapterTitle(edit.thing)} moved: chapter ${place} of ${story.chapters.length}.`);
+    setSaid(
+      `${chapterTitle(edit.thing, story)} moved: ${division.one} ${place} of ${story.chapters.length}.`,
+    );
   }
 
   function split(id: string) {
@@ -132,7 +136,9 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     props.onShowChapter(edit.thing.id);
     setGoal({ column: edit.thing.id });
     const place = edit.story.chapters.indexOf(edit.thing) + 1;
-    setSaid(`${chapterTitle(edit.thing)} made: chapter ${place} of ${edit.story.chapters.length}.`);
+    setSaid(
+      `${chapterTitle(edit.thing, story)} made: ${division.one} ${place} of ${edit.story.chapters.length}.`,
+    );
   }
 
   function step(id: string, by: 1 | -1) {
@@ -185,20 +191,20 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
               </option>
               {chapters.map((chapter) => (
                 <option key={chapter.id} value={chapter.id}>
-                  {chapterTitle(chapter)}
+                  {chapterTitle(chapter, story)}
                 </option>
               ))}
             </select>
             <div className={styles.squares}>
               {chapters.map((chapter) => {
                 const number = story.chapters.indexOf(chapter) + 1;
-                const name = `${number}. ${chapterTitle(chapter)}`;
+                const name = `${number}. ${chapterTitle(chapter, story)}`;
                 return (
                   <button
                     key={chapter.id}
                     {...ownPaint(chapter.color)}
                     type="button"
-                    aria-label={`${name}: go to this chapter`}
+                    aria-label={`${name}: go to this ${division.one}`}
                     title={name}
                     onClick={() => jumpTo(chapter.id)}
                   >

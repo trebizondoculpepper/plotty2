@@ -2,7 +2,7 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { overall, type GraphPoint, type IntensityGraph } from "../../model/intensityGraph.ts";
-import type { Chapter, Tag } from "../../model/story.ts";
+import type { Tag } from "../../model/story.ts";
 import { INTENSITY } from "../../model/tagLinks.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { tagLine } from "../../ui/paint.ts";
@@ -29,8 +29,6 @@ interface GraphProps extends Pick<
   "story" | "change" | "current" | "onCurrent" | "onOpen"
 > {
   readonly graph: IntensityGraph;
-  readonly chapters: readonly Chapter[];
-  readonly tags: readonly Tag[];
   readonly hasOverall: boolean;
   /** The tag whose line stands out. */
   readonly picked: string | null;
@@ -61,7 +59,7 @@ const WHOLE_STEPS = Array.from(
 
 /** The lines of the tags, over an axis that stays in sight while the scenes scroll. */
 export function Graph(props: GraphProps) {
-  const { graph, chapters, tags, hasOverall, picked, onPick, faded } = props;
+  const { graph, hasOverall, picked, onPick, faded } = props;
   const { story, change, current, onCurrent, onOpen, onPull } = props;
   const { columns, unplaced, lines } = graph;
   const [box, setBox] = useState<HTMLDivElement | null>(null);
@@ -135,7 +133,7 @@ export function Graph(props: GraphProps) {
   const starts = columns.flatMap(({ scene }, i) => {
     if (i > 0 && scene.chapter === columns[i - 1].scene.chapter) return [];
     const next = columns.findIndex((other, at) => at > i && other.scene.chapter !== scene.chapter);
-    const chapter = chapters.find(({ id }) => id === scene.chapter);
+    const chapter = story.chapters.find(({ id }) => id === scene.chapter);
     const width = ((next < 0 ? columns.length : next) - i) * layout.columnWidth;
     return chapter ? [{ chapter, x: layout.x(i - 0.5), width }] : [];
   });
@@ -206,9 +204,9 @@ export function Graph(props: GraphProps) {
               <g key={chapter.id}>
                 <path d={`M${x} 8V${BOTTOM}`} className={styles.chapter} />
                 <svg x={x} y={4} width={width} height={22}>
-                  <title>{chapterTitle(chapter)}</title>
+                  <title>{chapterTitle(chapter, story)}</title>
                   <text x={6} y={15} className={styles.heading}>
-                    {chapterTitle(chapter)}
+                    {chapterTitle(chapter, story)}
                   </text>
                 </svg>
               </g>
@@ -365,7 +363,7 @@ export function Graph(props: GraphProps) {
                   : { left: under.left + 16, top: under.top + 12 }
               }
             >
-              <PopUp points={sameSpot} chapters={chapters} tags={tags} />
+              <PopUp points={sameSpot} story={story} />
             </div>
           )}
         </div>
@@ -378,24 +376,22 @@ export function Graph(props: GraphProps) {
 
 const idOf = ({ scene, tag }: DrawnPoint): PointId => ({ scene: scene.id, tag: tag.id });
 
-interface PopUpProps {
+interface PopUpProps extends Pick<ViewProps, "story"> {
   /** Of one scene, at one height. */
   readonly points: readonly DrawnPoint[];
-  readonly chapters: readonly Chapter[];
-  readonly tags: readonly Tag[];
 }
 
-function PopUp({ points, chapters, tags }: PopUpProps) {
+function PopUp({ points, story }: PopUpProps) {
   const [{ scene }] = points;
-  const chapter = chapters.find(({ id }) => id === scene.chapter);
+  const chapter = story.chapters.find(({ id }) => id === scene.chapter);
   const listed = new Set(points.map(({ tag }) => tag.id));
   const others = scene.tags
     .filter(({ tag }) => !listed.has(tag))
-    .flatMap(({ tag }) => tags.find(({ id }) => id === tag)?.name ?? []);
+    .flatMap(({ tag }) => story.tags.find(({ id }) => id === tag)?.name ?? []);
   return (
     <>
       <strong>{sceneTitle(scene)}</strong>
-      <span>{chapter ? chapterTitle(chapter) : "Unplaced"}</span>
+      <span>{chapter ? chapterTitle(chapter, story) : "Unplaced"}</span>
       {points.map(({ tag, name, role, intensity }) => (
         <span key={tag.id}>
           {nameOf(tag)}: {name === "Unplaced" ? "" : `${name}, `}

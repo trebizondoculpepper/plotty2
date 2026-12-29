@@ -81,17 +81,16 @@ The scene goes, with its text and notes. Its tags stay in the story, also when n
 
 ## Kind of story
 
-Each story has one setting for what kind of story it is, such as a novel, a novella, a short story, a play, or a solo speech for a single performer. The author chooses it in [Story settings](page-frame.md#story-settings). It belongs to the whole story, like the page setup of a document in a word processor, which says whether the page is portrait or landscape.
+Each story is either a **novel** or a **play**. The author chooses it in [Story settings](page-frame.md#story-settings). It belongs to the whole story, like the page setup of a document in a word processor, which says whether the page is portrait or landscape. The owner chose just these two for now.
 
-**The words of the app follow from it.** A play shows "Act" where a novel shows "Chapter", in every view, menu and message. The author doesn't choose the word by itself. Texts quoted in this specification use the words of a novel.
+**The words of the app follow from it.** A novel has chapters and scenes, and a play has acts and scenes. A play shows "Act" where a novel shows "Chapter", in every view, menu, window and message, and in every name for a screen reader. The author doesn't choose the word by itself. Texts quoted in this specification use the words of a novel.
 
-- The setting is saved in the story.
-- Changing it never changes the author's scenes, titles or text.
-- A story without the setting uses the words of a novel.
+- A new story is a novel, and so is one without the setting, such as an older one.
+- The setting is saved in the story. Changing it is one step of Undo.
+- Changing it never changes the scenes, their order, links or text, or a title that the author wrote.
+- **A single chapter that the app made stays in the background.** It is the only one, and still has the title that a blank story gives it. That title is "Chapter 1" in a novel and "Act 1" in a play, and follows the setting. In [Text](writing-text.md) it has no heading, because the author hasn't divided anything yet. It has its tab above the views, so that it can be renamed and another can be added.
 
-**It may also guide how a story is written or imported.** A play is read and written in another way than a novel. The owner sees this as the direction, but what it means in detail isn't decided.
-
-The full list of kinds, and what each calls its divisions, are [open](open-questions.md#still-open).
+**It may also guide how a story is written or imported.** A play is read and written in another way than a novel. The owner sees this as the direction, but what it means in detail isn't decided. There are no tools for a cast, for staging or for the length of a play.
 
 ## Chapters
 
@@ -100,7 +99,7 @@ A chapter and an act are the same concept: a play has acts, and a book has chapt
 - A story always has at least one chapter. The last one can't be deleted.
 - A new chapter goes at the end and starts empty. The structure of a story comes from its [template](templates.md).
 - Deleting a chapter deletes its scenes, notes and colour.
-- An empty title shows as "Untitled chapter".
+- An empty title shows as "Untitled chapter", or as "Untitled act" in a play.
 
 ## Beats of a template
 

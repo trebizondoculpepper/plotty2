@@ -169,7 +169,7 @@ function ChapterWheel(props: ChapterWheelProps) {
   const hasNotes = chapter.notes !== "";
   const [turn, setTurn] = useState(0);
   const { selected, sceneProps } = selecting;
-  const title = chapterTitle(chapter);
+  const title = chapterTitle(chapter, story);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
   const ring = chapterWedges(story, chapter.id, size).map(({ scene, ...arc }) => {
     const place = turned(drawn(arc), turn);
@@ -280,7 +280,7 @@ type ChapterNameProps = Pick<ChapterWheelProps, "story" | "change" | "chapter">;
 function ChapterName({ story, change, chapter }: ChapterNameProps) {
   const [isEditing, setIsEditing] = useState(false);
   const renameButton = useRef<HTMLButtonElement>(null);
-  const title = chapterTitle(chapter);
+  const title = chapterTitle(chapter, story);
   if (isEditing) {
     return (
       <ChapterField

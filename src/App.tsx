@@ -11,6 +11,7 @@ import { FileState } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
 import { useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
+import { StorySettings } from "./frame/StorySettings.tsx";
 import { SystemSettings } from "./frame/SystemSettings.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
@@ -78,6 +79,7 @@ export function App({ views, opened }: AppProps) {
   const [note, setNote] = useState<NoteChoice | null>(null);
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [isListingNotes, setIsListingNotes] = useState(false);
+  const [isInStorySettings, setIsInStorySettings] = useState(false);
   const [isInSettings, setIsInSettings] = useState(false);
   const afterList = useAfterClosing(isListingNotes);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
@@ -346,6 +348,7 @@ export function App({ views, opened }: AppProps) {
           onNew={() => setBeginning("asked")}
           onLoad={(file) => void files.load(file)}
           onSave={files.askToSave}
+          onStorySettings={() => setIsInStorySettings(true)}
           onSettings={() => setIsInSettings(true)}
         />
       </header>
@@ -502,6 +505,9 @@ export function App({ views, opened }: AppProps) {
             <library.Screen {...viewProps} wantedTag={libraryTag} />
           </ViewGuard>
         </Dialog>
+      )}
+      {isInStorySettings && (
+        <StorySettings story={story} change={change} onClose={() => setIsInStorySettings(false)} />
       )}
       {isInSettings && (
         <SystemSettings onClose={() => setIsInSettings(false)} onTellAgain={autosave.tellAgain} />
