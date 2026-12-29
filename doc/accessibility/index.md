@@ -47,6 +47,7 @@ Each area of the app has a page in this folder with its actions, results and gap
 | The page around the views | [The page around the views](page-frame.md)                    |
 | Scenes                    | [Scenes](scenes.md)                                           |
 | Tags                      | [Tags](tags.md)                                               |
+| Threads                   | [Threads](threads.md)                                         |
 | Text                      | [Text](text.md)                                               |
 | Names in a text           | [Names in a text](names.md)                                   |
 | Colour labels             | [Colour labels](colors.md)                                    |

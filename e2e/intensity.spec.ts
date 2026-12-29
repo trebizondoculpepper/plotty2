@@ -167,7 +167,7 @@ test("a line is picked out from the list, by its name or by itself", async ({ pa
   await show(page).selectOption("Theme (3)");
   const inList = page
     .getByRole("region", { name: "Tags to show" })
-    .getByRole("button", { name: "Kindness" });
+    .getByRole("button", { name: "Kindness", exact: true });
   await graph(page).locator("text", { hasText: "Kindness" }).click();
   await expect(inList).toHaveAttribute("aria-pressed", "true");
   await expect(line(page, "His loneliness")).toHaveAttribute("data-faded", "true");

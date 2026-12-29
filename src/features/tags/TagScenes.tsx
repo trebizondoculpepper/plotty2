@@ -6,6 +6,7 @@ import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { LinkFields } from "../../ui/LinkFields.tsx";
 import { focusBeside } from "../../ui/focusBeside.ts";
+import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
 
@@ -17,6 +18,10 @@ interface TagScenesProps extends Pick<ViewProps, "story" | "change" | "onFollow"
 /** The scenes that have the tag, with what it does in each. */
 export function TagScenes({ story, change, tag, onFollow, onSay }: TagScenesProps) {
   const scenes = scenesWithTag(story, tag.id);
+  const names = distinctTitles(
+    scenes.map(({ scene }) => scene),
+    scenePlaces(story),
+  );
   const list = useRef<HTMLUListElement>(null);
   const reading = useRef<HTMLButtonElement>(null);
   return (
@@ -32,10 +37,7 @@ export function TagScenes({ story, change, tag, onFollow, onSay }: TagScenesProp
           const where = place
             ? `${chapterTitle(place.chapter, story)}, scene ${place.number}`
             : "Unplaced";
-          const isRepeated = scenes.some(
-            (other) => other.scene !== scene && sceneTitle(other.scene) === title,
-          );
-          const name = isRepeated ? `${title}, ${where}` : title;
+          const name = names.get(scene.id) ?? title;
           return (
             <li key={scene.id} className={styles.scene} aria-label={name}>
               <p>

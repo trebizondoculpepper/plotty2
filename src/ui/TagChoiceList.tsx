@@ -4,6 +4,8 @@ import { chooseTags, isChosen, THREAD_ORDERS, type ThreadOrder } from "../model/
 import { isFoundBy } from "../model/tags.ts";
 import type { Thread } from "../model/threads.ts";
 import type { ViewProps } from "../view.ts";
+import { count, matchWords } from "./words.ts";
+import { Said } from "./Said.tsx";
 import { NewTag } from "./NewTag.tsx";
 import styles from "./TagChoiceList.module.css";
 
@@ -39,8 +41,13 @@ export function TagChoiceList({
   canAdd = false,
 }: TagChoiceListProps) {
   const [search, setSearch] = useState("");
+  const [said, setSaid] = useState("");
   const found = threads.filter(({ tag }) => isFoundBy(tag, search));
-  const show = (some: readonly Thread[], on: boolean) =>
+  const show = (some: readonly Thread[], on: boolean) => {
+    if (some.length > 0) {
+      const [is, are] = on ? ["shows", "show"] : ["is hidden", "are hidden"];
+      setSaid(`${count(some.length, "tag")} ${some.length === 1 ? is : are}.`);
+    }
     onTagChoice((choice) =>
       chooseTags(
         choice,
@@ -48,6 +55,7 @@ export function TagChoiceList({
         on,
       ),
     );
+  };
   return (
     <section aria-label="Tags to show" className={styles.list}>
       <input
@@ -55,8 +63,13 @@ export function TagChoiceList({
         aria-label="Search tags"
         placeholder="Search tags…"
         value={search}
-        onChange={({ target }) => setSearch(target.value)}
+        onChange={({ target }) => {
+          setSearch(target.value);
+          const many = threads.filter(({ tag }) => isFoundBy(tag, target.value)).length;
+          setSaid(target.value === "" ? "" : matchWords(many, threads.length));
+        }}
       />
+      <Said>{said}</Said>
       <label>
         Order
         <select
@@ -160,6 +173,16 @@ function Group({ type, threads, chosen, onShow, picked, onPick, onOpenTag }: Gro
                   {tag.icon} {tag.name}
                 </span>
               </button>
+              {tag.id === picked && (
+                <button
+                  type="button"
+                  aria-label={`Open the tag ${tag.name}`}
+                  title="Open this tag"
+                  onClick={() => onOpenTag(tag.id)}
+                >
+                  ✎
+                </button>
+              )}
             </li>
           );
         })}

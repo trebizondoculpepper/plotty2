@@ -56,7 +56,7 @@ test.describe("on a wide screen", () => {
     await expect(dot(page, "Introduced — Ash")).toHaveCSS("color", "rgb(21, 101, 192)");
     await expect(page.getByText("made", { exact: true })).toBeVisible();
     // Where several meet, their roles show on hovering.
-    await expect(page.getByText("lost")).toHaveCount(0);
+    await expect(page.getByText("lost", { exact: true })).toHaveCount(0);
     await dot(page, "Rose").hover();
     await expect(page.getByRole("tooltip")).toContainText("Shoe — Last seen — lost");
     await expect(page.getByRole("tooltip")).toContainText("Clock — Last seen — strikes");

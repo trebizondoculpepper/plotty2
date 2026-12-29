@@ -6,7 +6,7 @@ import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
 import { ColorFilter } from "../../ui/ColorFilter.tsx";
 import { Said } from "../../ui/Said.tsx";
-import { count } from "../../ui/words.ts";
+import { count, matchWords } from "../../ui/words.ts";
 
 interface TagListProps extends Pick<ViewProps, "story" | "change"> {
   readonly chosen: string | null;
@@ -51,11 +51,7 @@ export function TagList(props: TagListProps) {
         value={search}
         onChange={({ target }) => setSearch(target.value)}
       />
-      <Said>
-        {search === ""
-          ? ""
-          : `${found.length} of ${count(story.tags.length, "tag")} ${found.length === 1 ? "matches" : "match"}.`}
-      </Said>
+      <Said>{search === "" ? "" : matchWords(found.length, story.tags.length)}</Said>
       <ColorFilter
         things="tags"
         colors={story.tags.map(labelOf)}

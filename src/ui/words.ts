@@ -7,3 +7,8 @@ export function count(number: number, thing: string): string {
 export function listed(words: readonly string[]): string {
   return new Intl.ListFormat("en-GB").format(words);
 }
+
+/** What a search among tags found: "1 of 3 tags matches." */
+export function matchWords(found: number, all: number): string {
+  return `${found} of ${count(all, "tag")} ${found === 1 ? "matches" : "match"}.`;
+}

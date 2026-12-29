@@ -153,7 +153,7 @@ test("Clear filters also lets go of a tag that is picked out", async ({ page }) 
   await tab(page, "Threads").click();
   const mara = page
     .getByRole("region", { name: "Tags to show" })
-    .getByRole("button", { name: "Mara" });
+    .getByRole("button", { name: "Mara", exact: true });
   await mara.click();
   await expect(mara).toHaveAttribute("aria-pressed", "true");
   await button(page, "Clear filters").click();
