@@ -1,0 +1,154 @@
+.view {
+  --margin: minmax(16px, 1fr);
+}
+
+.bar {
+  position: sticky;
+  top: var(--top);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  background: var(--page);
+  color: var(--text-quiet);
+  transition: transform 0.2s;
+}
+
+/* Under the top of the page, which lies over it. */
+.bar[data-away="true"]:not(:focus-within) {
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.2s,
+    visibility 0s 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .bar[data-away="true"]:not(:focus-within) {
+    transition: none;
+  }
+}
+
+.nothing {
+  padding: 48px 16px;
+  color: var(--text-quiet);
+  text-align: center;
+}
+
+.book {
+  padding-bottom: 30vh;
+  /* The page keeps the place itself. */
+  overflow-anchor: none;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+.book h2 {
+  margin: 96px 0 48px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.book section:first-child h2 {
+  margin-top: 40px;
+}
+
+.book hr {
+  height: auto;
+  margin: 40px 0;
+  border: 0;
+  color: var(--text-quiet);
+  text-align: center;
+}
+
+.book hr::before {
+  content: "❦";
+}
+
+.scene {
+  display: grid;
+  /* About 65 letters, which are narrower than the figure that "ch" goes by. */
+  grid-template-columns: var(--margin) minmax(0, 55ch) var(--margin);
+  scroll-margin-top: calc(var(--top) + 24px);
+}
+
+.words {
+  overflow-wrap: anywhere;
+}
+
+.words p {
+  margin: 0;
+}
+
+.words p + p {
+  text-indent: 1.5em;
+}
+
+.words :is(ul, ol) {
+  margin: 0.5em 0;
+}
+
+.words[data-precis="true"] {
+  color: var(--text-quiet);
+  font-size: 0.95em;
+}
+
+.line {
+  position: sticky;
+  top: calc(var(--top) + 48px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px 0 0;
+  color: var(--text-quiet);
+  font-family: var(--font-page);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: end;
+  overflow-wrap: anywhere;
+  opacity: 0;
+}
+
+.line:focus-within,
+.scene[data-tapped="true"] .line {
+  opacity: 1;
+}
+
+@media (min-width: 1001px) {
+  .scene:has(.margin:hover) .line {
+    opacity: 1;
+  }
+}
+
+/* Without room beside the text, it stands at the bottom of the window. */
+@media (max-width: 1000px) {
+  .line {
+    position: fixed;
+    inset: auto 16px 28px;
+    z-index: 3;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 6px 6px 6px 16px;
+    border: 1px solid var(--text-quiet);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px var(--window-shadow);
+    text-align: start;
+    /* Otherwise it would cover the text while it can't be seen. */
+    pointer-events: none;
+  }
+
+  .line:focus-within,
+  .scene[data-tapped="true"] .line {
+    pointer-events: auto;
+  }
+}
