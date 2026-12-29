@@ -96,3 +96,8 @@ export const NAMED_TEXT_COLORS: readonly NamedColor[] = [
   { name: "Purple", color: "#6a1b9a" },
   { name: "Grey", color: "#8a8a8a" },
 ];
+
+/** The name of a colour among the labels. A colour from an older file has none. */
+export function nameOfLabel(color: string): string {
+  return LABELS.colors.find((each) => each.color === color)?.name ?? "another one";
+}

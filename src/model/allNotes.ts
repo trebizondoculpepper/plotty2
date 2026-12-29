@@ -1,6 +1,6 @@
 import { notesOn, type PassageNote } from "./passages.ts";
 import { storyOrder } from "./sceneOrder.ts";
-import type { Scene, Story, Tag } from "./story.ts";
+import type { Color, Scene, Story, Tag } from "./story.ts";
 import { sceneTitle } from "./titles.ts";
 
 /** A note on a passage, with what it is about. */
@@ -17,6 +17,8 @@ export interface NoteSearch {
   readonly chapter: string | null;
   /** Only with one of these tags, by their ids. Empty for any. */
   readonly tags: readonly string[];
+  /** Only those whose idea the author gave this colour. null for any. */
+  readonly color: Color | null;
   readonly order: "story" | "tag";
 }
 
@@ -37,12 +39,13 @@ export function allNotes(story: Story): readonly FoundNote[] {
 /** Those that an author looks for. By tag, notes without one are last. */
 export function searchNotes(
   notes: readonly FoundNote[],
-  { words, chapter, tags, order }: NoteSearch,
+  { words, chapter, tags, color, order }: NoteSearch,
 ): readonly FoundNote[] {
   const found = notes.filter(
     (note) =>
       (chapter === null || note.scene.chapter === chapter) &&
       (tags.length === 0 || note.tags.some(({ id }) => tags.includes(id))) &&
+      (color === null || note.idea.color === color) &&
       wordsOf(note).some((text) => isIn(text, words)),
   );
   if (order === "story") return found;

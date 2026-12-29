@@ -39,6 +39,7 @@ import {
 import type { Idea, IdeaType } from "../../model/story.ts";
 import { ideaWords, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
+import { ColorFilter } from "../../ui/ColorFilter.tsx";
 import { SceneMenu, type MenuItems } from "../../ui/SceneMenu.tsx";
 import { useAfterClosing } from "../../ui/useAfterClosing.ts";
 import { useTellSelected } from "../../ui/useTellSelected.ts";
@@ -83,6 +84,7 @@ export function Ideas(props: ViewProps) {
 
 function IdeasOnBoard(props: ViewProps) {
   const { story, change, wantedIdea, onOpen, onSelected, onSelectedColor, onLibrary } = props;
+  const { ideaColor, onIdeaColor } = props;
   const [text, setText] = useState("");
   const [type, setType] = useState<IdeaType>("event");
   const [isGrid, setIsGrid] = useState(false);
@@ -435,6 +437,13 @@ function IdeasOnBoard(props: ViewProps) {
             5-min burst
           </button>
         )}
+        <ColorFilter
+          things="ideas"
+          colors={story.ideas.map(({ color }) => color)}
+          chosen={ideaColor}
+          onChoose={onIdeaColor}
+          others="dimmed"
+        />
       </div>
       {bursting && (
         <Burst
@@ -454,6 +463,7 @@ function IdeasOnBoard(props: ViewProps) {
               links={story.links}
               onLink={(between) => setLinking({ kind: "link", between })}
               sourceOf={sourceOf}
+              onlyColor={ideaColor}
               onSource={openSource}
               wanted={wantedIdea}
               board={board}
@@ -520,6 +530,7 @@ function IdeasOnBoard(props: ViewProps) {
       </div>
       <SetAside
         name="Parked"
+        onlyColor={ideaColor}
         hint="Drag cards here to set them aside; tap one to bring it back."
         ideas={story.ideas.filter(({ where }) => where === "parked")}
         drop={dropProps({ kind: "parked" }, over)}
@@ -528,6 +539,7 @@ function IdeasOnBoard(props: ViewProps) {
       {story.ideas.some(({ where }) => where === "used") && (
         <SetAside
           name="Used"
+          onlyColor={ideaColor}
           hint="Tap to bring an idea back to the board."
           ideas={story.ideas.filter(({ where }) => where === "used")}
           more={became}

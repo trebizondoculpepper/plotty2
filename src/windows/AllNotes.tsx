@@ -9,6 +9,7 @@ import {
 import { ideaPaint } from "../ui/paint.ts";
 import type { Story } from "../model/story.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
+import { ColorFilter } from "../ui/ColorFilter.tsx";
 import { Dialog } from "../ui/Dialog.tsx";
 import { count } from "../ui/words.ts";
 import styles from "./AllNotes.module.css";
@@ -20,7 +21,7 @@ interface AllNotesProps {
   readonly onClose: () => void;
 }
 
-const EVERYTHING: NoteSearch = { words: "", chapter: null, tags: [], order: "story" };
+const EVERYTHING: NoteSearch = { words: "", chapter: null, tags: [], color: null, order: "story" };
 
 /** A list of the notes on all passages, to search and to go to them. */
 export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
@@ -107,6 +108,13 @@ export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
             </fieldset>
           </>
         )}
+        <ColorFilter
+          things="notes"
+          colors={notes.map(({ idea }) => idea.color)}
+          chosen={search.color}
+          onChoose={(color) => look({ color })}
+          others="left out"
+        />
       </div>
       <output>
         {notes.length === 0
