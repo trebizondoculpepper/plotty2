@@ -54,8 +54,14 @@ test("the keyboard alone reaches every view and the title", async ({ page }) => 
     await expect(tab(page, name)).toBeFocused();
     await expect(page.getByRole("tabpanel", { name })).toBeVisible();
   }
-  await page.keyboard.press("Tab");
-  await expect(title(page)).toBeFocused();
+  for (const control of [
+    page.getByRole("button", { name: "Undo" }),
+    page.getByRole("button", { name: "Redo" }),
+    title(page),
+  ]) {
+    await page.keyboard.press("Tab");
+    await expect(control).toBeFocused();
+  }
   // In the field, the same keys belong to the text.
   await page.keyboard.type("Bal");
   await page.keyboard.press("Home");

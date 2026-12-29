@@ -226,7 +226,7 @@ The author can give any scene any colour, and colours have no meaning of their o
 
 - Every change to the story can be undone and redone, whichever view made it. Opening a story and starting over can be undone too.
 - Changes made less than 0.7 seconds apart are undone together.
-- A new change after Undo clears what could be redone.
+- A change right after Undo or Redo is a step of its own, and clears what could be redone.
 - The last 100 steps can be undone.
 - Selection, filters, open windows and settings aren't part of the story and aren't undone.
 
