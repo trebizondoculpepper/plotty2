@@ -37,7 +37,7 @@ test("a scene goes from the track to the end of a chapter, by names and keys alo
 
   await page.keyboard.press("ControlOrMeta+ArrowLeft");
   await expect(page.getByRole("status").filter({ hasText: "Fog moved" })).toHaveText(
-    "Fog moved: 2 of 3 in Arrival.",
+    "Fog moved: 2 of 3 in Arrival. Between Ash and Snow.",
   );
   await expect(fog).toBeFocused();
   await inOrder(["Ash", "Fog", "Snow", "Rose"]);

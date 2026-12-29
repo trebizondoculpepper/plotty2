@@ -17,6 +17,7 @@ import { useSceneNames } from "../../ui/useSceneNames.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { scenePaint } from "../../ui/paint.ts";
 import { useSceneActions } from "../../ui/SceneActions.tsx";
+import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { SceneTags } from "../../ui/SceneTags.tsx";
 import { StampMenu } from "../../ui/StampMenu.tsx";
@@ -100,6 +101,7 @@ export function DetailedCard(props: DetailedCardProps) {
         tabIndex={-1}
         aria-label={name}
         aria-current={isCurrent}
+        aria-describedby={placeId(id)}
         {...paint}
         data-dimmed={props.isFaded}
         data-start={props.isStart}

@@ -16,8 +16,10 @@ import { chapterTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ownPaint, type Paint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
+import { addWords, scenePlaces } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
+import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
 import { useDropEnd } from "../../ui/useMovableScene.ts";
 import { useSelection } from "../../ui/useSelection.ts";
@@ -57,6 +59,7 @@ export function Detail(props: DetailProps) {
   const above = useAbove(area);
 
   const colors = quarters(story);
+  const [said, setSaid] = useState("");
   const scenes = storyOrder(story);
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
 
@@ -100,6 +103,7 @@ export function Detail(props: DetailProps) {
     // A line has no field for the title, and Edit scene does.
     if (isList) selecting.open(edit.thing.id);
     setAdded({ id: edit.thing.id });
+    setSaid(addWords(edit.story, edit.thing));
   }
 
   const cardsOf = (chapter: string | null) => {
@@ -184,6 +188,7 @@ export function Detail(props: DetailProps) {
                   <Group
                     key={chapter.id}
                     chapter={chapter.id}
+                    name={chapterTitle(chapter, story)}
                     paint={ownPaint(chapter.color)}
                     heading={
                       <button
@@ -208,6 +213,7 @@ export function Detail(props: DetailProps) {
           <div className={styles.unplaced}>
             <Group
               chapter={null}
+              name="Unplaced"
               heading={`Unplaced (${unplaced.length})`}
               empty="No unplaced scenes."
               cards={unplaced}
@@ -217,12 +223,15 @@ export function Detail(props: DetailProps) {
           </div>
         </div>
       </SceneMoves>
+      <ScenePlaces places={scenePlaces(story)} faded={props.filter.faded} />
+      <output className={styles.said}>{said}</output>
     </SceneActions>
   );
 }
 
 interface GroupProps {
   readonly chapter: string | null;
+  readonly name: string;
   readonly paint?: Paint;
   readonly heading: ReactNode;
   readonly cards: readonly ReactNode[];
@@ -235,7 +244,7 @@ interface GroupProps {
 
 /** The scenes of a chapter, or the unplaced ones. */
 function Group(props: GroupProps) {
-  const { chapter, paint, heading, cards, empty, isFolded = false, isList, onAdd } = props;
+  const { chapter, name, paint, heading, cards, empty, isFolded = false, isList, onAdd } = props;
   const id = useId();
   const { className, ...drop } = useDropEnd(chapter);
   return (
@@ -259,7 +268,10 @@ function Group(props: GroupProps) {
           ) : (
             cards
           )}
-          <AddHere name="Add a scene at the end" onAdd={() => onAdd({ endOf: chapter })} />
+          <AddHere
+            name={`Add a scene at the end of ${name}`}
+            onAdd={() => onAdd({ endOf: chapter })}
+          />
         </div>
       )}
     </section>

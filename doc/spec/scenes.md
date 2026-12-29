@@ -25,7 +25,7 @@ With more than one chapter showing:
 - Clicking a heading, also that of "Unplaced", folds the column into an upright strip 40 pixels wide, with its title and number of scenes. Clicking the strip unfolds it. At first every chapter is unfolded. "Unplaced" can also be folded when only one chapter shows. In a window narrower than 600 pixels it starts folded, to leave room for a chapter.
 - "Expand all" and "Collapse all" do it for every chapter, and leave "Unplaced" as it is.
 - Scenes in a folded column aren't selected, and the arrow keys pass over them.
-- "Jump to..." and a row of small squares, one for each chapter with its number, unfold a chapter and scroll to it.
+- "Jump to..." and a row of small squares, one for each chapter with its number, unfold a chapter and scroll to it. A square also gives the focus to its heading.
 
 The board scrolls sideways. `←` and `→` scroll it by 60 pixels, unless a scene has the focus, where they [select](common-rules.md#clicking-and-selecting) the next one, or something else that uses them.
 
@@ -38,6 +38,8 @@ A scene is dragged by its grip.
 - Onto the rest of "Unplaced": unplaced, at the end, and in no chapter any more.
 - Onto a folded strip: the same, and the column stays folded.
 - Near an edge of the board or a column, it scrolls: within 56 pixels of the sides, or 48 of the top and bottom.
+
+"Move to…" in the [scene menu](shared-windows.md#scene-menu) does the same without dragging.
 
 ### Moving chapters
 

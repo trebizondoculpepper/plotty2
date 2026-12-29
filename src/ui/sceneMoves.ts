@@ -49,11 +49,31 @@ export function addWords(story: Story, scene: Scene): string {
   return `${sceneTitle(scene)} added: ${placeWords(story, scene)}.`;
 }
 
-/** "2 of 3 in Arrival". */
-function placeWords(story: Story, scene: Scene): string {
-  const beside = storyOrder(story).filter(({ chapter }) => chapter === scene.chapter);
-  const chapter = story.chapters.find(({ id }) => id === scene.chapter);
-  const place = `${beside.findIndex(({ id }) => id === scene.id) + 1} of ${beside.length}`;
-  const where = chapter ? `in ${chapterTitle(chapter, story)}` : "of the unplaced scenes";
-  return `${place} ${where}`;
+/** "2 of 3 in Arrival. Between Ash and Snow". */
+function placeWords(story: Story, { id, chapter }: Scene): string {
+  const beside = storyOrder(story).filter((scene) => scene.chapter === chapter);
+  const at = beside.findIndex((scene) => scene.id === id);
+  const [before, after] = [beside.at(at - 1), beside.at(at + 1)].map(
+    (scene) => scene && sceneTitle(scene),
+  );
+  const place = scenePlaces(story).get(id) ?? "";
+  if (beside.length === 1) return place;
+  if (at === 0) return `${place}. Before ${after}`;
+  if (at === beside.length - 1) return `${place}. After ${before}`;
+  return `${place}. Between ${before} and ${after}`;
+}
+
+/** The element with the words for where a scene is. See `ScenePlaces`. */
+export const placeId = (scene: string) => `place-${scene}`;
+
+/** Where each scene is: "2 of 3 in Arrival". It tells scenes of the same title apart. */
+export function scenePlaces(story: Story): ReadonlyMap<string, string> {
+  const order = storyOrder(story);
+  const places = new Map<string, string>();
+  for (const chapter of [...story.chapters, null]) {
+    const own = order.filter((scene) => scene.chapter === (chapter?.id ?? null));
+    const where = chapter ? `in ${chapterTitle(chapter, story)}` : "of the unplaced scenes";
+    own.forEach(({ id }, i) => places.set(id, `${i + 1} of ${own.length} ${where}`));
+  }
+  return places;
 }
