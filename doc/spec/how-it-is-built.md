@@ -125,7 +125,7 @@ In the old repository all work goes straight to `main`. In the new one it arrive
 4. **The address path.** `/plotty/` is in `vite.config.ts` as `base`, and twice in `playwright.config.ts`. It becomes the name of the new repository between slashes. `README.md` and `CLAUDE.md` mention it too. With a web address of its own the path is `/`.
 5. **Pages.** Choose "GitHub Actions" as the source, under Settings and then Pages, before the first publish. Allow only `main` in the environment `github-pages`. On a free account, [Pages needs a public repository](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
 6. **Other settings.** Files don't carry over the settings for Dependabot, secret scanning and push protection. Turn them on again.
-7. **Name and number.** Change `name` in `package.json`, the title in `index.html`, and the first two parts of the version. The last part starts again at 1.
+7. **Name and number.** Change `name` in `package.json`, the title in `index.html`, and the first two parts of the version. The new app starts at 2.0, so that no version is mistaken for one of the old app. The last part starts again at 1 whenever the first two change, and counts commits instead of runs, so that no run on a branch uses up a number.
 8. **Packages.** Take out what only the old app needs, add the [chosen components](#recommended), Zod and fast-check, and make a new `package-lock.json`.
 9. **Folders.** The coverage limits and the rules on which layer may use which, in `vite.config.ts`, name `src/model`, `src/storage`, `src/state` and others. Keep those names or change the rules with them.
 

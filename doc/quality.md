@@ -13,6 +13,12 @@ The working rules are in [AGENTS.md](../AGENTS.md). This page says which tools c
 
 All of these run on GitHub for every push to any branch, in [.github/workflows/ci.yml](../.github/workflows/ci.yml). A push with several commits has each of them tested, in a job of its own. The job `checks` passes only when all of them passed. [ci/pushedCommits.ts](../ci/pushedCommits.ts) works out which commits a push brought.
 
+## Publishing
+
+On `main`, the job `publish` puts the page at https://trebizondoculpepper.github.io/plotty2/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). GitHub lets only `main` publish.
+
+The version is at the bottom right of the page. Its first two parts are set by hand in `package.json`. The last part counts the commits since then, starting at 1 ([ci/buildNumber.ts](../ci/buildNumber.ts)), so the same commit always has the same version. The label also holds the commit, in `data-commit`.
+
 ## Tests
 
 - **Unit tests** sit beside the file they test, as `name.test.ts`. Each one states the expected result in full.
