@@ -20,7 +20,7 @@ function freePort(): Promise<string> {
 process.env.PLOTTY_TEST_PORT ??= await freePort();
 process.env.PLOTTY_TRIAL_PORT ??= await freePort();
 const { PLOTTY_TEST_PORT, PLOTTY_TRIAL_PORT } = process.env;
-const address = (port: string) => `http://localhost:${port}/plotty2/`;
+const address = (port: string) => `http://localhost:${port}/`;
 /** `PLOTTY_SKIN=neon` runs every test in another skin. */
 const { PLOTTY_SKIN } = process.env;
 const storageState = PLOTTY_SKIN && {
