@@ -2,6 +2,7 @@ import { useState } from "react";
 import { renameStory, type Story } from "../model/story.ts";
 import type { Autosave } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
+import type { Screen } from "../storage/screens.ts";
 import { fileNameFor, titleFrom } from "../storage/fileNames.ts";
 import { readStory, type Mistake } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
@@ -22,8 +23,8 @@ interface FilesOptions {
   readonly autosave: Autosave;
   /** The name of the file that holds the story as it is now. */
   readonly inFile: string | null;
-  /** Puts another story in place of this one. */
-  readonly onOpen: (story: Story) => void;
+  /** Puts another story in place of this one, with what the author last looked at in it, if known. */
+  readonly onOpen: (story: Story, screen: Screen | null) => void;
 }
 
 /** Far more than any story, and little enough to read at once. */
@@ -41,14 +42,19 @@ export function useFiles({ story, autosave, inFile, onOpen }: FilesOptions) {
   }
 
   /** Only once the whole text is read and checked does the story change. */
-  function open(text: string, from: Source, begin: (story: Story, isWhole: boolean) => Story) {
+  function open(
+    text: string,
+    from: Source,
+    screen: Screen | null,
+    begin: (story: Story, isWhole: boolean) => Story,
+  ) {
     const read = readStory(text);
     if (!read.ok) {
       setMessage({ kind: "refused", from, reason: read.message });
       return;
     }
     const { mistakes } = read;
-    onOpen(begin(read.story, mistakes.length === 0));
+    onOpen(begin(read.story, mistakes.length === 0), screen);
     setMessage(mistakes.length === 0 ? null : { kind: "mistakes", from, mistakes });
   }
 
@@ -68,14 +74,14 @@ export function useFiles({ story, autosave, inFile, onOpen }: FilesOptions) {
         setMessage({ kind: "refused", from: "file", reason });
         return;
       }
-      open(text, "file", (found, isWhole) => {
+      open(text, "file", null, (found, isWhole) => {
         const titled = found.title.trim() === "" ? renameStory(found, titleFrom(file.name)) : found;
         autosave.begin(titled, isWhole ? { file: file.name } : {});
         return titled;
       });
     },
     openCopy: (copy: Copy) => {
-      open(copy.file, "copy", (found, isWhole) => {
+      open(copy.file, "copy", autosave.screenOf(copy), (found, isWhole) => {
         // A damaged copy stays as it is, and the story gets a new one.
         autosave.begin(found, isWhole ? { copy } : {});
         return found;

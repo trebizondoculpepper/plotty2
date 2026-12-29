@@ -6,7 +6,8 @@ import { ChapterBar } from "./frame/ChapterBar.tsx";
 import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
-import { FileButtons, FileState } from "./frame/Files.tsx";
+import { MainMenu } from "./frame/MainMenu.tsx";
+import { FileState } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
 import { useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
@@ -17,17 +18,19 @@ import type { FoundNote } from "./model/allNotes.ts";
 import { quarters } from "./model/quarters.ts";
 import { newStory, renameStory, type Story } from "./model/story.ts";
 import { storyFrom, type Template } from "./model/template.ts";
-import { NEW_CHOICE } from "./model/tagChoice.ts";
+import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle } from "./model/titles.ts";
 import type { OpenedStory } from "./state/autosave.ts";
 import { NOTHING, present } from "./state/selection.ts";
+import type { Screen } from "./storage/screens.ts";
 import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
 import { Dialog } from "./ui/Dialog.tsx";
 import { ColorDot } from "./ui/ColorDot.tsx";
 import { scenePaint } from "./ui/paint.ts";
+import { FOLLOWED_ID } from "./ui/followedId.ts";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
@@ -52,7 +55,9 @@ export function App({ views, opened }: AppProps) {
   const { story, change, replace, start, ...history } = useStory(opened.story);
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, story);
-  const [openId, setOpenId] = useState(() => openingView(views)?.id);
+  const [openId, setOpenId] = useState(
+    () => (views.find(({ id }) => id === opened.screen?.view) ?? openingView(views))?.id,
+  );
   // The screen for a new story shows by itself when there is none, and at any time when asked for.
   const [beginning, setBeginning] = useState<"first" | "asked" | null>(
     opened.isNew ? "first" : null,
@@ -77,20 +82,41 @@ export function App({ views, opened }: AppProps) {
   const afterList = useAfterClosing(isListingNotes);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
-  const [filterTag, setFilterTag] = useState<string | null>(null);
+  const [filterTag, setFilterTag] = useState(() => tagIn(opened.story, opened.screen));
   const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
+  const [followedId, setFollowedId] = useState<string | null>(null);
+  const followed = story.tags.find(({ id }) => id === followedId) ?? null;
+  // It was deleted. Undo brings the tag back, but not the reading of it.
+  if (followedId !== null && !followed) {
+    setFollowedId(null);
+    setPickedTags([]);
+  }
+  const [followCount, setFollowCount] = useState(0);
+  useEffect(() => {
+    if (followCount === 0) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.getElementById(FOLLOWED_ID)?.focus({ preventScroll: true });
+  }, [followCount]);
   const stamping = useStamping({ story, change });
   const coloring = useColoring({
     current: story.scenes.some(({ id }) => id === current) ? current : null,
     chosenChapters: chapterChoice.chosen,
     hasIdeas: views.find(({ id }) => id === openId)?.hasIdeas ?? false,
+    focusElsewhere: focusTab,
   });
   const { dimmedBy, setDimmedBy } = stamping;
   const filter = useMemo(() => filterBy(story, filterTag, dimmedBy), [story, filterTag, dimmedBy]);
+  const filteredBy = filter.tag?.id ?? null;
+  useEffect(() => {
+    if (openId !== undefined) autosave.look({ view: openId, tag: filteredBy });
+  }, [autosave, openId, filteredBy]);
   const isNarrowed =
+    followed !== null ||
     filter.tag !== null ||
     filter.stamp !== null ||
     story.tags.some(({ id }) => pickedTags.includes(id));
+  const [wasNarrowed, setWasNarrowed] = useState(false);
+  if (isNarrowed && !wasNarrowed) setWasNarrowed(true);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [libraryTag, setLibraryTag] = useState<string | null>(null);
   const [openTag, setOpenTag] = useState<{ id: string; focusCount: number } | null>(null);
@@ -117,8 +143,18 @@ export function App({ views, opened }: AppProps) {
     if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
   }, [beginning, openId]);
 
-  function show(other: Story) {
+  /** For when what had the focus is gone. */
+  function focusTab() {
+    if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
+  }
+
+  function show(other: Story, screen: Screen | null) {
     replace(other);
+    setFollowedId(null);
+    if (screen) {
+      if (views.some(({ id }) => id === screen.view)) openView(screen.view, null);
+      setFilterTag(tagIn(other, screen));
+    }
     setBeginning(null);
   }
 
@@ -127,11 +163,12 @@ export function App({ views, opened }: AppProps) {
     setBeginning(null);
     // It is there already.
     if (beginning === "first" && isBlank) return;
+    setFollowedId(null);
     const story = template ? storyFrom(template, name) : newStory(name);
     autosave.begin(story, { isBlank });
     if (beginning === "first") start(story);
     else replace(story);
-    openView(openingView(views)?.id);
+    openView(openingView(views)?.id, null);
   }
 
   function setScene(id: string) {
@@ -140,10 +177,12 @@ export function App({ views, opened }: AppProps) {
     coloring.follow(id);
   }
 
-  function openView(id: string | undefined) {
+  /** Tags are picked out only for the view that it was done in, but one that is followed stays. */
+  function openView(id: string | undefined, following = followed) {
     setWantedIdea(null);
-    // Only for the view that they were picked out in.
-    setPickedTags([]);
+    setPickedTags(following ? [following.id] : []);
+    // It can't stand out where it doesn't show.
+    if (following) setTagChoice((choice) => chooseTags(choice, [following.id], true));
     setOpenId(id);
   }
 
@@ -214,11 +253,28 @@ export function App({ views, opened }: AppProps) {
     const from = isDeleted ? null : tagFrom.current;
     const canHaveFocus = from instanceof HTMLElement || from instanceof SVGElement;
     if (canHaveFocus && from.isConnected && from !== document.body) from.focus();
-    else if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
+    else focusTab();
     setOpenTag(null);
   }
 
+  function follow(id: string | null) {
+    setFollowedId(id);
+    setPickedTags(id === null ? [] : [id]);
+    if (id === null) {
+      focusTab();
+      return;
+    }
+    setTagChoice((choice) => chooseTags(choice, [id], true));
+    setOpenTag(null);
+    setIsLibraryOpen(false);
+    setWantedIdea(null);
+    setOpenId(views.find(({ isReading }) => isReading)?.id ?? openId);
+    setFollowCount((count) => count + 1);
+  }
+
   function clearFilter() {
+    // The button goes together with the filter.
+    focusTab();
     setFilterTag(null);
     setDimmedBy(null);
   }
@@ -242,6 +298,7 @@ export function App({ views, opened }: AppProps) {
     onSelected: coloring.select,
     onSceneColor: coloring.openScene,
     onChapterColor: coloring.openChapter,
+    onSelectedColor: coloring.openSelected,
     wantedIdea,
     onIdea: showIdea,
     onJotter: openJotter,
@@ -251,6 +308,8 @@ export function App({ views, opened }: AppProps) {
     onFilter: setFilterTag,
     pickedTags,
     onPickTags: setPickedTags,
+    followed,
+    onFollow: follow,
     onLibrary: (tag) => openLibrary(tag ?? null),
     wantedTag: null,
     onOpenTag: showTag,
@@ -268,33 +327,27 @@ export function App({ views, opened }: AppProps) {
         <h1>Plotty</h1>
         {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={openView} />}
         <UndoButtons {...history} />
-        {/* Like those, it keeps the focus while it is off. */}
-        <button
-          type="button"
-          aria-disabled={!isNarrowed}
-          onClick={() => {
-            clearFilter();
-            setPickedTags([]);
-          }}
-        >
-          Clear filters
-        </button>
-        <button
-          ref={coloring.button}
-          type="button"
-          aria-expanded={coloring.isOpen}
-          onClick={() => (coloring.isOpen ? coloring.close() : coloring.open())}
-        >
-          Colours
-        </button>
-        <FileButtons
+        {isNarrowed && (
+          <button
+            type="button"
+            onClick={() => {
+              clearFilter();
+              setFollowedId(null);
+              setPickedTags([]);
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+        <output className={styles.unseen}>
+          {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
+        </output>
+        <MainMenu
+          onNew={() => setBeginning("asked")}
           onLoad={(file) => void files.load(file)}
           onSave={files.askToSave}
-          onNew={() => setBeginning("asked")}
+          onSettings={() => setIsInSettings(true)}
         />
-        <button type="button" onClick={() => setIsInSettings(true)}>
-          System settings
-        </button>
       </header>
       <section aria-label="Story" className={styles.story}>
         <input
@@ -321,6 +374,7 @@ export function App({ views, opened }: AppProps) {
           coloring.chooseChapters();
           setChapterChoice(choice);
         }}
+        onColor={coloring.openChosenChapters}
         onSave={files.save}
       />
       <section aria-label="This view" className={styles.view}>
@@ -425,6 +479,7 @@ export function App({ views, opened }: AppProps) {
             current={current}
             focusCount={openTag.focusCount}
             onOpenTag={showTag}
+            onFollow={follow}
             onOpen={viewProps.onOpen}
             onLibrary={openLibrary}
             onClose={() => closeTag()}
@@ -473,4 +528,9 @@ export function App({ views, opened }: AppProps) {
       </footer>
     </TextColoringContext>
   );
+}
+
+/** The tag that a story was filtered by, unless it is gone. */
+function tagIn({ tags }: Story, screen: Screen | null): string | null {
+  return tags.find(({ id }) => id === screen?.tag)?.id ?? null;
 }

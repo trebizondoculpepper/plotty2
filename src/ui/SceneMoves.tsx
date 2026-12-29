@@ -17,6 +17,8 @@ interface SceneMovesProps {
   readonly onMoveChapter?: (id: string, spot: ChapterSpot) => void;
   /** Where scenes land that are dropped at a point of the window, for a view that isn't a list. */
   readonly spotAt?: (x: number, y: number) => SceneSpot | null;
+  /** Names the place where scenes would land, for a view where that isn't plain to see. */
+  readonly spotWords?: (spot: SceneSpot) => string;
   readonly children: ReactNode;
 }
 
@@ -30,6 +32,7 @@ export function SceneMoves({
   selected,
   onMoveChapter,
   spotAt = spotUnder,
+  spotWords,
   children,
 }: SceneMovesProps) {
   const [drag, setDrag] = useState(NO_DRAG);
@@ -96,6 +99,7 @@ export function SceneMoves({
         {label !== undefined && (
           <div aria-hidden="true" className={styles.label}>
             {label}
+            {spotWords && <small>{drag.spot ? spotWords(drag.spot) : "Nowhere"}</small>}
           </div>
         )}
       </DragOverlay>

@@ -17,7 +17,7 @@ The colours of the types are in [Appearance](appearance.md#ideas). A card can ha
 
 ### From a passage
 
-A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in Edit scene, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted, parked or linked, and it doesn't make the idea a used one.
+A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in Edit scene, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted, parked or linked to another, and it doesn't make the idea a used one.
 
 ## The board
 
@@ -51,23 +51,29 @@ Tidy up and Shuffle are each one step of Undo.
 
 - Click selects a card and opens the Sketch panel if it is closed. `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board, or `Escape`, clears the selection.
 - From the keyboard, `Return` selects the card that has the focus, and `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
+- With two cards selected that aren't linked, "Link 2 cards" [links](#linking-ideas) them.
 - With two or more cards selected, "Park N cards" sets them all aside.
+- "Colour" opens the [Colours window](shared-windows.md#colours) for the selected cards.
 - With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. The originals go to Used with the note "Merged". An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged. Undo brings them back."
 
 ### Linking ideas
 
-Any two ideas can be linked. A link shows as a line between their cards on the board.
+Any two ideas can be linked. A link shows as a plain line between their cards on the board. It has no direction.
 
+- **A new idea from a card:** "New linked idea…" in the [menu](#promoting-an-idea) of an idea, or beside the board while its card is selected, asks for the words of a new idea and, if the author likes, a few words on the line. The new idea has the type that is chosen for the next one. Its card lies near the first, clear of the others and where it can be seen if there is room, and is selected, so that the next one can follow from it.
+- **Two cards that are there:** "Link 2 cards" while two are selected, or "Link to…" in the menu or beside the board, and then the other idea.
 - **A link can have a label,** a few words on the line. "The fairy godmother" and "Glass slippers" could be joined by "creates".
-- **A label can be explained:** a longer text says what it means. It shows when the pointer is over the link or the link has the focus, and when the link is chosen.
-- **Making one:** "Link to…" in the [menu](#promoting-an-idea) of an idea, and then the other idea. A field for the label opens at once, and can be left empty.
-- **Changing one:** choosing a link opens its label, its explanation and "Delete link".
-- An idea can have any number of links. It can't be linked to itself.
-- Moving a card moves the ends of its links. Links to a card that isn't on the board don't show, and are there again when it comes back.
-- When ideas are merged, the new card gets their links to other ideas. Deleting an idea deletes its links, and the highlight of its passage if it has one.
-- Making, changing or deleting a link is one step of Undo. Links, labels and explanations are saved in the story.
+- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". While a card is selected, its links are listed beside the board, and do the same. That is also the way for the keyboard. Deleting a link leaves both ideas as they are.
+- An idea can have any number of links. It can't be linked to itself, and two ideas have one link at most.
+- Moving a card moves the ends of its links, also while it is dragged and in Grid. Cards lie over the lines. Links to a card that isn't on the board don't show, and are there again when it comes back.
+- When ideas are merged, the new card gets their links to other ideas. If two of them were linked to the same one, the first label counts. Deleting an idea deletes its links, and the highlight of its passage if it has one.
+- Making, changing or deleting a link is one step of Undo, and so is a new idea with its link. Links and labels are saved in the story.
 
-When both ideas are promoted, the link carries over with its label and explanation, and joins what they became. It is kept as data in the background. Whether it shows anywhere besides Ideas is [open](open-questions.md#still-open).
+This is the first version, to find out what authors do with it. These wait until then:
+
+- Arrows, kinds of links, and a longer explanation of a label.
+- Links between what two linked ideas became. For now a link stays with the ideas.
+- Arranging the cards by their links.
 
 ### Against the clock
 
@@ -89,6 +95,7 @@ Right-clicking an idea opens its menu. A long press does the same by touch, and 
 | **"Promote to scene"** | Makes a new unplaced scene from the idea                               |
 | **"Promote to tag"**   | Makes a new tag from the idea                                          |
 | **"Add to scene…"**    | Offers the story's scenes, and adds the idea's words to the chosen one |
+| **"New linked idea…"** | Makes [a new idea that is linked](#linking-ideas) to this one          |
 | **"Link to…"**         | [Links](#linking-ideas) the idea to another idea                       |
 | **"Park"**             | Sets the idea aside                                                    |
 
@@ -164,7 +171,6 @@ Free or Grid, the number of columns, snapping, the open panel and its width, the
 
 ## Checks
 
-- After two linked ideas are promoted to tags, the story's data joins the two tags with the same label.
 - Linking two ideas with the label "creates", moving both, and saving and loading the story leaves them joined, with the label. Deleting one of them removes the link, and Undo brings back both.
 - Promoting the idea "Glass slippers" to a tag makes a tag with that name and no scenes. The tag shows "From idea: Glass slippers", and the used idea names the tag. After saving and loading the story, both still do.
 - Bringing that idea back and promoting it to a scene leaves it linked to both.

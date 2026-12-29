@@ -23,6 +23,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
+    links: [],
     notes: "",
     hub: FIRST_HUB,
   });
@@ -53,6 +54,8 @@ test("a new scene has a title and a prompt, and nothing else", () => {
     tags: [],
     color: null,
     stamps: [],
+    importance: 2,
+    target: null,
   });
 });
 

@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import {
+  spotBeside,
   APART,
   boardFor,
   CARD,
@@ -124,4 +125,22 @@ test("a random spot leaves room for the card and the edge", () => {
   expect(randomSpot(part, () => 1, 20)).toEqual({ x: 548, y: 346 });
   // A part that is smaller than a card.
   expect(randomSpot({ x: 0, y: 0, width: 90, height: 60 }, () => 1)).toEqual({ x: 0, y: 0 });
+});
+
+test("a card made from another lies near it, on the board and where it is seen if there is room", () => {
+  const card = { x: 300, y: 200 };
+  expect(spotBeside(card, [card])).toEqual({ x: 300, y: 350 });
+  expect(spotBeside(card, [card, { x: 300, y: 350 }])).toEqual({ x: 300, y: 50 });
+  // Only the right side can be seen.
+  const seen = { x: 280, y: 180, width: 420, height: 140 };
+  expect(spotBeside(card, [card], seen)).toEqual({ x: 550, y: 200 });
+  expect(spotBeside({ x: 0, y: 0 }, [], { x: 900, y: 900, width: 10, height: 10 })).toEqual({
+    x: 0,
+    y: 150,
+  });
+  const crowd = Array.from({ length: 40 }, (_, x) =>
+    Array.from({ length: 40 }, (_unused, y) => ({ x: x * 100, y: y * 60 })),
+  ).flat();
+  const spot = spotBeside(card, crowd);
+  expect(crowd).not.toContainEqual(spot);
 });

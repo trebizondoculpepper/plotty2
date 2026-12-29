@@ -154,7 +154,11 @@ test.describe("on a wide screen", () => {
     await dot(page, "Shoe").focus();
     await page.keyboard.press("ArrowRight");
     await expect(dot(page, "Clock")).toBeFocused();
-    await expect(page.getByRole("option", { selected: true })).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("group", { name: "Wheel", exact: true })
+        .getByRole("option", { selected: true }),
+    ).toHaveCount(0);
     await page.keyboard.press("Enter");
     await expect(dot(page, "Clock")).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Space");

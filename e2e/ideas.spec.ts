@@ -263,7 +263,7 @@ test("merging keeps the originals as used ones, and one undo brings them back", 
   await button(page, "Undo").click();
   await button(page, "Undo").click();
   await expect(used(page)).toHaveCount(0);
-  await expect(board(page).locator("[data-id]")).toHaveCount(3);
+  await expect(board(page).locator(".react-flow__node")).toHaveCount(3);
 });
 
 test("the words and the type of an idea can be changed, and an idea deleted", async ({ page }) => {

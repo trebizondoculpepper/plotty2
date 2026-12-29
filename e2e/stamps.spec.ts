@@ -176,7 +176,7 @@ test.describe("on a wide screen", () => {
     await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(4);
     await button(page, "Clear filters").click();
     await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(0);
-    await expect(button(page, "Clear filters")).toHaveAttribute("aria-disabled", "true");
+    await expect(button(page, "Clear filters")).toHaveCount(0);
   });
 
   test("clearing all stamps asks first, for 6 seconds, and can be undone", async ({ page }) => {

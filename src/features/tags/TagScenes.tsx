@@ -7,17 +7,20 @@ import { LinkFields } from "../../ui/LinkFields.tsx";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
 
-interface TagScenesProps extends Pick<ViewProps, "story" | "change"> {
+interface TagScenesProps extends Pick<ViewProps, "story" | "change" | "onFollow"> {
   readonly tag: Tag;
 }
 
 /** The scenes that have the tag, with what it does in each. */
-export function TagScenes({ story, change, tag }: TagScenesProps) {
+export function TagScenes({ story, change, tag, onFollow }: TagScenesProps) {
   const scenes = scenesWithTag(story, tag.id);
   return (
     <section aria-label="Scenes with this tag">
       <h4>Scenes — {scenes.length} tagged</h4>
       {scenes.length === 0 && <p>No scene has this tag yet.</p>}
+      <button type="button" onClick={() => onFollow(tag.id)}>
+        Read only its scenes
+      </button>
       <ul>
         {scenes.map(({ scene, link, place }) => {
           const title = sceneTitle(scene);

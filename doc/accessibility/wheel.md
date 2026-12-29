@@ -1,0 +1,112 @@
+# Wheel: accessibility
+
+The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). So far it covers one journey, as a worked example, the size of scenes, and turning. The other actions of the wheel follow in #144.
+
+## Worked example: placing a scene
+
+> Read the wheel. Put "Fog" at the end of Arrival. Move it one place earlier. Undo that.
+
+### Actions
+
+| Spoken intent                    | Target                                                                                                    | Path                                                                                                                  | Spoken result                                                                                               | How it is shown      |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |
+| "Which chapters are there?"      | An image named "Chapters: Arrival, 2 scenes; Storm, 1 scene; Home, 0 scenes."                             | Reading on                                                                                                            | The name itself                                                                                             | Test                 |
+| "Which scenes are on the wheel?" | The list "Scenes", with the groups "Placed scenes" and "Unplaced scenes" in story order                   | `Tab` to the list, then the arrow keys                                                                                | The title of each scene. Its chapter isn't said: gap 1                                                      | Test, and inspection |
+| "Open Fog"                       | The option "Fog"                                                                                          | `Return`, or a double-click                                                                                           | Edit scene opens. It is a region of that name                                                               | Test                 |
+| "Put it at the end of Arrival"   | The list "Chapter" in Edit scene, with numbered chapters, so that two of the same title can be told apart | Choosing "1. Arrival", by key, click or tap                                                                           | The list says its new value. Where the scene landed isn't said: gap 2                                       | Test, and inspection |
+| "Close"                          | "Close Edit scene"                                                                                        | `Escape`, or the button                                                                                               | The focus is on "Fog" again                                                                                 | Test                 |
+| "One place earlier"              | The option "Fog", which still has the focus                                                               | `Cmd`+`←`. There is no way by click or tap except dragging: gap 3                                                     | "Fog moved: 2 of 3 in Arrival."                                                                             | Test                 |
+| "Undo"                           | The button "Undo"                                                                                         | `Cmd`+`Z`, or the button                                                                                              | Nothing is said, and the last message stays: gap 4. The scene is back, and with the keys it keeps the focus | Test, and inspection |
+| "Never mind"                     | Any of these                                                                                              | `Escape` closes Edit scene. The list "Chapter" changes the story at once, so a wrong choice is taken back with "Undo" | As for "Close" and "Undo"                                                                                   | Test                 |
+
+The test is [e2e/wheelByName.spec.ts](../../e2e/wheelByName.spec.ts). The inspection was of the accessibility tree in Chromium on 29 December 2026.
+
+### Results
+
+Only the criteria that this journey touches, of [WCAG 2.2](https://www.w3.org/TR/WCAG22/) at levels A and AA.
+
+| Criterion                         | Result     | Evidence                                                                                                |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Fail       | A scene doesn't say its chapter (gap 1)                                                                 |
+| 1.4.3 Contrast (minimum)          | Pass       | `expectAccessible` in the test, in Paper and Neon. Axe can't judge every text over a drawing            |
+| 1.4.10 Reflow                     | Pass       | At 320 pixels nothing scrolls sideways ([e2e/page.spec.ts](../../e2e/page.spec.ts))                     |
+| 2.1.1 Keyboard                    | Pass       | The test runs with keys, except for the list "Chapter", which is the browser’s own and chosen by script |
+| 2.4.3 Focus order                 | Pass       | The focus comes back to the scene after closing, moving and undoing with the keys                       |
+| 2.4.11 Focus not obscured         | Unverified | Nobody checked whether the bar at the top covers a wedge that has the focus                             |
+| 2.5.3 Label in name               | Pass       | The name of a wedge is its whole title, also where the drawing cuts it short                            |
+| 2.5.7 Dragging movements          | Fail       | A place inside a chapter can't be chosen by click or tap (gap 3)                                        |
+| 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the test. A very narrow wedge isn't covered by it                                 |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the inspection                                                                  |
+| 4.1.3 Status messages             | Fail       | Nothing is said after choosing a chapter or undoing (gaps 2 and 4)                                      |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                          |
+
+### Gaps
+
+| Gap | What is missing                                                                                                        | Ticket |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | A scene says only its title. Two scenes of the same title sound the same, and neither says its chapter or place        | #144   |
+| 2   | Choosing a chapter in Edit scene doesn't say where the scene is now                                                    | #148   |
+| 3   | A place inside a chapter can be reached only by dragging or with keys                                                  | #144   |
+| 4   | "Undo" and "Redo" don't say what came back, and an older message such as "Fog moved" stays for a screen reader to find | #148   |
+
+## Scene size
+
+> Show the scenes by importance. How large is Snow? Why are they all the same?
+
+### Actions
+
+| Spoken intent                   | Target                                            | Path                                                                        | Spoken result                                                                                  | How it is shown |
+| ------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------- |
+| "What do the widths stand for?" | The list "Scene size" in the bar                  | `Tab`                                                                       | Its name and value                                                                             | Test            |
+| "Show them by importance"       | The same list                                     | The arrow keys or the first letter, a click or a tap                        | Its new value. The focus stays on it                                                           | Test            |
+| "How large is Snow?"            | The scene, whose name still begins with its title | The arrow keys along the scenes                                             | "Snow, importance 4 Pivotal", "Snow, target 2,700 words", "Snow, no target" or "Snow, 0 words" | Test            |
+| "Why are they all the same?"    | A status under the bar                            | It is said when it appears, and can be read                                 | "No placed scene has a target yet, so all are equally wide."                                   | Test            |
+| "Go back to how it was"         | The list "Scene size"                             | Choosing "Equal". It is no change of the story, so "Undo" has no part in it | Its value                                                                                      | Test            |
+
+The test is [e2e/sceneSizes.spec.ts](../../e2e/sceneSizes.spec.ts). The order of the scenes and what can be done with them are the same in every size.
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                                        |
+| --------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text content            | Pass       | What a width stands for is in the name of the scene                                                                                             |
+| 1.4.10 Reflow                     | Pass       | At 320 pixels nothing scrolls sideways ([e2e/page.spec.ts](../../e2e/page.spec.ts))                                                             |
+| 2.1.1 Keyboard                    | Pass       | The test chooses a size with a key                                                                                                              |
+| 2.5.8 Target size (minimum)       | Unverified | In a long story the narrowest wedges are less than 24 pixels wide. The same scenes can be opened in Scenes, but nobody judged if that is enough |
+| 3.2.2 On input                    | Pass       | Only the drawing changes, and the focus stays                                                                                                   |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the test                                                                                                   |
+| 4.1.3 Status messages             | Pass       | The line about equal widths is a status                                                                                                         |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                  |
+
+No new gaps.
+
+## Turning
+
+> Turn the wheel. Bring Rose to the top. Put it back.
+
+### Actions
+
+| Spoken intent           | Target                                         | Path                                                                    | Spoken result                                                                | How it is shown |
+| ----------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
+| "Turn the wheel"        | The slider "Rotate" in the bar                 | The arrow keys, a click or a tap on it. Swiping and twisting are extras | "90°, Snow at the top"                                                       | Test            |
+| "Bring Rose to the top" | "Scene to the top: Rose", after selecting Rose | `Return`, a click or a tap                                              | "Rose is at the top." The focus stays on the button                          | Test            |
+| "Put it back"           | "Reset"                                        | `Return`, a click or a tap                                              | The focus goes to "Rotate", because "Reset" is off now: "0°, Ash at the top" | Test            |
+| "Read the scenes"       | The list "Scenes"                              | The arrow keys                                                          | The same scenes in the same order, whatever the angle                        | Test            |
+
+The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                   |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| 1.3.2 Meaningful sequence         | Pass       | The order of the scenes in the page doesn't change with the angle                                          |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and pictures in Paper and Neon                                                     |
+| 2.1.1 Keyboard                    | Pass       | The test brings each scene to the top and resets with keys                                                 |
+| 2.4.3 Focus order                 | Pass       | The focus is never lost, also after "Reset"                                                                |
+| 2.5.1 Pointer gestures            | Pass       | The slider and the buttons do all that swiping and twisting do                                             |
+| 2.5.3 Label in name               | Pass       | "Scene to the top: Rose" begins with the words that show                                                   |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the values in the test                                                             |
+| 4.1.3 Status messages             | Pass       | "Rose is at the top." is a status                                                                          |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried. Twisting was tried only with made-up events, not in Safari |
+
+No new gaps.

@@ -6,12 +6,14 @@ A suggested order for building the app, the basic version first. It is written f
 
 - **One ticket is one feature** that can be seen or tested by itself, usually one section of a page. A row in the tables below is several tickets.
 - **A ticket links to its section** and doesn't retell it. The specification stays the one place that says how the app works.
+- **Accessibility comes before coding.** A ticket for something that an author sees or does has its [plan](../accessibility/index.md#before-coding-the-plan) first: every action, and how it is done and heard without sight or a pointer.
 - **A ticket is done when:**
   1. every item under "Checks" that concerns it is an automatic test, and passes,
   2. the behaviour in its section that no check names has a test too,
   3. it meets the [requirements for every view](common-rules.md#requirements-for-every-view) and works by touch and with the keyboard alone,
-  4. the [rules of the story](how-it-is-built.md#the-rules-of-the-story) still hold,
-  5. all other tests still pass.
+  4. the [evidence](../accessibility/index.md#before-review-the-evidence) shows that it meets the rules on [accessibility](common-rules.md#accessibility), or names a ticket for each gap,
+  5. the [rules of the story](how-it-is-built.md#the-rules-of-the-story) still hold,
+  6. all other tests still pass.
 - **Don't guess at what is open.** When a section says that something is [open](open-questions.md#still-open), build the rest and leave that part out. Collect the questions for the owner.
 - **What is [inferred](open-questions.md#inferred) can be built.** It is a reading of what the owner wants, and may change.
 - **When the specification is wrong or silent,** change it in the same piece of work as the code, and note under "Inferred" what was assumed.

@@ -1,13 +1,14 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
-import { storyOrder } from "../../model/sceneOrder.ts";
+import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { Scene } from "../../model/story.ts";
+import type { SceneSize } from "../../model/sceneSizes.ts";
 import { linkTag } from "../../model/tagLinks.ts";
-import { sceneTitle } from "../../model/titles.ts";
-import { slots, wedges } from "../../model/wheelPlaces.ts";
+import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { bookCircle, slots } from "../../model/wheelPlaces.ts";
 import { attempt } from "../../state/attempt.ts";
 import { scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
@@ -15,26 +16,19 @@ import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
 import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
-import {
-  bandPath,
-  drawn,
-  isBelow,
-  middle,
-  RING,
-  SIZE,
-  textPath,
-  TRACK,
-  wedgePath,
-  type Arc,
-} from "./geometry.ts";
+import { bandPath, drawn, middle, RING, SIZE, TRACK, turned, wedgePath } from "./geometry.ts";
+import { ChapterBand } from "./ChapterBand.tsx";
+import { CurvedLabel } from "./CurvedLabel.tsx";
+import { withSize } from "./sizeWords.ts";
 import { spotOn } from "./drop.ts";
 import { Hub } from "./Hub.tsx";
-import { LINE, ringLabel, trackLabel, type Label } from "./labels.ts";
+import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
 import { drawThreads } from "./threadLines.ts";
 import { RingLabel } from "./RingLabel.tsx";
 import { ThreadsPanel } from "./ThreadsPanel.tsx";
 import type { FollowedTags } from "./useFollowedTags.ts";
+import { useTurning } from "./useTurning.ts";
 import { WheelThreads } from "./WheelThreads.tsx";
 import styles from "./Wheel.module.css";
 import { Landing, WheelScene } from "./WheelScene.tsx";
@@ -43,6 +37,11 @@ import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelStamps } from "./WheelStamps.tsx";
 
 interface BookWheelProps extends ViewProps {
+  /** What the width of a placed scene stands for. */
+  readonly size: SceneSize;
+  /** How far it is turned, in degrees from 0 up to 360. */
+  readonly turn: number;
+  readonly onTurn: (by: number) => void;
   readonly hasThreads: boolean;
   readonly following: FollowedTags;
 }
@@ -50,7 +49,7 @@ interface BookWheelProps extends ViewProps {
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
-  const { hasThreads, following, onOpenTag } = props;
+  const { size, turn, onTurn, hasThreads, following, onOpenTag } = props;
   const [said, setSaid] = useState("");
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
@@ -74,26 +73,41 @@ export function BookWheel(props: BookWheelProps) {
     const name = story.tags.find((tag) => tag.id === tagId)?.name ?? "";
     if (edit.ok) setSaid(`${scene} ${edit.story === story ? "already has" : "now has"} ${name}.`);
   }
-  const all = wedges(story).map(({ scene, ...arc }) => {
+  const circle = bookCircle(story, size);
+  const all = circle.scenes.map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
-    const place = drawn(arc);
+    const place = turned(drawn(arc), turn);
     return { scene, title, arc: place, path: wedgePath(RING, place) };
   });
   // Scenes of other chapters keep their places, so that these don't look empty.
   const [ring, others] = [true, false].map((wanted) =>
     all.filter(({ scene }) => titles.has(scene) === wanted),
   );
+  const chapters = circle.chapters.map(({ chapter: id, isEmpty, ...arc }, i) => ({
+    chapter: id,
+    title: chapterTitle(story.chapters[i]),
+    color: story.chapters[i].color,
+    scenes: story.scenes.filter(({ chapter }) => chapter === id).length,
+    isEmpty,
+    arc: turned(drawn(arc), turn),
+    isShown: isShown({ chapter: id }),
+  }));
   const track = slots(story).map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
     return { scene, title, arc, path: wedgePath(TRACK, arc) };
   });
+  /** The title, and in words what the width shows. */
+  const whole = (id: string, title: string) => {
+    const scene = scenes.find((one) => one.id === id);
+    return scene ? withSize(title, scene, size) : title;
+  };
   const optionProps = (scene: string, title: string) => ({
     ...sceneProps(scene),
     ...scenePaint(colorOf(scene), colors.get(scene)),
     scene,
     isSelected: selected.includes(scene),
     role: "option",
-    "aria-label": withStamps(title, stampsOf(scene)),
+    "aria-label": withStamps(whole(scene, title), stampsOf(scene)),
     "aria-selected": selected.includes(scene),
     "aria-current": scene === current,
     "data-dimmed":
@@ -108,6 +122,7 @@ export function BookWheel(props: BookWheelProps) {
     },
   });
   const drawing = useRef<SVGSVGElement>(null);
+  useTurning(drawing, onTurn);
   /** A point of the window, in the units of the drawing. */
   function placeOf(x: number, y: number) {
     const toWindow = drawing.current?.getScreenCTM();
@@ -119,10 +134,27 @@ export function BookWheel(props: BookWheelProps) {
     return spotOn(place.x, place.y, {
       ring: all,
       track,
-      isShown: (scene) => titles.has(scene),
-      chapter:
-        story.chapters.find(({ id }) => isShown({ chapter: id }))?.id ?? story.chapters[0].id,
+      empty: chapters.filter(({ isEmpty }) => isEmpty),
+      isShown: (id) => titles.has(id) || chapters.some((one) => one.chapter === id && one.isShown),
     });
+  }
+  /** Beside the pointer, since the line alone doesn't name the chapter. */
+  function spotWords(spot: SceneSpot) {
+    if ("endOf" in spot) {
+      const chapter = chapters.find((one) => one.chapter === spot.endOf);
+      return chapter ? `Into ${chapter.title}` : "Unplaced";
+    }
+    const isBefore = "before" in spot;
+    const id = isBefore ? spot.before : spot.after;
+    const own = story.scenes.find((scene) => scene.id === id)?.chapter ?? null;
+    const chapter = chapters.find((one) => one.chapter === own);
+    if (!chapter) return "Unplaced";
+    const inside = all.filter(({ scene }) =>
+      story.scenes.some((one) => one.id === scene && one.chapter === own),
+    );
+    if (isBefore && inside[0]?.scene === id) return `Start of ${chapter.title}`;
+    if (!isBefore && inside.at(-1)?.scene === id) return `End of ${chapter.title}`;
+    return `In ${chapter.title}`;
   }
   const half = SIZE / 2;
   return (
@@ -154,7 +186,7 @@ export function BookWheel(props: BookWheelProps) {
           {scenes.length === 0 && (
             <p>{others.length === 0 ? "No scenes yet." : "No scenes in the chosen chapters."}</p>
           )}
-          <SceneMoves story={story} selected={selected} spotAt={spotAt}>
+          <SceneMoves story={story} selected={selected} spotAt={spotAt} spotWords={spotWords}>
             <svg
               ref={drawing}
               viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
@@ -167,14 +199,15 @@ export function BookWheel(props: BookWheelProps) {
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />
               ))}
-              <Hub words={story.hub} measure={measure} hasStages={!hasThreads} />
+              <ChapterBand chapters={chapters} measure={measure} />
+              <Hub words={story.hub} measure={measure} turn={turn} hasStages={!hasThreads} />
               {scenes.length > 0 && (
                 <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
                   {ring.length > 0 && (
                     <g role="group" aria-label="Placed scenes">
                       {ring.map(({ scene, title, arc, path }) => (
                         <WheelScene key={scene} {...optionProps(scene, title)}>
-                          <title>{title}</title>
+                          <title>{whole(scene, title)}</title>
                           <path d={path} />
                           <RingLabel
                             label={ringLabel(title, arc, measure, roomFor(stampsOf(scene), RING))}
@@ -193,9 +226,13 @@ export function BookWheel(props: BookWheelProps) {
                     <g role="group" aria-label="Unplaced scenes">
                       {track.map(({ scene, title, arc, path }) => (
                         <WheelScene key={scene} {...optionProps(scene, title)}>
-                          <title>{title}</title>
+                          <title>{whole(scene, title)}</title>
                           <path d={path} />
-                          <TrackLabel label={trackLabel(title, arc, measure)} arc={arc} />
+                          <CurvedLabel
+                            label={trackLabel(title, arc, measure)}
+                            arc={arc}
+                            band={TRACK}
+                          />
                           <WheelStamps
                             scene={scene}
                             stamps={stampsOf(scene)}
@@ -235,7 +272,7 @@ export function BookWheel(props: BookWheelProps) {
                   onLink={link}
                 />
               )}
-              <Landing ring={all} track={track} />
+              <Landing ring={all} track={track} chapters={chapters} />
             </svg>
           </SceneMoves>
         </SceneActions>
@@ -251,24 +288,4 @@ export function BookWheel(props: BookWheelProps) {
       <output className={styles.said}>{said}</output>
     </>
   );
-}
-
-function TrackLabel({ label, arc }: { readonly label: Label; readonly arc: Arc }) {
-  const id = useId();
-  const { size, lines } = label;
-  // Below the hub the words are the other way up, so that the first line is nearer to it.
-  const outwards = isBelow(middle(arc)) ? -1 : 1;
-  return lines.map((line, i) => {
-    const above = ((lines.length - 1) / 2 - i) * size * LINE;
-    const radius = (TRACK.inner + TRACK.outer) / 2 + outwards * (above - size * 0.35);
-    return (
-      // oxlint-disable-next-line react/no-array-index-key
-      <text key={i} fontSize={size} className={styles.around}>
-        <path id={`${id}${i}`} d={textPath(radius, arc)} fill="none" />
-        <textPath href={`#${id}${i}`} startOffset="50%">
-          {line}
-        </textPath>
-      </text>
-    );
-  });
 }

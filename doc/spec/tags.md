@@ -45,11 +45,22 @@ Below that, "Scenes — 4 tagged, 2 found but not tagged".
 There are two ways to follow a tag:
 
 - **Its [thread](threads.md)** shows the tag over time, against the whole story: where it is introduced, where it is seen again, and where it disappears. "Show its thread" opens Threads with this tag picked out.
-- **"Only its scenes"** shows the scenes that have the tag, such as those with the fairy godmother in them, and nothing else. They follow each other in story order, each with its intensity and role.
+- **"Read only its scenes"** shows the scenes that have the tag, such as those with the fairy godmother in them, and nothing else. They follow each other in story order, each with its intensity and role.
 
 The second is there to check continuity. Every object needs it. The glass slippers of Cinderella are made, one of them is lost, and at the end it is back on her foot. Read one after another, the scenes with that tag show whether each step is there and whether they make sense together.
 
 This is more than the [tag filter](shared-windows.md#tag-filter), which only fades the other scenes.
+
+"Read only its scenes" is in the library and in the [window of a tag](threads.md#the-window-of-a-tag). It opens [Text](text.md), and works like this:
+
+- A line above the text says "Only 3 scenes tagged Slipper, in story order", with "Show the whole story". It gets the focus.
+- Each scene has its title, and beside it its intensity, its role and "Edit", such as "Intensity 0 · hangs on the wall". An intensity of 0 counts like any other. A scene without a main text shows its précis, and one with neither says "Nothing written yet.", so that no step is missing.
+- Only the chosen chapters are read. Chapters without such a scene are left out. Unplaced scenes aren't part of the reading. The bar says how many of them have the tag.
+- The contents list only these scenes too, without "+ Add scene".
+- With no scene it says "No placed scene is tagged Slipper yet." or, when only some chapters show, "No scene of the chosen chapters is tagged Slipper."
+- While a tag is followed, it is picked out in [Threads](threads.md), [Intensity](intensity.md) and the threads on the [wheel](wheel.md) whenever one of them is opened, and Intensity opens on its type. No other view hides anything.
+- It goes along with every edit. Giving a scene the tag adds it, and taking the tag away removes it.
+- "Show the whole story" and "Clear filters" end it, and so do deleting the tag and opening another story. It is one tag at a time, and isn't remembered when the page closes.
 
 ### Tags that never matter
 

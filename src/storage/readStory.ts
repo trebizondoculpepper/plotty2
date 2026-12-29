@@ -9,12 +9,14 @@ import type {
   Chapter,
   Color,
   Idea,
+  IdeaLink,
   RichText,
   Scene,
   Story,
   Tag,
   TagLink,
 } from "../model/story.ts";
+import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
 import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
 import { isColor } from "../model/recolor.ts";
 import { nearestIntensity } from "../model/tagLinks.ts";
@@ -98,6 +100,7 @@ class Reader {
       "tags",
       "scenes",
       "ideas",
+      "links",
       "notes",
       "hub",
     ]);
@@ -116,6 +119,7 @@ class Reader {
       tags: this.tags(this.listed("tag", fields.get("tags"))),
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
       ideas: this.ideas(this.listed("idea", fields.get("ideas"))),
+      links: this.links(fields.get("links")),
       notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
     };
@@ -209,6 +213,8 @@ class Reader {
       "notes",
       "tags",
       "stamps",
+      "importance",
+      "target",
     ]);
     const chapter = fields.get("chapter");
     const tags: TagLink[] = [];
@@ -233,7 +239,23 @@ class Reader {
       notes: this.richText(fields, "notes"),
       tags,
       stamps: this.stamps(fields.get("stamps")),
+      importance: this.importance(fields.get("importance")),
+      target: this.target(fields.get("target")),
     };
+  }
+
+  private importance(field: Field | undefined): Importance {
+    if (!field) return FIRST_IMPORTANCE;
+    const importance = field.value.kind === "number" ? importanceOf(field.value.number) : null;
+    if (importance === null) this.wrong(field.line, field.name);
+    return importance ?? FIRST_IMPORTANCE;
+  }
+
+  private target(field: Field | undefined): number | null {
+    if (!field) return null;
+    if (field.value.kind === "number" && isTarget(field.value.number)) return field.value.number;
+    this.wrong(field.line, field.name);
+    return null;
   }
 
   private stamps(field: Field | undefined): readonly Stamp[] {
@@ -351,6 +373,28 @@ class Reader {
       became,
       about: this.about(fields.get("about")),
     };
+  }
+
+  private links(field: Field | undefined): readonly IdeaLink[] {
+    const links: IdeaLink[] = [];
+    for (const entry of this.entries(field)) {
+      const fields = this.fieldsOf(entry, "The link", ["between", "label"]);
+      const named = this.entries(fields.get("between"));
+      const ideas = named.flatMap(
+        (value) => this.refer(value, ["idea"], "The link was left out.")?.id ?? [],
+      );
+      // What was wrong with a name has been said.
+      if (ideas.length < named.length) continue;
+      const [one, other] = ideas;
+      if (ideas.length !== 2 || one === other) {
+        this.note(entry.line, "A link needs two different ideas.", "It was left out.");
+      } else if (links.some(({ between }) => between.includes(one) && between.includes(other))) {
+        this.note(entry.line, "The two ideas are linked already.", "The first link counts.");
+      } else {
+        links.push({ between: [one, other], label: cleanName(this.optional(fields, "label")) });
+      }
+    }
+    return links;
   }
 
   private drawing(fields: ReadonlyMap<string, Field>): string {

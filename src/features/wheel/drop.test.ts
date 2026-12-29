@@ -1,13 +1,13 @@
 import { expect, test } from "vite-plus/test";
 import { spotInChapter, spotOn } from "./drop.ts";
-import { CHAPTER_RING, drawn, RING, TRACK } from "./geometry.ts";
+import { CHAPTER_RING, drawn, RING, TRACK, turned } from "./geometry.ts";
 
 const four = ["a", "b", "c", "d"].map((scene, i) => ({
   scene,
   arc: drawn({ start: i * 90, width: 90 }),
 }));
 const track = ["x", "y"].map((scene, i) => ({ scene, arc: { start: i * 14, width: 14 } }));
-const places = { ring: four, track, isShown: () => true, chapter: "one" };
+const places = { ring: four, track, empty: [], isShown: () => true };
 
 function at(radius: number, angle: number, more: Partial<Parameters<typeof spotOn>[2]> = {}) {
   const radians = (angle * Math.PI) / 180;
@@ -43,9 +43,33 @@ test("scenes of chapters that don't show take nothing beside them", () => {
   const isShown = (scene: string) => scene === "b";
   expect(at(300, 20, { isShown })).toBeNull();
   expect(at(300, 100, { isShown })).toEqual({ before: "b" });
-  // A chapter without scenes takes them anywhere on the ring.
-  expect(at(300, 20, { isShown: () => false })).toEqual({ endOf: "one" });
-  expect(at(300, 20, { ring: [] })).toEqual({ endOf: "one" });
+});
+
+test("a chapter without scenes takes them in its own part of the ring", () => {
+  const empty = [
+    { chapter: "one", arc: drawn({ start: 0, width: 12 }) },
+    { chapter: "three", arc: drawn({ start: 348, width: 12 }) },
+  ];
+  const ring = [{ scene: "a", arc: drawn({ start: 12, width: 336 }) }];
+  expect(at(300, 5, { ring, empty })).toEqual({ endOf: "one" });
+  expect(at(300, 20, { ring, empty })).toEqual({ before: "a" });
+  expect(at(300, 340, { ring, empty })).toEqual({ after: "a" });
+  expect(at(300, 355, { ring, empty })).toEqual({ endOf: "three" });
+  // On both sides of the top, and on the band of the chapters.
+  expect(at(300, 0.1, { ring, empty })).toEqual({ endOf: "one" });
+  expect(at(300, 359.9, { ring, empty })).toEqual({ endOf: "three" });
+  expect(at(460, 355, { ring, empty })).toEqual({ endOf: "three" });
+  expect(at(300, 5, { ring, empty, isShown: (id) => id === "three" })).toBeNull();
+  const whole = [{ chapter: "one", arc: drawn({ start: 0, width: 360 }) }];
+  expect(at(300, 200, { ring: [], empty: whole })).toEqual({ endOf: "one" });
+});
+
+test("where two chapters meet, a scene can go to the end of one or the start of the next", () => {
+  // They meet at 90 degrees, and the last and the first at the top.
+  expect(at(300, 89)).toEqual({ after: "a" });
+  expect(at(300, 91)).toEqual({ before: "b" });
+  expect(at(300, 359)).toEqual({ after: "d" });
+  expect(at(300, 1)).toEqual({ before: "a" });
 });
 
 test("in a chapter, a scene lands at the nearest edge, however the wheel is turned", () => {
@@ -66,4 +90,22 @@ test("in a chapter, a scene lands at the nearest edge, however the wheel is turn
   expect(drop(20, 0, 5)).toEqual({ before: "a" });
   expect(drop(20, 0, CHAPTER_RING.outer + 21)).toBeNull();
   expect(spotInChapter(0, 0, [], "one")).toEqual({ endOf: "one" });
+});
+
+test("on a turned wheel the ring takes drops where it is drawn, and the track where it was", () => {
+  const empty = [{ chapter: "one", arc: drawn({ start: 0, width: 12 }) }];
+  const ring = ["a", "b", "c"].map((scene, i) => ({
+    scene,
+    arc: drawn({ start: 12 + i * 116, width: 116 }),
+  }));
+  for (const turn of [0, 1, 90, 200.25, 345, 359]) {
+    const now = {
+      ring: ring.map(({ scene, arc }) => ({ scene, arc: turned(arc, turn) })),
+      empty: empty.map(({ chapter, arc }) => ({ chapter, arc: turned(arc, turn) })),
+    };
+    for (const angle of [0.1, 5, 20, 100, 130, 200, 250, 340, 359.9]) {
+      expect(at(300, angle + turn, now)).toEqual(at(300, angle, { ring, empty }));
+    }
+    expect(at(500, 2, now)).toEqual({ before: "x" });
+  }
 });

@@ -1,5 +1,6 @@
 import { storyOrder } from "./sceneOrder.ts";
-import type { Scene, Story } from "./story.ts";
+import { shareOut, type SceneSize } from "./sceneSizes.ts";
+import type { Story } from "./story.ts";
 
 /** The part of the ring or of the outer track that a scene takes, in degrees clockwise from the top. */
 export interface Wedge {
@@ -8,22 +9,75 @@ export interface Wedge {
   readonly width: number;
 }
 
-/** The circle, divided equally among the placed scenes in story order. */
-export function wedges(story: Pick<Story, "chapters" | "scenes">): readonly Wedge[] {
-  return share(storyOrder(story).filter(({ chapter }) => chapter !== null));
+/** The part of the circle that a chapter takes. */
+export interface ChapterPart {
+  readonly chapter: string;
+  readonly start: number;
+  readonly width: number;
+  /** It has no scenes, and a part of its own only so that they can be put there. */
+  readonly isEmpty: boolean;
 }
 
-/** The circle of one chapter, divided equally among its own scenes. */
+export interface BookCircle {
+  readonly scenes: readonly Wedge[];
+  /** All chapters in their order, each as wide as its scenes together. */
+  readonly chapters: readonly ChapterPart[];
+}
+
+/** How wide a chapter without scenes is. */
+const EMPTY = 12;
+/** What all of those take together at most, while there are scenes. */
+const MOST_EMPTY = 90;
+
+/**
+ * The circle of the book in story order. Its placed scenes share it by their size, and a chapter
+ * without scenes has a small part between them. If no chapter has any, they share the circle.
+ */
+export function bookCircle(
+  story: Pick<Story, "chapters" | "scenes">,
+  size: SceneSize = "equal",
+): BookCircle {
+  const ofChapter = story.chapters.map(({ id }) => ({
+    id,
+    scenes: story.scenes.filter(({ chapter }) => chapter === id),
+  }));
+  const placed = ofChapter.flatMap(({ scenes }) => scenes);
+  const empty = ofChapter.filter(({ scenes }) => scenes.length === 0).length;
+  const emptyWidth =
+    placed.length === 0 ? 360 / empty : empty === 0 ? 0 : Math.min(EMPTY, MOST_EMPTY / empty);
+  const widths = shareOut(placed, size, 360 - empty * emptyWidth);
+
+  const scenes: Wedge[] = [];
+  const chapters: ChapterPart[] = [];
+  let end = 0;
+  for (const one of ofChapter) {
+    const isEmpty = one.scenes.length === 0;
+    const start = end;
+    for (const { id } of one.scenes) {
+      const width = widths[scenes.length];
+      scenes.push({ scene: id, start: end, width });
+      end += width;
+    }
+    if (isEmpty) end += emptyWidth;
+    chapters.push({ chapter: one.id, start, width: end - start, isEmpty });
+  }
+  return { scenes, chapters };
+}
+
+/** The circle of one chapter, which only its own scenes share. */
 export function chapterWedges(
   story: Pick<Story, "chapters" | "scenes">,
   id: string,
+  size: SceneSize = "equal",
 ): readonly Wedge[] {
-  return share(storyOrder(story).filter(({ chapter }) => chapter === id));
-}
-
-function share(scenes: readonly Scene[]): readonly Wedge[] {
-  const width = 360 / scenes.length;
-  return scenes.map(({ id }, i) => ({ scene: id, start: (i * 360) / scenes.length, width }));
+  const scenes = storyOrder(story).filter(({ chapter }) => chapter === id);
+  const widths = shareOut(scenes, size, 360);
+  let end = 0;
+  return scenes.map(({ id: scene }, i) => {
+    const start = end;
+    end += widths[i];
+    return { scene, start, width: widths[i] };
+  });
 }
 
 const SLOT = 14;

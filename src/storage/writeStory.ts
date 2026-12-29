@@ -1,6 +1,7 @@
 import { FIRST_HUB, sameHub, type HubWords } from "../model/hub.ts";
 import type { Became, RichText, Story } from "../model/story.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
+import { FIRST_IMPORTANCE } from "../model/sceneWeight.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import type * as File from "./storyFile.ts";
 
@@ -30,7 +31,7 @@ type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
 
 /** A story as TypeScript that only defines it. The same story always gives the same text. */
 export function writeStory(story: Story): string {
-  const { title, chapters, tagTypes, tags, ideas, notes, hub } = story;
+  const { title, chapters, tagTypes, tags, ideas, links, notes, hub } = story;
   const scenes = storyOrder(story);
 
   const definitions = [
@@ -73,6 +74,8 @@ export function writeStory(story: Story): string {
             kind === "words" ? `{ words: ${quote(words)} }` : quote(kind),
           ),
         ),
+        importance: scene.importance === FIRST_IMPORTANCE ? null : String(scene.importance),
+        target: scene.target === null ? null : String(scene.target),
       }),
     ),
     ...ideas.map((idea) =>
@@ -103,6 +106,15 @@ export function writeStory(story: Story): string {
     tags: namesOf("tag", tags),
     scenes: namesOf("scene", scenes),
     ideas: namesOf("idea", ideas),
+    links: list(
+      links.map(({ between, label }) => {
+        const fields: Fields<File.Link> = {
+          between: `[${between.map((id) => nameOf("idea", id)).join(", ")}]`,
+          label: text(label),
+        };
+        return `{ ${present(fields).join(", ")} }`;
+      }),
+    ),
     notes: text(notes),
     hub: sameHub(hub, FIRST_HUB) ? null : circles(hub),
   };

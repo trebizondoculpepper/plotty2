@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank } from "./open.ts";
+import { chooseInMenu, openBlank } from "./open.ts";
 import { swipe } from "./touch.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -28,6 +28,8 @@ function example(): Story {
     tags,
     color: null,
     stamps: [],
+    importance: 2,
+    target: null,
   });
   return {
     ...blank,
@@ -55,7 +57,7 @@ function example(): Story {
 async function open(page: Page) {
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
-  await button(page, "Load story").click();
+  await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
   await expect(page).toHaveTitle("Cinderella — Plotty");

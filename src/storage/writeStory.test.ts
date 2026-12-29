@@ -48,6 +48,8 @@ const CINDER: Story = {
       tags: [],
       color: null,
       stamps: [],
+      importance: 2,
+      target: 0,
     },
     {
       id: "m1",
@@ -66,6 +68,8 @@ const CINDER: Story = {
         { kind: "keep", words: "" },
         { kind: "words", words: 'too "slow"' },
       ],
+      importance: 4,
+      target: 1200,
     },
     {
       id: "m2",
@@ -78,6 +82,8 @@ const CINDER: Story = {
       notes: "",
       tags: [{ tag: "k1", intensity: -2.5, role: "lost" }],
       stamps: [{ kind: "star", words: "" }],
+      importance: 2,
+      target: null,
     },
   ],
   ideas: [
@@ -123,6 +129,10 @@ const CINDER: Story = {
       became: [],
       about: { scene: "m2", passage: 'the "last" stroke' },
     },
+  ],
+  links: [
+    { between: ["p1", "p2"], label: "hides" },
+    { between: ["p2", "p3"], label: "" },
   ],
   notes: "",
   hub: FIRST_HUB,
@@ -190,6 +200,8 @@ const scene_m1: Scene = {
     "keep",
     { words: "too \\"slow\\"" },
   ],
+  importance: 4,
+  target: 1200,
 };
 
 const scene_m2: Scene = {
@@ -202,6 +214,7 @@ const scene_m2: Scene = {
 
 const scene_m3: Scene = {
   title: "",
+  target: 0,
 };
 
 const idea_p1: Idea = {
@@ -259,6 +272,10 @@ export const story: Story = {
     idea_p1,
     idea_p2,
     idea_p3,
+  ],
+  links: [
+    { between: [idea_p1, idea_p2], label: "hides" },
+    { between: [idea_p2, idea_p3] },
   ],
 };
 `);
