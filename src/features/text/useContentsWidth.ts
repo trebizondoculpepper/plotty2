@@ -2,6 +2,8 @@ import { useState } from "react";
 import { keepSize, readSize } from "../../storage/device.ts";
 
 export const WIDTHS = { min: 180, max: 800 } as const;
+/** One press of an arrow key on the edge, in pixels. */
+export const STEP = 20;
 const START = 300;
 const NAME = "contents-width";
 

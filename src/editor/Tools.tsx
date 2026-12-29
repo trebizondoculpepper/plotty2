@@ -40,6 +40,7 @@ export function Tools({ editor, label, onAddNote, onColor, names, smartQuotes }:
         bullets: editor.isActive("bulletList"),
         numbers: editor.isActive("orderedList"),
         words: words?.length ?? 0,
+        color: String(editor.getAttributes("textStyle").color ?? ""),
       };
     },
   });
@@ -88,6 +89,7 @@ export function Tools({ editor, label, onAddNote, onColor, names, smartQuotes }:
             key={name}
             type="button"
             aria-label={`${name} text`}
+            aria-pressed={name === "Default" ? now.color === "" : now.color === color}
             title={name}
             onClick={() => {
               if (name === "Default") run().unsetColor().run();
@@ -97,7 +99,11 @@ export function Tools({ editor, label, onAddNote, onColor, names, smartQuotes }:
             <span className={styles.color} style={{ background: color }} />
           </button>
         ))}
-      <button type="button" onClick={() => run().unsetAllMarks().run()}>
+      <button
+        type="button"
+        aria-label="Clear the format"
+        onClick={() => run().unsetAllMarks().run()}
+      >
         Clear
       </button>
       {smartQuotes && (

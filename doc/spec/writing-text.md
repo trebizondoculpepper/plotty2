@@ -115,6 +115,8 @@ The author can highlight some words in the précis or the main text and add a no
 
 A note shows its number, its passage in quotation marks, and a field with its words, which is the same text as on the board. It has "Open in Ideas", which selects the idea there, and "×", which deletes the idea with its highlight. The words of the scene stay. It needs no second click, and Undo brings it back. Web addresses in a note are listed below it, as in the [Jotter](finding.md#links).
 
+`Option`+`Return` (`Alt`+`Return` on Windows) with the caret in a highlight opens the column at its note. Where the caret is on a [name](#names-in-the-text) too, it opens that instead.
+
 Ideas that are parked or used stay in the column too, with a word that says so. With no notes it says "Highlight a passage and press Add note. The note becomes an idea."
 
 ### When the passage goes

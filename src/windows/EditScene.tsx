@@ -163,7 +163,9 @@ function SceneFields(props: SceneFieldsProps) {
     const field = lastField.current;
     const passage = finders[field].current?.find() ?? "Highlight some text first";
     if (typeof passage === "string") showHint(passage);
-    else attempt(story, change, (now) => moveNote(now, idea, field, passage));
+    else if (attempt(story, change, (now) => moveNote(now, idea, field, passage)).ok) {
+      setSaid("Note attached.");
+    }
   }
 
   const passagesOf = (field: PassageField) => ({
@@ -173,7 +175,10 @@ function SceneFields(props: SceneFieldsProps) {
     passages: {
       notes,
       selected: note?.id ?? null,
-      onSelect: (idea: string) => onNote({ id: idea, why: "highlight" }),
+      onSelect(idea: string, withKeys: boolean) {
+        if (withKeys && !showsNotes) turnNotes();
+        onNote({ id: idea, why: withKeys ? "new" : "highlight" });
+      },
       onAdd: (passage: Passage) => add(field, passage),
       finder: finders[field],
     },
@@ -286,7 +291,10 @@ function SceneFields(props: SceneFieldsProps) {
               onOpenInIdeas={onOpenInIdeas}
               onColor={onNoteColor}
               onReattach={reattach}
-              onDeleted={() => notesButton.current?.focus()}
+              onDeleted={() => {
+                setSaid("Note deleted. Undo brings it back.");
+                notesButton.current?.focus();
+              }}
               hint={hint}
             />
           </div>

@@ -17,6 +17,9 @@ import { attempt } from "../../state/attempt.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
+import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
+import { placeId, scenePlaces } from "../../ui/sceneMoves.ts";
+import { sceneInText } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
 import { FOLLOWED_ID } from "../../ui/followedId.ts";
 import type { ViewProps } from "../../view.ts";
@@ -41,6 +44,7 @@ export function Text(props: ViewProps) {
     () => readingOf(story, chosenChapters, followedId),
     [story, chosenChapters, followedId],
   );
+  const places = useMemo(() => scenePlaces(story), [story]);
   const page = useRef<HTMLDivElement>(null);
   const [book, setBook] = useState<HTMLElement | null>(null);
   const isNarrow = useIsNarrow(book);
@@ -70,11 +74,16 @@ export function Text(props: ViewProps) {
   const isAway = useAway();
   const [read, go] = useRead(page, top, hasContents, followedId);
 
-  function goTo(id: string) {
+  function goTo(id: string, withKeys = false) {
     onCurrent(id);
     // Without a word in the text there is nowhere to go to.
-    if (!go(id)) onOpen(id);
-    else if (window.matchMedia(OVER_TEXT).matches) closeContents();
+    if (!go(id)) {
+      onOpen(id);
+      return;
+    }
+    if (window.matchMedia(OVER_TEXT).matches) closeContents();
+    // A mouse leaves the text as it is, since the focus shows the title.
+    if (withKeys) sceneInText(id)?.focus({ preventScroll: true });
   }
 
   function closeContents() {
@@ -111,6 +120,7 @@ export function Text(props: ViewProps) {
           </span>
         )}
       </div>
+      <ScenePlaces places={places} faded={filter.faded} />
       <div className={styles.columns} data-contents={hasContents}>
         {hasContents && (
           <>
@@ -125,6 +135,8 @@ export function Text(props: ViewProps) {
               read={read}
               onRead={goTo}
               onClose={closeContents}
+              width={width}
+              onWidth={setWidth}
             />
             <Edge width={width} controls={contents} onWidth={setWidth} />
           </>
@@ -150,7 +162,12 @@ export function Text(props: ViewProps) {
             <article aria-label="The story" className={styles.book}>
               {chapters.map(({ chapter, scenes }) => (
                 <section key={chapter.id} aria-label={chapterTitle(chapter, story)}>
-                  {(followed || !isImplicit(story)) && <h2>{chapterTitle(chapter, story)}</h2>}
+                  {followed || !isImplicit(story) ? (
+                    <h2>{chapterTitle(chapter, story)}</h2>
+                  ) : (
+                    // The titles of scenes are below it for a screen reader.
+                    <h2 className={styles.unseen}>The story</h2>
+                  )}
                   {scenes.map((each, i) => (
                     <SceneText
                       key={each.scene.id}
@@ -226,11 +243,17 @@ function SceneText(props: SceneTextProps) {
     <button
       type="button"
       aria-label={`Edit ${title}`}
-      aria-describedby={link ? doing : undefined}
+      aria-describedby={link ? `${doing} ${placeId(scene.id)}` : placeId(scene.id)}
       onClick={onEdit}
     >
       Edit
     </button>
+  );
+
+  const heading = (
+    <h3 tabIndex={-1} aria-describedby={placeId(scene.id)}>
+      {title}
+    </h3>
   );
 
   function onClick({ nativeEvent }: MouseEvent) {
@@ -251,7 +274,7 @@ function SceneText(props: SceneTextProps) {
       >
         {link && (
           <div className={styles.step}>
-            <h3>{title}</h3>
+            {heading}
             <span id={doing}>
               {[
                 `Intensity ${String(link.intensity).replace("-", "−")}`,
@@ -267,10 +290,8 @@ function SceneText(props: SceneTextProps) {
         <div className={styles.margin}>
           {!link && (
             <div className={styles.line}>
-              <span>
-                {title}
-                {isPrecis && " · précis"}
-              </span>
+              {heading}
+              {isPrecis && <span>· précis</span>}
               {edit}
             </div>
           )}

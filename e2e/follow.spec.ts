@@ -82,14 +82,16 @@ test("the keyboard goes from a tag to its scenes, and back to the whole story", 
   await expect(button(page, "Show the whole story")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(button(page, "Edit Ash")).toBeFocused();
-  await expect(button(page, "Edit Ash")).toHaveAccessibleDescription("Intensity 0 · made · précis");
+  await expect(button(page, "Edit Ash")).toHaveAccessibleDescription(
+    "Intensity 0 · made · précis 1 of 2 in Arrival",
+  );
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
   await expect(following(page)).toHaveCount(0);
   await expect(tab(page, "Text")).toBeFocused();
   await expect(page.getByText("Nothing is filtered now.")).toHaveCount(1);
   await expect(book(page)).toContainText("Only snow.");
-  await expect(steps(page)).toHaveCount(0);
+  await expect(steps(page)).toHaveText(["Ash", "Snow"]);
 });
 
 test("the tag stays picked out in Threads and Intensity until the filters are cleared", async ({

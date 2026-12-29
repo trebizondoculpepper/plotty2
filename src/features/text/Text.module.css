@@ -188,6 +188,21 @@
   opacity: 0;
 }
 
+.line h3 {
+  margin: 0;
+  font: inherit;
+}
+
+/* For a screen reader only. */
+.book .unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .line:focus-within,
 .scene[data-tapped="true"] .line {
   opacity: 1;
