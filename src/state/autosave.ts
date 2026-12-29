@@ -38,6 +38,8 @@ export interface OpenedStory {
   readonly autosave: Autosave;
   /** What is wrong with copies that couldn't be opened as they were. They are still there. */
   readonly problems: readonly string[];
+  /** The browser had no story, so this is a blank one. */
+  readonly isNew: boolean;
 }
 
 /** How long after the last change a copy is kept, in milliseconds. */
@@ -73,15 +75,22 @@ export async function openStory(): Promise<OpenedStory> {
         story: read.story,
         autosave: new Autosave(read.story, copy, { failed, isSafe }),
         problems,
+        isNew: false,
       };
     }
     problems.push(
       `Parts of the copy of “${name}” in this browser can’t be read. This is the rest of it. The copy itself is still there.`,
     );
-    return { story: read.story, autosave: new Autosave(read.story, null, { failed }), problems };
+    return {
+      story: read.story,
+      autosave: new Autosave(read.story, null, { failed }),
+      problems,
+      isNew: false,
+    };
   }
   const story = newStory();
-  return { story, autosave: new Autosave(story, null, { failed, isBlank: true }), problems };
+  const autosave = new Autosave(story, null, { failed, isBlank: true });
+  return { story, autosave, problems, isNew: problems.length === 0 };
 }
 
 interface Beginning {
@@ -101,6 +110,16 @@ interface Own {
   filed: { readonly story: Story; readonly name: string } | null;
 }
 
+/** Where a story comes from that takes the place of another. */
+interface Origin {
+  /** The name of the file that holds it. */
+  readonly file?: string;
+  /** The copy that it was opened from, and that goes on being its own. */
+  readonly copy?: Copy;
+  /** It has nothing in it yet, not even a name. */
+  readonly isBlank?: boolean;
+}
+
 /** Keeps copies of the story by itself. */
 export class Autosave {
   private state: AutosaveState;
@@ -110,8 +129,8 @@ export class Autosave {
   private own: Own;
   /** Where a story took the place of another, both of them. Undo and redo come back to these. */
   private readonly openedAs = new WeakMap<Story, Own>();
-  /** A blank story to which nothing has happened, which isn't worth a copy. */
-  private readonly blank: Story | null;
+  /** Blank stories to which nothing has happened, which aren't worth a copy. */
+  private readonly blanks = new WeakSet<Story>();
   private story: Story;
   /** The story as it was kept last, or as it was opened. */
   private kept: Story;
@@ -128,20 +147,15 @@ export class Autosave {
   ) {
     this.story = story;
     this.kept = story;
-    const inFile = origin?.inFile ?? null;
-    this.own = {
-      id: origin?.id ?? newId([]),
-      base: origin?.mark ?? null,
-      filed: inFile === null ? null : { story, name: inFile },
-    };
-    this.blank = isBlank ? story : null;
+    this.own = ownFrom(story, origin);
+    if (isBlank) this.blanks.add(story);
     this.safe = isSafe ? story : null;
     this.state = {
       place: readChoice("autosave", PLACES, "browser"),
       savedAt: origin?.savedAt ?? null,
       failed,
       isNews: false,
-      inFile,
+      inFile: origin?.inFile ?? null,
     };
     if (origin) keepTab(origin.id);
   }
@@ -178,7 +192,7 @@ export class Autosave {
   readonly wouldLose = () => {
     const { story, state } = this;
     if (state.place === "browser" && !state.failed) return false;
-    return story !== this.safe && story !== this.blank && state.inFile === null;
+    return story !== this.safe && !this.isUntouched() && state.inFile === null;
   };
 
   /** The author has saved a story as a file, or loaded it from one. */
@@ -186,23 +200,41 @@ export class Autosave {
     this.own.filed = { story, name };
     this.lookAtFile();
     // The copy says so too, for when the page opens again.
-    if (this.state.place !== "off" && this.story !== this.blank) void this.save();
+    if (this.state.place !== "off" && !this.isUntouched()) void this.save();
   };
 
-  /**
-   * Another story is about to take the place of this one. It gets a copy of its own, and the last
-   * copy of this one stays. `name` is that of the file which holds it, if one does.
-   */
-  readonly begin = (story: Story, name: string | null) => {
+  /** Whether the story is blank, and nothing has happened to it. */
+  readonly isUntouched = () => this.blanks.has(this.story);
+
+  /** The copies of other stories in this browser, the newest first. */
+  readonly otherCopies = async (): Promise<readonly Copy[]> => {
+    const copies = await readCopies().catch(() => []);
+    return copies.filter(({ id }) => id !== this.own.id);
+  };
+
+  /** Another story is about to take the place of this one, whose last copy stays. */
+  readonly begin = (story: Story, { file, copy, isBlank = false }: Origin = {}) => {
     if (this.isBehind() && this.state.place !== "off") void this.save();
-    const own = { id: newId([]), base: null, filed: name === null ? null : { story, name } };
+    clearTimeout(this.timer);
+    const own = ownFrom(story, copy ?? null);
+    if (file !== undefined) own.filed = { story, name: file };
     this.openedAs.set(this.story, this.own);
     this.openedAs.set(story, own);
     this.own = own;
     this.story = story;
-    this.set({ savedAt: null });
+    if (isBlank) this.blanks.add(story);
+    this.set({ savedAt: copy?.savedAt ?? null });
     this.lookAtFile();
-    if (this.state.place !== "off") void this.save();
+    const { place } = this.state;
+    if (copy && place !== "tab") {
+      this.kept = story;
+      this.safe = story;
+      keepTab(copy.id);
+    } else if (isBlank) {
+      this.kept = story;
+    } else if (place !== "off") {
+      void this.save();
+    }
   };
 
   readonly choosePlace = (place: AutosavePlace) => {
@@ -210,7 +242,7 @@ export class Autosave {
     clearTimeout(this.timer);
     this.set({ place, savedAt: null, failed: false });
     this.tell();
-    if (place !== "off" && this.story !== this.blank) void this.save();
+    if (place !== "off" && !this.isUntouched()) void this.save();
   };
 
   /** The author knows now that copies are kept. */
@@ -244,9 +276,11 @@ export class Autosave {
         const kept = await keepCopy(copy, own.base);
         own.id = kept.id;
         own.base = kept.mark;
-        this.safe = story;
+        if (own === this.own) this.safe = story;
         dropTabCopy();
       }
+      // Another story has taken its place in the meantime.
+      if (own !== this.own) return;
       keepTab(own.id);
       this.kept = story;
       const told = readSwitch("autosave-told", false);
@@ -291,4 +325,12 @@ export class Autosave {
     this.state = { ...this.state, ...changes };
     for (const listener of this.listeners) listener();
   }
+}
+
+function ownFrom(story: Story, copy: Copy | null): Own {
+  return {
+    id: copy?.id ?? newId([]),
+    base: copy?.mark ?? null,
+    filed: copy?.inFile === undefined ? null : { story, name: copy.inFile },
+  };
 }

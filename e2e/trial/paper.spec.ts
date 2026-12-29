@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { openBlank } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 test("the page starts in Paper", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(253, 253, 252)");
   await expect(page.locator("body")).toHaveCSS("color", "rgb(34, 34, 34)");
   await expect(page.locator("body")).toHaveCSS("font-family", "system-ui, sans-serif");
@@ -15,7 +16,7 @@ test("the page starts in Paper", async ({ page }) => {
 });
 
 test("another skin needs only other values", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await page.addStyleTag({
     content: ":root:root { --page: #102030; --font-page: monospace; --view-tab-open: #ffee00 }",
   });
@@ -28,7 +29,7 @@ test("another skin needs only other values", async ({ page }) => {
 });
 
 test("every view of the page is accessible", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await expectAccessible(page);
   await page.getByRole("button", { name: "Add a scene" }).click();
   for (const name of ["Trial notes", "Trial broken"]) {
@@ -38,7 +39,7 @@ test("every view of the page is accessible", async ({ page }) => {
 });
 
 test("once it is loaded, the page works without a connection", async ({ page, context }) => {
-  await page.goto("./");
+  await openBlank(page);
   await context.setOffline(true);
   await page.getByRole("button", { name: "Add a scene" }).click();
   await page.getByRole("tab", { name: "Trial notes" }).click();

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const text = (page: Page) => page.getByRole("textbox", { name: "Main text" });
@@ -21,7 +22,7 @@ async function paste(page: Page, data: Record<string, string>) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await page.getByRole("tab", { name: "Trial text" }).click();
   await page.getByRole("button", { name: "Add a scene to write in" }).click();
 });

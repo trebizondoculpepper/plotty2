@@ -1,0 +1,54 @@
+.form label {
+  display: grid;
+  gap: 6px;
+}
+
+.form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.form p {
+  margin: 8px 0 0;
+}
+
+.create {
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.unsaved {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--note);
+}
+
+.unsaved p {
+  margin: 0 0 8px;
+}
+
+.copies {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copies li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.copies span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

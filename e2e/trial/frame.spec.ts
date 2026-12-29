@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "../open.ts";
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
 });
 
 test("tabs stand in the order of their places, and the page opens on the view that says so", async ({
@@ -44,7 +45,6 @@ test("the story stays as it is while the views change", async ({ page }) => {
 
 test("the keyboard alone reaches every view and the title", async ({ page }) => {
   const last = await page.getByRole("tab").last().innerText();
-  await page.keyboard.press("Tab");
   await expect(tab(page, "Trial scenes")).toBeFocused();
   for (const [key, name] of [
     ["ArrowLeft", "Trial notes"],
@@ -62,6 +62,7 @@ test("the keyboard alone reaches every view and the title", async ({ page }) => 
     page.getByRole("button", { name: "Redo" }),
     page.getByRole("button", { name: "Load story" }),
     page.getByRole("button", { name: "Save story" }),
+    page.getByRole("button", { name: "New story" }),
     title(page),
   ]) {
     await page.keyboard.press("Tab");

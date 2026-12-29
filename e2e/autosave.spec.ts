@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 /** The menu, which is there but hidden, has the word "autosaved" too. */
@@ -21,7 +22,7 @@ test("a change survives a refresh, and closing the page", async ({ page, context
   context.on("request", (request) => {
     if (!request.url().startsWith(baseURL ?? "")) elsewhere.push(request.url());
   });
-  await page.goto("./");
+  await openBlank(page);
   await expect(story(page)).toContainText("autosave on");
   await page.getByRole("tab", { name: "Tags" }).click();
   await page.getByRole("button", { name: "+ New tag" }).click();
@@ -45,7 +46,7 @@ test("a change survives a refresh, and closing the page", async ({ page, context
 });
 
 test("a refresh right after a change loses nothing", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   for (const words of ["One", "Two", "Three"]) {
     await title(page).fill(words);
     await page.reload();
@@ -54,7 +55,7 @@ test("a refresh right after a change loses nothing", async ({ page }) => {
 });
 
 test("each tab comes back to its own story", async ({ page, context }) => {
-  await page.goto("./");
+  await openBlank(page);
   await title(page).fill("Both");
   await page.reload();
   const other = await context.newPage();
@@ -70,7 +71,7 @@ test("each tab comes back to its own story", async ({ page, context }) => {
 });
 
 test("the notice comes once, and its answers work", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await expect(news(page)).toHaveCount(0);
   await title(page).fill("Cinder");
   await expect(news(page)).toContainText("on this device only");
@@ -86,7 +87,7 @@ test("the notice comes once, and its answers work", async ({ page }) => {
 });
 
 test("with autosave off, the browser asks before it closes the page", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await choose(page, "Off");
   await expect(story(page)).toContainText("autosave off");
   await title(page).fill("Cinder");
@@ -98,7 +99,7 @@ test("with autosave off, the browser asks before it closes the page", async ({ p
 });
 
 test("the menu works with the keyboard, and deletes on the second click", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await title(page).fill("Cinder");
   await news(page).getByRole("button", { name: "Got it" }).click();
   const button = page.getByRole("button", { name: "Autosave", exact: true });
@@ -127,7 +128,7 @@ test("a browser that keeps nothing says so, and the app works", async ({ page })
     Storage.prototype.setItem = refuse;
     Storage.prototype.getItem = refuse;
   });
-  await page.goto("./");
+  await openBlank(page);
   await title(page).fill("Cinder");
   await expect(story(page)).toContainText("autosave unavailable");
   await expect(page).toHaveTitle("Cinder — Plotty");
@@ -135,7 +136,7 @@ test("a browser that keeps nothing says so, and the app works", async ({ page })
 });
 
 test("a damaged copy is named and stays, and a blank story opens", async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await title(page).fill("Cinder");
   await expect(story(page)).toContainText(SAVED);
   /** Gives the files in the browser, and puts another text in the first one. */
@@ -168,7 +169,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
 
   test("the menu fits", async ({ page }) => {
-    await page.goto("./");
+    await openBlank(page);
     await page.getByRole("button", { name: "Autosave", exact: true }).tap();
     await menu(page).getByRole("radio", { name: "This tab only" }).tap();
     await expect(story(page)).toContainText("autosave: this tab only");

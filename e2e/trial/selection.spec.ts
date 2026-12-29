@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const row = (page: Page, n: number) => page.getByRole("row", { name: `Scene ${n}` });
@@ -12,7 +13,7 @@ async function expectSelected(page: Page, ...scenes: number[]) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Add a scene" }).click();
   await expect(row(page, 5)).toBeVisible();
 });

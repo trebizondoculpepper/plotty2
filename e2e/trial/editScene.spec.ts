@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const panel = (page: Page) => page.getByRole("region", { name: "Edit scene" });
@@ -47,7 +48,7 @@ async function addTag(page: Page, name: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
-  await page.goto("./");
+  await openBlank(page);
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Add a scene" }).click();
   await pause(page);
 });

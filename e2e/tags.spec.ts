@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const field = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true });
@@ -16,7 +17,7 @@ async function openTypes(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openBlank(page);
   await page.getByRole("tab", { name: "Tags" }).click();
 });
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "../open.ts";
 
 const undo = (page: Page) => page.getByRole("button", { name: "Undo" });
 const redo = (page: Page) => page.getByRole("button", { name: "Redo" });
@@ -16,7 +17,7 @@ async function addTwoScenes(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
-  await page.goto("./");
+  await openBlank(page);
 });
 
 test("the buttons undo and redo, and are off when there is nothing to do", async ({ page }) => {

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBlank } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const scene = (page: Page, title: string) =>
@@ -10,7 +11,7 @@ const role = (page: Page, title: string) =>
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
-  await page.goto("./");
+  await openBlank(page);
   await page.getByRole("tab", { name: "Tags" }).click();
   await page.getByRole("button", { name: "+ New tag" }).click();
   await page.keyboard.type("Slippers");
