@@ -99,6 +99,18 @@ test.each([
   expect(cleanPastedText(html)).toBe(expected);
 });
 
+test.each([
+  ["<ul><svg>\n<ul><b>a</b></ul></svg></ul>", "<ul><li><ul><li><b>a</b></li></ul></li></ul>"],
+  [
+    "<ul><li><i>a</i><span> </span><ul><li>b</ul></ul>",
+    "<ul><li><i>a</i><ul><li>b</li></ul></li></ul>",
+  ],
+  ["<ul><li>a <ul><li>b</ul></ul>", "<ul><li>a <ul><li>b</li></ul></li></ul>"],
+])("%s has no space of its own before the inner list", (html, expected) => {
+  expect(cleanRichText(html)).toBe(expected);
+  expect(cleanRichText(expected)).toBe(expected);
+});
+
 const inline = "b i u strong em span font mark a br img svg".split(" ");
 const block = "p div h1 ul ol li table tr td blockquote script style".split(" ");
 const styles = [

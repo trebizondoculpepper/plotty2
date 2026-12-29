@@ -232,8 +232,27 @@ function readList(element: Element, tag: "ul" | "ol", look: Look, rules: Rules):
       sink.add({ text: child.data.replace(/\s/g, " "), look });
     }
   }
-  if (!rules.pasted) return { tag, items };
+  if (!rules.pasted) {
+    return {
+      tag,
+      items: items.map(({ pieces, lists }) => ({
+        pieces: lists.length > 0 ? withoutLayout(pieces) : pieces,
+        lists,
+      })),
+    };
+  }
   return { tag, items: items.map(({ pieces, lists }) => ({ pieces: tidy(pieces), lists })) };
+}
+
+/** Before a list inside an item, spaces at either end of the words would be read as layout. */
+function withoutLayout(pieces: readonly Piece[]): Piece[] {
+  const isWritten = ({ text, look }: Piece) => text === null || tagsOf(look).length > 0;
+  const isEmpty = (run: readonly Piece[]) => run.every(({ text }) => text?.trim() === "");
+  const from = pieces.findIndex(isWritten);
+  const first = from < 0 ? pieces.length : from;
+  const kept = pieces.slice(isEmpty(pieces.slice(0, first)) ? first : 0);
+  const to = kept.findLastIndex(isWritten) + 1;
+  return kept.slice(0, isEmpty(kept.slice(to)) ? to : undefined);
 }
 
 /** A row of a table is one paragraph, with a space between its cells. */
