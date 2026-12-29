@@ -62,3 +62,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Turbo Pascal        | What is chosen is a block of cyan with dark letters, and the focus is a separate yellow outline. Words still wrap and grow with the zoom, and there is no fixed width of 80 columns |
 | Mission Control     | What is on is orange, bold and underlined. The frame of the wheel has no scale, so nothing in it looks like a measurement                                                           |
 | Noir                | Scenes without a colour differ by grey alone, so their names and places tell them apart, as in every skin. The shadows lie beside the page and go on a phone                        |
+| Blueprint           | The grid is so faint that words on it keep their contrast                                                                                                                           |
