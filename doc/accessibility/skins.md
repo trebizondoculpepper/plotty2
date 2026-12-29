@@ -53,3 +53,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Art Deco            | Capitals come from the style sheet, so a screen reader gets the words as they were written. The fan in the hub is pale and lies behind no words                             |
 | Typewriter          | Red isn’t the only sign of the open tab: its name is underlined too. Lines of writing have more room between them                                                           |
 | Swiss International | What is open has a thick red line below it as well as bold letters, so colour isn’t the only sign                                                                           |
+| Penguin             | Letters on the orange bands are black, which is easier to read there than white                                                                                             |
