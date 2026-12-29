@@ -2,14 +2,16 @@ import { useState } from "react";
 import styles from "./App.module.css";
 import { PANEL_ID, tabId } from "./frame/tabIds.ts";
 import { Tabs } from "./frame/Tabs.tsx";
+import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
-import { newStory, renameStory } from "./model/story.ts";
+import { renameStory } from "./model/story.ts";
+import { useStory } from "./state/useStory.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { openingView, type FoundView } from "./view.ts";
 
 /** The page around the views. */
 export function App({ views }: { readonly views: readonly FoundView[] }) {
-  const [story, change] = useState(() => newStory());
+  const { story, change, ...history } = useStory();
   const [openId, setOpenId] = useState(() => openingView(views)?.id);
   const open = views.find(({ id }) => id === openId);
   const title = story.title.trim();
@@ -20,6 +22,7 @@ export function App({ views }: { readonly views: readonly FoundView[] }) {
       <header className={styles.top}>
         <h1>Plotty</h1>
         {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={setOpenId} />}
+        <UndoButtons {...history} />
       </header>
       <div className={styles.story}>
         <input
