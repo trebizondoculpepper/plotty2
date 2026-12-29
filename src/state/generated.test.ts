@@ -1,0 +1,107 @@
+import * as fc from "fast-check";
+import { expect, test } from "vite-plus/test";
+import { newStory, type Story } from "../model/story.ts";
+import { brokenByEdit, brokenContracts } from "../testing/contracts.ts";
+import { anyEdit } from "../testing/edits.ts";
+import { changeStory, newHistory, redo, undo } from "./history.ts";
+
+/** Makes any change to the story itself an error. */
+function frozen<Value>(value: Value): Value {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(frozen);
+  }
+  return value;
+}
+
+const edits = fc.array(anyEdit, { minLength: 1, maxLength: 80, size: "max" });
+
+test("whatever is done to a story, its contracts hold, and undo and redo are exact", async () => {
+  await fc.assert(
+    fc.property(edits, (all) => {
+      const before: Story[] = [frozen(newStory())];
+      let history = newHistory(before[0]);
+      all.forEach((edit, i) => {
+        const next = changeStory(history, edit.run, (i + 1) * 1000);
+        expect(brokenContracts(frozen(next.story))).toEqual([]);
+        expect(brokenByEdit(history.story, next.story, edit)).toEqual([]);
+        if (next === history) return;
+        expect(undo(next).story).toBe(history.story);
+        expect(redo(undo(next)).story).toBe(next.story);
+        history = next;
+        before.push(next.story);
+      });
+      while (before.length > 0) {
+        expect(history.story).toBe(before.pop());
+        history = undo(history);
+      }
+    }),
+    { numRuns: 300 },
+  );
+});
+
+test("the edits that are generated reach every part of a story", async () => {
+  const seen = new Set<string>();
+  for (const all of await fc.sample(edits, { numRuns: 100, seed: 1 })) {
+    const story = all.reduce((now, { run }) => run(now), newStory());
+    if (story.scenes.some(({ chapter }) => chapter === null)) seen.add("unplaced");
+    if (story.scenes.some(({ chapter }) => chapter !== null)) seen.add("placed");
+    if (story.scenes.some(({ tags }) => tags.length > 1)) seen.add("several tags");
+    if (story.scenes.some(({ tags }) => tags.some(({ intensity }) => intensity === 0)))
+      seen.add("zero");
+    if (story.tags.some(({ type }) => type !== "unknown")) seen.add("typed");
+    if (story.tagTypes.length < 8) seen.add("removed types");
+    if (story.ideas.some(({ became }) => became.length > 1)) seen.add("used twice");
+  }
+  expect([...seen].sort()).toEqual([
+    "placed",
+    "removed types",
+    "several tags",
+    "typed",
+    "unplaced",
+    "used twice",
+    "zero",
+  ]);
+});
+
+test("the contracts notice what is wrong", () => {
+  const story = newStory();
+  const scene = {
+    id: "s",
+    title: "",
+    prompt: "",
+    precis: "",
+    text: "",
+    notes: "",
+    chapter: "gone",
+    tags: [
+      { tag: "gone", intensity: 0.3, role: " " },
+      { tag: "gone", intensity: 1, role: "" },
+    ],
+  };
+  const idea = {
+    id: "s",
+    text: "",
+    type: "event",
+    where: "used",
+    outcome: "",
+    became: [
+      { kind: "tag", id: "gone" },
+      { kind: "tag", id: "gone" },
+    ],
+  } as const;
+  const wrong = { ...story, chapters: [], scenes: [scene], ideas: [idea], tagTypes: [] };
+  expect(brokenContracts(wrong)).toEqual([
+    "no two things have the same id",
+    "a story has a chapter",
+    "scene s is in a chapter of the story",
+    "scene s has a tag once",
+    "scene s has tags of the story",
+    "scene s has an intensity that exists",
+    "scene s has a clean role",
+    "Unknown is the last type",
+    "idea s became each thing once",
+    "idea s became things of the story",
+    "story order has every scene once",
+  ]);
+});

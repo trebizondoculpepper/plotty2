@@ -1,0 +1,81 @@
+import { cleanName, sameName } from "../model/names.ts";
+import { storyOrder } from "../model/sceneOrder.ts";
+import type { Story } from "../model/story.ts";
+import { INTENSITY } from "../model/tagLinks.ts";
+import { BUILT_IN } from "../model/tagTypes.ts";
+import { wedges } from "../model/wheelPlaces.ts";
+import { PARTS, type AnyEdit } from "./edits.ts";
+
+/** What is wrong with a story that every story must have right, whatever was done to it. */
+export function brokenContracts(story: Story): string[] {
+  const { chapters, scenes, tagTypes, tags, ideas } = story;
+  const broken: string[] = [];
+  const expect = (holds: boolean, contract: string) => {
+    if (!holds) broken.push(contract);
+  };
+  const ids = (things: readonly { readonly id: string }[]) => new Set(things.map(({ id }) => id));
+  const [chapterIds, sceneIds, typeIds, tagIds] = [chapters, scenes, tagTypes, tags].map(ids);
+
+  const all = [...chapters, ...scenes, ...tagTypes, ...tags, ...ideas];
+  expect(ids(all).size === all.length, "no two things have the same id");
+  expect(chapters.length > 0, "a story has a chapter");
+
+  for (const { id, chapter, tags: links } of scenes) {
+    expect(chapter === null || chapterIds.has(chapter), `scene ${id} is in a chapter of the story`);
+    expect(
+      new Set(links.map(({ tag }) => tag)).size === links.length,
+      `scene ${id} has a tag once`,
+    );
+    for (const { tag, intensity, role } of links) {
+      expect(tagIds.has(tag), `scene ${id} has tags of the story`);
+      const { min, max, step } = INTENSITY;
+      expect(
+        intensity >= min && intensity <= max && Number.isInteger((intensity - min) / step),
+        `scene ${id} has an intensity that exists`,
+      );
+      expect(role === cleanName(role), `scene ${id} has a clean role`);
+    }
+  }
+
+  expect(tagTypes.at(-1)?.id === BUILT_IN.unknown, "Unknown is the last type");
+  for (const named of [tagTypes, tags]) {
+    named.forEach(({ id, name }, i) => {
+      expect(name !== "" && name === cleanName(name), `${id} has a clean name`);
+      expect(
+        !named.slice(0, i).some((other) => sameName(other.name, name)),
+        `${id} has its own name`,
+      );
+    });
+  }
+  for (const { id, type } of tags) expect(typeIds.has(type), `tag ${id} has a type of the story`);
+
+  for (const { id, became } of ideas) {
+    const links = became.map((link) => `${link.kind} ${link.id}`);
+    expect(new Set(links).size === links.length, `idea ${id} became each thing once`);
+    for (const link of became) {
+      const there = link.kind === "scene" ? sceneIds : tagIds;
+      expect(there.has(link.id), `idea ${id} became things of the story`);
+    }
+  }
+
+  const order = storyOrder(story);
+  expect(order.length === scenes.length, "story order has every scene once");
+  const circle = wedges(story);
+  const placed = order.filter(({ chapter }) => chapter !== null).map(({ id }) => id);
+  expect(circle.map(({ scene }) => scene).join() === placed.join(), "the circle has story order");
+  circle.forEach(({ start, width }, i) => {
+    expect(width === 360 / placed.length, "every scene is equally wide on the circle");
+    expect(Math.abs(start - i * width) < 1e-9, "scenes on the circle don't overlap or leave gaps");
+  });
+  return [...new Set(broken)];
+}
+
+/** What an edit added or removed that it shouldn't have. */
+export function brokenByEdit(before: Story, after: Story, { mayChange }: AnyEdit): string[] {
+  return PARTS.flatMap((part) => {
+    const [old, now] = [before, after].map((story) => story[part].map(({ id }) => id));
+    const changed =
+      old.filter((id) => !now.includes(id)).length + now.filter((id) => !old.includes(id)).length;
+    return changed <= (part === mayChange ? 1 : 0) ? [] : [`the edit leaves the other ${part}`];
+  });
+}

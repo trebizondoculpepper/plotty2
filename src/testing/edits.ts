@@ -1,0 +1,181 @@
+import * as fc from "fast-check";
+import {
+  addIdea,
+  addIdeaToScene,
+  deleteIdea,
+  editIdea,
+  promoteToScene,
+  promoteToTag,
+  putIdea,
+} from "../model/ideas.ts";
+import { moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
+import {
+  addChapter,
+  addScene,
+  deleteScene,
+  editChapter,
+  editScene,
+  renameStory,
+  type Story,
+  type StoryEdit,
+} from "../model/story.ts";
+import { editTagLink, linkTag, unlinkTag } from "../model/tagLinks.ts";
+import { addTag, addType, deleteTag, editTag, removeType, renameType } from "../model/tags.ts";
+
+export const PARTS = ["chapters", "scenes", "tagTypes", "tags", "ideas"] as const;
+type Part = (typeof PARTS)[number];
+
+/** One edit of any story. It says what it does when a test fails. */
+export interface AnyEdit {
+  /** The only things of which it may add or remove one. It loses and doubles nothing else. */
+  readonly mayChange: Part | null;
+  readonly run: (story: Story) => Story;
+  readonly toString: () => string;
+}
+
+/** Picks one of a list, whatever is in it by then, or now and then something that isn't there. */
+type Pick = (things: readonly { readonly id: string }[]) => string;
+
+const pick: fc.Arbitrary<Pick> = fc.nat({ max: 30 }).map((n) => {
+  const choose: Pick = (things) =>
+    n % 10 === 9 ? "gone" : (things[n % things.length]?.id ?? "gone");
+  return Object.assign(choose, { [fc.toStringMethod]: () => `number ${n}` });
+});
+
+// Few names, so that they often meet.
+const name = fc.constantFrom(
+  "Mara",
+  "mara ",
+  "Fog",
+  "Object",
+  "Place",
+  "Unknown",
+  "",
+  "  ",
+  "The storm",
+);
+const words = fc.oneof(name, fc.string({ unit: "grapheme", maxLength: 100 }));
+const rich = fc.constantFrom("", "<p>Fog</p>", "<p><b>Dark.</b></p>");
+const intensity = fc.oneof(
+  fc.integer({ min: -10, max: 10 }).map((n) => n / 2),
+  fc.constantFrom(null, 0.3, 7, -5.5, Number.NaN),
+);
+const direction = fc.constantFrom("earlier" as const, "later" as const);
+
+const orSame = <Thing, Problem>(story: Story, edit: StoryEdit<Thing, Problem>) =>
+  edit.ok ? edit.story : story;
+
+function edit<Values extends unknown[]>(
+  what: string,
+  mayChange: Part | null,
+  values: { [Key in keyof Values]: fc.Arbitrary<Values[Key]> },
+  run: (story: Story, ...given: Values) => Story | StoryEdit<unknown, unknown>,
+): fc.Arbitrary<AnyEdit> {
+  return fc.tuple<Values>(...values).map((given) => ({
+    mayChange,
+    run: (story) => {
+      const result = run(story, ...given);
+      return "ok" in result ? orSame(story, result) : result;
+    },
+    toString: () => `${what} ${fc.stringify(given)}`,
+  }));
+}
+
+// More often than the rest, or most stories would stay nearly empty.
+const adding = [
+  edit("add a chapter", "chapters", [words], (story, title) => addChapter(story, { title }).story),
+  edit("add a scene", "scenes", [fc.option(pick), words], (story, chapter, title) =>
+    addScene(story, chapter && chapter(story.chapters), { title }),
+  ),
+  edit("add a tag", "tags", [name, fc.option(pick, { nil: undefined })], (story, tag, type) =>
+    addTag(story, tag, type?.(story.tagTypes)),
+  ),
+  edit("link a tag", null, [pick, pick, intensity, words], (story, scene, tag, strength, role) =>
+    linkTag(story, scene(story.scenes), tag(story.tags), { intensity: strength, role }),
+  ),
+  edit(
+    "add an idea",
+    "ideas",
+    [words, fc.constantFrom("place", "person", "event", "object", "theme")],
+    addIdea,
+  ),
+];
+
+/** Every way to change a story. Add new ones here, and the generated stories use them. */
+export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
+  ...adding,
+  ...adding,
+  ...adding,
+  edit("rename the story", null, [words], renameStory),
+  edit("edit a chapter", null, [pick, words], (story, chapter, title) =>
+    editChapter(story, chapter(story.chapters), { title }),
+  ),
+  edit("edit a scene", null, [pick, words, rich], (story, scene, title, precis) =>
+    editScene(story, scene(story.scenes), { title, precis }),
+  ),
+  edit("delete a scene", "scenes", [pick], (story, scene) =>
+    deleteScene(story, scene(story.scenes)),
+  ),
+  edit(
+    "move scenes",
+    null,
+    [
+      fc.array(pick, { maxLength: 4 }),
+      fc.constantFrom("before", "after", "endOf", "unplace"),
+      pick,
+    ],
+    (story, scenes, where, target) => {
+      const spots: Record<typeof where, SceneSpot> = {
+        before: { before: target(story.scenes) },
+        after: { after: target(story.scenes) },
+        endOf: { endOf: target(story.chapters) },
+        unplace: { endOf: null },
+      };
+      return moveScenes(
+        story,
+        scenes.map((scene) => scene(story.scenes)),
+        spots[where],
+      );
+    },
+  ),
+  edit("step scenes", null, [fc.array(pick, { maxLength: 4 }), direction], (story, scenes, way) =>
+    stepScenes(
+      story,
+      scenes.map((scene) => scene(story.scenes)),
+      way,
+    ),
+  ),
+  edit("add a type", "tagTypes", [name], addType),
+  edit("rename a type", null, [pick, name], (story, type, to) =>
+    renameType(story, type(story.tagTypes), to),
+  ),
+  edit("remove a type", "tagTypes", [pick], (story, type) =>
+    removeType(story, type(story.tagTypes)),
+  ),
+  edit("edit a tag", null, [pick, name, pick, words], (story, tag, to, type, icon) =>
+    editTag(story, tag(story.tags), { name: to, type: type(story.tagTypes), icon }),
+  ),
+  edit("delete a tag", "tags", [pick], (story, tag) => deleteTag(story, tag(story.tags))),
+  edit("edit a link", null, [pick, pick, intensity, words], (story, scene, tag, strength, role) =>
+    editTagLink(story, scene(story.scenes), tag(story.tags), { intensity: strength, role }),
+  ),
+  edit("unlink a tag", null, [pick, pick], (story, scene, tag) =>
+    unlinkTag(story, scene(story.scenes), tag(story.tags)),
+  ),
+  edit("edit an idea", null, [pick, words], (story, idea, text) =>
+    editIdea(story, idea(story.ideas), { text }),
+  ),
+  edit("put an idea", null, [pick, fc.constantFrom("board", "parked")], (story, idea, where) =>
+    putIdea(story, idea(story.ideas), where),
+  ),
+  edit("delete an idea", "ideas", [pick], (story, idea) => deleteIdea(story, idea(story.ideas))),
+  edit("make a scene of an idea", "scenes", [pick], (story, idea) =>
+    promoteToScene(story, idea(story.ideas)),
+  ),
+  edit("make a tag of an idea", "tags", [pick], (story, idea) =>
+    promoteToTag(story, idea(story.ideas)),
+  ),
+  edit("add an idea to a scene", null, [pick, pick], (story, idea, scene) =>
+    addIdeaToScene(story, idea(story.ideas), scene(story.scenes)),
+  ),
+);

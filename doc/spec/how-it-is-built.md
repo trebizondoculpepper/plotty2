@@ -19,11 +19,13 @@ The owner agreed to these.
 A rule holds for every story, whatever the author does. These are the first ones, and each part of the [story model](story-model.md) adds its own:
 
 - Deleting a tag never deletes a scene, and deleting a scene never deletes a tag or an idea.
-- Every scene belongs to exactly one chapter that exists.
+- Every scene belongs to exactly one chapter that exists, or is unplaced.
+- A story has at least one chapter, and the type Unknown.
+- No two types have the same name, and no two tags.
 - Every link joins two things that exist, and a scene is linked to a tag at most once.
 - Every [intensity](story-model.md#the-range-of-an-intensity) is within the range and on a step.
 - Moving scenes or chapters loses nothing and doubles nothing.
-- The places of scenes on the wheel never overlap, and follow the story order.
+- The placed scenes divide the wheel equally, without gaps or overlaps, in story order.
 - Undo and then redo gives exactly the same story.
 - Saving, loading and saving again gives the same file.
 
