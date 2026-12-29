@@ -2,6 +2,7 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { newStory, type Story } from "../model/story.ts";
+import { FIRST_HUB } from "../model/hub.ts";
 import { newTagTypes } from "../model/tagTypes.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { writeStory } from "./writeStory.ts";
@@ -108,6 +109,7 @@ const CINDER: Story = {
       about: { scene: "m2", passage: 'the "last" stroke' },
     },
   ],
+  hub: FIRST_HUB,
 };
 
 test("a story becomes definitions, each before it is used, without what goes without saying", () => {
@@ -243,6 +245,20 @@ test("a blank story has only what it can't do without", () => {
   expect(file).toMatch(/^import type \{ Chapter, Story, TagType \} from "plotty";\n/);
   expect(file).toContain('  title: "",\n  chapters: [chapter_a1],\n  tagTypes: [\n');
   expect(file).toMatch(/ {4}type_unknown,\n {2}\],\n\};\n$/);
+});
+
+test("a hub with words of its own is written, a line for each circle", () => {
+  const hub = { ...FIRST_HUB, middle: ["Home", "Away", "Loss", "Gain"] };
+  expect(writeStory({ ...CINDER, hub })).toContain(`  hub: {
+    inner: ["You", "Need", "Go", "Search", "Find", "Take", "Return", "Change"],
+    middle: ["Home", "Away", "Loss", "Gain"],
+    outer: ["Order", "Ignorance", "Chaos", "Enlightenment"],
+  },
+};
+`);
+  expect(writeStory({ ...CINDER, hub: { ...FIRST_HUB, hidden: ["inner", "outer"] } })).toContain(
+    '    hidden: ["inner", "outer"],\n  },\n',
+  );
 });
 
 test("any text stands on one line and comes back exactly", () => {

@@ -1,3 +1,4 @@
+import { CIRCLES, cleanHub, FIRST_HUB, sameHub } from "../model/hub.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
@@ -66,6 +67,12 @@ export function brokenContracts(story: Story): string[] {
       expect(there.has(link.id), `idea ${id} became things of the story`);
     }
   }
+
+  for (const circle of CIRCLES) {
+    const words = story.hub[circle];
+    expect(words.length === FIRST_HUB[circle].length, `the ${circle} circle has all its words`);
+  }
+  expect(sameHub(story.hub, cleanHub(story.hub)), "the hub has clean words");
 
   const order = storyOrder(story);
   expect(order.length === scenes.length, "story order has every scene once");

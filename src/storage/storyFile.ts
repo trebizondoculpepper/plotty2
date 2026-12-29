@@ -20,6 +20,8 @@ export interface Story {
   /** In story order. Those without a chapter come last. */
   scenes?: Scene[];
   ideas?: Idea[];
+  /** The words of the Story Circle when left out. */
+  hub?: Hub;
 }
 
 export interface Chapter {
@@ -76,4 +78,14 @@ export interface Idea {
   became?: (Scene | Tag)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };
+}
+
+export interface Hub {
+  /** Eight words, clockwise from the top. */
+  inner: string[];
+  /** Four words, clockwise from the top right. */
+  middle: string[];
+  /** Four words, clockwise from the top. */
+  outer: string[];
+  hidden?: ("inner" | "middle" | "outer")[];
 }

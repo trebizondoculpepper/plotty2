@@ -121,6 +121,8 @@ The stages show in Story mode only. The words turn with the wheel.
 - Nothing changes until Save. Cancel, `Escape` and a click outside leave the hub as it was.
 - "Reset to default" puts the first words back and shows every circle, in the dialog only.
 - An empty word is saved as "Untitled".
+- A long word gets smaller letters, and is cut short with "…" if that isn't enough.
+- The words never move or resize a scene. Saving is one change for Undo.
 - The words and what is hidden are saved in the story.
 
 ## Threads mode

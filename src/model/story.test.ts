@@ -1,4 +1,5 @@
 import { expect, test } from "vite-plus/test";
+import { FIRST_HUB } from "./hub.ts";
 import {
   addChapter,
   addScene,
@@ -22,6 +23,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
+    hub: FIRST_HUB,
   });
   expect(firstChapter(story)).toMatch(/^[0-9a-z]{6}$/);
   expect(newStory().title).toBe("");

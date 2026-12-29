@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
+import { FIRST_HUB } from "../model/hub.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { newStory, type Story } from "../model/story.ts";
 import { brokenContracts } from "../testing/contracts.ts";
@@ -120,6 +121,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         about: null,
       },
     ],
+    hub: FIRST_HUB,
   } satisfies Story);
 });
 
@@ -138,6 +140,38 @@ test("saving, loading and saving again gives the same story and the same file", 
       expect(result.ok && writeStory(result.story)).toBe(file);
     }),
   );
+});
+
+test("the hub is read, and what is wrong in it is what a new story has", () => {
+  const hub = (fields: string) =>
+    read("  ideas: [idea_p1],\n", `  ideas: [idea_p1],\n  hub: ${fields},\n`);
+  const [middle, outer] = ['middle: ["a", "b", "c", "d"]', 'outer: ["N", "E", "S", ""]'];
+  const inner = 'inner: ["1", "2", "3", "4", "5", "6", "7", "8"]';
+  const good = hub(`{ ${inner}, ${middle}, ${outer}, hidden: ["outer", "inner"] }`);
+  expect(good.mistakes).toEqual([]);
+  expect(good.story.hub).toEqual({
+    inner: ["1", "2", "3", "4", "5", "6", "7", "8"],
+    middle: ["a", "b", "c", "d"],
+    outer: ["N", "E", "S", "Untitled"],
+    hidden: ["inner", "outer"],
+  });
+  const bad = hub(
+    '{ inner: ["1", 2], middle: ["a", "b", "c", "d", "e"], hidden: ["all", "middle"] }',
+  );
+  expect(bad.mistakes.map((mistake) => mistake.replace(/^\d+: /, ""))).toEqual([
+    "“hidden” isn't what it should be. It was left out.",
+    "“inner” needs 8 words, and has 2. The missing ones are the first ones of the app.",
+    "A word of “inner” isn't text. It is “Need”.",
+    "“middle” needs 4 words, and has 5. The rest was left out.",
+    "The hub has no “outer”. It has the words it began with.",
+  ]);
+  expect(bad.story.hub).toEqual({
+    ...FIRST_HUB,
+    inner: ["1", ...FIRST_HUB.inner.slice(1)],
+    middle: ["a", "b", "c", "d"],
+    hidden: ["middle"],
+  });
+  expect(hub("7").story.hub).toEqual(FIRST_HUB);
 });
 
 test("any text comes back unchanged", async () => {

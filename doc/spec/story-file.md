@@ -225,6 +225,7 @@ About some of them:
 - The scenes stand in story order.
 - Text is in double quotation marks, with `\"`, `\\`, `\n` and the other escapes of JSON. So every text comes back exactly as it was.
 - A list with one entry stands on the line of its field. In a longer one, each entry has a line.
+- `hub` is left out while it is as in a new story. Otherwise each of its circles stands on one line.
 - Names are the kind of thing, `_` and a short id, such as `scene_m1`. A thing keeps its name for good, so that two versions of a file can be compared.
 - The same story always gives the same file.
 
@@ -263,6 +264,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | Something defined but in no list of `story`                   | It is added at the end of its list                                            |
 | Two tags with the same name, or a scene linked to a tag twice | The first link counts. The second tag gets a number after its name            |
 | No type Unknown, or not as the last                           | It is there, and last                                                         |
+| A circle of the hub with too few or too many words            | The missing ones are those of a new story. The rest is left out               |
 | No chapters                                                   | There is one, named "Chapter 1"                                               |
 
 Then a window says "The story opened, but N things in the file weren't right." and lists each one with its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.

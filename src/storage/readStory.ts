@@ -1,5 +1,6 @@
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { freeSpot, type Spot } from "../model/ideaBoard.ts";
+import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import type {
@@ -94,6 +95,7 @@ class Reader {
       "tags",
       "scenes",
       "ideas",
+      "hub",
     ]);
     const { line } = this.story;
     const format = fields.get("format")?.value;
@@ -110,6 +112,7 @@ class Reader {
       tags: this.tags(this.listed("tag", fields.get("tags"))),
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
       ideas: this.ideas(this.listed("idea", fields.get("ideas"))),
+      hub: this.hub(fields.get("hub")),
     };
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
     return { ok: true, story, mistakes };
@@ -318,6 +321,46 @@ class Reader {
     }
     const thing = this.refer(scene.value, ["scene"], "The idea is about no scene.");
     return thing && { scene: thing.id, passage: this.text(fields, "passage", field.line) };
+  }
+
+  private hub(field: Field | undefined): HubWords {
+    if (!field) return FIRST_HUB;
+    const fields = this.fieldsOf(field.value, "The hub", [...CIRCLES, "hidden"]);
+    const words = (circle: Circle): readonly string[] => {
+      const first = FIRST_HUB[circle];
+      const own = fields.get(circle);
+      if (!own) {
+        this.note(field.line, `The hub has no “${circle}”.`, "It has the words it began with.");
+        return first;
+      }
+      const entries = this.entries(own);
+      if (entries.length !== first.length) {
+        this.note(
+          own.line,
+          `“${circle}” needs ${first.length} words, and has ${entries.length}.`,
+          entries.length > first.length
+            ? "The rest was left out."
+            : "The missing ones are the first ones of the app.",
+        );
+      }
+      return first.map((word, i) => {
+        const entry = entries.at(i);
+        if (entry?.kind === "text") return entry.text;
+        if (entry) this.note(entry.line, `A word of “${circle}” isn't text.`, `It is “${word}”.`);
+        return word;
+      });
+    };
+    const hidden = this.entries(fields.get("hidden")).flatMap((entry) => {
+      const circle = CIRCLES.find((each) => entry.kind === "text" && entry.text === each);
+      if (!circle) this.wrong(entry.line, "hidden");
+      return circle ?? [];
+    });
+    return cleanHub({
+      inner: words("inner"),
+      middle: words("middle"),
+      outer: words("outer"),
+      hidden,
+    });
   }
 
   /** The things of one kind, as the story lists them, and then those that it forgot. */
