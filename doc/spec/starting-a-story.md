@@ -26,11 +26,11 @@ Each template is a card with:
 - a short description, and the number of beats,
 - "Read more", a link to a page elsewhere that explains it, if there is one. It opens in a new tab, without telling the other site where it came from.
 
-Choosing a card shows its beats in order below it, and for a genre what it depends on, so that the author knows what they will get. A line says: "This is only a start. You can change all of it." One card can be chosen.
+Choosing a card shows its beats in order in it, under the description, and for a genre what it depends on, so that the author knows what they will get. A line says: "This is only a start. You can change all of it." One card can be chosen.
 
-"Create story" makes the story and opens it on the view that opens first, with all its chapters showing.
+"Create story" stays in sight while the cards scroll. It makes the story and opens it on the view that opens first, with all its chapters showing.
 
-Below the cards are the other ways to start: the stories autosaved in this browser, "Load story", and "Scenes imported from Scrivener", which makes a blank story and opens the [manuscript import](import.md).
+While the app has no other template than Completely blank, a line says so and there are no cards. Below the cards are the other ways to start: the stories autosaved in this browser, "Load story", and "Scenes imported from Scrivener", which makes a blank story and opens the [manuscript import](import.md).
 
 **When it shows:**
 

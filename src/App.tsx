@@ -11,6 +11,7 @@ import { Tabs } from "./frame/Tabs.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import { newStory, renameStory, type Story } from "./model/story.ts";
+import { storyFrom, type Template } from "./model/template.ts";
 import { NEW_CHOICE } from "./model/tagChoice.ts";
 import { sceneTitle } from "./model/titles.ts";
 import type { OpenedStory } from "./state/autosave.ts";
@@ -20,6 +21,7 @@ import { useStory } from "./state/useStory.ts";
 import { useSwitch } from "./state/useSwitch.ts";
 import { sceneOnPage } from "./ui/sceneOnPage.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
+import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type NoteChoice } from "./view.ts";
 import { EditScene } from "./windows/EditScene.tsx";
 
@@ -71,12 +73,12 @@ export function App({ views, opened }: AppProps) {
     setBeginning(null);
   }
 
-  function create(name: string) {
-    const isBlank = name === "";
+  function create(name: string, template: Template | null) {
+    const isBlank = name === "" && template === null;
     setBeginning(null);
     // It is there already.
     if (beginning === "first" && isBlank) return;
-    const story = newStory(name);
+    const story = template ? storyFrom(template, name) : newStory(name);
     autosave.begin(story, { isBlank });
     if (beginning === "first") start(story);
     else replace(story);
@@ -208,6 +210,7 @@ export function App({ views, opened }: AppProps) {
       {beginning && (
         <NewStory
           autosave={autosave}
+          templates={TEMPLATES}
           isFirst={beginning === "first"}
           isUnsaved={saving.inFile === null && !autosave.isUntouched()}
           onCreate={create}

@@ -58,7 +58,9 @@ Nothing else follows from a template. The story doesn't remember which one it ca
 
 ## Adding a template
 
-**A template is definitions, not code.** Its chapters and scenes are written in the form of a [story file](story-file.md), with nothing in it but titles, prompts and places. Beside them stand its name, description, icon and link. Adding one means adding such a file. No other part of the app changes, and none asks which template was used.
+**A template is definitions, not code.** Its chapters and scenes are written in the form of a [story file](story-file.md), with nothing in it but titles, prompts and places. Beside them stand its name, description, icon and link. Adding one means adding such a file, `src/templates/….template.ts`. No other part of the app changes, and none asks which template was used.
+
+**The app has only Completely blank so far.** Everything else on this page is built and tested with three made-up templates, which only a build for the tests has. The names and beats below go in once the owner has [confirmed them](open-questions.md#still-open).
 
 ## The beats of the structures
 

@@ -1,0 +1,86 @@
+.choice {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.choice fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.card[data-chosen="true"] {
+  border-color: var(--action);
+  outline: 1px solid var(--action);
+}
+
+.card label {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.card input {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+.icon {
+  font-size: 22px;
+}
+
+.about {
+  display: block;
+  color: var(--text-quiet);
+}
+
+.card a {
+  padding: 8px 0;
+  color: var(--action);
+}
+
+.beats {
+  grid-column: 1 / -1;
+  padding: 0 0 12px;
+  border-top: 1px solid var(--line);
+}
+
+.beats h3 {
+  margin: 12px 0 0;
+  font-size: 1em;
+}
+
+.beats ol {
+  margin: 8px 0 0;
+  padding-left: 28px;
+}
+
+.beats li {
+  margin-bottom: 4px;
+}
