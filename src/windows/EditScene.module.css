@@ -52,21 +52,6 @@
   align-items: center;
 }
 
-.tag {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(64px, 1fr) minmax(0, 3fr) auto;
-  gap: 8px;
-  align-items: end;
-  padding: 6px 0;
-}
-
-.name {
-  align-self: center;
-  padding-inline-start: 8px;
-  border-inline-start: 6px solid;
-  overflow-wrap: anywhere;
-}
-
 .fold {
   border-color: transparent;
   padding: 0 4px;

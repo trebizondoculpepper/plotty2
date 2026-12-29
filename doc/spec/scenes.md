@@ -16,7 +16,7 @@ An empty column says "No cards". A long column scrolls by itself.
 
 - A scene is a small card in its colour, with its title, which can be edited there and takes as many lines as it needs. `Return` in a title goes back to the scene. The card also has a "⋮⋮" grip and its stamps.
 - Between any two scenes, and above the first, "+" shows when the pointer comes near or it gets the focus. The one below the last scene always shows, and so do all of them on a touch screen. It adds a scene named "New Card" there, placed in a chapter's column and unplaced in "Unplaced". The new scene is selected, and its title is ready to be typed.
-- Double-clicking a scene goes to it in Cards, and opens Edit scene until Cards is built. "Open" in the menu and `Return` open Edit scene.
+- Double-clicking a scene [goes to it](#going-to-a-scene) in Cards. "Open" in the menu and `Return` open Edit scene.
 
 ### Folding and moving around
 
@@ -51,12 +51,12 @@ Folding every chapter with "Collapse all" makes a long story easy to rearrange. 
 
 ## Cards
 
-Scenes in full, under the headings of their chapters. Clicking a heading folds or unfolds its chapter. The heading stays at the top while its chapter scrolls. What is folded is remembered on this device, separately from Overview.
+Scenes in full, under the headings of their chapters. "Detail" above the view shows them, and "Overview" goes back to the board. Clicking a heading folds or unfolds its chapter. The heading stays at the top while its chapter scrolls. What is folded is remembered on this device, separately from Overview.
 
 ### Wide and narrow
 
-- **Wide,** with at least 735 pixels free: two columns that scroll separately. At the left are the chapters with their placed scenes. A chapter without any says "No placed scenes yet. Drop a scene here." At the right is "Unplaced" with the number of scenes, each with the name of its chapter, or "No unplaced scenes."
-- **Narrow:** one column. Unplaced scenes are together in a dashed block, "Unplaced (3)", after the last chapter, each with the name of its chapter. "Show only unplaced" hides the placed ones.
+- **Wide,** with at least 735 pixels free: two columns that scroll separately. At the left are the chapters with their placed scenes. A chapter without any says "No placed scenes yet. Drop a scene here." At the right is "Unplaced" with the number of scenes, or "No unplaced scenes."
+- **Narrow:** one column. Unplaced scenes are together in a dashed block, "Unplaced (3)", after the last chapter. "Show only unplaced" hides the placed ones.
 
 Once wide, it goes back to narrow only below 685 pixels, so that it doesn't flicker. The scene text panel takes away from the free width.
 
@@ -64,19 +64,21 @@ Once wide, it goes back to narrow only below 685 pixels, so that it doesn't flic
 
 It has the scene's colour, and holds:
 
-- "Placed" or "Unplaced", the title, the colour dot, and "↑" and "↓", which swap it with the scene before or after it in the same group.
-- The précis, as formatted text.
-- "Words", with the stamps and "+ Stamp" beside it. For a scene with text the count can't be typed in.
-- "Jotter", folded: the scene's notes, which say "Jot ideas, quotes or citations here..." when empty, and the links in them.
-- "Notes on passages (3)", folded, when there are any. They are [ideas](writing-text.md#a-note-on-a-passage-becomes-an-idea).
-- Delete, which needs a second click within 3 seconds.
+- The title, the colour dot, and "↑" and "↓", which swap it with the scene before or after it in the same group.
+- The précis, as formatted text. "Edit", or a click on it, opens it for writing, and one précis is open at a time. "+ Add note" puts a [note](writing-text.md#a-note-on-a-passage-becomes-an-idea) on a passage, which is then written on the card.
+- "Jotter", folded: the scene's notes, which say "Jot ideas, quotes or citations here..." when empty, and the links in them. "●" after the word means that there are notes.
+- "Notes on passages (3)", folded, when there are any. Each is an idea, with its passage, which opens [Edit scene](shared-windows.md#edit-scene) there, its words, which can be changed, and the links in them.
 - "Tags": its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag". `Return` adds the tag with that name, and makes a new one if there is none. The field suggests the tags it doesn't have.
+- A list to choose its chapter from, or "Unplaced". It moves the scene to the end there.
+- The number of words of its main text, with the stamps and "+ Stamp" beside it. For a scene with text the count can't be typed in.
+- "Open", which opens Edit scene, where the main text is.
+- Delete, which needs a second click within 3 seconds.
 
-Everything is saved as it is typed. Pressing a key inside a card never moves or deletes the scene.
+Everything is saved as it is typed. Cards aren't selected and have no menu, since all of it is on the card. So pressing a key on or inside a card never moves or deletes the scene. Whatever is clicked or gets the focus on a card makes it the scene that was last clicked.
 
 ### Adding and moving
 
-- "+ New Card" adds an unplaced scene, "New Card", at the end of the first chapter that shows, and scrolls to it.
+- "+ New Card" adds an unplaced scene, "New Card", at the end of "Unplaced", and scrolls to it.
 - "+" between cards adds one there, as in Overview.
 - Cards are dragged by their grip, onto the top or bottom half of another card, onto "Unplaced", onto the empty strip of a chapter, or onto the heading of a folded chapter, which adds it at the end as placed.
 
@@ -86,7 +88,7 @@ The same as Cards, with the same groups, folding and widths, but one line for ea
 
 ## Going to a scene
 
-When another part of the app opens a scene here, its chapter is unfolded, the page scrolls to it, and a ring marks it for 1.5 seconds.
+When another part of the app opens a scene here, its chapter is unfolded, the page scrolls to it, and a ring marks it for 1.5 seconds. "Detail" does the same for the scene that was last clicked.
 
 ## Checks
 

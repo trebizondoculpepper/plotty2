@@ -1,0 +1,202 @@
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { isChapterShown } from "../../model/chapters.ts";
+import { quarters } from "../../model/quarters.ts";
+import { addSceneAt, storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
+import type { Scene } from "../../model/story.ts";
+import { chapterTitle } from "../../model/titles.ts";
+import { attempt } from "../../state/attempt.ts";
+import { SceneActions } from "../../ui/SceneActions.tsx";
+import { SceneMoves } from "../../ui/SceneMoves.tsx";
+import { sceneOnPage } from "../../ui/sceneOnPage.ts";
+import { useDropEnd } from "../../ui/useMovableScene.ts";
+import { useSizeOf } from "../../ui/useSizeOf.ts";
+import { useTopHeight } from "../../ui/useTopHeight.ts";
+import type { ViewProps } from "../../view.ts";
+import { AddHere } from "./AddHere.tsx";
+import styles from "./Cards.module.css";
+import { DetailedCard } from "./DetailedCard.tsx";
+
+/** From this width there are two columns, until there is less than the second. */
+const WIDE = 735;
+const STILL_WIDE = 685;
+
+interface CardsProps extends ViewProps {
+  /** The chapters that are folded, by their ids. */
+  readonly folded: readonly string[];
+  readonly onFold: (id: string, isFolded: boolean) => void;
+}
+
+/** The scenes in full, under the headings of their chapters. */
+export function Cards(props: CardsProps) {
+  const { story, change, undo, chosenChapters, current, onCurrent, onOpen, folded, onFold } = props;
+  const [area, setArea] = useState<HTMLDivElement | null>(null);
+  const { width } = useSizeOf(area);
+  const [wasWide, setWasWide] = useState(false);
+  const isWide = width >= (wasWide ? STILL_WIDE : WIDE);
+  if (isWide !== wasWide) setWasWide(isWide);
+  const [wantsUnplaced, setWantsUnplaced] = useState(false);
+  const onlyUnplaced = wantsUnplaced && !isWide;
+  const [writing, setWriting] = useState<string | null>(null);
+  const top = useTopHeight();
+
+  const colors = quarters(story);
+  const scenes = storyOrder(story);
+  const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
+
+  // Once, and only when everything has its size.
+  const [start] = useState(current);
+  const goal = useRef(start);
+  useLayoutEffect(() => {
+    if (goal.current === null || width === 0 || top === 0) return;
+    const scene = sceneOnPage(goal.current);
+    goal.current = null;
+    // The button that led here keeps the focus. A scene on the board is gone.
+    if (document.activeElement === document.body) scene?.focus({ preventScroll: true });
+    scene?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [width, top]);
+
+  const [added, setAdded] = useState<{ readonly id: string } | null>(null);
+  useLayoutEffect(() => {
+    if (!added) return;
+    const scene = sceneOnPage(added.id);
+    const title = scene?.querySelector("textarea");
+    title?.focus({ preventScroll: true });
+    title?.select();
+    scene?.scrollIntoView({ block: "nearest" });
+  }, [added]);
+
+  function add(spot: SceneSpot) {
+    const edit = attempt(story, change, (now) => addSceneAt(now, spot));
+    if (edit.ok) setAdded({ id: edit.thing.id });
+  }
+
+  const cardsOf = (chapter: string | null) => {
+    const own = scenes.filter((scene) => scene.chapter === chapter);
+    return own.map((scene: Scene, i) => (
+      <DetailedCard
+        key={scene.id}
+        story={story}
+        change={change}
+        onOpen={onOpen}
+        scene={scene}
+        before={own[i - 1]?.id}
+        after={own[i + 1]?.id}
+        quarter={colors.get(scene.id)}
+        isCurrent={scene.id === current}
+        isFaded={props.filter.faded.has(scene.id)}
+        isStart={scene.id === start}
+        isWriting={scene.id === writing}
+        onWrite={() => setWriting(scene.id)}
+        onCurrent={() => onCurrent(scene.id)}
+        onAdd={add}
+      />
+    ));
+  };
+  const unplaced = cardsOf(null);
+  const offset: CSSProperties & Record<"--top", string> = { "--top": `${isWide ? 0 : top}px` };
+  return (
+    <SceneActions
+      story={story}
+      change={change}
+      undo={undo}
+      selecting={{ selected: [], select: onCurrent, open: onOpen, areaProps: {} }}
+      hasMenu={false}
+      className={styles.view}
+    >
+      <div className={styles.tools}>
+        <button type="button" onClick={() => add({ endOf: null })}>
+          + New Card
+        </button>
+        {!isWide && (
+          <button
+            type="button"
+            aria-pressed={onlyUnplaced}
+            onClick={() => setWantsUnplaced(!wantsUnplaced)}
+          >
+            Show only unplaced
+          </button>
+        )}
+      </div>
+      <SceneMoves story={story} selected={[]}>
+        <div ref={setArea} data-wide={isWide} className={styles.area} style={offset}>
+          {!onlyUnplaced && (
+            <div className={styles.chapters}>
+              {chapters.map((chapter) => {
+                const own = cardsOf(chapter.id);
+                const isFolded = folded.includes(chapter.id);
+                return (
+                  <Group
+                    key={chapter.id}
+                    chapter={chapter.id}
+                    heading={
+                      <button
+                        type="button"
+                        aria-expanded={!isFolded}
+                        onClick={() => onFold(chapter.id, !isFolded)}
+                      >
+                        <span aria-hidden="true">{isFolded ? "▸" : "▾"}</span>{" "}
+                        {chapterTitle(chapter)} ({own.length})
+                      </button>
+                    }
+                    empty="No placed scenes yet. Drop a scene here."
+                    cards={own}
+                    isFolded={isFolded}
+                    onAdd={add}
+                  />
+                );
+              })}
+            </div>
+          )}
+          <div className={styles.unplaced}>
+            <Group
+              chapter={null}
+              heading={`Unplaced (${unplaced.length})`}
+              empty="No unplaced scenes."
+              cards={unplaced}
+              onAdd={add}
+            />
+          </div>
+        </div>
+      </SceneMoves>
+    </SceneActions>
+  );
+}
+
+interface GroupProps {
+  readonly chapter: string | null;
+  readonly heading: ReactNode;
+  readonly cards: readonly ReactNode[];
+  /** What it says without any. */
+  readonly empty: string;
+  readonly isFolded?: boolean;
+  readonly onAdd: (spot: SceneSpot) => void;
+}
+
+/** The scenes of a chapter, or the unplaced ones. */
+function Group({ chapter, heading, cards, empty, isFolded = false, onAdd }: GroupProps) {
+  const id = useId();
+  const { className, ...drop } = useDropEnd(chapter);
+  return (
+    <section
+      {...drop}
+      aria-labelledby={id}
+      data-group={chapter ?? ""}
+      className={`${styles.group} ${className}`}
+    >
+      <h2 id={id}>{heading}</h2>
+      {!isFolded && (
+        <div className={styles.cards}>
+          {cards.length === 0 ? <p>{empty}</p> : cards}
+          <AddHere name="Add a scene at the end" onAdd={() => onAdd({ endOf: chapter })} />
+        </div>
+      )}
+    </section>
+  );
+}

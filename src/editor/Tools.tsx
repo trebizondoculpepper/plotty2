@@ -96,10 +96,8 @@ export function Tools({ editor, label, onAddNote, smartQuotes }: ToolsProps) {
           + Add note
         </button>
       )}
-      <output className={styles.count}>{hint}</output>
-      {now.words > 0 && (
-        <span className={styles.count}>{now.words.toLocaleString("en")} selected</span>
-      )}
+      <output>{hint}</output>
+      {now.words > 0 && <span>{now.words.toLocaleString("en")} selected</span>}
     </div>
   );
 }

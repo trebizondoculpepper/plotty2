@@ -1,8 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { newStory, type Scene, type Story } from "../src/model/story.ts";
-import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank } from "./open.ts";
+import { drag, example, openScenes } from "./scenes.ts";
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
@@ -21,61 +19,10 @@ async function expectCards(page: Page, name: string, ...titles: string[]) {
   for (const [i, each] of titles.entries()) await expect(cards.nth(i)).toHaveAccessibleName(each);
 }
 
-/** Drops something on a part of something else, given as shares of its width and height. */
-async function drag(page: Page, from: Locator, onto: Locator, across = 0.5, down = 0.5) {
-  const [start, end] = [await from.boundingBox(), await onto.boundingBox()];
-  if (!start || !end) throw new Error("Not on the page");
-  const [x, y] = [end.x + end.width * across, end.y + end.height * down];
-  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(start.x + start.width / 2 + 10, start.y + start.height / 2 + 10);
-  await page.mouse.move((start.x + x) / 2, (start.y + y) / 2);
-  await page.mouse.move(x, y, { steps: 3 });
-  await page.mouse.up();
-}
-
-/** Arrival has Ash and Snow, Storm has Rose, Home is empty, and Fog and Mist are unplaced. */
-function example(...more: string[]): Story {
-  const blank = newStory("Cinder");
-  const rest = { prompt: "", precis: "", text: "", notes: "", tags: [] };
-  const scene = (name: string, chapter: string | null): Scene => ({
-    ...rest,
-    id: `s${name.toLowerCase()}`,
-    chapter,
-    title: name,
-  });
-  return {
-    ...blank,
-    chapters: ["Arrival", "Storm", "Home", ...more].map((name) => ({
-      id: `c${name.toLowerCase()}`,
-      title: name,
-      notes: "",
-    })),
-    scenes: [
-      scene("Ash", "carrival"),
-      scene("Snow", "carrival"),
-      scene("Rose", "cstorm"),
-      scene("Fog", null),
-      scene("Mist", null),
-    ],
-  };
-}
-
-async function open(page: Page, story = example()) {
-  await openBlank(page);
-  const chooser = page.waitForEvent("filechooser");
-  await button(page, "Load story").click();
-  const buffer = Buffer.from(writeStory(story));
-  await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle("Cinder — Plotty");
-  await button(page, "Got it").click();
-  await page.getByRole("tab", { name: "Scenes" }).click();
-}
-
 test.describe("on a wide screen", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 });
-    await open(page);
+    await openScenes(page);
   });
 
   test("each chapter has a column, and the unplaced scenes have the last", async ({ page }) => {
@@ -205,6 +152,19 @@ test.describe("on a wide screen", () => {
     await expect(column(page, "New chapter")).toHaveCount(0);
   });
 
+  test("a double click goes to the scene in Detail, and Return opens it", async ({ page }) => {
+    await card(page, "Rose").press("Enter");
+    const editor = page.getByRole("region", { name: "Edit scene" });
+    await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Rose");
+    await button(page, "Close Edit scene").click();
+    await expect(editor).toHaveCount(0);
+    await grip(card(page, "Snow")).dblclick();
+    await expect(page.getByRole("article", { name: "Snow", exact: true })).toBeFocused();
+    await expect(editor).toHaveCount(0);
+    await button(page, "Overview").click();
+    await expectCards(page, "Arrival", "Ash", "Snow");
+  });
+
   test("a chapter that is alone has more room and can't be folded", async ({ page }) => {
     await page
       .getByRole("region", { name: "Chapters", exact: true })
@@ -221,7 +181,7 @@ test.describe("on a wide screen", () => {
 
 test("the board scrolls to a chapter, and the unplaced scenes stay in sight", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
-  await open(page, example("Night", "Dawn", "Noon"));
+  await openScenes(page, example("Night", "Dawn", "Noon"));
   await expect(column(page, "Noon")).not.toBeInViewport();
   await expect(column(page, "Unplaced")).toBeInViewport({ ratio: 0.9 });
   // On the tab, the arrow keys go to the next one.
@@ -244,7 +204,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test("everything can be reached, and the page doesn't scroll sideways", async ({ page }) => {
-    await open(page);
+    await openScenes(page);
     await expect(heading(page, "Unplaced")).toHaveText("Unplaced (2)");
     await expect(card(page, "Fog")).toHaveCount(0);
     await expect(card(page, "Ash")).toBeInViewport({ ratio: 0.9 });

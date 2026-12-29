@@ -2,14 +2,16 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useId, type KeyboardEvent, type ReactNode } from "react";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
-import { editScene, type Chapter, type Scene } from "../../model/story.ts";
+import type { Chapter, Scene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
-import { attempt } from "../../state/attempt.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { useDropEnd, useMovableChapter, useMovableScene } from "../../ui/useMovableScene.ts";
 import type { Selecting } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
+import { AddHere } from "./AddHere.tsx";
 import styles from "./Overview.module.css";
+import look from "./SceneCard.module.css";
+import { TitleField } from "./TitleField.tsx";
 
 interface CardsProps extends Pick<ViewProps, "story" | "change" | "current"> {
   readonly selecting: Selecting;
@@ -142,7 +144,7 @@ function Card({
   faded,
   onAdd,
 }: CardsProps & { readonly scene: Scene }) {
-  const { id, title } = scene;
+  const { id } = scene;
   const { moveProps, gripRef } = useMovableScene(id);
   const { className, ...move } = moveProps;
   return (
@@ -155,7 +157,7 @@ function Card({
       aria-current={id === current}
       data-quarter={colors.get(id)}
       data-dimmed={faded.has(id)}
-      className={`${styles.card} ${className}`}
+      className={`${look.card} ${styles.card} ${className}`}
     >
       <div role="gridcell" className={styles.gap}>
         <AddHere
@@ -165,41 +167,8 @@ function Card({
       </div>
       <div role="gridcell" className={styles.title}>
         <SceneGrip gripRef={gripRef} />
-        <textarea
-          rows={1}
-          aria-label={`Title of ${sceneTitle(scene)}`}
-          placeholder="Untitled"
-          value={title}
-          onChange={({ target }) => {
-            // A title is one line, however it is drawn.
-            const words = target.value.replace(/\s*[\r\n]+\s*/g, " ");
-            attempt(story, change, (now) => editScene(now, id, { title: words }));
-          }}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            event.currentTarget.closest<HTMLElement>("[data-scene]")?.focus();
-          }}
-        />
+        <TitleField scene={scene} change={change} story={story} />
       </div>
     </div>
-  );
-}
-
-function AddHere({ name, onAdd }: { readonly name: string; readonly onAdd: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label={name}
-      title={name}
-      className={styles.add}
-      onClick={(event) => {
-        // The new scene is selected, and not the one that this belongs to.
-        event.stopPropagation();
-        onAdd();
-      }}
-    >
-      <span aria-hidden="true">+</span>
-    </button>
   );
 }

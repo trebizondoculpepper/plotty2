@@ -1,0 +1,39 @@
+.tags {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tags h3 {
+  margin: 0;
+  font-family: var(--font-typewriter);
+  font-size: 15px;
+}
+
+.tags ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags input {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.tag {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(64px, 1fr) minmax(0, 3fr) auto;
+  gap: 8px;
+  align-items: end;
+  padding: 6px 0;
+}
+
+.name {
+  align-self: center;
+  padding-inline-start: 8px;
+  border-inline-start: 6px solid;
+  overflow-wrap: anywhere;
+}

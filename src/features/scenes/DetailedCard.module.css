@@ -1,0 +1,159 @@
+.place {
+  border-radius: 6px;
+}
+
+.card {
+  container-type: inline-size;
+  padding: 4px 8px 8px;
+}
+
+.card[aria-current="true"] {
+  border-color: var(--text);
+}
+
+/* It shows where the scene is, and then goes. */
+.card[data-start="true"] {
+  animation: ring 1.5s step-end;
+}
+
+@keyframes ring {
+  from {
+    box-shadow: 0 0 0 4px var(--focus);
+  }
+
+  to {
+    box-shadow: none;
+  }
+}
+
+.head {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.head textarea {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.head button {
+  flex: none;
+  min-width: 36px;
+  padding: 0;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 20px;
+  align-items: start;
+  padding: 4px 4px 12px;
+}
+
+@container (min-width: 640px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.words h3 {
+  margin: 0;
+  font-family: var(--font-typewriter);
+  font-size: 15px;
+}
+
+.precis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.precis > :not(h3, button) {
+  grid-column: 1 / -1;
+}
+
+.read {
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--precis);
+  color: var(--precis-text);
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+
+.read p {
+  margin: 0;
+}
+
+.read p + p {
+  margin-top: 8px;
+}
+
+.quiet {
+  color: var(--text-quiet);
+}
+
+.fold h3 button {
+  border-color: transparent;
+  padding: 0 4px;
+  background: transparent;
+  font-weight: inherit;
+}
+
+.jotter [role="textbox"] {
+  background: var(--jotter);
+  color: var(--jotter-text);
+}
+
+.fold ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.notes button {
+  max-width: 100%;
+  padding: 4px 8px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.notes li {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.notes li > div {
+  width: 100%;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.foot select {
+  min-height: 36px;
+  min-width: 0;
+  max-width: 200px;
+}
+
+.foot button:last-child {
+  margin-inline-start: auto;
+}

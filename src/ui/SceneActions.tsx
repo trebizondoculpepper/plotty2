@@ -24,7 +24,11 @@ import type { Selecting } from "./useSelection.ts";
 import { count } from "./words.ts";
 
 interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo"> {
-  readonly selecting: Selecting;
+  readonly selecting: Pick<Selecting, "selected" | "select" | "open"> & {
+    readonly areaProps: Partial<Selecting["areaProps"]>;
+  };
+  /** Off for a view where all of it is on the scenes themselves. */
+  readonly hasMenu?: boolean;
   /** Whether the menu of a placed scene has "Split". */
   readonly canSplit?: boolean;
   /** What else the menu of a single scene has in this view. */
@@ -40,11 +44,17 @@ interface Actions {
     ids: readonly string[],
     run: (story: Story) => StoryEdit<unknown, unknown>,
   ) => void;
+  /** Deletes scenes, and shows the message with "Undo". */
+  readonly remove: (ids: readonly string[]) => void;
   /** While scenes are dragged, the keys do nothing to them. */
   readonly pause: (isPaused: boolean) => void;
 }
 
-const ActionsContext = createContext<Actions>({ move: () => {}, pause: () => {} });
+const ActionsContext = createContext<Actions>({
+  move: () => {},
+  remove: () => {},
+  pause: () => {},
+});
 
 // It belongs to what is in this file, and has no use without it.
 // oxlint-disable-next-line react/only-export-components
@@ -64,6 +74,7 @@ export function SceneActions({
   change,
   undo,
   selecting,
+  hasMenu = true,
   canSplit = false,
   moreItems,
   className,
@@ -199,8 +210,8 @@ export function SceneActions({
     isPaused.current = value;
   };
   return (
-    <ActionsContext value={{ move, pause }}>
-      <div className={className} {...areaProps} {...pressing}>
+    <ActionsContext value={{ move, remove, pause }}>
+      <div className={className} {...areaProps} {...(hasMenu && pressing)}>
         {children}
       </div>
       {menu && (

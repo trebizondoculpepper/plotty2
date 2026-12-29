@@ -9,6 +9,8 @@ interface SelectionOptions {
   readonly current: string | null;
   readonly onCurrent: (id: string) => void;
   readonly onOpen: (id: string) => void;
+  /** What a double click does, where it isn't to open the scene. */
+  readonly onDoubleClick?: (id: string) => void;
 }
 
 const CONTROLS = "[data-scene], a, button, input, select, textarea, [contenteditable]";
@@ -18,7 +20,13 @@ const CONTROLS = "[data-scene], a, button, input, select, textarea, [contentedit
  * scenes and `sceneProps(id)` on each scene, and says with `aria-selected` which are selected.
  * The selection goes when the view does.
  */
-export function useSelection({ order, current, onCurrent, onOpen }: SelectionOptions) {
+export function useSelection({
+  order,
+  current,
+  onCurrent,
+  onOpen,
+  onDoubleClick = onOpen,
+}: SelectionOptions) {
   const [kept, setSelection] = useState(NOTHING);
   const selection = present(kept, order);
   const { chosen } = selection;
@@ -95,7 +103,9 @@ export function useSelection({ order, current, onCurrent, onOpen }: SelectionOpt
         onCurrent(id);
       },
       onDoubleClick(event: MouseEvent) {
-        if (!keysAreTaken(event.target)) open(id);
+        if (keysAreTaken(event.target)) return;
+        select(id);
+        onDoubleClick(id);
       },
     }),
   };

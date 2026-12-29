@@ -131,6 +131,7 @@ Nobody has confirmed these:
 - On the [wheel](wheel.md#parts-of-the-wheel): that the stages stand in the middle of their sections, that unplaced scenes always stand in story order from the top, and that the arrow keys go on from the ring to the track.
 - That a scene which the [tag filter](shared-windows.md#tag-filter) fades is clear again while the pointer or the keyboard is on it, as a faded [thread](threads.md) is.
 - That a chapter which is [split off](scenes.md#splitting-a-chapter) is named "New chapter", and that a chapter can't be split at its first scene.
+- That [Cards](scenes.md#a-card) has no selection and no menu, that a précis there is opened for writing with a click, and that a card has a list of chapters instead of the words "Placed" and "Unplaced".
 - How [Text](text.md) works: a précis in a lighter style where a scene has no main text, scene breaks without titles, unplaced scenes left out, a bar that slides away, and the contents, which come from the prototype's list and start hidden. The owner said that Text is a text-centred view of the same content, one scene after another, that looks continuous and is as close as possible to reading a book. Also that a scene's own line stands at the bottom of a narrow window, and that the bar says how many scenes are unplaced.
 - Moving chapters by their headings in [Scenes](scenes.md#moving-chapters).
 - That the menu in Edit scene names the chapters, since a scene is placed by putting it in one, that opening the window puts the cursor in the title, and that closing it goes back to the scene.
