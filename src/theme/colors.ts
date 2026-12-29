@@ -25,6 +25,12 @@ export function contrast(a: Color, b: Color): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
+/** Black or white, whichever can be read better on a colour that an author chose. */
+export function textOn(background: Color): Color {
+  const [black, white] = ["#000000", "#ffffff"] as const;
+  return contrast(black, background) >= contrast(white, background) ? black : white;
+}
+
 /** The colour itself, or the first darker shade of it that shows as a line or a dot. */
 export function lineOn(background: Color, color: Color): Color {
   const channels = channelsOf(color);
