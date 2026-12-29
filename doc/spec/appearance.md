@@ -177,6 +177,12 @@ The desktop of a home computer of 1985. Cobalt (`#0050a8`) with white letters, s
 
 Pictures: [Wheel](../skins/amiga-workbench/wheel.webp), [Scenes](../skins/amiga-workbench/scenes.webp), [Edit scene](../skins/amiga-workbench/edit-scene.webp), [on a phone](../skins/amiga-workbench/narrow.webp).
 
+### Turbo Pascal
+
+A programming environment on a screen of 80 columns. Deep blue (`#0000a0`), white letters of one width, a bar of dark cyan and double lines of bright cyan. Spaces at the sides follow the width of a letter. What is chosen is a block of cyan, and the focus is a yellow outline. A keyboard shortcut is yellow where one is shown. The width isn’t fixed, words wrap, and nothing blinks.
+
+Pictures: [Wheel](../skins/turbo-pascal/wheel.webp), [Scenes](../skins/turbo-pascal/scenes.webp), [Edit scene](../skins/turbo-pascal/edit-scene.webp), [on a phone](../skins/turbo-pascal/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
