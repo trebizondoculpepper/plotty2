@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { firstSymbol } from "../model/tags.ts";
 import { storyFrom, templatesOf, type Template } from "../model/template.ts";
-import { wedges } from "../model/wheelPlaces.ts";
+import { bookCircle } from "../model/wheelPlaces.ts";
 import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 import { TEMPLATES } from "../templates.ts";
@@ -48,7 +48,7 @@ test.each(all.map((template) => [template.name, template] as const))(
 
 test("the beats share the circle equally, from the top", () => {
   const story = storyFrom(trial("walk"), "");
-  expect(wedges(story).map(({ start, width }) => [start, width])).toEqual([
+  expect(bookCircle(story).scenes.map(({ start, width }) => [start, width])).toEqual([
     [0, 120],
     [120, 120],
     [240, 120],

@@ -123,5 +123,6 @@ test("the contracts notice what is wrong", () => {
     "idea s became each thing once",
     "idea s became things of the story",
     "story order has every scene once",
+    "the chapters fill the circle",
   ]);
 });

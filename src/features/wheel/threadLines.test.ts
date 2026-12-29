@@ -3,7 +3,7 @@ import { addScene, newStory, type Story } from "../../model/story.ts";
 import { linkTag } from "../../model/tagLinks.ts";
 import { addTag } from "../../model/tags.ts";
 import { threads } from "../../model/threads.ts";
-import { slots, wedges } from "../../model/wheelPlaces.ts";
+import { bookCircle, slots, type Wedge } from "../../model/wheelPlaces.ts";
 import { done } from "../../testing/done.ts";
 import { point, RING, TRACK } from "./geometry.ts";
 import { drawThreads } from "./threadLines.ts";
@@ -24,9 +24,8 @@ function build(...scenes: readonly (readonly string[])[]): Story {
 }
 
 function draw(story: Story) {
-  const places = (all: ReturnType<typeof wedges>) =>
-    all.map(({ scene, ...arc }) => ({ scene, arc }));
-  return drawThreads(threads(story), places(wedges(story)), places(slots(story)));
+  const places = (all: readonly Wedge[]) => all.map(({ scene, ...arc }) => ({ scene, arc }));
+  return drawThreads(threads(story), places(bookCircle(story).scenes), places(slots(story)));
 }
 
 test("lines go to each scene of a tag, and look like its place in the thread", () => {

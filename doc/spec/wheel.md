@@ -22,7 +22,8 @@ The drawing scales with its box. It is described here on a square of 1100 by 110
 | -------------- | ------------------------ | ------------------------------------------------------------------------------- |
 | Journey stages | 105                      | Eight labels in lozenges, one in the middle of each [section](#where-scenes-go) |
 | Contrasts      | 168                      | Four words on the axes, four on the diagonals                                   |
-| Ring           | 190 to 460               | Placed scenes                                                                   |
+| Ring           | 190 to 440               | Placed scenes                                                                   |
+| Chapters       | 445 to 469               | A band for each chapter, as wide as its scenes together                         |
 | Outer track    | 474 to 528               | Unplaced scenes                                                                 |
 
 Angles are measured clockwise. 0° is at the right and -90° is at the top.
@@ -31,7 +32,7 @@ With no scenes, the wheel still draws, with its hub and an empty ring and track.
 
 ## Where scenes go
 
-**All placed scenes are equally wide, and follow each other in story order,** as in [Story model](story-model.md#places-on-the-wheel). So nothing about their places is saved, and there are no empty stretches between them. Where [Adding a scene](#adding-a-scene) still has empty stretches, it is out of date.
+**All placed scenes are equally wide, and follow each other in story order,** as in [Story model](story-model.md#places-on-the-wheel). So nothing about their places is saved. The only empty stretches between them are those of [chapters without scenes](#chapters-on-the-wheel). Where [Adding a scene](#adding-a-scene) still has empty stretches, it is out of date.
 
 The ring has eight **sections** of 45°, starting at the top, one for each stage in the hub. Two sections make a **quarter**. A scene is in the section where the middle of its wedge is. Scenes needn't line up with the sections. After a beat is deleted or moved they often won't.
 
@@ -40,6 +41,15 @@ A new story starts with the beats of its [template](templates.md), which share t
 A margin of 1.5° at the top is left free when drawing, so that the start of the story can be seen.
 
 A wedge has the scene's own colour, or else the automatic colour from its order in its chapter, as in [Story model](story-model.md#quarters). The colours say nothing about the quarters of the wheel.
+
+### Chapters on the wheel
+
+Round the ring, a band for each chapter shows which scenes belong to it, with its title along the curve and in its own [colour](shared-windows.md#colours), if it has one.
+
+- **A chapter without scenes has a small part of its own,** in its place among the others, so that scenes can be dropped there. It is 12° wide, or less when there are many, so that all of them together never take more than 90°. The scenes share the rest of the circle equally.
+- If no chapter has scenes, the chapters share the whole circle equally.
+- Nothing warns about a chapter without scenes, because nothing is wrong with it.
+- With only some chapters showing, the others keep their places as faint outlines without a title.
 
 Unplaced scenes stand on the track one after the other from the top, in story order. Each has a slot: slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less. The scene in slot _i_, counting from 0, has its middle at -90° plus the width times (_i_ + 0.5).
 
@@ -88,11 +98,11 @@ Hovering a scene shows a dark pop-up near the pointer with:
 
 As in [Rules for every view](common-rules.md#dragging), also for several selected scenes at once. After a drop all wedges are equally wide again, so the others shift.
 
-- **Onto the ring:** the scene goes before the one under the pointer if that is on the first half of its wedge, and after it on the second half. It takes the chapter of that scene. At a border between two chapters this is a rule for the time being. Which rule it should be is [open](open-questions.md#still-open).
-- **Onto the ring when it shows no scenes:** the scene goes to the end of the first chapter that shows.
+- **Onto the ring:** the scene goes before the one under the pointer if that is on the first half of its wedge, and after it on the second half. It takes the chapter of that scene. So where two chapters meet there are two places: one side of the border is the end of the first chapter, and the other side the start of the next. The same holds at the top, between the last chapter and the first.
+- **Onto a chapter without scenes:** the scene goes into that chapter. The band round the ring counts as the ring.
 - **Onto the track:** the scene becomes unplaced and is in no chapter any more. It goes before or after the scene under the pointer, or to the end where there is none. Scenes on the track are moved in the same way.
-- While dragging, a line shows where the scene would land, or an outline round the whole ring or track.
-- With only some chapters showing, nothing lands on the outlines of other scenes.
+- While dragging, a line shows where the scene would land, or an outline round the track or the empty part of a chapter. The band of the chapter that it would join is outlined, and at a border the line stands a little inside that chapter. Beside the pointer it says the same in words: "Start of Storm", "In Storm", "End of Storm", "Into Home", "Unplaced" or "Nowhere".
+- With only some chapters showing, nothing lands on the outlines of others.
 - Dropping in the hub counts as the ring if it is no more than 10 units inside it, and outside the wheel as the track for 20 units. Further away, nothing changes.
 - A finger drags a scene that is selected. On the others it scrolls the page.
 - With the keys, `Cmd`+`Left` or `Right` and `U` do the same, and the list of chapters in [Edit scene](shared-windows.md#edit-scene) places a scene from the track.
@@ -184,6 +194,7 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 ## Checks
 
 - On the wheels by chapter, a chapter with 10 placed scenes has ten wedges that are equally wide. An unplaced scene is on none of the wheels.
+- A story with 2, 0 and 1 scenes in its chapters has three wedges of 116° and an empty part of 12° between the second and the third.
 - Dropping a track scene on the second half of the last scene of chapter 1 puts it at the end of chapter 1.
 - Dragging a scene from the ring onto the track takes it out of its chapter, and it is under "Unplaced" in Scenes.
 - Turning the wheel by any angle leaves no label upside down.

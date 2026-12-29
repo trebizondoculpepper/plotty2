@@ -3,7 +3,9 @@
  * clockwise from the top.
  */
 /** The size of the letters goes from the largest down to the smallest that can be read. */
-export const RING: Ring = { inner: 190, outer: 460, largest: 12, smallest: 8 };
+export const RING: Ring = { inner: 190, outer: 440, largest: 12, smallest: 8 };
+/** Shows which scenes belong to which chapter. */
+export const CHAPTERS = { inner: 445, outer: 469 } as const;
 export const TRACK = { inner: 474, outer: 528 } as const;
 export const SIZE = 1100;
 /** The ring of a wheel for a single chapter, which has no track and nothing in its middle. */

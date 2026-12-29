@@ -46,9 +46,9 @@ A scene without a main text isn't unfinished, and no view or message says so. Bo
 
 ### Places on the wheel
 
-The [wheel](wheel.md#where-scenes-go) divides the circle **equally** among the placed scenes, in story order, clockwise from the top. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and all are equally wide again.
+The [wheel](wheel.md#where-scenes-go) divides the circle **equally** among the placed scenes, in story order, clockwise from the top. Only a chapter without scenes takes a [small part](wheel.md#chapters-on-the-wheel) for itself. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and all are equally wide again.
 
-[Dragging](wheel.md#dragging-scenes) a scene on the wheel changes its place in the story. Which chapter a scene joins when it is dropped on the wheel between two chapters is [open](open-questions.md#still-open). For the time being it is that of the scene under the pointer.
+[Dragging](wheel.md#dragging-scenes) a scene on the wheel changes its place in the story. Between two chapters it joins the one on whose side of the border it is dropped.
 
 ### Even spread
 

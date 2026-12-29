@@ -53,3 +53,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.label small {
+  display: block;
+  color: var(--text-quiet);
+}

@@ -8,7 +8,7 @@ import type { Story } from "../model/story.ts";
 import { newStamp, withStamp, type Stamp } from "../model/stamps.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import { BUILT_IN } from "../model/tagTypes.ts";
-import { wedges } from "../model/wheelPlaces.ts";
+import { bookCircle } from "../model/wheelPlaces.ts";
 import { PARTS, type AnyEdit } from "./edits.ts";
 
 /** What is wrong with a story that every story must have right, whatever was done to it. */
@@ -94,13 +94,29 @@ export function brokenContracts(story: Story): string[] {
 
   const order = storyOrder(story);
   expect(order.length === scenes.length, "story order has every scene once");
-  const circle = wedges(story);
+  const circle = bookCircle(story);
   const placed = order.filter(({ chapter }) => chapter !== null).map(({ id }) => id);
-  expect(circle.map(({ scene }) => scene).join() === placed.join(), "the circle has story order");
-  circle.forEach(({ start, width }, i) => {
-    expect(width === 360 / placed.length, "every scene is equally wide on the circle");
-    expect(Math.abs(start - i * width) < 1e-9, "scenes on the circle don't overlap or leave gaps");
-  });
+  expect(
+    circle.scenes.map(({ scene }) => scene).join() === placed.join(),
+    "the circle has story order",
+  );
+  const near = (one: number, other: number) => Math.abs(one - other) < 1e-9;
+  let end = 0;
+  for (const { chapter, start, width, isEmpty } of circle.chapters) {
+    expect(near(start, end), "chapters on the circle don't overlap or leave gaps");
+    expect(width > 0, "every chapter has a part of the circle");
+    const own = circle.scenes.filter(({ scene }) =>
+      scenes.some(({ id, chapter: its }) => id === scene && its === chapter),
+    );
+    expect(isEmpty === (own.length === 0), "the circle knows which chapters have no scenes");
+    own.forEach((scene, i) => {
+      expect(scene.width === circle.scenes[0].width, "scenes on the circle are equally wide");
+      expect(near(scene.start, start + i * scene.width), "scenes fill the part of their chapter");
+    });
+    if (!isEmpty) expect(near(width, own.length * own[0].width), "a chapter ends with its scenes");
+    end = start + width;
+  }
+  expect(near(end, 360), "the chapters fill the circle");
   return [...new Set(broken)];
 }
 
