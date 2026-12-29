@@ -1,0 +1,74 @@
+/*
+ * The types of a story file, which an editor shows for the name "plotty". A new field of the
+ * story gets its place here, in writeStory.ts and in the specification.
+ */
+
+/** Text with the formatting that Plotty allows, as HTML. */
+type RichText = string;
+
+/** Such as "#d8eed8". */
+type Color = `#${string}`;
+
+export interface Story {
+  format: 1;
+  title: string;
+  /** At least one, in their order. */
+  chapters: Chapter[];
+  /** In their order. type_unknown is always there, and last. */
+  tagTypes: TagType[];
+  tags?: Tag[];
+  /** In story order. Those without a chapter come last. */
+  scenes?: Scene[];
+  ideas?: Idea[];
+}
+
+export interface Chapter {
+  title: string;
+  notes?: RichText;
+}
+
+export interface TagType {
+  /** No two types have the same name. */
+  name: string;
+}
+
+export interface Tag {
+  /** No two tags have the same name. */
+  name: string;
+  type: TagType;
+  /** One symbol. */
+  icon?: string;
+  description?: RichText;
+  color: Color;
+  otherNames?: string[];
+  notes?: string;
+}
+
+export interface Scene {
+  /** An unplaced scene has none. */
+  chapter?: Chapter;
+  title: string;
+  prompt?: string;
+  precis?: RichText;
+  text?: RichText;
+  notes?: RichText;
+  tags?: TagLink[];
+}
+
+export interface TagLink {
+  tag: Tag;
+  /** From -5 to 5 in steps of 0.5. 1 when left out. */
+  intensity?: number;
+  /** What the tag does in the scene, such as "fired". */
+  role?: string;
+}
+
+export interface Idea {
+  type: "place" | "person" | "event" | "object" | "theme";
+  text: string;
+  /** "board" when left out. */
+  where?: "parked" | "used";
+  /** What last happened to it, such as "New tag: Glass slippers". */
+  outcome?: string;
+  became?: (Scene | Tag)[];
+}
