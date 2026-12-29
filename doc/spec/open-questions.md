@@ -174,3 +174,4 @@ Nobody has confirmed these:
 - That the arrow keys go on from the scene that has the focus when it isn’t selected, and `Return` opens that one, since a screen reader can move the focus by itself.
 - That "✎" beside a tag that is picked out opens its window from the [list of tags](threads.md#the-list-of-tags), since a double-click was the only way there.
 - For the [table of intensities](intensity.md#the-table): that it has a column for each tag, that emptying a field is refused and doesn’t take the tag off, and that Intensity opens with the graph each time.
+- For [ideas](ideas.md): that "Move to…" puts a card at the first clear place on one side of another, that the list of links also has ideas that are parked or used, that ideas with the same words are numbered, and that an idea becomes a tag of its usual type first, whose type is then changed in Tags.

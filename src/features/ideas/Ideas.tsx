@@ -9,6 +9,7 @@ import {
   APART,
   randomSpot,
   snapped,
+  spotOnSide,
   tidied,
   type Spot,
 } from "../../model/ideaBoard.ts";
@@ -33,12 +34,24 @@ import {
   linkable,
   linkBetween,
   linkIdeas,
+  linksOf,
   unlinkIdeas,
   type Pair,
 } from "../../model/ideaLinks.ts";
-import type { Idea, IdeaType } from "../../model/story.ts";
+import type { Idea, IdeaType, Story, StoryEdit } from "../../model/story.ts";
 import { ideaWords, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
+import { Said } from "../../ui/Said.tsx";
+import { count } from "../../ui/words.ts";
+import {
+  ideaNames,
+  ideaNumbers,
+  PLACE_WORDS,
+  placeAmong,
+  placeInOrder,
+  type Place,
+} from "./ideaNames.ts";
+import { MoveIdea } from "./MoveIdea.tsx";
 import { ColorFilter } from "../../ui/ColorFilter.tsx";
 import { SceneMenu, type MenuItems } from "../../ui/SceneMenu.tsx";
 import { useAfterClosing } from "../../ui/useAfterClosing.ts";
@@ -93,6 +106,11 @@ function IdeasOnBoard(props: ViewProps) {
   const [several, setSeveral] = useState(false);
   const [bursting, setBursting] = useState(false);
   const [news, setNews] = useState("");
+  /** For screen readers, about what everyone else sees. */
+  const [said, setSaid] = useState("");
+  const [going, setGoing] = useState<ViewProps["wantedIdea"]>(null);
+  const [moving, setMoving] = useState<string | null>(null);
+  const afterMoving = useAfterClosing(moving !== null);
   const [kept, setKept] = useState<readonly string[]>([]);
   const [shown, setShown] = useState<ViewProps["wantedIdea"]>(null);
   const [held, setHeld] = useState<{
@@ -116,6 +134,7 @@ function IdeasOnBoard(props: ViewProps) {
 
   if (wantedIdea !== shown) {
     setShown(wantedIdea);
+    setGoing(wantedIdea);
     if (wantedIdea) {
       setKept([wantedIdea.id]);
       setIsSketching(true);
@@ -123,11 +142,14 @@ function IdeasOnBoard(props: ViewProps) {
   }
   useEffect(() => {
     // One that is on the board is found by the board.
-    if (!wantedIdea) return;
-    const place = `[data-idea="${CSS.escape(wantedIdea.id)}"]`;
+    if (!going) return;
+    const place = `[data-idea="${CSS.escape(going.id)}"]`;
     root.current?.querySelector<HTMLElement>(place)?.focus();
-  }, [wantedIdea]);
+  }, [going]);
 
+  const names = ideaNames(story.ideas);
+  const numbers = ideaNumbers(story.ideas);
+  const nameOf = (id: string) => names.get(id) ?? "";
   const all = story.ideas.filter(({ where }) => where === "board");
   const selected = kept.flatMap((id) => all.find((idea) => idea.id === id) ?? []);
   const chosen = selected.map(({ id }) => id);
@@ -182,8 +204,10 @@ function IdeasOnBoard(props: ViewProps) {
 
   function add() {
     const spot = randomSpot(seen(), Math.random, EDGE);
-    if (attempt(story, change, (now) => addIdea(now, text, type, spot)).ok) setText("");
+    const edit = attempt(story, change, (now) => addIdea(now, text, type, spot));
+    if (edit.ok) setText("");
     setNews("");
+    setSaid(edit.ok ? `Idea added: ${ideaNames(edit.story.ideas).get(edit.thing.id)}.` : "");
   }
 
   function drop(cards: readonly Placed[], id: string, at: Spot) {
@@ -205,11 +229,36 @@ function IdeasOnBoard(props: ViewProps) {
     }
   }
 
+  /** Changes the board and says where a card is now. */
+  function move(id: string, edited: (now: Story) => StoryEdit<unknown, unknown>, place = "") {
+    const edit = attempt(story, change, edited);
+    if (!edit.ok) return;
+    const cards = edit.story.ideas.filter(({ where }) => where === "board");
+    const is = isGrid ? placeInOrder(id, cards, names) : place || placeAmong(id, cards, names);
+    setSaid(`${nameOf(id)} moved${is === "" ? "" : `: ${is}`}.`);
+  }
+
+  function moveBeside(id: string, place: Place, other: string) {
+    const target = all.find((idea) => idea.id === other);
+    if (!target) return;
+    if (place === "before" || place === "after") {
+      // It takes the place of the card that is there, and the others make room.
+      const isLater = all.findIndex((idea) => idea.id === id) < all.indexOf(target);
+      const at = all.indexOf(target) + (place === "after" ? 1 : 0) - (isLater ? 1 : 0);
+      move(id, (now) => orderIdea(now, id, all[at].id));
+      return;
+    }
+    const others = all.filter((idea) => idea.id !== id);
+    const spot = spotOnSide(target, place, others);
+    const words = `${PLACE_WORDS[place].toLowerCase()} ${nameOf(other)}`;
+    move(id, (now) => moveIdeas(now, [{ id, ...spot }]), words);
+  }
+
   function step(id: string, by: Spot, far: boolean) {
     if (isGrid) {
       const at = all.findIndex((idea) => idea.id === id);
       const next = all[at + by.x + by.y * columns];
-      if (next) attempt(story, change, (now) => orderIdea(now, id, next.id));
+      if (next) move(id, (now) => orderIdea(now, id, next.id));
       return;
     }
     const cards = chosen.includes(id) ? selected : all.filter((idea) => idea.id === id);
@@ -220,11 +269,34 @@ function IdeasOnBoard(props: ViewProps) {
           return { ...card, ...snapped({ x: x + by.x * APART.x, y: y + by.y * APART.y }) };
         })
       : movedTogether(cards, { x: by.x * size, y: by.y * size }, board);
-    attempt(story, change, (now) => moveIdeas(now, moved));
+    move(id, (now) => moveIdeas(now, moved));
   }
 
   function park(ids: readonly string[]) {
-    attempt(story, change, (now) => putIdeas(now, ids, "parked"));
+    if (!attempt(story, change, (now) => putIdeas(now, ids, "parked")).ok) return;
+    setSaid(ids.length === 1 ? `${nameOf(ids[0])} parked.` : `${ids.length} ideas parked.`);
+  }
+
+  function bringBack(id: string, isOnly: boolean) {
+    attempt(story, change, (now) => putIdeas(now, [id], "board"));
+    setSaid(`${nameOf(id)} is back on the board.`);
+    // Nothing else is left in the list that could have the focus.
+    if (isOnly) setGoing({ id });
+  }
+
+  function goTo({ id, where }: Idea) {
+    if (where === "board") setKept([id]);
+    setGoing({ id });
+  }
+
+  /** What a card says after its name. */
+  function aboutCard(id: string): string {
+    const links = linksOf(story, id).map(
+      ({ idea, label }) => `${nameOf(idea.id)}${label === "" ? "" : `, ${label}`}`,
+    );
+    return links.length === 0
+      ? "Not linked."
+      : `Linked to ${count(links.length, "idea")}: ${links.join("; ")}.`;
   }
 
   function makeScenes(ids: readonly string[]) {
@@ -243,6 +315,8 @@ function IdeasOnBoard(props: ViewProps) {
     if (!edit.ok) return;
     const isNew = edit.story.tags.length > story.tags.length;
     setNews(`${isNew ? "New tag made" : "Linked to the tag"}: ${edit.thing.name}`);
+    const type = story.tagTypes.find((each) => each.id === edit.thing.type);
+    setSaid(`Its type is ${type?.name}.`);
   }
 
   function addTo(sceneId: string, ids: readonly string[]) {
@@ -274,6 +348,10 @@ function IdeasOnBoard(props: ViewProps) {
           label: "Add to scene…",
           run: () => afterMenu(() => setAdding(id)),
         },
+        all.length > 1 && {
+          label: "Move to…",
+          run: () => afterMenu(() => setMoving(id)),
+        },
         { label: "New linked idea…", run: () => afterMenu(() => setLinking({ kind: "new", id })) },
         linkable(story, id).length > 0 && {
           label: "Link to…",
@@ -296,6 +374,11 @@ function IdeasOnBoard(props: ViewProps) {
   function closeAdding(focusAfter: () => HTMLElement | null) {
     afterAdding(() => focusAfter()?.focus());
     setAdding(null);
+  }
+
+  function closeMoving(id: string) {
+    afterMoving(() => cardOrBox(id)?.focus());
+    setMoving(null);
   }
 
   function closeLinking(cardAfter?: string) {
@@ -321,10 +404,10 @@ function IdeasOnBoard(props: ViewProps) {
   function link(between: Pair, label = "") {
     const edit = attempt(story, change, (now) => linkIdeas(now, between, label));
     if (!edit.ok) return;
-    const [one, other] = between.map((id) => story.ideas.find((idea) => idea.id === id));
-    if (one && other) setNews(`Linked: ${ideaWords(one)} and ${ideaWords(other)}`);
+    setNews(`Linked: ${between.map(nameOf).join(" and ")}`);
   }
 
+  const ideaToMove = all.find(({ id }) => id === moving);
   const ideaToAdd = story.ideas.find(({ id }) => id === adding);
   const became = (idea: Idea) => (
     <BecameLinks story={story} idea={idea} onOpen={onOpen} onLibrary={onLibrary} />
@@ -341,6 +424,7 @@ function IdeasOnBoard(props: ViewProps) {
     setIsGrid(false);
     const moved = place(all);
     attempt(story, change, (now) => moveIdeas(now, moved));
+    setSaid(`${count(all.length, "card")} arranged.`);
   }
 
   function pair() {
@@ -454,18 +538,21 @@ function IdeasOnBoard(props: ViewProps) {
         />
       )}
       <output className={styles.news}>{news}</output>
+      <Said>{said}</Said>
       <div className={styles.middle}>
         <section ref={setArea} aria-label="Board" className={styles.board} {...pressing}>
           {view.width > 0 && (
             <Board
               ideas={onBoard}
+              numbers={numbers}
+              aboutCard={aboutCard}
               spots={spots}
               links={story.links}
               onLink={(between) => setLinking({ kind: "link", between })}
               sourceOf={sourceOf}
               onlyColor={ideaColor}
               onSource={openSource}
-              wanted={wantedIdea}
+              wanted={going}
               board={board}
               view={view}
               selected={chosen}
@@ -490,7 +577,13 @@ function IdeasOnBoard(props: ViewProps) {
             onColor={onSelectedColor}
             links={
               selected.length === 1 && (
-                <IdeaLinks story={story} idea={selected[0]} onLink={setLinking} />
+                <IdeaLinks
+                  story={story}
+                  idea={selected[0]}
+                  names={names}
+                  onLink={setLinking}
+                  onGoTo={goTo}
+                />
               )
             }
             onLink={
@@ -519,8 +612,17 @@ function IdeasOnBoard(props: ViewProps) {
               park(chosen);
               box.current?.focus();
             }}
+            onPromote={(to) => {
+              if (to === "scene") makeScenes(chosen);
+              else makeTag(chosen[0]);
+              box.current?.focus();
+            }}
+            onAdd={story.scenes.length > 0 ? () => setAdding(chosen[0]) : null}
+            onMove={all.length > 1 ? () => setMoving(chosen[0]) : null}
+            onSay={setSaid}
             onMerge={merge}
             onDelete={(id) => {
+              setSaid(`${nameOf(id)} deleted. Undo brings it back.`);
               attempt(story, change, (now) => deleteIdea(now, id));
               box.current?.focus();
             }}
@@ -534,7 +636,8 @@ function IdeasOnBoard(props: ViewProps) {
         hint="Drag cards here to set them aside; tap one to bring it back."
         ideas={story.ideas.filter(({ where }) => where === "parked")}
         drop={dropProps({ kind: "parked" }, over)}
-        onBack={(id) => attempt(story, change, (now) => putIdeas(now, [id], "board"))}
+        numbers={numbers}
+        onBack={bringBack}
       />
       {story.ideas.some(({ where }) => where === "used") && (
         <SetAside
@@ -543,7 +646,8 @@ function IdeasOnBoard(props: ViewProps) {
           hint="Tap to bring an idea back to the board."
           ideas={story.ideas.filter(({ where }) => where === "used")}
           more={became}
-          onBack={(id) => attempt(story, change, (now) => putIdeas(now, [id], "board"))}
+          numbers={numbers}
+          onBack={bringBack}
         />
       )}
       {menu && (
@@ -559,6 +663,7 @@ function IdeasOnBoard(props: ViewProps) {
       {linking && (
         <LinkWindow
           story={story}
+          names={names}
           linking={linking}
           onNew={addLinked}
           onLink={(between, label) => {
@@ -567,6 +672,7 @@ function IdeasOnBoard(props: ViewProps) {
           }}
           onLabel={(between, label) => {
             attempt(story, change, (now) => labelLink(now, between, label));
+            setSaid("Link saved.");
             closeLinking();
           }}
           onDelete={(between) => {
@@ -575,6 +681,19 @@ function IdeasOnBoard(props: ViewProps) {
             closeLinking(between[0]);
           }}
           onClose={() => closeLinking(linking.kind === "link" ? undefined : linking.id)}
+        />
+      )}
+      {ideaToMove && (
+        <MoveIdea
+          idea={ideaToMove}
+          others={all.filter(({ id }) => id !== moving)}
+          names={names}
+          isGrid={isGrid}
+          onMove={(place, other) => {
+            moveBeside(ideaToMove.id, place, other);
+            closeMoving(ideaToMove.id);
+          }}
+          onClose={() => closeMoving(ideaToMove.id)}
         />
       )}
       {ideaToAdd && (

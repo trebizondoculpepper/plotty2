@@ -48,6 +48,7 @@ Each area of the app has a page in this folder with its actions, results and gap
 | Scenes                    | [Scenes](scenes.md)                                           |
 | Tags                      | [Tags](tags.md)                                               |
 | Threads                   | [Threads](threads.md)                                         |
+| Ideas                     | [Ideas](ideas.md)                                             |
 | Intensity                 | [Intensity](intensity.md)                                     |
 | Text                      | [Text](text.md)                                               |
 | Names in a text           | [Names in a text](names.md)                                   |

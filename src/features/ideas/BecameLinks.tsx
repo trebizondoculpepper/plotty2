@@ -16,9 +16,14 @@ export function BecameLinks({ story, idea, onOpen, onLibrary }: BecameLinksProps
       {idea.became.map(({ kind, id }) => {
         const scene = story.scenes.find((each) => each.id === id);
         const tag = story.tags.find((each) => each.id === id);
+        const type = story.tagTypes.find((each) => each.id === tag?.type);
         return (
           <li key={id}>
-            <button type="button" onClick={() => (kind === "scene" ? onOpen(id) : onLibrary(id))}>
+            <button
+              type="button"
+              title={type && `Type: ${type.name}`}
+              onClick={() => (kind === "scene" ? onOpen(id) : onLibrary(id))}
+            >
               {scene && `Scene: ${sceneTitle(scene)}`}
               {tag && `Tag: ${tag.name}`}
             </button>

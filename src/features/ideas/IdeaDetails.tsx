@@ -23,6 +23,13 @@ interface IdeaDetailsProps {
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
   readonly onColor: () => void;
   readonly onPark: () => void;
+  readonly onPromote: (to: "scene" | "tag") => void;
+  /** Asks for the scene that gets its words, if there is one. */
+  readonly onAdd: (() => void) | null;
+  /** Asks for its place among the others, if there are any. */
+  readonly onMove: (() => void) | null;
+  /** Something for screen readers. */
+  readonly onSay: (words: string) => void;
   readonly onMerge: () => void;
   readonly onDelete: (id: string) => void;
 }
@@ -31,6 +38,7 @@ interface IdeaDetailsProps {
 export function IdeaDetails(props: IdeaDetailsProps) {
   const { selected, source, onSource, links, onLink, became, sketch } = props;
   const { onEdit, onColor, onPark, onMerge, onDelete } = props;
+  const { onPromote, onAdd, onMove, onSay } = props;
   const [idea] = selected;
   return (
     <section aria-label="Selected ideas" className={styles.details}>
@@ -49,8 +57,27 @@ export function IdeaDetails(props: IdeaDetailsProps) {
               key={idea.id}
               label="Delete"
               question="Sure?"
+              onAsk={() => onSay("Delete this idea? Press again to confirm.")}
               onConfirm={() => onDelete(idea.id)}
             />
+          </div>
+          <div className={styles.row}>
+            {onMove && (
+              <button type="button" onClick={onMove}>
+                Move to…
+              </button>
+            )}
+            <button type="button" onClick={() => onPromote("scene")}>
+              Promote to scene
+            </button>
+            <button type="button" onClick={() => onPromote("tag")}>
+              Promote to tag
+            </button>
+            {onAdd && (
+              <button type="button" onClick={onAdd}>
+                Add to scene…
+              </button>
+            )}
           </div>
           <DraftField
             key={idea.id}
