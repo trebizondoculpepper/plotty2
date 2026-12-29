@@ -51,3 +51,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Penny Dreadful | The rose window in the hub is pale and lies behind no words. The hatching keeps to the outer 10 pixels                                                                      |
 | Gutenberg      | The red sign on the open tab isn’t spoken. Black letters are only in the name of the app and the names of chapters in Text, where the device has such a font                |
 | Art Deco       | Capitals come from the style sheet, so a screen reader gets the words as they were written. The fan in the hub is pale and lies behind no words                             |
+| Typewriter     | Red isn’t the only sign of the open tab: its name is underlined too. Lines of writing have more room between them                                                           |

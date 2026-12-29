@@ -129,6 +129,12 @@ A railway poster from Paris, between the Belle Époque and the twenties. Ivory p
 
 Pictures: [Wheel](../skins/art-deco/wheel.webp), [Scenes](../skins/art-deco/scenes.webp), [Edit scene](../skins/art-deco/edit-scene.webp), [on a phone](../skins/art-deco/narrow.webp).
 
+### Typewriter
+
+A portable typewriter from Italy, about 1955. The bars are muted seafoam (`#b4cfc4`), and buttons are ivory keys with charcoal letters that go down a little when pressed. Everything is written in the letters of a typewriter, on off-white paper with much room between the lines. The only strong colour is the red of the ribbon (`#b5301f`), on the open tab. The wheel keeps its plain shape.
+
+Pictures: [Wheel](../skins/typewriter/wheel.webp), [Scenes](../skins/typewriter/scenes.webp), [Edit scene](../skins/typewriter/edit-scene.webp), [on a phone](../skins/typewriter/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
