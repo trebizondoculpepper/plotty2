@@ -234,6 +234,7 @@ function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProp
           {/* The button does the same. */}
           {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
           <div
+            data-part="precis"
             className={styles.read}
             onClick={() => {
               // Marking words to copy them isn't a wish to write.

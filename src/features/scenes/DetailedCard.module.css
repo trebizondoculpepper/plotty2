@@ -85,7 +85,7 @@
 }
 
 .quiet {
-  color: var(--text-quiet);
+  color: var(--writing-quiet);
 }
 
 .fold h3 button {

@@ -38,6 +38,7 @@ Class names change with every build, so a skin doesn't use them. It uses the nam
 | `data-part="preview"`, `"menu"`                 | The details of a scene beside the wheel, and a menu                                                                                  |
 | `data-part="drawing"`                           | The board of Ideas, the web of Threads and the graph of Intensity                                                                    |
 | `data-part="paper"`, `"panel"`, `"writing"`     | The whole story in Text, a panel beside or among other things, and a page for writing                                                |
+| `data-part="precis"`                            | A précis, to read or to write                                                                                                        |
 | `data-window`                                   | A shared window, by its name                                                                                                         |
 | `data-paint`, `data-idea-type`, `data-tag-line` | What has the colour of a scene or chapter, of an idea, or of a tag                                                                   |
 
@@ -97,6 +98,12 @@ Pictures: [Wheel](../skins/parchment/wheel.webp), [Scenes](../skins/parchment/sc
 A sunlit workspace with sky, water and greenery. A pale blue sky (`#9fdcf7` to `#e9fbff`) stands behind the page, and green hills roll behind the bottom of the window. Every view stands on a nearly opaque pale layer in front of them, and what one writes on is white. Buttons and captions are glass, with a bright upper half. The open tab is green and has the shape of a leaf. The wheel has a pool of water around its hub, and a rim of water and grass. Nothing moves, and there is no blur.
 
 Pictures: [Wheel](../skins/frutiger-aero/wheel.webp), [Scenes](../skins/frutiger-aero/scenes.webp), [Edit scene](../skins/frutiger-aero/edit-scene.webp), [on a phone](../skins/frutiger-aero/narrow.webp).
+
+### GeoCities
+
+A personal home page from the early web, made by hand. The page is midnight blue (`#090d30`) with pale words (`#fff8dc`), cyan, lemon and pink. A sparse field of pixel stars shows in the margins on a wide screen. Borders are chunky and ridged, a bright rule stands below the controls, headings are in a bold serif and small captions in a typewriter font. Only names of tags and what is chosen are underlined. Pages for writing, summaries and the whole story in Text are dark on a plain light page. The wheel has an orbit of cyan and pink pixels, and the open tab a small star. Nothing blinks.
+
+Pictures: [Wheel](../skins/geocities/wheel.webp), [Scenes](../skins/geocities/scenes.webp), [Edit scene](../skins/geocities/edit-scene.webp), [on a phone](../skins/geocities/narrow.webp).
 
 ## Fonts
 

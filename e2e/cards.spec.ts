@@ -250,3 +250,13 @@ test.describe("on a phone", () => {
     await expect(card(page, "Ash")).toHaveCount(0);
   });
 });
+
+test("the columns scroll, and the page is no taller than the window", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await openScenes(page, example());
+  await page.getByRole("button", { name: "Detail", exact: true }).click();
+  await expect(page.getByRole("article", { name: "Mist" })).toBeAttached();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight))
+    .toBeLessThan(10);
+});

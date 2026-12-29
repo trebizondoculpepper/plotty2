@@ -42,6 +42,9 @@
   --danger-text: #a92a1c;
 
   --writing: #ffffff;
+  --writing-text: #103348;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #43606f;
   --writing-rule: #e3f4fa;
   --writing-margin: #a8dcee;
   --precis: #fcfffd;
