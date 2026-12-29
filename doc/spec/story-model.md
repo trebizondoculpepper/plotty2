@@ -213,11 +213,11 @@ There is one reference for each word, compared as names are.
 A scene is searched for all names, other names and references at once. **The précis comes first, and then the main text.** The précis matters more, because the main text is usually derived from it, and many scenes have only a précis. Titles and notes aren't searched.
 
 - Only whole words count. The characters next to a match may not be letters, digits or `_`, in any script.
-- Capitals don't matter.
+- Capitals don't matter, and neither does the form of an apostrophe or quotation mark.
 - Where several names could match at the same place, the longest one does. A stretch of text counts once.
 - Formatting is ignored.
 
-Each match belongs to one of three groups: a **tag**, when exactly one tag has that name; a **shared name**, when two or more tags have it; or a **reference**, which wins over both. Only the first group is ever tagged automatically.
+Each match belongs to one of three groups: a **tag**, when exactly one tag has that name; a **shared name**, when two or more tags have it; or a **reference**, which wins over both. Only the first group is ever [tagged automatically](writing-text.md#names-in-the-text).
 
 ## Words
 

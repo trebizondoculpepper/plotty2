@@ -8,7 +8,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 
 1. **Setup and Payoff.** They are kinds of tag. Are a setup and its payoff joined in some way, so that the app can tell when a setup is never paid off?
 2. **The warning about a tag that never matters.** Where does it show? Can the author dismiss it?
-3. **Tagging by names.** Tags found in a précis or a main text get an intensity of 1. Is that right for a name that is only mentioned?
+3. **Tagging by names.** [Names in a text](writing-text.md#names-in-the-text) tag the scene by themselves, with an intensity of 1. This is on trial. Is it a help, and is 1 right for a name that is only mentioned?
 4. **Only the scenes of a tag.** [That](tags.md#following-a-tag-through-the-story) works in Text, with one tag. Should other views do it too? Can it take several tags at once?
 5. **Links between ideas.** They are plain lines with a label for now. What do authors miss after trying them: [an explanation, a direction, kinds of links, or links between what the ideas became](ideas.md#linking-ideas)?
 6. **Editing a story file by hand.** A [story file](story-file.md) can be read and changed in an editor. Does the author want to do that? Then comments might have to be kept when the app saves.
@@ -26,7 +26,6 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 13. **[Settings](page-frame.md#settings).** Story settings hold the kind of story, and System settings the skin. What else belongs in each? New story, Load story, Save story and System settings are in a menu now. Which other buttons move from the top, and does Set up become a part of System settings?
 14. **[Skins](appearance.md#skins).** Which come first, and what does each look like? Do Paper and Neon keep the same layout as each other?
 15. **What belongs in a tool for planning plots.** The owner said that Plotty is one. A scene has a précis and an optional [main text](story-model.md#a-scenes-précis-and-main-text), and both are written in [Edit scene](shared-windows.md#edit-scene). Nothing has been removed, but these parts are in question:
-    - The [scene text panel](writing-text.md#the-scene-text-panel) beside other views. Edit scene and the [Text](text.md) view may be enough.
     - [Importing a manuscript](import.md) with its text, as opposed to working out the plan of an existing story.
 16. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
 17. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
@@ -102,6 +101,7 @@ These were added, because everything must work without a mouse:
 
 Nobody has confirmed these:
 
+- For [names in a text](writing-text.md#names-in-the-text): that a name waits until the author has gone on, that suggestions start at the second letter and that none is chosen at first, `Alt`+`Return`, the lines and the "?", and the button "Names". The owner decided what tags a scene, what never does, and that an ambiguous name is for the author to choose.
 - Which 32 [labels](appearance.md#labels) there are, that they are all light, and that an [older colour of a tag](appearance.md#tags) counts as chosen by the author unless it is one of the six that new tags take. The owner decided that there are 32 named colours, the same for everything.
 - The details of the [types of tags](story-model.md#types-of-tags): that two types can't have the same name, that Unknown is the last, and that a built-in type which is removed and added again is a new one. The owner decided that authors can add, rename and remove types, that every tag has exactly one, and that Unknown is permanent and takes the tags of a type that is removed.
 - That changes [merge by themselves](how-it-is-built.md#what-must-change-in-the-new-repository) once every test has passed, and that `main` takes in only branches that are up to date. The owner said that the app is to be developed autonomously, with tickets, branches, worktrees and several agents at the same time, and that it is published on every merge to main.
@@ -133,7 +133,7 @@ Nobody has confirmed these:
 - That a tag which falls to zero after it has mattered gets no warning.
 - On the [wheel](wheel.md#parts-of-the-wheel): that the stages stand in the middle of their sections, that unplaced scenes always stand in story order from the top, and that the arrow keys go on from the ring to the track.
 - In [Web](threads.md#web): that titles of chapters and scenes stand above the columns, that lines keep to their own level between scenes, and that a dot moves aside from the line of a tag that its scene doesn't have.
-- That clicking a scene in the [window of a tag](threads.md#the-window-of-a-tag) opens Edit scene, as long as there is no scene text panel.
+- That clicking a scene in the [window of a tag](threads.md#the-window-of-a-tag) opens Edit scene.
 - That a finger drags a point of [Intensity](intensity.md#changing-points) only once it is selected.
 - In the window for the [hub](wheel.md#hub), each field is named by its place: "Stage 1" to "Stage 8", "Top right" and so on.
 - For [turning](wheel.md#turning) the wheel: the button "Scene to the top", that a sideways swipe takes the top of the wheel along with the fingers, and that the first 10° of a twist don't count.
