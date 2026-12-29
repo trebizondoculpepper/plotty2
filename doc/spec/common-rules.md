@@ -69,17 +69,35 @@ The browser's own dragging doesn't work by touch on every device, so don't rely 
 
 ## Accessibility
 
+These rules are the one place that says what Plotty must meet. How to plan for them and show that they are met is in [Accessibility: plan and evidence](../accessibility/index.md).
+
+**The baseline is [WCAG 2.2](https://www.w3.org/TR/WCAG22/) at level AA,** for whole tasks from beginning to end, with every criterion of levels A and AA that applies. Where a rule below asks for more, it counts.
+
 - Everything works with the keyboard alone: every control can be reached with `Tab`, in an order that makes sense, and the focus can be seen.
 - Every control has a name for screen readers, also when it shows only a symbol. Switches, tabs and folded parts say their state.
 - Dialogs take the focus, keep it, close with `Escape`, and give it back.
-- Whatever can be dragged can also be done another way.
+- Whatever can be dragged can also be done with the keyboard, and with clicks or taps alone.
+- Whatever shows when the pointer is over it also shows with the keyboard focus, and by touch.
+- What is only drawn, such as the wheel or a graph, has the same information as words, and the same ways to change it.
+- What an action did is said to a screen reader, also when it failed, and when a story couldn't be saved.
+- A target is at least 24 by 24 pixels, or has that much space to itself.
 - Colour is never the only sign: a selected, matched or unplaced scene also has a mark, an outline or a word.
 - Text has a contrast of at least 4.5 to 1 in every skin.
 - With reduced motion set in the system, nothing slides or scrolls smoothly.
 
+### Using Plotty by voice
+
+A blind author can do everything in Plotty with speech and spoken answers alone. This goes further than WCAG. An app outside Plotty does the listening and speaking, and works the page through its ordinary controls. Plotty has no speech recognition of its own.
+
+- Every action has a control that can be found by its role and name. None needs a place on the screen, a picture or a way in that only a program has.
+- The name of a control begins with the words that can be seen on it, so that it can be said.
+- Controls that do the same for different things say for which: the name of the scene, and its chapter where two have the same title.
+- The author can ask what is there now: the chapters, the scenes and their order, what is selected, and which filters are on.
+- An action by voice goes through the same checks, questions and undo as any other.
+
 ## Small windows
 
-From 390 pixels wide, every control can be reached, and the page itself doesn't scroll sideways. A wide part, such as the Overview board or Web, scrolls inside its own area.
+From 320 pixels wide, every control can be reached, and the page itself doesn't scroll sideways. A wide part, such as the Overview board or Web, scrolls inside its own area.
 
 ## Numbers and words
 
@@ -109,6 +127,6 @@ From 390 pixels wide, every control can be reached, and the page itself doesn't 
 - In every view, a scene can be opened, moved and deleted with the keyboard alone, and by touch alone, where the view allows it at all.
 - Pressing `Delete` or `U` while typing in any field changes only the text.
 - With a menu open in a window, `Escape` closes the menu, and the window stays open.
-- At a width of 390 pixels the page doesn't scroll sideways, and every control can be reached.
+- At a width of 320 pixels the page doesn't scroll sideways, and every control can be reached.
 - With the network off, everything works but links to other pages.
 - When one view is made to fail, the others and Save story still work.
