@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "re
 import { isChapterShown } from "../../model/chapters.ts";
 import { addSceneAt, stepScenes, storyOrder } from "../../model/sceneOrder.ts";
 import { countWords } from "../../model/richText.ts";
+import { hasTag } from "../../model/tagFilter.ts";
 import type { Scene, Story } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
@@ -17,7 +18,7 @@ import styles from "./Contents.module.css";
 
 interface ContentsProps extends Pick<
   ViewProps,
-  "story" | "change" | "undo" | "chosenChapters" | "onOpen"
+  "story" | "change" | "undo" | "chosenChapters" | "followed" | "onOpen"
 > {
   readonly id: string;
   /** The scene that is being read. */
@@ -28,10 +29,17 @@ interface ContentsProps extends Pick<
 
 /** The chapters and scenes beside the text, to find the way and to change the order. */
 export function Contents(props: ContentsProps) {
-  const { story, change, undo, chosenChapters, onOpen, id, read, onRead, onClose } = props;
+  const { story, change, undo, chosenChapters, followed, onOpen, id, read } = props;
+  const { onRead, onClose } = props;
   const [folded, fold] = useFolded("folded-contents");
-  const chapters = story.chapters.filter((chapter) => isChapterShown(chosenChapters, chapter.id));
-  const scenes = storyOrder(story);
+  const scenes = storyOrder(story).filter(
+    (scene) => !followed || (scene.chapter !== null && hasTag(scene, followed.id)),
+  );
+  const chapters = story.chapters.filter(
+    ({ id: own }) =>
+      isChapterShown(chosenChapters, own) &&
+      (!followed || scenes.some(({ chapter }) => chapter === own)),
+  );
   const list = useRef<HTMLDivElement>(null);
 
   // Only the list scrolls to it, and not the page.
@@ -60,7 +68,8 @@ export function Contents(props: ContentsProps) {
       read={read}
       onFold={(isFolded) => fold([chapter ?? ""], isFolded)}
       onRead={onRead}
-      onAdd={() => add(chapter)}
+      // It wouldn’t have the tag, and so not show.
+      onAdd={followed ? null : () => add(chapter)}
     />
   );
   return (
@@ -97,7 +106,7 @@ export function Contents(props: ContentsProps) {
         <SceneMoves story={story} selected={[]}>
           <div ref={list} className={styles.groups}>
             {chapters.map((chapter) => group(chapter.id, chapterTitle(chapter)))}
-            {group(null, "Unplaced")}
+            {!followed && group(null, "Unplaced")}
           </div>
         </SceneMoves>
       </SceneActions>
@@ -114,7 +123,7 @@ interface GroupProps {
   readonly read: string | null;
   readonly onFold: (isFolded: boolean) => void;
   readonly onRead: (scene: string) => void;
-  readonly onAdd: () => void;
+  readonly onAdd: (() => void) | null;
 }
 
 function Group(props: GroupProps) {
@@ -140,9 +149,11 @@ function Group(props: GroupProps) {
             <span aria-hidden="true">{isFolded ? "▸" : "▾"}</span> {title} ({scenes.length})
           </button>
         </h3>
-        <button type="button" aria-label={`+ Add scene to ${title}`} onClick={onAdd}>
-          + Add scene
-        </button>
+        {onAdd && (
+          <button type="button" aria-label={`+ Add scene to ${title}`} onClick={onAdd}>
+            + Add scene
+          </button>
+        )}
       </div>
       {!isFolded && scenes.length > 0 && (
         <ol>

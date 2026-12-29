@@ -15,7 +15,10 @@ import type { ViewProps } from "../view.ts";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import styles from "./TagWindow.module.css";
 
-interface TagWindowProps extends Pick<ViewProps, "story" | "change" | "current" | "onOpenTag"> {
+interface TagWindowProps extends Pick<
+  ViewProps,
+  "story" | "change" | "current" | "onOpenTag" | "onFollow"
+> {
   readonly tag: Tag;
   readonly focusCount: number;
   readonly onOpen: (scene: string) => void;
@@ -61,7 +64,7 @@ export function TagWindow({ focusCount, onClose, ...props }: TagWindowProps) {
 }
 
 function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
-  const { story, change, tag, current, onOpen, onLibrary, onDeleted } = props;
+  const { story, change, tag, current, onOpen, onFollow, onLibrary, onDeleted } = props;
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
   const scenes = threads(story).find((thread) => thread.tag.id === tag.id)?.scenes ?? [];
@@ -81,6 +84,11 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
       <section aria-label="Scenes with this tag" className={styles.part}>
         <h3>Scenes with this tag</h3>
         {scenes.length === 0 && <p>None yet.</p>}
+        <div>
+          <button type="button" onClick={() => onFollow(tag.id)}>
+            Read only its scenes
+          </button>
+        </div>
         <ul>
           {scenes.map(({ scene, link, name }) => {
             const title = sceneTitle(scene);

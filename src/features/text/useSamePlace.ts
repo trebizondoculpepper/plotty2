@@ -17,7 +17,12 @@ const BLOCKS = "p, li";
  * Keeps the line that is being read where it is on the screen when the text before it changes.
  * The browser can't, because a scene that changes gets new paragraphs.
  */
-export function useSamePlace(page: RefObject<HTMLElement | null>, story: Story, top: number) {
+export function useSamePlace(
+  page: RefObject<HTMLElement | null>,
+  story: Story,
+  followed: string | null,
+  top: number,
+) {
   const place = useRef<Place | null>(null);
   /** How far the page is scrolled after this moved it, which isn't the reader going on. */
   const settled = useRef(-1);
@@ -44,7 +49,7 @@ export function useSamePlace(page: RefObject<HTMLElement | null>, story: Story, 
     // The browser rounds where it scrolls to. What was meant is kept, or it would add up.
     const now = placeIn(page.current, before.line);
     place.current = now && now.words === before.words ? { ...now, top: before.top } : now;
-  }, [page, story]);
+  }, [page, story, followed]);
 }
 
 function placeIn(page: HTMLElement | null, top: number): Place | null {
