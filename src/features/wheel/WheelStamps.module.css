@@ -1,0 +1,61 @@
+.stamp > circle {
+  stroke-width: 1;
+}
+
+.stamp > text {
+  font-weight: 700;
+}
+
+.stamp[data-stamp="question"] > circle {
+  fill: var(--stamp-question);
+  stroke: var(--stamp-question-text);
+}
+
+.stamp[data-stamp="question"] > text {
+  fill: var(--stamp-question-text);
+}
+
+.stamp[data-stamp="fix"] > circle {
+  fill: var(--stamp-fix);
+  stroke: var(--stamp-fix-text);
+}
+
+.stamp[data-stamp="fix"] > text {
+  fill: var(--stamp-fix-text);
+}
+
+.stamp[data-stamp="keep"] > circle {
+  fill: var(--stamp-keep);
+  stroke: var(--stamp-keep-text);
+}
+
+.stamp[data-stamp="keep"] > text {
+  fill: var(--stamp-keep-text);
+}
+
+.stamp[data-stamp="star"] > circle {
+  fill: var(--stamp-star);
+  stroke: var(--stamp-star-text);
+}
+
+.stamp[data-stamp="star"] > text {
+  fill: var(--stamp-star-text);
+}
+
+.stamp[data-stamp="rewrite"] > circle {
+  fill: var(--stamp-rewrite);
+  stroke: var(--stamp-rewrite-text);
+}
+
+.stamp[data-stamp="rewrite"] > text {
+  fill: var(--stamp-rewrite-text);
+}
+
+.stamp[data-stamp="words"] > circle {
+  fill: var(--stamp-words);
+  stroke: var(--stamp-words-text);
+}
+
+.stamp[data-stamp="words"] > text {
+  fill: var(--stamp-words-text);
+}

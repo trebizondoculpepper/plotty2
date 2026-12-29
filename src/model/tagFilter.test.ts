@@ -1,4 +1,5 @@
 import { expect, test } from "vite-plus/test";
+import { newStamp, putStamp } from "./stamps.ts";
 import { linkTagNamed } from "./tagLinks.ts";
 import { filterBy } from "./tagFilter.ts";
 import { addScene, newStory, type Story } from "./story.ts";
@@ -24,10 +25,18 @@ test("a filter leaves out the scenes without its tag, placed or not", () => {
 });
 
 test("without a tag, or with one that is gone, nothing is left out", () => {
-  expect(filterBy(story, null)).toEqual({ tag: null, faded: new Set() });
+  expect(filterBy(story, null)).toEqual({ tag: null, stamp: null, faded: new Set() });
   const without = deleteTag(story, mara.id);
   expect(filterBy(without.ok ? without.story : story, mara.id)).toEqual({
     tag: null,
+    stamp: null,
     faded: new Set(),
   });
+});
+
+test("with a stamp as well, a scene must have both", () => {
+  const stamped = putStamp(story, [second.id], newStamp("star"));
+  const both = stamped.ok ? stamped.story : story;
+  expect([...filterBy(both, null, "star").faded]).toEqual([first.id]);
+  expect([...filterBy(both, mara.id, "star").faded]).toEqual([first.id, second.id]);
 });

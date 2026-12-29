@@ -27,7 +27,7 @@ const scene_m1: Scene = {
   chapter: chapter_a1,
   title: "The Gift",
   precis: "<p onclick='x()'>Made.</p>",
-  tags: [{ tag: tag_k1, intensity: -2.5, role: "made" }],
+  tags: [{ tag: tag_k1, intensity: -2.5, role: "made" }], stamps: [{ words: " too slow" }, "star"],
 };
 const scene_m2: Scene = { title: "Midnight" }
 const idea_p1: Idea = { type: "object", text: "Glass", became: [tag_k1, scene_m1] };
@@ -93,6 +93,10 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         text: "",
         notes: "",
         tags: [{ tag: "k1", intensity: -2.5, role: "made" }],
+        stamps: [
+          { kind: "star", words: "" },
+          { kind: "words", words: "too slow" },
+        ],
       },
       {
         id: "m2",
@@ -103,6 +107,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         text: "",
         notes: "",
         tags: [],
+        stamps: [],
       },
     ],
     ideas: [
@@ -314,6 +319,18 @@ test.each([
     '{ title: "Midnight" }',
     '{ title: "", tags: tag_k1 }',
     "21: “tags” isn't what it should be. It was left out.",
+  ],
+  ['{ words: " too slow" }', '"loud"', "19: There is no such stamp. It was left out."],
+  ['{ words: " too slow" }', '"words"', "19: There is no such stamp. It was left out."],
+  [
+    '{ words: " too slow" }',
+    '"star"',
+    "19: The scene has this stamp already. The first one counts.",
+  ],
+  [
+    '{ words: " too slow" }',
+    "{ words: 1 }",
+    "19: “words” isn't what it should be. It was left out.",
   ],
   ['name: "Slippers"', 'name: " "', "8: A tag needs a name. It is “Tag”."],
   [

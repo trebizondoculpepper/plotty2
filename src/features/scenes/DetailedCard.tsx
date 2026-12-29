@@ -14,6 +14,8 @@ import { FormattedText } from "../../ui/FormattedText.tsx";
 import { useSceneActions } from "../../ui/SceneActions.tsx";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { SceneTags } from "../../ui/SceneTags.tsx";
+import { StampMenu } from "../../ui/StampMenu.tsx";
+import { Stamps } from "../../ui/Stamps.tsx";
 import { useMovableScene } from "../../ui/useMovableScene.ts";
 import { WebLinks } from "../../ui/WebLinks.tsx";
 import { count } from "../../ui/words.ts";
@@ -147,6 +149,8 @@ export function DetailedCard(props: DetailedCardProps) {
             onChange={(endOf) => actions.move([id], (now) => moveScenes(now, [id], { endOf }))}
           />
           <span>{count(countWords(text), "word")}</span>
+          <Stamps scene={scene} />
+          <StampMenu story={story} change={change} scene={scene} />
           <button type="button" aria-label={`Open ${name}`} onClick={() => onOpen(id)}>
             Open
           </button>

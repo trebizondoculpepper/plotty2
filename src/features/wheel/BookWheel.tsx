@@ -36,6 +36,9 @@ import type { FollowedTags } from "./useFollowedTags.ts";
 import { WheelThreads } from "./WheelThreads.tsx";
 import styles from "./Wheel.module.css";
 import { Landing, WheelScene } from "./WheelScene.tsx";
+import { withStamps } from "../../model/stamps.ts";
+import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
+import { WheelStamps } from "./WheelStamps.tsx";
 
 interface BookWheelProps extends ViewProps {
   readonly hasThreads: boolean;
@@ -50,6 +53,7 @@ export function BookWheel(props: BookWheelProps) {
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
+  const stampsOf = (id: string) => scenes.find((scene) => scene.id === id)?.stamps ?? [];
   const colors = quarters(story);
   const measure = useMemo(() => measureOnPage(), []);
   const selecting = useSelection({
@@ -84,7 +88,7 @@ export function BookWheel(props: BookWheelProps) {
     scene,
     isSelected: selected.includes(scene),
     role: "option",
-    "aria-label": title,
+    "aria-label": withStamps(title, stampsOf(scene)),
     "aria-selected": selected.includes(scene),
     "aria-current": scene === current,
     "data-dimmed":
@@ -163,7 +167,15 @@ export function BookWheel(props: BookWheelProps) {
                         >
                           <title>{title}</title>
                           <path d={path} />
-                          <RingLabel label={ringLabel(title, arc, measure)} angle={middle(arc)} />
+                          <RingLabel
+                            label={ringLabel(title, arc, measure, roomFor(stampsOf(scene), RING))}
+                            angle={middle(arc)}
+                          />
+                          <WheelStamps
+                            scene={scene}
+                            stamps={stampsOf(scene)}
+                            placeOf={onRing(RING, arc)}
+                          />
                         </WheelScene>
                       ))}
                     </g>
@@ -175,6 +187,11 @@ export function BookWheel(props: BookWheelProps) {
                           <title>{title}</title>
                           <path d={path} />
                           <TrackLabel label={trackLabel(title, arc, measure)} arc={arc} />
+                          <WheelStamps
+                            scene={scene}
+                            stamps={stampsOf(scene)}
+                            placeOf={onTrack(stampsOf(scene), arc)}
+                          />
                         </WheelScene>
                       ))}
                     </g>

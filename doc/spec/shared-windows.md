@@ -59,15 +59,15 @@ They show on the wheel, in Overview, on cards, in List, in the contents of Text 
 
 "Stamps" above the view opens a small sheet, "STAMPS", with "★ POSTAGE ★" and the six stamps. It starts near the top left, and its place is remembered on this device.
 
-- **Picking** a stamp says "Click a scene to place this stamp. Click it again to remove it." Then a click on a scene, in any view, adds or takes off the stamp and does nothing else: it doesn't select or open. Clicking the stamp again, `Escape` or closing the window puts it down.
+- **Picking** a stamp says "Click a scene to place this stamp. Click it again to remove it." Then a click on a scene, in any view, or `Return` on it, adds or takes off the stamp and does nothing else: it doesn't select or open. A button on a scene still does its own work, and a scene can still be dragged. A line in the window says what was put on or taken off. Clicking the stamp again, `Escape` or closing the window puts it down. While a stamp is picked, the first `Escape` puts it down and the next one closes the window.
 - With none picked it says "Pick a stamp, then click scenes. With none picked, double-click a stamp to remove it."
-- **"Stamp text (for Aa)"** holds the words for the stamp Aa.
-- **"Dim scenes without"** fades every scene without the chosen stamp to 30%, in every view that shows scenes. It starts on "No dimming".
+- **"Stamp text (for Aa)"** holds the words for the stamp Aa, which can also have none. Clicking a scene whose Aa has other words gives it the new ones. Without words in the field, the click takes the old one off.
+- **"Dim scenes without"** fades every scene without the chosen stamp to 30%, in every view that shows scenes. It starts on "No dimming". It goes on when the window is closed, and then every view says "Stamps: scenes with the stamp “Star” (4 of 20); others dimmed", with "Clear filter".
 - The bottom shows how many are "PLACED", and "CLEAR STAMPS". That asks "Remove all 12 stamps?" with "Yes, remove all" and "Cancel", and goes away after 6 seconds. Undo brings them back.
 
 ### On a card
 
-"+ Stamp" on a card or above a text opens a menu of the six, with "✓" on those the scene has. Clicking one adds or removes it and closes the menu. Typing words and pressing `Return` places Aa with them, in place of the one that was there.
+"+ Stamp" on a card or above a text opens a menu of the six, with "✓" on those the scene has. Clicking one adds or removes it and closes the menu. "Text" is Aa. Typing words and pressing `Return` places Aa with them, in place of the one that was there.
 
 ## Tag filter
 

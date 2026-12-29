@@ -43,6 +43,7 @@ test("columns share the room, and are at least 44 wide", () => {
       text: "",
       notes: "",
       tags: [],
+      stamps: [],
     },
     number: 1,
   };

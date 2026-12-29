@@ -2,7 +2,7 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { highlightsIn } from "../model/passages.ts";
-import { newStory, type Story } from "../model/story.ts";
+import { newStory, type Scene, type Story } from "../model/story.ts";
 import { brokenByEdit, brokenContracts } from "../testing/contracts.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { changeStory, newHistory, redo, undo } from "./history.ts";
@@ -70,7 +70,7 @@ test("the edits that are generated reach every part of a story", async () => {
 
 test("the contracts notice what is wrong", () => {
   const story = newStory();
-  const scene = {
+  const scene: Scene = {
     id: "s",
     title: "",
     prompt: "",
@@ -81,6 +81,10 @@ test("the contracts notice what is wrong", () => {
     tags: [
       { tag: "gone", intensity: 0.3, role: " " },
       { tag: "gone", intensity: 1, role: "" },
+    ],
+    stamps: [
+      { kind: "star", words: "" },
+      { kind: "star", words: "" },
     ],
   };
   const idea = {
@@ -98,10 +102,11 @@ test("the contracts notice what is wrong", () => {
     drawing: "p0:u",
     about: { scene: "gone", passage: "" },
   } as const;
-  const wrong = { ...story, chapters: [], scenes: [scene], ideas: [idea], tagTypes: [] };
+  const wrong: Story = { ...story, chapters: [], scenes: [scene], ideas: [idea], tagTypes: [] };
   expect(brokenContracts(wrong)).toEqual([
     "no two things have the same id",
     "a story has a chapter",
+    "scene s has clean stamps, one of each kind",
     "scene s is in a chapter of the story",
     "scene s has a tag once",
     "scene s has tags of the story",

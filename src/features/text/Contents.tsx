@@ -9,6 +9,7 @@ import { useFolded } from "../../state/useFolded.ts";
 import { SceneActions, useSceneActions } from "../../ui/SceneActions.tsx";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
+import { Stamps } from "../../ui/Stamps.tsx";
 import { useDropEnd, useMovableScene } from "../../ui/useMovableScene.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
@@ -172,6 +173,7 @@ function Row({ scene, children }: { readonly scene: Scene; readonly children: Re
     <li {...moveProps} className={`${styles.row} ${moveProps.className}`}>
       <SceneGrip />
       {children}
+      <Stamps scene={scene} />
     </li>
   );
 }

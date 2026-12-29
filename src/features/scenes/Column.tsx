@@ -5,6 +5,7 @@ import type { SceneSpot } from "../../model/sceneOrder.ts";
 import type { Chapter, Scene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
+import { Stamps } from "../../ui/Stamps.tsx";
 import { useDropEnd, useMovableChapter, useMovableScene } from "../../ui/useMovableScene.ts";
 import type { Selecting } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
@@ -169,6 +170,11 @@ function Card({
         <SceneGrip gripRef={gripRef} />
         <TitleField scene={scene} change={change} story={story} />
       </div>
+      {scene.stamps.length > 0 && (
+        <div role="gridcell" className={styles.stamps}>
+          <Stamps scene={scene} />
+        </div>
+      )}
     </div>
   );
 }

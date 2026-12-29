@@ -1,0 +1,51 @@
+.stamps {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.stamp {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px dashed currentcolor;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.stamp[data-stamp="question"] {
+  background: var(--stamp-question);
+  color: var(--stamp-question-text);
+}
+
+.stamp[data-stamp="fix"] {
+  background: var(--stamp-fix);
+  color: var(--stamp-fix-text);
+}
+
+.stamp[data-stamp="keep"] {
+  background: var(--stamp-keep);
+  color: var(--stamp-keep-text);
+}
+
+.stamp[data-stamp="star"] {
+  background: var(--stamp-star);
+  color: var(--stamp-star-text);
+}
+
+.stamp[data-stamp="rewrite"] {
+  background: var(--stamp-rewrite);
+  color: var(--stamp-rewrite-text);
+}
+
+.stamp[data-stamp="words"] {
+  background: var(--stamp-words);
+  color: var(--stamp-words-text);
+}

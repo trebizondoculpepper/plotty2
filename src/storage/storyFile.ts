@@ -57,7 +57,12 @@ export interface Scene {
   text?: RichText;
   notes?: RichText;
   tags?: TagLink[];
+  /** One of each kind at most. */
+  stamps?: Stamp[];
 }
+
+/** Something to fix, a tick and a rewrite are "fix", "keep" and "rewrite". */
+type Stamp = "question" | "fix" | "keep" | "star" | "rewrite" | { words: string };
 
 export interface TagLink {
   tag: Tag;

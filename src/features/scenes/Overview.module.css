@@ -174,6 +174,10 @@
   padding: 2px 4px 2px 0;
 }
 
+.stamps {
+  padding: 0 8px 8px;
+}
+
 /* In the gap above the card, over its whole width. */
 .gap {
   position: absolute;

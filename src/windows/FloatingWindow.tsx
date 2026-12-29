@@ -23,6 +23,8 @@ interface FloatingWindowProps {
   /** Each time this grows, the focus goes to what has `data-first` in the window. */
   readonly focusCount: number;
   readonly onClose: () => void;
+  /** What Escape does, where it isn't to close the window. */
+  readonly onEscape?: () => void;
   readonly children: ReactNode;
   /** For a window that can be reduced to its title. */
   readonly collapsing?: { readonly isCollapsed: boolean; readonly turn: () => void };
@@ -47,6 +49,7 @@ export function FloatingWindow({
   limits,
   focusCount,
   onClose,
+  onEscape: escape = onClose,
   children,
   collapsing,
 }: FloatingWindowProps) {
@@ -67,7 +70,7 @@ export function FloatingWindow({
     // A field elsewhere on the page has its own use for the key.
     if (!within && keysAreTaken(event.target)) return;
     event.preventDefault();
-    onClose();
+    escape();
   });
   useEffect(() => {
     // Parts of the page come first, and the selection, which listens on the window, comes after.

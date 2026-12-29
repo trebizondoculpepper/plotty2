@@ -31,7 +31,9 @@ import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./
 import { AllNotes } from "./windows/AllNotes.tsx";
 import { EditScene } from "./windows/EditScene.tsx";
 import { Jotter } from "./windows/Jotter.tsx";
+import { StampsWindow } from "./windows/StampsWindow.tsx";
 import { TagWindow } from "./windows/TagWindow.tsx";
+import { useStamping } from "./windows/useStamping.ts";
 
 interface AppProps {
   readonly views: readonly FoundView[];
@@ -69,8 +71,13 @@ export function App({ views, opened }: AppProps) {
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
-  const filter = useMemo(() => filterBy(story, filterTag), [story, filterTag]);
-  const isNarrowed = filter.tag !== null || story.tags.some(({ id }) => pickedTags.includes(id));
+  const stamping = useStamping({ story, change });
+  const { dimmedBy, setDimmedBy } = stamping;
+  const filter = useMemo(() => filterBy(story, filterTag, dimmedBy), [story, filterTag, dimmedBy]);
+  const isNarrowed =
+    filter.tag !== null ||
+    filter.stamp !== null ||
+    story.tags.some(({ id }) => pickedTags.includes(id));
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [libraryTag, setLibraryTag] = useState<string | null>(null);
   const [openTag, setOpenTag] = useState<{ id: string; focusCount: number } | null>(null);
@@ -197,6 +204,11 @@ export function App({ views, opened }: AppProps) {
     setOpenTag(null);
   }
 
+  function clearFilter() {
+    setFilterTag(null);
+    setDimmedBy(null);
+  }
+
   function openLibrary(tag: string | null) {
     setLibraryTag(tag);
     setIsLibraryOpen(true);
@@ -244,7 +256,7 @@ export function App({ views, opened }: AppProps) {
           type="button"
           aria-disabled={!isNarrowed}
           onClick={() => {
-            setFilterTag(null);
+            clearFilter();
             setPickedTags([]);
           }}
         >
@@ -298,12 +310,20 @@ export function App({ views, opened }: AppProps) {
         >
           Jotter
         </button>
+        <button
+          ref={stamping.button}
+          type="button"
+          aria-expanded={stamping.isOpen}
+          onClick={stamping.isOpen ? stamping.close : stamping.open}
+        >
+          Stamps
+        </button>
       </section>
       <main>
         {open && (
           <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
-            {!open.hasTagFilter && (
-              <FilterNews story={story} filter={filter} onClear={() => setFilterTag(null)} />
+            {!(open.hasTagFilter && filter.tag) && (
+              <FilterNews story={story} filter={filter} onClear={clearFilter} />
             )}
             <ViewGuard key={open.id} name={open.name}>
               <open.Screen {...viewProps} />
@@ -343,6 +363,11 @@ export function App({ views, opened }: AppProps) {
             collapsing={{ isCollapsed, turn: turnCollapsed }}
             onClose={closeJotter}
           />
+        </ViewGuard>
+      )}
+      {stamping.isOpen && (
+        <ViewGuard name="Stamps">
+          <StampsWindow story={story} change={change} stamping={stamping} />
         </ViewGuard>
       )}
       {openTag && tagInWindow && (

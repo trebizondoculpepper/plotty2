@@ -151,6 +151,7 @@ export function Detail(props: DetailProps) {
         isList ? selecting : { selected: [], select: onCurrent, open: onOpen, areaProps: {} }
       }
       hasMenu={isList}
+      hasStamps
       className={styles.view}
     >
       <div className={styles.tools}>
