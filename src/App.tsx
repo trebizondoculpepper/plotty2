@@ -27,6 +27,7 @@ import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
 import { EditScene } from "./windows/EditScene.tsx";
+import { TagWindow } from "./windows/TagWindow.tsx";
 
 interface AppProps {
   readonly views: readonly FoundView[];
@@ -58,6 +59,12 @@ export function App({ views, opened }: AppProps) {
   const filter = useMemo(() => filterBy(story, filterTag), [story, filterTag]);
   const isNarrowed = filter.tag !== null || story.tags.some(({ id }) => pickedTags.includes(id));
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+  const [libraryTag, setLibraryTag] = useState<string | null>(null);
+  const [openTag, setOpenTag] = useState<{ id: string; focusCount: number } | null>(null);
+  const tagFrom = useRef<Element | null>(null);
+  const tagInWindow = story.tags.find(({ id }) => id === openTag?.id);
+  // It was deleted, or belongs to another story. Undo doesn't open the window again.
+  if (openTag && !tagInWindow) setOpenTag(null);
   const library = views.find(({ isLibrary }) => isLibrary);
   const open = views.find(({ id }) => id === openId);
   const title = story.title.trim();
@@ -131,6 +138,28 @@ export function App({ views, opened }: AppProps) {
     turnEditing();
   }
 
+  function showTag(id: string) {
+    if (!openTag) tagFrom.current = document.activeElement;
+    // Choosing another tag in the window leaves the focus there.
+    const isInWindow = document.activeElement?.closest('[data-window="tag"]');
+    const focusCount = (openTag?.focusCount ?? 0) + (isInWindow ? 0 : 1);
+    setOpenTag({ id, focusCount });
+  }
+
+  /** What opened the window can go together with the tag. */
+  function closeTag(isDeleted = false) {
+    const from = isDeleted ? null : tagFrom.current;
+    const canHaveFocus = from instanceof HTMLElement || from instanceof SVGElement;
+    if (canHaveFocus && from.isConnected && from !== document.body) from.focus();
+    else if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
+    setOpenTag(null);
+  }
+
+  function openLibrary(tag: string | null) {
+    setLibraryTag(tag);
+    setIsLibraryOpen(true);
+  }
+
   const viewProps: ViewProps = {
     story,
     chosenChapters: chapterChoice.chosen,
@@ -149,7 +178,9 @@ export function App({ views, opened }: AppProps) {
     onFilter: setFilterTag,
     pickedTags,
     onPickTags: setPickedTags,
-    onLibrary: () => setIsLibraryOpen(true),
+    onLibrary: (tag) => openLibrary(tag ?? null),
+    wantedTag: null,
+    onOpenTag: showTag,
     onOpen: (id, about) => {
       setCurrent(id);
       setNote(about === undefined ? null : { id: about, why: "note" });
@@ -243,6 +274,22 @@ export function App({ views, opened }: AppProps) {
           />
         </ViewGuard>
       )}
+      {openTag && tagInWindow && (
+        <ViewGuard name="Tag window">
+          <TagWindow
+            story={story}
+            change={change}
+            tag={tagInWindow}
+            current={current}
+            focusCount={openTag.focusCount}
+            onOpenTag={showTag}
+            onOpen={viewProps.onOpen}
+            onLibrary={openLibrary}
+            onClose={() => closeTag()}
+            onDeleted={() => closeTag(true)}
+          />
+        </ViewGuard>
+      )}
       {isLibraryOpen && library && (
         <Dialog
           title="Tag library"
@@ -255,7 +302,7 @@ export function App({ views, opened }: AppProps) {
           }
         >
           <ViewGuard name={library.name}>
-            <library.Screen {...viewProps} />
+            <library.Screen {...viewProps} wantedTag={libraryTag} />
           </ViewGuard>
         </Dialog>
       )}

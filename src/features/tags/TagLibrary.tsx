@@ -8,8 +8,8 @@ import { TagList } from "./TagList.tsx";
 import { TagTypes } from "./TagTypes.tsx";
 
 /** Every tag of the story, and everything about the one that is chosen. */
-export function TagLibrary({ story, change, chosenChapters }: ViewProps) {
-  const [chosenId, setChosenId] = useState<string | null>(null);
+export function TagLibrary({ story, change, chosenChapters, wantedTag }: ViewProps) {
+  const [chosenId, setChosenId] = useState(wantedTag);
   const focusOn = useRef<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
   const chosen = story.tags.find(({ id }) => id === chosenId);

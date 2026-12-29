@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { addScene, newStory } from "./story.ts";
 import {
+  addTaggedScene,
   editTagLink,
   INTENSITY,
   linkTag,
@@ -121,6 +122,18 @@ test("several tags are taken off their scenes in one step", () => {
   expect(now.scenes.map(({ tags }) => tags.map((link) => link.tag))).toEqual([[mara.thing.id], []]);
   expect(now.tags).toBe(linkedAll.tags);
   expect(unlinkTags(now, gone)).toEqual(MISSING);
+});
+
+test("a new scene with a tag is unplaced and comes last", () => {
+  const { story: now, thing } = done(addTaggedScene(story, tag, "At the wall"));
+  expect(now.scenes.slice(0, -1)).toEqual(story.scenes);
+  expect(now.scenes.at(-1)).toMatchObject({
+    id: thing.id,
+    chapter: null,
+    title: "At the wall",
+    tags: [{ tag, intensity: 1, role: "" }],
+  });
+  expect(addTaggedScene(story, "x9", "At the wall")).toEqual(MISSING);
 });
 
 test("links stay when the type of their tag is removed", () => {

@@ -38,8 +38,12 @@ export interface ViewProps {
   /** The tags that stand out in this view, by their ids. They can be gone by now. */
   readonly pickedTags: readonly string[];
   readonly onPickTags: (tags: readonly string[]) => void;
-  /** Opens the tag library over the view. */
-  readonly onLibrary: () => void;
+  /** Opens the tag library over the view, at a tag if there is one. */
+  readonly onLibrary: (tag?: string) => void;
+  /** The tag at which the library opens. */
+  readonly wantedTag: string | null;
+  /** Opens the window of a tag, which stays when another view is opened. */
+  readonly onOpenTag: (id: string) => void;
 }
 
 /** What `view.ts` in the folder of a view exports, under the name `view`. */

@@ -3,7 +3,7 @@ import { openBlank } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const open = (page: Page, name: string) => page.getByRole("tab", { name, exact: true }).click();
-const boxes = (page: Page) => page.getByRole("region", { name: "Slippers" }).getByRole("button");
+const boxes = (page: Page) => row(page).getByRole("button");
 const row = (page: Page) => page.getByRole("region", { name: "Slippers" }).getByRole("listitem");
 const cell = (page: Page, title: string) =>
   page.getByRole("gridcell", { name: title, exact: true });

@@ -11,7 +11,7 @@ import styles from "./Intensity.module.css";
 /** How much the tags of one type matter, scene by scene. */
 export function Intensity(props: ViewProps) {
   const { story, change, chosenChapters, current, onCurrent, onOpen } = props;
-  const { tagChoice, onTagChoice, filter, pickedTags, onPickTags } = props;
+  const { tagChoice, onTagChoice, filter, pickedTags, onPickTags, onOpenTag } = props;
   const [typeId, setTypeId] = useState<string | null>(null);
   const [hasOverall, setHasOverall] = useState(false);
   const [pull, setPull] = useState<Pull | null>(null);
@@ -64,6 +64,7 @@ export function Intensity(props: ViewProps) {
               onTagChoice={onTagChoice}
               picked={picked}
               onPick={pick}
+              onOpenTag={onOpenTag}
             />
             <label>
               <input

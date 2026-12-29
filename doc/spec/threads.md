@@ -40,7 +40,7 @@ On the left is a list of all tags, grouped by type as in the [library](tags.md#t
 - **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked, and so does one that is linked later, unless the author has unticked it. "All", "None" and the heading of each type tick or untick several at once. While something is searched for, that is only the tags that were found. [Intensity](intensity.md) and the wheel's [Threads mode](wheel.md#threads-mode) use the same choice.
 - **Order:** "By introduction", which is chosen at first, "By last seen", or "By name". "By last seen" puts the tags that disappear earliest at the top. The threads follow it as one list, and the list of tags follows it within each type. Tags that are only in unplaced scenes come after the others, and tags without scenes last.
 - Clicking a name **picks out** the tag: the others fade. Clicking it again, or "Clear filters", ends that. Only one can be picked out here. A tag that wasn't ticked is ticked by it. A faded thread is clear again while the pointer or the keyboard is on it.
-- Double-clicking a name, in the list or in either layout, opens the [window of the tag](#the-window-of-a-tag).
+- Double-clicking a name in the list or in Web, or clicking it in Swimlanes, opens the [window of the tag](#the-window-of-a-tag).
 - "+ New tag" asks for a name, and works as in the [library](tags.md#the-list). `Return` or "Add" adds it, and `Escape`, Cancel or a click outside closes the dialog.
 
 With no tags the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread."
@@ -79,20 +79,23 @@ It names the tags that are chosen in the list, and works on those only. It start
 
 ## The window of a tag
 
-A floating window for one tag, 480 pixels wide, that starts near the top in the middle. It is dragged by its title and at least 80 pixels of it stay in reach. Its place is remembered on this device. Any view stays usable behind it. The wheel opens it too.
+A floating window for one tag, 480 pixels wide, that starts near the top in the middle. It is dragged by its title and at least 80 pixels of it stay in reach. Its place is remembered on this device. Any view stays usable behind it, and shows each change at once. It stays open when another view is opened. The wheel opens it too.
+
+It opens from the name at the left of a row in Swimlanes, and with a double-click on a name in the list of tags.
 
 From top to bottom:
 
 1. **A menu of tags** at the top, when there is more than one. Choosing another shows it in the same window.
 2. **The icon and the name,** in fields. `Return` or leaving the field renames the tag everywhere. An empty name goes back to the one before. The name of another tag is refused, as in the [library](tags.md#one-tag).
-3. **"Show scene text"** opens the scene text panel with the texts of all the tag's scenes, in story order.
-4. **"Colour",** as in the library.
-5. **"Scenes with this tag":** each with Introduced, Step N, Last seen or Unplaced, its title, its intensity and its role, which can be changed, and "×" to take the tag off. Clicking one shows its text in the scene text panel. `Cmd`+click and `Shift`+click show several. With none it says "None yet."
-6. **"Choose a scene…" and "+ Add scene":** tags a scene. The menu offers only scenes that don't have the tag.
-7. **"+ New unplaced card":** asks for a title. `Return` or "Create" makes an unplaced scene with that title, in the last chapter of the story, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
-8. **"Notes / commentary":** plain text, saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
-9. **"Open in the library"** shows its description, kind and other names.
-10. **"Delete this tag":** needs a second click within 3 seconds. The scenes stay.
+3. **"Colour",** as in the library.
+4. **"Scenes with this tag":** each with Introduced, Step N, Last seen or Unplaced, its title, its intensity and its role, which can be changed, and "×" to take the tag off. Clicking one opens it in [Edit scene](shared-windows.md#edit-scene). With none it says "None yet."
+5. **"Choose a scene…" and "+ Add scene":** tags a scene. The menu offers only scenes that don't have the tag.
+6. **"+ New unplaced card":** asks for a title. `Return` or "Create" makes an unplaced scene with that title, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
+7. **"Notes / commentary":** plain text, saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
+8. **"Open in the library"** shows its description, kind and other names.
+9. **"Delete this tag":** needs a second click within 3 seconds. The scenes stay.
+
+If there is a [scene text panel](writing-text.md#the-scene-text-panel), which is [open](open-questions.md#still-open), the window also gets "Show scene text" with the texts of all the tag's scenes in story order, and clicking a scene shows its text there. `Cmd`+click and `Shift`+click then show several.
 
 ## Checks
 
