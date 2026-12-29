@@ -1,0 +1,83 @@
+.parts,
+.part {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.part {
+  gap: 8px;
+}
+
+.parts h3,
+.parts p,
+.parts ul {
+  margin: 0;
+}
+
+.parts h3 {
+  font-size: 16px;
+}
+
+.parts ul {
+  padding: 0;
+  list-style: none;
+}
+
+.parts select,
+.parts input[type="text"],
+.parts textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.parts textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.scene {
+  display: grid;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scene .row {
+  flex-wrap: nowrap;
+  align-items: start;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.title[aria-current="true"] {
+  font-weight: 700;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px;
+}
+
+.wide {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.quiet {
+  color: var(--text-quiet);
+}

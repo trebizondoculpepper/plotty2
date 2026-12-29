@@ -1,0 +1,229 @@
+import { useId, useState } from "react";
+import type { Story, Tag } from "../model/story.ts";
+import { sceneTitle } from "../model/titles.ts";
+import { storyOrder } from "../model/sceneOrder.ts";
+import { addTaggedScene, linkTag, unlinkTag } from "../model/tagLinks.ts";
+import { deleteTag, editTag } from "../model/tags.ts";
+import { threads } from "../model/threads.ts";
+import { attempt } from "../state/attempt.ts";
+import { ConfirmButton } from "../ui/ConfirmButton.tsx";
+import { DraftField } from "../ui/DraftField.tsx";
+import { LinkFields } from "../ui/LinkFields.tsx";
+import { TagColor } from "../ui/TagColor.tsx";
+import { TagNameField } from "../ui/TagNameField.tsx";
+import type { ViewProps } from "../view.ts";
+import { FloatingWindow } from "./FloatingWindow.tsx";
+import styles from "./TagWindow.module.css";
+
+interface TagWindowProps extends Pick<ViewProps, "story" | "change" | "current" | "onOpenTag"> {
+  readonly tag: Tag;
+  readonly focusCount: number;
+  readonly onOpen: (scene: string) => void;
+  readonly onLibrary: (tag: string) => void;
+  readonly onClose: () => void;
+  readonly onDeleted: () => void;
+}
+
+const WIDTH = 480;
+const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1000 } };
+
+/** The window of one tag, over any view: what it is, and what it does in each scene. */
+export function TagWindow({ focusCount, onClose, ...props }: TagWindowProps) {
+  const { story, tag, onOpenTag } = props;
+  return (
+    <FloatingWindow
+      label="Tag window"
+      title={`${tag.icon} ${tag.name}`.trim()}
+      name="tag"
+      start={{ x: (window.innerWidth - WIDTH) / 2, y: 80, width: WIDTH, height: 640 }}
+      limits={LIMITS}
+      focusCount={focusCount}
+      onClose={onClose}
+    >
+      <div className={styles.parts}>
+        {story.tags.length > 1 && (
+          <label className={styles.part}>
+            Tag
+            <select value={tag.id} onChange={({ target }) => onOpenTag(target.value)}>
+              {story.tags.map(({ id, icon, name }) => (
+                <option key={id} value={id}>
+                  {`${icon} ${name}`.trim()}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {/* Another tag begins afresh, and the menu keeps the focus. */}
+        <TagParts key={tag.id} {...props} />
+      </div>
+    </FloatingWindow>
+  );
+}
+
+function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
+  const { story, change, tag, current, onOpen, onLibrary, onDeleted } = props;
+  const edit = (details: Partial<Omit<Tag, "id">>) =>
+    attempt(story, change, (now) => editTag(now, tag.id, details));
+  const scenes = threads(story).find((thread) => thread.tag.id === tag.id)?.scenes ?? [];
+  return (
+    <div className={styles.parts}>
+      <DraftField
+        label="Icon (one symbol, or none)"
+        value={tag.icon}
+        onSave={(icon) => {
+          edit({ icon });
+          return null;
+        }}
+      />
+      <TagNameField story={story} change={change} tag={tag} />
+      <TagColor color={tag.color} onChange={(color) => edit({ color })} />
+
+      <section aria-label="Scenes with this tag" className={styles.part}>
+        <h3>Scenes with this tag</h3>
+        {scenes.length === 0 && <p>None yet.</p>}
+        <ul>
+          {scenes.map(({ scene, link, name }) => {
+            const title = sceneTitle(scene);
+            return (
+              <li key={scene.id} aria-label={title} className={styles.scene}>
+                <div className={styles.row}>
+                  <button
+                    type="button"
+                    aria-current={scene.id === current}
+                    className={styles.title}
+                    onClick={() => onOpen(scene.id)}
+                  >
+                    {name} — {title}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Untag ${title}`}
+                    onClick={() =>
+                      attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id))
+                    }
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className={styles.link}>
+                  <LinkFields story={story} change={change} sceneId={scene.id} link={link} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <AddScene story={story} change={change} tag={tag} />
+        <NewCard story={story} change={change} tag={tag} />
+      </section>
+
+      <label className={styles.part}>
+        Notes / commentary
+        <textarea
+          rows={4}
+          placeholder="Paste a quote and citation, or write commentary about this tag..."
+          value={tag.notes}
+          onChange={({ target }) => edit({ notes: target.value })}
+        />
+      </label>
+
+      <div className={styles.row}>
+        <button type="button" onClick={() => onLibrary(tag.id)}>
+          Open in the library
+        </button>
+        <ConfirmButton
+          label="Delete this tag"
+          question="Click again to confirm"
+          onConfirm={() => {
+            if (attempt(story, change, (now) => deleteTag(now, tag.id)).ok) onDeleted();
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+interface AddProps extends Pick<ViewProps, "change"> {
+  readonly story: Story;
+  readonly tag: Tag;
+}
+
+/** Gives the tag to a scene that doesn't have it. */
+function AddScene({ story, change, tag }: AddProps) {
+  const [wanted, setWanted] = useState("");
+  const others = storyOrder(story).filter(({ tags }) => tags.every((link) => link.tag !== tag.id));
+  const chosen = others.find(({ id }) => id === wanted)?.id ?? "";
+  return (
+    <form
+      className={styles.row}
+      onSubmit={(event) => {
+        event.preventDefault();
+        attempt(story, change, (now) => linkTag(now, chosen, tag.id));
+      }}
+    >
+      <select
+        aria-label="Scene to add"
+        className={styles.wide}
+        required
+        value={chosen}
+        onChange={({ target }) => setWanted(target.value)}
+      >
+        <option value="">Choose a scene…</option>
+        {others.map((scene) => (
+          <option key={scene.id} value={scene.id}>
+            {sceneTitle(scene)}
+          </option>
+        ))}
+      </select>
+      <button type="submit">+ Add scene</button>
+    </form>
+  );
+}
+
+/** Asks for the title of a new scene that gets the tag. */
+function NewCard({ story, change, tag }: AddProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const id = useId();
+  return (
+    <div className={styles.part}>
+      <div>
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? id : undefined}
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          + New unplaced card
+        </button>
+      </div>
+      {isOpen && (
+        <form
+          id={id}
+          className={styles.part}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const words = title.trim();
+            if (words === "") return;
+            const edit = attempt(story, change, (now) => addTaggedScene(now, tag.id, words));
+            if (edit.ok) setTitle("");
+          }}
+        >
+          <div className={styles.row}>
+            <input
+              type="text"
+              aria-label="Title of the new card"
+              placeholder="Title of the new card"
+              autoComplete="off"
+              required
+              className={styles.wide}
+              value={title}
+              onChange={({ target }) => setTitle(target.value)}
+            />
+            <button type="submit">Create</button>
+          </div>
+          <p className={styles.quiet}>Unplaced scenes wait in Scenes until they are placed.</p>
+        </form>
+      )}
+    </div>
+  );
+}

@@ -15,7 +15,7 @@ const ORDERS: Readonly<Record<ThreadOrder, string>> = {
 
 interface TagChoiceListProps extends Pick<
   ViewProps,
-  "story" | "change" | "tagChoice" | "onTagChoice"
+  "story" | "change" | "tagChoice" | "onTagChoice" | "onOpenTag"
 > {
   /** Of the tags to choose from, in the order that is chosen. */
   readonly threads: readonly Thread[];
@@ -35,6 +35,7 @@ export function TagChoiceList({
   onTagChoice,
   picked,
   onPick,
+  onOpenTag,
   canAdd = false,
 }: TagChoiceListProps) {
   const [search, setSearch] = useState("");
@@ -95,6 +96,7 @@ export function TagChoiceList({
                 onShow={show}
                 picked={picked}
                 onPick={onPick}
+                onOpenTag={onOpenTag}
               />
             )
           );
@@ -104,13 +106,16 @@ export function TagChoiceList({
   );
 }
 
-interface GroupProps extends Pick<TagChoiceListProps, "threads" | "picked" | "onPick"> {
+interface GroupProps extends Pick<
+  TagChoiceListProps,
+  "threads" | "picked" | "onPick" | "onOpenTag"
+> {
   readonly type: TagType;
   readonly chosen: readonly Thread[];
   readonly onShow: (threads: readonly Thread[], on: boolean) => void;
 }
 
-function Group({ type, threads, chosen, onShow, picked, onPick }: GroupProps) {
+function Group({ type, threads, chosen, onShow, picked, onPick, onOpenTag }: GroupProps) {
   const id = useId();
   const all = chosen.length === threads.length;
   return (
@@ -148,6 +153,7 @@ function Group({ type, threads, chosen, onShow, picked, onPick }: GroupProps) {
                 className={styles.tag}
                 aria-pressed={tag.id === picked}
                 onClick={() => onPick(tag.id)}
+                onDoubleClick={() => onOpenTag(tag.id)}
               >
                 <span className={styles.swatch} style={{ background: tag.color }} />
                 <span className={styles.name}>

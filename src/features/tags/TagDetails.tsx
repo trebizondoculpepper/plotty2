@@ -6,8 +6,9 @@ import { ideaWords } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
+import { TagColor } from "../../ui/TagColor.tsx";
+import { TagNameField } from "../../ui/TagNameField.tsx";
 import type { ViewProps } from "../../view.ts";
-import { TagColor } from "./TagColor.tsx";
 import styles from "./TagLibrary.module.css";
 import { TagScenes } from "./TagScenes.tsx";
 import { count } from "../../ui/words.ts";
@@ -39,17 +40,7 @@ export function TagDetails({ story, change, tag, onDelete }: TagDetailsProps) {
       <h3>
         {tag.icon} {tag.name}
       </h3>
-      <DraftField
-        label="Name"
-        value={tag.name}
-        onSave={(name) => {
-          const result = edit({ name });
-          if (result.ok) return null;
-          return result.problem === "taken"
-            ? `Another tag is already called “${name.trim()}”.`
-            : "A tag needs a name.";
-        }}
-      />
+      <TagNameField story={story} change={change} tag={tag} />
       <DraftField
         label="Icon (one symbol, or none)"
         value={tag.icon}

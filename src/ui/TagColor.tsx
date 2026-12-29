@@ -1,7 +1,8 @@
-import type { Color } from "../../model/story.ts";
-import { TAG_COLORS } from "../../model/tags.ts";
-import { STRONG_TAG_COLORS } from "../../theme/palettes.ts";
-import styles from "./TagLibrary.module.css";
+import { useId } from "react";
+import type { Color } from "../model/story.ts";
+import { TAG_COLORS } from "../model/tags.ts";
+import { STRONG_TAG_COLORS } from "../theme/palettes.ts";
+import styles from "./TagColor.module.css";
 
 const PALE_NAMES = ["Pale blue", "Pale green", "Pale pink", "Pale yellow", "Pale grey", "Peach"];
 const CHOICES = [
@@ -16,6 +17,8 @@ interface TagColorProps {
 
 /** The tag colours, or any other. */
 export function TagColor({ color, onChange }: TagColorProps) {
+  // The library can be open over the window of a tag.
+  const group = useId();
   return (
     <fieldset className={styles.colors}>
       <legend>Colour</legend>
@@ -28,7 +31,7 @@ export function TagColor({ color, onChange }: TagColorProps) {
         >
           <input
             type="radio"
-            name="tag-colour"
+            name={group}
             aria-label={choice.name}
             checked={choice.color === color}
             onChange={() => onChange(choice.color)}

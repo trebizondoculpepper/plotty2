@@ -58,6 +58,8 @@ export function FloatingWindow({
   const onEscape = useEffectEvent((event: globalThis.KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
     const within = event.target instanceof Node && area.current?.contains(event.target);
+    // Of several windows, the one with the focus closes.
+    if (!within && event.target instanceof Element && event.target.closest("[data-window]")) return;
     // A field elsewhere on the page has its own use for the key.
     if (!within && keysAreTaken(event.target)) return;
     event.preventDefault();
@@ -96,6 +98,7 @@ export function FloatingWindow({
     <section
       ref={area}
       aria-label={label}
+      data-window={name}
       tabIndex={-1}
       className={styles.window}
       style={{ left: x, top: y, width, height }}

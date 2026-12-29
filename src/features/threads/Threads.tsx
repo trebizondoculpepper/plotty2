@@ -20,6 +20,7 @@ export function Threads({
   filter,
   pickedTags,
   onPickTags,
+  onOpenTag,
 }: ViewProps) {
   const { order } = tagChoice;
   const all = useMemo(() => inThreadOrder(threads(story), order), [story, order]);
@@ -47,6 +48,7 @@ export function Threads({
           onTagChoice={onTagChoice}
           picked={picked}
           onPick={pick}
+          onOpenTag={onOpenTag}
           canAdd
         />
         <div>
@@ -66,6 +68,7 @@ export function Threads({
               current={current}
               faded={filter.faded}
               onOpen={onOpen}
+              onOpenTag={onOpenTag}
             />
           ))}
         </div>
@@ -74,7 +77,7 @@ export function Threads({
   );
 }
 
-interface LaneProps extends Pick<ViewProps, "current" | "onOpen"> {
+interface LaneProps extends Pick<ViewProps, "current" | "onOpen" | "onOpenTag"> {
   readonly thread: Thread;
   /** Another tag is picked out. */
   readonly isFaded: boolean;
@@ -83,7 +86,7 @@ interface LaneProps extends Pick<ViewProps, "current" | "onOpen"> {
   readonly faded: ReadonlySet<string>;
 }
 
-function Lane({ thread, isFaded, chapters, faded, current, onOpen }: LaneProps) {
+function Lane({ thread, isFaded, chapters, faded, current, onOpen, onOpenTag }: LaneProps) {
   const { tag, scenes, goneFor } = thread;
   const id = useId();
   const box = ({ scene, link, name }: ThreadScene) => (
@@ -107,8 +110,10 @@ function Lane({ thread, isFaded, chapters, faded, current, onOpen }: LaneProps) 
   const placed = scenes.filter(({ scene }) => scene.chapter !== null);
   return (
     <section aria-labelledby={id} className={styles.lane} data-faded={isFaded}>
-      <h3 id={id}>
-        {tag.icon} {tag.name}
+      <h3>
+        <button type="button" id={id} title="Open this tag" onClick={() => onOpenTag(tag.id)}>
+          {tag.icon} {tag.name}
+        </button>
       </h3>
       {scenes.length === 0 && <p className={styles.quiet}>No scenes yet</p>}
       <ol>
