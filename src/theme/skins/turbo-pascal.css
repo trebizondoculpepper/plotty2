@@ -1,0 +1,229 @@
+/*
+ * The skin Turbo Pascal: a programming environment on a screen of 80 columns. Deep blue, white letters of
+ * one width, and double lines of cyan. Sizes follow the width of a letter.
+ */
+:root {
+  --skin-name: "Turbo Pascal";
+  color-scheme: dark;
+
+  --font-page: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --font-typewriter: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --font-serif: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+
+  --page: #0000a0;
+  --surface: #000088;
+  --text: #ffffff;
+  --text-quiet: #c8d8ff;
+  --line: #55c8e8;
+  --window-shadow: #00000070;
+  --backdrop: #000000a0;
+
+  --bar: #000088;
+  --view-tab: #00a0a8;
+  --view-tab-text: #000000;
+  --view-tab-open: #000050;
+  --view-tab-open-text: #ffffff;
+  --chapter-tab: #000088;
+  --chapter-tab-text: #ffffff;
+  --chapter-tab-chosen: #ffff55;
+  --chapter-tab-chosen-text: #000000;
+
+  --focus: #ffff55;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #000050;
+  --action: #55ffff;
+  --action-text: #000050;
+  --undo: #000088;
+  --undo-text: #ffffff;
+  --undo-line: #55c8e8;
+  --danger: #ff8080;
+  --danger-text: #ffa8a8;
+
+  --writing: #000088;
+  --writing-text: #ffffff;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #c8d8ff;
+  --writing-rule: #2030b0;
+  --writing-margin: #a060a0;
+  --precis: #000088;
+  --precis-text: #ffffff;
+  --jotter: #000060;
+  --jotter-text: #ffff90;
+  --stamps: #005a60;
+  --stamps-text: #ffffff;
+  --note: #4a4400;
+  --note-selected: #6a6000;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #005a60;
+  --quarter-1-line: #55ffff;
+  --quarter-2: #5a1060;
+  --quarter-2-line: #ff90ff;
+  --quarter-3: #5a4800;
+  --quarter-3-line: #ffe060;
+  --quarter-4: #105a10;
+  --quarter-4-line: #80ff80;
+  --unplaced: #303070;
+  --unplaced-line: #b0b8e8;
+
+  --stamp-question: #005a60;
+  --stamp-question-text: #a0ffff;
+  --stamp-fix: #700818;
+  --stamp-fix-text: #ffc0c0;
+  --stamp-keep: #105a10;
+  --stamp-keep-text: #b0ffb0;
+  --stamp-star: #5a4800;
+  --stamp-star-text: #fff090;
+  --stamp-rewrite: #5a1060;
+  --stamp-rewrite-text: #ffc0ff;
+  --stamp-words: #303070;
+  --stamp-words-text: #ffffff;
+
+  --idea-place: #105a10;
+  --idea-place-text: #b0ffb0;
+  --idea-person: #700818;
+  --idea-person-text: #ffc0c0;
+  --idea-event: #5a4800;
+  --idea-event-text: #fff090;
+  --idea-object: #005a60;
+  --idea-object-text: #a0ffff;
+  --idea-theme: #5a1060;
+  --idea-theme-text: #ffc0ff;
+
+  --ink-0: #ffffff;
+  --ink-1: #ffff90;
+  --ink-2: #a0ffff;
+  --ink-3: #ffc0c0;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 68));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+body {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+:root * {
+  border-radius: 0;
+}
+
+[data-part="top"],
+[data-part="bar"] {
+  padding-right: 2ch;
+  padding-left: 2ch;
+}
+
+[data-part="top"] {
+  background: #00a0a8;
+}
+
+[data-part="top"] h1 {
+  color: #000000;
+  font-size: 18px;
+}
+
+@media (max-width: 480px) {
+  [data-part="top"],
+  [data-part="bar"] {
+    padding-right: 1ch;
+    padding-left: 1ch;
+  }
+}
+
+button,
+input,
+select,
+textarea {
+  padding-right: 1ch;
+  padding-left: 1ch;
+  border-color: #55c8e8;
+}
+
+button {
+  border-radius: 0;
+}
+
+[data-part="top"] button {
+  border-color: #000050;
+}
+
+/* A block of another colour is what is chosen. */
+button[aria-pressed="true"]:not([data-paint]),
+button[aria-expanded="true"]:not([data-paint]) {
+  background: #55ffff;
+  color: #000050;
+}
+
+[data-part="heading"] button[aria-expanded="true"],
+[data-part="card"] button[aria-expanded="true"] {
+  background: transparent;
+  color: inherit;
+}
+
+kbd {
+  color: #ffff55;
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 4px double #55ffff;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  padding-right: 1ch;
+  padding-left: 1ch;
+  border-bottom: 1px solid #55ffff;
+}
+
+[data-part="paper"] {
+  background: #000088;
+}
+
+[data-part="wheel"] {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    var(--page) calc(var(--wheel-rim) + 0.8%),
+    #55ffff calc(var(--wheel-rim) + 0.85%) calc(var(--wheel-rim) + 1.05%),
+    var(--page) calc(var(--wheel-rim) + 1.1%) calc(var(--wheel-rim) + 1.5%),
+    #55ffff calc(var(--wheel-rim) + 1.55%) calc(var(--wheel-rim) + 1.75%),
+    var(--page) calc(var(--wheel-rim) + 1.8%)
+  );
+}
