@@ -8,6 +8,8 @@ A new story starts from a template. A template fills in the first beats, and the
 
 The [New story](starting-a-story.md#the-new-story-screen) screen shows them. A story starts from one template. A structure and a genre can't be combined, because the templates are only there to start from.
 
+Between "Completely blank" and the structures is the [example story](starting-a-story.md#the-example-story), which is a finished plan and not a template.
+
 ## The templates
 
 There are two groups. The list shows them apart, structures first.

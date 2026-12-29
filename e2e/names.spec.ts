@@ -189,6 +189,8 @@ test("a name of two tags waits for a choice, with the keys and from the tools", 
   await expect(link(page, "Annabel")).toBeVisible();
   await expect(link(page, "Ann")).toHaveCount(0);
   await page.keyboard.press("Escape");
+  // Before the focus is back in the text, it would be taken from the button again.
+  await expect(text(page)).toBeFocused();
 
   await button(page, "Names (2, 1 to choose)").focus();
   await page.keyboard.press("Enter");

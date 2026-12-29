@@ -55,5 +55,10 @@
       "version": "11.21.3",
       "onFail": "download"
     }
+  },
+  "knip": {
+    "ignore": [
+      "examples/**"
+    ]
   }
 }
