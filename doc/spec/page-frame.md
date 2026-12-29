@@ -72,6 +72,7 @@ About this story. They are saved in the story, and changing one is one step of U
 About the app. They are remembered on this device, apply to every story and aren't undone.
 
 - The [skin](appearance.md#skins), such as Paper or Neon.
+- **"Themed pointers"**, a switch: whether each skin has a [mouse pointer of its own](appearance.md#pointers).
 
 A click on a skin changes the page at once, and "Close" closes the window. Which other buttons move from the top is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
 

@@ -99,6 +99,12 @@
   --ink-3: #3b4a0c;
 
   --hatching: repeating-linear-gradient(135deg, #15110c 0 1px, transparent 1px 4px);
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 6C9 4 13 5 16 7c3-4 9-4 12 0 3 5 2 13-2 21-3-6-8-9-13-12C9 13 6 9 2 6z' fill='%23f4ebce' stroke='%23f4ebce' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 6C9 4 13 5 16 7c3-4 9-4 12 0 3 5 2 13-2 21-3-6-8-9-13-12C9 13 6 9 2 6z' fill='%2315110c' stroke='%2315110c' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M21 8.5a1.3 1.3 0 1 0 .1 0' fill='%23c22a2a'/%3e%3c/svg%3e")
+      2 6,
+    auto;
 }
 
 [data-paint="own"] {

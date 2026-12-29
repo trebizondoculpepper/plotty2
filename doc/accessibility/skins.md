@@ -38,7 +38,7 @@ The tests are [e2e/everySkin.spec.ts](../../e2e/everySkin.spec.ts), which goes t
 
 ## Each skin
 
-What was looked at in pictures: the seven views, Edit scene and Scenes on a phone, all with a story in which scenes, chapters, ideas, tags and words have colours of their own.
+Pictures of every skin were looked at, all with a story in which scenes, chapters, ideas, tags and words have colours of their own. For the later ones these were only two or three views each, such as the wheel, Scenes, Text or Edit scene, and not all seven. The tests go through all of them.
 
 | Skin                | What was found                                                                                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,3 +67,24 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | Synthwave           | The lines of the floor lie still beside the page, and go on a phone. No words glow                                                                                                  |
 | LCARS-inspired      | Colours only group the controls that are there already. The order for reading and for the keyboard stays the same                                                                   |
 | Risograph           | Only decoration is printed beside its place. Words, controls and the focus are exactly where they belong                                                                            |
+
+## Pointers
+
+Each skin has a [mouse pointer of its own](../spec/appearance.md#pointers), which "Themed pointers" turns off.
+
+> Turn off themed pointers.
+
+| Spoken intent              | Target                                          | Path                                | Spoken result                                                                                                                                                   | How it is shown |
+| -------------------------- | ----------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| "Turn off themed pointers" | The switch "Themed pointers" in System settings | `Tab` and `Space`, a click or a tap | "Themed pointers", that it is a switch, and whether it is on. Its description says that the pointer of the computer shows when it is off. The focus stays on it | Test            |
+
+| Criterion                                     | Result               | Evidence                                                                                                            |
+| --------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour, 1.4.11 Non-text contrast | Pass where looked at | Each pointer has a light and a dark edge. All of them were looked at, enlarged, on a light and on a dark background |
+| 2.1.1 Keyboard, 2.4.7 Focus visible           | Pass                 | The test turns the switch with `Space`. A pointer changes nothing about the focus                                   |
+| 4.1.2 Name, role, value                       | Pass                 | Test of the name, the description and the state, and axe with the window open                                       |
+| High-contrast colours                         | Pass                 | The pointer of the computer shows. Tried with the setting that Chromium imitates, not on Windows                    |
+| A larger pointer set on the computer          | Unverified           | A browser may show the drawing at its own size. The switch is the way out                                           |
+| Safari and Firefox                            | Unverified           | Only Chromium was tried. A browser that can't draw it shows the ordinary pointer                                    |
+
+The tests are [e2e/pointers.spec.ts](../../e2e/pointers.spec.ts) and [src/theme/skins.test.ts](../../src/theme/skins.test.ts).

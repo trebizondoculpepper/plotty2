@@ -95,6 +95,12 @@
   --ink-1: #98220f;
   --ink-2: #1a4c6e;
   --ink-3: #3d571c;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2h22L2 24z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2h22L2 24z' fill='%23ea7a2e' stroke='%231a1a1a' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M24 2v16c0 3-3 6-6 6H2z' fill='%23fffaec' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e")
+      2 2,
+    auto;
 }
 
 [data-paint="own"] {
