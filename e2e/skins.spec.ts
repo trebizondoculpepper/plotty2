@@ -108,7 +108,7 @@ test("the skin is chosen in System settings, with the keyboard too, and is remem
   await page.keyboard.press("Escape");
   await expect(button(page, "Menu")).toBeFocused();
   // The story is as it was.
-  await expect(page.getByText("✓ Saved to a file")).toBeVisible();
+  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
   await page.reload();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(2, 3, 10)");
   await choose(page, "Paper");

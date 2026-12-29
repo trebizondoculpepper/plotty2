@@ -95,7 +95,7 @@ From top to bottom:
 6. **"+ New unplaced card":** asks for a title. `Return` or "Create" makes an unplaced scene with that title, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
 7. **"Notes / commentary":** plain text, saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
 8. **"Open in the library"** shows its description, kind and other names.
-9. **"Delete this tag":** needs a second click within 3 seconds. The scenes stay.
+9. **"Delete this tag":** needs a [second click](common-rules.md#deleting). The scenes stay.
 
 ## Checks
 

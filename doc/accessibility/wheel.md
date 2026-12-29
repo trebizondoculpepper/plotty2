@@ -44,12 +44,12 @@ Only the criteria that this journey touches, of [WCAG 2.2](https://www.w3.org/TR
 
 ### Gaps
 
-| Gap | What is missing                                                                                                        | Ticket |
-| --- | ---------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | Mended with #144: a scene said only its title                                                                          |        |
-| 2   | Choosing a chapter in Edit scene doesn't say where the scene is now                                                    | #148   |
-| 3   | Mended with #142: a place inside a chapter could be reached only by dragging or with keys                              |        |
-| 4   | "Undo" and "Redo" don't say what came back, and an older message such as "Fog moved" stays for a screen reader to find | #148   |
+| Gap | What is missing                                                                                                                            | Ticket |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 1   | Mended with #144: a scene said only its title                                                                                              |        |
+| 2   | Mended with #148: choosing a chapter in Edit scene didn't say where the scene is now                                                       |        |
+| 3   | Mended with #142: a place inside a chapter could be reached only by dragging or with keys                                                  |        |
+| 4   | Mended with #148: "Undo" and "Redo" didn't say what came back, and an older message such as "Fog moved" stayed for a screen reader to find |        |
 
 ## Scene size
 

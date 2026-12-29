@@ -73,6 +73,7 @@ import styles from "./Ideas.module.css";
 import { IdeaLinks, LinkWindow, type Linking } from "./IdeaLinks.tsx";
 import { IdeaTypes } from "./IdeaTypes.tsx";
 import { SetAside } from "./SetAside.tsx";
+import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key moves a card, in pixels, without and with Shift. */
 const STEP = 10;
@@ -107,7 +108,7 @@ function IdeasOnBoard(props: ViewProps) {
   const [bursting, setBursting] = useState(false);
   const [news, setNews] = useState("");
   /** For screen readers, about what everyone else sees. */
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const [going, setGoing] = useState<ViewProps["wantedIdea"]>(null);
   const [moving, setMoving] = useState<string | null>(null);
   const afterMoving = useAfterClosing(moving !== null);
@@ -619,7 +620,6 @@ function IdeasOnBoard(props: ViewProps) {
             }}
             onAdd={story.scenes.length > 0 ? () => setAdding(chosen[0]) : null}
             onMove={all.length > 1 ? () => setMoving(chosen[0]) : null}
-            onSay={setSaid}
             onMerge={merge}
             onDelete={(id) => {
               setSaid(`${nameOf(id)} deleted. Undo brings it back.`);

@@ -24,7 +24,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 - **"Notes":** commentary and quotations.
 - **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any.
 - **"Merge into…":** a menu of the other tags. Choosing one asks for a second click, and then gives all of this tag's scenes and names to that one. It says "Merged “A” into “B”. Its names are now aliases of “B”."
-- **"Delete":** becomes "Delete tag from 4 scenes?" for 3 seconds, and deletes on the second click.
+- **"Delete":** becomes "Delete tag from 4 scenes?", and deletes on the second click.
 - **"Names & aliases":** the name and the other names, each with how often it is found in all scenes. "+ alias" adds one and "×" removes one. If another tag has the same name, a line says that it is also a name of that tag, so that scans list it under By reference and don't tag with it.
 
 ### Types

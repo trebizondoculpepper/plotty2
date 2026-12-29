@@ -35,14 +35,14 @@ test("a saved story opens again, and saving it once more gives the same file", a
   await page.keyboard.press("Enter");
   const first = await save(page);
   expect(first.name).toBe("AB the _end_ 👠 `${x}.story.ts");
-  await expect(story(page)).toContainText("✓ Saved to a file");
+  await expect(story(page)).toContainText("✓ No changes since the last file");
   await title(page).fill("Something else");
   await expect(story(page)).toContainText("● Not saved to a file");
 
   await load(page, first.name, first.text);
   await expect(title(page)).toHaveValue('A/B: the _end_ 👠 "`${x}');
   await expect(page.locator("button[data-tag]", { hasText: "Mara" })).toBeVisible();
-  await expect(story(page)).toContainText("✓ Saved to a file");
+  await expect(story(page)).toContainText("✓ No changes since the last file");
 
   await chooseInMenu(page, "Save story");
   const question = page.getByRole("dialog", { name: "No changes since you last saved" });
@@ -95,7 +95,7 @@ test("a file that isn't a story gives a message, and nothing in it runs", async 
   await expect(refused).toContainText("This file has more than definitions in it");
   await refused.getByRole("button", { name: "OK" }).click();
   await expect(title(page)).toHaveValue("Mine");
-  await expect(page).toHaveTitle("Mine — Plotty");
+  await expect(page).toHaveTitle(/^Mine — /);
 });
 
 test("a file with mistakes opens, and a window lists them", async ({ page }) => {
@@ -118,5 +118,5 @@ test("a refresh remembers that the story is in a file", async ({ page }) => {
   await expect(story(page)).toContainText(/autosaved \d\d:\d\d/);
   await page.reload();
   await expect(title(page)).toHaveValue("Cinder");
-  await expect(story(page)).toContainText("✓ Saved to a file");
+  await expect(story(page)).toContainText("✓ No changes since the last file");
 });

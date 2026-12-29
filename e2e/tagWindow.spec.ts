@@ -138,7 +138,7 @@ test("the tag itself is changed, and another one is chosen", async ({ page }) =>
 test("deleting needs a second click, and leaves the scenes", async ({ page }) => {
   await button(page, "👠 The shoe").last().click();
   await inWindow(page, "Delete this tag").click();
-  await page.clock.runFor(3500);
+  await page.keyboard.press("Tab");
   await inWindow(page, "Delete this tag").click();
   await inWindow(page, "Click again to confirm").click();
   await expect(tagWindow(page)).toHaveCount(0);

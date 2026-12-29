@@ -71,7 +71,7 @@ test("the keyboard chooses what the widths stand for, and each scene says its ow
   expect(await widths(page)).toEqual([29, 29, 289]);
 
   // It is a way of looking, and no change of the story.
-  await expect(page.getByText("✓ Saved to a file")).toBeVisible();
+  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
   await page.reload();
   await expect(size(page)).toHaveValue("actual");
   await names(page, ["Ash, 0 words", "Snow, 0 words", "Rose, 3 words"]);

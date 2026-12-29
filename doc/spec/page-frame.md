@@ -16,6 +16,8 @@ With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Ho
 
 The top bar stays at the top of the window while the page scrolls.
 
+The title of the page, which shows on the browser's own tab, names the story and the view: "Cinderella — Wheel — Plotty". Without a title it is "Wheel — Plotty". The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
+
 ## Buttons
 
 | Button                 | What it does                                                                                                                                                                                                                                           |
@@ -79,6 +81,8 @@ A click on a skin changes the page at once, and "Close" closes the window. Which
 
 Saves the story as a file that the browser downloads, as described in [Story file](story-file.md). The name is the title with `.story.ts`. The characters `\ / : * ? " < > |` and control characters are left out, and runs of spaces become one. A very long title is cut off, since computers allow only about 255 characters. Without a title it is `untitled.story.ts`.
 
+"Cinderella.story.ts was handed to the browser to download." is said for a screen reader. If the browser can't make the file, a window says "The story wasn't saved to a file", and the story counts as not saved.
+
 If nothing changed since the story was last saved or loaded, it first asks. "No changes since you last saved": "Nothing has changed since you last saved or loaded, so a new file would be identical to name." with "Cancel" and "Save anyway".
 
 ### Load
@@ -111,7 +115,7 @@ Opens the [New story screen](starting-a-story.md#the-new-story-screen), which as
 
 Beside the title:
 
-- "✓ Saved to a file" if the story is the same as the last file saved or loaded, or "● Not saved to a file".
+- "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so.
 - Then "autosaved 14:05"; "autosaved 14:05 (this tab only)"; "autosave on" or "autosave: this tab only" before the first copy; "autosave off"; or "autosave unavailable", when the browser refuses to store.
 
 ## Autosave
@@ -123,7 +127,7 @@ The browser remembers the story. Every change is kept in it by itself, so that r
 - If the same story is open in two tabs, the first change in the second one starts a copy of its own, so that neither tab writes over the other.
 - When the page closes before the browser's database is ready, the last change waits in the simpler store and goes to the database when the app opens next.
 - The newest 8 copies are kept.
-- If storing fails, for example because the browser is full, the state says so. The app keeps working.
+- If storing fails, for example because the browser is full, the state says so. The app keeps working. Only this is also said for a screen reader. A copy that is kept says nothing by itself, however often, and its time can be read beside "Autosave".
 
 ### Choosing how
 
@@ -135,7 +139,7 @@ The browser remembers the story. Every change is kept in it by itself, so that r
 | **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
 | **Off**                  | "Nothing is stored. Save the story to a file to keep your work."                                                             |
 
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser, and nothing is sent anywhere; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. Then comes "Delete autosaved copies". That becomes "Click again to delete" for 3 seconds, and then deletes all of them.
+It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser, and nothing is sent anywhere; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
 
 The first time a copy is saved, a notice says: "Autosave is on: a copy of your work is now kept in this browser, on this device only. Using a shared computer? Keep it to this tab only, or turn it off." It has "This tab only", "Turn autosave off" and "Got it", and doesn't come back after one of them.
 
@@ -181,7 +185,7 @@ A dialog "Delete “title”?" says what goes with it:
 - "This chapter has no scenes.", or "This will permanently remove 5 scenes, 3,200 words of text and 4 notes from the Jotter.", without what there is none of. The words are those of the précis and the main texts. Every scene with something in its Jotter counts as one note, and so does the chapter. Notes on passages are ideas: when there are any, the dialog adds that they stay in Ideas.
 - "Tags that are also in other chapters: Mara, The storm. Their threads may break.", if there are any.
 - "Undo brings the chapter back straight afterwards, but not once you close or reload this page."
-- "Download a copy of the story first", which saves it and then says "Copy downloaded".
+- "Download a copy of the story first", which saves it and then says what [saving](#save) says.
 - For a chapter with scenes, "Type the chapter name to confirm" and a field. "Delete chapter" works only once the name is there. Capitals and spaces at the ends don't matter. An empty chapter needs neither the name nor the download.
 
 "Cancel" has the focus at first.
@@ -190,14 +194,15 @@ A dialog "Delete “title”?" says what goes with it:
 
 Above every view: "This view" and its name, the view's own switches, and these tools:
 
-| Tool           | What it does                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------- |
-| **Bring back** | Moves the Jotter and Edit scene back inside the window, and to the front. There while either is open |
-| **Scene name** | The scene that was last clicked, with a dot in its colour, or "click a scene"                        |
-| **Jotter**     | Opens the [Jotter](finding.md#jotter)                                                                |
-| **Stamps**     | Opens the [Stamps window](shared-windows.md#stamps)                                                  |
-| **Edit scene** | Opens the [scene's window](shared-windows.md#edit-scene)                                             |
-| **Word meter** | See below                                                                                            |
+| Tool              | What it does                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Bring back**    | Moves the Jotter and Edit scene back inside the window, and to the front. There while either is open         |
+| **Scene name**    | The scene that was last clicked, with a dot in its colour, or "click a scene"                                |
+| **Jotter**        | Opens the [Jotter](finding.md#jotter)                                                                        |
+| **Stamps**        | Opens the [Stamps window](shared-windows.md#stamps)                                                          |
+| **Scene actions** | Opens the [scene menu](shared-windows.md#scene-menu) for the selected scenes, in views where scenes have one |
+| **Edit scene**    | Opens the [scene's window](shared-windows.md#edit-scene)                                                     |
+| **Word meter**    | See below                                                                                                    |
 
 The scene that was last clicked is shared by all views. Changing the view keeps it.
 

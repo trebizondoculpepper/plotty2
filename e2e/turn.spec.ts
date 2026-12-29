@@ -79,7 +79,7 @@ test.describe("on a wide screen", () => {
     await scene(page, "Fog").click();
     await expect(button(page, "Scene to the top")).toBeDisabled();
     // None of it changed the story.
-    await expect(page.getByText("Saved to a file")).toBeVisible();
+    await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
   });
 
   test("a scene that is dropped lands where it is on the turned wheel", async ({ page }) => {

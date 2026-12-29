@@ -131,7 +131,7 @@ test("a browser that keeps nothing says so, and the app works", async ({ page })
   await openBlank(page);
   await title(page).fill("Cinder");
   await expect(story(page)).toContainText("autosave unavailable");
-  await expect(page).toHaveTitle("Cinder — Plotty");
+  await expect(page).toHaveTitle(/^Cinder — /);
   await expectAccessible(page);
 });
 

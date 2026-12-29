@@ -24,7 +24,7 @@ interface ChapterBarProps {
   readonly onFilterColor: (color: Color | null) => void;
   /** Opens Colours for the chosen chapters. */
   readonly onColor: () => void;
-  readonly onSave: () => void;
+  readonly onSave: () => string | null;
 }
 
 const ALL = "all";

@@ -92,7 +92,7 @@ test("Reset tips brings all of them back, and leaves the story alone", async ({ 
   await page.keyboard.press("Escape");
   await expect(tip(page)).toContainText("Drag a point");
   await expect(news(page)).toBeVisible();
-  await expect(page.getByText("✓ Saved to a file")).toBeVisible();
+  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
   await view(page, "Wheel").click();
   await expect(tip(page)).toContainText("outer track");
 });

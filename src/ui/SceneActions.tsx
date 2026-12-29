@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   addSceneAt,
   moveScenes,
@@ -36,9 +37,11 @@ import { StampWords } from "./StampWords.tsx";
 import { MoveScenes } from "./MoveScenes.tsx";
 import { sceneOnPage } from "./sceneOnPage.ts";
 import { useAfterClosing } from "./useAfterClosing.ts";
+import { BarContext } from "./barContext.ts";
 import { useMenuPress } from "./useMenuPress.ts";
 import type { Selecting } from "./useSelection.ts";
 import { count } from "./words.ts";
+import { useSaid } from "./useSaid.ts";
 
 interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo"> {
   readonly selecting: Pick<Selecting, "selected" | "select" | "open"> & {
@@ -102,7 +105,7 @@ export function SceneActions({
   children,
 }: SceneActionsProps) {
   const { selected, select, open, areaProps } = selecting;
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const [menu, setMenu] = useState<{ ids: readonly string[]; x: number; y: number } | null>(null);
   /** The scenes that are about to get a stamp with words. */
   const [wording, setWording] = useState<readonly string[] | null>(null);
@@ -214,12 +217,28 @@ export function SceneActions({
   }, []);
 
   const afterMenu = useAfterClosing(menu !== null);
+  const bar = useContext(BarContext);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  /** Whether the menu was opened with its button, which then gets the focus back. */
+  const isFromButton = useRef(false);
+
+  function openFromButton() {
+    const { left, bottom } = menuButton.current?.getBoundingClientRect() ?? { left: 0, bottom: 0 };
+    if (selected.length === 0) {
+      setSaid("Select a scene first.");
+      return;
+    }
+    isFromButton.current = true;
+    wanted.current = selected[0];
+    setMenu({ ids: selected, x: left, y: bottom });
+  }
 
   function openMenu(id: string, x: number, y: number) {
     const isSelected = selected.includes(id);
     if (!isSelected) select(id);
     // The menu gives the focus back to the scene, which a finger hasn't focused.
     wanted.current = id;
+    isFromButton.current = false;
     setMenu({ ids: isSelected ? selected : [id], x, y });
   }
   const pressing = useMenuPress(sceneAt, openMenu);
@@ -248,6 +267,21 @@ export function SceneActions({
       >
         {children}
       </div>
+      {hasMenu &&
+        bar &&
+        createPortal(
+          <button
+            ref={menuButton}
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={menu !== null}
+            aria-disabled={selected.length === 0}
+            onClick={openFromButton}
+          >
+            Scene actions
+          </button>,
+          bar,
+        )}
       {menu && (
         <SceneMenu
           x={menu.x}
@@ -257,7 +291,10 @@ export function SceneActions({
           focusAfter={() => {
             const id = wanted.current;
             wanted.current = null;
-            return id === null ? null : (sceneOnPage(id) ?? undoButton.current);
+            if (id === null) return null;
+            return isFromButton.current
+              ? menuButton.current
+              : (sceneOnPage(id) ?? undoButton.current);
           }}
         />
       )}

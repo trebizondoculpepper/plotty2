@@ -10,12 +10,13 @@ import { TagDetails } from "./TagDetails.tsx";
 import styles from "./TagLibrary.module.css";
 import { TagList } from "./TagList.tsx";
 import { TagTypes } from "./TagTypes.tsx";
+import { useSaid } from "../../ui/useSaid.ts";
 
 /** Every tag of the story, and everything about the one that is chosen. */
 export function TagLibrary(props: ViewProps) {
   const { story, change, chosenChapters, wantedTag, onIdea, onFollow } = props;
   const [chosenId, setChosenId] = useState(wantedTag);
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const focusOn = useRef<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
   const chosen = story.tags.find(({ id }) => id === chosenId);

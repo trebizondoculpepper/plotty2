@@ -47,7 +47,7 @@ The test is [e2e/intensityByName.spec.ts](../../e2e/intensityByName.spec.ts), wh
 
 ## Gaps
 
-| Gap | What is missing                                       | Ticket |
-| --- | ----------------------------------------------------- | ------ |
-| 1   | Faded lines, names and roles have too little contrast | #224   |
-| 2   | "Undo" and "Redo" don't say what came back            | #148   |
+| Gap | What is missing                                               | Ticket |
+| --- | ------------------------------------------------------------- | ------ |
+| 1   | Faded lines, names and roles have too little contrast         | #224   |
+| 2   | Mended with #148: "Undo" and "Redo" didn't say what came back |        |

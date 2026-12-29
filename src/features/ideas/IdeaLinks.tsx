@@ -4,7 +4,6 @@ import type { Idea, Story } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Dialog } from "../../ui/Dialog.tsx";
-import { Said } from "../../ui/Said.tsx";
 import { TYPE_WORDS } from "./types.ts";
 import styles from "./Ideas.module.css";
 
@@ -105,7 +104,6 @@ export function LinkWindow(props: LinkWindowProps) {
   const [label, setLabel] = useState(
     kind === "link" ? (linkBetween(story, linking.between)?.label ?? "") : "",
   );
-  const [asked, setAsked] = useState("");
   const form = useId();
   const ids = kind === "link" ? linking.between : [linking.id];
   const ideas = ids.flatMap((id) => story.ideas.find((idea) => idea.id === id) ?? []);
@@ -126,7 +124,7 @@ export function LinkWindow(props: LinkWindowProps) {
             <ConfirmButton
               label="Delete link"
               question="Sure?"
-              onAsk={() => setAsked("Delete this link? The ideas stay. Press again to confirm.")}
+              asks="Delete this link? The ideas stay."
               onConfirm={() => onDelete(linking.between)}
             />
           )}
@@ -195,7 +193,6 @@ export function LinkWindow(props: LinkWindowProps) {
           />
         </label>
       </form>
-      <Said>{asked}</Said>
     </Dialog>
   );
 }

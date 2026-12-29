@@ -50,7 +50,7 @@ The test is [e2e/tagsByName.spec.ts](../../e2e/tagsByName.spec.ts), where no oth
 
 ## Gaps
 
-| Gap | What is missing                                                      | Ticket |
-| --- | -------------------------------------------------------------------- | ------ |
-| 1   | "Undo" and "Redo" don't say what came back                           | #148   |
-| 2   | The question before deleting waits for only 3 seconds, in every view | #148   |
+| Gap | What is missing                                                                         | Ticket |
+| --- | --------------------------------------------------------------------------------------- | ------ |
+| 1   | Mended with #148: "Undo" and "Redo" didn't say what came back                           |        |
+| 2   | Mended with #148: the question before deleting waited for only 3 seconds, in every view |        |

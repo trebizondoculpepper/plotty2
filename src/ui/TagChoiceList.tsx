@@ -8,6 +8,7 @@ import { count, matchWords } from "./words.ts";
 import { Said } from "./Said.tsx";
 import { NewTag } from "./NewTag.tsx";
 import styles from "./TagChoiceList.module.css";
+import { useSaid } from "./useSaid.ts";
 
 const ORDERS: Readonly<Record<ThreadOrder, string>> = {
   introduction: "By introduction",
@@ -41,7 +42,7 @@ export function TagChoiceList({
   canAdd = false,
 }: TagChoiceListProps) {
   const [search, setSearch] = useState("");
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const found = threads.filter(({ tag }) => isFoundBy(tag, search));
   const show = (some: readonly Thread[], on: boolean) => {
     if (some.length > 0) {

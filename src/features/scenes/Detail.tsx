@@ -31,6 +31,7 @@ import { AddHere } from "./AddHere.tsx";
 import styles from "./Detail.module.css";
 import { DetailedCard } from "./DetailedCard.tsx";
 import { SceneRow } from "./SceneRow.tsx";
+import { useSaid } from "../../ui/useSaid.ts";
 
 /** From this width there are two columns, until there is less than the second. */
 const WIDE = 735;
@@ -60,7 +61,7 @@ export function Detail(props: DetailProps) {
   const above = useAbove(area);
 
   const colors = quarters(story);
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const scenes = storyOrder(story);
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
 

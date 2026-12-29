@@ -1,0 +1,177 @@
+import type { Chapter, Idea, Scene, Story, Tag } from "../model/story.ts";
+import type { TagType } from "../model/tagTypes.ts";
+import { chapterTitle, ideaWords, sceneTitle } from "../model/titles.ts";
+import { divisionOf } from "../model/storyKind.ts";
+import { moveWords } from "./sceneMoves.ts";
+import { count, listed } from "./words.ts";
+
+interface Thing {
+  readonly id: string;
+}
+
+/** One kind of thing in a story, with the names of its parts for an author. */
+interface Kind<Each extends Thing> {
+  readonly of: (story: Story) => readonly Each[];
+  /** "scene". */
+  readonly one: string;
+  readonly nameOf: (thing: Each, story: Story) => string;
+  readonly parts: readonly (readonly [keyof Each, string])[];
+}
+
+/**
+ * What is different after a change, for a screen reader: "“Ash” is back.", "The précis of “Ash”
+ * changed.". Others see it.
+ */
+export function changeWords(before: Story, after: Story): string {
+  if (isOther(before, after)) {
+    const title = after.title.trim();
+    return `The story ${title === "" ? "without a title" : `“${title}”`} is open.`;
+  }
+  const lists = [
+    changesOf<Chapter>(before, after, {
+      of: ({ chapters }) => chapters,
+      one: divisionOf(after).one,
+      nameOf: chapterTitle,
+      parts: [
+        ["title", "title"],
+        ["color", "colour"],
+        ["notes", "notes"],
+      ],
+    }),
+    changesOf<Scene>(before, after, {
+      of: ({ scenes }) => scenes,
+      one: "scene",
+      nameOf: sceneTitle,
+      parts: [
+        ["title", "title"],
+        ["color", "colour"],
+        ["precis", "précis"],
+        ["text", "main text"],
+        ["notes", "notes"],
+        ["tags", "tags"],
+        ["stamps", "stamps"],
+        ["importance", "importance"],
+        ["target", "target"],
+      ],
+    }),
+    changesOf<Tag>(before, after, {
+      of: ({ tags }) => tags,
+      one: "tag",
+      nameOf: ({ name }) => name,
+      parts: [
+        ["name", "name"],
+        ["type", "type"],
+        ["icon", "icon"],
+        ["description", "description"],
+        ["color", "colour"],
+        ["otherNames", "other names"],
+        ["notes", "notes"],
+      ],
+    }),
+    changesOf<TagType>(before, after, {
+      of: ({ tagTypes }) => tagTypes,
+      one: "type of tag",
+      nameOf: ({ name }) => name,
+      parts: [["name", "name"]],
+    }),
+    changesOf<Idea>(before, after, {
+      of: ({ ideas }) => ideas,
+      one: "idea",
+      nameOf: (idea) => (ideaWords(idea).trim() === "" ? "Sketch" : ideaWords(idea)),
+      parts: [
+        ["text", "words"],
+        ["type", "type"],
+        ["x", "place"],
+        ["y", "place"],
+        ["where", "place"],
+        ["outcome", "outcome"],
+        ["color", "colour"],
+        ["drawing", "sketch"],
+      ],
+    }),
+  ];
+  // What came or went explains the rest, such as the tags of a scene when a tag is back.
+  const cameOrWent = lists.flatMap((list) => list.cameOrWent);
+  if (cameOrWent.length > 0) return cameOrWent.join(" ");
+  const said = [
+    ...(before.title === after.title ? [] : ["The title of the story changed."]),
+    ...(before.kind === after.kind && before.notes === after.notes && before.hub === after.hub
+      ? []
+      : ["The settings of the story changed."]),
+    ...movesOf(before, after),
+    ...lists.flatMap(({ changed }) => changed),
+    ...(before.links === after.links ? [] : ["The links between ideas changed."]),
+  ];
+  return said.length > 0 ? said.join(" ") : "The story changed.";
+}
+
+/** Loading or beginning puts another story in place of the one that was open. */
+function isOther(before: Story, after: Story): boolean {
+  const own = new Set(before.chapters.map(({ id }) => id));
+  return own.size > 0 && after.chapters.length > 0 && !after.chapters.some(({ id }) => own.has(id));
+}
+
+function changesOf<Each extends Thing>(before: Story, after: Story, kind: Kind<Each>) {
+  const [old, now] = [kind.of(before), kind.of(after)];
+  if (old === now) return { cameOrWent: [], changed: [] };
+  const was = new Map(old.map((thing) => [thing.id, thing]));
+  const is = new Set(now.map(({ id }) => id));
+  const come = now.filter(({ id }) => !was.has(id)).map((thing) => kind.nameOf(thing, after));
+  const gone = old.filter(({ id }) => !is.has(id)).map((thing) => kind.nameOf(thing, before));
+  const changed = now.flatMap((thing) => {
+    const earlier = was.get(thing.id);
+    if (!earlier || earlier === thing) return [];
+    const words = kind.parts.flatMap(([part, name]) =>
+      Object.is(earlier[part], thing[part]) ? [] : [name],
+    );
+    if (words.length === 0) return [];
+    return [{ name: kind.nameOf(thing, after), words: listed([...new Set(words)]) }];
+  });
+  const what = (names: readonly string[]) =>
+    names.length === 1 ? `“${names[0]}” is` : `${count(names.length, kind.one)} are`;
+  const [first] = changed;
+  return {
+    cameOrWent: [
+      ...(come.length > 0 ? [`${what(come)} back.`] : []),
+      ...(gone.length > 0 ? [`${what(gone)} gone.`] : []),
+    ],
+    changed:
+      changed.length === 0
+        ? []
+        : changed.length === 1
+          ? [`The ${first.words} of “${first.name}” changed.`]
+          : [`${count(changed.length, kind.one)} changed.`],
+  };
+}
+
+/** Scenes and chapters that are somewhere else, when none came or went. */
+function movesOf(before: Story, after: Story): readonly string[] {
+  const said: string[] = [];
+  const ids = (things: readonly Thing[]) => things.map(({ id }) => id);
+  if (!isSame(ids(before.chapters), ids(after.chapters))) {
+    said.push(`The order of the ${divisionOf(after).many} changed.`);
+  }
+  const moved = movedScenes(before.scenes, after.scenes);
+  if (moved === "many") said.push("The order of the scenes changed.");
+  else if (moved.length > 0) said.push(moveWords(before, after, moved));
+  return said;
+}
+
+/** The scenes that moved, or "many" when it can't be told which ones did. */
+function movedScenes(
+  before: readonly Scene[],
+  after: readonly Scene[],
+): readonly string[] | "many" {
+  const was = new Map(before.map(({ id, chapter }) => [id, chapter]));
+  const elsewhere = after.filter(({ id, chapter }) => was.get(id) !== chapter).map(({ id }) => id);
+  if (elsewhere.length > 0) return elsewhere;
+  const [old, now] = [before.map(({ id }) => id), after.map(({ id }) => id)];
+  if (isSame(old, now)) return [];
+  const without = (list: readonly string[], id: string) => list.filter((other) => other !== id);
+  // Two neighbours that changed places could each have moved. Either is true.
+  const one = now.find((id) => isSame(without(old, id), without(now, id)));
+  return one === undefined ? "many" : [one];
+}
+
+const isSame = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id, i) => id === b[i]);

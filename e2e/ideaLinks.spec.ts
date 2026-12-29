@@ -123,9 +123,13 @@ test.describe("on a wide screen", () => {
     await card(page, "Midnight").focus();
     await page.getByRole("region", { name: "Board" }).press("Escape");
     for (let i = 0; i < 6; i++) await card(page, "Midnight").press("Shift+ArrowDown");
-    const [a, b] = [await middle(page, "Godmother"), await middle(page, "Midnight")];
-    await page.mouse.click((a.x + b.x) / 2, (a.y + b.y) / 2);
-    await expect(page.getByRole("dialog", { name: "Link", exact: true })).toBeVisible();
+    // The card can still be on its way.
+    await expect(async () => {
+      const [a, b] = [await middle(page, "Godmother"), await middle(page, "Midnight")];
+      await page.mouse.click((a.x + b.x) / 2, (a.y + b.y) / 2);
+      const window = page.getByRole("dialog", { name: "Link", exact: true });
+      await expect(window).toBeVisible({ timeout: 500 });
+    }).toPass();
     await expect(label(page)).toBeFocused();
     await expectAccessible(page);
     await label(page).fill("ends the magic of");

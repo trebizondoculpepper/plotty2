@@ -8,6 +8,7 @@ import { count } from "../../ui/words.ts";
 import { Drawing } from "./Drawing.tsx";
 import styles from "./Sketch.module.css";
 import { useDrawing, type Pen } from "./useDrawing.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 
 const TOOLS: readonly (readonly [Tool, string])[] = [
   ["pen", "Pen"],
@@ -38,7 +39,7 @@ export function Sketch({ idea, pen, onPen, onStroke, onErase }: SketchProps) {
   });
   const isEmpty = drawing === "";
   const strokes = readDrawing(drawing).length;
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   return (
     <section aria-label="Sketch" className={styles.sketch}>
       <div className={styles.tools}>
@@ -84,7 +85,7 @@ export function Sketch({ idea, pen, onPen, onStroke, onErase }: SketchProps) {
           label="Clear"
           name="Clear the sketch"
           question="Sure?"
-          onAsk={() => setSaid("Clear the sketch? Press again to confirm.")}
+          asks="Clear the sketch?"
           onConfirm={() => {
             onErase("all");
             setSaid("Sketch cleared.");

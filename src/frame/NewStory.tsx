@@ -19,7 +19,8 @@ interface NewStoryProps {
   readonly onCreate: (title: string, start: Start) => void;
   readonly onOpenCopy: (copy: Copy) => void;
   readonly onLoad: (file: File) => void;
-  readonly onSave: () => void;
+  /** Says what came of it, or gives null when it failed. */
+  readonly onSave: () => string | null;
   readonly onClose: () => void;
 }
 
@@ -37,6 +38,7 @@ export function NewStory({
   onClose,
 }: NewStoryProps) {
   const form = useId();
+  const [saved, setSaved] = useState<string | null>(null);
   const [start, setStart] = useState<Start>(null);
   const [copies, setCopies] = useState<readonly Copy[]>([]);
   useEffect(() => {
@@ -86,10 +88,12 @@ export function NewStory({
           onChoose={setStart}
         />
       </form>
-      {isUnsaved && (
+      {/* The button stays, since it has the focus. */}
+      {(isUnsaved || saved !== null) && (
         <div className={styles.unsaved}>
-          <p>The story that is open has changes that aren’t saved to a file.</p>
-          <button type="button" onClick={onSave}>
+          {isUnsaved && <p>The story that is open has changes that aren’t saved to a file.</p>}
+          <output>{!isUnsaved && saved !== null && <p>{saved}</p>}</output>
+          <button type="button" onClick={() => setSaved(onSave())}>
             Save story
           </button>
         </div>

@@ -21,13 +21,13 @@ test("tabs stand in the order of their places, and the page opens on the view th
 test("the title shows in the field, the browser's tab and the views", async ({ page }) => {
   await expect(title(page)).toHaveValue("");
   await expect(title(page)).toHaveAttribute("placeholder", "Untitled plot");
-  await expect(page).toHaveTitle("Plotty");
+  await expect(page).toHaveTitle("Trial scenes — Plotty");
   await title(page).fill("The Ball");
-  await expect(page).toHaveTitle("The Ball — Plotty");
+  await expect(page).toHaveTitle(/^The Ball — /);
   await tab(page, "Trial notes").click();
   await expect(page.getByRole("tabpanel")).toContainText("“The Ball” has 0 scenes.");
   await title(page).fill("  ");
-  await expect(page).toHaveTitle("Plotty");
+  await expect(page).toHaveTitle("Trial notes — Plotty");
 });
 
 test("the story stays as it is while the views change", async ({ page }) => {
@@ -85,7 +85,7 @@ test("a view that fails says so, and the rest of the page still works", async ({
   await tab(page, "Trial scenes").click();
   await page.getByRole("button", { name: "Add a scene" }).click();
   await tab(page, "Trial broken").click();
-  await expect(page.getByRole("tabpanel")).toHaveText("Repaired");
+  await expect(page.getByRole("tabpanel")).toContainText("Repaired");
 });
 
 test("a story that comes back to a view that fails still opens", async ({ page }) => {
