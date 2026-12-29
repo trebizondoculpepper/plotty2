@@ -13,6 +13,7 @@ export function useConfirm(onConfirm: () => void) {
   }, [asking]);
   return {
     asking,
+    cancel: () => setAsking(false),
     press: () => {
       setAsking(!asking);
       if (asking) onConfirm();

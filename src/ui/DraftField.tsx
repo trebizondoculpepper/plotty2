@@ -5,6 +5,8 @@ interface DraftFieldProps {
   readonly label: string;
   /** For a field in a list, where the words before it already say what it is. */
   readonly hideLabel?: boolean;
+  /** Ends the name of the field, for one of many with the same label. It isn't shown. */
+  readonly where?: string;
   readonly value: string;
   /** Keeps what was typed, or says why it can't. */
   readonly onSave: (value: string) => string | null;
@@ -22,6 +24,7 @@ interface DraftFieldProps {
 export function DraftField({
   label,
   hideLabel = false,
+  where,
   value,
   onSave,
   lines = 1,
@@ -57,7 +60,7 @@ export function DraftField({
     ...rest,
     id,
     value: draft ?? value,
-    "aria-label": hideLabel ? label : undefined,
+    "aria-label": where ? `${label}, ${where}` : hideLabel ? label : undefined,
     "aria-invalid": problem !== null,
     "aria-describedby": problem === null ? undefined : `${id}-problem`,
     onKeyDown,

@@ -156,7 +156,7 @@ test("types can be added, renamed and removed, and Unknown takes the tags", asyn
   await expectAccessible(page);
 
   await page.getByRole("button", { name: "Remove the type Setting" }).click();
-  await page.getByRole("button", { name: "Remove? 1 tag will be Unknown." }).click();
+  await page.getByRole("button", { name: "Remove Setting? 1 tag will be Unknown." }).click();
   await expect(page.getByRole("region", { name: "Unknown" })).toContainText("The pier");
   await expect(page.getByRole("button", { name: "Remove the type Unknown" })).toHaveCount(0);
   await expect(field(page, "Name of the type Unknown")).toHaveCount(0);

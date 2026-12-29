@@ -9,6 +9,7 @@ import { textOn } from "../../theme/colors.ts";
 import { nameOfLabel } from "../../theme/palettes.ts";
 import { ColorFilter } from "../../ui/ColorFilter.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
+import { Said } from "../../ui/Said.tsx";
 import { useHint } from "../../ui/useHint.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
@@ -36,6 +37,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
   const field = useRef<HTMLInputElement>(null);
   const [typeId, setTypeId] = useState(ALL);
   const [hint, showHint] = useHint();
+  const [said, setSaid] = useState("");
   const types = story.tagTypes.filter(({ id }) => story.tags.some(({ type }) => type === id));
   // The menu goes when there is nothing to choose, and then it chooses nothing.
   const type = types.length > 1 ? types.find(({ id }) => id === typeId) : undefined;
@@ -56,13 +58,17 @@ export function TagFilterRow(props: TagFilterRowProps) {
     const edit = attempt(story, change, (now) => addTag(now, name, type?.id));
     if (!edit.ok) return;
     if (edit.story === story) showHint(`There is already a tag “${edit.thing.name}”.`);
-    else if (field.current) field.current.value = "";
+    else {
+      if (field.current) field.current.value = "";
+      setSaid(`${edit.thing.name} added.`);
+    }
   }
 
   function remove(tag: Tag) {
     attempt(story, change, (now) => deleteTag(now, tag.id));
     // The button that had the focus goes with the tag.
     field.current?.focus();
+    setSaid(`${tag.name} deleted.`);
   }
 
   return (
@@ -93,6 +99,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
                       label="×"
                       name={`Delete ${tag.name} from ${count(used, "scene")}`}
                       question="delete?"
+                      onAsk={() => setSaid(`Delete ${tag.name} from ${count(used, "scene")}?`)}
                       onConfirm={() => remove(tag)}
                     />
                   ) : (
@@ -146,18 +153,24 @@ export function TagFilterRow(props: TagFilterRowProps) {
         />
       </div>
       <output>{hint}</output>
-      {what.length > 0 && (
-        <div className={styles.news}>
-          <output>
-            Filtering: scenes {what.join(" and ")} —{" "}
-            {shown.filter(({ id }) => !filter.faded.has(id)).length} of {shown.length} shown, others
-            dimmed
-          </output>
+      <Said>{said}</Said>
+      {/* It is there before it has words, so that they are said. */}
+      <div className={what.length > 0 ? styles.news : undefined}>
+        <output>
+          {what.length > 0 && (
+            <>
+              Filtering: scenes {what.join(" and ")} —{" "}
+              {shown.filter(({ id }) => !filter.faded.has(id)).length} of {shown.length} shown,
+              others dimmed
+            </>
+          )}
+        </output>
+        {what.length > 0 && (
           <button type="button" onClick={onClearFilter}>
             Clear filter
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }
