@@ -44,3 +44,4 @@ What was looked at in pictures: the seven views, Edit scene and Scenes on a phon
 | ------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | Windows NT 4 | The caption of Edit scene is navy, so the colour of the scene is a line below it                                            |
 | Aqua         | Reflections end above the words of a button. The hub has a pale blue edge below its outer words, on which they have 11 to 1 |
+| Parchment    | Red headings turn dark on a colour that the author chose. The star in the hub is pale and lies behind no words              |

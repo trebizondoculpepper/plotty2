@@ -1,0 +1,225 @@
+/*
+ * The skin Parchment: a handwritten folio, from before there was movable type. Vellum, brown ink, red
+ * headings, and a little gold where nothing is written.
+ */
+:root {
+  --skin-name: "Parchment";
+  color-scheme: light;
+
+  --font-page: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-typewriter:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+
+  --page: #f5e8c8;
+  --surface: #fbf3dc;
+  --text: #302318;
+  --text-quiet: #6b5842;
+  --line: #cdb98d;
+  --window-shadow: #30231850;
+  --backdrop: #30231860;
+
+  --bar: #ead9b0;
+  --view-tab: #f0e2bd;
+  --view-tab-text: #4d3a28;
+  --view-tab-open: #fbf3dc;
+  --view-tab-open-text: #862f27;
+  --chapter-tab: #f0e2bd;
+  --chapter-tab-text: #4d3a28;
+  --chapter-tab-chosen: #fbf3dc;
+  --chapter-tab-chosen-text: #862f27;
+
+  --focus: #244878;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #fbf3dc;
+  --action: #862f27;
+  --action-text: #fbf3dc;
+  --undo: #fbf3dc;
+  --undo-text: #244878;
+  --undo-line: #244878;
+  --danger: #a83228;
+  --danger-text: #862f27;
+
+  --writing: #fbf3dc;
+  --writing-rule: #f1e6c8;
+  --writing-margin: #dcae9c;
+  --precis: #fbf3dc;
+  --precis-text: #302318;
+  --jotter: #f3e2b0;
+  --jotter-text: #3a2a14;
+  --stamps: #efdfb8;
+  --stamps-text: #862f27;
+  --note: #f2dfa0;
+  --note-selected: #e6c566;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #dfe3bd;
+  --quarter-1-line: #8c9654;
+  --quarter-2: #f0d2c0;
+  --quarter-2-line: #b97a60;
+  --quarter-3: #f0dca4;
+  --quarter-3-line: #b08c3c;
+  --quarter-4: #ced9d6;
+  --quarter-4-line: #6f8e90;
+  --unplaced: #ece1c6;
+  --unplaced-line: #a8956c;
+
+  --stamp-question: #cfdbe2;
+  --stamp-question-text: #1f3f6a;
+  --stamp-fix: #f2cfc2;
+  --stamp-fix-text: #7c241c;
+  --stamp-keep: #dbe2b8;
+  --stamp-keep-text: #3c5216;
+  --stamp-star: #f3dc98;
+  --stamp-star-text: #63440a;
+  --stamp-rewrite: #ecc9c4;
+  --stamp-rewrite-text: #702030;
+  --stamp-words: #e9dcc0;
+  --stamp-words-text: #40301e;
+
+  --idea-place: #d6dfb2;
+  --idea-place-text: #34481a;
+  --idea-person: #f0c8b8;
+  --idea-person-text: #6c241c;
+  --idea-event: #f3dc98;
+  --idea-event-text: #553c08;
+  --idea-object: #c6d5de;
+  --idea-object-text: #1f3f6a;
+  --idea-theme: #dccbd8;
+  --idea-theme-text: #4c2850;
+
+  --ink-0: #302318;
+  --ink-1: #862f27;
+  --ink-2: #244878;
+  --ink-3: #3c5216;
+
+  --gold: #a87a28;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+/* Fibres at the two edges of the sheet, where nothing is written. */
+body {
+  background:
+    linear-gradient(90deg, #a87a2830, transparent 12px calc(100% - 12px), #a87a2830) fixed,
+    var(--page);
+}
+
+[data-part="top"] {
+  border-bottom: 3px double var(--gold);
+}
+
+h1,
+h2 {
+  color: #862f27;
+}
+
+/* Only large headings are written with a flourish. */
+[data-part="top"] h1,
+[data-part="paper"] h2 {
+  font-family: "Apple Chancery", "Lucida Calligraphy", "URW Chancery L", var(--font-serif);
+  font-weight: 600;
+}
+
+/* On a colour that the author chose, black is easier to read. */
+[data-paint] h2,
+h2[data-paint] {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #8a7350;
+  border-radius: 3px;
+}
+
+/* The open tab has a gold corner at each side. */
+[role="tablist"] [role="tab"] {
+  border: 1px solid #b59c6c;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border-color: #862f27;
+  background:
+    linear-gradient(135deg, var(--gold) 7px, transparent 7.5px),
+    linear-gradient(225deg, var(--gold) 7px, transparent 7.5px), var(--view-tab-open);
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 3px double #8a7350;
+  border-radius: 3px;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-radius: 0;
+}
+
+[data-part="card"] {
+  border-radius: 3px;
+}
+
+[data-part="drawing"],
+[data-part="paper"] {
+  border: 3px double #b59c6c;
+  background: var(--surface);
+}
+
+[data-part="paper"] {
+  padding: 32px 0;
+}
+
+.react-flow__node [data-idea-type],
+[data-part="card"] {
+  box-shadow: 1px 2px 0 #30231830;
+}
+
+[data-part="preview"] :first-child {
+  color: #862f27;
+}
+
+/* A compass rose: fine circles around the wheel, a gold edge to the hub, and a star in the middle. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    conic-gradient(
+        from 45deg,
+        transparent 40deg,
+        #a87a2860 45deg,
+        transparent 50deg 130deg,
+        #a87a2860 135deg,
+        transparent 140deg 220deg,
+        #a87a2860 225deg,
+        transparent 230deg 310deg,
+        #a87a2860 315deg,
+        transparent 320deg
+      )
+      50% / 13% 13% no-repeat,
+    radial-gradient(
+      circle closest-side,
+      var(--surface) calc(var(--wheel-hub) - 1.2%),
+      var(--gold) calc(var(--wheel-hub) - 1%) var(--wheel-hub),
+      var(--surface) calc(var(--wheel-hub) + 0.2%) calc(var(--wheel-rim) + 0.8%),
+      #302318 calc(var(--wheel-rim) + 0.9%) calc(var(--wheel-rim) + 1.1%),
+      var(--surface) calc(var(--wheel-rim) + 1.2%) 98.4%,
+      var(--gold) 98.6% 99.6%,
+      transparent 99.8%
+    );
+}

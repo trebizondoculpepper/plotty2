@@ -7,7 +7,7 @@ const skins = Object.entries(
 ).map(([path, styles]) => {
   const root = styles.slice(0, styles.indexOf("}"));
   const values = new Map(
-    [...root.matchAll(/--([\w-]+): ([^;]+);/g)].map(([, name, value]) => [name, value]),
+    [...root.matchAll(/--([\w-]+):\s+([^;]+);/g)].map(([, name, value]) => [name, value]),
   );
   return { path, styles, values };
 });
