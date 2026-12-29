@@ -1,0 +1,248 @@
+/*
+ * The skin LCARS-inspired: a console from the future as television imagined it. Black, with round-ended
+ * bars of apricot, lavender and pale blue. The shapes are Plotty’s own.
+ */
+:root {
+  --skin-name: "LCARS-inspired";
+  color-scheme: dark;
+
+  --font-page:
+    "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  --font-typewriter:
+    "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+
+  --page: #000000;
+  --surface: #0e0e12;
+  --text: #f6eee4;
+  --text-quiet: #c4bccc;
+  --line: #4c4658;
+  --window-shadow: #00000090;
+  --backdrop: #000000b0;
+
+  --bar: #000000;
+  --view-tab: #f0b27a;
+  --view-tab-text: #1a0f00;
+  --view-tab-open: #c9b6f2;
+  --view-tab-open-text: #140a28;
+  --chapter-tab: #9cc4ea;
+  --chapter-tab-text: #04182c;
+  --chapter-tab-chosen: #f0b27a;
+  --chapter-tab-chosen-text: #1a0f00;
+
+  --focus: #ffffff;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #000000;
+  --action: #9cc4ea;
+  --action-text: #04182c;
+  --undo: #0e0e12;
+  --undo-text: #f6eee4;
+  --undo-line: #b09ad8;
+  --danger: #f08a7a;
+  --danger-text: #f8a898;
+
+  --writing: #0c0c10;
+  --writing-text: #f6eee4;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #c4bccc;
+  --writing-rule: #2a2632;
+  --writing-margin: #7a5a5a;
+  --precis: #0c0c10;
+  --precis-text: #f6eee4;
+  --jotter: #1c1628;
+  --jotter-text: #e8dcff;
+  --stamps: #142433;
+  --stamps-text: #d0e8ff;
+  --note: #3e2a14;
+  --note-selected: #5c3e1c;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #1e3448;
+  --quarter-1-line: #9cc4ea;
+  --quarter-2: #46301c;
+  --quarter-2-line: #f0b27a;
+  --quarter-3: #342a50;
+  --quarter-3-line: #c9b6f2;
+  --quarter-4: #4a2430;
+  --quarter-4-line: #eca0b0;
+  --unplaced: #24222c;
+  --unplaced-line: #a098b0;
+
+  --stamp-question: #1e3448;
+  --stamp-question-text: #c4e0fa;
+  --stamp-fix: #4a2430;
+  --stamp-fix-text: #fcc4cc;
+  --stamp-keep: #1c3e30;
+  --stamp-keep-text: #b0ecd0;
+  --stamp-star: #46301c;
+  --stamp-star-text: #ffd4a8;
+  --stamp-rewrite: #402a58;
+  --stamp-rewrite-text: #e4d0ff;
+  --stamp-words: #24222c;
+  --stamp-words-text: #f6eee4;
+
+  --idea-place: #1c3e30;
+  --idea-place-text: #b0ecd0;
+  --idea-person: #4a2430;
+  --idea-person-text: #fcc4cc;
+  --idea-event: #46301c;
+  --idea-event-text: #ffd4a8;
+  --idea-object: #1e3448;
+  --idea-object-text: #c4e0fa;
+  --idea-theme: #342a50;
+  --idea-theme-text: #dccfff;
+
+  --ink-0: #f6eee4;
+  --ink-1: #ffd4a8;
+  --ink-2: #c4e0fa;
+  --ink-3: #fcc4cc;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 68));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+body {
+  font-size: 17px;
+}
+
+/* A rail down the left side, with a round corner at the top. */
+[data-part="top"] {
+  border-bottom: 10px solid #f0b27a;
+}
+
+[data-part="top"] h1 {
+  color: #f0b27a;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+@media (min-width: 700px) {
+  [data-part="top"] {
+    border-left: 28px solid #f0b27a;
+    border-bottom-left-radius: 40px;
+  }
+}
+
+button {
+  border-color: #b09ad8;
+  border-radius: 18px;
+}
+
+input,
+select,
+textarea {
+  border-color: #b09ad8;
+  border-radius: 4px;
+}
+
+/* Tabs have one round end each, the first one on the left. */
+[role="tablist"] [role="tab"] {
+  border: 0;
+  border-radius: 4px 18px 18px 4px;
+}
+
+[role="tablist"] [role="tab"]:first-child {
+  border-radius: 18px;
+}
+
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 2px solid #b09ad8;
+  border-radius: 24px 4px 4px;
+}
+
+[data-part="column"] {
+  border-width: 0 0 2px 8px;
+}
+
+[data-window],
+dialog {
+  border: 2px solid #f0b27a;
+  border-left-width: 10px;
+  border-radius: 24px 4px 4px;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-radius: 16px 2px 0 0;
+}
+
+[data-window]:not([data-paint]) [data-part="caption"],
+[data-part="heading"]:not([data-paint]),
+dialog > [data-part="caption"] {
+  --text: #140a28;
+  --text-quiet: #2c2044;
+  --surface: #c9b6f2;
+
+  background: #c9b6f2;
+  color: #140a28;
+}
+
+dialog > [data-part="caption"] {
+  margin: -16px -16px 16px;
+  padding: 10px 24px;
+}
+
+[data-part="card"] {
+  border-left-width: 8px;
+  border-radius: 14px 3px 3px 14px;
+}
+
+/* Open curves around the wheel, of different lengths. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      #000000 calc(var(--wheel-rim) + 1%),
+      transparent calc(var(--wheel-rim) + 1.1%)
+    ),
+    conic-gradient(
+      #f0b27a 0 62deg,
+      #000000 62deg 66deg,
+      #9cc4ea 66deg 96deg,
+      #000000 96deg 118deg,
+      #c9b6f2 118deg 205deg,
+      #000000 205deg 209deg,
+      #f0b27a 209deg 232deg,
+      #000000 232deg 262deg,
+      #9cc4ea 262deg 338deg,
+      #000000 338deg 342deg,
+      #c9b6f2 342deg 356deg,
+      #000000 356deg
+    );
+}

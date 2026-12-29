@@ -213,6 +213,12 @@ The future as the 1980s drew it. Deep violet (`#1a0b2e`), coral, and cyan for wh
 
 Pictures: [Wheel](../skins/synthwave/wheel.webp), [Scenes](../skins/synthwave/scenes.webp), [Edit scene](../skins/synthwave/edit-scene.webp), [on a phone](../skins/synthwave/narrow.webp).
 
+### LCARS-inspired
+
+A console from the future as television imagined it. Black, with muted apricot (`#f0b27a`), lavender (`#c9b6f2`) and pale blue (`#9cc4ea`). The bar is held by a rail with one large round corner, tabs have one round end, and buttons are pills. Panels are round at one corner only. Open curves of different lengths go around the wheel. The shapes are Plotty’s own, with no emblem, no numbers without a meaning and no buttons that do nothing.
+
+Pictures: [Wheel](../skins/lcars-inspired/wheel.webp), [Scenes](../skins/lcars-inspired/scenes.webp), [Edit scene](../skins/lcars-inspired/edit-scene.webp), [on a phone](../skins/lcars-inspired/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
