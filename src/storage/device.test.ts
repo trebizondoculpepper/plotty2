@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { keepPlace, keepSwitch, readPlace, readSwitch } from "./device.ts";
+import { keepChoice, readChoice, keepPlace, keepSwitch, readPlace, readSwitch } from "./device.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -15,6 +15,15 @@ test("a switch keeps its place, and starts as it is told", () => {
   keepSwitch("quotes", true);
   expect(readSwitch("quotes", false)).toBe(true);
   expect(readSwitch("colours", false)).toBe(false);
+});
+
+test("a choice is kept, and one that doesn't exist counts as none", () => {
+  const read = () => readChoice("autosave", ["browser", "tab"], "browser");
+  expect(read()).toBe("browser");
+  keepChoice("autosave", "tab");
+  expect(read()).toBe("tab");
+  keepChoice("autosave", "cloud");
+  expect(read()).toBe("browser");
 });
 
 test("a place is kept, and anything else in its stead counts as none", () => {
@@ -38,4 +47,6 @@ test("a browser that keeps nothing does no harm", () => {
   expect(readSwitch("quotes", true)).toBe(true);
   keepPlace("scene", { x: 1, y: 2, width: 3, height: 4 });
   expect(readPlace("scene")).toBeNull();
+  keepChoice("autosave", "tab");
+  expect(readChoice("autosave", ["tab"], "tab")).toBe("tab");
 });

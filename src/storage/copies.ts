@@ -1,0 +1,186 @@
+/*
+ * The copies of stories that this browser keeps by itself. Each is a story file as text, so that
+ * it is checked like any other file when it comes back. Nothing here leaves the device.
+ */
+import { newId } from "../model/id.ts";
+
+export interface Copy {
+  readonly id: string;
+  readonly title: string;
+  readonly savedAt: number;
+  /** The page that wrote it. Every time that a page opens it is another one. */
+  readonly writer: string;
+  /** Different after each writing. */
+  readonly mark: string;
+  readonly file: string;
+}
+
+const MOST_COPIES = 8;
+/** How long the browser gets to open its database, in milliseconds. */
+const PATIENCE = 4000;
+
+const DATABASE = "plotty";
+const COPIES = "copies";
+/** In the store of this tab: the id of its copy, and the copy itself if only the tab keeps it. */
+const TAB = "plotty.tab";
+const TAB_COPY = "plotty.tab-copy";
+/** In the store of all tabs: what a page still had to save when it closed. */
+const LAST_MOMENT = "plotty.last-moment.";
+
+/** Every copy in this browser, the newest first. Something that isn't one is left alone. */
+export async function readCopies(): Promise<readonly Copy[]> {
+  await saveLastMoments();
+  return inDatabase("readonly", async (store) => newestFirst(await answer(store.getAll())));
+}
+
+/**
+ * Keeps a copy in place of the one it came from, whose mark is `base`. If another tab has written
+ * there since, both are kept, and this one gets an id of its own. Gives the copy as it is kept.
+ */
+export function keepCopy(copy: Copy, base: string | null): Promise<Copy> {
+  return inDatabase("readwrite", async (store) => {
+    const old: unknown = await answer(store.get(copy.id));
+    const own = isCopy(old) && old.writer === copy.writer;
+    // The same page has saved something later already.
+    if (own && old.savedAt > copy.savedAt) return old;
+    const free = old === undefined || own || (isCopy(old) && old.mark === base);
+    const kept = free ? copy : { ...copy, id: newId([copy.id]) };
+    await answer(store.put(kept));
+    const tooMany = newestFirst(await answer(store.getAll())).slice(MOST_COPIES);
+    await Promise.all(tooMany.map(({ id }) => answer(store.delete(id))));
+    return kept;
+  });
+}
+
+/** Deletes all copies, whichever tab they come from. */
+export async function deleteCopies(): Promise<void> {
+  sessionStorage.removeItem(TAB_COPY);
+  sessionStorage.removeItem(TAB);
+  for (const key of lastMoments()) localStorage.removeItem(key);
+  await inDatabase("readwrite", (store) => answer(store.clear()));
+}
+
+/** The id of the copy that this tab had last. */
+export function readTab(): string | null {
+  return tryTo(() => sessionStorage.getItem(TAB));
+}
+
+export function keepTab(id: string): void {
+  tryTo(() => sessionStorage.setItem(TAB, id));
+}
+
+/** The copy that only this tab keeps. It survives a refresh, and goes when the tab closes. */
+export function readTabCopy(): Copy | null {
+  return tryTo(() => parseCopy(sessionStorage.getItem(TAB_COPY)));
+}
+
+/** Throws when the browser refuses. */
+export function keepTabCopy(copy: Copy): void {
+  sessionStorage.setItem(TAB_COPY, JSON.stringify(copy));
+}
+
+export function dropTabCopy(): void {
+  tryTo(() => sessionStorage.removeItem(TAB_COPY));
+}
+
+/**
+ * Keeps a copy at once, for a page that may be about to close, when there may be no time left for
+ * the database. It goes there the next time that copies are read.
+ */
+export function keepLastMoment(copy: Copy, base: string | null): void {
+  tryTo(() => localStorage.setItem(LAST_MOMENT + copy.writer, JSON.stringify({ copy, base })));
+}
+
+export function dropLastMoment(writer: string): void {
+  tryTo(() => localStorage.removeItem(LAST_MOMENT + writer));
+}
+
+async function saveLastMoments(): Promise<void> {
+  for (const key of tryTo(lastMoments) ?? []) {
+    const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(key) ?? "null"));
+    if (!isRecord(kept) || !isCopy(kept.copy)) continue;
+    const { copy, base } = kept;
+    const { id } = await keepCopy(copy, typeof base === "string" ? base : null);
+    if (id !== copy.id && readTab() === copy.id) keepTab(id);
+    localStorage.removeItem(key);
+  }
+}
+
+function lastMoments(): readonly string[] {
+  return Object.keys(localStorage).filter((key) => key.startsWith(LAST_MOMENT));
+}
+
+function newestFirst(found: readonly unknown[]): readonly Copy[] {
+  return found.filter(isCopy).sort((a, b) => b.savedAt - a.savedAt);
+}
+
+function parseCopy(text: string | null): Copy | null {
+  const kept: unknown = JSON.parse(text ?? "null");
+  return isCopy(kept) ? kept : null;
+}
+
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === "object" && value !== null;
+}
+
+function isCopy(value: unknown): value is Copy {
+  return (
+    isRecord(value) &&
+    Number.isFinite(value.savedAt) &&
+    ["id", "title", "writer", "mark", "file"].every((name) => typeof value[name] === "string")
+  );
+}
+
+function tryTo<Result>(run: () => Result): Result | null {
+  try {
+    return run();
+  } catch {
+    return null;
+  }
+}
+
+/** Does something with the copies as one step, which happens as a whole or not at all. */
+async function inDatabase<Result>(
+  mode: IDBTransactionMode,
+  run: (store: IDBObjectStore) => Promise<Result>,
+): Promise<Result> {
+  const database = await openDatabase();
+  try {
+    const transaction = database.transaction(COPIES, mode);
+    const finished = new Promise<void>((resolve, reject) => {
+      const fail = () => reject(transaction.error ?? new Error("The browser kept nothing"));
+      transaction.addEventListener("complete", () => resolve());
+      transaction.addEventListener("abort", fail);
+      transaction.addEventListener("error", fail);
+    });
+    const [result] = await Promise.all([run(transaction.objectStore(COPIES)), finished]);
+    return result;
+  } finally {
+    database.close();
+  }
+}
+
+function openDatabase(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DATABASE, 1);
+    const late = setTimeout(() => reject(new Error("The browser doesn't answer")), PATIENCE);
+    request.addEventListener("upgradeneeded", () => {
+      request.result.createObjectStore(COPIES, { keyPath: "id" });
+    });
+    request.addEventListener("success", () => {
+      clearTimeout(late);
+      resolve(request.result);
+    });
+    request.addEventListener("error", () => {
+      clearTimeout(late);
+      reject(request.error ?? new Error("The browser has no database"));
+    });
+  });
+}
+
+function answer<Result>(request: IDBRequest<Result>): Promise<Result> {
+  return new Promise((resolve, reject) => {
+    request.addEventListener("success", () => resolve(request.result));
+    request.addEventListener("error", () => reject(request.error ?? new Error("No answer")));
+  });
+}
