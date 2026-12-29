@@ -4,7 +4,7 @@
 }
 
 .buttons button {
-  border: 0;
-  background: var(--action);
-  color: var(--action-text);
+  border-color: var(--undo-line);
+  background: var(--undo);
+  color: var(--undo-text);
 }

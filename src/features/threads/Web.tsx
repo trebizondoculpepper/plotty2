@@ -4,13 +4,10 @@ import { useId, useState, type KeyboardEvent } from "react";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Thread } from "../../model/threads.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
-import { lineOn } from "../../theme/colors.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./Web.module.css";
+import { tagLine } from "../../ui/paint.ts";
 import { COLUMN, HEAD, layOutWeb, LEVEL, type Web as Layout } from "./webLayout.ts";
-
-/** What the lines stand on, in every skin so far. */
-const PAPER = "#ffffff";
 
 interface WebProps extends Pick<ViewProps, "story" | "current" | "onOpen" | "onOpenTag"> {
   readonly threads: readonly Thread[];
@@ -100,7 +97,12 @@ export function Web(props: WebProps) {
           <svg width={width} height={height} role="group" aria-label="Web">
             {lines.map(({ tag, path }) => (
               <g key={tag.id} data-line={tag.name} data-faded={isFaded([tag.id])}>
-                <path d={path} stroke={lineOn(PAPER, tag.color)} className={styles.line} />
+                <path
+                  d={path}
+                  {...tagLine(tag.color)}
+                  stroke="currentcolor"
+                  className={styles.line}
+                />
               </g>
             ))}
             {dots.map(({ scene, x, y, tags }) => (
@@ -115,7 +117,7 @@ export function Web(props: WebProps) {
                 data-unplaced={scene.chapter === null}
                 data-dimmed={faded.has(scene.id)}
                 data-faded={isFaded(tags.map(({ tag }) => tag.id))}
-                style={tags.length === 1 ? { color: lineOn(PAPER, tags[0].tag.color) } : undefined}
+                {...(tags.length === 1 && tagLine(tags[0].tag.color))}
                 className={styles.dot}
                 transform={`translate(${x} ${y})`}
                 onClick={() => onOpen(scene.id)}

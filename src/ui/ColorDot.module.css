@@ -19,7 +19,7 @@
   height: 18px;
   border: 1px solid var(--text-quiet);
   border-radius: 50%;
-  background: var(--paint, var(--surface));
+  background: var(--paint-dot, var(--surface));
 }
 
 /* A line across says that there is no colour, so that it doesn't look like a checkbox. */

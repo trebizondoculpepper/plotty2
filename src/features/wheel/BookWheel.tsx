@@ -1,6 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useId, useRef, useState, type MouseEvent } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
@@ -29,7 +29,7 @@ import {
 import { spotOn } from "./drop.ts";
 import { Hub } from "./Hub.tsx";
 import { LINE, ringLabel, trackLabel, type Label } from "./labels.ts";
-import { measureOnPage } from "../../ui/measure.ts";
+import { useMeasure } from "../../ui/useMeasure.ts";
 import { drawThreads } from "./threadLines.ts";
 import { RingLabel } from "./RingLabel.tsx";
 import { ThreadsPanel } from "./ThreadsPanel.tsx";
@@ -57,7 +57,7 @@ export function BookWheel(props: BookWheelProps) {
   const stampsOf = (id: string) => scenes.find((scene) => scene.id === id)?.stamps ?? [];
   const colorOf = (id: string) => scenes.find((scene) => scene.id === id)?.color ?? null;
   const colors = quarters(story);
-  const measure = useMemo(() => measureOnPage(), []);
+  const measure = useMeasure();
   const selecting = useSelection({
     order: scenes.map(({ id }) => id),
     current,

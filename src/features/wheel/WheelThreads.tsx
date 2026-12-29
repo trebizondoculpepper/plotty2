@@ -2,13 +2,10 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useState, type KeyboardEvent } from "react";
 import type { Tag } from "../../model/story.ts";
-import { lineOn } from "../../theme/colors.ts";
+import { tagLine } from "../../ui/paint.ts";
 import { usePointerDrag } from "../../ui/usePointerDrag.ts";
 import styles from "./Wheel.module.css";
 import type { WheelThread } from "./threadLines.ts";
-
-/** What the hub and the wedges come near to, in every skin so far. */
-const PAPER = "#ffffff";
 
 /** A dot that is dragged: where the pointer is, and the scene under it that would get the tag. */
 interface Reach {
@@ -53,7 +50,7 @@ export function WheelThreads(props: WheelThreadsProps) {
     <>
       <g className={styles.threads}>
         {threads.map(({ tag, lines }) => (
-          <g key={tag.id} data-faded={isFaded(tag)} stroke={lineOn(PAPER, tag.color)}>
+          <g key={tag.id} data-faded={isFaded(tag)} {...tagLine(tag.color)} stroke="currentcolor">
             {lines.map(({ scene, path, look }) => (
               <path key={scene} d={path} data-look={look} />
             ))}
@@ -87,7 +84,8 @@ export function WheelThreads(props: WheelThreadsProps) {
       {from && reach && (
         <path
           d={`M ${from.x} ${from.y} L ${reach.x} ${reach.y}`}
-          stroke={lineOn(PAPER, from.tag.color)}
+          {...tagLine(from.tag.color)}
+          stroke="currentcolor"
           className={styles.reach}
         />
       )}
@@ -144,7 +142,7 @@ function Dot({ thread, isPicked, isFaded, tabIndex, ...on }: DotProps) {
     >
       <title>{tag.name}</title>
       <rect x={-15} y={-7.5} width={30} height={15} className={styles.room} />
-      <circle r={6} fill={lineOn(PAPER, tag.color)} />
+      <circle r={6} {...tagLine(tag.color)} fill="currentcolor" />
       {isPicked && <circle r={8.5} className={styles.picked} />}
     </g>
   );

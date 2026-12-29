@@ -1,0 +1,137 @@
+/*
+ * The skin Neon: dark, with glowing lines in bright colours. It has the fonts, sizes and layout of
+ * Paper.
+ */
+:root {
+  --skin-name: "Neon";
+  color-scheme: dark;
+
+  --font-page: system-ui, sans-serif;
+  --font-typewriter: "Courier New", Courier, monospace;
+  --font-serif: Georgia, serif;
+
+  --page: #02030a;
+  --surface: #06080f;
+  --text: #cfffff;
+  --text-quiet: #63bacb;
+  --line: #161f3a;
+  --window-shadow: #00e5ff40;
+  --backdrop: #000000b0;
+
+  --bar: #02030a;
+  --view-tab: #02030a;
+  --view-tab-text: #4aa8b8;
+  --view-tab-open: #02030a;
+  --view-tab-open-text: #00e5ff;
+  --chapter-tab: #02030a;
+  --chapter-tab-text: #9be9f5;
+  --chapter-tab-chosen: #02030a;
+  --chapter-tab-chosen-text: #ffe600;
+
+  --focus: #00e5ff;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #02030a;
+  --action: #00e5ff;
+  --action-text: #02030a;
+  --undo: #02030a;
+  --undo-text: #ff2bd6;
+  --undo-line: #ff2bd6;
+  --danger: #f83534;
+  --danger-text: #f83534;
+
+  --writing: #03060e;
+  --writing-rule: #1a4163;
+  --writing-margin: #ff2bd6;
+  --precis: #050a14;
+  --precis-text: #cfffff;
+  --jotter: #020804;
+  --jotter-text: #7fff9a;
+  --stamps: #0b1822;
+  --stamps-text: #cfffff;
+  --note: #4a3c00;
+  --note-selected: #806700;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #243414;
+  --quarter-1-line: #99e052;
+  --quarter-2: #341429;
+  --quarter-2-line: #e052b1;
+  --quarter-3: #342614;
+  --quarter-3-line: #e0a552;
+  --quarter-4: #142e34;
+  --quarter-4-line: #52c9e0;
+  --unplaced: #14181f;
+  --unplaced-line: #7f8b99;
+
+  --stamp-question: #102437;
+  --stamp-question-text: #81bdf8;
+  --stamp-fix: #371010;
+  --stamp-fix-text: #f88181;
+  --stamp-keep: #203710;
+  --stamp-keep-text: #b3f881;
+  --stamp-star: #372a10;
+  --stamp-star-text: #f8d181;
+  --stamp-rewrite: #371024;
+  --stamp-rewrite-text: #f881bd;
+  --stamp-words: #22252a;
+  --stamp-words-text: #d5dbe0;
+
+  --idea-place: #193414;
+  --idea-place-text: #a5f994;
+  --idea-person: #341414;
+  --idea-person-text: #f99494;
+  --idea-event: #342e14;
+  --idea-event-text: #f9e994;
+  --idea-object: #142134;
+  --idea-object-text: #94bef9;
+  --idea-theme: #291434;
+  --idea-theme-text: #d894f9;
+
+  --ink-0: #cfffff;
+  --ink-1: #ff2bd6;
+  --ink-2: #00e5ff;
+  --ink-3: #39ff14;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) 16);
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+/* The line or dot of a tag. */
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 68));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+/* What glows. */
+:where([data-window], dialog) {
+  border-color: #1f3a55;
+}
+
+:where([role="tab"][aria-selected="true"]) {
+  box-shadow: 0 0 10px #00e5ff90;
+}
+
+:where([data-chapter] [aria-pressed="true"]) {
+  box-shadow: 0 0 8px #ffe60080;
+}

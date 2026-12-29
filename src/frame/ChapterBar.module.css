@@ -33,8 +33,9 @@
 }
 
 .tabs [aria-pressed="true"] {
-  border-color: var(--chapter-tab-text);
+  border-color: var(--chapter-tab-chosen-text);
   background: var(--chapter-tab-chosen);
+  color: var(--chapter-tab-chosen-text);
   font-weight: 600;
   text-decoration: underline 2px;
   text-underline-offset: 6px;

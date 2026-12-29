@@ -10,6 +10,7 @@ import { FileButtons, FileState } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
 import { useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
+import { SystemSettings } from "./frame/SystemSettings.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
@@ -72,6 +73,7 @@ export function App({ views, opened }: AppProps) {
   const [note, setNote] = useState<NoteChoice | null>(null);
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [isListingNotes, setIsListingNotes] = useState(false);
+  const [isInSettings, setIsInSettings] = useState(false);
   const afterList = useAfterClosing(isListingNotes);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
@@ -290,6 +292,9 @@ export function App({ views, opened }: AppProps) {
           onSave={files.askToSave}
           onNew={() => setBeginning("asked")}
         />
+        <button type="button" onClick={() => setIsInSettings(true)}>
+          System settings
+        </button>
       </header>
       <section aria-label="Story" className={styles.story}>
         <input
@@ -443,6 +448,7 @@ export function App({ views, opened }: AppProps) {
           </ViewGuard>
         </Dialog>
       )}
+      {isInSettings && <SystemSettings onClose={() => setIsInSettings(false)} />}
       {isListingNotes && (
         <AllNotes story={story} onOpen={showNote} onClose={() => setIsListingNotes(false)} />
       )}

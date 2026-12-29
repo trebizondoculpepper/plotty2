@@ -73,3 +73,73 @@ button:disabled,
     user-select: text;
   }
 }
+
+/*
+ * The colours of whatever shows a scene or chapter. For one that an author chose, the skin makes
+ * them from --own.
+ */
+[data-paint] {
+  --paint: var(--unplaced);
+  --paint-line: var(--unplaced-line);
+  --paint-text: var(--text);
+  /* On a small dot. */
+  --paint-dot: var(--paint);
+}
+
+[data-paint="1"] {
+  --paint: var(--quarter-1);
+  --paint-line: var(--quarter-1-line);
+}
+
+[data-paint="2"] {
+  --paint: var(--quarter-2);
+  --paint-line: var(--quarter-2-line);
+}
+
+[data-paint="3"] {
+  --paint: var(--quarter-3);
+  --paint-line: var(--quarter-3-line);
+}
+
+[data-paint="4"] {
+  --paint: var(--quarter-4);
+  --paint-line: var(--quarter-4-line);
+}
+
+/* The colours of whatever shows an idea of a type, or is about one. */
+[data-idea-type="place"] {
+  --card: var(--idea-place);
+  --card-text: var(--idea-place-text);
+}
+
+[data-idea-type="person"] {
+  --card: var(--idea-person);
+  --card-text: var(--idea-person-text);
+}
+
+[data-idea-type="event"] {
+  --card: var(--idea-event);
+  --card-text: var(--idea-event-text);
+}
+
+[data-idea-type="object"] {
+  --card: var(--idea-object);
+  --card-text: var(--idea-object-text);
+}
+
+[data-idea-type="theme"] {
+  --card: var(--idea-theme);
+  --card-text: var(--idea-theme-text);
+}
+
+[data-idea-type] {
+  --card-line: var(--card-text);
+  /* Behind the words that an idea is about, where it is mixed with the page. */
+  --card-wash: var(--card);
+}
+
+[data-idea-type][data-paint="own"] {
+  --card: var(--paint);
+  --card-line: var(--paint-line);
+  --card-text: var(--paint-text);
+}

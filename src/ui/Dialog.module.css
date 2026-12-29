@@ -18,7 +18,7 @@
 }
 
 .dialog::backdrop {
-  background: var(--window-shadow);
+  background: var(--backdrop);
 }
 
 .dialog h2 {

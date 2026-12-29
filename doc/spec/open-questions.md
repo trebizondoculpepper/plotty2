@@ -156,4 +156,5 @@ Nobody has confirmed these:
 - How icons, descriptions and intensities are saved, and where an intensity can be changed.
 - The limits for speed and size in [Rules for every view](common-rules.md#speed-and-safety).
 - That `Escape` closes one thing at a time.
-- How to show story colours in [Neon](appearance.md#story-colours-in-neon). The prototype has a rule for changing any colour, which isn't repeated here.
+- How to show story colours in [Neon](appearance.md#story-colours-in-neon): 16% lightness for the card and 64% for its outline, at least 68% for coloured words, and highlights as pale as on Paper. The prototype has a rule for changing any colour, which isn't repeated here.
+- That a skin in [System settings](page-frame.md#system-settings) is put on as soon as it is clicked.

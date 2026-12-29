@@ -48,7 +48,7 @@ test("once it is loaded, the page works without a connection", async ({ page, co
 
 test("only the skin names colours and fonts", () => {
   const sheets = readdirSync("src", { recursive: true, encoding: "utf8" }).filter(
-    (path) => path.endsWith(".css") && !path.endsWith("paper.css"),
+    (path) => path.endsWith(".css") && !path.includes("skins"),
   );
   expect(sheets.length).toBeGreaterThan(3);
   for (const sheet of sheets) {

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Quarter } from "../model/quarters.ts";
 import type { Color, Idea } from "../model/story.ts";
+import { lineOn } from "../theme/colors.ts";
 
 /** What tells the skin the colour of something. The skin decides how that looks. */
 export interface Paint {
@@ -21,4 +22,15 @@ export function scenePaint(color: Color | null, quarter: Quarter | undefined): P
 /** For an idea, which has the colour of its type until the author gives it one. */
 export function ideaPaint({ type, color }: Pick<Idea, "type" | "color">) {
   return { "data-idea-type": type, ...ownPaint(color) };
+}
+
+/**
+ * For the line or dot of a tag, which is drawn in `currentcolor`. The skin takes the shade that shows
+ * on its background.
+ */
+export function tagLine(color: Color) {
+  return {
+    "data-tag-line": true,
+    style: { "--on-light": lineOn("#ffffff", color), "--on-dark": lineOn("#06080f", color) },
+  };
 }

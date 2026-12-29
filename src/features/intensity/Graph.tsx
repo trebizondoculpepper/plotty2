@@ -1,12 +1,12 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, useMemo, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { overall, type GraphPoint, type IntensityGraph } from "../../model/intensityGraph.ts";
 import type { Chapter, Tag } from "../../model/story.ts";
 import { INTENSITY } from "../../model/tagLinks.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
-import { lineOn } from "../../theme/colors.ts";
-import { measureOnPage } from "../../ui/measure.ts";
+import { tagLine } from "../../ui/paint.ts";
+import { useMeasure } from "../../ui/useMeasure.ts";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./Intensity.module.css";
@@ -54,8 +54,6 @@ interface DrawnPoint extends GraphPoint {
 
 const AXIS_WIDTH = 32;
 const BAND = 64;
-/** What the lines stand on, in every skin so far. */
-const PAPER = "#ffffff";
 const WHOLE_STEPS = Array.from(
   { length: INTENSITY.max - INTENSITY.min + 1 },
   (_, i) => INTENSITY.max - i,
@@ -68,7 +66,7 @@ export function Graph(props: GraphProps) {
   const { columns, unplaced, lines } = graph;
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const { width: room } = useSizeOf(box);
-  const measure = useMemo(() => measureOnPage(), []);
+  const measure = useMeasure();
   const [seen, setSeen] = useState<PointId | null>(null);
   /** The column that the pointer is over. */
   const [column, setColumn] = useState<number | null>(null);
@@ -92,7 +90,7 @@ export function Graph(props: GraphProps) {
     const last = stretches.at(-1)?.to;
     return {
       line,
-      color: lineOn(PAPER, tag.color),
+      paint: tagLine(tag.color),
       passing: line.assumed
         .filter(({ x }) => x === column)
         .map(({ x, intensity }) => ({ x, intensity, top: height(x, intensity) })),
@@ -117,8 +115,8 @@ export function Graph(props: GraphProps) {
       ],
     };
   });
-  const named = drawn.flatMap(({ line, color, end }) =>
-    end === undefined ? [] : [{ tag: line.tag, color, end }],
+  const named = drawn.flatMap(({ line, paint, end }) =>
+    end === undefined ? [] : [{ tag: line.tag, paint, end }],
   );
   const names = spreadNames(named.map(({ end }) => end));
   const roles = drawn.flatMap(({ points }) =>
@@ -251,11 +249,12 @@ export function Graph(props: GraphProps) {
                 })}
               </g>
             )}
-            {drawn.map(({ line: { tag }, color, stretches }) => (
+            {drawn.map(({ line: { tag }, paint, stretches }) => (
               <g
                 key={tag.id}
                 data-faded={isFaded(tag.id)}
-                stroke={color}
+                {...paint}
+                stroke="currentcolor"
                 onClick={() => onPick(tag.id)}
               >
                 <path d={stretches.map(({ path }) => path).join("")} className={styles.reach} />
@@ -264,7 +263,7 @@ export function Graph(props: GraphProps) {
                 ))}
               </g>
             ))}
-            {drawn.map(({ line: { tag }, color, passing }) =>
+            {drawn.map(({ line: { tag }, paint, passing }) =>
               passing.map(({ x, intensity, top }) => {
                 const { scene } = columns[x];
                 return (
@@ -276,7 +275,7 @@ export function Graph(props: GraphProps) {
                     tabIndex={-1}
                     aria-label={`Tag ${sceneTitle(scene)} with ${tag.name}, intensity ${intensity}`}
                     data-faded={isFaded(tag.id)}
-                    color={color}
+                    {...paint}
                     className={styles.add}
                     transform={`translate(${layout.x(x)} ${top})`}
                     onClick={() => actions.link({ scene: scene.id, tag: tag.id }, intensity)}
@@ -288,13 +287,13 @@ export function Graph(props: GraphProps) {
                 );
               }),
             )}
-            {drawn.map(({ line: { tag }, color, points }) => (
+            {drawn.map(({ line: { tag }, paint, points }) => (
               <g
                 key={tag.id}
                 role="group"
                 aria-label={tag.name}
                 data-faded={isFaded(tag.id)}
-                color={color}
+                {...paint}
               >
                 {points.map((point, i) => (
                   <Point
@@ -333,11 +332,12 @@ export function Graph(props: GraphProps) {
                 {text}
               </text>
             ))}
-            {named.map(({ tag, color, end }, i) => (
+            {named.map(({ tag, paint, end }, i) => (
               <g key={tag.id} data-faded={isFaded(tag.id)} onClick={() => onPick(tag.id)}>
                 <path
                   d={`M${layout.namesAt} ${end}L${layout.namesAt + 12} ${names[i]}`}
-                  stroke={color}
+                  {...paint}
+                  stroke="currentcolor"
                   className={styles.leader}
                 />
                 <svg
