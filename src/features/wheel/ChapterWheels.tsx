@@ -1,7 +1,7 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useDraggable } from "@dnd-kit/react";
-import { useContext, useMemo, useRef, useState, type HTMLAttributes } from "react";
+import { useContext, useRef, useState, type HTMLAttributes } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters, type Quarter } from "../../model/quarters.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
@@ -11,7 +11,8 @@ import { chapterWedges } from "../../model/wheelPlaces.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ChapterField } from "../../ui/ChapterField.tsx";
 import { GRIP } from "../../ui/dragging.ts";
-import { measureOnPage, type Measure } from "../../ui/measure.ts";
+import type { Measure } from "../../ui/measure.ts";
+import { useMeasure } from "../../ui/useMeasure.ts";
 import { ownPaint, scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
@@ -54,7 +55,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
     onSelected: props.onSelected,
   });
   const { selected } = selecting;
-  const measure = useMemo(() => measureOnPage(), []);
+  const measure = useMeasure();
   const colors = quarters(story);
   const spots = useRef(new Map<string, SpotAt>());
   return (

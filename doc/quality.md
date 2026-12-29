@@ -33,7 +33,7 @@ At least 90% of statements, branches, functions and lines in `src/model`, `src/s
 
 ## Colours and fonts
 
-Style sheets use the names in [src/theme/paper.css](../src/theme/paper.css), such as `var(--surface)`, and never a colour or a font of their own. A skin is such a file with other values. The colours that authors choose from are in [src/theme/palettes.ts](../src/theme/palettes.ts).
+Style sheets use the names in [src/theme/skins/paper.css](../src/theme/skins/paper.css), such as `var(--surface)`, and never a colour or a font of their own. A skin is such a file with other values, and can change any other style as well. To add one, put a file into [src/theme/skins](../src/theme/skins) that names itself with `--skin-name`. It then stands in System settings, and a test checks that it has every name and enough contrast. `PLOTTY_SKIN=neon npx playwright test` runs all browser tests in another skin. Only the few that check the exact colours of Paper fail then. The colours that authors choose from are in [src/theme/palettes.ts](../src/theme/palettes.ts).
 
 ## Unused code
 

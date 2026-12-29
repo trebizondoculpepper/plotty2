@@ -32,8 +32,13 @@ test("a tag's line keeps a strong colour, and darkens a pale one until it shows"
   for (const color of [...TAG_COLORS, ...STRONG_TAG_COLORS.map((each) => each.color)]) {
     expect(contrast(lineOn("#fdfdfc", color), "#fdfdfc")).toBeGreaterThanOrEqual(3);
   }
-  // Nothing darker than black shows on black either.
-  expect(lineOn("#000000", "#111111")).toBe("#000000");
+});
+
+test("on a dark background a tag's line is lightened instead", () => {
+  expect(lineOn("#06080f", "#7f77dd")).toBe("#7f77dd");
+  for (const color of ["#000000", "#000080", "#111111"] as const) {
+    expect(contrast(lineOn("#06080f", color), "#06080f")).toBeGreaterThanOrEqual(3);
+  }
 });
 
 test("each table has a column for every hue and one for greys, without repeats", () => {

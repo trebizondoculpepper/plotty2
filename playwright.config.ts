@@ -21,6 +21,15 @@ process.env.PLOTTY_TEST_PORT ??= await freePort();
 process.env.PLOTTY_TRIAL_PORT ??= await freePort();
 const { PLOTTY_TEST_PORT, PLOTTY_TRIAL_PORT } = process.env;
 const address = (port: string) => `http://localhost:${port}/plotty2/`;
+/** `PLOTTY_SKIN=neon` runs every test in another skin. */
+const { PLOTTY_SKIN } = process.env;
+const storageState = PLOTTY_SKIN && {
+  cookies: [],
+  origins: [PLOTTY_TEST_PORT, PLOTTY_TRIAL_PORT].map((port) => ({
+    origin: `http://localhost:${port}`,
+    localStorage: [{ name: "plotty.device.skin", value: PLOTTY_SKIN }],
+  })),
+};
 const trialFolder = "node_modules/.tmp/trial";
 
 export default defineConfig({
@@ -33,6 +42,7 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     actionTimeout: 4000,
     trace: "retain-on-failure",
+    ...(storageState && { storageState }),
   },
   projects: [
     { name: "page", testIgnore: "trial/**", use: { baseURL: address(PLOTTY_TEST_PORT) } },

@@ -55,7 +55,7 @@ The bright colours of Neon are cyan `#00e5ff`, pink `#ff2bd6`, green `#39ff14`, 
 
 ### Story colours in Neon
 
-The colours of scenes, chapters and ideas are pale and made for paper. In Neon, show each as a dark colour of the same hue with a bright outline of that hue, and light text on it. The small squares that one clicks to choose a colour show the real one. Coloured text stays readable: shift its lightness, keep its hue.
+The colours of scenes, chapters and ideas are pale and made for paper. In Neon, show each as a dark colour of the same hue with a bright outline of that hue, and light text on it. The small squares that one clicks to choose a colour show the real one. Coloured text stays readable: shift its lightness, keep its hue. A highlight stays as pale as it was chosen, and the words on it are dark. A dot for the colour of a scene, or the square of a chapter, has the bright colour of the outline. Tags keep their colours.
 
 ## Fonts
 
@@ -96,7 +96,7 @@ A new tag takes the next of these six: `#d6e4f7`, `#d8eed8`, `#f1dff0`, `#f6e8cc
 
 The author can also choose one of eight strong colours, or any other: Violet `#7f77dd`, Coral `#d85a30`, Teal `#1d9e75`, Pink `#d4537e`, Amber `#ba7517`, Blue `#378add`, Green `#639922`, Gray `#888780`.
 
-Where a tag is drawn as a line or a dot, a pale colour takes a darker shade of the same hue, so that it can be seen with a contrast of at least 3 to 1.
+Where a tag is drawn as a line or a dot in Wheel, Web and Intensity, a colour that is too close to the page takes another shade of the same hue, so that it can be seen with a contrast of at least 3 to 1. The shade is darker on a light skin, and lighter on a dark one.
 
 ### Stamps
 

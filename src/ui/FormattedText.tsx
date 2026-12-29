@@ -11,6 +11,6 @@ interface FormattedTextProps {
 export const FormattedText = memo(({ text, className }: FormattedTextProps) => {
   const clean = useMemo(() => ({ __html: cleanRichText(text) }), [text]);
   // oxlint-disable-next-line react/no-danger -- only what the cleaning lets through
-  return <div className={className} dangerouslySetInnerHTML={clean} />;
+  return <div data-formatted className={className} dangerouslySetInnerHTML={clean} />;
 });
 FormattedText.displayName = "FormattedText";

@@ -25,16 +25,22 @@ export function textOn(background: Color): Color {
   return contrast(black, background) >= contrast(white, background) ? black : white;
 }
 
-/** The colour itself, or the first darker shade of it that shows as a line or a dot. */
+/**
+ * The colour itself, or the first shade of it that shows as a line or a dot: a darker one on a light
+ * background, and a lighter one on a dark background.
+ */
 export function lineOn(background: Color, color: Color): Color {
-  const channels = channelsOf(color);
-  for (let share = 100; share > 0; share--) {
-    // The same share of every channel keeps the hue.
-    const [red, green, blue] = channels.map((channel) => (channel * share) / 100);
+  const end = textOn(background);
+  const [from, to] = [channelsOf(color), channelsOf(end)];
+  for (let share = 0; share < 100; share++) {
+    // The same step towards black or white for every channel keeps the hue.
+    const [red, green, blue] = from.map(
+      (channel, i) => channel + ((to[i] - channel) * share) / 100,
+    );
     const shade = fromChannels([red, green, blue]);
     if (contrast(shade, background) >= 3) return shade;
   }
-  return "#000000";
+  return end;
 }
 
 function channelsOf(color: Color): Channels {

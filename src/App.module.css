@@ -69,3 +69,15 @@
     flex: 0 1 auto;
   }
 }
+
+/* The bar stays in sight, so it must not take too much of a small window. */
+@media (max-width: 480px) {
+  .top {
+    gap: 2px 4px;
+    padding: 2px 16px;
+  }
+
+  .top button {
+    padding: 0 8px;
+  }
+}

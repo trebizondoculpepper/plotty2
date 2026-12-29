@@ -1,8 +1,10 @@
 /*
- * The skin Paper. A skin only gives these names their values, and views use only the names, so
- * that a new skin changes no view. Nothing here is loaded from another site.
+ * The skin Paper. A skin gives these names their values, and can change any other style as well.
+ * Views use only the names, so that a new skin changes no view. Nothing here is loaded from
+ * another site.
  */
 :root {
+  --skin-name: "Paper";
   color-scheme: light;
 
   --font-page: system-ui, sans-serif;
@@ -15,20 +17,26 @@
   --text-quiet: #707070;
   --line: #dddddd;
   --window-shadow: #00000040;
+  --backdrop: #00000040;
 
   --bar: #bdb9b0;
   --view-tab: #c4d3b3;
   --view-tab-text: #44593a;
   --view-tab-open: #f0f5e9;
+  --view-tab-open-text: #44593a;
   --chapter-tab: #c9dcf5;
   --chapter-tab-text: #2a4a7a;
   --chapter-tab-chosen: #ffffff;
+  --chapter-tab-chosen-text: #2a4a7a;
 
   --focus: #378add;
   /* Between the focus and whatever is behind it. */
   --focus-gap: #ffffff;
   --action: #185fa5;
   --action-text: #ffffff;
+  --undo: #185fa5;
+  --undo-text: #ffffff;
+  --undo-line: #185fa5;
   --danger: #e24b4a;
   --danger-text: #c93231;
 
@@ -87,77 +95,15 @@
 }
 
 /*
- * The colours of whatever shows a scene or chapter. Those that an author chose are pale, and one
- * in a file that was written by hand is made as pale, so that text can be read on it.
+ * The colours that authors choose for scenes are pale. One in a file that was written by hand is
+ * made as pale, so that text can be read on it.
  */
-[data-paint] {
-  --paint: var(--unplaced);
-  --paint-line: var(--unplaced-line);
-  --paint-text: var(--text);
-}
-
-[data-paint="1"] {
-  --paint: var(--quarter-1);
-  --paint-line: var(--quarter-1-line);
-}
-
-[data-paint="2"] {
-  --paint: var(--quarter-2);
-  --paint-line: var(--quarter-2-line);
-}
-
-[data-paint="3"] {
-  --paint: var(--quarter-3);
-  --paint-line: var(--quarter-3-line);
-}
-
-[data-paint="4"] {
-  --paint: var(--quarter-4);
-  --paint-line: var(--quarter-4-line);
-}
-
 [data-paint="own"] {
   --paint: hsl(from var(--own) h s max(l, 77));
   --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
 }
 
-/* The colours of whatever shows an idea of a type, or is about one. */
-[data-idea-type="place"],
-.idea-place {
-  --card: var(--idea-place);
-  --card-text: var(--idea-place-text);
-}
-
-[data-idea-type="person"],
-.idea-person {
-  --card: var(--idea-person);
-  --card-text: var(--idea-person-text);
-}
-
-[data-idea-type="event"],
-.idea-event {
-  --card: var(--idea-event);
-  --card-text: var(--idea-event-text);
-}
-
-[data-idea-type="object"],
-.idea-object {
-  --card: var(--idea-object);
-  --card-text: var(--idea-object-text);
-}
-
-[data-idea-type="theme"],
-.idea-theme {
-  --card: var(--idea-theme);
-  --card-text: var(--idea-theme-text);
-}
-
-[data-idea-type] {
-  --card-line: var(--card-text);
-}
-
-[data-idea-type][data-paint="own"] {
-  --card: var(--paint);
-  --card-line: var(--paint-line);
-  --card-text: var(--paint-text);
+/* The line or dot of a tag. */
+[data-tag-line] {
+  color: var(--on-light);
 }

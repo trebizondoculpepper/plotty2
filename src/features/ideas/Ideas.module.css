@@ -55,7 +55,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--card-text);
+  border: 1px solid var(--card-line);
   border-radius: 50%;
   background: var(--card);
 }
@@ -119,6 +119,7 @@
   height: 100%;
 
   --xy-background-color: transparent;
+  --xy-attribution-background-color: var(--surface);
 }
 
 .flow a {
@@ -136,7 +137,7 @@
   height: 100%;
   overflow: hidden;
   padding: 8px;
-  border: 1px solid var(--card-text);
+  border: 1px solid var(--card-line);
   border-radius: 6px;
   background: var(--card);
   color: var(--card-text);
@@ -166,7 +167,7 @@
 
 .map {
   --xy-minimap-background-color: var(--surface);
-  --xy-minimap-mask-background-color: var(--window-shadow);
+  --xy-minimap-mask-background-color: var(--backdrop);
 }
 
 .map {
@@ -226,7 +227,7 @@
 
 .dot {
   fill: var(--card);
-  stroke: var(--card-text);
+  stroke: var(--card-line);
   stroke-width: 4px;
 }
 
@@ -325,7 +326,7 @@
   display: grid;
   max-width: 260px;
   padding: 6px 10px;
-  border-color: var(--card-text);
+  border-color: var(--card-line);
   background: var(--card);
   color: var(--card-text);
   text-align: start;

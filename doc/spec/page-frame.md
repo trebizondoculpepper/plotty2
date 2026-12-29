@@ -57,7 +57,7 @@ About the app. They are remembered on this device, apply to every story and aren
 
 - The [skin](appearance.md#skins), such as Paper or Neon.
 
-The skin has no button at the top. Which other buttons move into settings is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
+A click on a skin changes the page at once, and "Close" closes the window. The skin has no button at the top. Which other buttons move into settings is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
 
 ## Files
 

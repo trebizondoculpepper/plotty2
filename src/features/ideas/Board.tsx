@@ -2,7 +2,9 @@ import {
   Controls,
   MiniMap,
   ReactFlow,
+  useInternalNode,
   useReactFlow,
+  type MiniMapNodeProps,
   type Node,
   type NodeChangeset,
   type NodeProps,
@@ -111,9 +113,7 @@ export function BoardMap({ board, view }: Pick<BoardProps, "board" | "view">) {
       <MiniMap<CardNode>
         pannable
         style={{ width: 140, height: 90 }}
-        // On top of the class, where an idea has a colour of its own.
-        nodeColor={({ data }) => data.idea.color ?? ""}
-        nodeClassName={({ data }) => `${styles.dot} idea-${data.idea.type}`}
+        nodeComponent={Dot}
         onClick={(_, point) => {
           const zoom = flow.getZoom();
           const shown = { width: view.width / zoom, height: view.height / zoom };
@@ -309,5 +309,22 @@ export function Board(props: BoardProps) {
         }}
       />
     </div>
+  );
+}
+
+/** A card on the small map. */
+function Dot({ id, x, y, width, height }: MiniMapNodeProps) {
+  const node = useInternalNode<CardNode>(id);
+  if (!node) return null;
+  const { idea } = node.data;
+  return (
+    <rect
+      {...ideaPaint(idea)}
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      className={`react-flow__minimap-node ${styles.dot}`}
+    />
   );
 }

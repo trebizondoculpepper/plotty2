@@ -94,7 +94,7 @@
 
 .passage {
   border-bottom: 2px solid var(--card-line);
-  background: color-mix(in srgb, var(--card) 30%, transparent);
+  background: color-mix(in srgb, var(--card-wash) 30%, transparent);
 }
 
 .passage[data-selected="true"] {
