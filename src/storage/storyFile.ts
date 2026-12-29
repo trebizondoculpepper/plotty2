@@ -28,6 +28,7 @@ export interface Story {
 
 export interface Chapter {
   title: string;
+  color?: Color;
   notes?: RichText;
 }
 
@@ -53,6 +54,8 @@ export interface Scene {
   chapter?: Chapter;
   title: string;
   prompt?: string;
+  /** One by its place when left out. */
+  color?: Color;
   precis?: RichText;
   text?: RichText;
   notes?: RichText;
@@ -82,6 +85,8 @@ export interface Idea {
   where?: "parked" | "used";
   /** What last happened to it, such as "New tag: Glass slippers". */
   outcome?: string;
+  /** That of its type when left out. */
+  color?: Color;
   /** Its sketch: strokes as text, as the specification of Ideas describes. */
   drawing?: string;
   became?: (Scene | Tag)[];

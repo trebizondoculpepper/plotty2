@@ -54,7 +54,7 @@ export function splitChapterAt(
   const own = scenesOf(story, scene.chapter);
   const at = own.indexOf(scene);
   if (at === 0) return { ok: false, problem: "first" };
-  const thing: Chapter = { id: freshId(story), title: "New chapter", notes: "" };
+  const thing: Chapter = { id: freshId(story), title: "New chapter", color: null, notes: "" };
   const moved = new Set(own.slice(at));
   const after = story.chapters.findIndex(({ id }) => id === scene.chapter) + 1;
   return {

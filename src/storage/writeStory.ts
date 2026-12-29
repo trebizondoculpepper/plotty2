@@ -34,8 +34,8 @@ export function writeStory(story: Story): string {
   const scenes = storyOrder(story);
 
   const definitions = [
-    ...chapters.map(({ id, title: name, notes }) =>
-      define("chapter", id, { title: quote(name), notes: text(notes) }),
+    ...chapters.map(({ id, title: name, color, notes }) =>
+      define("chapter", id, { title: quote(name), color: text(color ?? ""), notes: text(notes) }),
     ),
     ...tagTypes.map(({ id, name }) => define("type", id, { name: quote(name) })),
     ...tags.map((tag) =>
@@ -54,6 +54,7 @@ export function writeStory(story: Story): string {
         chapter: scene.chapter === null ? null : nameOf("chapter", scene.chapter),
         title: quote(scene.title),
         prompt: text(scene.prompt),
+        color: text(scene.color ?? ""),
         precis: text(withNames(scene.precis)),
         text: text(withNames(scene.text)),
         notes: text(scene.notes),
@@ -82,6 +83,7 @@ export function writeStory(story: Story): string {
         y: String(idea.y),
         where: idea.where === "board" ? null : quote(idea.where),
         outcome: text(idea.outcome),
+        color: text(idea.color ?? ""),
         drawing: text(idea.drawing),
         became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
         about:

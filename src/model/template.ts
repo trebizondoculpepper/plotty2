@@ -44,6 +44,7 @@ export function storyFrom(template: Template, title: string): Story {
     chapters: template.chapters.map((chapter) => ({
       id: ids.get(chapter) ?? freshId(),
       title: chapter.title,
+      color: null,
       notes: "",
     })),
     scenes: template.scenes.map((beat) => ({
@@ -51,6 +52,7 @@ export function storyFrom(template: Template, title: string): Story {
       chapter: ids.get(beat.chapter) ?? null,
       title: beat.title,
       prompt: beat.prompt,
+      color: null,
       precis: "",
       text: "",
       notes: "",

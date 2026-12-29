@@ -24,6 +24,7 @@ const scene = (title: string, inChapter: string | null, words: Partial<Scene> = 
   text: "",
   notes: "",
   tags: [],
+  color: null,
   stamps: [],
   ...words,
 });
@@ -35,6 +36,7 @@ function example(): Story {
     ...newStory("Cinder"),
     chapters: ["Arrival", "Storm", "Home"].map((title) => ({
       id: `c${title.toLowerCase()}`,
+      color: null,
       title,
       notes: "",
     })),
@@ -187,6 +189,7 @@ test("a story of 300,000 words opens and follows typing without a delay", async 
   const words = `<p>${"She goes on through the long night and the snow. ".repeat(6).trim()}</p>`;
   const chapters = Array.from({ length: 60 }, (_, i) => ({
     id: `c${i}`,
+    color: null,
     title: `Part ${i}`,
     notes: "",
   }));

@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { Color } from "../model/story.ts";
+import { isColor } from "../model/recolor.ts";
 import { TAG_COLORS } from "../model/tags.ts";
 import { STRONG_TAG_COLORS } from "../theme/palettes.ts";
 import styles from "./TagColor.module.css";
@@ -51,8 +52,4 @@ export function TagColor({ color, onChange }: TagColorProps) {
       </label>
     </fieldset>
   );
-}
-
-function isColor(value: string): value is Color {
-  return /^#[0-9a-f]{6}$/.test(value);
 }

@@ -24,6 +24,7 @@ import {
   type Passage,
   type PassageField,
 } from "../model/passages.ts";
+import { recolor } from "../model/recolor.ts";
 import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
   addChapter,
@@ -97,6 +98,7 @@ const intensity = fc.oneof(
 );
 const pixels = fc.double({ min: -5000, max: 5000, noNaN: true });
 const stamp = fc.tuple(fc.constantFrom(...STAMPS), words).map(([kind, own]) => newStamp(kind, own));
+const anyColor = fc.constantFrom("#f6c9c9" as const, "#2a4a7a" as const);
 const direction = fc.constantFrom("earlier" as const, "later" as const);
 
 /** Any stroke that can be drawn. */
@@ -317,6 +319,13 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("make a tag of an idea", "tags", [pick], (story, idea) =>
     promoteToTag(story, idea(story.ideas)),
+  ),
+  edit(
+    "recolour",
+    null,
+    [fc.constantFrom("scenes", "chapters", "ideas"), pick, pick, fc.option(anyColor)],
+    (story, part, one, other, color) =>
+      recolor(story, part, [one(story[part]), other(story[part])], color),
   ),
   edit("click with a stamp", null, [pick, stamp], (story, scene, mark) =>
     clickStamp(story, scene(story.scenes), mark),

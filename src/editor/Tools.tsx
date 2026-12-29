@@ -15,12 +15,14 @@ interface ToolsProps {
   readonly label: string;
   /** Adds a note on the selected words, or gives a hint. Not every field has notes. */
   readonly onAddNote?: () => string;
+  /** Opens the Colours window, and says whether the keyboard asked for it. */
+  readonly onColor: ((withKeys: boolean) => void) | null;
   /** Not every field has them. */
   readonly smartQuotes: { readonly on: boolean; readonly turn: () => void } | null;
 }
 
 /** The buttons above a field for formatted text. They act on the selected words and keep them. */
-export function Tools({ editor, label, onAddNote, smartQuotes }: ToolsProps) {
+export function Tools({ editor, label, onAddNote, onColor, smartQuotes }: ToolsProps) {
   const [colors, turnColors] = useSwitch("quick-colours", false);
   const [hint, showHint] = useHint();
   const now = useEditorState({
@@ -65,6 +67,16 @@ export function Tools({ editor, label, onAddNote, smartQuotes }: ToolsProps) {
       <Tool name="1. Numbered list" on={now.numbers} onUse={() => run().toggleOrderedList().run()}>
         1.
       </Tool>
+      {onColor && (
+        <button
+          type="button"
+          aria-label="A, colours"
+          title="Colours"
+          onClick={({ detail }) => onColor(detail === 0)}
+        >
+          <span aria-hidden="true">A</span>
+        </button>
+      )}
       <button type="button" aria-label="Quick colours" aria-expanded={colors} onClick={turnColors}>
         <span aria-hidden="true">{colors ? "◂" : "▸"}</span>
       </button>

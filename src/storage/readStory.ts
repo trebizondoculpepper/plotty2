@@ -16,6 +16,7 @@ import type {
   TagLink,
 } from "../model/story.ts";
 import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
+import { isColor } from "../model/recolor.ts";
 import { nearestIntensity } from "../model/tagLinks.ts";
 import { differentNames, firstSymbol, TAG_COLORS } from "../model/tags.ts";
 import { BUILT_IN, type TagType } from "../model/tagTypes.ts";
@@ -126,13 +127,14 @@ class Reader {
     if (things.length === 0) {
       this.note(line, "The story has no chapters.", "It has one now.");
       const taken = [...this.things.values()].map(({ id }) => id);
-      return [{ id: newId(taken), title: "Chapter 1", notes: "" }];
+      return [{ id: newId(taken), title: "Chapter 1", color: null, notes: "" }];
     }
     return things.map(({ id, definition }) => {
-      const fields = this.fieldsOf(definition.value, definition.name, ["title", "notes"]);
+      const fields = this.fieldsOf(definition.value, definition.name, ["title", "color", "notes"]);
       return {
         id,
         title: this.text(fields, "title", definition.line),
+        color: this.color(fields, "It has none."),
         notes: this.richText(fields, "notes"),
       };
     });
@@ -173,13 +175,17 @@ class Reader {
       ]);
       const type = fields.get("type");
       if (!type) this.note(line, `${definition.name} has no type.`, "It is Unknown.");
+      if (!fields.has("color")) {
+        this.note(line, "“color” is missing.", "It has the next colour for tags.");
+      }
       return {
         id,
         name: this.ownName(this.name(fields, "Tag", line), names, line),
         type: (type && this.refer(type.value, ["type"], "It is Unknown.")?.id) ?? BUILT_IN.unknown,
         icon: firstSymbol(this.optional(fields, "icon")),
         description: this.richText(fields, "description"),
-        color: this.color(fields, line) ?? TAG_COLORS[i % TAG_COLORS.length],
+        color:
+          this.color(fields, "It has the next one for tags.") ?? TAG_COLORS[i % TAG_COLORS.length],
         otherNames: differentNames(
           this.entries(fields.get("otherNames")).flatMap((entry) => {
             if (entry.kind === "text") return [entry.text];
@@ -197,6 +203,7 @@ class Reader {
       "chapter",
       "title",
       "prompt",
+      "color",
       "precis",
       "text",
       "notes",
@@ -220,6 +227,7 @@ class Reader {
         (chapter && this.refer(chapter.value, ["chapter"], "The scene is unplaced.")?.id) ?? null,
       title: this.text(fields, "title", definition.line),
       prompt: this.optional(fields, "prompt"),
+      color: this.color(fields, "It has the one of its place."),
       precis: this.richText(fields, "precis", definition.name),
       text: this.richText(fields, "text", definition.name),
       notes: this.richText(fields, "notes"),
@@ -313,6 +321,7 @@ class Reader {
       "y",
       "where",
       "outcome",
+      "color",
       "drawing",
       "became",
       "about",
@@ -337,6 +346,7 @@ class Reader {
       y: this.pixels(fields.get("y")),
       where: this.oneOf(fields.get("where"), ["board", "parked", "used"]) ?? "board",
       outcome: this.optional(fields, "outcome"),
+      color: this.color(fields, "It has the one of its type."),
       drawing: this.drawing(fields),
       became,
       about: this.about(fields.get("about")),
@@ -504,21 +514,13 @@ class Reader {
     });
   }
 
-  private color(fields: ReadonlyMap<string, Field>, line: number): Color | null {
+  private color(fields: ReadonlyMap<string, Field>, result: string): Color | null {
     const field = fields.get("color");
-    if (!field) {
-      this.note(line, "“color” is missing.", "It has the next colour for tags.");
-      return null;
-    }
+    if (!field) return null;
     const { value } = field;
-    if (value.kind === "text" && /^#[0-9a-f]{6}$/i.test(value.text)) {
-      return `#${value.text.slice(1).toLowerCase()}`;
-    }
-    this.note(
-      field.line,
-      "“color” isn't a colour such as #d8eed8.",
-      "It has the next one for tags.",
-    );
+    const color = value.kind === "text" ? value.text.toLowerCase() : "";
+    if (isColor(color)) return color;
+    this.note(field.line, "“color” isn't a colour such as #d8eed8.", result);
     return null;
   }
 

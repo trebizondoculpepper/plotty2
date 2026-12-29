@@ -1,14 +1,25 @@
-import { useEffect, useId, useMemo, useRef, useState, type ComponentProps } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { RichTextEditor, type PassageFinder } from "../editor/RichTextEditor.tsx";
 import { addNote, moveNote, notesOn, type Passage, type PassageField } from "../model/passages.ts";
+import { quarters } from "../model/quarters.ts";
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
 import { deleteScenes, editScene, type Scene, type SceneWords } from "../model/story.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import { ChapterSelect } from "../ui/ChapterSelect.tsx";
+import { ColorDot } from "../ui/ColorDot.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { IdeaList } from "../ui/IdeaList.tsx";
+import { scenePaint } from "../ui/paint.ts";
 import { SceneTags } from "../ui/SceneTags.tsx";
 import { useHint } from "../ui/useHint.ts";
 import type { NoteChoice, ViewProps } from "../view.ts";
@@ -29,6 +40,7 @@ interface EditSceneProps extends Pick<ViewProps, "story" | "change" | "current">
   readonly focusCount: number;
   readonly onClose: () => void;
   readonly onDeleted: () => void;
+  readonly onColor: (id: string) => void;
 }
 
 const START = { x: 24, y: 240, width: 560, height: 480 };
@@ -42,9 +54,11 @@ export function EditScene({
   focusCount,
   onClose,
   onDeleted,
+  onColor,
   ...notes
 }: EditSceneProps) {
   const scene = story.scenes.find(({ id }) => id === current);
+  const paint = scene && scenePaint(scene.color, quarters(story).get(scene.id));
   const chapter = story.chapters.findIndex(({ id }) => id === scene?.chapter);
   const title = chapter < 0 ? "UNPLACED" : `SCENE / CH ${chapter + 1}`;
   return (
@@ -56,6 +70,7 @@ export function EditScene({
       limits={LIMITS}
       focusCount={focusCount}
       onClose={onClose}
+      paint={paint}
     >
       {scene ? (
         <SceneFields
@@ -64,6 +79,9 @@ export function EditScene({
           change={change}
           scene={scene}
           onDeleted={onDeleted}
+          dot={
+            paint && <ColorDot name="this scene" paint={paint} onClick={() => onColor(scene.id)} />
+          }
           {...notes}
         />
       ) : (
@@ -76,6 +94,8 @@ export function EditScene({
 interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProps {
   readonly scene: Scene;
   readonly onDeleted: () => void;
+  /** Its colour. */
+  readonly dot: ReactNode;
 }
 
 function SceneFields(props: SceneFieldsProps) {
@@ -135,16 +155,19 @@ function SceneFields(props: SceneFieldsProps) {
 
   return (
     <div ref={area} className={`${styles.scene} ${styles.fields}`}>
-      <label className={styles.title}>
-        Title
-        <input
-          data-first
-          type="text"
-          autoComplete="off"
-          value={title}
-          onChange={({ target }) => keep({ title: target.value })}
-        />
-      </label>
+      <div className={styles.head}>
+        <label className={styles.title}>
+          Title
+          <input
+            data-first
+            type="text"
+            autoComplete="off"
+            value={title}
+            onChange={({ target }) => keep({ title: target.value })}
+          />
+        </label>
+        {props.dot}
+      </div>
       <div className={styles.row}>
         <label>
           Chapter{" "}
@@ -178,7 +201,7 @@ function SceneFields(props: SceneFieldsProps) {
         />
       </div>
 
-      <SceneTags story={story} change={change} scene={scene} />
+      <SceneTags label="Tags of this scene" story={story} change={change} scene={scene} />
 
       <div className={styles.row}>
         <button

@@ -45,6 +45,10 @@ It has four tabs. The heading says what a click will change.
 - Clicking the colour that is already on goes back to automatic or none.
 - Selecting words while Scene is open goes to Text. Clicking a scene goes back to Scene.
 - The words stay selected while a colour is chosen, so several can be tried.
+- With no words selected, Text says "Select words to choose what to recolour", and Highlight "Select words in a main text to highlight them". Whenever there is nothing to colour, the colours can't be clicked.
+- The colour that is on has a "✓". With several scenes, chapters or ideas, it shows only when all have the same one.
+- `Tab` reaches one colour of the table, and the arrow keys, `Home` and `End` the others. A with the keyboard goes to the window, and `Escape` closes it and goes back. With the pointer, the text keeps the focus.
+- Edit scene has the scene's colour round its title. A chapter without a colour has a square with a line across.
 - The palettes are in [Appearance](appearance.md#palettes). A chapter's colour shows on its tab, its headings and its squares. It doesn't change its scenes.
 
 Each choice is one step of Undo.

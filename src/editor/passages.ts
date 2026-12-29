@@ -122,11 +122,13 @@ function draw(doc: Node, { notes, selected }: Shown): DecorationSet {
   const drawn = rangesIn(doc).flatMap(({ id, from, to }) => {
     const note = notes.find(({ idea }) => idea.id === id);
     if (!note?.place) return [];
+    const { color } = note.idea;
     const highlight = Decoration.inline(from, to, {
       nodeName: "span",
       class: styles.passage,
       "data-note": id,
       "data-idea-type": note.idea.type,
+      ...(color !== null && { "data-paint": "own", style: `--own: ${color}` }),
       "data-selected": String(id === selected),
     });
     if (begun.has(id)) return [highlight];

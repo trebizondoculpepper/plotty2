@@ -26,13 +26,14 @@ function example(): Story {
     text: "",
     notes: "",
     tags,
+    color: null,
     stamps: [],
   });
   return {
     ...blank,
     chapters: [
-      { id: "cone", title: "At home", notes: "" },
-      { id: "ctwo", title: "The palace", notes: "" },
+      { id: "cone", title: "At home", color: null, notes: "" },
+      { id: "ctwo", title: "The palace", color: null, notes: "" },
     ],
     scenes: [
       scene("Morning", "cone", link("tkind", -3), link("tgun", 0, "revealed")),

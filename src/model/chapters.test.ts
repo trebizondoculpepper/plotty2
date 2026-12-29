@@ -20,6 +20,7 @@ function scene(id: string, chapter: string | null, words: Partial<Scene> = {}): 
     text: "",
     notes: "",
     tags: [],
+    color: null,
     stamps: [],
     ...words,
   };
@@ -37,7 +38,7 @@ const tag = {
 };
 const story: Story = {
   ...blank,
-  chapters: ["one", "two", "three"].map((id) => ({ id, title: id, notes: "" })),
+  chapters: ["one", "two", "three"].map((id) => ({ id, title: id, color: null, notes: "" })),
   scenes: [
     scene("a", "one", {
       precis: "<p>Two words</p>",
@@ -125,7 +126,7 @@ test("unplaced scenes show whichever chapters are chosen", () => {
 test("a chapter is split at a scene, and every scene keeps its place", () => {
   const story: Story = {
     ...blank,
-    chapters: ["one", "two"].map((id) => ({ id, title: id, notes: `Notes on ${id}` })),
+    chapters: ["one", "two"].map((id) => ({ id, title: id, color: null, notes: `Notes on ${id}` })),
     scenes: [
       scene("d", "two"),
       scene("a", "one"),

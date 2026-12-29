@@ -1,11 +1,20 @@
 import { createNodeFromContent, type Editor } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import {
+  use,
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import type { Passage, PassageNote } from "../model/passages.ts";
 import type { RichText } from "../model/story.ts";
 import { useSwitch } from "../state/useSwitch.ts";
+import { TextColoringContext } from "./coloring.ts";
 import { extensions } from "./extensions.ts";
 import { typeSmartly } from "./smartQuotes.ts";
 import { noteAt, selectedPassage, showNotes } from "./passages.ts";
@@ -50,6 +59,7 @@ export function RichTextEditor({
   onFocus,
 }: RichTextEditorProps) {
   const [smart, turnSmart] = useSwitch("smart-quotes", true);
+  const coloring = use(TextColoringContext);
   const [made] = useState(() => extensions(placeholder));
   /** What the story had last, as far as the editor knows. */
   const known = useRef(value);
@@ -59,6 +69,8 @@ export function RichTextEditor({
   const isNote = (id: string) => notes?.some(({ idea }) => idea.id === id) ?? false;
   const clean = (html: string) =>
     cleanRichText(html, { passages: (id) => (isNote(id) ? id : null) });
+
+  const field = (which: Editor) => ({ editor: which, hasHighlights: size === "page" });
 
   const editor = useEditor({
     extensions: made,
@@ -86,6 +98,10 @@ export function RichTextEditor({
         class: styles.text,
       },
     },
+    onSelectionUpdate({ editor: which }) {
+      // The Undo button changes a text too, which says nothing about what the author selects.
+      if (which.isFocused) coloring?.onSelect(field(which), !which.state.selection.empty);
+    },
     onUpdate({ editor: changed }) {
       known.current = clean(changed.getHTML());
       onChange(known.current);
@@ -102,6 +118,9 @@ export function RichTextEditor({
   useEffect(() => {
     if (notes) showNotes(editor, { notes, selected });
   }, [editor, notes, selected]);
+
+  const onGone = useEffectEvent((which: Editor) => coloring?.onGone(which));
+  useEffect(() => () => onGone(editor), [editor]);
 
   const find = () => selectedPassage(editor, isNote);
   useImperativeHandle(passages?.finder, () => ({ find }));
@@ -120,6 +139,7 @@ export function RichTextEditor({
             return "";
           })
         }
+        onColor={coloring && ((withKeys) => coloring.onOpen(field(editor), withKeys))}
         smartQuotes={size === "page" ? { on: smart, turn: turnSmart } : null}
       />
       <EditorContent editor={editor} />

@@ -6,6 +6,7 @@ import {
   type FoundNote,
   type NoteSearch,
 } from "../model/allNotes.ts";
+import { ideaPaint } from "../ui/paint.ts";
 import type { Story } from "../model/story.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
 import { Dialog } from "../ui/Dialog.tsx";
@@ -113,7 +114,7 @@ export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
       </output>
       <ul aria-label="Notes" className={styles.notes}>
         {found.map((note) => (
-          <li key={note.idea.id} data-idea-type={note.idea.type}>
+          <li key={note.idea.id} {...ideaPaint(note.idea)}>
             <button type="button" onClick={() => onOpen(note)}>
               <Row story={story} note={note} words={search.words} />
             </button>

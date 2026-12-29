@@ -11,13 +11,14 @@ const scene = (id: string, chapter: string | null, words: Partial<Scene> = {}): 
   text: "",
   notes: "",
   tags: [],
+  color: null,
   stamps: [],
   ...words,
 });
 
 const story: Story = {
   ...newStory(),
-  chapters: ["one", "two", "three"].map((id) => ({ id, title: id, notes: "" })),
+  chapters: ["one", "two", "three"].map((id) => ({ id, title: id, color: null, notes: "" })),
   scenes: [
     scene("last", "three", { text: "<p>The end.</p>" }),
     scene("told", "one", { text: "<p>She runs far.</p>", precis: "<p>A flight.</p>" }),

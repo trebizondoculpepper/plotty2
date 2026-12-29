@@ -12,13 +12,22 @@ import type { ViewProps } from "../../view.ts";
 import styles from "./TrialMoves.module.css";
 
 /** Moves scenes between the lists of two chapters and the unplaced ones. */
-export function TrialMoves({ story, change, undo, current, onCurrent, onOpen }: ViewProps) {
+export function TrialMoves({
+  story,
+  change,
+  undo,
+  current,
+  onCurrent,
+  onOpen,
+  onSelected,
+}: ViewProps) {
   const scenes = storyOrder(story);
   const selecting = useSelection({
     order: scenes.map(({ id }) => id),
     current,
     onCurrent,
     onOpen,
+    onSelected,
   });
   const fill = () =>
     change((now) => {

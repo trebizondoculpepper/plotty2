@@ -91,6 +91,13 @@
   border-bottom: 1px solid var(--line);
 }
 
+.heading[data-paint] {
+  border-radius: 7px 7px 0 0;
+  border-color: var(--paint-line);
+  background: var(--paint);
+  color: var(--paint-text);
+}
+
 .heading h2 {
   flex: 1;
   min-width: 0;
@@ -206,4 +213,10 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+.squares button[data-paint] {
+  border-color: var(--paint-line);
+  background: var(--paint);
+  color: var(--paint-text);
 }

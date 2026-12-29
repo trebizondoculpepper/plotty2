@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Idea } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
+import { ideaPaint } from "../../ui/paint.ts";
 import type { dropProps } from "./dropPlaces.ts";
 import styles from "./Ideas.module.css";
 
@@ -27,7 +28,7 @@ export function SetAside({ name, hint, ideas, onBack, drop, more }: SetAsideProp
             <button
               type="button"
               data-idea={idea.id}
-              data-idea-type={idea.type}
+              {...ideaPaint(idea)}
               onClick={() => onBack(idea.id)}
             >
               <span>{ideaWords(idea)}</span>

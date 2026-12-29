@@ -35,6 +35,7 @@ function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
       where: "board",
       outcome: "",
       became: [],
+      color: null,
       drawing: "",
       about: null,
       ...idea,

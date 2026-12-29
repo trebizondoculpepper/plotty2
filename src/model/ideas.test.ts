@@ -39,6 +39,7 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
     where: "board",
     outcome: "",
     became: [],
+    color: null,
     drawing: "",
     about: null,
   });

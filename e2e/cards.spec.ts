@@ -179,6 +179,7 @@ test.describe("on a wide screen", () => {
       where: "board",
       outcome: "",
       became: [],
+      color: null,
       drawing: "",
       about: { scene: "sash", passage: "It snows" },
     } as const;

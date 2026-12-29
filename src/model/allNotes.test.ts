@@ -8,7 +8,7 @@ function example(): Story {
   const blank = newStory();
   const scene = (id: string, chapter: string | null, title: string, precis: string): Scene => ({
     ...{ id, chapter, title, precis },
-    ...{ prompt: "", text: "", notes: "", tags: [], stamps: [] },
+    ...{ prompt: "", text: "", notes: "", tags: [], color: null, stamps: [] },
   });
   const note = (
     id: string,
@@ -17,7 +17,17 @@ function example(): Story {
     text = "",
     ...tags: string[]
   ): Idea => ({
-    ...{ id, text, type: "event", x: 0, y: 0, where: "board", outcome: "", drawing: "" },
+    ...{
+      id,
+      text,
+      type: "event",
+      x: 0,
+      y: 0,
+      where: "board",
+      outcome: "",
+      color: null,
+      drawing: "",
+    },
     became: tags.map((tag) => ({ kind: "tag", id: tag })),
     about: { scene: about, passage },
   });
@@ -27,7 +37,7 @@ function example(): Story {
   });
   return {
     ...blank,
-    chapters: ["one", "two"].map((id) => ({ id, title: id, notes: "" })),
+    chapters: ["one", "two"].map((id) => ({ id, title: id, color: null, notes: "" })),
     // Not in story order.
     scenes: [
       scene("loose", null, "", `<p>${mark("n1", "rain")}</p>`),

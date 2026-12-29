@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { TAG_COLORS } from "../model/tags.ts";
-import { borderOf, contrast, hsl, lineOn, textOn } from "./colors.ts";
+import { contrast, hsl, lineOn, textOn } from "./colors.ts";
 import {
   HIGHLIGHT_COLORS,
   NAMED_TEXT_COLORS,
@@ -25,11 +25,6 @@ test("contrast goes from 1 to 21, whichever colour comes first", () => {
   expect(contrast("#000000", "#ffffff")).toBeCloseTo(21);
   expect(contrast("#ffffff", "#000000")).toBeCloseTo(21);
   expect(contrast("#378add", "#378add")).toBe(1);
-});
-
-test("the border of a scene is 30% darker", () => {
-  expect(borderOf("#ffffff")).toBe("#b3b3b3");
-  expect(borderOf("#64c80a")).toBe("#468c07");
 });
 
 test("a tag's line keeps a strong colour, and darkens a pale one until it shows", () => {

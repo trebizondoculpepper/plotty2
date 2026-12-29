@@ -74,6 +74,7 @@ test("the contracts notice what is wrong", () => {
     id: "s",
     title: "",
     prompt: "",
+    color: "#FFF",
     precis: '<p><mark data-n="s">Fog</mark></p>',
     text: "",
     notes: "",
@@ -95,6 +96,7 @@ test("the contracts notice what is wrong", () => {
     y: 0,
     where: "used",
     outcome: "",
+    color: null,
     became: [
       { kind: "tag", id: "gone" },
       { kind: "tag", id: "gone" },
@@ -106,6 +108,7 @@ test("the contracts notice what is wrong", () => {
   expect(brokenContracts(wrong)).toEqual([
     "no two things have the same id",
     "a story has a chapter",
+    "s has a colour, or none",
     "scene s has clean stamps, one of each kind",
     "scene s is in a chapter of the story",
     "scene s has a tag once",

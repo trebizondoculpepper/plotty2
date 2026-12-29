@@ -10,8 +10,8 @@ import { writeStory } from "./writeStory.ts";
 const CINDER: Story = {
   title: "Cinder",
   chapters: [
-    { id: "a1", title: "The Ball", notes: "" },
-    { id: "a2", title: "", notes: "<p>Later.</p>" },
+    { id: "a1", title: "The Ball", color: "#c9dcf5", notes: "" },
+    { id: "a2", title: "", color: null, notes: "<p>Later.</p>" },
   ],
   tagTypes: newTagTypes().filter(({ id }) => ["object", "sceneType", "unknown"].includes(id)),
   tags: [
@@ -46,6 +46,7 @@ const CINDER: Story = {
       text: "",
       notes: "",
       tags: [],
+      color: null,
       stamps: [],
     },
     {
@@ -53,6 +54,7 @@ const CINDER: Story = {
       chapter: "a1",
       title: "The Gift",
       prompt: "What changes?",
+      color: "#f6c9c9",
       precis: "<p>The slippers are made.</p>",
       text: "<p>Once.</p>",
       notes: "<p>Short.</p>",
@@ -70,6 +72,7 @@ const CINDER: Story = {
       chapter: "a1",
       title: "Midnight",
       prompt: "",
+      color: null,
       precis: '<p>Then <mark data-n="p3">the "last" stroke</mark>. &lt;mark data-n="p3"&gt;</p>',
       text: "",
       notes: "",
@@ -86,6 +89,7 @@ const CINDER: Story = {
       y: 0,
       where: "board",
       outcome: "",
+      color: null,
       drawing: "",
       became: [],
       about: null,
@@ -98,6 +102,7 @@ const CINDER: Story = {
       y: 112,
       where: "used",
       outcome: "New tag: Glass slippers",
+      color: "#e4d3f0",
       drawing: "p0:u:2s.1e.5.-3/e0:64:0.0",
       became: [
         { kind: "tag", id: "k1" },
@@ -113,6 +118,7 @@ const CINDER: Story = {
       y: 0,
       where: "board",
       outcome: "",
+      color: null,
       drawing: "",
       became: [],
       about: { scene: "m2", passage: 'the "last" stroke' },
@@ -128,6 +134,7 @@ test("a story becomes definitions, each before it is used, without what goes wit
 
 const chapter_a1: Chapter = {
   title: "The Ball",
+  color: "#c9dcf5",
 };
 
 const chapter_a2: Chapter = {
@@ -171,6 +178,7 @@ const scene_m1: Scene = {
   chapter: chapter_a1,
   title: "The Gift",
   prompt: "What changes?",
+  color: "#f6c9c9",
   precis: "<p>The slippers are made.</p>",
   text: "<p>Once.</p>",
   notes: "<p>Short.</p>",
@@ -210,6 +218,7 @@ const idea_p2: Idea = {
   y: 112,
   where: "used",
   outcome: "New tag: Glass slippers",
+  color: "#e4d3f0",
   drawing: "p0:u:2s.1e.5.-3/e0:64:0.0",
   became: [
     tag_k1,

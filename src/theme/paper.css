@@ -86,6 +86,41 @@
   --ink-3: #2d4f27;
 }
 
+/*
+ * The colours of whatever shows a scene or chapter. Those that an author chose are pale, and one
+ * in a file that was written by hand is made as pale, so that text can be read on it.
+ */
+[data-paint] {
+  --paint: var(--unplaced);
+  --paint-line: var(--unplaced-line);
+  --paint-text: var(--text);
+}
+
+[data-paint="1"] {
+  --paint: var(--quarter-1);
+  --paint-line: var(--quarter-1-line);
+}
+
+[data-paint="2"] {
+  --paint: var(--quarter-2);
+  --paint-line: var(--quarter-2-line);
+}
+
+[data-paint="3"] {
+  --paint: var(--quarter-3);
+  --paint-line: var(--quarter-3-line);
+}
+
+[data-paint="4"] {
+  --paint: var(--quarter-4);
+  --paint-line: var(--quarter-4-line);
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
 /* The colours of whatever shows an idea of a type, or is about one. */
 [data-idea-type="place"],
 .idea-place {
@@ -115,4 +150,14 @@
 .idea-theme {
   --card: var(--idea-theme);
   --card-text: var(--idea-theme-text);
+}
+
+[data-idea-type] {
+  --card-line: var(--card-text);
+}
+
+[data-idea-type][data-paint="own"] {
+  --card: var(--paint);
+  --card-line: var(--paint-line);
+  --card-text: var(--paint-text);
 }

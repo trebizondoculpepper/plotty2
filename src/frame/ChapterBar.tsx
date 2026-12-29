@@ -7,6 +7,7 @@ import { attempt } from "../state/attempt.ts";
 import { choose, NOTHING, type HowToChoose, type Selection } from "../state/selection.ts";
 import { ChapterField } from "../ui/ChapterField.tsx";
 import { BY_ITSELF, PLUGINS, pointerIn } from "../ui/dragging.ts";
+import { ownPaint } from "../ui/paint.ts";
 import styles from "./ChapterBar.module.css";
 import { DeleteChapter } from "./DeleteChapter.tsx";
 
@@ -228,7 +229,13 @@ function ChapterTab(props: ChapterTabProps) {
   const { ref, handleRef } = useDraggable({ id: chapter.id });
   const title = chapterTitle(chapter);
   return (
-    <span ref={ref} data-chapter={chapter.id} data-side={side} className={styles.tab}>
+    <span
+      ref={ref}
+      {...ownPaint(chapter.color)}
+      data-chapter={chapter.id}
+      data-side={side}
+      className={styles.tab}
+    >
       <button
         ref={handleRef}
         type="button"

@@ -12,6 +12,7 @@ import { attempt } from "../../state/attempt.ts";
 import { ChapterField } from "../../ui/ChapterField.tsx";
 import { GRIP } from "../../ui/dragging.ts";
 import { measureOnPage, type Measure } from "../../ui/measure.ts";
+import { ownPaint, scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
@@ -50,6 +51,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
     current,
     onCurrent,
     onOpen,
+    onSelected: props.onSelected,
   });
   const { selected } = selecting;
   const measure = useMemo(() => measureOnPage(), []);
@@ -83,6 +85,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                   {...selecting.sceneProps(scene.id)}
                   scene={scene.id}
                   isSelected={selected.includes(scene.id)}
+                  {...scenePaint(scene.color, undefined)}
                   aria-current={scene.id === current}
                   data-dimmed={faded.has(scene.id)}
                 >
@@ -166,6 +169,7 @@ function ChapterWheel(props: ChapterWheelProps) {
     return {
       scene,
       title: sceneTitle(scenes.get(scene) ?? { title: "" }),
+      color: scenes.get(scene)?.color ?? null,
       stamps: scenes.get(scene)?.stamps ?? [],
       arc: place,
       path: wedgePath(CHAPTER_RING, place),
@@ -225,7 +229,7 @@ function ChapterWheel(props: ChapterWheelProps) {
           {ring.length === 0 && <text fontSize={16}>No scenes yet</text>}
           {ring.length > 0 && (
             <g role="listbox" aria-label={`Scenes of ${title}`} aria-multiselectable="true">
-              {ring.map(({ scene, title: name, stamps, arc, path }) => (
+              {ring.map(({ scene, title: name, color, stamps, arc, path }) => (
                 <g
                   key={scene}
                   {...sceneProps(scene)}
@@ -233,7 +237,7 @@ function ChapterWheel(props: ChapterWheelProps) {
                   aria-label={withStamps(name, stamps)}
                   aria-selected={selected.includes(scene)}
                   aria-current={scene === current}
-                  data-quarter={colors.get(scene)}
+                  {...scenePaint(color, colors.get(scene))}
                   data-dimmed={faded.has(scene)}
                   className={wheel.scene}
                 >
@@ -287,7 +291,11 @@ function ChapterName({ story, change, chapter }: ChapterNameProps) {
     <>
       {/* The button beside it does the same. */}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-      <h2 title="Double-click to rename" onDoubleClick={() => setIsEditing(true)}>
+      <h2
+        {...ownPaint(chapter.color)}
+        title="Double-click to rename"
+        onDoubleClick={() => setIsEditing(true)}
+      >
         {title}
       </h2>
       <button

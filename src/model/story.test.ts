@@ -18,7 +18,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
   const story = newStory("Cinder");
   expect(story).toEqual({
     title: "Cinder",
-    chapters: [{ id: story.chapters[0].id, title: "Chapter 1", notes: "" }],
+    chapters: [{ id: story.chapters[0].id, title: "Chapter 1", color: null, notes: "" }],
     scenes: [],
     tagTypes: newTagTypes(),
     tags: [],
@@ -33,7 +33,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
 test("a new chapter goes at the end, without scenes", () => {
   const before = done(addScene(newStory(), null)).story;
   const { story, thing } = addChapter(before, { title: "The Ball" });
-  expect(thing).toEqual({ id: thing.id, title: "The Ball", notes: "" });
+  expect(thing).toEqual({ id: thing.id, title: "The Ball", color: null, notes: "" });
   expect(story.chapters.map(({ title }) => title)).toEqual(["Chapter 1", "The Ball"]);
   expect(story.scenes).toEqual(before.scenes);
   expect(addChapter(before).thing.title).toBe("");
@@ -51,6 +51,7 @@ test("a new scene has a title and a prompt, and nothing else", () => {
     text: "",
     notes: "",
     tags: [],
+    color: null,
     stamps: [],
   });
 });
@@ -98,7 +99,10 @@ test("editing a chapter keeps its id, its place and its scenes", () => {
   const id = firstChapter(story);
   const withScene = done(addScene(story, id));
   const edited = done(editChapter(withScene.story, id, { title: "At Home" }));
-  expect(edited.story.chapters).toEqual([{ id, title: "At Home", notes: "" }, story.chapters[1]]);
+  expect(edited.story.chapters).toEqual([
+    { id, title: "At Home", color: null, notes: "" },
+    story.chapters[1],
+  ]);
   expect(edited.story.scenes).toEqual([withScene.thing]);
   expect(done(editChapter(story, story.chapters[1].id, { notes: "" })).thing.title).toBe(
     "The Ball",

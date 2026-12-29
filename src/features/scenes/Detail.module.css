@@ -102,3 +102,8 @@
     box-shadow: none;
   }
 }
+
+.group > h2[data-paint] {
+  background: var(--paint);
+  color: var(--paint-text);
+}

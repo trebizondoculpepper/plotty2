@@ -46,6 +46,15 @@
   touch-action: none;
 }
 
+.window[data-paint] {
+  border-color: var(--paint-line);
+}
+
+.window[data-paint] .bar {
+  background: var(--paint);
+  color: var(--paint-text);
+}
+
 .content {
   flex: 1;
   min-height: 0;

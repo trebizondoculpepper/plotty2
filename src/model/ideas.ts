@@ -54,6 +54,7 @@ export function addIdea(
     ...rounded(spot),
     where: "board",
     outcome: "",
+    color: null,
     became: [],
     drawing: "",
     about: null,
@@ -136,7 +137,7 @@ export function orderIdea(story: Story, id: string, otherId: string): StoryEdit<
 
 /**
  * Makes one new idea of several, with the words of each on lines of their own, in the given order.
- * It lies where the first one was, and has its type. Their sketches lie on top of each other, or
+ * It lies where the first one was, and has its type and colour. Their sketches lie on top of each other, or
  * only the first one's is there when they are too large together. The others stay, as used ones.
  */
 export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea, MergeProblem> {
@@ -148,7 +149,8 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   const text = ideas.map(ideaWords).join("\n");
   const made = addIdea(story, text, first.type, first);
   if (!made.ok) return { ok: false, problem: "blank" };
-  const thing = { ...made.thing, drawing: stacked(ideas.map(({ drawing }) => drawing)) };
+  const { color } = first;
+  const thing = { ...made.thing, color, drawing: stacked(ideas.map(({ drawing }) => drawing)) };
   const used = ideas.map((idea): Idea => ({ ...idea, where: "used", outcome: "Merged" }));
   const all = [...used, thing].reduce(replace, made.story.ideas);
   return { ok: true, story: { ...made.story, ideas: all }, thing };

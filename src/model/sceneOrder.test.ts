@@ -10,6 +10,7 @@ function scene(id: string, chapter: string | null): Scene {
     chapter,
     title: `Title of ${id}`,
     prompt: `Prompt of ${id}`,
+    color: null,
     precis: `<p>Précis of ${id}</p>`,
     text: `<p>Text of ${id}</p>`,
     notes: `<p>Notes on ${id}</p>`,
@@ -21,7 +22,7 @@ function scene(id: string, chapter: string | null): Scene {
 /** Three chapters, the last one empty, and two unplaced scenes. The list isn't in story order. */
 const story: Story = {
   ...newStory(),
-  chapters: ["one", "two", "three"].map((id) => ({ id, title: "", notes: "" })),
+  chapters: ["one", "two", "three"].map((id) => ({ id, title: "", color: null, notes: "" })),
   scenes: [
     scene("d", "two"),
     scene("a", "one"),
@@ -187,7 +188,10 @@ test("a new scene can come before another, or at the end of a chapter without sc
     title: "New Card",
     chapter: "one",
   });
-  const empty = { ...story, chapters: [...story.chapters, { id: "new", title: "", notes: "" }] };
+  const empty = {
+    ...story,
+    chapters: [...story.chapters, { id: "new", title: "", color: null, notes: "" }],
+  };
   const end = addSceneAt(empty, { endOf: "new" });
   expect(end.ok && end.thing.chapter).toBe("new");
 });
