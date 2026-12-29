@@ -19,6 +19,7 @@ import { SceneActions } from "../../ui/SceneActions.tsx";
 import { addWords, scenePlaces } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
+import { Said } from "../../ui/Said.tsx";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
 import { useDropEnd } from "../../ui/useMovableScene.ts";
@@ -224,7 +225,7 @@ export function Detail(props: DetailProps) {
         </div>
       </SceneMoves>
       <ScenePlaces places={scenePlaces(story)} faded={props.filter.faded} />
-      <output className={styles.said}>{said}</output>
+      <Said>{said}</Said>
     </SceneActions>
   );
 }

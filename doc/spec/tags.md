@@ -10,7 +10,7 @@ It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", whi
 
 ### The list
 
-Tags grouped by [type](story-model.md#types-of-tags), in the order of the story's types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too. If nothing fits it says "No tag matches." "+ New tag" opens a field "Tag name, then Enter".
+Tags grouped by [type](story-model.md#types-of-tags), in the order of the story's types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too. If nothing fits it says "No tag matches." Screen readers hear how many match, and what a tag is when it opens. "+ New tag" opens a field "Tag name, then Enter".
 
 With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in Edit scene."
 
@@ -29,7 +29,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 
 ### Types
 
-"Types of tags", below the list, opens the story's own [types](story-model.md#types-of-tags). Each has a field with its name and "Remove", which becomes "Remove? 2 tags will be Unknown." and removes on the second click. "New type" adds one. Unknown has neither, and says that it is always there.
+"Types of tags", below the list, opens the story's own [types](story-model.md#types-of-tags). Each has a field with its name and "Remove", which becomes "Remove Emotion? 2 tags will be Unknown." and removes on the second click. `Escape` cancels. "New type" adds one. A name that another type has is refused: "There is already a type “Place”." Unknown has neither, and says that it is always there.
 
 ### Its scenes
 

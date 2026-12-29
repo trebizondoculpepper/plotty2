@@ -7,10 +7,12 @@ import { DraftField } from "./DraftField.tsx";
 interface LinkFieldsProps extends Pick<ViewProps, "story" | "change"> {
   readonly sceneId: string;
   readonly link: TagLink;
+  /** What tells the fields from others on the page, such as "in Snow". It isn't shown. */
+  readonly where?: string;
 }
 
 /** What a tag does in one scene: how strongly it is there, and its role. */
-export function LinkFields({ story, change, sceneId, link }: LinkFieldsProps) {
+export function LinkFields({ story, change, sceneId, link, where }: LinkFieldsProps) {
   const roles = new Set(
     story.scenes.flatMap(({ tags }) => tags.map(({ role }) => role)).filter((role) => role !== ""),
   );
@@ -18,6 +20,7 @@ export function LinkFields({ story, change, sceneId, link }: LinkFieldsProps) {
     <>
       <DraftField
         label="Intensity"
+        where={where}
         inputMode="decimal"
         value={String(link.intensity)}
         onSave={(text) => {
@@ -33,6 +36,7 @@ export function LinkFields({ story, change, sceneId, link }: LinkFieldsProps) {
       />
       <DraftField
         label="Role in this scene"
+        where={where}
         value={link.role}
         suggestions={[...roles]}
         onSave={(role) => {

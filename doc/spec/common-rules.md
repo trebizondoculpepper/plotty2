@@ -49,7 +49,7 @@ Each view has a selection of its own, which goes when the view changes. The scen
 
 What can't easily be seen to be gone asks first:
 
-- A button that deletes needs a second click. The first changes its label for 3 seconds.
+- A button that deletes needs a second click. The first changes its label for 3 seconds. `Escape` ends that.
 - Deleting a chapter needs its name typed.
 - Deleting with a key happens at once, with the message above. The message stays until the story changes again, since "Undo" would then take back something else. The focus goes to the next scene, which isn't selected, so that pressing the key again deletes nothing more.
 

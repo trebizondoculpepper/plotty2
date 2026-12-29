@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { sameName } from "../../model/names.ts";
 import type { Tag } from "../../model/story.ts";
@@ -11,16 +12,20 @@ import { TagNameField } from "../../ui/TagNameField.tsx";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
 import { TagScenes } from "./TagScenes.tsx";
+import { focusBeside } from "../../ui/focusBeside.ts";
 import { count } from "../../ui/words.ts";
 
 interface TagDetailsProps extends Pick<ViewProps, "story" | "change" | "onIdea" | "onFollow"> {
   readonly tag: Tag;
   readonly onDelete: () => void;
+  readonly onSay: (words: string) => void;
 }
 
 /** Everything that one tag has. */
 export function TagDetails(props: TagDetailsProps) {
-  const { story, change, tag, onIdea, onFollow, onDelete } = props;
+  const { story, change, tag, onIdea, onFollow, onDelete, onSay } = props;
+  const names = useRef<HTMLUListElement>(null);
+  const newName = useRef<HTMLDivElement>(null);
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
   const keep = (details: Partial<Omit<Tag, "id">>) => {
@@ -71,8 +76,8 @@ export function TagDetails(props: TagDetailsProps) {
 
       <section aria-label="Other names" className={styles.types}>
         <h4>Other names</h4>
-        <ul>
-          {tag.otherNames.map((name) => {
+        <ul ref={names}>
+          {tag.otherNames.map((name, at) => {
             const others = shared(name);
             return (
               <li key={name}>
@@ -81,9 +86,13 @@ export function TagDetails(props: TagDetailsProps) {
                   <button
                     type="button"
                     aria-label={`Remove the name ${name}`}
-                    onClick={() =>
-                      edit({ otherNames: tag.otherNames.filter((other) => other !== name) })
-                    }
+                    onClick={() => {
+                      if (!focusBeside(names.current, at)) {
+                        newName.current?.querySelector("input")?.focus();
+                      }
+                      edit({ otherNames: tag.otherNames.filter((other) => other !== name) });
+                      onSay(`The name ${name} removed.`);
+                    }}
                   >
                     ×
                   </button>
@@ -97,12 +106,14 @@ export function TagDetails(props: TagDetailsProps) {
             );
           })}
         </ul>
-        <DraftField
-          label="Add another name"
-          placeholder="Name, then Enter"
-          value=""
-          onSave={(name) => keep({ otherNames: [...tag.otherNames, name] })}
-        />
+        <div ref={newName}>
+          <DraftField
+            label="Add another name"
+            placeholder="Name, then Enter"
+            value=""
+            onSave={(name) => keep({ otherNames: [...tag.otherNames, name] })}
+          />
+        </div>
       </section>
 
       {ideas.length > 0 && (
@@ -112,13 +123,14 @@ export function TagDetails(props: TagDetailsProps) {
         </section>
       )}
 
-      <TagScenes story={story} change={change} tag={tag} onFollow={onFollow} />
+      <TagScenes story={story} change={change} tag={tag} onFollow={onFollow} onSay={onSay} />
 
       <div>
         <ConfirmButton
           label="Delete"
           name={`Delete the tag ${tag.name}`}
           question={scenes === 0 ? "Delete tag?" : `Delete tag from ${count(scenes, "scene")}?`}
+          onAsk={onSay}
           onConfirm={onDelete}
         />
       </div>

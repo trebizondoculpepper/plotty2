@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import type { Story, Tag } from "../../model/story.ts";
 import { deleteTag } from "../../model/tags.ts";
+import { scenesWithTag } from "../../model/tagScenes.ts";
+import { count } from "../../ui/words.ts";
+import { Said } from "../../ui/Said.tsx";
 import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
 import { TagDetails } from "./TagDetails.tsx";
@@ -11,6 +15,7 @@ import { TagTypes } from "./TagTypes.tsx";
 export function TagLibrary(props: ViewProps) {
   const { story, change, chosenChapters, wantedTag, onIdea, onFollow } = props;
   const [chosenId, setChosenId] = useState(wantedTag);
+  const [said, setSaid] = useState("");
   const focusOn = useRef<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
   const chosen = story.tags.find(({ id }) => id === chosenId);
@@ -34,13 +39,23 @@ export function TagLibrary(props: ViewProps) {
             story={story}
             change={change}
             chosen={chosen?.id ?? null}
-            onChoose={setChosenId}
-            onAdded={(id) => {
-              setChosenId(id);
-              focusOn.current = id;
+            onChoose={(tag) => {
+              setChosenId(tag.id);
+              setSaid(openWords(story, tag));
             }}
+            onAdded={(tag, isNew) => {
+              setChosenId(tag.id);
+              focusOn.current = tag.id;
+              setSaid(
+                isNew ? `${tag.name} added.` : `There is already a tag “${tag.name}”. It is open.`,
+              );
+            }}
+            onStopped={() => {
+              focusOn.current = "new";
+            }}
+            onSay={setSaid}
           />
-          <TagTypes story={story} change={change} />
+          <TagTypes story={story} change={change} onSay={setSaid} />
         </div>
         {chosen ? (
           <TagDetails
@@ -50,6 +65,7 @@ export function TagLibrary(props: ViewProps) {
             tag={chosen}
             onIdea={onIdea}
             onFollow={onFollow}
+            onSay={setSaid}
             onDelete={() => {
               const at = story.tags.indexOf(chosen);
               const next = story.tags[at + 1] ?? story.tags[at - 1];
@@ -59,12 +75,24 @@ export function TagLibrary(props: ViewProps) {
               });
               setChosenId(next?.id ?? null);
               focusOn.current = next?.id ?? "new";
+              setSaid(
+                [`${chosen.name} deleted.`, next && openWords(story, next)]
+                  .filter(Boolean)
+                  .join(" "),
+              );
             }}
           />
         ) : (
           story.tags.length > 0 && <p>Choose a tag to see and change what it has.</p>
         )}
       </div>
+      <Said>{said}</Said>
     </div>
   );
+}
+
+/** "Mara is open: Character, 4 scenes." */
+function openWords(story: Story, tag: Tag): string {
+  const type = story.tagTypes.find(({ id }) => id === tag.type)?.name ?? "Unknown";
+  return `${tag.name} is open: ${type}, ${count(scenesWithTag(story, tag.id).length, "scene")}.`;
 }

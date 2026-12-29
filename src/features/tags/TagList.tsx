@@ -5,16 +5,22 @@ import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
 import { ColorFilter } from "../../ui/ColorFilter.tsx";
+import { Said } from "../../ui/Said.tsx";
 import { count } from "../../ui/words.ts";
 
 interface TagListProps extends Pick<ViewProps, "story" | "change"> {
   readonly chosen: string | null;
-  readonly onChoose: (id: string) => void;
-  readonly onAdded: (id: string) => void;
+  readonly onChoose: (tag: Tag) => void;
+  /** Also for a name that a tag has already. That one isn't new. */
+  readonly onAdded: (tag: Tag, isNew: boolean) => void;
+  /** Escape ended the new name. */
+  readonly onStopped: () => void;
+  readonly onSay: (words: string) => void;
 }
 
 /** The tags by type, with a field that finds them and one that adds them. */
-export function TagList({ story, change, chosen, onChoose, onAdded }: TagListProps) {
+export function TagList(props: TagListProps) {
+  const { story, change, chosen, onChoose, onAdded, onStopped, onSay } = props;
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [color, setColor] = useState<Color | null>(null);
@@ -24,12 +30,15 @@ export function TagList({ story, change, chosen, onChoose, onAdded }: TagListPro
 
   function add(name: string) {
     const edit = attempt(story, change, (now) => addTag(now, name));
-    if (!edit.ok) return;
+    if (!edit.ok) {
+      onSay("A tag needs a name.");
+      return;
+    }
     setAdding(false);
     // Otherwise the new tag might not show.
     setSearch("");
     setColor(null);
-    onAdded(edit.thing.id);
+    onAdded(edit.thing, edit.story !== story);
   }
 
   return (
@@ -42,6 +51,11 @@ export function TagList({ story, change, chosen, onChoose, onAdded }: TagListPro
         value={search}
         onChange={({ target }) => setSearch(target.value)}
       />
+      <Said>
+        {search === ""
+          ? ""
+          : `${found.length} of ${count(story.tags.length, "tag")} ${found.length === 1 ? "matches" : "match"}.`}
+      </Said>
       <ColorFilter
         things="tags"
         colors={story.tags.map(labelOf)}
@@ -68,7 +82,7 @@ export function TagList({ story, change, chosen, onChoose, onAdded }: TagListPro
             if (event.key === "Escape") {
               event.preventDefault();
               setAdding(false);
-              onAdded("new");
+              onStopped();
             }
           }}
         />
@@ -118,7 +132,7 @@ function TagGroup({ name, tags, story, chosen, onChoose }: TagGroupProps) {
               className={styles.tag}
               data-tag={tag.id}
               aria-current={tag.id === chosen}
-              onClick={() => onChoose(tag.id)}
+              onClick={() => onChoose(tag)}
             >
               <span className={styles.swatch} style={{ background: tag.color }} />
               <span className={styles.name}>
