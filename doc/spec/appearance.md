@@ -135,6 +135,12 @@ A portable typewriter from Italy, about 1955. The bars are muted seafoam (`#b4cf
 
 Pictures: [Wheel](../skins/typewriter/wheel.webp), [Scenes](../skins/typewriter/scenes.webp), [Edit scene](../skins/typewriter/edit-scene.webp), [on a phone](../skins/typewriter/narrow.webp).
 
+### Swiss International
+
+Graphic design from the Switzerland of the 1950s. White, black and vermilion (`#d42a16`), and nothing else but the author’s own colours. One family of letters without serifs, bold for headings, and everything starts at the left, the names of chapters in Text too. Buttons are flat rectangles. Columns and pages hang from a thick black line, and black lines divide the scenes of the wheel. What is open or chosen stands on a red line.
+
+Pictures: [Wheel](../skins/swiss-international/wheel.webp), [Scenes](../skins/swiss-international/scenes.webp), [Edit scene](../skins/swiss-international/edit-scene.webp), [on a phone](../skins/swiss-international/narrow.webp).
+
 ## Fonts
 
 These are the fonts of Paper and Neon. Other skins name theirs in their style sheets. The page uses the system's own sans-serif font. Titles and labels in Edit scene use a typewriter font, such as Courier New. The Stamps window uses a serif, such as Georgia. No font is loaded from elsewhere: each device uses the ones it has.
