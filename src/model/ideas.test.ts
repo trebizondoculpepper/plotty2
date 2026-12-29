@@ -17,8 +17,7 @@ import {
   putIdeas,
 } from "./ideas.ts";
 import { addScene, deleteScenes, newStory, type IdeaType, type Story } from "./story.ts";
-import { addTag, addType, deleteTag, editTag, removeType, renameType } from "./tags.ts";
-import { BUILT_IN } from "./tagTypes.ts";
+import { addTag, deleteTag, editTag } from "./tags.ts";
 
 const MISSING = { ok: false, problem: "missing" };
 
@@ -112,7 +111,7 @@ test("an idea becomes a tag that no scene has, and the two stay linked", () => {
   expect(now.tags).toEqual([thing]);
   expect(thing).toMatchObject({
     name: "Glass slippers",
-    type: BUILT_IN.object,
+    type: "thing",
     description: "<p>Glass slippers</p><p>They fit one foot.</p>",
   });
   expect(now.scenes).toBe(story.scenes);
@@ -124,33 +123,18 @@ test("an idea becomes a tag that no scene has, and the two stay linked", () => {
 });
 
 test.each<[IdeaType, string]>([
-  ["person", BUILT_IN.character],
-  ["object", BUILT_IN.object],
-  ["theme", BUILT_IN.theme],
-  ["place", BUILT_IN.location],
-  ["event", BUILT_IN.unknown],
+  ["person", "character"],
+  ["object", "thing"],
+  ["theme", "theme"],
+  ["place", "location"],
+  ["event", "unknown"],
 ])("a %s becomes a tag of the type %s", (type, expected) => {
   const { story, id } = withIdea("Fog", type);
   expect(done(promoteToTag(story, id)).thing.type).toBe(expected);
 });
 
-test("a type that was renamed still matches", () => {
-  const renamed = done(renameType(newStory(), BUILT_IN.character, "Cast")).story;
-  const { story, id } = withIdea("Mara", "person", renamed);
-  expect(done(promoteToTag(story, id)).thing.type).toBe(BUILT_IN.character);
-});
-
-test("a type that was removed leaves Unknown, also when another has its name", () => {
-  const removed = done(removeType(newStory(), BUILT_IN.object)).story;
-  const custom = done(addType(done(addType(removed, "Object")).story, "Place")).story;
-  for (const type of ["object", "event"] as const) {
-    const { story, id } = withIdea("The pier", type, custom);
-    expect(done(promoteToTag(story, id)).thing.type).toBe(BUILT_IN.unknown);
-  }
-});
-
 test("a tag that has the name already is linked, and stays as it is", () => {
-  const mara = done(addTag(newStory(), "Mara", BUILT_IN.theme));
+  const mara = done(addTag(newStory(), "Mara", "theme"));
   const described = done(editTag(mara.story, mara.thing.id, { description: "<p>The keeper.</p>" }));
   const { story, id } = withIdea("mara\nA girl", "person", described.story);
   const { story: now, thing } = done(promoteToTag(story, id));

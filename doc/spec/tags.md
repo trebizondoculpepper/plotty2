@@ -10,7 +10,7 @@ It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", whi
 
 ### The list
 
-Tags grouped by [type](story-model.md#types-of-tags), in the order of the story's types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too. If nothing fits it says "No tag matches." Screen readers hear how many match, and what a tag is when it opens. "+ New tag" opens a field "Tag name, then Enter".
+Tags grouped by [type](story-model.md#types-of-tags), in the order of the types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too. If nothing fits it says "No tag matches." Screen readers hear how many match, and what a tag is when it opens. "+ New tag" opens a field "Tag name, then Enter".
 
 With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in Edit scene."
 
@@ -19,7 +19,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 - **"Name":** `Return` or leaving the field saves, and `Escape` cancels. The other fields work the same. The name of another tag is refused: "Another tag is already called “Mara”."
 - **"Icon":** a single Unicode symbol, or none. It shows before the tag's name wherever the name shows.
 - **"Description":** what the tag is or means, as formatted text. It is [optional](story-model.md#what-a-tag-has), and the field is simply empty without one.
-- **"Type":** a menu of the story's [types](story-model.md#types-of-tags). A tag always has one.
+- **"Type":** a button with the icon and name of the tag's [type](story-model.md#types-of-tags), and below it what that type means. It opens a list of all eleven, each with its icon, what it means and an example. The arrow keys and the first letters move in it, `Return` or a click chooses, and `Escape` leaves the type as it was. A tag always has one.
 - **"Colour: Teal":** a button with the name of its colour, or "automatic". It opens the [labels](appearance.md#labels) below it, and closes them.
 - **"Notes":** commentary and quotations.
 - **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any.
@@ -27,9 +27,11 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 - **"Delete":** becomes "Delete tag from 4 scenes?", and deletes on the second click.
 - **"Names & aliases":** the name and the other names, each with how often it is found in all scenes. "+ alias" adds one and "×" removes one. If another tag has the same name, a line says that it is also a name of that tag, so that scans list it under By reference and don't tag with it.
 
-### Types
+### Icon and colour of the type
 
-"Types of tags", below the list, opens the story's own [types](story-model.md#types-of-tags). Each has a field with its name and "Remove", which becomes "Remove Emotion? 2 tags will be Unknown." and removes on the second click. `Escape` cancels. "New type" adds one. A name that another type has is refused: "There is already a type “Place”." Unknown has neither, and says that it is always there.
+The icon and the colour of a tag are those of its type until the author gives it others. The button then says "Colour: Blue, as its type". "Colour of its type" in the palette goes back for the colour alone. **"Reset to defaults"** goes back for both, and is there only while the tag has one of its own. It changes nothing else about the tag.
+
+The icon stands before the name wherever the tag shows. A screen reader says only the name.
 
 ### Its scenes
 

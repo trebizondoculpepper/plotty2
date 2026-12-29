@@ -60,7 +60,7 @@ function example(): Story {
       scene("Rose", "cstorm", { tags: [mara] }),
       scene("Fog", null),
     ],
-    tags: [{ ...look, id: "tmara", name: "Mara", type: blank.tagTypes[0].id }],
+    tags: [{ ...look, id: "tmara", name: "Mara", type: "location" }],
   };
 }
 

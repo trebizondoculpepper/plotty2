@@ -11,15 +11,14 @@ import {
   unlinkTags,
   writeScene,
 } from "./tagLinks.ts";
-import { addTag, removeType } from "./tags.ts";
-import { BUILT_IN } from "./tagTypes.ts";
+import { addTag, editTag } from "./tags.ts";
 import { done } from "../testing/done.ts";
 
 const MISSING = { ok: false, problem: "missing" };
 
 const ball = done(addScene(newStory(), null));
 const home = done(addScene(ball.story, null));
-const gun = done(addTag(home.story, "Gun", BUILT_IN.object));
+const gun = done(addTag(home.story, "Gun", "thing"));
 const mara = done(addTag(gun.story, "Mara"));
 /** Two scenes and two tags, with no links between them. */
 const story = mara.story;
@@ -137,8 +136,8 @@ test("a new scene with a tag is unplaced and comes last", () => {
   expect(addTaggedScene(story, "x9", "At the wall")).toEqual(MISSING);
 });
 
-test("links stay when the type of their tag is removed", () => {
-  expect(done(removeType(linked, BUILT_IN.object)).story.scenes).toBe(linked.scenes);
+test("links stay when their tag gets another type", () => {
+  expect(done(editTag(linked, tag, { type: "macguffin" })).story.scenes).toBe(linked.scenes);
 });
 
 test("a scene, tag or link that the story doesn't have is refused", () => {

@@ -1,3 +1,4 @@
+import { TAG_TYPES } from "../../model/tagTypes.ts";
 import { useMemo, useState } from "react";
 import { intensityGraph } from "../../model/intensityGraph.ts";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
@@ -30,9 +31,10 @@ export function Intensity(props: ViewProps) {
     () => inThreadOrder(threads(seen), order).filter(({ scenes }) => scenes.length > 0),
     [seen, order],
   );
-  const types = story.tagTypes
-    .map((type) => ({ ...type, count: linked.filter(({ tag }) => tag.type === type.id).length }))
-    .filter(({ count }) => count > 0);
+  const types = TAG_TYPES.map((type) => ({
+    ...type,
+    count: linked.filter(({ tag }) => tag.type === type.id).length,
+  })).filter(({ count }) => count > 0);
   const type = types.find(({ id }) => id === typeId) ?? types.at(0);
   const own = linked.filter(({ tag }) => tag.type === type?.id);
   const shown = own.filter((thread) => isChosen(tagChoice, thread));
@@ -55,7 +57,12 @@ export function Intensity(props: ViewProps) {
           <div className={styles.side}>
             <label className={styles.show}>
               Show
-              <select value={type.id} onChange={({ target }) => setTypeId(target.value)}>
+              <select
+                value={type.id}
+                onChange={({ target }) =>
+                  setTypeId(types.find(({ id }) => id === target.value)?.id ?? null)
+                }
+              >
                 {types.map(({ id, name, count }) => (
                   <option key={id} value={id}>
                     {name} ({count})

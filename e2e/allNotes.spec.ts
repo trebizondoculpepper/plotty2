@@ -29,7 +29,6 @@ function withNotes(): Story {
     became: [],
     about: { scene, passage },
   });
-  const [type] = story.tagTypes;
   const texts: Readonly<Record<string, object>> = {
     sash: { precis: mark("na", "a grey morning") },
     srose: { text: LONG + mark("nr", "the last petal") },
@@ -40,7 +39,7 @@ function withNotes(): Story {
     scenes: story.scenes.map((scene) => ({ ...scene, ...texts[scene.id] })),
     tags: [
       {
-        ...{ id: "tg", name: "Grief", type: type.id, icon: "", description: "", color: "#aa0000" },
+        ...{ id: "tg", name: "Grief", type: "theme", icon: "", description: "", color: "#aa0000" },
         ...{ otherNames: [], notes: "" },
       },
     ],

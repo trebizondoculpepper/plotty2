@@ -1,3 +1,5 @@
+import { TagName } from "../../ui/TagName.tsx";
+import { tagColor } from "../../model/tags.ts";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ReactNode } from "react";
 import { toPlainText } from "../../model/richText.ts";
 import { writtenWords } from "../../model/sceneSizes.ts";
@@ -132,9 +134,9 @@ function Details(props: { readonly story: Story; readonly scene: Scene; readonly
       {words > 0 && <p>{count(words, "word")}</p>}
       {tags.length > 0 && (
         <ul>
-          {tags.map(({ id, icon, name, color }) => (
-            <li key={id} style={{ borderColor: color }}>
-              {icon} {name}
+          {tags.map((tag) => (
+            <li key={tag.id} style={{ borderColor: tagColor(tag) }}>
+              <TagName tag={tag} />
             </li>
           ))}
         </ul>

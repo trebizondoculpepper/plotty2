@@ -1,3 +1,5 @@
+import { tagColor } from "../../model/tags.ts";
+import { TagName } from "../../ui/TagName.tsx";
 import { useState } from "react";
 import { hasSizes, SCENE_SIZES, type SceneSize } from "../../model/sceneSizes.ts";
 import { useChoice } from "../../state/useChoice.ts";
@@ -103,8 +105,8 @@ export function Wheel(props: ViewProps) {
                       onOpenTag(tag.id);
                     }}
                   >
-                    <span className={styles.swatch} style={{ background: tag.color }} />
-                    {tag.icon} {tag.name}
+                    <span className={styles.swatch} style={{ background: tagColor(tag) }} />
+                    <TagName tag={tag} />
                   </button>
                 ))}
               </fieldset>

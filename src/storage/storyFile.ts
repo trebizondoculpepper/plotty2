@@ -16,8 +16,6 @@ export interface Story {
   kind?: "novel" | "play";
   /** At least one, in their order. */
   chapters: Chapter[];
-  /** In their order. type_unknown is always there, and last. */
-  tagTypes: TagType[];
   tags?: Tag[];
   /** In story order. Those without a chapter come last. */
   scenes?: Scene[];
@@ -36,19 +34,26 @@ export interface Chapter {
   notes?: RichText;
 }
 
-export interface TagType {
-  /** No two types have the same name. */
-  name: string;
-}
-
 export interface Tag {
   /** No two tags have the same name. */
   name: string;
-  type: TagType;
-  /** One symbol. */
+  type:
+    | "location"
+    | "character"
+    | "thing"
+    | "macguffin"
+    | "scenario"
+    | "premise"
+    | "detail"
+    | "theme"
+    | "emotion"
+    | "event"
+    | "unknown";
+  /** One symbol, or "" for none. That of its type when left out. */
   icon?: string;
   description?: RichText;
-  color: Color;
+  /** That of its type when left out. */
+  color?: Color;
   otherNames?: string[];
   notes?: string;
 }

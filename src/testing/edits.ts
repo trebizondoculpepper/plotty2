@@ -58,17 +58,10 @@ import {
   unlinkTags,
   writeScene,
 } from "../model/tagLinks.ts";
-import {
-  addTag,
-  addType,
-  deleteTag,
-  editTag,
-  recolorTag,
-  removeType,
-  renameType,
-} from "../model/tags.ts";
+import { addTag, deleteTag, editTag, recolorTag } from "../model/tags.ts";
+import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
 
-export const PARTS = ["chapters", "scenes", "tagTypes", "tags", "ideas"] as const;
+export const PARTS = ["chapters", "scenes", "tags", "ideas"] as const;
 type Part = (typeof PARTS)[number];
 
 /** One edit of any story. It says what it does when a test fails. */
@@ -88,18 +81,10 @@ const pick: fc.Arbitrary<Pick> = fc.nat({ max: 30 }).map((n) => {
   return Object.assign(choose, { [fc.toStringMethod]: () => `number ${n}` });
 });
 
+const tagTypeId = fc.constantFrom(...TAG_TYPE_IDS);
+
 // Few names, so that they often meet.
-const name = fc.constantFrom(
-  "Mara",
-  "mara ",
-  "Fog",
-  "Object",
-  "Place",
-  "Unknown",
-  "",
-  "  ",
-  "The storm",
-);
+const name = fc.constantFrom("Mara", "mara ", "Fog", "", "  ", "The storm");
 const words = fc.oneof(name, fc.string({ unit: "grapheme", maxLength: 100 }));
 const rich = fc.constantFrom("", "<p>Fog</p>", "<p><b>Dark.</b></p>");
 const intensity = fc.oneof(
@@ -181,9 +166,7 @@ const adding = [
   edit("add a scene", "scenes", [fc.option(pick), words], (story, chapter, title) =>
     addScene(story, chapter && chapter(story.chapters), { title }),
   ),
-  edit("add a tag", "tags", [name, fc.option(pick, { nil: undefined })], (story, tag, type) =>
-    addTag(story, tag, type?.(story.tagTypes)),
-  ),
+  edit("add a tag", "tags", [name, fc.option(tagTypeId, { nil: undefined })], addTag),
   edit("link a tag", null, [pick, pick, intensity, words], (story, scene, tag, strength, role) =>
     linkTag(story, scene(story.scenes), tag(story.tags), { intensity: strength, role }),
   ),
@@ -285,15 +268,11 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       way,
     ),
   ),
-  edit("add a type", "tagTypes", [name], addType),
-  edit("rename a type", null, [pick, name], (story, type, to) =>
-    renameType(story, type(story.tagTypes), to),
-  ),
-  edit("remove a type", "tagTypes", [pick], (story, type) =>
-    removeType(story, type(story.tagTypes)),
-  ),
-  edit("edit a tag", null, [pick, name, pick, words], (story, tag, to, type, icon) =>
-    editTag(story, tag(story.tags), { name: to, type: type(story.tagTypes), icon }),
+  edit(
+    "edit a tag",
+    null,
+    [pick, name, tagTypeId, fc.option(words)],
+    (story, tag, to, type, icon) => editTag(story, tag(story.tags), { name: to, type, icon }),
   ),
   edit(
     "recolour a tag",

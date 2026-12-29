@@ -1,6 +1,8 @@
+import { TagName } from "../../ui/TagName.tsx";
 import { useId, useState } from "react";
 import type { Color, Story, Tag } from "../../model/story.ts";
-import { addTag, isFoundBy, labelOf } from "../../model/tags.ts";
+import { addTag, isFoundBy, tagColor } from "../../model/tags.ts";
+import { TAG_TYPES } from "../../model/tagTypes.ts";
 import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
@@ -25,7 +27,7 @@ export function TagList(props: TagListProps) {
   const [adding, setAdding] = useState(false);
   const [color, setColor] = useState<Color | null>(null);
   const found = story.tags.filter(
-    (tag) => isFoundBy(tag, search) && (color === null || labelOf(tag) === color),
+    (tag) => isFoundBy(tag, search) && (color === null || tagColor(tag) === color),
   );
 
   function add(name: string) {
@@ -54,7 +56,7 @@ export function TagList(props: TagListProps) {
       <Said>{search === "" ? "" : matchWords(found.length, story.tags.length)}</Said>
       <ColorFilter
         things="tags"
-        colors={story.tags.map(labelOf)}
+        colors={story.tags.map(tagColor)}
         chosen={color}
         onChoose={setColor}
         others="left out"
@@ -90,7 +92,7 @@ export function TagList(props: TagListProps) {
       {story.tags.length === 0 && <p>No tags yet. Add one with + New tag.</p>}
       {story.tags.length > 0 && found.length === 0 && <p>No tag matches.</p>}
       <div className={styles.groups}>
-        {story.tagTypes.map((type) => {
+        {TAG_TYPES.map((type) => {
           const tags = found.filter((tag) => tag.type === type.id);
           return (
             tags.length > 0 && (
@@ -130,9 +132,9 @@ function TagGroup({ name, tags, story, chosen, onChoose }: TagGroupProps) {
               aria-current={tag.id === chosen}
               onClick={() => onChoose(tag)}
             >
-              <span className={styles.swatch} style={{ background: tag.color }} />
+              <span className={styles.swatch} style={{ background: tagColor(tag) }} />
               <span className={styles.name}>
-                {tag.icon} {tag.name}
+                <TagName tag={tag} />
               </span>
               <span className={styles.quiet}>{count(scenesOf(story, tag), "scene")}</span>
             </button>

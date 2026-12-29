@@ -1,6 +1,6 @@
+import type { TagTypeId } from "../src/model/tagTypes.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story, type Tag } from "../src/model/story.ts";
-import { BUILT_IN } from "../src/model/tagTypes.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectReadable, isFaded } from "./fading.ts";
@@ -17,7 +17,7 @@ const filtering = (page: Page) => page.getByText(/^Filtering: /);
 /** Mara is in Ash and in Fog, which is unplaced. The shoe is in Snow. Nothing is in the bell. */
 function example(): Story {
   const blank = newStory("Cinder");
-  const tag = (id: string, name: string, type: string): Tag => ({
+  const tag = (id: string, name: string, type: TagTypeId): Tag => ({
     id,
     name,
     type,
@@ -50,9 +50,9 @@ function example(): Story {
       notes: "",
     })),
     tags: [
-      tag("tmara", "Mara", BUILT_IN.character),
-      tag("tshoe", "Glass shoe", BUILT_IN.object),
-      tag("tbell", "Bell", BUILT_IN.object),
+      tag("tmara", "Mara", "character"),
+      tag("tshoe", "Glass shoe", "thing"),
+      tag("tbell", "Bell", "thing"),
     ],
     scenes: [
       scene("Ash", "carrival", ["tmara"]),
@@ -168,7 +168,7 @@ test("tags are added and deleted here, and the menu shows those of one type", as
   await page.clock.install();
   await open(page);
   await page.clock.runFor(1000);
-  await row(page).getByRole("combobox").selectOption("Object");
+  await row(page).getByRole("combobox").selectOption("Thing");
   await expect(row(page).getByRole("listitem")).toHaveText([/Glass shoe 1/, /Bell 0/]);
   await field(page).fill("Lamp");
   await page.keyboard.press("Enter");

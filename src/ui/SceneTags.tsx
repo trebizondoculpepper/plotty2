@@ -1,3 +1,5 @@
+import { tagColor } from "../model/tags.ts";
+import { TagName } from "./TagName.tsx";
 import { useId, useRef, useState } from "react";
 import type { Scene } from "../model/story.ts";
 import { linkTagNamed, unlinkTag } from "../model/tagLinks.ts";
@@ -31,8 +33,8 @@ export function SceneTags({ story, change, scene, label = "Tags" }: SceneTagsPro
             if (!tag) return null;
             return (
               <li key={tag.id} className={styles.tag} aria-label={tag.name}>
-                <span className={styles.name} style={{ borderColor: tag.color }}>
-                  {tag.icon} {tag.name}
+                <span className={styles.name} style={{ borderColor: tagColor(tag) }}>
+                  <TagName tag={tag} />
                 </span>
                 <LinkFields
                   story={story}

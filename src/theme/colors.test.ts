@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { TAG_COLORS } from "../model/tags.ts";
+import { TAG_TYPES } from "../model/tagTypes.ts";
 import { contrast, hsl, lineOn, textOn } from "./colors.ts";
 import { HIGHLIGHT_COLORS, LABELS, NAMED_TEXT_COLORS, TEXT_COLORS } from "./palettes.ts";
 
@@ -23,7 +23,7 @@ test("contrast goes from 1 to 21, whichever colour comes first", () => {
 
 test("a tag's line keeps a strong colour, and darkens a pale one until it shows", () => {
   expect(lineOn("#ffffff", "#7f77dd")).toBe("#7f77dd");
-  for (const color of [...TAG_COLORS, ...LABELS.colors.map((each) => each.color)]) {
+  for (const color of LABELS.colors.map((each) => each.color)) {
     expect(contrast(lineOn("#fdfdfc", color), "#fdfdfc")).toBeGreaterThanOrEqual(3);
   }
 });
@@ -98,18 +98,19 @@ test("the 32 labels never change, since stories have their colours", () => {
   expect(LABELS.colors).toHaveLength(32);
 });
 
-test("a label is none of the colours that new tags take, and a title can be read on it", () => {
+test("a title can be read on every label, and the colour of each type of tag is one", () => {
   for (const { color } of LABELS.colors) {
-    expect(TAG_COLORS).not.toContain(color);
     expect(contrast("#000000", color)).toBeGreaterThanOrEqual(7);
   }
+  const labels = LABELS.colors.map(({ color }) => color);
+  expect(labels).toEqual(expect.arrayContaining(TAG_TYPES.map(({ color }) => color)));
 });
 
 test("text can be read on every tag colour, and on any other", () => {
   expect(textOn("#ffffff")).toBe("#000000");
   expect(textOn("#000000")).toBe("#ffffff");
   const greys = Array.from({ length: 256 }, (_, value) => hsl(0, 0, value / 2.55));
-  for (const color of [...TAG_COLORS, ...LABELS.colors.map((each) => each.color), ...greys]) {
+  for (const color of [...LABELS.colors.map((each) => each.color), ...greys]) {
     expect(contrast(textOn(color), color)).toBeGreaterThanOrEqual(4.5);
   }
 });

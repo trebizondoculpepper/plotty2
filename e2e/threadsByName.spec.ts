@@ -15,7 +15,7 @@ const editTitle = (page: Page) =>
 /** Kindness is in Ash, Snow and Fog. Envy is in Snow. Two scenes have the title "The ball". */
 function tagged(): Story {
   const story = example();
-  const look = { type: "theme", icon: "", description: "", otherNames: [], notes: "" };
+  const look = { type: "theme" as const, icon: "", description: "", otherNames: [], notes: "" };
   const links: Record<string, readonly (readonly [string, string])[]> = {
     sash: [["tkind", "seen"]],
     ssnow: [

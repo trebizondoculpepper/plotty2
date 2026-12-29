@@ -17,18 +17,18 @@ import {
   type Tag,
 } from "./story.ts";
 import { addTag, editTag } from "./tags.ts";
-import { BUILT_IN } from "./tagTypes.ts";
+import type { TagTypeId } from "./tagTypes.ts";
 import { ideaWords, sceneTitle } from "./titles.ts";
 
 /** The most characters that a title or name takes from an idea. */
 const LONGEST_NAME = 80;
 
 /** The type of the tag that an idea becomes. The rest have no match, and become Unknown. */
-const TAG_TYPES: Readonly<Partial<Record<IdeaType, string>>> = {
-  place: BUILT_IN.location,
-  person: BUILT_IN.character,
-  object: BUILT_IN.object,
-  theme: BUILT_IN.theme,
+const TAG_TYPES: Readonly<Partial<Record<IdeaType, TagTypeId>>> = {
+  place: "location",
+  person: "character",
+  object: "thing",
+  theme: "theme",
 };
 
 type MergeProblem =
@@ -203,10 +203,7 @@ export function promoteToTag(story: Story, id: string): StoryEdit<Tag> {
   const idea = story.ideas.find((each) => each.id === id);
   if (!idea) return { ok: false, problem: "missing" };
   const { name, rest: description } = split(ideaWords(idea));
-  // By its id, so that a type that was renamed still matches, and a new one with an old name
-  // doesn't.
-  const match = story.tagTypes.find((type) => type.id === TAG_TYPES[idea.type]);
-  const made = addTag(story, name, match?.id);
+  const made = addTag(story, name, TAG_TYPES[idea.type]);
   if (!made.ok) return { ok: false, problem: "missing" };
   const link: Became = { kind: "tag", id: made.thing.id };
   if (made.story === story) return used(made, idea, link, `Linked to the tag: ${made.thing.name}`);

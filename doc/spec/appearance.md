@@ -309,9 +309,9 @@ A table with the same hues, with saturation 92% and lightness 90, 83 and 76%, an
 
 ### Tags
 
-A new tag takes the next of these six: `#d6e4f7`, `#d8eed8`, `#f1dff0`, `#f6e8cc`, `#e6e4df`, `#f3d9c8`.
+A tag has the colour of its [type](story-model.md#types-of-tags), which is one of the [labels](#labels) in the middle row: Green for Location, Blue for Character, Orange for Thing, Yellow for MacGuffin, Teal for Scenario, Lime for Premise, Violet for Detail, Purple for Theme, Pink for Emotion, Red for Event and Grey for Unknown. The author can give it any other label.
 
-None of the six is a label. So the app can tell a colour that the author chose from one that the tag got by itself. The author can give it one of the [labels](#labels), or "Automatic colour", which is one of the six again.
+Tags of one type look alike until then. In [Intensity](intensity.md), which shows one type at a time, a colour of its own tells a line from the others at a glance. The names beside the lines do so in any case.
 
 Where a tag is drawn as a line or a dot in Wheel, Web and Intensity, a colour that is too close to the page takes another shade of the same hue, so that it can be seen with a contrast of at least 3 to 1. The shade is darker on a light skin, and lighter on a dark one.
 

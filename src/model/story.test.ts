@@ -9,7 +9,6 @@ import {
   renameStory,
   type Story,
 } from "./story.ts";
-import { newTagTypes } from "./tagTypes.ts";
 import { done } from "../testing/done.ts";
 
 const firstChapter = (story: Story) => story.chapters[0].id;
@@ -21,7 +20,6 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     kind: "novel",
     chapters: [{ id: story.chapters[0].id, title: "Chapter 1", color: null, notes: "" }],
     scenes: [],
-    tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
     links: [],
@@ -136,8 +134,8 @@ test("every id in a story is different", () => {
     story = addChapter(story).story;
     story = done(addScene(story, i % 2 ? firstChapter(story) : null)).story;
   }
-  const ids = [...story.chapters, ...story.scenes, ...story.tagTypes].map(({ id }) => id);
-  expect(new Set(ids).size).toBe(51 + 50 + 9);
+  const ids = [...story.chapters, ...story.scenes].map(({ id }) => id);
+  expect(new Set(ids).size).toBe(51 + 50);
 });
 
 test("an edit leaves the story it started from as it was", () => {

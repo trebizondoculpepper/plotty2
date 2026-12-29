@@ -1,90 +1,124 @@
-import { newId } from "./id.ts";
-import { cleanName, sameName } from "./names.ts";
+import type { Color } from "./story.ts";
 
-/** What a tag is, such as a character or a theme. It only groups tags. */
+/** The ids of the types. They stand in story files, and in this order everywhere in the app. */
+export const TAG_TYPE_IDS = [
+  "location",
+  "character",
+  "thing",
+  "macguffin",
+  "scenario",
+  "premise",
+  "detail",
+  "theme",
+  "emotion",
+  "event",
+  "unknown",
+] as const;
+
+export type TagTypeId = (typeof TAG_TYPE_IDS)[number];
+
+/** Why a tag matters to the plot, such as a character or a theme. Every story has the same ones. */
 export interface TagType {
-  /** Stays the same when the author renames the type. */
-  readonly id: string;
+  readonly id: TagTypeId;
   readonly name: string;
+  readonly description: string;
+  readonly example: string;
+  /** What its tags have until the author gives one another. */
+  readonly icon: string;
+  readonly color: Color;
 }
 
-/** The ids of the types that every new story starts with. */
-export const BUILT_IN = {
-  location: "location",
-  character: "character",
-  emotion: "emotion",
-  sceneType: "sceneType",
-  setup: "setup",
-  payoff: "payoff",
-  object: "object",
-  theme: "theme",
-  unknown: "unknown",
-} as const;
+/** The colours are labels of the middle row, so that each has a name. */
+const TYPES: Readonly<Record<TagTypeId, Omit<TagType, "id">>> = {
+  location: {
+    name: "Location",
+    description: "Where the action takes place. It can move, or be imagined.",
+    example: "A jet cabin.",
+    icon: "📍",
+    color: "#bdf4bd",
+  },
+  character: {
+    name: "Character",
+    description: "Someone who takes part in the story.",
+    example: "Cinderella.",
+    icon: "👤",
+    color: "#bdd4f4",
+  },
+  thing: {
+    name: "Thing",
+    description: "An object that matters for what it does, what it reveals or how it is used.",
+    example: "The glass slipper. Its fit shows who Cinderella is.",
+    icon: "🔑",
+    color: "#f4d1bd",
+  },
+  macguffin: {
+    name: "MacGuffin",
+    description: "An object that matters because people want to get, protect or destroy it.",
+    example:
+      "The briefcase in Pulp Fiction. People risk their lives for it, and we never learn what is in it.",
+    icon: "💼",
+    color: "#f4e4bd",
+  },
+  scenario: {
+    name: "Scenario",
+    description:
+      "A situation in a scene or a sequence that shapes what people do. It needs no danger or conflict.",
+    example:
+      "Two strangers dine in complete darkness, and talk more freely than they would in light.",
+    icon: "🎬",
+    color: "#bdf4e7",
+  },
+  premise: {
+    name: "Premise",
+    description: "The central idea, which can sustain a whole story.",
+    example:
+      "Unlikely heroes must travel on foot to destroy an artefact powerful enough to change the world.",
+    icon: "💡",
+    color: "#f0f4bd",
+  },
+  detail: {
+    name: "Detail",
+    description: "Something small that one could overlook, and that matters to the plot.",
+    example: "A strand of thick web across the mouth of a cave.",
+    icon: "🔍",
+    color: "#cbbdf4",
+  },
+  theme: {
+    name: "Theme",
+    description: "An idea or a question that the whole story explores.",
+    example: "Learning to value ordinary days.",
+    icon: "🧭",
+    color: "#e7bdf4",
+  },
+  emotion: {
+    name: "Emotion",
+    description: "A feeling worth following as the story goes on.",
+    example: "Hopefulness at a first meeting.",
+    icon: "💗",
+    color: "#f4bddd",
+  },
+  event: {
+    name: "Event",
+    description: "Something that happens and changes the situation.",
+    example: "The monster paralyses the traveller.",
+    icon: "⚡",
+    color: "#f4bdbd",
+  },
+  unknown: {
+    name: "Unknown",
+    description: "No type has been chosen yet, or none fits.",
+    example: "A new tag that waits to be sorted.",
+    icon: "🏷️",
+    color: "#cfcfcf",
+  },
+};
 
-export type TagTypeProblem =
-  /** The name is empty. */
-  | "blank"
-  /** Another type has the name. */
-  | "taken"
-  /** Unknown can't be renamed or removed. */
-  | "permanent"
-  /** The story has no such type. */
-  | "missing";
+/** All of them, in their order. Unknown is the last. */
+export const TAG_TYPES: readonly TagType[] = TAG_TYPE_IDS.map((id) => ({ id, ...TYPES[id] }));
 
-export type TagTypeEdit =
-  | { readonly ok: true; readonly types: readonly TagType[]; readonly type: TagType }
-  | { readonly ok: false; readonly problem: TagTypeProblem };
+/** What a new tag is, until the author chooses. */
+export const FIRST_TAG_TYPE: TagTypeId = "unknown";
 
-/** The types of a new story. Each story has a list of its own. Unknown is always the last. */
-export function newTagTypes(): readonly TagType[] {
-  return [
-    { id: BUILT_IN.location, name: "Location" },
-    { id: BUILT_IN.character, name: "Character" },
-    { id: BUILT_IN.emotion, name: "Emotion" },
-    { id: BUILT_IN.sceneType, name: "Scene type" },
-    { id: BUILT_IN.setup, name: "Setup" },
-    { id: BUILT_IN.payoff, name: "Payoff" },
-    { id: BUILT_IN.object, name: "Object" },
-    { id: BUILT_IN.theme, name: "Theme" },
-    { id: BUILT_IN.unknown, name: "Unknown" },
-  ];
-}
-
-/** Adds a type before Unknown. A name that exists gives the type that has it. */
-export function addTagType(types: readonly TagType[], name: string): TagTypeEdit {
-  const clean = cleanName(name);
-  if (clean === "") return { ok: false, problem: "blank" };
-  const existing = types.find((type) => sameName(type.name, clean));
-  if (existing) return { ok: true, types, type: existing };
-  // A built-in type that was removed keeps its id to itself, so that a new type is never mistaken
-  // for it.
-  const type = {
-    id: newId([...types.map(({ id }) => id), ...Object.values(BUILT_IN)]),
-    name: clean,
-  };
-  const others = types.filter(({ id }) => id !== BUILT_IN.unknown);
-  const unknown = types.filter(({ id }) => id === BUILT_IN.unknown);
-  return { ok: true, types: [...others, type, ...unknown], type };
-}
-
-export function renameTagType(types: readonly TagType[], id: string, name: string): TagTypeEdit {
-  const old = types.find((type) => type.id === id);
-  if (!old) return { ok: false, problem: "missing" };
-  if (id === BUILT_IN.unknown) return { ok: false, problem: "permanent" };
-  const clean = cleanName(name);
-  if (clean === "") return { ok: false, problem: "blank" };
-  if (types.some((type) => type.id !== id && sameName(type.name, clean))) {
-    return { ok: false, problem: "taken" };
-  }
-  if (clean === old.name) return { ok: true, types, type: old };
-  const type = { id, name: clean };
-  return { ok: true, types: types.map((other) => (other.id === id ? type : other)), type };
-}
-
-/** Takes a type out of the list, and gives the type that went. */
-export function removeTagType(types: readonly TagType[], id: string): TagTypeEdit {
-  const type = types.find((other) => other.id === id);
-  if (!type) return { ok: false, problem: "missing" };
-  if (id === BUILT_IN.unknown) return { ok: false, problem: "permanent" };
-  return { ok: true, types: types.filter((other) => other.id !== id), type };
+export function tagType(id: TagTypeId): TagType {
+  return { id, ...TYPES[id] };
 }

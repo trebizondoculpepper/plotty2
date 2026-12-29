@@ -1,3 +1,4 @@
+import type { TagTypeId } from "../src/model/tagTypes.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -24,7 +25,7 @@ const said = (page: Page) => editor(page).getByRole("status");
 /** The scene Ash has the slippers, which are in view but play no part yet. */
 function story(): Story {
   const base = example();
-  const tag = (id: string, type: string, name: string, ...otherNames: string[]): Tag => ({
+  const tag = (id: string, type: TagTypeId, name: string, ...otherNames: string[]): Tag => ({
     ...{ id, type, name, otherNames, color: "#d6e4f7", icon: "", description: "", notes: "" },
   });
   return {
@@ -34,9 +35,9 @@ function story(): Story {
       tag("tprince", "character", "The prince"),
       tag("tann", "character", "Ann", "the keeper"),
       tag("tanna", "character", "Annabel", "The keeper"),
-      tag("tshoe", "object", "Magic Slippers", "Slippers", "Shoes"),
+      tag("tshoe", "thing", "Magic Slippers", "Slippers", "Shoes"),
       tag("thall", "unknown", "Great Hall"),
-      tag("trose", "object", "Rose"),
+      tag("trose", "thing", "Rose"),
       tag("tbriar", "character", "Briar", "Rose"),
     ],
     scenes: base.scenes.map((scene) =>
@@ -221,7 +222,7 @@ test("a click on a name shows its tag, and writing goes on", async ({ page }) =>
   for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");
   await expect(rose).toHaveCount(0);
   await names(page).click();
-  await rose.getByRole("button", { name: "Rose, Object" }).click();
+  await rose.getByRole("button", { name: "Rose, Thing" }).click();
   await expect(link(page, "Rose")).toBeVisible();
   await editor(page).getByRole("textbox", { name: "Title" }).click();
   await expect(rose).toHaveCount(0);
@@ -244,7 +245,7 @@ test.describe("on a phone", () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await openAsh(page);
     await page.keyboard.type("Slip");
-    await option(page, "Slippers, Magic Slippers, Object").tap();
+    await option(page, "Slippers, Magic Slippers, Thing").tap();
     await expect(text(page)).toHaveText("Slippers");
     await expect(tagged(page)).toHaveCount(1);
     await page.keyboard.type(" and rose.");

@@ -1,3 +1,4 @@
+import { tagWords } from "../../model/tags.ts";
 import {
   useEffect,
   useId,
@@ -203,7 +204,7 @@ interface FollowedProps {
 
 /** Says why most of the story is missing, and again when an edit changes how much. */
 function Followed({ tag, scenes, isPart, many, onEnd }: FollowedProps) {
-  const name = `${tag.icon} ${tag.name}`.trim();
+  const name = tagWords(tag);
   return (
     <section
       id={FOLLOWED_ID}

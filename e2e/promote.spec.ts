@@ -1,3 +1,4 @@
+import { typeOf } from "./tagType.ts";
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
@@ -104,9 +105,7 @@ test.describe("on a wide screen", () => {
     await expect(page.getByText("New tag made: Glass slippers")).toBeVisible();
     await button(page, "Tag: Glass slippers").click();
     const library = page.getByRole("dialog", { name: "Tag library" });
-    await expect(
-      library.getByRole("combobox", { name: "Type" }).locator("option:checked"),
-    ).toHaveText("Object");
+    await expect(typeOf(library)).toHaveAccessibleName("Thing Type");
     await library.getByRole("region", { name: "From idea" }).getByRole("button").click();
     await expect(library).toHaveCount(0);
     const words = used(page).getByRole("button", { name: /^Glass slippers/ });
@@ -135,31 +134,6 @@ test.describe("on a wide screen", () => {
     await item(page, "Promote to tag").click();
     await expect(page.getByText("Linked to the tag: Mara", { exact: true }).first()).toBeVisible();
     await expect(button(page, "Tag: Mara")).toHaveCount(2);
-  });
-
-  test("a type that was renamed still matches, and one that was removed is Unknown", async ({
-    page,
-  }) => {
-    const story = withIdeas({ text: "Mara", type: "person" }, { text: "Lamp", type: "object" });
-    await open(page, {
-      ...story,
-      tagTypes: story.tagTypes
-        .filter(({ name }) => name !== "Object")
-        .map((type) => (type.name === "Character" ? { ...type, name: "Cast" } : type)),
-    });
-    for (const [name, type] of [
-      ["Mara", "Cast"],
-      ["Lamp", "Unknown"],
-    ]) {
-      await card(page, name).click({ button: "right" });
-      await item(page, "Promote to tag").click();
-      await button(page, `Tag: ${name}`).click();
-      const library = page.getByRole("dialog", { name: "Tag library" });
-      await expect(
-        library.getByRole("combobox", { name: "Type" }).locator("option:checked"),
-      ).toHaveText(type);
-      await library.getByRole("button", { name: "Close", exact: true }).click();
-    }
   });
 
   test("the keys open the menu, and a dialog asks for the scene", async ({ page }) => {

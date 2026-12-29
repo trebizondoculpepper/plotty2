@@ -3,7 +3,6 @@ import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { newStory, type Story } from "../model/story.ts";
 import { FIRST_HUB } from "../model/hub.ts";
-import { newTagTypes } from "../model/tagTypes.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { writeStory } from "./writeStory.ts";
 
@@ -14,12 +13,11 @@ const CINDER: Story = {
     { id: "a1", title: "The Ball", color: "#c9dcf5", notes: "" },
     { id: "a2", title: "", color: null, notes: "<p>Later.</p>" },
   ],
-  tagTypes: newTagTypes().filter(({ id }) => ["object", "sceneType", "unknown"].includes(id)),
   tags: [
     {
       id: "k1",
       name: "Glass slippers",
-      type: "object",
+      type: "thing",
       icon: "👠",
       description: "<p>Made by magic.</p>",
       color: "#d8eed8",
@@ -30,9 +28,9 @@ const CINDER: Story = {
       id: "k2",
       name: "Midnight",
       type: "unknown",
-      icon: "",
+      icon: null,
       description: "",
-      color: "#f1dff0",
+      color: null,
       otherNames: ["twelve", "the last stroke"],
       notes: "Two\nlines",
     },
@@ -140,8 +138,7 @@ const CINDER: Story = {
 };
 
 test("a story becomes definitions, each before it is used, without what goes without saying", () => {
-  expect(writeStory(CINDER))
-    .toBe(`import type { Chapter, Idea, Scene, Story, Tag, TagType } from "plotty";
+  expect(writeStory(CINDER)).toBe(`import type { Chapter, Idea, Scene, Story, Tag } from "plotty";
 
 const chapter_a1: Chapter = {
   title: "The Ball",
@@ -153,21 +150,9 @@ const chapter_a2: Chapter = {
   notes: "<p>Later.</p>",
 };
 
-const type_sceneType: TagType = {
-  name: "Scene type",
-};
-
-const type_object: TagType = {
-  name: "Object",
-};
-
-const type_unknown: TagType = {
-  name: "Unknown",
-};
-
 const tag_k1: Tag = {
   name: "Glass slippers",
-  type: type_object,
+  type: "thing",
   icon: "👠",
   description: "<p>Made by magic.</p>",
   color: "#d8eed8",
@@ -176,8 +161,7 @@ const tag_k1: Tag = {
 
 const tag_k2: Tag = {
   name: "Midnight",
-  type: type_unknown,
-  color: "#f1dff0",
+  type: "unknown",
   otherNames: [
     "twelve",
     "the last stroke",
@@ -256,11 +240,6 @@ export const story: Story = {
     chapter_a1,
     chapter_a2,
   ],
-  tagTypes: [
-    type_sceneType,
-    type_object,
-    type_unknown,
-  ],
   tags: [
     tag_k1,
     tag_k2,
@@ -286,9 +265,8 @@ export const story: Story = {
 test("a blank story has only what it can't do without", () => {
   const { chapters, ...rest } = newStory();
   const file = writeStory({ ...rest, chapters: [{ ...chapters[0], id: "a1" }] });
-  expect(file).toMatch(/^import type \{ Chapter, Story, TagType \} from "plotty";\n/);
-  expect(file).toContain('  title: "",\n  chapters: [chapter_a1],\n  tagTypes: [\n');
-  expect(file).toMatch(/ {4}type_unknown,\n {2}\],\n\};\n$/);
+  expect(file).toMatch(/^import type \{ Chapter, Story \} from "plotty";\n/);
+  expect(file).toContain('  title: "",\n  chapters: [chapter_a1],\n};\n');
 });
 
 test("notes on the whole book are written after the lists", () => {

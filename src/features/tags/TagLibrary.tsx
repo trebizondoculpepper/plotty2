@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Story, Tag } from "../../model/story.ts";
 import { deleteTag } from "../../model/tags.ts";
+import { tagType } from "../../model/tagTypes.ts";
 import { scenesWithTag } from "../../model/tagScenes.ts";
 import { count } from "../../ui/words.ts";
 import { Said } from "../../ui/Said.tsx";
@@ -9,7 +10,6 @@ import type { ViewProps } from "../../view.ts";
 import { TagDetails } from "./TagDetails.tsx";
 import styles from "./TagLibrary.module.css";
 import { TagList } from "./TagList.tsx";
-import { TagTypes } from "./TagTypes.tsx";
 import { useSaid } from "../../ui/useSaid.ts";
 
 /** Every tag of the story, and everything about the one that is chosen. */
@@ -56,7 +56,6 @@ export function TagLibrary(props: ViewProps) {
             }}
             onSay={setSaid}
           />
-          <TagTypes story={story} change={change} onSay={setSaid} />
         </div>
         {chosen ? (
           <TagDetails
@@ -94,6 +93,5 @@ export function TagLibrary(props: ViewProps) {
 
 /** "Mara is open: Character, 4 scenes." */
 function openWords(story: Story, tag: Tag): string {
-  const type = story.tagTypes.find(({ id }) => id === tag.type)?.name ?? "Unknown";
-  return `${tag.name} is open: ${type}, ${count(scenesWithTag(story, tag.id).length, "scene")}.`;
+  return `${tag.name} is open: ${tagType(tag.type).name}, ${count(scenesWithTag(story, tag.id).length, "scene")}.`;
 }

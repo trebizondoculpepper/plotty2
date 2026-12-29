@@ -16,7 +16,7 @@ const lines = (page: Page, look: string) => page.locator(`path[data-look="${look
 /** The shoe is in Ash, Snow, Rose and Fog, and the clock in Rose alone. */
 function tagged(): Story {
   const story = example();
-  const look = { type: "object", icon: "", description: "", otherNames: [], notes: "" };
+  const look = { type: "thing" as const, icon: "", description: "", otherNames: [], notes: "" };
   const shoe = ["Ash", "Snow", "Rose", "Fog"];
   const link = (tag: string) => ({ tag, intensity: 1, role: "" });
   return {

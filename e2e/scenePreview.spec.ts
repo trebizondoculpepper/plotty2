@@ -8,7 +8,7 @@ function detailed(): Story {
   const story = example();
   const tag = (id: string, name: string, icon: string) => ({
     ...{ id, name, icon, color: "#cfe2cf" as const, description: "", otherNames: [], notes: "" },
-    type: story.tagTypes[0].id,
+    type: "location" as const,
   });
   const link = (id: string) => ({ tag: id, intensity: 5 as const, role: "" });
   const more: Record<string, Partial<Story["scenes"][number]>> = {

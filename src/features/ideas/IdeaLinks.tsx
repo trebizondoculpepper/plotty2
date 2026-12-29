@@ -1,3 +1,4 @@
+import { tagType } from "../../model/tagTypes.ts";
 import { useId, useState } from "react";
 import { linkable, linkBetween, linksOf, type Pair } from "../../model/ideaLinks.ts";
 import type { Idea, Story } from "../../model/story.ts";
@@ -75,9 +76,8 @@ function kindOf(story: Story, idea: Idea): string {
   const became = idea.became.flatMap(({ id }) => {
     const scene = story.scenes.find((each) => each.id === id);
     const tag = story.tags.find((each) => each.id === id);
-    const tagType = story.tagTypes.find((each) => each.id === tag?.type)?.name;
     if (scene) return ` Scene: ${sceneTitle(scene)}.`;
-    return tag ? ` Tag: ${tag.name}, ${tagType}.` : [];
+    return tag ? ` Tag: ${tag.name}, ${tagType(tag.type).name}.` : [];
   });
   return `${type}${idea.where === "board" ? "" : `, ${idea.where}`}.${became.join("")}`;
 }

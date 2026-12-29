@@ -118,28 +118,53 @@ Tags are the main way to describe a scene. A tag is one general idea: a thing wi
 ### What a tag has
 
 - **A name.**
-- **An icon:** a single Unicode symbol. A tag needn't have one.
+- **An icon:** a single Unicode symbol, which is that of its [type](#types-of-tags) unless the author chooses another. A tag needn't have one.
 - **A description** of what it is or means. Any kind of tag can have one, and none needs one. Cinderella and Chekhov's gun deserve a description. "Cinderella's kindness rewarded" says enough in its name. So the app never asks for one, and never marks a tag without one as unfinished.
-- **Exactly one [type](#types-of-tags),** such as Character or Theme. A new tag is Unknown unless the author chooses another. Changing the type changes nothing else about the tag. Some pages still call the type the kind of a tag.
-- **A colour** and **other names** (aliases).
+- **Exactly one [type](#types-of-tags),** such as Character or Theme. A new tag is Unknown unless the author chooses another. Changing it changes nothing that the author wrote or chose. Some pages still call the type the kind of a tag.
+- **A colour,** which is that of its type unless the author chooses another, and **other names** (aliases).
 - **Notes,** in plain text, for commentary and quotations.
 
-**Every tag has the same shape, whatever its type.** The type only groups tags, for example in lists and in [Intensity](intensity.md). It never adds fields: a character has no field for age or looks, and an object none for its owner. Such things go into the description, which is one piece of free writing.
+**Every tag has the same shape, whatever its type.** The type groups tags, for example in lists and in [Intensity](intensity.md), and gives them their first look. It never adds fields: a character has no field for age or looks, and an object none for its owner. Such things go into the description, which is one piece of free writing.
 
 **Why:** tags are free-form. Structured details for each type would make the app far too complicated, and the owner doesn't see a need for them yet. Don't add them unless the owner asks.
 
 ### Types of tags
 
-Each story has its own list of types. A new story starts with Location, Character, Emotion, Scene type, Setup, Payoff, Object, Theme and Unknown. A theme and a concept are roughly the same thing, so Theme covers both, and there is no type named Concept.
+A type says why a tag matters to the plot. There are eleven, the same in every story. The author can't add, rename or remove any, and Unknown is always the last.
 
-- **Who, where and what:** Character tags say who is in a scene, and the [role](#linking-a-tag-to-a-scene) of each link what they do there. Location tags say where it happens. A scene needs none of them.
-- The author can add, rename and remove types, the built-in ones too. **Unknown is permanent:** it can't be renamed or removed, and is always the last.
-- **Removing a type loses no tags.** Its tags become Unknown, and keep everything else.
-- A type stays the same type when its name changes, and its tags stay with it.
-- Names are compared [as those of tags are](#names-merging-and-deleting). Two types can't have the same name, and a type needs one. Adding a type whose name exists gives the existing type.
-- A new type goes at the end, before Unknown.
-- A built-in type that was removed and is added again is a new type, which only shares the name.
-- Changing the types of one story changes no other story.
+| Type          | What it means                                                                                    | Example                                                                                          | Icon and colour |
+| ------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | --------------- |
+| **Location**  | Where the action takes place. It can move, or be imagined.                                       | A jet cabin.                                                                                     | 📍 Green        |
+| **Character** | Someone who takes part in the story.                                                             | Cinderella.                                                                                      | 👤 Blue         |
+| **Thing**     | An object that matters for what it does, what it reveals or how it is used.                      | The glass slipper. Its fit shows who Cinderella is.                                              | 🔑 Orange       |
+| **MacGuffin** | An object that matters because people want to get, protect or destroy it.                        | The briefcase in Pulp Fiction. People risk their lives for it, and we never learn what is in it. | 💼 Yellow       |
+| **Scenario**  | A situation in a scene or a sequence that shapes what people do. It needs no danger or conflict. | Two strangers dine in complete darkness, and talk more freely than they would in light.          | 🎬 Teal         |
+| **Premise**   | The central idea, which can sustain a whole story.                                               | Unlikely heroes must travel on foot to destroy an artefact powerful enough to change the world.  | 💡 Lime         |
+| **Detail**    | Something small that one could overlook, and that matters to the plot.                           | A strand of thick web across the mouth of a cave.                                                | 🔍 Violet       |
+| **Theme**     | An idea or a question that the whole story explores.                                             | Learning to value ordinary days.                                                                 | 🧭 Purple       |
+| **Emotion**   | A feeling worth following as the story goes on.                                                  | Hopefulness at a first meeting.                                                                  | 💗 Pink         |
+| **Event**     | Something that happens and changes the situation.                                                | The monster paralyses the traveller.                                                             | ⚡ Red          |
+| **Unknown**   | No type has been chosen yet, or none fits.                                                       | A new tag that waits to be sorted.                                                               | 🏷️ Grey         |
+
+- **Thing or MacGuffin:** both can drive the plot, so choose by the main part that the object plays. A thing matters for what it does or shows. A MacGuffin matters because people are after it, and what it is could almost be anything. It needn't be secret.
+- **Scenario or Premise:** a scenario sets up one scene or a sequence, and leaves open how it ends. Three assassins meet in a bar, and slowly see that they have been sent to kill one another. A premise is the broader idea that can bring forth many such scenes. What if a spy agency retired its assassins by setting them on one another?
+- **Who, where and what:** Character tags say who is in a scene, and the [role](#the-role) of each link what they do there. Location tags say where it happens. A scene needs none of them.
+- **The author chooses which feelings matter.** Nobody has to note every feeling in every scene.
+
+**A tag has the icon and the colour of its type** until the author gives it one of its own. Each of the two goes its own way: a tag can have a colour of its own and the icon of its type. When the type changes, only what comes from the type changes. What the author chose stays, also when it is the same as what the type had, or no icon at all.
+
+#### An example
+
+In _About Time_, two people who have never met are seated next to each other at a dinner in complete darkness. The scene could have these tags:
+
+| Tag                | Type      | Why                                                                                                   |
+| ------------------ | --------- | ----------------------------------------------------------------------------------------------------- |
+| Dinner in the dark | Scenario  | They can't see each other, so they talk more freely. The setting creates intimacy, without any danger |
+| Tim                | Character |                                                                                                       |
+| Mary               | Character |                                                                                                       |
+| Hopefulness        | Emotion   | The one feeling worth following from here. Others are there too, and need no tag                      |
+
+Learning to value ordinary days is a **Theme** of the whole film. It belongs on the scenes that explore it, and this one needn't be among them.
 
 ### Linking a tag to a scene
 

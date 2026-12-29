@@ -1,3 +1,4 @@
+import { tagType } from "../model/tagTypes.ts";
 import { useMemo } from "react";
 import type { NameProps } from "../editor/RichTextEditor.tsx";
 import { nameFinder } from "../model/findNames.ts";
@@ -16,7 +17,7 @@ export function useSceneNames(
   const tags = story.tags.map(({ id, name, type }) => ({
     id,
     name,
-    type: story.tagTypes.find((each) => each.id === type)?.name ?? "",
+    type: tagType(type).name,
   }));
   return {
     finder,

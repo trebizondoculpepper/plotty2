@@ -1,3 +1,4 @@
+import { tagType } from "../../model/tagTypes.ts";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
@@ -316,8 +317,7 @@ function IdeasOnBoard(props: ViewProps) {
     if (!edit.ok) return;
     const isNew = edit.story.tags.length > story.tags.length;
     setNews(`${isNew ? "New tag made" : "Linked to the tag"}: ${edit.thing.name}`);
-    const type = story.tagTypes.find((each) => each.id === edit.thing.type);
-    setSaid(`Its type is ${type?.name}.`);
+    setSaid(`Its type is ${tagType(edit.thing.type).name}.`);
   }
 
   function addTo(sceneId: string, ids: readonly string[]) {
