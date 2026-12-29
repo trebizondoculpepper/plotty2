@@ -1,0 +1,134 @@
+import { cleanName, sameName } from "./names.ts";
+import { freshId, replace, type Color, type Story, type StoryEdit, type Tag } from "./story.ts";
+import {
+  addTagType,
+  BUILT_IN,
+  removeTagType,
+  renameTagType,
+  type TagType,
+  type TagTypeEdit,
+  type TagTypeProblem,
+} from "./tagTypes.ts";
+
+/** New tags take these in turn. */
+export const TAG_COLORS: readonly Color[] = [
+  "#d6e4f7",
+  "#d8eed8",
+  "#f1dff0",
+  "#f6e8cc",
+  "#e6e4df",
+  "#f3d9c8",
+];
+
+type TagDetails = Omit<Tag, "id">;
+
+type TagProblem =
+  /** The name is empty. */
+  | "blank"
+  /** Another tag has the name. */
+  | "taken"
+  /** The story has no such type. */
+  | "no such type"
+  /** The story has no such tag. */
+  | "missing";
+
+/** Adds a tag. A name that exists gives the tag that has it, unchanged. */
+export function addTag(
+  story: Story,
+  name: string,
+  type: string = BUILT_IN.unknown,
+): StoryEdit<Tag, "blank" | "no such type"> {
+  const clean = cleanName(name);
+  if (clean === "") return { ok: false, problem: "blank" };
+  const existing = story.tags.find((tag) => sameName(tag.name, clean));
+  if (existing) return { ok: true, story, thing: existing };
+  if (!hasType(story, type)) return { ok: false, problem: "no such type" };
+  const thing: Tag = {
+    id: freshId(story),
+    name: clean,
+    type,
+    icon: "",
+    description: "",
+    color: TAG_COLORS[story.tags.length % TAG_COLORS.length],
+    otherNames: [],
+    notes: "",
+  };
+  return { ok: true, story: { ...story, tags: [...story.tags, thing] }, thing };
+}
+
+export function editTag(
+  story: Story,
+  id: string,
+  details: Partial<TagDetails>,
+): StoryEdit<Tag, TagProblem> {
+  const old = story.tags.find((tag) => tag.id === id);
+  if (!old) return { ok: false, problem: "missing" };
+  const {
+    type = old.type,
+    description = old.description,
+    color = old.color,
+    notes = old.notes,
+  } = details;
+  const name = cleanName(details.name ?? old.name);
+  if (name === "") return { ok: false, problem: "blank" };
+  if (story.tags.some((tag) => tag.id !== id && sameName(tag.name, name))) {
+    return { ok: false, problem: "taken" };
+  }
+  if (!hasType(story, type)) return { ok: false, problem: "no such type" };
+  const icon = firstSymbol(details.icon ?? old.icon);
+  const otherNames = differentNames(details.otherNames ?? old.otherNames);
+  const thing = { id, name, type, icon, description, color, otherNames, notes };
+  return { ok: true, story: { ...story, tags: replace(story.tags, thing) }, thing };
+}
+
+/** Takes a tag out of the story. Every scene stays. */
+export function deleteTag(story: Story, id: string): StoryEdit<Tag> {
+  const thing = story.tags.find((tag) => tag.id === id);
+  if (!thing) return { ok: false, problem: "missing" };
+  return { ok: true, story: { ...story, tags: story.tags.filter((tag) => tag !== thing) }, thing };
+}
+
+export function addType(story: Story, name: string): StoryEdit<TagType, TagTypeProblem> {
+  return withTypes(story, addTagType(story.tagTypes, name));
+}
+
+export function renameType(
+  story: Story,
+  id: string,
+  name: string,
+): StoryEdit<TagType, TagTypeProblem> {
+  return withTypes(story, renameTagType(story.tagTypes, id, name));
+}
+
+/** Removes a type. Its tags stay, with everything else they have, and become Unknown. */
+export function removeType(story: Story, id: string): StoryEdit<TagType, TagTypeProblem> {
+  const edit = withTypes(story, removeTagType(story.tagTypes, id));
+  if (!edit.ok) return edit;
+  const tags = story.tags.map((tag) =>
+    tag.type === id ? { ...tag, type: BUILT_IN.unknown } : tag,
+  );
+  return { ...edit, story: { ...edit.story, tags } };
+}
+
+function withTypes(story: Story, edit: TagTypeEdit): StoryEdit<TagType, TagTypeProblem> {
+  if (!edit.ok) return edit;
+  return { ok: true, story: { ...story, tagTypes: edit.types }, thing: edit.type };
+}
+
+function hasType(story: Story, id: string): boolean {
+  return story.tagTypes.some((type) => type.id === id);
+}
+
+/** The first symbol as a reader sees it, which can be several characters to a computer. */
+function firstSymbol(text: string): string {
+  const [first] = new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text.trim());
+  return first?.segment ?? "";
+}
+
+function differentNames(names: readonly string[]): readonly string[] {
+  const kept: string[] = [];
+  for (const name of names.map(cleanName)) {
+    if (name !== "" && !kept.some((other) => sameName(other, name))) kept.push(name);
+  }
+  return kept;
+}

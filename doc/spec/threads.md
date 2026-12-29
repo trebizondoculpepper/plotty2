@@ -35,9 +35,9 @@ A gun that is shown and never fires does get a [warning](story-model.md#a-gun-th
 
 ## The list of tags
 
-On the left is a list of all tags, grouped by kind as in the [library](tags.md#the-list), with a field to search them. Each has a tick box "Show", its icon, its colour and its name.
+On the left is a list of all tags, grouped by type as in the [library](tags.md#the-list), with a field to search them. Each has a tick box "Show", its icon, its colour and its name.
 
-- **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked. "All", "None" and the heading of each kind tick or untick several at once. [Intensity](intensity.md) and the wheel's [Threads mode](wheel.md#threads-mode) use the same choice.
+- **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked. "All", "None" and the heading of each type tick or untick several at once. [Intensity](intensity.md) and the wheel's [Threads mode](wheel.md#threads-mode) use the same choice.
 - **Order:** "By introduction", which is chosen at first, "By last seen", or "By name". "By last seen" puts the tags that disappear earliest at the top.
 - Clicking a name **picks out** the tag: the others fade. Clicking it again, or "Clear filters", ends that. Only one can be picked out here.
 - Double-clicking a name, in the list or in either layout, opens the [window of the tag](#the-window-of-a-tag).

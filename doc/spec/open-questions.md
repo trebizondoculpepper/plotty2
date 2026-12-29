@@ -11,7 +11,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 3. **Tagging by names.** Tags found in a précis or a main text get an intensity of 1. Is that right for a name that is only mentioned?
 4. **Only the scenes of a tag.** Does [that](tags.md#following-a-tag-through-the-story) work in every view? Can it take several tags at once?
 5. **Links between ideas.** Does the explanation of a label belong to one [link](ideas.md#linking-ideas), or to every link with that label? Has a link a direction, as in "A creates B"? A link carries over when both ideas are promoted. Does it then show between the tags or scenes, or stay in the background?
-6. **Types of ideas and kinds of tags.** Ideas are Place, Person, Event, Object or Theme. Tags have [kinds](story-model.md#what-a-tag-has), such as Character, Object and Theme. Are they the same list, and does a promoted idea give its type to the tag? Until this is decided, the new tag has no kind.
+6. **Types of ideas and types of tags.** Ideas are Place, Person, Event, Object or Theme. Tags have [types](story-model.md#types-of-tags), such as Character, Object and Theme. Are they the same list, and does a promoted idea give its type to the tag? Until this is decided, the new tag is Unknown.
 7. **Editing a story file by hand.** A [story file](story-file.md) can be read and changed in an editor. Does the author want to do that? Then comments might have to be kept when the app saves.
 8. **The outline in Markdown.** Which parts of the plan does it show: précis, tags and intensities, notes, text that is written already? What are its headings: chapters, scenes?
 9. **Importing into an open story.** Reading Markdown back in is an [import](starting-a-story.md#importing-an-existing-story) that works out the structure, not an exact reverse. When a story is already open, does the import match its scenes, for example after someone filled in the outline, or does it always start a new story?
@@ -104,7 +104,7 @@ These were added, because everything must work without a mouse:
 
 Nobody has confirmed these:
 
-- The details of the [types of tags](story-model.md#types-of-tags): that two types can't have the same name, that Unknown is the last, and that a built-in type which is removed and added again is a new one. The owner decided that authors can add, rename and remove types, and that Unknown is permanent.
+- The details of the [types of tags](story-model.md#types-of-tags): that two types can't have the same name, that Unknown is the last, and that a built-in type which is removed and added again is a new one. The owner decided that authors can add, rename and remove types, that every tag has exactly one, and that Unknown is permanent and takes the tags of a type that is removed.
 - That changes [merge by themselves](how-it-is-built.md#what-must-change-in-the-new-repository) once every test has passed, and that `main` takes in only branches that are up to date. The owner said that the app is to be developed autonomously, with tickets, branches, worktrees and several agents at the same time, and that it is published on every merge to main.
 - That the descriptions of tags are part of the [outline in Markdown](data-and-markdown.md#the-markdown). The owner said that tags can have descriptions, and that some need none.
 - The [build order](build-order.md), apart from the three things that the owner fixed.

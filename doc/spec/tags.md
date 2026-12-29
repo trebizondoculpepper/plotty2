@@ -10,7 +10,7 @@ It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", whi
 
 ### The list
 
-Tags grouped by kind, each with its icon, its colour and the number of scenes that have it. Tags without a kind come last, under "No kind", or under "Tags" when no tag has a kind. "Search tags…" looks in names and other names. If nothing fits it says "No tag matches." "+ New tag" opens a field "Tag name, then Enter".
+Tags grouped by [type](story-model.md#types-of-tags), in the order of the story's types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. If nothing fits it says "No tag matches." "+ New tag" opens a field "Tag name, then Enter".
 
 With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in Edit scene."
 
@@ -19,7 +19,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 - **"Rename":** `Return` or leaving the field saves, and `Escape` cancels. The name of another tag is refused: "Another tag is already called “Mara”."
 - **"Icon":** a single Unicode symbol, or none. It shows before the tag's name wherever the name shows.
 - **"Description":** what the tag is or means, as formatted text. It is [optional](story-model.md#what-a-tag-has), and the field is simply empty without one.
-- **"Kind":** a word, with suggestions: Character, Emotion, Scene type, Setup, Payoff, Object, Theme and the kinds in use.
+- **"Type":** a menu of the story's [types](story-model.md#types-of-tags). A tag always has one.
 - **"Colour":** the tag colours in [Appearance](appearance.md#tags), or any other.
 - **"Notes":** commentary and quotations.
 - **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any.
@@ -75,7 +75,7 @@ With nothing at all it says "No references yet."
 
 "Capitalised words found in two or more scenes that belong to no tag. Nothing is tagged until you choose." Each has its number of scenes and:
 
-- **"New tag…":** asks for a kind and makes the tag.
+- **"New tag…":** asks for a type, which is Unknown unless another is chosen, and makes the tag.
 - **"Add to existing…":** a menu of tags. The word becomes another name of the one chosen.
 - **"Dismiss":** hides it for good. It can be restored under By reference.
 

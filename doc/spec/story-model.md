@@ -113,7 +113,7 @@ Tags are the main way to describe a scene. A tag is one general idea: a thing wi
 - **A name.**
 - **An icon:** a single Unicode symbol. A tag needn't have one.
 - **A description** of what it is or means. Any kind of tag can have one, and none needs one. Cinderella and Chekhov's gun deserve a description. "Cinderella's kindness rewarded" says enough in its name. So the app never asks for one, and never marks a tag without one as unfinished.
-- **A [type](#types-of-tags),** such as Character or Theme. Some pages still call it the kind of a tag.
+- **Exactly one [type](#types-of-tags),** such as Character or Theme. A new tag is Unknown unless the author chooses another. Changing the type changes nothing else about the tag. Some pages still call the type the kind of a tag.
 - **A colour** and **other names** (aliases).
 - **Notes,** in plain text, for commentary and quotations.
 
@@ -126,7 +126,8 @@ Tags are the main way to describe a scene. A tag is one general idea: a thing wi
 Each story has its own list of types. A new story starts with Character, Emotion, Scene type, Setup, Payoff, Object, Theme and Unknown. A theme and a concept are roughly the same thing, so Theme covers both, and there is no type named Concept.
 
 - The author can add, rename and remove types, the built-in ones too. **Unknown is permanent:** it can't be renamed or removed, and is always the last.
-- A type stays the same type when its name changes.
+- **Removing a type loses no tags.** Its tags become Unknown, and keep everything else.
+- A type stays the same type when its name changes, and its tags stay with it.
 - Names are compared [as those of tags are](#names-merging-and-deleting). Two types can't have the same name, and a type needs one. Adding a type whose name exists gives the existing type.
 - A new type goes at the end, before Unknown.
 - A built-in type that was removed and is added again is a new type, which only shares the name.

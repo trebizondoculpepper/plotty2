@@ -39,8 +39,8 @@ It plays almost no role at all, until one point of foreshadowing and one point w
 
 ## Choosing what shows
 
-- **"Show"** at the top is a menu of the kinds that are in use, with the number of tags in each, and "No kind" for tags without one. One kind shows at a time. It opens on the first kind in the list that has a tag linked to a scene.
-- Every tag of that kind that is linked to a scene has a line. Beside the graph is the list of them, each with a tick box, its icon, its colour and its name. Unticking one hides its line. This is the same choice as in [Threads](threads.md#the-list-of-tags).
+- **"Show"** at the top is a menu of the [types](story-model.md#types-of-tags) that are in use, with the number of tags in each. One type shows at a time. It opens on the first type in the list that has a tag linked to a scene.
+- Every tag of that type that is linked to a scene has a line. Beside the graph is the list of them, each with a tick box, its icon, its colour and its name. Unticking one hides its line. This is the same choice as in [Threads](threads.md#the-list-of-tags).
 - Clicking a line, its name on the graph or its name in the list **picks it out:** the others fade. Clicking it again, or "Clear filters", ends that.
 
 With no tags that are linked to scenes it says "No tags yet. Tag a scene to see it here." With every line hidden it says "Choose a tag to see its line."
