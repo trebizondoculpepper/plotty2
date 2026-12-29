@@ -1,0 +1,88 @@
+.view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tools button[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.area[data-wide="true"] {
+  grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+  height: max(360px, 100dvh - 358px);
+}
+
+.area[data-wide="true"] > div {
+  /* Room for the outlines, which would be cut off. */
+  padding: 0 4px;
+  margin: 0 -4px;
+  overflow: hidden auto;
+}
+
+.group {
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.unplaced .group {
+  border-style: dashed;
+  border-color: var(--text-quiet);
+}
+
+.group > h2 {
+  position: sticky;
+  top: var(--top);
+  z-index: 1;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--page);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.group > h2 button {
+  width: 100%;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.cards {
+  padding: 0 8px 8px;
+}
+
+.cards > p {
+  margin: 8px 0;
+  color: var(--text-quiet);
+  text-align: center;
+}
+
+.cards > button {
+  height: 32px;
+  opacity: 1;
+}
+
+.cards article {
+  scroll-margin: calc(var(--top) + 72px) 0 24px;
+}

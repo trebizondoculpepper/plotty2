@@ -1,6 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { keepChoice, readChoice, keepPlace, keepSwitch, readPlace, readSwitch } from "./device.ts";
+import {
+  keepChoice,
+  keepList,
+  keepPlace,
+  keepSwitch,
+  readChoice,
+  readList,
+  readPlace,
+  readSwitch,
+} from "./device.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -37,6 +46,23 @@ test("a place is kept, and anything else in its stead counts as none", () => {
   }
 });
 
+test("a list is kept, without what makes no sense and what is too much", () => {
+  expect(readList("folded")).toEqual([]);
+  keepList("folded", ["a", "b"]);
+  expect(readList("folded")).toEqual(["a", "b"]);
+  const many = Array.from({ length: 600 }, (_, i) => `c${i}`);
+  keepList("folded", many);
+  expect(readList("folded")).toEqual(many.slice(100));
+  for (const [text, list] of [
+    ["", []],
+    ['{"a":1}', []],
+    ['["a",1,null]', ["a"]],
+  ] as const) {
+    localStorage.setItem("plotty.device.folded", text);
+    expect(readList("folded")).toEqual(list);
+  }
+});
+
 test("a browser that keeps nothing does no harm", () => {
   const refuse = () => {
     throw new DOMException("No", "SecurityError");
@@ -49,4 +75,6 @@ test("a browser that keeps nothing does no harm", () => {
   expect(readPlace("scene")).toBeNull();
   keepChoice("autosave", "tab");
   expect(readChoice("autosave", ["tab"], "tab")).toBe("tab");
+  keepList("folded", ["a"]);
+  expect(readList("folded")).toEqual([]);
 });

@@ -29,7 +29,7 @@
 .frame {
   display: flex;
   gap: 12px;
-  height: max(360px, 100dvh - 310px);
+  height: max(360px, 100dvh - 358px);
 }
 
 .board {
@@ -152,29 +152,6 @@
 .card {
   position: relative;
   margin-top: 20px;
-  border: 1px solid var(--unplaced-line);
-  border-radius: 6px;
-  background: var(--unplaced);
-}
-
-.card[data-quarter="1"] {
-  border-color: var(--quarter-1-line);
-  background: var(--quarter-1);
-}
-
-.card[data-quarter="2"] {
-  border-color: var(--quarter-2-line);
-  background: var(--quarter-2);
-}
-
-.card[data-quarter="3"] {
-  border-color: var(--quarter-3-line);
-  background: var(--quarter-3);
-}
-
-.card[data-quarter="4"] {
-  border-color: var(--quarter-4-line);
-  background: var(--quarter-4);
 }
 
 .card[aria-current="true"] {
@@ -196,53 +173,13 @@
   padding: 2px 4px 2px 0;
 }
 
-.title textarea {
-  box-sizing: border-box;
-  flex: 1;
-  min-width: 0;
-  field-sizing: content;
-  min-height: 32px;
-  padding: 6px 4px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  resize: none;
-  overflow-wrap: anywhere;
-}
-
-.title textarea:hover {
-  border-color: var(--text-quiet);
-}
-
 /* In the gap above the card, over its whole width. */
 .gap {
   position: absolute;
   inset: -21px 0 100%;
 }
 
-.add {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: 20px;
-  height: 20px;
-  padding: 0;
-  border-color: transparent;
-  background: transparent;
-  color: var(--action);
-  font-weight: 700;
-  line-height: 1;
-  opacity: 0;
-}
-
-.add:hover,
-.add:focus-visible {
-  opacity: 1;
-}
-
-.cards > .add {
+.cards > button {
   height: 32px;
   opacity: 1;
 }
@@ -255,11 +192,6 @@
 
   .gap {
     inset: -33px 0 100%;
-  }
-
-  .add {
-    height: 32px;
-    opacity: 1;
   }
 }
 

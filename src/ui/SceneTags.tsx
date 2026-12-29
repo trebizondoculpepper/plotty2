@@ -2,22 +2,24 @@ import { useId, useRef, useState } from "react";
 import type { Scene } from "../model/story.ts";
 import { linkTagNamed, unlinkTag } from "../model/tagLinks.ts";
 import { attempt } from "../state/attempt.ts";
-import { LinkFields } from "../ui/LinkFields.tsx";
+import { LinkFields } from "./LinkFields.tsx";
 import type { ViewProps } from "../view.ts";
-import styles from "./EditScene.module.css";
+import styles from "./SceneTags.module.css";
 
 interface SceneTagsProps extends Pick<ViewProps, "story" | "change"> {
   readonly scene: Scene;
+  /** What tells it from the tags of other scenes on the page. */
+  readonly label?: string;
 }
 
 /** The tags of a scene, each with what it does there, and a field for one more. */
-export function SceneTags({ story, change, scene }: SceneTagsProps) {
+export function SceneTags({ story, change, scene, label = "Tags" }: SceneTagsProps) {
   const id = useId();
   const [name, setName] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const has = (tagId: string) => scene.tags.some(({ tag }) => tag === tagId);
   return (
-    <section aria-label="Tags" className={styles.part}>
+    <section aria-label={label} className={styles.tags}>
       <h3>Tags</h3>
       {scene.tags.length > 0 && (
         <ul>

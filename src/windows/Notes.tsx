@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { deleteIdea, editIdea } from "../model/ideas.ts";
-import { webAddresses } from "../model/links.ts";
 import type { PassageNote } from "../model/passages.ts";
 import { attempt } from "../state/attempt.ts";
 import { DraftField } from "../ui/DraftField.tsx";
+import { WebLinks } from "../ui/WebLinks.tsx";
 import type { NoteChoice, ViewProps } from "../view.ts";
 import styles from "./Notes.module.css";
 
@@ -37,7 +37,6 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
       <ol ref={list}>
         {notes.map(({ idea: { id, text, type, where, about }, place }) => {
           const passage = `“${about?.passage ?? ""}”`;
-          const links = webAddresses(text);
           const isChosen = chosen?.id === id;
           return (
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- only follows the focus
@@ -73,17 +72,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
                   return null;
                 }}
               />
-              {links.length > 0 && (
-                <ul>
-                  {links.map(({ href, shown }) => (
-                    <li key={href}>
-                      <a href={href} target="_blank" rel="noopener noreferrer">
-                        {shown}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <WebLinks text={text} />
               <div className={styles.row}>
                 {!place && (
                   <button type="button" onClick={() => actions.onReattach(id)}>

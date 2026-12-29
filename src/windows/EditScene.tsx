@@ -4,16 +4,17 @@ import { addNote, moveNote, notesOn, type Passage, type PassageField } from "../
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
 import { deleteScenes, editScene, type Scene, type SceneWords } from "../model/story.ts";
-import { chapterTitle, ideaWords } from "../model/titles.ts";
+import { ideaWords } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
+import { ChapterSelect } from "../ui/ChapterSelect.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
+import { SceneTags } from "../ui/SceneTags.tsx";
 import { useHint } from "../ui/useHint.ts";
 import type { NoteChoice, ViewProps } from "../view.ts";
 import styles from "./EditScene.module.css";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import { Notes } from "./Notes.tsx";
-import { SceneTags } from "./SceneTags.tsx";
 
 interface NoteProps {
   readonly note: NoteChoice | null;
@@ -144,21 +145,11 @@ function SceneFields(props: SceneFieldsProps) {
       <div className={styles.row}>
         <label>
           Chapter{" "}
-          <select
-            value={chapter ?? ""}
-            onChange={({ target }) =>
-              attempt(story, change, (now) =>
-                moveScenes(now, [id], { endOf: target.value === "" ? null : target.value }),
-              )
-            }
-          >
-            <option value="">Unplaced</option>
-            {story.chapters.map((each, i) => (
-              <option key={each.id} value={each.id}>
-                {i + 1}. {chapterTitle(each)}
-              </option>
-            ))}
-          </select>
+          <ChapterSelect
+            chapters={story.chapters}
+            value={chapter}
+            onChange={(endOf) => attempt(story, change, (now) => moveScenes(now, [id], { endOf }))}
+          />
         </label>
         {chapter !== null &&
           (["earlier", "later"] as const).map((direction) => (

@@ -13,6 +13,7 @@ import { addScene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
+import { useTopHeight } from "../../ui/useTopHeight.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./Text.module.css";
@@ -28,20 +29,10 @@ export function Text({ story, change, chosenChapters, current, onOpen, filter }:
     [story, chosenChapters],
   );
   const page = useRef<HTMLDivElement>(null);
-  const [top, setTop] = useState(0);
+  // Reading starts below it.
+  const top = useTopHeight();
   const [tapped, setTapped] = useState<string | null>(null);
   const unplaced = story.scenes.filter(({ chapter }) => chapter === null).length;
-
-  // The top of the page stays in sight, so reading starts below it.
-  useLayoutEffect(() => {
-    const header = document.querySelector("header");
-    if (!header) return undefined;
-    const measure = () => setTop(header.offsetHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(header);
-    return () => observer.disconnect();
-  }, []);
 
   const start = useRef(current);
   useLayoutEffect(() => {

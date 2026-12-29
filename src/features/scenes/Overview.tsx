@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import {
   isChapterShown,
   moveChapter,
@@ -16,7 +16,6 @@ import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import { ChapterColumn, UnplacedColumn } from "./Column.tsx";
 import styles from "./Overview.module.css";
-import { TagFilterRow } from "./TagFilterRow.tsx";
 
 /** How far an arrow key scrolls the board, in pixels. */
 const STEP = 60;
@@ -24,8 +23,13 @@ const STEP = 60;
 const NARROW = 600;
 const UNPLACED = "";
 
+interface OverviewProps extends ViewProps {
+  /** Goes to a scene in Detail. */
+  readonly onDetail: (id: string) => void;
+}
+
 /** A board with a column for each chapter, and one for the unplaced scenes. */
-export function Overview(props: ViewProps) {
+export function Overview({ onDetail, ...props }: OverviewProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen } = props;
   const [folded, setFolded] = useState<readonly string[]>(() =>
     window.innerWidth < NARROW ? [UNPLACED] : [],
@@ -36,7 +40,7 @@ export function Overview(props: ViewProps) {
   const canFold = chapters.length > 1;
   const isFolded = (id: string) => folded.includes(id) && (canFold || id === UNPLACED);
   const scenes = storyOrder(story);
-  const colors = useMemo(() => quarters(story), [story]);
+  const colors = quarters(story);
   const shown = scenes.filter(
     ({ chapter }) => isChapterShown(chosenChapters, chapter) && !isFolded(chapter ?? UNPLACED),
   );
@@ -45,6 +49,7 @@ export function Overview(props: ViewProps) {
     current,
     onCurrent,
     onOpen,
+    onDoubleClick: onDetail,
   });
 
   const columnOf = (id: string) =>
@@ -130,7 +135,6 @@ export function Overview(props: ViewProps) {
   const inColumn = (id: string | null) => scenes.filter(({ chapter }) => chapter === id);
   return (
     <>
-      <TagFilterRow {...props} />
       <SceneActions
         story={story}
         change={change}

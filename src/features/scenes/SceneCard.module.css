@@ -1,0 +1,74 @@
+/* What a scene has in common on the board and in Cards. */
+.card {
+  border: 1px solid var(--unplaced-line);
+  border-radius: 6px;
+  background: var(--unplaced);
+}
+
+.card[data-quarter="1"] {
+  border-color: var(--quarter-1-line);
+  background: var(--quarter-1);
+}
+
+.card[data-quarter="2"] {
+  border-color: var(--quarter-2-line);
+  background: var(--quarter-2);
+}
+
+.card[data-quarter="3"] {
+  border-color: var(--quarter-3-line);
+  background: var(--quarter-3);
+}
+
+.card[data-quarter="4"] {
+  border-color: var(--quarter-4-line);
+  background: var(--quarter-4);
+}
+
+.title {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  field-sizing: content;
+  min-height: 32px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+
+.title:hover {
+  border-color: var(--text-quiet);
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 20px;
+  height: 20px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--action);
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+}
+
+.add:hover,
+.add:focus-visible {
+  opacity: 1;
+}
+
+/* A finger doesn't come near before it touches. */
+@media (hover: none) {
+  .add {
+    height: 32px;
+    opacity: 1;
+  }
+}

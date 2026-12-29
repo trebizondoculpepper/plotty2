@@ -45,6 +45,27 @@ export function keepChoice(name: string, choice: string): void {
   }
 }
 
+/** The longest list that is kept. What was added first goes first. */
+const LONGEST = 500;
+
+/** Ids of things, such as the chapters that are folded. */
+export function readList(name: string): readonly string[] {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(PREFIX + name) ?? "[]");
+    return Array.isArray(kept) ? kept.filter((id) => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function keepList(name: string, ids: readonly string[]): void {
+  try {
+    localStorage.setItem(PREFIX + name, JSON.stringify(ids.slice(-LONGEST)));
+  } catch {
+    // As with a switch.
+  }
+}
+
 /** Where a window stands and how large it is, in pixels. */
 export interface Place {
   readonly x: number;
