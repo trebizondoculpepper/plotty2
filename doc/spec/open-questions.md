@@ -131,6 +131,7 @@ Nobody has confirmed these:
 - That clicking a scene in the [window of a tag](threads.md#the-window-of-a-tag) opens Edit scene, as long as there is no scene text panel.
 - That a finger drags a point of [Intensity](intensity.md#changing-points) only once it is selected.
 - In the window for the [hub](wheel.md#hub), each field is named by its place: "Stage 1" to "Stage 8", "Top right" and so on.
+- In the wheel's [Threads mode](wheel.md#threads-mode): that the dotted cross of the hub is hidden, that lines of several tags end beside each other, and how the dots work with a finger and the keyboard.
 - That a finger drags a scene on the [wheel](wheel.md#dragging-scenes) only once it is selected.
 - That a scene which the [tag filter](shared-windows.md#tag-filter) fades is clear again while the pointer or the keyboard is on it, as a faded [thread](threads.md) is.
 - That a chapter which is [split off](scenes.md#splitting-a-chapter) is named "New chapter", and that a chapter can't be split at its first scene.

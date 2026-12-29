@@ -16,12 +16,14 @@ const ROOM = { axis: 148, diagonal: 108 };
 interface HubProps {
   readonly words: HubWords;
   readonly measure: Measure;
+  /** Otherwise the dots and lines of tags take their place, and that of the dotted cross. */
+  readonly hasStages: boolean;
 }
 
 /** The words in the middle. They don't depend on the scenes. */
-export function Hub({ words, measure }: HubProps) {
+export function Hub({ words, measure, hasStages }: HubProps) {
   const { inner, middle, outer, hidden } = words;
-  const isShown = (circle: Circle) => !hidden.includes(circle);
+  const isShown = (circle: Circle) => !hidden.includes(circle) && (hasStages || circle !== "inner");
   const contrasts = [...(isShown("outer") ? outer : []), ...(isShown("middle") ? middle : [])];
   const said = [
     "The hub.",
@@ -32,7 +34,9 @@ export function Hub({ words, measure }: HubProps) {
   /* oxlint-disable react/no-array-index-key */
   return (
     <g role="img" aria-label={said.join(" ")} className={styles.hub}>
-      {isShown("outer") && <path d="M 0 -152 V 152 M -152 0 H 152" className={styles.axes} />}
+      {hasStages && isShown("outer") && (
+        <path d="M 0 -152 V 152 M -152 0 H 152" className={styles.axes} />
+      )}
       {isShown("inner") &&
         inner.map((word, i) => {
           // In the middle of its section, of which the first begins at the top.

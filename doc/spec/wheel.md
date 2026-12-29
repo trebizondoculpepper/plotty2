@@ -114,7 +114,7 @@ The hub has three circles of words. Each can be hidden by itself.
 | Middle | Diagonals, which also name the quarters: top right Familiar, bottom right Unfamiliar, bottom left Death, top left Life |
 | Outer  | Axes: top Order, bottom Chaos, right Ignorance, left Enlightenment. Shown in capitals, with two dotted lines           |
 
-The stages show in Story mode only. The words turn with the wheel.
+The stages and the dotted lines show in Story mode only. The words turn with the wheel.
 
 "Hub" opens a dialog with three groups: "Journey / Inner circle", "Middle circle / Corners" and "Outer circle / Axes". Each has a box to hide it and fields for its words. The contrasts are shown in pairs of opposites.
 
@@ -129,21 +129,22 @@ The stages show in Story mode only. The words turn with the wheel.
 
 Shows which scenes each chosen tag runs through. The tags are chosen as in [Threads](threads.md#the-list-of-tags), and it is the same choice.
 
-- Each chosen tag has a dot in the hub, in its colour. The dots are in a small grid round the centre, about 30 units apart across and 15 down.
-- Lines run from the dot to the inner edge of the tag's scenes: solid to those where it is introduced and last seen, and dashed to the steps between. Lines to unplaced scenes are dotted.
-- Above the wheel is "All tags", and a button for each chosen tag. With no tags it says "No tags yet. Tag a scene to follow it here."
+- Each chosen tag has a dot in the hub, in its colour. The dots are in a small grid round the centre, about 30 units apart across and 15 down. With very many they move closer together, so that all stay inside the hub.
+- Lines run from the dot to the inner edge of the tag's scenes: solid to those where it is introduced and last seen, and dashed to the steps between. Lines to unplaced scenes are dotted, and end at the inner edge of the track. Where several tags have the same scene, their lines end beside each other.
+- Above the wheel is "All tags", and a button for each chosen tag. With no tags it says "No tags yet. Tag a scene to follow it here.", and with none chosen "Choose a tag in Threads to see it here."
 - Hovering a dot, or a scene that has chosen tags, makes those tags stand out while the pointer is there. Other tags and scenes fade.
 - Clicking a dot **picks out** the tag, so that it stays. Several can be picked out. Clicking the dot again lets it go.
 - Clicking a scene picks out every chosen tag it has. If they were all picked out already, they are let go.
 - "All tags" lets them all go. So does "Clear filters".
 - Double-clicking a dot, or clicking a tag's button, opens [its window](threads.md#the-window-of-a-tag). The button also picks the tag out.
-- Dragging a dot onto a scene, placed or not, links that scene to the tag. A line follows the pointer, and the scene under it is marked. If the scene has the tag already, nothing changes.
+- Dragging a dot onto a scene, placed or not, links that scene to the tag. A line follows the pointer, and the scene under it is marked. If the scene has the tag already, nothing changes. `Escape` ends it. A finger drags a dot only once its tag is picked out, since on the others it scrolls the page.
+- With the keyboard, `Tab` reaches the dots, the arrow keys go from one to the next, and `Return` or `Space` picks a tag out. A tag is linked to a scene in its window.
 
 ## Threads panel
 
 In Threads mode, a list of tags stands beside the wheel. It has the chosen tags that are linked to at least one scene.
 
-- A row shows the tag's icon, colour and name, and "Linked scenes:" with their titles in story order.
+- The list stands below the wheel on a narrow page. A row shows the tag's icon, colour and name, and "Linked scenes:" with their titles in story order.
 - Clicking a row picks the tag out on the wheel, or lets it go. While any are picked out, the other rows fade.
 - "✎" opens the window of the tag.
 
