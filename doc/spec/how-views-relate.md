@@ -62,7 +62,7 @@ An unplaced scene belongs to no chapter, and can have text and tags like any oth
 | ------------------ | ------------------------------------------------------------------------------------------------ |
 | Wheel              | In the outer track                                                                               |
 | Scenes             | In a column of their own                                                                         |
-| Text               | Not in the reading. In its contents they come last in their chapter, marked                      |
+| Text               | Not in the reading. In its contents they are a group of their own, at the end                    |
 | Threads, Intensity | After all placed scenes, and marked. They don't count for where a tag is introduced or last seen |
 | Tags               | Like the others                                                                                  |
 | Ideas              | Listed first among the scenes that an idea can be added to                                       |

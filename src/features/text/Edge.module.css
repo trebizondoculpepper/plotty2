@@ -1,0 +1,27 @@
+.edge {
+  position: sticky;
+  top: calc(var(--top) + 56px);
+  height: calc(100dvh - var(--top) - 80px);
+  margin: 0;
+  border: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.edge::after {
+  position: absolute;
+  inset: 0 6px;
+  border-radius: 2px;
+  background: var(--line);
+  content: "";
+}
+
+.edge:hover::after {
+  background: var(--action);
+}
+
+@media (max-width: 700px) {
+  .edge {
+    display: none;
+  }
+}

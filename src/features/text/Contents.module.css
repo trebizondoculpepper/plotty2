@@ -1,0 +1,131 @@
+.contents {
+  position: sticky;
+  /* Below the bar of the view, which comes and goes. */
+  top: calc(var(--top) + 56px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-sizing: border-box;
+  height: calc(100dvh - var(--top) - 80px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.contents > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.contents > header button {
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.contents h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+}
+
+.list {
+  min-height: 0;
+}
+
+.groups {
+  overflow-y: auto;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 4px;
+}
+
+.group {
+  padding-bottom: 8px;
+  border-radius: 6px;
+}
+
+.heading {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.heading h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+}
+
+.heading h3 button {
+  width: 100%;
+  border-color: transparent;
+  padding: 0 6px;
+  font-weight: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.heading > button {
+  flex: none;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.group ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+}
+
+.row > button {
+  display: flex;
+  flex: 1;
+  gap: 4px 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+  border-color: transparent;
+  padding: 6px;
+  text-align: start;
+}
+
+.row > button[aria-current="true"] {
+  border-color: var(--action);
+  font-weight: 600;
+  box-shadow: inset 4px 0 0 var(--action);
+}
+
+.title {
+  min-width: 0;
+  padding-inline-start: 4px;
+  overflow-wrap: anywhere;
+}
+
+.words {
+  flex: none;
+  color: var(--text-quiet);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Without room beside the text it lies over it. */
+@media (max-width: 700px) {
+  .contents {
+    position: fixed;
+    inset: var(--top) 48px 0 0;
+    z-index: 4;
+    height: auto;
+    border-radius: 0 8px 0 0;
+    box-shadow: 0 8px 28px var(--window-shadow);
+  }
+}

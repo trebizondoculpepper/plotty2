@@ -36,7 +36,7 @@ interface DetailProps extends ViewProps {
   readonly isList: boolean;
   /** The chapters that are folded, by their ids. */
   readonly folded: readonly string[];
-  readonly onFold: (id: string, isFolded: boolean) => void;
+  readonly onFold: (ids: readonly string[], isFolded: boolean) => void;
 }
 
 /** The scenes under the headings of their chapters, in full or as a list. */
@@ -178,7 +178,7 @@ export function Detail(props: DetailProps) {
                       <button
                         type="button"
                         aria-expanded={!isFolded}
-                        onClick={() => onFold(chapter.id, !isFolded)}
+                        onClick={() => onFold([chapter.id], !isFolded)}
                       >
                         <span aria-hidden="true">{isFolded ? "▸" : "▾"}</span>{" "}
                         {chapterTitle(chapter)} ({own.length})

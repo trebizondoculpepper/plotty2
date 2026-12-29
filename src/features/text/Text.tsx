@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -12,23 +13,36 @@ import { readingOf, type ReadScene } from "../../model/reading.ts";
 import { addScene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
+import { useSwitch } from "../../state/useSwitch.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
+import { Contents } from "./Contents.tsx";
+import { Edge } from "./Edge.tsx";
 import styles from "./Text.module.css";
+import { useContentsWidth } from "./useContentsWidth.ts";
+import { useIsNarrow } from "./useIsNarrow.ts";
+import { useRead } from "./useRead.ts";
 import { useSamePlace } from "./useSamePlace.ts";
 
-/** Too narrow for a margin beside the text, as in the styles. */
-const NARROW = "(max-width: 1000px)";
+/** Here the contents lie over the text, as in the styles. */
+const OVER_TEXT = "(max-width: 700px)";
 
 /** The story to read from beginning to end, as close as possible to a book. */
-export function Text({ story, change, chosenChapters, current, onOpen, filter }: ViewProps) {
+export function Text(props: ViewProps) {
+  const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
   const { chapters, words } = useMemo(
     () => readingOf(story, chosenChapters),
     [story, chosenChapters],
   );
   const page = useRef<HTMLDivElement>(null);
+  const [book, setBook] = useState<HTMLElement | null>(null);
+  const isNarrow = useIsNarrow(book);
+  const [hasContents, switchContents] = useSwitch("contents", false);
+  const [width, setWidth] = useContentsWidth();
+  const contents = useId();
+  const contentsButton = useRef<HTMLButtonElement>(null);
   // Reading starts below it.
   const top = useTopHeight();
   const [tapped, setTapped] = useState<string | null>(null);
@@ -46,6 +60,19 @@ export function Text({ story, change, chosenChapters, current, onOpen, filter }:
 
   useSamePlace(page, story, top);
   const isAway = useAway();
+  const [read, go] = useRead(page, top, hasContents);
+
+  function goTo(id: string) {
+    onCurrent(id);
+    // Without a word in the text there is nowhere to go to.
+    if (!go(id)) onOpen(id);
+    else if (window.matchMedia(OVER_TEXT).matches) closeContents();
+  }
+
+  function closeContents() {
+    switchContents();
+    contentsButton.current?.focus({ preventScroll: true });
+  }
 
   function add() {
     const chapter = story.chapters.find(({ id }) => isChapterShown(chosenChapters, id));
@@ -53,10 +80,22 @@ export function Text({ story, change, chosenChapters, current, onOpen, filter }:
     if (edit.ok) onOpen(edit.thing.id);
   }
 
-  const offset: CSSProperties & Record<"--top", string> = { "--top": `${top}px` };
+  const offset: CSSProperties & Record<"--top" | "--contents", string> = {
+    "--top": `${top}px`,
+    "--contents": `${width}px`,
+  };
   return (
     <div ref={page} className={styles.view} style={offset}>
       <div className={styles.bar} data-away={isAway}>
+        <button
+          ref={contentsButton}
+          type="button"
+          aria-expanded={hasContents}
+          aria-controls={hasContents ? contents : undefined}
+          onClick={switchContents}
+        >
+          Contents
+        </button>
         <span>Total {count(words, "word")}</span>
         {unplaced > 0 && (
           <span>
@@ -64,33 +103,54 @@ export function Text({ story, change, chosenChapters, current, onOpen, filter }:
           </span>
         )}
       </div>
-      {chapters.length === 0 ? (
-        <div className={styles.nothing}>
-          <p>Nothing to read yet. Write a précis or a main text for a scene.</p>
-          <button type="button" onClick={add}>
-            + Add scene
-          </button>
-        </div>
-      ) : (
-        <article aria-label="The story" className={styles.book}>
-          {chapters.map(({ chapter, scenes }) => (
-            <section key={chapter.id} aria-label={chapterTitle(chapter)}>
-              <h2>{chapterTitle(chapter)}</h2>
-              {scenes.map((each, i) => (
-                <SceneText
-                  key={each.scene.id}
-                  {...each}
-                  isFirst={i === 0}
-                  isDimmed={filter.faded.has(each.scene.id)}
-                  isTapped={each.scene.id === tapped}
-                  onTap={() => setTapped(each.scene.id === tapped ? null : each.scene.id)}
-                  onEdit={() => onOpen(each.scene.id)}
-                />
+      <div className={styles.columns} data-contents={hasContents}>
+        {hasContents && (
+          <>
+            <Contents
+              id={contents}
+              story={story}
+              change={change}
+              undo={undo}
+              chosenChapters={chosenChapters}
+              onOpen={onOpen}
+              read={read}
+              onRead={goTo}
+              onClose={closeContents}
+            />
+            <Edge width={width} controls={contents} onWidth={setWidth} />
+          </>
+        )}
+        <div ref={setBook} data-narrow={isNarrow} className={styles.page}>
+          {chapters.length === 0 ? (
+            <div className={styles.nothing}>
+              <p>Nothing to read yet. Write a précis or a main text for a scene.</p>
+              <button type="button" onClick={add}>
+                + Add scene
+              </button>
+            </div>
+          ) : (
+            <article aria-label="The story" className={styles.book}>
+              {chapters.map(({ chapter, scenes }) => (
+                <section key={chapter.id} aria-label={chapterTitle(chapter)}>
+                  <h2>{chapterTitle(chapter)}</h2>
+                  {scenes.map((each, i) => (
+                    <SceneText
+                      key={each.scene.id}
+                      {...each}
+                      isFirst={i === 0}
+                      isDimmed={filter.faded.has(each.scene.id)}
+                      isNarrow={isNarrow}
+                      isTapped={each.scene.id === tapped}
+                      onTap={() => setTapped(each.scene.id === tapped ? null : each.scene.id)}
+                      onEdit={() => onOpen(each.scene.id)}
+                    />
+                  ))}
+                </section>
               ))}
-            </section>
-          ))}
-        </article>
-      )}
+            </article>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -98,19 +158,20 @@ export function Text({ story, change, chosenChapters, current, onOpen, filter }:
 interface SceneTextProps extends ReadScene {
   readonly isFirst: boolean;
   readonly isDimmed: boolean;
+  readonly isNarrow: boolean;
   readonly isTapped: boolean;
   readonly onTap: () => void;
   readonly onEdit: () => void;
 }
 
 function SceneText(props: SceneTextProps) {
-  const { scene, words, isPrecis, isFirst, isDimmed, isTapped, onTap, onEdit } = props;
+  const { scene, words, isPrecis, isFirst, isDimmed, isNarrow, isTapped, onTap, onEdit } = props;
   const title = sceneTitle(scene);
 
   function onClick({ nativeEvent }: MouseEvent) {
     // A mouse has the margin, if there is one. Marking words isn't a tap.
     const isTouch = nativeEvent instanceof PointerEvent && nativeEvent.pointerType === "touch";
-    if (!isTouch && !window.matchMedia(NARROW).matches) return;
+    if (!isTouch && !isNarrow) return;
     if (getSelection()?.isCollapsed ?? true) onTap();
   }
 

@@ -2,6 +2,23 @@
   --margin: minmax(16px, 1fr);
 }
 
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.page {
+  min-width: 0;
+}
+
+@media (min-width: 701px) {
+  .columns[data-contents="true"] {
+    /* The text always keeps some room. */
+    grid-template-columns: min(var(--contents), 100% - 300px) 16px minmax(0, 1fr);
+  }
+}
+
 .bar {
   position: sticky;
   top: var(--top);
@@ -9,11 +26,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 24px;
+  align-items: center;
   margin: 0 -16px;
   padding: 8px 16px;
   background: var(--page);
   color: var(--text-quiet);
   transition: transform 0.2s;
+}
+
+.bar button {
+  color: var(--text);
 }
 
 /* Under the top of the page, which lies over it. */
@@ -123,32 +145,26 @@
   opacity: 1;
 }
 
-@media (min-width: 1001px) {
-  .scene:has(.margin:hover) .line {
-    opacity: 1;
-  }
+.page[data-narrow="false"] .scene:has(.margin:hover) .line {
+  opacity: 1;
 }
 
 /* Without room beside the text, it stands at the bottom of the window. */
-@media (max-width: 1000px) {
-  .line {
-    position: fixed;
-    inset: auto 16px 28px;
-    z-index: 3;
-    width: fit-content;
-    margin: 0 auto;
-    padding: 6px 6px 6px 16px;
-    border: 1px solid var(--text-quiet);
-    border-radius: 8px;
-    background: var(--surface);
-    box-shadow: 0 2px 8px var(--window-shadow);
-    text-align: start;
-    /* Otherwise it would cover the text while it can't be seen. */
-    pointer-events: none;
-  }
+.page[data-narrow="true"] .line {
+  position: fixed;
+  inset: auto 16px 28px;
+  z-index: 3;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--window-shadow);
+  text-align: start;
+}
 
-  .line:focus-within,
-  .scene[data-tapped="true"] .line {
-    pointer-events: auto;
-  }
+/* Otherwise it would cover the text while it can't be seen. */
+.page[data-narrow="true"] .line:not(:focus-within, [data-tapped="true"] .line) {
+  pointer-events: none;
 }

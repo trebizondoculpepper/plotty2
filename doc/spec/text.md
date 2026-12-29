@@ -20,7 +20,7 @@ A tag or stamp filter fades the other scenes to 30%.
 
 ## What appears when asked for
 
-- **A scene's own line.** Resting the pointer in the margin beside a scene, or reaching the scene with `Tab`, shows its title there with "Edit". It goes when the pointer leaves. A précis is marked as one there. In a window without room for a margin, narrower than about 1,000 pixels, the line stands at the bottom of the window, and a click or tap on the scene shows and hides it. On any touch screen a tap on the scene shows it, and another tap hides it.
+- **A scene's own line.** Resting the pointer in the margin beside a scene, or reaching the scene with `Tab`, shows its title there with "Edit". It goes when the pointer leaves. A précis is marked as one there. Without room for a margin, where the text has less than about 1,000 pixels, the line stands at the bottom of the window, and a click or tap on the scene shows and hides it. On any touch screen a tap on the scene shows it, and another tap hides it.
 - **Editing.** "Edit", or double-clicking in a scene, opens it in [Edit scene](shared-windows.md#edit-scene), where the title, tags, précis and main text are changed. The page follows while the author writes, and keeps its place. Whether the author can also write in the page itself is [open](open-questions.md#still-open). It must not spoil the reading.
 - **The bar** above the page has "Contents", "Import text", "Import from Scrivener", which opens the [manuscript import](import.md), and "Total N words", which counts the main texts that are shown. It slides away as soon as the author scrolls down to read, and comes back on scrolling up or with `Tab`.
 - **The contents.** See below.
@@ -29,14 +29,15 @@ A tag or stamp filter fades the other scenes to 30%.
 
 ## The contents
 
-A list of chapters and scenes at the left. "Contents" shows and hides it, and it starts hidden. It is for finding the way and for changing the order.
+A list of chapters and scenes at the left. "Contents" in the bar shows and hides it, and so does its "×". It starts hidden. It is for finding the way and for changing the order. It lists the chosen chapters with their placed scenes, and after them the unplaced scenes under a heading of their own. It stays in sight while the page scrolls. In a window up to 700 pixels wide it lies over the text, and goes when a scene is chosen.
 
-- Clicking a scene scrolls the page to it. The scene being read is marked in the list as the page scrolls.
-- A row shows the title, the number of words in the main text, and stamps. In each chapter, placed scenes come first and unplaced ones last, marked "unplaced". Clicking an unplaced scene opens it in Edit scene.
-- "+ Add scene" on a chapter's heading adds "New Card" after the chapter's last scene and opens it in Edit scene. The new scene is placed if the one before it is, and unplaced if that one is or if the chapter was empty.
-- Dragging a scene onto the top half of another puts it before that one, and onto the bottom half after it. It takes the other scene's chapter, and is placed or unplaced like that scene.
+- Clicking a scene scrolls the page to it. The scene being read is marked in the list as the page scrolls. Clicking a scene that isn't in the reading, because it is unplaced or has nothing to read, opens it in Edit scene.
+- A row shows the title, the number of words in the main text, and stamps.
+- "+ Add scene" on a chapter's heading adds "New Card" after the chapter's last scene and opens it in Edit scene. On the heading of the unplaced scenes it adds an unplaced one.
+- Dragging a scene onto the top half of another puts it before that one, and onto the bottom half after it. It takes the other scene's chapter, and is placed or unplaced like that scene. Dropped on the rest of a chapter, it goes to its end. A finger drags it by its grip.
+- `Cmd`+`Left` and `Cmd`+`Right` on a row move its scene one step through the story, [as in every view](common-rules.md). No other key acts on scenes here.
 - Clicking a chapter's heading folds or unfolds it in the list. The page isn't folded. "Fold all" and "Unfold all" do it for every chapter.
-- The edge of the list can be dragged, and moved with the arrow keys when it has the focus. The list is 180 to 800 pixels wide and starts at 300.
+- The edge of the list can be dragged, and moved with the arrow keys when it has the focus. The list is 180 to 800 pixels wide and starts at 300. The text always keeps at least 300.
 - What is folded, the width, and whether the list shows are remembered on this device.
 
 ## Import text

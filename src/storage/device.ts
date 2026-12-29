@@ -66,6 +66,24 @@ export function keepList(name: string, ids: readonly string[]): void {
   }
 }
 
+/** The size of something, in pixels. */
+export function readSize(name: string, initial: number): number {
+  try {
+    const kept = Number.parseFloat(localStorage.getItem(PREFIX + name) ?? "");
+    return Number.isFinite(kept) ? kept : initial;
+  } catch {
+    return initial;
+  }
+}
+
+export function keepSize(name: string, size: number): void {
+  try {
+    localStorage.setItem(PREFIX + name, String(size));
+  } catch {
+    // As with a switch.
+  }
+}
+
 /** Where a window stands and how large it is, in pixels. */
 export interface Place {
   readonly x: number;
