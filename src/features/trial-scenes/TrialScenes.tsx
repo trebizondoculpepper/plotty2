@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { storyOrder } from "../../model/sceneOrder.ts";
+import { moveScenes, storyOrder } from "../../model/sceneOrder.ts";
 import { addScene } from "../../model/story.ts";
 import { linkTag } from "../../model/tagLinks.ts";
 import { useSelection } from "../../ui/useSelection.ts";
@@ -31,12 +31,20 @@ export function TrialScenes({ story, change, current, onCurrent, onOpen }: ViewP
         return edit.ok ? edit.story : story;
       }, now),
     );
+  const place = () =>
+    change((now) => {
+      const edit = moveScenes(now, selected, { endOf: now.chapters[0].id });
+      return edit.ok ? edit.story : now;
+    });
   return (
     <div {...areaProps}>
       <p>Scenes: {scenes.length}</p>
       <p>Opened: {opened}</p>
       <button type="button" onClick={tag}>
         Give the first tag
+      </button>
+      <button type="button" onClick={place}>
+        Put at the end of the chapter
       </button>
       <button type="button" onClick={add}>
         Add a scene

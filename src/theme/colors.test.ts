@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { TAG_COLORS } from "../model/tags.ts";
-import { borderOf, contrast, hsl, lineOn } from "./colors.ts";
+import { borderOf, contrast, hsl, lineOn, textOn } from "./colors.ts";
 import {
   HIGHLIGHT_COLORS,
   NAMED_TEXT_COLORS,
@@ -60,5 +60,14 @@ test("no two colours with a name look the same", () => {
   for (const colors of [NAMED_TEXT_COLORS, STRONG_TAG_COLORS]) {
     expect(new Set(colors.map(({ color }) => color)).size).toBe(8);
     expect(new Set(colors.map(({ name }) => name)).size).toBe(8);
+  }
+});
+
+test("text can be read on every tag colour, and on any other", () => {
+  expect(textOn("#ffffff")).toBe("#000000");
+  expect(textOn("#000000")).toBe("#ffffff");
+  const greys = Array.from({ length: 256 }, (_, value) => hsl(0, 0, value / 2.55));
+  for (const color of [...TAG_COLORS, ...STRONG_TAG_COLORS.map((each) => each.color), ...greys]) {
+    expect(contrast(textOn(color), color)).toBeGreaterThanOrEqual(4.5);
   }
 });

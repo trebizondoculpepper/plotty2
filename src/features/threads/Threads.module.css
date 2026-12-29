@@ -1,0 +1,75 @@
+.quiet {
+  color: var(--text-quiet);
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lane h3 {
+  margin: 8px 0 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.lane ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+/* The line that joins a scene to the one before it. */
+.lane li + li::before {
+  flex: none;
+  width: 16px;
+  border-top: 2px solid var(--text-quiet);
+  content: "";
+}
+
+.lane li + li:has([data-unplaced="true"])::before,
+.lane li + .quiet::before {
+  border-color: transparent;
+}
+
+.lane button {
+  display: grid;
+  gap: 2px;
+  max-width: 260px;
+  padding: 6px 10px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.lane [data-unplaced="true"] {
+  border-style: dashed;
+  border-width: 2px;
+}
+
+.lane [aria-current="true"] {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@media (max-width: 700px) {
+  .lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lane h3 {
+    margin: 0;
+  }
+}
