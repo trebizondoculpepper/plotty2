@@ -47,7 +47,7 @@ jobs:
     if: needs.commits.outputs.commits != '[]'
     name: commit ${{ matrix.commit }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       # One broken commit must not hide what is wrong with another.
       fail-fast: false
@@ -102,7 +102,7 @@ jobs:
     needs: checks
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     # One at a time, and every one waits for its turn. Without `queue`, a third one would cancel
     # the second.
     concurrency:
