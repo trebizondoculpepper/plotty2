@@ -54,3 +54,15 @@ The test is [e2e/scenesByName.spec.ts](../../e2e/scenesByName.spec.ts), where no
 | 1   | Mended with #148: "Undo" and "Redo" didn't say what came back                                                                           |        |
 | 2   | Mended with #148: the scene menu had no button of its own. It needed the menu key, a right-click or a long press                        |        |
 | 3   | Mended with #148: scenes that aren't next to each other could be selected together only with `Cmd`+click. Each could be moved by itself |        |
+
+## Chapters outside the book
+
+A chapter can wait outside the book with its scenes (#572). Making one and dragging one come with later tickets of #571. Every list of chapters has them by name.
+
+| Spoken intent                               | Target                                                                 | Path                              | Spoken result                                            | How it is shown |
+| ------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------- | --------------- |
+| "Put Pumpkin in the unplaced chapter Later" | The list "Chapter" in the Scene Inspector, on a card and in "Move to…" | The letter `U`, or the arrow keys | "Pumpkin moved: 1 of 1 in the unplaced Later."           | Test            |
+| "Where is Pumpkin?"                         | The scene in any view                                                  | As for every scene                | Its place in words, such as "1 of 1 in the unplaced Cut" | Test            |
+| "Undo that"                                 | "Undo"                                                                 | `Cmd`+`Z`                         | The scene is back in its chapter                         | Test            |
+
+[The test](../../e2e/unplacedChapters.spec.ts) reads the places and the list, and runs axe. A screen reader, speech input, touch and browser zoom weren't tried.

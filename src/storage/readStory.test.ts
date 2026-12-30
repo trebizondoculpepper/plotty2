@@ -68,6 +68,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
   expect(story).toEqual({
     title: "Cinder",
     chapters: [{ id: "a1", title: 'The "Ball"', color: null, notes: "" }],
+    unplacedChapters: [],
     tags: [
       {
         id: "k1",
@@ -452,6 +453,41 @@ test.each([
   ],
 ])("a mistake is named and costs little: %s becomes %s", (from, to, mistake) => {
   expect(read(from, to).mistakes).toEqual([mistake]);
+});
+
+test("a chapter outside the book keeps its place there, with its scenes", () => {
+  const cut = `const chapter_u1: Chapter = { title: "Cut", notes: "<p>Later</p>" };
+const chapter_u2: Chapter = { title: "Empty" };
+const scene_m2: Scene = { chapter: chapter_u1, `;
+  const file = FILE.replace("const scene_m2: Scene = {", cut);
+  const lists = (fields: string) => {
+    const result = readStory(file.replace("  chapters: [chapter_a1],", () => fields));
+    if (!result.ok) throw new Error(result.message);
+    expect(brokenContracts(result.story)).toEqual([]);
+    const { chapters, unplacedChapters, scenes } = result.story;
+    return {
+      in: chapters.map(({ title }) => title),
+      out: unplacedChapters.map(({ title }) => title),
+      scene: scenes[1].chapter,
+      mistakes: result.mistakes.map(({ problem }) => problem),
+    };
+  };
+  const BALL = 'The "Ball"';
+  expect(lists("  chapters: [chapter_a1],\n  unplacedChapters: [chapter_u2, chapter_u1],")).toEqual(
+    { in: [BALL], out: ["Empty", "Cut"], scene: "u1", mistakes: [] },
+  );
+  // Listed in both, it is in the book. Listed in none, it isn't lost.
+  expect(lists("  chapters: [chapter_a1, chapter_u1],\n  unplacedChapters: [chapter_u1],")).toEqual(
+    {
+      in: [BALL, "Cut", "Empty"],
+      out: [],
+      scene: "u1",
+      mistakes: ["The story doesn't list chapter_u2.", "chapter_u1 is listed twice."],
+    },
+  );
+  // The book is never without a chapter.
+  const all = lists("  unplacedChapters: [chapter_a1, chapter_u1, chapter_u2],");
+  expect([all.in, all.out]).toEqual([["Chapter 1"], [BALL, "Cut", "Empty"]]);
 });
 
 test("a tag has the icon and colour of its type when the file has none", () => {

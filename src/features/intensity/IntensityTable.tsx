@@ -4,7 +4,7 @@ import { overall, type IntensityGraph } from "../../model/intensityGraph.ts";
 import type { Scene, Tag } from "../../model/story.ts";
 import { editTagLink, linkTag, unlinkTag } from "../../model/tagLinks.ts";
 import type { Thread } from "../../model/threads.ts";
-import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { chapterPlace, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { DraftField } from "../../ui/DraftField.tsx";
 import { Said } from "../../ui/Said.tsx";
@@ -76,7 +76,6 @@ export function IntensityTable(props: IntensityTableProps) {
         </thead>
         <tbody>
           {rows.map(({ scene, number, sum }) => {
-            const chapter = story.chapters.find(({ id }) => id === scene.chapter);
             const name = names.get(scene.id) ?? "";
             return (
               <tr key={scene.id}>
@@ -90,7 +89,7 @@ export function IntensityTable(props: IntensityTableProps) {
                     {sceneTitle(scene)}
                   </button>
                   <small>
-                    {chapter ? chapterTitle(chapter, story) : "Unplaced"}
+                    {chapterPlace(story, scene.chapter)}
                     {faded.has(scene.id) && ". Left out by the filter"}
                   </small>
                 </th>

@@ -19,7 +19,7 @@ The owner agreed to these.
 A rule holds for every story, whatever the author does. These are the first ones, and each part of the [story model](story-model.md) adds its own:
 
 - Deleting a tag never deletes a scene, and deleting a scene never deletes a tag or an idea.
-- Every scene belongs to exactly one chapter that exists, or is unplaced.
+- Every scene belongs to exactly one chapter that exists, placed or not, or to the shared unplaced one. `src/model/placement.ts` says which.
 - A story has at least one chapter, and the type Unknown.
 - No two types have the same name, and no two tags.
 - Every link joins two things that exist, and a scene is linked to a tag at most once.

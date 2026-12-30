@@ -1,3 +1,4 @@
+import { allChapters } from "../model/placement.ts";
 import { FIRST_HUB, sameHub, type HubWords } from "../model/hub.ts";
 import type { Became, RichText, Story } from "../model/story.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
@@ -29,11 +30,23 @@ type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
 
 /** A story as TypeScript that only defines it. The same story always gives the same text. */
 export function writeStory(story: Story): string {
-  const { title, kind, synopsis, chapters, tags, ideas, links, notes, hub, guide } = story;
+  const {
+    title,
+    kind,
+    synopsis,
+    chapters,
+    unplacedChapters,
+    tags,
+    ideas,
+    links,
+    notes,
+    hub,
+    guide,
+  } = story;
   const scenes = storyOrder(story);
 
   const definitions = [
-    ...chapters.map(({ id, title: name, color, notes }) =>
+    ...allChapters(story).map(({ id, title: name, color, notes }) =>
       define("chapter", id, { title: quote(name), color: text(color ?? ""), notes: text(notes) }),
     ),
     ...tags.map((tag) =>
@@ -102,6 +115,7 @@ export function writeStory(story: Story): string {
     kind: kind === "novel" ? null : quote(kind),
     synopsis: text(synopsis),
     chapters: namesOf("chapter", chapters),
+    unplacedChapters: namesOf("chapter", unplacedChapters),
     tags: namesOf("tag", tags),
     scenes: namesOf("scene", scenes),
     ideas: namesOf("idea", ideas),

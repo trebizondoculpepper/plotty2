@@ -1,3 +1,4 @@
+import { allChapters } from "./placement.ts";
 import { replace, type Color, type Story, type StoryEdit } from "./story.ts";
 
 /** What can have a colour that the author gave it, or none. */
@@ -23,7 +24,8 @@ export function recolor(
   ids: readonly string[],
   color: Color | null,
 ): StoryEdit<null> {
-  const things: readonly { readonly id: string; readonly color: Color | null }[] = story[part];
+  const things: readonly { readonly id: string; readonly color: Color | null }[] =
+    part === "chapters" ? allChapters(story) : story[part];
   const chosen = things.filter(({ id }) => ids.includes(id));
   if (chosen.length < new Set(ids).size) return { ok: false, problem: "missing" };
   const changed = chosen.filter((thing) => thing.color !== color).map(({ id }) => id);
@@ -38,6 +40,9 @@ function withColor(story: Story, part: Colored, id: string, color: Color | null)
     return thing ? replace(all, { ...thing, color }) : all;
   };
   if (part === "scenes") return { ...story, scenes: paint(story.scenes) };
-  if (part === "chapters") return { ...story, chapters: paint(story.chapters) };
+  if (part === "chapters") {
+    const { chapters, unplacedChapters } = story;
+    return { ...story, chapters: paint(chapters), unplacedChapters: paint(unplacedChapters) };
+  }
   return { ...story, ideas: paint(story.ideas) };
 }

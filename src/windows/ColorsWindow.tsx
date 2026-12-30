@@ -1,3 +1,4 @@
+import { allChapters } from "../model/placement.ts";
 import { useEditorState } from "@tiptap/react";
 import { useState, type MouseEvent } from "react";
 import type { ColoredField } from "../editor/coloring.ts";
@@ -137,7 +138,10 @@ function colored(story: Story, part: Colored) {
     return story.scenes.map((scene) => ({ ...scene, name: sceneTitle(scene) }));
   }
   if (part === "chapters") {
-    return story.chapters.map((chapter) => ({ ...chapter, name: chapterTitle(chapter, story) }));
+    return allChapters(story).map((chapter) => ({
+      ...chapter,
+      name: chapterTitle(chapter, story),
+    }));
   }
   return story.ideas.map((idea) => ({ ...idea, name: ideaWords(idea) }));
 }

@@ -67,7 +67,7 @@ test("all notes are listed in story order, searched and narrowed down", async ({
   await expect(rows(page)).toHaveText([
     /Ash · Arrival.*“a grey morning”.*Colder/,
     /Rose · Storm.*“the last petal”.*Who saw it\?.*Tag: Grief/,
-    /Fog · unplaced.*“no way back”/,
+    /Fog · Unplaced.*“no way back”/,
   ]);
   await expectAccessible(page);
 

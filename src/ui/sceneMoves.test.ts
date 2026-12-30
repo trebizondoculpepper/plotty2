@@ -1,8 +1,10 @@
 import { expect, test } from "vite-plus/test";
+import { changeWords } from "./changeWords.ts";
 import { moveScenes } from "../model/sceneOrder.ts";
+import { moveChapter } from "../model/chapters.ts";
 import { done } from "../testing/done.ts";
 import { addChapter, addScene, newStory, type Story } from "../model/story.ts";
-import { movingWith, moveWords, scenePlaces } from "./sceneMoves.ts";
+import { chapterMoveWords, movingWith, moveWords, scenePlaces } from "./sceneMoves.ts";
 
 test("a selected scene takes the others along", () => {
   expect(movingWith("a", ["b", "a"])).toEqual(["b", "a"]);
@@ -28,6 +30,32 @@ test("a move is put in words", () => {
   expect(move([ids[2]], { endOf: null })).toBe("Untitled moved: 1 of 1 of the unplaced scenes.");
   expect(move([ids[0], ids[1]], { endOf: null })).toBe("2 scenes moved.");
   expect(move([ids[0]], { before: ids[0] })).toBe("Nothing moved.");
+});
+
+test("places in unplaced chapters say so, and those chapters are counted by themselves", () => {
+  const blank = newStory();
+  const chapter = (id: string, title: string) => ({ id, title, color: null, notes: "" });
+  const story: Story = {
+    ...blank,
+    unplacedChapters: [chapter("u1", "Drafts"), chapter("u2", "Cut"), chapter("u3", "Cut")],
+  };
+  const { story: full } = ["u1", "u2", "u3", null].reduce(
+    (now, id) => done(addScene(now.story, id)),
+    { story },
+  );
+  expect([...scenePlaces(full).values()]).toEqual([
+    "1 of 1 in the unplaced Drafts",
+    "1 of 1 in the unplaced Cut, chapter 2",
+    "1 of 1 in the unplaced Cut, chapter 3",
+    "1 of 1 of the unplaced scenes",
+  ]);
+  const [first] = blank.chapters;
+  const { story: out } = done(moveChapter(full, first.id, { after: "u1" }));
+  expect(chapterMoveWords(out, first)).toBe("Chapter 1 moved: unplaced chapter 2 of 4.");
+  const { story: placed } = done(moveChapter(full, "u1", { before: first.id }));
+  expect(chapterMoveWords(placed, story.unplacedChapters[0])).toBe("Drafts moved: chapter 1 of 2.");
+  // Undo and Redo say it with the same words.
+  expect(changeWords(full, out)).toContain("unplaced chapter 2 of 4");
 });
 
 test("chapters of the same title are told apart by their numbers", () => {

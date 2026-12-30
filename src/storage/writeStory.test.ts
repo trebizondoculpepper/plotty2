@@ -14,6 +14,7 @@ const CINDER: Story = {
     { id: "a1", title: "The Ball", color: "#c9dcf5", notes: "" },
     { id: "a2", title: "", color: null, notes: "<p>Later.</p>" },
   ],
+  unplacedChapters: [],
   tags: [
     {
       id: "k1",
@@ -277,6 +278,17 @@ test("a blank story has only what it can't do without", () => {
 test("notes on the whole book are written after the lists", () => {
   const file = writeStory({ ...CINDER, notes: "<p>Slower.</p>" });
   expect(file).toContain('  notes: "<p>Slower.</p>",\n};');
+});
+
+test("unplaced chapters are written after those of the book, in a list of their own", () => {
+  const cut = { id: "u1", title: "Cut", color: null, notes: "" } as const;
+  const file = writeStory({ ...CINDER, unplacedChapters: [cut] });
+  expect(file.indexOf("const chapter_u1: Chapter")).toBeGreaterThan(
+    file.indexOf("const chapter_a2: Chapter"),
+  );
+  expect(file).toContain("    chapter_a2,\n  ],\n  unplacedChapters: [chapter_u1],\n");
+  // Files without one are as they were.
+  expect(writeStory(CINDER)).not.toContain("unplacedChapters");
 });
 
 test("a hub with words of its own is written, a line for each circle", () => {

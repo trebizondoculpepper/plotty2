@@ -163,7 +163,7 @@ function Lane(props: LaneProps) {
         onFocus={onUse}
         onPointerDown={onUse}
         aria-current={scene.id === current}
-        data-unplaced={scene.chapter === null}
+        data-unplaced={name === "Unplaced"}
         data-dimmed={faded.has(scene.id)}
         title={linkWords(places.get(scene.id), link, faded.has(scene.id))}
         style={{ "--tag": tagColor(tag), "--tag-text": textOn(tagColor(tag)) }}
@@ -175,7 +175,7 @@ function Lane(props: LaneProps) {
       </button>
     </li>
   );
-  const placed = scenes.filter(({ scene }) => scene.chapter !== null);
+  const placed = scenes.filter(({ name }) => name !== "Unplaced");
   return (
     <section aria-labelledby={id} data-part="panel" className={styles.lane} data-faded={isFaded}>
       <h3>
@@ -192,7 +192,7 @@ function Lane(props: LaneProps) {
             {goneFor === 1 ? "scene" : `${goneFor.toLocaleString("en")} scenes`}
           </li>
         )}
-        {scenes.filter(({ scene }) => scene.chapter === null).map(box)}
+        {scenes.filter(({ name }) => name === "Unplaced").map(box)}
       </ol>
     </section>
   );

@@ -81,6 +81,16 @@ test("every text of the story is found, by kind and in story order", () => {
   ]);
 });
 
+test("a chapter outside the book is found, and leads to another place", () => {
+  const { chapters, ...story } = rainy();
+  const [dry, rain] = chapters;
+  const found = find({ ...story, chapters: [dry], unplacedChapters: [rain] }, "rain falls");
+  expect(found.map(shape)).toEqual(["chapters | Rain falls | Chapter | Unplaced"]);
+  expect(found[0].source).toEqual({ what: "unplacedChapter", id: rain.id });
+  const [late] = find({ ...story, chapters: [dry], unplacedChapters: [rain] }, "rain late");
+  expect(late.place).toBe("Unplaced: Rain falls");
+});
+
 test("a result says where it leads", () => {
   const found = find(rainy(), "rain");
   const of = (where: string) => found.find((each) => each.where === where)?.source;

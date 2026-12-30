@@ -4,6 +4,7 @@ import { isUsed } from "../model/ideas.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { isColor } from "../model/recolor.ts";
+import { allChapters, placedIn } from "../model/placement.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 import { importanceOf, isTarget } from "../model/sceneWeight.ts";
@@ -17,7 +18,8 @@ import { PARTS, type AnyEdit } from "./edits.ts";
 
 /** What is wrong with a story that every story must have right, whatever was done to it. */
 export function brokenContracts(story: Story): string[] {
-  const { chapters, scenes, tags, ideas, links } = story;
+  const { scenes, tags, ideas, links } = story;
+  const chapters = allChapters(story);
   const broken: string[] = [];
   const expect = (holds: boolean, contract: string) => {
     if (!holds) broken.push(contract);
@@ -27,7 +29,7 @@ export function brokenContracts(story: Story): string[] {
 
   const all = [...chapters, ...scenes, ...tags, ...ideas];
   expect(ids(all).size === all.length, "no two things have the same id");
-  expect(chapters.length > 0, "a story has a chapter");
+  expect(story.chapters.length > 0, "a story has a chapter");
   for (const { id, color } of [...chapters, ...scenes, ...ideas]) {
     expect(color === null || isColor(color), `${id} has a colour, or none`);
   }
@@ -126,7 +128,7 @@ export function brokenContracts(story: Story): string[] {
 
   const order = storyOrder(story);
   expect(order.length === scenes.length, "story order has every scene once");
-  const placed = order.filter(({ chapter }) => chapter !== null).map(({ id }) => id);
+  const placed = order.filter(placedIn(story)).map(({ id }) => id);
   const near = (one: number, other: number) => Math.abs(one - other) < 1e-9;
   for (const size of SCENE_SIZES) {
     const circle = bookCircle(story, size);
@@ -164,11 +166,11 @@ export function brokenContracts(story: Story): string[] {
 /** What an edit added or removed that it shouldn't have. */
 export function brokenByEdit(before: Story, after: Story, { mayChange }: AnyEdit): string[] {
   // A chapter that is deleted takes its scenes along, and nothing else.
-  const kept = new Set(after.chapters.map(({ id }) => id));
+  const kept = new Set(allChapters(after).map(({ id }) => id));
   const scenes = before.scenes.filter(({ chapter }) => chapter === null || kept.has(chapter));
   return PARTS.flatMap((part) => {
     const [old, now] = [{ ...before, scenes }, after].map((story) =>
-      story[part].map(({ id }) => id),
+      (part === "chapters" ? allChapters(story) : story[part]).map(({ id }) => id),
     );
     const changed =
       old.filter((id) => !now.includes(id)).length + now.filter((id) => !old.includes(id)).length;

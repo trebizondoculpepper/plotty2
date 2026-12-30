@@ -1,3 +1,4 @@
+import { placedIn } from "../model/placement.ts";
 import {
   useEffect,
   useId,
@@ -218,7 +219,7 @@ function SceneFields(props: SceneFieldsProps) {
             onChange={(endOf) => move((now) => moveScenes(now, [id], { endOf }))}
           />
         </label>
-        {chapter !== null &&
+        {placedIn(story)(scene) &&
           (["earlier", "later"] as const).map((direction) => (
             <button
               key={direction}
