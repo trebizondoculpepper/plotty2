@@ -1,5 +1,5 @@
 import { inflateSync } from "node:zlib";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /** The only address where Plotty reports. */
 const LIVE = "https://plotty.stodge.org/";
@@ -29,6 +29,8 @@ export async function asPublished(page: Page, baseURL: string): Promise<readonly
     await route.fulfill({ status: 200, json: {} });
   });
   await page.goto(LIVE);
+  // On a slow machine a key would otherwise come before the window that it closes.
+  await expect(page.getByRole("dialog", { name: "New story" })).toBeVisible();
   return sent;
 }
 

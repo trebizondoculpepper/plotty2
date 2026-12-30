@@ -67,7 +67,6 @@ async function open(page: Page, story: Story) {
 test("nothing of a story is in what the published page reports", async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const sent = await asPublished(page, baseURL ?? "");
-  await expect(page.getByRole("dialog", { name: "New story" })).toBeVisible();
   await open(page, secretStory());
 
   // Every view draws the story in its own way.
