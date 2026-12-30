@@ -18,5 +18,6 @@ test("the stages are in the order of their guides", () => {
   expect(names).toEqual([
     "You, Need, Go, Search, Find, Take, Return, Change",
     "Ordinary World, Call to Adventure, Refusal of the Call, Meeting the Mentor, Crossing the Threshold, Tests, Allies, Enemies, Approach to the Cave, Ordeal, Reward, The Road Back, Resurrection, Return with the Elixir",
+    "Once, Every day, One day, Because 1, Because 2, Because 3, Finally, Since then",
   ]);
 });

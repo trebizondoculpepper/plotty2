@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import type { Guide } from "../../guides.ts";
+import type { Guide } from "../../guides/guide.ts";
 import type { Stages } from "./useStages.ts";
 import styles from "./Wheel.module.css";
 

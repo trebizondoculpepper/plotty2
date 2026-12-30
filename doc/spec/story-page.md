@@ -24,7 +24,15 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub of the wheel. "Off" is what a blank story has. Below the list it says what guidance does and that scenes and chapters stay as they are. With a guide chosen, it says what the guide is for, who thought of it and from what, and lists its stages, each with one sentence.
 
-The choice is saved in the story, and can be undone. So far there are two guides: Dan Harmon's Story Circle, whose stages the hub had before, and Christopher Vogler's Hero's Journey in twelve stages, with the film Shrek as its example.
+The choice is saved in the story, and can be undone. The guides:
+
+| Guide                               | Stages | Examples in its notes               | Links to                   |
+| ----------------------------------- | ------ | ----------------------------------- | -------------------------- |
+| Dan Harmon's Story Circle           | 8      | None                                | Reedsy                     |
+| Christopher Vogler's Hero's Journey | 12     | The film Shrek                      | Reedsy                     |
+| Kenn Adams's Story Spine            | 8      | One small story, written for Plotty | Aerogramme Writers' Studio |
+
+Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
 
 ## Autosave
 

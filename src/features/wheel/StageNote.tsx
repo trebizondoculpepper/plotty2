@@ -1,4 +1,4 @@
-import type { Guide } from "../../guides.ts";
+import type { Guide } from "../../guides/guide.ts";
 import { Dialog } from "../../ui/Dialog.tsx";
 
 interface StageNoteProps {
