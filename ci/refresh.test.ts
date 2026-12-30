@@ -16,7 +16,14 @@ const node = (other: Record<string, unknown> = {}) => ({
 });
 const look = (pull: unknown, merged: string | null = "2026-12-30T11:00:00Z", status = "diverged") =>
   stale(
-    (path) => Promise.resolve(path === "compare/main...old" ? { status } : { merged_at: merged }),
+    (path) =>
+      Promise.resolve(
+        path.includes("/comments")
+          ? []
+          : path === "compare/main...old"
+            ? { status }
+            : { merged_at: merged },
+      ),
     () => Promise.resolve({ data: { repository: { pullRequests: { nodes: [pull] } } } }),
     NOW,
   );
@@ -125,7 +132,34 @@ test("without a new commit nothing is tested under an old name", async () => {
   const stuck: Ask = (path, change) =>
     path === "pulls/9" ? Promise.resolve({ head: { sha: "old" } }) : ask(path, change);
   await expect(refresh(stuck, pull, wait)).rejects.toThrow("no new commit");
-  expect(sent).toHaveLength(1);
+  expect(sent.map(({ path }) => path)).toEqual(["pulls/9/update-branch", "issues/9/comments"]);
+});
+
+test("an accepted update survives a failed head read and the next run dispatches without another merge", async () => {
+  const { ask, sent } = project();
+  const broken: Ask = (path, change) =>
+    path === "pulls/9" ? Promise.reject(new Error("503")) : ask(path, change);
+  await expect(refresh(broken, pull, wait)).rejects.toThrow("503");
+  const later: Ask = (path, change) => {
+    if (path === "pulls/8") return Promise.resolve({ merged_at: "2026-12-30T11:00:00Z" });
+    if (path.startsWith("compare/")) return Promise.resolve({ status: "ahead" });
+    if (path === "commits/new")
+      return Promise.resolve({ parents: [{ sha: "old" }, { sha: "main" }] });
+    if (path === "pulls/9") return Promise.resolve({ head: { sha: "new" } });
+    return ask(path, change);
+  };
+  const [pending] = await stale(
+    later,
+    () =>
+      Promise.resolve({
+        data: { repository: { pullRequests: { nodes: [node({ headRefOid: "new" })] } } },
+      }),
+    NOW,
+  );
+  if (!pending) throw new Error("Missing recovery");
+  await refresh(later, pending, wait);
+  expect(sent.filter(({ path }) => path.includes("update-branch"))).toHaveLength(1);
+  expect(sent.filter(({ path }) => path.includes("dispatches"))).toHaveLength(2);
 });
 
 test("a description that names no pull request stops nothing else", async () => {
