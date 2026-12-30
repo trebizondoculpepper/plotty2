@@ -8,7 +8,7 @@ import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
 const example = (page: Page) =>
   screen(page)
-    .getByRole("group", { name: "Example story" })
+    .getByRole("group", { name: "Example stories" })
     .getByRole("radio", { name: "Cinderella", exact: true });
 const contents = (page: Page) =>
   screen(page).getByRole("region", { name: "What Cinderella begins with" });
@@ -31,7 +31,12 @@ test("the example says what happens and what is in it, and opens with scenes and
   page,
 }) => {
   await page.goto("./");
-  await screen(page).getByRole("radio", { name: "Completely blank" }).focus();
+  const blank = screen(page).getByRole("radio", { name: "Completely blank" });
+  await expect(blank).toBeChecked();
+  await expect(blank).toHaveAccessibleDescription(
+    "A completely empty project with no structure or predefined chapters.",
+  );
+  await blank.focus();
   await page.keyboard.press("ArrowDown");
   await expect(example(page)).toBeFocused();
   await expect(example(page)).toBeChecked();
