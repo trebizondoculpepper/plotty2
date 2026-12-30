@@ -119,7 +119,7 @@ export async function refresh(
   const missing = [
     await started("the tests", wait, () => start("ci.yml", branch, { before: head })),
     await started("Claude's review", wait, () =>
-      start("review.yml", "main", { pull: String(number), commit: newest }),
+      start("review-refresh.yml", "main", { pull: String(number), commit: newest }),
     ),
     await started("Codex's review", wait, () =>
       ask(`issues/${number}/comments`, {
