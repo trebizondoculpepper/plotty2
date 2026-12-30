@@ -33,6 +33,7 @@ for (const { kind, layout, width } of [
     await expect(options(page)).toBeVisible();
     await expect(list("Layout").getByRole("option")).toHaveText(["Book", layout]);
     await expect(list("Layout")).toHaveValue("book");
+    await expect(list("Arrangement")).toHaveCount(0);
     await expectAccessible(page);
 
     await page.keyboard.press("Tab");
@@ -41,14 +42,25 @@ for (const { kind, layout, width } of [
     await expect(list("Layout")).toHaveValue("chapters");
     await expect(list("Layout")).toBeFocused();
     await expect(page.locator("[data-wheel]").nth(1)).toBeAttached();
+    await page.keyboard.press("Tab");
+    await expect(list("Arrangement")).toBeFocused();
+    await expect(list("Arrangement").getByRole("option")).toHaveText(["Wrap", "Continuum"]);
+    await expect(list("Arrangement")).toHaveValue("rows");
+    await page.keyboard.type("C");
+    await expect(list("Arrangement")).toHaveValue("line");
+    await expect(list("Arrangement")).toBeFocused();
+    await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.keyboard.press("Escape");
     await expect(options(page)).toHaveCount(0);
     await expect(gear(page)).toBeFocused();
     await expect(gear(page)).toHaveAttribute("aria-expanded", "false");
-    await expect(gear(page)).toHaveAccessibleDescription(`Layout: ${layout}. Scene size: Equal`);
+    await expect(gear(page)).toHaveAccessibleDescription(
+      `Layout: ${layout}. Arrangement: Continuum. Scene size: Equal`,
+    );
     await expect(list("Scene size")).toHaveCount(0);
-    await expect(page.getByRole("group", { name: "Arrangement" })).toBeVisible();
+    // Only the gear is left in the bar.
+    await expect(page.getByRole("button", { name: "Hub", exact: true })).toHaveCount(0);
     await expect(book.nth(1)).toBeAttached();
     await expectAccessible(page);
 

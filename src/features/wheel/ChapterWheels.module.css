@@ -1,13 +1,16 @@
 .chapters {
-  display: grid;
-  gap: 16px;
   min-width: 0;
-  margin-top: 12px;
+}
+
+/* No grid, so that only the unplaced scenes stand beside the gear and the wheels have the full width. */
+.chapters > :has(> .wheels) {
+  display: block;
 }
 
 .unplaced {
   display: grid;
   gap: 8px;
+  margin-bottom: 16px;
 }
 
 .unplaced h2,
@@ -54,6 +57,8 @@
 }
 
 .wheels {
+  /* Below the gear, also when nothing is unplaced. */
+  clear: both;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 24px;

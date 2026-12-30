@@ -281,14 +281,13 @@
   align-items: start;
 }
 
-.bar fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+/* With only the gear in it, it takes no row of its own: what follows stands beside it. */
+.bar[data-alone="true"] {
+  position: relative;
+  /* Over the area of the wheels, which would take its clicks. */
+  z-index: 1;
+  float: inline-start;
+  margin-inline-end: 16px;
 }
 
 .choice {
@@ -390,12 +389,6 @@
 
 .options .choice {
   justify-content: space-between;
-}
-
-.bar button[aria-pressed="true"] {
-  border-color: var(--action);
-  font-weight: 600;
-  box-shadow: inset 0 -3px 0 var(--action);
 }
 
 /* Only for screen readers. */

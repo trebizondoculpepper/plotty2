@@ -269,10 +269,11 @@ The list "Show" and all that belonged to its choice "Threads" are gone (#339).
 
 > Which scenes have the shoe? Open its tag. Link Rose to it. Back to the wheel.
 
-| Spoken intent                      | Target                                                    | Path                                                  | Spoken result      | How it is shown |
-| ---------------------------------- | --------------------------------------------------------- | ----------------------------------------------------- | ------------------ | --------------- |
-| "Which scenes have this tag?"      | The tab "Threads", or the [window of the tag](threads.md) | As described there                                    | As described there | Test            |
-| "Which tags has this scene?"       | "Show details" in the scene menu, or Edit scene           | `Space` on the scene, the menu key, or press and hold | Its tags by name   | Test            |
-| "Scene size", after "View options" | The next list in the options                              | `Tab` once                                            | Its name and value | Test            |
+| Spoken intent                      | Target                                                                         | Path                                                  | Spoken result                                        | How it is shown |
+| ---------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------- | --------------- |
+| "Which scenes have this tag?"      | The tab "Threads", or the [window of the tag](threads.md)                      | As described there                                    | As described there                                   | Test            |
+| "Which tags has this scene?"       | "Show details" in the scene menu, or Edit scene                                | `Space` on the scene, the menu key, or press and hold | Its tags by name                                     | Test            |
+| "Put the chapters in one line"     | The list "Arrangement" in the "View options", only when "Layout" is by chapter | `Tab` from "Layout", then a letter or the arrow keys  | "Continuum". The description of the gear says it too | Test            |
+| "Scene size", after "View options" | The next list in the options                                                   | `Tab` from the list before it                         | Its name and value                                   | Test            |
 
 **2.4.11 Focus not obscured: Pass.** A scene that is reached with the arrow keys is moved out from under the bar at the top. [A test](../../e2e/wheelByName.spec.ts) goes to scenes in the ring and on the track in two sizes of window. With a screen reader or by voice nothing was tried.
