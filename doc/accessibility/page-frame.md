@@ -338,4 +338,4 @@ The tests are in [e2e/reports.spec.ts](../../e2e/reports.spec.ts), and one of th
 | ----------------- | --------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- | --------------- |
 | "Show the source" | The link "Source code (opens in a new tab)" in the footer | `Tab` to the end of the page, then `Return` | The other page. The story is as it was in its own tab | Test            |
 
-[The test](../../e2e/page.spec.ts) goes there with keys at 320 pixels, and runs axe. No screen reader, speech input or real touch screen was tried.
+[The test](../../e2e/page.spec.ts) goes there with `Tab` alone at 320 pixels, where the link is the last stop. It looks at the contrast, the ring of the focus and the size, at least 24 pixels, in every skin. No screen reader, speech input or real touch screen was tried.
