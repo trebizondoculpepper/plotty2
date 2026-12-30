@@ -128,6 +128,9 @@ test.each([
   ["Julius Caesar", "Mark Antony", "Two speeches", "Let us be sacrificers"],
   ["Julius Caesar", "Cassius", "Cassius holds up a mirror", "The Capitol"],
   ["Julius Caesar", "Caesar", "The Capitol", "A holiday for Caesar"],
+  ["My Neighbor Totoro", "Satsuki", "Please, Totoro", "Corn for Mother"],
+  ["My Neighbor Totoro", "Mei", "Mei follows a trail", "The bus stop"],
+  ["My Neighbor Totoro", "Totoro", "The bus stop", "The way is gone"],
   // PEAKS
 ] as const)(
   "in $0, $1 matters most in “$2”, and little in “$3”",
