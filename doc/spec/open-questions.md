@@ -127,7 +127,6 @@ Nobody has confirmed these:
 - In [Web](threads.md#web): that titles of chapters and scenes stand above the columns, that lines keep to their own level between scenes, and that a dot moves aside from the line of a tag that its scene doesn't have.
 - That clicking a scene in the [window of a tag](threads.md#the-window-of-a-tag) opens the Scene Inspector.
 - That a finger drags a point of [Intensity](intensity.md#changing-points) only once it is selected.
-- In the window for the [hub](wheel.md#hub), each field is named by its place: "Stage 1" to "Stage 8", "Top right" and so on.
 - For [turning](wheel.md#turning) the wheel: the button "Scene to the top", that a sideways swipe takes the top of the wheel along with the fingers, and that the first 10° of a twist don't count.
 - On the wheels [by chapter](wheel.md#by-chapter): that the unplaced scenes stand above the wheels, that all wheels have one selection, and the "✎" beside the title.
 - That a finger drags a scene on the [wheel](wheel.md#dragging-scenes) only once it is selected.
@@ -210,3 +209,4 @@ Nobody has confirmed these:
 - For "Story settings" on the title at the top: that the keys, a screen reader and a voice use the tab "Story", which does the same, so that the title is no extra stop for `Tab`; and that the kind of story stands in the heading of the page, not in the title at the top, which has little room.
 - For the [colours in a menu](shared-windows.md#colours-in-a-menu): that "Colour…" of an idea still opens the window, since only scenes and chapters were asked for; and that a click on the colour that is on changes nothing there, while in the window it takes the colour away.
 - For the [Scene Inspector](shared-windows.md#scene-inspector): that the window, the button above the view, the command in Search and the item of every menu of a scene have this one name; that a double click in Overview no longer goes to the scene in Cards, for which "Detail" is there; that a title in Overview belongs to its card until the cursor is in it, since it fills most of the card; and that a double click on a scene in the contents of Text and in Ideas stays as it is.
+- For the [hub](wheel.md#hub) without words of the author: that the contrasts, such as Order and Chaos, always show, since they are neither stages of a guide nor the author’s; and that they show also in a story whose author had hidden them.

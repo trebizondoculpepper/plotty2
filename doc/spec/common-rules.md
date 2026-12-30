@@ -53,7 +53,7 @@ Each view has a selection of its own, which goes when the view changes. The scen
 
 **Settings, guidance and views never change what the author wrote.** An author can try every one of them without thinking about it. **Why:** nobody tries out a setting that might cost them a scene.
 
-- Only an action whose purpose is to edit changes the story: its text, drafts, order of scenes, chapters, links, tags, colours and the words in the hub. Opening a view, filtering, sorting, zooming, and opening or closing a window are never edits.
+- Only an action whose purpose is to edit changes the story: its text, drafts, order of scenes, chapters, links, tags, colours and the guide. Opening a view, filtering, sorting, zooming, and opening or closing a window are never edits.
 - A setting changes its own value and nothing else. One that belongs to the app is remembered on the device. One that belongs to the story, such as its kind, is saved in the story, changes only that one field, and is a step of Undo.
 - A setting doesn't clear Undo or Redo, and doesn't stop a change that is still to be saved.
 - What a template sets, it sets once, when the story is made. Opening a story never applies it again.

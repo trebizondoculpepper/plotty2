@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { editHub, FIRST_HUB } from "../src/model/hub.ts";
+import { FIRST_HUB } from "../src/model/hub.ts";
 import { editSynopsis, type Story } from "../src/model/story.ts";
 import { GUIDES } from "../src/guides.ts";
 import { GUIDE_IDS } from "../src/model/guide.ts";
@@ -77,11 +77,11 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
   ],
 ];
 
-/** A story in which everything is filled in, also the words of the hub. */
+/** A story in which everything is filled in, also the words in the hub that an older version let the author change. */
 function full(): Story {
   const story = editSynopsis(colorful(), "<p>A shoe is lost.</p>");
   const inner = ["Home", "Wish", "Leave", "Try", "Win", "Pay", "Back", "Free"];
-  return editHub(story, { ...FIRST_HUB, inner, hidden: ["outer"] });
+  return { ...story, hub: { ...FIRST_HUB, inner, hidden: ["outer"] } };
 }
 
 const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });

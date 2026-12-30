@@ -8,16 +8,16 @@ One story has eight views. This page says what they share, what each is for, and
 - **Six views show scenes.** Each asks something different about the same ones. Tags is one of them. It has things of its own to manage, which matter only through the scenes they are linked to.
 - **Ideas comes before the rest.** Its cards aren't part of the story until they are promoted into a scene or a tag, or added to a scene. They stay linked to what they became. A note on a passage of a scene is an idea too.
 
-| View                      | What it asks                                         | What it changes                                                                                                                    |
-| ------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [Story](story-page.md)    | What is it about, as a whole?                        | The title, the synopsis and the kind of story                                                                                      |
-| [Ideas](ideas.md)         | What could be in the story?                          | Ideas. Makes scenes and tags, and adds to the précis of scenes                                                                     |
-| [Wheel](wheel.md)         | Where does each scene fall in the arc of the book?   | Where on the circle a scene is, and so its order and chapter. Placed or unplaced, which tags a scene has, and the words in the hub |
-| [Scenes](scenes.md)       | What happens, scene by scene?                        | Order, chapter, placed or unplaced, and everything on a scene's card                                                               |
-| [Text](text.md)           | How does it read, from beginning to end?             | Order and chapter, from its contents. The words are changed in the Scene Inspector                                                 |
-| [Threads](threads.md)     | What becomes of each tag, from its introduction on?  | Which scenes have a tag                                                                                                            |
-| [Intensity](intensity.md) | How does the intensity of each tag change over time? | The intensity of a tag in a scene. Can link a tag to a scene, or take it off                                                       |
-| [Tags](tags.md)           | Who and what is in which scene?                      | Tags, which scenes have them, and how strongly                                                                                     |
+| View                      | What it asks                                         | What it changes                                                                                              |
+| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [Story](story-page.md)    | What is it about, as a whole?                        | The title, the synopsis and the kind of story                                                                |
+| [Ideas](ideas.md)         | What could be in the story?                          | Ideas. Makes scenes and tags, and adds to the précis of scenes                                               |
+| [Wheel](wheel.md)         | Where does each scene fall in the arc of the book?   | Where on the circle a scene is, and so its order and chapter. Placed or unplaced, and which tags a scene has |
+| [Scenes](scenes.md)       | What happens, scene by scene?                        | Order, chapter, placed or unplaced, and everything on a scene's card                                         |
+| [Text](text.md)           | How does it read, from beginning to end?             | Order and chapter, from its contents. The words are changed in the Scene Inspector                           |
+| [Threads](threads.md)     | What becomes of each tag, from its introduction on?  | Which scenes have a tag                                                                                      |
+| [Intensity](intensity.md) | How does the intensity of each tag change over time? | The intensity of a tag in a scene. Can link a tag to a scene, or take it off                                 |
+| [Tags](tags.md)           | Who and what is in which scene?                      | Tags, which scenes have them, and how strongly                                                               |
 
 ## Why each one is there
 

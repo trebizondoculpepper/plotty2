@@ -1,9 +1,7 @@
-import type { Story } from "./story.ts";
-
 export const CIRCLES = ["inner", "middle", "outer"] as const;
 export type Circle = (typeof CIRCLES)[number];
 
-/** The words in the middle of the wheel. */
+/** Words for the middle of the wheel. An older version let the author change them. */
 export interface HubWords {
   /** Eight stages, clockwise from the top. */
   readonly inner: readonly string[];
@@ -15,19 +13,13 @@ export interface HubWords {
   readonly hidden: readonly Circle[];
 }
 
-/** The words of the Story Circle, with which every story begins. */
+/** The words that every story has. The wheel shows the contrasts, and these name the quarters. */
 export const FIRST_HUB: HubWords = {
   inner: ["You", "Need", "Go", "Search", "Find", "Take", "Return", "Change"],
   middle: ["Familiar", "Unfamiliar", "Death", "Life"],
   outer: ["Order", "Ignorance", "Chaos", "Enlightenment"],
   hidden: [],
 };
-
-/** Changes the words, and which circles show. Without a difference the story stays the same one. */
-export function editHub(story: Story, hub: HubWords): Story {
-  const clean = cleanHub(hub);
-  return sameHub(clean, story.hub) ? story : { ...story, hub: clean };
-}
 
 /** Each word on one line, and none empty. */
 export function cleanHub({ inner, middle, outer, hidden }: HubWords): HubWords {

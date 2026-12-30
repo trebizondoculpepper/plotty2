@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
+import { FIRST_HUB as HUB } from "../../model/hub.ts";
 import type { Scene } from "../../model/story.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
@@ -133,9 +134,8 @@ export function BookWheel(props: BookWheelProps) {
     const own = story.chapters.find((one) => one.id === chapter);
     const arc = circle.scenes.find(({ scene }) => scene === id);
     if (!own || !arc) return "Unplaced";
-    const quarter = story.hub.middle[Math.floor(middle(drawn(arc)) / 90)];
-    const title = chapterTitle(own, story);
-    return story.hub.hidden.includes("middle") ? title : `${title} · ${quarter}`;
+    const quarter = HUB.middle[Math.floor(middle(drawn(arc)) / 90)];
+    return `${chapterTitle(own, story)} · ${quarter}`;
   }
   const drawing = useRef<SVGSVGElement>(null);
   useTurning(drawing, onTurn);

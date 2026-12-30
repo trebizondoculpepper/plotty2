@@ -3,7 +3,7 @@ import { cleanRichText } from "../model/cleanRichText.ts";
 import { deleteChapter, moveChapter, splitChapterAt } from "../model/chapters.ts";
 import { INKS, SHEET, type Stroke } from "../model/drawing.ts";
 import { chooseGuide, GUIDE_IDS } from "../model/guide.ts";
-import { CIRCLES, editHub } from "../model/hub.ts";
+import { CIRCLES, cleanHub } from "../model/hub.ts";
 import {
   addIdea,
   addIdeaToScene,
@@ -207,13 +207,14 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("write the synopsis", null, [rich], editSynopsis),
   edit("note on the book", null, [rich], editStoryNotes),
   edit(
-    "change the hub",
+    "open one with its own words in the hub",
     null,
     [fc.nat({ max: 7 }), words, fc.subarray([...CIRCLES])],
     (story, i, word, hidden) => {
       const change = (all: readonly string[]) => all.map((old, n) => (n === i ? word : old));
       const { inner, middle, outer } = story.hub;
-      return editHub(story, { inner: change(inner), middle: change(middle), outer, hidden });
+      const hub = cleanHub({ inner: change(inner), middle: change(middle), outer, hidden });
+      return { ...story, hub };
     },
   ),
   edit("edit a chapter", null, [pick, words], (story, chapter, title) =>

@@ -12,7 +12,7 @@ Many models of stories are circles: the story leaves a familiar place, goes thro
 - Life and death, and order and chaos, are pairs that are often read into that circle. Ignorance and enlightenment seem to be the app's own.
 - Other models are cycles too, such as Maureen Murdock's [heroine's journey](https://en.wikipedia.org/wiki/Heroine%27s_journey) and Northrop Frye's four kinds of story, which follow the seasons.
 
-The wheel stands for the arc of the story, and one circle represents the entire book. An author can put a beat in any part of it, because the parts of a story may be added in any order. The words in the hub can be changed, to follow another model.
+The wheel stands for the arc of the story, and one circle represents the entire book. An author can put a beat in any part of it, because the parts of a story may be added in any order. To follow another model, choose another [guide](#guidance).
 
 ## Parts of the wheel
 
@@ -82,10 +82,8 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 
 ## Tools
 
-The bar above the view is kept small, so that the wheel has more room. It has:
-
-- **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
-- "Hub", for the circle of the book. By chapter only the gear is left, so the unplaced scenes stand beside it and it takes no row of its own.
+Above the view stands only **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
+By chapter the unplaced scenes stand beside the gear, so it takes no row of its own.
 
 "Rotate" with "Reset" and "Scene to the top" stand [at the bottom right](#turning). None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
 
@@ -108,7 +106,7 @@ Resting the pointer on a scene shows its details beside the pointer. Reaching a 
 2. Its précis, in at most two lines, with "…" if there is more.
 3. "820 words", or nothing if it has none.
 4. Its tags.
-5. "Chapter title · name of the quarter", or "Unplaced". The quarter's name is the word on that diagonal of the hub. It is left out when the hub hides those words, and on the wheels by chapter.
+5. "Chapter title · name of the quarter", or "Unplaced". The quarter's name is the word on that diagonal of the hub. It is left out on the wheels by chapter.
 
 The pointer can move onto the details, and they stay while it is there. They go when it leaves, when a button is pressed, and with `Escape`. For a screen reader they are the description of the scene.
 
@@ -150,36 +148,28 @@ While a "+" has the pointer or the focus, a line and the outline of the chapter 
 
 ## Hub
 
-The hub has three circles of words. Each can be hidden by itself.
+The hub has two circles of contrasts, the same in every story, and what the [guide](#guidance) shows inside them.
 
-| Circle | Words when a story is new                                                                                              |
+| Circle | Words                                                                                                                  |
 | ------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Inner  | None, until the author changes one of the eight stages in the dialog, or chooses a [guide](#guidance)                  |
+| Inner  | The stages of the guide. While guidance is off, the title of the story and the way to a guide                          |
 | Middle | Diagonals, which also name the quarters: top right Familiar, bottom right Unfamiliar, bottom left Death, top left Life |
 | Outer  | Axes: top Order, bottom Chaos, right Ignorance, left Enlightenment. Shown in capitals, with two dotted lines           |
 
-The words turn with the wheel.
+The words turn with the wheel, and never move or resize a scene.
 
-"Hub" opens a dialog with three groups: "Journey / Inner circle", "Middle circle / Corners" and "Outer circle / Axes". Each has a box to hide it and fields for its words. The contrasts are shown in pairs of opposites.
-
-- Below "Journey / Inner circle" it says when those words show: once the author has changed one of them, and while guidance is off. The fields begin with the stages of the Story Circle.
-- Nothing changes until Save. Cancel, `Escape` and a click outside leave the hub as it was.
-- "Reset to default" puts the first words back and shows every circle, in the dialog only.
-- An empty word is saved as "Untitled".
-- A long word gets smaller letters, and is cut short with "…" if that isn't enough.
-- The words never move or resize a scene. Saving is one change for Undo.
-- The words and what is hidden are saved in the story.
+In an older version the author could change these words and hide them. A story from then opens as any other, and its [file](story-file.md) keeps those words. They show nowhere, also not to a screen reader.
 
 ### Guidance
 
 A guide is a way to look at the shape of a story, such as Dan Harmon's Story Circle. It is chosen in [Story](story-page.md#story-structure-guidance), one for each story, or none. It is only a reminder: it never moves or changes a scene, a chapter or the size of the wheel, and doesn't warn about anything.
 
-- **With a guide,** its stages take the place of the inner circle, also when that is hidden. The author's own words for it are kept, and come back when guidance is off.
+- **With a guide,** its stages are the inner circle.
 - **Each stage is a button.** Its hint, one sentence, shows beside it while the pointer or the focus is on it, and `Escape` hides it. A click, a tap, `Return` or `Space` opens its note. A finger may miss the words a little.
 - **The note** is a window with the place of the stage in the guide, its part if the guide has parts, the hint, what the stage does for the story, sometimes an example, and a link to a page elsewhere about exactly this stage, if there is one. The link names the site and says that it opens in a new tab. All but the link works offline. "Previous stage" and "Next stage" go round the circle. "Close", `Escape` or a click outside goes back to the stage.
 - `Tab` goes to the stages as one stop, after the places to add a scene, and the arrow keys go round.
 - Up to eight stages stand in rounded boxes, which are wider if there are five or fewer. More of them share a ring round the middle, each with its words level on up to three lines, in letters of one size. The words keep clear of the lines round their part, wherever it lies. A name that is too wide there moves in or out along its part, so that it is whole however the wheel is turned. The hub and all around it keep their sizes.
-- **While it is off,** as in every blank story, the middle of the hub has the title of the story, or "Untitled", and the link "Choose story guidance". A long title gets smaller letters and up to three lines, and is cut short with "…" if that isn't enough. A screen reader gets all of it. The author's own stages stand around them.
+- **While it is off,** as in every blank story, the middle of the hub has the title of the story, or "Untitled", and the link "Choose story guidance". A long title gets smaller letters and up to three lines, and is cut short with "…" if that isn't enough. A screen reader gets all of it.
 - The link opens Story, with the focus on the choice of a guide. It chooses none by itself. All of the middle can be clicked or tapped. With `Tab` it comes after the scenes and the places to add one.
 - The wheels by chapter have no hub.
 
@@ -203,7 +193,7 @@ A way of looking at one chapter's scenes at a time. The circle of the book stays
 
 ## Place and size
 
-[Set up](page-frame.md#set-up) chooses the wheel's place (left, centre or right), its size from 40% to 160%, and whether the Hub button and the outer track show. A hidden track takes no clicks, and unplaced scenes can then be reached only in other views.
+[Set up](page-frame.md#set-up) chooses the wheel's place (left, centre or right), its size from 40% to 160%, and whether the outer track shows. A hidden track takes no clicks, and unplaced scenes can then be reached only in other views.
 
 The width of the wheel is at most 1100 pixels and at least 300 at 100%, and never more than its box.
 

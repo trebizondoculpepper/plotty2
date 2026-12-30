@@ -1,6 +1,6 @@
 # Wheel: accessibility
 
-The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). It covers reading and placing scenes, the size of scenes, turning, the wheels of the chapters, the details of a scene, and adding one. The window for the words of the hub follows in #148.
+The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). It covers reading and placing scenes, the size of scenes, turning, the wheels of the chapters, the details of a scene, and adding one.
 
 ## Worked example: placing a scene
 

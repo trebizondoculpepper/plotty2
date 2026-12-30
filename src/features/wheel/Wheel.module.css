@@ -24,8 +24,7 @@
 }
 
 .wheel .around,
-.wheel .axis,
-.wheel .diagonal {
+.wheel .axis {
   dominant-baseline: auto;
 }
 
@@ -273,11 +272,6 @@
   stroke-width: 1.5;
 }
 
-.pill {
-  fill: var(--surface);
-  stroke: var(--text-quiet);
-}
-
 .axis {
   font-weight: 600;
   letter-spacing: 1px;
@@ -319,10 +313,6 @@
 
 .choice select {
   min-height: 36px;
-}
-
-.bar > button:not(.gear) {
-  margin-inline-start: auto;
 }
 
 /*

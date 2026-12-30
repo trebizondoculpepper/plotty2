@@ -242,7 +242,7 @@ A bar for arranging the app. Everything in it is remembered on this device. Whil
 
 - **"⚙ Tabs"** opens a list of the views: "Drag a row or use the arrows to reorder. Untick to move a tab into the More menu. The dot marks the tab that opens first. Saved in this browser." It has "Reset to default" and "Done". A view in the More menu can still be the one that opens first.
 - **Wheel:** "Left", "Centre", "Right" and a size from 40% to 160%. While Set up is open the wheel can also be dragged on the Wheel tab, as described in [Wheel](wheel.md#place-and-size).
-- **Show:** "Hub button", "Outer track" and "Word meter". Hiding a part of the page never changes the story.
+- **Show:** "Outer track" and "Word meter". Hiding a part of the page never changes the story.
 - **"Reset layout"** puts the wheel, the Jotter, the Scene Inspector, Colours, Stamps, the window of a tag and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
 - **"Done"** closes it.
 

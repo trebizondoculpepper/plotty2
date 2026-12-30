@@ -58,7 +58,7 @@ for (const [width, height] of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
     // Everything on the wheel that Tab and the arrow keys reach.
-    await button(page, "Hub").focus();
+    await button(page, "View options").focus();
     for (let i = 0; i < 150; i++) {
       // One key after the other.
       /* oxlint-disable no-await-in-loop */

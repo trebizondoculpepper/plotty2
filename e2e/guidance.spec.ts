@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { editHub, FIRST_HUB } from "../src/model/hub.ts";
+import { FIRST_HUB } from "../src/model/hub.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid, tabTo } from "./byName.ts";
 import { guidance, guidanceLink, hub, stages } from "./guidance.ts";
@@ -71,15 +71,17 @@ test("the title in the hub follows a new name, and a long one stays inside", asy
   }
 });
 
-test("a guide on and off leaves the wheel and the author’s own words as they are", async ({
+test("a guide on and off changes only the hub, which never shows the words of an older story", async ({
   page,
 }) => {
   await page.clock.install();
   const inner = ["Home", "Wish", "Leave", "Try", "Win", "Pay", "Back", "Free"];
-  await openScenes(page, editHub(example(), { ...FIRST_HUB, inner }));
+  const middle = ["Dawn", "Noon", "Dusk", "Night"];
+  await openScenes(page, { ...example(), hub: { ...FIRST_HUB, inner, middle, hidden: ["outer"] } });
   await view(page, "Wheel").click();
-  const own = `The hub. Story: Cinder. Stages: ${inner.join(", ")}. ${CONTRASTS}`;
+  const own = `The hub. Story: Cinder. ${CONTRASTS}`;
   await expect(hub(page)).toHaveAccessibleName(own);
+  await expect(hub(page)).not.toContainText(/Home|Dawn/);
   await expectAccessible(page);
   const before = await around(page);
   expect(before.length).toBeGreaterThan(3);

@@ -134,8 +134,9 @@ export interface Story {
   readonly links: readonly IdeaLink[];
   /** On the whole book. */
   readonly notes: RichText;
+  /** Words that an older story can have. The file keeps them, and nothing shows them. */
   readonly hub: HubWords;
-  /** What the hub shows in place of its inner circle. null when guidance is off. */
+  /** What the hub of the wheel shows. null when guidance is off. */
   readonly guide: GuideId | null;
 }
 
