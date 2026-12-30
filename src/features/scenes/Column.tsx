@@ -1,6 +1,6 @@
 // A card has fields and buttons, so a column is a grid of rows, which can be selected.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, type KeyboardEvent, type ReactNode } from "react";
+import { useId, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import type { Quarter } from "../../model/quarters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import type { Chapter, Scene } from "../../model/story.ts";
@@ -45,7 +45,7 @@ interface ChapterColumnProps extends ColumnProps {
 /** A chapter with its placed scenes, which can be moved as a whole. */
 export function ChapterColumn(props: ChapterColumnProps) {
   const { chapter, onFold, onStep, onColor, onChapterMenu, ...rest } = props;
-  const { moveProps, side, gripRef } = useMovableChapter(chapter.id);
+  const { moveProps, side, handleRef } = useMovableChapter(chapter.id);
   const title = chapterTitle(chapter, rest.story);
   const name = `${title} (${rest.scenes.length})`;
 
@@ -64,9 +64,10 @@ export function ChapterColumn(props: ChapterColumnProps) {
         name={title}
         spotAtEnd={{ endOf: chapter.id }}
         paint={ownPaint(chapter.color)}
+        headingRef={onFold ? handleRef : undefined}
         heading={
           <>
-            {onFold && <SceneGrip gripRef={gripRef} />}
+            {onFold && <SceneGrip />}
             <h2 data-chapter-menu={chapter.id}>
               {onFold ? (
                 <button
@@ -123,11 +124,14 @@ export function UnplacedColumn({ onFold, ...rest }: ColumnProps & { readonly onF
 interface AnyColumnProps extends ColumnProps {
   readonly name: string;
   readonly heading: ReactNode;
+  /** What a mouse drags the column by. A finger needs the grip in it. */
+  readonly headingRef?: Ref<HTMLElement>;
   readonly paint?: Paint;
   readonly spotAtEnd: { readonly endOf: string | null };
 }
 
-function Column({ name, scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyColumnProps) {
+function Column(props: AnyColumnProps) {
+  const { name, scenes, isFolded, heading, headingRef, paint, spotAtEnd, ...cards } = props;
   const id = useId();
   const { className, ...drop } = useDropEnd(spotAtEnd.endOf);
   return (
@@ -138,7 +142,7 @@ function Column({ name, scenes, isFolded, heading, paint, spotAtEnd, ...cards }:
       data-part="column"
       className={`${styles.column} ${className}`}
     >
-      <header id={id} {...paint} data-part="heading" className={styles.heading}>
+      <header ref={headingRef} id={id} {...paint} data-part="heading" className={styles.heading}>
         {heading}
       </header>
       {!isFolded && (
