@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useId, useRef, type KeyboardEvent } from "react";
 import { PANEL_ID, tabId } from "./tabIds.ts";
 import styles from "./Tabs.module.css";
 
@@ -7,18 +7,27 @@ interface Tab {
   readonly name: string;
 }
 
+/** Something to know about one of the tabs, whose name stays the same. */
+export interface TabMark {
+  readonly tab: string;
+  readonly kind: "waiting" | "warning";
+  readonly words: string;
+}
+
 interface TabsProps {
   readonly label: string;
   readonly tabs: readonly Tab[];
   readonly open: string;
+  readonly mark?: TabMark | null;
   /** The id of the part of the page that the tabs belong to. */
   readonly panel?: string;
   readonly onOpen: (id: string) => void;
 }
 
 /** One tab for each view, or for each part of a window. `Tab` reaches the open one, and the arrow keys go to the others. */
-export function Tabs({ label, tabs, open, panel = PANEL_ID, onOpen }: TabsProps) {
+export function Tabs({ label, tabs, open, mark, panel = PANEL_ID, onOpen }: TabsProps) {
   const list = useRef<HTMLDivElement>(null);
+  const about = useId();
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -49,10 +58,22 @@ export function Tabs({ label, tabs, open, panel = PANEL_ID, onOpen }: TabsProps)
           tabIndex={id === open ? 0 : -1}
           onClick={() => onOpen(id)}
           onKeyDown={onKeyDown}
+          aria-describedby={mark?.tab === id ? about : undefined}
         >
           {name}
+          {mark?.tab === id && (
+            <span
+              aria-hidden="true"
+              title={mark.words}
+              data-mark={mark.kind}
+              className={styles.mark}
+            />
+          )}
         </button>
       ))}
+      <span id={about} hidden>
+        {mark?.words}
+      </span>
     </div>
   );
 }

@@ -47,6 +47,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     place: "browser",
     savedAt: null,
     failed: false,
+    isPending: false,
     isNews: false,
     inFile: null,
   });
@@ -511,4 +512,36 @@ test("a damaged screen never touches the copy", async () => {
     expect([again.story.title, again.screen, again.problems]).toEqual(["Cinder", null, []]);
     expect(await readCopies()).toEqual(before);
   }
+});
+
+test("what is newer than the copy that was just kept still waits", async () => {
+  const { story, autosave } = await openStory();
+  const isPending = () => autosave.getState().isPending;
+  autosave.follow(renameStory(story, "Cinder"));
+  expect(isPending()).toBe(true);
+  autosave.hurry();
+  // The copy of the first change isn't written yet.
+  autosave.follow(renameStory(story, "Cinder and Ash"));
+  await pass(0);
+  expect(await titles()).toEqual(["Cinder"]);
+  expect(isPending()).toBe(true);
+  await pass();
+  expect(await titles()).toEqual(["Cinder and Ash"]);
+  expect(isPending()).toBe(false);
+});
+
+test("a failed copy waits, until trying again keeps it", async () => {
+  const { story, autosave } = await openStory();
+  const working = indexedDB;
+  vi.stubGlobal("indexedDB", undefined);
+  autosave.follow(renameStory(story, "Cinder"));
+  await vi.advanceTimersByTimeAsync(1200);
+  expect(autosave.getState()).toMatchObject({ failed: true, isPending: true });
+  expect(await autosave.retry()).toBe(false);
+  vi.stubGlobal("indexedDB", working);
+  const again = autosave.retry();
+  await pass(0);
+  expect(await again).toBe(true);
+  expect(autosave.getState()).toMatchObject({ failed: false, isPending: false });
+  expect(await titles()).toEqual(["Cinder"]);
 });

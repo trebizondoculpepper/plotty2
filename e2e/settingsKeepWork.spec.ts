@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { editHub, FIRST_HUB } from "../src/model/hub.ts";
 import { editSynopsis, type Story } from "../src/model/story.ts";
+import { choosePlace } from "./autosaved.ts";
 import { button } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
 import { openScenes } from "./scenes.ts";
@@ -38,6 +39,13 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
       await chooseInMenu(page, "System settings");
       await button(page, "Reset tips").click();
       await page.keyboard.press("Escape");
+    },
+  ],
+  [
+    "where copies are kept",
+    async (page) => {
+      for (const place of ["Off", "This tab only", "Save in this browser"])
+        await choosePlace(page, place);
     },
   ],
   ["the contents beside the text", twice("Contents", "Text")],

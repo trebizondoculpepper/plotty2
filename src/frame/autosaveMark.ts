@@ -1,0 +1,13 @@
+import type { AutosaveState } from "../state/autosave.ts";
+import type { TabMark } from "./Tabs.tsx";
+
+/** What there is to know about the copies from any view, or null while all is kept. */
+export function autosaveMark({
+  place,
+  failed,
+  isPending,
+}: AutosaveState): Pick<TabMark, "kind" | "words"> | null {
+  if (place === "off") return { kind: "warning", words: "Autosave is off." };
+  if (failed) return { kind: "warning", words: "Autosave is unavailable." };
+  return isPending ? { kind: "waiting", words: "Changes are waiting to be autosaved." } : null;
+}

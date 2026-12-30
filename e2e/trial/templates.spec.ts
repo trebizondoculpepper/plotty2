@@ -1,3 +1,4 @@
+import { expectAutosaved } from "../autosaved.ts";
 import { expectTitle, rename } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
@@ -64,9 +65,7 @@ test("without a name it is kept too, and Undo brings the story from before back"
   await expect(screen(page).getByRole("link", { name: /Trial play/ })).toHaveCount(0);
   await screen(page).getByRole("button", { name: "Create story" }).click();
   await expectTitle(page, "");
-  await expect(page.getByRole("region", { name: "This story", exact: true })).toContainText(
-    /autosaved \d\d:\d\d/,
-  );
+  await expectAutosaved(page);
   await button(page, "Undo").click();
   await expectTitle(page, "Mine");
 });

@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { Color, Story, Tag } from "./model/story.ts";
 import type { TagChoice } from "./model/tagChoice.ts";
 import type { TagFilter } from "./model/tagFilter.ts";
+import type { Autosave, AutosaveState } from "./state/autosave.ts";
 
 /** A note on a passage, chosen in Edit scene or from elsewhere. Each choice is a new object. */
 export interface NoteChoice {
@@ -15,6 +16,9 @@ export interface ViewProps {
   readonly story: Story;
   /** Changes the story. The function gets the story as it is by then. */
   readonly change: (edit: (story: Story) => Story) => void;
+  readonly autosave: Autosave;
+  /** How the copies of the story are doing. */
+  readonly saving: AutosaveState;
   /** Takes back the last change, for a message that offers it. */
   readonly undo: () => void;
   /** The id of the scene that was last clicked, which all views share. It can be gone by now. */
@@ -82,6 +86,8 @@ export interface View {
   readonly opensFirst?: boolean;
   /** Whether this is where ideas are shown. */
   readonly hasIdeas?: boolean;
+  /** Whether this is where the author chooses how the story is autosaved. */
+  readonly hasAutosave?: boolean;
   /** Whether the story is read here. */
   readonly isReading?: boolean;
   /** Whether this is the tag library, which other views can open over them. */
