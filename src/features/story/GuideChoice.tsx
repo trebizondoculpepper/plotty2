@@ -8,7 +8,6 @@ import styles from "./StoryPage.module.css";
 /** Which guide the hub of the wheel shows, if any, and what it says. */
 export function GuideChoice({ story, change }: Pick<ViewProps, "story" | "change">) {
   const field = useId();
-  const about = useId();
   const guide = story.guide && GUIDES[story.guide];
   return (
     <section aria-label="Story structure guidance" className={styles.part}>
@@ -16,7 +15,6 @@ export function GuideChoice({ story, change }: Pick<ViewProps, "story" | "change
       <select
         id={field}
         data-guidance
-        aria-describedby={about}
         className={styles.guides}
         value={story.guide ?? ""}
         onChange={({ target }) => {
@@ -31,10 +29,6 @@ export function GuideChoice({ story, change }: Pick<ViewProps, "story" | "change
           </option>
         ))}
       </select>
-      <p id={about} className={styles.quiet}>
-        It shows the stages of a story in the middle of the wheel, as a reminder. Your scenes and
-        chapters stay as they are.
-      </p>
       {guide && (
         <>
           <p>{guide.purpose}</p>
