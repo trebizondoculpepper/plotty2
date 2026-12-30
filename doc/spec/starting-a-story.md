@@ -61,6 +61,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **Groundhog Day** is the film from 1993 as a plan: four chapters (The First Time, Again, Against the Day and For Others) with 18 scenes and 11 tags. It opens with the [Save the Cat beat sheet](wheel.md#guidance), as one interpretation. The genre Heist, which begins with the same guide, is separate from it.
 
+**The Silence of the Lambs** is the film from 1991 as a plan: three chapters (Sent, Something for Something and By Herself) with 17 scenes and 12 tags. It opens with [Dan Wells's Seven-point structure](wheel.md#guidance), whose points follow Clarice and not the hunt. The violence stays at a distance, and the notes name the criticism of how the film shows its murderer.
+
 What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.

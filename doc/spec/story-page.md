@@ -35,7 +35,7 @@ The choice is saved in the story, and can be undone. The guides:
 | Three-act structure                      | 3      | One reading of Back to the Future               | Reedsy                     |
 | Freytag's Pyramid                        | 5      | One reading of Julius Caesar                    | Reedsy                     |
 | Save the Cat beat sheet, by Blake Snyder | 15     | One reading of Groundhog Day                    | Reedsy                     |
-| Dan Wells's Seven-point structure        | 7      | One small story, written for Plotty             | Reedsy                     |
+| Dan Wells's Seven-point structure        | 7      | One reading of The Silence of the Lambs         | Reedsy                     |
 | Kishōtenketsu                            | 4      | One story in four sentences, written for Plotty | Wikipedia                  |
 | Joseph Campbell's Monomyth               | 17     | Seventeen myths and folk tales                  | Wikipedia                  |
 

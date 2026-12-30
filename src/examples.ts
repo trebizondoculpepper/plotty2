@@ -69,6 +69,13 @@ const GROUNDHOG_DAY: Example = {
   read: () => readExample("groundhog-day"),
 };
 
+const SILENCE_OF_THE_LAMBS: Example = {
+  name: "The Silence of the Lambs",
+  icon: "🦋",
+  description: "The film in seven points, from carrying out orders to following her own thoughts.",
+  read: () => readExample("silence-of-the-lambs"),
+};
+
 export const EXAMPLES: readonly Example[] = [
   CINDERELLA,
   SHREK,
@@ -77,6 +84,7 @@ export const EXAMPLES: readonly Example[] = [
   BACK_TO_THE_FUTURE,
   JULIUS_CAESAR,
   GROUNDHOG_DAY,
+  SILENCE_OF_THE_LAMBS,
 ];
 
 function readExample(name: string): Story {
