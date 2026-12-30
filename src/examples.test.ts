@@ -30,7 +30,7 @@ test("each example is a story file without a mistake, and can be saved", () => {
 
 test("each example begins with the guide that the specification gives it", () => {
   expect(EXAMPLES.map(({ name, read }) => [name, read().guide])).toEqual([
-    ["Cinderella", null],
+    ["Cinderella", "story-circle"],
     ["Shrek", "heros-journey"],
   ]);
 });

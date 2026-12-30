@@ -47,7 +47,7 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 ## The example stories
 
-**Cinderella** is a whole plan, made by the owner: three chapters (Household, The Ball and Aftermath) with 41 scenes, three unplaced scenes, and 12 tags linked to them. It lets a new author see every view with something in it.
+**Cinderella** is a whole plan, made by the owner: three chapters (Household, The Ball and Aftermath) with 41 scenes, three unplaced scenes, and 12 tags linked to them. It lets a new author see every view with something in it. It opens with Dan Harmon's Story Circle as its [guide](wheel.md#guidance).
 
 **Shrek** is the film from 2001 as a plan, in words of its own: three chapters (The Swamp, The Rescue and The Wedding) with 19 scenes and 13 tags. Each scene has a short précis, and a note that says which of [Vogler's twelve stages](templates.md#heros-journey) it stands for and why. It shows that a plot needn't have one scene for each stage: some stages are combined or divided, and two scenes belong to none. The story's own notes sum that up. In Intensity, "Wish to be alone" falls while "Trust in others" rises. It opens with Vogler's [guide](wheel.md#guidance) in the hub. It is one reading of the film, and the Hero's Journey template without a story is separate from it.
 

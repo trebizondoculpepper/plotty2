@@ -6,7 +6,7 @@ export const template: Template = {
   name: "Romance",
   group: "genre",
   place: 20,
-  guide: null,
+  guide: "three-acts",
   icon: "❤️",
   description: "Two people find each other, lose each other, and choose love.",
   dependsOn:

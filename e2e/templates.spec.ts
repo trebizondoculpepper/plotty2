@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
+import { expectAutosaved } from "./autosaved.ts";
+import { guidance } from "./guidance.ts";
 import { chooseInMenu } from "./open.ts";
 
 /** The genres in their order, with the number of beats and the first and the last of them. */
@@ -81,4 +83,24 @@ test.describe("on a phone", () => {
     await create(page);
     await expect(scenes(page)).toHaveCount(9);
   });
+});
+
+test("a genre suggests its guide once, and the author’s choice is kept", async ({ page }) => {
+  await page.goto("./");
+  await card(page, "Body horror").click();
+  await create(page);
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await expect(guidance(page)).toHaveValue("");
+
+  await chooseInMenu(page, "New story");
+  await card(page, "Tragedy").click();
+  await create(page);
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await expect(guidance(page)).toHaveValue("freytags-pyramid");
+  await guidance(page).selectOption("Off");
+  await expect(guidance(page)).toHaveValue("");
+  await expectAutosaved(page);
+  await page.reload();
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await expect(guidance(page)).toHaveValue("");
 });
