@@ -4,7 +4,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import type { Guide } from "../../guides/guide.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { point, wedgePath } from "./geometry.ts";
-import { centerLabel, LINE } from "./labels.ts";
+import { centerLabel, LINE, partRoom } from "./labels.ts";
 import type { Stages } from "./useStages.ts";
 import styles from "./Wheel.module.css";
 
@@ -13,7 +13,7 @@ const PILL = { height: 26, largest: 14 };
 /** With few of them there is room for wider pills, nearer to the middle so that they stay in the hub. */
 const FEW = { most: 5, radius: 92, width: 104 };
 const MANY = { radius: 105, width: 74 };
-const PART = { radius: 114, largest: 11, lines: 3, band: { inner: 72, outer: 153 } };
+const PART = { radius: 120, largest: 11, lines: 3, margin: 1, band: { inner: 72, outer: 153 } };
 const MOST_PILLS = 8;
 /** A finger can miss the words by this much. */
 const REACH = { inner: 45, outer: 150 };
@@ -35,9 +35,8 @@ export function HubStages({ guide, stages, measure, turn }: HubStagesProps) {
   const share = 360 / guide.stages.length;
   const middleOf = (i: number) => (i + 0.5) * share + turn;
   const labelOf = (name: string, i: number, largest: number) => {
-    // Beside each other at the top and the bottom, the parts are narrow.
-    const isNarrow = Math.abs(Math.cos((middleOf(i) * Math.PI) / 180)) > 0.9;
-    const room = hasPills ? width - 12 : isNarrow ? 54 : 58;
+    const place = { radius: PART.radius, middle: middleOf(i), width: share };
+    const room = hasPills ? width - 12 : partRoom(PART.band, place, PART.margin);
     return centerLabel(name, { largest, room, most: hasPills ? 1 : PART.lines }, measure);
   };
   // In a ring the letters all have the same size, that of the longest word.

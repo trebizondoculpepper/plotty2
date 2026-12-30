@@ -63,10 +63,48 @@ export function centerLabel(
     largest,
     room,
     most,
-  }: { readonly largest: number; readonly room: number; readonly most: number },
+  }: { readonly largest: number; readonly room: number | Room; readonly most: number },
   measure: Measure,
 ): Label {
-  return fit(words, measure, most, () => room, { ...RING, largest });
+  const roomFor = typeof room === "number" ? () => room : room;
+  return fit(words, measure, most, roomFor, { ...RING, largest });
+}
+
+/** How wide the lines can be, for so many of them in letters of this size. */
+type Room = (size: number, lines: number) => number;
+
+/**
+ * The room for level lines around the middle of a part of a ring. The part lies at an angle, in
+ * degrees from the top. No corner of the lines comes nearer than the margin to one of its two
+ * straight sides, or to the inner or the outer circle.
+ */
+export function partRoom(
+  { inner, outer }: { readonly inner: number; readonly outer: number },
+  {
+    radius,
+    middle,
+    width,
+  }: { readonly radius: number; readonly middle: number; readonly width: number },
+  margin: number,
+): Room {
+  const inRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  const x = radius * Math.abs(Math.sin(inRadians(middle)));
+  const y = radius * Math.abs(Math.cos(inRadians(middle)));
+  const toSide = radius * Math.sin(inRadians(width / 2)) - margin;
+  const sides = [middle - width / 2, middle + width / 2].map(inRadians);
+  return (size, lines) => {
+    const height = (size * LINE * lines) / 2;
+    const besideSides = sides.map(
+      (side) =>
+        (toSide - height * Math.abs(Math.sin(side))) / Math.max(Math.abs(Math.cos(side)), 1e-6),
+    );
+    // The corner farthest out, and what lies nearest to the middle.
+    const within = Math.sqrt(Math.max(0, (outer - margin) ** 2 - (y + height) ** 2)) - x;
+    const nearest = Math.max(0, y - height);
+    const beyond =
+      nearest >= inner + margin ? Infinity : x - Math.sqrt((inner + margin) ** 2 - nearest ** 2);
+    return Math.max(0, 2 * Math.min(...besideSides, within, beyond));
+  };
 }
 
 /** The largest letters in which a title fits, in as few lines as it needs. Else it is cut short. */

@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { CHAPTER_RING } from "./geometry.ts";
-import { ringLabel, trackLabel, type Label } from "./labels.ts";
+import { ringLabel, trackLabel, type Label, LINE, partRoom } from "./labels.ts";
 
 /** Every letter is half as wide as it is high. */
 const measure = (text: string) => text.length / 2;
@@ -55,6 +55,42 @@ test("no line is wider than its room, and nothing is lost without a sign of it",
       (title, width) => {
         fits(ringLabel(title, arc(width), measure), title);
         fits(trackLabel(title, arc(width), measure), title);
+      },
+    ),
+  );
+});
+
+test("level lines keep within their part of a ring, wherever it lies", () => {
+  const ring = { inner: 72, outer: 153 };
+  const at = (middle: number, width: number) => partRoom(ring, { radius: 120, middle, width }, 1);
+  expect(at(180, 24)(10, 1)).toBeCloseTo(at(0, 24)(10, 1));
+  expect(at(45, 24)(10, 2)).toBeLessThan(at(45, 24)(10, 1));
+  expect(at(90, 2)(40, 3)).toBe(0);
+  return fc.assert(
+    fc.property(
+      fc.double({ min: 0, max: 360, noNaN: true }),
+      fc.integer({ min: 9, max: 20 }),
+      fc.integer({ min: 1, max: 3 }),
+      (middle, count, lines) => {
+        const [half, high] = [at(middle, 360 / count)(8, lines) / 2, (8 * LINE * lines) / 2];
+        if (half === 0) return;
+        const angle = (middle * Math.PI) / 180;
+        const [x, y] = [120 * Math.sin(angle), -120 * Math.cos(angle)];
+        // Points all along the edge of the lines, and not only the corners.
+        for (let i = -10; i <= 10; i++) {
+          for (const [dx, dy] of [
+            [(half * i) / 10, high],
+            [(half * i) / 10, -high],
+            [half, (high * i) / 10],
+            [-half, (high * i) / 10],
+          ]) {
+            const from = Math.hypot(x + dx, y + dy);
+            expect(from).toBeGreaterThan(72);
+            expect(from).toBeLessThan(153);
+            const turned = Math.atan2(x + dx, -(y + dy)) - angle;
+            expect(Math.cos(turned)).toBeGreaterThan(Math.cos(Math.PI / count));
+          }
+        }
       },
     ),
   );
