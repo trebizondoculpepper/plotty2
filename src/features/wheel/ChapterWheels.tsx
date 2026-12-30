@@ -11,7 +11,7 @@ import type { Chapter } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { chapterWedges } from "../../model/wheelPlaces.ts";
 import { ChapterMenuButton } from "../../ui/ChapterMenuButton.tsx";
-import { GRIP } from "../../ui/dragging.ts";
+import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import type { Measure } from "../../ui/measure.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
 import { ownPaint, scenePaint } from "../../ui/paint.ts";
@@ -177,20 +177,19 @@ interface UnplacedProps extends HTMLAttributes<HTMLDivElement> {
   readonly isSelected: boolean;
 }
 
-/** A finger drags only one that is selected, since on the others it scrolls the page. */
 function Unplaced({ scene, isSelected, children, ...props }: UnplacedProps) {
-  const { ref } = useDraggable({ id: scene });
+  const { ref, handleRef } = useDraggable({ id: scene });
   const { moving } = useContext(DragContext);
   return (
     <div
       {...props}
-      {...(isSelected && GRIP)}
       ref={ref}
       role="option"
       aria-selected={isSelected}
       data-moving={moving.includes(scene)}
       className={styles.scene}
     >
+      <SceneGrip gripRef={handleRef} />
       {children}
     </div>
   );

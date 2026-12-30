@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { SIZE } from "../src/features/wheel/geometry.ts";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
+import { gripAt } from "./wheelGrip.ts";
 import { example, openScenes } from "./scenes.ts";
 import { expectInFile } from "./storyTitle.ts";
 
@@ -164,8 +165,8 @@ test("a scene that is dragged lands where the line shows, and takes its size alo
       box.y + box.height / 2 - radius * unit * Math.cos(radians),
     ] as const;
   };
-  // From the second half of Snow, which goes from 80 to 318 degrees, into the empty part of Home.
-  await page.mouse.move(...on(400, 260));
+  // By the grip of Snow, which goes from 80 to 318 degrees, into the empty part of Home.
+  await page.mouse.move(...(await gripAt(page, on(300, 260))));
   await page.mouse.down();
   await page.mouse.move(...on(380, 262));
   await page.mouse.move(...on(400, 40), { steps: 3 });

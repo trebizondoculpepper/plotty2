@@ -252,8 +252,9 @@ test("when what a message is about goes, the focus goes back, and the bar covers
   }).toPass({ timeout: 3000 });
 
   const track = page.getByRole("group", { name: "Unplaced scenes" }).getByRole("option");
-  await track.first().click();
-  await track.last().click({ modifiers: ["Shift"] });
+  // Their grips are over the middle of them.
+  await track.first().click({ force: true });
+  await track.last().click({ modifiers: ["Shift"], force: true });
   await page.keyboard.press("Delete");
   await expect(tour(page)).toHaveCount(0);
   await page.keyboard.press("ControlOrMeta+z");

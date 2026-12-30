@@ -147,7 +147,8 @@ test.describe("on a phone", () => {
     await expect(unplaced(page)).toHaveCount(3);
     await button(page, IN_HOME).tap();
     await expect(placed(page)).toHaveCount(4);
-    await scene(page, "Rose").click({ button: "right" });
+    // Where a finger can take hold of its grip is over the middle of it.
+    await scene(page, "Rose").click({ button: "right", force: true });
     await page.getByRole("menuitem", { name: "Add before" }).tap();
     await said(page, "New Card added: 1 of 2 in Storm.");
     await expect(scene(page, "New Card").and(page.locator(":focus"))).toHaveCount(1);
