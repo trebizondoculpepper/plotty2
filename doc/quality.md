@@ -81,7 +81,7 @@ A test that fails now and then is never repeated by itself. Mend it.
 
 ### Keeping a stack up to date
 
-When a pull request says "This stands on #N" and #N is merged, it usually has all of `main` already. When `main` has moved on in another way too, [.github/workflows/refresh.yml](../.github/workflows/refresh.yml) adds `main` to its branch, half an hour after the merge, so that nobody is disturbed who is moving the stack by hand. It then starts the tests, Claude's review and Codex's review of the new commit, since GitHub starts nothing for what a workflow pushes. Verdicts on the commit before don't count any more.
+When a pull request says "This stands on #N" and #N is merged, it usually has all of `main` already. When `main` has moved on in another way too, [.github/workflows/refresh.yml](../.github/workflows/refresh.yml) adds `main` to its branch, half an hour after the merge, so that nobody is disturbed who is moving the stack by hand. It then starts the tests, [Claude’s separate refresh review](../.github/workflows/review-refresh.yml) and Codex’s review of the new commit, since GitHub starts nothing for what a workflow pushes. If a dispatch fails, the next refresh retries it while that commit is still current. Verdicts on the commit before don't count any more.
 
 - It never forces and settles no conflict. When GitHub can't join the two by itself, a comment asks the implementer to do it, once for each commit.
 - A draft, one with the label `hold`, one from a fork and one that stands on nothing are left alone.

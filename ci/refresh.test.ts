@@ -16,7 +16,14 @@ const node = (other: Record<string, unknown> = {}) => ({
 });
 const look = (pull: unknown, merged: string | null = "2026-12-30T11:00:00Z", status = "diverged") =>
   stale(
-    (path) => Promise.resolve(path === "compare/main...old" ? { status } : { merged_at: merged }),
+    (path) =>
+      Promise.resolve(
+        path.includes("/comments")
+          ? []
+          : path === "compare/main...old"
+            ? { status }
+            : { merged_at: merged },
+      ),
     () => Promise.resolve({ data: { repository: { pullRequests: { nodes: [pull] } } } }),
     NOW,
   );
@@ -78,7 +85,7 @@ test("the branch is updated at the commit that was looked at, then tested and re
       body: { ref: "ticket-5-menu", inputs: { before: "old" } },
     },
     {
-      path: "actions/workflows/review.yml/dispatches",
+      path: "actions/workflows/review-refresh.yml/dispatches",
       body: { ref: "main", inputs: { pull: "9", commit: "new" } },
     },
     { path: "issues/9/comments" },
@@ -115,4 +122,31 @@ test("a description that names no pull request stops nothing else", async () => 
     NOW,
   );
   expect(found).toEqual([]);
+});
+
+test("a missed dispatch can resume on the same head without updating the branch again", async () => {
+  const { ask, sent } = project();
+  const fail: Ask = (path, change) =>
+    path.includes("review-refresh.yml") ? Promise.reject(new Error("dispatch")) : ask(path, change);
+  await expect(refresh(fail, pull, wait)).rejects.toThrow("dispatch");
+  const [pending] = await stale(
+    (path) =>
+      path.includes("/comments")
+        ? ask(path)
+        : Promise.resolve(
+            path.startsWith("compare/")
+              ? { status: "ahead" }
+              : { merged_at: "2026-12-30T11:00:00Z" },
+          ),
+    () =>
+      Promise.resolve({
+        data: { repository: { pullRequests: { nodes: [node({ headRefOid: "new" })] } } },
+      }),
+    NOW,
+  );
+  if (!pending) throw new Error("Missing retry");
+  expect(pending.resume).toBe("old");
+  await refresh(ask, pending, wait);
+  expect(sent.filter((item) => item.path.includes("update-branch"))).toHaveLength(1);
+  expect(sent.some((item) => item.path.includes("review-refresh.yml"))).toBe(true);
 });
