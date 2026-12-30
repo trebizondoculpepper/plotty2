@@ -259,6 +259,8 @@ The story that is open stays as it is, and a message says why:
 
 The words of TypeScript that a story file never uses, such as `function`, count as anything else, and a file that breaks off or lacks a sign counts as no story file.
 
+A story that was saved before tags had [fixed types](story-model.md#types-of-tags), on 29 December 2026 or earlier, still has types of its own, as things of the type `TagType` and a list `tagTypes`. They are read without a message: a tag keeps its type where a fixed one has the same name, and "Object" is Thing now. A tag with any other type is Unknown, which counts as a [mistake](#files-with-mistakes).
+
 Whoever writes a file by hand has some freedom: single quotation marks, any order of the definitions, and any names. The app then saves it in its own form.
 
 A file with anything else in it is refused as a whole. Leaving that part out could lose a piece of the story without the author knowing.

@@ -454,6 +454,44 @@ test("a tag has the icon and colour of its type when the file has none", () => {
   expect(tag(line, '  icon: "",\n')).toEqual({ icon: "", color: null });
 });
 
+test("a story from before tags had fixed types keeps the types of its tags", () => {
+  const type = (id: string, name: string) => `const type_${id}: TagType = { name: "${name}" };`;
+  const tag = (id: string, of: string) =>
+    `const tag_${id}: Tag = { name: "${id}", type: type_${of}, color: "#d6e4f7" };`;
+  const file = (...tags: readonly string[]) => `
+${type("character", "Character")}
+${type("object", "Object")}
+${type("payoff", "Payoff")}
+${type("unknown", "Unknown")}
+${tags.join("\n")}
+const chapter_a: Chapter = { title: "One" };
+export const story: Story = {
+  format: 1,
+  title: "Embers",
+  chapters: [chapter_a],
+  tagTypes: [type_character, type_object, type_payoff, type_unknown],
+  tags: [${tags.map((one) => one.slice(6, one.indexOf(":"))).join(", ")}],
+};`;
+  const typesIn = (text: string) => {
+    const read = readStory(text);
+    return read.ok && [read.story.tags.map((one) => one.type), read.mistakes.length];
+  };
+  expect(
+    typesIn(file(tag("mara", "character"), tag("shoe", "object"), tag("cat", "unknown"))),
+  ).toEqual([["character", "thing", "unknown"], 0]);
+  // One of the author's own has no place any more, and that is said.
+  const read = readStory(file(tag("mara", "payoff")));
+  expect(read).toMatchObject({
+    story: { tags: [{ type: "unknown" }] },
+    mistakes: [
+      {
+        problem: "The type “Payoff” of tag_mara doesn't exist any more.",
+        result: "It is Unknown.",
+      },
+    ],
+  });
+});
+
 test("a story without anything but its definition opens as a blank one", () => {
   const result = readStory("export const story: Story = [];");
   expect(result).toMatchObject({
