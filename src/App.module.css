@@ -10,6 +10,11 @@
   background: var(--bar);
 }
 
+/* The results lie over the windows. */
+.top:has(search[data-open="true"]) {
+  z-index: 22;
+}
+
 .top h1 {
   margin: 0;
   font-size: 18px;
@@ -17,6 +22,11 @@
 
 .top > button:last-of-type {
   margin-inline-start: auto;
+}
+
+/* It keeps its room, or the page would move under the second click of a double click. */
+.clear[data-shown="false"] {
+  visibility: hidden;
 }
 
 /* Shows only while it has the focus. */
@@ -101,6 +111,11 @@
 
   .top button {
     padding: 0 8px;
+  }
+
+  /* Here its room would be a whole line. */
+  .clear[data-shown="false"] {
+    display: none;
   }
 }
 

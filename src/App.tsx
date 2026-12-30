@@ -1,3 +1,8 @@
+import type { Found } from "./model/search.ts";
+import type { JotterChoice } from "./model/jotter.ts";
+import { foundPlace } from "./frame/foundPlace.ts";
+import { Search } from "./frame/Search.tsx";
+import { showFound } from "./ui/showFound.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./App.module.css";
 import { AutosaveNews, AutosaveTrouble, CopyProblems } from "./frame/AutosaveNews.tsx";
@@ -97,7 +102,8 @@ export function App({ views, opened }: AppProps) {
   const [isJotting, turnJotting] = useSwitch("jotter-open", false);
   const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
   const [jotterFocus, setJotterFocus] = useState(0);
-  const [jotterChapter, setJotterChapter] = useState<{ readonly id: string } | null>(null);
+  const [jotterPage, setJotterPage] = useState<JotterChoice | null>(null);
+  const [wantedText, setWantedText] = useState<{ readonly id: string } | null>(null);
   const jotterFrom = useRef<Element | null>(null);
   const jotterButton = useRef<HTMLButtonElement>(null);
   const [note, setNote] = useState<NoteChoice | null>(null);
@@ -209,6 +215,7 @@ export function App({ views, opened }: AppProps) {
 
   function setScene(id: string) {
     if (id !== current) setNote(null);
+    setWantedText(null);
     setCurrent(id);
     coloring.follow(id);
   }
@@ -234,15 +241,60 @@ export function App({ views, opened }: AppProps) {
     setFocusCount((count) => count + 1);
   }
 
-  function showNote({ idea, scene: { id, chapter } }: FoundNote) {
+  function showListed({ idea, scene: { id } }: FoundNote) {
     setIsListingNotes(false);
+    afterList(() => showNote(idea.id, id));
+  }
+
+  function showNote(idea: string, scene: string) {
+    goToScene(scene);
+    setNote({ id: idea, why: "list" });
+    if (!showsNotes) turnNotes();
+    openEditor();
+  }
+
+  /** Makes it the current scene, and shows its chapter if the views leave that out. */
+  function goToScene(id: string) {
+    const chapter = story.scenes.find((each) => each.id === id)?.chapter ?? null;
     if (chapter !== null && !chapterChoice.chosen.includes(chapter)) setChapterChoice(NOTHING);
-    afterList(() => {
-      setCurrent(id);
-      setNote({ id: idea.id, why: "list" });
-      if (!showsNotes) turnNotes();
-      openEditor();
-    });
+    setScene(id);
+  }
+
+  function showResult(found: Found, words: string) {
+    const { source } = found;
+    switch (source.what) {
+      case "scene":
+      case "role":
+        setScene(source.id);
+        setNote(null);
+        if (source.what === "scene" && source.field === "text") setWantedText({ id: source.id });
+        openEditor();
+        break;
+      case "note":
+        showNote(source.id, source.scene);
+        break;
+      case "tag":
+      case "otherName":
+        openLibrary(source.id);
+        break;
+      case "idea":
+        if (story.ideas.some(({ id, where }) => id === source.id && where === "retired")) {
+          openView(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
+          break;
+        }
+        showIdea(source.id);
+        return;
+      case "jotter":
+        if (source.tab === "scene") setScene(source.id);
+        openJotter({ tab: source.tab, ...(source.tab === "chapter" && { chapter: source.id }) });
+        break;
+      case "story":
+        openView(storyTab?.id ?? openId);
+        break;
+      case "chapter":
+        break;
+    }
+    showFound(foundPlace(found), words);
   }
 
   function closeEditor() {
@@ -256,16 +308,17 @@ export function App({ views, opened }: AppProps) {
     const back = isStillThere ? from : (sceneInText(current) ?? sceneOnPage(current));
     (back ?? editButton.current)?.focus();
     setNote(null);
+    setWantedText(null);
     turnEditing();
   }
 
-  function openJotter(chapter: string | null) {
+  function openJotter(page: JotterChoice | null) {
     if (!isJotting) {
       jotterFrom.current = document.activeElement;
       turnJotting();
     }
-    if (chapter !== null && isCollapsed) turnCollapsed();
-    setJotterChapter(chapter === null ? null : { id: chapter });
+    if (page && isCollapsed) turnCollapsed();
+    setJotterPage(page);
     setJotterFocus((count) => count + 1);
   }
 
@@ -346,7 +399,7 @@ export function App({ views, opened }: AppProps) {
     onSelectedColor: coloring.openSelected,
     wantedIdea,
     onIdea: showIdea,
-    onJotter: openJotter,
+    onJotter: (chapter) => openJotter({ tab: "chapter", chapter }),
     tagChoice,
     onTagChoice: setTagChoice,
     filter,
@@ -384,6 +437,12 @@ export function App({ views, opened }: AppProps) {
         )}
         <header data-part="top" className={styles.top}>
           <h1>Plotty</h1>
+          <Search
+            story={story}
+            onOpen={showResult}
+            onAllNotes={() => setIsListingNotes(true)}
+            focusElsewhere={focusTab}
+          />
           {open && (
             <Tabs
               label="Views"
@@ -394,19 +453,19 @@ export function App({ views, opened }: AppProps) {
             />
           )}
           <UndoButtons {...history} />
-          {isNarrowed && (
-            <button
-              type="button"
-              onClick={() => {
-                clearFilter();
-                setColors(ANY_COLOR);
-                setFollowedId(null);
-                setPickedTags([]);
-              }}
-            >
-              Clear filters
-            </button>
-          )}
+          <button
+            type="button"
+            className={styles.clear}
+            data-shown={isNarrowed}
+            onClick={() => {
+              clearFilter();
+              setColors(ANY_COLOR);
+              setFollowedId(null);
+              setPickedTags([]);
+            }}
+          >
+            Clear filters
+          </button>
           <output className={styles.unseen}>
             {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
           </output>
@@ -432,9 +491,6 @@ export function App({ views, opened }: AppProps) {
             {story.title.trim() === "" ? "Untitled plot" : story.title}
           </strong>
           <FileState inFile={saving.inFile} />
-          <button type="button" onClick={() => setIsListingNotes(true)}>
-            All notes
-          </button>
         </section>
         <CopyProblems problems={problems} />
         <AutosaveTrouble
@@ -520,6 +576,7 @@ export function App({ views, opened }: AppProps) {
               current={current}
               focusCount={focusCount}
               note={note}
+              wantedText={wantedText}
               onNote={setNote}
               showsNotes={showsNotes}
               turnNotes={turnNotes}
@@ -542,7 +599,7 @@ export function App({ views, opened }: AppProps) {
               change={change}
               current={current}
               chosenChapters={chapterChoice.chosen}
-              wantedChapter={jotterChapter}
+              wantedPage={jotterPage}
               focusCount={jotterFocus}
               collapsing={{ isCollapsed, turn: turnCollapsed }}
               onClose={closeJotter}
@@ -604,7 +661,7 @@ export function App({ views, opened }: AppProps) {
           <SystemSettings onClose={() => setIsInSettings(false)} onTellAgain={autosave.tellAgain} />
         )}
         {isListingNotes && (
-          <AllNotes story={story} onOpen={showNote} onClose={() => setIsListingNotes(false)} />
+          <AllNotes story={story} onOpen={showListed} onClose={() => setIsListingNotes(false)} />
         )}
         {beginning && (
           <NewStory

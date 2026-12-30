@@ -46,7 +46,7 @@ It is a single web page that works without a server or an account. The story sta
 | [The page around the views](page-frame.md)  | Tabs, title, both settings, files, autosave, chapter bar, Set up, tips                  |
 | [Shared windows](shared-windows.md)         | Edit scene, Colours, Stamps, filters, the scene menu                                    |
 | [Writing text](writing-text.md)             | The rich text editor, notes on passages, tags in the editor                             |
-| [Finding things](finding.md)                | All notes and the Jotter                                                                |
+| [Finding things](finding.md)                | Search, All notes and the Jotter                                                        |
 | [Story](story-page.md)                      | The title, the synopsis, and what is about the whole story                              |
 | [Scenes](scenes.md)                         | Overview, Cards and List                                                                |
 | [Text](text.md)                             | The story as one continuous text, to be read like a book                                |

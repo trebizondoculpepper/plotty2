@@ -149,6 +149,9 @@ export type StoryEdit<Thing, Problem = "missing"> =
   | { readonly ok: true; readonly story: Story; readonly thing: Thing }
   | { readonly ok: false; readonly problem: Problem };
 
+/** What a scene asks for until the author or a template gives it something better. */
+export const FIRST_PROMPT = "What change turns the plot?";
+
 const MISSING = { ok: false, problem: "missing" } as const;
 
 /** A blank story: one chapter and no scenes. */
@@ -196,7 +199,7 @@ export function addScene(
   chapter: string | null,
   {
     title = "New Card",
-    prompt = "What change turns the plot?",
+    prompt = FIRST_PROMPT,
     precis = "",
     text = "",
     notes = "",

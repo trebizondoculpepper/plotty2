@@ -29,6 +29,8 @@ export function Retired({ ideas, names, onlyColor, drop, onUnretire }: RetiredPr
         {ideas.map((idea, at) => (
           <li
             key={idea.id}
+            data-retired={idea.id}
+            tabIndex={-1}
             data-dimmed={onlyColor !== null && idea.color !== onlyColor}
             {...ideaPaint(idea)}
           >

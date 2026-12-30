@@ -147,6 +147,27 @@ test("deleting needs a second click, and leaves the scenes", async ({ page }) =>
   await expect(tagWindow(page)).toHaveCount(0);
 });
 
+test("choosing a tag doesn’t move the page, in a window of any width but a phone’s", async ({
+  page,
+}) => {
+  await tab(page, "Threads").click();
+  const name = page
+    .getByRole("region", { name: "Tags to show" })
+    .getByRole("button", { name: "The shoe", exact: true });
+  for (let width = 1280; width > 480; width -= 60) {
+    // One width after the other.
+    /* oxlint-disable no-await-in-loop */
+    await page.setViewportSize({ width, height: 720 });
+    const before = await name.boundingBox();
+    await name.click();
+    await expect(button(page, "Clear filters")).toBeVisible();
+    expect((await name.boundingBox())?.y, `${width} pixels`).toBe(before?.y);
+    await name.click();
+    await expect(button(page, "Clear filters")).toHaveCount(0);
+    /* oxlint-enable no-await-in-loop */
+  }
+});
+
 test("a double click on a name in the list opens it too, also in Intensity", async ({ page }) => {
   for (const view of ["Threads", "Intensity"]) {
     await tab(page, view).click();

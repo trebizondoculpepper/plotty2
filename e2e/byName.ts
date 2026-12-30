@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 /** Waits until a screen reader is told something, by any status or alert on the page. */
-export async function expectSaid(page: Page, words: string): Promise<void> {
+export async function expectSaid(page: Page, words: string | RegExp): Promise<void> {
   const message = page.locator("output, [role=status], [role=alert]").filter({ hasText: words });
   await expect(message.first()).toBeAttached();
 }

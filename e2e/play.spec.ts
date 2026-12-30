@@ -1,6 +1,8 @@
+import type { Idea } from "../src/model/story.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { openAllNotes, search, searchIn } from "./search.ts";
 import { chooseKind } from "../src/model/storyKind.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid, tabTo } from "./byName.ts";
@@ -125,7 +127,13 @@ test("a single act has no heading in Text until the author names it", async ({ p
 
 test("no view, window or message of a play says chapter", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 1000 });
-  await openScenes(page, play());
+  const story = play();
+  const note: Idea = {
+    ...{ id: "note", text: "Why?", type: "event", x: 0, y: 0, where: "board", reason: "" },
+    ...{ color: null, drawing: "", tags: [], became: [] },
+    about: { scene: story.scenes[0].id, passage: "It" },
+  };
+  await openScenes(page, { ...story, ideas: [...story.ideas, note] });
   const check = async (where: string) => expect(await forgotten(page), where).toEqual([]);
 
   await check("Overview");
@@ -152,7 +160,10 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
     .getByText("Act")
     .click({ force: true });
   await check("Jotter");
-  await button(page, "All notes").click();
+  await search(page).fill("o");
+  await expect(searchIn(page, "Acts")).toBeVisible();
+  await check("Search");
+  await openAllNotes(page);
   await check("All notes");
   await page.keyboard.press("Escape");
 
