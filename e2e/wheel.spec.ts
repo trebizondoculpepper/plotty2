@@ -69,8 +69,8 @@ test("a single scene takes the whole ring", async ({ page }) => {
   await open(page, ["Alone"]);
   const whole = await wheel(page).boundingBox();
   const own = await scene(page, "Alone").boundingBox();
-  // 920 of 1100 units.
-  expect((own?.width ?? 0) / (whole?.width ?? 1)).toBeCloseTo(920 / 1100, 1);
+  // 880 of 1140 units.
+  expect((own?.width ?? 0) / (whole?.width ?? 1)).toBeCloseTo(880 / 1140, 1);
   await expectAccessible(page);
 });
 
@@ -128,7 +128,7 @@ test("the wheel grows and shrinks with the page", async ({ page }) => {
   await open(page, ["Alone"]);
   const width = async () => (await wheel(page).boundingBox())?.width;
   await page.setViewportSize({ width: 1600, height: 900 });
-  await expect.poll(width).toBe(1100);
+  await expect.poll(width).toBe(1140);
   await page.setViewportSize({ width: 700, height: 900 });
   await expect.poll(width).toBe(668);
   await page.setViewportSize({ width: 280, height: 900 });

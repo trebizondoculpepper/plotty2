@@ -1,15 +1,15 @@
 .wheel {
   width: 100%;
   min-width: 300px;
-  max-width: 1100px;
+  max-width: 1140px;
   margin: 0 auto;
   text-align: center;
 }
 
 .wheel svg {
   /* For a skin that draws behind the wheel: the edge of the hub and of the outermost circle. */
-  --wheel-hub: 34.5%;
-  --wheel-rim: 96%;
+  --wheel-hub: 33.3%;
+  --wheel-rim: 92.6%;
 
   display: block;
   width: 100%;
@@ -38,6 +38,29 @@
   fill: none;
   stroke: var(--unplaced-line);
   stroke-dasharray: 4 6;
+}
+
+.rim {
+  cursor: grab;
+}
+
+.rim:active {
+  cursor: grabbing;
+}
+
+.rimBand {
+  fill: var(--surface);
+  stroke: var(--text-quiet);
+}
+
+.rimMarks {
+  fill: none;
+  stroke: var(--text-quiet);
+}
+
+.rim:hover .rimMarks,
+.rim:active .rimMarks {
+  stroke: var(--text);
 }
 
 .elsewhere {

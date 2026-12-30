@@ -131,6 +131,7 @@ export function Wheel(props: ViewProps) {
           size={size}
           turn={turn}
           onTurn={(by) => setTurn((now) => onCircle(now + by))}
+          onTurnTo={setTurn}
           hasThreads={hasThreads}
           following={following}
         />

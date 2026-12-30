@@ -66,6 +66,25 @@ test.describe("on a wide screen", () => {
     await expect(wheel(page, "Storm")).toHaveCount(0);
   });
 
+  test("the rim of a wheel turns that one alone", async ({ page }) => {
+    const angle = (name: string) => page.getByRole("slider", { name: `Rotate ${name}` });
+    const box = await wheel(page, "Arrival").boundingBox();
+    if (!box) throw new Error("There is no wheel");
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const radius = (box.width / 2) * 0.94;
+    await page.mouse.move(x, y - radius);
+    await page.mouse.down();
+    await page.mouse.move(x + radius, y, { steps: 5 });
+    await page.mouse.move(x, y + radius, { steps: 5 });
+    await page.mouse.up();
+    await expect(angle("Arrival")).toHaveValue("180");
+    await expect(angle("Arrival")).toHaveAttribute("aria-valuetext", /^180°, .+ at the top$/);
+    await expect(angle("Storm")).toHaveValue("0");
+    await expectScenes(page, "Arrival", "Ash", "Snow");
+    await button(page, "Reset Arrival").click();
+    await expect(angle("Arrival")).toHaveValue("0");
+  });
+
   test("an unplaced scene is dropped into a chapter, at the nearest edge", async ({ page }) => {
     await drag(page, scene(page, "Fog"), wheel(page, "Home"));
     await expectScenes(page, "Home", "Fog");
