@@ -86,3 +86,13 @@ The tests are [e2e/follow.spec.ts](../../e2e/follow.spec.ts).
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                            |
 
 No gaps were found.
+
+## Which scene is open
+
+> Which scene is this? The next one. And now?
+
+| Spoken intent          | Target                               | Path                                                          | Spoken result                                                     | How it is shown                                                                                                                            |
+| ---------------------- | ------------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| "Which scene is this?" | The heading of the window Edit scene | Going into the window, whose description it is, or reading it | "Scene 2 / Chapter 1", "Scene 1 / Act 2" in a play, or "Unplaced" | Tests in [exampleStory](../../e2e/exampleStory.spec.ts), [play](../../e2e/play.spec.ts) and [editScene](../../e2e/trial/editScene.spec.ts) |
+
+**2.4.6 Headings and labels: Pass.** The heading names the scene's place, and changes when another scene is clicked or this one is moved. **1.3.1 Info and relationships: Pass.** It describes the window for a screen reader. No screen reader was tried.

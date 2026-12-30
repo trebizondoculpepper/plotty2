@@ -1,6 +1,7 @@
 import {
   useEffect,
   useEffectEvent,
+  useId,
   useRef,
   type KeyboardEvent,
   type PointerEvent,
@@ -58,6 +59,7 @@ export function FloatingWindow({
   collapsing,
 }: FloatingWindowProps) {
   const area = useRef<HTMLElement>(null);
+  const heading = useId();
   const isCollapsed = collapsing?.isCollapsed ?? false;
   const { place, move, resize } = useWindowPlace(name, start, limits);
 
@@ -109,6 +111,7 @@ export function FloatingWindow({
     <section
       ref={area}
       aria-label={label}
+      aria-describedby={heading}
       data-window={name}
       tabIndex={-1}
       className={styles.window}
@@ -116,7 +119,7 @@ export function FloatingWindow({
       style={{ ...paint?.style, left: x, top: y, width, height: isCollapsed ? undefined : height }}
     >
       <header data-part="caption" className={styles.bar}>
-        <h2>
+        <h2 id={heading}>
           <button
             type="button"
             className={styles.title}

@@ -160,7 +160,7 @@ export function App({ views, opened }: AppProps) {
   const [wasNarrowed, setWasNarrowed] = useState(false);
   if (isNarrowed && !wasNarrowed) setWasNarrowed(true);
   // "Clear filters" can take a line of its own.
-  useStillPage(isNarrowed);
+  useStillPage(isNarrowed, openId);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [libraryTag, setLibraryTag] = useState<string | null>(null);
   const [openTag, setOpenTag] = useState<{ id: string; focusCount: number } | null>(null);

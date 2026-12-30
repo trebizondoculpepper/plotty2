@@ -8,7 +8,7 @@ Edit scene, the Jotter, Colours, Stamps and the window of a tag float over the p
 
 Shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." It opens with "Edit scene" above the view, by double-clicking a scene, with `Return`, or with "Open" in its menu.
 
-Its heading says "SCENE / CH 3", with the number of the chapter in the book, or "UNPLACED". The window has the scene's colour.
+Its heading says "Scene 2 / Chapter 3", or "Scene 2 / Act 3" in a play. The scenes are counted from 1 in each chapter, as in [Tags](tags.md), and the chapters in the book. An unplaced scene has no number, and the heading says "Unplaced". The window has the scene's colour.
 
 This is where an author works on a scene: its title, its tags, a rough [précis](story-model.md#a-scenes-précis-and-main-text) of what happens, and, if they like, the main text.
 
