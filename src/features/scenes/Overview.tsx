@@ -21,7 +21,7 @@ import { attempt } from "../../state/attempt.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
-import { addWords } from "../../ui/sceneMoves.ts";
+import { addWords, chapterMoveWords } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
@@ -145,10 +145,7 @@ export function Overview(props: ViewProps) {
   function move(id: string, spot: ChapterSpot) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, spot));
     if (!edit.ok || edit.story === story) return;
-    const place = edit.story.chapters.findIndex((chapter) => chapter.id === id) + 1;
-    setSaid(
-      `${chapterTitle(edit.thing, story)} moved: ${division.one} ${place} of ${story.chapters.length}.`,
-    );
+    setSaid(chapterMoveWords(edit.story, edit.thing));
   }
 
   function split(id: string) {

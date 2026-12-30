@@ -19,6 +19,9 @@ interface SceneMovesProps {
   readonly spotAt?: (x: number, y: number) => SceneSpot | null;
   /** Names the place where scenes would land, for a view where that isn't plain to see. */
   readonly spotWords?: (spot: SceneSpot) => string;
+  /** The same two for chapters. */
+  readonly chapterSpotAt?: (x: number, y: number, moving: string) => ChapterSpot | null;
+  readonly chapterSpotWords?: (spot: ChapterSpot) => string;
   readonly children: ReactNode;
 }
 
@@ -33,24 +36,25 @@ export function SceneMoves({
   onMoveChapter,
   spotAt = spotUnder,
   spotWords,
+  chapterSpotAt = chapterSpotUnder,
+  chapterSpotWords,
   children,
 }: SceneMovesProps) {
   const [drag, setDrag] = useState(NO_DRAG);
-  const [chapter, setChapter] = useState<string | null>(null);
   const isDragging = drag !== NO_DRAG;
   const { move, pause } = useSceneActions();
 
   const pointer = useRef({ x: 0, y: 0 });
-  function look() {
+  function look(chapter: string | null) {
     if (chapter !== null) {
-      const chapterSpot = chapterSpotUnder(pointer.current.x, pointer.current.y);
+      const chapterSpot = chapterSpotAt(pointer.current.x, pointer.current.y, chapter);
       setDrag((now) => (isSame(now.chapterSpot, chapterSpot) ? now : { ...now, chapterSpot }));
       return;
     }
     const spot = spotAt(pointer.current.x, pointer.current.y);
     setDrag((now) => (isSame(now.spot, spot) ? now : { ...now, spot }));
   }
-  const onScroll = useEffectEvent(look);
+  const onScroll = useEffectEvent(() => look(drag.movingChapter));
   useEffect(() => {
     if (!isDragging) return undefined;
     // Near an edge the lists scroll, and the pointer may stay where it is.
@@ -60,9 +64,13 @@ export function SceneMoves({
   }, [isDragging]);
 
   const first = story.scenes.find(({ id }) => id === drag.moving[0]);
-  const held = story.chapters.find(({ id }) => id === chapter);
+  const held = story.chapters.find(({ id }) => id === drag.movingChapter);
   const several = drag.moving.length > 1 ? `${drag.moving.length} scenes` : undefined;
   const label = held ? chapterTitle(held, story) : (several ?? (first && sceneTitle(first)));
+  const place = held
+    ? chapterSpotWords && drag.chapterSpot && chapterSpotWords(drag.chapterSpot)
+    : spotWords && drag.spot && spotWords(drag.spot);
+  const hasWords = held ? chapterSpotWords !== undefined : spotWords !== undefined;
   return (
     <DragDropProvider
       sensors={BY_GRIP}
@@ -70,13 +78,18 @@ export function SceneMoves({
       onDragStart={({ operation }) => {
         const id = String(operation.source?.id);
         const isChapter = operation.source?.type === CHAPTER;
-        setChapter(isChapter ? id : null);
-        setDrag({ ...NO_DRAG, moving: isChapter ? [] : movingWith(id, selected) });
+        setDrag(
+          isChapter
+            ? { ...NO_DRAG, movingChapter: id }
+            : { ...NO_DRAG, moving: movingWith(id, selected) },
+        );
         pause(true);
       }}
       onDragMove={(event) => {
         pointer.current = pointerIn(event);
-        look();
+        // The first move can come before the start of the drag is in the state.
+        const { source } = event.operation;
+        look(source?.type === CHAPTER ? String(source.id) : null);
       }}
       onDragEnd={(event) => {
         const id = String(event.operation.source?.id);
@@ -84,10 +97,9 @@ export function SceneMoves({
         const { x, y } = pointerIn(event);
         const spot = event.canceled ? null : spotAt(x, y);
         setDrag(NO_DRAG);
-        setChapter(null);
         pause(false);
         if (event.operation.source?.type === CHAPTER) {
-          const to = event.canceled ? null : chapterSpotUnder(x, y);
+          const to = event.canceled ? null : chapterSpotAt(x, y, id);
           if (to) onMoveChapter?.(id, to);
           return;
         }
@@ -99,7 +111,7 @@ export function SceneMoves({
         {label !== undefined && (
           <div aria-hidden="true" className={styles.label}>
             {label}
-            {spotWords && <small>{drag.spot ? spotWords(drag.spot) : "Nowhere"}</small>}
+            {hasWords && <small>{place ?? "Nowhere"}</small>}
           </div>
         )}
       </DragOverlay>

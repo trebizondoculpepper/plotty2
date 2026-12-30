@@ -45,6 +45,13 @@ export function moveWords(before: Story, after: Story, ids: readonly string[]): 
   return `${sceneTitle(moved[0])} moved: ${placeWords(after, moved[0])}.`;
 }
 
+/** The same after moving a chapter. */
+export function chapterMoveWords(after: Story, moved: Chapter): string {
+  const place = after.chapters.findIndex(({ id }) => id === moved.id) + 1;
+  const { one } = divisionOf(after);
+  return `${chapterTitle(moved, after)} moved: ${one} ${place} of ${after.chapters.length}.`;
+}
+
 /** What a screen reader says after adding a scene. */
 export function addWords(story: Story, scene: Scene): string {
   return `${sceneTitle(scene)} added: ${placeWords(story, scene)}.`;

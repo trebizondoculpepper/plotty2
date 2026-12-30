@@ -266,6 +266,29 @@ The tests are in [e2e/stages.spec.ts](../../e2e/stages.spec.ts), all but one wit
 | 3.2.5 Change on request           | Pass       | The link says that it opens a new tab                                                                                                                                                                                                                                                                                                                                                                                   |
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                                                                                                                                                                                                                                                                                          |
 
+## Moving a chapter
+
+Band by band, as on the headings in Overview (#434).
+
+> Move Storm before Arrival. No, put it back.
+
+| Spoken intent                | Target                                                | Path                                                                                                      | Spoken result                                           | How it is shown |
+| ---------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------- |
+| "Move Storm earlier"         | The button "Storm, 1 scene" in the toolbar "Chapters" | `Cmd`+`Left`, or `Return` and "Move earlier" in its menu, which a right-click or press and hold opens too | "Storm moved: chapter 1 of 3." The focus stays on Storm | Test            |
+| "Never mind", while dragging | The band that is being dragged                        | `Escape`                                                                                                  | The old order                                           | Test            |
+| "Undo"                       | "Undo" in the menu                                    | `Cmd`+`Z`                                                                                                 | The old order                                           | Test            |
+
+The test is [e2e/chapterDrag.spec.ts](../../e2e/chapterDrag.spec.ts), and [e2e/chapters.spec.ts](../../e2e/chapters.spec.ts) for the menu.
+
+| Criterion                                   | Result     | Evidence                                                                     |
+| ------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
+| 2.1.1 Keyboard                              | Pass       | A test moves a chapter both ways with the keys                               |
+| 2.4.3 Focus order                           | Pass       | The same test: the focus stays on the chapter                                |
+| 2.5.2 Pointer cancellation                  | Pass       | Nothing moves before the drop, and `Escape` cancels it                       |
+| 2.5.7 Dragging movements                    | Pass       | "Move earlier" and "Move later" in the menu of the chapter reach every place |
+| 4.1.3 Status messages                       | Pass       | A test reads what is said                                                    |
+| By touch, by voice, or with a screen reader | Unverified | None of them was tried                                                       |
+
 ## Without the threads
 
 The list "Show" and all that belonged to its choice "Threads" are gone (#339).

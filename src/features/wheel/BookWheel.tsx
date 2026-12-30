@@ -1,7 +1,12 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useRef } from "react";
-import { isChapterShown } from "../../model/chapters.ts";
+import { useLayoutEffect, useRef } from "react";
+import { isChapterShown, moveChapter, type ChapterSpot } from "../../model/chapters.ts";
+import { attempt } from "../../state/attempt.ts";
+import { chapterOnPage } from "../../ui/chapterOnPage.ts";
+import { Said } from "../../ui/Said.tsx";
+import { chapterMoveWords } from "../../ui/sceneMoves.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { Scene } from "../../model/story.ts";
@@ -29,7 +34,7 @@ import {
 import { ChapterBand } from "./ChapterBand.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
 import { withSize } from "./sizeWords.ts";
-import { spotOn } from "./drop.ts";
+import { chapterSpotOn, spotOn } from "./drop.ts";
 import { GuidanceLink, Hub } from "./Hub.tsx";
 import { HubPerimeter } from "./HubPerimeter.tsx";
 import { HubStages } from "./HubStages.tsx";
@@ -44,7 +49,7 @@ import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { useTurning } from "./useTurning.ts";
 import styles from "./Wheel.module.css";
-import { Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
+import { ChapterLanding, Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
 import { withStamps } from "../../model/stamps.ts";
 import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelStamps } from "./WheelStamps.tsx";
@@ -173,6 +178,35 @@ export function BookWheel(props: BookWheelProps) {
     if (!isBefore && inside.at(-1)?.scene === id) return `End of ${chapter.title}`;
     return `In ${chapter.title}`;
   }
+  const [said, setSaid] = useSaid();
+  const movedByKeys = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    // Its band is drawn in another place, and can have lost the focus.
+    if (movedByKeys.current !== null) chapterOnPage(movedByKeys.current)?.focus();
+    movedByKeys.current = null;
+  });
+  function move(id: string, spot: ChapterSpot) {
+    const edit = attempt(story, change, (now) => moveChapter(now, id, spot));
+    if (edit.ok && edit.story !== story) setSaid(chapterMoveWords(edit.story, edit.thing));
+  }
+  function step(id: string, by: 1 | -1) {
+    const next = story.chapters.at(
+      Math.max(0, story.chapters.findIndex((one) => one.id === id) + by),
+    );
+    if (!next || next.id === id) return;
+    movedByKeys.current = id;
+    move(id, by > 0 ? { after: next.id } : { before: next.id });
+  }
+  function chapterSpotAt(x: number, y: number, moving: string) {
+    const place = placeOf(x, y);
+    return place && chapterSpotOn(place.x, place.y, chapters, moving);
+  }
+  function chapterSpotWords(spot: ChapterSpot) {
+    const isBefore = "before" in spot;
+    const id = isBefore ? spot.before : spot.after;
+    const title = chapters.find(({ chapter }) => chapter === id)?.title ?? "";
+    return `${isBefore ? "Before" : "After"} ${title}`;
+  }
   const addPlaces = [
     ...chapters
       .filter((one) => one.isShown)
@@ -216,7 +250,15 @@ export function BookWheel(props: BookWheelProps) {
               : `No scenes in the chosen ${divisionOf(story).many}.`}
           </p>
         )}
-        <SceneMoves story={story} selected={selected} spotAt={spotAt} spotWords={spotWords}>
+        <SceneMoves
+          story={story}
+          selected={selected}
+          spotAt={spotAt}
+          spotWords={spotWords}
+          onMoveChapter={move}
+          chapterSpotAt={chapterSpotAt}
+          chapterSpotWords={chapterSpotWords}
+        >
           <ScenePreviews
             story={story}
             previews={previews}
@@ -244,6 +286,7 @@ export function BookWheel(props: BookWheelProps) {
                 measure={measure}
                 onOpenChapter={props.onOpenChapter}
                 onMenu={props.onChapterMenu}
+                onStep={step}
               />
               <Hub story={story} measure={measure} />
               {scenes.length > 0 && (
@@ -321,7 +364,9 @@ export function BookWheel(props: BookWheelProps) {
                 onGuidance={props.onGuidance}
               />
               <Landing ring={all} track={track} chapters={chapters} />
+              <ChapterLanding chapters={chapters} />
             </svg>
+            <Said>{said}</Said>
             {guide && <StageHint guide={guide} stages={stages} drawing={drawing} />}
           </ScenePreviews>
         </SceneMoves>
