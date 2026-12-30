@@ -1,3 +1,4 @@
+import { useHeight } from "../ui/useHeight.ts";
 import { createNodeFromContent, type Editor } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
@@ -100,6 +101,8 @@ export function RichTextEditor({
   names,
   onFocus,
 }: RichTextEditorProps) {
+  const header = useRef<HTMLDivElement>(null);
+  const height = useHeight(header);
   const [smart, turnSmart] = useSwitch("smart-quotes", true);
   const coloring = use(TextColoringContext);
   const [made] = useState(() => extensions(placeholder));
@@ -158,7 +161,7 @@ export function RichTextEditor({
     enableInputRules: false,
     enablePasteRules: false,
     editorProps: {
-      ...(covered !== undefined && roomAround(covered)),
+      ...(covered !== undefined && roomAround(covered + height)),
       handleClick(view, at, { target }) {
         const isOnPassage = target instanceof Element && target.closest("[data-note]");
         const id = isOnPassage ? noteAt(view.state.doc, at) : undefined;
@@ -206,6 +209,37 @@ export function RichTextEditor({
       isUnfinished.current = finished.length < namesIn(changed.state).length;
     },
   });
+
+  // Native arrow keys can move the caret without a ProseMirror scroll transaction.
+  useLayoutEffect(() => {
+    const tools = header.current;
+    if (!tools || !height) return undefined;
+    let frame = 0;
+    const reveal = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const selection = window.getSelection();
+        if (
+          !selection?.rangeCount ||
+          !selection.isCollapsed ||
+          editor.isDestroyed ||
+          !editor.view.hasFocus() ||
+          !editor.view.dom.contains(selection.anchorNode)
+        )
+          return;
+        const caret = selection.getRangeAt(0).getBoundingClientRect();
+        const gap =
+          caret.top - Math.max(tools.getBoundingClientRect().bottom, (covered ?? 0) + height) - 8;
+        if (caret.height > 0 && gap < 0) window.scrollBy(0, Math.floor(gap));
+      });
+    };
+    reveal();
+    document.addEventListener("selectionchange", reveal);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("selectionchange", reveal);
+    };
+  }, [editor, height, covered]);
 
   const takeFocus = useEffectEvent(() => {
     if (startsWriting) editor.view.focus();
@@ -263,7 +297,7 @@ export function RichTextEditor({
         if (!currentTarget.contains(relatedTarget)) closeNames(editor.view);
       }}
     >
-      <div className={styles.head}>
+      <div className={styles.head} ref={covered === undefined ? undefined : header}>
         <Tools
           editor={editor}
           label={label}

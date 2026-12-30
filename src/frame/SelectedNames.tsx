@@ -45,6 +45,7 @@ interface Named {
 
 function namesOf(story: Story, ids: readonly string[], hasIdeas: boolean): readonly Named[] {
   if (hasIdeas) {
+    // In the order in which they were made, since a board has no first and last.
     return story.ideas
       .filter(({ id }) => ids.includes(id))
       .map((idea) => ({ id: idea.id, name: ideaWords(idea), paint: ideaPaint(idea) }));

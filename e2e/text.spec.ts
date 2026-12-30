@@ -113,6 +113,9 @@ test("a scene is written on the page, is kept, and can be undone", async ({ page
     "true",
   );
   await expect(bar(page)).toHaveText("Total 214 words");
+  // Writing can scroll the page so far that a button above it is half out of sight, which counts as
+  // too small. It is whole again as soon as the page scrolls, so no author has a small button.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expectAccessible(page);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(draft(page, "Snow")).not.toContainText("Nothing.");
@@ -467,4 +470,48 @@ test.describe("on a phone", () => {
     await inspector(page, "Ash").tap();
     await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveValue("Ash");
   });
+});
+
+test("the caret clears expanded Names and Quick colours at 320 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  const story = example();
+  const tags = ["Mara", "Jan", "Ken", "Annie", "Frank", "Lucy"].map((name) => ({
+    name,
+    id: "t" + name,
+    type: "theme" as const,
+    color: "#1565c0" as const,
+    icon: "",
+    description: "",
+    otherNames: [],
+    notes: "",
+  }));
+  await open(page, {
+    ...story,
+    tags,
+    scenes: story.scenes.map((scene) =>
+      scene.title === "Rose"
+        ? { ...scene, text: "<p>Mara Jan Ken Annie Frank Lucy</p>" + LINES }
+        : scene,
+    ),
+  });
+  await tab(page, "Text").click();
+  const field = draft(page, "Rose");
+  await field.focus();
+  await tools(page, "Rose")
+    .getByRole("button", { name: /^Names/ })
+    .click();
+  await button(page, "Quick colours").click();
+  const names = page.getByRole("group", { name: /Names in Main text of Rose/ });
+  await expect(names).toBeVisible();
+  await field.focus();
+  await page.keyboard.press("ControlOrMeta+End");
+  for (let i = 0; i < 38; i++) await page.keyboard.press("ArrowUp");
+  await expect
+    .poll(() =>
+      names.evaluate((node) => {
+        const caret = getSelection()?.getRangeAt(0).getBoundingClientRect();
+        return (caret?.top ?? 0) - node.parentElement!.getBoundingClientRect().bottom;
+      }),
+    )
+    .toBeGreaterThan(0);
 });

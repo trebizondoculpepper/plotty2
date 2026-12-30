@@ -20,7 +20,7 @@ import { quarters } from "../../model/quarters.ts";
 import { addSceneAt, storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import { chapterTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
-import { keysAreTaken } from "../../ui/keys.ts";
+import { keysAreTaken, scrollsSideways } from "../../ui/keys.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { addWords, chapterMoveWords } from "../../ui/sceneMoves.ts";
@@ -105,6 +105,7 @@ export function Overview(props: ViewProps) {
     const by = { ArrowLeft: -STEP, ArrowRight: STEP }[event.key];
     if (by === undefined || event.defaultPrevented || keysAreTaken(event.target)) return;
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (scrollsSideways(event.target)) return;
     event.preventDefault();
     board.current?.scrollBy({ left: by });
   });

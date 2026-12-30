@@ -43,6 +43,7 @@ interface Stale {
   number: number;
   head: string;
   branch: string;
+  resume?: string;
 }
 
 /** The numbers after "This stands on" in a description. */
@@ -76,6 +77,17 @@ export async function stale(ask: Ask, query: Query, now: number): Promise<Stale[
       if (!all.every((merged) => now - merged >= PATIENCE)) return undefined;
       const head = words(get(pull, "headRefOid"));
       const status = get(await ask(`compare/main...${head}`), "status");
+      if (status === "ahead") {
+        const number = Number(get(pull, "number"));
+        const pending = ownComment(await commentsOf(ask, number), NAME)?.note;
+        if (pending?.startsWith("waiting:")) {
+          const resume = pending.slice("waiting:".length);
+          const commit = await ask(`commits/${head}`);
+          const parents = get(commit, "parents");
+          if (Array.isArray(parents) && parents.length === 2 && get(parents[0], "sha") === resume)
+            return { number, head, branch: words(get(pull, "headRefName")), resume };
+        }
+      }
       if (status !== "diverged") return undefined;
       return { number: Number(get(pull, "number")), head, branch: words(get(pull, "headRefName")) };
     }),
@@ -86,9 +98,15 @@ export async function stale(ask: Ask, query: Query, now: number): Promise<Stale[
 /** Brings one up to date and starts its tests and its review, or asks its author to do it. */
 export async function refresh(
   ask: Ask,
-  { number, head, branch }: Stale,
+  { number, head, branch, resume }: Stale,
   wait: () => Promise<unknown>,
 ): Promise<string> {
+  if (resume) {
+    if ((await headOf(ask, number)) !== head) return `#${number} has a newer commit.`;
+    const result = await dispatch(ask, number, branch, resume, head, wait);
+    await writeComment(ask, number, NAME, note(NAME, "done") + "\nTests and reviews started.");
+    return result;
+  }
   try {
     await ask(`pulls/${number}/update-branch`, {
       method: "PUT",
@@ -105,11 +123,33 @@ export async function refresh(
     return `#${number} can't be brought up to date by itself: ${String(error)}`;
   }
   let newest = head;
-  for (let tries = 0; newest === head && tries < TRIES; tries++) {
-    await wait();
-    newest = await headOf(ask, number);
+  try {
+    for (let tries = 0; newest === head && tries < TRIES; tries++) {
+      await wait();
+      newest = await headOf(ask, number);
+    }
+    if (newest === head) throw new Error(`#${number} got no new commit`);
+  } catch (error) {
+    await writeComment(
+      ask,
+      number,
+      NAME,
+      note(NAME, "waiting:" + head) +
+        "\nWaiting for the branch update. The next scan will start checks on its merge commit.",
+    );
+    throw error;
   }
-  if (newest === head) throw new Error(`#${number} got no new commit`);
+  return dispatch(ask, number, branch, head, newest, wait);
+}
+
+async function dispatch(
+  ask: Ask,
+  number: number,
+  branch: string,
+  head: string,
+  newest: string,
+  wait: () => Promise<unknown>,
+) {
   // GitHub starts nothing for what a workflow pushes. Each of these takes the newest commit itself.
   const start = (workflow: string, ref: string, inputs: Record<string, string>) =>
     ask(`actions/workflows/${workflow}/dispatches`, {
