@@ -195,6 +195,60 @@
   stroke-width: 4;
 }
 
+.stage {
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+}
+
+.stage .reachable {
+  fill: transparent;
+}
+
+.stage [data-shape] {
+  fill: var(--surface);
+  stroke: var(--text-quiet);
+}
+
+.stage:hover [data-shape] {
+  stroke: var(--action);
+  stroke-width: 3;
+}
+
+.stage:focus-visible [data-shape] {
+  stroke: var(--focus);
+  stroke-width: 4;
+}
+
+/* The space round the card belongs to it, so that the pointer can go there. */
+.hint {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px;
+}
+
+.hint[data-by="keys"] {
+  pointer-events: none;
+}
+
+.hint > div {
+  padding: 10px 12px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px var(--window-shadow);
+  font-size: 14px;
+  text-align: start;
+}
+
+.hint p {
+  margin: 4px 0 0;
+}
+
 .name {
   font-weight: 600;
 }

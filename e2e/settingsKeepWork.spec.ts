@@ -2,8 +2,11 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { editHub, FIRST_HUB } from "../src/model/hub.ts";
 import { editSynopsis, type Story } from "../src/model/story.ts";
+import { GUIDES } from "../src/guides.ts";
+import { GUIDE_IDS } from "../src/model/guide.ts";
 import { choosePlace } from "./autosaved.ts";
 import { button } from "./byName.ts";
+import { guidance } from "./guidance.ts";
 import { chooseInMenu } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
@@ -21,6 +24,12 @@ const twice =
     await button(page, name).click();
     await button(page, name).click();
   };
+
+/** Its own step for Undo, since the choice is saved in the story. */
+const chooseGuideNow = async (page: Page, name: string) => {
+  await view(page, "Story").click();
+  await guidance(page).selectOption(name);
+};
 
 /** Every setting. A new one gets a line here. */
 const SETTINGS: readonly (readonly [string, Try])[] = [
@@ -122,4 +131,63 @@ test("the words of an idea that isn’t added yet don’t go into another story"
   await button(page, "Create story").click();
   await view(page, "Ideas").click();
   await expect(ideaBox(page)).toHaveValue("");
+});
+
+test("a guide changes nothing in the story but itself, and Undo goes on to earlier work", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await openScenes(page, full());
+  const before = await savedFile(page, true);
+  await view(page, "Story").click();
+  await title(page).fill("Cinder and Ash");
+  await title(page).blur();
+  await page.clock.runFor(1000);
+  await view(page, "Ideas").click();
+  await ideaBox(page).fill("A pumpkin that");
+
+  const [circle, journey] = GUIDE_IDS.map((id) => GUIDES[id].name);
+  for (const name of [circle, journey]) {
+    // One choice after the other.
+    /* oxlint-disable no-await-in-loop */
+    await chooseGuideNow(page, name);
+    await page.clock.runFor(1000);
+    /* oxlint-enable no-await-in-loop */
+  }
+  const guided = await savedFile(page);
+  expect(guided).toContain('  guide: "heros-journey",\n');
+  const plain = (file: string) =>
+    file.replace('"Cinder and Ash"', '"Cinder"').replace(/^ {2}guide: .*\n/m, "");
+  expect(plain(guided)).toBe(before);
+
+  await page.clock.runFor(5000);
+  await page.reload();
+  await view(page, "Story").click();
+  await expect(guidance(page)).toHaveValue("heros-journey");
+  await chooseGuideNow(page, "Off");
+  await page.clock.runFor(1000);
+  expect(plain(await savedFile(page))).toBe(before);
+  await page.clock.runFor(5000);
+  await page.reload();
+  await view(page, "Story").click();
+  await expect(guidance(page)).toHaveValue("");
+});
+
+test("Undo takes back a guide, and then the work before it", async ({ page }) => {
+  await page.clock.install();
+  await openScenes(page, full());
+  await view(page, "Story").click();
+  await title(page).fill("Cinder and Ash");
+  await title(page).blur();
+  await page.clock.runFor(1000);
+  await view(page, "Ideas").click();
+  await ideaBox(page).fill("A pumpkin that");
+  await chooseGuideNow(page, GUIDES["story-circle"].name);
+  await page.clock.runFor(1000);
+  await view(page, "Ideas").click();
+  await expect(ideaBox(page)).toHaveValue("A pumpkin that");
+  await button(page, "Undo").click();
+  await expect(page).toHaveTitle(/^Cinder and Ash — /);
+  await button(page, "Undo").click();
+  await expect(page).toHaveTitle(/^Cinder — /);
 });

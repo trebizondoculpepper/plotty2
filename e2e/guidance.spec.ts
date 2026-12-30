@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { editHub, FIRST_HUB } from "../src/model/hub.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid, tabTo } from "./byName.ts";
-import { guidance, guidanceLink, hub } from "./guidance.ts";
+import { guidance, guidanceLink, hub, stages } from "./guidance.ts";
 import { openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -14,7 +14,9 @@ const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: 
 /** Everything around the hub. */
 const around = (page: Page) =>
   page
-    .locator('svg[aria-label="Wheel"] > :not([aria-label^="The hub"], a)')
+    .locator(
+      'svg[aria-label="Wheel"] > :not([aria-label^="The hub"], [aria-label^="Stages of"], a)',
+    )
     .evaluateAll((parts) => parts.map((part) => part.outerHTML.replaceAll(/_r_\w+/g, "")));
 
 const CONTRASTS =
@@ -43,9 +45,9 @@ test("a blank story has its title and the way to a guide in the hub, by keys alo
   await expectAccessible(page);
   await view(page, "Wheel").click();
   await expect(guidanceLink(page)).toHaveCount(0);
-  await expect(hub(page)).toHaveAccessibleName(
-    `The hub. Stages: You, Need, Go, Search, Find, Take, Return, Change. ${CONTRASTS}`,
-  );
+  await expect(hub(page)).toHaveAccessibleName(`The hub. ${CONTRASTS}`);
+  await expect(stages(page).getByRole("button")).toHaveCount(8);
+  await expect(stages(page).getByRole("button").first()).toHaveAccessibleName("You");
 });
 
 test("the title in the hub follows a new name, and a long one stays inside", async ({ page }) => {
@@ -86,7 +88,7 @@ test("a guide on and off leaves the wheel and the author’s own words as they a
   await guidance(page).selectOption({ index: 1 });
   await page.clock.runFor(1000);
   await view(page, "Wheel").click();
-  await expect(hub(page)).toHaveAccessibleName(/Stages: You, Need/);
+  await expect(stages(page)).toHaveAccessibleName("Stages of Dan Harmon’s Story Circle");
   expect(await around(page)).toEqual(before);
 
   await view(page, "Story").click();
@@ -97,12 +99,12 @@ test("a guide on and off leaves the wheel and the author’s own words as they a
   expect(await around(page)).toEqual(before);
   await button(page, "Undo").click();
   await expectSaid(page, "Story structure guidance is Dan Harmon’s Story Circle.");
-  await expect(hub(page)).toHaveAccessibleName(/Stages: You, Need/);
+  await expect(stages(page)).toHaveAccessibleName("Stages of Dan Harmon’s Story Circle");
 
   // It belongs to the story.
   await page.clock.runFor(5000);
   await page.reload();
-  await expect(hub(page)).toHaveAccessibleName(/Stages: You, Need/);
+  await expect(stages(page)).toHaveAccessibleName("Stages of Dan Harmon’s Story Circle");
 });
 
 test("Threads and the wheels by chapter have no such link", async ({ page }) => {

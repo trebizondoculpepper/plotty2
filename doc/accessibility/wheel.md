@@ -230,3 +230,33 @@ The tests are in [e2e/guidance.spec.ts](../../e2e/guidance.spec.ts).
 | 2.5.8 Target size                 | Pass       | The whole middle is the target, which is over 24 pixels wide in a window of 320                                                                                                                  |
 | 3.2.2 On input                    | Pass       | Choosing a guide moves nothing but the lines below it                                                                                                                                            |
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                                                                   |
+
+## The stages of a guide
+
+> What does Need mean? And the next one? Read more about it. Close.
+
+### Actions
+
+| Spoken intent     | Target                                                                    | Path                                                                      | Spoken result                                                      | How it is shown |
+| ----------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------- |
+| "Which stages?"   | The toolbar "Stages of Dan Harmon’s Story Circle", with a button for each | `Tab` once, then the arrow keys, `Home` and `End`                         | The name of the stage, and its hint as the description             | Test            |
+| "What is Need?"   | The button "Need"                                                         | Hover or focus for the hint. `Return`, `Space`, a click or a tap for more | The window "Need", with "Stage 2 of 8", its purpose and an example | Test            |
+| "Next stage"      | The button of that name in the window                                     | The same                                                                  | The new words are read, since they are in a live region            | Test            |
+| "Read about Need" | The link "Read about “Need” at Reedsy (opens in a new tab)"               | The same                                                                  | A new tab. The story stays open                                    | Test            |
+| "Close"           | The button "Close"                                                        | `Escape`, the button, or a click outside                                  | The focus is back on the stage                                     | Test            |
+
+The tests are in [e2e/stages.spec.ts](../../e2e/stages.spec.ts), all but one without a connection to other sites.
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                                                       |
+| --------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | A toolbar with a name, and buttons that are described by their hints                                                                                           |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in every skin, with a hint and with a note open. Links in all windows have the colour of the text now                                       |
+| 1.4.13 Content on hover or focus  | Pass       | A test moves the pointer onto the hint, which stays. `Escape` hides it, and the focus stays                                                                    |
+| 2.1.1 Keyboard                    | Pass       | A test does all of it with keys                                                                                                                                |
+| 2.4.3 Focus order                 | Pass       | The note takes the focus, and gives it back to the stage                                                                                                       |
+| 2.5.3 Label in name               | Pass       | The words in the drawing are the name                                                                                                                          |
+| 2.5.8 Target size                 | Unverified | In a window of 320 pixels the parts of twelve stages are smaller than 24 pixels. Every note is reached from any other with "Next stage", which is large enough |
+| 3.2.5 Change on request           | Pass       | The link says that it opens a new tab                                                                                                                          |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                                 |

@@ -24,7 +24,7 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub of the wheel. "Off" is what a blank story has. Below the list it says what guidance does and that scenes and chapters stay as they are. With a guide chosen, it says what the guide is for, who thought of it and from what, and lists its stages, each with one sentence.
 
-The choice is saved in the story, and can be undone. So far there is one guide, Dan Harmon's Story Circle, whose stages the hub had before.
+The choice is saved in the story, and can be undone. So far there are two guides: Dan Harmon's Story Circle, whose stages the hub had before, and Christopher Vogler's Hero's Journey in twelve stages, with the film Shrek as its example.
 
 ## Autosave
 
