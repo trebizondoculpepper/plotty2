@@ -130,6 +130,58 @@ test.describe("on a wide screen", () => {
   });
 });
 
+for (const width of [1300, 320]) {
+  test(`a dot shows the précis of its scene, ${width} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("./");
+    const start = page.getByRole("dialog", { name: "New story" });
+    await start.getByRole("radio", { name: "The Silence of the Lambs", exact: true }).check();
+    await button(page, "Create story").click();
+    await page.getByRole("tab", { name: "Threads" }).click();
+    await button(page, "Encounters").click();
+    const offer = dot(page, "An offer that isn’t real");
+    const words =
+      "Crawford has Clarice offer Lecter a cell with a view, in the senator’s name. The senator knows nothing of it.";
+    const popUp = page.getByRole("tooltip");
+    await offer.focus();
+    await expect(popUp).toContainText(words);
+    await expect(offer).toHaveAccessibleDescription(new RegExp(`Précis: ${words}$`));
+    await expectAccessible(page);
+    await page.keyboard.press("Escape");
+    await expect(popUp).toHaveCount(0);
+    await expect(offer).toBeFocused();
+    await offer.hover();
+    await expect(popUp).toContainText(words);
+    await expect(popUp.getByText(/Clarice Starling — .*lies on orders$/)).toBeVisible();
+
+    // A long one stays in the window, and none leaves no gap.
+    await page.keyboard.press("Enter");
+    const precis = page
+      .getByRole("region", { name: "Scene Inspector" })
+      .getByRole("textbox", { name: "Précis" });
+    await precis.fill("One word after the other. ".repeat(80));
+    await button(page, "Close Scene Inspector").click();
+    await page.mouse.move(0, 0);
+    await offer.hover();
+    await expect(popUp).toContainText("One word after the other.");
+    const box = await popUp.boundingBox();
+    if (!box) throw new Error("It isn’t there.");
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(700);
+    expect(await popUp.evaluate((one) => one.scrollHeight - one.clientHeight)).toBeLessThan(2);
+    await offer.press("Enter");
+    await precis.fill("");
+    await button(page, "Close Scene Inspector").click();
+    await page.mouse.move(0, 0);
+    await offer.hover();
+    await expect(popUp.getByText("An offer that isn’t real")).toBeVisible();
+    await expect(popUp).not.toContainText("One word");
+    await expect(offer).not.toHaveAccessibleDescription(/Précis/);
+  });
+}
+
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 

@@ -64,7 +64,7 @@ Each chosen tag is a line that runs from left to right through its scenes.
 - A scene with one of the tags is a dot of radius 6 in the tag's colour, at the tag's level. A scene with several is one grey dot of radius 8, halfway between their levels on average. All their lines run through it. If that would put it on the line of a tag that the scene doesn't have, it stands 20 pixels beside that line.
 - A line begins at the scene that introduces the tag, and ends at the one where it is last seen. Between its scenes it runs along its own level. Unplaced scenes stand apart at the right, with dashed dots, and no line runs to them.
 - The role stands in small letters above the dot of a scene with one of the tags. In a scene with several it shows on hovering, after the name of each tag.
-- Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title. The keyboard does the same: `Tab` reaches the dots, `Left` and `Right` go from one to the next, and `Return` or `Space` opens the scene.
+- Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title. Below it stands the précis of the scene, as text without formatting, if there is one. A long one ends after ten lines, and the Scene Inspector has all of it. The pop-up stays inside the window. A screen reader gets the whole précis with the dot. The keyboard does the same: `Tab` reaches the dots, `Left` and `Right` go from one to the next, and `Return` or `Space` opens the scene.
 - With a tag picked out, other lines and dots [fade](common-rules.md#how-things-fade).
 - The drawing scrolls sideways when it is wide.
 
