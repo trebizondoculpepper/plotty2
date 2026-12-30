@@ -427,6 +427,22 @@ test("Undo is a command while there is something to undo, and says what it did",
   await expect(results(page)).toHaveText(["Redo Top bar"]);
 });
 
+test("Undo from the search leaves the focus on the view when what had it is gone", async ({
+  page,
+}) => {
+  await openScenes(page, zebras());
+  const chapters = page.getByRole("region", { name: "Chapters", exact: true });
+  await button(page, "Add a chapter").click();
+  await page.keyboard.type("Moth");
+  await page.keyboard.press("Enter");
+  await chapters.getByRole("button", { name: "Moth", exact: true }).focus();
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("undo");
+  await page.keyboard.press("Enter");
+  await expect(chapters.getByRole("button", { name: "Moth", exact: true })).toHaveCount(0);
+  await expect(view(page, "Scenes")).toBeFocused();
+});
+
 test("a setting is found by what it offers, and is opened and not changed", async ({ page }) => {
   await openBlank(page);
   await view(page, "Ideas").click();
