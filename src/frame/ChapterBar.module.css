@@ -59,28 +59,10 @@
   color: var(--paint-text);
 }
 
-.row[data-side="before"] {
-  box-shadow: 0 -4px var(--focus);
-}
-
-.row[data-side="after"] {
-  box-shadow: 0 4px var(--focus);
-}
-
 @media (pointer: coarse) {
   .row {
     min-height: 44px;
   }
-}
-
-.tools {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
 }
 
 .confirm {

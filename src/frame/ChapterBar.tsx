@@ -1,10 +1,8 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Popover } from "react-aria-components/Popover";
-import { deleteChapter, moveChapter, type ChapterSpot } from "../model/chapters.ts";
 import { addChapter, type Color, type Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { chapterTitle } from "../model/titles.ts";
-import { attempt } from "../state/attempt.ts";
 import type { Selection } from "../state/selection.ts";
 import { ChapterField } from "../ui/ChapterField.tsx";
 import { ColorFilter } from "../ui/ColorFilter.tsx";
@@ -12,7 +10,6 @@ import menu from "../ui/SceneMenu.module.css";
 import styles from "./ChapterBar.module.css";
 import { ChapterList } from "./ChapterList.tsx";
 import { ALL } from "./chapterStops.ts";
-import { DeleteChapter } from "./DeleteChapter.tsx";
 
 interface ChapterBarProps {
   readonly story: Story;
@@ -26,31 +23,24 @@ interface ChapterBarProps {
   /** The colour of the chapters that don't fade, or null while none does. */
   readonly filterColor: Color | null;
   readonly onFilterColor: (color: Color | null) => void;
-  /** Opens Colours for the chosen chapters. */
-  readonly onColor: () => void;
-  readonly onSave: () => string | null;
-  /** Opens the title, the notes and the colour of a chapter. */
-  readonly onSettings: (id: string) => void;
+  /** The button that opens the list. */
+  readonly chooser: RefObject<HTMLButtonElement | null>;
 }
 
-/** Chooses which chapters the views show, and adds, orders and deletes them. */
+/** Chooses which chapters the views show, and adds one. */
 export function ChapterBar(props: ChapterBarProps) {
-  const { story, change, choice, onChoose, openAt, onOpenAt, onColor, onSave } = props;
-  const { filterColor, onFilterColor, onSettings } = props;
+  const { story, change, choice, onChoose, openAt, onOpenAt } = props;
+  const { filterColor, onFilterColor, chooser } = props;
   const { chapters } = story;
   const { chosen } = choice;
-  const list = useRef<HTMLButtonElement>(null);
   const add = useRef<HTMLButtonElement>(null);
   /** What takes the focus once it is there again. */
   const focusOn = useRef<typeof add | null>(null);
   const [isAdding, setIsAdding] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [deleting, setDeleting] = useState<string | null>(null);
   const titlesId = useId();
   const division = divisionOf(story);
   const at = chosen.length === 1 ? chapters.findIndex(({ id }) => id === chosen[0]) : -1;
   const only = at < 0 ? undefined : chapters[at];
-  const doomed = chapters.find(({ id }) => id === deleting);
   const titles = chapters
     .filter(({ id }) => chosen.includes(id))
     .map((chapter) => chapterTitle(chapter, story));
@@ -60,10 +50,6 @@ export function ChapterBar(props: ChapterBarProps) {
     focusOn.current = null;
   });
 
-  function move(id: string, to: ChapterSpot) {
-    attempt(story, change, (now) => moveChapter(now, id, to));
-  }
-
   function summary() {
     if (chosen.length === 0) return "All";
     return only ? titles[0] : `${chosen.length} of ${chapters.length}`;
@@ -72,7 +58,7 @@ export function ChapterBar(props: ChapterBarProps) {
   return (
     <section aria-label={division.Many} data-part="bar" className={styles.bar}>
       <button
-        ref={list}
+        ref={chooser}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={openAt !== null}
@@ -93,12 +79,10 @@ export function ChapterBar(props: ChapterBarProps) {
       )}
       <Popover
         isOpen={openAt !== null}
-        // Escape ends the drag then.
-        isKeyboardDismissDisabled={isDragging}
         onOpenChange={(isOpen) => {
           if (!isOpen) onOpenAt(null);
         }}
-        triggerRef={list}
+        triggerRef={chooser}
         placement="bottom start"
         aria-label={`Choose ${division.many}`}
         className={menu.popover}
@@ -110,8 +94,6 @@ export function ChapterBar(props: ChapterBarProps) {
           filterColor={filterColor}
           at={openAt ?? ALL}
           onAt={onOpenAt}
-          onMove={move}
-          onDragging={setIsDragging}
         />
       </Popover>
       {isAdding ? (
@@ -142,58 +124,6 @@ export function ChapterBar(props: ChapterBarProps) {
         onChoose={onFilterColor}
         others="dimmed"
       />
-      {chosen.length > 0 && (
-        <fieldset
-          aria-label={`The chosen ${only ? division.one : division.many}`}
-          className={styles.tools}
-        >
-          <button type="button" onClick={onColor}>
-            Colour
-          </button>
-          {only && (
-            <>
-              <button type="button" onClick={() => onSettings(only.id)}>
-                {division.One} settings
-              </button>
-              <button
-                type="button"
-                disabled={at === 0}
-                onClick={() => move(only.id, { before: chapters[at - 1].id })}
-              >
-                Move earlier
-              </button>
-              <button
-                type="button"
-                disabled={at === chapters.length - 1}
-                onClick={() => move(only.id, { after: chapters[at + 1].id })}
-              >
-                Move later
-              </button>
-              {chapters.length > 1 && (
-                <button type="button" onClick={() => setDeleting(only.id)}>
-                  Delete
-                </button>
-              )}
-            </>
-          )}
-        </fieldset>
-      )}
-      {doomed && (
-        <DeleteChapter
-          story={story}
-          chapter={doomed}
-          onSave={onSave}
-          onClose={() => setDeleting(null)}
-          onDelete={() => {
-            const { id } = doomed;
-            setDeleting(null);
-            focusOn.current = list;
-            const edit = attempt(story, change, (now) => deleteChapter(now, id));
-            // Otherwise Undo would choose it again.
-            if (edit.ok) onChoose({ ...choice, chosen: chosen.filter((other) => other !== id) });
-          }}
-        />
-      )}
     </section>
   );
 }

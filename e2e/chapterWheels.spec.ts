@@ -1,3 +1,4 @@
+import { chooseForChapter } from "./chapterMenu.ts";
 import { chooseChapters } from "./chapterBar.ts";
 import { chooseLayout, chooseOption, gear } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
@@ -130,10 +131,10 @@ test.describe("on a wide screen", () => {
     await title.fill("Flood");
     await page.keyboard.press("Enter");
     await expect(chapter(page, "Flood").getByRole("heading")).toHaveText("Flood");
-    await button(page, "Chapter settings of Flood").press("Enter");
+    await chooseForChapter(page, "Flood", "Chapter settings");
     await expect(title).toHaveValue("Flood");
     await page.keyboard.press("Escape");
-    await expect(button(page, "Chapter settings of Flood")).toBeFocused();
+    await expect(button(page, "Menu of Flood")).toBeFocused();
   });
 
   test("the keys work on what was selected last", async ({ page }) => {

@@ -144,6 +144,11 @@
   white-space: nowrap;
 }
 
+.column[data-folded="true"] .heading > button {
+  width: 36px;
+  padding: 0;
+}
+
 .cards {
   flex: 1;
   min-height: 0;

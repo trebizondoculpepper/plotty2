@@ -240,6 +240,7 @@ export function BookWheel(props: BookWheelProps) {
                 chapters={chapters}
                 measure={measure}
                 onSettings={props.onChapterSettings}
+                onMenu={props.onChapterMenu}
               />
               <Hub story={story} measure={measure} turn={turn} />
               {scenes.length > 0 && (

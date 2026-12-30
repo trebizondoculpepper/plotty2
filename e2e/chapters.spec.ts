@@ -6,10 +6,11 @@ import {
   chooseChapters,
   closeChapterList,
 } from "./chapterBar.ts";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
+import { chooseForChapter, openChapterMenu } from "./chapterMenu.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
@@ -30,6 +31,18 @@ async function expectChapters(page: Page, ...names: string[]) {
 /** What the button says about the choice. */
 const expectChosen = (page: Page, what: string) =>
   expect(chapterBar(page).locator("[aria-haspopup]").first()).toHaveText(`Chapters: ${what}▾`);
+
+/** Long enough for a menu. */
+async function holdFinger(page: Page, thing: Locator) {
+  await thing.scrollIntoViewIfNeeded();
+  const box = await thing.boundingBox();
+  if (!box) throw new Error("It doesn't show");
+  const finger = await page.context().newCDPSession(page);
+  const touchPoints = [{ x: box.x + 20, y: box.y + box.height / 2 }];
+  await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints });
+  await expect(page.getByRole("menu")).toBeVisible();
+  await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
 
 async function expectScenes(page: Page, ...names: string[]) {
   const scenes = page.getByRole("listbox", { name: "Scenes" }).getByRole("option");
@@ -185,21 +198,19 @@ test("a chapter has settings, which change nothing until they are saved", async 
   await expect(settings(page)).toHaveCount(0);
   await expectInFile(page, true);
 
-  // The same command for a finger, the keys and the voice.
-  await chooseChapters(page, "Storm");
-  await button(page, "Chapter settings").press("Enter");
+  // The menu has the same for a finger, the keys and the voice.
+  await chooseForChapter(page, "Storm", "Chapter settings");
   await title.fill(" The gale ");
   await settings(page).getByRole("textbox", { name: "Notes on this chapter" }).fill("Loud.");
   await settings(page).getByRole("button", { name: "Red", exact: true }).click();
   await title.press("Enter");
   await expect(settings(page)).toHaveCount(0);
-  await expect(button(page, "Chapter settings")).toBeFocused();
   await expectChapters(page, "Arrival", "The gale", "Home");
 
   // The number follows the order. Undo joins what is done within a moment.
   await page.waitForTimeout(800);
-  await button(page, "Move later").click();
-  await button(page, "Chapter settings").click();
+  await chooseForChapter(page, "The gale", "Move later");
+  await chooseForChapter(page, "The gale", "Chapter settings");
   await expect(settings(page)).toHaveAccessibleName("Chapter 3 — The gale");
   await expect(settings(page)).toContainText("Loud.");
   await expect(settings(page).getByRole("button", { name: "Red", exact: true })).toHaveAttribute(
@@ -208,19 +219,19 @@ test("a chapter has settings, which change nothing until they are saved", async 
   );
   await page.keyboard.press("Escape");
   await chooseInMenu(page, "Undo");
-  await button(page, "Chapter settings").click();
+  await chooseForChapter(page, "The gale", "Chapter settings");
   await expect(settings(page)).toHaveAccessibleName("Chapter 2 — The gale");
   await title.fill("");
   await button(page, "Save").click();
   await expectChapters(page, "Arrival", "Untitled chapter", "Home");
-  await button(page, "Chapter settings").click();
+  await chooseForChapter(page, "Untitled chapter", "Chapter settings");
   await expect(settings(page)).toHaveAccessibleName("Chapter 2");
   await button(page, "Cancel").click();
   await chooseInMenu(page, "Undo");
   // One step takes back all that was saved at once.
   await chooseInMenu(page, "Undo");
   await expectChapters(page, "Arrival", "Storm", "Home");
-  await button(page, "Chapter settings").click();
+  await chooseForChapter(page, "Storm", "Chapter settings");
   await expect(settings(page)).not.toContainText("Loud.");
   await expect(settings(page)).toContainText("No colour");
 });
@@ -246,39 +257,82 @@ test("a double click on a chapter opens its settings in Overview and on the whee
   await words(page, "Storm").dblclick();
   await expect(settings(page)).toHaveCount(0);
   await expect(chapterBox(page, "Storm")).not.toBeChecked();
+  await words(page, "Home").dragTo(words(page, "Arrival"));
+  await expectChapters(page, "Arrival", "Storm", "Home");
+  await closeChapterList(page);
+  await expectInFile(page, true);
 });
 
-test("a chapter is dragged to another place, with its scenes", async ({ page }) => {
-  const middle = async (name: string, part: number) => {
-    const box = await rows(page).filter({ hasText: name }).boundingBox();
-    if (!box) throw new Error(`${name} doesn't show`);
-    return [box.x + box.width / 2, box.y + box.height * part] as const;
-  };
-  const drag = async (name: string, to: readonly [number, number]) => {
-    await page.mouse.move(...(await middle(name, 0.5)));
-    await page.mouse.down();
-    await page.mouse.move(...to, { steps: 5 });
-  };
-  await chapterChooser(page).click();
-  await drag("Storm", await middle("Arrival", 0.2));
-  await expect(chapterList(page).locator("[data-side=before]")).toHaveText(/Arrival/);
-  await page.mouse.up();
-  await expectChapters(page, "Storm", "Arrival", "Home");
-  await expectScenes(page, "Rose", "Ash", "Snow", "Fog");
-  // A drag is no click.
-  await expect(chapterBox(page, "All chapters")).toBeChecked();
-  await drag("Storm", await middle("Home", 0.8));
+test("a chapter has a menu, which changes no selection", async ({ page }) => {
+  await view(page, "Scenes").click();
+  const items = page.getByRole("menuitem");
+  const heading = page.getByRole("button", { name: "Arrival (2)" });
+  const said = (words: string) =>
+    expect(page.getByRole("status").filter({ hasText: words })).toHaveCount(1);
+  await page.getByRole("row", { name: "Ash", exact: true }).click({ position: { x: 4, y: 26 } });
+  await heading.click({ button: "right" });
+  await expect(items).toHaveText([
+    "Chapter settings",
+    "Colour…",
+    "Move earlier",
+    "Move later",
+    "Delete…",
+  ]);
+  await expect(page.getByRole("menuitem", { name: "Move earlier" })).toBeDisabled();
+  await expectAccessible(page);
+  await expect(heading).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
-  await page.mouse.up();
-  // It was for the drag, and the list is still open.
-  await expect(chapterList(page)).toBeVisible();
+  await expect(heading).toBeFocused();
+  await expect(page.getByRole("row", { name: "Ash", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+
+  // With the keys, the focus stays with the chapter wherever it goes.
+  await page.keyboard.press("Shift+F10");
+  await expect(items.first()).toBeFocused();
+  await page.keyboard.type("Move l");
+  await page.keyboard.press("Enter");
+  await said("Arrival moved: chapter 2 of 3.");
+  await expect(heading).toBeFocused();
   await expectChapters(page, "Storm", "Arrival", "Home");
-  await closeChapterList(page);
   await chooseInMenu(page, "Undo");
   await expectChapters(page, "Arrival", "Storm", "Home");
+
+  // For one of several that are chosen, the colour is for all of them.
+  await chooseForChapter(page, "Home", "Colour…");
+  const sheet = page.getByRole("region", { name: "Colours" });
+  await expect(sheet).toContainText("Recolouring: Home");
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Menu of Home")).toBeFocused();
+  await chooseChapters(page, "Arrival", "Storm");
+  await chooseForChapter(page, "Storm", "Colour 2 chapters…");
+  await expect(sheet).toContainText("Recolouring: 2 chapters");
 });
 
-test("the keys reach, choose and move chapters", async ({ page }) => {
+test("the chapters on the wheel have the same menu, also with the keys", async ({ page }) => {
+  const bands = page.getByRole("toolbar", { name: "Chapters" });
+  const storm = bands.getByRole("button", { name: "Storm, 1 scene" });
+  // It has room for the pointer where its name is.
+  await storm.locator("text").click({ button: "right" });
+  await expect(page.getByRole("menu", { name: "Chapter" })).toBeVisible();
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(storm).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Move later" }).press("Enter");
+  await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
+  await expectScenes(page, "Rose", "Ash", "Snow", "Fog");
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Colour…" }).press("Enter");
+  await expect(page.getByRole("region", { name: "Colours" })).toContainText("Recolouring: Arrival");
+  await page.keyboard.press("Escape");
+  await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
+});
+
+test("the keys reach and choose chapters", async ({ page }) => {
   await chapterChooser(page).focus();
   await page.keyboard.press("Enter");
   await expect(chapterBox(page, "All chapters")).toBeFocused();
@@ -299,27 +353,14 @@ test("the keys reach, choose and move chapters", async ({ page }) => {
   }
   await closeChapterList(page);
   await expectChosen(page, "3 of 3");
-  await expect(button(page, "Chapter settings")).toHaveCount(0);
-
-  await chooseChapters(page, "Home");
-  await page.keyboard.press("Tab");
-  await expect(button(page, "Add a chapter")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await expect(button(page, "Move earlier")).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expectChapters(page, "Arrival", "Home", "Storm");
-  await button(page, "Move later").click();
-  await expectChapters(page, "Arrival", "Storm", "Home");
-  await expect(button(page, "Move later")).toBeDisabled();
 });
 
 test("deleting a chapter with scenes asks for its name, and undo brings it back", async ({
   page,
 }) => {
   await chooseChapters(page, "Arrival");
-  await button(page, "Delete").click();
+  await view(page, "Scenes").click();
+  await chooseForChapter(page, "Arrival", "Delete…");
   await expect(dialog(page)).toHaveAccessibleName("Delete “Arrival”?");
   await expect(dialog(page)).toContainText(
     "remove 2 scenes, 3 words of text and 1 note from the Jotter.",
@@ -329,9 +370,10 @@ test("deleting a chapter with scenes asks for its name, and undo brings it back"
   await expect(cancel).toBeFocused();
   await expectAccessible(page);
   await cancel.click();
+  await expect(button(page, "Menu of Arrival")).toBeFocused();
   await expectChapters(page, "Arrival", "Storm", "Home");
 
-  await button(page, "Delete").click();
+  await chooseForChapter(page, "Arrival", "Delete…");
   const sure = dialog(page).getByRole("button", { name: "Delete chapter" });
   await expect(sure).toBeDisabled();
   const download = page.waitForEvent("download");
@@ -344,8 +386,9 @@ test("deleting a chapter with scenes asks for its name, and undo brings it back"
   await expect(sure).toBeDisabled();
   await dialog(page).getByRole("textbox").fill(" arrival ");
   await sure.click();
-  await expect(chapterChooser(page)).toBeFocused();
+  await expect(page.getByRole("button", { name: "Storm (1)" })).toBeFocused();
   await expectChosen(page, "All");
+  await view(page, "Wheel").click();
   await expectChapters(page, "Storm", "Home");
   await expectScenes(page, "Rose", "Fog");
   await chooseInMenu(page, "Undo");
@@ -355,21 +398,20 @@ test("deleting a chapter with scenes asks for its name, and undo brings it back"
 });
 
 test("an empty chapter goes without its name, and the last one stays", async ({ page }) => {
+  await view(page, "Scenes").click();
   for (const [name, rest] of [
     ["Home", ["Arrival", "Storm"]],
     ["Storm", ["Arrival"]],
   ] as const) {
-    await chooseChapters(page, name);
-    await button(page, "Delete").click();
+    await chooseForChapter(page, name, "Delete…");
     if (name === "Home") await expect(dialog(page)).toContainText("This chapter has no scenes.");
     else await expect(dialog(page)).toContainText("remove 1 scene.");
     if (name === "Storm") await dialog(page).getByRole("textbox").fill(name);
     await dialog(page).getByRole("button", { name: "Delete chapter" }).click();
     await expectChapters(page, ...rest);
   }
-  await chooseChapters(page, "Arrival");
-  await expect(button(page, "Chapter settings")).toBeVisible();
-  await expect(button(page, "Delete")).toHaveCount(0);
+  await openChapterMenu(page, "Arrival");
+  await expect(page.getByRole("menuitem", { name: "Delete…" })).toBeDisabled();
 });
 
 test.describe("on a phone", () => {
@@ -387,33 +429,16 @@ test.describe("on a phone", () => {
     await expectAccessible(page);
     await page.touchscreen.tap(380, 690);
     await expect(chapterList(page)).toHaveCount(0);
-    await button(page, "Move earlier").tap();
+    await view(page, "Scenes").tap();
+    await button(page, "Menu of Spring").tap();
+    await page.getByRole("menuitem", { name: "Move earlier" }).tap();
     await expectChapters(page, "Arrival", "Storm", "Home", "Spring", "The long winter");
-    await button(page, "Delete").tap();
+    await holdFinger(page, page.getByRole("heading", { name: "Spring (0)" }));
+    await page.getByRole("menuitem", { name: "Delete…" }).tap();
     await dialog(page).getByRole("button", { name: "Delete chapter" }).tap();
     await expectChapters(page, "Arrival", "Storm", "Home", "The long winter");
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  });
-
-  test("a finger that holds a chapter drags it", async ({ page }) => {
-    const finger = await page.context().newCDPSession(page);
-    await chapterChooser(page).tap();
-    // The rows can be dragged a moment after the list opens, sooner than any finger gets there.
-    await page.waitForTimeout(100);
-    const box = await rows(page).filter({ hasText: "Arrival" }).boundingBox();
-    const goal = await rows(page).filter({ hasText: "Storm" }).boundingBox();
-    if (!box || !goal) throw new Error("The chapters don't show");
-    const x = box.x + box.width / 2;
-    const [from, to] = [box.y + box.height / 2, goal.y + goal.height * 0.8];
-    const send = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
-      finger.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x, y }] : [] });
-    await send("touchStart", from);
-    await page.waitForTimeout(400);
-    for (const part of [0.25, 0.5, 0.75, 1]) await send("touchMove", from + (to - from) * part);
-    await expect(chapterList(page).locator("[data-side=after]")).toHaveText(/Storm/);
-    await send("touchEnd");
-    await expectChapters(page, "Storm", "Arrival", "Home");
   });
 
   test("sixty chapters scroll in the list, which stays inside the window", async ({ page }) => {

@@ -8,6 +8,7 @@ import { useConfirm } from "./useConfirm.ts";
 export interface Item {
   readonly label: string;
   readonly run: () => void;
+  readonly isDisabled?: boolean;
 }
 
 export interface MenuItems {
@@ -28,7 +29,7 @@ interface SceneMenuProps {
   readonly focusAfter: () => HTMLElement | SVGElement | null;
 }
 
-/** The menu of one or more scenes, of points in a graph, or of an idea, beside the pointer. */
+/** The menu of one or more scenes, of a chapter, of points in a graph, or of an idea, beside the pointer. */
 export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: SceneMenuProps) {
   // The library wants an element, although the menu stands beside a point.
   const page = useRef(document.body);
@@ -73,8 +74,14 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
         data-part="menu"
         className={styles.menu}
       >
-        {items.actions.map(({ label, run }) => (
-          <MenuItem key={label} id={label} onAction={run} className={styles.item}>
+        {items.actions.map(({ label, run, isDisabled }) => (
+          <MenuItem
+            key={label}
+            id={label}
+            isDisabled={isDisabled}
+            onAction={run}
+            className={styles.item}
+          >
             {label}
           </MenuItem>
         ))}

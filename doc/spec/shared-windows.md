@@ -33,7 +33,7 @@ It starts at 560 by 480 pixels, 24 from the left and 240 from the top. It can be
 One window for every colour in the story. It opens from what it colours:
 
 - a scene's colour dot, which stands above every view for the scene clicked last, in Edit scene and on the cards of Detail,
-- a chapter's square in [Scenes](scenes.md#overview), or "Colour" in the [chapter bar](page-frame.md#chapter-bar) for the chosen chapters,
+- a chapter's square in [Scenes](scenes.md#overview), or "Colour…" in the [menu of a chapter](page-frame.md#chapter-menu), also for all chosen chapters,
 - "Colour" beside the selected cards in [Ideas](ideas.md), and beside each [note on a passage](writing-text.md#the-notes-column), which is an idea too,
 - "Colour…" in the right-click menu of a scene or an idea,
 - A in the text tools.

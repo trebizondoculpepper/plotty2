@@ -46,7 +46,7 @@ A scene is dragged by its grip.
 
 A chapter is moved by dragging its heading, or its folded strip, by the grip. A line between the columns shows where it would land. All its scenes go with it, and it becomes the order of the story in every view. With a heading focused, `Cmd`+`←` and `Cmd`+`→` do the same. Each move is one step of Undo. With only some chapters showing, it goes next to the one it is dropped beside. "Unplaced" can't be moved.
 
-Folding every chapter with "Collapse all" makes a long story easy to rearrange. Chapters can also be moved in the [chapter bar](page-frame.md#chapter-bar).
+Folding every chapter with "Collapse all" makes a long story easy to rearrange. Chapters can also be moved with their [menu](page-frame.md#chapter-menu).
 
 ### Splitting a chapter
 

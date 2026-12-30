@@ -82,6 +82,15 @@
   stroke: none;
 }
 
+.chapter:focus {
+  outline: none;
+}
+
+.chapter:focus-visible > path {
+  stroke: var(--focus);
+  stroke-width: 6;
+}
+
 /* Nothing is wrong with it. It only shows that scenes can go there. */
 .emptyChapter {
   fill: none;

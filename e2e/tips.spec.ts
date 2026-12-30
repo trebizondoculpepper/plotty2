@@ -97,7 +97,8 @@ test("with the keyboard the focus goes on after a tip", async ({ page }) => {
   await gotIt(page).focus();
   await page.keyboard.press("Enter");
   await expect(tip(page)).toHaveCount(0);
-  await expect(page.locator('[data-scene="sash"]')).toBeFocused();
+  // The chapters on the wheel come before the scenes.
+  await expect(page.locator("[data-band]").first()).toBeFocused();
 });
 
 test("there is no tip without anything to try it on", async ({ page }) => {

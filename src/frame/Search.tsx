@@ -27,6 +27,7 @@ import { Marked } from "../ui/Marked.tsx";
 import { count } from "../ui/words.ts";
 import { findCommands, type Command, type FoundCommand } from "./commands.ts";
 import styles from "./Search.module.css";
+import { canHaveFocus } from "../ui/canHaveFocus.ts";
 
 /** What the app can do stands after what the story has. */
 const KINDS = [...SEARCH_KINDS, "commands"] as const;
@@ -86,8 +87,7 @@ export function Search({ story, commandsNow, onOpen, onAllNotes, focusElsewhere 
   function leave() {
     setIsOpen(false);
     const from = before.current;
-    const canHaveFocus = from instanceof HTMLElement || from instanceof SVGElement;
-    if (canHaveFocus && from.isConnected && from !== document.body) from.focus();
+    if (canHaveFocus(from)) from.focus();
     else focusElsewhere();
     if (root.current?.contains(document.activeElement)) focusElsewhere();
   }

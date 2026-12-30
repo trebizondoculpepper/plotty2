@@ -149,10 +149,8 @@ test.describe("on a wide screen", () => {
   });
 
   test("a chapter without scenes has a place for some, also beside the top", async ({ page }) => {
-    const chapters = page.getByRole("img", { name: /^Chapters: / });
-    await expect(chapters).toHaveAccessibleName(
-      "Chapters: Arrival, 2 scenes; Storm, 1 scene; Home, 0 scenes.",
-    );
+    const chapters = page.getByRole("toolbar", { name: "Chapters" });
+    await expect(chapters.getByRole("button", { name: "Home, 0 scenes" })).toBeVisible();
     await hold(page, [TRACK, 7], [RING, 356]);
     await expect(page.locator('[data-landing-in="chome"]')).toBeVisible();
     await expect(page.getByText("Into Home")).toBeVisible();
@@ -172,7 +170,8 @@ test.describe("on a wide screen", () => {
     await page.clock.runFor(1000);
     // The last scene of a chapter leaves its place behind. Rose is the third of four.
     await drag(page, [RING, 225], [TRACK, 200]);
-    await expect(chapters).toHaveAccessibleName(/Storm, 0 scenes; Home, 1 scene/);
+    await expect(chapters.getByRole("button")).toHaveCount(3);
+    await expect(chapters.getByRole("button", { name: "Storm, 0 scenes" })).toBeVisible();
     await page.clock.runFor(1000);
     await chooseInMenu(page, "Undo");
     await chooseInMenu(page, "Undo");

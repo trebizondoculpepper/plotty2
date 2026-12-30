@@ -110,6 +110,11 @@ test.describe("on a wide screen", () => {
     await button(page, "Collapse all").click();
     await expect(page.locator("[data-column] [role=row]")).toHaveCount(0);
     await expectAccessible(page);
+    // The menu is in reach without a right-click here too, and leaves the chapter folded.
+    await button(page, "Menu of Arrival").click();
+    await expect(page.getByRole("menuitem", { name: "Move later" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(button(page, "Menu of Arrival")).toBeFocused();
     await drag(page, grip(column(page, "Arrival")), column(page, "Storm"), 0.1);
     await order("Arrival (2)", "Storm (1)", "Home (0)");
     await heading(page, "Arrival").getByRole("button").focus();
