@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Story } from "../src/model/story.ts";
-import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu, openBlank } from "./open.ts";
+import { chooseInMenu, openKept } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const panel = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
@@ -109,11 +108,7 @@ async function note(page: Page, field: "Précis" | "Main text", passage: string,
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
   await page.setViewportSize({ width: 1280, height: 1000 });
-  await openBlank(page);
-  const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
-  const buffer = Buffer.from(writeStory(example()));
-  await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
+  await openKept(page, example());
   await expect(page).toHaveTitle("Plotty: Cinderella");
   await tab(page, "Wheel").click();
   await openScene(page, "sflight");
