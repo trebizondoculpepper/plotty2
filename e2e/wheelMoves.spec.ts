@@ -46,7 +46,11 @@ async function drag(page: Page, from: readonly [number, number], to: readonly [n
   await hold(page, from, to);
   await expect(page.locator('[data-moving="true"]')).not.toHaveCount(0);
   await page.mouse.up();
-  // One that comes too soon after another doesn't begin.
+  await expectEnded(page);
+}
+
+/** A drag that comes too soon after another doesn't begin. */
+async function expectEnded(page: Page) {
   await expect(page.locator('[data-moving="true"], [data-dnd-dragging]')).toHaveCount(0);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
 }
@@ -116,6 +120,7 @@ test.describe("on a wide screen", () => {
     await hold(page, [TRACK, 7], [RING, 100]);
     await page.keyboard.press("Escape");
     await page.mouse.up();
+    await expectEnded(page);
     await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
   });
 
@@ -156,6 +161,7 @@ test.describe("on a wide screen", () => {
     // Given up, nothing has changed.
     await page.keyboard.press("Escape");
     await page.mouse.up();
+    await expectEnded(page);
     await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
     await expect(page.locator("[data-landing-in]")).toHaveCount(0);
 
