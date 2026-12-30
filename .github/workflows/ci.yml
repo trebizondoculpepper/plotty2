@@ -51,6 +51,7 @@ jobs:
           echo "commits=$commits" | tee -a "$GITHUB_OUTPUT"
 
   # Commits that change only documents need no build and no tests, but a wrong format would stop main.
+  # This looks at the documents as the newest commit has them.
   documents:
     needs: commits
     if: needs.commits.outputs.documents == 'true'
@@ -67,95 +68,37 @@ jobs:
       - run: npm ci
       - run: npx vp fmt --check
 
-  # Everything but the browser tests. What it builds is what they test, and what is published.
-  build:
+  # Every commit gets the tests of `test.yml`. While another run gives the same commit the same tests,
+  # this waits for it without a machine, and then looks at what came of it. The newest one begins.
+  tests:
     needs: commits
     # A job without anything to do is an error for GitHub.
     if: needs.commits.outputs.commits != '[]'
-    name: build ${{ matrix.commit }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # `testedCommits.ts` reads this name.
+    name: test ${{ matrix.test.commit }}
     strategy:
       # One broken commit must not hide what is wrong with another.
       fail-fast: false
-      max-parallel: 6
+      # GitHub gives us 20 machines at a time, each commit takes four, and the reviews need some.
+      max-parallel: 3
       matrix:
-        commit: ${{ fromJSON(needs.commits.outputs.commits) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ matrix.commit }}
-          # The number of the build is counted from the history.
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      # Runs all unit and property tests, and measures the coverage.
-      - run: npm run test:coverage
-      - run: npm run unused
-      - run: BUILD_NUMBER=$(node ci/buildNumber.ts) npm run build
-        env:
-          BUILD_COMMIT: ${{ matrix.commit }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dist-${{ matrix.commit }}
-          path: dist
-          if-no-files-found: error
-          retention-days: 1
-          # When the job is started again.
-          overwrite: true
-      - if: github.ref == 'refs/heads/main' && matrix.commit == github.sha
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: dist
+        test: ${{ fromJSON(needs.commits.outputs.commits) }}
+    concurrency:
+      group: ${{ matrix.test.group }}
+      # What is being tested is never stopped, and everything else waits for its turn.
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/test.yml
+    with:
+      commit: ${{ matrix.test.commit }}
+      since: ${{ matrix.test.since }}
 
-  # The browser tests take most of the time, so four machines share them.
-  browser:
-    needs: [commits, build]
-    # Also when another commit can't be built. One that can't be built has no files to test, so its
-    # parts fail as well.
-    if: >-
-      !cancelled() && needs.commits.result == 'success' && needs.commits.outputs.commits != '[]'
-    # `testedCommits.ts` reads these names, and counts a commit only with all of its parts.
-    name: browser ${{ matrix.commit }} ${{ matrix.part }}/4
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      # GitHub gives us 20 at a time, and the reviews need some.
-      max-parallel: 12
-      matrix:
-        commit: ${{ fromJSON(needs.commits.outputs.commits) }}
-        part: [1, 2, 3, 4]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ matrix.commit }}
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: npm
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: dist-${{ matrix.commit }}
-          path: dist
-      - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npx playwright test --trace off --shard ${{ matrix.part }}/4
-        env:
-          # How many tests each part gets, out of about 630, so that all take equally long. Those in
-          # every skin are slow, and come early. Every test runs in one of the parts whatever this
-          # says, so it needs a change only when one part takes much longer than the others.
-          PWTEST_SHARD_WEIGHTS: "125:179:130:197"
-
-  # The one result to look at. It passes only when every commit of the push passed, here or before.
+  # The one result to look at. It passes only when every commit of the push passed, here or elsewhere.
   checks:
-    needs: [commits, documents, build, browser]
+    needs: [commits, documents, tests]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -164,17 +107,21 @@ jobs:
         env:
           LISTED: ${{ needs.commits.result }}
           DOCUMENTS: ${{ needs.documents.result }} ${{ needs.commits.outputs.documents }}
-          BUILT: ${{ needs.build.result }}
-          # Is only a success when no part failed, was cancelled or is missing.
-          TESTED: ${{ needs.browser.result }}
+          # Is only a success when no test of a commit failed, was cancelled or is missing.
+          TESTED: ${{ needs.tests.result }}
           COMMITS: ${{ needs.commits.outputs.commits }}
         run: |
-          echo "Listing the commits: $LISTED. Of $COMMITS, building: $BUILT, browser tests: $TESTED."
+          echo "Listing the commits: $LISTED. Tests of $COMMITS: $TESTED."
           echo "The format of the documents, and whether some change only those: $DOCUMENTS."
-          [ "$LISTED" = success ] || exit 1
-          [ "$DOCUMENTS" = 'success true' ] || [ "$DOCUMENTS" = 'skipped false' ] || exit 1
-          [ "$BUILT $TESTED" = 'success success' ] ||
-            { [ "$COMMITS" = '[]' ] && [ "$BUILT $TESTED" = 'skipped skipped' ]; }
+          stop() { echo "::error::$1"; exit 1; }
+          case "$LISTED $DOCUMENTS $TESTED" in
+            *cancelled*) stop 'This run was stopped, so nothing is known about the commits. Start it again.' ;;
+          esac
+          [ "$LISTED" = success ] || stop 'The commits could not be listed.'
+          [ "$DOCUMENTS" = 'success true' ] || [ "$DOCUMENTS" = 'skipped false' ] ||
+            stop 'The format of a document is wrong. See the job documents.'
+          [ "$TESTED" = success ] || { [ "$COMMITS" = '[]' ] && [ "$TESTED" = skipped ]; } ||
+            stop 'A test failed. See the jobs that begin with test.'
 
   publish:
     needs: checks

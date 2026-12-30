@@ -1,15 +1,17 @@
+import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 /*
  * A commit that has passed all tests isn't tested again when another branch brings it. That counts
- * only for the very same commit, tested by the very same workflow, a short while ago. Whenever
+ * only for the very same commit, tested by the very same workflows, a short while ago. While another
+ * run is testing it, GitHub lets it wait in a group, and afterwards this looks again. Whenever
  * something is missing or in doubt, the commit is tested.
  */
 
-const WORKFLOW = ".github/workflows/ci.yml";
-/** The jobs of the workflow that test a commit, such as "build abc" and "browser abc 2/4". */
-const JOB = /^(?:build|browser) (\w+)(?: (\d\/4))?$/;
+const WORKFLOWS = [".github/workflows/ci.yml", ".github/workflows/test.yml"];
+/** The jobs that test a commit, such as "test abc / build" and "test abc / browser 2/4". */
+const JOB = /^test (\w+) \/ (?:build|browser (\d\/4))$/;
 /** What a commit must have passed, all in one run. */
 const PARTS = ["build", "1/4", "2/4", "3/4", "4/4"];
 /** Later than this, GitHub's machines and Node can have changed too much, in milliseconds. */
@@ -17,6 +19,10 @@ const FRESH = 24 * 60 * 60 * 1000;
 
 /** How many runs that passed are looked at, since GitHub answers only so often in an hour. */
 const LOOKED_AT = 50;
+/** How many of them at a time. With more, GitHub refuses to answer. */
+const AT_ONCE = 8;
+/** How far the clocks of two computers can be apart, in milliseconds. */
+const CLOCKS = 5 * 60 * 1000;
 /** How many things GitHub gives at a time. */
 const PAGE = 100;
 
@@ -32,6 +38,19 @@ interface Push {
   head: string;
   branch: string;
   now: number;
+  /** When the oldest of the commits was made. No earlier run can have tested any of them. */
+  made: number;
+  /** The run that asks. */
+  run: number;
+}
+
+/** A commit to test, as a job of the workflow takes it. */
+export interface ToTest {
+  commit: string;
+  /** Only one of a group is tested at a time, and the others wait for it. */
+  group: string;
+  /** When the oldest run began that can test it while this one waits. Empty if there is none. */
+  since: string;
 }
 
 export interface Tested {
@@ -40,39 +59,89 @@ export interface Tested {
   link: string;
 }
 
-/** Sorts the commits of a push into those to test, and those that have passed. */
+/** Sorts the commits of a push into those to test, the newest first, and those that have passed. */
 export async function sortCommits(
   push: Push,
   ask: Ask,
-): Promise<{ toTest: string[]; passed: Tested[] }> {
-  const { commits, head, branch } = push;
-  let proofs = new Map<string, string>();
+): Promise<{ toTest: ToTest[]; passed: Tested[] }> {
+  const { commits, head, branch, now, made, run } = push;
+  const alone = (commit: string) => ({ commit, group: `tests ${commit} ${run}`, since: "" });
   try {
-    proofs = await proofsFor(push, ask);
+    const since = new Date(Math.max(now - FRESH, made - CLOCKS)).toISOString();
+    const { passed, failed, configuration, runs } = await proofsFor(push, since, ask);
+    // The build of the newest commit of main is what gets published.
+    if (branch === "main") passed.delete(head);
+    const begun = runs
+      .filter((each) => outcomeOf(each) === "" && number(each, "id") !== run)
+      .map((each) => text(each, "created_at"))
+      .toSorted();
+    return {
+      toTest: commits
+        .filter((commit) => !passed.has(commit))
+        .toReversed()
+        .map((commit) =>
+          failed.has(commit) || (branch === "main" && commit === head)
+            ? alone(commit)
+            : { commit, group: `tests ${commit} ${configuration}`, since: begun[0] ?? "" },
+        ),
+      passed: commits.flatMap((commit) => {
+        const link = passed.get(commit);
+        return link === undefined ? [] : [{ commit, link }];
+      }),
+    };
   } catch (error) {
     console.error("Every commit is tested, since it isn't known which have passed:", error);
+    return { toTest: commits.toReversed().map(alone), passed: [] };
   }
-  // The build of the newest commit of main is what gets published.
-  if (branch === "main") proofs.delete(head);
-  return {
-    toTest: commits.filter((commit) => !proofs.has(commit)),
-    passed: commits.flatMap((commit) => {
-      const link = proofs.get(commit);
-      return link === undefined ? [] : [{ commit, link }];
-    }),
-  };
 }
 
-/** For each commit that has passed, the page of the run that tested it. */
-async function proofsFor(
-  { repository, commits, head, now }: Push,
+/** The page of a run since then in which a commit has passed, or null, and then it is tested. */
+export async function passedMeanwhile(
+  {
+    repository,
+    commit,
+    head,
+    since,
+  }: Pick<Push, "repository" | "head"> & {
+    commit: string;
+    since: string;
+  },
   ask: Ask,
-): Promise<Map<string, string>> {
-  const workflowAt = async (commit: string) =>
-    text(await ask(`contents/${WORKFLOW}?ref=${commit}`), "sha");
-  const since = encodeURIComponent(`>=${new Date(now - FRESH).toISOString()}`);
-  const runs = await everything(`actions/workflows/ci.yml/runs?created=${since}`, "workflow_runs");
-  const workflow = await workflowAt(head);
+): Promise<string | null> {
+  try {
+    const { passed } = await proofsFor({ repository, commits: [commit], head }, since, ask);
+    return passed.get(commit) ?? null;
+  } catch (error) {
+    console.error("It is tested, since it isn't known whether it has passed:", error);
+    return null;
+  }
+}
+
+/** What the runs since a time say about commits. */
+interface Proofs {
+  /** For each commit that has passed, the page of the run that tested it. */
+  passed: Map<string, string>;
+  failed: Set<string>;
+  /** The same as long as the workflows are. */
+  configuration: string;
+  runs: unknown[];
+}
+
+async function proofsFor(
+  { repository, commits, head }: Pick<Push, "repository" | "commits" | "head">,
+  since: string,
+  ask: Ask,
+): Promise<Proofs> {
+  const configurationAt = async (commit: string) => {
+    const files = WORKFLOWS.map((path) => ask(`contents/${path}?ref=${commit}`));
+    return (await Promise.all(files)).map((file) => text(file, "sha")).join("-");
+  };
+  const created = encodeURIComponent(`>=${since}`);
+  const runs = await everything(
+    `actions/workflows/ci.yml/runs?created=${created}`,
+    "workflow_runs",
+  );
+  const configuration = await configurationAt(head);
   const passed = new Map<string, string>();
   const failed = new Set<string>();
 
@@ -103,8 +172,10 @@ async function proofsFor(
     for (const { commit, conclusion } of ours) {
       if (conclusion === "failure" || conclusion === "timed_out") failed.add(commit);
     }
-    // Only a run that passed as a whole counts.
-    if (result !== "success" || (await workflowAt(text(run, "head_sha"))) !== workflow) return;
+    // One that is going on counts for the commits that it is done with. One that failed or was
+    // cancelled counts for nothing.
+    if (result !== "success" && result !== "") return;
+    if ((await configurationAt(text(run, "head_sha"))) !== configuration) return;
     for (const commit of new Set(ours.map((job) => job.commit))) {
       const done = new Set(
         ours
@@ -119,10 +190,14 @@ async function proofsFor(
   const isClean = (run: unknown) =>
     outcomeOf(run) === "success" && number(run, "run_attempt") === 1;
   const clean = runs.filter(isClean).slice(0, LOOKED_AT);
-  await Promise.all([...clean, ...runs.filter((run) => !isClean(run))].map(look));
+  const all = [...clean, ...runs.filter((run) => !isClean(run))];
+  for (let at = 0; at < all.length; at += AT_ONCE) {
+    // oxlint-disable-next-line no-await-in-loop -- a few at a time
+    await Promise.all(all.slice(at, at + AT_ONCE).map(look));
+  }
   // A test that fails now and then has to be looked at again.
   for (const commit of failed) passed.delete(commit);
-  return passed;
+  return { passed, failed, configuration, runs };
 }
 
 function value(answer: unknown, name: string): unknown {
@@ -152,9 +227,8 @@ function number(answer: unknown, name: string): number {
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { COMMITS = "", BRANCH = "", GITHUB_SHA: head = "", GH_TOKEN = "" } = process.env;
-  const { GITHUB_REPOSITORY: repository = "", GITHUB_STEP_SUMMARY } = process.env;
-  const commits = list(JSON.parse(COMMITS)).map(String);
+  const { GITHUB_SHA: head = "", GH_TOKEN = "", GITHUB_REPOSITORY: repository = "" } = process.env;
+  const { GITHUB_STEP_SUMMARY, GITHUB_OUTPUT } = process.env;
   const ask: Ask = async (path) => {
     const url = `https://api.github.com/repos/${repository}/${path}`;
     const response = await fetch(url, {
@@ -163,17 +237,32 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
     if (!response.ok) throw new Error(`${response.status} from ${url}`);
     return response.json();
   };
-  const push = { repository, commits, head, branch: BRANCH, now: Date.now() };
-  const { toTest, passed } = await sortCommits(push, ask);
-  if (GITHUB_STEP_SUMMARY !== undefined) {
+  const sum = (...lines: string[]) => {
+    if (GITHUB_STEP_SUMMARY !== undefined) {
+      appendFileSync(GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
+    }
+  };
+  if (process.argv[2] === "meanwhile") {
+    const { COMMIT: commit = "", SINCE: since = "" } = process.env;
+    const link = await passedMeanwhile({ repository, commit, head, since }, ask);
+    sum(`- ${commit}: ${link === null ? "tested in this run" : `[passed here](${link})`}`);
+    console.log(link ?? "Tested in this run.");
+    if (link !== null && GITHUB_OUTPUT !== undefined) {
+      appendFileSync(GITHUB_OUTPUT, `link=${link}\n`);
+    }
+  } else {
+    const { COMMITS = "", BRANCH: branch = "", GITHUB_RUN_ID } = process.env;
+    const commits = list(JSON.parse(COMMITS)).map(String);
+    const times = execFileSync("git", ["show", "-s", "--format=%ct", ...commits, "--"], {
+      encoding: "utf8",
+    });
+    const made = Math.min(...times.trim().split("\n").map(Number)) * 1000;
+    const run = Number(GITHUB_RUN_ID);
+    const push = { repository, commits, head, branch, now: Date.now(), made, run };
+    const { toTest, passed } = await sortCommits(push, ask);
     const lines = passed.map(({ commit, link }) => `- ${commit}: [passed here](${link})`);
-    appendFileSync(
-      GITHUB_STEP_SUMMARY,
-      [`Tested in this run: ${toTest.length} of ${commits.length} commits.`, "", ...lines, ""].join(
-        "\n",
-      ),
-    );
+    sum(`Not tested yet: ${toTest.length} of ${commits.length} commits.`, "", ...lines, "");
+    for (const { commit, link } of passed) console.error(`${commit} has passed: ${link}`);
+    console.log(JSON.stringify(toTest));
   }
-  for (const { commit, link } of passed) console.error(`${commit} has passed: ${link}`);
-  console.log(JSON.stringify(toTest));
 }
