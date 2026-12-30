@@ -18,3 +18,8 @@ export function chapterTitle(
 export function ideaWords({ text, about }: Pick<Idea, "text" | "about">): string {
   return text.trim() === "" && about ? `“${about.passage}”` : text;
 }
+
+/** What a story is called where it has no title yet. */
+export function storyTitle({ title }: Pick<Story, "title">): string {
+  return title.trim() === "" ? "Untitled plot" : title;
+}

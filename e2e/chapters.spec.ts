@@ -121,7 +121,7 @@ test("a chapter is added at the end, and nothing else changes", async ({ page })
   await expectChosen(page, "Storm");
   await page.keyboard.press("Enter");
   await page.keyboard.type("Spring");
-  await page.getByRole("heading", { name: "Plotty" }).click();
+  await page.getByRole("heading", { level: 1 }).click();
   await expectChapters(page, "Arrival", "Storm", "Home", "Winter", "Spring");
 });
 
