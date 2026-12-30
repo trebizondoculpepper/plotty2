@@ -7,7 +7,7 @@ export const SEVEN_POINTS: Guide = {
   purpose:
     "Follows someone from one state to its opposite, by way of two turns, two moments of pressure and a midpoint where they begin to act.",
   background:
-    "The novelist Dan Wells teaches it as a way to plan. He begins with the end, then takes its opposite for the beginning, and fills in the middle last. Here the points stand in the order of the story. The examples are one reading of the film The Silence of the Lambs, which is also among the example stories.",
+    "The novelist Dan Wells teaches it as a way to plan. He begins with the end, then takes its opposite for the beginning, and fills in the middle last. Here the points stand in the order of the story.",
   source: "Reedsy",
   stages: [
     {
@@ -16,7 +16,7 @@ export const SEVEN_POINTS: Guide = {
       purpose:
         "Together with the resolution it frames all that lies between. Whoever is brave at the end is afraid here.",
       example:
-        "In The Silence of the Lambs Clarice is a trainee who is sent to a prisoner, and isn’t told what for.",
+        "In The Silence of the Lambs, Clarice is still an FBI trainee. When her chief sends her to interview a prisoner, he gives her a questionnaire and strict instructions.",
       link: `${POINTS}#step_2__create_a_hook_that_juxtaposes_with_the_ending`,
     },
     {
@@ -25,7 +25,7 @@ export const SEVEN_POINTS: Guide = {
       purpose:
         "It brings in the conflict and takes the hero from the beginning towards the midpoint. The hero only reacts to it so far.",
       example:
-        "Lecter’s riddle leads her to a storeroom. He knows something, and will talk only to her.",
+        "In The Silence of the Lambs, Lecter gives Clarice a riddle. She follows it to a storage unit, where she finds a severed head. Her routine interview has become a murder investigation.",
       link: `${POINTS}#step_4_a___get_the_ball_rolling_with_plot_turn_1`,
     },
     {
@@ -33,7 +33,7 @@ export const SEVEN_POINTS: Guide = {
       hint: "Pressure shows what is at stake.",
       purpose: "Whoever or whatever stands against the hero shows its strength for the first time.",
       example:
-        "Another woman is taken. Clarice makes Lecter a false offer, as she has been told to.",
+        "In The Silence of the Lambs, the killer takes Catherine Martin alive. Clarice knows from the earlier murders that she has only days to find her.",
       link: `${POINTS}#step_5_a___add_some_pressure_at_pinch_1`,
     },
     {
@@ -42,7 +42,7 @@ export const SEVEN_POINTS: Guide = {
       purpose:
         "Until here things happened to the hero. From here the hero decides, often because of something they have just understood. It is the hinge between the hook and the resolution.",
       example:
-        "She goes to him without leave, and tells him about the lambs. From here on she acts for a reason of her own.",
+        "In Star Wars, Luke learns that Leia is aboard the Death Star and faces execution. Instead of waiting for Obi-Wan to get them out, he talks Han into a rescue.",
       link: `${POINTS}#step_3__break_the_story_into_two_with_the_midpoint`,
     },
     {
@@ -50,7 +50,8 @@ export const SEVEN_POINTS: Guide = {
       hint: "It all goes wrong, and hope seems lost.",
       purpose:
         "The pressure is far greater than the first time, since the hero has now chosen a side. Help is gone, and they stand alone.",
-      example: "Lecter escapes, and she is taken off the case. There is nobody left to ask.",
+      example:
+        "In The Silence of the Lambs, Lecter escapes custody. Clarice has lost her one source inside the killer’s world, and Catherine is still missing.",
       link: `${POINTS}#step_5_b___kill_all_hope_with_pinch_2`,
     },
     {
@@ -59,7 +60,7 @@ export const SEVEN_POINTS: Guide = {
       purpose:
         "It takes the story from the midpoint to its end. What the hero finds is best something that was there all along.",
       example:
-        "In his notes she finds the last thing that she needs: the murderer knew his first victim.",
+        "In The Silence of the Lambs, Clarice notices a moth in the house of a man she’s questioning. It’s the kind the killer leaves in his victims. She draws her gun.",
       link: `${POINTS}#step_4_b___use_plot_turn_2_as_a_final_push`,
     },
     {
@@ -68,7 +69,7 @@ export const SEVEN_POINTS: Guide = {
       purpose:
         "All the other points lead here, so it is worth deciding first. Laid beside the hook, it shows how far the hero has come.",
       example:
-        "Her chief storms an empty house. She stands at the right door, alone, and saves the woman.",
+        "In The Silence of the Lambs, the trainee who began by following orders has to act alone in a dark cellar. Clarice hears the killer cock his gun, shoots him and saves Catherine.",
       link: `${POINTS}#step_1__decide_on_your_resolution_first`,
     },
   ],

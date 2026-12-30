@@ -49,7 +49,7 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **Cinderella** is a whole plan, made by the owner: three chapters (Household, The Ball and Aftermath) with 41 scenes, three unplaced scenes, and 12 tags linked to them. It lets a new author see every view with something in it. It opens with Dan Harmon's Story Circle as its [guide](wheel.md#guidance).
 
-**Shrek** is the film from 2001 as a plan, in words of its own: three chapters (The Swamp, The Rescue and The Wedding) with 19 scenes and 13 tags. Each scene has a short précis, and a note that says which of [Vogler's twelve stages](templates.md#heros-journey) it stands for and why. It shows that a plot needn't have one scene for each stage: some stages are combined or divided, and two scenes belong to none. The story's own notes sum that up. In Intensity, "Wish to be alone" falls while "Trust in others" rises. It opens with Vogler's [guide](wheel.md#guidance) in the hub. It is one reading of the film, and the Hero's Journey template without a story is separate from it.
+**Shrek** is the film from 2001 as a plan, in words of its own: three chapters (The Swamp, The Rescue and The Wedding) with 19 scenes and 13 tags. Each scene has a short précis, and a note that says which of [Vogler's twelve stages](templates.md#heros-journey) it stands for and why. It shows that a plot needn't have one scene for each stage: Shrek accepts the call straight away and sets out without a mentor. Some stages span several scenes, and two scenes belong to none. The story's own notes sum that up. In Intensity, "Wish to be alone" falls while "Trust in others" rises. It opens with Vogler's [guide](wheel.md#guidance) in the hub. It is one reading of the film, and the Hero's Journey template without a story is separate from it.
 
 **Finding Nemo** is the film from 2003 as a plan: three chapters (The Reef, The Open Sea and Sydney) with 18 scenes and 12 tags. The notes show how each part of the search is caused by the one before, as in Kenn Adams's Story Spine, its [guide](wheel.md#guidance). In Intensity, "Marlin's fear" falls while "Trust" rises.
 
@@ -76,7 +76,7 @@ What is true of all of them:
 - **It has a name already.** A name that the author types is used instead.
 - **Its characters matter more in some scenes than in others,** and their [intensity](story-model.md#linking-a-tag-to-a-scene) says how much: 1 where one is mentioned or stands by, about 3 where one takes part, and up to 5 where one turns the story. It is never below zero. What a character feels has tags of its own.
 - **Each of its characters has a colour of its own,** a [label](appearance.md#labels) on the character's tag, so that one can follow a character by it in Intensity and Threads. The deeper labels tell characters from what has the colour of its type. In Cinderella, four of them have the colours that the owner chose. The name is always beside the colour.
-- **It is one reading of the story,** if it is somebody else's, in words of our own, and its notes say so. Its guide shows at first, and the guide's own examples come from the same story where it has one.
+- **It is one reading of the story,** if it is somebody else's, in words of our own, and its notes say so. Its guide shows at first. Each stage can draw its example from whichever story shows it most clearly.
 - **It isn't a template.** It has no beats, and its scenes are ordinary scenes.
 
 ## A story that was written elsewhere

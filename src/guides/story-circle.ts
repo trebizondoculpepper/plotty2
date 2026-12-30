@@ -15,6 +15,8 @@ export const STORY_CIRCLE: Guide = {
       hint: "Someone is in a place that they know.",
       purpose:
         "It shows who the story is about and what is normal for them, so that a reader can tell later what has changed. Often they are comfortable there, but not whole.",
+      example:
+        "In Shrek, the ogre has the swamp to himself. He eats alone and enjoys every minute of it.",
       link: `${CIRCLE}#1__a_character_is_in_a_zone_of_comfort`,
     },
     {
@@ -22,6 +24,8 @@ export const STORY_CIRCLE: Guide = {
       hint: "Something is missing, or they want something.",
       purpose:
         "It gives the story its direction. What they want and what they need can be two things, and the difference often carries the ending.",
+      example:
+        "In Shrek, a crowd of banished fairy-tale creatures moves into the swamp. Shrek wants his solitude back.",
       link: `${CIRCLE}#2__but_they_want_something`,
     },
     {
@@ -29,6 +33,8 @@ export const STORY_CIRCLE: Guide = {
       hint: "They cross into a situation that is new to them.",
       purpose:
         "Here the story leaves the familiar half of the circle. It is stronger when they choose to go, or can’t easily turn round.",
+      example:
+        "In Shrek, the ogre leaves his swamp for Duloc and finds himself in a tournament to choose a knight.",
       link: `${CIRCLE}#3__they_enter_an_unfamiliar_situation`,
     },
     {
@@ -36,6 +42,8 @@ export const STORY_CIRCLE: Guide = {
       hint: "They try, fail and adapt.",
       purpose:
         "What worked at home no longer does. Each attempt takes something away from them that they were used to, or teaches them something.",
+      example:
+        "In Shrek, the ogre goes to Duloc to demand his swamp back. When Farquaad sends the knights against him, Shrek beats them and wins a chance to bargain.",
       link: `${CIRCLE}#4__adapt_to_it`,
     },
     {
@@ -43,6 +51,7 @@ export const STORY_CIRCLE: Guide = {
       hint: "They get what they wanted.",
       purpose:
         "It stands opposite the beginning, at the bottom of the circle. What they find may turn out to be something other than they expected.",
+      example: "In Shrek, Farquaad hands Shrek the deed to the swamp. The place is his again.",
       link: `${CIRCLE}#5__get_what_they_wanted`,
     },
     {
@@ -50,6 +59,8 @@ export const STORY_CIRCLE: Guide = {
       hint: "They pay a heavy price for it.",
       purpose:
         "Getting it has a cost, which shows how much it is worth to them. Without a price, the change that follows is hard to believe.",
+      example:
+        "In Shrek, the price of getting the swamp back is handing Fiona over to marry Farquaad. By then Shrek loves her.",
       link: `${CIRCLE}#6__pay_a_heavy_price_for_it`,
     },
     {
@@ -57,6 +68,8 @@ export const STORY_CIRCLE: Guide = {
       hint: "They go back to where they began.",
       purpose:
         "It mirrors the moment when they left. They bring back what they found, and the familiar world tests whether it holds.",
+      example:
+        "In Shrek, the ogre sits down to supper alone in his own swamp again. This time the silence hurts.",
       link: `${CIRCLE}#7__then_return_to_their_familiar_situation`,
     },
     {
@@ -64,6 +77,8 @@ export const STORY_CIRCLE: Guide = {
       hint: "They are no longer who they were.",
       purpose:
         "It answers the first stage. The place may be the same, and what they do in it now shows the difference.",
+      example:
+        "At the end of Shrek, the ogre who once chased visitors away welcomes a whole wedding party to his swamp.",
       link: `${CIRCLE}#8__having_changed`,
     },
   ],

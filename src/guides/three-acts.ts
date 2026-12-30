@@ -16,7 +16,7 @@ export const THREE_ACTS: Guide = {
       purpose:
         "It often has three beats: how things are, what disturbs them, and a decision after which there is no way back. That decision leads into the next act. Until then the question is whether anything will change. From then on it is whether they can get what they set out for.",
       example:
-        "In Back to the Future Marty is afraid of becoming like his parents. Then he flees in a time machine, to the year in which they met. Will he become somebody? turns into: will he ever be born?",
+        "In Back to the Future, Marty flees in a time machine and interrupts his parents’ first meeting. Unless he can get them together, he’ll never be born.",
       link: `${ACTS}#act_one__the_setup`,
     },
     {
@@ -25,7 +25,7 @@ export const THREE_ACTS: Guide = {
       purpose:
         "It often has three beats: obstacles that grow, something halfway that changes everything, and a setback that makes success look impossible. That setback leads into the last act. The question is no longer how they will get it, but whether they will dare one last attempt, and at what price.",
       example:
-        "He has kept his parents from falling in love. Every attempt to mend it makes it worse, until his father stands up for himself. They kiss, and only the way home is open.",
+        "In Back to the Future, Marty tries to get his mother interested in his father. She wants to go to the dance with Marty instead. His siblings start fading from a family photograph.",
       link: `${ACTS}#act_two__confrontation`,
     },
     {
@@ -34,7 +34,7 @@ export const THREE_ACTS: Guide = {
       purpose:
         "It often has three beats: they gather themselves, the conflict is decided, and we see what life is like now. The answer can be yes, no, or yes to another question than the first.",
       example:
-        "Lightning takes him home. Doc has read his warning after all, and at breakfast his family are other people.",
+        "In Back to the Future, Marty’s parents kiss and the children reappear in the photograph. Marty gets home to find his once timid father celebrating the publication of his novel.",
       link: `${ACTS}#act_three__resolution`,
     },
   ],

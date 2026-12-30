@@ -16,7 +16,7 @@ export const KISHOTENKETSU: Guide = {
       hint: "We meet someone, in a place.",
       purpose: "In Japanese, ki. It only shows what is there. Nothing has to be wrong with it.",
       example:
-        "In My Neighbor Totoro two sisters move into an old house in the country, near the hospital where their mother is.",
+        "In My Neighbor Totoro, Satsuki and Mei move into an old house in the country near the hospital where their mother is staying.",
       link: `${PARTS}Introduction%20(ki)%3A%20an%20introduction`,
     },
     {
@@ -25,7 +25,7 @@ export const KISHOTENKETSU: Guide = {
       purpose:
         "In Japanese, shō. It goes deeper into what was shown, and lets a reader believe that they understand it.",
       example:
-        "In the wood they find spirits that show themselves only to those who look. Every meeting is stranger, and nobody is in danger.",
+        "In My Neighbor Totoro, Mei follows two small spirits to a sleeping giant. Later Satsuki meets him too, waiting at a bus stop in the rain.",
       link: `${PARTS}Development%20(sh%C5%8D)%3A%20follows`,
     },
     {
@@ -34,7 +34,7 @@ export const KISHOTENKETSU: Guide = {
       purpose:
         "In Japanese, ten. It can seem to be about something else at first. Nobody has to win or lose: what changes is what the first two parts mean.",
       example:
-        "Mother can’t come home after all. Mei sets off to her by herself, and is lost. All the happy days before look different now.",
+        "In My Neighbor Totoro, a telegram brings bad news. The girls’ mother has to postpone her visit home. Mei sets off alone for the hospital. Now the countryside the sisters explored for fun is a place where Mei could be lost.",
       link: `${PARTS}Twist%20(ten)%3A%20the%20story`,
     },
     {
@@ -43,7 +43,7 @@ export const KISHOTENKETSU: Guide = {
       purpose:
         "In Japanese, ketsu. It lets the beginning and the turn stand side by side, and leaves the reader to feel how they fit.",
       example:
-        "The spirits of the wood help to find her, and take both sisters to the hospital. The two worlds have become one.",
+        "In My Neighbor Totoro, Satsuki asks the forest spirit for help. The Catbus she saw at the rainy bus stop finds Mei and carries both sisters to their mother’s window.",
       link: `${PARTS}Conclusion%20(ketsu)`,
     },
   ],

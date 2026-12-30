@@ -16,7 +16,8 @@ export const STORY_SPINE: Guide = {
       hint: "Someone lives somewhere.",
       purpose:
         "“Once upon a time…” It says who the story is about and where they are, in as few words as it can.",
-      example: "In Finding Nemo a clownfish loses his family to a barracuda, all but one egg.",
+      example:
+        "In Finding Nemo, Marlin and his son Nemo live in a sea anemone on the reef. A barracuda killed Nemo’s mother and destroyed all the other eggs.",
       link: `${SPINE}Once%20upon%20a%20time%20there%20was%20a%20superhero`,
     },
     {
@@ -25,7 +26,7 @@ export const STORY_SPINE: Guide = {
       purpose:
         "“Every day…” It sets up the routine. The clearer the routine is, the more a reader feels its disruption.",
       example:
-        "Every day Marlin warns his son of the ocean, and checks the way out again and again.",
+        "In Finding Nemo, Marlin checks for danger again and again before he lets Nemo leave their anemone.",
       link: `${SPINE}Every%20day%2C%20he%20grew`,
     },
     {
@@ -33,7 +34,8 @@ export const STORY_SPINE: Guide = {
       hint: "Something breaks the routine.",
       purpose:
         "“But one day…” This is what the story is about. All that follows should come from it, and not from chance.",
-      example: "But one day Nemo swims out to a boat, to show that he can, and a diver takes him.",
+      example:
+        "In Finding Nemo, Nemo swims out to a boat to prove his father wrong. A diver scoops him up.",
       link: `${SPINE}But%20one%20day%2C%20he%20accepted`,
     },
     {
@@ -42,7 +44,7 @@ export const STORY_SPINE: Guide = {
       purpose:
         "“Because of that…” Someone reacts to the disruption, or something gives way. It follows straight from what happened that day.",
       example:
-        "Because of that, Marlin leaves the reef and follows the only trace, a diver’s mask with an address on it.",
+        "In Finding Nemo, Marlin chases the boat that took Nemo. The boat gets away, but the diver drops a mask with an address on it.",
       link: `${SPINE}Because%20of%20that%2C%20he%20fell`,
     },
     {
@@ -51,7 +53,7 @@ export const STORY_SPINE: Guide = {
       purpose:
         "“Because of that…” It wouldn’t have happened without the one before. If it only came after it, and not because of it, the chain is broken here.",
       example:
-        "Because of that, he needs the way to Sydney, takes the wrong one among jellyfish, and wakes on the back of a turtle.",
+        "In Finding Nemo, Dory reads the address on the mask. Now Marlin knows where to look for his son, so the two set off for Sydney.",
       link: `${SPINE}Because%20of%20that%2C%20Syndrome%20was`,
     },
     {
@@ -60,7 +62,7 @@ export const STORY_SPINE: Guide = {
       purpose:
         "“Because of that…” The consequences have grown until something must be decided. A story can have more or fewer than three.",
       example:
-        "Because of that, his story travels ahead of him. Nemo hears that his father is coming, and dares to escape.",
+        "In Finding Nemo, the tale of Marlin’s journey reaches Nemo in a Sydney fish tank. Knowing his father has come so far gives Nemo the courage to try blocking the filter again.",
       link: `${SPINE}Because%20of%20that%2C%20Syndrome%20could`,
     },
     {
@@ -69,7 +71,7 @@ export const STORY_SPINE: Guide = {
       purpose:
         "“Until finally…” It answers what the disruption began. The routine is either restored or gone for good.",
       example:
-        "Until finally Dory is caught in a net, and Marlin lets Nemo swim into it to save her.",
+        "In Finding Nemo, father and son are together again when a fishing net traps Dory. This time Marlin trusts Nemo to swim into danger and lead the fish out.",
       link: `${SPINE}Until%20finally%2C%20Mr`,
     },
     {
@@ -77,7 +79,8 @@ export const STORY_SPINE: Guide = {
       hint: "There is a new normal.",
       purpose:
         "“And ever since then…” It stands beside the old routine, and the difference between the two is what the story did.",
-      example: "And ever since then, Marlin waves when Nemo swims off to school.",
+      example:
+        "In Finding Nemo, Marlin sees his son off to school again. This time he encourages Nemo to go and have an adventure.",
       link: `${SPINE}And%20ever%20since%20then%2C%20he`,
     },
   ],

@@ -16,7 +16,7 @@ export const FREYTAGS_PYRAMID: Guide = {
       purpose:
         "It gives the time, the place and the mood. Near its end something happens that starts the conflict.",
       example:
-        "In Julius Caesar the people cheer for Caesar, a man warns him of a day in March, and Cassius begins to work on Brutus.",
+        "In Julius Caesar, Rome cheers Caesar’s triumph. As the crowd passes, Cassius draws Brutus aside to ask how one man came to tower over them both.",
       link: `${PYRAMID}#1__introduction`,
     },
     {
@@ -25,7 +25,7 @@ export const FREYTAGS_PYRAMID: Guide = {
       purpose:
         "Each act makes the next one harder to avoid. That is what leads to the climax: by then, there is only one way left to go.",
       example:
-        "Brutus decides to help kill his friend for the good of Rome. The conspirators meet, and he spares Antony. Caesar’s wife has dreamt of it, and he goes all the same.",
+        "In Julius Caesar, Brutus joins the plot. The conspirators need Caesar at the Capitol, but his wife persuades him to stay home. Then Decius changes his mind.",
       link: `${PYRAMID}#2__rise__or_rising_action`,
     },
     {
@@ -34,7 +34,7 @@ export const FREYTAGS_PYRAMID: Guide = {
       purpose:
         "In Freytag’s view it stands in the middle and not near the end. Up to here things went one way. From here they go the other.",
       example:
-        "They kill Caesar. Brutus explains it, and the crowd is with him. Then Antony speaks, and it wants to burn their houses.",
+        "In Julius Caesar, Brutus has persuaded the crowd that Caesar had to die. Antony shows them the wounds in Caesar’s body and the crowd turns on the conspirators.",
       link: `${PYRAMID}#3__climax`,
     },
     {
@@ -43,7 +43,7 @@ export const FREYTAGS_PYRAMID: Guide = {
       purpose:
         "The forces that the rise set free turn against the one who began it. There can still be a last moment of hope.",
       example:
-        "Brutus and Cassius are at war. They quarrel, Portia is dead, and Caesar’s ghost says where it will see Brutus again.",
+        "In Julius Caesar, the men who killed Caesar to save Rome have to flee it. Brutus and Cassius raise armies and quarrel on the eve of battle.",
       link: `${PYRAMID}#4__return__or_fall`,
     },
     {
@@ -52,7 +52,7 @@ export const FREYTAGS_PYRAMID: Guide = {
       purpose:
         "Freytag called it the catastrophe. He wrote about tragedy, in which the hero is ruined here, and the word first meant only the final turn of a play. In another kind of story it can as well be a happy end.",
       example:
-        "Cassius dies of an error, and Brutus by his own sword. Antony calls him the noblest of them all.",
+        "In Julius Caesar, Cassius and Brutus both take their own lives. Their enemy Antony honours Brutus, and Octavius orders a soldier’s burial for him.",
       link: `${PYRAMID}#5__catastrophe`,
     },
   ],
