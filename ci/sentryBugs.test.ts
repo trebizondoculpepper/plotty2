@@ -17,7 +17,7 @@ const group = (id: string, other: Record<string, unknown> = {}) => ({
   annotations: [SECRET],
   ...other,
 });
-const look = (...groups: unknown[]) => newGroups(() => Promise.resolve(groups), FROM);
+const look = (...groups: unknown[]) => newGroups(() => Promise.resolve({ data: groups }), FROM);
 
 /** The issues of a repository, which can be filed and listed. */
 function project() {
@@ -94,7 +94,7 @@ test("only errors of the published page are asked for", async () => {
   let asked = "";
   await newGroups((path) => {
     asked = path;
-    return Promise.resolve([]);
+    return Promise.resolve({ data: [] });
   }, FROM);
   const query = new URLSearchParams(asked.split("?")[1]);
   expect(query.get("environment")).toBe("production");
@@ -125,4 +125,24 @@ test("it is off without a time, and a wrong one is a mistake", () => {
   expect(beginning("")).toBeUndefined();
   expect(beginning("2026-12-30T12:00:00Z")).toBe(FROM);
   expect(() => beginning("soon")).toThrow("isn't a time");
+});
+
+test("Sentry pagination keeps the original endpoint, filters and oldest-first order", async () => {
+  const link =
+    '<https://example.org>; rel="previous"; results="false"; cursor="back", <https://example.org>; rel="next"; results="true"; cursor="2:0:0"';
+  const paths: string[] = [];
+  const result = await newGroups((path) => {
+    paths.push(path);
+    return Promise.resolve(
+      paths.length === 1
+        ? { data: Array.from({ length: 100 }, (_, i) => group(String(101 - i))), link }
+        : {
+            data: [group("2"), group("1")],
+            link: link.replace('results="true"', 'results="false"'),
+          },
+    );
+  }, FROM);
+  expect(paths).toEqual([paths[0], paths[0] + "&cursor=2%3A0%3A0"]);
+  expect(result).toHaveLength(101);
+  expect(result[0]?.id).toBe("1");
 });

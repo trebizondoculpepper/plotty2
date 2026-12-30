@@ -21,7 +21,16 @@ interface Group {
 }
 
 /** Asks Sentry for a path below the organization. */
-export type AskSentry = (path: string) => Promise<unknown>;
+export type AskSentry = (path: string) => Promise<{ data: unknown; link?: string | null }>;
+
+/** Use only the cursor, so the token is always sent to the same Sentry endpoint. */
+function nextPage(link: string | null | undefined): string | undefined {
+  const entry = link?.split(/,\s*</).find((part) => /;\s*rel="next"/.test(part));
+  if (!entry || !/;\s*results="true"/.test(entry)) return undefined;
+  const cursor = /;\s*cursor="([^"]+)"/.exec(entry)?.[1];
+  if (!cursor) throw new Error("Missing Sentry page cursor");
+  return cursor;
+}
 
 /** The groups of errors that were seen for the first time since then, the oldest first. */
 export async function newGroups(ask: AskSentry, since: number): Promise<Group[]> {
@@ -33,7 +42,18 @@ export async function newGroups(ask: AskSentry, since: number): Promise<Group[]>
     sort: "new",
     limit: String(PAGE),
   });
-  const found = list(await ask(`issues/?${query}`));
+  const found: unknown[] = [];
+  const visited = new Set<string>();
+  for (;;) {
+    // oxlint-disable-next-line no-await-in-loop -- the next page depends on this response
+    const { data, link } = await ask(`issues/?${query}`);
+    found.push(...list(data));
+    const cursor = nextPage(link);
+    if (!cursor) break;
+    if (visited.has(cursor)) throw new Error("Repeated Sentry page cursor");
+    visited.add(cursor);
+    query.set("cursor", cursor);
+  }
   const groups = found
     .filter((group) => get(group, "issueCategory") === "error")
     .filter((group) => Date.parse(words(get(group, "firstSeen"))) >= since)
@@ -44,8 +64,7 @@ export async function newGroups(ask: AskSentry, since: number): Promise<Group[]>
       throw new Error("Sentry gave a group whose id or name looks different from what it should");
     }
   }
-  if (groups.length === PAGE) throw new Error("Sentry has too many new groups to be sure of all");
-  return groups.reverse();
+  return [...new Map(groups.reverse().map((group) => [group.id, group])).values()];
 }
 
 export function bug({ id, name }: Group) {
@@ -119,7 +138,7 @@ function sentry(): AskSentry {
     // Without its answer, since the log is public too.
     if (!response.ok) throw new Error(`Sentry answers ${response.status}`);
     const answer: unknown = await response.json();
-    return answer;
+    return { data: answer, link: response.headers.get("link") };
   };
 }
 
