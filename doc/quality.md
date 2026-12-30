@@ -35,7 +35,7 @@ The version is at the bottom right of the page. Its first two parts are set by h
 
 Two reviewers comment on pull requests, each paid for by a subscription of the owner:
 
-- **Claude** reviews in [.github/workflows/review.yml](../.github/workflows/review.yml), once the secret `CLAUDE_CODE_OAUTH_TOKEN` is set. It reviews a pull request that isn't a draft, and skips one that it has commented on already.
+- **Claude** reviews in [.github/workflows/review.yml](../.github/workflows/review.yml), once the secret `CLAUDE_CODE_OAUTH_TOKEN` is set. It reviews every pull request that isn't a draft, and again after each push. Its comment begins with the commit and the verdict. When it left no verdict, such as when the subscription has reached its limit, the run fails, so a green run means that there is a review.
 - **Codex** reviews through its own connection to GitHub, once the owner has turned that on. It has no workflow here.
 
 Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use the [Definition of Done](definition-of-done.md). They only comment: neither of them blocks a merge or replaces a check. Pull requests from forks get no review by Claude, because GitHub keeps the secret from them.
