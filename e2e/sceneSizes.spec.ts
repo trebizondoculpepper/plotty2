@@ -1,3 +1,4 @@
+import { button } from "./byName.ts";
 import { chooseLayout, chooseSize, gear, options } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { SIZE } from "../src/features/wheel/geometry.ts";
@@ -51,7 +52,6 @@ test("the keyboard chooses what the widths stand for, and each scene says its ow
   // Home, without scenes, has 12 degrees in each size.
   expect(await widths(page)).toEqual([116, 116, 116]);
   await gear(page).press("Enter");
-  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(size(page)).toBeFocused();
   await expect(size(page).getByRole("option")).toHaveText([
@@ -189,7 +189,8 @@ test.describe("on a phone", () => {
     await size(page).tap();
     await size(page).selectOption({ label: "Importance" });
     await expectAccessible(page);
-    await page.touchscreen.tap(20, 700);
+    // The drawer fills the page here, so there is nothing beside it to touch.
+    await button(page, "Close Wheel settings").tap();
     await expect(options(page)).toHaveCount(0);
     await names(page, [
       "Ash, importance 1 Minor",

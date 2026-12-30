@@ -8,8 +8,8 @@ import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
 import { onCircle } from "./geometry.ts";
 import { Turning } from "./Turning.tsx";
-import { ViewOptions } from "./ViewOptions.tsx";
 import styles from "./Wheel.module.css";
+import { WheelSettings } from "./WheelSettings.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
 
 const SIZE_NAMES: Readonly<Record<SceneSize, string>> = {
@@ -42,13 +42,14 @@ export function Wheel(props: ViewProps) {
   return (
     <>
       <div className={styles.bar} data-over={!isByChapter}>
-        <ViewOptions
+        <WheelSettings
           now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}`}
           onGuidance={props.onGuidance}
         >
           <label className={styles.choice}>
             Layout
             <select
+              data-focus-first
               value={isByChapter ? "chapters" : "book"}
               onChange={({ target }) => setIsByChapter(target.value === "chapters")}
             >
@@ -83,9 +84,9 @@ export function Wheel(props: ViewProps) {
               ))}
             </select>
           </label>
-          {/* The status below the bar is hidden from screen readers while the options are open. */}
+          {/* The status below the bar is hidden from screen readers while the settings are open. */}
           <output className={styles.news}>{news}</output>
-        </ViewOptions>
+        </WheelSettings>
       </div>
       {/* An edit can bring this too, such as when the last target is removed. */}
       <output className={isByChapter ? undefined : styles.beside}>

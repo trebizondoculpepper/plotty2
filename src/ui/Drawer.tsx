@@ -4,20 +4,22 @@ import styles from "./Dialog.module.css";
 interface DrawerProps {
   /** What kind of window it is, such as "Chapter Inspector". */
   readonly label: string;
-  /** What it is about. */
-  readonly title: string;
+  /** What it is about, if there can be more than one of its kind. */
+  readonly title?: string;
   readonly onClose: () => void;
   readonly children: ReactNode;
-  readonly buttons: ReactNode;
+  /** What stands at its end. Without any, each choice counts at once. */
+  readonly buttons?: ReactNode;
   /** Something in it isn't saved yet, so closing it asks first. */
-  readonly holdsWork: boolean;
+  readonly holdsWork?: boolean;
 }
 
 /**
- * The Inspector of one thing, at the right of the page. The page behind it can't be used until it is
+ * The Inspector of one thing, or the settings of a view, at the right of the page. The page behind it can't be used until it is
  * closed. It keeps the focus, and gives it back.
  */
-export function Drawer({ label, title, onClose, children, buttons, holdsWork }: DrawerProps) {
+export function Drawer(props: DrawerProps) {
+  const { label, title, onClose, children, buttons, holdsWork = false } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const [isAsking, setIsAsking] = useState(false);
   const back = useRef<HTMLElement>(null);
@@ -57,7 +59,7 @@ export function Drawer({ label, title, onClose, children, buttons, holdsWork }: 
     <dialog
       ref={dialog}
       closedby={holdsWork ? "closerequest" : "any"}
-      aria-label={`${label}: ${title}`}
+      aria-label={title === undefined ? label : `${label}: ${title}`}
       className={`${styles.dialog} ${styles.drawer}`}
       onKeyDown={onKeyDown}
       // The "back" of a phone, or a click beside it.
@@ -67,16 +69,18 @@ export function Drawer({ label, title, onClose, children, buttons, holdsWork }: 
       }}
     >
       <header data-part="caption" className={styles.caption}>
-        <h2>{title}</h2>
+        <h2>{title ?? label}</h2>
         <button type="button" aria-label={`Close ${label}`} onClick={askOrClose}>
           ×
         </button>
       </header>
       {children}
       {/* They stay, so that one of them can have the focus back. */}
-      <div hidden={isAsking} data-part="buttons" className={styles.buttons}>
-        {buttons}
-      </div>
+      {buttons !== undefined && (
+        <div hidden={isAsking} data-part="buttons" className={styles.buttons}>
+          {buttons}
+        </div>
+      )}
       {isAsking && (
         <div data-part="buttons" className={styles.buttons}>
           <p role="alert">Some changes aren’t saved.</p>

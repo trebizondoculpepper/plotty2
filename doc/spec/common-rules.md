@@ -73,7 +73,7 @@ No message may say that something can't be undone when Undo brings it back.
 
 ## Inspectors
 
-An Inspector shows everything about one thing, and changes it. It opens as a drawer at the right of the page, as high as the page and up to 520 pixels wide, so that it fills a phone. The [Chapter Inspector](page-frame.md#chapter-inspector) is one. The owner wants the others in the same drawer, one after another.
+An Inspector shows everything about one thing, and changes it. It opens as a drawer at the right of the page, as high as the page and up to 520 pixels wide, so that it fills a phone. The [Chapter Inspector](page-frame.md#chapter-inspector) is one. The owner wants the others in the same drawer, one after another. The settings of a view are in such a drawer too, as those of the [Wheel](wheel.md#tools). There a choice counts at once, so that there is nothing to save and no button for it.
 
 - **The page behind it waits.** Nothing there can be used until the drawer is closed. A click beside it closes it when nothing in it is unsaved, and does nothing else: it selects nothing.
 - Its heading, with "×", and its buttons stay in sight while the rest scrolls.
