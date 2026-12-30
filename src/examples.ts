@@ -21,7 +21,8 @@ export interface Example {
 const CINDERELLA: Example = {
   name: "Cinderella",
   icon: "👠",
-  description: "A finished plan to look around in, with its chapters, scenes and tags.",
+  description:
+    "Cinderella longs to escape her stepmother’s house and go to the royal ball. Magic gives her one night there, until midnight, and leaves the prince with only a glass slipper to find her by.",
   read: () => readExample("cinderella"),
 };
 
@@ -29,21 +30,23 @@ const SHREK: Example = {
   name: "Shrek",
   icon: "🧅",
   description:
-    "The film as a plan in twelve stages, the Hero’s Journey, with a note on each scene.",
+    "An ogre sets out to rescue a princess so he can get his swamp back. His growing affection for her complicates his plans for a quiet life alone.",
   read: () => readExample("shrek"),
 };
 
 const FINDING_NEMO: Example = {
   name: "Finding Nemo",
   icon: "🐠",
-  description: "The film as a chain of consequences, the Story Spine, with a note on each scene.",
+  description:
+    "A clownfish who fears the open sea crosses it to bring back his captured son. The ocean is full of dangers, and his own fear is what he has to let go of last.",
   read: () => readExample("finding-nemo"),
 };
 
 const BABY_BOOM: Example = {
   name: "Baby Boom",
   icon: "🍎",
-  description: "The film as a turn from success to something of her own, the Heroine’s Journey.",
+  description:
+    "A driven executive wants to be made partner, until she inherits a baby and the firm has no room for both. She starts again in the country, and has to decide what success is worth to her.",
   read: () => readExample("baby-boom"),
 };
 
@@ -51,42 +54,47 @@ const BACK_TO_THE_FUTURE: Example = {
   name: "Back to the Future",
   icon: "⚡",
   description:
-    "The film in three acts, in which the last one answers nearly everything in the first.",
+    "A teenager stranded in 1955 wants to get home to 1985. First he must make his parents fall in love, after he has spoiled their first meeting and his own mother has fallen for him.",
   read: () => readExample("back-to-the-future"),
 };
 
 const JULIUS_CAESAR: Example = {
   name: "Julius Caesar",
   icon: "🗡️",
-  description: "Shakespeare’s play in five acts, which rises to a murder and falls from a speech.",
+  description:
+    "Brutus wants to save the Roman Republic, and joins a plot to kill his friend Caesar. Antony turns the crowd against the killers, and the freedom they hoped for becomes civil war.",
   read: () => readExample("julius-caesar"),
 };
 
 const GROUNDHOG_DAY: Example = {
   name: "Groundhog Day",
   icon: "⏰",
-  description: "The film in fifteen beats, the Save the Cat beat sheet, from contempt to care.",
+  description:
+    "A scornful weatherman wants to leave a small town, but wakes there to the same day again and again. No trick wins him the woman he loves or a way out while he thinks only of himself.",
   read: () => readExample("groundhog-day"),
 };
 
 const SILENCE_OF_THE_LAMBS: Example = {
   name: "The Silence of the Lambs",
   icon: "🦋",
-  description: "The film in seven points, from carrying out orders to following her own thoughts.",
+  description:
+    "A trainee FBI agent wants to save a senator’s daughter from a serial killer. The only one who can help is an imprisoned murderer, who asks for her most painful memories in return.",
   read: () => readExample("silence-of-the-lambs"),
 };
 
 const PRIDE_AND_PREJUDICE: Example = {
   name: "Pride and Prejudice",
   icon: "💌",
-  description: "Austen’s novel in seven points, from a first impression to a second proposal.",
+  description:
+    "Elizabeth Bennet wants to marry for love, although her family needs her to marry for money. Her quick judgement of the proud Mr Darcy, and his of her family, stand between them.",
   read: () => readExample("pride-and-prejudice"),
 };
 
 const MY_NEIGHBOR_TOTORO: Example = {
   name: "My Neighbor Totoro",
   icon: "🌳",
-  description: "The film in four parts, Kishōtenketsu, with a turn and without an enemy.",
+  description:
+    "Two sisters move to the country and long for their mother to come home from hospital. When bad news sends the younger one off alone to find her, the elder asks a spirit of the forest for help.",
   read: () => readExample("my-neighbor-totoro"),
 };
 
@@ -94,7 +102,7 @@ const STAR_WARS: Example = {
   name: "Star Wars",
   icon: "🌌",
   description:
-    "The first film as a journey in seventeen stages, Campbell’s Monomyth, and where it leaves them.",
+    "A farm boy longs to leave his desert planet, and sets out to help a captured princess. The Empire’s battle station stands against them, and he has to learn to trust more than his eyes.",
   read: () => readExample("star-wars"),
 };
 

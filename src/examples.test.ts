@@ -29,6 +29,17 @@ test("each example is a story file without a mistake, and can be saved", () => {
   }
 });
 
+test("each example is described by its plot, in one or two sentences", () => {
+  for (const { name, description } of EXAMPLES) {
+    expect(description, name).toMatch(/^[A-Z][^.]+\.( [A-Z][^.]+\.)?$/);
+    expect(description.length, name).toBeLessThan(200);
+    // What it teaches about planning is in its notes.
+    expect(description, name).not.toMatch(
+      /\b(film|play|novel|plan|acts?|parts|beats?|points|stages?|structure|scenes?|tags|chapters)\b/i,
+    );
+  }
+});
+
 test("each example begins with the guide that the specification gives it, and all its scenes", () => {
   expect(
     EXAMPLES.map(({ name, read }) => {
