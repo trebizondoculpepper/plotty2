@@ -76,6 +76,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
       await chooseSize(page, "Equal");
     },
   ],
+  [
+    "the kinds of tags in Swimlanes",
+    async (page) => {
+      await view(page, "Threads").click();
+      await button(page, "Tag kind: All").click();
+      await page.getByRole("checkbox", { name: /^Character, / }).check();
+      await page.getByRole("checkbox", { name: "All kinds" }).check();
+      await page.keyboard.press("Escape");
+    },
+  ],
 ];
 
 /** A story in which everything is filled in, also the words in the hub that an older version let the author change. */

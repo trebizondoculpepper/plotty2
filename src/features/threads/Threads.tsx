@@ -3,6 +3,7 @@ import { TagName } from "../../ui/TagName.tsx";
 import { useId, useMemo, useState } from "react";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
+import type { TagTypeId } from "../../model/tagTypes.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { textOn } from "../../theme/colors.ts";
@@ -14,6 +15,7 @@ import { useSelection, type Selecting } from "../../ui/useSelection.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
 import { linkWords } from "./linkWords.ts";
+import { TagKinds } from "./TagKinds.tsx";
 import { Web } from "./Web.tsx";
 
 /** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
@@ -37,7 +39,11 @@ export function Threads({
   const [isWeb, setIsWeb] = useState(false);
   const { order: tagOrder } = tagChoice;
   const all = useMemo(() => inThreadOrder(threads(story), tagOrder), [story, tagOrder]);
-  const rows = all.filter((thread) => isChosen(tagChoice, thread));
+  const [kinds, setKinds] = useState<readonly TagTypeId[]>([]);
+  // Encounters shows all of them.
+  const listed =
+    isWeb || kinds.length === 0 ? all : all.filter(({ tag }) => kinds.includes(tag.type));
+  const rows = listed.filter((thread) => isChosen(tagChoice, thread));
   const picked = rows.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
   const places = scenePlaces(story);
   const shown = new Set(rows.flatMap(({ scenes }) => scenes.map(({ scene }) => scene.id)));
@@ -61,13 +67,14 @@ export function Threads({
         <TagChoiceList
           story={story}
           change={change}
-          threads={all}
+          threads={listed}
           tagChoice={tagChoice}
           onTagChoice={onTagChoice}
           picked={picked}
           onPick={pick}
           onOpenTag={onOpenTag}
-          canAdd
+          onAdded={() => setKinds([])}
+          filter={!isWeb && <TagKinds tags={story.tags} chosen={kinds} onChoose={setKinds} />}
         />
         <SceneActions
           story={story}
@@ -87,9 +94,9 @@ export function Threads({
           </fieldset>
           {rows.length === 0 && (
             <p>
-              {all.length === 0
-                ? "No tags yet. Tag a scene to follow it here."
-                : "Choose a tag to see its thread."}
+              {all.length === 0 && "No tags yet. Tag a scene to follow it here."}
+              {all.length > 0 && listed.length === 0 && "No tag is of this kind."}
+              {listed.length > 0 && "Choose a tag to see its thread."}
             </p>
           )}
           {isWeb && rows.length > 0 && (

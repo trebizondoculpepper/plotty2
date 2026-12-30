@@ -159,3 +159,88 @@ test.describe("on a phone", () => {
     expect(extra).toBeLessThanOrEqual(0);
   });
 });
+
+test("Swimlanes shows tags of some kinds, and all as before after that", async ({ page }) => {
+  const story = tagged();
+  const kind = { tenvy: "emotion", tcat: "character" } as const;
+  await openScenes(page, {
+    ...story,
+    tags: story.tags.map((tag) =>
+      tag.id === "tenvy" || tag.id === "tcat" ? { ...tag, type: kind[tag.id] } : tag,
+    ),
+  });
+  await page.getByRole("tab", { name: "Threads" }).click();
+  const list = page.getByRole("region", { name: "Tags to show" });
+  const tag = (name: string) => list.getByRole("checkbox", { name: `Show ${name}`, exact: true });
+  const lane = (name: string) => page.getByRole("region", { name, exact: true });
+  const lanes = () => page.getByRole("region").filter({ has: page.getByTitle("Open this tag") });
+  const box = (name: string) => page.getByRole("checkbox", { name, exact: true });
+  await tag("Kindness").uncheck();
+  await tag("Cat").check();
+  await expect(lanes()).toHaveCount(2);
+
+  await button(page, "Tag kind: All").press("Enter");
+  await expect(box("All kinds")).toBeFocused();
+  await expect(box("All kinds")).toBeChecked();
+  await expectAccessible(page);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(box("Character, 1 tag")).toBeFocused();
+  await page.keyboard.press("Space");
+  await said(page, "1 of 3 tags matches.");
+  await expect(box("All kinds")).not.toBeChecked();
+  await box("Emotion, 1 tag").check();
+  await page.keyboard.press("Escape");
+  const chooser = button(page, "Tag kind: 2 of 11");
+  await expect(chooser).toBeFocused();
+  await expect(chooser).toHaveAccessibleDescription("Character, Emotion");
+  await expect(lanes()).toHaveCount(2);
+  await expect(tag("Kindness")).toHaveCount(0);
+  // The search and the ticks work on what shows.
+  await list.getByRole("searchbox", { name: "Search tags" }).fill("env");
+  await expect(tag("Cat")).toHaveCount(0);
+  await button(page, "None").click();
+  await expect(lane("Envy")).toHaveCount(0);
+  await button(page, "All").click();
+  await expect(lane("Envy")).toBeVisible();
+  await list.getByRole("searchbox", { name: "Search tags" }).fill("");
+
+  // A kind that no tag is of.
+  await chooser.click();
+  await box("Character, 1 tag").uncheck();
+  await box("Emotion, 1 tag").uncheck();
+  await expect(box("All kinds")).toBeChecked();
+  await box("Premise, 0 tags").check();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("No tag is of this kind.")).toBeVisible();
+  // Encounters has all of them, and Kindness is as it was.
+  await button(page, "Encounters").click();
+  await expect(tag("Cat")).toBeChecked();
+  await expect(button(page, "Tag kind: Premise")).toHaveCount(0);
+  await button(page, "Swimlanes").click();
+  await button(page, "Tag kind: Premise").click();
+  await box("All kinds").check();
+  await page.keyboard.press("Escape");
+  await expect(lanes()).toHaveCount(2);
+  await expect(tag("Kindness")).not.toBeChecked();
+});
+
+test("every kind of tag can be reached in a narrow, low window", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await openScenes(page, tagged());
+  await page.getByRole("tab", { name: "Threads" }).click();
+  await button(page, "Tag kind: All").press("Enter");
+  await page.keyboard.press("End");
+  const last = page.getByRole("checkbox", { name: "Unknown, 0 tags" });
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Space");
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  const chooser = button(page, "Tag kind: 2 of 11");
+  await expect(chooser).toBeFocused();
+  await expect(chooser).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

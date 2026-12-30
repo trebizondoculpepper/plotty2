@@ -222,3 +222,4 @@ Nobody has confirmed these:
 - For [copies that open only in part](page-frame.md#coming-back): that “Continue with recovered story” keeps a new copy at once, and that a damaged copy of only this tab is set aside until the tab closes.
 - For the [example stories](starting-a-story.md#the-example-stories): which colour each character has. The deeper labels were chosen because their lines are easiest to tell apart.
 - For the drawer of the [Inspectors](common-rules.md#inspectors): that `Escape` and × ask before unsaved changes go, while “Cancel” gives them up at once; that a click beside it closes it when nothing is unsaved; its width; and that it doesn’t slide in.
+- For the [kinds of tags in Swimlanes](threads.md#the-list-of-tags): that the choice ends with the view and when a tag is added, and that kinds without tags are in the list.
