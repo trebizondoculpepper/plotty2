@@ -7,7 +7,6 @@ import { quarters, type Quarter } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
 import type { Chapter } from "../../model/story.ts";
-import { divisionOf } from "../../model/storyKind.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { chapterWedges } from "../../model/wheelPlaces.ts";
 import { ChapterMenuButton } from "../../ui/ChapterMenuButton.tsx";
@@ -20,7 +19,7 @@ import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { DragContext } from "../../ui/useMovableScene.ts";
 import { useSelection, type Selecting } from "../../ui/useSelection.ts";
-import { count } from "../../ui/words.ts";
+import { count, inspectorHint } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import { withSize } from "./sizeWords.ts";
 import { spotInChapter, type Drawn } from "./drop.ts";
@@ -154,7 +153,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                 turn={turns[chapter.id] ?? 0}
                 onTurn={(turn) => setTurns((now) => ({ ...now, [chapter.id]: turn }))}
                 onJotter={onJotter}
-                onSettings={props.onChapterSettings}
+                onOpenChapter={props.onOpenChapter}
                 onChapterMenu={props.onChapterMenu}
                 onSpots={(spotAt) => {
                   spots.current.set(chapter.id, spotAt);
@@ -206,7 +205,7 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "current" | "onJot
   /** How far it is turned, in degrees. */
   readonly turn: number;
   readonly onTurn: (turn: number) => void;
-  readonly onSettings: (chapter: string) => void;
+  readonly onOpenChapter: (chapter: string) => void;
   readonly onChapterMenu: ViewProps["onChapterMenu"];
   /** Says where scenes land that are dropped on this wheel. */
   readonly onSpots: (spotAt: SpotAt) => () => void;
@@ -254,8 +253,8 @@ function ChapterWheel(props: ChapterWheelProps) {
         <h2
           {...ownPaint(chapter.color)}
           data-chapter-menu={chapter.id}
-          title={`Double-click for ${divisionOf(story).One} settings`}
-          onDoubleClick={() => props.onSettings(chapter.id)}
+          title={inspectorHint(title, story)}
+          onDoubleClick={() => props.onOpenChapter(chapter.id)}
         >
           {title}
         </h2>

@@ -1,3 +1,6 @@
+import type { Story } from "../model/story.ts";
+import { divisionOf } from "../model/storyKind.ts";
+
 /** "1 scene", "2 scenes". */
 export function count(number: number, thing: string): string {
   return `${number.toLocaleString("en")} ${thing}${number === 1 ? "" : "s"}`;
@@ -11,4 +14,9 @@ export function listed(words: readonly string[]): string {
 /** What a search among tags found: "1 of 3 tags matches." */
 export function matchWords(found: number, all: number): string {
   return `${found} of ${count(all, "tag")} ${found === 1 ? "matches" : "match"}.`;
+}
+
+/** What the pointer shows over the title of a chapter, which may be cut there. */
+export function inspectorHint(title: string, story: Pick<Story, "kind">): string {
+  return `${title}. Double-click for the ${divisionOf(story).One} Inspector`;
 }

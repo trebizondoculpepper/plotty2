@@ -10,14 +10,14 @@ import { chapterAt, chapterOnPage } from "../ui/chapterOnPage.ts";
 import { SceneMenu } from "../ui/SceneMenu.tsx";
 import { count } from "../ui/words.ts";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
-import { ChapterSettings } from "./ChapterSettings.tsx";
+import { ChapterInspector } from "./ChapterInspector.tsx";
 import { DeleteChapter } from "./DeleteChapter.tsx";
 import { canHaveFocus } from "../ui/canHaveFocus.ts";
 
-/** What is open for a chapter: its menu at a point of the window, its settings, or the question before it is deleted. */
+/** What is open for a chapter: its menu at a point of the window, its inspector, or the question before it is deleted. */
 export type ChapterTask = { readonly id: string } & (
   | { readonly what: "menu"; readonly x: number; readonly y: number }
-  | { readonly what: "settings" }
+  | { readonly what: "inspector" }
   | { readonly what: "delete" }
 );
 
@@ -89,8 +89,8 @@ export function ChapterActions(props: ChapterActionsProps) {
     });
   }
 
-  if (task.what === "settings") {
-    return <ChapterSettings story={story} change={change} chapter={chapter} onClose={close} />;
+  if (task.what === "inspector") {
+    return <ChapterInspector story={story} change={change} chapter={chapter} onClose={close} />;
   }
   if (task.what === "delete") {
     return (
@@ -122,8 +122,8 @@ export function ChapterActions(props: ChapterActionsProps) {
       items={{
         actions: [
           {
-            label: `${division.One} settings`,
-            run: () => open(() => onTask({ what: "settings", id })),
+            label: `${division.One} Inspector`,
+            run: () => open(() => onTask({ what: "inspector", id })),
           },
           {
             label: isOneOfSeveral ? `Colour ${count(colored.length, division.one)}` : "Colour",

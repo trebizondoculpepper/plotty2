@@ -2,6 +2,8 @@ import { useLayoutEffect, useId, useRef, type ReactNode } from "react";
 import styles from "./Dialog.module.css";
 
 interface DialogProps {
+  /** What kind of window it is, which a screen reader says before the title. */
+  readonly label?: string;
   readonly title: string;
   /** Also called for Escape, and for a click outside. */
   readonly onClose: () => void;
@@ -15,8 +17,10 @@ interface DialogProps {
 
 /** A window that needs an answer. It keeps the focus, and gives it back when it closes. */
 export function Dialog(props: DialogProps) {
-  const { title, onClose, children, buttons, holdsView = false, holdsWork = false } = props;
+  const { label, title, onClose, children, buttons, holdsView = false, holdsWork = false } = props;
   const id = useId();
+  const own = holdsView ? title : undefined;
+  const name = label === undefined ? own : `${label}: ${title}`;
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const open = dialog.current;
@@ -30,8 +34,8 @@ export function Dialog(props: DialogProps) {
     <dialog
       ref={dialog}
       closedby={holdsWork ? "closerequest" : "any"}
-      aria-label={holdsView ? title : undefined}
-      aria-labelledby={holdsView ? undefined : id}
+      aria-label={name}
+      aria-labelledby={name === undefined ? id : undefined}
       data-wide={holdsView}
       className={styles.dialog}
       onCancel={(event) => {

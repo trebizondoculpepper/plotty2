@@ -455,7 +455,7 @@ export function App({ views, opened }: AppProps) {
     wantedIdea,
     onIdea: showIdea,
     onJotter: (chapter) => openJotter({ tab: "chapter", chapter }),
-    onChapterSettings: (id) => setChapterTask({ what: "settings", id }),
+    onOpenChapter: (id) => setChapterTask({ what: "inspector", id }),
     onChapterMenu: openChapterMenu,
     tagChoice,
     onTagChoice: setTagChoice,
