@@ -51,6 +51,7 @@ const CINDER: Story = {
       stamps: [],
       importance: 2,
       target: 0,
+      angle: null,
     },
     {
       id: "m1",
@@ -71,6 +72,7 @@ const CINDER: Story = {
       ],
       importance: 4,
       target: 1200,
+      angle: null,
     },
     {
       id: "m2",
@@ -85,6 +87,7 @@ const CINDER: Story = {
       stamps: [{ kind: "star", words: "" }],
       importance: 2,
       target: null,
+      angle: null,
     },
   ],
   ideas: [

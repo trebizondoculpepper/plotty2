@@ -101,9 +101,10 @@ test.describe("on a wide screen", () => {
   test("dragged out onto the track, a scene is in no chapter any more", async ({ page }) => {
     await drag(page, [RING, 180], [TRACK, 200]);
     await expectWheel(page, ["Ash", "Rose"], ["Fog", "Mist", "Snow"]);
-    // Along the track.
-    await drag(page, [TRACK, 35], [TRACK, 10]);
-    await expectWheel(page, ["Ash", "Rose"], ["Fog", "Snow", "Mist"]);
+    // Along the track, where it stays beside what it was put next to.
+    await drag(page, [TRACK, 200], [TRACK, 90]);
+    await drag(page, [TRACK, 7], [TRACK, 300]);
+    await expectWheel(page, ["Ash", "Rose"], ["Mist", "Snow", "Fog"]);
     await page.getByRole("tab", { name: "Scenes" }).click();
     await expect(page.getByRole("region", { name: /^Arrival \(1\)/ })).toBeVisible();
     await expect(page.getByRole("region", { name: /^Unplaced \(3\)/ })).toContainText("Snow");
@@ -203,9 +204,9 @@ test.describe("on a wide screen", () => {
     await drag(page, [TRACK, 7], [RING, 250]);
     await expectWheel(page, ["Fog", "Rose"], ["Mist"]);
     await chooseChapters(page, "Home");
-    await drag(page, [TRACK, 7], [RING, 100]);
+    await drag(page, [TRACK, 21], [RING, 100]);
     await expect(within(page, "Unplaced scenes")).toHaveCount(1);
-    await drag(page, [TRACK, 7], [RING, 354]);
+    await drag(page, [TRACK, 21], [RING, 354]);
     await expect(page.getByText("Mist moved: 1 of 1 in Home.")).toBeAttached();
   });
 });

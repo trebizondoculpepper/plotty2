@@ -1,11 +1,17 @@
-import { allChapters } from "./placement.ts";
+import { allChapters, placedIn } from "./placement.ts";
 import { addScene, type Chapter, type Scene, type Story, type StoryEdit } from "./story.ts";
 
-/** Where scenes can go. The end of null is the end of the shared unplaced chapter. */
+import { CRUMB, middlesOf, putAt, putAtEnd, putBeside, toAngle, type Middles } from "./track.ts";
+
+/**
+ * Where scenes can go. The end of null is the end of the shared unplaced chapter. They come into the
+ * same one with an angle, which is where they stand on the outer track of the wheel.
+ */
 export type SceneSpot =
   | { readonly before: string }
   | { readonly after: string }
-  | { readonly endOf: string | null };
+  | { readonly endOf: string | null }
+  | { readonly at: number };
 
 type Direction = "earlier" | "later";
 
@@ -35,7 +41,15 @@ export function moveScenes(
   const rest = story.scenes.filter(({ id }) => !chosen.has(id));
   let chapter: string | null;
   let at: number;
-  if ("endOf" in spot) {
+  const track = unplacedMiddles(story);
+  if ("at" in spot) {
+    chapter = null;
+    const angle = toAngle(spot.at);
+    const isEarlier = ({ id, chapter: own }: Scene) =>
+      own === null && (track.get(id) ?? 0) <= angle;
+    const first = rest.findIndex((scene) => scene.chapter === null);
+    at = rest.findLastIndex(isEarlier) + 1 || (first < 0 ? rest.length : first);
+  } else if ("endOf" in spot) {
     chapter = spot.endOf;
     if (chapter !== null && !allChapters(story).some(({ id }) => id === chapter)) {
       return { ok: false, problem: "missing" };
@@ -54,8 +68,77 @@ export function moveScenes(
 
   const moved = insert(story, rest, at, moving, chapter);
   // A scene that is dropped where it was already leaves nothing to undo.
-  if (isSameOrder(story, moved.story)) return { ok: true, story, thing: moving };
-  return { ok: true, ...moved };
+  if (isSameOrder(story, moved.story) && !("at" in spot && isAway(moving[0], spot.at, track))) {
+    return { ok: true, story, thing: moving };
+  }
+  const own = moving.map(({ id }) => id);
+  const others = new Map([...track].filter(([id]) => !chosen.has(id)));
+  const angles = placedIn(story)({ chapter }) ? others : middlesAt(others, own, spot, rest);
+  const after = withAngles(moved.story, angles);
+  return { ok: true, story: after, thing: storyOrder(after).filter(({ id }) => chosen.has(id)) };
+}
+
+function isAway({ id }: Scene, angle: number, track: Middles): boolean {
+  return Math.abs((track.get(id) ?? 0) - toAngle(angle)) > CRUMB;
+}
+
+/** Where the scenes stand on the track after a move to a spot that isn't in the book. */
+function middlesAt(
+  others: Middles,
+  moving: readonly string[],
+  spot: SceneSpot,
+  rest: readonly Scene[],
+): Middles {
+  if ("at" in spot) return putAt(others, moving, spot.at);
+  if ("before" in spot) return putBeside(others, moving, spot.before, "before");
+  if ("after" in spot) return putBeside(others, moving, spot.after, "after");
+  const last = spot.endOf && rest.findLast(({ chapter }) => chapter === spot.endOf);
+  return last ? putBeside(others, moving, last.id, "after") : putAtEnd(others, moving);
+}
+
+/** The wheel asks several times while it is turned, and the story stays the same object then. */
+const found = new WeakMap<object, Middles>();
+
+/** Where the unplaced scenes stand on the outer track of the wheel. */
+export function unplacedMiddles(
+  story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
+): Middles {
+  const middles = found.get(story) ?? middlesOf(unplacedOrder(story));
+  found.set(story, middles);
+  return middles;
+}
+
+function unplacedOrder(story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">) {
+  const isPlaced = placedIn(story);
+  return storyOrder(story).filter((scene) => !isPlaced(scene));
+}
+
+/**
+ * Keeps the unplaced scenes where they stood when others joined or left them. A new one gets the
+ * next free place, and a placed one has no angle.
+ */
+export function keepAngles(before: Story, after: Story): Story {
+  if (before.scenes === after.scenes && before.chapters === after.chapters) return after;
+  const outside = unplacedOrder(before);
+  const ids = new Set(outside.map(({ id }) => id));
+  const unplaced = unplacedOrder(after);
+  // Almost every edit, such as each letter that is typed, so this comes before the slow part.
+  if (unplaced.length === ids.size && unplaced.every(({ id }) => ids.has(id))) return after;
+  const was = middlesOf(outside);
+  const known = unplaced.map((scene) => ({
+    ...scene,
+    angle: scene.angle ?? was.get(scene.id) ?? null,
+  }));
+  return withAngles(after, middlesOf(known));
+}
+
+function withAngles(story: Story, angles: Middles): Story {
+  const scenes = story.scenes.map((scene) => {
+    const angle = angles.get(scene.id) ?? null;
+    return scene.angle === angle ? scene : { ...scene, angle };
+  });
+  // The same story again when all stand there already, so that whoever remembers it knows it.
+  return scenes.every((scene, i) => scene === story.scenes[i]) ? story : { ...story, scenes };
 }
 
 /**
@@ -104,7 +187,8 @@ function scenesIn(chapters: readonly Chapter[], scenes: readonly Scene[]): Scene
 
 /** Adds a "New Card" at a place, in the chapter that is there, or unplaced as well. */
 export function addSceneAt(story: Story, spot: SceneSpot): StoryEdit<Scene> {
-  const added = addScene(story, null);
+  // The others stay where they are, also when there wasn't an angle for them yet.
+  const added = addScene(withAngles(story, unplacedMiddles(story)), null);
   if (!added.ok) return added;
   const moved = moveScenes(added.story, [added.thing.id], spot);
   return moved.ok ? { ...moved, thing: moved.thing[0] } : moved;

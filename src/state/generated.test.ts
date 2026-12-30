@@ -98,6 +98,7 @@ test("the contracts notice what is wrong", () => {
     ],
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a wrong one on purpose
     importance: 9 as Scene["importance"],
+    angle: null,
     target: -1,
   };
   const idea = {

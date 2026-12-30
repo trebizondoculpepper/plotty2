@@ -1,7 +1,7 @@
-import { placedIn } from "./placement.ts";
-import { storyOrder } from "./sceneOrder.ts";
+import { unplacedMiddles, storyOrder } from "./sceneOrder.ts";
 import { shareOut, type SceneSize } from "./sceneSizes.ts";
 import type { Story } from "./story.ts";
+import { toAngle, widthsOf } from "./track.ts";
 
 /** The part of the ring or of the outer track that a scene takes, in degrees clockwise from the top. */
 export interface Wedge {
@@ -81,16 +81,17 @@ export function chapterWedges(
   });
 }
 
-const SLOT = 14;
-/** The slots leave a part of the track free, so that its start and end can be told apart. */
-const TRACK = 340;
-
-/** Where unplaced scenes wait on the outer track, one after the other from the top. */
+/**
+ * Where unplaced scenes wait on the outer track, clockwise from the start of the story. Each stands
+ * where the author put it, or else one after the other from the top.
+ */
 export function slots(
   story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
 ): readonly Wedge[] {
-  const isPlaced = placedIn(story);
-  const unplaced = storyOrder(story).filter((scene) => !isPlaced(scene));
-  const width = Math.min(SLOT, TRACK / unplaced.length);
-  return unplaced.map(({ id }, i) => ({ scene: id, start: i * width, width }));
+  const middles = unplacedMiddles(story);
+  const widths = widthsOf(middles);
+  return [...middles]
+    .map(([scene, middle]) => ({ scene, middle, width: widths.get(scene) ?? 0 }))
+    .sort((a, b) => a.middle - b.middle)
+    .map(({ scene, middle, width }) => ({ scene, start: toAngle(middle - width / 2), width }));
 }

@@ -6,8 +6,11 @@ const four = ["a", "b", "c", "d"].map((scene, i) => ({
   scene,
   arc: drawn({ start: i * 90, width: 90 }),
 }));
-const track = ["x", "y"].map((scene, i) => ({ scene, arc: { start: i * 14, width: 14 } }));
-const places = { ring: four, track, empty: [], isShown: () => true };
+// The first is in an unplaced chapter.
+const track = ["x", "y"].map((scene, i) => ({
+  ...{ scene, arc: { start: i * 14, width: 14 }, isInChapter: i === 0 },
+}));
+const places = { ring: four, track, empty: [], turn: 0, isShown: () => true };
 
 function at(radius: number, angle: number, more: Partial<Parameters<typeof spotOn>[2]> = {}) {
   const radians = (angle * Math.PI) / 180;
@@ -25,11 +28,12 @@ test("on the ring, a scene lands before or after the one under the pointer", () 
   expect(at(300, 359.9)).toEqual({ after: "d" });
 });
 
-test("on the track, a scene is unplaced, and stands where it is dropped", () => {
+test("on the track, a scene stands where it is dropped, or beside one of an unplaced chapter", () => {
   expect(at(500, 2)).toEqual({ before: "x" });
   expect(at(500, 12)).toEqual({ after: "x" });
-  expect(at(500, 200)).toEqual({ endOf: null });
-  expect(at(500, 200, { track: [] })).toEqual({ endOf: null });
+  expect(at(500, 20)).toEqual({ at: 20 });
+  expect(at(500, 200)).toEqual({ at: 200 });
+  expect(at(500, 200, { track: [] })).toEqual({ at: 200 });
 });
 
 test("a chapter lands before or after another that shows, also when the wheel is turned", () => {
@@ -58,7 +62,7 @@ test("a chapter lands before or after another that shows, also when the wheel is
 test("nothing lands in the hub or outside the wheel", () => {
   expect(at(RING.inner - 9, 20)).toEqual({ before: "a" });
   expect(at(RING.inner - 11, 20)).toBeNull();
-  expect(at(TRACK.outer + 19, 200)).toEqual({ endOf: null });
+  expect(at(TRACK.outer + 19, 200)).toEqual({ at: 200 });
   expect(at(TRACK.outer + 21, 200)).toBeNull();
 });
 
@@ -115,7 +119,7 @@ test("in a chapter, a scene lands at the nearest edge, however the wheel is turn
   expect(spotInChapter(0, 0, [], "one")).toEqual({ endOf: "one" });
 });
 
-test("on a turned wheel the ring takes drops where it is drawn, and the track where it was", () => {
+test("a turned wheel takes drops where it is drawn, also on the track", () => {
   const empty = [{ chapter: "one", arc: drawn({ start: 0, width: 12 }) }];
   const ring = ["a", "b", "c"].map((scene, i) => ({
     scene,
@@ -123,12 +127,15 @@ test("on a turned wheel the ring takes drops where it is drawn, and the track wh
   }));
   for (const turn of [0, 1, 90, 200.25, 345, 359]) {
     const now = {
+      turn,
+      track: track.map(({ arc, ...one }) => ({ ...one, arc: turned(arc, turn) })),
       ring: ring.map(({ scene, arc }) => ({ scene, arc: turned(arc, turn) })),
       empty: empty.map(({ chapter, arc }) => ({ chapter, arc: turned(arc, turn) })),
     };
     for (const angle of [0.1, 5, 20, 100, 130, 200, 250, 340, 359.9]) {
       expect(at(300, angle + turn, now)).toEqual(at(300, angle, { ring, empty }));
     }
-    expect(at(500, 2, now)).toEqual({ before: "x" });
+    expect(at(500, 2 + turn, now)).toEqual({ before: "x" });
+    expect(at(500, 200 + turn, now)).toEqual({ at: 200 });
   }
 });

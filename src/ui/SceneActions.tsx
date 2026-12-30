@@ -62,7 +62,7 @@ interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo">
   /** Opens the Jotter at a scene. */
   readonly onJotter?: (id: string) => void;
   /** What else the menu of a single scene has in this view. */
-  readonly moreItems?: (scene: Scene) => readonly Item[];
+  readonly moreItems?: (scene: Scene, create: (spot: SceneSpot) => void) => readonly Item[];
   readonly className?: string;
   /** What shows the scenes. A click on an empty place in it clears the selection. */
   readonly children: ReactNode;
@@ -78,6 +78,8 @@ interface Actions {
   readonly place: (ids: readonly string[]) => void;
   /** Adds a scene, and selects it. With "Undo" the focus goes back to what has this `data-add`. */
   readonly add: (spot: SceneSpot, from: string) => void;
+  /** The same, and opens it in the Scene Inspector. */
+  readonly create: (spot: SceneSpot, from: string) => void;
   /** Deletes scenes, and shows the message with "Undo". */
   readonly remove: (ids: readonly string[]) => void;
   /** While scenes are dragged, the keys do nothing to them. */
@@ -88,6 +90,7 @@ const ActionsContext = createContext<Actions>({
   move: () => {},
   place: () => {},
   add: () => {},
+  create: () => {},
   remove: () => {},
   pause: () => {},
 });
@@ -181,13 +184,19 @@ export function SceneActions({
     setDeleted({ words: `Deleted ${what}.`, first: scene.id, story: edit.story });
   }
 
-  function add(spot: SceneSpot, from: string) {
+  function add(spot: SceneSpot, from: string): string | null {
     const edit = attempt(story, change, (now) => addSceneAt(now, spot));
-    if (!edit.ok) return;
+    if (!edit.ok) return null;
     const { id } = edit.thing;
     select(id);
     added.current = { scene: id, from, isNew: true };
     setSaid(addWords(edit.story, edit.thing));
+    return id;
+  }
+
+  function create(spot: SceneSpot, from: string) {
+    const id = add(spot, from);
+    if (id !== null) open(id);
   }
 
   function split(id: string) {
@@ -255,7 +264,7 @@ export function SceneActions({
     isPaused.current = value;
   };
   return (
-    <ActionsContext value={{ move, place: setPlacing, add, remove, pause }}>
+    <ActionsContext value={{ move, place: setPlacing, add, create, remove, pause }}>
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the scenes take the keys */}
       <div
         className={className}
@@ -365,6 +374,11 @@ export function SceneActions({
     };
   }
 
+  function createFromMenu(spot: SceneSpot) {
+    wanted.current = null;
+    afterMenu(() => create(spot, "unplaced"));
+  }
+
   function itemsFor(ids: readonly string[]): MenuItems {
     const scenes = story.scenes.filter(({ id }) => ids.includes(id));
     const placed = scenes.filter(placedIn(story)).length;
@@ -402,7 +416,7 @@ export function SceneActions({
               afterMenu(() => add({ before: id }, `before-${id}`));
             },
           },
-        ...(ids.length === 1 ? (moreItems?.(scenes[0]) ?? []) : []),
+        ...(ids.length === 1 ? (moreItems?.(scenes[0], createFromMenu) ?? []) : []),
         {
           label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,
           items: STAMPS.map((kind) => stampItem(ids, scenes, kind)),

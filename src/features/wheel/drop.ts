@@ -1,5 +1,6 @@
 import type { ChapterSpot } from "../../model/chapters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
+import { toAngle } from "../../model/track.ts";
 import {
   CHAPTER_RING,
   CHAPTERS,
@@ -25,7 +26,10 @@ interface EmptyPart {
 interface Places {
   /** Every placed scene, clockwise, also those of chapters that don't show. */
   readonly ring: readonly Drawn[];
-  readonly track: readonly Drawn[];
+  /** One in an unplaced chapter takes scenes beside it. Anywhere else they stand on their own. */
+  readonly track: readonly (Drawn & { readonly isInChapter: boolean })[];
+  /** How far the wheel is turned. */
+  readonly turn: number;
   readonly empty: readonly EmptyPart[];
   /** Whether a scene shows, or a chapter without any. */
   readonly isShown: (id: string) => boolean;
@@ -43,8 +47,8 @@ export function spotOn(x: number, y: number, places: Places): SceneSpot | null {
   if (radius < RING.inner - INTO_HUB || radius > TRACK.outer + BEYOND) return null;
 
   if (radius > (CHAPTERS.outer + TRACK.inner) / 2) {
-    const beside = places.track.find(({ arc }) => angle < arc.start + arc.width);
-    return beside ? sideOf(beside, angle) : { endOf: null };
+    const under = places.track.find(({ arc }) => into(arc, angle) < arc.width);
+    return under?.isInChapter ? sideOf(under, angle) : { at: toAngle(angle - places.turn) };
   }
   const under = nearest([...places.ring, ...places.empty], angle);
   if (!under) return null;

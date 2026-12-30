@@ -8,7 +8,7 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Story**   | title, [synopsis](story-page.md#synopsis), [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, notes on the whole book, and the [guide](wheel.md#guidance) in the hub of the wheel |
 | **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                                                                              |
-| **Scene**   | id, chapter if it is placed, title, prompt, pr√©cis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the wheel or on the outer track                            |
+| **Scene**   | id, chapter if it is placed, title, prompt, pr√©cis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the outer track while it is unplaced                       |
 | **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                             |
 | **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, and links to the scenes and tags it became                                                                                         |
 
@@ -47,6 +47,7 @@ A move changes only membership and order. The scene keeps its title, prompt, pr√
 - **Before or after another scene:** it takes that scene's chapter and moves next to it in the list. It also takes that scene's placing. A placed scene dropped next to an unplaced one becomes unplaced, and the other way round.
 - **To a chapter's end:** it takes that chapter and goes after the chapter's last scene.
 - **To the unplaced scenes:** it goes into the shared unplaced chapter, after the last scene there, with everything that is written in it.
+- **To a point of the outer track:** the same, and it [stands there](wheel.md#where-scenes-go). The others make room. In lists it still comes last.
 - **Several at once:** they land together and follow each other in story order, whatever order they were selected in.
 - **Becoming placed** clears its place on the outer track.
 - Dropping a scene on itself, or on another scene that moves with it, changes nothing.
@@ -55,7 +56,7 @@ A move changes only membership and order. The scene keeps its title, prompt, pr√
 
 ### Places on the wheel
 
-The [wheel](wheel.md#where-scenes-go) divides the circle among the placed scenes, equally or by a [size](wheel.md#scene-size) that the author chooses to look at, in story order, clockwise from the top. Only a chapter without scenes takes a [small part](wheel.md#chapters-on-the-wheel) for itself. So a scene's place follows from the order, and nothing about it is saved. Placing, moving, unplacing or deleting a scene shifts the others, and they share the circle anew.
+The [wheel](wheel.md#where-scenes-go) divides the circle among the placed scenes, equally or by a [size](wheel.md#scene-size) that the author chooses to look at, in story order, clockwise from the top. Only a chapter without scenes takes a [small part](wheel.md#chapters-on-the-wheel) for itself. So the place of a placed scene follows from the order, and nothing about it is saved. Only an unplaced scene has a [place of its own](wheel.md#where-scenes-go), on the outer track, which it loses when it is placed. Placing, moving, unplacing or deleting a scene shifts the others, and they share the circle anew.
 
 [Dragging](wheel.md#dragging-scenes) a scene on the wheel changes its place in the story. Between two chapters it joins the one on whose side of the border it is dropped.
 

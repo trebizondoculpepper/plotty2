@@ -64,6 +64,7 @@ function example(): Story {
       stamps: [],
       importance: 2 as const,
       target: null,
+      angle: null,
     };
     return { id: `s${title.toLowerCase()}`, chapter, title, ...rest, ...words };
   };

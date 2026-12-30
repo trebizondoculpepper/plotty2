@@ -31,6 +31,7 @@ export function example(...more: string[]): Story {
     stamps: [],
     importance: 2 as const,
     target: null,
+    angle: null,
   };
   const scene = (name: string, chapter: string | null): Scene => ({
     ...rest,
