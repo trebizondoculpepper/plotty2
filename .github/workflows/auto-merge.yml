@@ -1,0 +1,86 @@
+name: Auto-merge
+
+# Says on each pull request what it still waits for, and merges it when nothing is left. See
+# doc/quality.md, also for how to switch it on and off.
+#
+# Each of these starts it from main, with the code of main. It never runs or checks out what is in
+# a pull request.
+on:
+  workflow_run:
+    workflows: [Check and publish, Claude review]
+    types: [completed]
+  # Codex and Claude write their verdicts as comments.
+  issue_comment:
+    types: [created, edited]
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, labeled, unlabeled]
+  # GitHub starts nothing when a review thread is resolved.
+  schedule:
+    - cron: "7/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # One at a time. Of those that wait, only the newest is needed, since it looks at everything. What
+  # is skipped below gets a group of its own.
+  group: >-
+    auto-merge-${{ github.event_name == 'issue_comment'
+    && !contains(fromJSON('["claude[bot]", "chatgpt-codex-connector[bot]"]'),
+    github.event.comment.user.login) && github.run_id || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  # Can't change the code, whatever happens in it.
+  try:
+    if: >-
+      !(vars.AUTO_MERGE_FROM > 0) && (github.event_name != 'issue_comment'
+      || contains(fromJSON('["claude[bot]", "chatgpt-codex-connector[bot]"]'),
+      github.event.comment.user.login))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      checks: read
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node ci/autoMerge.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # A value that isn't a number keeps this off.
+  merge:
+    if: >-
+      vars.AUTO_MERGE_FROM > 0 && (github.event_name != 'issue_comment'
+      || contains(fromJSON('["claude[bot]", "chatgpt-codex-connector[bot]"]'),
+      github.event.comment.user.login))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # To start the tests and the publishing of main.
+      actions: write
+      checks: read
+      # To move main forward.
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node ci/autoMerge.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTO_MERGE_FROM: ${{ vars.AUTO_MERGE_FROM }}

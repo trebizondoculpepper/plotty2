@@ -12,19 +12,37 @@ export const PAGE = 100;
 
 /** GitHub, for the repository and with the token that the workflow gives. */
 export function github(): Ask {
-  return async (path, change) => {
-    const url = `https://api.github.com/repos/${setting("GITHUB_REPOSITORY")}/${path}`;
-    const response = await fetch(url, {
-      ...change,
-      headers: {
-        accept: "application/vnd.github+json",
-        authorization: `Bearer ${setting("GH_TOKEN")}`,
-      },
-    });
-    if (!response.ok) throw new Error(`${response.status} from ${url}`);
-    const answer: unknown = await response.json();
-    return answer;
-  };
+  return (path, change) => send(`repos/${setting("GITHUB_REPOSITORY")}/${path}`, change);
+}
+
+/** Asks GitHub in GraphQL, for the page after a place in a list if one is given. */
+export type Query = (text: string, after?: string) => Promise<unknown>;
+
+/** `$owner` and `$name` are those of the repository, and `$after` is the place in the list. */
+export async function graphql(query: string, after?: string): Promise<unknown> {
+  const [owner, name] = setting("GITHUB_REPOSITORY").split("/");
+  const body = JSON.stringify({ query, variables: { owner, name, after } });
+  const answer = await send("graphql", { method: "POST", body });
+  if (get(answer, "errors") !== undefined) {
+    throw new Error(`GitHub answers: ${JSON.stringify(get(answer, "errors"))}`);
+  }
+  return answer;
+}
+
+async function send(path: string, change?: { method: string; body: string }): Promise<unknown> {
+  const url = `https://api.github.com/${path}`;
+  const response = await fetch(url, {
+    ...change,
+    headers: {
+      accept: "application/vnd.github+json",
+      authorization: `Bearer ${setting("GH_TOKEN")}`,
+    },
+  });
+  if (!response.ok) throw new Error(`${response.status} from ${url}`);
+  // Such as after starting a workflow.
+  if (response.status === 204) return undefined;
+  const answer: unknown = await response.json();
+  return answer;
 }
 
 export interface Comment {
@@ -101,6 +119,36 @@ export function words(value: unknown): string {
 
 export function get(value: unknown, name: string): unknown {
   return typeof value === "object" && value !== null ? Reflect.get(value, name) : undefined;
+}
+
+/** Follows names into an answer. */
+export function at(value: unknown, ...path: string[]): unknown {
+  return path.reduce(get, value);
+}
+
+/** The list of that name in an answer of GraphQL. */
+export function nodesOf(value: unknown, name: string): unknown[] {
+  const nodes = at(value, name, "nodes");
+  return Array.isArray(nodes) ? nodes : [];
+}
+
+/**
+ * The pull requests of the repository on every page of a query, which must take `$after` and give
+ * the `pageInfo`. `isLast` can end it at a page.
+ */
+export async function pullRequests(
+  query: Query,
+  text: string,
+  isLast: (page: readonly unknown[]) => boolean = () => false,
+  after?: string,
+): Promise<unknown[]> {
+  const found = at(await query(text, after), "data", "repository", "pullRequests");
+  const page = list(get(found, "nodes"));
+  const next = at(found, "pageInfo", "endCursor");
+  if (at(found, "pageInfo", "hasNextPage") !== true || typeof next !== "string" || isLast(page)) {
+    return page;
+  }
+  return [...page, ...(await pullRequests(query, text, isLast, next))];
 }
 
 export function list(answer: unknown): unknown[] {
