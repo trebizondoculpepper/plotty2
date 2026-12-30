@@ -62,7 +62,7 @@ async function open(page: Page) {
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle(/^Cinderella — /);
+  await expect(page).toHaveTitle("Plotty: Cinderella");
   await page.getByRole("tab", { name: "Intensity" }).click();
 }
 

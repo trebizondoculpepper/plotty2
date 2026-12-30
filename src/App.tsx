@@ -171,7 +171,6 @@ export function App({ views, opened }: AppProps) {
   if (openTag && !tagInWindow) setOpenTag(null);
   const library = views.find(({ isLibrary }) => isLibrary);
   const open = views.find(({ id }) => id === openId);
-  const title = [story.title.trim(), open?.name ?? "", "Plotty"].filter((part) => part !== "");
   const scene = story.scenes.find(({ id }) => id === current);
 
   const [editing, turnEditing] = useSwitch("edit-scene-open", false);
@@ -478,7 +477,7 @@ export function App({ views, opened }: AppProps) {
   return (
     <TurnsContext value={turns}>
       <TextColoringContext value={coloring.text}>
-        <title>{title.join(" — ")}</title>
+        <title>{`Plotty: ${storyTitle(story)}`}</title>
         {open && (
           <a href={`#${VIEW_START_ID}`} className={styles.skip}>
             Skip to the view

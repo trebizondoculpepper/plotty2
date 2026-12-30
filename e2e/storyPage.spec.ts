@@ -16,7 +16,7 @@ test("the keys reach the page of the story, and write its title and synopsis", a
   await page.keyboard.press("Home");
   await expect(tab(page, "Story")).toBeFocused();
   await expect(tab(page, "Story")).toHaveAttribute("aria-selected", "true");
-  await expect(page).toHaveTitle("Cinder — Story — Plotty");
+  await expect(page).toHaveTitle("Plotty: Cinder");
   await expect(titleField(page)).toHaveValue("Cinder");
   await expectAccessible(page);
 
@@ -62,7 +62,7 @@ test("a very long title fits on a small page", async ({ page }) => {
   await expectAccessible(page);
   await titleField(page).fill("");
   await expectTitle(page, "");
-  await expect(page).toHaveTitle("Story — Plotty");
+  await expect(page).toHaveTitle("Plotty: Untitled plot");
 });
 
 /** The numbers on the page, as a screen reader reads them. */

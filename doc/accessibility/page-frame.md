@@ -8,13 +8,13 @@ The [plan and evidence](index.md) for [the page around the views](../spec/page-f
 
 ### Actions
 
-| Spoken intent           | Target                                                            | Path                                                  | Spoken result                                                                       | How it is shown                                                                |
-| ----------------------- | ----------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| "Which story is this?"  | The main heading, at the top left                                 | The first heading of the page                         | The whole title, also where only its beginning fits, or "Untitled plot"             | [e2e/topRows.spec.ts](../../e2e/topRows.spec.ts), in every skin at four widths |
-| "Where am I?"           | The tab that is selected, in the list of tabs "Views"             | `Tab` reaches the tab of the open view, and no other  | "Ideas, tab, selected". The title of the page has it too, "Cinder — Ideas — Plotty" | Test                                                                           |
-| "Go to the first view"  | The same tabs                                                     | `Home` and the arrow keys, or a click or tap on a tab | The tab that is selected now                                                        | Test                                                                           |
-| "Is anything filtered?" | A status "Tag filter: scenes tagged Mara (1 of 5); others dimmed" | Reading on from the tabs                              | The words themselves. After opening they aren't said by themselves                  | Test, and inspection                                                           |
-| "Clear the filter"      | "Clear filter" beside it, or "Clear filters" at the top           | `Return`, a click or a tap                            | "Nothing is filtered now." The focus is on the tab of the open view                 | Test                                                                           |
+| Spoken intent           | Target                                                            | Path                                                  | Spoken result                                                           | How it is shown                                                                |
+| ----------------------- | ----------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| "Which story is this?"  | The main heading, at the top left                                 | The first heading of the page                         | The whole title, also where only its beginning fits, or "Untitled plot" | [e2e/topRows.spec.ts](../../e2e/topRows.spec.ts), in every skin at four widths |
+| "Where am I?"           | The tab that is selected, in the list of tabs "Views"             | `Tab` reaches the tab of the open view, and no other  | "Ideas, tab, selected".                                                 | Test                                                                           |
+| "Go to the first view"  | The same tabs                                                     | `Home` and the arrow keys, or a click or tap on a tab | The tab that is selected now                                            | Test                                                                           |
+| "Is anything filtered?" | A status "Tag filter: scenes tagged Mara (1 of 5); others dimmed" | Reading on from the tabs                              | The words themselves. After opening they aren't said by themselves      | Test, and inspection                                                           |
+| "Clear the filter"      | "Clear filter" beside it, or "Clear filters" at the top           | `Return`, a click or a tap                            | "Nothing is filtered now." The focus is on the tab of the open view     | Test                                                                           |
 
 Nothing new can be clicked or typed, nothing moves, and no colour is new. The focus starts at the top of the page, as before. When the remembered view fails, its place says so in an alert, and the tabs work.
 
@@ -24,21 +24,21 @@ The tests are [e2e/lastView.spec.ts](../../e2e/lastView.spec.ts), and one in [e2
 
 Only the criteria that this touches, of [WCAG 2.2](https://www.w3.org/TR/WCAG22/) at levels A and AA.
 
-| Criterion                         | Result     | Evidence                                                |
-| --------------------------------- | ---------- | ------------------------------------------------------- |
-| 1.3.1 Info and relationships      | Pass       | The tab is selected, and names its panel                |
-| 2.1.1 Keyboard                    | Pass       | The test goes on from the tab that came back, with keys |
-| 2.4.2 Page titled                 | Pass       | The title names the story and the view                  |
-| 3.2.3 Consistent navigation       | Pass       | The tabs keep their order, whichever is open            |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                         |
-| 4.1.3 Status messages             | Pass       | Clearing a filter says so, in a status                  |
-| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried          |
+| Criterion                         | Result     | Evidence                                                                        |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | The tab is selected, and names its panel                                        |
+| 2.1.1 Keyboard                    | Pass       | The test goes on from the tab that came back, with keys                         |
+| 2.4.2 Page titled                 | Pass       | The title is "Plotty: " and the title of the story. The view is said by its tab |
+| 3.2.3 Consistent navigation       | Pass       | The tabs keep their order, whichever is open                                    |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                 |
+| 4.1.3 Status messages             | Pass       | Clearing a filter says so, in a status                                          |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                  |
 
 ### Gaps
 
-| Gap | What is missing                                                                                                      | Ticket |
-| --- | -------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | Mended with #148: the title of the page names the story and the view, which a screen reader says when the page opens |        |
+| Gap | What is missing                                                                                                                                                                  | Ticket |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Mended with #148: the title of the page names the story, which a screen reader says when the page opens. It named the view too, until #350 gave it the form "Plotty: Cinderella" |        |
 
 ## The menu, and opening Colours
 
@@ -199,7 +199,7 @@ The focus goes back to what opened a menu or window. After a deleted scene it is
 | 2.1.2 No keyboard trap            | Pass       | The same test, through a dialog, a menu, a window and formatted text                       |
 | 2.2.1 Timing adjustable           | Pass       | The question before deleting is still there after a minute, while its button has the focus |
 | 2.4.1 Bypass blocks               | Pass       | The link, in the test                                                                      |
-| 2.4.2 Page titled                 | Pass       | The title names the story and the view                                                     |
+| 2.4.2 Page titled                 | Pass       | The title is "Plotty: " and the title of the story. The view is said by its tab            |
 | 2.4.3 Focus order                 | Pass       | The tests say where the focus goes after menus, windows and deleting                       |
 | 2.4.7 Focus visible               | Pass       | The skin's outline, looked at in Paper                                                     |
 | 2.5.3 Label in name               | Pass       | "Scene actions" and the link are named by what they show                                   |

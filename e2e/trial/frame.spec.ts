@@ -21,13 +21,13 @@ test("tabs stand in the order of their places, and the page opens on the view th
 
 test("the title shows in the field, the browser's tab and the views", async ({ page }) => {
   await expectTitle(page, "");
-  await expect(page).toHaveTitle("Trial scenes — Plotty");
+  await expect(page).toHaveTitle("Plotty: Untitled plot");
   await rename(page, "The Ball");
-  await expect(page).toHaveTitle(/^The Ball — /);
+  await expect(page).toHaveTitle("Plotty: The Ball");
   await tab(page, "Trial notes").click();
   await expect(page.getByRole("tabpanel")).toContainText("“The Ball” has 0 scenes.");
   await rename(page, "  ");
-  await expect(page).toHaveTitle("Trial notes — Plotty");
+  await expect(page).toHaveTitle("Plotty: Untitled plot");
 });
 
 test("the story stays as it is while the views change", async ({ page }) => {

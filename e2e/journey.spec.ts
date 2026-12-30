@@ -69,7 +69,9 @@ async function goToView(page: Page, name: string) {
   const tabs = page.getByRole("tablist", { name: "Views" });
   await tabTo(page, tabs.getByRole("tab", { selected: true }), 150);
   await arrowTo(page, tabs.getByRole("tab", { name, exact: true }), "ArrowRight");
-  await expect(page).toHaveTitle(`Cinder — ${name} — Plotty`);
+  const open = tabs.getByRole("tab", { name, exact: true });
+  await expect(open).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveTitle("Plotty: Cinder");
 }
 
 async function chooseInSceneMenu(page: Page, name: string) {
@@ -89,7 +91,7 @@ test("a whole story, from opening to saving, by names and keys alone", async ({ 
     await chooseInMenu(page, "Load story");
     const buffer = Buffer.from(writeStory(twoBalls()));
     await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-    await expect(page).toHaveTitle(/^Cinder — /);
+    await expect(page).toHaveTitle("Plotty: Cinder");
   });
 
   const balls = page.getByRole("row", { name: "The ball" });
