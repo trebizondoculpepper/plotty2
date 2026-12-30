@@ -70,10 +70,10 @@ export function AutosaveChoice({ autosave, saving }: Pick<ViewProps, "autosave" 
         choice doesn’t delete them.
       </p>
       <p>
-        <strong>Reports.</strong> When something goes wrong, and for some visits, Plotty sends a
-        report to Sentry, a service that collects them: what failed, how fast the page was, and a
-        recording of where the pointer went, with every word and picture hidden. Your story is never
-        in it.
+        <strong>Reports.</strong> Plotty sends reports by itself to Sentry, a service that collects
+        them. When something goes wrong, they say what failed, with a short log. For some visits,
+        and around each mistake, they also have how fast the page was, or a recording of where the
+        pointer went, with every word and picture hidden. Your story is never in it.
       </p>
       <div className={styles.row}>
         <ConfirmButton

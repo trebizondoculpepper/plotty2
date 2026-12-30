@@ -139,6 +139,7 @@ test("nothing of a story is in what the published page reports", async ({ page, 
   const label = page.locator("[data-commit]");
   expect(events).toContain(`"commit":"${await label.getAttribute("data-commit")}"`);
   expect(events).toContain('"browser":{"name":"Chrome","version":');
+  expect(events).toContain('"environment":"production"');
   expect(events).toContain('"view":"tags"');
   expect(events).toContain('"operation":"background"');
   expect(sent.filter(({ text }) => text.includes("Mozilla/"))).toEqual([]);
