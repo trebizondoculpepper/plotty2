@@ -15,10 +15,13 @@ export function github(): Ask {
   return (path, change) => send(`repos/${setting("GITHUB_REPOSITORY")}/${path}`, change);
 }
 
-/** Asks GitHub in GraphQL. `$owner` and `$name` are those of the repository. */
-export async function graphql(query: string, cursor?: string): Promise<unknown> {
+/** Asks GitHub in GraphQL, for the page after a place in a list if one is given. */
+export type Query = (text: string, after?: string) => Promise<unknown>;
+
+/** `$owner` and `$name` are those of the repository, and `$after` is the place in the list. */
+export async function graphql(query: string, after?: string): Promise<unknown> {
   const [owner, name] = setting("GITHUB_REPOSITORY").split("/");
-  const body = JSON.stringify({ query, variables: { owner, name, cursor } });
+  const body = JSON.stringify({ query, variables: { owner, name, after } });
   const answer = await send("graphql", { method: "POST", body });
   if (get(answer, "errors") !== undefined) {
     throw new Error(`GitHub answers: ${JSON.stringify(get(answer, "errors"))}`);
@@ -95,13 +98,18 @@ export async function writeComment(
  * a note of its own.
  */
 export function plain(words: string): string {
-  return words
-    .replaceAll("<!--", "")
-    .replaceAll("-->", "")
-    .replace(/@(?=\w)/g, "@\u200b")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 1000);
+  return (
+    words
+      .replaceAll("<!--", "")
+      .replaceAll("-->", "")
+      // A link could have come from the text that was read, and would look like the project's own.
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\b(?:https?:\/\/)?(?:www\.)|\bhttps?:\/\//gi, "")
+      .replace(/@(?=\w)/g, "@\u200b")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 1000)
+  );
 }
 
 /** GitHub gives null for a text that is empty. */
@@ -124,6 +132,25 @@ export function nodesOf(value: unknown, name: string): unknown[] {
   return Array.isArray(nodes) ? nodes : [];
 }
 
+/**
+ * The pull requests of the repository on every page of a query, which must take `$after` and give
+ * the `pageInfo`. `isLast` can end it at a page.
+ */
+export async function pullRequests(
+  query: Query,
+  text: string,
+  isLast: (page: readonly unknown[]) => boolean = () => false,
+  after?: string,
+): Promise<unknown[]> {
+  const found = at(await query(text, after), "data", "repository", "pullRequests");
+  const page = list(get(found, "nodes"));
+  const next = at(found, "pageInfo", "endCursor");
+  if (at(found, "pageInfo", "hasNextPage") !== true || typeof next !== "string" || isLast(page)) {
+    return page;
+  }
+  return [...page, ...(await pullRequests(query, text, isLast, next))];
+}
+
 export function list(answer: unknown): unknown[] {
   if (!Array.isArray(answer)) throw new Error("GitHub gave no list");
   return answer;
@@ -134,30 +161,4 @@ export function setting(name: string): string {
   const value = process.env[name];
   if (value === undefined || value === "") throw new Error(`${name} isn't set`);
   return value;
-}
-
-/** Follow the outer pull request connection before judging dependencies across pages. */
-export async function pullPages(
-  query: (text: string, cursor?: string) => Promise<unknown>,
-  text: string,
-  since?: number,
-): Promise<unknown[]> {
-  const pulls: unknown[] = [];
-  let cursor: string | undefined;
-  const visited = new Set<string>();
-  for (;;) {
-    const page = at(await query(text, cursor), "data", "repository", "pullRequests");
-    const nodes = get(page, "nodes");
-    if (!Array.isArray(nodes)) throw new Error("GitHub gave no pull requests");
-    const items: unknown[] = nodes;
-    pulls.push(...items);
-    const info = get(page, "pageInfo");
-    if (get(info, "hasNextPage") !== true) return pulls;
-    // A merge cannot be newer than its last update. Results run newest first.
-    if (since !== undefined && Date.parse(words(get(nodes.at(-1), "updatedAt"))) < since)
-      return pulls;
-    cursor = words(get(info, "endCursor"));
-    if (!cursor || visited.has(cursor)) throw new Error("Missing or repeated pull request cursor");
-    visited.add(cursor);
-  }
 }

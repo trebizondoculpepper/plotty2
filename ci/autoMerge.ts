@@ -8,10 +8,11 @@ import {
   get,
   github,
   graphql,
-  pullPages,
   nodesOf,
   note,
   ownComment,
+  pullRequests,
+  type Query,
   words,
   writeComment,
 } from "./issues.ts";
@@ -138,7 +139,9 @@ function codex({ head, comments, threads }: PullRequest): Condition {
 function rabbit({ checks, threads }: PullRequest): Condition {
   const failed = checks.some(
     ({ app, result, title }) =>
-      app === RABBIT && result === "FAILURE" && !/limit|unavailable|timed? ?out|error/i.test(title),
+      app === RABBIT &&
+      result === "FAILURE" &&
+      !/limit|unavailable|timed? ?out|(?:internal|unexpected|an) error/i.test(title),
   );
   const serious = threads.some(
     ({ by, outdated, body }) =>
@@ -168,9 +171,10 @@ export function comment(all: readonly Condition[], live: boolean): string {
   return `${note(NAME, createHash("sha256").update(text).digest("hex").slice(0, 16))}\n${text}`;
 }
 
-const QUERY = `query($owner: String!, $name: String!, $cursor: String) {
+const QUERY = `query($owner: String!, $name: String!, $after: String) {
   repository(owner: $owner, name: $name) {
-    pullRequests(after: $cursor, states: OPEN, first: 30, orderBy: { field: CREATED_AT, direction: ASC }) { pageInfo { hasNextPage endCursor }
+    pullRequests(states: OPEN, first: 30, after: $after, orderBy: { field: CREATED_AT, direction: ASC }) {
+      pageInfo { hasNextPage endCursor }
       nodes {
         number headRefOid baseRefName isDraft isCrossRepository reviewDecision
         labels(first: 50) { nodes { name } }
@@ -191,13 +195,10 @@ const QUERY = `query($owner: String!, $name: String!, $cursor: String) {
 }`;
 
 /** The open pull requests as GitHub gives them now. */
-export async function openPullRequests(
-  ask: Ask,
-  query: (text: string, cursor?: string) => Promise<unknown>,
-): Promise<PullRequest[]> {
-  const nodes = await pullPages(query, QUERY);
+export async function openPullRequests(ask: Ask, query: Query): Promise<PullRequest[]> {
+  const nodes = await pullRequests(query, QUERY);
   const pulls = await Promise.all(
-    nodes.map(async (node: unknown) => {
+    nodes.map(async (node) => {
       const head = words(get(node, "headRefOid"));
       const toMain = get(await ask(`compare/main...${head}`), "status");
       // It is in main already, and GitHub hasn't closed it yet.
@@ -249,45 +250,21 @@ export async function openPullRequests(
 
 /**
  * Judges every open pull request, and merges those that may be. `from` is the number of the first
- * one that it merges, or undefined to merge none. Returns what main was before, if it has moved.
+ * one that it merges, or undefined to merge none. Whatever happens after a merge, the tests and the
+ * publishing of main start, since a later run would find nothing to merge and wouldn't know.
  */
 export async function run(
   ask: Ask,
   read: () => Promise<PullRequest[]>,
   from: number | undefined,
   say: (line: string) => void,
-): Promise<string | undefined> {
+): Promise<void> {
   let before: string | undefined;
   try {
-    for (;;) {
-      // Each merge changes what the others stand on, so all are read again after it.
-      const open = await read();
-      const judged = open.map((pull) => ({ pull, all: conditions(pull, open) }));
-      const live = ({ number }: PullRequest) => from !== undefined && number >= from;
-      await Promise.all(
-        judged.map(async ({ pull, all }) => {
-          const text = comment(all, live(pull));
-          const old = ownComment(await commentsOf(ask, pull.number), NAME);
-          if (old && text.startsWith(note(NAME, old.note))) return;
-          await writeComment(ask, pull.number, NAME, text);
-        }),
-      );
-      for (const { pull, all } of judged) {
-        const left = all.filter(({ state }) => state !== "met").map((each) => each.words);
-        say(`#${pull.number} ${left.length === 0 ? "may be merged." : left.join(" ")}`);
-      }
-      const next = judged.find(({ pull, all }) => live(pull) && mayMerge(all));
-      if (next === undefined) return before;
-      const previous: string =
-        before ?? words(at(await ask("git/ref/heads/main"), "object", "sha"));
-      // Without force, GitHub refuses when main has moved meanwhile. The rules of main hold too, and a
-      // commit that was pushed to the branch meanwhile isn't part of this.
-      await ask("git/refs/heads/main", {
-        method: "PATCH",
-        body: JSON.stringify({ sha: next.pull.head, force: false }),
-      });
-      before = previous;
-      say(`main is now ${next.pull.head}, with #${next.pull.number}.`);
+    // Each merge changes what the others stand on, so all are read again after it.
+    for (let was = await mergeNext(ask, read, from, say); was !== undefined;) {
+      before ??= was;
+      was = await mergeNext(ask, read, from, say);
     }
   } finally {
     if (before !== undefined) {
@@ -298,6 +275,41 @@ export async function run(
       });
     }
   }
+}
+
+/** Judges them all and merges the first that may be. Returns what main was before, if it did. */
+async function mergeNext(
+  ask: Ask,
+  read: () => Promise<PullRequest[]>,
+  from: number | undefined,
+  say: (line: string) => void,
+): Promise<string | undefined> {
+  const open = await read();
+  const judged = open.map((pull) => ({ pull, all: conditions(pull, open) }));
+  const live = ({ number }: PullRequest) => from !== undefined && number >= from;
+  await Promise.all(
+    judged.map(async ({ pull, all }) => {
+      const text = comment(all, live(pull));
+      const old = ownComment(await commentsOf(ask, pull.number), NAME);
+      if (old && text.startsWith(note(NAME, old.note))) return;
+      await writeComment(ask, pull.number, NAME, text);
+    }),
+  );
+  for (const { pull, all } of judged) {
+    const left = all.filter(({ state }) => state !== "met").map((each) => each.words);
+    say(`#${pull.number} ${left.length === 0 ? "may be merged." : left.join(" ")}`);
+  }
+  const next = judged.find(({ pull, all }) => live(pull) && mayMerge(all));
+  if (next === undefined) return undefined;
+  const before = words(at(await ask("git/ref/heads/main"), "object", "sha"));
+  // Without force, GitHub refuses when main has moved meanwhile. The rules of main hold too, and a
+  // commit that was pushed to the branch meanwhile isn't part of this.
+  await ask("git/refs/heads/main", {
+    method: "PATCH",
+    body: JSON.stringify({ sha: next.pull.head, force: false }),
+  });
+  say(`main is now ${next.pull.head}, with #${next.pull.number}.`);
+  return before;
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
