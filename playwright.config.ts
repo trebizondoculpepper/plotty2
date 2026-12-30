@@ -1,24 +1,30 @@
 import { createServer } from "node:net";
 import { defineConfig, devices } from "@playwright/test";
 
-/** A port that nothing uses, so that several worktrees can run their browser tests at once. */
-function freePort(): Promise<string> {
+/** A port that nothing uses, which is held until it is let go. */
+function holdPort(): Promise<{ readonly port: string; readonly letGo: () => Promise<void> }> {
   return new Promise((resolve, reject) => {
     const server = createServer();
     server.once("error", reject);
     server.listen(0, () => {
       const address = server.address();
-      server.close(() => {
-        if (address === null || typeof address === "string") reject(new Error("No port found"));
-        else resolve(String(address.port));
-      });
+      if (address === null || typeof address === "string") {
+        reject(new Error("No port found"));
+        return;
+      }
+      const letGo = () => new Promise<void>((done) => server.close(() => done()));
+      resolve({ port: String(address.port), letGo });
     });
   });
 }
 
-// Each test worker reads this file again, and must get the ports that the first reading chose.
-process.env.PLOTTY_TEST_PORT ??= await freePort();
-process.env.PLOTTY_TRIAL_PORT ??= await freePort();
+// Several worktrees can run their browser tests at once. Both ports are held until both are known,
+// since the system can give the same one again. Each test worker reads this file again, and must get
+// the ports that the first reading chose.
+const held = await Promise.all([holdPort(), holdPort()]);
+await Promise.all(held.map(({ letGo }) => letGo()));
+process.env.PLOTTY_TEST_PORT ??= held[0].port;
+process.env.PLOTTY_TRIAL_PORT ??= held[1].port;
 const { PLOTTY_TEST_PORT, PLOTTY_TRIAL_PORT } = process.env;
 const address = (port: string) => `http://localhost:${port}/`;
 /** `PLOTTY_SKIN=neon` runs every test in another skin. */
