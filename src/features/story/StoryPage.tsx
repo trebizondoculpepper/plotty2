@@ -2,12 +2,13 @@ import { useId } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { editSynopsis, renameStory } from "../../model/story.ts";
 import type { ViewProps } from "../../view.ts";
+import { FrequentCharacters } from "./FrequentCharacters.tsx";
 import { Numbers } from "./Numbers.tsx";
 import { StoryKindChoice } from "./StoryKindChoice.tsx";
 import styles from "./StoryPage.module.css";
 
 /** What is about the whole story, and not about one part of it. */
-export function StoryPage({ story, change }: ViewProps) {
+export function StoryPage({ story, change, onOpenTag }: ViewProps) {
   const title = useId();
   return (
     <div className={styles.page}>
@@ -35,6 +36,7 @@ export function StoryPage({ story, change }: ViewProps) {
       </section>
       <StoryKindChoice story={story} change={change} />
       <Numbers story={story} />
+      <FrequentCharacters story={story} onOpenTag={onOpenTag} />
     </div>
   );
 }
