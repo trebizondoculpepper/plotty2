@@ -8,7 +8,8 @@ export const template: Template = {
   place: 40,
   guide: "save-the-cat",
   icon: "💎",
-  description: "A crew, a plan, and the plan going wrong.",
+  description:
+    "Establish the target, crew and plan so the audience understands the risks. Build suspense by disrupting the plan or withholding a key step until the payoff.",
   dependsOn:
     "A crew worth rooting for, and a plan whose risks the reader understands. If the plan works exactly as it was explained, there is no story. Either it goes wrong, or part of it was kept from the reader.",
   link: "https://nofilmschool.com/heist-movie-beats-template",

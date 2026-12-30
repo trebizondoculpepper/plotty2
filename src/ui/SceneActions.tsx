@@ -1,3 +1,4 @@
+import { placedIn } from "../model/placement.ts";
 import {
   createContext,
   useContext,
@@ -163,7 +164,7 @@ export function SceneActions({
   }
 
   function unplace(ids: readonly string[]) {
-    const placed = story.scenes.filter(({ id, chapter }) => chapter !== null && ids.includes(id));
+    const placed = story.scenes.filter(placedIn(story)).filter(({ id }) => ids.includes(id));
     const own = placed.map(({ id }) => id);
     move(own, (now) => moveScenes(now, own, { endOf: null }));
   }
@@ -366,7 +367,7 @@ export function SceneActions({
 
   function itemsFor(ids: readonly string[]): MenuItems {
     const scenes = story.scenes.filter(({ id }) => ids.includes(id));
-    const placed = scenes.filter(({ chapter }) => chapter !== null).length;
+    const placed = scenes.filter(placedIn(story)).length;
     const several = (what: string, number: number) =>
       ids.length === 1 ? what : `${what} ${count(number, "scene")}`;
     const [id] = ids;

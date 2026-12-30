@@ -1,16 +1,16 @@
 import type { Story } from "../model/story.ts";
-import { chapterTitle } from "../model/titles.ts";
+import { chapterPlace, chapterTitle } from "../model/titles.ts";
 
 interface ChapterSelectProps {
   readonly story: Story;
-  /** The chapter that a scene is in, or null for one that is unplaced. */
+  /** The chapter that a scene is in, or null for the shared unplaced one. */
   readonly value: string | null;
   readonly onChange: (chapter: string | null) => void;
   /** For a place without a visible label. */
   readonly label?: string;
 }
 
-/** Puts a scene in a chapter, or in none. */
+/** Puts a scene in a chapter, placed or not, or in the shared unplaced one. */
 export function ChapterSelect({ story, value, onChange, label }: ChapterSelectProps) {
   return (
     <select
@@ -22,6 +22,11 @@ export function ChapterSelect({ story, value, onChange, label }: ChapterSelectPr
       {story.chapters.map((chapter, i) => (
         <option key={chapter.id} value={chapter.id}>
           {i + 1}. {chapterTitle(chapter, story)}
+        </option>
+      ))}
+      {story.unplacedChapters.map((chapter) => (
+        <option key={chapter.id} value={chapter.id}>
+          {chapterPlace(story, chapter.id)}
         </option>
       ))}
     </select>

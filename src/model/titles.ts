@@ -1,3 +1,4 @@
+import { allChapters } from "./placement.ts";
 import type { Chapter, Idea, Scene, Story } from "./story.ts";
 import { divisionOf } from "./storyKind.ts";
 
@@ -12,6 +13,17 @@ export function chapterTitle(
   story: Pick<Story, "kind">,
 ): string {
   return title.trim() === "" ? `Untitled ${divisionOf(story).one}` : title;
+}
+
+/**
+ * What to call where a scene is: the title of a chapter of the book, "Unplaced: " and the title of
+ * one outside it, or "Unplaced" without any.
+ */
+export function chapterPlace(story: Story, id: string | null): string {
+  const chapter = allChapters(story).find((each) => each.id === id);
+  if (!chapter) return "Unplaced";
+  const title = chapterTitle(chapter, story);
+  return story.chapters.includes(chapter) ? title : `Unplaced: ${title}`;
 }
 
 /** The words of an idea as they show. A note without any shows its passage. */

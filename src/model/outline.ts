@@ -1,3 +1,5 @@
+import { storyOrder } from "./sceneOrder.ts";
+import { placedIn } from "./placement.ts";
 import { lineToMarkdown, linesToMarkdown, toMarkdown } from "./markdown.ts";
 import { notesOn } from "./passages.ts";
 import type { RichText, Scene, Story, Tag } from "./story.ts";
@@ -23,7 +25,8 @@ export const FIRST_PARTS: readonly OutlinePart[] = ["title", "chapters", "scenes
 /** The story as a readable outline in Markdown. Empty when there is nothing to show. */
 export function outlineOf(story: Story, parts: readonly OutlinePart[]): string {
   const has = (part: OutlinePart) => parts.includes(part);
-  const unplaced = has("unplaced") ? story.scenes.filter(({ chapter }) => chapter === null) : [];
+  const isPlaced = placedIn(story);
+  const unplaced = has("unplaced") ? storyOrder(story).filter((scene) => !isPlaced(scene)) : [];
   const placed = story.chapters.flatMap((chapter) => {
     const scenes = story.scenes.filter((scene) => scene.chapter === chapter.id);
     return [
@@ -33,7 +36,7 @@ export function outlineOf(story: Story, parts: readonly OutlinePart[]): string {
     ];
   });
   const shown = new Set(
-    [...story.scenes.filter(({ chapter }) => chapter !== null), ...unplaced].flatMap(({ tags }) =>
+    [...story.scenes.filter(isPlaced), ...unplaced].flatMap(({ tags }) =>
       tags.map(({ tag }) => tag),
     ),
   );

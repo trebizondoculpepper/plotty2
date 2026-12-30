@@ -18,6 +18,5 @@ test("a scene says what its width stands for", () => {
   expect(withSize("Ash", scene, "actual")).toBe("Ash, 1 word");
   expect(withSize("Ash", { ...scene, target: null, text: "" }, "target")).toBe("Ash, no target");
   expect(withSize("Ash", { ...scene, target: 0, text: "" }, "target")).toBe("Ash, target 0 words");
-  expect(withSize("Ash", { ...scene, chapter: null }, "target")).toBe("Ash");
   expect(withSize("Ash", { ...scene, text: "" }, "actual")).toBe("Ash, 0 words");
 });

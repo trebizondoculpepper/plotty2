@@ -4,7 +4,6 @@ import { tagColor, tagWords } from "../../model/tags.ts";
 import { TagName } from "../../ui/TagName.tsx";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { toPlainText } from "../../model/richText.ts";
-import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Thread } from "../../model/threads.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import type { Scene } from "../../model/story.ts";
@@ -29,7 +28,7 @@ interface WebProps extends Pick<ViewProps, "story" | "current" | "onOpenTag"> {
 export function Web(props: WebProps) {
   const { story, threads, picked, onPick, faded, current, selecting, onOpenTag } = props;
   const { selected, sceneProps } = selecting;
-  const web = layOutWeb(threads, storyOrder(story));
+  const web = layOutWeb(threads, story);
   const { columns, unplaced, dots, lines, width, height } = web;
   const [seen, setSeen] = useState<string | null>(null);
   const isSeen = seen !== null;
@@ -156,7 +155,7 @@ export function Web(props: WebProps) {
                 aria-label={labelOf({ scene, tags })}
                 aria-describedby={`${words}-${scene.id}`}
                 aria-current={scene.id === current}
-                data-unplaced={scene.chapter === null}
+                data-unplaced={unplaced.some((column) => column.scene === scene)}
                 data-dimmed={faded.has(scene.id)}
                 data-faded={isFaded(tags.map(({ tag }) => tag.id))}
                 {...(tags.length === 1 && tagLine(tagColor(tags[0].tag)))}

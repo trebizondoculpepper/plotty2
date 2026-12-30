@@ -15,7 +15,7 @@ This is where an author works on a scene: its title, its tags, a rough [précis]
 It holds, from top to bottom:
 
 - The title and its colour dot, which opens Colours.
-- A menu "Chapter" with "Unplaced" and every chapter. Choosing one moves the scene to the end of it.
+- A menu "Chapter" with "Unplaced", every placed chapter, and the unplaced ones, such as "Unplaced: The Ball". Choosing one moves the scene to the end of it.
 - "Words". For a scene with text this shows the count and can't be typed in.
 - "↑" and "↓" for a placed scene, which move it one place earlier or later, as `Cmd`+arrow keys do.
 - Delete, which needs a [second click](common-rules.md#deleting) and closes the window. "“Ash” deleted. Undo brings it back." is said for a screen reader.

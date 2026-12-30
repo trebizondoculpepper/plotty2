@@ -1,4 +1,6 @@
-import type { Scene, Tag } from "../../model/story.ts";
+import { placedIn } from "../../model/placement.ts";
+import { storyOrder } from "../../model/sceneOrder.ts";
+import type { Scene, Story, Tag } from "../../model/story.ts";
 import type { Thread, ThreadScene } from "../../model/threads.ts";
 
 /** From one scene to the next, in pixels like everything here. */
@@ -41,8 +43,10 @@ export interface Web {
   readonly height: number;
 }
 
-/** Where the scenes and the lines of these tags are, with all scenes in story order. */
-export function layOutWeb(threads: readonly Thread[], scenes: readonly Scene[]): Web {
+/** Where the scenes of the story and the lines of these tags are. */
+export function layOutWeb(threads: readonly Thread[], story: Story): Web {
+  const scenes = storyOrder(story);
+  const isPlaced = placedIn(story);
   const tagsOf = new Map<string, { readonly level: number; readonly own: WebTag }[]>();
   threads.forEach(({ tag, scenes: own }, level) => {
     for (const { scene, link, name } of own) {
@@ -50,13 +54,11 @@ export function layOutWeb(threads: readonly Thread[], scenes: readonly Scene[]):
       tagsOf.set(scene.id, [...found, { level, own: { tag, link, name } }]);
     }
   });
-  const columns = scenes
-    .filter(({ chapter }) => chapter !== null)
-    .map((scene, i) => ({ scene, x: (i + 0.5) * COLUMN }));
+  const columns = scenes.filter(isPlaced).map((scene, i) => ({ scene, x: (i + 0.5) * COLUMN }));
   const end = columns.length * COLUMN;
   const start = columns.length === 0 ? 0 : end + APART;
   const unplaced = scenes
-    .filter(({ id, chapter }) => chapter === null && tagsOf.has(id))
+    .filter((scene) => !isPlaced(scene) && tagsOf.has(scene.id))
     .map((scene, i) => ({ scene, x: start + (i + 0.5) * COLUMN }));
   const dots = [...columns, ...unplaced].flatMap(({ scene, x }): WebDot[] => {
     const tags = tagsOf.get(scene.id);
@@ -70,7 +72,7 @@ export function layOutWeb(threads: readonly Thread[], scenes: readonly Scene[]):
   const places = new Map(dots.map((dot) => [dot.scene.id, dot]));
   const lines = threads.flatMap(({ tag, scenes: own }, level) => {
     const stops = own.flatMap(({ scene }) =>
-      scene.chapter === null ? [] : (places.get(scene.id) ?? []),
+      !isPlaced(scene) ? [] : (places.get(scene.id) ?? []),
     );
     return stops.length < 2 ? [] : [{ tag, path: pathOf(stops, levelY(level)) }];
   });

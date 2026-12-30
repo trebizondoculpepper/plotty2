@@ -27,7 +27,9 @@ async function openExample(page: Page, name: string) {
   await view(page, "Wheel").click();
 }
 
-test("the example says what is in it, and opens with scenes and tags", async ({ page }) => {
+test("the example says what happens and what is in it, and opens with scenes and tags", async ({
+  page,
+}) => {
   await page.goto("./");
   await screen(page).getByRole("radio", { name: "Completely blank" }).focus();
   await page.keyboard.press("ArrowDown");
@@ -39,15 +41,13 @@ test("the example says what is in it, and opens with scenes and tags", async ({ 
   await expect(contents(page).getByRole("listitem")).toHaveCount(44);
   // The names of the tags end it.
   await expect(paragraphs(contents(page))).toHaveText([/^Cinders, .*Glass slipper/]);
-  await expect(example(page)).toHaveAccessibleDescription(
-    "A finished plan to look around in, with its chapters, scenes and tags.",
-  );
+  await expect(example(page)).toHaveAccessibleDescription(/^Cinderella longs to escape .*\.$/);
   await expectAccessible(page);
   await page.keyboard.press("ArrowDown");
   const shrek = screen(page).getByRole("radio", { name: "Shrek", exact: true });
   await expect(shrek).toBeChecked();
   await expect(shrek).toHaveAccessibleDescription(
-    "The film as a plan in twelve stages, the Hero’s Journey, with a note on each scene.",
+    "An ogre sets out to rescue a princess so he can get his swamp back. His growing affection for her complicates his plans for a quiet life alone.",
   );
   await expect(
     paragraphs(screen(page).getByRole("region", { name: "What Shrek begins with" })),
@@ -120,7 +120,6 @@ test("Shrek opens with its guide, which can go without touching the plot", async
   await page.keyboard.press("ArrowDown");
   const card = screen(page).getByRole("radio", { name: "Shrek", exact: true });
   await expect(card).toBeChecked();
-  await expect(card).toHaveAccessibleDescription(/Hero’s Journey/);
   const inside = screen(page).getByRole("region", { name: "What Shrek begins with" });
   await expect(inside.getByRole("heading")).toHaveText([
     ...["The Swamp", "The Rescue", "The Wedding", "Tags"],

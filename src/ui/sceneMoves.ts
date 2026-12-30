@@ -1,3 +1,4 @@
+import { allChapters, partOf } from "../model/placement.ts";
 import type { ChapterSpot } from "../model/chapters.ts";
 import type { SceneSpot } from "../model/sceneOrder.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
@@ -47,9 +48,10 @@ export function moveWords(before: Story, after: Story, ids: readonly string[]): 
 
 /** The same after moving a chapter. */
 export function chapterMoveWords(after: Story, moved: Chapter): string {
-  const place = after.chapters.findIndex(({ id }) => id === moved.id) + 1;
-  const { one } = divisionOf(after);
-  return `${chapterTitle(moved, after)} moved: ${one} ${place} of ${after.chapters.length}.`;
+  const part = partOf(after, moved.id) ?? "chapters";
+  const place = after[part].findIndex(({ id }) => id === moved.id) + 1;
+  const one = `${part === "chapters" ? "" : "unplaced "}${divisionOf(after).one}`;
+  return `${chapterTitle(moved, after)} moved: ${one} ${place} of ${after[part].length}.`;
 }
 
 /** What a screen reader says after adding a scene. */
@@ -76,18 +78,19 @@ export const placeId = (scene: string) => `place-${scene}`;
 
 /**
  * Where each scene is: "2 of 3 in Arrival". It tells scenes of the same title apart, and also
- * chapters: "1 of 3 in The Ball, chapter 2".
+ * chapters: "1 of 3 in The Ball, chapter 2" and "1 of 3 in the unplaced The Ball".
  */
 export function scenePlaces(story: Story): ReadonlyMap<string, string> {
   const order = storyOrder(story);
   const places = new Map<string, string>();
-  const titles = story.chapters.map((chapter) => chapterTitle(chapter, story));
   const nameOf = (chapter: Chapter) => {
+    const part = story.chapters.includes(chapter) ? "chapters" : "unplacedChapters";
     const title = chapterTitle(chapter, story);
-    if (titles.filter((each) => each === title).length === 1) return title;
-    return `${title}, ${divisionOf(story).one} ${story.chapters.indexOf(chapter) + 1}`;
+    const name = part === "chapters" ? title : `the unplaced ${title}`;
+    if (story[part].filter((each) => chapterTitle(each, story) === title).length === 1) return name;
+    return `${name}, ${divisionOf(story).one} ${story[part].indexOf(chapter) + 1}`;
   };
-  for (const chapter of [...story.chapters, null]) {
+  for (const chapter of [...allChapters(story), null]) {
     const own = order.filter((scene) => scene.chapter === (chapter?.id ?? null));
     const where = chapter ? `in ${nameOf(chapter)}` : "of the unplaced scenes";
     own.forEach(({ id }, i) => places.set(id, `${i + 1} of ${own.length} ${where}`));

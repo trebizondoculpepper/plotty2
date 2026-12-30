@@ -1,3 +1,4 @@
+import { shownScenes } from "./model/chapters.ts";
 import type { Found } from "./model/search.ts";
 import type { JotterChoice } from "./model/jotter.ts";
 import { foundPlace } from "./frame/foundPlace.ts";
@@ -282,8 +283,8 @@ export function App({ views, opened }: AppProps) {
 
   /** Makes it the current scene, and shows its chapter if the views leave that out. */
   function goToScene(id: string) {
-    const chapter = story.scenes.find((each) => each.id === id)?.chapter ?? null;
-    if (chapter !== null && !chapterChoice.chosen.includes(chapter)) setChapterChoice(NOTHING);
+    const scene = story.scenes.find((each) => each.id === id);
+    if (scene && !shownScenes(story, chapterChoice.chosen)(scene)) setChapterChoice(NOTHING);
     setScene(id);
   }
 
@@ -320,6 +321,9 @@ export function App({ views, opened }: AppProps) {
         break;
       case "chapter":
         setChaptersOpenAt(source.id);
+        break;
+      case "unplacedChapter":
+        setChapterTask({ what: "inspector", id: source.id });
         break;
     }
     showFound(foundPlace(found), words);
@@ -602,36 +606,38 @@ export function App({ views, opened }: AppProps) {
           onGone={focusTab}
         />
         {saving.isNews && <AutosaveNews autosave={autosave} />}
-        <ChapterBar
-          story={story}
-          change={change}
-          choice={chapterChoice}
-          onChoose={(choice) => {
-            coloring.chooseChapters();
-            setChapterChoice(choice);
-          }}
-          openAt={chaptersOpenAt}
-          onOpenAt={setChaptersOpenAt}
-          filterColor={colors.chapter}
-          onFilterColor={(color) => filterColor("chapter", color)}
-          chooser={chapterChooser}
-        />
-        {open?.sceneTools !== "none" && (
-          <section aria-label="This view" data-part="bar" className={styles.view}>
-            <div className={styles.current}>
-              {scene && (
-                <ColorDot
-                  name="the scene clicked last"
-                  color={scene.color}
-                  paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                  onClick={() => coloring.openScene(scene.id)}
-                />
-              )}
-              <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-            </div>
-            {open?.sceneTools !== "inside" && tools}
-          </section>
-        )}
+        <div data-part="bars" className={styles.bars} data-one-row={open?.sceneTools === "inside"}>
+          <ChapterBar
+            story={story}
+            change={change}
+            choice={chapterChoice}
+            onChoose={(choice) => {
+              coloring.chooseChapters();
+              setChapterChoice(choice);
+            }}
+            openAt={chaptersOpenAt}
+            onOpenAt={setChaptersOpenAt}
+            filterColor={colors.chapter}
+            onFilterColor={(color) => filterColor("chapter", color)}
+            chooser={chapterChooser}
+          />
+          {open?.sceneTools !== "none" && (
+            <section aria-label="This view" data-part="bar" className={styles.view}>
+              <div className={styles.current}>
+                {scene && (
+                  <ColorDot
+                    name="the scene clicked last"
+                    color={scene.color}
+                    paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                    onClick={() => coloring.openScene(scene.id)}
+                  />
+                )}
+                <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+              </div>
+              {open?.sceneTools !== "inside" && tools}
+            </section>
+          )}
+        </div>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
         <main {...chapterPress}>
           {open && (

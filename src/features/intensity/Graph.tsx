@@ -6,7 +6,7 @@ import { useEffect, useId, useState, type KeyboardEvent, type PointerEvent } fro
 import { overall, type GraphPoint, type IntensityGraph } from "../../model/intensityGraph.ts";
 import type { Tag } from "../../model/story.ts";
 import { INTENSITY } from "../../model/tagLinks.ts";
-import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { chapterPlace, chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { tagLine } from "../../ui/paint.ts";
 import { Said } from "../../ui/Said.tsx";
 import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
@@ -20,6 +20,7 @@ import {
   BOTTOM,
   haveRoom,
   layOut,
+  isUnderArrows,
   NUMBERS,
   sideBySide,
   spreadNames,
@@ -143,6 +144,8 @@ export function Graph(props: GraphProps) {
   const highest = Math.max(1, ...sums);
   const bandTop = Math.max(NUMBERS, ...names) + 24;
   const height = bandTop + (hasOverall ? BAND + 8 : 0);
+  const all = drawn.flatMap(({ points }) => points);
+  const under = all.find(({ tag, scene }) => tag.id === seen?.tag && scene.id === seen.scene);
   const isFaded = (tag: string) => picked !== null && tag !== picked;
   const starts = columns.flatMap(({ scene }, i) => {
     if (i > 0 && scene.chapter === columns[i - 1].scene.chapter) return [];
@@ -152,8 +155,6 @@ export function Graph(props: GraphProps) {
     return chapter ? [{ chapter, x: layout.x(i - 0.5), width }] : [];
   });
 
-  const all = drawn.flatMap(({ points }) => points);
-  const under = all.find(({ tag, scene }) => tag.id === seen?.tag && scene.id === seen.scene);
   const sameSpot = under
     ? all.filter(({ scene, intensity }) => scene === under.scene && intensity === under.intensity)
     : [];
@@ -334,17 +335,19 @@ export function Graph(props: GraphProps) {
                 ))}
               </g>
             ))}
-            {shownRoles.map(({ tag, text, x, y }) => (
-              <text
-                key={`${tag} ${x}`}
-                x={x}
-                y={y}
-                data-faded={isFaded(tag)}
-                className={styles.role}
-              >
-                {text}
-              </text>
-            ))}
+            {shownRoles
+              .filter((role) => !(under && isUnderArrows(role, under, measure)))
+              .map(({ tag, text, x, y }) => (
+                <text
+                  key={`${tag} ${x}`}
+                  x={x}
+                  y={y}
+                  data-faded={isFaded(tag)}
+                  className={styles.role}
+                >
+                  {text}
+                </text>
+              ))}
             {named.map(({ tag, paint, end }, i) => (
               <g key={tag.id} data-faded={isFaded(tag.id)} onClick={() => onPick(tag.id)}>
                 <path
@@ -411,7 +414,6 @@ interface PopUpProps extends Pick<ViewProps, "story"> {
 
 function PopUp({ points, story }: PopUpProps) {
   const [{ scene }] = points;
-  const chapter = story.chapters.find(({ id }) => id === scene.chapter);
   const listed = new Set(points.map(({ tag }) => tag.id));
   const others = scene.tags
     .filter(({ tag }) => !listed.has(tag))
@@ -419,7 +421,7 @@ function PopUp({ points, story }: PopUpProps) {
   return (
     <>
       <strong>{sceneTitle(scene)}</strong>
-      <span>{chapter ? chapterTitle(chapter, story) : "Unplaced"}</span>
+      <span>{chapterPlace(story, scene.chapter)}</span>
       {points.map(({ tag, name, role, intensity }) => (
         <span key={tag.id}>
           {tagWords(tag)}: {name === "Unplaced" ? "" : `${name}, `}

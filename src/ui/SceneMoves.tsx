@@ -1,3 +1,4 @@
+import { allChapters } from "../model/placement.ts";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import type { ChapterSpot } from "../model/chapters.ts";
@@ -64,7 +65,7 @@ export function SceneMoves({
   }, [isDragging]);
 
   const first = story.scenes.find(({ id }) => id === drag.moving[0]);
-  const held = story.chapters.find(({ id }) => id === drag.movingChapter);
+  const held = allChapters(story).find(({ id }) => id === drag.movingChapter);
   const several = drag.moving.length > 1 ? `${drag.moving.length} scenes` : undefined;
   const label = held ? chapterTitle(held, story) : (several ?? (first && sceneTitle(first)));
   const place = held

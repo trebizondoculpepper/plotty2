@@ -1,3 +1,4 @@
+import { allChapters } from "./placement.ts";
 import type { Chapter, Scene, Story } from "./story.ts";
 
 export type JotterTab = "scene" | "chapter" | "book";
@@ -19,13 +20,14 @@ export interface JotterPages {
 
 /** Whose notes the Jotter can show, and whose it does. */
 export function jotterPages(
-  { scenes, chapters }: Pick<Story, "scenes" | "chapters">,
+  story: Pick<Story, "scenes" | "chapters" | "unplacedChapters">,
   clicked: string | null,
   chosenChapters: readonly string[],
   choice: JotterChoice | null,
 ): JotterPages {
-  const scene = scenes.find(({ id }) => id === clicked) ?? null;
-  const find = (wanted: string | null | undefined) => chapters.find(({ id }) => id === wanted);
+  const scene = story.scenes.find(({ id }) => id === clicked) ?? null;
+  const find = (wanted: string | null | undefined) =>
+    allChapters(story).find(({ id }) => id === wanted);
   const single = chosenChapters.length === 1 ? chosenChapters[0] : null;
   const chapter = find(choice?.chapter) ?? find(scene?.chapter) ?? find(single) ?? null;
 

@@ -1,3 +1,4 @@
+import { placedIn } from "./placement.ts";
 import type { Story, Tag } from "./story.ts";
 
 export interface FrequentCharacter {
@@ -10,12 +11,11 @@ export interface FrequentCharacter {
 
 /** The characters in most placed scenes. Everyone who shares the last rank is there too. */
 export function frequentCharacters(
-  { scenes, tags }: Story,
+  { chapters, scenes, tags }: Story,
   most: number,
 ): readonly FrequentCharacter[] {
   const many = new Map<string, number>();
-  for (const scene of scenes) {
-    if (scene.chapter === null) continue;
+  for (const scene of scenes.filter(placedIn({ chapters }))) {
     for (const id of new Set(scene.tags.map(({ tag }) => tag))) {
       many.set(id, (many.get(id) ?? 0) + 1);
     }

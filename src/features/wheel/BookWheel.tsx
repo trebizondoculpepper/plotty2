@@ -1,7 +1,13 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import { placedIn } from "../../model/placement.ts";
 import { useLayoutEffect, useRef } from "react";
-import { isChapterShown, moveChapter, type ChapterSpot } from "../../model/chapters.ts";
+import {
+  isChapterShown,
+  moveChapter,
+  shownScenes,
+  type ChapterSpot,
+} from "../../model/chapters.ts";
 import { attempt } from "../../state/attempt.ts";
 import { chapterOnPage } from "../../ui/chapterOnPage.ts";
 import { Said } from "../../ui/Said.tsx";
@@ -71,9 +77,10 @@ interface BookWheelProps extends ViewProps {
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
   const { size, turn, onTurn, onTurnTo } = props;
-  const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
+  const isShown = shownScenes(story, chosenChapters);
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
+  const isPlaced = placedIn(story);
   const stampsOf = (id: string) => scenes.find((scene) => scene.id === id)?.stamps ?? [];
   const colorOf = (id: string) => scenes.find((scene) => scene.id === id)?.color ?? null;
   const colors = quarters(story);
@@ -106,7 +113,7 @@ export function BookWheel(props: BookWheelProps) {
     scenes: story.scenes.filter(({ chapter }) => chapter === id).length,
     isEmpty,
     arc: turned(drawn(arc), turn),
-    isShown: isShown({ chapter: id }),
+    isShown: isChapterShown(chosenChapters, id),
   }));
   const track = slots(story).map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
@@ -115,7 +122,7 @@ export function BookWheel(props: BookWheelProps) {
   /** The title, and in words what the width shows. */
   const whole = (id: string, title: string) => {
     const scene = scenes.find((one) => one.id === id);
-    return scene ? withSize(title, scene, size) : title;
+    return scene ? withSize(title, scene, isPlaced(scene) ? size : "equal") : title;
   };
   const optionProps = (scene: string, title: string) => ({
     ...sceneProps(scene),
@@ -220,7 +227,7 @@ export function BookWheel(props: BookWheelProps) {
           scenes: ring.filter(({ scene }) => own.has(scene)),
         });
       }),
-    ...(isShown({ chapter: null }) ? [placeOnTrack(track)] : []),
+    placeOnTrack(track),
   ];
   const half = SIZE / 2;
   return (

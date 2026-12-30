@@ -78,9 +78,9 @@ A dotted line says nothing about a scene. The scene doesn't have the tag, and no
 
 A link whose intensity was never set is at 1. An intensity of 0 is a point on the zero line, so that it can be told from a scene without the tag, which has no point.
 
-The [role](story-model.md#the-role) of a link stands in small letters above its point. When there is no room for all of them, those of the tag that is hovered, picked out or whose point is selected show, and the others don't.
+The [role](story-model.md#the-role) of a link stands in small letters above its point. When there is no room for all of them, those of the tag that is hovered, picked out or whose point is selected show, and the others don't. A role that stands where the arrows of a point are gives way to them, and is back when they go. The pop-up says it meanwhile, if it is the role of that point.
 
-Hovering a point shows small arrows for up and down, and a pop-up: the scene's title; its chapter, and "Unplaced" if it is; the tag, its place in the thread, its role and "intensity N"; and "Also:" with the scene's other tags. Where several points are in the same spot, the pop-up lists them all. It also shows for a point that has the focus or was tapped.
+Hovering a point shows a small arrow just above it, which points up, and one just below it, which points down, and a pop-up: the scene's title; its chapter, and "Unplaced" if it is; the tag, its place in the thread, its role and "intensity N"; and "Also:" with the scene's other tags. Where several points are in the same spot, the pop-up lists them all. It also shows for a point that has the focus or was tapped.
 
 `Tab` goes from line to line, and `←` and `→` go along one. `Return` opens the scene. A click or `Space` makes it the scene that was last clicked.
 

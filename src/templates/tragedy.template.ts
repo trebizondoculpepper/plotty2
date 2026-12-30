@@ -8,7 +8,8 @@ export const template: Template = {
   place: 30,
   guide: "freytags-pyramid",
   icon: "🥀",
-  description: "Someone’s own mistake brings them down.",
+  description:
+    "Give someone much to lose and one thing they fail to see. The mistake seems to pay at first, so the reader waits for the turn, and understanding arrives together with the fall.",
   dependsOn:
     "The fall comes from a mistake or a flaw of the main character, who isn’t simply bad. So it seems unavoidable afterwards, and moves the reader to pity and fear. Understanding comes too late.",
   link: "https://en.wikipedia.org/wiki/Tragedy",
