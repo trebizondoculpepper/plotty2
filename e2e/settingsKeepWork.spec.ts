@@ -10,7 +10,7 @@ import { guidance } from "./guidance.ts";
 import { chooseInMenu, expectCan } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
-import { chooseLayout } from "./wheelBar.ts";
+import { chooseLayout, chooseSize } from "./wheelBar.ts";
 
 // The rule is in doc/spec/common-rules.md, "Settings and views".
 
@@ -64,6 +64,14 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
       await view(page, "Wheel").click();
       await chooseLayout(page, "By chapter");
       await chooseLayout(page, "Book");
+    },
+  ],
+  [
+    "another size of the scenes",
+    async (page) => {
+      await view(page, "Wheel").click();
+      await chooseSize(page, "Target words");
+      await chooseSize(page, "Equal");
     },
   ],
 ];
