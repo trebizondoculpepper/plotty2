@@ -1,3 +1,4 @@
+import { colorWords } from "../../theme/palettes.ts";
 import {
   useEffect,
   useEffectEvent,
@@ -19,12 +20,16 @@ import { attempt } from "../../state/attempt.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
+import { addWords } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
+import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import { ChapterColumn, UnplacedColumn } from "./Column.tsx";
 import styles from "./Overview.module.css";
+import { divisionOf } from "../../model/storyKind.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key scrolls the board, in pixels. */
 const STEP = 60;
@@ -43,7 +48,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
   const [folded, setFolded] = useState<readonly string[]>(() =>
     window.innerWidth < NARROW ? [UNPLACED] : [],
   );
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const board = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const above: CSSProperties & Record<"--above", string> = { "--above": `${useAbove(frame)}px` };
@@ -68,10 +73,16 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     board.current?.querySelector<HTMLElement>(`[data-column="${CSS.escape(id)}"]`);
 
   // Only once the page has the column at its full width, or the new scene.
-  const [goal, setGoal] = useState<{ readonly column?: string; readonly scene?: string }>({});
+  const [goal, setGoal] = useState<{
+    readonly column?: string;
+    readonly scene?: string;
+    readonly isEntered?: boolean;
+  }>({});
   useLayoutEffect(() => {
     if (goal.column !== undefined) {
-      columnOf(goal.column)?.scrollIntoView({ inline: "start", block: "nearest" });
+      const column = columnOf(goal.column);
+      if (goal.isEntered) column?.querySelector<HTMLElement>("h2 button")?.focus();
+      column?.scrollIntoView({ inline: "start", block: "nearest" });
     }
     if (goal.scene !== undefined) {
       const title = board.current?.querySelector<HTMLTextAreaElement>(
@@ -103,13 +114,14 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     return () => window.removeEventListener("keydown", listen);
   }, []);
 
+  const division = divisionOf(story);
   function fold(id: string) {
     setFolded(isFolded(id) ? folded.filter((other) => other !== id) : [...folded, id]);
   }
 
-  function jumpTo(id: string) {
+  function jumpTo(id: string, isEntered: boolean) {
     setFolded(folded.filter((other) => other !== id));
-    setGoal({ column: id });
+    setGoal({ column: id, isEntered });
   }
 
   function add(spot: SceneSpot) {
@@ -117,13 +129,16 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     if (!edit.ok) return;
     selecting.select(edit.thing.id);
     setGoal({ scene: edit.thing.id });
+    setSaid(addWords(edit.story, edit.thing));
   }
 
   function move(id: string, spot: ChapterSpot) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, spot));
     if (!edit.ok || edit.story === story) return;
     const place = edit.story.chapters.findIndex((chapter) => chapter.id === id) + 1;
-    setSaid(`${chapterTitle(edit.thing)} moved: chapter ${place} of ${story.chapters.length}.`);
+    setSaid(
+      `${chapterTitle(edit.thing, story)} moved: ${division.one} ${place} of ${story.chapters.length}.`,
+    );
   }
 
   function split(id: string) {
@@ -132,7 +147,9 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     props.onShowChapter(edit.thing.id);
     setGoal({ column: edit.thing.id });
     const place = edit.story.chapters.indexOf(edit.thing) + 1;
-    setSaid(`${chapterTitle(edit.thing)} made: chapter ${place} of ${edit.story.chapters.length}.`);
+    setSaid(
+      `${chapterTitle(edit.thing, story)} made: ${division.one} ${place} of ${edit.story.chapters.length}.`,
+    );
   }
 
   function step(id: string, by: 1 | -1) {
@@ -157,50 +174,58 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
             ? []
             : [{ label: "Split here", run: () => split(id) }]
         }
+        onColor={props.onSceneColor}
         className={styles.overview}
       >
         {canFold && (
           <div className={styles.tools}>
-            <button type="button" onClick={() => setFolded(folded.filter((id) => id === UNPLACED))}>
+            <button
+              type="button"
+              onClick={() => {
+                setFolded(folded.filter((id) => id === UNPLACED));
+                setSaid(`All ${division.many} are unfolded.`);
+              }}
+            >
               Expand all
             </button>
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
                 setFolded([
                   ...folded.filter((id) => id === UNPLACED),
                   ...story.chapters.map(({ id }) => id),
-                ])
-              }
+                ]);
+                setSaid(`All ${division.many} are folded.`);
+              }}
             >
               Collapse all
             </button>
             <select
               aria-label="Jump to..."
               value=""
-              onChange={({ target }) => jumpTo(target.value)}
+              onChange={({ target }) => jumpTo(target.value, false)}
             >
               <option value="" disabled>
                 Jump to...
               </option>
               {chapters.map((chapter) => (
                 <option key={chapter.id} value={chapter.id}>
-                  {chapterTitle(chapter)}
+                  {chapterTitle(chapter, story)}
                 </option>
               ))}
             </select>
             <div className={styles.squares}>
               {chapters.map((chapter) => {
                 const number = story.chapters.indexOf(chapter) + 1;
-                const name = `${number}. ${chapterTitle(chapter)}`;
+                const name = `${number}. ${chapterTitle(chapter, story)}`;
                 return (
                   <button
                     key={chapter.id}
                     {...ownPaint(chapter.color)}
                     type="button"
-                    aria-label={`${name}: go to this chapter`}
-                    title={name}
-                    onClick={() => jumpTo(chapter.id)}
+                    aria-label={`${name}: go to this ${division.one}`}
+                    title={[name, colorWords(chapter.color)].filter(Boolean).join(". ")}
+                    onClick={() => jumpTo(chapter.id, true)}
                   >
                     {number}
                   </button>
@@ -233,6 +258,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
             />
           </div>
         </SceneMoves>
+        <ScenePlaces story={story} faded={faded} />
         <output className={styles.said}>{said}</output>
       </SceneActions>
     </>

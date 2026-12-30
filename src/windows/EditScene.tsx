@@ -15,11 +15,14 @@ import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
 import { importanceOf, IMPORTANCES, readTarget } from "../model/sceneWeight.ts";
 import {
   deleteScenes,
-  editScene,
   weighScene,
   type Scene,
   type SceneWords,
+  type Story,
+  type StoryEdit,
 } from "../model/story.ts";
+import { sceneTitle } from "../model/titles.ts";
+import { writeScene } from "../model/tagLinks.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import { ChapterSelect } from "../ui/ChapterSelect.tsx";
@@ -28,26 +31,36 @@ import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { DraftField } from "../ui/DraftField.tsx";
 import { IdeaList } from "../ui/IdeaList.tsx";
 import { scenePaint } from "../ui/paint.ts";
+import { Said } from "../ui/Said.tsx";
+import { moveWords } from "../ui/sceneMoves.ts";
 import { SceneTags } from "../ui/SceneTags.tsx";
+import { useSceneNames } from "../ui/useSceneNames.ts";
+import { useSaid } from "../ui/useSaid.ts";
 import { useHint } from "../ui/useHint.ts";
 import type { NoteChoice, ViewProps } from "../view.ts";
 import styles from "./EditScene.module.css";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import { Notes } from "./Notes.tsx";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface NoteProps {
   readonly note: NoteChoice | null;
   readonly onNote: (note: NoteChoice | null) => void;
   readonly onOpenInIdeas: (id: string) => void;
+  /** Opens the colours for a note. */
+  readonly onNoteColor: (id: string) => void;
   /** Whether the column with the notes is open, and what opens or closes it. */
   readonly showsNotes: boolean;
   readonly turnNotes: () => void;
+  /** A scene whose main text is to be open. Each time it is a new object. */
+  readonly wantedText: { readonly id: string } | null;
 }
 
 interface EditSceneProps extends Pick<ViewProps, "story" | "change" | "current">, NoteProps {
   readonly focusCount: number;
   readonly onClose: () => void;
-  readonly onDeleted: () => void;
+  /** Takes the title that the scene had. */
+  readonly onDeleted: (title: string) => void;
   readonly onColor: (id: string) => void;
 }
 
@@ -68,7 +81,7 @@ export function EditScene({
   const scene = story.scenes.find(({ id }) => id === current);
   const paint = scene && scenePaint(scene.color, quarters(story).get(scene.id));
   const chapter = story.chapters.findIndex(({ id }) => id === scene?.chapter);
-  const title = chapter < 0 ? "UNPLACED" : `SCENE / CH ${chapter + 1}`;
+  const title = chapter < 0 ? "UNPLACED" : `SCENE / ${divisionOf(story).short} ${chapter + 1}`;
   return (
     <FloatingWindow
       label="Edit scene"
@@ -88,7 +101,14 @@ export function EditScene({
           scene={scene}
           onDeleted={onDeleted}
           dot={
-            paint && <ColorDot name="this scene" paint={paint} onClick={() => onColor(scene.id)} />
+            paint && (
+              <ColorDot
+                name="this scene"
+                color={scene.color}
+                paint={paint}
+                onClick={() => onColor(scene.id)}
+              />
+            )
           }
           {...notes}
         />
@@ -101,17 +121,24 @@ export function EditScene({
 
 interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProps {
   readonly scene: Scene;
-  readonly onDeleted: () => void;
+  /** Takes the title that the scene had. */
+  readonly onDeleted: (title: string) => void;
   /** Its colour. */
   readonly dot: ReactNode;
 }
 
 function SceneFields(props: SceneFieldsProps) {
-  const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas } = props;
-  const { showsNotes, turnNotes } = props;
+  const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas, onNoteColor } = props;
+  const { showsNotes, turnNotes, wantedText } = props;
   const { id, title, chapter, prompt, precis, text } = scene;
-  const keep = (words: Partial<SceneWords>) =>
-    attempt(story, change, (now) => editScene(now, id, words));
+  const keep = (words: Partial<SceneWords>, named?: readonly string[]) =>
+    attempt(story, change, (now) => writeScene(now, id, words, named));
+  const names = useSceneNames(props, scene);
+  const [said, setSaid] = useSaid();
+  const move = (run: (now: Story) => StoryEdit<unknown, unknown>) => {
+    const edit = attempt(story, change, run);
+    if (edit.ok) setSaid(moveWords(story, edit.story, [id]));
+  };
   const ideas = story.ideas.filter(({ became }) => became.some((link) => link.id === id));
 
   const area = useRef<HTMLDivElement>(null);
@@ -145,7 +172,9 @@ function SceneFields(props: SceneFieldsProps) {
     const field = lastField.current;
     const passage = finders[field].current?.find() ?? "Highlight some text first";
     if (typeof passage === "string") showHint(passage);
-    else attempt(story, change, (now) => moveNote(now, idea, field, passage));
+    else if (attempt(story, change, (now) => moveNote(now, idea, field, passage)).ok) {
+      setSaid("Note attached.");
+    }
   }
 
   const passagesOf = (field: PassageField) => ({
@@ -155,7 +184,10 @@ function SceneFields(props: SceneFieldsProps) {
     passages: {
       notes,
       selected: note?.id ?? null,
-      onSelect: (idea: string) => onNote({ id: idea, why: "highlight" }),
+      onSelect(idea: string, withKeys: boolean) {
+        if (withKeys && !showsNotes) turnNotes();
+        onNote({ id: idea, why: withKeys ? "new" : "highlight" });
+      },
       onAdd: (passage: Passage) => add(field, passage),
       finder: finders[field],
     },
@@ -178,11 +210,11 @@ function SceneFields(props: SceneFieldsProps) {
       </div>
       <div className={styles.row}>
         <label>
-          Chapter{" "}
+          {divisionOf(story).One}{" "}
           <ChapterSelect
-            chapters={story.chapters}
+            story={story}
             value={chapter}
-            onChange={(endOf) => attempt(story, change, (now) => moveScenes(now, [id], { endOf }))}
+            onChange={(endOf) => move((now) => moveScenes(now, [id], { endOf }))}
           />
         </label>
         {chapter !== null &&
@@ -193,7 +225,9 @@ function SceneFields(props: SceneFieldsProps) {
               aria-label={`Move one place ${direction}`}
               title={`Move one place ${direction}`}
               aria-disabled={stepScenes(story, [id], direction) === story}
-              onClick={() => change((now) => stepScenes(now, [id], direction))}
+              onClick={() =>
+                move((now) => ({ ok: true, story: stepScenes(now, [id], direction), thing: null }))
+              }
             >
               <span aria-hidden="true">{direction === "earlier" ? "↑" : "↓"}</span>
             </button>
@@ -204,10 +238,12 @@ function SceneFields(props: SceneFieldsProps) {
           question="Delete scene?"
           onConfirm={() => {
             attempt(story, change, (now) => deleteScenes(now, [id]));
-            onDeleted();
+            onDeleted(sceneTitle(scene));
           }}
         />
       </div>
+
+      <Said>{said}</Said>
 
       <SceneWeights story={story} change={change} scene={scene} />
 
@@ -229,14 +265,15 @@ function SceneFields(props: SceneFieldsProps) {
       </div>
       <div className={styles.texts} data-notes={showsNotes}>
         <div className={styles.fields}>
-          <div className={`${styles.part} ${styles.precis}`}>
+          <div data-part="precis" className={`${styles.part} ${styles.precis}`}>
             <h3>Précis</h3>
             <RichTextEditor
               label="Précis"
               size="note"
               placeholder={prompt.trim() === "" ? "What happens in this scene?" : prompt}
               value={precis}
-              onChange={(value) => keep({ precis: value })}
+              onChange={(value, named) => keep({ precis: value }, named)}
+              names={names}
               {...passagesOf("precis")}
             />
           </div>
@@ -245,9 +282,10 @@ function SceneFields(props: SceneFieldsProps) {
             wanted={
               notes.some(({ idea, place }) => idea.id === goTo?.id && place?.field === "text")
                 ? goTo
-                : null
+                : wantedText
             }
-            onChange={(value) => keep({ text: value })}
+            onChange={(value, named) => keep({ text: value }, named)}
+            names={names}
             {...passagesOf("text")}
           />
         </div>
@@ -260,8 +298,12 @@ function SceneFields(props: SceneFieldsProps) {
               chosen={note}
               onChoose={onNote}
               onOpenInIdeas={onOpenInIdeas}
+              onColor={onNoteColor}
               onReattach={reattach}
-              onDeleted={() => notesButton.current?.focus()}
+              onDeleted={() => {
+                setSaid("Note deleted. Undo brings it back.");
+                notesButton.current?.focus();
+              }}
               hint={hint}
             />
           </div>
@@ -322,11 +364,11 @@ function SceneWeights({
 
 interface MainTextProps extends Pick<
   ComponentProps<typeof RichTextEditor>,
-  "onChange" | "onFocus" | "passages"
+  "onChange" | "onFocus" | "passages" | "names"
 > {
   readonly text: string;
-  /** A note whose passage in the text is to be shown. */
-  readonly wanted: NoteChoice | null;
+  /** What asks for the text to be open, such as a note whose passage is there. */
+  readonly wanted: { readonly id: string } | null;
 }
 
 /** The whole text of the scene, which an author may never write here. */
@@ -334,7 +376,7 @@ function MainText({ text, wanted, ...field }: MainTextProps) {
   const [unfolded, turn] = useSwitch("main-text", true);
   // It never folds by itself while the author writes, whether the first word or the last one goes.
   const [open, setOpen] = useState(text !== "" && unfolded);
-  const [shown, setShown] = useState<NoteChoice | null>(null);
+  const [shown, setShown] = useState<MainTextProps["wanted"]>(null);
   if (wanted !== shown) {
     setShown(wanted);
     if (wanted) setOpen(true);

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu, openBlank } from "./open.ts";
+import { chooseInMenu, knowsAutosave, openBlank } from "./open.ts";
 import { swipe } from "./touch.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -48,19 +48,20 @@ function example(): Story {
       { ...look, id: "tlonely", name: "Her loneliness", type: "theme", color: "#1565c0" },
       { ...look, id: "tprince", name: "His loneliness", type: "theme", color: "#aa3333" },
       { ...look, id: "tkind", name: "Kindness", type: "theme", color: "#2d7d32" },
-      { ...look, id: "tgun", name: "The gun", type: "object", color: "#444444" },
+      { ...look, id: "tgun", name: "The gun", type: "thing", color: "#444444", icon: null },
       { ...look, id: "tnone", name: "Hope", type: "theme", color: "#ffee88" },
     ],
   };
 }
 
 async function open(page: Page) {
+  await knowsAutosave(page);
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle("Cinderella — Plotty");
+  await expect(page).toHaveTitle(/^Cinderella — /);
   await page.getByRole("tab", { name: "Intensity" }).click();
 }
 
@@ -77,7 +78,7 @@ test("one type of tag shows at a time, with a point for each intensity that is s
   page,
 }) => {
   await open(page);
-  await expect(show(page).getByRole("option")).toHaveText(["Object (1)", "Theme (3)"]);
+  await expect(show(page).getByRole("option")).toHaveText(["Thing (1)", "Theme (3)"]);
   await expect(line(page, "The gun").getByRole("button")).toHaveCount(3);
   await expect(line(page, "Kindness")).toHaveCount(0);
   // The roles stand by their points.
@@ -162,12 +163,20 @@ test("a point tells about its scene, and the keys go along the line", async ({ p
   await expect(point(page, "The gun", "Search")).toBeFocused();
 });
 
+test("a name has the icon of the tag’s type, unless the author wants none", async ({ page }) => {
+  await open(page);
+  await show(page).selectOption("Thing (1)");
+  await expect(graph(page).locator("text", { hasText: "The gun" })).toHaveText("🔑 The gun");
+  await show(page).selectOption("Theme (3)");
+  await expect(graph(page).locator("text", { hasText: "Kindness" })).toHaveText("Kindness");
+});
+
 test("a line is picked out from the list, by its name or by itself", async ({ page }) => {
   await open(page);
   await show(page).selectOption("Theme (3)");
   const inList = page
     .getByRole("region", { name: "Tags to show" })
-    .getByRole("button", { name: "Kindness" });
+    .getByRole("button", { name: "Kindness", exact: true });
   await graph(page).locator("text", { hasText: "Kindness" }).click();
   await expect(inList).toHaveAttribute("aria-pressed", "true");
   await expect(line(page, "His loneliness")).toHaveAttribute("data-faded", "true");

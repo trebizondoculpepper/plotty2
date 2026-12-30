@@ -1,10 +1,14 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, useState, type KeyboardEvent } from "react";
+import { tagColor, tagWords } from "../../model/tags.ts";
+import { TagName } from "../../ui/TagName.tsx";
+import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Thread } from "../../model/threads.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import type { ViewProps } from "../../view.ts";
+import { scenePlaces } from "../../ui/sceneMoves.ts";
+import { dotWords, lineWords } from "./linkWords.ts";
 import styles from "./Web.module.css";
 import { tagLine } from "../../ui/paint.ts";
 import { COLUMN, HEAD, layOutWeb, LEVEL, type Web as Layout } from "./webLayout.ts";
@@ -23,7 +27,20 @@ export function Web(props: WebProps) {
   const web = layOutWeb(threads, storyOrder(story));
   const { columns, unplaced, dots, lines, width, height } = web;
   const [seen, setSeen] = useState<string | null>(null);
-  const popUp = useId();
+  const isSeen = seen !== null;
+  useEffect(() => {
+    if (!isSeen) return undefined;
+    // The pop-up can cover other dots.
+    const onEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      setSeen(null);
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [isSeen]);
+  const words = useId();
+  const places = scenePlaces(story);
   const under = dots.find(({ scene }) => scene.id === seen);
   const isFaded = (tags: readonly string[]) => picked !== null && !tags.includes(picked);
   // The way in with the Tab key.
@@ -47,30 +64,37 @@ export function Web(props: WebProps) {
   return (
     <div className={styles.web}>
       <ul aria-label="Tags in the web" className={styles.names} style={{ paddingTop: HEAD }}>
-        {threads.map(({ tag, scenes }) => (
-          <li key={tag.id} data-faded={isFaded([tag.id])} style={{ height: LEVEL }}>
-            <button
-              type="button"
-              aria-pressed={tag.id === picked}
-              onClick={() => onPick(tag.id)}
-              onDoubleClick={() => onOpenTag(tag.id)}
-            >
-              <span className={styles.swatch} style={{ background: tag.color }} />
-              {tag.icon} {tag.name}
-            </button>
-            {scenes.length === 0 && <span className={styles.quiet}>No scenes yet</span>}
-          </li>
-        ))}
+        {threads.map((thread) => {
+          const { tag, scenes } = thread;
+          return (
+            <li key={tag.id} data-faded={isFaded([tag.id])} style={{ height: LEVEL }}>
+              <button
+                type="button"
+                aria-pressed={tag.id === picked}
+                aria-describedby={`${words}-${tag.id}`}
+                onClick={() => onPick(tag.id)}
+                onDoubleClick={() => onOpenTag(tag.id)}
+              >
+                <span className={styles.swatch} style={{ background: tagColor(tag) }} />
+                <TagName tag={tag} />
+              </button>
+              <span hidden id={`${words}-${tag.id}`}>
+                {lineWords(thread)}
+              </span>
+              {scenes.length === 0 && <span className={styles.quiet}>No scenes yet</span>}
+            </li>
+          );
+        })}
       </ul>
       <div className={styles.scroller}>
-        <div className={styles.sheet} style={{ width, height }}>
+        <div data-part="drawing" className={styles.sheet} style={{ width, height }}>
           {chapters.map(({ chapter, x, count }) => (
             <div
               key={chapter.id}
               className={styles.chapter}
               style={{ left: x, width: count * COLUMN, height }}
             >
-              {chapterTitle(chapter)}
+              {chapterTitle(chapter, story)}
             </div>
           ))}
           {unplaced.length > 0 && (
@@ -99,7 +123,7 @@ export function Web(props: WebProps) {
               <g key={tag.id} data-line={tag.name} data-faded={isFaded([tag.id])}>
                 <path
                   d={path}
-                  {...tagLine(tag.color)}
+                  {...tagLine(tagColor(tag))}
                   stroke="currentcolor"
                   className={styles.line}
                 />
@@ -112,12 +136,12 @@ export function Web(props: WebProps) {
                 data-dot
                 tabIndex={scene.id === first ? 0 : -1}
                 aria-label={labelOf({ scene, tags })}
-                aria-describedby={scene.id === seen ? popUp : undefined}
+                aria-describedby={`${words}-${scene.id}`}
                 aria-current={scene.id === current}
                 data-unplaced={scene.chapter === null}
                 data-dimmed={faded.has(scene.id)}
                 data-faded={isFaded(tags.map(({ tag }) => tag.id))}
-                {...(tags.length === 1 && tagLine(tags[0].tag.color))}
+                {...(tags.length === 1 && tagLine(tagColor(tags[0].tag)))}
                 className={styles.dot}
                 transform={`translate(${x} ${y})`}
                 onClick={() => onOpen(scene.id)}
@@ -147,10 +171,17 @@ export function Web(props: WebProps) {
                 </div>
               ),
           )}
+          {/* The pop-up and the drawing show this. A screen reader gets all of it for each dot. */}
+          <div hidden>
+            {dots.map(({ scene, tags }) => (
+              <span key={scene.id} id={`${words}-${scene.id}`}>
+                {dotWords(places.get(scene.id), tags, faded.has(scene.id))}
+              </span>
+            ))}
+          </div>
           {under && (
             <div
               role="tooltip"
-              id={popUp}
               className={styles.popUp}
               style={{
                 ...(under.x > width / 2 ? { right: width - under.x + 16 } : { left: under.x + 16 }),
@@ -162,7 +193,7 @@ export function Web(props: WebProps) {
               <strong>{labelOf(under)}</strong>
               {under.tags.map(({ tag, link, name }) => (
                 <span key={tag.id}>
-                  {[`${tag.icon} ${tag.name}`.trim(), under.tags.length > 1 && name, link.role]
+                  {[tagWords(tag), under.tags.length > 1 && name, link.role]
                     .filter(Boolean)
                     .join(" — ")}
                 </span>

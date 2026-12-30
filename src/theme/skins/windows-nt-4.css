@@ -1,0 +1,259 @@
+/*
+ * The skin Windows NT 4: a workstation of the middle nineties. A silver window on a teal desktop,
+ * with raised buttons, sunken fields and navy captions.
+ */
+:root {
+  --skin-name: "Windows NT 4";
+  color-scheme: light;
+
+  --font-page: Tahoma, "MS Sans Serif", Geneva, Verdana, sans-serif;
+  --font-typewriter: Tahoma, "MS Sans Serif", Geneva, Verdana, sans-serif;
+  --font-serif: "Times New Roman", Times, serif;
+
+  --page: #c0c0c0;
+  --surface: #c0c0c0;
+  --text: #000000;
+  --text-quiet: #404040;
+  --line: #808080;
+  --window-shadow: #00000060;
+  --backdrop: #00808080;
+
+  --bar: #c0c0c0;
+  --view-tab: #c0c0c0;
+  --view-tab-text: #000000;
+  --view-tab-open: #dfdfdf;
+  --view-tab-open-text: #000080;
+  --chapter-tab: #c0c0c0;
+  --chapter-tab-text: #000000;
+  --chapter-tab-chosen: #ffffff;
+  --chapter-tab-chosen-text: #000080;
+
+  --focus: #000080;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #ffffff;
+  --action: #000080;
+  --action-text: #ffffff;
+  --undo: #c0c0c0;
+  --undo-text: #000000;
+  --undo-line: #000000;
+  --danger: #a00000;
+  --danger-text: #800000;
+
+  --writing: #ffffff;
+  --writing-text: #000000;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #404040;
+  --writing-rule: #ececec;
+  --writing-margin: #c0c0ff;
+  --precis: #ffffff;
+  --precis-text: #000000;
+  --jotter: #ffffe1;
+  --jotter-text: #000000;
+  --stamps: #c0c0c0;
+  --stamps-text: #000080;
+  --note: #ffffe1;
+  --note-selected: #ffff80;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #d5ecd0;
+  --quarter-1-line: #408040;
+  --quarter-2: #f2d8ee;
+  --quarter-2-line: #804080;
+  --quarter-3: #f2e6c4;
+  --quarter-3-line: #808000;
+  --quarter-4: #cfeaf0;
+  --quarter-4-line: #008080;
+  --unplaced: #e6e6e6;
+  --unplaced-line: #808080;
+
+  --stamp-question: #d8e4ff;
+  --stamp-question-text: #000080;
+  --stamp-fix: #ffdcdc;
+  --stamp-fix-text: #800000;
+  --stamp-keep: #dcf5dc;
+  --stamp-keep-text: #005000;
+  --stamp-star: #ffffc0;
+  --stamp-star-text: #5a5a00;
+  --stamp-rewrite: #ffdcff;
+  --stamp-rewrite-text: #800080;
+  --stamp-words: #efefef;
+  --stamp-words-text: #000000;
+
+  --idea-place: #c8ecc8;
+  --idea-place-text: #004000;
+  --idea-person: #ffd0d0;
+  --idea-person-text: #600000;
+  --idea-event: #ffffb0;
+  --idea-event-text: #404000;
+  --idea-object: #c8dcff;
+  --idea-object-text: #000080;
+  --idea-theme: #ecd0f4;
+  --idea-theme-text: #500050;
+
+  --ink-0: #000000;
+  --ink-1: #800000;
+  --ink-2: #000080;
+  --ink-3: #005000;
+
+  /* The light falls from the upper left. */
+  --raised: inset 1px 1px #ffffff, inset -1px -1px #808080;
+  --sunken: inset 1px 1px #404040, inset -1px -1px #dfdfdf;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M0 0h2v2h-2zM0 2h4v2h-4zM0 4h2v2h-2zM4 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM0 8h2v2h-2zM8 8h2v2h-2zM0 10h2v2h-2zM10 10h2v2h-2zM0 12h2v2h-2zM12 12h2v2h-2zM0 14h2v2h-2zM14 14h2v2h-2zM0 16h2v2h-2zM16 16h2v2h-2zM0 18h2v2h-2zM10 18h8v2h-8zM0 20h2v2h-2zM6 20h2v2h-2zM12 20h2v2h-2zM0 22h2v2h-2zM4 22h2v2h-2zM8 22h2v2h-2zM14 22h2v2h-2zM0 24h4v2h-4zM8 24h2v2h-2zM14 24h2v2h-2zM0 26h2v2h-2zM10 26h2v2h-2zM16 26h2v2h-2zM10 28h2v2h-2zM16 28h2v2h-2zM12 30h4v2h-4z' fill='%23000'/%3e%3cpath d='M2 4h2v2h-2zM2 6h4v2h-4zM2 8h6v2h-6zM2 10h8v2h-8zM2 12h10v2h-10zM2 14h12v2h-12zM2 16h14v2h-14zM2 18h8v2h-8zM2 20h4v2h-4zM8 20h4v2h-4zM2 22h2v2h-2zM10 22h4v2h-4zM10 24h4v2h-4zM12 26h4v2h-4zM12 28h4v2h-4z' fill='%23fff'/%3e%3c/svg%3e")
+      2 2,
+    auto;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.5) calc(g * 0.5) calc(b * 0.5));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+:root * {
+  border-radius: 0;
+}
+
+/* The whole page is one window on the desktop. */
+body {
+  background: #008080;
+}
+
+#root {
+  min-height: calc(100vh - 16px);
+  margin: 8px;
+  outline: 1px solid #000000;
+  background: var(--page);
+  box-shadow: var(--raised);
+}
+
+/* A small screen has no room for the desktop. */
+@media (max-width: 480px) {
+  #root {
+    margin: 0;
+  }
+}
+
+[data-part="top"] {
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px #ffffff;
+}
+
+[data-part="top"] h1 {
+  padding: 4px 10px;
+  background: #000080;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+button {
+  border-color: #000000;
+}
+
+:where(button, [data-part="menu"], [data-part="preview"], dialog, [data-window]) {
+  box-shadow: var(--raised);
+}
+
+:where(button):active,
+:where(button):is([aria-pressed="true"], [aria-expanded="true"]) {
+  box-shadow: var(--sunken);
+}
+
+input:not([type="radio"], [type="checkbox"], [type="range"]),
+select,
+textarea {
+  border-color: #808080;
+  background: #ffffff;
+  box-shadow: var(--sunken);
+}
+
+/* The tabs of a property sheet. */
+[role="tablist"] [role="tab"] {
+  border: 1px solid #000000;
+  border-bottom-color: #808080;
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 1px 1px #ffffff;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--view-tab-open);
+  box-shadow:
+    inset 1px 1px #ffffff,
+    inset 0 -3px #000080;
+}
+
+/* Captions. The colour that the author gave a scene is the line below. */
+[data-window] [data-part="caption"],
+[data-window][data-paint] [data-part="caption"] {
+  margin: 3px 3px 0;
+  background: #000080;
+  color: #ffffff;
+}
+
+[data-window][data-paint] [data-part="caption"] {
+  border-bottom: 6px solid var(--paint);
+}
+
+[data-part="caption"] > button {
+  color: #000000;
+}
+
+dialog > [data-part="caption"] {
+  margin: -13px -13px 12px;
+  padding: 6px 10px;
+  background: #000080;
+  color: #ffffff;
+}
+
+[data-window="stamps"] [data-part="content"] {
+  color: #000080;
+}
+
+/* Data stands in white wells. */
+[data-part="wheel"],
+[data-part="drawing"],
+[data-part="paper"] {
+  background: #ffffff;
+  box-shadow: var(--sunken);
+}
+
+[data-part="column"] {
+  box-shadow: var(--sunken);
+}
+
+:where([data-part="card"]) {
+  box-shadow: var(--raised);
+}
+
+/* A title that is also a button or a field lies flat. */
+:is(h2, h3) button,
+[data-part="card"] textarea {
+  box-shadow: none;
+}
+
+/* The dots inside what has the focus or is selected. The ring around it stays. */
+button:focus-visible,
+:is([data-part="card"], [role="option"])[aria-selected="true"] {
+  background-image:
+    repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 3px);
+  background-position:
+    50% 3px,
+    50% calc(100% - 3px);
+  background-repeat: no-repeat;
+  background-size: calc(100% - 8px) 1px;
+}
+
+[data-part="wheel"],
+[data-part="drawing"] {
+  --surface: #ffffff;
+}
+
+[data-part="paper"] {
+  padding: 24px 0;
+}

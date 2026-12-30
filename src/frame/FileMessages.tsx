@@ -33,6 +33,19 @@ export function FileMessages({ message, onClose, onSave }: FileMessagesProps) {
           </p>
         </Dialog>
       )}
+      {message?.kind === "unsaved" && (
+        <Dialog
+          title="The story wasn’t saved to a file"
+          onClose={onClose}
+          buttons={
+            <button type="button" onClick={onClose}>
+              OK
+            </button>
+          }
+        >
+          <p>The browser couldn’t make the file. Your story is still open, as it was.</p>
+        </Dialog>
+      )}
       {message?.kind === "refused" && (
         <Dialog
           title={`The ${message.from} wasn’t opened`}

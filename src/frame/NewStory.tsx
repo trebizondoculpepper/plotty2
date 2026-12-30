@@ -1,24 +1,26 @@
 import { useEffect, useId, useState } from "react";
 import type { Autosave } from "../state/autosave.ts";
-import type { Template } from "../model/template.ts";
 import type { Copy } from "../storage/copies.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { LoadButton } from "./Files.tsx";
+import type { Example } from "../examples.ts";
+import type { Template } from "../model/template.ts";
 import styles from "./NewStory.module.css";
-import { TemplateChoice } from "./TemplateChoice.tsx";
+import { TemplateChoice, type Start } from "./TemplateChoice.tsx";
 
 interface NewStoryProps {
   readonly autosave: Autosave;
   readonly templates: readonly Template[];
+  readonly examples: readonly Example[];
   /** The browser has no story yet, so there is nothing to go back to. */
   readonly isFirst: boolean;
   /** The story that is open would be lost with the browser's copies. */
   readonly isUnsaved: boolean;
-  /** Without a template the story is completely blank. */
-  readonly onCreate: (title: string, template: Template | null) => void;
+  readonly onCreate: (title: string, start: Start) => void;
   readonly onOpenCopy: (copy: Copy) => void;
   readonly onLoad: (file: File) => void;
-  readonly onSave: () => void;
+  /** Says what came of it, or gives null when it failed. */
+  readonly onSave: () => string | null;
   readonly onClose: () => void;
 }
 
@@ -26,6 +28,7 @@ interface NewStoryProps {
 export function NewStory({
   autosave,
   templates,
+  examples,
   isFirst,
   isUnsaved,
   onCreate,
@@ -35,7 +38,8 @@ export function NewStory({
   onClose,
 }: NewStoryProps) {
   const form = useId();
-  const [template, setTemplate] = useState<Template | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [start, setStart] = useState<Start>(null);
   const [copies, setCopies] = useState<readonly Copy[]>([]);
   useEffect(() => {
     let isOpen = true;
@@ -69,7 +73,7 @@ export function NewStory({
         onSubmit={(event) => {
           event.preventDefault();
           const title = new FormData(event.currentTarget).get("title");
-          onCreate(typeof title === "string" ? title.trim() : "", template);
+          onCreate(typeof title === "string" ? title.trim() : "", start);
         }}
       >
         <label>
@@ -77,12 +81,19 @@ export function NewStory({
           <input type="text" name="title" autoComplete="off" />
         </label>
         <p>You can leave it empty, and change it at any time.</p>
-        <TemplateChoice templates={templates} chosen={template} onChoose={setTemplate} />
+        <TemplateChoice
+          templates={templates}
+          examples={examples}
+          chosen={start}
+          onChoose={setStart}
+        />
       </form>
-      {isUnsaved && (
+      {/* The button stays, since it has the focus. */}
+      {(isUnsaved || saved !== null) && (
         <div className={styles.unsaved}>
-          <p>The story that is open has changes that aren’t saved to a file.</p>
-          <button type="button" onClick={onSave}>
+          {isUnsaved && <p>The story that is open has changes that aren’t saved to a file.</p>}
+          <output>{!isUnsaved && saved !== null && <p>{saved}</p>}</output>
+          <button type="button" onClick={() => setSaved(onSave())}>
             Save story
           </button>
         </div>

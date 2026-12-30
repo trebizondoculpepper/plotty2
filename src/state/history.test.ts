@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { moveScenes } from "../model/sceneOrder.ts";
 import { addScene, newStory, renameStory, type Story } from "../model/story.ts";
 import { linkTag } from "../model/tagLinks.ts";
-import { addTag, addType, deleteTag, removeType } from "../model/tags.ts";
+import { addTag, deleteTag, editTag } from "../model/tags.ts";
 import { changeStory, newHistory, redo, replaceStory, undo, type History } from "./history.ts";
 import { done } from "../testing/done.ts";
 
@@ -84,16 +84,18 @@ test("moving several scenes is one step, and undo restores their order and chapt
   expect(undo(moved).story).toBe(story);
 });
 
-test("removing a type or a tag is one step, and undo restores every tag and link", () => {
+test("changing the type of a tag or deleting it is one step, and undo restores every tag and link", () => {
   const scene = done(addScene(start.story, null));
-  const type = done(addType(scene.story, "Weapon"));
-  const gun = done(addTag(type.story, "Gun", type.thing.id));
+  const gun = done(addTag(scene.story, "Gun", "thing"));
   const { story } = done(linkTag(gun.story, scene.thing.id, gun.thing.id, { role: "fired" }));
 
-  const removed = changed(newHistory(story), (now) => done(removeType(now, type.thing.id)).story);
-  expect(removed.story.tags[0].type).toBe("unknown");
-  expect(undo(removed).story).toBe(story);
-  expect(redo(undo(removed)).story).toBe(removed.story);
+  const typed = changed(
+    newHistory(story),
+    (now) => done(editTag(now, gun.thing.id, { type: "macguffin" })).story,
+  );
+  expect(typed.story.tags[0].type).toBe("macguffin");
+  expect(undo(typed).story).toBe(story);
+  expect(redo(undo(typed)).story).toBe(typed.story);
 
   const deleted = changed(newHistory(story), (now) => done(deleteTag(now, gun.thing.id)).story);
   expect(deleted.story.scenes[0].tags).toEqual([]);

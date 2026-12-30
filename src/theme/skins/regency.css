@@ -1,0 +1,239 @@
+/*
+ * The skin Regency: a letter on a private writing desk, about 1815. Ivory sheets with soft shadows, midnight
+ * blue ink, a little sage, and an edge of walnut.
+ */
+:root {
+  --skin-name: "Regency";
+  color-scheme: light;
+
+  --font-page: Baskerville, "Libre Baskerville", "Big Caslon", Garamond, Georgia, serif;
+  --font-typewriter: Baskerville, "Libre Baskerville", "Big Caslon", Garamond, Georgia, serif;
+  --font-serif: Baskerville, "Libre Baskerville", "Big Caslon", Garamond, Georgia, serif;
+
+  --page: #f3ecdc;
+  --surface: #fdfaf1;
+  --text: #1c2747;
+  --text-quiet: #5a6179;
+  --line: #d3c9b2;
+  --window-shadow: #3b241440;
+  --backdrop: #3b241460;
+
+  --bar: #e9e0ca;
+  --view-tab: #f3ecdc;
+  --view-tab-text: #3a4463;
+  --view-tab-open: #fdfaf1;
+  --view-tab-open-text: #1c2747;
+  --chapter-tab: #f3ecdc;
+  --chapter-tab-text: #3a4463;
+  --chapter-tab-chosen: #dde5d4;
+  --chapter-tab-chosen-text: #1c2747;
+
+  --focus: #3a5a9c;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #fdfaf1;
+  --action: #1c2747;
+  --action-text: #fdfaf1;
+  --undo: #fdfaf1;
+  --undo-text: #1c2747;
+  --undo-line: #8b8fa3;
+  --danger: #b03a44;
+  --danger-text: #7a1f2e;
+
+  --writing: #fdfaf1;
+  --writing-text: #1c2747;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #5a6179;
+  --writing-rule: #efe9d8;
+  --writing-margin: #e0d3c0;
+  --precis: #fdfaf1;
+  --precis-text: #1c2747;
+  --jotter: #f7eed6;
+  --jotter-text: #33291a;
+  --stamps: #f1e9d6;
+  --stamps-text: #7a1f2e;
+  --note: #f4e6bd;
+  --note-selected: #e6cf8c;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #dfe6d3;
+  --quarter-1-line: #93a582;
+  --quarter-2: #f0dfdc;
+  --quarter-2-line: #b98e8a;
+  --quarter-3: #f1e4c6;
+  --quarter-3-line: #b79f68;
+  --quarter-4: #dbe3ec;
+  --quarter-4-line: #8b9cb5;
+  --unplaced: #ebe5d6;
+  --unplaced-line: #aba38d;
+
+  --stamp-question: #dbe3ee;
+  --stamp-question-text: #24407c;
+  --stamp-fix: #f2dad6;
+  --stamp-fix-text: #7a1f2e;
+  --stamp-keep: #dde6d0;
+  --stamp-keep-text: #3d5426;
+  --stamp-star: #f4e6bd;
+  --stamp-star-text: #6a4a08;
+  --stamp-rewrite: #efdae2;
+  --stamp-rewrite-text: #6c2444;
+  --stamp-words: #e9e3d4;
+  --stamp-words-text: #3b3f4f;
+
+  --idea-place: #d5dfc6;
+  --idea-place-text: #33471f;
+  --idea-person: #f0d3ce;
+  --idea-person-text: #6c1f28;
+  --idea-event: #f3e3b4;
+  --idea-event-text: #574208;
+  --idea-object: #d3dded;
+  --idea-object-text: #223c70;
+  --idea-theme: #e3d8e8;
+  --idea-theme-text: #45295c;
+
+  --ink-0: #1c2747;
+  --ink-1: #7a1f2e;
+  --ink-2: #24407c;
+  --ink-3: #3d5426;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2l9 5 4 6-3 3-6-4z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2l9 5 4 6-3 3-6-4z' fill='%23c9ced6' stroke='%231c2747' stroke-width='1.3' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M15 13l14 14-2.5 2.5-14.5-13.5z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M15 13l14 14-2.5 2.5-14.5-13.5z' fill='%237a1f2e' stroke='%231c2747' stroke-width='1.2' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2l7 7' fill='none' stroke='%231c2747' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3e%3cpath d='M10 9.5a1 1 0 1 0 .1 0' fill='%231c2747'/%3e%3c/svg%3e")
+      2 2,
+    auto;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+/* The edge of the desk, all around the sheets. */
+body {
+  background: linear-gradient(90deg, #4a2e1a, #6b4528 30%, #5a3820 60%, #6b4528) fixed;
+}
+
+#root {
+  box-sizing: border-box;
+  min-height: calc(100vh - 20px);
+  margin: 10px;
+  background: var(--page);
+  box-shadow: 0 2px 10px #1a0e06a0;
+}
+
+/* A small screen has no room for the desk. */
+@media (max-width: 480px) {
+  #root {
+    margin: 0;
+  }
+}
+
+[data-part="top"] {
+  border-bottom: 1px solid #b9ab8b;
+}
+
+[data-part="top"] h1 {
+  font-size: 21px;
+  font-style: italic;
+  font-weight: 600;
+}
+
+h2,
+h3 {
+  font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #8b8fa3;
+  border-radius: 2px;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid #cbbf9f;
+}
+
+/* Sprigs of sage at the corners of the open tab. */
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border-color: #6f835c;
+  background:
+    radial-gradient(ellipse 4px 9px at 4px 6px, #93a582 90%, transparent),
+    radial-gradient(ellipse 9px 4px at 8px 3px, #93a582 90%, transparent),
+    radial-gradient(ellipse 4px 9px at calc(100% - 4px) 6px, #93a582 90%, transparent),
+    radial-gradient(ellipse 9px 4px at calc(100% - 8px) 3px, #93a582 90%, transparent),
+    var(--view-tab-open);
+}
+
+/* Sheets that lie over each other. */
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 1px solid #c4b896;
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow: 0 3px 10px #3b241430;
+}
+
+[data-window="jotter"] {
+  background: var(--jotter);
+}
+
+[data-window="stamps"] {
+  background: var(--stamps);
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-radius: 0;
+}
+
+[data-part="card"] {
+  border-radius: 2px;
+}
+
+[data-part="paper"] {
+  padding: 32px 0;
+}
+
+/* The edge along which a letter was folded. */
+[data-part="preview"] {
+  border-top: 5px double #a9987a;
+}
+
+/* A seal of wax in the middle, and hairlines around the wheel. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+        ellipse closest-side at 50% 50%,
+        #8c2a3a 0 34%,
+        #6a1a28 36% 42%,
+        #8c2a3a 44% 80%,
+        #6a1a28 96%,
+        transparent 98%
+      )
+      50% / 3.4% 4.4% no-repeat,
+    radial-gradient(
+      circle closest-side,
+      var(--surface) calc(var(--wheel-hub) - 1.6%),
+      #93a582 calc(var(--wheel-hub) - 1.5%) calc(var(--wheel-hub) - 1.2%),
+      var(--surface) calc(var(--wheel-hub) - 1.1%) calc(var(--wheel-rim) + 1%),
+      #1c2747 calc(var(--wheel-rim) + 1.1%) calc(var(--wheel-rim) + 1.3%),
+      var(--surface) calc(var(--wheel-rim) + 1.4%) 98.4%,
+      #93a582 98.5% 99.3%,
+      transparent 99.5%
+    );
+}

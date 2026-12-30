@@ -5,7 +5,7 @@ import { openBlank } from "./open.ts";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const item = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
 const settings = (page: Page) => page.getByRole("dialog", { name: "System settings" });
-const ITEMS = ["New story", "Load story", "Save story", "System settings"];
+const ITEMS = ["New story", "Load story", "Save story", "Export Markdown", "System settings"];
 
 for (const width of [1500, 320]) {
   test(`${width} pixels wide, the keyboard opens the menu and comes back to it`, async ({
@@ -23,7 +23,7 @@ for (const width of [1500, 320]) {
     await page.keyboard.press("End");
     await expect(item(page, "System settings")).toBeFocused();
     await page.keyboard.press("ArrowUp");
-    await expect(item(page, "Save story")).toBeFocused();
+    await expect(item(page, "Export Markdown")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(menu).toBeFocused();

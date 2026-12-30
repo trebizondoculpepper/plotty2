@@ -1,8 +1,9 @@
+import type { TagTypeId } from "../src/model/tagTypes.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story, type Tag } from "../src/model/story.ts";
-import { BUILT_IN } from "../src/model/tagTypes.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
+import { expectReadable, isFaded } from "./fading.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -16,7 +17,7 @@ const filtering = (page: Page) => page.getByText(/^Filtering: /);
 /** Mara is in Ash and in Fog, which is unplaced. The shoe is in Snow. Nothing is in the bell. */
 function example(): Story {
   const blank = newStory("Cinder");
-  const tag = (id: string, name: string, type: string): Tag => ({
+  const tag = (id: string, name: string, type: TagTypeId): Tag => ({
     id,
     name,
     type,
@@ -49,9 +50,9 @@ function example(): Story {
       notes: "",
     })),
     tags: [
-      tag("tmara", "Mara", BUILT_IN.character),
-      tag("tshoe", "Glass shoe", BUILT_IN.object),
-      tag("tbell", "Bell", BUILT_IN.object),
+      tag("tmara", "Mara", "character"),
+      tag("tshoe", "Glass shoe", "thing"),
+      tag("tbell", "Bell", "thing"),
     ],
     scenes: [
       scene("Ash", "carrival", ["tmara"]),
@@ -68,7 +69,7 @@ async function open(page: Page) {
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle("Cinder — Plotty");
+  await expect(page).toHaveTitle(/^Cinder — /);
   await closeAutosaveNews(page);
   await tab(page, "Scenes").click();
 }
@@ -88,13 +89,13 @@ test("a chip fades the scenes without its tag, and they can still be used", asyn
   await expect(filtering(page)).toHaveText(
     "Filtering: scenes tagged Mara — 2 of 4 shown, others dimmed",
   );
-  await expect(card(page, "Snow")).toHaveCSS("opacity", "0.3");
-  await expect(card(page, "Rose")).toHaveCSS("opacity", "0.3");
-  await expect(card(page, "Ash")).toHaveCSS("opacity", "1");
-  await expect(card(page, "Fog")).toHaveCSS("opacity", "1");
+  expect(await isFaded(card(page, "Snow"))).toBe(true);
+  expect(await isFaded(card(page, "Rose"))).toBe(true);
+  expect(await isFaded(card(page, "Ash"))).toBe(false);
+  expect(await isFaded(card(page, "Fog"))).toBe(false);
   await card(page, "Snow").click({ position: { x: 4, y: 26 } });
   await expect(card(page, "Snow")).toHaveAttribute("aria-selected", "true");
-  await expect(card(page, "Snow")).toHaveCSS("opacity", "1");
+  expect(await isFaded(card(page, "Snow"))).toBe(false);
 
   // Another chip takes its place, and only the scenes that show are counted.
   await chip(page, /^Glass shoe 1/).click();
@@ -110,7 +111,7 @@ test("a chip fades the scenes without its tag, and they can still be used", asyn
   // Nothing of this is a change to the story.
   await expect(button(page, "Undo")).toBeEnabled();
   await button(page, "Undo").click();
-  await expect(page).toHaveTitle("Plotty");
+  await expect(page).toHaveTitle("Scenes — Plotty");
 });
 
 test("the filter works in every view, until it is cleared", async ({ page }) => {
@@ -123,7 +124,7 @@ test("the filter works in every view, until it is cleared", async ({ page }) => 
   await expect(news).toBeVisible();
   await expectDimmed(page, "Snow", "Rose");
   await page.mouse.move(0, 0);
-  await expect(page.getByRole("option", { name: "Snow" })).toHaveCSS("opacity", "0.15");
+  await expectReadable(page, 2);
   await tab(page, "Text").click();
   await expectDimmed(page, "Snow falls.", "Rose falls.");
   await tab(page, "Threads").click();
@@ -153,7 +154,7 @@ test("Clear filters also lets go of a tag that is picked out", async ({ page }) 
   await tab(page, "Threads").click();
   const mara = page
     .getByRole("region", { name: "Tags to show" })
-    .getByRole("button", { name: "Mara" });
+    .getByRole("button", { name: "Mara", exact: true });
   await mara.click();
   await expect(mara).toHaveAttribute("aria-pressed", "true");
   await button(page, "Clear filters").click();
@@ -167,7 +168,7 @@ test("tags are added and deleted here, and the menu shows those of one type", as
   await page.clock.install();
   await open(page);
   await page.clock.runFor(1000);
-  await row(page).getByRole("combobox").selectOption("Object");
+  await row(page).getByRole("combobox").selectOption("Thing");
   await expect(row(page).getByRole("listitem")).toHaveText([/Glass shoe 1/, /Bell 0/]);
   await field(page).fill("Lamp");
   await page.keyboard.press("Enter");
@@ -218,7 +219,7 @@ test.describe("on a phone", () => {
     await open(page);
     await expectAccessible(page);
     await chip(page, /^Mara 2/).tap();
-    await expect(card(page, "Snow")).toHaveCSS("opacity", "0.3");
+    expect(await isFaded(card(page, "Snow"))).toBe(true);
     const isWide = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );

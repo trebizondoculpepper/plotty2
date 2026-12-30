@@ -15,7 +15,9 @@ All of these run on GitHub for every push to any branch, in [.github/workflows/c
 
 ## Publishing
 
-On `main`, the job `publish` puts the page at https://trebizondoculpepper.github.io/plotty2/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). GitHub lets only `main` publish.
+On `main`, the job `publish` puts the page at https://plotty.stodge.org/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). GitHub lets only `main` publish.
+
+The address is the custom domain in the repository's Pages settings, which every publication keeps. In the DNS of stodge.org, `plotty` is a CNAME to `trebizondoculpepper.github.io`, without Cloudflare's proxy, so that GitHub can renew the certificate. The first address, https://trebizondoculpepper.github.io/plotty2/, redirects to it. To go back, remove the custom domain in the settings, and then the CNAME. The build works at both addresses, because it names its files relative to the page.
 
 The version is at the bottom right of the page. Its first two parts are set by hand in `package.json`. The last part counts the commits since then, starting at 1 ([ci/buildNumber.ts](../ci/buildNumber.ts)), so the same commit always has the same version. The label also holds the commit, in `data-commit`.
 
@@ -26,6 +28,15 @@ The version is at the bottom right of the page. Its first two parts are set by h
 - **Browser tests** ([e2e](../e2e)) use the built site in Chromium. The first time, run `npx playwright install --only-shell chromium`. They choose a free port, so several worktrees can run them at the same time. To choose the port yourself, set `PLOTTY_TEST_PORT`.
 - **Accessibility** is checked in the browser tests with [axe](https://github.com/dequelabs/axe-core-npm), through `expectAccessible` in [e2e/accessible.ts](../e2e/accessible.ts). It finds missing names, wrong roles, text that is hard to read and targets that are too small. The keyboard and touch need tests of their own, and so does what a screen reader hears. [Accessibility: plan and evidence](accessibility/index.md) says what else a change needs.
 - **Trial views** try out the page and the shared parts before a real view uses them. They are the folders `src/features/trial-…`, and the tests in [e2e/trial](../e2e/trial) use them. Only a trial build has them. To see them, run `npx vp dev --mode trial`.
+
+## Reviews
+
+Two reviewers comment on pull requests, each paid for by a subscription of the owner:
+
+- **Claude** reviews in [.github/workflows/review.yml](../.github/workflows/review.yml), once the secret `CLAUDE_CODE_OAUTH_TOKEN` is set. It reviews a pull request that isn't a draft, and skips one that it has commented on already.
+- **Codex** reviews through its own connection to GitHub, once the owner has turned that on. It has no workflow here.
+
+Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules). They only comment: neither of them blocks a merge or replaces a check. Pull requests from forks get no review by Claude, because GitHub keeps the secret from them.
 
 ## Coverage
 

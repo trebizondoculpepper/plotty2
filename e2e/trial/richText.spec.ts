@@ -64,7 +64,7 @@ test("a tool acts on the selected words and keeps them selected", async ({ page 
   await expectText(page, '<p>The <i><span style="color:#b3261e">long storm</span></i></p>');
   await tool(page, "Default text").click();
   await expectText(page, "<p>The <i>long storm</i></p>");
-  await tool(page, "Clear").click();
+  await tool(page, "Clear the format").click();
   await expectText(page, "<p>The long storm</p>");
   await expect(tools(page)).toContainText("2 selected");
   await expectAccessible(page);
@@ -99,7 +99,7 @@ test("the keyboard alone reaches every tool", async ({ page }) => {
   await text(page).click();
   await page.keyboard.type("Fog");
   await page.keyboard.press("ControlOrMeta+a");
-  await tool(page, "Clear").focus();
+  await tool(page, "Clear the format").focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await expect(tool(page, "A, colours")).toBeFocused();

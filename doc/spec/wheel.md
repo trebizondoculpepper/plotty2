@@ -8,7 +8,7 @@ This is the view that opens first.
 
 Many models of stories are circles: the story leaves a familiar place, goes through an unfamiliar one, and comes back changed.
 
-- The eight stages in the hub are those of Dan Harmon's Story Circle, which he based on Joseph Campbell's hero's journey. See [Harmon's essay](https://channel101.fandom.com/wiki/Story_Structure_101:_Super_Basic_Shit) and [Reedsy's summary](https://reedsy.com/blog/guide/story-structure/dan-harmon-story-circle/). The top half is the familiar world and order, and the bottom half the unfamiliar one and chaos.
+- The eight stages of the first [guide](#guidance) are those of Dan Harmon's Story Circle, which he based on Joseph Campbell's hero's journey. See [Harmon's essay](https://channel101.fandom.com/wiki/Story_Structure_101:_Super_Basic_Shit) and [Reedsy's summary](https://reedsy.com/blog/guide/story-structure/dan-harmon-story-circle/). The top half is the familiar world and order, and the bottom half the unfamiliar one and chaos.
 - Life and death, and order and chaos, are pairs that are often read into that circle. Ignorance and enlightenment seem to be the app's own.
 - Other models are cycles too, such as Maureen Murdock's [heroine's journey](https://en.wikipedia.org/wiki/Heroine%27s_journey) and Northrop Frye's four kinds of story, which follow the seasons.
 
@@ -82,12 +82,19 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 
 ## Tools
 
-In the bar above the view: "Story" and "Threads", "Book" or "By chapter", ["Scene size"](#scene-size), "Rotate" with "Reset" and "Scene to the top", and "Hub".
+In the bar above the view, three lists that show what is chosen, so that the wheel has more room:
+
+- **"Layout"**: "Book" for one circle, or ["By chapter"](#by-chapter), which is "By act" in a play.
+- **"Show"**: "Story" for the scenes alone, or ["Threads"](#threads-mode). It isn't there By chapter, and has the same choice again afterwards.
+- **["Scene size"](#scene-size)**.
+
+After them come "Rotate" with "Reset" and "Scene to the top", and "Hub", or By chapter "Wrap" and "Continuum". In Threads the tags to follow are buttons, since several can be picked out. None of these changes the story.
 
 ### Turning
 
 - The Rotate slider goes from 0° to 359°, clockwise. For a screen reader it also says which scene is at the top. Reset is off at 0°.
 - "Scene to the top" turns the wheel until the middle of the scene that was last clicked is at the top. It is off while that scene isn't in the ring.
+- **The rim can be held and dragged,** with a mouse, a pen or a finger. It is a band with marks round the outer track, apart from all scenes, and the wheel follows the pointer round its centre, as far as the author likes in either direction. It stays where it is let go, and what is selected stays selected. The corners beside the rim turn the wheel too, so that a finger finds it on a small page. A finger on the scenes still scrolls the page, and two fingers zoom it.
 - Swiping sideways with two fingers, or a sideways scroll wheel, turns the wheel by a quarter of a degree for each pixel, so that its top goes where the fingers go. Scrolling up and down scrolls the page as usual.
 - Twisting on a trackpad turns the wheel by the same angle, in a browser that reports it, which is Safari. The first 10° don't count, because fingers that pinch turn a little too. A pinch zooms the page as usual.
 - The ring and the words of the hub turn together. The words stay readable. The scenes on the outer track stay where they are, and so do the dots of [Threads](#threads-mode), whose lines follow their scenes. The order doesn't change, and a scene that is dropped lands at what is under the pointer.
@@ -95,22 +102,25 @@ In the bar above the view: "Story" and "Threads", "Book" or "By chapter", ["Scen
 
 ## Reading a scene
 
-Hovering a scene shows a dark pop-up near the pointer with:
+Resting the pointer on a scene shows its details beside the pointer. Reaching a scene with the keyboard shows them outside the wheel, beside the scene. They have:
 
-1. Its précis, in at most two lines, with "…" if there is more.
-2. "820 words", or nothing if it has none.
-3. Its tags.
-4. "Chapter title · name of the quarter", or "Unplaced · Chapter title". The quarter's name is the word on that diagonal of the hub.
+1. Its title, in full.
+2. Its précis, in at most two lines, with "…" if there is more.
+3. "820 words", or nothing if it has none.
+4. Its tags.
+5. "Chapter title · name of the quarter", or "Unplaced". The quarter's name is the word on that diagonal of the hub. It is left out when the hub hides those words, and on the wheels by chapter.
 
-`Space` keeps the pop-ups of the selected scenes open. They stand outside the ring beside their scenes and are moved apart so that they don't cover each other. `Space` again, a click on a pop-up, or `Escape` closes them.
+The pointer can move onto the details, and they stay while it is there. They go when it leaves, when a button is pressed, and with `Escape`. For a screen reader they are the description of the scene.
+
+`Space` keeps the details of the selected scenes open, or those of the scene with the focus when none is selected. "Show details" in the scene menu does the same for one scene, also with a finger. They stand outside the ring beside their scenes and are moved apart so that they don't cover each other. On a narrow page they stand below the wheel if there is room. `Space` again, "Hide details", a click on them, or `Escape` closes them.
 
 ## Selecting and opening
 
 - Click, `Cmd`+click and `Shift`+click select as in every view. For a range, the order is the ring and then the track.
 - `Right` and `Left` select the next or previous scene, first round the ring and then along the track, and stop at the ends. With none selected, `Right` starts at the first and `Left` at the last.
-- `Escape` closes the pinned pop-ups and clears the selection. So does a click on empty space.
+- `Escape` closes the details that are kept open and clears the selection. So does a click on empty space.
 - Double-click, or `Return` with one scene selected, opens Edit scene.
-- Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Open, Split, Unplace and Delete. Split is there for one placed scene.
+- Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Open, Split, Add before, Show details, Colour, Unplace and Delete. Split and Add before are there for one placed scene.
 - `Delete` removes the selected scenes, and a message offers Undo.
 - `Cmd`+`Left` or `Right` moves the selected scenes one place in the story. They trade places on the circle with the scenes they pass.
 
@@ -129,10 +139,14 @@ As in [Rules for every view](common-rules.md#dragging), also for several selecte
 
 ## Adding a scene
 
-- **Insert:** hovering an empty stretch of the ring shows "+". Clicking adds a placed "New Card" there, by the same rules as dropping one.
-- **Split:** "Split" in the menu of a placed scene puts a placed "New Card" right after it, in the same chapter. The wedges make room for it.
+- **Between scenes:** with the pointer on a scene, a "+" shows at the inner edge of the ring, on the border that a scene would go to if it were dropped there. Clicking it adds a placed "New Card" by the [same rules](#dragging-scenes). So where two chapters meet there are two: one at the end of the first chapter, and one at the start of the next.
+- **In a chapter without scenes** a "+" always shows in its part of the ring.
+- **Unplaced:** after the last scene on the track a "+" always shows. It adds an unplaced "New Card" at the end, in no chapter.
+- **From the menu:** "Split" in the menu of a placed scene puts a "New Card" right after it, in the same chapter, and "Add before" puts one right before it. The wedges make room for it.
 
-Hovering an empty place on the track shows "+" there. Clicking adds an unplaced "New Card" at that angle. It belongs to the first of the chosen chapters. When every chapter shows, it belongs to the chapter of the last scene in the story's list.
+While a "+" has the pointer or the focus, a line and the outline of the chapter show where the scene would come, as they do while dragging. The new scene is selected and has the focus. If it is undone while it has the focus, the focus goes back to the "+".
+
+`Tab` reaches the "+" beside the last used scene, and the arrow keys, `Home` and `End` go to the others. A "+" is at least 24 pixels wide, also on a small wheel. The wheels by chapter have the same, except for the one for an unplaced scene.
 
 ## Hub
 
@@ -140,7 +154,7 @@ The hub has three circles of words. Each can be hidden by itself.
 
 | Circle | Words when a story is new                                                                                              |
 | ------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Inner  | Eight stages, clockwise from the top: You, Need, Go, Search, Find, Take, Return, Change                                |
+| Inner  | None, until the author changes one of the eight stages in the dialog, or chooses a [guide](#guidance)                  |
 | Middle | Diagonals, which also name the quarters: top right Familiar, bottom right Unfamiliar, bottom left Death, top left Life |
 | Outer  | Axes: top Order, bottom Chaos, right Ignorance, left Enlightenment. Shown in capitals, with two dotted lines           |
 
@@ -148,12 +162,26 @@ The stages and the dotted lines show in Story mode only. The words turn with the
 
 "Hub" opens a dialog with three groups: "Journey / Inner circle", "Middle circle / Corners" and "Outer circle / Axes". Each has a box to hide it and fields for its words. The contrasts are shown in pairs of opposites.
 
+- Below "Journey / Inner circle" it says when those words show: once the author has changed one of them, and while guidance is off. The fields begin with the stages of the Story Circle.
 - Nothing changes until Save. Cancel, `Escape` and a click outside leave the hub as it was.
 - "Reset to default" puts the first words back and shows every circle, in the dialog only.
 - An empty word is saved as "Untitled".
 - A long word gets smaller letters, and is cut short with "…" if that isn't enough.
 - The words never move or resize a scene. Saving is one change for Undo.
 - The words and what is hidden are saved in the story.
+
+### Guidance
+
+A guide is a way to look at the shape of a story, such as Dan Harmon's Story Circle. It is chosen in [Story](story-page.md#story-structure-guidance), one for each story, or none. It is only a reminder: it never moves or changes a scene, a chapter or the size of the wheel, and doesn't warn about anything.
+
+- **With a guide,** its stages take the place of the inner circle, also when that is hidden. The author's own words for it are kept, and come back when guidance is off.
+- **Each stage is a button.** Its hint, one sentence, shows beside it while the pointer or the focus is on it, and `Escape` hides it. A click, a tap, `Return` or `Space` opens its note. A finger may miss the words a little.
+- **The note** is a window with the place of the stage in the guide, the hint, what the stage does for the story, sometimes an example, and a link to a page elsewhere about exactly this stage, if there is one. The link names the site and says that it opens in a new tab. All but the link works offline. "Previous stage" and "Next stage" go round the circle. "Close", `Escape` or a click outside goes back to the stage.
+- `Tab` goes to the stages as one stop, after the places to add a scene, and the arrow keys go round.
+- Up to eight stages stand in rounded boxes. More of them share a ring round the middle, each with its words level on up to three lines, in letters of one size. The hub and all around it keep their sizes.
+- **While it is off,** as in every blank story, the middle of the hub has the title of the story, or "Untitled", and the link "Choose story guidance". A long title gets smaller letters and up to three lines, and is cut short with "…" if that isn't enough. A screen reader gets all of it. The author's own stages stand around them.
+- The link opens Story, with the focus on the choice of a guide. It chooses none by itself. All of the middle can be clicked or tapped. With `Tab` it comes after the scenes and the places to add one.
+- In Threads mode the dots are there instead. The wheels by chapter have no hub.
 
 ## Threads mode
 
@@ -180,9 +208,9 @@ In Threads mode, a list of tags stands beside the wheel. It has the chosen tags 
 
 ## By chapter
 
-A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Book" and "By chapter" in the bar switch between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub, no outer track and no Threads mode. An empty chapter has an empty ring and says "No scenes yet".
+A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the bar switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub, no outer track and no Threads mode. An empty chapter has an empty ring and says "No scenes yet".
 
-- Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Turning one doesn't turn the others.
+- Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has a [rim](#turning) too. Turning one doesn't turn the others.
 - Double-clicking the title renames the chapter, as "✎" does. `Return` or leaving the field saves, and `Escape` cancels. An empty title is ignored.
 - "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
 - "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
@@ -191,14 +219,10 @@ A way of looking at one chapter's scenes at a time. The circle of the book stays
 - Dropping an unplaced scene on a wheel puts it in that chapter, at the nearest boundary between two wedges. In an empty chapter that is anywhere on the wheel. A drag from ring to ring changes nothing here.
 - There is one selection for all the wheels, as in Scenes, and the keys act on what is selected. The arrow keys go on from the last scene of a wheel to the first of the next, and then to the unplaced ones.
 
-## Matching on the wheel
-
-Used during a [manuscript import](import.md#matching-on-the-wheel), to give sections to scenes by hand.
-
 ## Filters and chapters
 
 - Only scenes of the chosen chapters are on the wheel, each at its own place. Places of other scenes show as faint outlines without a title, so that they don't look empty.
-- Scenes that a filter leaves out fade to 15%.
+- Scenes that a filter leaves out [fade](common-rules.md#how-things-fade).
 
 ## Place and size
 
@@ -220,6 +244,7 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 - A story with 2, 0 and 1 scenes in its chapters has three wedges of 116° and an empty part of 12° between the second and the third.
 - Dropping a track scene on the second half of the last scene of chapter 1 puts it at the end of chapter 1.
 - Dragging a scene from the ring onto the track takes it out of its chapter, and it is under "Unplaced" in Scenes.
+- Dragging the rim once round and further turns the wheel all the way and on, without a jump. The story stays the same, and Reset puts the wheel back.
 - Turning the wheel by any angle leaves no label upside down.
 - Pressing `Delete` while typing anywhere removes no scene.
 - Deleting one of eight scenes leaves seven wedges that are equally wide. Undo brings it back to the same place.

@@ -1,0 +1,245 @@
+/*
+ * The skin Frutiger Aero: a sunlit workspace of glass, with sky, water and green hills. Words always
+ * stand on something pale and plain.
+ */
+:root {
+  --skin-name: "Frutiger Aero";
+  color-scheme: light;
+
+  --font-page:
+    "Segoe UI", Frutiger, "Frutiger Linotype", Corbel, "Myriad Pro", system-ui, sans-serif;
+  --font-typewriter:
+    "Segoe UI", Frutiger, "Frutiger Linotype", Corbel, "Myriad Pro", system-ui, sans-serif;
+  --font-serif: Cambria, Constantia, Georgia, serif;
+
+  --page: #e9fbff;
+  --surface: #ffffff;
+  --text: #103348;
+  --text-quiet: #43606f;
+  --line: #b4dcea;
+  --window-shadow: #005a7850;
+  --backdrop: #005a7840;
+
+  --bar: #d2f1fc;
+  --view-tab: #f2fcff;
+  --view-tab-text: #103348;
+  --view-tab-open: #d9f0b8;
+  --view-tab-open-text: #2f5c08;
+  --chapter-tab: #f2fcff;
+  --chapter-tab-text: #103348;
+  --chapter-tab-chosen: #e4f6cc;
+  --chapter-tab-chosen-text: #2f5c08;
+
+  --focus: #0072a8;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #ffffff;
+  --action: #005a78;
+  --action-text: #ffffff;
+  --undo: #f2fcff;
+  --undo-text: #005a78;
+  --undo-line: #5fa9c4;
+  --danger: #cc3322;
+  --danger-text: #a92a1c;
+
+  --writing: #ffffff;
+  --writing-text: #103348;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #43606f;
+  --writing-rule: #e3f4fa;
+  --writing-margin: #a8dcee;
+  --precis: #fcfffd;
+  --precis-text: #103348;
+  --jotter: #f3fbdc;
+  --jotter-text: #2a3d10;
+  --stamps: #e4f7fd;
+  --stamps-text: #005a78;
+  --note: #fdf6c4;
+  --note-selected: #fbe27c;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #dff3c6;
+  --quarter-1-line: #7fb03e;
+  --quarter-2: #d3f0fb;
+  --quarter-2-line: #59aed0;
+  --quarter-3: #fdf0c8;
+  --quarter-3-line: #d0a848;
+  --quarter-4: #cdf2ea;
+  --quarter-4-line: #4fae9c;
+  --unplaced: #e6eff3;
+  --unplaced-line: #9ab4c0;
+
+  --stamp-question: #d6effb;
+  --stamp-question-text: #00547a;
+  --stamp-fix: #ffe1da;
+  --stamp-fix-text: #94260f;
+  --stamp-keep: #e0f4c8;
+  --stamp-keep-text: #35600a;
+  --stamp-star: #fff0bf;
+  --stamp-star-text: #734c00;
+  --stamp-rewrite: #f9e0f0;
+  --stamp-rewrite-text: #7a2058;
+  --stamp-words: #e6eff3;
+  --stamp-words-text: #2c4a5a;
+
+  --idea-place: #d9f1bd;
+  --idea-place-text: #2f5208;
+  --idea-person: #ffd9d0;
+  --idea-person-text: #742010;
+  --idea-event: #fff0b0;
+  --idea-event-text: #574300;
+  --idea-object: #cbeafa;
+  --idea-object-text: #004a6a;
+  --idea-theme: #e6dcf8;
+  --idea-theme-text: #45297a;
+
+  --ink-0: #103348;
+  --ink-1: #a92a1c;
+  --ink-2: #005a78;
+  --ink-3: #35600a;
+
+  --glass: linear-gradient(#ffffff, #ffffffb0 46%, #ffffff50 50%, #ffffffa0);
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2l24 11-11 3-4 11z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2l24 11-11 3-4 11z' fill='%234db8f0' stroke='%230a4a7a' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M5 5l14 6.5-7 2z' fill='%23d8f4ff'/%3e%3c/svg%3e")
+      2 2,
+    auto;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+/* The sky, and below it hills that roll behind the bottom of the window. */
+body {
+  background:
+    radial-gradient(ellipse 70% 130px at 22% 100%, #8fc552 98%, transparent 100%) fixed,
+    radial-gradient(ellipse 60% 100px at 82% 100%, #a9d672 98%, transparent 100%) fixed,
+    linear-gradient(#9fdcf7, #e9fbff 45%, #f6fdff) fixed,
+    var(--page);
+}
+
+/* The layer of pale glass that every view stands on. */
+main {
+  box-sizing: border-box;
+  min-height: 60vh;
+  margin: 12px 8px 0;
+  padding: 16px 8px 40px;
+  border: 1px solid #ffffff;
+  border-radius: 14px;
+  background: #f4fcffe8;
+  box-shadow: 0 2px 14px #005a7830;
+}
+
+[data-part="bar"] {
+  background: #e9fbffd0;
+}
+
+[data-part="top"] {
+  border-bottom: 1px solid #7cc3de;
+  background-image: linear-gradient(#ffffffc0, #ffffff40 48%, transparent 52%);
+  box-shadow: 0 1px 8px #005a7840;
+}
+
+button {
+  border-color: #6fb3cc;
+  border-radius: 12px;
+  background: var(--glass), #cdeefa;
+}
+
+:where(button) {
+  box-shadow: inset 0 0 0 1px #ffffffc0;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid #6fb3cc;
+  background: var(--glass), #cdeefa;
+}
+
+/* The open tab has the shape of a leaf. */
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border-color: #4a870f;
+  border-radius: 18px 4px;
+  background: linear-gradient(#f3fbe4, #e4f6cc 48%, #cfeaa4 52%, #e0f3c6);
+}
+
+input,
+select,
+textarea {
+  border-color: #6fa6ba;
+  border-radius: 8px;
+}
+
+:is(h2, h3) button {
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-window],
+dialog {
+  border: 1px solid #5fa9c4;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 2px #ffffff,
+    0 10px 30px #005a7850;
+}
+
+[data-part="caption"] {
+  border-radius: 12px 12px 0 0;
+}
+
+[data-window]:not([data-paint]) [data-part="caption"] {
+  background: linear-gradient(#ffffff, #d9f3fd 48%, #c3eafa 52%, #ddf5fe);
+}
+
+dialog > [data-part="caption"] {
+  margin: -14px -14px 14px;
+  padding: 10px 14px;
+  background: linear-gradient(#ffffff, #d9f3fd 48%, #c3eafa 52%, #ddf5fe);
+}
+
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"] {
+  border: 1px solid #9fd0e2;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+[data-part="heading"] {
+  border-radius: 13px 13px 0 0;
+}
+
+[data-part="paper"] {
+  padding: 24px 0;
+}
+
+[data-part="card"],
+[data-part="preview"] {
+  border-radius: 10px;
+  box-shadow: 0 2px 5px #005a7830;
+}
+
+/* A pool of water around a white middle, and a rim that catches the light. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #ffffff 0 calc(var(--wheel-hub) - 9%),
+    #e2f7fe calc(var(--wheel-hub) - 6%),
+    #ffffff calc(var(--wheel-hub) - 5%),
+    #d3f2fd calc(var(--wheel-hub) - 2%),
+    #76cdf4 calc(var(--wheel-hub) - 0.3%) var(--wheel-hub),
+    #ffffff calc(var(--wheel-hub) + 0.2%) calc(var(--wheel-rim) + 0.6%),
+    #76cdf4 calc(var(--wheel-rim) + 1.2%),
+    #f2fcff calc(var(--wheel-rim) + 2.2%),
+    #a9d672 98.8%,
+    #4a870f 99.6%,
+    transparent 99.8%
+  );
+}

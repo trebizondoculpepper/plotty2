@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
@@ -24,7 +25,7 @@ async function expectWheel(page: Page, placed: readonly string[], unplaced: read
 async function on(page: Page, radius: number, angle: number) {
   const box = await page.getByRole("group", { name: "Wheel" }).boundingBox();
   if (!box) throw new Error("There is no wheel");
-  const [unit, radians] = [box.width / 1100, (angle * Math.PI) / 180];
+  const [unit, radians] = [box.width / SIZE, (angle * Math.PI) / 180];
   return [
     box.x + box.width / 2 + radius * unit * Math.sin(radians),
     box.y + box.height / 2 - radius * unit * Math.cos(radians),
@@ -45,7 +46,11 @@ async function drag(page: Page, from: readonly [number, number], to: readonly [n
   await hold(page, from, to);
   await expect(page.locator('[data-moving="true"]')).not.toHaveCount(0);
   await page.mouse.up();
-  // One that comes too soon after another doesn't begin.
+  await expectEnded(page);
+}
+
+/** A drag that comes too soon after another doesn't begin. */
+async function expectEnded(page: Page) {
   await expect(page.locator('[data-moving="true"], [data-dnd-dragging]')).toHaveCount(0);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
 }
@@ -115,6 +120,7 @@ test.describe("on a wide screen", () => {
     await hold(page, [TRACK, 7], [RING, 100]);
     await page.keyboard.press("Escape");
     await page.mouse.up();
+    await expectEnded(page);
     await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
   });
 
@@ -155,6 +161,7 @@ test.describe("on a wide screen", () => {
     // Given up, nothing has changed.
     await page.keyboard.press("Escape");
     await page.mouse.up();
+    await expectEnded(page);
     await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
     await expect(page.locator("[data-landing-in]")).toHaveCount(0);
 

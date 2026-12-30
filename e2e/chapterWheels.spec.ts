@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { drag, openScenes } from "./scenes.ts";
@@ -23,7 +24,7 @@ async function open(page: Page) {
   await page.clock.install();
   await openScenes(page);
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await button(page, "By chapter").click();
+  await chooseLayout(page, "By chapter");
   await page.clock.runFor(1000);
 }
 
@@ -43,6 +44,9 @@ test.describe("on a wide screen", () => {
     await expect(chapter(page, "Home")).toContainText("0 scenes");
     await expect(wheel(page, "Home")).toContainText("No scenes yet");
     await expect(unplaced(page)).toHaveText(["Fog", "Mist"]);
+    const heading = page.getByRole("heading", { name: /^Unplaced/ });
+    await expect(heading).toHaveCSS("font-size", "18px");
+    await expect(heading).toHaveCSS("margin-top", "0px");
     // Half of the circle each.
     const [ash, snow] = [
       await scene(page, "Ash").boundingBox(),
@@ -60,9 +64,28 @@ test.describe("on a wide screen", () => {
     await expect(wheel(page, "Arrival")).toHaveCount(0);
     await expectScenes(page, "Storm", "Rose");
 
-    await button(page, "Book").click();
+    await chooseLayout(page, "Book");
     await expect(page.getByRole("group", { name: "Wheel", exact: true })).toBeVisible();
     await expect(wheel(page, "Storm")).toHaveCount(0);
+  });
+
+  test("the rim of a wheel turns that one alone", async ({ page }) => {
+    const angle = (name: string) => page.getByRole("slider", { name: `Rotate ${name}` });
+    const box = await wheel(page, "Arrival").boundingBox();
+    if (!box) throw new Error("There is no wheel");
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const radius = (box.width / 2) * 0.94;
+    await page.mouse.move(x, y - radius);
+    await page.mouse.down();
+    await page.mouse.move(x + radius, y, { steps: 5 });
+    await page.mouse.move(x, y + radius, { steps: 5 });
+    await page.mouse.up();
+    await expect(angle("Arrival")).toHaveValue("180");
+    await expect(angle("Arrival")).toHaveAttribute("aria-valuetext", /^180°, .+ at the top$/);
+    await expect(angle("Storm")).toHaveValue("0");
+    await expectScenes(page, "Arrival", "Ash", "Snow");
+    await button(page, "Reset Arrival").click();
+    await expect(angle("Arrival")).toHaveValue("0");
   });
 
   test("an unplaced scene is dropped into a chapter, at the nearest edge", async ({ page }) => {

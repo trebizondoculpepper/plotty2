@@ -56,6 +56,19 @@ export function hubLabel(word: string, largest: number, room: number, measure: M
   return fit(word, measure, 1, () => room, { ...RING, largest });
 }
 
+/** Words in the middle of the hub, on a few lines. */
+export function centerLabel(
+  words: string,
+  {
+    largest,
+    room,
+    most,
+  }: { readonly largest: number; readonly room: number; readonly most: number },
+  measure: Measure,
+): Label {
+  return fit(words, measure, most, () => room, { ...RING, largest });
+}
+
 /** The largest letters in which a title fits, in as few lines as it needs. Else it is cut short. */
 function fit(
   title: string,

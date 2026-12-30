@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openAllNotes, search as storySearch, searchIn, searching } from "./search.ts";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -22,14 +23,14 @@ function withNotes(): Story {
       x: 0,
       y: 0,
       where: "board",
-      outcome: "",
+      reason: "",
       color: null,
       drawing: "",
     },
+    tags: [],
     became: [],
     about: { scene, passage },
   });
-  const [type] = story.tagTypes;
   const texts: Readonly<Record<string, object>> = {
     sash: { precis: mark("na", "a grey morning") },
     srose: { text: LONG + mark("nr", "the last petal") },
@@ -40,7 +41,7 @@ function withNotes(): Story {
     scenes: story.scenes.map((scene) => ({ ...scene, ...texts[scene.id] })),
     tags: [
       {
-        ...{ id: "tg", name: "Grief", type: type.id, icon: "", description: "", color: "#aa0000" },
+        ...{ id: "tg", name: "Grief", type: "theme", icon: "", description: "", color: "#aa0000" },
         ...{ otherNames: [], notes: "" },
       },
     ],
@@ -48,6 +49,7 @@ function withNotes(): Story {
       note("nf", "sfog", "no way back", ""),
       {
         ...note("nr", "srose", "the last petal", "Who saw it?"),
+        tags: [],
         became: [{ kind: "tag", id: "tg" }],
       },
       note("na", "sash", "a grey morning", "Colder"),
@@ -57,7 +59,7 @@ function withNotes(): Story {
 
 test("all notes are listed in story order, searched and narrowed down", async ({ page }) => {
   await openScenes(page, withNotes());
-  await button(page, "All notes").click();
+  await openAllNotes(page);
   await expect(list(page)).toHaveAccessibleName("All notes: 3 notes in 3 scenes");
   await expect(search(page)).toBeFocused();
   await expect(rows(page)).toHaveText([
@@ -83,7 +85,7 @@ test("all notes are listed in story order, searched and narrowed down", async ({
   await expect(rows(page)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(list(page)).toHaveCount(0);
-  await expect(button(page, "All notes")).toBeFocused();
+  await expect(page.getByRole("tab", { name: "Scenes" })).toBeFocused();
 });
 
 test("a row goes to the note and its passage, also in a chapter that doesn't show", async ({
@@ -93,7 +95,7 @@ test("a row goes to the note and its passage, also in a chapter that doesn't sho
   const bar = page.getByRole("region", { name: "Chapters", exact: true });
   await bar.getByRole("button", { name: "Arrival" }).click();
   await expect(page.locator('[data-scene="srose"]')).toHaveCount(0);
-  await button(page, "All notes").click();
+  await openAllNotes(page);
   await search(page).fill("petal");
   await page.keyboard.press("Tab");
   await rows(page).getByRole("button").focus();
@@ -106,35 +108,36 @@ test("a row goes to the note and its passage, also in a chapter that doesn't sho
   await expect(page.locator('[data-scene="srose"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.activeElement?.closest("dialog"))).toBeNull();
   await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
-  await expect(button(page, "All notes")).toBeFocused();
+  await expect(bar.getByRole("button", { name: "Arrival" })).toBeFocused();
 });
 
 test("the list follows changes, and says when it is empty", async ({ page }) => {
   await page.clock.install();
   await openScenes(page, withNotes());
-  await button(page, "All notes").click();
+  await openAllNotes(page);
   await rows(page).first().getByRole("button").click();
   const words = editor(page).getByRole("textbox", { name: "Note on “a grey morning”" });
   await words.fill("Warmer");
   await words.blur();
-  await button(page, "All notes").click();
+  await openAllNotes(page);
   await expect(rows(page).first()).toContainText("Warmer");
   await button(page, "Close").click();
   await page.clock.runFor(1000);
   await editor(page).getByRole("button", { name: "Delete the note on “a grey morning”" }).click();
-  await button(page, "All notes").click();
+  await openAllNotes(page);
   await expect(list(page)).toHaveAccessibleName("All notes: 2 notes in 2 scenes");
   await page.mouse.click(2, 2);
   await expect(list(page)).toHaveCount(0);
   await button(page, "Undo").click();
-  await button(page, "All notes").click();
+  await openAllNotes(page);
   await expect(rows(page)).toHaveCount(3);
 });
 
 test("without notes it says how to add one", async ({ page }) => {
   await openScenes(page);
-  await button(page, "All notes").click();
-  await expect(list(page)).toContainText("No notes yet. Highlight a passage in a scene");
+  await storySearch(page).click();
+  await searchIn(page, "Notes").click();
+  await expect(searching(page)).toContainText("No notes yet. Highlight a passage in a scene");
   await expectAccessible(page);
 });
 
@@ -143,7 +146,7 @@ test.describe("on a phone", () => {
 
   test("the list fits, and a tap goes to the passage", async ({ page }) => {
     await openScenes(page, withNotes());
-    await button(page, "All notes").tap();
+    await openAllNotes(page);
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     await rows(page).nth(1).getByRole("button").tap();

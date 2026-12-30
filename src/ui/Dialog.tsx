@@ -36,9 +36,15 @@ export function Dialog({ title, onClose, children, buttons, holdsView = false }:
         onClose();
       }}
     >
-      {!holdsView && <h2 id={id}>{title}</h2>}
+      {!holdsView && (
+        <h2 id={id} data-part="caption">
+          {title}
+        </h2>
+      )}
       {children}
-      <div className={styles.buttons}>{buttons}</div>
+      <div data-part="buttons" className={styles.buttons}>
+        {buttons}
+      </div>
     </dialog>
   );
 }

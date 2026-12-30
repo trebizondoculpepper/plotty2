@@ -165,6 +165,13 @@
   margin: 0.5em 0;
 }
 
+/* A précis is pale already, so a line beside it says that a filter leaves the scene out. */
+.scene[data-dimmed="true"]:not(:hover, :focus-within) .words {
+  box-shadow:
+    -14px 0 var(--page),
+    -16px 0 var(--text-quiet);
+}
+
 .words[data-precis="true"] {
   color: var(--text-quiet);
   font-size: 0.95em;
@@ -186,6 +193,21 @@
   text-align: end;
   overflow-wrap: anywhere;
   opacity: 0;
+}
+
+.line h3 {
+  margin: 0;
+  font: inherit;
+}
+
+/* For a screen reader only. */
+.book .unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .line:focus-within,

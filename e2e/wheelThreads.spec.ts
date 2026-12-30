@@ -1,3 +1,4 @@
+import { chooseShown } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { drag, example, openScenes } from "./scenes.ts";
@@ -16,7 +17,7 @@ const lines = (page: Page, look: string) => page.locator(`path[data-look="${look
 /** The shoe is in Ash, Snow, Rose and Fog, and the clock in Rose alone. */
 function tagged(): Story {
   const story = example();
-  const look = { type: "object", icon: "", description: "", otherNames: [], notes: "" };
+  const look = { type: "thing" as const, icon: "", description: "", otherNames: [], notes: "" };
   const shoe = ["Ash", "Snow", "Rose", "Fog"];
   const link = (tag: string) => ({ tag, intensity: 1, role: "" });
   return {
@@ -39,7 +40,7 @@ async function open(page: Page, story: Story) {
   await page.clock.install();
   await openScenes(page, story);
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await button(page, "Threads").click();
+  await chooseShown(page, "Threads");
   await page.clock.runFor(1000);
 }
 
@@ -70,7 +71,7 @@ test.describe("on a wide screen", () => {
     await button(page, "Undo").first().click();
     await expect(lines(page, "dashed")).toHaveAttribute("d", before ?? "");
 
-    await button(page, "Story").click();
+    await chooseShown(page, "Story");
     await expect(dot(page, "Shoe")).toHaveCount(0);
     await expect(panel(page)).toHaveCount(0);
   });
@@ -113,7 +114,7 @@ test.describe("on a wide screen", () => {
     await page.getByRole("tab", { name: "Threads" }).click();
     await page.getByRole("checkbox", { name: "Show Clock" }).uncheck();
     await page.getByRole("tab", { name: "Wheel" }).click();
-    await button(page, "Threads").click();
+    await chooseShown(page, "Threads");
     await expect(dot(page, "Shoe")).toBeVisible();
     await expect(dot(page, "Clock")).toHaveCount(0);
   });

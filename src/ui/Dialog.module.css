@@ -26,6 +26,11 @@
   font-size: 18px;
 }
 
+/* The blue of the browser can't be read on every skin. The line under it says that it is a link. */
+.dialog a {
+  color: inherit;
+}
+
 .dialog p {
   overflow-wrap: anywhere;
 }

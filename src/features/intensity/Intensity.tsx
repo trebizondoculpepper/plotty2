@@ -1,3 +1,4 @@
+import { TAG_TYPES } from "../../model/tagTypes.ts";
 import { useMemo, useState } from "react";
 import { intensityGraph } from "../../model/intensityGraph.ts";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
@@ -7,7 +8,9 @@ import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
 import { Graph, type Pull } from "./Graph.tsx";
+import { IntensityTable } from "./IntensityTable.tsx";
 import styles from "./Intensity.module.css";
+import { divisionOf } from "../../model/storyKind.ts";
 
 /** How much the tags of one type matter, scene by scene. */
 export function Intensity(props: ViewProps) {
@@ -17,6 +20,7 @@ export function Intensity(props: ViewProps) {
   const [typeId, setTypeId] = useState(
     () => story.tags.find(({ id }) => pickedTags.includes(id))?.type ?? null,
   );
+  const [isTable, setIsTable] = useState(false);
   const [hasOverall, setHasOverall] = useState(false);
   const [pull, setPull] = useState<Pull | null>(null);
   // While a point is dragged the graph follows, and the story changes only at the end.
@@ -27,9 +31,10 @@ export function Intensity(props: ViewProps) {
     () => inThreadOrder(threads(seen), order).filter(({ scenes }) => scenes.length > 0),
     [seen, order],
   );
-  const types = story.tagTypes
-    .map((type) => ({ ...type, count: linked.filter(({ tag }) => tag.type === type.id).length }))
-    .filter(({ count }) => count > 0);
+  const types = TAG_TYPES.map((type) => ({
+    ...type,
+    count: linked.filter(({ tag }) => tag.type === type.id).length,
+  })).filter(({ count }) => count > 0);
   const type = types.find(({ id }) => id === typeId) ?? types.at(0);
   const own = linked.filter(({ tag }) => tag.type === type?.id);
   const shown = own.filter((thread) => isChosen(tagChoice, thread));
@@ -52,7 +57,12 @@ export function Intensity(props: ViewProps) {
           <div className={styles.side}>
             <label className={styles.show}>
               Show
-              <select value={type.id} onChange={({ target }) => setTypeId(target.value)}>
+              <select
+                value={type.id}
+                onChange={({ target }) =>
+                  setTypeId(types.find(({ id }) => id === target.value)?.id ?? null)
+                }
+              >
                 {types.map(({ id, name, count }) => (
                   <option key={id} value={id}>
                     {name} ({count})
@@ -80,15 +90,33 @@ export function Intensity(props: ViewProps) {
             </label>
           </div>
           <div className={styles.main}>
+            <fieldset aria-label="Layout" className={styles.layout}>
+              <button type="button" aria-pressed={!isTable} onClick={() => setIsTable(false)}>
+                Graph
+              </button>
+              <button type="button" aria-pressed={isTable} onClick={() => setIsTable(true)}>
+                Table
+              </button>
+            </fieldset>
             {shown.length === 0 && <p>Choose a tag to see its line.</p>}
-            {shown.length > 0 && graph.lines.length === 0 && (
-              <p>None of these tags is in the chosen chapters.</p>
+            {isTable && shown.length > 0 && (
+              <IntensityTable
+                story={story}
+                change={change}
+                graph={graph}
+                threads={shown}
+                hasOverall={hasOverall}
+                current={current}
+                faded={filter.faded}
+                onOpen={onOpen}
+              />
             )}
-            {graph.lines.length > 0 && (
+            {!isTable && shown.length > 0 && graph.lines.length === 0 && (
+              <p>None of these tags is in the chosen {divisionOf(story).many}.</p>
+            )}
+            {!isTable && graph.lines.length > 0 && (
               <Graph
                 graph={graph}
-                chapters={story.chapters}
-                tags={story.tags}
                 hasOverall={hasOverall}
                 picked={picked}
                 onPick={pick}
@@ -101,7 +129,7 @@ export function Intensity(props: ViewProps) {
                 change={change}
               />
             )}
-            {graph.lines.length > 0 && (
+            {!isTable && graph.lines.length > 0 && (
               <Tip name="points">
                 Drag a point up or down to set its intensity; double-click it to open the scene.
               </Tip>

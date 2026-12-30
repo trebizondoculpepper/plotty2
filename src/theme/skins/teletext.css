@@ -1,0 +1,254 @@
+/*
+ * The skin Teletext: the pages that British televisions showed between programmes. Black, with strips of
+ * red, green, yellow and blue.
+ */
+:root {
+  --skin-name: "Teletext";
+  color-scheme: dark;
+
+  --font-page: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --font-typewriter: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --font-serif: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+
+  --page: #000000;
+  --surface: #0a0a0a;
+  --text: #ffffff;
+  --text-quiet: #c8c8c8;
+  --line: #5a5a5a;
+  --window-shadow: #00000080;
+  --backdrop: #000000b0;
+
+  --bar: #000000;
+  --view-tab: #101010;
+  --view-tab-text: #ffffff;
+  --view-tab-open: #ffffff;
+  --view-tab-open-text: #000000;
+  --chapter-tab: #101010;
+  --chapter-tab-text: #00ffff;
+  --chapter-tab-chosen: #ffff00;
+  --chapter-tab-chosen-text: #000000;
+
+  --focus: #ff80ff;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #000000;
+  --action: #00ffff;
+  --action-text: #000000;
+  --undo: #101010;
+  --undo-text: #ffffff;
+  --undo-line: #8a8a8a;
+  --danger: #ff5555;
+  --danger-text: #ff8a8a;
+
+  --writing: #080808;
+  --writing-text: #ffffff;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #c0c0c0;
+  --writing-rule: #2a2a2a;
+  --writing-margin: #7a2a2a;
+  --precis: #080808;
+  --precis-text: #ffffff;
+  --jotter: #000050;
+  --jotter-text: #ffff80;
+  --stamps: #101010;
+  --stamps-text: #00ffff;
+  --note: #4a4a00;
+  --note-selected: #6a6a00;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #003c00;
+  --quarter-1-line: #00e000;
+  --quarter-2: #500000;
+  --quarter-2-line: #ff7070;
+  --quarter-3: #404000;
+  --quarter-3-line: #e8e800;
+  --quarter-4: #000060;
+  --quarter-4-line: #8c8cff;
+  --unplaced: #1c1c1c;
+  --unplaced-line: #9a9a9a;
+
+  --stamp-question: #003c50;
+  --stamp-question-text: #80ffff;
+  --stamp-fix: #500000;
+  --stamp-fix-text: #ffb0b0;
+  --stamp-keep: #003c00;
+  --stamp-keep-text: #90ff90;
+  --stamp-star: #404000;
+  --stamp-star-text: #ffff80;
+  --stamp-rewrite: #480048;
+  --stamp-rewrite-text: #ffb0ff;
+  --stamp-words: #242424;
+  --stamp-words-text: #ffffff;
+
+  --idea-place: #003c00;
+  --idea-place-text: #90ff90;
+  --idea-person: #500000;
+  --idea-person-text: #ffb0b0;
+  --idea-event: #404000;
+  --idea-event-text: #ffff80;
+  --idea-object: #000060;
+  --idea-object-text: #b8b8ff;
+  --idea-theme: #480048;
+  --idea-theme-text: #ffb0ff;
+
+  --ink-0: #ffffff;
+  --ink-1: #80ffff;
+  --ink-2: #ffff80;
+  --ink-3: #90ff90;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M0 0h30v3h-30zM0 3h3v3h-3zM24 3h3v3h-3zM0 6h3v3h-3zM21 6h3v3h-3zM0 9h3v3h-3zM18 9h3v3h-3zM0 12h3v3h-3zM15 12h3v3h-3zM0 15h3v3h-3zM12 15h3v3h-3zM0 18h3v3h-3zM9 18h3v3h-3zM0 21h3v3h-3zM6 21h3v3h-3zM0 24h6v3h-6z' fill='%23000'/%3e%3cpath d='M3 3h9v3h-9zM3 6h9v3h-9zM3 9h9v3h-9zM3 12h9v3h-9zM3 15h9v3h-9zM3 18h6v3h-6zM3 21h3v3h-3z' fill='%23ff5c5c'/%3e%3cpath d='M12 3h6v3h-6zM12 6h6v3h-6zM12 9h6v3h-6zM12 12h3v3h-3z' fill='%2300e000'/%3e%3cpath d='M18 3h6v3h-6zM18 6h3v3h-3z' fill='%23ffff00'/%3e%3c/svg%3e")
+      0 0,
+    auto;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 68));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+body {
+  font-size: 15px;
+}
+
+:root * {
+  border-radius: 0;
+}
+
+/* A row of coarse blocks below the bar, beside no words. */
+[data-part="top"] {
+  padding-bottom: 14px;
+  background:
+    repeating-linear-gradient(90deg, #0000ff 0 6px, transparent 6px 12px) 0 100% / 100% 4px
+      no-repeat,
+    linear-gradient(#0000ff, #0000ff) 0 calc(100% - 4px) / 100% 4px no-repeat,
+    #000000;
+}
+
+[data-part="top"] h1 {
+  color: #ffff00;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+h2 {
+  color: #ffff00;
+  font-weight: 800;
+}
+
+h3 {
+  color: #00ffff;
+}
+
+[data-paint] :is(h2, h3) {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #8a8a8a;
+}
+
+button {
+  border-radius: 0;
+}
+
+/* Four strips of colour, over and over. */
+[data-part="top"] [role="tab"] {
+  border: 0;
+  color: #000000;
+  font-weight: 700;
+}
+
+[data-part="top"] [role="tab"]:nth-child(4n + 1) {
+  background: #ff5c5c;
+}
+
+[data-part="top"] [role="tab"]:nth-child(4n + 2) {
+  background: #00e000;
+}
+
+[data-part="top"] [role="tab"]:nth-child(4n + 3) {
+  background: #ffff00;
+}
+
+[data-part="top"] [role="tab"]:nth-child(4n) {
+  background: #8c9cff;
+}
+
+[data-part="top"] [role="tab"][aria-selected="true"] {
+  background: #ffffff;
+  box-shadow: inset 0 -5px #000000;
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 2px solid #4c6cff;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-window]:not([data-paint]) [data-part="caption"],
+[data-part="heading"]:not([data-paint]),
+dialog > [data-part="caption"] {
+  background: #0000a8;
+  color: #ffff00;
+}
+
+dialog > [data-part="caption"] {
+  margin: -16px -16px 16px;
+  padding: 12px 16px;
+}
+
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      #000000 calc(var(--wheel-rim) + 1%),
+      transparent calc(var(--wheel-rim) + 1.1%)
+    ),
+    repeating-conic-gradient(
+      #ff5c5c 0 3deg,
+      #000000 3deg 6deg,
+      #00e000 6deg 9deg,
+      #000000 9deg 12deg,
+      #ffff00 12deg 15deg,
+      #000000 15deg 18deg,
+      #8c9cff 18deg 21deg,
+      #000000 21deg 24deg
+    );
+}

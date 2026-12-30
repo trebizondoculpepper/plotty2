@@ -1,9 +1,9 @@
+import { expectTitle, titleField } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank } from "../open.ts";
 
 const undo = (page: Page) => page.getByRole("button", { name: "Undo" });
 const redo = (page: Page) => page.getByRole("button", { name: "Redo" });
-const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
 const panel = (page: Page) => page.getByRole("tabpanel");
 
 /** Two steps: a scene, and another one after more than 0.7 seconds. */
@@ -14,6 +14,8 @@ async function addTwoScenes(page: Page) {
   await add.click();
   await expect(panel(page)).toContainText("Scenes: 2");
 }
+
+const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
@@ -55,18 +57,21 @@ test("the keys undo and redo, whichever view is open, and the view stays", async
 test("in a field, the keys act on the typing and leave the rest of the story", async ({ page }) => {
   await addTwoScenes(page);
   await page.clock.runFor(1000);
-  await title(page).pressSequentially("Ball");
+  await tab(page, "Story").click();
+  await titleField(page).pressSequentially("Ball");
   await page.keyboard.press("ControlOrMeta+z");
-  await expect(title(page)).not.toHaveValue("Ball");
+  await expect(titleField(page)).not.toHaveValue("Ball");
   for (let i = 0; i < 5; i++) await page.keyboard.press("ControlOrMeta+z");
-  await expect(title(page)).toHaveValue("");
+  await expectTitle(page, "");
+  await tab(page, "Trial scenes").click();
   await expect(panel(page)).toContainText("Scenes: 2");
 });
 
 test("a word typed without a pause is undone at once", async ({ page }) => {
-  await title(page).pressSequentially("The Ball", { delay: 20 });
+  await tab(page, "Story").click();
+  await titleField(page).pressSequentially("The Ball", { delay: 20 });
   await undo(page).click();
-  await expect(title(page)).toHaveValue("");
+  await expectTitle(page, "");
   await redo(page).click();
-  await expect(title(page)).toHaveValue("The Ball");
+  await expectTitle(page, "The Ball");
 });

@@ -57,6 +57,22 @@ export function SketchPanel({ isOpen, onOpen, children }: SketchPanelProps) {
       {isOpen && (
         <div ref={panel} id={id} className={styles.inside}>
           {children}
+          <div className={styles.width}>
+            <button
+              type="button"
+              aria-disabled={width <= WIDTHS.min}
+              onClick={() => set(width - 2 * STEP)}
+            >
+              Narrower
+            </button>
+            <button
+              type="button"
+              aria-disabled={width >= WIDTHS.max}
+              onClick={() => set(width + 2 * STEP)}
+            >
+              Wider
+            </button>
+          </div>
         </div>
       )}
     </div>

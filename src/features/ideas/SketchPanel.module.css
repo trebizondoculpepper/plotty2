@@ -59,3 +59,15 @@
     writing-mode: horizontal-tb;
   }
 }
+
+.width {
+  display: flex;
+  gap: 8px;
+}
+
+/* Then it is as wide as the window. */
+@media (max-width: 800px) {
+  .width {
+    display: none;
+  }
+}

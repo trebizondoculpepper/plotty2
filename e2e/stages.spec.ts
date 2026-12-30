@@ -1,0 +1,187 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { GUIDES } from "../src/guides.ts";
+import { chooseGuide, GUIDE_IDS } from "../src/model/guide.ts";
+import { expectAccessible } from "./accessible.ts";
+import { button, tabTo } from "./byName.ts";
+import { guidance, stages } from "./guidance.ts";
+import { example, openScenes } from "./scenes.ts";
+import { choose, SKIN_NAMES } from "./skins.ts";
+import { chooseShown } from "./wheelBar.ts";
+
+const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+const stage = (page: Page, name: string) => stages(page).getByRole("button", { name, exact: true });
+const note = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
+const hint = (page: Page) => page.locator("[data-hint]");
+
+const guided = (guide: (typeof GUIDE_IDS)[number]) => chooseGuide(example(), guide);
+
+/** Without the network: every other site fails to load. */
+async function open(page: Page, guide: (typeof GUIDE_IDS)[number]): Promise<void> {
+  await page.route(/^https:/, (route) => route.abort());
+  await openScenes(page, guided(guide));
+  await view(page, "Wheel").click();
+}
+
+test("with the keys: a hint on focus, a note, and back to the stage", async ({ page }) => {
+  await open(page, "story-circle");
+  await tabTo(page, stage(page, "You"));
+  await expect(hint(page)).toContainText("Someone is in a place that they know.");
+  await expect(stage(page, "You")).toHaveAccessibleDescription(
+    "Someone is in a place that they know.",
+  );
+  await page.keyboard.press("ArrowRight");
+  await expect(stage(page, "Need")).toBeFocused();
+  await expect(hint(page)).toContainText("Something is missing");
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(hint(page)).toHaveCount(0);
+  await expect(stage(page, "Need")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(stage(page, "Change")).toBeFocused();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("End");
+  for (const key of ["Enter", " "]) {
+    // One note after the other.
+    /* oxlint-disable no-await-in-loop */
+    await page.keyboard.press(key);
+    await expect(note(page, "Change")).toContainText("Stage 8 of 8 in Dan Harmon’s Story Circle.");
+    await expect(hint(page)).toHaveCount(0);
+    await expectAccessible(page);
+    await page.keyboard.press("Escape");
+    await expect(note(page, "Change")).toHaveCount(0);
+    await expect(stage(page, "Change")).toBeFocused();
+    /* oxlint-enable no-await-in-loop */
+  }
+  // Reading is no change.
+  await expect(page.getByText("No changes since the last file")).toBeVisible();
+});
+
+test("with the pointer: the hint can be reached, and a click opens the note", async ({ page }) => {
+  await open(page, "story-circle");
+  await stage(page, "Take").hover();
+  await expect(hint(page)).toContainText("They pay a heavy price for it.");
+  await hint(page).hover();
+  await page.waitForTimeout(400);
+  await expect(hint(page)).toBeVisible();
+  await view(page, "Wheel").hover();
+  await expect(hint(page)).toHaveCount(0);
+
+  await stage(page, "Take").click();
+  await button(page, "Next stage").click();
+  await button(page, "Next stage").click();
+  await button(page, "Next stage").click();
+  await expect(note(page, "You")).toContainText("Stage 1 of 8");
+  await button(page, "Previous stage").click();
+  await expect(note(page, "Change")).toBeVisible();
+  await button(page, "Close").click();
+  await expect(stage(page, "Take")).toBeFocused();
+});
+
+test("the page elsewhere is named, and opens in a tab of its own", async ({ page, context }) => {
+  await context.route(/^https:/, (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Elsewhere</h1>" }),
+  );
+  await openScenes(page, guided("heros-journey"));
+  await view(page, "Wheel").click();
+  await stage(page, "Ordeal").click();
+  const link = note(page, "Ordeal").getByRole("link");
+  await expect(link).toHaveAccessibleName("Read about “Ordeal” at Reedsy (opens in a new tab)");
+  const [other] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+  await expect(other.getByRole("heading")).toHaveText("Elsewhere");
+  expect(other.url()).toMatch(/heros-journey\/#8__ordeal$/);
+  expect(await other.evaluate(() => document.referrer === "" && window.opener === null)).toBe(true);
+  await expect(note(page, "Ordeal")).toBeVisible();
+});
+
+test("another guide brings its own names, hints and links, all inside the hub", async ({
+  page,
+}) => {
+  await open(page, "story-circle");
+  await stages(page).getByRole("button").last().focus();
+  for (const id of [...GUIDE_IDS, ...GUIDE_IDS]) {
+    const guide = GUIDES[id];
+    // One guide after the other.
+    /* oxlint-disable no-await-in-loop */
+    await view(page, "Story").click();
+    await guidance(page).selectOption(guide.name);
+    await view(page, "Wheel").click();
+    const buttons = stages(page).getByRole("button");
+    await expect(buttons).toHaveCount(guide.stages.length);
+    await expectInside(buttons);
+    const { name, hint: words, link } = guide.stages[2];
+    await expect(buttons.nth(2)).toHaveAccessibleName(name);
+    await expect(buttons.nth(2)).toHaveAccessibleDescription(words);
+    await buttons.nth(2).click();
+    await expect(note(page, name).getByRole("link")).toHaveAttribute("href", link ?? "");
+    await button(page, "Close").click();
+    /* oxlint-enable no-await-in-loop */
+  }
+  await chooseShown(page, "Threads");
+  await expect(stages(page)).toHaveCount(0);
+});
+
+/** No word is cut short or reaches beyond its place, and none lies over another. */
+async function expectInside(buttons: Locator): Promise<void> {
+  const problems = await buttons.evaluateAll((all) => {
+    const boxes = all.flatMap((one) =>
+      [...one.querySelectorAll("text")].map((text) => ({
+        text: text.textContent,
+        box: text.getBoundingClientRect(),
+      })),
+    );
+    return boxes.flatMap(({ text, box }, i) => [
+      ...(text.includes("…") ? [`${text} is cut`] : []),
+      ...boxes
+        .slice(i + 1)
+        .filter(
+          (other) =>
+            box.left < other.box.right &&
+            other.box.left < box.right &&
+            Math.abs(box.top - other.box.top) < box.height * 0.7,
+        )
+        .map((other) => `${text} lies over ${other.text}`),
+    ]);
+  });
+  expect(problems).toEqual([]);
+}
+
+for (const [what, isNote] of [
+  ["the stages and a hint", false],
+  ["a note", true],
+] as const) {
+  test(`${what} can be read in every skin`, async ({ page }) => {
+    test.slow();
+    await open(page, "heros-journey");
+    for (const skin of SKIN_NAMES) {
+      // One page has one skin at a time.
+      /* oxlint-disable no-await-in-loop */
+      await choose(page, skin);
+      // The settings can have closed above it, and then the pointer doesn't enter it.
+      await page.mouse.move(5, 300);
+      await stage(page, "Reward").hover();
+      await expect(hint(page)).toBeVisible();
+      if (isNote) await stage(page, "Reward").click();
+      await test.step(skin, () => expectAccessible(page));
+      if (isNote) await button(page, "Close").click();
+      /* oxlint-enable no-await-in-loop */
+    }
+  });
+}
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 700 } });
+
+  test("a tap beside the word opens the note, which leads to all others", async ({ page }) => {
+    await open(page, "story-circle");
+    const box = await stage(page, "Go").boundingBox();
+    if (!box) throw new Error("It isn’t there.");
+    await stage(page, "Go").locator("text").tap();
+    await expect(note(page, "Go")).toBeVisible();
+    await expect(hint(page)).toHaveCount(0);
+    await button(page, "Next stage").tap();
+    await expect(note(page, "Search")).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await expectAccessible(page);
+  });
+});

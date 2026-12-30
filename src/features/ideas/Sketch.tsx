@@ -1,11 +1,14 @@
 import { useId, useRef, useState } from "react";
-import { FULL, INKS, SHEET, type Stroke, type Tool } from "../../model/drawing.ts";
+import { FULL, INKS, readDrawing, SHEET, type Stroke, type Tool } from "../../model/drawing.ts";
 import type { Idea } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
+import { Said } from "../../ui/Said.tsx";
+import { count } from "../../ui/words.ts";
 import { Drawing } from "./Drawing.tsx";
 import styles from "./Sketch.module.css";
 import { useDrawing, type Pen } from "./useDrawing.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 
 const TOOLS: readonly (readonly [Tool, string])[] = [
   ["pen", "Pen"],
@@ -35,6 +38,8 @@ export function Sketch({ idea, pen, onPen, onStroke, onErase }: SketchProps) {
     setRefused(onStroke(stroke) ? null : drawing);
   });
   const isEmpty = drawing === "";
+  const strokes = readDrawing(drawing).length;
+  const [said, setSaid] = useSaid();
   return (
     <section aria-label="Sketch" className={styles.sketch}>
       <div className={styles.tools}>
@@ -67,7 +72,11 @@ export function Sketch({ idea, pen, onPen, onStroke, onErase }: SketchProps) {
           type="button"
           aria-label="Undo the last stroke"
           aria-disabled={isEmpty}
-          onClick={() => onErase("last")}
+          onClick={() => {
+            if (isEmpty) return;
+            onErase("last");
+            setSaid(`Last stroke undone. ${count(strokes - 1, "stroke")} left.`);
+          }}
         >
           Undo
         </button>
@@ -76,14 +85,18 @@ export function Sketch({ idea, pen, onPen, onStroke, onErase }: SketchProps) {
           label="Clear"
           name="Clear the sketch"
           question="Sure?"
-          onConfirm={() => onErase("all")}
+          asks="Clear the sketch?"
+          onConfirm={() => {
+            onErase("all");
+            setSaid("Sketch cleared.");
+          }}
         />
       </div>
       <div className={styles.paper}>
         <svg
           ref={sheet}
           role="img"
-          aria-label={`Sketch of ${ideaWords(idea)}`}
+          aria-label={`Sketch of ${ideaWords(idea)}, ${isEmpty ? "empty" : count(strokes, "stroke")}`}
           viewBox={`0 0 ${SHEET.width} ${SHEET.height}`}
           {...handlers}
         >
@@ -108,6 +121,7 @@ export function Sketch({ idea, pen, onPen, onStroke, onErase }: SketchProps) {
           ? "This sketch is full. Undo, erase or clear some of it to keep drawing."
           : drawing.length > FULL * NEARLY && "Nearly full."}
       </output>
+      <Said>{said}</Said>
     </section>
   );
 }

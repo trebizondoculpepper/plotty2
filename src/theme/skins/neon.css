@@ -40,6 +40,9 @@
   --danger-text: #f83534;
 
   --writing: #03060e;
+  --writing-text: #cfffff;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #63bacb;
   --writing-rule: #1a4163;
   --writing-margin: #ff2bd6;
   --precis: #050a14;
@@ -91,11 +94,18 @@
   --ink-1: #ff2bd6;
   --ink-2: #00e5ff;
   --ink-3: #39ff14;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2v21l5.5-5 4 9 4-1.8-4-8.7h7.5z' fill='%230b0b18' stroke='%23ff2bd6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3e%3cpath d='M2 2v21l5.5-5 4 9 4-1.8-4-8.7h7.5z' fill='%230b0b18' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3e%3cpath d='M2 2v21l5.5-5 4 9 4-1.8-4-8.7h7.5z' fill='%230b0b18' stroke='%2300c8e8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e")
+      2 2,
+    auto;
 }
 
 /* A dark colour of the hue that the author chose, with a bright outline and light text. */
 [data-paint="own"] {
-  --paint: hsl(from var(--own) h calc(s * 0.6) 16);
+  /* A deep label is lighter here than a pale one, so that the shades of a hue differ. */
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
   --paint-line: hsl(from var(--own) h s 64);
 }
 

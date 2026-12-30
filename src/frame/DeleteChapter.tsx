@@ -6,11 +6,13 @@ import { chapterTitle } from "../model/titles.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { count, listed } from "../ui/words.ts";
 import styles from "./ChapterBar.module.css";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface DeleteChapterProps {
   readonly story: Story;
   readonly chapter: Chapter;
-  readonly onSave: () => void;
+  /** Says what came of it, or gives null when it failed. */
+  readonly onSave: () => string | null;
   readonly onDelete: () => void;
   readonly onClose: () => void;
 }
@@ -18,8 +20,9 @@ interface DeleteChapterProps {
 /** Says what goes with a chapter, and asks for its name when it has scenes. */
 export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: DeleteChapterProps) {
   const [typed, setTyped] = useState("");
-  const [isSaved, setIsSaved] = useState(false);
-  const title = chapterTitle(chapter);
+  const [saved, setSaved] = useState<string | null>(null);
+  const division = divisionOf(story);
+  const title = chapterTitle(chapter, story);
   const { scenes, words, notes, passageNotes, sharedTags } = chapterContents(story, chapter);
   const losses = [
     count(scenes, "scene"),
@@ -37,13 +40,13 @@ export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: Del
             Cancel
           </button>
           <button type="button" className={styles.danger} disabled={!isSure} onClick={onDelete}>
-            Delete chapter
+            Delete {division.one}
           </button>
         </>
       }
     >
       {scenes === 0 ? (
-        <p>This chapter has no scenes.</p>
+        <p>This {division.one} has no scenes.</p>
       ) : (
         <p>This will permanently remove {listed(losses)}.</p>
       )}
@@ -55,26 +58,22 @@ export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: Del
       )}
       {sharedTags.length > 0 && (
         <p>
-          Tags that are also in other chapters: {sharedTags.join(", ")}. Their threads may break.
+          Tags that are also in other {division.many}: {sharedTags.join(", ")}. Their threads may
+          break.
         </p>
       )}
       <p>
-        Undo brings the chapter back straight afterwards, but not once you close or reload this
-        page.
+        Undo brings the {division.one} back straight afterwards, but not once you close or reload
+        this page.
       </p>
       {scenes > 0 && (
         <>
-          <button
-            type="button"
-            onClick={() => {
-              onSave();
-              setIsSaved(true);
-            }}
-          >
-            {isSaved ? "Copy downloaded" : "Download a copy of the story first"}
+          <button type="button" onClick={() => setSaved(onSave())}>
+            Download a copy of the story first
           </button>
+          <output>{saved !== null && <p>{saved}</p>}</output>
           <label className={styles.confirm}>
-            Type the chapter name to confirm
+            Type the {division.one} name to confirm
             <input
               type="text"
               autoComplete="off"

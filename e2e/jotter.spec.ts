@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -154,7 +155,7 @@ test("a chapter's wheel opens it at the chapter, and shows that there are notes"
   await button(page, "Jotter").click();
   await jotter(page).getByRole("button", { name: "Collapse Jotter" }).click();
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await button(page, "By chapter").click();
+  await chooseLayout(page, "By chapter");
   await expect(button(page, "Jotter of Arrival")).toHaveText("Jotter");
   const storm = button(page, "Jotter of Storm, has notes");
   await expect(storm).toHaveText("● Jotter");

@@ -10,6 +10,11 @@
   background: var(--bar);
 }
 
+/* The results lie over the windows. */
+.top:has(search[data-open="true"]) {
+  z-index: 22;
+}
+
 .top h1 {
   margin: 0;
   font-size: 18px;
@@ -19,7 +24,22 @@
   margin-inline-start: auto;
 }
 
+/* It keeps its room, or the page would move under the second click of a double click. */
+.clear[data-shown="false"] {
+  visibility: hidden;
+}
+
+/* Shows only while it has the focus. */
+.skip:focus {
+  display: block;
+  width: fit-content;
+  margin: 4px 16px;
+  padding: 8px 16px;
+  color: var(--text);
+}
+
 /* For a screen reader only. */
+.skip:not(:focus),
 .unseen {
   position: absolute;
   width: 1px;
@@ -36,13 +56,12 @@
   padding: 12px 16px 0;
 }
 
-.story input {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 480px;
-  min-height: 36px;
-  padding: 4px 8px;
+.title {
+  overflow: hidden;
+  max-width: min(480px, 100%);
   font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .view {
@@ -93,4 +112,14 @@
   .top button {
     padding: 0 8px;
   }
+
+  /* Here its room would be a whole line. */
+  .clear[data-shown="false"] {
+    display: none;
+  }
+}
+
+/* Takes up no room of its own when the view has nothing for the bar. */
+.bar {
+  display: contents;
 }

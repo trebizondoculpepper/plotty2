@@ -1,0 +1,76 @@
+.area {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 140px;
+  max-width: 260px;
+  padding: 10px 12px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px var(--window-shadow);
+  font-size: 14px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+/* The keyboard is on the scene, and the pointer may be on its way to another. */
+.card[data-by="keys"] {
+  pointer-events: none;
+}
+
+.card p {
+  margin: 4px 0 0;
+}
+
+.card .precis {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.card ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card li {
+  padding: 0 6px;
+  border: 1px solid;
+  border-inline-start-width: 6px;
+  border-radius: 4px;
+}
+
+.card .place {
+  color: var(--text-quiet);
+}
+
+.card button {
+  float: inline-end;
+  min-width: 28px;
+  min-height: 28px;
+  margin: -4px -6px 0 6px;
+  padding: 0;
+}
+
+@media (pointer: coarse) {
+  .card button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

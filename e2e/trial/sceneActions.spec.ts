@@ -42,9 +42,11 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   await scene(page, 2).click({ button: "right" });
   await expect(scene(page, 2)).toHaveAttribute("aria-selected", "true");
   await expect(scene(page, 1)).toHaveAttribute("aria-selected", "false");
-  await expect(page.getByRole("menuitem")).toHaveText(["Open", "Unplace", "Delete"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Open", "Move to…", "Unplace", "Delete"]);
   await expect(item(page, "Open")).toBeFocused();
   await expectAccessible(page);
+  await page.keyboard.press("ArrowDown");
+  await expect(item(page, "Move to…")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(item(page, "Unplace")).toBeFocused();
   // A letter looks for an item, and does nothing to the scenes.
@@ -75,20 +77,26 @@ test("the menu is for all selected scenes when the scene is one of them", async 
   await scene(page, 3).click({ modifiers: ["ControlOrMeta"] });
   await scene(page, 6).click({ modifiers: ["ControlOrMeta"] });
   await scene(page, 3).click({ button: "right" });
-  await expect(page.getByRole("menuitem")).toHaveText(["Unplace 2 scenes", "Delete 3 scenes"]);
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Move 3 scenes to…",
+    "Unplace 2 scenes",
+    "Delete 3 scenes",
+  ]);
   await item(page, "Unplace 2 scenes").click();
   await expectLists(page, [1], [4, 5], [6, 2, 3]);
   await expect(scene(page, 3)).toBeFocused();
   await page.clock.runFor(1000);
   await scene(page, 3).click({ button: "right" });
-  await expect(page.getByRole("menuitem")).toHaveText(["Delete 3 scenes"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Move 3 scenes to…", "Delete 3 scenes"]);
 });
 
-test("Delete in the menu needs a second click, within three seconds", async ({ page }) => {
+test("Delete in the menu needs a second click before another item is reached", async ({ page }) => {
   await scene(page, 5).click({ button: "right" });
   await item(page, "Delete").click();
   await expect(item(page, "Click again to confirm")).toBeVisible();
-  await page.clock.runFor(3100);
+  await page.clock.runFor(60_000);
+  await expect(item(page, "Click again to confirm")).toBeVisible();
+  await page.keyboard.press("ArrowUp");
   await item(page, "Delete").click();
   await expectLists(page, [1, 2, 3], [4, 5], [6]);
   await item(page, "Click again to confirm").click();

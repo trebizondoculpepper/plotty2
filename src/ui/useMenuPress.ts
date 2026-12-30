@@ -1,11 +1,14 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 
 /** How long a press lasts that opens the menu, in milliseconds. */
 const LONG = 550;
 /** A pointer that goes further than this, in pixels, doesn't press. */
 const STILL = 8;
 
-/** Opens a menu for a right-click and for a long press. The handlers go around all that has one. */
+/** How far from the corner of the thing the menu opens with the keyboard, in pixels. */
+const INSIDE = 16;
+
+/** Opens a menu for a right-click, for a long press, and for the menu key or Shift+F10. The handlers go around all that has one. */
 export function useMenuPress(
   /** What the pointer is over, or null where there is no menu. */
   idAt: (target: EventTarget) => string | null,
@@ -31,6 +34,15 @@ export function useMenuPress(
     onPointerUp: release,
     onPointerCancel: release,
     onPointerLeave: release,
+    onKeyDown(event: KeyboardEvent) {
+      const { key, shiftKey, target } = event;
+      if (key !== "ContextMenu" && !(key === "F10" && shiftKey)) return;
+      const id = event.defaultPrevented ? null : idAt(target);
+      if (id === null || !(target instanceof Element)) return;
+      event.preventDefault();
+      const { left, top } = target.getBoundingClientRect();
+      open(id, left + INSIDE, top + INSIDE);
+    },
     onContextMenu(event: MouseEvent) {
       release();
       const id = idAt(event.target);

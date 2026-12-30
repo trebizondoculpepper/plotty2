@@ -59,14 +59,14 @@ async function open(page: Page, story = example()) {
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(story));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle("Cinder — Plotty");
+  await expect(page).toHaveTitle(/^Cinder — /);
   await closeAutosaveNews(page);
 }
 
 test("the scenes read as one text, with only titles of chapters and breaks", async ({ page }) => {
   await open(page);
   await tab(page, "Text").click();
-  await expect(book(page).getByRole("heading")).toHaveText(["Arrival", "Storm"]);
+  await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival", "Storm"]);
   await expect(book(page).locator("p").first()).toHaveText("She sweeps the ash.");
   await expect(book(page).locator("[data-precis=true]")).toHaveText("A letter comes.");
   await expect(book(page).getByRole("separator")).toHaveCount(2);
@@ -75,7 +75,7 @@ test("the scenes read as one text, with only titles of chapters and breaks", asy
   await expect(page.getByText("1 unplaced scene isn’t part of it")).toBeVisible();
   await expectAccessible(page);
   await chapter(page, "Storm").click();
-  await expect(book(page).getByRole("heading")).toHaveText(["Storm"]);
+  await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Storm"]);
   await expect(bar(page)).toHaveText("Total 4 words");
 });
 
@@ -172,7 +172,7 @@ test("it opens at the scene that was last clicked, and follows a move", async ({
   await page.getByRole("row", { name: "Rain" }).click({ position: { x: 4, y: 4 } });
   await page.keyboard.press("u");
   await tab(page, "Text").click();
-  await expect(book(page).getByRole("heading")).toHaveText(["Arrival"]);
+  await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival"]);
 });
 
 test("with nothing to read it offers a scene to write", async ({ page }) => {

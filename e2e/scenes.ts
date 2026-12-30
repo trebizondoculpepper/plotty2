@@ -64,7 +64,7 @@ export async function openScenes(page: Page, story = example()) {
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(story));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle("Cinder — Plotty");
+  await expect(page).toHaveTitle(/^Cinder — /);
   await closeAutosaveNews(page);
   await page.getByRole("tab", { name: "Scenes" }).click();
 }

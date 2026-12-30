@@ -1,10 +1,11 @@
 import { createNodeFromContent, type Editor } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import {
   use,
   useEffect,
   useEffectEvent,
+  useId,
   useImperativeHandle,
   useRef,
   useState,
@@ -12,10 +13,22 @@ import {
 } from "react";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import type { Passage, PassageNote } from "../model/passages.ts";
+import type { NameFinder, Suggestion } from "../model/findNames.ts";
 import type { RichText } from "../model/story.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import { TextColoringContext } from "./coloring.ts";
 import { extensions } from "./extensions.ts";
+import { NameBox, NameSwitches, Suggestions, type NamedTag } from "./NameBox.tsx";
+import {
+  accept,
+  acceptedBy,
+  closeNames,
+  finishedNames,
+  nameAt,
+  namesIn,
+  namesOf,
+  showNames,
+} from "./names.ts";
 import { typeSmartly } from "./smartQuotes.ts";
 import { noteAt, selectedPassage, showNotes } from "./passages.ts";
 import styles from "./RichTextEditor.module.css";
@@ -30,21 +43,35 @@ export interface PassageFinder {
 interface PassageProps {
   readonly notes: readonly PassageNote[];
   readonly selected: string | null;
-  readonly onSelect: (id: string) => void;
+  /** With the keyboard, the author wants to go to the note. */
+  readonly onSelect: (id: string, withKeys: boolean) => void;
   readonly onAdd: (passage: Passage) => void;
   readonly finder: Ref<PassageFinder>;
 }
+
+/** For a field where the names of tags are found, which is about one scene. */
+export interface NameProps {
+  readonly finder: NameFinder;
+  readonly tags: readonly NamedTag[];
+  /** The tags that the scene has. */
+  readonly linked: ReadonlySet<string>;
+  readonly onTurn: (tag: string, on: boolean) => void;
+}
+
+const NO_NAMES: Omit<NameProps, "finder"> = { tags: [], linked: new Set(), onTurn() {} };
 
 const PARSING = { preserveWhitespace: "full" } as const;
 
 interface RichTextEditorProps {
   readonly label: string;
   readonly value: RichText;
-  readonly onChange: (value: RichText) => void;
+  /** Also gets the tags that the text names, in a field where they are found. */
+  readonly onChange: (value: RichText, named: readonly string[]) => void;
   /** A page is for the main text of a scene, and has every tool. A note is for all else. */
   readonly size: "page" | "note";
   readonly placeholder?: string;
   readonly passages?: PassageProps;
+  readonly names?: NameProps;
   readonly onFocus?: () => void;
 }
 
@@ -56,6 +83,7 @@ export function RichTextEditor({
   size,
   placeholder = "",
   passages,
+  names,
   onFocus,
 }: RichTextEditorProps) {
   const [smart, turnSmart] = useSwitch("smart-quotes", true);
@@ -72,6 +100,41 @@ export function RichTextEditor({
 
   const field = (which: Editor) => ({ editor: which, hasHighlights: size === "page" });
 
+  const listId = useId();
+  const [showsAll, setShowsAll] = useState(false);
+  const [said, say] = useState("");
+  const { finder, tags, linked, onTurn } = names ?? { ...NO_NAMES, finder: null };
+  /** Whether the caret stands behind a name that could go on. */
+  const isUnfinished = useRef(false);
+
+  /** Gives the tags that the text names and the scene lacks, and says what became of the names. */
+  function tell(which: Editor, found: ReturnType<typeof namesIn>, accepted?: string) {
+    const sure = found.filter((name) => name.tags.length === 1).map((name) => name.tags[0]);
+    const named = [...new Set(accepted === undefined ? sure : [...sure, accepted])];
+    const fresh = named.filter((id) => !linked.has(id));
+    const { box } = namesOf(which.state);
+    const open = found.filter((name) => name.tags.length > 1 && !name.tags.some(isLinked));
+    if (fresh.length > 0) {
+      const all = fresh.map((id) => tags.find((tag) => tag.id === id)?.name);
+      say(`Tagged: ${all.join(", ")}`);
+    } else if (box?.kind === "suggestions") {
+      say(box.options.length === 1 ? "1 suggested tag" : `${box.options.length} suggested tags`);
+    } else if (open.length > 0) {
+      const { words, tags: all } = open[open.length - 1];
+      say(`“${words}” can be ${all.length} tags. Choose with Names.`);
+    } else say("");
+    return named;
+  }
+  const isLinked = (id: string) => linked.has(id);
+
+  /** Takes all names as they stand, because the author leaves the text. */
+  function finish() {
+    if (!isUnfinished.current) return;
+    isUnfinished.current = false;
+    const named = tell(editor, namesIn(editor.state));
+    if (!named.every(isLinked)) onChange(known.current, named);
+  }
+
   const editor = useEditor({
     extensions: made,
     content: clean(value),
@@ -84,12 +147,29 @@ export function RichTextEditor({
       handleClick(view, at, { target }) {
         const isOnPassage = target instanceof Element && target.closest("[data-note]");
         const id = isOnPassage ? noteAt(view.state.doc, at) : undefined;
-        if (id !== undefined) passages?.onSelect(id);
+        if (id !== undefined) passages?.onSelect(id, false);
         return false;
+      },
+      handleKeyDown({ state }, { key, altKey, ctrlKey, metaKey, shiftKey }) {
+        if (key !== "Enter" || !altKey || ctrlKey || metaKey || shiftKey) return false;
+        const { head } = state.selection;
+        // A name has the same key, and is seldom inside a passage.
+        const id = nameAt(state, head) ? undefined : noteAt(state.doc, head);
+        if (id === undefined) return false;
+        passages?.onSelect(id, true);
+        return true;
       },
       handleTextInput: size === "page" && smart ? typeSmartly : undefined,
       // The editor would keep this key to itself, for nothing, and then no window closes with it.
-      handleDOMEvents: { keydown: (_view, { key }) => key === "Escape" },
+      handleDOMEvents: {
+        keydown(view, event) {
+          if (event.key !== "Escape") return false;
+          // What is open beside the text closes first.
+          if (closeNames(view)) event.preventDefault();
+          else finish();
+          return true;
+        },
+      },
       attributes: {
         role: "textbox",
         "aria-multiline": "true",
@@ -102,9 +182,12 @@ export function RichTextEditor({
       // The Undo button changes a text too, which says nothing about what the author selects.
       if (which.isFocused) coloring?.onSelect(field(which), !which.state.selection.empty);
     },
-    onUpdate({ editor: changed }) {
+    onUpdate({ editor: changed, transaction }) {
       known.current = clean(changed.getHTML());
-      onChange(known.current);
+      const accepted = acceptedBy(transaction);
+      const finished = finishedNames(changed.state);
+      onChange(known.current, tell(changed, finished, accepted));
+      isUnfinished.current = finished.length < namesIn(changed.state).length;
     },
   });
 
@@ -119,6 +202,29 @@ export function RichTextEditor({
     if (notes) showNotes(editor, { notes, selected });
   }, [editor, notes, selected]);
 
+  useEffect(() => {
+    showNames(editor, finder && { finder, linked, listId });
+  }, [editor, finder, linked, listId]);
+
+  const { box, found, clicked } = useEditorState({
+    editor,
+    selector: () => {
+      const { state } = editor;
+      const { box: open } = namesOf(state);
+      return {
+        box: open,
+        found: namesIn(state),
+        clicked: open?.kind === "name" ? nameAt(state, open.from) : undefined,
+      };
+    },
+  });
+  const phrases = found.filter(
+    (name, i) =>
+      found.findIndex((each) => each.words.toLowerCase() === name.words.toLowerCase()) === i,
+  );
+  const toChoose = phrases.filter((name) => name.tags.length > 1 && !name.tags.some(isLinked));
+  const meant = (ids: readonly string[]) => tags.filter(({ id }) => ids.includes(id));
+
   const onGone = useEffectEvent((which: Editor) => coloring?.onGone(which));
   useEffect(() => () => onGone(editor), [editor]);
 
@@ -126,7 +232,14 @@ export function RichTextEditor({
   useImperativeHandle(passages?.finder, () => ({ find }));
 
   return (
-    <div className={size === "page" ? styles.page : styles.note}>
+    <div
+      data-part={size === "page" ? "writing" : undefined}
+      className={size === "page" ? styles.page : styles.note}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        finish();
+        if (!currentTarget.contains(relatedTarget)) closeNames(editor.view);
+      }}
+    >
       <Tools
         editor={editor}
         label={label}
@@ -140,9 +253,55 @@ export function RichTextEditor({
           })
         }
         onColor={coloring && ((withKeys) => coloring.onOpen(field(editor), withKeys))}
+        names={
+          phrases.length > 0 && (
+            <button type="button" aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}>
+              Names ({phrases.length}
+              {toChoose.length > 0 && `, ${toChoose.length} to choose`})
+            </button>
+          )
+        }
         smartQuotes={size === "page" ? { on: smart, turn: turnSmart } : null}
       />
-      <EditorContent editor={editor} />
+      {showsAll && phrases.length > 0 && (
+        <fieldset aria-label={`Names in ${label}`} className={styles.all}>
+          {phrases.map(({ from, words, tags: ids }) => (
+            <NameSwitches
+              key={from}
+              words={words}
+              tags={meant(ids)}
+              linked={linked}
+              onTurn={onTurn}
+            />
+          ))}
+        </fieldset>
+      )}
+      <div className={styles.field}>
+        <EditorContent editor={editor} />
+        {box?.kind === "suggestions" && (
+          <Suggestions
+            id={listId}
+            options={box.options}
+            at={box.at}
+            tags={tags}
+            onAccept={(option: Suggestion) => accept(editor.view, option)}
+          />
+        )}
+        {box?.kind === "name" && clicked && (
+          <NameBox
+            name={clicked}
+            withKeys={box.withKeys}
+            tags={meant(clicked.tags)}
+            linked={linked}
+            onTurn={onTurn}
+            onClose={() => {
+              closeNames(editor.view);
+              editor.commands.focus();
+            }}
+          />
+        )}
+      </div>
+      {names && <output className={styles.said}>{said}</output>}
     </div>
   );
 }

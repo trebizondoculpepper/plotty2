@@ -1,26 +1,35 @@
+import { TagName } from "../../ui/TagName.tsx";
+import { useRef } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { sameName } from "../../model/names.ts";
 import type { Tag } from "../../model/story.ts";
-import { editTag } from "../../model/tags.ts";
+import { editTag, tagIcon } from "../../model/tags.ts";
+import { tagType } from "../../model/tagTypes.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
 import { IdeaList } from "../../ui/IdeaList.tsx";
 import { TagColor } from "../../ui/TagColor.tsx";
+import { TagTypeChoice } from "../../ui/TagTypeChoice.tsx";
 import { TagNameField } from "../../ui/TagNameField.tsx";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
 import { TagScenes } from "./TagScenes.tsx";
+import { focusBeside } from "../../ui/focusBeside.ts";
 import { count } from "../../ui/words.ts";
 
 interface TagDetailsProps extends Pick<ViewProps, "story" | "change" | "onIdea" | "onFollow"> {
   readonly tag: Tag;
   readonly onDelete: () => void;
+  readonly onSay: (words: string) => void;
 }
 
 /** Everything that one tag has. */
 export function TagDetails(props: TagDetailsProps) {
-  const { story, change, tag, onIdea, onFollow, onDelete } = props;
+  const { story, change, tag, onIdea, onFollow, onDelete, onSay } = props;
+  const icon = useRef<HTMLDivElement>(null);
+  const names = useRef<HTMLUListElement>(null);
+  const newName = useRef<HTMLDivElement>(null);
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
   const keep = (details: Partial<Omit<Tag, "id">>) => {
@@ -28,7 +37,8 @@ export function TagDetails(props: TagDetailsProps) {
     return null;
   };
   const scenes = story.scenes.filter(({ tags }) => tags.some((link) => link.tag === tag.id)).length;
-  const ideas = story.ideas.filter(({ became }) => became.some(({ id }) => id === tag.id));
+  const sources = story.ideas.filter(({ became }) => became.some(({ id }) => id === tag.id));
+  const tagged = story.ideas.filter(({ tags }) => tags.includes(tag.id));
   const shared = (name: string) =>
     story.tags.filter(
       (other) =>
@@ -39,25 +49,33 @@ export function TagDetails(props: TagDetailsProps) {
   return (
     <section aria-label={`The tag ${tag.name}`} className={styles.details}>
       <h3>
-        {tag.icon} {tag.name}
+        <TagName tag={tag} />
       </h3>
       <TagNameField story={story} change={change} tag={tag} />
-      <DraftField
-        label="Icon (one symbol, or none)"
-        value={tag.icon}
-        onSave={(icon) => keep({ icon })}
-      />
-      <label className={styles.types}>
-        Type
-        <select value={tag.type} onChange={({ target }) => edit({ type: target.value })}>
-          {story.tagTypes.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <TagColor color={tag.color} onChange={(color) => edit({ color })} />
+      <div ref={icon}>
+        <DraftField
+          label="Icon (one symbol, or none)"
+          value={tagIcon(tag)}
+          onSave={(icon) => keep({ icon })}
+        />
+      </div>
+      <TagTypeChoice type={tag.type} onChoose={(type) => edit({ type })} />
+      <TagColor key={tag.id} story={story} change={change} tag={tag} />
+      {(tag.icon !== null || tag.color !== null) && (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              // The button goes, so the focus moves on to the field for the icon.
+              icon.current?.querySelector("input")?.focus();
+              edit({ icon: null, color: null });
+              onSay(`${tag.name} has the icon and colour of ${tagType(tag.type).name} again.`);
+            }}
+          >
+            Reset to defaults
+          </button>
+        </div>
+      )}
       <div className={styles.types}>
         <span aria-hidden="true">Description</span>
         <RichTextEditor
@@ -71,19 +89,25 @@ export function TagDetails(props: TagDetailsProps) {
 
       <section aria-label="Other names" className={styles.types}>
         <h4>Other names</h4>
-        <ul>
-          {tag.otherNames.map((name) => {
+        <ul ref={names}>
+          {tag.otherNames.map((name, at) => {
             const others = shared(name);
             return (
               <li key={name}>
                 <div className={styles.row}>
-                  <span>{name}</span>
+                  <span tabIndex={-1} data-other-name={name}>
+                    {name}
+                  </span>
                   <button
                     type="button"
                     aria-label={`Remove the name ${name}`}
-                    onClick={() =>
-                      edit({ otherNames: tag.otherNames.filter((other) => other !== name) })
-                    }
+                    onClick={() => {
+                      if (!focusBeside(names.current, at)) {
+                        newName.current?.querySelector("input")?.focus();
+                      }
+                      edit({ otherNames: tag.otherNames.filter((other) => other !== name) });
+                      onSay(`The name ${name} removed.`);
+                    }}
                   >
                     ×
                   </button>
@@ -97,22 +121,30 @@ export function TagDetails(props: TagDetailsProps) {
             );
           })}
         </ul>
-        <DraftField
-          label="Add another name"
-          placeholder="Name, then Enter"
-          value=""
-          onSave={(name) => keep({ otherNames: [...tag.otherNames, name] })}
-        />
+        <div ref={newName}>
+          <DraftField
+            label="Add another name"
+            placeholder="Name, then Enter"
+            value=""
+            onSave={(name) => keep({ otherNames: [...tag.otherNames, name] })}
+          />
+        </div>
       </section>
 
-      {ideas.length > 0 && (
+      {sources.length > 0 && (
         <section aria-label="From idea" className={styles.types}>
           <h4>From idea:</h4>
-          <IdeaList ideas={ideas} onIdea={onIdea} />
+          <IdeaList ideas={sources} onIdea={onIdea} />
+        </section>
+      )}
+      {tagged.length > 0 && (
+        <section aria-label="On ideas" className={styles.types}>
+          <h4>On ideas:</h4>
+          <IdeaList ideas={tagged} onIdea={onIdea} />
         </section>
       )}
 
-      <TagScenes story={story} change={change} tag={tag} onFollow={onFollow} />
+      <TagScenes story={story} change={change} tag={tag} onFollow={onFollow} onSay={onSay} />
 
       <div>
         <ConfirmButton

@@ -9,16 +9,16 @@ import {
   nearestIntensity,
   unlinkTag,
   unlinkTags,
+  writeScene,
 } from "./tagLinks.ts";
-import { addTag, removeType } from "./tags.ts";
-import { BUILT_IN } from "./tagTypes.ts";
+import { addTag, editTag } from "./tags.ts";
 import { done } from "../testing/done.ts";
 
 const MISSING = { ok: false, problem: "missing" };
 
 const ball = done(addScene(newStory(), null));
 const home = done(addScene(ball.story, null));
-const gun = done(addTag(home.story, "Gun", BUILT_IN.object));
+const gun = done(addTag(home.story, "Gun", "thing"));
 const mara = done(addTag(gun.story, "Mara"));
 /** Two scenes and two tags, with no links between them. */
 const story = mara.story;
@@ -136,8 +136,8 @@ test("a new scene with a tag is unplaced and comes last", () => {
   expect(addTaggedScene(story, "x9", "At the wall")).toEqual(MISSING);
 });
 
-test("links stay when the type of their tag is removed", () => {
-  expect(done(removeType(linked, BUILT_IN.object)).story.scenes).toBe(linked.scenes);
+test("links stay when their tag gets another type", () => {
+  expect(done(editTag(linked, tag, { type: "macguffin" })).story.scenes).toBe(linked.scenes);
 });
 
 test("a scene, tag or link that the story doesn't have is refused", () => {
@@ -165,4 +165,28 @@ test("a tag can be linked by its name, and is made if there is none", () => {
   expect(done(linkTagNamed(linked, scene, "Gun")).story).toBe(linked);
   expect(linkTagNamed(story, scene, " ")).toEqual({ ok: false, problem: "blank" });
   expect(linkTagNamed(story, "gone", "Fog")).toEqual(MISSING);
+});
+
+test("writing links the tags that the text names, once and with the intensity 1", () => {
+  const other = mara.thing.id;
+  const words = { precis: "<p>Mara, and Mara’s gun</p>" };
+  const now = done(writeScene(story, scene, words, [other, tag, other, "gone"])).thing;
+  expect(now.precis).toBe(words.precis);
+  expect(now.tags).toEqual([
+    { tag: other, intensity: 1, role: "" },
+    { tag, intensity: 1, role: "" },
+  ]);
+  expect(writeScene(story, "gone", words, [tag])).toEqual(MISSING);
+});
+
+test("writing keeps the links that are there, also at zero, and takes none away", () => {
+  const zero = done(editTagLink(linked, scene, tag, { intensity: 0 })).story;
+  const links = done(writeScene(zero, scene, { text: "<p>The gun</p>" }, [tag])).thing.tags;
+  expect(links).toEqual([{ tag, intensity: 0, role: "revealed" }]);
+  expect(done(writeScene(zero, scene, { text: "" })).thing.tags).toEqual(links);
+  // Nothing remembers that a tag was taken off.
+  const off = done(unlinkTag(zero, scene, tag)).story;
+  expect(done(writeScene(off, scene, { text: "<p>The gun.</p>" }, [tag])).thing.tags).toEqual([
+    { tag, intensity: 1, role: "" },
+  ]);
 });

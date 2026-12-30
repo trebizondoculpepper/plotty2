@@ -1,12 +1,12 @@
 # The page around the views
 
-Everything that stays the same while the views change: the tabs, the story's title, files, autosave, the chapter bar, settings, Set up, help and tips.
+Everything that stays the same while the views change: the tabs, the title of the story, files, autosave, the chapter bar, settings, Set up, help and tips.
 
 From top to bottom: the top bar with tabs and buttons, the row with the title and tools for the story, the chapter bar, the bar of the view, and the view.
 
 ## Tabs
 
-One tab for each view. At first they are in this order: Scenes, Wheel, Ideas, Threads, Intensity, Text, Tags. A story opens on Wheel. Which tabs show, their order and the one that opens first can be changed in [Set up](#set-up).
+One tab for each view. At first they are in this order: [Story](story-page.md), Scenes, Wheel, Ideas, Threads, Intensity, Text, Tags. A story opens on Wheel. Which tabs show, their order and the one that opens first can be changed in [Set up](#set-up).
 
 A hidden view is in the menu "More ▾". While it is open, it shows as a tab too. On a device whose main input is touch, only Wheel and Ideas show at first.
 
@@ -16,42 +16,45 @@ With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Ho
 
 The top bar stays at the top of the window while the page scrolls.
 
+The title of the page, which shows on the browser's own tab, names the story and the view: "Cinderella — Wheel — Plotty". Without a title it is "Wheel — Plotty". The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
+
 ## Buttons
 
-| Button                 | What it does                                                                                                                                                                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                                                                                                                                  |
-| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                                                                                       |
-| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                                                                                                     |
-| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                                                                                                      |
-| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                                                                                                                         |
-| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, [following a tag](tags.md#following-a-tag-through-the-story), "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end |
-| **☰ Menu**            | Opens the [menu](#menu)                                                                                                                                                                                                             |
-| **Export Markdown**    | [Makes the readable outline](#export-markdown)                                                                                                                                                                                      |
-| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                                                                                                                           |
+| Button                 | What it does                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                                                                                                                                                                                                                                                    |
+| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                                                                                                                                                                                                         |
+| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                                                                                                                                                                                                                       |
+| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                                                                                                                                                                                                                        |
+| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                                                                                                                                                                                                                                           |
+| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, filters by colour, [following a tag](tags.md#following-a-tag-through-the-story), "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end. Except on a phone its room is always kept, so that the page doesn't move under a double click |
+| **☰ Menu**            | Opens the [menu](#menu)                                                                                                                                                                                                                                                                                                                               |
+| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                                                                                                                                                                                                                                             |
 
 ### Menu
 
 "☰ Menu" is the last button in the top bar, at every width of the window. **Why:** the page belongs to the author's work, and these are not needed all the time.
 
-| Item                | What it does                                                                       |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| **New story**       | [Begins a new story](#new-story)                                                   |
-| **Load story**      | [Opens a story file](#load)                                                        |
-| **Save story**      | [Saves the story as a file](#save)                                                 |
-| **Story settings**  | Opens the [settings of this story](#story-settings). Only there once there are any |
-| **System settings** | Opens the [settings of the app](#system-settings)                                  |
+| Item                | What it does                                      |
+| ------------------- | ------------------------------------------------- |
+| **New story**       | [Begins a new story](#new-story)                  |
+| **Load story**      | [Opens a story file](#load)                       |
+| **Save story**      | [Saves the story as a file](#save)                |
+| **Export Markdown** | [Makes the readable outline](#export-markdown)    |
+| **System settings** | Opens the [settings of the app](#system-settings) |
 
 - `Return`, `Space` or `↓` opens it, on its first item. The arrow keys, `Home`, `End` and the first letters go to the others, and `Return` or `Space` chooses.
 - `Escape` or a click beside it closes it. The focus is then on "☰ Menu", also after a window that was opened from it has closed.
+
+[Search](finding.md#search) stands first in the top bar, and is there in every view.
 
 When "Clear filters" or "Clear filter" is pressed, it goes away with the filter. Then "Nothing is filtered now." is said for a screen reader, and the focus is on the tab of the open view.
 
 There is no button for [Colours](shared-windows.md#colours) at the top. It opens from what has the colour.
 
-The second row has the title, the state of saving, "Autosave", "All notes", and "Clear unused beats (N)".
+The second row has the title, the state of saving, and "Clear unused beats (N)".
 
-- The **title** field says "Untitled plot" when empty. The browser's tab says "Title — Plotty", or "Plotty" without a title.
+- The **title** is there as text, or "Untitled plot" while it is empty. A long one is cut off with "…". It is changed in [Story](story-page.md#title). The browser's tab says "Title — Plotty", or "Plotty" without a title.
 - **"Clear unused beats (N)"** removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
 - A small label in the bottom right corner names the version of the app.
 
@@ -61,15 +64,14 @@ Choices that are made once in a while. **Why:** too many buttons stood at the to
 
 ### Story settings
 
-About this story. They are saved in the story, and changing one is one step of Undo.
-
-- The [kind of story](story-model.md#kind-of-story), such as a novel or a play.
+What is about this story is on its own page, [Story](story-page.md), which is the first tab. It is saved in the story, and changing it is one step of Undo. The menu has no item for it.
 
 ### System settings
 
 About the app. They are remembered on this device, apply to every story and aren't undone.
 
 - The [skin](appearance.md#skins), such as Paper or Neon.
+- **"Themed pointers"**, a switch: whether each skin has a [mouse pointer of its own](appearance.md#pointers).
 
 A click on a skin changes the page at once, and "Close" closes the window. Which other buttons move from the top is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
 
@@ -78,6 +80,8 @@ A click on a skin changes the page at once, and "Close" closes the window. Which
 ### Save
 
 Saves the story as a file that the browser downloads, as described in [Story file](story-file.md). The name is the title with `.story.ts`. The characters `\ / : * ? " < > |` and control characters are left out, and runs of spaces become one. A very long title is cut off, since computers allow only about 255 characters. Without a title it is `untitled.story.ts`.
+
+"Cinderella.story.ts was handed to the browser to download." is said for a screen reader. If the browser can't make the file, a window says "The story wasn't saved to a file", and the story counts as not saved.
 
 If nothing changed since the story was last saved or loaded, it first asks. "No changes since you last saved": "Nothing has changed since you last saved or loaded, so a new file would be identical to name." with "Cancel" and "Save anyway".
 
@@ -97,16 +101,19 @@ Reads a story file and puts it in place of the story.
 
 Makes the [readable outline](data-and-markdown.md#the-markdown) as a file with the ending `.md`, named like the story file. It isn't a way to save: the story doesn't count as saved after it.
 
+A window first asks what the outline shows, with a checkbox for [each part](data-and-markdown.md#what-it-shows).
+
+- "Export" makes the file and closes the window. "Exported Cinderella.md" is said for a screen reader.
+- The choices are remembered on this device once a file was made, and are there the next time. "Cancel" and `Escape` keep those from before. If they can't be read, they are as at first.
+- When the choices leave nothing to show, it says "There is nothing to export with these choices." and makes no file.
+
 ### New story
 
 Opens the [New story screen](starting-a-story.md#the-new-story-screen), which asks for a name and a template. It is also what shows when the app opens and the browser has no story.
 
 ### State of saving
 
-Beside the title:
-
-- "✓ Saved to a file" if the story is the same as the last file saved or loaded, or "● Not saved to a file".
-- Then "autosaved 14:05"; "autosaved 14:05 (this tab only)"; "autosave on" or "autosave: this tab only" before the first copy; "autosave off"; or "autosave unavailable", when the browser refuses to store.
+Beside the title it says "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so. How [autosave](#what-the-tabs-say) is doing isn't here.
 
 ## Autosave
 
@@ -117,19 +124,27 @@ The browser remembers the story. Every change is kept in it by itself, so that r
 - If the same story is open in two tabs, the first change in the second one starts a copy of its own, so that neither tab writes over the other.
 - When the page closes before the browser's database is ready, the last change waits in the simpler store and goes to the database when the app opens next.
 - The newest 8 copies are kept.
-- If storing fails, for example because the browser is full, the state says so. The app keeps working.
+- If storing fails, for example because the browser is full, [that is said](#what-the-tabs-say). The app keeps working. A copy that is kept says nothing by itself, however often, and its time can be read in [Story](story-page.md#autosave).
+
+### What the tabs say
+
+The tab [Story](story-page.md#autosave) says in every view when there is something to know about autosave. Its name stays the same, so that it can always be opened by its name. The words below are its description for a screen reader.
+
+| State                               | Sign on the tab            | Description                            |
+| ----------------------------------- | -------------------------- | -------------------------------------- |
+| Everything is kept                  | None                       | None                                   |
+| A change is waiting to be kept      | A small dot, blue in Paper | "Changes are waiting to be autosaved." |
+| Autosave is off                     | A square with "!"          | "Autosave is off."                     |
+| Autosave is on, but no copy is kept | A square with "!"          | "Autosave is unavailable."             |
+
+- The dot goes without a word, and only when the latest change is kept. A copy that is older than that leaves it there.
+- The sign lies over the corner of the tab, so nothing moves when it comes or goes.
+
+**A failure is also said at once, above every view:** "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work." It has "Try again", "Save story" and "OK". It goes when a copy is kept again, which is said for a screen reader as "Autosave works again.", or after "OK". The sign on the tab stays until then. A failure after that shows it again.
 
 ### Choosing how
 
-"Autosave" opens a menu:
-
-| Choice                   | Description shown                                                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Save in this browser** | "Kept on this device until you delete it. Survives closing the tab and restarting the computer."                             |
-| **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
-| **Off**                  | "Nothing is stored. Save the story to a file to keep your work."                                                             |
-
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser, and nothing is sent anywhere; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. Then comes "Delete autosaved copies". That becomes "Click again to delete" for 3 seconds, and then deletes all of them.
+The author chooses in [Story](story-page.md#autosave) where copies are kept, and sees there when the last one was.
 
 The first time a copy is saved, a notice says: "Autosave is on: a copy of your work is now kept in this browser, on this device only. Using a shared computer? Keep it to this tab only, or turn it off." It has "This tab only", "Turn autosave off" and "Got it", and doesn't come back after one of them.
 
@@ -175,7 +190,7 @@ A dialog "Delete “title”?" says what goes with it:
 - "This chapter has no scenes.", or "This will permanently remove 5 scenes, 3,200 words of text and 4 notes from the Jotter.", without what there is none of. The words are those of the précis and the main texts. Every scene with something in its Jotter counts as one note, and so does the chapter. Notes on passages are ideas: when there are any, the dialog adds that they stay in Ideas.
 - "Tags that are also in other chapters: Mara, The storm. Their threads may break.", if there are any.
 - "Undo brings the chapter back straight afterwards, but not once you close or reload this page."
-- "Download a copy of the story first", which saves it and then says "Copy downloaded".
+- "Download a copy of the story first", which saves it and then says what [saving](#save) says.
 - For a chapter with scenes, "Type the chapter name to confirm" and a field. "Delete chapter" works only once the name is there. Capitals and spaces at the ends don't matter. An empty chapter needs neither the name nor the download.
 
 "Cancel" has the focus at first.
@@ -184,15 +199,15 @@ A dialog "Delete “title”?" says what goes with it:
 
 Above every view: "This view" and its name, the view's own switches, and these tools:
 
-| Tool           | What it does                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------- |
-| **Bring back** | Moves the Jotter and Edit scene back inside the window, and to the front. There while either is open |
-| **Scene name** | The scene that was last clicked, with a dot in its colour, or "click a scene"                        |
-| **Jotter**     | Opens the [Jotter](finding.md#jotter)                                                                |
-| **Stamps**     | Opens the [Stamps window](shared-windows.md#stamps)                                                  |
-| **Edit scene** | Opens the [scene's window](shared-windows.md#edit-scene)                                             |
-| **Scene text** | Opens the [scene text panel](writing-text.md#the-scene-text-panel), in the views that have it        |
-| **Word meter** | See below                                                                                            |
+| Tool              | What it does                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Bring back**    | Moves the Jotter and Edit scene back inside the window, and to the front. There while either is open         |
+| **Scene name**    | The scene that was last clicked, with a dot in its colour, or "click a scene"                                |
+| **Jotter**        | Opens the [Jotter](finding.md#jotter)                                                                        |
+| **Stamps**        | Opens the [Stamps window](shared-windows.md#stamps)                                                          |
+| **Scene actions** | Opens the [scene menu](shared-windows.md#scene-menu) for the selected scenes, in views where scenes have one |
+| **Edit scene**    | Opens the [scene's window](shared-windows.md#edit-scene)                                                     |
+| **Word meter**    | See below                                                                                                    |
 
 The scene that was last clicked is shared by all views. Changing the view keeps it.
 
@@ -206,9 +221,8 @@ A bar for arranging the app. Everything in it is remembered on this device. Whil
 
 - **"⚙ Tabs"** opens a list of the views: "Drag a row or use the arrows to reorder. Untick to move a tab into the More menu. The dot marks the tab that opens first. Saved in this browser." It has "Reset to default" and "Done". A view in the More menu can still be the one that opens first.
 - **Wheel:** "Left", "Centre", "Right" and a size from 40% to 160%. While Set up is open the wheel can also be dragged on the Wheel tab, as described in [Wheel](wheel.md#place-and-size).
-- **Scene text panel:** "Side" or "Drawer", and how much of the view it "starts covering", from 10% to 100%.
 - **Show:** "Hub button", "Outer track" and "Word meter". Hiding a part of the page never changes the story.
-- **"Reset layout"** puts the wheel, the text panels, the Jotter, Edit scene, Colours, Stamps, the window of a tag and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
+- **"Reset layout"** puts the wheel, the Jotter, Edit scene, Colours, Stamps, the window of a tag and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
 - **"Done"** closes it.
 
 ## Tips
@@ -226,10 +240,11 @@ After "Got it" with the keyboard, the focus goes on to what comes next.
 
 - **The page:** the skin, full width, tabs, hidden parts, tips that were seen, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back).
-- **Windows and panels:** place and size of the Jotter, Edit scene, Colours, Stamps, the window of a tag and the scene text panel, and which of them are open. All notes and dialogs always start closed.
+- **Windows and panels:** place and size of the Jotter, Edit scene, Colours, Stamps and the window of a tag, and which of them are open. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **Edit scene:** whether the main text is folded.
 - **Text:** folded chapters in the contents, their width and whether they show.
+- **Export Markdown:** what the last outline showed.
 - **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.
 - **Wheel:** its place and size, and what the [size of a scene](wheel.md#scene-size) stands for.
 
@@ -247,6 +262,8 @@ If the browser gives nothing back, or something that makes no sense, use the sta
 - With no copies in the browser, the app opens on the New story screen.
 - `Return` on "☰ Menu", `End` and `Return` open System settings, and after `Escape` the focus is on "☰ Menu" again.
 - With autosave off, changing something and closing the page makes the browser ask.
+- In Tags, change something: a dot is on the tab Story, and goes about a second later. With autosave off, it is a square with "!".
+- Make the browser refuse copies while Tags is open: the warning is there at once, and goes after "Try again" once there is room.
 - Loading a file and pressing Undo brings back the story from before.
 - Creating a new story and then Undo brings everything back.
 - Adding a chapter gives an empty one at the end, and the chapters that show stay as they were.

@@ -1,0 +1,209 @@
+/*
+ * The skin Swiss International: graphic design from the Switzerland of the 1950s. White space, black
+ * letters without serifs, straight lines and one red.
+ */
+:root {
+  --skin-name: "Swiss International";
+  color-scheme: light;
+
+  --font-page: "Helvetica Neue", Helvetica, "Neue Haas Grotesk Text Pro", Arial, sans-serif;
+  --font-typewriter: "Helvetica Neue", Helvetica, "Neue Haas Grotesk Text Pro", Arial, sans-serif;
+  --font-serif: "Helvetica Neue", Helvetica, "Neue Haas Grotesk Text Pro", Arial, sans-serif;
+
+  --page: #ffffff;
+  --surface: #ffffff;
+  --text: #111111;
+  --text-quiet: #666666;
+  --line: #d9d9d9;
+  --window-shadow: #00000030;
+  --backdrop: #00000050;
+
+  --bar: #ffffff;
+  --view-tab: #ffffff;
+  --view-tab-text: #111111;
+  --view-tab-open: #ffffff;
+  --view-tab-open-text: #111111;
+  --chapter-tab: #ffffff;
+  --chapter-tab-text: #111111;
+  --chapter-tab-chosen: #ffffff;
+  --chapter-tab-chosen-text: #111111;
+
+  --focus: #d42a16;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #ffffff;
+  --action: #111111;
+  --action-text: #ffffff;
+  --undo: #ffffff;
+  --undo-text: #111111;
+  --undo-line: #111111;
+  --danger: #d42a16;
+  --danger-text: #b8200f;
+
+  --writing: #ffffff;
+  --writing-text: #111111;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #666666;
+  --writing-rule: #efefef;
+  --writing-margin: #f0b8b0;
+  --precis: #ffffff;
+  --precis-text: #111111;
+  --jotter: #f4f4f0;
+  --jotter-text: #111111;
+  --stamps: #ffffff;
+  --stamps-text: #b8200f;
+  --note: #fff3c4;
+  --note-selected: #ffe066;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #ececec;
+  --quarter-1-line: #9a9a9a;
+  --quarter-2: #f6e4e1;
+  --quarter-2-line: #c98a80;
+  --quarter-3: #f3eedc;
+  --quarter-3-line: #b3a671;
+  --quarter-4: #e2ebf0;
+  --quarter-4-line: #8aa5b4;
+  --unplaced: #f7f7f7;
+  --unplaced-line: #b5b5b5;
+
+  --stamp-question: #e4edf4;
+  --stamp-question-text: #114a78;
+  --stamp-fix: #fbe3df;
+  --stamp-fix-text: #a11c0d;
+  --stamp-keep: #e6f0dd;
+  --stamp-keep-text: #34591a;
+  --stamp-star: #fdf0c8;
+  --stamp-star-text: #664c00;
+  --stamp-rewrite: #f7e2ea;
+  --stamp-rewrite-text: #76234a;
+  --stamp-words: #ededed;
+  --stamp-words-text: #333333;
+
+  --idea-place: #dfeadb;
+  --idea-place-text: #2a4a20;
+  --idea-person: #f8dcd7;
+  --idea-person-text: #7c1a0e;
+  --idea-event: #fbf0c0;
+  --idea-event-text: #554500;
+  --idea-object: #dbe6f2;
+  --idea-object-text: #173f6b;
+  --idea-theme: #e8dff0;
+  --idea-theme-text: #45296a;
+
+  --ink-0: #111111;
+  --ink-1: #b8200f;
+  --ink-2: #114a78;
+  --ink-3: #34591a;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2l24 10-10 4-4 10z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2l24 10-10 4-4 10z' fill='%23111' stroke='%23111' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M24 20a4 4 0 1 0 .1 0' fill='%23d42a16' stroke='%23fff' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e")
+      2 2,
+    auto;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+:root * {
+  border-radius: 0;
+}
+
+[data-part="top"] {
+  border-bottom: 4px solid #111111;
+}
+
+[data-part="top"] h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #767676;
+}
+
+button {
+  border-radius: 0;
+}
+
+/* What is open or chosen stands on a red line. */
+[role="tablist"] [role="tab"] {
+  border: 0;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"],
+[data-part="bar"] button[aria-pressed="true"] {
+  box-shadow: inset 0 -4px #d42a16;
+  text-decoration: none;
+}
+
+[data-part="bar"] button[aria-pressed="true"] {
+  border-color: transparent;
+}
+
+[data-window],
+dialog {
+  border: 1px solid #111111;
+  border-top-width: 8px;
+}
+
+[data-window][data-paint] {
+  border-color: #111111;
+}
+
+[data-part="column"] {
+  border: 0;
+  border-top: 3px solid #111111;
+}
+
+[data-part="heading"] {
+  border-bottom-color: #111111;
+}
+
+dialog > [data-part="caption"] {
+  font-size: 24px;
+}
+
+[data-part="paper"] {
+  border-top: 3px solid #111111;
+}
+
+[data-part="paper"] h2 {
+  font-size: 34px;
+  font-weight: 800;
+  text-align: left;
+}
+
+[data-part="drawing"] {
+  border-top: 3px solid #111111;
+}
+
+/* Black lines between the scenes of the wheel. */
+[data-part="wheel"] [data-scene] path {
+  stroke: #111111;
+}
+
+[data-part="wheel"] {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #ffffff calc(var(--wheel-rim) + 1%),
+    #111111 calc(var(--wheel-rim) + 1.1%) calc(var(--wheel-rim) + 1.5%),
+    #ffffff calc(var(--wheel-rim) + 1.6%)
+  );
+}

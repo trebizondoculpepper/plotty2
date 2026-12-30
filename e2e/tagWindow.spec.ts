@@ -15,7 +15,7 @@ const lane = (page: Page, tag: string) => page.getByRole("region", { name: tag, 
 /** Ash and Rose have the shoe, and Fog has it unplaced. */
 function tagged(): Story {
   const story = example();
-  const look = { type: "object", icon: "", description: "", otherNames: [], notes: "" };
+  const look = { type: "thing" as const, icon: "", description: "", otherNames: [], notes: "" };
   const roles = new Map([
     ["Ash", "made"],
     ["Rose", "lost"],
@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("the window lists the scenes of a tag, and opens each in Edit scene", async ({ page }) => {
-  await button(page, "👠 The shoe").last().click();
+  await button(page, "The shoe").last().click();
   await expect(tagWindow(page)).toBeFocused();
   await expect(linked(page).getByRole("button", { name: / — / })).toHaveText([
     "Introduced — Ash",
@@ -67,19 +67,19 @@ test("the window lists the scenes of a tag, and opens each in Edit scene", async
   await page.keyboard.press("Escape");
   await expect(tagWindow(page)).toHaveCount(0);
   await expect(editor).toBeVisible();
-  await expect(button(page, "👠 The shoe").last()).toBeFocused();
+  await expect(button(page, "The shoe").last()).toBeFocused();
 });
 
 test("what changes in the window shows in the view behind it at once", async ({ page }) => {
-  await button(page, "👠 The shoe").last().click();
+  await button(page, "The shoe").last().click();
   const ash = linked(page).filter({ hasText: "Ash" });
   await ash.getByRole("combobox", { name: "Role in this scene" }).fill("a gift");
   await page.keyboard.press("Tab");
-  await expect(lane(page, "👠 The shoe").getByRole("listitem").first()).toContainText("a gift");
+  await expect(lane(page, "The shoe").getByRole("listitem").first()).toContainText("a gift");
 
   await tagWindow(page).getByRole("combobox", { name: "Scene to add" }).selectOption("Snow");
   await inWindow(page, "+ Add scene").click();
-  await expect(lane(page, "👠 The shoe").getByRole("listitem")).toHaveText([
+  await expect(lane(page, "The shoe").getByRole("listitem")).toHaveText([
     /Introduced — Ash/,
     /Step 1 — Snow/,
     /Last seen — Rose/,
@@ -88,15 +88,13 @@ test("what changes in the window shows in the view behind it at once", async ({ 
   const choices = tagWindow(page).getByRole("combobox", { name: "Scene to add" });
   await expect(choices.getByRole("option")).toHaveText(["Choose a scene…", "Mist"]);
   await inWindow(page, "Untag Rose").click();
-  await expect(lane(page, "👠 The shoe").getByRole("listitem").nth(1)).toHaveText(
-    "Last seen — Snow",
-  );
+  await expect(lane(page, "The shoe").getByRole("listitem").nth(1)).toHaveText("Last seen — Snow");
 
   await inWindow(page, "+ New unplaced card").click();
   await tagWindow(page).getByRole("textbox", { name: "Title of the new card" }).fill("At dawn");
   await expectAccessible(page);
   await page.keyboard.press("Enter");
-  await expect(lane(page, "👠 The shoe").getByRole("listitem").last()).toHaveText(
+  await expect(lane(page, "The shoe").getByRole("listitem").last()).toHaveText(
     "Unplaced — At dawn",
   );
 
@@ -106,14 +104,14 @@ test("what changes in the window shows in the view behind it at once", async ({ 
 });
 
 test("the tag itself is changed, and another one is chosen", async ({ page }) => {
-  await button(page, "👠 The shoe").last().click();
+  await button(page, "The shoe").last().click();
   const name = tagWindow(page).getByRole("textbox", { name: "Name", exact: true });
   await name.fill("the clock");
   await page.keyboard.press("Enter");
   await expect(tagWindow(page).getByRole("alert")).toContainText("Another tag is already called");
   await name.fill("The slipper");
   await page.keyboard.press("Enter");
-  await expect(lane(page, "👠 The slipper")).toBeVisible();
+  await expect(lane(page, "The slipper")).toBeVisible();
   await name.fill("");
   await page.keyboard.press("Tab");
   await expect(name).toHaveValue("The slipper");
@@ -136,17 +134,38 @@ test("the tag itself is changed, and another one is chosen", async ({ page }) =>
 });
 
 test("deleting needs a second click, and leaves the scenes", async ({ page }) => {
-  await button(page, "👠 The shoe").last().click();
+  await button(page, "The shoe").last().click();
   await inWindow(page, "Delete this tag").click();
-  await page.clock.runFor(3500);
+  await page.keyboard.press("Tab");
   await inWindow(page, "Delete this tag").click();
   await inWindow(page, "Click again to confirm").click();
   await expect(tagWindow(page)).toHaveCount(0);
   await expect(tab(page, "Threads")).toBeFocused();
-  await expect(lane(page, "👠 The shoe")).toHaveCount(0);
+  await expect(lane(page, "The shoe")).toHaveCount(0);
   await button(page, "Undo").click();
-  await expect(lane(page, "👠 The shoe").getByRole("listitem")).toHaveCount(3);
+  await expect(lane(page, "The shoe").getByRole("listitem")).toHaveCount(3);
   await expect(tagWindow(page)).toHaveCount(0);
+});
+
+test("choosing a tag doesn’t move the page, in a window of any width but a phone’s", async ({
+  page,
+}) => {
+  await tab(page, "Threads").click();
+  const name = page
+    .getByRole("region", { name: "Tags to show" })
+    .getByRole("button", { name: "The shoe", exact: true });
+  for (let width = 1280; width > 480; width -= 60) {
+    // One width after the other.
+    /* oxlint-disable no-await-in-loop */
+    await page.setViewportSize({ width, height: 720 });
+    const before = await name.boundingBox();
+    await name.click();
+    await expect(button(page, "Clear filters")).toBeVisible();
+    expect((await name.boundingBox())?.y, `${width} pixels`).toBe(before?.y);
+    await name.click();
+    await expect(button(page, "Clear filters")).toHaveCount(0);
+    /* oxlint-enable no-await-in-loop */
+  }
 });
 
 test("a double click on a name in the list opens it too, also in Intensity", async ({ page }) => {
@@ -167,7 +186,7 @@ test.describe("on a phone", () => {
 
   test("the window works by touch, and fits", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
-    await button(page, "👠 The shoe").last().tap();
+    await button(page, "The shoe").last().tap();
     const box = await tagWindow(page).boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);

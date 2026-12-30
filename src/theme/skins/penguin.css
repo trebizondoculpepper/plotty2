@@ -1,0 +1,212 @@
+/*
+ * The skin Penguin: the paperbacks of the early 1960s. Cream paper, bands of burnt orange, and plain black
+ * letters.
+ */
+:root {
+  --skin-name: "Penguin";
+  color-scheme: light;
+
+  --font-page: "Gill Sans", "Gill Sans MT", "Gill Sans Nova", "Helvetica Neue", Arial, sans-serif;
+  --font-typewriter:
+    "Gill Sans", "Gill Sans MT", "Gill Sans Nova", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Sabon, Bembo, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --page: #f8f1df;
+  --surface: #fffaec;
+  --text: #1a1a1a;
+  --text-quiet: #62594a;
+  --line: #dccfae;
+  --window-shadow: #1a1a1a40;
+  --backdrop: #1a1a1a60;
+
+  --bar: #ea7a2e;
+  --view-tab: #ea7a2e;
+  --view-tab-text: #1a1a1a;
+  --view-tab-open: #fffaec;
+  --view-tab-open-text: #1a1a1a;
+  --chapter-tab: #f8f1df;
+  --chapter-tab-text: #1a1a1a;
+  --chapter-tab-chosen: #fffaec;
+  --chapter-tab-chosen-text: #1a1a1a;
+
+  --focus: #1f5f8f;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #fffaec;
+  --action: #9c3f08;
+  --action-text: #fffaec;
+  --undo: #fffaec;
+  --undo-text: #1a1a1a;
+  --undo-line: #1a1a1a;
+  --danger: #c22f1c;
+  --danger-text: #98220f;
+
+  --writing: #fffaec;
+  --writing-text: #1a1a1a;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #62594a;
+  --writing-rule: #efe5cb;
+  --writing-margin: #eab38c;
+  --precis: #fffaec;
+  --precis-text: #1a1a1a;
+  --jotter: #fdeccb;
+  --jotter-text: #2b2413;
+  --stamps: #f8f1df;
+  --stamps-text: #8a3806;
+  --note: #fae0a8;
+  --note-selected: #f2c266;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #e2e7cf;
+  --quarter-1-line: #93a071;
+  --quarter-2: #f3d9cd;
+  --quarter-2-line: #c28c74;
+  --quarter-3: #f6e2b6;
+  --quarter-3-line: #c0964a;
+  --quarter-4: #dae4e6;
+  --quarter-4-line: #84a0a6;
+  --unplaced: #ece4d0;
+  --unplaced-line: #ada184;
+
+  --stamp-question: #dae6ec;
+  --stamp-question-text: #1a4c6e;
+  --stamp-fix: #f7d6ca;
+  --stamp-fix-text: #8c2412;
+  --stamp-keep: #e0ebcc;
+  --stamp-keep-text: #3d571c;
+  --stamp-star: #f9e3ae;
+  --stamp-star-text: #634600;
+  --stamp-rewrite: #f3d8dc;
+  --stamp-rewrite-text: #742840;
+  --stamp-words: #ebe3d0;
+  --stamp-words-text: #3b3730;
+
+  --idea-place: #d7e4c2;
+  --idea-place-text: #2e4a1c;
+  --idea-person: #f6cfc0;
+  --idea-person-text: #74200f;
+  --idea-event: #f9e3a6;
+  --idea-event-text: #554000;
+  --idea-object: #cfe0ea;
+  --idea-object-text: #184766;
+  --idea-theme: #e4d8e8;
+  --idea-theme-text: #482c5c;
+
+  --ink-0: #1a1a1a;
+  --ink-1: #98220f;
+  --ink-2: #1a4c6e;
+  --ink-3: #3d571c;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2h22L2 24z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2h22L2 24z' fill='%23ea7a2e' stroke='%231a1a1a' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M24 2v16c0 3-3 6-6 6H2z' fill='%23fffaec' stroke='%231a1a1a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e")
+      2 2,
+    auto;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+/* The wide band at the top of a cover. */
+[data-part="top"] {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+[data-part="top"] h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 480px) {
+  [data-part="top"] {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #5c5344;
+  border-radius: 0;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border: 1px solid #1a1a1a;
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 1px solid #1a1a1a;
+  border-radius: 0;
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-radius: 0;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+[data-window]:not([data-paint]) [data-part="caption"],
+[data-part="heading"]:not([data-paint]),
+dialog > [data-part="caption"] {
+  background: #ea7a2e;
+  color: #1a1a1a;
+}
+
+/* A scene with a colour keeps it, below a band. */
+[data-window][data-paint] [data-part="caption"],
+[data-part="heading"][data-paint] {
+  border-top: 5px solid #ea7a2e;
+}
+
+dialog > [data-part="caption"] {
+  margin: -16px -16px 16px;
+  padding: 12px 16px;
+}
+
+[data-part="card"] {
+  border-radius: 0;
+}
+
+[data-part="drawing"] {
+  background: var(--surface);
+}
+
+/* A cover: band, title on cream. */
+[data-part="paper"] {
+  padding: 32px 0;
+  border-top: 18px solid #ea7a2e;
+  background: var(--surface);
+}
+
+[data-part="paper"] h2 {
+  font-family: var(--font-page);
+  font-weight: 600;
+}
+
+[data-part="wheel"] {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    var(--surface) calc(var(--wheel-hub) - 1.2%),
+    #ea7a2e calc(var(--wheel-hub) - 1.1%) var(--wheel-hub),
+    var(--surface) calc(var(--wheel-hub) + 0.1%) calc(var(--wheel-rim) + 0.9%),
+    #ea7a2e calc(var(--wheel-rim) + 1%) 99.6%,
+    transparent 99.8%
+  );
+}

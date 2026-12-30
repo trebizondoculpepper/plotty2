@@ -6,6 +6,7 @@ export const template: Template = {
   name: "Murder mystery",
   group: "genre",
   place: 10,
+  guide: null,
   icon: "🔍",
   description: "A crime, clues and false leads, and an answer the reader could have found.",
   dependsOn:

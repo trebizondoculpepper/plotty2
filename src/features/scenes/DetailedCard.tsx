@@ -7,14 +7,17 @@ import { countWords, toPlainText } from "../../model/richText.ts";
 import { moveScenes, type SceneSpot } from "../../model/sceneOrder.ts";
 import { editScene, type Scene } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
+import { writeScene } from "../../model/tagLinks.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ChapterSelect } from "../../ui/ChapterSelect.tsx";
 import { ColorDot } from "../../ui/ColorDot.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { DraftField } from "../../ui/DraftField.tsx";
+import { useSceneNames } from "../../ui/useSceneNames.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { scenePaint } from "../../ui/paint.ts";
 import { useSceneActions } from "../../ui/SceneActions.tsx";
+import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { SceneTags } from "../../ui/SceneTags.tsx";
 import { StampMenu } from "../../ui/StampMenu.tsx";
@@ -27,6 +30,7 @@ import { AddHere } from "./AddHere.tsx";
 import styles from "./DetailedCard.module.css";
 import look from "./SceneCard.module.css";
 import { TitleField } from "./TitleField.tsx";
+import { divisionOf } from "../../model/storyKind.ts";
 
 interface DetailedCardProps extends Pick<
   ViewProps,
@@ -97,9 +101,11 @@ export function DetailedCard(props: DetailedCardProps) {
         tabIndex={-1}
         aria-label={name}
         aria-current={isCurrent}
+        aria-describedby={placeId(id)}
         {...paint}
         data-dimmed={props.isFaded}
         data-start={props.isStart}
+        data-part="card"
         className={`${look.card} ${styles.card}`}
         onFocus={() => {
           if (!isCurrent) onCurrent();
@@ -108,7 +114,12 @@ export function DetailedCard(props: DetailedCardProps) {
         <div className={styles.head}>
           <SceneGrip gripRef={gripRef} />
           <TitleField story={story} change={change} scene={scene} />
-          <ColorDot name={name} paint={paint} onClick={() => props.onSceneColor(id)} />
+          <ColorDot
+            name={name}
+            color={scene.color}
+            paint={paint}
+            onClick={() => props.onSceneColor(id)}
+          />
           {step("up", before === undefined ? null : { before })}
           {step("down", after === undefined ? null : { after })}
         </div>
@@ -151,8 +162,8 @@ export function DetailedCard(props: DetailedCardProps) {
         </div>
         <div className={styles.foot}>
           <ChapterSelect
-            label={`Chapter of ${name}`}
-            chapters={story.chapters}
+            label={`${divisionOf(story).One} of ${name}`}
+            story={story}
             value={chapter}
             onChange={(endOf) => actions.move([id], (now) => moveScenes(now, [id], { endOf }))}
           />
@@ -183,6 +194,7 @@ interface PrecisProps extends DetailedCardProps {
 function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProps) {
   const { id, precis, prompt } = scene;
   const name = sceneTitle(scene);
+  const names = useSceneNames({ story, change }, scene);
   const area = useRef<HTMLDivElement>(null);
   const finder = useRef<PassageFinder>(null);
   useEffect(() => {
@@ -204,9 +216,10 @@ function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProp
           size="note"
           placeholder={placeholder}
           value={precis}
-          onChange={(words) =>
-            attempt(story, change, (now) => editScene(now, id, { precis: words }))
+          onChange={(words, named) =>
+            attempt(story, change, (now) => writeScene(now, id, { precis: words }, named))
           }
+          names={names}
           passages={{
             notes: notesOn(story, scene),
             selected: null,
@@ -226,6 +239,7 @@ function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProp
           {/* The button does the same. */}
           {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
           <div
+            data-part="precis"
             className={styles.read}
             onClick={() => {
               // Marking words to copy them isn't a wish to write.

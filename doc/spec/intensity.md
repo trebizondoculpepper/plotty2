@@ -41,7 +41,7 @@ It plays almost no role at all, until one point of foreshadowing and one point w
 
 - **"Show"** at the top is a menu of the [types](story-model.md#types-of-tags) that are in use, with the number of tags in each. One type shows at a time. It opens on the first type in the list that has a tag linked to a scene.
 - Every tag of that type that is linked to a scene has a line. Beside the graph is the list of them, each with a tick box, its icon, its colour and its name. Unticking one hides its line. This is the same choice as in [Threads](threads.md#the-list-of-tags).
-- Clicking a line, its name on the graph or its name in the list **picks it out:** the others fade. Clicking it again, or "Clear filters", ends that.
+- Clicking a line, its name on the graph or its name in the list **picks it out:** the others fade. Clicking it again, or "Clear filters", ends that. "✎" beside the name in the list then opens the [window of the tag](threads.md#the-window-of-a-tag).
 
 With no tags that are linked to scenes it says "No tags yet. Tag a scene to see it here." With every line hidden it says "Choose a tag to see its line."
 
@@ -88,6 +88,16 @@ Hovering a point shows small arrows for up and down, and a pop-up: the scene's t
 
 "Overall" shows or hides a band below the graph, which is hidden at first. It adds up the intensities that are set in each scene, for the lines that show. A negative one counts by its size, because a theme that is turned against also stirs the story. The highest point fills the band. Whether this stays is [open](open-questions.md#still-open).
 
+## The table
+
+"Graph" and "Table" above the graph switch between two ways to see the same. The table has the numbers, for those who can't see the graph or would rather type.
+
+- A row for each scene that the graph has, in story order, with its number, its title and its chapter. The unplaced ones come last. Clicking a title opens the scene.
+- A column for each tag that shows, with the intensity in a field and the role under it. A scene without the tag says "not tagged", so that it can be told from 0.
+- Typing a number sets the intensity. In a field that says "not tagged" it links the tag. `Escape` cancels. Anything outside the [range](story-model.md#the-range-of-an-intensity), also an emptied field, gives "From -5 to 5, in steps of 0.5." and changes nothing.
+- "×" takes the tag off the scene.
+- "Overall" adds a column with the sums.
+
 ## Changing points
 
 - Dragging a point up or down by 4 pixels or more sets its intensity, in the steps and within the range. The graph follows while dragging, and one Undo reverts it. `Escape` puts it back. A finger drags a point that is selected, and scrolls on the others.
@@ -96,7 +106,7 @@ Hovering a point shows small arrows for up and down, and a pop-up: the scene's t
 - Double-click opens the scene in Edit scene.
 - `Delete` takes the tags of the selected points off their scenes. The scenes stay.
 - Right-click, or press and hold, opens a menu: "Open" for a single point, and "Untag" or "Untag N scenes", which needs a second click.
-- On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in [Edit scene](shared-windows.md#edit-scene).
+- On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in the [table](#the-table).
 
 Below the graph a [tip](page-frame.md#tips) says "Drag a point up or down to set its intensity; double-click it to open the scene".
 

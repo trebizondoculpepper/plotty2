@@ -25,7 +25,7 @@ With more than one chapter showing:
 - Clicking a heading, also that of "Unplaced", folds the column into an upright strip 40 pixels wide, with its title and number of scenes. Clicking the strip unfolds it. At first every chapter is unfolded. "Unplaced" can also be folded when only one chapter shows. In a window narrower than 600 pixels it starts folded, to leave room for a chapter.
 - "Expand all" and "Collapse all" do it for every chapter, and leave "Unplaced" as it is.
 - Scenes in a folded column aren't selected, and the arrow keys pass over them.
-- "Jump to..." and a row of small squares, one for each chapter with its number, unfold a chapter and scroll to it.
+- "Jump to..." and a row of small squares, one for each chapter with its number, unfold a chapter and scroll to it. A square also gives the focus to its heading.
 
 The board scrolls sideways. `←` and `→` scroll it by 60 pixels, unless a scene has the focus, where they [select](common-rules.md#clicking-and-selecting) the next one, or something else that uses them.
 
@@ -38,6 +38,8 @@ A scene is dragged by its grip.
 - Onto the rest of "Unplaced": unplaced, at the end, and in no chapter any more.
 - Onto a folded strip: the same, and the column stays folded.
 - Near an edge of the board or a column, it scrolls: within 56 pixels of the sides, or 48 of the top and bottom.
+
+"Move to…" in the [scene menu](shared-windows.md#scene-menu) does the same without dragging.
 
 ### Moving chapters
 
@@ -58,7 +60,7 @@ Scenes in full, under the headings of their chapters. "Detail" above the view sh
 - **Wide,** with at least 735 pixels free: two columns that scroll separately. At the left are the chapters with their placed scenes. A chapter without any says "No placed scenes yet. Drop a scene here." At the right is "Unplaced" with the number of scenes, or "No unplaced scenes."
 - **Narrow:** one column. Unplaced scenes are together in a dashed block, "Unplaced (3)", after the last chapter. "Show only unplaced" hides the placed ones.
 
-Once wide, it goes back to narrow only below 685 pixels, so that it doesn't flicker. The scene text panel takes away from the free width.
+Once wide, it goes back to narrow only below 685 pixels, so that it doesn't flicker.
 
 ### A card
 
@@ -72,7 +74,7 @@ It has the scene's colour, and holds:
 - A list to choose its chapter from, or "Unplaced". It moves the scene to the end there.
 - The number of words of its main text, with the stamps and "+ Stamp" beside it. For a scene with text the count can't be typed in.
 - "Open", which opens Edit scene, where the main text is.
-- Delete, which needs a second click within 3 seconds.
+- Delete, which needs a [second click](common-rules.md#deleting).
 
 Everything is saved as it is typed. Cards aren't selected and have no menu, since all of it is on the card. So pressing a key on or inside a card never moves or deletes the scene. Whatever is clicked or gets the focus on a card makes it the scene that was last clicked.
 

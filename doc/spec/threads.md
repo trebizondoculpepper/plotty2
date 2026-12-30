@@ -40,7 +40,7 @@ On the left is a list of all tags, grouped by type as in the [library](tags.md#t
 - **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked, and so does one that is linked later, unless the author has unticked it. "All", "None" and the heading of each type tick or untick several at once. While something is searched for, that is only the tags that were found. [Intensity](intensity.md) and the wheel's [Threads mode](wheel.md#threads-mode) use the same choice.
 - **Order:** "By introduction", which is chosen at first, "By last seen", or "By name". "By last seen" puts the tags that disappear earliest at the top. The threads follow it as one list, and the list of tags follows it within each type. Tags that are only in unplaced scenes come after the others, and tags without scenes last.
 - Clicking a name **picks out** the tag: the others fade. Clicking it again, or "Clear filters", ends that. Only one can be picked out here. A tag that wasn't ticked is ticked by it. A faded thread is clear again while the pointer or the keyboard is on it.
-- Double-clicking a name in the list or in Web, or clicking it in Swimlanes, opens the [window of the tag](#the-window-of-a-tag).
+- Double-clicking a name in the list or in Web, or clicking it in Swimlanes, opens the [window of the tag](#the-window-of-a-tag). So does "✎", which stands beside the name in the list while the tag is picked out.
 - "+ New tag" asks for a name, and works as in the [library](tags.md#the-list). `Return` or "Add" adds it, and `Escape`, Cancel or a click outside closes the dialog.
 
 With no tags the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread."
@@ -49,7 +49,7 @@ The choice and the order stay when another view is opened, and start afresh when
 
 ## Swimlanes
 
-One row for each chosen tag: its name, and its scenes in story order joined by short lines. A scene is a box in the tag's colour with "Introduced — title", "Step 1 — title" "Last seen — title" or "Unplaced — title". Under that is the [role](story-model.md#the-role), if the link has one: Chekhov's gun reads "revealed" in its first box and "fired" in its last. Hovering shows the chapter and the [intensity](story-model.md#linking-a-tag-to-a-scene).
+One row for each chosen tag: its name, and its scenes in story order joined by short lines. A scene is a box in the tag's colour with "Introduced — title", "Step 1 — title" "Last seen — title" or "Unplaced — title". Under that is the [role](story-model.md#the-role), if the link has one: Chekhov's gun reads "revealed" in its first box and "fired" in its last. Hovering shows the place in the chapter, and "no role" for a link without one, and the [intensity](story-model.md#linking-a-tag-to-a-scene).
 
 After the box of Last seen the row says how long the tag has been gone, unless that is the last placed scene of the story. Unplaced boxes come after that, with a dashed outline. A tag without scenes says "No scenes yet". Long rows wrap or scroll inside the page.
 
@@ -65,7 +65,7 @@ Each chosen tag is a line that runs from left to right through its scenes.
 - A line begins at the scene that introduces the tag, and ends at the one where it is last seen. Between its scenes it runs along its own level. Unplaced scenes stand apart at the right, with dashed dots, and no line runs to them.
 - The role stands in small letters above the dot of a scene with one of the tags. In a scene with several it shows on hovering, after the name of each tag.
 - Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title. The keyboard does the same: `Tab` reaches the dots, `Left` and `Right` go from one to the next, and `Return` or `Space` opens the scene.
-- With a tag picked out, other lines and dots fade to 20%.
+- With a tag picked out, other lines and dots [fade](common-rules.md#how-things-fade).
 - The drawing scrolls sideways when it is wide.
 
 Clicking a scene in either layout opens it in Edit scene.
@@ -95,9 +95,7 @@ From top to bottom:
 6. **"+ New unplaced card":** asks for a title. `Return` or "Create" makes an unplaced scene with that title, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
 7. **"Notes / commentary":** plain text, saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
 8. **"Open in the library"** shows its description, kind and other names.
-9. **"Delete this tag":** needs a second click within 3 seconds. The scenes stay.
-
-If there is a [scene text panel](writing-text.md#the-scene-text-panel), which is [open](open-questions.md#still-open), the window also gets "Show scene text" with the texts of all the tag's scenes in story order, and clicking a scene shows its text there. `Cmd`+click and `Shift`+click then show several.
+9. **"Delete this tag":** needs a [second click](common-rules.md#deleting). The scenes stay.
 
 ## Checks
 

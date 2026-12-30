@@ -8,18 +8,25 @@ import { useHint } from "../ui/useHint.ts";
 import type { ViewProps } from "../view.ts";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import styles from "./Jotter.module.css";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface JotterProps extends Pick<ViewProps, "story" | "change" | "current" | "chosenChapters"> {
-  /** A chapter that was asked for elsewhere. Each time it is a new object. */
-  readonly wantedChapter: { readonly id: string } | null;
+  /** A page that was asked for elsewhere. Each time it is a new object. */
+  readonly wantedPage: JotterChoice | null;
   readonly focusCount: number;
   readonly collapsing: { readonly isCollapsed: boolean; readonly turn: () => void };
   readonly onClose: () => void;
 }
 
-const TABS: readonly { readonly tab: JotterTab; readonly name: string; readonly why: string }[] = [
+interface PageTab {
+  readonly tab: JotterTab;
+  readonly name: string;
+  readonly why: string;
+}
+
+const tabsOf = ({ One, a }: ReturnType<typeof divisionOf>): readonly PageTab[] => [
   { tab: "scene", name: "Scene", why: "Click a scene first" },
-  { tab: "chapter", name: "Chapter", why: "Select a chapter tab or click a scene first" },
+  { tab: "chapter", name: One, why: `Select ${a} tab or click a scene first` },
   { tab: "book", name: "Book", why: "" },
 ];
 const SIZE = { width: 310, height: 330 };
@@ -50,15 +57,15 @@ export function Jotter({ focusCount, collapsing, onClose, ...props }: JotterProp
 
 type PagesProps = Omit<JotterProps, "focusCount" | "collapsing" | "onClose">;
 
-function Pages({ story, change, current, chosenChapters, wantedChapter }: PagesProps) {
-  const [choice, setChoice] = useState<JotterChoice | null>(() => at(wantedChapter));
+function Pages({ story, change, current, chosenChapters, wantedPage }: PagesProps) {
+  const [choice, setChoice] = useState(wantedPage);
   const [hint, showHint] = useHint();
   // A choice by hand holds until the author goes to another scene or to other chapters.
   const about = `${current} ${chosenChapters.join()}`;
-  const [seen, setSeen] = useState({ about, wantedChapter });
-  if (seen.about !== about || seen.wantedChapter !== wantedChapter) {
-    setSeen({ about, wantedChapter });
-    setChoice(seen.wantedChapter === wantedChapter ? null : at(wantedChapter));
+  const [seen, setSeen] = useState({ about, wantedPage });
+  if (seen.about !== about || seen.wantedPage !== wantedPage) {
+    setSeen({ about, wantedPage });
+    setChoice(seen.wantedPage === wantedPage ? null : wantedPage);
   }
 
   const { scene, chapter, open } = jotterPages(story, current, chosenChapters, choice);
@@ -76,7 +83,7 @@ function Pages({ story, change, current, chosenChapters, wantedChapter }: PagesP
   }
   if (open === "chapter" && chapter) {
     ({ notes, id: key } = chapter);
-    name = chapterTitle(chapter);
+    name = chapterTitle(chapter, story);
     save = (words) =>
       void attempt(story, change, (now) => editChapter(now, chapter.id, { notes: words }));
   }
@@ -84,7 +91,7 @@ function Pages({ story, change, current, chosenChapters, wantedChapter }: PagesP
   return (
     <div className={styles.jotter}>
       <fieldset aria-label="Notes on" className={styles.tabs}>
-        {TABS.map(({ tab, name: words, why }) => (
+        {tabsOf(divisionOf(story)).map(({ tab, name: words, why }) => (
           <button
             key={tab}
             type="button"
@@ -113,8 +120,4 @@ function Pages({ story, change, current, chosenChapters, wantedChapter }: PagesP
       />
     </div>
   );
-}
-
-function at(chapter: { readonly id: string } | null): JotterChoice | null {
-  return chapter && { tab: "chapter", chapter: chapter.id };
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseInMenu, openBlank } from "./open.ts";
+import { chooseInMenu, knowsAutosave, openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const wheel = (page: Page) => page.getByRole("group", { name: "Wheel" });
@@ -17,19 +17,19 @@ async function open(page: Page, placed: readonly string[], unplaced: readonly st
       `const s${i}: Scene = { ${i < placed.length ? "chapter: one, " : ""}title: ${JSON.stringify(title)} };`,
   );
   const file = [
-    'import type { Chapter, Scene, Story, TagType } from "plotty";',
+    'import type { Chapter, Scene, Story } from "plotty";',
     'const one: Chapter = { title: "One" };',
-    'const type_unknown: TagType = { name: "Unknown" };',
     ...scenes,
-    `export const story: Story = { format: 1, title: "Ball", chapters: [one], tagTypes: [type_unknown], scenes: [${titles.map((_, i) => `s${i}`).join(", ")}] };`,
+    `export const story: Story = { format: 1, title: "Ball", chapters: [one], scenes: [${titles.map((_, i) => `s${i}`).join(", ")}] };`,
   ];
+  await knowsAutosave(page);
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
   await chooseInMenu(page, "Load story");
   await (
     await chooser
   ).setFiles({ name: "a.ts", mimeType: "text/plain", buffer: Buffer.from(file.join("\n")) });
-  await expect(page).toHaveTitle("Ball — Plotty");
+  await expect(page).toHaveTitle(/^Ball — /);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
@@ -39,7 +39,7 @@ const numbers = (count: number, name: string) =>
 test("a story opens on the wheel, which draws without any scene", async ({ page }) => {
   await openBlank(page);
   await expect(page.getByRole("tab", { name: "Wheel" })).toHaveAttribute("aria-selected", "true");
-  await expect(wheel(page).getByRole("img", { name: /You, Need, Go, Search/ })).toBeVisible();
+  await expect(wheel(page).getByRole("img", { name: /^The hub. Story: Untitled/ })).toBeVisible();
   await expect(page.getByText("No scenes yet.")).toBeVisible();
   await expect(wheel(page).getByRole("option")).toHaveCount(0);
   await expectAccessible(page);
@@ -70,8 +70,8 @@ test("a single scene takes the whole ring", async ({ page }) => {
   await open(page, ["Alone"]);
   const whole = await wheel(page).boundingBox();
   const own = await scene(page, "Alone").boundingBox();
-  // 920 of 1100 units.
-  expect((own?.width ?? 0) / (whole?.width ?? 1)).toBeCloseTo(920 / 1100, 1);
+  // 880 of 1140 units.
+  expect((own?.width ?? 0) / (whole?.width ?? 1)).toBeCloseTo(880 / 1140, 1);
   await expectAccessible(page);
 });
 
@@ -129,7 +129,7 @@ test("the wheel grows and shrinks with the page", async ({ page }) => {
   await open(page, ["Alone"]);
   const width = async () => (await wheel(page).boundingBox())?.width;
   await page.setViewportSize({ width: 1600, height: 900 });
-  await expect.poll(width).toBe(1100);
+  await expect.poll(width).toBe(1140);
   await page.setViewportSize({ width: 700, height: 900 });
   await expect.poll(width).toBe(668);
   await page.setViewportSize({ width: 280, height: 900 });
@@ -157,7 +157,16 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await page.clock.runFor(1000);
   const items = page.getByRole("menuitem");
   await scene(page, "Scene 1").click({ button: "right" });
-  await expect(items).toHaveText(["Open", "Split", "Unplace", "Delete"]);
+  await expect(items).toHaveText([
+    "Open",
+    "Split",
+    "Add before",
+    "Show details",
+    "Colour…",
+    "Move to…",
+    "Unplace",
+    "Delete",
+  ]);
   await items.getByText("Split").click();
   await expect(ring(page)).toHaveText([/Scene 1/, /New Card/, /Scene 2/, /Scene 3/]);
   await expect(scene(page, "Scene 1")).toBeFocused();
@@ -167,7 +176,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await expect(track(page)).toHaveText([/Loose/, /Scene 2/]);
   await expect(scene(page, "Scene 2")).toBeFocused();
   await scene(page, "Loose").click({ button: "right" });
-  await expect(items).toHaveText(["Open", "Delete"]);
+  await expect(items).toHaveText(["Open", "Show details", "Colour…", "Move to…", "Delete"]);
   await page.keyboard.press("Escape");
   await page.clock.runFor(1000);
   await page.keyboard.press("Delete");

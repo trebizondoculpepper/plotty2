@@ -39,15 +39,15 @@ It is a single web page that works without a server or an account. The story sta
 | [How the views relate](how-views-relate.md) | What the views share, what each is for, and what a change shows elsewhere               |
 | [Rules for every view](common-rules.md)     | Selection, keys, undo, touch, accessibility, requirements                               |
 | [Story model](story-model.md)               | Scenes, chapters, tags, words, and their rules                                          |
-| [Starting a story](starting-a-story.md)     | A template, a saved story, or one imported from elsewhere                               |
+| [Starting a story](starting-a-story.md)     | A template, the example, or a saved story                                               |
 | [Templates](templates.md)                   | The structures and genres that a new story can start from, with their beats             |
 | [Data and Markdown](data-and-markdown.md)   | The formal record of a story, and the readable outline that is made from it             |
 | [Story file](story-file.md)                 | How a story is saved as TypeScript, and loaded                                          |
 | [The page around the views](page-frame.md)  | Tabs, title, both settings, files, autosave, chapter bar, Set up, tips                  |
 | [Shared windows](shared-windows.md)         | Edit scene, Colours, Stamps, filters, the scene menu                                    |
-| [Writing text](writing-text.md)             | The rich text editor, notes on passages, tags in the editor, the scene text panel       |
-| [Finding things](finding.md)                | All notes and the Jotter                                                                |
-| [Importing a manuscript](import.md)         | Bringing in text from Scrivener or other programs                                       |
+| [Writing text](writing-text.md)             | The rich text editor, notes on passages, tags in the editor                             |
+| [Finding things](finding.md)                | Search, All notes and the Jotter                                                        |
+| [Story](story-page.md)                      | The title, the synopsis, and what is about the whole story                              |
 | [Scenes](scenes.md)                         | Overview, Cards and List                                                                |
 | [Text](text.md)                             | The story as one continuous text, to be read like a book                                |
 | [Wheel](wheel.md)                           | The story as a circle, threads on the wheel, wheels by chapter                          |
@@ -73,7 +73,7 @@ It is a single web page that works without a server or an account. The story sta
 
 ## What to build first
 
-The owner has set one priority so far: **saving and loading stories comes early, with the browser [remembering the story](page-frame.md#coming-back), and [importing an existing story](starting-a-story.md#importing-an-existing-story) comes late.** How a story is saved is in [Story file](story-file.md). [Build order](build-order.md) suggests an order for everything, and says when a piece of work is done.
+The owner has set one priority so far: **saving and loading stories comes early, with the browser [remembering the story](page-frame.md#coming-back).** How a story is saved is in [Story file](story-file.md). [Build order](build-order.md) suggests an order for everything, and says when a piece of work is done.
 
 ## What is free to choose
 

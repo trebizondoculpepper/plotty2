@@ -16,21 +16,27 @@ interface IdeaDetailsProps {
   readonly links: ReactNode;
   /** Makes a link between the two that are selected, unless they have one. */
   readonly onLink: (() => void) | null;
-  /** Links to what the idea became. */
-  readonly became: ReactNode;
+  /** Its links to scenes and tags. */
+  readonly inStory: ReactNode;
   /** What to draw with, and on. */
   readonly sketch: ReactNode;
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
   readonly onColor: () => void;
-  readonly onPark: () => void;
+  readonly onRetire: () => void;
+  readonly onPromote: (to: "scene" | "tag") => void;
+  /** Asks for the scene that gets its words, if there is one. */
+  readonly onAdd: (() => void) | null;
+  /** Asks for its place among the others, if there are any. */
+  readonly onMove: (() => void) | null;
   readonly onMerge: () => void;
   readonly onDelete: (id: string) => void;
 }
 
 /** What can be done with the selected cards. */
 export function IdeaDetails(props: IdeaDetailsProps) {
-  const { selected, source, onSource, links, onLink, became, sketch } = props;
-  const { onEdit, onColor, onPark, onMerge, onDelete } = props;
+  const { selected, source, onSource, links, onLink, inStory, sketch } = props;
+  const { onEdit, onColor, onRetire, onMerge, onDelete } = props;
+  const { onPromote, onAdd, onMove } = props;
   const [idea] = selected;
   return (
     <section aria-label="Selected ideas" className={styles.details}>
@@ -42,15 +48,34 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             <button type="button" onClick={onColor}>
               Colour
             </button>
-            <button type="button" onClick={onPark}>
-              Park
+            <button type="button" onClick={onRetire}>
+              Retire
             </button>
             <ConfirmButton
               key={idea.id}
               label="Delete"
               question="Sure?"
+              asks="Delete this idea?"
               onConfirm={() => onDelete(idea.id)}
             />
+          </div>
+          <div className={styles.row}>
+            {onMove && (
+              <button type="button" onClick={onMove}>
+                Move to…
+              </button>
+            )}
+            <button type="button" onClick={() => onPromote("scene")}>
+              Promote to scene
+            </button>
+            <button type="button" onClick={() => onPromote("tag")}>
+              Promote to tag
+            </button>
+            {onAdd && (
+              <button type="button" onClick={onAdd}>
+                Add to scene…
+              </button>
+            )}
           </div>
           <DraftField
             key={idea.id}
@@ -73,7 +98,7 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             </div>
           )}
           {links}
-          {became}
+          {inStory}
           {sketch}
         </>
       )}
@@ -96,8 +121,8 @@ export function IdeaDetails(props: IdeaDetailsProps) {
             <button type="button" onClick={onColor}>
               Colour
             </button>
-            <button type="button" onClick={onPark}>
-              Park {selected.length} cards
+            <button type="button" onClick={onRetire}>
+              Retire {selected.length} cards
             </button>
           </div>
         </>

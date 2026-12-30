@@ -60,22 +60,42 @@ export function useSelection({
     const { target, currentTarget, key } = event;
     // Not from a field or a button inside a scene.
     if (!isOnPage(target) || target.dataset.scene === undefined) return;
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (key === "Enter") {
-      if (chosen.length > 1) return;
+    const from = target.dataset.scene;
+    const isChosen = chosen.includes(from);
+    if (event.altKey) {
+      // Only the focus moves, so that scenes can be chosen that aren't side by side.
+      const step = { ArrowDown: 1, ArrowUp: -1 }[key];
+      if (step === undefined) return;
       event.preventDefault();
-      open(chosen[0] ?? target.dataset.scene);
+      const to = order[order.indexOf(from) + step];
+      if (to !== undefined) focusScene(currentTarget, to);
+      return;
+    }
+    // The same as a click with that key.
+    if (event.metaKey || event.ctrlKey) {
+      if (key !== "Enter") return;
+      event.preventDefault();
+      setSelection(choose(selection, from, order, { toggle: true }));
+      onCurrent(from);
+      return;
+    }
+    if (key === "Enter") {
+      if (isChosen && chosen.length > 1) return;
+      event.preventDefault();
+      open(from);
       return;
     }
     const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[key];
     if (direction !== 1 && direction !== -1) return;
     event.preventDefault();
-    const next = step(selection, order, direction, event.shiftKey);
+    // A screen reader can take the focus to a scene that isn't selected.
+    const isElsewhere = !isChosen && (chosen.length > 0 || from !== order[0]);
+    const start = isElsewhere ? choose(NOTHING, from, order) : selection;
+    const next = step(start, order, direction, event.shiftKey);
     if (next.last === null) return;
     setSelection(next);
     onCurrent(next.last);
-    const scene = currentTarget.querySelector(`[data-scene="${CSS.escape(next.last)}"]`);
-    if (isOnPage(scene)) scene.focus();
+    focusScene(currentTarget, next.last);
   }
 
   // The one scene that Tab reaches. The arrow keys go on from there.
@@ -117,6 +137,11 @@ export function useSelection({
 }
 
 export type Selecting = ReturnType<typeof useSelection>;
+
+function focusScene(area: Element, id: string) {
+  const scene = area.querySelector(`[data-scene="${CSS.escape(id)}"]`);
+  if (isOnPage(scene)) scene.focus();
+}
 
 /** A scene can be a row of a table as well as a part of a drawing. */
 function isOnPage(target: EventTarget | null): target is HTMLElement | SVGElement {

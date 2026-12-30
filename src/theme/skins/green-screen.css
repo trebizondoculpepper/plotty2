@@ -1,0 +1,221 @@
+/*
+ * The skin Green Screen: a video terminal of about 1980. Green letters of one width on a screen that is
+ * nearly black, and what is open shown the other way round.
+ */
+:root {
+  --skin-name: "Green Screen";
+  color-scheme: dark;
+
+  --font-page: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --font-typewriter: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --font-serif: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+
+  --page: #040a05;
+  --surface: #071009;
+  --text: #5dfc8a;
+  --text-quiet: #3fbf68;
+  --line: #1f6b38;
+  --window-shadow: #00000080;
+  --backdrop: #000000b0;
+
+  --bar: #071009;
+  --view-tab: #071009;
+  --view-tab-text: #5dfc8a;
+  --view-tab-open: #5dfc8a;
+  --view-tab-open-text: #040a05;
+  --chapter-tab: #040a05;
+  --chapter-tab-text: #5dfc8a;
+  --chapter-tab-chosen: #5dfc8a;
+  --chapter-tab-chosen-text: #040a05;
+
+  --focus: #e8ffd0;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #040a05;
+  --action: #5dfc8a;
+  --action-text: #040a05;
+  --undo: #071009;
+  --undo-text: #5dfc8a;
+  --undo-line: #2f9c54;
+  --danger: #ff8f6b;
+  --danger-text: #ff9f80;
+
+  --writing: #050d07;
+  --writing-text: #7dfca0;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #3fbf68;
+  --writing-rule: #12331c;
+  --writing-margin: #2f9c54;
+  --precis: #050d07;
+  --precis-text: #7dfca0;
+  --jotter: #0c1a08;
+  --jotter-text: #b8f07a;
+  --stamps: #071009;
+  --stamps-text: #5dfc8a;
+  --note: #1c2f0a;
+  --note-selected: #2c4a12;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #0a2413;
+  --quarter-1-line: #3fbf68;
+  --quarter-2: #12240a;
+  --quarter-2-line: #86b83a;
+  --quarter-3: #0a2622;
+  --quarter-3-line: #3aa894;
+  --quarter-4: #1c2408;
+  --quarter-4-line: #a8b03a;
+  --unplaced: #0c160e;
+  --unplaced-line: #3f7a52;
+
+  --stamp-question: #0a2622;
+  --stamp-question-text: #6fe8d4;
+  --stamp-fix: #24140a;
+  --stamp-fix-text: #ffb08a;
+  --stamp-keep: #12240a;
+  --stamp-keep-text: #b0f070;
+  --stamp-star: #24220a;
+  --stamp-star-text: #e8e070;
+  --stamp-rewrite: #24101c;
+  --stamp-rewrite-text: #ffa8d0;
+  --stamp-words: #0c1f12;
+  --stamp-words-text: #5dfc8a;
+
+  --idea-place: #0a2413;
+  --idea-place-text: #7dfca0;
+  --idea-person: #24140a;
+  --idea-person-text: #ffb08a;
+  --idea-event: #24220a;
+  --idea-event-text: #e8e070;
+  --idea-object: #0a2230;
+  --idea-object-text: #80d8ff;
+  --idea-theme: #1e1430;
+  --idea-theme-text: #d0b4ff;
+
+  --ink-0: #7dfca0;
+  --ink-1: #ffb08a;
+  --ink-2: #80d8ff;
+  --ink-3: #e8e070;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M0 0h24v3h-24zM0 3h3v3h-3zM21 3h3v3h-3zM0 6h3v3h-3zM18 6h3v3h-3zM0 9h3v3h-3zM15 9h3v3h-3zM0 12h3v3h-3zM15 12h6v3h-6zM0 15h3v3h-3zM9 15h3v3h-3zM18 15h6v3h-6zM0 18h3v3h-3zM6 18h3v3h-3zM12 18h3v3h-3zM21 18h6v3h-6zM0 21h6v3h-6zM15 21h3v3h-3zM24 21h3v3h-3zM0 24h3v3h-3zM18 24h9v3h-9z' fill='%2304200c'/%3e%3cpath d='M3 3h18v3h-18zM3 6h15v3h-15zM3 9h12v3h-12zM3 12h12v3h-12zM3 15h6v3h-6zM12 15h6v3h-6zM3 18h3v3h-3zM15 18h6v3h-6zM18 21h6v3h-6z' fill='%235dfc8a'/%3e%3c/svg%3e")
+      0 0,
+    auto;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 68));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+body {
+  font-size: 15px;
+}
+
+:root * {
+  border-radius: 0;
+}
+
+/* Only headings glow. */
+h1,
+h2 {
+  text-shadow: 0 0 6px #5dfc8a80;
+}
+
+[data-paint] h2,
+[data-formatted] h2 {
+  text-shadow: none;
+}
+
+[data-part="top"] {
+  border-bottom: 1px solid #2f9c54;
+}
+
+[data-part="top"] h1 {
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #2f9c54;
+}
+
+button {
+  border-radius: 0;
+}
+
+/* The other way round: what is open or pressed. */
+button[aria-pressed="true"]:not([data-paint]),
+button[aria-expanded="true"]:not([data-paint]) {
+  background: #5dfc8a;
+  color: #040a05;
+}
+
+[data-part="heading"] button[aria-expanded="true"],
+[data-part="card"] button[aria-expanded="true"] {
+  background: transparent;
+  color: inherit;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid #1f6b38;
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 1px solid #2f9c54;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="heading"],
+[data-part="caption"] {
+  border-bottom: 1px solid #2f9c54;
+}
+
+[data-part="paper"] [data-formatted] {
+  line-height: 1.7;
+}
+
+[data-part="wheel"] {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    var(--page) calc(var(--wheel-rim) + 1%),
+    #2f9c54 calc(var(--wheel-rim) + 1.1%) calc(var(--wheel-rim) + 1.4%),
+    var(--page) calc(var(--wheel-rim) + 1.5%)
+  );
+}

@@ -9,7 +9,7 @@ const group = (page: Page, name: string) => dialog(page).getByRole("group", { na
 const field = (page: Page, name: string) =>
   dialog(page).getByRole("textbox", { name, exact: true });
 const FIRST =
-  "The hub. Stages: You, Need, Go, Search, Find, Take, Return, Change. Contrasts: Order, Ignorance, Chaos, Enlightenment, Familiar, Unfamiliar, Death, Life.";
+  "The hub. Story: Cinder. Contrasts: Order, Ignorance, Chaos, Enlightenment, Familiar, Unfamiliar, Death, Life.";
 
 const wedges = (page: Page) =>
   page
@@ -23,7 +23,9 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("tab", { name: "Wheel" }).click();
   await expect(hub(page)).toHaveAccessibleName(FIRST);
   // The words of a new story are never made smaller.
-  await expect(hub(page).locator("text:not([font-size='13'], [font-size='14'])")).toHaveCount(0);
+  await expect(hub(page).locator("text:not([y], [font-size='13'], [font-size='14'])")).toHaveCount(
+    0,
+  );
   await page.clock.runFor(1000);
 });
 
@@ -41,7 +43,7 @@ test("the words of the hub are changed, and the scenes stay where they are", asy
   await expect(dialog(page)).toHaveCount(0);
   await expect(button(page, "Hub")).toBeFocused();
   await expect(hub(page)).toHaveAccessibleName(
-    "The hub. Stages: Home, Need, Go, Search, Find, Take, Return, Untitled. Contrasts: Order, Ignorance, Night, Enlightenment, Familiar, Unfamiliar, Loss, Life.",
+    "The hub. Story: Cinder. Stages: Home, Need, Go, Search, Find, Take, Return, Untitled. Contrasts: Order, Ignorance, Night, Enlightenment, Familiar, Unfamiliar, Loss, Life.",
   );
   await expect(hub(page)).toContainText("NIGHT");
   expect(await wedges(page)).toEqual(before);
@@ -60,13 +62,13 @@ test("circles can be hidden, one Undo brings all back, and so does the reset", a
   await field(page, "Top left").fill("Dawn");
   await page.keyboard.press("Enter");
   await expect(hub(page)).toHaveAccessibleName(
-    "The hub. Contrasts: Familiar, Unfamiliar, Death, Dawn.",
+    "The hub. Story: Cinder. Contrasts: Familiar, Unfamiliar, Death, Dawn.",
   );
   await expect(hub(page).locator("rect")).toHaveCount(0);
   await button(page, "Undo").click();
   await expect(hub(page)).toHaveAccessibleName(FIRST);
   await button(page, "Redo").click();
-  await expect(hub(page)).toHaveAccessibleName(/^The hub. Contrasts/);
+  await expect(hub(page)).toHaveAccessibleName(/^The hub. Story: Cinder. Contrasts: Familiar/);
 
   await button(page, "Hub").click();
   await button(page, "Reset to default").click();

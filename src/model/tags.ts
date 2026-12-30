@@ -8,25 +8,7 @@ import {
   type StoryEdit,
   type Tag,
 } from "./story.ts";
-import {
-  addTagType,
-  BUILT_IN,
-  removeTagType,
-  renameTagType,
-  type TagType,
-  type TagTypeEdit,
-  type TagTypeProblem,
-} from "./tagTypes.ts";
-
-/** New tags take these in turn. */
-export const TAG_COLORS: readonly Color[] = [
-  "#d6e4f7",
-  "#d8eed8",
-  "#f1dff0",
-  "#f6e8cc",
-  "#e6e4df",
-  "#f3d9c8",
-];
+import { FIRST_TAG_TYPE, tagType, type TagTypeId } from "./tagTypes.ts";
 
 type TagDetails = Omit<Tag, "id">;
 
@@ -35,8 +17,6 @@ type TagProblem =
   | "blank"
   /** Another tag has the name. */
   | "taken"
-  /** The story has no such type. */
-  | "no such type"
   /** The story has no such tag. */
   | "missing";
 
@@ -44,20 +24,19 @@ type TagProblem =
 export function addTag(
   story: Story,
   name: string,
-  type: string = BUILT_IN.unknown,
-): StoryEdit<Tag, "blank" | "no such type"> {
+  type: TagTypeId = FIRST_TAG_TYPE,
+): StoryEdit<Tag, "blank"> {
   const clean = cleanName(name);
   if (clean === "") return { ok: false, problem: "blank" };
   const existing = story.tags.find((tag) => sameName(tag.name, clean));
   if (existing) return { ok: true, story, thing: existing };
-  if (!hasType(story, type)) return { ok: false, problem: "no such type" };
   const thing: Tag = {
     id: freshId(story),
     name: clean,
     type,
-    icon: "",
+    icon: null,
     description: "",
-    color: TAG_COLORS[story.tags.length % TAG_COLORS.length],
+    color: null,
     otherNames: [],
     notes: "",
   };
@@ -75,6 +54,7 @@ export function editTag(
     type = old.type,
     description = old.description,
     color = old.color,
+    icon: symbol = old.icon,
     notes = old.notes,
   } = details;
   const name = cleanName(details.name ?? old.name);
@@ -82,11 +62,36 @@ export function editTag(
   if (story.tags.some((tag) => tag.id !== id && sameName(tag.name, name))) {
     return { ok: false, problem: "taken" };
   }
-  if (!hasType(story, type)) return { ok: false, problem: "no such type" };
-  const icon = firstSymbol(details.icon ?? old.icon);
+  const icon = symbol === null ? null : firstSymbol(symbol);
   const otherNames = differentNames(details.otherNames ?? old.otherNames);
   const thing = { id, name, type, icon, description, color, otherNames, notes };
   return { ok: true, story: { ...story, tags: replace(story.tags, thing) }, thing };
+}
+
+/** The colour that a tag has: that of its type, unless the author gave it another. */
+export function tagColor({ type, color }: Pick<Tag, "type" | "color">): Color {
+  return color ?? tagType(type).color;
+}
+
+/** Its icon, in the same way. Empty when the author wants none. */
+export function tagIcon({ type, icon }: Pick<Tag, "type" | "icon">): string {
+  return icon ?? tagType(type).icon;
+}
+
+/** Its icon and its name, where there can be only words. */
+export function tagWords(tag: Pick<Tag, "type" | "icon" | "name">): string {
+  return `${tagIcon(tag)} ${tag.name}`.trim();
+}
+
+/** Gives a tag a colour of its own, or with null that of its type. */
+export function recolorTag(
+  story: Story,
+  id: string,
+  color: Color | null,
+): StoryEdit<Tag, TagProblem> {
+  const old = story.tags.find((tag) => tag.id === id);
+  if (old?.color === color) return { ok: true, story, thing: old };
+  return editTag(story, id, { color });
 }
 
 /** Takes a tag out of the story and out of every scene. The scenes stay. */
@@ -101,37 +106,6 @@ export function deleteTag(story: Story, id: string): StoryEdit<Tag> {
   );
   const ideas = unlinked(story.ideas, "tag", id);
   return { ok: true, story: { ...story, tags, scenes, ideas }, thing };
-}
-
-export function addType(story: Story, name: string): StoryEdit<TagType, TagTypeProblem> {
-  return withTypes(story, addTagType(story.tagTypes, name));
-}
-
-export function renameType(
-  story: Story,
-  id: string,
-  name: string,
-): StoryEdit<TagType, TagTypeProblem> {
-  return withTypes(story, renameTagType(story.tagTypes, id, name));
-}
-
-/** Removes a type. Its tags stay, with everything else they have, and become Unknown. */
-export function removeType(story: Story, id: string): StoryEdit<TagType, TagTypeProblem> {
-  const edit = withTypes(story, removeTagType(story.tagTypes, id));
-  if (!edit.ok) return edit;
-  const tags = story.tags.map((tag) =>
-    tag.type === id ? { ...tag, type: BUILT_IN.unknown } : tag,
-  );
-  return { ...edit, story: { ...edit.story, tags } };
-}
-
-function withTypes(story: Story, edit: TagTypeEdit): StoryEdit<TagType, TagTypeProblem> {
-  if (!edit.ok) return edit;
-  return { ok: true, story: { ...story, tagTypes: edit.types }, thing: edit.type };
-}
-
-function hasType(story: Story, id: string): boolean {
-  return story.tagTypes.some((type) => type.id === id);
 }
 
 /** The first symbol as a reader sees it, which can be several characters to a computer. */

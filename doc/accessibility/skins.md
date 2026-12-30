@@ -1,0 +1,90 @@
+# Skins: accessibility
+
+The [plan and evidence](index.md) for the [skins](../spec/appearance.md#skins) other than Paper and Neon, which every other page here covers.
+
+> Choose Windows NT 4. Read my scene. Switch back to Paper.
+
+## Actions
+
+| Spoken intent            | Target                                                                 | Path                             | Spoken result                                                   | How it is shown                        |
+| ------------------------ | ---------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------- | -------------------------------------- |
+| "Choose Windows NT 4"    | The radio button "Windows NT 4" in the group "Skin" of System settings | The arrow keys, a click or a tap | Its name, and that it is checked. The whole app changes at once | Test                                   |
+| "Read and edit my scene" | The controls that are there in every skin                              | The same as in Paper             | The same words. Nothing that a skin draws is spoken             | Test of every view and window with axe |
+| "Switch back to Paper"   | The radio button "Paper" in the same group                             | The arrow keys, a click or a tap | "Paper" is checked, and the focus stays in the group            | Test                                   |
+
+A skin is only a style sheet, so it changes no name, role, state, order or key.
+
+## Results for all of them
+
+The tests are [e2e/everySkin.spec.ts](../../e2e/everySkin.spec.ts), which goes through every skin in the folder, [e2e/skins.spec.ts](../../e2e/skins.spec.ts) and [src/theme/skins.test.ts](../../src/theme/skins.test.ts).
+
+| Criterion                                             | Result                     | Evidence                                                                                                                                            |
+| ----------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships, 4.1.2 Name, role, value | Pass                       | A skin can't change them. `expectAccessible` in every view and four windows                                                                         |
+| 1.4.1 Use of colour                                   | Pass                       | The open tab, a pressed button and a chosen card keep their underline, line or tick                                                                 |
+| 1.4.3 Contrast                                        | Pass for plain backgrounds | A unit test for each pair of colours in each skin, and axe in every view. Axe can't judge words over a pattern, so those were looked at in pictures |
+| 1.4.10 Reflow                                         | Pass                       | Every view at 320 pixels, without scrolling the page sideways                                                                                       |
+| 1.4.11 Non-text contrast, 2.4.7 Focus visible         | Pass                       | The focus has a ring of 3 pixels, with a gap of another colour that has at least 3 to 1. A unit test in each skin                                   |
+| 1.4.4 Resize text                                     | Unverified                 | Only the narrow window was tried, not the zoom of a browser                                                                                         |
+| 2.3.3 Animation                                       | Pass                       | No skin moves anything. A unit test looks for it                                                                                                    |
+| 2.5.8 Target size                                     | Pass                       | Axe, with the rule for the size of targets                                                                                                          |
+| Screen readers and speech input                       | Unverified                 | None was tried                                                                                                                                      |
+
+## Gaps
+
+| Gap | What                                                                   | Ticket |
+| --- | ---------------------------------------------------------------------- | ------ |
+| 1   | No screen reader, speech input or browser zoom was tried with any skin |        |
+
+## Each skin
+
+Pictures of every skin were looked at, all with a story in which scenes, chapters, ideas, tags and words have colours of their own. For the later ones these were only two or three views each, such as the wheel, Scenes, Text or Edit scene, and not all seven. The tests go through all of them.
+
+| Skin                | What was found                                                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows NT 4        | The caption of Edit scene is navy, so the colour of the scene is a line below it                                                                                                    |
+| Aqua                | Reflections end above the words of a button. The hub has a pale blue edge below its outer words, on which they have 11 to 1                                                         |
+| Parchment           | Red headings turn dark on a colour that the author chose. The star in the hub is pale and lies behind no words                                                                      |
+| Frutiger Aero       | Every view stands on a nearly opaque pale layer, so that no words lie on the hills. The version at the bottom of the window can, and is dark enough for it                          |
+| GeoCities           | The star on the open tab isn’t spoken. Pages for writing are light in a dark skin, so words that the author coloured keep their colour there and are made lighter elsewhere         |
+| Regency             | The seal in the hub lies behind no words. The version at the bottom of the window has a plain background now, so that it can be read on the wood                                    |
+| Penny Dreadful      | The rose window in the hub is pale and lies behind no words. The hatching keeps to the outer 10 pixels                                                                              |
+| Gutenberg           | The red sign on the open tab isn’t spoken. Black letters are only in the name of the app and the names of chapters in Text, where the device has such a font                        |
+| Art Deco            | Capitals come from the style sheet, so a screen reader gets the words as they were written. The fan in the hub is pale and lies behind no words                                     |
+| Typewriter          | Red isn’t the only sign of the open tab: its name is underlined too. Lines of writing have more room between them                                                                   |
+| Swiss International | What is open has a thick red line below it as well as bold letters, so colour isn’t the only sign                                                                                   |
+| Penguin             | Letters on the orange bands are black, which is easier to read there than white                                                                                                     |
+| Psychedelic         | Nothing moves, whatever the device asks for. The pools of colour lie beside the page and behind no words, and go on a phone                                                         |
+| Green Screen        | Only headings glow, never the words one writes. A tag’s colour in Edit scene has a thin line on both sides now, so that a colour like that of the page can still be seen            |
+| Teletext            | The open tab is white with a thick black line below its name. The strips are paler than on television, so that black words can be read on them                                      |
+| Macintosh           | The focus is a thick black outline with a white gap, so it shows beside black buttons too. The stripes of a title bar run along its edges, and the dots lie beside the page         |
+| Amiga Workbench     | What is open is orange, underlined and has a second line beside it. The pointer the ticket proposes belongs to #186                                                                 |
+| Turbo Pascal        | What is chosen is a block of cyan with dark letters, and the focus is a separate yellow outline. Words still wrap and grow with the zoom, and there is no fixed width of 80 columns |
+| Mission Control     | What is on is orange, bold and underlined. The frame of the wheel has no scale, so nothing in it looks like a measurement                                                           |
+| Noir                | Scenes without a colour differ by grey alone, so their names and places tell them apart, as in every skin. The shadows lie beside the page and go on a phone                        |
+| Blueprint           | The grid is so faint that words on it keep their contrast                                                                                                                           |
+| Dark Academia       | The gilded lines on headings run above and below the words                                                                                                                          |
+| Synthwave           | The lines of the floor lie still beside the page, and go on a phone. No words glow                                                                                                  |
+| LCARS-inspired      | Colours only group the controls that are there already. The order for reading and for the keyboard stays the same                                                                   |
+| Risograph           | Only decoration is printed beside its place. Words, controls and the focus are exactly where they belong                                                                            |
+
+## Pointers
+
+Each skin has a [mouse pointer of its own](../spec/appearance.md#pointers), which "Themed pointers" turns off.
+
+> Turn off themed pointers.
+
+| Spoken intent              | Target                                          | Path                                | Spoken result                                                                                                                                                   | How it is shown |
+| -------------------------- | ----------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| "Turn off themed pointers" | The switch "Themed pointers" in System settings | `Tab` and `Space`, a click or a tap | "Themed pointers", that it is a switch, and whether it is on. Its description says that the pointer of the computer shows when it is off. The focus stays on it | Test            |
+
+| Criterion                                     | Result               | Evidence                                                                                                            |
+| --------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour, 1.4.11 Non-text contrast | Pass where looked at | Each pointer has a light and a dark edge. All of them were looked at, enlarged, on a light and on a dark background |
+| 2.1.1 Keyboard, 2.4.7 Focus visible           | Pass                 | The test turns the switch with `Space`. A pointer changes nothing about the focus                                   |
+| 4.1.2 Name, role, value                       | Pass                 | Test of the name, the description and the state, and axe with the window open                                       |
+| High-contrast colours                         | Pass                 | The pointer of the computer shows. Tried with the setting that Chromium imitates, not on Windows                    |
+| A larger pointer set on the computer          | Unverified           | A browser may show the drawing at its own size. The switch is the way out                                           |
+| Safari and Firefox                            | Unverified           | Only Chromium was tried. A browser that can't draw it shows the ordinary pointer                                    |
+
+The tests are [e2e/pointers.spec.ts](../../e2e/pointers.spec.ts) and [src/theme/skins.test.ts](../../src/theme/skins.test.ts).

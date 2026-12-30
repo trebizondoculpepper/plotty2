@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { Menu, MenuItem } from "react-aria-components/Menu";
 import { Popover } from "react-aria-components/Popover";
 import styles from "./SceneMenu.module.css";
+import { Said } from "./Said.tsx";
 import { useConfirm } from "./useConfirm.ts";
 
 export interface Item {
@@ -31,7 +32,7 @@ interface SceneMenuProps {
 export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: SceneMenuProps) {
   // The library wants an element, although the menu stands beside a point.
   const page = useRef(document.body);
-  const { asking, press } = useConfirm(() => {
+  const { asking, press, leave } = useConfirm(() => {
     items.remove?.run();
     onClose();
   });
@@ -64,8 +65,14 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
       className={styles.popover}
     >
       {/* A menu that opens takes the focus, and gives it back. */}
-      {/* oxlint-disable-next-line jsx-a11y/no-autofocus */}
-      <Menu aria-label={of} autoFocus="first" onClose={onClose} className={styles.menu}>
+      <Menu
+        aria-label={of}
+        // oxlint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus="first"
+        onClose={onClose}
+        data-part="menu"
+        className={styles.menu}
+      >
         {items.actions.map(({ label, run }) => (
           <MenuItem key={label} id={label} onAction={run} className={styles.item}>
             {label}
@@ -77,12 +84,15 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
             textValue={items.remove.label}
             shouldCloseOnSelect={false}
             onAction={press}
+            onBlur={leave}
             className={styles.item}
           >
             {asking ? "Click again to confirm" : items.remove.label}
           </MenuItem>
         )}
       </Menu>
+      {/* The new words of an item aren’t always read. */}
+      <Said>{asking ? `${items.remove?.label}? Choose it again to confirm.` : ""}</Said>
     </Popover>
   );
 }

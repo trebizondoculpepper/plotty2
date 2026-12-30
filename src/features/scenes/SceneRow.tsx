@@ -4,6 +4,7 @@ import type { Quarter } from "../../model/quarters.ts";
 import type { Scene, Story } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { scenePaint } from "../../ui/paint.ts";
+import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useMovableScene } from "../../ui/useMovableScene.ts";
@@ -35,6 +36,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       role="option"
       aria-selected={selecting.selected.includes(id)}
       aria-current={is.isCurrent}
+      aria-describedby={placeId(id)}
       data-dimmed={is.isFaded}
       data-start={is.isStart}
       className={`${styles.row} ${className}`}
@@ -45,7 +47,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       <Stamps scene={scene} />
       {/* The heading of its list says it to a screen reader. */}
       <span aria-hidden="true" className={styles.where}>
-        {chapter ? chapterTitle(chapter) : "Unplaced"}
+        {chapter ? chapterTitle(chapter, story) : "Unplaced"}
       </span>
     </div>
   );

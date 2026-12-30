@@ -12,6 +12,7 @@ import {
   movedTogether,
   randomSpot,
   snapped,
+  spotOnSide,
   tidied,
   type Spot,
 } from "./ideaBoard.ts";
@@ -143,4 +144,13 @@ test("a card made from another lies near it, on the board and where it is seen i
   ).flat();
   const spot = spotBeside(card, crowd);
   expect(crowd).not.toContainEqual(spot);
+});
+
+test("a card goes to the first clear place on a side of another one", () => {
+  const card = { x: 100, y: 100 };
+  expect(spotOnSide(card, "right", [card])).toEqual({ x: 100 + APART.x, y: 100 });
+  expect(spotOnSide(card, "above", [card])).toEqual({ x: 100, y: 100 - APART.y });
+  expect(spotOnSide(card, "below", [card])).toEqual({ x: 100, y: 100 + APART.y });
+  const inTheWay = { x: 100 - APART.x - 20, y: 110 };
+  expect(spotOnSide(card, "left", [card, inTheWay])).toEqual({ x: 100 - 3 * APART.x, y: 100 });
 });

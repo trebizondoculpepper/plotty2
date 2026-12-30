@@ -1,0 +1,42 @@
+import type { Story } from "./model/story.ts";
+import { readStory } from "./storage/readStory.ts";
+
+/** The words of each story file, which is read as any other and never run. */
+const FILES = import.meta.glob<string>("../examples/*.story.ts", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+/** A whole story to look at and to change, as the New story screen shows it. */
+export interface Example {
+  readonly name: string;
+  /** One symbol. */
+  readonly icon: string;
+  readonly description: string;
+  /** Reads it afresh, so that a story made from it has nothing to do with the next one. */
+  readonly read: () => Story;
+}
+
+const CINDERELLA: Example = {
+  name: "Cinderella",
+  icon: "👠",
+  description: "A finished plan to look around in, with its chapters, scenes and tags.",
+  read: () => readExample("cinderella"),
+};
+
+const SHREK: Example = {
+  name: "Shrek",
+  icon: "🧅",
+  description:
+    "The film as a plan in twelve stages, the Hero’s Journey, with a note on each scene.",
+  read: () => readExample("shrek"),
+};
+
+export const EXAMPLES: readonly Example[] = [CINDERELLA, SHREK];
+
+function readExample(name: string): Story {
+  const read = readStory(FILES[`../examples/${name}.story.ts`]);
+  if (!read.ok) throw new Error(read.message);
+  return read.story;
+}

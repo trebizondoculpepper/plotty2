@@ -29,6 +29,8 @@
 }
 
 .area[data-wide="true"] > div {
+  /* So that what only a screen reader gets scrolls with it, and makes the page no longer. */
+  position: relative;
   /* Room for the outlines, which would be cut off. */
   padding: 0 4px;
   margin: 0 -4px;

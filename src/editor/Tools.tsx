@@ -17,12 +17,14 @@ interface ToolsProps {
   readonly onAddNote?: () => string;
   /** Opens the Colours window, and says whether the keyboard asked for it. */
   readonly onColor: ((withKeys: boolean) => void) | null;
+  /** The button for the names of tags, in a field where they are found. */
+  readonly names?: ReactNode;
   /** Not every field has them. */
   readonly smartQuotes: { readonly on: boolean; readonly turn: () => void } | null;
 }
 
 /** The buttons above a field for formatted text. They act on the selected words and keep them. */
-export function Tools({ editor, label, onAddNote, onColor, smartQuotes }: ToolsProps) {
+export function Tools({ editor, label, onAddNote, onColor, names, smartQuotes }: ToolsProps) {
   const [colors, turnColors] = useSwitch("quick-colours", false);
   const [hint, showHint] = useHint();
   const now = useEditorState({
@@ -38,6 +40,7 @@ export function Tools({ editor, label, onAddNote, onColor, smartQuotes }: ToolsP
         bullets: editor.isActive("bulletList"),
         numbers: editor.isActive("orderedList"),
         words: words?.length ?? 0,
+        color: String(editor.getAttributes("textStyle").color ?? ""),
       };
     },
   });
@@ -86,6 +89,7 @@ export function Tools({ editor, label, onAddNote, onColor, smartQuotes }: ToolsP
             key={name}
             type="button"
             aria-label={`${name} text`}
+            aria-pressed={name === "Default" ? now.color === "" : now.color === color}
             title={name}
             onClick={() => {
               if (name === "Default") run().unsetColor().run();
@@ -95,7 +99,11 @@ export function Tools({ editor, label, onAddNote, onColor, smartQuotes }: ToolsP
             <span className={styles.color} style={{ background: color }} />
           </button>
         ))}
-      <button type="button" onClick={() => run().unsetAllMarks().run()}>
+      <button
+        type="button"
+        aria-label="Clear the format"
+        onClick={() => run().unsetAllMarks().run()}
+      >
         Clear
       </button>
       {smartQuotes && (
@@ -108,6 +116,7 @@ export function Tools({ editor, label, onAddNote, onColor, smartQuotes }: ToolsP
           + Add note
         </button>
       )}
+      {names}
       <output>{hint}</output>
       {now.words > 0 && <span>{now.words.toLocaleString("en")} selected</span>}
     </div>

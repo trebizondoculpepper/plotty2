@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 
-test("the built page opens under /plotty2/ with every file it needs", async ({ page, baseURL }) => {
+test("the built page opens with every file it needs", async ({ page, baseURL }) => {
   const requests: string[] = [];
   const problems: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
@@ -17,7 +17,15 @@ test("the built page opens under /plotty2/ with every file it needs", async ({ p
 
   await page.goto("./", { waitUntil: "networkidle" });
 
-  await expect(page).toHaveTitle("Plotty");
+  // Relative, so that the same build works at plotty.stodge.org and under /plotty2/ on github.io.
+  for (const url of await page
+    .locator("script[src], link[rel=stylesheet]")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("src") ?? node.getAttribute("href") ?? ""),
+    )) {
+    expect(url).toMatch(/^\.\/assets\//);
+  }
+  await expect(page).toHaveTitle("Wheel — Plotty");
   await expect(page.getByRole("heading", { level: 1, name: "Plotty" })).toBeVisible();
   expect(problems).toEqual([]);
   // The page, its script and its style sheet at least, and nothing from another site.
@@ -48,7 +56,7 @@ test("no view scrolls the page sideways in a very narrow window", async ({ page 
 
 test("the trial views aren't in the published page", async ({ page }) => {
   await openBlank(page);
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Story", exact: true })).toBeVisible();
   await expect(page.getByText("Trial")).toHaveCount(0);
 });
 

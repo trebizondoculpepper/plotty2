@@ -11,7 +11,6 @@ export const FORMAT = 1;
 /** The kinds of things that have a definition of their own, by the start of its name. */
 interface Kinds {
   readonly chapter: File.Chapter;
-  readonly type: File.TagType;
   readonly tag: File.Tag;
   readonly scene: File.Scene;
   readonly idea: File.Idea;
@@ -20,7 +19,6 @@ export type Kind = keyof Kinds;
 
 export const TYPE_NAMES: Readonly<Record<Kind, string>> = {
   chapter: "Chapter",
-  type: "TagType",
   tag: "Tag",
   scene: "Scene",
   idea: "Idea",
@@ -31,21 +29,20 @@ type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
 
 /** A story as TypeScript that only defines it. The same story always gives the same text. */
 export function writeStory(story: Story): string {
-  const { title, chapters, tagTypes, tags, ideas, links, notes, hub } = story;
+  const { title, kind, synopsis, chapters, tags, ideas, links, notes, hub, guide } = story;
   const scenes = storyOrder(story);
 
   const definitions = [
     ...chapters.map(({ id, title: name, color, notes }) =>
       define("chapter", id, { title: quote(name), color: text(color ?? ""), notes: text(notes) }),
     ),
-    ...tagTypes.map(({ id, name }) => define("type", id, { name: quote(name) })),
     ...tags.map((tag) =>
       define("tag", tag.id, {
         name: quote(tag.name),
-        type: nameOf("type", tag.type),
-        icon: text(tag.icon),
+        type: quote(tag.type),
+        icon: tag.icon === null ? null : quote(tag.icon),
         description: text(tag.description),
-        color: quote(tag.color),
+        color: text(tag.color ?? ""),
         otherNames: list(tag.otherNames.map(quote)),
         notes: text(tag.notes),
       }),
@@ -85,9 +82,10 @@ export function writeStory(story: Story): string {
         x: String(idea.x),
         y: String(idea.y),
         where: idea.where === "board" ? null : quote(idea.where),
-        outcome: text(idea.outcome),
+        reason: text(idea.reason),
         color: text(idea.color ?? ""),
         drawing: text(idea.drawing),
+        tags: list(idea.tags.map((tag) => nameOf("tag", tag))),
         became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
         about:
           idea.about &&
@@ -101,8 +99,9 @@ export function writeStory(story: Story): string {
   const whole: Fields<File.Story> = {
     format: String(FORMAT),
     title: quote(title),
+    kind: kind === "novel" ? null : quote(kind),
+    synopsis: text(synopsis),
     chapters: namesOf("chapter", chapters),
-    tagTypes: namesOf("type", tagTypes),
     tags: namesOf("tag", tags),
     scenes: namesOf("scene", scenes),
     ideas: namesOf("idea", ideas),
@@ -117,6 +116,7 @@ export function writeStory(story: Story): string {
     ),
     notes: text(notes),
     hub: sameHub(hub, FIRST_HUB) ? null : circles(hub),
+    guide: guide === null ? null : quote(guide),
   };
 
   // Only the types that the file uses, as an editor marks the others.
@@ -126,7 +126,6 @@ export function writeStory(story: Story): string {
     ...(scenes.length > 0 ? ["Scene"] : []),
     "Story",
     ...(tags.length > 0 ? ["Tag"] : []),
-    "TagType",
   ];
   return [
     `import type { ${used.join(", ")} } from "plotty";\n`,

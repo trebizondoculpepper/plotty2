@@ -76,7 +76,12 @@
   font-size: 1em;
 }
 
-.beats ol {
+.beats p {
+  margin: 8px 0 0;
+}
+
+.beats ol,
+.beats ul {
   margin: 8px 0 0;
   padding-left: 28px;
 }

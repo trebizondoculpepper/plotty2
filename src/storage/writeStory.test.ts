@@ -3,22 +3,22 @@ import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { newStory, type Story } from "../model/story.ts";
 import { FIRST_HUB } from "../model/hub.ts";
-import { newTagTypes } from "../model/tagTypes.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { writeStory } from "./writeStory.ts";
 
 const CINDER: Story = {
   title: "Cinder",
+  kind: "play",
+  synopsis: "<p>She loses a <b>shoe</b>.</p>",
   chapters: [
     { id: "a1", title: "The Ball", color: "#c9dcf5", notes: "" },
     { id: "a2", title: "", color: null, notes: "<p>Later.</p>" },
   ],
-  tagTypes: newTagTypes().filter(({ id }) => ["object", "sceneType", "unknown"].includes(id)),
   tags: [
     {
       id: "k1",
       name: "Glass slippers",
-      type: "object",
+      type: "thing",
       icon: "👠",
       description: "<p>Made by magic.</p>",
       color: "#d8eed8",
@@ -29,9 +29,9 @@ const CINDER: Story = {
       id: "k2",
       name: "Midnight",
       type: "unknown",
-      icon: "",
+      icon: null,
       description: "",
-      color: "#f1dff0",
+      color: null,
       otherNames: ["twelve", "the last stroke"],
       notes: "Two\nlines",
     },
@@ -94,9 +94,10 @@ const CINDER: Story = {
       x: 14,
       y: 0,
       where: "board",
-      outcome: "",
+      reason: "",
       color: null,
       drawing: "",
+      tags: [],
       became: [],
       about: null,
     },
@@ -106,10 +107,11 @@ const CINDER: Story = {
       type: "object",
       x: -20,
       y: 112,
-      where: "used",
-      outcome: "New tag: Glass slippers",
+      where: "board",
+      reason: "",
       color: "#e4d3f0",
       drawing: "p0:u:2s.1e.5.-3/e0:64:0.0",
+      tags: ["k2"],
       became: [
         { kind: "tag", id: "k1" },
         { kind: "scene", id: "m1" },
@@ -123,9 +125,10 @@ const CINDER: Story = {
       x: 0,
       y: 0,
       where: "board",
-      outcome: "",
+      reason: "",
       color: null,
       drawing: "",
+      tags: [],
       became: [],
       about: { scene: "m2", passage: 'the "last" stroke' },
     },
@@ -136,11 +139,11 @@ const CINDER: Story = {
   ],
   notes: "",
   hub: FIRST_HUB,
+  guide: null,
 };
 
 test("a story becomes definitions, each before it is used, without what goes without saying", () => {
-  expect(writeStory(CINDER))
-    .toBe(`import type { Chapter, Idea, Scene, Story, Tag, TagType } from "plotty";
+  expect(writeStory(CINDER)).toBe(`import type { Chapter, Idea, Scene, Story, Tag } from "plotty";
 
 const chapter_a1: Chapter = {
   title: "The Ball",
@@ -152,21 +155,9 @@ const chapter_a2: Chapter = {
   notes: "<p>Later.</p>",
 };
 
-const type_sceneType: TagType = {
-  name: "Scene type",
-};
-
-const type_object: TagType = {
-  name: "Object",
-};
-
-const type_unknown: TagType = {
-  name: "Unknown",
-};
-
 const tag_k1: Tag = {
   name: "Glass slippers",
-  type: type_object,
+  type: "thing",
   icon: "👠",
   description: "<p>Made by magic.</p>",
   color: "#d8eed8",
@@ -175,8 +166,7 @@ const tag_k1: Tag = {
 
 const tag_k2: Tag = {
   name: "Midnight",
-  type: type_unknown,
-  color: "#f1dff0",
+  type: "unknown",
   otherNames: [
     "twelve",
     "the last stroke",
@@ -229,10 +219,9 @@ const idea_p2: Idea = {
   text: "Shoes made of glass",
   x: -20,
   y: 112,
-  where: "used",
-  outcome: "New tag: Glass slippers",
   color: "#e4d3f0",
   drawing: "p0:u:2s.1e.5.-3/e0:64:0.0",
+  tags: [tag_k2],
   became: [
     tag_k1,
     scene_m1,
@@ -250,14 +239,11 @@ const idea_p3: Idea = {
 export const story: Story = {
   format: 1,
   title: "Cinder",
+  kind: "play",
+  synopsis: "<p>She loses a <b>shoe</b>.</p>",
   chapters: [
     chapter_a1,
     chapter_a2,
-  ],
-  tagTypes: [
-    type_sceneType,
-    type_object,
-    type_unknown,
   ],
   tags: [
     tag_k1,
@@ -284,9 +270,8 @@ export const story: Story = {
 test("a blank story has only what it can't do without", () => {
   const { chapters, ...rest } = newStory();
   const file = writeStory({ ...rest, chapters: [{ ...chapters[0], id: "a1" }] });
-  expect(file).toMatch(/^import type \{ Chapter, Story, TagType \} from "plotty";\n/);
-  expect(file).toContain('  title: "",\n  chapters: [chapter_a1],\n  tagTypes: [\n');
-  expect(file).toMatch(/ {4}type_unknown,\n {2}\],\n\};\n$/);
+  expect(file).toMatch(/^import type \{ Chapter, Story \} from "plotty";\n/);
+  expect(file).toContain('  title: "",\n  chapters: [chapter_a1],\n};\n');
 });
 
 test("notes on the whole book are written after the lists", () => {
@@ -312,7 +297,7 @@ test("any text stands on one line and comes back exactly", () => {
   const texts = ['"', "\\", "${x}", "`*/ //", "a\nb\r\n\tc", "👩‍👧", "\u2028\u2029", "\ud800", "\0"];
   for (const title of [...texts, texts.join("")]) {
     const file = writeStory({ ...CINDER, title });
-    const [, written] = /^ {2}format: 1,\n {2}title: (.*),\n {2}chapters:/m.exec(file) ?? [];
+    const [, written] = /^ {2}format: 1,\n {2}title: (.*),\n {2}kind:/m.exec(file) ?? [];
     expect(JSON.parse(written)).toBe(title);
     expect(file).not.toMatch(/[\r\u2028\u2029]/);
   }

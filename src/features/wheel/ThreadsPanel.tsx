@@ -1,3 +1,5 @@
+import { tagColor } from "../../model/tags.ts";
+import { TagName } from "../../ui/TagName.tsx";
 import type { Thread } from "../../model/threads.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { listed } from "../../ui/words.ts";
@@ -26,8 +28,8 @@ export function ThreadsPanel({ threads, picked, onToggle, onOpenTag }: ThreadsPa
               onClick={() => onToggle(tag.id)}
             >
               <strong>
-                <span className={styles.swatch} style={{ background: tag.color }} />
-                {tag.icon} {tag.name}
+                <span className={styles.swatch} style={{ background: tagColor(tag) }} />
+                <TagName tag={tag} />
               </strong>
               <span>Linked scenes: {listed(scenes.map(({ scene }) => sceneTitle(scene)))}</span>
             </button>
