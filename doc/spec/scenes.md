@@ -16,7 +16,7 @@ An empty column says "No cards". A long column scrolls by itself.
 
 - A scene is a small card in its colour, with its title, which can be edited there and takes as many lines as it needs. `Return` in a title goes back to the scene. The card also has a "⋮⋮" grip and its stamps.
 - Between any two scenes, and above the first, "+" shows when the pointer comes near or it gets the focus. The one below the last scene always shows, and so do all of them on a touch screen. It adds a scene named "New Card" there, placed in a chapter's column and unplaced in "Unplaced". The new scene is selected, and its title is ready to be typed.
-- Double-clicking a scene, also on its title, `Return`, and "Scene Inspector" in its [menu](shared-windows.md#scene-menu) open the [Scene Inspector](shared-windows.md#scene-inspector) on that scene. Once the cursor is in a title, a double click there selects a word, and a right-click opens the browser's own menu. "Detail" above the view [goes to the scene](#going-to-a-scene) that was clicked last.
+- Double-clicking a scene, also on its title, `Return`, and "Scene Inspector" in its [menu](shared-windows.md#scene-menu) open the [Scene Inspector](shared-windows.md#scene-inspector) on that scene. A click with `Cmd` or `Shift` on a title [selects](common-rules.md#clicking-and-selecting) as on the rest of the card. Once the cursor is in a title, `Shift`+click marks letters there, a double click selects a word, and a right-click opens the browser's own menu. "Detail" above the view [goes to the scene](#going-to-a-scene) that was clicked last.
 
 ### Folding and moving around
 

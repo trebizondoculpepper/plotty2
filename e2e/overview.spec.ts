@@ -213,6 +213,36 @@ test.describe("on a wide screen", () => {
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
 
+  test("a click with Cmd or Shift on a title selects, and doesn’t write in it", async ({
+    page,
+  }) => {
+    const selected = page.getByRole("row", { selected: true });
+    const names = async (...expected: string[]) => {
+      await expect(selected).toHaveCount(expected.length);
+      for (const [i, name] of expected.entries()) {
+        // oxlint-disable-next-line no-await-in-loop -- in the order of the page
+        await expect(selected.nth(i)).toHaveAccessibleName(name);
+      }
+    };
+    await title(page, "Ash").click();
+    await expect(title(page, "Ash")).toBeFocused();
+    await names("Ash");
+    await title(page, "Rose").click({ modifiers: ["ControlOrMeta"] });
+    await names("Ash", "Rose");
+    await expect(card(page, "Rose")).toBeFocused();
+    await title(page, "Rose").click({ modifiers: ["ControlOrMeta"] });
+    await names("Ash");
+    await title(page, "Ash").click();
+    await title(page, "Rose").click({ modifiers: ["Shift"] });
+    await names("Ash", "Snow", "Rose");
+    await expect(card(page, "Rose")).toBeFocused();
+    // While writing, Shift marks letters and nothing else.
+    await title(page, "Snow").click();
+    await title(page, "Snow").click({ modifiers: ["Shift"], position: { x: 5, y: 8 } });
+    await expect(title(page, "Snow")).toBeFocused();
+    await names("Snow");
+  });
+
   test("a chapter that is alone has more room and can't be folded", async ({ page }) => {
     await chooseChapters(page, "Storm");
     await expect(column(page, "Arrival")).toHaveCount(0);

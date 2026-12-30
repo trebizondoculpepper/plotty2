@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { choose, NOTHING, present, step } from "../state/selection.ts";
-import { keysAreTaken } from "./keys.ts";
+import { keysAreTaken, pressIsTaken } from "./keys.ts";
 import { useTellSelected } from "./useTellSelected.ts";
 
 interface SelectionOptions {
@@ -107,13 +107,15 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
       "data-scene": id,
       tabIndex: id === (entry ?? order[0]) ? 0 : -1,
       onMouseDown(event: MouseEvent<HTMLElement | SVGElement>) {
-        // Shift would mark the text in between.
-        if (!event.shiftKey || keysAreTaken(event.target)) return;
+        // Shift would mark the text in between, and any press on a title would begin to write in it.
+        const isTitle = keysAreTaken(event.target);
+        const selects = event.shiftKey || (isTitle && (event.metaKey || event.ctrlKey));
+        if (!selects || pressIsTaken(event.target)) return;
         event.preventDefault();
         event.currentTarget.focus();
       },
       onClick(event: MouseEvent) {
-        const typing = keysAreTaken(event.target);
+        const typing = pressIsTaken(event.target);
         const toggle = !typing && (event.metaKey || event.ctrlKey);
         setSelection(choose(selection, id, order, { toggle, range: !typing && event.shiftKey }));
         onCurrent(id);
