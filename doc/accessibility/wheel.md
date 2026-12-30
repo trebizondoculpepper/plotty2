@@ -211,12 +211,13 @@ No new gaps.
 
 ### Actions
 
-| Spoken intent            | Target                                                       | Path                                                                        | Spoken result                                                                      | How it is shown |
-| ------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
-| "What is in the middle?" | An image named "The hub. Story: Cinder. Contrasts: Order, …" | Reading on                                                                  | The whole title, also where it is drawn short. With a guide, its stages in order   | Test            |
-| "Choose story guidance"  | The link of that name                                        | `Tab`, after the scenes and the places to add one. `Return`, a click, a tap | The list "Story structure guidance", with what is chosen. Nothing else has changed | Test            |
-| "Story Circle", "Off"    | That list, on the page Story                                 | The arrow keys and first letters, or the list of the browser                | The browser says the choice. The stages are a list below it                        | Test            |
-| "Undo"                   | "Undo" in the menu                                           | `Cmd`+`Z`, or the menu                                                      | "Story structure guidance is off."                                                 | Test            |
+| Spoken intent              | Target                                                                                     | Path                                                                        | Spoken result                                                                      | How it is shown |
+| -------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
+| "What is in the middle?"   | An image named "The hub. Story: Cinder. Contrasts: Order, …"                               | Reading on                                                                  | The whole title, also where it is drawn short. With a guide, its stages in order   | Test            |
+| "Story structure guidance" | The button of that name in the "View options", also while a guide is chosen and by chapter | `Tab` past the lists, then `Return`; a click or a tap                       | The same as with the link                                                          | Test            |
+| "Choose story guidance"    | The link of that name                                                                      | `Tab`, after the scenes and the places to add one. `Return`, a click, a tap | The list "Story structure guidance", with what is chosen. Nothing else has changed | Test            |
+| "Story Circle", "Off"      | That list, on the page Story                                                               | The arrow keys and first letters, or the list of the browser                | The browser says the choice. The stages are a list below it                        | Test            |
+| "Undo"                     | "Undo" in the menu                                                                         | `Cmd`+`Z`, or the menu                                                      | "Story structure guidance is off."                                                 | Test            |
 
 The tests are in [e2e/guidance.spec.ts](../../e2e/guidance.spec.ts).
 
