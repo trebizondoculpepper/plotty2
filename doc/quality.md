@@ -61,7 +61,7 @@ What is reported, and what never is, stands in [Reports](spec/common-rules.md#re
 
 **To turn it off,** delete the variable. The token can be revoked in Sentry.
 
-**When it fails,** the run is red, and GitHub tells whoever last changed its times. It fails when Sentry refuses the token, when an answer looks wrong, and when there are a hundred new groups at once. Nothing is lost: the next run looks at the last 14 days again.
+**When it fails,** the run is red, and GitHub tells whoever last changed its times. It fails when Sentry refuses the token, and when an answer looks wrong. Nothing is lost: the next run looks at the last 14 days again.
 
 ## Reviews
 

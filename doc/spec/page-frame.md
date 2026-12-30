@@ -250,7 +250,7 @@ Above every view: "This view" and its name, the view's own switches, and these t
 | **The Scene Inspector** | Opens the [scene's window](shared-windows.md#scene-inspector)                                                 |
 | **Word meter**          | See below                                                                                                     |
 
-While more than one scene or idea is selected in the view, all of them stand in the place of the scene name, in the order of the view, each with its whole title and a dot in its own colour. Before them, "Colour 3 scenes" opens [Colours](shared-windows.md#colours) for all of them. The names stay in one row, so that selecting moves nothing on the page. Where they need more space, the row scrolls sideways, also with the arrow keys once it has the focus.
+While more than one scene or idea is selected in the view, all of them stand in the place of the scene name, scenes in the order of the view and ideas in the order in which they were made, each with its whole title and a dot in its own colour. Before them, "Colour 3 scenes" opens [Colours](shared-windows.md#colours) for all of them. The names stay in one row, so that selecting moves nothing on the page. Where they need more space, the row scrolls sideways, also with the arrow keys once it has the focus.
 
 The scene that was last clicked is shared by all views. Changing the view keeps it.
 
@@ -284,7 +284,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 
 | Tour      | Message                                                                                                                              | Beside                                              |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| Wheel     | "Drag an unplaced scene from the outer track onto the wheel to place it."                                                            | The first scene on the track                        |
+| Wheel     | "Point at or tap a scene on the outer track, then drag its dots onto the wheel."                                                     | The first scene on the track                        |
 | Threads   | "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do."                      | The first scene of the first lane, or the first dot |
 | Intensity | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                             | The first point in the graph                        |
 | Text      | "Click below a scene’s title and write its text right here. The tools for bold, lists and notes show while you write."               | The first main text on the page                     |

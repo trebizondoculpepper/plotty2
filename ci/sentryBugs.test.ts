@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { type Ask, get, words, WRITER } from "./issues.ts";
-import { beginning, bug, file, missing, MOST, newGroups } from "./sentryBugs.ts";
+import { beginning, bug, file, missing, MOST, newGroups, nextPage } from "./sentryBugs.ts";
 
 const FROM = Date.parse("2026-12-30T12:00:00Z");
 const SECRET = "Zanzibar";
@@ -17,7 +17,8 @@ const group = (id: string, other: Record<string, unknown> = {}) => ({
   annotations: [SECRET],
   ...other,
 });
-const look = (...groups: unknown[]) => newGroups(() => Promise.resolve(groups), FROM);
+const look = (...groups: unknown[]) =>
+  newGroups(() => Promise.resolve({ body: groups, next: undefined }), FROM);
 
 /** The issues of a repository, which can be filed and listed. */
 function project() {
@@ -94,7 +95,7 @@ test("only errors of the published page are asked for", async () => {
   let asked = "";
   await newGroups((path) => {
     asked = path;
-    return Promise.resolve([]);
+    return Promise.resolve({ body: [], next: undefined });
   }, FROM);
   const query = new URLSearchParams(asked.split("?")[1]);
   expect(query.get("environment")).toBe("production");
@@ -118,6 +119,28 @@ test("many new groups come a few at a time, the oldest first", async () => {
   expect(words(issues[0]?.title)).toContain(`PLOTTY-${90 - MOST - 1}`);
   await run(...many);
   expect(issues).toHaveLength(MOST + 2);
+});
+
+test("every page is read, until the groups are older", async () => {
+  const pages = [
+    [group("9"), group("8")],
+    [group("7"), group("1", { firstSeen: "2026-12-29" })],
+  ];
+  const asked: (string | null)[] = [];
+  const groups = await newGroups((path) => {
+    asked.push(new URLSearchParams(path.split("?")[1]).get("cursor"));
+    return Promise.resolve({ body: pages[asked.length - 1], next: `0:${asked.length}:0` });
+  }, FROM);
+  expect(groups.map(({ id }) => id)).toEqual(["7", "8", "9"]);
+  expect(asked).toEqual([null, "0:1:0"]);
+});
+
+test("Sentry says where the next page begins, and whether there is anything on it", () => {
+  const link = (results: boolean) =>
+    `<https://sentry.io/a?limit=1,2>; rel="previous"; results="false"; cursor="0:0:1", <https://sentry.io/a>; rel="next"; results="${results}"; cursor="0:100:0"`;
+  expect(nextPage(link(true))).toBe("0:100:0");
+  expect(nextPage(link(false))).toBeUndefined();
+  expect(nextPage(null)).toBeUndefined();
 });
 
 test("it is off without a time, and a wrong one is a mistake", () => {

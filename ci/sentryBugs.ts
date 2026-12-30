@@ -20,11 +20,23 @@ interface Group {
   name: string;
 }
 
-/** Asks Sentry for a path below the organization. */
-export type AskSentry = (path: string) => Promise<unknown>;
+interface Answer {
+  readonly body: unknown;
+  /** Where the next page begins, if there is one. */
+  readonly next: string | undefined;
+}
 
-/** The groups of errors that were seen for the first time since then, the oldest first. */
-export async function newGroups(ask: AskSentry, since: number): Promise<Group[]> {
+/** Asks Sentry for a path below the organization. */
+export type AskSentry = (path: string) => Promise<Answer>;
+
+/** The next page in the header "Link", which Sentry always gives, also when that page is empty. */
+export function nextPage(link: string | null): string | undefined {
+  const next = link?.split(/,\s*(?=<)/).find((each) => each.includes('rel="next"'));
+  return next?.includes('results="true"') ? /cursor="([^"]+)"/.exec(next)?.[1] : undefined;
+}
+
+/** All groups since then, the newest first, which is how Sentry gives them. */
+async function found(ask: AskSentry, since: number, cursor?: string): Promise<unknown[]> {
   const query = new URLSearchParams({
     project: PROJECT,
     environment: "production",
@@ -32,9 +44,18 @@ export async function newGroups(ask: AskSentry, since: number): Promise<Group[]>
     statsPeriod: "14d",
     sort: "new",
     limit: String(PAGE),
+    ...(cursor === undefined ? {} : { cursor }),
   });
-  const found = list(await ask(`issues/?${query}`));
-  const groups = found
+  const { body, next } = await ask(`issues/?${query}`);
+  const groups = list(body);
+  const isPast = Date.parse(words(get(groups.at(-1), "firstSeen"))) < since;
+  if (next === undefined || next === cursor || groups.length === 0 || isPast) return groups;
+  return [...groups, ...(await found(ask, since, next))];
+}
+
+/** The groups of errors that were seen for the first time since then, the oldest first. */
+export async function newGroups(ask: AskSentry, since: number): Promise<Group[]> {
+  const groups = (await found(ask, since))
     .filter((group) => get(group, "issueCategory") === "error")
     .filter((group) => Date.parse(words(get(group, "firstSeen"))) >= since)
     .map((group) => ({ id: words(get(group, "id")), name: words(get(group, "shortId")) }));
@@ -44,7 +65,6 @@ export async function newGroups(ask: AskSentry, since: number): Promise<Group[]>
       throw new Error("Sentry gave a group whose id or name looks different from what it should");
     }
   }
-  if (groups.length === PAGE) throw new Error("Sentry has too many new groups to be sure of all");
   return groups.reverse();
 }
 
@@ -118,8 +138,8 @@ function sentry(): AskSentry {
     });
     // Without its answer, since the log is public too.
     if (!response.ok) throw new Error(`Sentry answers ${response.status}`);
-    const answer: unknown = await response.json();
-    return answer;
+    const body: unknown = await response.json();
+    return { body, next: nextPage(response.headers.get("link")) };
   };
 }
 

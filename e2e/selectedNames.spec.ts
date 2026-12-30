@@ -43,7 +43,8 @@ test("every selected scene shows with its own title and colour", async ({ page }
   await expectAccessible(page);
 
   // The button colours all that are named.
-  await bar(page).getByRole("button", { name: "Colour 3 scenes" }).click();
+  await bar(page).getByRole("button", { name: "Colour 3 scenes" }).focus();
+  await page.keyboard.press("Enter");
   const colors = page.getByRole("region", { name: "Colours" });
   await expect(colors).toContainText("3 scenes");
   await page.keyboard.press("Escape");
@@ -65,6 +66,12 @@ test("on a small page all the names can be reached, and nothing else moves", asy
   await expect(list).toBeVisible();
   expect(await bar(page).evaluate((each) => each.getBoundingClientRect().height)).toBe(height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  // With the keys alone: the list comes right after its button, and the arrow keys scroll it.
+  await bar(page).getByRole("button", { name: "Colour 3 scenes" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(list).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => list.evaluate((each) => each.scrollLeft)).toBeGreaterThan(0);
   await names(page).last().scrollIntoViewIfNeeded();
   await expect(names(page).last()).toBeInViewport();
   await expectAccessible(page);
