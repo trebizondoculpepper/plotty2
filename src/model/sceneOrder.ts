@@ -96,16 +96,21 @@ function middlesAt(
   return last ? putBeside(others, moving, last.id, "after") : putAtEnd(others, moving);
 }
 
-/** The wheel asks several times while it is turned, and the story stays the same object then. */
-const found = new WeakMap<object, Middles>();
+// Both the drawing and its controls use the same immutable story while the wheel turns.
+const trackByStory = new WeakMap<
+  Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
+  Middles
+>();
 
 /** Where the unplaced scenes stand on the outer track of the wheel. */
 export function unplacedMiddles(
   story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
 ): Middles {
-  const middles = found.get(story) ?? middlesOf(unplacedOrder(story));
-  found.set(story, middles);
-  return middles;
+  const previous = trackByStory.get(story);
+  if (previous) return previous;
+  const track = middlesOf(unplacedOrder(story));
+  trackByStory.set(story, track);
+  return track;
 }
 
 function unplacedOrder(story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">) {

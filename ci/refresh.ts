@@ -97,6 +97,7 @@ export async function refresh(
   } catch (error) {
     const newest = await headOf(ask, number);
     if (newest !== head) return `#${number} has a newer commit, so it is left alone.`;
+    if (!(error instanceof Error && /^(409|422)\b/.test(error.message))) throw error;
     const old = ownComment(await commentsOf(ask, number), NAME);
     if (old?.note === head) return `#${number} still has to be brought up to date by hand.`;
     const text = `**For the implementer: this has to be brought up to date with \`main\` by hand.** What it stood on is merged, and \`main\` has moved on. GitHub couldn't join the two by itself, such as because of a conflict, or because a workflow changed.`;

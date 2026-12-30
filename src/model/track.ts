@@ -27,25 +27,16 @@ export function toAngle(degrees: number): number {
  */
 export function middlesOf(unplaced: readonly Pick<Scene, "id" | "angle">[]): Middles {
   const slot = slotFor(unplaced.length);
-  if (unplaced.every(({ angle }) => angle === null)) return inARow(unplaced, slot);
+  // Legacy stories have no chosen positions to make room for.
+  if (unplaced.every(({ angle }) => angle === null)) {
+    return new Map(unplaced.map(({ id }, index) => [id, toAngle((index + 0.5) * slot)]));
+  }
   const known: Middles = new Map(
     unplaced.flatMap(({ id, angle }) => (angle === null ? [] : [[id, angle]])),
   );
   return unplaced
     .filter(({ angle }) => angle === null)
     .reduce((now, { id }) => withRoom(now, id, nextFree(now, slot), slot), known);
-}
-
-/** The same as below for an older story, which can have hundreds of them, but in one go. */
-function inARow(unplaced: readonly Pick<Scene, "id">[], slot: number): Middles {
-  let next = slot / 2;
-  return new Map(
-    unplaced.map(({ id }) => {
-      const middle = toAngle(next);
-      next = middle + slot;
-      return [id, middle];
-    }),
-  );
 }
 
 /** Puts scenes one after the other from an angle. The others move no further than they must. */

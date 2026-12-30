@@ -110,6 +110,16 @@ test("a scene goes to places on both sides of a border, and out and back", async
     await page.clock.runFor(1000);
   }
   await page.getByRole("option", { name: "Fog", exact: true }).focus();
+  await chooseInSceneMenu(page, "Move to…");
+  const angle = dialog.getByRole("spinbutton", { name: /Track angle/ });
+  await angle.fill("180");
+  await expect(dialog.getByLabel("Position")).toBeDisabled();
+  await angle.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await page.clock.runFor(1000);
+  await expectFocus(page, "Fog", /of the unplaced scenes/);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expectFocus(page, "Fog", /^1 of 2 of the unplaced scenes/);
   await moveTo("1. Arrival", "At the end, after 2. Midnight");
   await said(page, "Fog moved: 3 of 3 in Arrival. After Midnight.");
   await moveTo("2. Storm", "At the start");

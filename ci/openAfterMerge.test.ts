@@ -77,14 +77,6 @@ test("recent merges are found on every page, and older pages aren't asked for", 
   expect(asked).toEqual(["first", "second", "third"]);
 });
 
-test("a branch that is called after no ticket stops nothing", async () => {
-  const { ask } = project();
-  const pull = merged({ headRefName: "ticket-999-menu", body: "" });
-  const missing: Ask = (path, change) =>
-    path === "issues/999" ? Promise.reject(new Error("404")) : ask(path, change);
-  expect(await look(pull, { ask: missing, written: [] })).toEqual([]);
-});
-
 test("a ticket whose link was forgotten is found by its branch and its claim", async () => {
   expect(await look(merged({ body: "Adds a menu" }))).toMatchObject([{ issue: 5, pull: 9 }]);
 });
@@ -118,4 +110,23 @@ test("it is said once, however often this runs", async () => {
   // Another pull request for the same ticket is news.
   await tell(ask, [{ issue: 5, pull: 12, why: "It says so." }]);
   expect(written).toHaveLength(2);
+});
+
+test("a missing ticket inferred from a branch does not hide the others", async () => {
+  const { ask } = project();
+  const result = await leftOpen(
+    (path, change) =>
+      path === "issues/6" ? Promise.reject(new Error("404 from GitHub")) : ask(path, change),
+    () =>
+      Promise.resolve({
+        data: {
+          repository: {
+            pullRequests: nodes(merged({ headRefName: "ticket-6-missing", number: 10 }), merged()),
+          },
+        },
+      }),
+    "owner/app",
+    NOW,
+  );
+  expect(result).toMatchObject([{ issue: 5, pull: 9 }]);
 });

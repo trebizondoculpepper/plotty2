@@ -111,14 +111,12 @@ test("the next place is after the last scene, or where there is most room", () =
   expect(at(10, 350)).toBe(180);
 });
 
-test("scenes without angles stand as if they came one by one, also when there are many", () => {
-  for (const count of [1, 2, 24, 25, 60]) {
-    const ids = Array.from({ length: count }, (_, i) => `s${i}`);
-    const all = [...middlesOf(ids.map((id) => ({ id, angle: null }))).entries()];
-    // The first has an angle here, so that the others are placed around it.
-    const first = all[0]?.[1] ?? 0;
-    const oneByOne = middlesOf(ids.map((id, i) => ({ id, angle: i === 0 ? first : null })));
-    expect(all).toHaveLength(count);
-    for (const [id, middle] of all) expect(oneByOne.get(id)).toBeCloseTo(middle, 6);
-  }
+test("legacy track positions fill one arc and are reused while turning", () => {
+  const { story, ids } = older(1000);
+  const positions = unplacedMiddles(story);
+  expect(positions.size).toBe(1000);
+  expect(positions.get(ids[0])).toBe(0.17);
+  expect(positions.get(ids[999])).toBe(339.83);
+  expect(unplacedMiddles(story)).toBe(positions);
+  expect(story.scenes.every((scene) => scene.angle === null)).toBe(true);
 });
