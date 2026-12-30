@@ -91,13 +91,13 @@ test("the beats share the circle equally, from the top", () => {
   ]);
 });
 
-test("two stories from one template have nothing in common", () => {
-  const template = trial("play");
+test.each(all)("two stories from $name have nothing in common", (template) => {
   const before = structuredClone(template);
   const [one, two] = [storyFrom(template, "One"), storyFrom(template, "Two")];
   const ids = [one, two].flatMap(({ chapters, scenes }) => [...chapters, ...scenes]);
-  expect(new Set(ids.map(({ id }) => id)).size).toBe(10);
-  expect(new Set(ids).size).toBe(10);
+  const count = 2 * (template.chapters.length + template.scenes.length);
+  expect(new Set(ids.map(({ id }) => id)).size).toBe(count);
+  expect(new Set(ids).size).toBe(count);
   expect(template).toEqual(before);
 });
 

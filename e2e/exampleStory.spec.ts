@@ -139,29 +139,17 @@ test("Shrek opens with its guide, which can go without touching the plot", async
   await expect(stages(page).getByRole("button")).toHaveCount(12);
 });
 
-/** The examples with their guides, and the number of stages and of scenes. */
-const OPENED = [
-  ["Finding Nemo", "Kenn Adams’s Story Spine", 8, 18],
-  ["Baby Boom", "Maureen Murdock’s Heroine’s Journey", 8, 16],
-  ["Back to the Future", "Three-act structure", 3, 17],
-  ["Julius Caesar", "Freytag’s Pyramid", 5, 18],
-  ["Groundhog Day", "Save the Cat beat sheet, by Blake Snyder", 15, 18],
-  ["The Silence of the Lambs", "Dan Wells’s Seven-point structure", 7, 17],
-  ["My Neighbor Totoro", "Kishōtenketsu", 4, 14],
-  ["Star Wars", "Joseph Campbell’s Monomyth", 17, 18],
-] as const;
-
-for (const [name, guide, stageCount, sceneCount] of OPENED) {
-  test(`${name} opens with its scenes on the wheel and its guide in the hub`, async ({ page }) => {
-    await openExample(page, name);
-    await expect(stages(page)).toHaveAccessibleName(`Stages of ${guide}`);
-    await expect(stages(page).getByRole("button")).toHaveCount(stageCount);
-    await expect(page.locator("[data-scene]")).toHaveCount(sceneCount);
-    await stages(page).getByRole("button").first().click();
-    await expect(page.getByRole("dialog", { name: /./ })).toContainText(`Stage 1 of ${stageCount}`);
-    await expectAccessible(page);
-  });
-}
+// The scenes and the guide of each example are in src/examples.test.ts, and stages.spec.ts draws
+// every guide. This one has the most stages.
+test("Star Wars opens with its scenes on the wheel and its guide in the hub", async ({ page }) => {
+  await openExample(page, "Star Wars");
+  await expect(stages(page)).toHaveAccessibleName("Stages of Joseph Campbell’s Monomyth");
+  await expect(stages(page).getByRole("button")).toHaveCount(17);
+  await expect(page.locator("[data-scene]")).toHaveCount(18);
+  await stages(page).getByRole("button").first().click();
+  await expect(page.getByRole("dialog", { name: /./ })).toContainText("Stage 1 of 17");
+  await expectAccessible(page);
+});
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
