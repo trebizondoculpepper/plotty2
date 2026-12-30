@@ -16,7 +16,7 @@ With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Ho
 
 The top bar stays at the top of the window while the page scrolls.
 
-The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Untitled plot" while the story has no title. It is the same in every view. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
+The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Untitled plot" while the story has no title. It is the same in every view. Its icon is a pencil with a face that leans over a short stroke of its own, clear at 16 pixels on a pale and on a dark tab. It never moves and is the same in every skin. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
 
 ## Buttons
 
