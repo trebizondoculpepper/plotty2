@@ -10,6 +10,7 @@ import { AutosaveNews, AutosaveTrouble, CopyProblems } from "./frame/AutosaveNew
 import { autosaveMark } from "./frame/autosaveMark.ts";
 import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
+import { ChapterSettings } from "./frame/ChapterSettings.tsx";
 import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
@@ -109,6 +110,7 @@ export function App({ views, opened }: AppProps) {
   const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
   const [jotterFocus, setJotterFocus] = useState(0);
   const [jotterPage, setJotterPage] = useState<JotterChoice | null>(null);
+  const [chapterInSettings, setChapterInSettings] = useState<string | null>(null);
   const [wantedText, setWantedText] = useState<{ readonly id: string } | null>(null);
   const jotterFrom = useRef<Element | null>(null);
   const jotterButton = useRef<HTMLButtonElement>(null);
@@ -451,6 +453,7 @@ export function App({ views, opened }: AppProps) {
     wantedIdea,
     onIdea: showIdea,
     onJotter: (chapter) => openJotter({ tab: "chapter", chapter }),
+    onChapterSettings: setChapterInSettings,
     tagChoice,
     onTagChoice: setTagChoice,
     filter,
@@ -554,6 +557,7 @@ export function App({ views, opened }: AppProps) {
           onFilterColor={(color) => filterColor("chapter", color)}
           onColor={coloring.openChosenChapters}
           onSave={files.save}
+          onSettings={setChapterInSettings}
         />
         <section aria-label="This view" data-part="bar" className={styles.view}>
           <div className={styles.current}>
@@ -634,6 +638,17 @@ export function App({ views, opened }: AppProps) {
             />
           </ViewGuard>
         )}
+        {story.chapters
+          .filter(({ id }) => id === chapterInSettings)
+          .map((chapter) => (
+            <ChapterSettings
+              key={chapter.id}
+              story={story}
+              change={change}
+              chapter={chapter}
+              onClose={() => setChapterInSettings(null)}
+            />
+          ))}
         {isJotting && (
           <ViewGuard name="Jotter">
             <Jotter

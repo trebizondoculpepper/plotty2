@@ -176,13 +176,21 @@ The list has a checkbox for "All chapters" and one for each chapter, in its colo
 
 - A click on a chapter adds or removes it. `Shift`+click takes all from the last one clicked to this one. "All chapters" is ticked while nothing else is, and ticking it takes the others away. Unplaced scenes are in no chapter, and show whichever chapters are chosen. The list stays open until `Escape` or a click beside it.
 - **Adding:** "+" becomes a field "Chapter title...". `Return` or leaving the field adds the chapter at the end, without scenes. The chapters that show stay as they were. `Escape` cancels, and so does an empty title.
-- **Renaming:** double-click a chapter in the list. `Return` or leaving the field saves, and `Escape` cancels.
 - **Reordering:** drag a chapter in the list. A line shows where it would land. It becomes the order of the story everywhere. A finger drags one after holding it for a moment, and otherwise scrolls the list.
-- **With one chapter chosen,** "Colour", "Rename", "Move earlier", "Move later" and "Delete" stand after "+". With several, only "Colour" does, for all of them. "Delete" isn't there when only one chapter is left.
+- **With one chapter chosen,** "Colour", "Chapter settings", "Move earlier", "Move later" and "Delete" stand after "+". With several, only "Colour" does, for all of them. "Delete" isn't there when only one chapter is left.
 - **With the keys:** the list opens on the first chosen chapter. The arrow keys, `Home` and `End` go to the others. `Space` or `Return` chooses, and with `Shift` takes all from the last one to this one. A chapter found by the [search](finding.md) opens the list there.
 - The choice isn't saved. A chapter that is deleted leaves the choice.
 
 What Threads and Tags do with the choice: they show the whole story and say so. Wheels By chapter, Overview and the rest follow it.
+
+### Chapter settings
+
+A dialog with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
+
+- It opens with "Chapter settings" in the chapter bar while one chapter is chosen, with "✎" above a [wheel by chapter](wheel.md), and with a double click on the heading of a chapter in Scenes or on its name on the wheel. The list in the chapter bar only chooses, so a double click there opens nothing.
+- Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3".
+- "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" and `Escape` change nothing. After something was changed, a click beside the dialog doesn't close it.
+- Colours of words in the notes stay, and are changed in the Jotter.
 
 ### Deleting a chapter
 

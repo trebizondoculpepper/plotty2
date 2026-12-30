@@ -192,6 +192,7 @@ export function Detail(props: DetailProps) {
                     chapter={chapter.id}
                     name={chapterTitle(chapter, story)}
                     paint={ownPaint(chapter.color)}
+                    onSettings={() => props.onChapterSettings(chapter.id)}
                     heading={
                       <button
                         type="button"
@@ -236,6 +237,8 @@ interface GroupProps {
   readonly name: string;
   readonly paint?: Paint;
   readonly heading: ReactNode;
+  /** For a double click on the heading. The bar above has the same. */
+  readonly onSettings?: () => void;
   readonly cards: readonly ReactNode[];
   /** What it says without any. */
   readonly empty: string;
@@ -256,7 +259,8 @@ function Group(props: GroupProps) {
       data-group={chapter ?? ""}
       className={`${styles.group} ${className}`}
     >
-      <h2 id={id} {...paint}>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- as above */}
+      <h2 id={id} {...paint} onDoubleClick={props.onSettings}>
         {heading}
       </h2>
       {!isFolded && (

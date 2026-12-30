@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
 } from "react";
 import {
   isChapterShown,
@@ -117,6 +118,21 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
   const division = divisionOf(story);
   function fold(id: string) {
     setFolded(isFolded(id) ? folded.filter((other) => other !== id) : [...folded, id]);
+  }
+
+  /** The heading that was clicked, and what was folded before that. */
+  const first = useRef<{ chapter: string; folded: readonly string[] } | null>(null);
+  /** A double click opens the settings. Its first click folds the column, which can take the heading from under the pointer. */
+  function onClicks(event: MouseEvent) {
+    const { target, detail } = event;
+    if (detail === 2 && first.current) {
+      event.stopPropagation();
+      setFolded(first.current.folded);
+      props.onChapterSettings(first.current.chapter);
+    }
+    const heading = detail === 1 && target instanceof Element ? target.closest("h2") : null;
+    const chapter = heading?.closest<HTMLElement>("[data-column]")?.dataset.column;
+    first.current = chapter === undefined ? null : { chapter, folded };
   }
 
   function jumpTo(id: string, isEntered: boolean) {
@@ -236,7 +252,13 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
         )}
         <SceneMoves story={story} selected={selecting.selected} onMoveChapter={move}>
           <div ref={setFrame} className={styles.frame} style={above}>
-            <div ref={board} className={styles.board} data-only={!canFold}>
+            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the bar above has the same */}
+            <div
+              ref={board}
+              className={styles.board}
+              data-only={!canFold}
+              onClickCapture={onClicks}
+            >
               {chapters.map((chapter) => (
                 <ChapterColumn
                   key={chapter.id}

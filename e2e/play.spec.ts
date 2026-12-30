@@ -131,11 +131,12 @@ test("a single act has no heading in Text until the author names it", async ({ p
   const book = page.getByRole("article", { name: "The story" });
   await expect(book.getByRole("region", { name: "Act 1" })).toContainText("It happens.");
   await expect(book.getByRole("heading", { name: "Act 1" })).toHaveCount(0);
-  await chapterChooser(page, "Acts").click();
-  await chapterList(page, "Acts").getByText("Act 1", { exact: true }).dblclick();
-  await page.keyboard.type("Arrival");
+  await chooseActs(page, "Act 1");
+  await page.getByRole("button", { name: "Act settings", exact: true }).click();
+  // Its title says no more than its place.
+  await expect(page.getByRole("dialog", { name: "Act 1", exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: "Title", exact: true }).fill("Arrival");
   await page.keyboard.press("Enter");
-  await closeChapterList(page, "Acts");
   await expect(book.getByRole("heading", { level: 2 })).toHaveText("Arrival");
 });
 

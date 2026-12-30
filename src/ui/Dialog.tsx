@@ -9,10 +9,13 @@ interface DialogProps {
   readonly buttons: ReactNode;
   /** It holds a view, which has a heading of its own and needs room. */
   readonly holdsView?: boolean;
+  /** Something in it isn't saved yet, so a click outside doesn't close it. */
+  readonly holdsWork?: boolean;
 }
 
 /** A window that needs an answer. It keeps the focus, and gives it back when it closes. */
-export function Dialog({ title, onClose, children, buttons, holdsView = false }: DialogProps) {
+export function Dialog(props: DialogProps) {
+  const { title, onClose, children, buttons, holdsView = false, holdsWork = false } = props;
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -26,7 +29,7 @@ export function Dialog({ title, onClose, children, buttons, holdsView = false }:
   return (
     <dialog
       ref={dialog}
-      closedby="any"
+      closedby={holdsWork ? "closerequest" : "any"}
       aria-label={holdsView ? title : undefined}
       aria-labelledby={holdsView ? undefined : id}
       data-wide={holdsView}

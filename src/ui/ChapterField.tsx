@@ -2,14 +2,13 @@ import { useRef } from "react";
 
 interface ChapterFieldProps {
   readonly label: string;
-  readonly title: string;
   readonly placeholder?: string;
   /** Called once, with null when the author gave up. */
   readonly onDone: (title: string | null, how: "key" | "left") => void;
 }
 
-/** Takes the title of a chapter where it stands. */
-export function ChapterField({ label, title, placeholder, onDone }: ChapterFieldProps) {
+/** Takes the title of a new chapter where it will stand. */
+export function ChapterField({ label, placeholder, onDone }: ChapterFieldProps) {
   // The field goes when it is done, and is left by that.
   const isDone = useRef(false);
   function finish(value: string | null, how: "key" | "left") {
@@ -20,13 +19,12 @@ export function ChapterField({ label, title, placeholder, onDone }: ChapterField
   return (
     <input
       ref={(field) => {
-        if (field && !isDone.current) field.select();
+        if (field && !isDone.current) field.focus();
       }}
       type="text"
       aria-label={label}
       placeholder={placeholder}
       autoComplete="off"
-      defaultValue={title}
       onBlur={({ target }) => finish(target.value, "left")}
       onKeyDown={(event) => {
         // Return also ends a word that is being composed, such as one in Japanese.
