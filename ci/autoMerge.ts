@@ -3,10 +3,12 @@ import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
   type Ask,
+  at,
   commentsOf,
   get,
   github,
   graphql,
+  nodesOf,
   note,
   ownComment,
   words,
@@ -244,16 +246,6 @@ export async function openPullRequests(
     }),
   );
   return pulls.filter((pull) => pull !== undefined);
-}
-
-/** Follows names into an answer. */
-function at(value: unknown, ...path: string[]): unknown {
-  return path.reduce(get, value);
-}
-
-function nodesOf(value: unknown, name: string): unknown[] {
-  const nodes = at(value, name, "nodes");
-  return Array.isArray(nodes) ? nodes : [];
 }
 
 /**

@@ -113,6 +113,17 @@ export function get(value: unknown, name: string): unknown {
   return typeof value === "object" && value !== null ? Reflect.get(value, name) : undefined;
 }
 
+/** Follows names into an answer. */
+export function at(value: unknown, ...path: string[]): unknown {
+  return path.reduce(get, value);
+}
+
+/** The list of that name in an answer of GraphQL. */
+export function nodesOf(value: unknown, name: string): unknown[] {
+  const nodes = at(value, name, "nodes");
+  return Array.isArray(nodes) ? nodes : [];
+}
+
 export function list(answer: unknown): unknown[] {
   if (!Array.isArray(answer)) throw new Error("GitHub gave no list");
   return answer;
