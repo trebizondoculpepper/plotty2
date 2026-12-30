@@ -287,7 +287,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out               |
 | No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                         |
 
-Then a window says "The story opened, but N things in the file weren't right." and lists each one with its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
+Then a window says "The story opened, but N things in the file weren't right." and lists each one with the chapter, tag, scene or idea that it is in, if it is in one and shares its line with no other, its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
 
 ## Checks
 

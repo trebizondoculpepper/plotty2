@@ -1,5 +1,5 @@
 import { Dialog } from "../ui/Dialog.tsx";
-import styles from "./Files.module.css";
+import { Mistakes } from "./Mistakes.tsx";
 import type { FileMessage } from "./useFiles.ts";
 
 interface FileMessagesProps {
@@ -74,15 +74,7 @@ export function FileMessages({ message, onClose, onSave }: FileMessagesProps) {
             </button>
           }
         >
-          <ul className={styles.mistakes}>
-            {message.mistakes.map(({ line, problem, result }, i) => (
-              // The list never changes, and two mistakes can read the same.
-              // oxlint-disable-next-line react/no-array-index-key
-              <li key={i}>
-                Line {line}: {problem} {result}
-              </li>
-            ))}
-          </ul>
+          <Mistakes mistakes={message.mistakes} />
           <p>The {message.from} itself is as it was.</p>
         </Dialog>
       )}

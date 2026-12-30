@@ -579,7 +579,12 @@ export function App({ views, opened }: AppProps) {
           <MainMenu {...history} {...menu} />
           <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
         </header>
-        <CopyProblems problems={problems} />
+        <CopyProblems
+          problems={problems}
+          story={opened.story}
+          autosave={autosave}
+          onGone={focusTab}
+        />
         <AutosaveTrouble
           autosave={autosave}
           state={saving}

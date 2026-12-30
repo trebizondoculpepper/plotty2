@@ -154,11 +154,60 @@ test("a copy that can't be read is named, stays, and the next one opens", async 
   const again = await openStory();
   expect(again.story.title).toBe("Good");
   expect(again.problems).toEqual([
-    "The copy of “Untitled” in this browser can’t be opened, and is still there. This isn't a story file. The problem is on line 1.",
+    {
+      name: "Untitled",
+      stays: "browser",
+      why: "This isn't a story file. The problem is on line 1.",
+    },
   ]);
   again.autosave.follow(renameStory(again.story, "Better"));
   await pass();
   expect(await readCopies()).toContainEqual(bad);
+});
+
+test("a damaged copy of only this tab is set aside, and can still be opened", async () => {
+  const { story, autosave } = await openStory();
+  autosave.choosePlace("tab");
+  autosave.follow(renameStory(story, "Fog"));
+  await pass();
+  const key = "plotty.tab-copy";
+  const file = (sessionStorage.getItem(key) ?? "").replace("format: 1", "format: 0");
+  sessionStorage.setItem(key, file);
+  const again = await openStory();
+  expect(again.problems).toMatchObject([{ name: "Fog", stays: "tab" }]);
+  // The author goes on with it, and it comes back whole.
+  again.autosave.accept();
+  await pass(0);
+  again.autosave.follow(renameStory(again.story, "Fog 2"));
+  await pass();
+  const whole = await openStory();
+  expect(whole.problems).toEqual([]);
+  expect(whole.story.title).toBe("Fog 2");
+  const [original] = await whole.autosave.otherCopies();
+  expect(original.file).toContain("format: 0");
+
+  // A second one doesn't take the place of the first, and a refresh doesn't add it again.
+  const second = file.replace("Fog", "Mist").replace("format: 0", "format: 2");
+  sessionStorage.setItem(key, second);
+  await openStory();
+  const { autosave: after } = await openStory();
+  const files = (await after.otherCopies()).map((copy) => copy.file);
+  expect(files.filter((one) => one.includes("format: 2"))).toHaveLength(1);
+  expect(files.filter((one) => one.includes("format: 0"))).toHaveLength(1);
+  // The newest is first, wherever it is.
+  const newer = { ...original, id: "newer", savedAt: original.savedAt + 1000 };
+  await keepCopy(newer, null);
+  expect((await after.otherCopies())[0].id).toBe("newer");
+  await whole.autosave.deleteAll();
+  expect(await whole.autosave.otherCopies()).toEqual([]);
+
+  // Without room for it, that is said.
+  sessionStorage.setItem(key, file);
+  const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("No", "QuotaExceededError");
+  });
+  expect((await openStory()).problems).toMatchObject([{ stays: null }]);
+  full.mockRestore();
 });
 
 test("a copy with mistakes opens as far as it goes, and isn't replaced", async () => {
@@ -170,7 +219,9 @@ test("a copy with mistakes opens as far as it goes, and isn't replaced", async (
   await keepCopy(damaged, copy.mark);
   const again = await openStory();
   expect(again.story.title).toBe("Fog");
-  expect(again.problems).toEqual([expect.stringContaining("Parts of the copy of “Fog”")]);
+  expect(again.problems).toMatchObject([
+    { name: "Fog", stays: "browser", why: [{ problem: "The format isn't right." }] },
+  ]);
   again.autosave.follow(renameStory(again.story, "Fog 2"));
   await pass();
   expect(await titles()).toHaveLength(2);

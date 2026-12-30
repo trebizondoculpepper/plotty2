@@ -302,3 +302,17 @@ The tests are in [e2e/tours.spec.ts](../../e2e/tours.spec.ts).
 | With the page zoomed in           | Unverified     | The width of 320 pixels stands for 400%. The zoom of a browser itself wasn't tried                                                            |
 
 **A gap:** the words of the wheel and of Intensity speak only of dragging, as the tips did. The keys and the menus do the same, and a message could say so. The tickets asked for the old words, so new ones are for the tickets with the new lessons.
+
+## A copy that opens only in part
+
+The notice about [coming back](../spec/page-frame.md#coming-back) (#533).
+
+> What happened to my story? What is missing? Go on with it.
+
+| Spoken intent                | Target                                          | Path                       | Spoken result                                                                                                                                                                                                     |
+| ---------------------------- | ----------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "What happened to my story?" | An alert, once when the page opens              | None. The focus stays      | "“Cinder” was recovered, but not all of it. It opened with 1 chapter, 1 scene and 1 tag. 2 things were left out or replaced, as the details say. The copy itself is unchanged. “New story” in the menu lists it." |
+| "What is missing?"           | "Show details" in the region "Autosaved copies" | `Return`, a click or a tap | "expanded", and then the list "What wasn’t right", where each entry begins with its tag, scene, chapter or idea                                                                                                   |
+| "Go on with it"              | "Continue with recovered story"                 | The same                   | The focus is on the tab of the view                                                                                                                                                                               |
+
+The test in [e2e/autosave.spec.ts](../../e2e/autosave.spec.ts) does this with keys at 320 pixels, and `expectAccessible` finds nothing. No screen reader or speech input was tried, nor the zoom of a browser.
