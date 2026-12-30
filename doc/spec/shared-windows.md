@@ -6,9 +6,9 @@ Edit scene, the Jotter, Colours, Stamps and the window of a tag float over the p
 
 ## Edit scene
 
-Shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." It opens with "Edit scene" above the view, by double-clicking a scene, with `Return`, or with "Open" in its menu.
+Shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." It opens with "Edit scene" above the view, by double-clicking a scene, with `Return`, or with "Scene settings" in its menu.
 
-Its heading says "Scene 2 / Chapter 3", or "Scene 2 / Act 3" in a play. The scenes are counted from 1 in each chapter, as in [Tags](tags.md), and the chapters in the book. An unplaced scene has no number, and the heading says "Unplaced". The window has the scene's colour.
+Its heading says "Chapter 3, Scene 2 — The ball", or "Act 3, Scene 2 — The ball" in a play, and a screen reader hears it as a part of the name of the window. A scene without a title has only its place. The scenes are counted from 1 in each chapter, as in [Tags](tags.md), and the chapters in the book. An unplaced scene has no number, and the heading says "Unplaced — The ball". Nobody types these numbers: they follow from the order of the scenes. The window has the scene's colour.
 
 This is where an author works on a scene: its title, its tags, a rough [précis](story-model.md#a-scenes-précis-and-main-text) of what happens, and, if they like, the main text.
 
@@ -106,7 +106,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 
 | Item                                       | When                                                                                                        |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| "Open"                                     | One scene                                                                                                   |
+| "Scene settings"                           | One scene                                                                                                   |
 | "Split"                                    | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
 | "Add before"                               | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
 | "Show details" or "Hide details"           | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                |

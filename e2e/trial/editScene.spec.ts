@@ -145,10 +145,10 @@ test("the main text is folded while it is empty, and never folds by itself", asy
 
 test("a scene can be placed, moved and unplaced", async ({ page }) => {
   await open(page, "Scene 1");
-  await expect(heading(page)).toHaveText("Unplaced");
+  await expect(heading(page)).toHaveText("Unplaced — Scene 1");
   await expect(button(page, "Move one place later")).toHaveCount(0);
   await combo(page, "Chapter").selectOption({ index: 1 });
-  await expect(heading(page)).toHaveText("Scene 1 / Chapter 1");
+  await expect(heading(page)).toHaveText("Chapter 1, Scene 1 — Scene 1");
   await expect(button(page, "Move one place later")).toHaveAttribute("aria-disabled", "true");
   await row(page, "Scene 2").click({ position: { x: 5, y: 5 } });
   await combo(page, "Chapter").selectOption({ index: 1 });
@@ -156,13 +156,13 @@ test("a scene can be placed, moved and unplaced", async ({ page }) => {
   await button(page, "Move one place earlier").click();
   const titles = page.getByRole("grid").locator("td:first-child");
   await expect(titles).toHaveText(["Scene 2", "Scene 1", "Scene 3"]);
-  await expect(heading(page)).toHaveText("Scene 1 / Chapter 1");
+  await expect(heading(page)).toHaveText("Chapter 1, Scene 1 — Scene 2");
   await expect(button(page, "Move one place earlier")).toBeFocused();
   await chooseInMenu(page, "Undo");
   await expect(titles).toHaveText(["Scene 1", "Scene 2", "Scene 3"]);
-  await expect(heading(page)).toHaveText("Scene 2 / Chapter 1");
+  await expect(heading(page)).toHaveText("Chapter 1, Scene 2 — Scene 2");
   await combo(page, "Chapter").selectOption("Unplaced");
-  await expect(heading(page)).toHaveText("Unplaced");
+  await expect(heading(page)).toHaveText("Unplaced — Scene 2");
 });
 
 test("a scene has an importance and a target, whatever its tags and its text", async ({ page }) => {

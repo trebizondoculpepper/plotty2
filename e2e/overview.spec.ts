@@ -124,12 +124,12 @@ test.describe("on a wide screen", () => {
   test("a chapter is split at a scene, and one Undo joins it again", async ({ page }) => {
     await grip(card(page, "Ash")).dispatchEvent("contextmenu", { clientX: 200, clientY: 300 });
     const item = page.getByRole("menuitem", { name: "Split here" });
-    await expect(page.getByRole("menuitem", { name: "Open" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Scene settings" })).toBeVisible();
     // Nothing would be left of the chapter.
     await expect(item).toHaveCount(0);
     await page.keyboard.press("Escape");
     await card(page, "Fog").click({ button: "right", position: { x: 4, y: 26 } });
-    await expect(page.getByRole("menuitem", { name: "Open" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Scene settings" })).toBeVisible();
     await expect(item).toHaveCount(0);
     await page.keyboard.press("Escape");
 

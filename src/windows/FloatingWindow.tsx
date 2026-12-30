@@ -18,6 +18,8 @@ interface FloatingWindowProps {
   /** What the window is, for a screen reader, whatever its title says. */
   readonly label: string;
   readonly title: string;
+  /** What it is open for, which belongs to its name then. */
+  readonly about?: string;
   /** The name under which this device remembers its place. */
   readonly name: string;
   readonly start: Place;
@@ -48,6 +50,7 @@ const ARROWS: Readonly<Record<string, readonly [number, number] | undefined>> = 
 export function FloatingWindow({
   label,
   title,
+  about,
   name,
   start,
   limits,
@@ -110,8 +113,8 @@ export function FloatingWindow({
   return (
     <section
       ref={area}
-      aria-label={label}
-      aria-describedby={heading}
+      aria-label={about === undefined ? label : `${label}: ${about}`}
+      aria-describedby={about === undefined ? heading : undefined}
       data-window={name}
       tabIndex={-1}
       className={styles.window}

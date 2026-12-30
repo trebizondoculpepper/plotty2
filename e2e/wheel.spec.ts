@@ -159,7 +159,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   const items = page.getByRole("menuitem");
   await scene(page, "Scene 1").click({ button: "right" });
   await expect(items).toHaveText([
-    "Open",
+    "Scene settings",
     "Split",
     "Add before",
     "Show details",
@@ -177,7 +177,13 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await expect(track(page)).toHaveText([/Loose/, /Scene 2/]);
   await expect(scene(page, "Scene 2")).toBeFocused();
   await scene(page, "Loose").click({ button: "right" });
-  await expect(items).toHaveText(["Open", "Show details", "Colour…", "Move to…", "Delete"]);
+  await expect(items).toHaveText([
+    "Scene settings",
+    "Show details",
+    "Colour…",
+    "Move to…",
+    "Delete",
+  ]);
   await page.keyboard.press("Escape");
   await page.clock.runFor(1000);
   await page.keyboard.press("Delete");

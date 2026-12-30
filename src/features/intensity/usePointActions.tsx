@@ -152,7 +152,7 @@ export function usePointActions(options: PointActionsOptions) {
               ? []
               : [
                   {
-                    label: "Open",
+                    label: "Scene settings",
                     run() {
                       wanted.current = null;
                       afterMenu(() => onOpen(menu.keys[0].split(" ")[0]));

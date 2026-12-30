@@ -16,7 +16,7 @@ An empty column says "No cards". A long column scrolls by itself.
 
 - A scene is a small card in its colour, with its title, which can be edited there and takes as many lines as it needs. `Return` in a title goes back to the scene. The card also has a "⋮⋮" grip and its stamps.
 - Between any two scenes, and above the first, "+" shows when the pointer comes near or it gets the focus. The one below the last scene always shows, and so do all of them on a touch screen. It adds a scene named "New Card" there, placed in a chapter's column and unplaced in "Unplaced". The new scene is selected, and its title is ready to be typed.
-- Double-clicking a scene [goes to it](#going-to-a-scene) in Cards. "Open" in the menu and `Return` open Edit scene.
+- Double-clicking a scene [goes to it](#going-to-a-scene) in Cards. "Scene settings" in the menu and `Return` open Edit scene.
 
 ### Folding and moving around
 
