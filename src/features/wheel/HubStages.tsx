@@ -4,7 +4,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import type { Guide } from "../../guides/guide.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { point, wedgePath } from "./geometry.ts";
-import { centerLabel, LINE, partRoom } from "./labels.ts";
+import { centerLabel, LINE, partLabels } from "./labels.ts";
 import type { Stages } from "./useStages.ts";
 import styles from "./Wheel.module.css";
 
@@ -13,7 +13,10 @@ const PILL = { height: 26, largest: 14 };
 /** With few of them there is room for wider pills, nearer to the middle so that they stay in the hub. */
 const FEW = { most: 5, radius: 92, width: 104 };
 const MANY = { radius: 105, width: 74 };
-const PART = { radius: 120, largest: 11, lines: 3, margin: 1, band: { inner: 72, outer: 153 } };
+const PARTS = {
+  ...{ band: { inner: 72, outer: 153 }, radius: 120, reach: 20, margin: 1 },
+  ...{ largest: 11, smallest: 8, lines: 3 },
+};
 const MOST_PILLS = 8;
 /** A finger can miss the words by this much. */
 const REACH = { inner: 45, outer: 150 };
@@ -34,15 +37,14 @@ export function HubStages({ guide, stages, measure, turn }: HubStagesProps) {
   const { radius, width } = guide.stages.length <= FEW.most ? FEW : MANY;
   const share = 360 / guide.stages.length;
   const middleOf = (i: number) => (i + 0.5) * share + turn;
-  const labelOf = (name: string, i: number, largest: number) => {
-    const place = { radius: PART.radius, middle: middleOf(i), width: share };
-    const room = hasPills ? width - 12 : partRoom(PART.band, place, PART.margin);
-    return centerLabel(name, { largest, room, most: hasPills ? 1 : PART.lines }, measure);
-  };
-  // In a ring the letters all have the same size, that of the longest word.
-  const size = hasPills
-    ? PILL.largest
-    : Math.min(...guide.stages.map(({ name }, i) => labelOf(name, i, PART.largest).size));
+  const names = guide.stages.map(({ name }) => name);
+  const ring = hasPills ? null : partLabels(names, turn, PARTS, measure);
+  const labels = ring
+    ? ring.labels.map((label) => ({ ...label, size: ring.size }))
+    : names.map((name) => ({
+        ...centerLabel(name, { largest: PILL.largest, room: width - 12, most: 1 }, measure),
+        radius,
+      }));
   // Another guide can have fewer.
   const entry = Math.min(last, guide.stages.length - 1);
 
@@ -75,7 +77,7 @@ export function HubStages({ guide, stages, measure, turn }: HubStagesProps) {
       {guide.stages.map(({ name, hint }, i) => {
         // In the middle of its section, of which the first begins at the top.
         const middle = middleOf(i);
-        const label = labelOf(name, i, size);
+        const label = labels[i];
         const { lines } = label;
         const part = { start: middle - share / 2, width: share };
         return (
@@ -105,9 +107,9 @@ export function HubStages({ guide, stages, measure, turn }: HubStagesProps) {
             {hasPills ? (
               <path d={wedgePath(REACH, part)} className={styles.reachable} />
             ) : (
-              <path data-shape d={wedgePath(PART.band, part)} />
+              <path data-shape d={wedgePath(PARTS.band, part)} />
             )}
-            <g transform={`translate(${point(hasPills ? radius : PART.radius, middle)})`}>
+            <g transform={`translate(${point(label.radius, middle)})`}>
               {hasPills && (
                 <rect
                   data-shape
