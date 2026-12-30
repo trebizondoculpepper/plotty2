@@ -70,3 +70,25 @@ test("the page stays where it is when “Clear filters” comes and goes", async
   await name.dblclick();
   await expect(page.getByRole("region", { name: "Tag window" })).toBeVisible();
 });
+
+test("the room that a page gets for “Clear filters” goes with the view", async ({ page }) => {
+  await openScenes(page, colorful());
+  await choose(page, "Aqua");
+  await view(page, "Scenes").click();
+  const room = () => page.evaluate(() => document.body.style.minHeight);
+  const filter = page.getByRole("combobox", { name: "Dim scenes without" });
+  await button(page, "Stamps").click();
+  // Any window in which it takes a line of its own.
+  for (let width = 1400; width > 1000 && (await room()) === ""; width -= 10) {
+    await page.setViewportSize({ width, height: 400 });
+    await filter.selectOption("");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await filter.selectOption("star");
+    await expect(button(page, "Clear filters")).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  expect(await room()).not.toBe("");
+  await view(page, "Story").click();
+  await expect(button(page, "Clear filters")).toBeVisible();
+  expect(await room()).toBe("");
+});

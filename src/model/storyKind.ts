@@ -13,7 +13,6 @@ interface Division {
   /** To begin a sentence or a label. */
   readonly One: string;
   readonly Many: string;
-  readonly short: string;
 }
 
 const DIVISIONS: Readonly<Record<StoryKind, Division>> = {
@@ -23,9 +22,8 @@ const DIVISIONS: Readonly<Record<StoryKind, Division>> = {
     a: "a chapter",
     One: "Chapter",
     Many: "Chapters",
-    short: "CH",
   },
-  play: { one: "act", many: "acts", a: "an act", One: "Act", Many: "Acts", short: "ACT" },
+  play: { one: "act", many: "acts", a: "an act", One: "Act", Many: "Acts" },
 };
 
 /** The words for a chapter, which in a play is an act. */

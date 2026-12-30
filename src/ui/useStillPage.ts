@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef } from "react";
 
 /**
  * Keeps the page where it is while a change makes the bar at the top higher or lower. Otherwise the
- * second click of a double click would meet something else than the first.
+ * second click of a double click would meet something else than the first. The room that a short page
+ * gets for that goes when another view opens.
  */
-export function useStillPage(change: unknown): void {
+export function useStillPage(change: unknown, view: string | undefined): void {
   const height = useRef<number | null>(null);
   useLayoutEffect(() => {
     const header = document.querySelector("header");
@@ -12,9 +13,12 @@ export function useStillPage(change: unknown): void {
     const before = height.current ?? header.offsetHeight;
     height.current = header.offsetHeight;
     const goal = window.scrollY + height.current - before;
+    document.body.style.minHeight = "";
     // A short page couldn't scroll that far.
-    const room = goal > window.scrollY ? `${window.innerHeight + goal}px` : "";
-    document.body.style.minHeight = room;
+    const end = window.innerHeight + goal;
+    if (before < height.current && document.documentElement.scrollHeight < end) {
+      document.body.style.minHeight = `${end}px`;
+    }
     if (before !== height.current) window.scrollTo({ top: goal, behavior: "instant" });
     // Also when the window or the words in the bar change its height.
     const observer = new ResizeObserver(() => {
@@ -23,4 +27,7 @@ export function useStillPage(change: unknown): void {
     observer.observe(header);
     return () => observer.disconnect();
   }, [change]);
+  useLayoutEffect(() => {
+    document.body.style.minHeight = "";
+  }, [view]);
 }
