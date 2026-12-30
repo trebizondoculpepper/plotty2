@@ -1,6 +1,6 @@
 # The page around the views
 
-Everything that stays the same while the views change: the tabs, the title of the story, files, autosave, the chapter bar, settings, Set up, help and tips.
+Everything that stays the same while the views change: the tabs, the title of the story, files, autosave, the chapter bar, settings, Set up, help and guided tours.
 
 From top to bottom: the top bar with the title of the story, tabs and buttons, the chapter bar, the bar of the view, and the view.
 
@@ -23,7 +23,7 @@ The title of the page, which shows on the browser's own tab, is "Plotty: Cindere
 | Button            | What it does                                                                                                                                                                                                                                                                                                                                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **? Help**        | Shows or hides an explanation in every view and window. Starts off                                                                                                                                                                                                                                                                                                                               |
-| **Reset tips**    | Shows the [tips](#tips) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                                                                                                                                                                                                                                                    |
+| **Reset tips**    | Shows the messages of the [guided tours](#guided-tours) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                                                                                                                                                                                                                    |
 | **↔ Full width**  | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                                                                                                                                                                                                                                                                  |
 | **Set up**        | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                                                                                                                                                                                                                                                                   |
 | **Clear filters** | Ends every way of narrowing down: the tag filter, dimming by stamp, filters by colour, [following a tag](tags.md#following-a-tag-through-the-story), "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end. It takes no room until then. If the bar gets another row for it, the page scrolls by as much, so that nothing moves under a double click |
@@ -246,20 +246,30 @@ A bar for arranging the app. Everything in it is remembered on this device. Whil
 - **"Reset layout"** puts the wheel, the Jotter, the Scene Inspector, Colours, Stamps, the window of a tag and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
 - **"Done"** closes it.
 
-## Tips
+## Guided tours
 
-Small bubbles that explain something once, in four places: the wheel's outer track, the points in Intensity, the notes on a passage, and autosave. "Got it" closes one for good on this device. "Reset tips" brings them all back, and never changes the story.
+Messages that explain the parts of the page, one at a time and each once. Every view can have a tour of its own, and so can a window. The messages are in [src/tours/tours.ts](../../src/tours/tours.ts).
 
-- **Outer track:** above the wheel, as in [Wheel](wheel.md#tips).
-- **Points:** below the graph, as in [Intensity](intensity.md#changing-points).
-- **Notes:** above the notes of a scene that has some: "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage."
-- **Autosave:** the notice about the [first copy](#autosave).
+- **A message floats beside what it is about,** with an arrow. It has "Dismiss". It lies over the page, so nothing moves, fades or is blocked, and it stays in sight while the page scrolls.
+- **At the bottom of the window** a bar says "Guided tour · Wheel · 1 of 9". It has "Show message", which brings the message and what it is about into sight and gives it the focus, "Previous", "Next", which is "Finish" on the last one, and **"Skip all for this tab"**. For a window that is "Skip all for Notes". Where the bar would cover the end of the page, the page is longer until another view opens.
+- **A message comes back until it is dismissed,** or left with "Next". Showing it, or going to another tab, is not enough. The device remembers each by its own name, whichever story is open.
+- **"Skip all for this tab"** ends the messages that this tour has now, also those about things that don't show yet. The other tabs keep theirs, and a new feature still introduces itself.
+- **A message waits until what it is about is on the page.** Those that wait aren't counted. While a dialog is open, all of them wait. The tour of an open window goes before that of the view.
+- **`Escape`** dismisses the message that shows, and nothing else. An open menu, an open window, a field and a drag take the key first, so the message about notes goes with "Dismiss".
+- A screen reader hears each message once when it comes, and the focus stays where it is. When a tour ends, the focus goes back to where it was before.
+- No message changes the story.
 
-After "Got it" with the keyboard, the focus goes on to what comes next.
+| Tour      | Message                                                                                                                              | Beside                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| Wheel     | "Drag an unplaced scene from the outer track onto the wheel to place it."                                                            | The first scene on the track |
+| Intensity | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                             | The first point in the graph |
+| Notes     | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage." | The first note of a scene    |
+
+"Reset tips" brings them all back, together with the notice about the [first copy](#autosave), which stands above the view as before.
 
 ## Remembered on this device
 
-- **The page:** the skin, full width, tabs, hidden parts, tips that were seen, how autosave works, and the copies.
+- **The page:** the skin, full width, tabs, hidden parts, the messages of the guided tours that were seen, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back).
 - **Windows and panels:** place and size of the Jotter, the Scene Inspector, Colours, Stamps and the window of a tag, and which of them are open. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.

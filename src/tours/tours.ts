@@ -1,0 +1,57 @@
+/** One message of a guided tour. */
+export interface Message {
+  /**
+   * What this device remembers it by, so it stays the same when the words are mended. A feature that
+   * has changed a good deal gets a new one, and then everyone sees its message once more.
+   */
+  readonly id: string;
+  /** What it is about, as a selector. The message applies while that is on the page. */
+  readonly target: string;
+  readonly words: string;
+}
+
+export interface Tour {
+  /** The view that it is about, by its id. Null for a window, whose tour goes before that of the view. */
+  readonly view: string | null;
+  readonly name: string;
+  /** In the order in which they show. */
+  readonly messages: readonly Message[];
+}
+
+export const TOURS: readonly Tour[] = [
+  {
+    view: null,
+    name: "Notes",
+    messages: [
+      {
+        id: "notes",
+        target: "[data-tour='notes'] > :first-child",
+        words:
+          "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage.",
+      },
+    ],
+  },
+  {
+    view: "wheel",
+    name: "Wheel",
+    messages: [
+      {
+        id: "track",
+        target: "[data-tour='track'] > :first-child",
+        words: "Drag an unplaced scene from the outer track onto the wheel to place it.",
+      },
+    ],
+  },
+  {
+    view: "intensity",
+    name: "Intensity",
+    messages: [
+      {
+        id: "points",
+        target: "[data-point]",
+        words:
+          "Drag a point up or down to set its intensity; double-click it for the Scene Inspector.",
+      },
+    ],
+  },
+];

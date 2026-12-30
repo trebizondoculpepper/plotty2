@@ -108,7 +108,7 @@ Hovering a point shows small arrows for up and down, and a pop-up: the scene's t
 - Right-click, or press and hold, opens a menu: "Scene Inspector" for a single point, and "Untag" or "Untag N scenes", which needs a second click.
 - On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in the [table](#the-table).
 
-Below the graph a [tip](page-frame.md#tips) says "Drag a point up or down to set its intensity; double-click it for the Scene Inspector".
+The first point has a message of the [guided tour](page-frame.md#guided-tours).
 
 ## Checks
 

@@ -49,7 +49,7 @@ A major feature that an author sees, new or changed a good deal, gets a short en
 
 An author who has finished or skipped the old tour sees the new entry the next time that it applies, and no old one again. When tours are off, it doesn't show. Once dismissed it stays away, until the tours are reset or a large change gives it a new name. A test of the tour that is there already covers most of this.
 
-Until [the tours](https://github.com/trebizondoculpepper/plotty2/issues/415) are built, the ticket of the feature holds the text of the entry.
+An entry is a few lines in [src/tours/tours.ts](../src/tours/tours.ts), as [Guided tours](spec/page-frame.md#guided-tours) describes.
 
 ## What a review can lead to
 
