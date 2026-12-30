@@ -106,7 +106,62 @@ jobs:
           name: dist-${{ inputs.commit }}
           path: dist
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      # The browser, and the packages with its fonts, which Ubuntu's server sometimes takes minutes
+      # to send. They are kept for this image of the machine and this version of Playwright. To make
+      # them anew, raise the number in the name.
+      - id: name
+        run: echo "name=browser-1-$ImageOS-$ImageVersion-$(npx playwright --version | tr -dc '0-9.')" >> "$GITHUB_OUTPUT"
+      - id: kept
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-packages
+          key: ${{ steps.name.outputs.name }}
+      - name: Install the browser
+        timeout-minutes: 12
+        shell: bash
+        env:
+          KEPT: ${{ steps.kept.outputs.cache-hit }}
+        run: |
+          kept=~/browser-packages
+          fetched=/var/cache/apt/archives
+          unpack() {
+            [ "$KEPT" = true ] && [ -f "$kept/complete" ] || return 1
+            ! compgen -G "$kept/*.deb" > /dev/null || sudo dpkg --install "$kept"/*.deb
+          }
+          # As root, so that the time limit also ends what it has started.
+          fetch() {
+            sudo timeout --kill-after=10 "$1" "$(command -v node)" node_modules/playwright/cli.js \
+              install-deps chromium-headless-shell
+          }
+          if ! unpack; then
+            printf '%s\n' 'APT::Keep-Downloaded-Packages "true";' 'DPkg::Lock::Timeout "60";' |
+              sudo tee /etc/apt/apt.conf.d/99keep
+            sudo apt-get clean
+            # Once more after a minute, and what has come by then isn't fetched again.
+            if ! fetch 60; then
+              echo '::notice::The packages for the browser are fetched a second time.'
+              # What was unpacking goes on for a moment, and holds a lock. Then this puts it in order.
+              for _ in {1..30}; do sudo dpkg --configure -a && break; sleep 2; done
+              fetch 480
+            fi
+            rm -rf "$kept" && mkdir "$kept"
+            find "$fetched" -maxdepth 1 -name '*.deb' -exec cp {} "$kept" \;
+            touch "$kept/complete"
+          fi
+          # Does nothing when the browser is there.
+          timeout 60 npx playwright install --only-shell chromium ||
+            timeout 120 npx playwright install --only-shell chromium
+      - if: steps.kept.outputs.cache-hit != 'true'
+        # Another machine may have kept the same meanwhile, and the tests don't need it.
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-packages
+          key: ${{ steps.name.outputs.name }}
       - run: npx playwright test --trace off --shard ${{ matrix.part }}/4
         env:
           # How many tests each part gets, out of about 630, so that all take equally long. Those in
