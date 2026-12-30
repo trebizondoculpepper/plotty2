@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseInMenu, knowsAutosave, openBlank } from "./open.ts";
+import { openBlank, openKept } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const wheel = (page: Page) => page.getByRole("group", { name: "Wheel" });
@@ -22,13 +22,7 @@ async function open(page: Page, placed: readonly string[], unplaced: readonly st
     ...scenes,
     `export const story: Story = { format: 1, title: "Ball", chapters: [one], scenes: [${titles.map((_, i) => `s${i}`).join(", ")}] };`,
   ];
-  await knowsAutosave(page);
-  await openBlank(page);
-  const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
-  await (
-    await chooser
-  ).setFiles({ name: "a.ts", mimeType: "text/plain", buffer: Buffer.from(file.join("\n")) });
+  await openKept(page, file.join("\n"));
   await expect(page).toHaveTitle("Plotty: Ball");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }

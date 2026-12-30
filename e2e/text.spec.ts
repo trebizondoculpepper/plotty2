@@ -1,9 +1,8 @@
 import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
-import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
+import { openBlank, openKept } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const book = (page: Page) => page.getByRole("article", { name: "The story" });
@@ -51,13 +50,8 @@ function example(): Story {
 }
 
 async function open(page: Page, story = example()) {
-  await openBlank(page);
-  const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
-  const buffer = Buffer.from(writeStory(story));
-  await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
+  await openKept(page, story);
   await expect(page).toHaveTitle("Plotty: Cinder");
-  await closeAutosaveNews(page);
 }
 
 test("the scenes read as one text, with only titles of chapters and breaks", async ({ page }) => {

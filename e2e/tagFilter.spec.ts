@@ -2,10 +2,9 @@ import { chooseChapters } from "./chapterBar.ts";
 import type { TagTypeId } from "../src/model/tagTypes.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story, type Tag } from "../src/model/story.ts";
-import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectReadable, isFaded } from "./fading.ts";
-import { chooseInMenu, closeAutosaveNews, openBlank, expectCan } from "./open.ts";
+import { chooseInMenu, expectCan, openKept } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
@@ -65,13 +64,8 @@ function example(): Story {
 }
 
 async function open(page: Page) {
-  await openBlank(page);
-  const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
-  const buffer = Buffer.from(writeStory(example()));
-  await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
+  await openKept(page, example());
   await expect(page).toHaveTitle("Plotty: Cinder");
-  await closeAutosaveNews(page);
   await tab(page, "Scenes").click();
 }
 
@@ -107,9 +101,7 @@ test("a chip fades the scenes without its tag, and they can still be used", asyn
   await expect(filtering(page)).toHaveCount(0);
   await expect(page.locator('[data-dimmed="true"]')).toHaveCount(0);
   // Nothing of this is a change to the story.
-  await expectCan(page, "Undo", true);
-  await chooseInMenu(page, "Undo");
-  await expect(page).toHaveTitle("Plotty: Untitled plot");
+  await expectCan(page, "Undo", false);
 });
 
 test("the filter works in every view, until it is cleared", async ({ page }) => {

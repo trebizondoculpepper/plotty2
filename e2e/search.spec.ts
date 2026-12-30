@@ -318,7 +318,7 @@ test("searching changes nothing in the story, and follows a change to it", async
   await expect(searchIn(page, "Text")).toHaveText("Text 1");
   await page.getByRole("heading", { level: 1 }).click({ force: true, position: { x: 1, y: 1 } });
   await expect(search(page)).toHaveAttribute("aria-expanded", "false");
-  await expectCan(page, "Undo", true);
+  await expectCan(page, "Undo", false);
   await search(page).fill("giraffe");
   await expect(searching(page).getByText("Nothing found.")).toBeVisible();
   await search(page).fill("Zebra crossing");
@@ -458,6 +458,11 @@ test("Undo is a command while there is something to undo, and says what it did",
   page,
 }) => {
   await openScenes(page, zebras());
+  await search(page).fill("undo");
+  await expect(searching(page).getByText("Nothing found.")).toBeVisible();
+  await search(page).fill("Zebra crossing");
+  await results(page).first().click();
+  await editor(page).getByRole("textbox", { name: "Title" }).fill("Giraffe crossing");
   await search(page).fill("redo");
   await expect(searching(page).getByText("Nothing found.")).toBeVisible();
   await search(page).fill("undo");
