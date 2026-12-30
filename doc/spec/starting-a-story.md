@@ -59,6 +59,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **Julius Caesar** is Shakespeare's play as a plan: his five acts with 18 scenes and 14 tags. It is a [play](story-model.md#kind-of-story), so Plotty speaks of acts. It opens with [Freytag's Pyramid](wheel.md#guidance).
 
+**Groundhog Day** is the film from 1993 as a plan: four chapters (The First Time, Again, Against the Day and For Others) with 18 scenes and 11 tags. It opens with the [Save the Cat beat sheet](wheel.md#guidance), as one interpretation. The genre Heist, which begins with the same guide, is separate from it.
+
 What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.

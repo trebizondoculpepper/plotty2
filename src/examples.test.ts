@@ -36,6 +36,7 @@ test("each example begins with the guide that the specification gives it", () =>
     ["Baby Boom", "heroines-journey"],
     ["Back to the Future", "three-acts"],
     ["Julius Caesar", "freytags-pyramid"],
+    ["Groundhog Day", "save-the-cat"],
   ]);
 });
 
