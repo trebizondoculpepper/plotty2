@@ -121,6 +121,8 @@ export interface IdeaLink {
 export interface Story {
   readonly title: string;
   readonly kind: StoryKind;
+  /** What happens in the story as a whole. */
+  readonly synopsis: RichText;
   /** In their order. There is always at least one. */
   readonly chapters: readonly Chapter[];
   /** All scenes. Within a chapter, and among the unplaced ones, this is their order. */
@@ -154,6 +156,7 @@ export function newStory(title = ""): Story {
   return {
     title,
     kind: "novel",
+    synopsis: "",
     chapters: [{ id: newId([]), title: firstTitle("novel"), color: null, notes: "" }],
     scenes: [],
     tags: [],
@@ -166,6 +169,11 @@ export function newStory(title = ""): Story {
 
 export function renameStory(story: Story, title: string): Story {
   return { ...story, title };
+}
+
+/** Replaces the words on what happens in the story as a whole. */
+export function editSynopsis(story: Story, synopsis: RichText): Story {
+  return { ...story, synopsis };
 }
 
 /** Replaces the notes on the whole book. */

@@ -1,3 +1,4 @@
+import { expectTitle } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -6,7 +7,6 @@ import { chooseInMenu } from "./open.ts";
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
 const filtering = (page: Page) => page.getByText(/^Filtering: scenes tagged Mara/);
 
 /** The example, with Ash tagged as Mara. */
@@ -43,12 +43,12 @@ test("a refresh comes back to the same view, by the keyboard too, and so does an
   const last = await page.getByRole("tab").last().innerText();
   await expectOpen(page, last);
   await page.reload();
-  await expect(title(page)).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await expectOpen(page, last);
   // `Tab` reaches the tab of the view that is open, and not that of the first one.
   await tab(page, last).focus();
   await page.keyboard.press("Home");
-  await expectOpen(page, "Scenes");
+  await expectOpen(page, "Story");
   await expectAccessible(page);
 
   await tab(page, "Ideas").click();
@@ -108,15 +108,15 @@ test("another story opens on its own view, and a new one on Wheel", async ({ pag
   await expectOpen(page, "Wheel");
   await tab(page, "Text").click();
   await page.clock.runFor(2000);
-  await expect(page.getByRole("region", { name: "Story", exact: true })).toContainText(
+  await expect(page.getByRole("region", { name: "This story", exact: true })).toContainText(
     /autosaved \d/,
   );
   await chooseInMenu(page, "New story");
   await page.getByRole("button", { name: /^Open Cinder/ }).click();
-  await expect(title(page)).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await expectOpen(page, "Ideas");
   await page.reload();
-  await expect(title(page)).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await expectOpen(page, "Ideas");
 });
 
@@ -130,7 +130,7 @@ test("with nonsense in its place the story opens on Wheel, and is as it was", as
     }, nonsense);
     await page.reload();
     await expectOpen(page, "Wheel");
-    await expect(title(page)).toHaveValue("Cinder");
+    await expectTitle(page, "Cinder");
     await expect(
       page.getByRole("group", { name: "Wheel", exact: true }).getByRole("option"),
     ).toHaveCount(5);

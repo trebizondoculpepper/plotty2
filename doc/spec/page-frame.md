@@ -1,12 +1,12 @@
 # The page around the views
 
-Everything that stays the same while the views change: the tabs, the story's title, files, autosave, the chapter bar, settings, Set up, help and tips.
+Everything that stays the same while the views change: the tabs, the title of the story, files, autosave, the chapter bar, settings, Set up, help and tips.
 
 From top to bottom: the top bar with tabs and buttons, the row with the title and tools for the story, the chapter bar, the bar of the view, and the view.
 
 ## Tabs
 
-One tab for each view. At first they are in this order: Scenes, Wheel, Ideas, Threads, Intensity, Text, Tags. A story opens on Wheel. Which tabs show, their order and the one that opens first can be changed in [Set up](#set-up).
+One tab for each view. At first they are in this order: [Story](story-page.md), Scenes, Wheel, Ideas, Threads, Intensity, Text, Tags. A story opens on Wheel. Which tabs show, their order and the one that opens first can be changed in [Set up](#set-up).
 
 A hidden view is in the menu "More ▾". While it is open, it shows as a tab too. On a device whose main input is touch, only Wheel and Ideas show at first.
 
@@ -53,7 +53,7 @@ There is no button for [Colours](shared-windows.md#colours) at the top. It opens
 
 The second row has the title, the state of saving, "Autosave", "All notes", and "Clear unused beats (N)".
 
-- The **title** field says "Untitled plot" when empty. The browser's tab says "Title — Plotty", or "Plotty" without a title.
+- The **title** is there as text, or "Untitled plot" while it is empty. A long one is cut off with "…". It is changed in [Story](story-page.md#title). The browser's tab says "Title — Plotty", or "Plotty" without a title.
 - **"Clear unused beats (N)"** removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
 - A small label in the bottom right corner names the version of the app.
 

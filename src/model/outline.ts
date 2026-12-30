@@ -37,10 +37,12 @@ export function outlineOf(story: Story, parts: readonly OutlinePart[]): string {
       tags.map(({ tag }) => tag),
     ),
   );
+  const synopsis = has("precis") ? toMarkdown(story.synopsis) : "";
   const blocks = [
     ...(has("title")
       ? [`# ${heading(story.title.trim() === "" ? "Untitled plot" : story.title)}`]
       : []),
+    ...(synopsis === "" ? [] : [synopsis]),
     ...(has("jotter") ? labelled("Notes", story.notes) : []),
     ...placed,
     ...(has("tags") ? glossary(story.tags.filter(({ id }) => shown.has(id))) : []),

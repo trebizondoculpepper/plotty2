@@ -412,15 +412,10 @@ export function App({ views, opened }: AppProps) {
             onSettings={() => setIsInSettings(true)}
           />
         </header>
-        <section aria-label="Story" data-part="bar" className={styles.story}>
-          <input
-            type="text"
-            aria-label="Title of the story"
-            placeholder="Untitled plot"
-            autoComplete="off"
-            value={story.title}
-            onChange={({ target }) => change((now) => renameStory(now, target.value))}
-          />
+        <section aria-label="This story" data-part="bar" className={styles.story}>
+          <strong className={styles.title}>
+            {story.title.trim() === "" ? "Untitled plot" : story.title}
+          </strong>
           <FileState inFile={saving.inFile} />
           <AutosaveMenu autosave={autosave} state={saving} />
           <button type="button" onClick={() => setIsListingNotes(true)}>

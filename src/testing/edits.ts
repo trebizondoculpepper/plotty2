@@ -38,6 +38,7 @@ import {
   editChapter,
   editScene,
   editStoryNotes,
+  editSynopsis,
   renameStory,
   type Story,
   type StoryEdit,
@@ -201,6 +202,7 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ...adding,
   edit("rename the story", null, [words], renameStory),
   edit("choose the kind", null, [fc.constantFrom(...STORY_KINDS)], chooseKind),
+  edit("write the synopsis", null, [rich], editSynopsis),
   edit("note on the book", null, [rich], editStoryNotes),
   edit(
     "change the hub",

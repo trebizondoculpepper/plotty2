@@ -138,3 +138,11 @@ test("nothing chosen or nothing there gives nothing", () => {
   expect(outlineOf({ ...blank, title: "In C #" }, ["title"])).toBe("# In C \\#\n");
   expect(outlineOf({ ...story, kind: "play" }, ["chapters"])).toContain("## Untitled act\n");
 });
+
+test("the synopsis stands below the title, before the first chapter", () => {
+  const told = { ...story, title: "Cinder", synopsis: "<p>She loses a <b>shoe</b>.</p>" };
+  expect(outlineOf(told, ["title", "chapters", "precis"])).toMatch(
+    /^# Cinder\n\nShe loses a \*\*shoe\*\*\.\n\n## /,
+  );
+  expect(outlineOf(told, ["title", "chapters"])).not.toContain("shoe");
+});

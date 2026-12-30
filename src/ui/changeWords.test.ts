@@ -64,6 +64,9 @@ test("other changes say what they are of", () => {
   const two = done(editScene(one, snow, { precis: "White." })).story;
   expect(changeWords(story, two)).toBe("2 scenes changed.");
   expect(changeWords(story, renameStory(story, "Ball"))).toBe("The title of the story changed.");
+  expect(changeWords(story, { ...story, synopsis: "<p>A ball.</p>" })).toBe(
+    "The synopsis of the story changed.",
+  );
 });
 
 test("another story is said by its title", () => {

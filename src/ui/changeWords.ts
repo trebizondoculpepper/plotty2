@@ -90,6 +90,7 @@ export function changeWords(before: Story, after: Story): string {
   if (cameOrWent.length > 0) return cameOrWent.join(" ");
   const said = [
     ...(before.title === after.title ? [] : ["The title of the story changed."]),
+    ...(before.synopsis === after.synopsis ? [] : ["The synopsis of the story changed."]),
     ...(before.kind === after.kind && before.notes === after.notes && before.hub === after.hub
       ? []
       : ["The settings of the story changed."]),

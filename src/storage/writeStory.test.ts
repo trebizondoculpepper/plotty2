@@ -9,6 +9,7 @@ import { writeStory } from "./writeStory.ts";
 const CINDER: Story = {
   title: "Cinder",
   kind: "play",
+  synopsis: "<p>She loses a <b>shoe</b>.</p>",
   chapters: [
     { id: "a1", title: "The Ball", color: "#c9dcf5", notes: "" },
     { id: "a2", title: "", color: null, notes: "<p>Later.</p>" },
@@ -238,6 +239,7 @@ export const story: Story = {
   format: 1,
   title: "Cinder",
   kind: "play",
+  synopsis: "<p>She loses a <b>shoe</b>.</p>",
   chapters: [
     chapter_a1,
     chapter_a2,

@@ -60,7 +60,7 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
   await page.keyboard.press("Tab");
 
   // Everything is still there after another view was open.
-  await page.getByRole("textbox", { name: "Title of the story" }).focus();
+  await page.getByRole("tab", { name: "Tags" }).focus();
   await inList(page, "Mara Quill").click();
   await expect(page.getByRole("region", { name: "Character", exact: true })).toContainText(
     "🗝️ Mara Quill",

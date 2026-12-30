@@ -86,6 +86,8 @@ interface Story {
   title: string;
   /** A novel when left out. A play has acts where a novel has chapters. */
   kind?: StoryKind;
+  /** What happens in the story as a whole. */
+  synopsis?: RichText;
   /** At least one. */
   chapters: Chapter[];
   tags?: Tag[];

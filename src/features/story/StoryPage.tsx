@@ -1,0 +1,36 @@
+import { useId } from "react";
+import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
+import { editSynopsis, renameStory } from "../../model/story.ts";
+import type { ViewProps } from "../../view.ts";
+import styles from "./StoryPage.module.css";
+
+/** What is about the whole story, and not about one part of it. */
+export function StoryPage({ story, change }: ViewProps) {
+  const title = useId();
+  return (
+    <div className={styles.page}>
+      <div className={styles.part}>
+        <label htmlFor={title}>Title</label>
+        <input
+          id={title}
+          type="text"
+          aria-label="Title of the story"
+          placeholder="Untitled plot"
+          autoComplete="off"
+          value={story.title}
+          onChange={({ target }) => change((now) => renameStory(now, target.value))}
+        />
+      </div>
+      <section aria-label="Synopsis" data-part="precis" className={styles.part}>
+        <h2>Synopsis</h2>
+        <RichTextEditor
+          label="Synopsis"
+          size="note"
+          placeholder="What happens in the story as a whole?"
+          value={story.synopsis}
+          onChange={(synopsis) => change((now) => editSynopsis(now, synopsis))}
+        />
+      </section>
+    </div>
+  );
+}

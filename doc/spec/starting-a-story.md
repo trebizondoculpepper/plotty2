@@ -17,7 +17,7 @@ The first two are chosen in [New story](#the-new-story-screen). The third is in 
 
 It asks for two things, on one screen:
 
-1. **A name for the story.** It is tentative: it can be left empty, and changed at any time in the [title](page-frame.md#buttons) field.
+1. **A name for the story.** It is tentative: it can be left empty, and changed at any time in the [title](story-page.md#title) field.
 2. **Whether to start from an existing structure.** "Completely blank" comes first and is chosen at first. Then come the group "Example story", with [Cinderella](#the-example-story), and the [templates](templates.md#the-templates) in two groups, "Structures" and "Genres".
 
 Each of them is a card with:

@@ -1,0 +1,34 @@
+# Story: accessibility
+
+The [plan and evidence](index.md) for [Story](../spec/story-page.md), the page about the story as a whole.
+
+## Main journey
+
+> Go to the story. Call it The Ball. Write the synopsis. Which story is this?
+
+## Actions
+
+| Spoken intent          | Target                                                                                       | Path                                    | Spoken result                                                 | How it is shown |
+| ---------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------- | --------------- |
+| "Go to the story"      | The tab "Story", the first one                                                               | `Home` in the tabs, a click or a tap    | "Story, tab, selected"                                        | Test            |
+| "Call it The Ball"     | The field "Title of the story", with "Title" above it                                        | Typing                                  | What is typed. Undo says "The title of the story changed."    | Test            |
+| "Write the synopsis"   | The field "Synopsis", with the tools of a text                                               | Typing, and the keys for bold and so on | What is typed. Undo says "The synopsis of the story changed." | Test            |
+| "Which story is this?" | The text at the start of the region "This story" above every view, and the title of the page | Reading                                 | "The Ball", or "Untitled plot"                                | Test            |
+
+The test is [e2e/storyPage.spec.ts](../../e2e/storyPage.spec.ts).
+
+## Results
+
+| Criterion                         | Result     | Evidence                                                                                                                             |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and relationships      | Pass       | The fields have labels, and the synopsis a heading                                                                                   |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, with a very long title                                                                                       |
+| 2.1.1 Keyboard                    | Pass       | The test uses keys only                                                                                                              |
+| 2.4.3 Focus order                 | Pass       | From the tab, `Tab` goes through the rows above the view, and then the title and the synopsis. "Skip to the view" goes there at once |
+| 2.5.3 Label in name               | Pass       | "Title of the story" contains "Title"                                                                                                |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                                                                      |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                       |
+
+## Gaps
+
+None are known.

@@ -1,3 +1,4 @@
+import { expectTitle, rename } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
 import { chooseInMenu, openBlank } from "../open.ts";
@@ -37,12 +38,12 @@ test("a story starts from a template, chosen with the keys, and is ready to be c
   await expectAccessible(page);
   await page.keyboard.press("Enter");
   await expect(screen(page)).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
   await expect(column(page, "Day")).toHaveCount(2);
   await expect(column(page, "Night")).toHaveCount(1);
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
   await expect(column(page, "Night")).toHaveCount(1);
 });
@@ -51,7 +52,7 @@ test("without a name it is kept too, and Undo brings the story from before back"
   page,
 }) => {
   await openBlank(page);
-  await page.getByRole("textbox", { name: "Title of the story" }).fill("Mine");
+  await rename(page, "Mine");
   await chooseInMenu(page, "New story");
   await card(page, "Trial errand").click();
   await expect(beats(page)).toContainText("What it depends on: The reader has to want the thing");
@@ -62,12 +63,12 @@ test("without a name it is kept too, and Undo brings the story from before back"
   // One without a page about it has no link.
   await expect(screen(page).getByRole("link", { name: /Trial play/ })).toHaveCount(0);
   await screen(page).getByRole("button", { name: "Create story" }).click();
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("");
-  await expect(page.getByRole("region", { name: "Story", exact: true })).toContainText(
+  await expectTitle(page, "");
+  await expect(page.getByRole("region", { name: "This story", exact: true })).toContainText(
     /autosaved \d\d:\d\d/,
   );
   await button(page, "Undo").click();
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("Mine");
+  await expectTitle(page, "Mine");
 });
 
 test.describe("on a phone", () => {

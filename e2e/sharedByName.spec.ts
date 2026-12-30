@@ -1,3 +1,4 @@
+import { rename, titleField } from "./storyTitle.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
@@ -72,7 +73,8 @@ test("from an empty page to a saved story, with keys alone", async ({ page }) =>
 
 test("copies are kept without a word, and the last time can be asked for", async ({ page }) => {
   await openScenes(page);
-  const title = page.getByRole("textbox", { name: "Title of the story" });
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  const title = titleField(page);
   await title.focus();
   const before = await everySaid(page).allTextContents();
   for (const time of ["21:47", "21:52", "22:10"]) {
@@ -86,7 +88,7 @@ test("copies are kept without a word, and the last time can be asked for", async
 
 test("a file that can't be made is said, and the story stays unsaved", async ({ page }) => {
   await openScenes(page);
-  await page.getByRole("textbox", { name: "Title of the story" }).fill("Ball");
+  await rename(page, "Ball");
   await page.evaluate(() => {
     URL.createObjectURL = () => {
       throw new Error("Full");

@@ -23,7 +23,7 @@ export function ExportMarkdown({ story, initial, onExport, onClose }: ExportMark
     title: "Story title",
     chapters: `${divisionOf(story).One} headings`,
     scenes: "Scene headings",
-    precis: "Précis",
+    precis: "Synopsis and précis",
     text: "Written text",
     tags: "Tags, with what they mean at the end",
     notes: "Notes on passages",

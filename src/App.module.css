@@ -46,13 +46,12 @@
   padding: 12px 16px 0;
 }
 
-.story input {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 480px;
-  min-height: 36px;
-  padding: 4px 8px;
+.title {
+  overflow: hidden;
+  max-width: min(480px, 100%);
   font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .view {

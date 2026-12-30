@@ -99,6 +99,7 @@ class Reader {
       "format",
       "title",
       "kind",
+      "synopsis",
       "chapters",
       "tags",
       "scenes",
@@ -119,6 +120,7 @@ class Reader {
     const story: Story = {
       title: this.text(fields, "title", line),
       kind,
+      synopsis: this.richText(fields, "synopsis"),
       chapters: this.chapters(this.listed("chapter", fields.get("chapters")), line, kind),
       tags: this.tags(this.listed("tag", fields.get("tags"))),
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),

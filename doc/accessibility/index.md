@@ -45,6 +45,7 @@ Each area of the app has a page in this folder with its actions, results and gap
 | ------------------------- | ------------------------------------------------------------- |
 | Wheel                     | [Wheel](wheel.md), which is also the worked example           |
 | The page around the views | [The page around the views](page-frame.md)                    |
+| Story                     | [Story](story.md)                                             |
 | Scenes                    | [Scenes](scenes.md)                                           |
 | Tags                      | [Tags](tags.md)                                               |
 | Threads                   | [Threads](threads.md)                                         |

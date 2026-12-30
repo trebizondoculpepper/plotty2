@@ -1,3 +1,4 @@
+import { expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
@@ -10,11 +11,10 @@ const example = (page: Page) =>
 const contents = (page: Page) =>
   screen(page).getByRole("region", { name: "What Cinderella begins with" });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const chapter = (page: Page, name: RegExp) => page.getByRole("region", { name });
 const saved = (page: Page) =>
-  expect(page.getByRole("region", { name: "Story", exact: true })).toContainText(
+  expect(page.getByRole("region", { name: "This story", exact: true })).toContainText(
     /autosaved \d\d:\d\d/,
   );
 
@@ -32,7 +32,7 @@ test("the example says what is in it, and opens with scenes and tags", async ({ 
   await button(page, "Create story").press("Enter");
 
   await expect(screen(page)).toHaveCount(0);
-  await expect(title(page)).toHaveValue("Cinderella");
+  await expectTitle(page, "Cinderella");
   await view(page, "Scenes").click();
   await expect(chapter(page, /^Household \(/).getByRole("row")).toHaveCount(11);
   await expect(chapter(page, /^The Ball \(/).getByRole("row")).toHaveCount(17);
@@ -48,22 +48,22 @@ test("the example says what is in it, and opens with scenes and tags", async ({ 
 
 test("changes stay in one copy, which comes back, and the next one is fresh", async ({ page }) => {
   await openBlank(page);
-  await title(page).fill("Mine");
+  await rename(page, "Mine");
   await closeAutosaveNews(page);
   await chooseInMenu(page, "New story");
   await expect(screen(page)).toContainText("has changes that aren’t saved to a file");
   await example(page).check();
   await button(page, "Cancel").click();
-  await expect(title(page)).toHaveValue("Mine");
+  await expectTitle(page, "Mine");
   await expect(button(page, "Menu")).toBeFocused();
 
   await chooseInMenu(page, "New story");
   await screen(page).getByRole("textbox", { name: "Name of the story" }).fill("My Cinders");
   await example(page).check();
   await button(page, "Create story").click();
-  await expect(title(page)).toHaveValue("My Cinders");
+  await expectTitle(page, "My Cinders");
   await button(page, "Undo").click();
-  await expect(title(page)).toHaveValue("Mine");
+  await expectTitle(page, "Mine");
   await button(page, "Redo").click();
 
   await view(page, "Scenes").click();
@@ -75,14 +75,14 @@ test("changes stay in one copy, which comes back, and the next one is fresh", as
   await expect(page.getByRole("row", { name: "Cinders sings", exact: true })).toBeVisible();
   await saved(page);
   await page.reload();
-  await expect(title(page)).toHaveValue("My Cinders");
+  await expectTitle(page, "My Cinders");
   await view(page, "Scenes").click();
   await expect(page.getByRole("row", { name: "Cinders sings", exact: true })).toBeVisible();
 
   await chooseInMenu(page, "New story");
   await example(page).check();
   await button(page, "Create story").click();
-  await expect(title(page)).toHaveValue("Cinderella");
+  await expectTitle(page, "Cinderella");
   await view(page, "Scenes").click();
   await expect(
     page.getByRole("row", { name: "Cinders scrubs the floors", exact: true }),
@@ -100,6 +100,6 @@ test.describe("on a phone", () => {
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await button(page, "Create story").tap();
-    await expect(title(page)).toHaveValue("Cinderella");
+    await expectTitle(page, "Cinderella");
   });
 });
