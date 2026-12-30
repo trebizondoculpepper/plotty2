@@ -36,7 +36,7 @@ import {
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import type { ViewProps } from "../view.ts";
-import { keysAreTaken } from "./keys.ts";
+import { keysAreTaken, pressIsTaken } from "./keys.ts";
 import styles from "./SceneActions.module.css";
 import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { addWords, moveWords } from "./sceneMoves.ts";
@@ -434,7 +434,7 @@ export function SceneActions({
 /** The scene under the pointer, unless it is over a field, which has a menu of its own. The title on a small card has the menu of the scene until the author writes in it. */
 function sceneAt(target: EventTarget): string | null {
   if (!(target instanceof Element)) return null;
-  if (keysAreTaken(target) && !target.matches("[data-idle]")) return null;
+  if (pressIsTaken(target)) return null;
   return target.closest<HTMLElement>("[data-scene]")?.dataset.scene ?? null;
 }
 

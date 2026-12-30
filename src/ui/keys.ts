@@ -7,3 +7,11 @@ export function keysAreTaken(target: EventTarget | null): boolean {
   if (target instanceof HTMLInputElement) return !NOT_TYPED.includes(target.type);
   return target.isContentEditable || target.matches("textarea, select");
 }
+
+/**
+ * Whether a press of the pointer belongs to a field, and not to the scene around it. The title on a
+ * small card belongs to its scene until the author writes in it, which `data-idle` says.
+ */
+export function pressIsTaken(target: EventTarget | null): boolean {
+  return keysAreTaken(target) && !(target instanceof Element && target.matches("[data-idle]"));
+}
