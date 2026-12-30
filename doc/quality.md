@@ -13,6 +13,8 @@ The working rules are in [AGENTS.md](../AGENTS.md), and what makes a change read
 
 All of these run on GitHub for every push to any branch, in [.github/workflows/ci.yml](../.github/workflows/ci.yml). A push with several commits has each of them tested. The job `build` runs everything but the browser tests and builds the page. Then four machines, the jobs `browser`, share the browser tests of that build. The job `checks` passes only when every job of every commit passed, so a part that failed, was cancelled or is missing stops the merge. [ci/pushedCommits.ts](../ci/pushedCommits.ts) works out which commits a push brought.
 
+A commit that changes only documents isn't tested, and the job `documents` checks its format instead. Those are the pages in `doc/`, `README.md` and `AGENTS.md`, but not the two that a test reads. [ci/prose.ts](../ci/prose.ts) decides it for each commit, so the code below it is still tested. A commit with anything else in it, such as a link, a setting or a workflow, is tested in full, and so is the newest commit on `main`.
+
 A commit that has passed isn't tested again when another branch brings it, such as one that stands on it. [ci/testedCommits.ts](../ci/testedCommits.ts) leaves it out only when this very commit passed `build` and all four parts in one completed run that passed as a whole, began less than 24 hours ago in this repository, and had the same `ci.yml`. It must not have failed in any other run of that time. The summary of the run links to where it passed. If anything is missing or in doubt, it is tested. The newest commit on `main` always is, since its build is published.
 
 ## Publishing
