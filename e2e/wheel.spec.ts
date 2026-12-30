@@ -95,6 +95,7 @@ test("scenes are selected and opened with the pointer and the keyboard", async (
   await expect(scene(page, "Found")).toBeVisible();
   await page.getByRole("button", { name: "Close Edit scene" }).click();
   await expect(scene(page, "Found")).toBeFocused();
+  await page.evaluate(() => scrollTo(0, 0));
   await wheel(page).click({ position: { x: 5, y: 5 } });
   await expect(wheel(page).getByRole("option", { selected: true })).toHaveCount(0);
 });

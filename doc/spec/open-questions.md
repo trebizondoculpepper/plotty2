@@ -76,7 +76,6 @@ Here the prototype does something surprising, and this specification has a safer
 | Keys for scenes while typing                  | They sometimes delete scenes            | They never work while typing     |
 | The `Delete` key                              | Deletes without a word                  | Deletes, with a message and Undo |
 | Right-click menu on the wheel                 | Promised in the help, but missing       | Open, Unplace and Delete         |
-| Clicking a scene in the wheel's Threads mode  | Picks out only the first of its threads | Picks out all of them            |
 | A hidden outer track                          | Still takes clicks                      | Takes none                       |
 | Merging tags                                  | Happens at once                         | Needs a second click             |
 | Threads and Tags with chapters chosen         | Show the whole story without saying so  | Show the whole story and say so  |
@@ -122,7 +121,7 @@ Nobody has confirmed these:
 - That changing the [kind of story](story-model.md#kind-of-story) leaves the author's own words alone, that "Chapter 1" of a blank story becomes "Act 1", and that a single chapter with that title has no heading in Text.
 - The details of the [story file](story-file.md): one definition for each thing, the names of types and fields, the ending `.story.ts`, that the app reads a file without running it, that a file with anything besides definitions is refused, and what happens with each kind of mistake. The owner decided that it is TypeScript and holds no logic.
 - The names "Load story", "Save story" and "Export Markdown", and the messages about saving. The prototype said "Import .md" and "Export .md".
-- How [Threads](threads.md) works for tags: the names Introduced, Step and Last seen, the choice of tags that Threads, Intensity and the wheel share, that a tag linked later joins it, that picking out a tag ticks it, that the threads are ordered as one list and not by type, the words about how long a tag has been gone, that unplaced scenes don't count for that, and that notes and the window went from threads to tags. The owner decided that a thread is a view of a tag over time, and that it is there to see the timeline of anything in the story.
+- How [Threads](threads.md) works for tags: the names Introduced, Step and Last seen, the choice of tags that Threads and Intensity share, that a tag linked later joins it, that picking out a tag ticks it, that the threads are ordered as one list and not by type, the words about how long a tag has been gone, that unplaced scenes don't count for that, and that notes and the window went from threads to tags. The owner decided that a thread is a view of a tag over time, and that it is there to see the timeline of anything in the story.
 - That a tag which falls to zero after it has mattered gets no warning.
 - On the [wheel](wheel.md#parts-of-the-wheel): that the stages stand in the middle of their sections, that unplaced scenes always stand in story order from the top, and that the arrow keys go on from the ring to the track.
 - In [Web](threads.md#web): that titles of chapters and scenes stand above the columns, that lines keep to their own level between scenes, and that a dot moves aside from the line of a tag that its scene doesn't have.
@@ -130,7 +129,6 @@ Nobody has confirmed these:
 - That a finger drags a point of [Intensity](intensity.md#changing-points) only once it is selected.
 - In the window for the [hub](wheel.md#hub), each field is named by its place: "Stage 1" to "Stage 8", "Top right" and so on.
 - For [turning](wheel.md#turning) the wheel: the button "Scene to the top", that a sideways swipe takes the top of the wheel along with the fingers, and that the first 10° of a twist don't count.
-- In the wheel's [Threads mode](wheel.md#threads-mode): that the dotted cross of the hub is hidden, that lines of several tags end beside each other, and how the dots work with a finger and the keyboard.
 - On the wheels [by chapter](wheel.md#by-chapter): that the unplaced scenes stand above the wheels, that all wheels have one selection, and the "✎" beside the title.
 - That a finger drags a scene on the [wheel](wheel.md#dragging-scenes) only once it is selected.
 - That a scene which the [tag filter](shared-windows.md#tag-filter) fades is clear again while the pointer or the keyboard is on it, as a faded [thread](threads.md) is.
@@ -195,3 +193,4 @@ Nobody has confirmed these:
 - For the example [Baby Boom](starting-a-story.md#the-example-stories): which scene stands for which stage, that Separation and New values lie before the film begins, that Yearning comes both before and after Descent, and how the intensities run.
 - For the example [Back to the Future](starting-a-story.md#the-example-stories): where the acts begin and end, which scenes it has, and how the intensities run. Cinderella stays the example of the Story Circle.
 - For the example [Julius Caesar](starting-a-story.md#the-example-stories): that the climax is the murder together with Antony’s speech, which scenes it has, that the play is read as the tragedy of Brutus, and how the intensities run. The guide itself is the same for a novel.
+- That the [wheel](wheel.md#tools) has no layer of threads any more (#339), so clicking a scene on it picks out none of its tags elsewhere.

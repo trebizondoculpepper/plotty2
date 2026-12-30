@@ -50,7 +50,7 @@ It is a single web page that works without a server or an account. The story sta
 | [Story](story-page.md)                      | The title, the synopsis, and what is about the whole story                              |
 | [Scenes](scenes.md)                         | Overview, Cards and List                                                                |
 | [Text](text.md)                             | The story as one continuous text, to be read like a book                                |
-| [Wheel](wheel.md)                           | The story as a circle, threads on the wheel, wheels by chapter                          |
+| [Wheel](wheel.md)                           | The story as a circle, wheels by chapter                                                |
 | [Threads](threads.md)                       | Each tag over time, as rows and as a web, and the window of a tag                       |
 | [Tags](tags.md)                             | The tag library                                                                         |
 | [Intensity](intensity.md)                   | One graph of how the intensity of tags changes over time                                |

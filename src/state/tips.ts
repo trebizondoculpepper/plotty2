@@ -5,7 +5,7 @@
 import { keepList, readList } from "../storage/device.ts";
 
 /** Autosave has a tip too, which also chooses where copies are kept. See `autosave.ts`. */
-export type TipName = "track" | "dots" | "points" | "notes";
+export type TipName = "track" | "points" | "notes";
 
 const CLOSED = "tips-closed";
 const listeners = new Set<() => void>();

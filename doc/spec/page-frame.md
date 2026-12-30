@@ -227,9 +227,9 @@ A bar for arranging the app. Everything in it is remembered on this device. Whil
 
 ## Tips
 
-Small bubbles that explain something once, in five places: the wheel's outer track, the dots in its Threads mode, the points in Intensity, the notes on a passage, and autosave. "Got it" closes one for good on this device. "Reset tips" brings them all back, and never changes the story.
+Small bubbles that explain something once, in four places: the wheel's outer track, the points in Intensity, the notes on a passage, and autosave. "Got it" closes one for good on this device. "Reset tips" brings them all back, and never changes the story.
 
-- **Outer track** and **dots:** above the wheel, as in [Wheel](wheel.md#tips).
+- **Outer track:** above the wheel, as in [Wheel](wheel.md#tips).
 - **Points:** below the graph, as in [Intensity](intensity.md#changing-points).
 - **Notes:** above the notes of a scene that has some: "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage."
 - **Autosave:** the notice about the [first copy](#autosave).

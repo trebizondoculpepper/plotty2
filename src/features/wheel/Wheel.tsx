@@ -1,5 +1,3 @@
-import { tagColor } from "../../model/tags.ts";
-import { TagName } from "../../ui/TagName.tsx";
 import { useState } from "react";
 import { hasSizes, SCENE_SIZES, type SceneSize } from "../../model/sceneSizes.ts";
 import { useChoice } from "../../state/useChoice.ts";
@@ -9,7 +7,6 @@ import { ChapterWheels } from "./ChapterWheels.tsx";
 import { EditHub } from "./EditHub.tsx";
 import { onCircle } from "./geometry.ts";
 import { Turning } from "./Turning.tsx";
-import { useFollowedTags } from "./useFollowedTags.ts";
 import styles from "./Wheel.module.css";
 import { divisionOf } from "../../model/storyKind.ts";
 
@@ -28,17 +25,14 @@ const NOTHING_YET: Partial<Record<SceneSize, string>> = {
 
 /** The story as one circle, or each chapter as one. */
 export function Wheel(props: ViewProps) {
-  const { story, change, onPickTags, onOpenTag } = props;
+  const { story, change } = props;
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
-  const [hasThreads, setHasThreads] = useState(false);
   const [turn, setTurn] = useState(0);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const division = divisionOf(story);
   const placed = story.scenes.filter(({ chapter }) => chapter !== null);
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
-  const following = useFollowedTags(props, hasThreads);
-  const { followed, picked, toggle } = following;
   return (
     <>
       <div className={styles.bar}>
@@ -52,18 +46,6 @@ export function Wheel(props: ViewProps) {
             <option value="chapters">By {division.one}</option>
           </select>
         </label>
-        {!isByChapter && (
-          <label className={styles.choice}>
-            Show
-            <select
-              value={hasThreads ? "threads" : "story"}
-              onChange={({ target }) => setHasThreads(target.value === "threads")}
-            >
-              <option value="story">Story</option>
-              <option value="threads">Threads</option>
-            </select>
-          </label>
-        )}
         <label className={styles.choice}>
           Scene size
           <select
@@ -90,33 +72,6 @@ export function Wheel(props: ViewProps) {
           </fieldset>
         ) : (
           <>
-            {hasThreads && (
-              <fieldset aria-label="Tags to follow">
-                {followed.length > 0 && (
-                  <button
-                    type="button"
-                    aria-pressed={picked.length === 0}
-                    onClick={() => onPickTags([])}
-                  >
-                    All tags
-                  </button>
-                )}
-                {followed.map(({ tag }) => (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    aria-pressed={picked.includes(tag.id)}
-                    onClick={() => {
-                      if (!picked.includes(tag.id)) toggle([tag.id]);
-                      onOpenTag(tag.id);
-                    }}
-                  >
-                    <span className={styles.swatch} style={{ background: tagColor(tag) }} />
-                    <TagName tag={tag} />
-                  </button>
-                ))}
-              </fieldset>
-            )}
             <Turning {...props} size={size} turn={turn} onTurn={setTurn} />
             <EditHub story={story} change={change} />
           </>
@@ -132,8 +87,6 @@ export function Wheel(props: ViewProps) {
           turn={turn}
           onTurn={(by) => setTurn((now) => onCircle(now + by))}
           onTurnTo={setTurn}
-          hasThreads={hasThreads}
-          following={following}
         />
       )}
     </>

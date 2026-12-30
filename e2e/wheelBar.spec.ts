@@ -18,29 +18,27 @@ for (const { kind, layout, width } of [
     const book = page.getByRole("listbox", { name: /^Scenes/ });
     await expect(list("Layout").getByRole("option")).toHaveText(["Book", layout]);
     await expect(list("Layout")).toHaveValue("book");
-    await expect(list("Show")).toHaveValue("story");
-
-    await list("Show").focus();
-    await page.keyboard.type("T");
-    await expect(list("Show")).toHaveValue("threads");
-    await expect(list("Show")).toBeFocused();
-    await expect(page.getByRole("group", { name: "Tags to follow" })).toBeAttached();
+    // Threads has a view of its own, and nothing of it is here.
+    await expect(list("Show")).toHaveCount(0);
+    await expect(page.getByRole("group", { name: /tags/i })).toHaveCount(0);
+    await list("Layout").focus();
+    await page.keyboard.press("Tab");
+    await expect(list("Scene size")).toBeFocused();
     await expectAccessible(page);
 
     await list("Layout").focus();
     await page.keyboard.type("By");
     await expect(list("Layout")).toHaveValue("chapters");
     await expect(list("Layout")).toBeFocused();
-    await expect(list("Show")).toHaveCount(0);
     await expect(list("Scene size")).toBeVisible();
     await expect(page.getByRole("group", { name: "Arrangement" })).toBeVisible();
     await expect(book.nth(1)).toBeAttached();
     await expectAccessible(page);
 
-    // What was shown before is kept, and the story is as it was.
+    // The story is as it was.
     await list("Layout").selectOption("book");
     await expect(list("Layout")).toHaveValue("book");
-    await expect(list("Show")).toHaveValue("threads");
+    await expect(list("Show")).toHaveCount(0);
     await expect(page.getByText("No changes since the last file")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
