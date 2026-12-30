@@ -33,6 +33,7 @@ The choice is saved in the story, and can be undone. The guides:
 | Kenn Adams's Story Spine            | 8      | One small story, written for Plotty | Aerogramme Writers' Studio |
 | Maureen Murdock's Heroine's Journey | 8      | One small story, written for Plotty | Murdock's own account      |
 | Three-act structure                 | 3      | One reading of Cinderella           | Reedsy                     |
+| Freytag's Pyramid                   | 5      | One reading of Macbeth              | Reedsy                     |
 
 Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
 
