@@ -8,6 +8,7 @@ export const GUIDE_IDS = [
   "heroines-journey",
   "three-acts",
   "freytags-pyramid",
+  "save-the-cat",
 ] as const;
 export type GuideId = (typeof GUIDE_IDS)[number];
 

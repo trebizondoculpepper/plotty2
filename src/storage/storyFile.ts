@@ -35,7 +35,8 @@ export interface Story {
     | "story-spine"
     | "heroines-journey"
     | "three-acts"
-    | "freytags-pyramid";
+    | "freytags-pyramid"
+    | "save-the-cat";
 }
 
 export interface Chapter {
