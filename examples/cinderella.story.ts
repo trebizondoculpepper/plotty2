@@ -15,6 +15,7 @@ const chapter_aftermath: Chapter = {
 const tag_cinders: Tag = {
   name: "Cinders",
   type: "character",
+  color: "#9abdef",
 };
 
 const tag_grizelda: Tag = {

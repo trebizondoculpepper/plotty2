@@ -5,6 +5,7 @@ import { GUIDES } from "./guides.ts";
 import { firstSymbol } from "./model/tags.ts";
 import { readStory } from "./storage/readStory.ts";
 import { writeStory } from "./storage/writeStory.ts";
+import { LABELS } from "./theme/palettes.ts";
 import { brokenContracts } from "./testing/contracts.ts";
 
 const [CINDERELLA, SHREK] = EXAMPLES;
@@ -61,6 +62,15 @@ test("Cinderella has three chapters, and tags that are used in its scenes", () =
   const used = new Set(scenes.flatMap((scene) => scene.tags.map(({ tag }) => tag)));
   expect(tags).toHaveLength(12);
   expect(tags.filter(({ id }) => !used.has(id))).toEqual([]);
+});
+
+test("the characters of an example each have a label of their own as colour", () => {
+  const labels = LABELS.colors.map(({ color }) => color);
+  for (const { name, read } of EXAMPLES) {
+    const colors = read().tags.flatMap(({ type, color }) => (type === "character" ? [color] : []));
+    expect(new Set(colors).size, name).toBe(colors.length);
+    expect(colors.filter((color) => color === null || !labels.includes(color))).toEqual([]);
+  }
 });
 
 test("each reading is a story of its own", () => {

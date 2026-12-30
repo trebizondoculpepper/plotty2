@@ -21,30 +21,35 @@ const tag_phil: Tag = {
   name: "Phil Connors",
   type: "character",
   description: "<p>He tells the weather on television, and thinks that he makes it.</p>",
+  color: "#9abdef",
 };
 
 const tag_rita: Tag = {
   name: "Rita",
   type: "character",
   description: "<p>His new producer. She likes people, and sees through Phil.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_larry: Tag = {
   name: "Larry",
   type: "character",
   description: "<p>The cameraman, who has worked with Phil for longer.</p>",
+  color: "#9aef9a",
 };
 
 const tag_ned: Tag = {
   name: "Ned Ryerson",
   type: "character",
   description: "<p>He was at school with Phil, and sells insurance.</p>",
+  color: "#efd59a",
 };
 
 const tag_oldman: Tag = {
   name: "The old man",
   type: "character",
   description: "<p>He begs on a corner in the cold.</p>",
+  color: "#af9aef",
 };
 
 const tag_town: Tag = {

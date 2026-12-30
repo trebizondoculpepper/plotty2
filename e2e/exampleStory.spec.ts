@@ -168,6 +168,52 @@ test("Star Wars opens with its scenes on the wheel and its guide in the hub", as
   await expectAccessible(page);
 });
 
+for (const [name, character, title] of [
+  ["Shrek", "Donkey", "Ogres have layers"],
+  ["Julius Caesar", "Brutus", "Two speeches"],
+] as const) {
+  test(`in ${name}, a character has one colour in every view, also a new one`, async ({ page }) => {
+    await openExample(page, name);
+    // The label "Deep blue", and "Deep pink" after it. A line has a darker shade of each.
+    const views = async (background: string, line: string) => {
+      const drawn = page.locator(`[data-tag-line][style*="--on-light: ${line}"]`);
+      await view(page, "Tags").click();
+      const inList = page.locator("button[data-tag]", { hasText: character }).first();
+      await expect(inList.locator("span").first()).toHaveCSS("background-color", background);
+      await view(page, "Wheel").click();
+      const scene = page.getByRole("option", { name: title, exact: true });
+      await scene.hover();
+      const inPreview = page.getByRole("tooltip").getByRole("listitem");
+      await expect(inPreview.filter({ hasText: character })).toHaveCSS("border-color", background);
+      await scene.press("Enter");
+      const inspector = page.getByRole("region", { name: "Scene Inspector" });
+      const inScene = inspector.getByRole("listitem", { name: character, exact: true });
+      await expect(inScene.locator("[data-tag-border]")).toHaveCSS("border-color", background);
+      await button(page, "Close Scene Inspector").click();
+      await view(page, "Threads").click();
+      await button(page, "Swimlanes").click();
+      const box = page
+        .getByRole("region", { name: character, exact: true })
+        .locator("[data-scene-row] button");
+      await expect(box.first()).toHaveCSS("background-color", background);
+      await button(page, "Encounters").click();
+      await expect(drawn.first()).toBeAttached();
+      await view(page, "Intensity").click();
+      await page.getByRole("combobox", { name: "Show" }).selectOption("character");
+      await expect(drawn.first()).toBeAttached();
+    };
+    await views("rgb(154, 189, 239)", "#7a95bd");
+    await view(page, "Tags").click();
+    await page.getByRole("button", { name: new RegExp(`^${character}`) }).click();
+    await button(page, "Colour: Deep blue").click();
+    await button(page, "Deep pink").click();
+    await views("rgb(239, 154, 203)", "#c47ea6");
+    await expectAutosaved(page);
+    await page.reload();
+    await views("rgb(239, 154, 203)", "#c47ea6");
+  });
+}
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
 

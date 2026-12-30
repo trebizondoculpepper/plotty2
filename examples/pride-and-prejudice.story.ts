@@ -22,12 +22,14 @@ const tag_elizabeth: Tag = {
   type: "character",
   description:
     "<p>The second of five daughters. She is quick, funny, and proud of how well she sees through people.</p>",
+  color: "#9abdef",
 };
 
 const tag_darcy: Tag = {
   name: "Mr Darcy",
   type: "character",
   description: "<p>Rich, shy and haughty. He says what he thinks, and too late what he feels.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_jane: Tag = {
@@ -35,6 +37,7 @@ const tag_jane: Tag = {
   type: "character",
   description:
     "<p>Elizabeth’s elder sister, who thinks well of everybody and shows too little of what she feels.</p>",
+  color: "#9aef9a",
 };
 
 const tag_bingley: Tag = {
@@ -42,18 +45,21 @@ const tag_bingley: Tag = {
   type: "character",
   description:
     "<p>The new tenant of Netherfield. He is friendly, and lets others decide for him.</p>",
+  color: "#efd59a",
 };
 
 const tag_wickham: Tag = {
   name: "Mr Wickham",
   type: "character",
   description: "<p>An officer whom everyone likes at once.</p>",
+  color: "#d99aef",
 };
 
 const tag_lydia: Tag = {
   name: "Lydia Bennet",
   type: "character",
   description: "<p>The youngest sister. She is fifteen, and nobody stops her.</p>",
+  color: "#efb99a",
 };
 
 const tag_collins: Tag = {
@@ -61,24 +67,28 @@ const tag_collins: Tag = {
   type: "character",
   description:
     "<p>A clergyman who will inherit the house of the Bennets. He admires Lady Catherine.</p>",
+  color: "#cfcfcf",
 };
 
 const tag_charlotte: Tag = {
   name: "Charlotte Lucas",
   type: "character",
   description: "<p>Elizabeth’s friend, who is twenty-seven and has no illusions.</p>",
+  color: "#9aefd9",
 };
 
 const tag_catherine: Tag = {
   name: "Lady Catherine",
   type: "character",
   description: "<p>Darcy’s aunt. She is used to being obeyed.</p>",
+  color: "#af9aef",
 };
 
 const tag_father: Tag = {
   name: "Mr Bennet",
   type: "character",
   description: "<p>He laughs at his family from his library, and does nothing.</p>",
+  color: "#e8ef9a",
 };
 
 const tag_longbourn: Tag = {
