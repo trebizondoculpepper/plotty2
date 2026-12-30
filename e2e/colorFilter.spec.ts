@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openAllNotes } from "./search.ts";
 import type { Color, Idea, Story, Tag } from "../src/model/story.ts";
 import { LABELS } from "../src/theme/palettes.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -166,7 +167,7 @@ test("the library and All notes leave out what has another colour", async ({ pag
   await page.getByRole("searchbox", { name: "Search tags" }).fill("Fay");
   await expect(page.getByText("No tag matches.")).toBeVisible();
 
-  await button(page, "All notes").click();
+  await openAllNotes(page);
   const dialog = page.getByRole("dialog", { name: /^All notes/ });
   const notes = dialog.getByRole("list", { name: "Notes" }).getByRole("listitem");
   await expect(notes).toHaveCount(2);

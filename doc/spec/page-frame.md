@@ -20,16 +20,16 @@ The title of the page, which shows on the browser's own tab, names the story and
 
 ## Buttons
 
-| Button                 | What it does                                                                                                                                                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                                                                                                                                                     |
-| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                                                                                                          |
-| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                                                                                                                        |
-| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                                                                                                                         |
-| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                                                                                                                                            |
-| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, filters by colour, [following a tag](tags.md#following-a-tag-through-the-story), "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end |
-| **☰ Menu**            | Opens the [menu](#menu)                                                                                                                                                                                                                                |
-| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                                                                                                                                              |
+| Button                 | What it does                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **? Help**             | Shows or hides an explanation in every view and window. Starts off                                                                                                                                                                                                                                                                                    |
+| **Reset tips**         | Shows the [tips](#tips) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                                                                                                                                                                                                         |
+| **↔ Full width**       | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                                                                                                                                                                                                                       |
+| **Set up**             | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                                                                                                                                                                                                                        |
+| **↶ Undo**, **↷ Redo** | See [Rules for every view](common-rules.md#undo). Off when there is nothing to undo or redo                                                                                                                                                                                                                                                           |
+| **Clear filters**      | Ends every way of narrowing down: the tag filter, dimming by stamp, filters by colour, [following a tag](tags.md#following-a-tag-through-the-story), "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end. Except on a phone its room is always kept, so that the page doesn't move under a double click |
+| **☰ Menu**            | Opens the [menu](#menu)                                                                                                                                                                                                                                                                                                                               |
+| **About**              | A small window with "Plotty", "Created by Nardle, built with the help of Claude (Anthropic)." and "Close"                                                                                                                                                                                                                                             |
 
 ### Menu
 
@@ -46,11 +46,13 @@ The title of the page, which shows on the browser's own tab, names the story and
 - `Return`, `Space` or `↓` opens it, on its first item. The arrow keys, `Home`, `End` and the first letters go to the others, and `Return` or `Space` chooses.
 - `Escape` or a click beside it closes it. The focus is then on "☰ Menu", also after a window that was opened from it has closed.
 
+[Search](finding.md#search) stands first in the top bar, and is there in every view.
+
 When "Clear filters" or "Clear filter" is pressed, it goes away with the filter. Then "Nothing is filtered now." is said for a screen reader, and the focus is on the tab of the open view.
 
 There is no button for [Colours](shared-windows.md#colours) at the top. It opens from what has the colour.
 
-The second row has the title, the state of saving, "All notes", and "Clear unused beats (N)".
+The second row has the title, the state of saving, and "Clear unused beats (N)".
 
 - The **title** is there as text, or "Untitled plot" while it is empty. A long one is cut off with "…". It is changed in [Story](story-page.md#title). The browser's tab says "Title — Plotty", or "Plotty" without a title.
 - **"Clear unused beats (N)"** removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.

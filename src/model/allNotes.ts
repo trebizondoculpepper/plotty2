@@ -3,6 +3,7 @@ import { notesOn, type PassageNote } from "./passages.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import type { Color, Scene, Story, Tag } from "./story.ts";
 import { sceneTitle } from "./titles.ts";
+import { isIn } from "./words.ts";
 
 /** A note on a passage, with what it is about. */
 export interface FoundNote extends PassageNote {
@@ -56,23 +57,8 @@ export function searchNotes(
   });
 }
 
-/** A text in parts, of which every second one is what was looked for. */
-export function partsOf(text: string, words: string): readonly string[] {
-  const pattern = patternOf(words);
-  return pattern ? text.split(pattern) : [text];
-}
-
 function wordsOf({ idea, scene, tags }: FoundNote): readonly string[] {
   return [idea.text, idea.about?.passage ?? "", sceneTitle(scene), ...tags.map(({ name }) => name)];
-}
-
-function isIn(text: string, words: string): boolean {
-  return patternOf(words)?.test(text) ?? true;
-}
-
-function patternOf(words: string): RegExp | null {
-  const wanted = words.trim().replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
-  return wanted === "" ? null : new RegExp(`(${wanted})`, "iu");
 }
 
 function byName(a: Tag, b: Tag): number {

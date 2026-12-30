@@ -52,6 +52,8 @@ interface NoteProps {
   /** Whether the column with the notes is open, and what opens or closes it. */
   readonly showsNotes: boolean;
   readonly turnNotes: () => void;
+  /** A scene whose main text is to be open. Each time it is a new object. */
+  readonly wantedText: { readonly id: string } | null;
 }
 
 interface EditSceneProps extends Pick<ViewProps, "story" | "change" | "current">, NoteProps {
@@ -127,7 +129,7 @@ interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProp
 
 function SceneFields(props: SceneFieldsProps) {
   const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas, onNoteColor } = props;
-  const { showsNotes, turnNotes } = props;
+  const { showsNotes, turnNotes, wantedText } = props;
   const { id, title, chapter, prompt, precis, text } = scene;
   const keep = (words: Partial<SceneWords>, named?: readonly string[]) =>
     attempt(story, change, (now) => writeScene(now, id, words, named));
@@ -280,7 +282,7 @@ function SceneFields(props: SceneFieldsProps) {
             wanted={
               notes.some(({ idea, place }) => idea.id === goTo?.id && place?.field === "text")
                 ? goTo
-                : null
+                : wantedText
             }
             onChange={(value, named) => keep({ text: value }, named)}
             names={names}
@@ -365,8 +367,8 @@ interface MainTextProps extends Pick<
   "onChange" | "onFocus" | "passages" | "names"
 > {
   readonly text: string;
-  /** A note whose passage in the text is to be shown. */
-  readonly wanted: NoteChoice | null;
+  /** What asks for the text to be open, such as a note whose passage is there. */
+  readonly wanted: { readonly id: string } | null;
 }
 
 /** The whole text of the scene, which an author may never write here. */
@@ -374,7 +376,7 @@ function MainText({ text, wanted, ...field }: MainTextProps) {
   const [unfolded, turn] = useSwitch("main-text", true);
   // It never folds by itself while the author writes, whether the first word or the last one goes.
   const [open, setOpen] = useState(text !== "" && unfolded);
-  const [shown, setShown] = useState<NoteChoice | null>(null);
+  const [shown, setShown] = useState<MainTextProps["wanted"]>(null);
   if (wanted !== shown) {
     setShown(wanted);
     if (wanted) setOpen(true);

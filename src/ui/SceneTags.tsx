@@ -32,7 +32,7 @@ export function SceneTags({ story, change, scene, label = "Tags" }: SceneTagsPro
             const tag = story.tags.find((each) => each.id === link.tag);
             if (!tag) return null;
             return (
-              <li key={tag.id} className={styles.tag} aria-label={tag.name}>
+              <li key={tag.id} data-link={tag.id} className={styles.tag} aria-label={tag.name}>
                 <span
                   data-tag-border
                   className={styles.name}

@@ -1,0 +1,145 @@
+/* Keeps its place in the bar, so that nothing moves when the field grows. */
+.place {
+  flex: none;
+  width: 128px;
+  height: 36px;
+}
+
+.search {
+  position: absolute;
+  z-index: 1;
+  width: 128px;
+}
+
+.search[data-open="true"] {
+  width: 480px;
+}
+
+@media (max-width: 640px) {
+  .search[data-open="true"] {
+    inset-inline: 16px;
+    width: auto;
+  }
+}
+
+.all {
+  position: relative;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  border: 1px solid var(--text-quiet);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.field svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 12px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.field input {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.field button {
+  flex: none;
+  min-width: 34px;
+  height: 100%;
+  border: 0;
+}
+
+.panel {
+  box-sizing: border-box;
+  max-height: min(560px, calc(100dvh - 120px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--text-quiet);
+  border-block-start: 0;
+  padding: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds button[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.news {
+  margin: 8px 4px;
+  color: var(--text-quiet);
+}
+
+.name {
+  padding: 8px 4px 4px;
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.line {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-inline-start: 4px solid transparent;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.line small {
+  color: var(--text-quiet);
+}
+
+.line:hover {
+  border-color: var(--action);
+}
+
+.line[aria-selected="true"] {
+  border-color: var(--text);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.line[aria-selected="true"] small {
+  color: inherit;
+}
+
+.excerpt {
+  display: block;
+}
+
+/* For a screen reader only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

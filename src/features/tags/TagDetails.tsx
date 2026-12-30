@@ -95,7 +95,9 @@ export function TagDetails(props: TagDetailsProps) {
             return (
               <li key={name}>
                 <div className={styles.row}>
-                  <span>{name}</span>
+                  <span tabIndex={-1} data-other-name={name}>
+                    {name}
+                  </span>
                   <button
                     type="button"
                     aria-label={`Remove the name ${name}`}

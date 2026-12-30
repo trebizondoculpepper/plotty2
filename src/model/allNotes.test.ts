@@ -1,5 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { allNotes, partsOf, searchNotes, type NoteSearch } from "./allNotes.ts";
+import { allNotes, searchNotes, type NoteSearch } from "./allNotes.ts";
+import { partsOf } from "./words.ts";
 import { newStory, type Idea, type Scene, type Story, type Tag } from "./story.ts";
 
 const mark = (id: string, words: string) => `<mark data-n="${id}">${words}</mark>`;

@@ -1,14 +1,9 @@
 import { useMemo, useState } from "react";
-import {
-  allNotes,
-  partsOf,
-  searchNotes,
-  type FoundNote,
-  type NoteSearch,
-} from "../model/allNotes.ts";
+import { allNotes, searchNotes, type FoundNote, type NoteSearch } from "../model/allNotes.ts";
 import { ideaPaint } from "../ui/paint.ts";
 import type { Story } from "../model/story.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
+import { Marked } from "../ui/Marked.tsx";
 import { ColorFilter } from "../ui/ColorFilter.tsx";
 import { Dialog } from "../ui/Dialog.tsx";
 import { count } from "../ui/words.ts";
@@ -166,12 +161,5 @@ function Row({ story, note: { idea, scene, place, tags }, words }: RowProps) {
         </small>
       )}
     </>
-  );
-}
-
-function Marked({ text, words }: { readonly text: string; readonly words: string }) {
-  return partsOf(text, words).map((part, i) =>
-    // oxlint-disable-next-line react/no-array-index-key -- the parts have nothing else, and keep nothing
-    i % 2 === 1 ? <mark key={i}>{part}</mark> : part,
   );
 }
