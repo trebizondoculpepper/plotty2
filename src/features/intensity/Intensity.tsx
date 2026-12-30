@@ -5,7 +5,6 @@ import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { editTagLink } from "../../model/tagLinks.ts";
 import { threads } from "../../model/threads.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
-import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
 import { Graph, type Pull } from "./Graph.tsx";
 import { IntensityTable } from "./IntensityTable.tsx";
@@ -128,12 +127,6 @@ export function Intensity(props: ViewProps) {
                 story={story}
                 change={change}
               />
-            )}
-            {!isTable && graph.lines.length > 0 && (
-              <Tip name="points">
-                Drag a point up or down to set its intensity; double-click it for the Scene
-                Inspector.
-              </Tip>
             )}
           </div>
         </div>

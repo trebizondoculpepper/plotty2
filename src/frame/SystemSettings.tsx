@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { resetTips } from "../state/tips.ts";
+import { resetTours } from "../state/tours.ts";
 import { turnPointers, useThemedPointers } from "../theme/pointers.ts";
 import { chooseSkin, SKINS, useSkin } from "../theme/skins.ts";
 import { Dialog } from "../ui/Dialog.tsx";
@@ -69,7 +69,7 @@ export function SystemSettings({ wanted, onClose, onTellAgain }: SystemSettingsP
           type="button"
           data-focus-first={wanted === "tips" || undefined}
           onClick={() => {
-            resetTips();
+            resetTours();
             onTellAgain();
             setIsReset(true);
           }}

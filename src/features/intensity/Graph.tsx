@@ -75,8 +75,8 @@ export function Graph(props: GraphProps) {
   const isSeen = seen !== null;
   useEffect(() => {
     if (!isSeen) return undefined;
-    const onEscape = ({ key }: globalThis.KeyboardEvent) => {
-      if (key === "Escape") setSeen(null);
+    const onEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) setSeen(null);
     };
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);

@@ -17,7 +17,7 @@ export async function knowsAutosave(page: Page): Promise<void> {
   await page.addInitScript(() => localStorage.setItem("plotty.device.autosave-told", "on"));
 }
 
-/** Closes the notice that copies are kept. Tips have buttons of the same name. */
+/** Closes the notice that copies are kept. */
 export async function closeAutosaveNews(page: Page): Promise<void> {
   const news = page.getByRole("region", { name: "About autosave" });
   await news.getByRole("button", { name: "Got it" }).click();

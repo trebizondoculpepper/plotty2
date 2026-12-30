@@ -157,7 +157,6 @@ test("choosing scenes never moves the wheel, and what is between the tools is th
 }) => {
   await page.setViewportSize({ width: 1300, height: 800 });
   await openWheel(page);
-  await button(page, "Got it").click();
   const wheel = page.getByRole("group", { name: "Wheel", exact: true });
   const actions = button(page, "Scene actions");
   const places = () => Promise.all([wheel, tools(page), actions].map((one) => one.boundingBox()));

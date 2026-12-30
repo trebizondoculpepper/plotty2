@@ -297,12 +297,6 @@
   margin-block-end: -36px;
 }
 
-/* What stands above the circle keeps clear of the gear. */
-.beside {
-  display: block;
-  margin-inline-start: 52px;
-}
-
 .choice {
   display: flex;
   gap: 8px;
