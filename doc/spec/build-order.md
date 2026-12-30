@@ -1,6 +1,6 @@
 # Build order
 
-A suggested order for building the app, the basic version first. It is written for whoever turns this specification into tickets. The owner has fixed three things: saving and loading come early, the browser remembering the story comes early, and importing comes late. The rest of the order is a suggestion.
+A suggested order for building the app, the basic version first. It is written for whoever turns this specification into tickets. The owner has fixed two things: saving and loading come early, and so does the browser remembering the story. The rest of the order is a suggestion.
 
 ## How to turn this into tickets
 
@@ -57,12 +57,5 @@ Each row can have an agent of its own. The first four make the basic version: wi
 | **Notes on passages,** then All notes                        | [Writing text](writing-text.md#a-note-on-a-passage-becomes-an-idea), [Finding things](finding.md#all-notes) | Ideas          |
 | **Finding names,** references, unassigned words and scanning | [Tags](tags.md#by-reference), [Writing text](writing-text.md#detect-tags)                                   | Tags           |
 | **The skin Neon,** Set up and tips                           | [Appearance](appearance.md), [The page around the views](page-frame.md#set-up)                              | The views      |
-
-## Late, or waiting for an answer
-
-| What                                                                           | What it waits for                                         |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| [Importing a manuscript](import.md)                                            | Whether it is needed is open                              |
-| [Importing an existing story](starting-a-story.md#importing-an-existing-story) | The owner wants it late, and most of how it works is open |
 
 [Later ideas](open-questions.md#later-ideas) aren't part of this version at all.

@@ -38,7 +38,7 @@ _High priority: saving and loading stories is built early, and depends on this._
 - Under a heading is what the plan says about that part, in words and not in codes.
 - A plan without any written text gives a complete outline.
 - Making it never changes the story. The same story always gives the same Markdown.
-- Going the other way is an [import](starting-a-story.md#importing-an-existing-story), which works the structure out and isn't an exact reverse.
+- It goes one way. [The app doesn't read it back in](starting-a-story.md#a-story-that-was-written-elsewhere).
 
 ### What it shows
 
@@ -72,7 +72,7 @@ The layout of the tags is a first experiment, to look at again once authors have
 
 ## What isn't decided
 
-No AI service has been chosen. How importing an outline works is open too. Both are in [Open questions](open-questions.md#still-open).
+No AI service has been chosen. It is in [Open questions](open-questions.md#still-open).
 
 ## Checks
 

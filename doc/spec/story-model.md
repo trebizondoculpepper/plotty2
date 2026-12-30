@@ -90,7 +90,7 @@ Each story is either a **novel** or a **play**. The author chooses it on the pag
 - Changing it never changes the scenes, their order, links or text, or a title that the author wrote.
 - **A single chapter that the app made stays in the background.** It is the only one, and still has the title that a blank story gives it. That title is "Chapter 1" in a novel and "Act 1" in a play, and follows the setting. In [Text](writing-text.md) it has no heading, because the author hasn't divided anything yet. It has its tab above the views, so that it can be renamed and another can be added.
 
-**It may also guide how a story is written or imported.** A play is read and written in another way than a novel. The owner sees this as the direction, but what it means in detail isn't decided. There are no tools for a cast, for staging or for the length of a play.
+**It may also guide how a story is written.** A play is read and written in another way than a novel. The owner sees this as the direction, but what it means in detail isn't decided. There are no tools for a cast, for staging or for the length of a play.
 
 ## Chapters
 
@@ -105,7 +105,7 @@ A chapter and an act are the same concept: a play has acts, and a book has chapt
 
 A new story gets the chapters and beats of its [template](templates.md), or none. It has the title that the author gave it, or "". A completely blank one has one chapter, named "Chapter 1", and no scenes.
 
-A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, notes, ideas about a passage, tags, colour, words, target or stamps, and is of standard importance. Its chapter doesn't matter. "Clear unused beats" and the manuscript import remove only untouched ones.
+A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, notes, ideas about a passage, tags, colour, words, target or stamps, and is of standard importance. Its chapter doesn't matter. "Clear unused beats" removes only untouched ones.
 
 ## Threads
 

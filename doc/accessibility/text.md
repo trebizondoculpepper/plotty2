@@ -1,6 +1,6 @@
 # Text: accessibility
 
-The [plan and evidence](index.md) for [Text](../spec/text.md). "Import text" isn't built yet.
+The [plan and evidence](index.md) for [Text](../spec/text.md).
 
 ## Reading and the contents
 

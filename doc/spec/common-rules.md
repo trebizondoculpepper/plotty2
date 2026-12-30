@@ -44,7 +44,7 @@ Each view has a selection of its own, which goes when the view changes. The scen
 
 ## Undo
 
-- Every change to the story can be undone, also deleting, importing and starting over. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
+- Every change to the story can be undone, also deleting, loading and starting over. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
 - Changes to the app rather than the story, such as the place of a window, aren't undone.
 - What came back or went again is said for a screen reader, such as "Undone. “Ash” is back." Older messages, such as where a scene was moved to, end with it.
 
