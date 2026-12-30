@@ -10,18 +10,21 @@ const push = {
   now: NOW,
 };
 
-const link = "https://github.com/owner/app/actions/runs/7/job/8";
-const job = (changes: object = {}) => ({
-  name: "commit low",
-  conclusion: "success",
-  html_url: link,
-  ...changes,
-});
+const link = "https://github.com/owner/app/actions/runs/7";
+const job = (changes: object = {}) => ({ name: "build low", conclusion: "success", ...changes });
+/** The four jobs that share the browser tests. */
+const parts = [1, 2, 3, 4].map((part) => job({ name: `browser low ${part}/4` }));
+/** The third of them ended in another way, or didn't run. */
+const third = (...instead: ReturnType<typeof job>[]) => [
+  job(),
+  ...parts.toSpliced(2, 1, ...instead),
+];
 const run = (changes: object = {}) => ({
   id: 7,
   run_attempt: 1,
   conclusion: "success",
   head_sha: "other",
+  html_url: link,
   head_repository: { full_name: "owner/app" },
   ...changes,
 });
@@ -30,7 +33,12 @@ const RUNS =
   "actions/workflows/ci.yml/runs?created=%3E%3D2026-12-29T14%3A00%3A00.000Z&per_page=100";
 
 /** GitHub, with a completed run in which the commit "low" passed, unless something else is given. */
-function github({ jobs = [job()], runs = [run()], more = [] as object[], workflow = "same" } = {}) {
+function github({
+  jobs = [job(), ...parts],
+  runs = [run()],
+  more = [] as object[],
+  workflow = "same",
+} = {}) {
   const pages: Record<string, unknown> = {
     [`${RUNS}&page=1`]: { total_count: runs.length + more.length, workflow_runs: runs },
     [`${RUNS}&page=2`]: { total_count: runs.length + more.length, workflow_runs: more },
@@ -70,9 +78,20 @@ test.each([
   ["never tested", { runs: [] }],
   [
     "tested in no job of that run",
-    { jobs: [job({ name: "commit lower" }), job({ name: "checks" })] },
+    { jobs: [job({ name: "build lower" }), job({ name: "checks" }), ...parts] },
   ],
-  ["failed", { jobs: [job({ conclusion: "failure" })] }],
+  ["failed", { jobs: [job({ conclusion: "failure" }), ...parts] }],
+  ["tested without one of the parts", { jobs: third() }],
+  ["tested with a part twice", { jobs: third(job({ name: "browser low 2/4" })) }],
+  ["failed in one part", { jobs: third(job({ name: "browser low 3/4", conclusion: "failure" })) }],
+  [
+    "stopped in one part",
+    { jobs: third(job({ name: "browser low 3/4", conclusion: "timed_out" })) },
+  ],
+  [
+    "cancelled in one part",
+    { jobs: third(job({ name: "browser low 3/4", conclusion: "cancelled" })) },
+  ],
   ["passed once and failed once", { runs: [run(), run({ id: 9, conclusion: "failure" })] }],
   ["failed on a later page", { more: [run({ id: 9, conclusion: "failure" })] }],
   ["failed in a run that was cancelled then", { more: [run({ id: 9, conclusion: "cancelled" })] }],
@@ -81,10 +100,10 @@ test.each([
   ["failed in a run that is going on again", { more: [run({ id: 9, conclusion: null })] }],
   [
     "failed at the first try",
-    { runs: [run({ run_attempt: 2 })], jobs: [job({ conclusion: "failure" }), job()] },
+    { runs: [run({ run_attempt: 2 })], jobs: [job({ conclusion: "failure" }), job(), ...parts] },
   ],
   ["passed in a run that failed", { runs: [run({ conclusion: "failure" })] }],
-  ["cancelled", { jobs: [job({ conclusion: "cancelled" })] }],
+  ["cancelled", { jobs: [job({ conclusion: "cancelled" }), ...parts] }],
   ["passed in a fork", { runs: [run({ head_repository: { full_name: "stranger/app" } })] }],
   ["passed when the workflow was different", { workflow: "before" }],
 ])("a commit that was %s is tested", async (_, answers) => {

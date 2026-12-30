@@ -41,11 +41,12 @@ jobs:
           commits=$(node ci/testedCommits.ts)
           echo "commits=$commits" | tee -a "$GITHUB_OUTPUT"
 
-  commit:
+  # Everything but the browser tests. What it builds is what they test, and what is published.
+  build:
     needs: commits
     # A job without anything to do is an error for GitHub.
     if: needs.commits.outputs.commits != '[]'
-    name: commit ${{ matrix.commit }}
+    name: build ${{ matrix.commit }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -73,17 +74,57 @@ jobs:
       - run: BUILD_NUMBER=$(node ci/buildNumber.ts) npm run build
         env:
           BUILD_COMMIT: ${{ matrix.commit }}
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npx playwright test --trace off
-      # Publishes the very files that were tested.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.commit }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+          # When the job is started again.
+          overwrite: true
       - if: github.ref == 'refs/heads/main' && matrix.commit == github.sha
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
 
+  # The browser tests take most of the time, so four machines share them.
+  browser:
+    needs: [commits, build]
+    # Also when another commit can't be built. One that can't be built has no files to test, so its
+    # parts fail as well.
+    if: >-
+      !cancelled() && needs.commits.result == 'success' && needs.commits.outputs.commits != '[]'
+    # `testedCommits.ts` reads these names, and counts a commit only with all of its parts.
+    name: browser ${{ matrix.commit }} ${{ matrix.part }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      # GitHub gives us 20 at a time, and the reviews need some.
+      max-parallel: 12
+      matrix:
+        commit: ${{ fromJSON(needs.commits.outputs.commits) }}
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-${{ matrix.commit }}
+          path: dist
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright test --trace off --shard ${{ matrix.part }}/4
+
   # The one result to look at. It passes only when every commit of the push passed, here or before.
   checks:
-    needs: [commits, commit]
+    needs: [commits, build, browser]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -91,12 +132,15 @@ jobs:
       - shell: bash
         env:
           LISTED: ${{ needs.commits.result }}
-          TESTED: ${{ needs.commit.result }}
+          BUILT: ${{ needs.build.result }}
+          # Is only a success when no part failed, was cancelled or is missing.
+          TESTED: ${{ needs.browser.result }}
           COMMITS: ${{ needs.commits.outputs.commits }}
         run: |
-          echo "Listing the commits: $LISTED. Testing $COMMITS: $TESTED."
+          echo "Listing the commits: $LISTED. Of $COMMITS, building: $BUILT, browser tests: $TESTED."
           [ "$LISTED" = success ] || exit 1
-          [ "$TESTED" = success ] || { [ "$COMMITS" = '[]' ] && [ "$TESTED" = skipped ]; }
+          [ "$BUILT $TESTED" = 'success success' ] ||
+            { [ "$COMMITS" = '[]' ] && [ "$BUILT $TESTED" = 'skipped skipped' ]; }
 
   publish:
     needs: checks
