@@ -8,6 +8,12 @@ export function keysAreTaken(target: EventTarget | null): boolean {
   return target.isContentEditable || target.matches("textarea, select");
 }
 
+/** Whether the arrow keys already scroll what has the focus sideways, such as a row of names. */
+export function scrollsSideways(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement) || target.scrollWidth <= target.clientWidth) return false;
+  return ["auto", "scroll"].includes(getComputedStyle(target).overflowX);
+}
+
 /**
  * Whether a press of the pointer belongs to a field, and not to the scene around it. The title on a
  * small card belongs to its scene until the author writes in it, which `data-idle` says.
