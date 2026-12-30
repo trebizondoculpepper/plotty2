@@ -21,6 +21,8 @@ A commit that has passed isn't tested again when another branch brings it, such 
 
 While one run tests a commit, another run that has the same one waits for it. GitHub lets only one job of a group run at a time, and the group is the commit with the versions of the two workflows. A job that waits has no machine. When its turn comes, the job `before` looks whether the commit has passed meanwhile. If it hasn't, because it failed or that run was cancelled, the commit is tested then. So nobody has to cancel a run that seems to be double, and cancelling one never leaves a commit without its tests. A commit that failed before, and the newest one on `main`, wait for nothing.
 
+The browser and the packages with its fonts are kept in GitHub's cache, since Ubuntu's server sometimes takes minutes to send them. Their name has the image of the machine and the version of Playwright, so a new one of either makes them anew. The runs of `main` keep them for every branch. To make them anew by hand, raise the number in their name in [test.yml](../.github/workflows/test.yml), or delete them under Actions, Caches. When there are none, or the packages can't be unpacked, they are fetched. That is stopped after a minute and tried once more. Only this step is ever repeated, never a test.
+
 ## Publishing
 
 On `main`, the job `publish` puts the page at https://plotty.stodge.org/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). GitHub lets only `main` publish.
