@@ -118,6 +118,9 @@ test.each([
   ["Finding Nemo", "Marlin", "Swim down", "The story travels ahead"],
   ["Finding Nemo", "Nemo", "Nemo swims to the boat", "One egg is left"],
   ["Finding Nemo", "Dory", "A light in the deep", "The turtles let their children fall"],
+  ["Groundhog Day", "Phil Connors", "Coffee for the crew", "The road is closed"],
+  ["Groundhog Day", "Rita", "Slapped, and slapped again", "It will be cold and grey"],
+  ["Groundhog Day", "Ned Ryerson", "Rise and shine", "The same song"],
   // PEAKS
 ] as const)(
   "in $0, $1 matters most in “$2”, and little in “$3”",
