@@ -69,9 +69,9 @@ test("changes stay in one copy, which comes back, and the next one is fresh", as
   await example(page).check();
   await button(page, "Create story").click();
   await expectTitle(page, "My Cinders");
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectTitle(page, "Mine");
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Redo");
 
   await view(page, "Scenes").click();
   await page.getByRole("row", { name: "Cinders scrubs the floors", exact: true }).press("Enter");

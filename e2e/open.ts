@@ -28,3 +28,28 @@ export async function chooseInMenu(page: Page, name: string): Promise<void> {
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("menuitem", { name, exact: true }).click();
 }
+
+/** Looks in the menu whether Undo or Redo can do something now, and closes it again. */
+export async function expectCan(page: Page, name: "Undo" | "Redo", can: boolean): Promise<void> {
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.click();
+  const item = page.getByRole("menuitem", { name, exact: true });
+  await expect(item).toBeEnabled({ enabled: can });
+  await page.keyboard.press("Escape");
+  await expect(item).toHaveCount(0);
+}
+
+/** Takes back all there is to take back. */
+export async function undoAll(page: Page): Promise<void> {
+  const item = page.getByRole("menuitem", { name: "Undo", exact: true });
+  for (;;) {
+    // Each step comes after the one before it.
+    /* oxlint-disable no-await-in-loop */
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    if (await item.isDisabled()) break;
+    await item.click();
+    /* oxlint-enable no-await-in-loop */
+  }
+  await page.keyboard.press("Escape");
+  await expect(item).toHaveCount(0);
+}

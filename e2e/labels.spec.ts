@@ -88,7 +88,7 @@ test("the keyboard gives a scene a colour from its menu, and the colour is named
   await row(page, "Ash").press("Shift+F10");
   await item(page, "Colour…").press("Enter");
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(sheet(page).getByRole("status").last()).toHaveText("Automatic colour");
 });
 
@@ -158,9 +158,9 @@ test("a tag takes the same labels, and keeps its own colour until then", async (
   await expect(button(details, "Colour: Teal")).toBeVisible();
   await expectAccessible(page);
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(button(details, "Colour: Blue, as its type")).toBeVisible();
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Redo");
   await expect(button(details, "Colour: Teal")).toBeVisible();
   await button(details, "Colour of its type").click();
   await expect(button(details, "Colour: Blue, as its type")).toBeVisible();

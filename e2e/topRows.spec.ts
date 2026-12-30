@@ -36,7 +36,7 @@ for (const skin of ["Paper", "Aqua"]) {
       const [before, last] = found.slice(-2);
       // The menu has a row of its own only when it doesn't fit in the one above.
       if (before && last?.names.length === 1) {
-        expect(before.right + 16 + menu, `${skin}, ${width} wide`).toBeGreaterThan(end);
+        expect(before.right + 4 + menu, `${skin}, ${width} wide`).toBeGreaterThan(end);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       for (const { right } of found) expect(right).toBeLessThanOrEqual(width);

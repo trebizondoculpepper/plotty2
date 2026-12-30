@@ -185,7 +185,10 @@ test("a whole story, from opening to saving, by names and keys alone", async ({ 
   });
 
   await test.step("undo it", async () => {
-    await press(page, button(page, "Undo"));
+    await press(page, button(page, "Menu"));
+    await page.keyboard.press("Home");
+    await expect(page.getByRole("menuitem", { name: "Undo", exact: true })).toBeFocused();
+    await page.keyboard.press("Enter");
     await expectSaid(page, "Undone");
     await expect(value).toHaveValue("1");
   });

@@ -21,7 +21,7 @@ test("another skin needs only other values", async ({ page }) => {
     content: ":root:root { --page: #102030; --font-page: monospace; --view-tab-open: #ffee00 }",
   });
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(16, 32, 48)");
-  await expect(page.getByRole("button", { name: "Undo" })).toHaveCSS("font-family", "monospace");
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveCSS("font-family", "monospace");
   await expect(page.getByRole("tab", { selected: true })).toHaveCSS(
     "background-color",
     "rgb(255, 238, 0)",

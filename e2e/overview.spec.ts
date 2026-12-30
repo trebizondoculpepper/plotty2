@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { drag, example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
@@ -147,7 +148,7 @@ test.describe("on a wide screen", () => {
       "Storm (1)",
       "Home (0)",
     ]);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expectCards(page, "Arrival", "Ash", "Snow");
     await expect(column(page, "New chapter")).toHaveCount(0);
   });

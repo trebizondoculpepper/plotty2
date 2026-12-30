@@ -1,7 +1,7 @@
 import { expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { button, expectSaid, tabTo } from "./byName.ts";
-import { openBlank } from "./open.ts";
+import { openBlank, expectCan } from "./open.ts";
 import { autosave, choosePlace, expectAutosaved, storyTab } from "./autosaved.ts";
 import { expectAccessible } from "./accessible.ts";
 
@@ -22,7 +22,7 @@ test("a change survives a refresh, and closing the page", async ({ page, context
   await page.reload();
   await expectTitle(page, "Cinder");
   await expectAutosaved(page);
-  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+  await expectCan(page, "Undo", false);
   await page.getByRole("tab", { name: "Tags" }).click();
   await expect(page.locator("button[data-tag]", { hasText: "Mara" })).toBeVisible();
 

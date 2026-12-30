@@ -3,6 +3,7 @@ import type { Idea, Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid } from "./byName.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const card = (page: Page, name: string) =>
   page.getByRole("region", { name: "Board" }).getByRole("button", { name, exact: true });
@@ -122,7 +123,7 @@ test("the keys tag an idea and take the tag away again, and the scenes stay as t
   await expect(card(page, "Fog, Event")).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
   await page.clock.runFor(1000);
-  await button(page, "Undo").press("Enter");
+  await chooseInMenu(page, "Undo");
   await expect(card(page, "Fog, Event")).toBeVisible();
 
   // The tag is still there, says where it is, and no scene has it.

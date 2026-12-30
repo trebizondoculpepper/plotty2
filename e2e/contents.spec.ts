@@ -3,6 +3,7 @@ import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { drag, example, openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const contents = (page: Page) => page.getByRole("navigation", { name: "Contents" });
@@ -104,11 +105,11 @@ test.describe("on a wide screen", () => {
       await expect(cards.nth(i)).toHaveAccessibleName(title);
     }
     await page.clock.runFor(1000);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await page.getByRole("tab", { name: "Text" }).click();
     await expect(contents(page).getByRole("heading", { level: 3 }).last()).toContainText("(2)");
     await page.clock.runFor(1000);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expectRows(page, "Ash", "Snow", "Rose", "Fog", "Mist");
     await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival", "Storm"]);
   });

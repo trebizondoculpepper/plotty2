@@ -33,9 +33,8 @@ Each text that matches is one result. It shows what the text belongs to, which t
 The last group has what can be done at any time, whatever is selected. Each shows its name and where it is found without the search.
 
 - The **views**, such as "Wheel". The tab of the view gets the focus.
-- **Undo** and **Redo**, only while there is something to undo or redo.
 - The **windows** Edit scene, Jotter, Stamps, All notes and Tag library.
-- The items of the [menu](page-frame.md#menu).
+- The items of the [menu](page-frame.md#menu). **Undo** and **Redo** are there only while there is something to undo or redo.
 - Each of the [System settings](page-frame.md#system-settings), also found by what it offers, so "Neon" finds "Skin". It opens the settings with the focus on that one, and changes nothing yet.
 
 Typing never does anything. A command runs when it is clicked, tapped or opened with `Return`. It does and asks the same as its own button, and can be undone in the same way. The windows and the settings differ in one thing: a command opens them or goes to them, and never closes a window or changes a setting. What needs something selected, such as deleting a scene, isn't here. **Why last:** what the author wrote comes first, so `Return` right after typing opens that if there is any.

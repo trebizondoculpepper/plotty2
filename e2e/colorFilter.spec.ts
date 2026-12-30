@@ -5,6 +5,7 @@ import { LABELS } from "../src/theme/palettes.ts";
 import { expectAccessible } from "./accessible.ts";
 import { isFaded } from "./fading.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu, expectCan } from "./open.ts";
 
 const button = (within: Page | Locator, name: string | RegExp) =>
   within.getByRole("button", { name, exact: true });
@@ -121,14 +122,14 @@ test("a colour and a tag filter together, and follow what changes", async ({ pag
   await button(page.getByRole("region", { name: "Colours", exact: true }), "Red").click();
   await expect(said(page, "coloured Red — 1 of 5 shown")).toBeVisible();
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(said(page, "coloured Red — 0 of 5 shown")).toBeVisible();
   // The filter was no change to the story.
-  await expect(button(page, "Redo")).toBeEnabled();
+  await expectCan(page, "Redo", true);
   await button(page, "Clear filter").click();
   await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(0);
   await expect(view(page, "Scenes")).toBeFocused();
-  await expect(button(page, "Redo")).toBeEnabled();
+  await expectCan(page, "Redo", true);
 });
 
 test("chapters fade in their bar, and their scenes don’t", async ({ page }) => {

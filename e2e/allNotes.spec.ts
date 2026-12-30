@@ -3,6 +3,7 @@ import { openAllNotes, search as storySearch, searchIn, searching } from "./sear
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const list = (page: Page) => page.getByRole("dialog", { name: /^All notes/ });
@@ -128,7 +129,7 @@ test("the list follows changes, and says when it is empty", async ({ page }) => 
   await expect(list(page)).toHaveAccessibleName("All notes: 2 notes in 2 scenes");
   await page.mouse.click(2, 2);
   await expect(list(page)).toHaveCount(0);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await openAllNotes(page);
   await expect(rows(page)).toHaveCount(3);
 });

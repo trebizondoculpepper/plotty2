@@ -5,6 +5,7 @@ import { expectSaid } from "./byName.ts";
 import type { Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 // Everything here goes by roles, names and keys, as a screen reader or an app for speech does it.
 
@@ -61,7 +62,7 @@ test("a tag is found, opened and given another type", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Theme" }).getByRole("button")).toHaveText(
     "Kindness2 scenes",
   );
-  await button(page, "Undo").press("Enter");
+  await chooseInMenu(page, "Undo");
   await expectSaid(page, "Undone.");
   await expect(page.getByRole("region", { name: "Emotion" }).getByRole("button")).toHaveText(
     "Kindness2 scenes",

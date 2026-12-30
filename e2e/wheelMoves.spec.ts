@@ -3,8 +3,8 @@ import { SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
+import { chooseInMenu } from "./open.ts";
 
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
 const within = (page: Page, name: string) =>
   page.getByRole("group", { name, exact: true }).getByRole("option");
@@ -90,10 +90,10 @@ test.describe("on a wide screen", () => {
     for (const [i, name] of ["Snow", "Ash", "Fog"].entries()) {
       await expect(names.nth(i)).toHaveAccessibleName(name);
     }
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await page.getByRole("tab", { name: "Wheel" }).click();
     await expectWheel(page, ["Ash", "Fog", "Snow", "Rose"], ["Mist"]);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
   });
 
@@ -140,7 +140,7 @@ test.describe("on a wide screen", () => {
     await expect(page.getByText("Fog moved: 1 of 2 in Storm.")).toBeAttached();
     await expectWheel(page, ["Ash", "Snow", "Fog", "Rose"], ["Mist"]);
     await page.clock.runFor(1000);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
 
     await drag(page, [TRACK, 7], [RING, 228]);
     await expect(page.getByText("Fog moved: 3 of 3 in Arrival.")).toBeAttached();
@@ -173,8 +173,8 @@ test.describe("on a wide screen", () => {
     await drag(page, [RING, 225], [TRACK, 200]);
     await expect(chapters).toHaveAccessibleName(/Storm, 0 scenes; Home, 1 scene/);
     await page.clock.runFor(1000);
-    await button(page, "Undo").click();
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
+    await chooseInMenu(page, "Undo");
     await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
   });
 

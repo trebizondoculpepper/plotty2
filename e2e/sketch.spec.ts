@@ -170,9 +170,9 @@ test.describe("on a wide screen", () => {
     await button(page, "Undo the last stroke").click();
     await page.clock.runFor(1000);
     await expect(strokes(page)).toHaveCount(1);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expect(strokes(page)).toHaveCount(2);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expect(strokes(page)).toHaveCount(1);
     await button(page, "Clear the sketch").click();
     await button(page, "Sure?").click();

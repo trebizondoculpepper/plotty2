@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { knowsAutosave, openBlank } from "./open.ts";
+import { knowsAutosave, openBlank, chooseInMenu } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const card = (page: Page, words: string) => board(page).getByRole("button", { name: words });
@@ -89,7 +89,7 @@ test("a card stays where it is dropped, on the board, also after a refresh", asy
   await drag(page, "Fog", -60, 100);
   expect(await at(page, "Fog")).toEqual({ x: 0, y: 100 });
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   expect(await at(page, "Fog")).toEqual({ x: 300, y: 200 });
   await page.clock.runFor(1000);
   await page.reload();
@@ -213,9 +213,9 @@ test("tidying and shuffling are one step of undo each", async ({ page }) => {
   await page.clock.runFor(1000);
   await button(page, "Shuffle").click();
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   expect(await at(page, "Fog")).toEqual({ x: 160, y: 112 });
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   expect(await at(page, "Fog")).toEqual({ x: 200, y: 130 });
   expect(await at(page, "Rain")).toEqual({ x: 210, y: 140 });
 });
@@ -259,8 +259,8 @@ test("merging retires the originals, and one undo brings them back", async ({ pa
   await retired(page).getByRole("button", { name: "Unretire Rain" }).click();
   await expect(card(page, "Rain, Event").first()).toBeVisible();
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
+  await chooseInMenu(page, "Undo");
   await expect(retired(page).getByRole("listitem")).toHaveCount(0);
   await expect(board(page).locator(".react-flow__node")).toHaveCount(3);
 });
@@ -282,7 +282,7 @@ test("the words and the type of an idea can be changed, and an idea deleted", as
   await button(page, "Delete").click();
   await button(page, "Sure?").click();
   await expect(card(page, "Rain")).toHaveCount(0);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(card(page, "Rain, Theme")).toBeVisible();
 });
 

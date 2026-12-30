@@ -1,11 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank } from "./open.ts";
+import { expectSaid } from "./byName.ts";
+import { chooseInMenu, expectCan, openBlank } from "./open.ts";
+import { openScenes } from "./scenes.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const item = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
 const settings = (page: Page) => page.getByRole("dialog", { name: "System settings" });
-const ITEMS = ["New story", "Load story", "Save story", "Export Markdown", "System settings"];
+const ITEMS = [
+  "Undo",
+  "Redo",
+  "New story",
+  "Load story",
+  "Save story",
+  "Export Markdown",
+  "System settings",
+];
 
 for (const width of [1500, 320]) {
   test(`${width} pixels wide, the keyboard opens the menu and comes back to it`, async ({
@@ -72,4 +82,38 @@ test.describe("on a phone", () => {
     await expect(settings(page)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
+});
+
+test("the menu undoes and redoes what was written in a scene, from another view", async ({
+  page,
+}) => {
+  await openScenes(page);
+  await expectCan(page, "Redo", false);
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await page.getByRole("option", { name: "Ash", exact: true }).dblclick();
+  const editor = page.getByRole("region", { name: "Edit scene" });
+  const title = editor.getByRole("textbox", { name: "Title" });
+  await title.fill("Embers");
+  await editor.getByRole("button", { name: "Close" }).click();
+
+  // Nothing is selected here, and the scene isn’t on this page.
+  await page.getByRole("tab", { name: "Ideas" }).click();
+  await button(page, "Menu").focus();
+  await page.keyboard.press("Enter");
+  await expect(item(page, "Undo")).toBeFocused();
+  await expect(item(page, "Redo")).toBeDisabled();
+  await expectAccessible(page);
+  await page.keyboard.press("Enter");
+  await expectSaid(page, /^Undone\./);
+  await expect(button(page, "Menu")).toBeFocused();
+  await expect(page.getByRole("tab", { name: "Ideas" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await expect(page.getByRole("option", { name: "Ash", exact: true })).toBeVisible();
+
+  await page.getByRole("tab", { name: "Threads" }).click();
+  await chooseInMenu(page, "Redo");
+  await expectSaid(page, /^Redone\./);
+  await expectCan(page, "Redo", false);
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await expect(page.getByRole("option", { name: "Embers", exact: true })).toBeVisible();
 });

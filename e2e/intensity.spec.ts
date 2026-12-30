@@ -260,7 +260,7 @@ test.describe("changing points", () => {
     await expect(kindness).toHaveAccessibleName(named("Kindness", -5, "Morning"));
 
     for (const before of [0, 5, -1.5, -3]) {
-      await button(page, "Undo").click();
+      await chooseInMenu(page, "Undo");
       await expect(kindness).toHaveAccessibleName(named("Kindness", before, "Morning"));
     }
   });
@@ -323,7 +323,7 @@ test.describe("changing points", () => {
     await expect(point(page, "Kindness", "Dream")).toBeFocused();
     await page.keyboard.press("Delete");
     await expect(line(page, "Kindness").getByRole("button")).toHaveCount(1);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expect(line(page, "Kindness").getByRole("button")).toHaveCount(3);
 
     await point(page, "Kindness", "Morning").click();
@@ -368,7 +368,7 @@ test.describe("changing points", () => {
     await expect(add).toHaveCount(1);
     await page.mouse.move(0, 0);
     await expect(add).toHaveCount(0);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expect(kindness).toHaveCount(0);
   });
 

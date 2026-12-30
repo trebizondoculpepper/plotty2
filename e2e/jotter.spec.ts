@@ -2,6 +2,7 @@ import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const jotter = (page: Page) => page.getByRole("region", { name: "Jotter", exact: true });
@@ -92,9 +93,9 @@ test("what is typed is one step for Undo, and shows on the scene's card", async 
   await scene(page, "sash").click();
   await button(page, "Jotter").click();
   await write(page, "See https://example.org/a.");
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(field(page)).toHaveText("");
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Redo");
   await expect(field(page)).toHaveText("See https://example.org/a.");
   await button(page, "Detail").click();
   await page.getByRole("button", { name: "Jotter, has notes" }).first().click();

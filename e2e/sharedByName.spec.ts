@@ -120,9 +120,9 @@ test("undo and redo say what they did, and end what was said before", async ({ p
   await expect(everySaid(page).filter({ hasText: "Ash moved: 2 of 2" })).toHaveCount(0);
   await page.keyboard.press("Delete");
   await page.clock.runFor(1000);
-  await button(page, "Undo").first().click();
+  await chooseInMenu(page, "Undo");
   await expectSaid(page, "Undone. “Ash” is back.");
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Redo");
   await expectSaid(page, "Redone. “Ash” is gone.");
 });
 

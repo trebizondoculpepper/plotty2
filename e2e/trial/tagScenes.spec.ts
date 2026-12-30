@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openBlank } from "../open.ts";
+import { openBlank, chooseInMenu } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const scene = (page: Page, title: string) =>
@@ -72,7 +72,7 @@ test("untagging and deleting leave the scenes, and undo brings the tag back", as
   await page.getByRole("button", { name: "Delete the tag Slippers" }).click();
   await page.getByRole("button", { name: "Delete tag from 1 scene?" }).click();
   await expect(page.getByText("No tags yet.")).toBeVisible();
-  await page.getByRole("button", { name: "Undo" }).click();
+  await chooseInMenu(page, "Undo");
   await page.getByRole("button", { name: "Slippers 1 scene" }).click();
   await expect(scene(page, "Scene 3")).toBeVisible();
   await page.getByRole("tab", { name: "Trial scenes" }).click();

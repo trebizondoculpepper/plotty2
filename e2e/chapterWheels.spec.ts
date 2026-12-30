@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { drag, openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const chapter = (page: Page, name: string) =>
@@ -97,7 +98,7 @@ test.describe("on a wide screen", () => {
     await expectScenes(page, "Arrival", "Ash", "Mist", "Snow");
     await expect(unplaced(page)).toHaveCount(0);
     await page.clock.runFor(1000);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expectScenes(page, "Arrival", "Ash", "Snow");
     await expect(unplaced(page)).toHaveText(["Mist"]);
     // From ring to ring nothing moves.

@@ -1,16 +1,13 @@
 import { useEffect } from "react";
 import { keysAreTaken } from "../ui/keys.ts";
-import styles from "./UndoButtons.module.css";
 
-interface UndoButtonsProps {
-  readonly canUndo: boolean;
-  readonly canRedo: boolean;
+interface Steps {
   readonly undo: () => void;
   readonly redo: () => void;
 }
 
-/** The buttons, and their keys for the whole page. */
-export function UndoButtons({ canUndo, canRedo, undo, redo }: UndoButtonsProps) {
+/** The keys of Undo and Redo for the whole page. A text that is being written has its own. */
+export function useUndoKeys({ undo, redo }: Steps): void {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (!(event.metaKey || event.ctrlKey) || event.altKey || keysAreTaken(event.target)) return;
@@ -24,16 +21,4 @@ export function UndoButtons({ canUndo, canRedo, undo, redo }: UndoButtonsProps) 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [undo, redo]);
-
-  // A button that is off keeps the focus, so that the keyboard doesn't lose its place.
-  return (
-    <div className={styles.buttons}>
-      <button type="button" aria-disabled={!canUndo} onClick={undo}>
-        <span aria-hidden="true">↶ </span>Undo
-      </button>
-      <button type="button" aria-disabled={!canRedo} onClick={redo}>
-        <span aria-hidden="true">↷ </span>Redo
-      </button>
-    </div>
-  );
 }

@@ -21,7 +21,7 @@ import { NewStory } from "./frame/NewStory.tsx";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
-import { UndoButtons } from "./frame/UndoButtons.tsx";
+import { useUndoKeys } from "./frame/useUndoKeys.ts";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
 import { quarters } from "./model/quarters.ts";
@@ -82,6 +82,7 @@ function begun(name: string, from: Start): Story {
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
   const { story, change, replace, start, turn, turns, ...history } = useStory(opened.story);
+  useUndoKeys(history);
   const [said, setSaid] = useSaid(turns);
   const [bar, setBar] = useState<HTMLElement | null>(null);
   const { autosave, problems } = opened;
@@ -501,7 +502,6 @@ export function App({ views, opened }: AppProps) {
               onOpen={openView}
             />
           )}
-          <UndoButtons {...history} />
           <button
             type="button"
             className={styles.clear}
@@ -527,7 +527,7 @@ export function App({ views, opened }: AppProps) {
               </span>
             )}
           </output>
-          <MainMenu {...menu} />
+          <MainMenu {...history} {...menu} />
           <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
         </header>
         <CopyProblems problems={problems} />

@@ -1,6 +1,6 @@
 import { chooseType } from "../tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
-import { openBlank } from "../open.ts";
+import { openBlank, chooseInMenu } from "../open.ts";
 import { isFaded } from "../fading.ts";
 import { expectAccessible } from "../accessible.ts";
 
@@ -137,7 +137,7 @@ test("the choice of tags is the same in every view, and follows what happens to 
   await page.getByRole("button", { name: "Delete tag from 3 scenes?" }).click();
   await open(page, "Threads");
   await expect(tick(page, "Show Slippers")).toHaveCount(0);
-  await page.getByRole("button", { name: "Undo" }).click();
+  await chooseInMenu(page, "Undo");
   await expect(tick(page, "Show Slippers")).toBeChecked();
 });
 

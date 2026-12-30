@@ -1,6 +1,6 @@
 import { chooseType, typeOf } from "./tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
-import { openBlank } from "./open.ts";
+import { openBlank, undoAll } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const field = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true });
@@ -70,8 +70,7 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
   await expect(field(page, "Notes")).toHaveValue("Ask about her age.");
   await expectAccessible(page);
 
-  const undo = page.getByRole("button", { name: "Undo" });
-  while ((await undo.getAttribute("aria-disabled")) === "false") await undo.click();
+  await undoAll(page);
   await expect(page.getByText("No tags yet.")).toBeVisible();
 });
 
