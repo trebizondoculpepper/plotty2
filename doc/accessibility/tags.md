@@ -32,21 +32,21 @@ The test is [e2e/tagsByName.spec.ts](../../e2e/tagsByName.spec.ts), where no oth
 
 ## Results
 
-| Criterion                         | Result     | Evidence                                                                                  |
-| --------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
-| 1.3.1 Info and relationships      | Pass       | A region for each type with its heading, one for the open tag, and lists                  |
-| 1.4.1 Use of color                | Pass       | The colour of a tag shows beside its name, and its name says it under "Colour"            |
-| 1.4.3 Contrast (minimum)          | Pass       | `expectAccessible` in the tests, in Paper and Neon                                        |
-| 1.4.10 Reflow                     | Pass       | The test at 320 pixels                                                                    |
-| 2.1.1 Keyboard                    | Pass       | The tests go through the rows with keys, except for choosing from the browser’s own lists |
-| 2.2.1 Timing adjustable           | Fail       | A question goes away after 3 seconds, which can be before it was read out: gap 2          |
-| 2.4.3 Focus order                 | Pass       | The focus goes to a neighbour when what had it goes                                       |
-| 2.5.3 Label in name               | Pass       | The names begin with what shows. "×" has only its name                                    |
-| 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the tests                                                           |
-| 3.3.1 Error identification        | Pass       | Alerts say which name is taken and which numbers are allowed                              |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the tests                                            |
-| 4.1.3 Status messages             | Pass       | The messages above, except for undoing: gap 1                                             |
-| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                            |
+| Criterion                         | Result     | Evidence                                                                                                                         |
+| --------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | A region for each type with its heading, one for the open tag, and lists                                                         |
+| 1.4.1 Use of color                | Pass       | The colour of a tag shows beside its name, and its name says it under "Colour"                                                   |
+| 1.4.3 Contrast (minimum)          | Pass       | `expectAccessible` in the tests, in Paper and Neon                                                                               |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels                                                                                                           |
+| 2.1.1 Keyboard                    | Pass       | The tests go through the rows with keys, except for choosing from the browser’s own lists                                        |
+| 2.2.1 Timing adjustable           | Pass       | The question before deleting waits while its button has the focus, in [e2e/sharedByName.spec.ts](../../e2e/sharedByName.spec.ts) |
+| 2.4.3 Focus order                 | Pass       | The focus goes to a neighbour when what had it goes                                                                              |
+| 2.5.3 Label in name               | Pass       | The names begin with what shows. "×" has only its name                                                                           |
+| 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the tests                                                                                                  |
+| 3.3.1 Error identification        | Pass       | Alerts say which name is taken and which numbers are allowed                                                                     |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the tests                                                                                   |
+| 4.1.3 Status messages             | Pass       | The messages above. Undoing is said too, in [e2e/sharedByName.spec.ts](../../e2e/sharedByName.spec.ts)                           |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                   |
 
 ## Gaps
 

@@ -29,20 +29,20 @@ The test is [e2e/scenesByName.spec.ts](../../e2e/scenesByName.spec.ts), where no
 
 ## Results
 
-| Criterion                         | Result     | Evidence                                                                                                     |
-| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
-| 1.3.1 Info and relationships      | Pass       | Every scene is in a region named after its chapter, and its description says which chapter and place         |
-| 1.4.1 Use of color                | Pass       | A scene that the filter leaves out is paler, and its description says "Left out by the filter"               |
-| 1.4.3 Contrast (minimum)          | Pass       | `expectAccessible` in the tests, in Paper and Neon                                                           |
-| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and pictures in Paper and Neon. The board scrolls sideways by itself, as a board may |
-| 2.1.1 Keyboard                    | Pass       | The tests go through every row with keys, except for choosing from the browser’s own lists                   |
-| 2.4.3 Focus order                 | Pass       | The focus follows a scene to another chapter and back, and stays near when undoing takes it away             |
-| 2.5.3 Label in name               | Pass       | The names begin with or contain what shows                                                                   |
-| 2.5.7 Dragging movements          | Pass       | "Move to…", the list of chapters and the buttons do what dragging does                                       |
-| 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the tests                                                                              |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the tests                                                               |
-| 4.1.3 Status messages             | Pass       | Moving, adding, splitting, folding all and deleting are said by a status. Undoing isn't: gap 1               |
-| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                               |
+| Criterion                         | Result     | Evidence                                                                                                                                                     |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and relationships      | Pass       | Every scene is in a region named after its chapter, and its description says which chapter and place                                                         |
+| 1.4.1 Use of color                | Pass       | A scene that the filter leaves out is paler, and its description says "Left out by the filter"                                                               |
+| 1.4.3 Contrast (minimum)          | Pass       | `expectAccessible` in the tests, in Paper and Neon                                                                                                           |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and pictures in Paper and Neon. The board scrolls sideways by itself, as a board may                                                 |
+| 2.1.1 Keyboard                    | Pass       | The tests go through every row with keys, except for choosing from the browser’s own lists                                                                   |
+| 2.4.3 Focus order                 | Pass       | The focus follows a scene to another chapter and back, and stays near when undoing takes it away                                                             |
+| 2.5.3 Label in name               | Pass       | The names begin with or contain what shows                                                                                                                   |
+| 2.5.7 Dragging movements          | Pass       | "Move to…", the list of chapters and the buttons do what dragging does                                                                                       |
+| 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the tests                                                                                                                              |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the names in the tests                                                                                                               |
+| 4.1.3 Status messages             | Pass       | Moving, adding, splitting, folding all and deleting are said by a status. Undoing is said too, in [e2e/sharedByName.spec.ts](../../e2e/sharedByName.spec.ts) |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                               |
 
 ## Gaps
 

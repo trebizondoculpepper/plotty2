@@ -114,7 +114,12 @@ export function DetailedCard(props: DetailedCardProps) {
         <div className={styles.head}>
           <SceneGrip gripRef={gripRef} />
           <TitleField story={story} change={change} scene={scene} />
-          <ColorDot name={name} paint={paint} onClick={() => props.onSceneColor(id)} />
+          <ColorDot
+            name={name}
+            color={scene.color}
+            paint={paint}
+            onClick={() => props.onSceneColor(id)}
+          />
           {step("up", before === undefined ? null : { before })}
           {step("down", after === undefined ? null : { after })}
         </div>

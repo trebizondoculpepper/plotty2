@@ -1,3 +1,4 @@
+import { colorWords } from "../../theme/palettes.ts";
 import {
   useEffect,
   useEffectEvent,
@@ -19,7 +20,7 @@ import { attempt } from "../../state/attempt.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
-import { addWords, scenePlaces } from "../../ui/sceneMoves.ts";
+import { addWords } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
@@ -223,7 +224,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
                     {...ownPaint(chapter.color)}
                     type="button"
                     aria-label={`${name}: go to this ${division.one}`}
-                    title={name}
+                    title={[name, colorWords(chapter.color)].filter(Boolean).join(". ")}
                     onClick={() => jumpTo(chapter.id, true)}
                   >
                     {number}
@@ -257,7 +258,7 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
             />
           </div>
         </SceneMoves>
-        <ScenePlaces places={scenePlaces(story)} faded={faded} />
+        <ScenePlaces story={story} faded={faded} />
         <output className={styles.said}>{said}</output>
       </SceneActions>
     </>

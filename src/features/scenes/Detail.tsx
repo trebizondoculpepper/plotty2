@@ -16,7 +16,7 @@ import { chapterTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ownPaint, type Paint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
-import { addWords, scenePlaces } from "../../ui/sceneMoves.ts";
+import { addWords } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { Said } from "../../ui/Said.tsx";
@@ -225,7 +225,7 @@ export function Detail(props: DetailProps) {
           </div>
         </div>
       </SceneMoves>
-      <ScenePlaces places={scenePlaces(story)} faded={props.filter.faded} />
+      <ScenePlaces story={story} faded={props.filter.faded} />
       <Said>{said}</Said>
     </SceneActions>
   );

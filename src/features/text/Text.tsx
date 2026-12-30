@@ -19,7 +19,7 @@ import { useSwitch } from "../../state/useSwitch.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
-import { placeId, scenePlaces } from "../../ui/sceneMoves.ts";
+import { placeId } from "../../ui/sceneMoves.ts";
 import { sceneInText } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
 import { FOLLOWED_ID } from "../../ui/followedId.ts";
@@ -45,7 +45,6 @@ export function Text(props: ViewProps) {
     () => readingOf(story, chosenChapters, followedId),
     [story, chosenChapters, followedId],
   );
-  const places = useMemo(() => scenePlaces(story), [story]);
   const page = useRef<HTMLDivElement>(null);
   const [book, setBook] = useState<HTMLElement | null>(null);
   const isNarrow = useIsNarrow(book);
@@ -121,7 +120,7 @@ export function Text(props: ViewProps) {
           </span>
         )}
       </div>
-      <ScenePlaces places={places} faded={filter.faded} />
+      <ScenePlaces story={story} faded={filter.faded} />
       <div className={styles.columns} data-contents={hasContents}>
         {hasContents && (
           <>

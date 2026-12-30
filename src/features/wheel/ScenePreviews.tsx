@@ -6,7 +6,6 @@ import { writtenWords } from "../../model/sceneSizes.ts";
 import type { Scene, Story } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { Said } from "../../ui/Said.tsx";
-import { scenePlaces } from "../../ui/sceneMoves.ts";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
@@ -116,7 +115,7 @@ export function ScenePreviews(props: ScenePreviewsProps) {
           </section>
         );
       })}
-      <ScenePlaces places={scenePlaces(story)} faded={faded} detailed={pinned} />
+      <ScenePlaces story={story} faded={faded} detailed={pinned} />
       <Said>{previews.said}</Said>
     </div>
   );

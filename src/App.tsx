@@ -439,6 +439,7 @@ export function App({ views, opened }: AppProps) {
             {scene && (
               <ColorDot
                 name="the scene clicked last"
+                color={scene.color}
                 paint={scenePaint(scene.color, quarters(story).get(scene.id))}
                 onClick={() => coloring.openScene(scene.id)}
               />

@@ -97,6 +97,13 @@ export const NAMED_TEXT_COLORS: readonly NamedColor[] = [
   { name: "Grey", color: "#8a8a8a" },
 ];
 
+/** Says a colour that the author gave something, or nothing where there is none: "Coloured Red". */
+export function colorWords(color: string | null): string {
+  if (color === null) return "";
+  const label = LABELS.colors.find((each) => each.color === color);
+  return label ? `Coloured ${label.name}` : "Coloured, without a name for it";
+}
+
 /** The name of a colour among the labels. A colour from an older file has none. */
 export function nameOfLabel(color: string): string {
   return LABELS.colors.find((each) => each.color === color)?.name ?? "another one";

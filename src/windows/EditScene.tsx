@@ -99,7 +99,14 @@ export function EditScene({
           scene={scene}
           onDeleted={onDeleted}
           dot={
-            paint && <ColorDot name="this scene" paint={paint} onClick={() => onColor(scene.id)} />
+            paint && (
+              <ColorDot
+                name="this scene"
+                color={scene.color}
+                paint={paint}
+                onClick={() => onColor(scene.id)}
+              />
+            )
           }
           {...notes}
         />

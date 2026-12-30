@@ -81,7 +81,13 @@ export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: Cha
               )}
             </h2>
             {!rest.isFolded && (
-              <ColorDot name={title} paint={ownPaint(chapter.color)} isSquare onClick={onColor} />
+              <ColorDot
+                name={title}
+                color={chapter.color}
+                paint={ownPaint(chapter.color)}
+                isSquare
+                onClick={onColor}
+              />
             )}
           </>
         }

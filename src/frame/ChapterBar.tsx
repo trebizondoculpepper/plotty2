@@ -1,3 +1,4 @@
+import { colorWords } from "../theme/palettes.ts";
 import { DragDropProvider, useDraggable } from "@dnd-kit/react";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { deleteChapter, moveChapter, type ChapterSpot } from "../model/chapters.ts";
@@ -272,6 +273,7 @@ function ChapterTab(props: ChapterTabProps) {
         type="button"
         data-stop={chapter.id}
         aria-pressed={isChosen}
+        title={colorWords(chapter.color) || undefined}
         tabIndex={isReached ? 0 : -1}
         onClick={onClick}
         onDoubleClick={onRename}
