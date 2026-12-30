@@ -22,7 +22,7 @@ The implementer looks at them while planning the work and again before review. A
 
 ## Test each thing once
 
-Browser tests are the slowest part of a change, and every one of them runs for every commit.
+Browser tests are the slowest part of a change, and every one of them runs for every commit, apart from those that [change only documents](quality.md).
 
 - Look first at what the tests cover already. Add to a test that is there before writing another.
 - Use the fastest kind of test that can show the failure: a unit test for what is worked out from data, and the browser for what needs a page, such as the focus, layout, keys and contrast.

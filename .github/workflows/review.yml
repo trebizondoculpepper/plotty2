@@ -87,7 +87,8 @@ jobs:
           verdict=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --jq '
             .[] | select(.user.login == "claude[bot]" and .user.type == "Bot") | .body
             | split("\n")[0]
-            | select(startswith("Claude\u0027s review of " + env.COMMIT + ": **"))' | tail -n 1)
+            | select(startswith("Claude\u0027s review of " + env.COMMIT + ": **"))
+            | select(test(": \\*\\*(Approve|Request changes|Can.t tell yet)\\*\\*"))' | tail -n 1)
           if [ -z "$verdict" ]; then
             echo "::error::Claude left no verdict on $COMMIT, so this isn't reviewed. The step before says why."
             exit 1
