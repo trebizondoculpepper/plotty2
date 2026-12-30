@@ -39,9 +39,9 @@ async function send(path: string, change?: { method: string; body: string }): Pr
     },
   });
   if (!response.ok) throw new Error(`${response.status} from ${url}`);
-  // Such as after starting a workflow.
-  if (response.status === 204) return undefined;
-  const answer: unknown = await response.json();
+  // Empty after starting a workflow or a run, with one status or another.
+  const text = await response.text();
+  const answer: unknown = text === "" ? undefined : JSON.parse(text);
   return answer;
 }
 
