@@ -87,10 +87,11 @@ The bar above the view is kept small, so that the wheel has more room. It has:
 - **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the list **"Layout"**: "Book" for one circle, or ["By chapter"](#by-chapter), which is "By act" in a play. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
 - The list **["Scene size"](#scene-size)**.
 
-After them come "Rotate" with "Reset" and "Scene to the top", and "Hub", or By chapter "Wrap" and "Continuum". None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
+After them comes "Hub", or By chapter "Wrap" and "Continuum". "Rotate" with "Reset" and "Scene to the top" stand [at the bottom right](#turning). None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
 
 ### Turning
 
+- **The controls are at the bottom right,** in a small box of two rows: the slider, and the two buttons below it. They stay in sight while the page scrolls. In a wide window they fit in the empty corner beside the circle. In a narrower one they have a place below the wheel, and float over it until the page is scrolled to there. What gets the focus is moved out from under them. The [details of a scene](#reading-a-scene) lie over them.
 - The Rotate slider goes from 0° to 359°, clockwise. For a screen reader it also says which scene is at the top. Reset is off at 0°.
 - "Scene to the top" turns the wheel until the middle of the scene that was last clicked is at the top. It is off while that scene isn't in the ring.
 - **The rim can be held and dragged,** with a mouse, a pen or a finger. It is a band with marks round the outer track, apart from all scenes, and the wheel follows the pointer round its centre, as far as the author likes in either direction. It stays where it is let go, and what is selected stays selected. The corners beside the rim turn the wheel too, so that a finger finds it on a small page. A finger on the scenes still scrolls the page, and two fingers zoom it.

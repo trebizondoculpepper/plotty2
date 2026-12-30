@@ -74,23 +74,25 @@ export function Wheel(props: ViewProps) {
             </button>
           </fieldset>
         ) : (
-          <>
-            <Turning {...props} size={size} turn={turn} onTurn={setTurn} />
-            <EditHub story={story} change={change} />
-          </>
+          <EditHub story={story} change={change} />
         )}
       </div>
       <output>{news !== undefined && <p>{news}</p>}</output>
       {isByChapter ? (
         <ChapterWheels {...props} size={size} isInLine={isInLine} />
       ) : (
-        <BookWheel
-          {...props}
-          size={size}
-          turn={turn}
-          onTurn={(by) => setTurn((now) => onCircle(now + by))}
-          onTurnTo={setTurn}
-        />
+        <>
+          <BookWheel
+            {...props}
+            size={size}
+            turn={turn}
+            onTurn={(by) => setTurn((now) => onCircle(now + by))}
+            onTurnTo={setTurn}
+          />
+          <div data-corner className={styles.corner}>
+            <Turning {...props} size={size} turn={turn} onTurn={setTurn} />
+          </div>
+        </>
       )}
     </>
   );
