@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import type { Story } from "../model/story.ts";
+import { divisionOf } from "../model/storyKind.ts";
 import { note } from "../reports/reports.ts";
-import type { Autosave, AutosaveState } from "../state/autosave.ts";
+import type { Autosave, AutosaveState, CopyProblem } from "../state/autosave.ts";
+import { count, listed } from "../ui/words.ts";
+import { Mistakes } from "./Mistakes.tsx";
 import styles from "./AutosaveNews.module.css";
 
 interface AutosaveTroubleProps {
@@ -92,20 +96,83 @@ export function AutosaveNews({ autosave }: { readonly autosave: Autosave }) {
   );
 }
 
-/** Says what was wrong with copies when the page opened. */
-export function CopyProblems({ problems }: { readonly problems: readonly string[] }) {
+interface CopyProblemsProps {
+  readonly problems: readonly CopyProblem[];
+  /** The story as it opened. */
+  readonly story: Story;
+  readonly autosave: Autosave;
+  /** Called when the message goes, and with it what may have had the focus. */
+  readonly onGone: () => void;
+}
+
+/** Says what was wrong with copies when the page opened, and what is there now. */
+export function CopyProblems({ problems, story, autosave, onGone }: CopyProblemsProps) {
   const [seen, setSeen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const details = useId();
   if (seen || problems.length === 0) return null;
+  const recovered = problems.find(({ why }) => typeof why !== "string");
+  const mistakes = recovered && typeof recovered.why !== "string" ? recovered.why : [];
   return (
     <section aria-label="Autosaved copies" className={styles.notice}>
       <div role="alert">
-        {problems.map((problem) => (
-          <p key={problem}>{problem}</p>
+        {problems.map(({ name, stays, why }, i) => (
+          // The list never changes, and two stories can have one name.
+          // oxlint-disable-next-line react/no-array-index-key
+          <p key={i}>
+            <strong>
+              {typeof why === "string"
+                ? `The copy of “${name}” in this browser can’t be opened.`
+                : `“${name}” was recovered, but not all of it.`}
+            </strong>{" "}
+            {typeof why === "string" ? why : recoveredWords(story, why.length)}{" "}
+            {STAYS[stays ?? "no"]}
+          </p>
         ))}
       </div>
-      <button type="button" onClick={() => setSeen(true)}>
-        OK
-      </button>
+      <div className={styles.row}>
+        {recovered && (
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={isOpen ? details : undefined}
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? "Hide details" : "Show details"}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            autosave.accept();
+            setSeen(true);
+            onGone();
+          }}
+        >
+          {recovered ? "Continue with recovered story" : "OK"}
+        </button>
+      </div>
+      {isOpen && <Mistakes id={details} mistakes={mistakes} />}
     </section>
   );
+}
+
+const STAYS = {
+  browser: "The copy itself is unchanged. “New story” in the menu lists it.",
+  tab: "The copy itself is unchanged until this tab closes. “New story” in the menu lists it.",
+  no: "This tab has no room to keep the copy too, so your next change replaces it.",
+};
+
+function recoveredWords({ kind, chapters, scenes, tags, ideas }: Story, wrong: number): string {
+  const parts: readonly (readonly [number, string])[] = [
+    [chapters.length, divisionOf({ kind }).one],
+    [scenes.length, "scene"],
+    [tags.length, "tag"],
+    [ideas.length, "idea"],
+  ];
+  const there = listed(
+    parts.flatMap(([number, thing]) => (number > 0 ? [count(number, thing)] : [])),
+  );
+  const what = wrong === 1 ? "1 thing was" : `${wrong.toLocaleString("en")} things were`;
+  return `It opened with ${there}. ${what} left out or replaced, as the details say.`;
 }

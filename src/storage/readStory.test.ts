@@ -181,6 +181,20 @@ test("notes on the whole book are read, and cleaned", () => {
   expect(notes("\"<p><i onclick='x()'>Slower.</i></p>\"")).toBe("<p><i>Slower.</i></p>");
 });
 
+test("a mistake has the name of its tag, unless another one shares the line", () => {
+  const things = (tags: string) => {
+    const file = `${tags}\nexport const story: Story = { format: 1, title: "S", tags: [tag_a, tag_b] };`;
+    const result = readStory(file);
+    return result.ok ? result.mistakes.map(({ thing }) => thing) : result.message;
+  };
+  const mara = 'const tag_a: Tag = { name: "Mara", type: "nonsense" };';
+  const ash = 'const tag_b: Tag = { name: "Ash", type: "character" };';
+  expect(things(`${mara}\n${ash}`)).toContain("Tag “Mara”");
+  const shared = things(`${mara} ${ash}`);
+  expect(shared).toContain(null);
+  expect(shared).not.toContain("Tag “Ash”");
+});
+
 test("a guide is read, and one that isn't known is off", () => {
   const file = writeStory({ ...newStory(), guide: "story-circle" });
   expect(file).toContain('guide: "story-circle"');

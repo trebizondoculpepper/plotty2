@@ -11,6 +11,8 @@ import {
   readCopies,
   readTab,
   readTabCopy,
+  readTabOriginals,
+  setTabCopyAside,
   type Copy,
 } from "../storage/copies.ts";
 import { keepChoice, keepSwitch, readChoice, readSwitch } from "../storage/device.ts";
@@ -22,7 +24,7 @@ import {
   readTabScreen,
   type Screen,
 } from "../storage/screens.ts";
-import { readStory } from "../storage/readStory.ts";
+import { readStory, type Mistake } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 
 /** Where copies are kept: in this browser, only as long as this tab is open, or nowhere. */
@@ -43,15 +45,31 @@ export interface AutosaveState {
   readonly inFile: string | null;
 }
 
+/** A copy that couldn't be opened, or not all of it. */
+export interface CopyProblem {
+  /** The title of its story. */
+  readonly name: string;
+  /** Where the copy still is, as it was, or null if the next change takes its place. */
+  readonly stays: "browser" | "tab" | null;
+  /** Why nothing of it opened, or else what isn't as it was. */
+  readonly why: string | readonly Mistake[];
+}
+
 export interface OpenedStory {
   readonly story: Story;
   readonly autosave: Autosave;
-  /** What is wrong with copies that couldn't be opened as they were. They are still there. */
-  readonly problems: readonly string[];
+  /** What is wrong with copies that couldn't be opened as they were. */
+  readonly problems: readonly CopyProblem[];
   /** What the author last looked at in this story, or null if that isn't known. */
   readonly screen: Screen | null;
   /** The browser had no story, so this is a blank one. */
   readonly isNew: boolean;
+}
+
+/** A copy of the browser is left alone. That of this tab would be replaced, so it is set aside. */
+function staysIn(copy: Copy, ofTab: Copy | null): CopyProblem["stays"] {
+  if (copy !== ofTab) return "browser";
+  return setTabCopyAside(copy) ? "tab" : null;
 }
 
 /** How long after the last change a copy is kept, in milliseconds. */
@@ -70,7 +88,7 @@ export async function openStory(): Promise<OpenedStory> {
   const [first] = copies.filter(({ id }) => id === own);
   const ofTab = readTabCopy();
   const candidates = [ofTab, first, ...copies.filter((copy) => copy !== first)];
-  const problems: string[] = [];
+  const problems: CopyProblem[] = [];
   for (const copy of candidates) {
     if (!copy) continue;
     const name = copy.title.trim() === "" ? "Untitled" : copy.title;
@@ -78,9 +96,7 @@ export async function openStory(): Promise<OpenedStory> {
     const screen = (isOfTab ? readTabScreen() : null) ?? readScreen(copy.id);
     const read = readStory(copy.file);
     if (!read.ok) {
-      problems.push(
-        `The copy of “${name}” in this browser can’t be opened, and is still there. ${read.message}`,
-      );
+      problems.push({ name, stays: staysIn(copy, ofTab), why: read.message });
       continue;
     }
     if (read.mistakes.length === 0) {
@@ -93,9 +109,7 @@ export async function openStory(): Promise<OpenedStory> {
         isNew: false,
       };
     }
-    problems.push(
-      `Parts of the copy of “${name}” in this browser can’t be read. This is the rest of it. The copy itself is still there.`,
-    );
+    problems.push({ name, stays: staysIn(copy, ofTab), why: read.mistakes });
     return {
       story: read.story,
       autosave: new Autosave(read.story, null, { failed }),
@@ -238,7 +252,8 @@ export class Autosave {
 
   /** The copies of other stories in this browser, the newest first. */
   readonly otherCopies = async (): Promise<readonly Copy[]> => {
-    const copies = await readCopies().catch(() => []);
+    const kept = await readCopies().catch(() => []);
+    const copies = [...readTabOriginals(), ...kept].sort((a, b) => b.savedAt - a.savedAt);
     return copies.filter(({ id }) => id !== this.own.id);
   };
 
@@ -280,6 +295,12 @@ export class Autosave {
   readonly retry = async (): Promise<boolean> => {
     await this.save();
     return !this.state.failed;
+  };
+
+  /** Keeps a story that was recovered from a copy, so that it comes back and the copy doesn't. */
+  readonly accept = () => {
+    if (this.own.base === null && this.state.place !== "off" && !this.isUntouched())
+      void this.save();
   };
 
   /** The author knows now that copies are kept. */

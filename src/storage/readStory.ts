@@ -33,6 +33,8 @@ import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
 /** Something in a file that wasn't right, and what became of it. */
 export interface Mistake {
   readonly line: number;
+  /** What it is in, such as "Tag “Cinders”", or null for something without a name. */
+  readonly thing: string | null;
   readonly problem: string;
   readonly result: string;
 }
@@ -77,12 +79,14 @@ interface Thing {
 
 class Reader {
   private readonly mistakes: Mistake[] = [];
+  private readonly definitions: readonly Definition[];
   private readonly things = new Map<string, Thing>();
   private readonly story: Definition | undefined;
   /** What a story from an older version calls its types, by the names of their definitions. */
   private readonly oldTypes = new Map<string, string>();
 
   constructor(definitions: readonly Definition[]) {
+    this.definitions = definitions;
     this.story = definitions.find(({ name }) => name === "story");
     const ids = new Set<string>();
     for (const definition of definitions) {
@@ -647,8 +651,19 @@ class Reader {
     this.note(line, `“${name}” isn't what it should be.`, result);
   }
 
+  /** The chapter, tag, scene or idea whose definition a line is in, unless that isn't clear. */
+  private thingAt(line: number): string | null {
+    if (this.definitions.filter((definition) => definition.line === line).length > 1) return null;
+    const at = this.definitions.findLast((definition) => definition.line <= line);
+    const kind = KINDS.find((each) => TYPE_NAMES[each] === at?.type);
+    if (!at || !kind || at.value.kind !== "object") return null;
+    const field = at.value.fields.find(({ name }) => name === "title" || name === "name");
+    const name = field?.value.kind === "text" ? field.value.text.trim() : "";
+    return `${TYPE_NAMES[kind]} “${name === "" ? "Untitled" : name}”`;
+  }
+
   private note(line: number, problem: string, result: string): void {
-    this.mistakes.push({ line, problem, result });
+    this.mistakes.push({ line, thing: this.thingAt(line), problem, result });
   }
 }
 

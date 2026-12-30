@@ -159,7 +159,14 @@ The first time a copy is saved, a notice says: "Autosave is on: a copy of your w
 - It follows the [choice for autosave](#choosing-how): with "This tab only" it goes with the tab, and with "Off" nothing is remembered. "Delete autosaved copies" deletes it too.
 - It is kept apart from the copies and holds no words of the story. If it is damaged, the story opens all the same, and no copy changes.
 
-A copy that can't be opened isn't deleted or replaced. A message names it and says why, and the next newest copy opens. If only parts of a copy can't be read, the rest opens, a message says so, and the story gets a new copy beside the damaged one.
+**A copy that can't be opened** isn't deleted or replaced. A notice names it and says why, and the next newest copy opens.
+
+**If only parts of a copy can't be read,** the rest opens, and a notice says so:
+
+- which story it is, how many chapters, scenes, tags and ideas opened, and how many things were left out or replaced. It never says that the story is whole;
+- "Show details": each of those things with its chapter, tag, scene or idea, its line, and what became of it, as when a [file has mistakes](story-file.md#files-with-mistakes);
+- where the copy itself still is. It stays as it was, and is listed in the [New story screen](starting-a-story.md#the-new-story-screen). Those that only this tab keeps are set aside until the tab closes, one beside the other. If the browser has no room for that, the notice says that the next change replaces it;
+- "Continue with recovered story" closes the notice, and keeps the story in a new copy, which then comes back without a notice. A change does the same. Until then a refresh recovers the first copy again.
 
 The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Opening one puts it in place of the story that is open, and can be undone.
 

@@ -26,6 +26,8 @@ const COPIES = "copies";
 /** In the store of this tab: the id of its copy, and the copy itself if only the tab keeps it. */
 const TAB = "plotty.tab";
 const TAB_COPY = "plotty.tab-copy";
+/** The copies of only this tab that couldn't be opened whole, which a new one would replace. */
+const TAB_ORIGINALS = "plotty.tab-originals";
 /** In the store of all tabs: what a page still had to save when it closed. */
 const LAST_MOMENT = "plotty.last-moment.";
 
@@ -57,6 +59,7 @@ export function keepCopy(copy: Copy, base: string | null): Promise<Copy> {
 /** Deletes all copies, whichever tab they come from. */
 export async function deleteCopies(): Promise<void> {
   sessionStorage.removeItem(TAB_COPY);
+  sessionStorage.removeItem(TAB_ORIGINALS);
   sessionStorage.removeItem(TAB);
   for (const key of lastMoments()) localStorage.removeItem(key);
   await inDatabase("readwrite", (store) => answer(store.clear()));
@@ -79,6 +82,28 @@ export function readTabCopy(): Copy | null {
 /** Throws when the browser refuses. */
 export function keepTabCopy(copy: Copy): void {
   sessionStorage.setItem(TAB_COPY, JSON.stringify(copy));
+}
+
+/**
+ * Sets the copy of this tab aside as it is, beside those that were before it, and says whether that
+ * worked. The same copy is set aside once, however often the page opens.
+ */
+export function setTabCopyAside(copy: Copy): boolean {
+  const others = readTabOriginals();
+  if (others.some(({ mark, file }) => mark === copy.mark && file === copy.file)) return true;
+  // Another copy can have its id, from when the browser kept this story.
+  const aside = { ...copy, id: newId([copy.id, ...others.map(({ id }) => id)]) };
+  return (
+    tryTo(() => {
+      sessionStorage.setItem(TAB_ORIGINALS, JSON.stringify([aside, ...others]));
+      return true;
+    }) ?? false
+  );
+}
+
+export function readTabOriginals(): readonly Copy[] {
+  const kept = tryTo((): unknown => JSON.parse(sessionStorage.getItem(TAB_ORIGINALS) ?? "[]"));
+  return Array.isArray(kept) ? kept.filter(isCopy) : [];
 }
 
 export function dropTabCopy(): void {

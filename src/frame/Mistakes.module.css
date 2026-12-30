@@ -1,0 +1,10 @@
+.mistakes {
+  max-height: 50vh;
+  overflow: auto;
+  padding-inline-start: 24px;
+}
+
+.mistakes li {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
