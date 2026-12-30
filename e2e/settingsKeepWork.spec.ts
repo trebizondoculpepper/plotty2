@@ -43,10 +43,11 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
-    "tips again",
+    "the guided tours",
     async (page) => {
       await chooseInMenu(page, "System settings");
-      await button(page, "Reset tips").click();
+      await page.getByRole("switch", { name: "Enable guided tours" }).click();
+      await button(page, "Reset guided tours").click();
       await page.keyboard.press("Escape");
     },
   ],

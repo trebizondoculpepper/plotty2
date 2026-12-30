@@ -41,6 +41,22 @@ test("whoever shows messages hears of each change", async () => {
   expect(heard).toHaveBeenCalledTimes(2);
 });
 
+test("turned off, the tours stay off on this device, and forget nothing", async () => {
+  const tours = await open();
+  expect(tours.areToursOn()).toBe(true);
+  tours.endMessages(["track"]);
+  const heard = vi.fn();
+  tours.onToursChange(heard);
+  tours.turnTours(false);
+  expect(heard).toHaveBeenCalledOnce();
+  vi.resetModules();
+  const later = await open();
+  expect(later.areToursOn()).toBe(false);
+  expect(later.messagesHad()).toEqual(["track"]);
+  later.resetTours();
+  expect(later.areToursOn()).toBe(false);
+});
+
 test("two tabs of the browser don't bring each other's messages back", async () => {
   const one = await open();
   expect(one.messagesHad()).toEqual([]);

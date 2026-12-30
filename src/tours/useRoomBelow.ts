@@ -9,9 +9,14 @@ import { useLayoutEffect } from "react";
  */
 export function useRoomBelow(height: number, view: string | undefined): void {
   useLayoutEffect(() => {
-    if (height === 0) return;
-    const end = document.body.getBoundingClientRect().bottom + window.scrollY;
-    if (end > window.innerHeight - height) document.body.style.paddingBottom = `${height + 16}px`;
+    if (height === 0) return undefined;
+    const makeRoom = () => {
+      const end = document.body.getBoundingClientRect().bottom + window.scrollY;
+      if (end > window.innerHeight - height) document.body.style.paddingBottom = `${height + 16}px`;
+    };
+    makeRoom();
+    window.addEventListener("resize", makeRoom);
+    return () => window.removeEventListener("resize", makeRoom);
   }, [height, view]);
   useLayoutEffect(
     () => () => {

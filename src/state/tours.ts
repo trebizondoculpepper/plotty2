@@ -2,7 +2,7 @@
  * The guided tours explain each thing once. This device remembers which messages the author has had,
  * whichever story is open. They never go into a story file.
  */
-import { keepList, readList } from "../storage/device.ts";
+import { keepList, keepSwitch, readList, readSwitch } from "../storage/device.ts";
 
 /** From before the tours, when each message was a tip. Whoever closed one then doesn't get it again. */
 const HAD = "tips-closed";
@@ -10,6 +10,22 @@ const HAD = "tips-closed";
 const listeners = new Set<() => void>();
 /** Kept here too, for a browser that keeps nothing. */
 let had: readonly string[] | null = null;
+
+/** Whether they show at all. */
+const SWITCH = "tours";
+let isOn: boolean | null = null;
+
+export function areToursOn(): boolean {
+  isOn ??= readSwitch(SWITCH, true);
+  return isOn;
+}
+
+/** Off, no message shows, and which ones the author has had stays known. */
+export function turnTours(on: boolean): void {
+  isOn = on;
+  keepSwitch(SWITCH, on);
+  tell();
+}
 
 /** The ids of all messages that the author has read or dismissed. */
 export function messagesHad(): readonly string[] {
@@ -36,5 +52,9 @@ export function onToursChange(listener: () => void): () => void {
 function keep(ids: readonly string[]) {
   had = ids;
   keepList(HAD, ids);
+  tell();
+}
+
+function tell() {
   for (const listener of listeners) listener();
 }

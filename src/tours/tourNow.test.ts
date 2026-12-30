@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { tourNow } from "./tourNow.ts";
-import { TOURS, type Tour } from "./tours.ts";
+import { TOURS, WELCOME, type Tour } from "./tours.ts";
 
 const message = (id: string) => ({ id, target: `#${id}`, words: id });
 const tours: readonly Tour[] = [
@@ -10,7 +10,10 @@ const tours: readonly Tour[] = [
 ];
 const all = ["one", "two", "three", "card"];
 const now = (more: Partial<Parameters<typeof tourNow>[1]> = {}) =>
-  tourNow(tours, { view: "wheel", present: all, had: [], wanted: null, ...more });
+  tourNow(tours, {
+    ...{ view: "wheel", present: all, wanted: null, ...more },
+    had: ["welcome", ...(more.had ?? [])],
+  });
 
 test("the first message that is new shows, with its place among those that apply", () => {
   expect(now()).toMatchObject({ message: { id: "one" }, place: 1, count: 3, previous: null });
@@ -45,7 +48,20 @@ test("each view has its own, and that of an open window goes first", () => {
   expect(now({ present: ["note", ...all], had: ["note"] })?.tour.name).toBe("Wheel");
 });
 
+test("the welcome comes before the first message, and never without one", () => {
+  const start = { view: "wheel", present: all, had: [], wanted: null };
+  expect(tourNow(tours, start)).toMatchObject({
+    tour: { name: "Wheel" },
+    message: { id: "welcome" },
+    place: 0,
+    previous: null,
+    next: "one",
+  });
+  expect(tourNow(tours, { ...start, present: [] })).toBeNull();
+  expect(tourNow(tours, { ...start, view: "text" })).toBeNull();
+});
+
 test("no two messages share an id", () => {
-  const ids = TOURS.flatMap(({ messages }) => messages.map(({ id }) => id));
+  const ids = [WELCOME, ...TOURS.flatMap(({ messages }) => messages)].map(({ id }) => id);
   expect(new Set(ids).size).toBe(ids.length);
 });

@@ -1,10 +1,10 @@
-import type { Message, Tour } from "./tours.ts";
+import { WELCOME, type Message, type Tour } from "./tours.ts";
 
 /** Which message shows, and what is on either side of it. */
 export interface TourNow {
   readonly tour: Tour;
   readonly message: Message;
-  /** From 1, among the messages that apply now. */
+  /** From 1, among the messages that apply now. The welcome is before them, at 0. */
   readonly place: number;
   readonly count: number;
   readonly previous: string | null;
@@ -22,8 +22,16 @@ interface Situation {
   readonly wanted: string | null;
 }
 
-/** The first message that applies and is new, or the one that the author went to. Never two at once. */
-export function tourNow(
+/** The welcome while it is new and something follows it, or else the message of a tour. Never two at once. */
+export function tourNow(tours: readonly Tour[], situation: Situation): TourNow | null {
+  const now = messageNow(tours, situation);
+  if (!now || situation.had.includes(WELCOME.id)) return now;
+  const { tour, message } = now;
+  return { tour, message: WELCOME, place: 0, count: now.count, previous: null, next: message.id };
+}
+
+/** The first message that applies and is new, or the one that the author went to. */
+function messageNow(
   tours: readonly Tour[],
   { view, present, had, wanted }: Situation,
 ): TourNow | null {

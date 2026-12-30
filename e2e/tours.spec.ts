@@ -11,6 +11,12 @@ import { expectInFile } from "./storyTitle.ts";
 /** Nobody has had a message yet. */
 test.use({ storageState: { cookies: [], origins: [] } });
 
+/** For all but the test of the welcome, it is over. */
+async function skipWelcome(page: Page) {
+  await expect(message(page)).toContainText("Welcome.");
+  await inTour(page, "Next").click();
+}
+
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const view = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "Views" }).getByRole("tab", { name });
@@ -57,12 +63,11 @@ test("each view explains itself once, over the page and without moving it", asyn
   const before = await boxOf(page.getByRole("tabpanel"));
 
   await view(page, "Wheel").click();
+  await skipWelcome(page);
   await expect(message(page)).toContainText("Drag an unplaced scene from the outer track");
   await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 1");
   await expect(inTour(page, "Previous")).toBeDisabled();
   await expectSaid(page, "Guided tour, Wheel, 1 of 1. Drag an unplaced scene");
-  // The tab keeps the focus.
-  await expect(view(page, "Wheel")).toBeFocused();
   await expectAccessible(page);
   const wheel = page.getByRole("group", { name: "Wheel", exact: true });
   const place = await boxOf(wheel);
@@ -99,6 +104,7 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await page.setViewportSize({ width: 1400, height: 950 });
   await openScenes(page, withTag());
   await openNote(page);
+  await skipWelcome(page);
   await expect(message(page)).toContainText("Each note is an idea too");
   await expect(tour(page)).toContainText("Guided tour · Notes · 1 of 1");
   await expectAccessible(page);
@@ -113,6 +119,7 @@ test("with the keys, the message is read again, dismissed, and gives the focus b
 }) => {
   await openScenes(page);
   await view(page, "Wheel").click();
+  await skipWelcome(page);
   const slider = page.getByRole("slider", { name: "Rotate" });
   await slider.focus();
   await inTour(page, "Show message").focus();
@@ -129,6 +136,7 @@ test("with the keys, the message is read again, dismissed, and gives the focus b
 test("Escape dismisses the message, and only when nothing else needs it", async ({ page }) => {
   await openScenes(page);
   await view(page, "Wheel").click();
+  await skipWelcome(page);
   const rose = page.getByRole("option", { name: "Rose", exact: true });
   await rose.click();
   await expect(rose).toHaveAttribute("aria-selected", "true");
@@ -159,23 +167,63 @@ test("Escape dismisses the message, and only when nothing else needs it", async 
   await expect(rose).toHaveAttribute("aria-selected", "false");
 });
 
-test("Reset tips brings all of them back, and leaves the story alone", async ({ page }) => {
+test("the welcome comes once, before the first message, and leaves the focus alone", async ({
+  page,
+}) => {
   await openScenes(page, withTag());
-  await view(page, "Wheel").click();
-  await inTour(page, "Skip all for this tab").click();
-  await view(page, "Intensity").click();
-  await inTour(page, "Dismiss").click();
-  await chooseInMenu(page, "System settings");
-  await button(page, "Reset tips").click();
-  await expect(page.getByText("Tips show again until you close them.")).toBeVisible();
-  // It waits until the dialog has gone.
   await expect(tour(page)).toHaveCount(0);
+  await view(page, "Wheel").click();
+  await expect(message(page)).toContainText("Welcome.");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · Welcome");
+  await expectSaid(page, "Guided tour, Wheel, Welcome. Welcome. Short messages");
+  await expect(view(page, "Wheel")).toBeFocused();
   await expectAccessible(page);
   await page.keyboard.press("Escape");
+  await expect(message(page)).toContainText("outer track");
+  await view(page, "Intensity").click();
   await expect(message(page)).toContainText("Drag a point");
+});
+
+test("System settings turn the tours off and start them again, apart from the story", async ({
+  page,
+}) => {
+  await openScenes(page, withTag());
+  await view(page, "Wheel").click();
+  // From the welcome, this ends the welcome too.
+  await inTour(page, "Skip all for this tab").click();
+  await expect(tour(page)).toHaveCount(0);
+  await view(page, "Intensity").click();
+  await expect(message(page)).toContainText("Drag a point");
+
+  const enabled = page.getByRole("switch", { name: "Enable guided tours" });
+  await chooseInMenu(page, "System settings");
+  // It waits until the dialog has gone.
+  await expect(tour(page)).toHaveCount(0);
+  await enabled.click();
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(tour(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("tabpanel", { name: "Intensity" })).toBeVisible();
+  await expect(tour(page)).toHaveCount(0);
+
+  // On again, it goes on where it was.
+  await chooseInMenu(page, "System settings");
+  await enabled.click();
+  await page.keyboard.press("Escape");
+  await expect(message(page)).toContainText("Drag a point");
+  await inTour(page, "Dismiss").click();
+
+  await chooseInMenu(page, "System settings");
+  await button(page, "Reset guided tours").click();
+  await expect(page.getByText("The guided tours start again.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(message(page)).toContainText("Welcome.");
   await expect(page.getByRole("region", { name: "About autosave" })).toBeVisible();
   await expectInFile(page, true);
   await view(page, "Wheel").click();
+  await skipWelcome(page);
   await expect(message(page)).toContainText("outer track");
 });
 
@@ -187,12 +235,46 @@ test("there is no message without anything to try it on", async ({ page }) => {
   await expect(tour(page)).toHaveCount(0);
 });
 
+test("when what a message is about goes, the focus goes back, and the bar covers no end of a page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 2000 });
+  await openScenes(page, withTag());
+  await view(page, "Wheel").click();
+  await skipWelcome(page);
+  await page.setViewportSize({ width: 390, height: 640 });
+  // The page grows a moment after the window has shrunk.
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo({ top: 4000 }));
+    const bar = await boxOf(tour(page).locator("div").last());
+    const corner = await boxOf(page.getByRole("button", { name: "Reset", exact: true }));
+    expect(corner.y + corner.height).toBeLessThanOrEqual(bar.y);
+  }).toPass({ timeout: 3000 });
+
+  const track = page.getByRole("group", { name: "Unplaced scenes" }).getByRole("option");
+  await track.first().click();
+  await track.last().click({ modifiers: ["Shift"] });
+  await page.keyboard.press("Delete");
+  await expect(tour(page)).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(tour(page)).toHaveCount(1);
+  await inTour(page, "Show message").focus();
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(tour(page)).toHaveCount(0);
+  const focused = () => page.evaluate(() => document.activeElement?.tagName);
+  await expect.poll(focused).not.toBe("BODY");
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
 
   test("the message and its bar fit, stay apart, and follow the page", async ({ page }) => {
     await openScenes(page, withTag());
     await view(page, "Wheel").tap();
+    await expect(message(page)).toContainText("Welcome.");
+    await expect(message(page)).toBeInViewport({ ratio: 1 });
+    await expectAccessible(page);
+    await inTour(page, "Next").tap();
     await expect(message(page)).toBeInViewport({ ratio: 1 });
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
