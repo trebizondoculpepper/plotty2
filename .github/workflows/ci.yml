@@ -178,7 +178,10 @@ jobs:
 
   publish:
     needs: checks
-    if: github.ref == 'refs/heads/main'
+    # Says itself what must have passed. GitHub would otherwise leave this out whenever a job further
+    # up was left out, such as `documents` for a push without any.
+    if: >-
+      !cancelled() && needs.checks.result == 'success' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # One at a time, and every one waits for its turn. Without `queue`, a third one would cancel
