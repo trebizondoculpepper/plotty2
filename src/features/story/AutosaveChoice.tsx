@@ -65,9 +65,15 @@ export function AutosaveChoice({ autosave, saving }: Pick<ViewProps, "autosave" 
         ))}
       </fieldset>
       <p>
-        <strong>Privacy.</strong> Saved copies stay on this device, inside this browser, and nothing
-        is sent anywhere. Anyone who can open this browser can read them. Private windows don’t keep
-        them. Switching to another choice doesn’t delete them.
+        <strong>Privacy.</strong> Saved copies stay on this device, inside this browser. Anyone who
+        can open this browser can read them. Private windows don’t keep them. Switching to another
+        choice doesn’t delete them.
+      </p>
+      <p>
+        <strong>Reports.</strong> Plotty sends reports by itself to Sentry, a service that collects
+        them. When something goes wrong, they say what failed, with a short log. For some visits,
+        and around each mistake, they also have how fast the page was, or a recording of where the
+        pointer went, with every word and picture hidden. Your story is never in it.
       </p>
       <div className={styles.row}>
         <ConfirmButton
