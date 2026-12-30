@@ -88,8 +88,8 @@ const scene_s01: Scene = {
     "<p>Separation, and New values. We don’t see her turn away from anything. It lies behind her, and shows in how easily she says yes.</p>",
   importance: 3,
   tags: [
-    { tag: tag_jc, role: "introduced" },
-    { tag: tag_fritz },
+    { tag: tag_jc, intensity: 5, role: "introduced" },
+    { tag: tag_fritz, intensity: 3 },
     { tag: tag_ken },
     { tag: tag_office },
     { tag: tag_rules, intensity: 5, role: "setup" },
@@ -106,8 +106,8 @@ const scene_s02: Scene = {
     "<p>It disturbs a life that seemed complete. The call comes from the side that she had given up.</p>",
   importance: 3,
   tags: [
-    { tag: tag_jc },
-    { tag: tag_elizabeth, role: "introduced" },
+    { tag: tag_jc, intensity: 3 },
+    { tag: tag_elizabeth, intensity: 4, role: "introduced" },
     { tag: tag_rules, intensity: 5 },
     { tag: tag_home, intensity: -2 },
   ],
@@ -121,9 +121,9 @@ const scene_s03: Scene = {
   notes:
     "<p>Trials. She treats the child as a task, and is bad at it, for the first time in years.</p>",
   tags: [
-    { tag: tag_jc },
-    { tag: tag_elizabeth },
-    { tag: tag_steven },
+    { tag: tag_jc, intensity: 3 },
+    { tag: tag_elizabeth, intensity: 4 },
+    { tag: tag_steven, intensity: 2 },
     { tag: tag_office },
     { tag: tag_rules, intensity: 4 },
     { tag: tag_home, intensity: -1 },
@@ -138,8 +138,8 @@ const scene_s04: Scene = {
   notes: "<p>Trials. She takes a decision that no rule of hers explains.</p>",
   importance: 3,
   tags: [
-    { tag: tag_jc, role: "turns round" },
-    { tag: tag_elizabeth },
+    { tag: tag_jc, intensity: 5, role: "turns round" },
+    { tag: tag_elizabeth, intensity: 5 },
     { tag: tag_rules, intensity: 3 },
     { tag: tag_home, intensity: 1 },
   ],
@@ -152,9 +152,9 @@ const scene_s05: Scene = {
     "<p>Steven doesn’t want a child. They part kindly, and quickly, as they did everything.</p>",
   notes: "<p>Trials. What fell apart so easily was held together by work.</p>",
   tags: [
-    { tag: tag_jc },
-    { tag: tag_steven, role: "leaves" },
-    { tag: tag_elizabeth },
+    { tag: tag_jc, intensity: 2 },
+    { tag: tag_steven, intensity: 4, role: "leaves" },
+    { tag: tag_elizabeth, intensity: 2 },
     { tag: tag_rules, intensity: 4 },
     { tag: tag_home, intensity: 0 },
   ],
@@ -168,9 +168,9 @@ const scene_s06: Scene = {
   notes: "<p>Trials. She tries to raise a child by the rules of the office.</p>",
   importance: 2,
   tags: [
-    { tag: tag_jc },
-    { tag: tag_elizabeth },
-    { tag: tag_ken, role: "rises" },
+    { tag: tag_jc, intensity: 4 },
+    { tag: tag_elizabeth, intensity: 3 },
+    { tag: tag_ken, intensity: 2, role: "rises" },
     { tag: tag_office },
     { tag: tag_rules, intensity: 5 },
     { tag: tag_home, intensity: -1 },
@@ -187,9 +187,9 @@ const scene_s07: Scene = {
     "<p>Emptiness. She has done all that was asked, and sees what it was worth to them. She resigns.</p>",
   importance: 3,
   tags: [
-    { tag: tag_jc, role: "resigns" },
-    { tag: tag_fritz },
-    { tag: tag_ken, role: "takes over" },
+    { tag: tag_jc, intensity: 5, role: "resigns" },
+    { tag: tag_fritz, intensity: 4 },
+    { tag: tag_ken, intensity: 4, role: "takes over" },
     { tag: tag_office, role: "left" },
     { tag: tag_rules, intensity: 1 },
     { tag: tag_home, intensity: -2 },
@@ -205,7 +205,7 @@ const scene_s08: Scene = {
   notes: "<p>Yearning. She longs for a life of which she has only a picture.</p>",
   importance: 2,
   tags: [
-    { tag: tag_jc },
+    { tag: tag_jc, intensity: 3 },
     { tag: tag_elizabeth },
     { tag: tag_house, role: "introduced" },
     { tag: tag_rules, intensity: 0 },
@@ -222,7 +222,7 @@ const scene_s09: Scene = {
     "<p>Descent. Everything that she relied on fails, and last of all she does herself. The film makes us laugh at it.</p>",
   importance: 3,
   tags: [
-    { tag: tag_jc, role: "breaks down" },
+    { tag: tag_jc, intensity: 5, role: "breaks down" },
     { tag: tag_house },
     { tag: tag_rules, intensity: -1 },
     { tag: tag_home, intensity: -4 },
@@ -235,7 +235,11 @@ const scene_s10: Scene = {
   precis:
     "<p>She wakes, takes Jeff for a doctor, and pours out her heart. Then she sees that his patients are animals.</p>",
   notes: "<p>Descent. She has said aloud how lonely she is, by mistake, to the right person.</p>",
-  tags: [{ tag: tag_jc }, { tag: tag_jeff, role: "introduced" }, { tag: tag_home, intensity: -3 }],
+  tags: [
+    { tag: tag_jc, intensity: 4 },
+    { tag: tag_jeff, intensity: 3, role: "introduced" },
+    { tag: tag_home, intensity: -3 },
+  ],
 };
 
 const scene_s11: Scene = {
@@ -245,7 +249,7 @@ const scene_s11: Scene = {
     "<p>Nobody will buy the house. J.C. looks through advertisements for jobs in New York, and keeps out of Jeff’s way.</p>",
   notes: "<p>Yearning, for the wrong thing. She still thinks that this is an interruption.</p>",
   tags: [
-    { tag: tag_jc },
+    { tag: tag_jc, intensity: 2 },
     { tag: tag_jeff },
     { tag: tag_house },
     { tag: tag_rules, intensity: 2 },
@@ -262,8 +266,8 @@ const scene_s12: Scene = {
     "<p>Healing. What she can do and whom she does it for come together. The Tiger Lady is of use to Elizabeth’s mother.</p>",
   importance: 3,
   tags: [
-    { tag: tag_jc },
-    { tag: tag_elizabeth },
+    { tag: tag_jc, intensity: 4 },
+    { tag: tag_elizabeth, intensity: 2 },
     { tag: tag_apples, role: "introduced" },
     { tag: tag_house },
     { tag: tag_rules, intensity: 1 },
@@ -280,9 +284,9 @@ const scene_s13: Scene = {
   notes: "<p>Healing. She works as hard as ever, and nobody has to be hidden away for it.</p>",
   importance: 2,
   tags: [
-    { tag: tag_jc },
+    { tag: tag_jc, intensity: 4 },
     { tag: tag_elizabeth },
-    { tag: tag_jeff },
+    { tag: tag_jeff, intensity: 3 },
     { tag: tag_apples },
     { tag: tag_house },
     { tag: tag_rules, intensity: 0 },
@@ -298,8 +302,8 @@ const scene_s14: Scene = {
   notes: "<p>Union, as a test. All that she once wanted is on the table.</p>",
   importance: 2,
   tags: [
-    { tag: tag_jc },
-    { tag: tag_fritz, role: "asks" },
+    { tag: tag_jc, intensity: 3 },
+    { tag: tag_fritz, intensity: 3, role: "asks" },
     { tag: tag_ken },
     { tag: tag_apples },
     { tag: tag_rules, intensity: 4 },
@@ -317,8 +321,8 @@ const scene_s15: Scene = {
     "<p>Union. She refuses the terms and not the work. She says what success is, and in their own language.</p>",
   importance: 3,
   tags: [
-    { tag: tag_jc, role: "decides" },
-    { tag: tag_fritz },
+    { tag: tag_jc, intensity: 5, role: "decides" },
+    { tag: tag_fritz, intensity: 2 },
     { tag: tag_ken },
     { tag: tag_office },
     { tag: tag_apples },
@@ -335,9 +339,9 @@ const scene_s16: Scene = {
   notes: "<p>Union. The film ends quietly, in a chair, and not in an office.</p>",
   importance: 2,
   tags: [
-    { tag: tag_jc },
-    { tag: tag_elizabeth },
-    { tag: tag_jeff },
+    { tag: tag_jc, intensity: 3 },
+    { tag: tag_elizabeth, intensity: 4 },
+    { tag: tag_jeff, intensity: 2 },
     { tag: tag_house },
     { tag: tag_rules, intensity: -3 },
     { tag: tag_home, intensity: 5, role: "payoff" },
