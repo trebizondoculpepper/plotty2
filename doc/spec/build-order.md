@@ -41,8 +41,8 @@ Each row can have an agent of its own. The first four make the basic version: wi
 | **Starting a story,** completely blank first and then the other templates      | [Starting a story](starting-a-story.md#the-new-story-screen), [Templates](templates.md) |                                         |
 | **Scenes:** Overview first, then Cards and List                                | [Scenes](scenes.md)                                                                     |                                         |
 | **Tags** and the tag filter, without references, unassigned words and scanning | [Tags](tags.md), [Shared windows](shared-windows.md#tag-filter)                         |                                         |
-| **Wheel,** without Threads mode and wheels by chapter                          | [Wheel](wheel.md)                                                                       |                                         |
-| **Threads,** with the choice of tags that Intensity and the wheel share        | [Threads](threads.md)                                                                   |                                         |
+| **Wheel,** without wheels by chapter                                           | [Wheel](wheel.md)                                                                       |                                         |
+| **Threads,** with the choice of tags that Intensity shares                     | [Threads](threads.md)                                                                   |                                         |
 | **Intensity**                                                                  | [Intensity](intensity.md)                                                               | The shared choice of tags, from Threads |
 | **Ideas:** the board, links and promoting, then the Sketch panel               | [Ideas](ideas.md)                                                                       |                                         |
 | **Text**                                                                       | [Text](text.md)                                                                         |                                         |
@@ -53,7 +53,7 @@ Each row can have an agent of its own. The first four make the basic version: wi
 
 | What to build                                                | Pages                                                                                                       | Needs          |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | -------------- |
-| **The wheel's Threads mode,** and wheels by chapter          | [Wheel](wheel.md#threads-mode)                                                                              | Wheel, Threads |
+| **Wheels by chapter**                                        | [Wheel](wheel.md#by-chapter)                                                                                | Wheel, Threads |
 | **Notes on passages,** then All notes                        | [Writing text](writing-text.md#a-note-on-a-passage-becomes-an-idea), [Finding things](finding.md#all-notes) | Ideas          |
 | **Finding names,** references, unassigned words and scanning | [Tags](tags.md#by-reference), [Writing text](writing-text.md#detect-tags)                                   | Tags           |
 | **The skin Neon,** Set up and tips                           | [Appearance](appearance.md), [The page around the views](page-frame.md#set-up)                              | The views      |

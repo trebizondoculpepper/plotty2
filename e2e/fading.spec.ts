@@ -1,4 +1,4 @@
-import { chooseLayout, chooseShown } from "./wheelBar.ts";
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -108,13 +108,6 @@ test("with a tag picked out, the names and roles of the others can be read", asy
   await view(page, "Intensity").press("Enter");
   await pick();
   await check(page, 4);
-  await view(page, "Wheel").press("Enter");
-  await chooseShown(page, "Threads");
-  await page
-    .getByRole("group", { name: "Tags to follow" })
-    .getByRole("button", { name: "Mara" })
-    .press("Enter");
-  await check(page, 1, SIGNS);
 });
 
 test("with a filter by colour, faded chapters and ideas can be read", async ({ page }) => {

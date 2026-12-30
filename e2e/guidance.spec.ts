@@ -7,7 +7,7 @@ import { openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 import { rename } from "./storyTitle.ts";
-import { chooseLayout, chooseShown } from "./wheelBar.ts";
+import { chooseLayout } from "./wheelBar.ts";
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 
@@ -107,12 +107,9 @@ test("a guide on and off leaves the wheel and the author’s own words as they a
   await expect(stages(page)).toHaveAccessibleName("Stages of Dan Harmon’s Story Circle");
 });
 
-test("Threads and the wheels by chapter have no such link", async ({ page }) => {
+test("the wheels by chapter have no such link", async ({ page }) => {
   await openScenes(page);
   await view(page, "Wheel").click();
-  await chooseShown(page, "Threads");
-  await expect(guidanceLink(page)).toHaveCount(0);
-  await chooseShown(page, "Story");
   await expect(guidanceLink(page)).toBeVisible();
   await chooseLayout(page, "By chapter");
   await expect(guidanceLink(page)).toHaveCount(0);

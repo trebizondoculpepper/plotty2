@@ -37,7 +37,7 @@ A gun that is shown and never fires does get a [warning](story-model.md#a-gun-th
 
 On the left is a list of all tags, grouped by type as in the [library](tags.md#the-list), with a field to search them. Each has a tick box "Show", its icon, its colour and its name.
 
-- **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked, and so does one that is linked later, unless the author has unticked it. "All", "None" and the heading of each type tick or untick several at once. While something is searched for, that is only the tags that were found. [Intensity](intensity.md) and the wheel's [Threads mode](wheel.md#threads-mode) use the same choice.
+- **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked, and so does one that is linked later, unless the author has unticked it. "All", "None" and the heading of each type tick or untick several at once. While something is searched for, that is only the tags that were found. [Intensity](intensity.md) uses the same choice.
 - **Order:** "By introduction", which is chosen at first, "By last seen", or "By name". "By last seen" puts the tags that disappear earliest at the top. The threads follow it as one list, and the list of tags follows it within each type. Tags that are only in unplaced scenes come after the others, and tags without scenes last.
 - Clicking a name **picks out** the tag: the others fade. Clicking it again, or "Clear filters", ends that. Only one can be picked out here. A tag that wasn't ticked is ticked by it. A faded thread is clear again while the pointer or the keyboard is on it.
 - Double-clicking a name in the list or in Web, or clicking it in Swimlanes, opens the [window of the tag](#the-window-of-a-tag). So does "✎", which stands beside the name in the list while the tag is picked out.
@@ -104,4 +104,4 @@ From top to bottom:
 - Moving C before A then makes C Introduced and B Last seen.
 - In a story of 20 placed scenes, a tag that is only in scenes 2, 4 and 6 says "not seen in the last 14 scenes", and its line in Web ends with 14 empty columns after it.
 - Moving a chapter to another place changes the order of columns in Web.
-- Unticking a tag takes it out of Threads, Intensity and the wheel's Threads mode, and changes nothing in the story.
+- Unticking a tag takes it out of Threads and Intensity, and changes nothing in the story.

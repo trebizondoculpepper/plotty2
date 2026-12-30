@@ -6,7 +6,6 @@ import { button, tabTo } from "./byName.ts";
 import { guidance, stages } from "./guidance.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
-import { chooseShown } from "./wheelBar.ts";
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const stage = (page: Page, name: string) => stages(page).getByRole("button", { name, exact: true });
@@ -147,8 +146,6 @@ test("another guide brings its own names, hints and links, all inside the hub", 
     await button(page, "Close").click();
     /* oxlint-enable no-await-in-loop */
   }
-  await chooseShown(page, "Threads");
-  await expect(stages(page)).toHaveCount(0);
 });
 
 /** No word is cut short or reaches beyond its place, and none lies over another. */

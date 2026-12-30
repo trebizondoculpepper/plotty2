@@ -60,7 +60,7 @@ This is more than the [tag filter](shared-windows.md#tag-filter), which only fad
 - Only the chosen chapters are read. Chapters without such a scene are left out. Unplaced scenes aren't part of the reading. The bar says how many of them have the tag.
 - The contents list only these scenes too, without "+ Add scene".
 - With no scene it says "No placed scene is tagged Slipper yet." or, when only some chapters show, "No scene of the chosen chapters is tagged Slipper."
-- While a tag is followed, it is picked out in [Threads](threads.md), [Intensity](intensity.md) and the threads on the [wheel](wheel.md) whenever one of them is opened, and Intensity opens on its type. No other view hides anything.
+- While a tag is followed, it is picked out in [Threads](threads.md) and [Intensity](intensity.md) whenever one of them is opened, and Intensity opens on its type. No other view hides anything.
 - It goes along with every edit. Giving a scene the tag adds it, and taking the tag away removes it.
 - "Show the whole story" and "Clear filters" end it, and so do deleting the tag and opening another story. It is one tag at a time, and isn't remembered when the page closes.
 

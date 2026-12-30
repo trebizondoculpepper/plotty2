@@ -1,15 +1,13 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useRef, type MouseEvent } from "react";
+import { useRef } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { Scene } from "../../model/story.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
-import { linkTag } from "../../model/tagLinks.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { bookCircle, slots } from "../../model/wheelPlaces.ts";
-import { attempt } from "../../state/attempt.ts";
 import { scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
@@ -40,13 +38,9 @@ import { useStages } from "./useStages.ts";
 import { GUIDES } from "../../guides.ts";
 import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
-import { drawThreads } from "./threadLines.ts";
 import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
-import { ThreadsPanel } from "./ThreadsPanel.tsx";
-import type { FollowedTags } from "./useFollowedTags.ts";
 import { useTurning } from "./useTurning.ts";
-import { WheelThreads } from "./WheelThreads.tsx";
 import styles from "./Wheel.module.css";
 import { Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
 import { withStamps } from "../../model/stamps.ts";
@@ -57,7 +51,6 @@ import { AddOnWheel } from "./AddOnWheel.tsx";
 import { placeOnTrack, placesIn } from "./addPlaces.ts";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews } from "./usePreviews.ts";
-import { useSaid } from "../../ui/useSaid.ts";
 
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
@@ -66,15 +59,12 @@ interface BookWheelProps extends ViewProps {
   readonly turn: number;
   readonly onTurn: (by: number) => void;
   readonly onTurnTo: (turn: number) => void;
-  readonly hasThreads: boolean;
-  readonly following: FollowedTags;
 }
 
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
-  const { size, turn, onTurn, onTurnTo, hasThreads, following, onOpenTag } = props;
-  const [said, setSaid] = useSaid();
+  const { size, turn, onTurn, onTurnTo } = props;
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
@@ -83,7 +73,7 @@ export function BookWheel(props: BookWheelProps) {
   const colors = quarters(story);
   const measure = useMeasure();
   const stages = useStages();
-  const guide = story.guide && !hasThreads ? GUIDES[story.guide] : null;
+  const guide = story.guide ? GUIDES[story.guide] : null;
   const selecting = useSelection({
     order: scenes.map(({ id }) => id),
     current,
@@ -93,13 +83,6 @@ export function BookWheel(props: BookWheelProps) {
   });
   const { selected, sceneProps } = selecting;
   const previews = usePreviews(story, selected);
-  const { followed, picked, standOut, tagsOf, toggle, setHovered } = following;
-  function link(id: string, tagId: string) {
-    const edit = attempt(story, change, (now) => linkTag(now, id, tagId));
-    const scene = titles.get(id) ?? "";
-    const name = story.tags.find((tag) => tag.id === tagId)?.name ?? "";
-    if (edit.ok) setSaid(`${scene} ${edit.story === story ? "already has" : "now has"} ${name}.`);
-  }
   const circle = bookCircle(story, size);
   const all = circle.scenes.map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
@@ -138,16 +121,7 @@ export function BookWheel(props: BookWheelProps) {
     "aria-selected": selected.includes(scene),
     "aria-current": scene === current,
     "aria-describedby": previews.describedBy(scene),
-    "data-dimmed":
-      filter.faded.has(scene) ||
-      (standOut.length > 0 && !tagsOf(scene).some((tag) => standOut.includes(tag))),
-    onPointerEnter: () => setHovered(tagsOf(scene)),
-    onPointerLeave: () => setHovered([]),
-    onClick(event: MouseEvent) {
-      sceneProps(scene).onClick(event);
-      const isPlain = !event.metaKey && !event.ctrlKey && !event.shiftKey;
-      if (isPlain) toggle(tagsOf(scene));
-    },
+    "data-dimmed": filter.faded.has(scene),
   });
   function edgeOf(id: string): Edge | null {
     const placed = ring.find(({ scene }) => scene === id);
@@ -217,172 +191,130 @@ export function BookWheel(props: BookWheelProps) {
   const half = SIZE / 2;
   return (
     <>
-      {hasThreads && followed.length === 0 && (
-        <p>
-          {story.tags.length === 0
-            ? "No tags yet. Tag a scene to follow it here."
-            : "Choose a tag in Threads to see it here."}
-        </p>
-      )}
-      {!hasThreads && track.length > 0 && (
+      {track.length > 0 && (
         <Tip name="track">
           Drag an unplaced scene from the outer track onto the wheel to place it
         </Tip>
       )}
-      {hasThreads && followed.length > 0 && (
-        <Tip name="dots">Drag a tag’s dot onto a scene to link them</Tip>
-      )}
-      <div className={styles.columns} data-panel={hasThreads && followed.length > 0}>
-        <SceneActions
-          story={story}
-          change={change}
-          undo={undo}
-          selecting={selecting}
-          canSplit
-          onColor={props.onSceneColor}
-          moreItems={({ id }) => [previews.menuItem(id)]}
-          className={styles.wheel}
-        >
-          {scenes.length === 0 && (
-            <p>
-              {others.length === 0
-                ? "No scenes yet."
-                : `No scenes in the chosen ${divisionOf(story).many}.`}
-            </p>
-          )}
-          <SceneMoves story={story} selected={selected} spotAt={spotAt} spotWords={spotWords}>
-            <ScenePreviews
-              story={story}
-              previews={previews}
-              faded={filter.faded}
-              edgeOf={edgeOf}
-              placeOf={placeWords}
-            >
-              <svg
-                ref={drawing}
-                viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
-                role="group"
-                data-part="wheel"
-                aria-label="Wheel"
-                fontFamily="inherit"
-              >
-                <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
-                <path d={bandPath(TRACK)} fillRule="evenodd" className={styles.track} />
-                <Rim band={RIM} reach={half * 1.12} turn={turn} onTurn={onTurnTo} />
-                {others.map(({ scene, path }) => (
-                  <path key={scene} d={path} className={styles.elsewhere} />
-                ))}
-                <ChapterBand story={story} chapters={chapters} measure={measure} />
-                <Hub story={story} measure={measure} turn={turn} hasStages={!hasThreads} />
-                {scenes.length > 0 && (
-                  <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
-                    {ring.length > 0 && (
-                      <g role="group" aria-label="Placed scenes">
-                        {ring.map(({ scene, title, arc, path }) => (
-                          <WheelScene key={scene} {...optionProps(scene, title)}>
-                            <path d={path} />
-                            <RingLabel
-                              label={ringLabel(title, arc, measure, roomFor(stampsOf(scene), RING))}
-                              angle={middle(arc)}
-                            />
-                            <WheelStamps
-                              scene={scene}
-                              stamps={stampsOf(scene)}
-                              placeOf={onRing(RING, arc)}
-                            />
-                          </WheelScene>
-                        ))}
-                      </g>
-                    )}
-                    {track.length > 0 && (
-                      <g role="group" aria-label="Unplaced scenes">
-                        {track.map(({ scene, title, arc, path }) => (
-                          <WheelScene key={scene} {...optionProps(scene, title)}>
-                            <path d={path} />
-                            <CurvedLabel
-                              label={trackLabel(title, arc, measure)}
-                              arc={arc}
-                              band={TRACK}
-                            />
-                            <WheelStamps
-                              scene={scene}
-                              stamps={stampsOf(scene)}
-                              placeOf={onTrack(stampsOf(scene), arc)}
-                            />
-                          </WheelScene>
-                        ))}
-                      </g>
-                    )}
-                  </g>
-                )}
-                {/* Over everything, since a wedge covers half of the edge of the one before it. */}
-                {[...ring, ...track].map(
-                  ({ scene, path }) =>
-                    selected.includes(scene) && (
-                      <path key={scene} d={path} className={styles.selected} />
-                    ),
-                )}
-                {hasThreads && (
-                  <WheelThreads
-                    threads={drawThreads(followed, ring, track)}
-                    picked={picked}
-                    standOut={standOut}
-                    onToggle={(tag) => toggle([tag])}
-                    onHover={(tag) => setHovered(tag === null ? [] : [tag])}
-                    onOpenTag={onOpenTag}
-                    find={(x, y) => {
-                      const place = placeOf(x, y);
-                      const element = document
-                        .elementFromPoint(x, y)
-                        ?.closest<SVGElement>("[data-scene]");
-                      const isHere = element && drawing.current?.contains(element);
-                      const scene = (isHere && element.dataset.scene) || null;
-                      return place && { x: place.x, y: place.y, scene };
-                    }}
-                    outlineOf={(id) => [...ring, ...track].find(({ scene }) => scene === id)?.path}
-                    onLink={link}
-                  />
-                )}
-                <AddOnWheel
-                  label="Add a scene"
-                  drawing={drawing}
-                  size={SIZE}
-                  places={addPlaces}
-                  radiusOf={({ id, isFree }) =>
-                    id === "unplaced" ? middleOf(TRACK) : isFree ? middleOf(RING) : RING.inner
-                  }
-                  spotAt={spotAt}
-                  current={current}
-                  landing={(spot) => (
-                    <LandingAt spot={spot} ring={all} track={track} chapters={chapters} />
-                  )}
-                />
-                {guide && <HubStages guide={guide} stages={stages} measure={measure} turn={turn} />}
-                <GuidanceLink
-                  story={story}
-                  measure={measure}
-                  hasStages={!hasThreads}
-                  onGuidance={props.onGuidance}
-                />
-                <Landing ring={all} track={track} chapters={chapters} />
-              </svg>
-              {guide && <StageHint guide={guide} stages={stages} drawing={drawing} />}
-            </ScenePreviews>
-          </SceneMoves>
-        </SceneActions>
-        {hasThreads && (
-          <ThreadsPanel
-            threads={followed}
-            picked={picked}
-            onToggle={(tag) => toggle([tag])}
-            onOpenTag={onOpenTag}
-          />
+      <SceneActions
+        story={story}
+        change={change}
+        undo={undo}
+        selecting={selecting}
+        canSplit
+        onColor={props.onSceneColor}
+        moreItems={({ id }) => [previews.menuItem(id)]}
+        className={styles.wheel}
+      >
+        {scenes.length === 0 && (
+          <p>
+            {others.length === 0
+              ? "No scenes yet."
+              : `No scenes in the chosen ${divisionOf(story).many}.`}
+          </p>
         )}
-      </div>
+        <SceneMoves story={story} selected={selected} spotAt={spotAt} spotWords={spotWords}>
+          <ScenePreviews
+            story={story}
+            previews={previews}
+            faded={filter.faded}
+            edgeOf={edgeOf}
+            placeOf={placeWords}
+          >
+            <svg
+              ref={drawing}
+              viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
+              role="group"
+              data-part="wheel"
+              aria-label="Wheel"
+              fontFamily="inherit"
+            >
+              <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
+              <path d={bandPath(TRACK)} fillRule="evenodd" className={styles.track} />
+              <Rim band={RIM} reach={half * 1.12} turn={turn} onTurn={onTurnTo} />
+              {others.map(({ scene, path }) => (
+                <path key={scene} d={path} className={styles.elsewhere} />
+              ))}
+              <ChapterBand story={story} chapters={chapters} measure={measure} />
+              <Hub story={story} measure={measure} turn={turn} />
+              {scenes.length > 0 && (
+                <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
+                  {ring.length > 0 && (
+                    <g role="group" aria-label="Placed scenes">
+                      {ring.map(({ scene, title, arc, path }) => (
+                        <WheelScene key={scene} {...optionProps(scene, title)}>
+                          <path d={path} />
+                          <RingLabel
+                            label={ringLabel(title, arc, measure, roomFor(stampsOf(scene), RING))}
+                            angle={middle(arc)}
+                          />
+                          <WheelStamps
+                            scene={scene}
+                            stamps={stampsOf(scene)}
+                            placeOf={onRing(RING, arc)}
+                          />
+                        </WheelScene>
+                      ))}
+                    </g>
+                  )}
+                  {track.length > 0 && (
+                    <g role="group" aria-label="Unplaced scenes">
+                      {track.map(({ scene, title, arc, path }) => (
+                        <WheelScene key={scene} {...optionProps(scene, title)}>
+                          <path d={path} />
+                          <CurvedLabel
+                            label={trackLabel(title, arc, measure)}
+                            arc={arc}
+                            band={TRACK}
+                          />
+                          <WheelStamps
+                            scene={scene}
+                            stamps={stampsOf(scene)}
+                            placeOf={onTrack(stampsOf(scene), arc)}
+                          />
+                        </WheelScene>
+                      ))}
+                    </g>
+                  )}
+                </g>
+              )}
+              {/* Over everything, since a wedge covers half of the edge of the one before it. */}
+              {[...ring, ...track].map(
+                ({ scene, path }) =>
+                  selected.includes(scene) && (
+                    <path key={scene} d={path} className={styles.selected} />
+                  ),
+              )}
+              <AddOnWheel
+                label="Add a scene"
+                drawing={drawing}
+                size={SIZE}
+                places={addPlaces}
+                radiusOf={({ id, isFree }) =>
+                  id === "unplaced" ? middleOf(TRACK) : isFree ? middleOf(RING) : RING.inner
+                }
+                spotAt={spotAt}
+                current={current}
+                landing={(spot) => (
+                  <LandingAt spot={spot} ring={all} track={track} chapters={chapters} />
+                )}
+              />
+              {guide && <HubStages guide={guide} stages={stages} measure={measure} turn={turn} />}
+              <GuidanceLink
+                story={story}
+                measure={measure}
+
+                onGuidance={props.onGuidance}
+              />
+              <Landing ring={all} track={track} chapters={chapters} />
+            </svg>
+            {guide && <StageHint guide={guide} stages={stages} drawing={drawing} />}
+          </ScenePreviews>
+        </SceneMoves>
+      </SceneActions>
       {guide && stages.open !== null && (
         <StageNote guide={guide} stage={stages.open} onStage={stages.show} onClose={stages.close} />
       )}
-      <output className={styles.said}>{said}</output>
     </>
   );
 }

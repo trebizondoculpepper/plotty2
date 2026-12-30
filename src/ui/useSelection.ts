@@ -140,7 +140,12 @@ export type Selecting = ReturnType<typeof useSelection>;
 
 function focusScene(area: Element, id: string) {
   const scene = area.querySelector(`[data-scene="${CSS.escape(id)}"]`);
-  if (isOnPage(scene)) scene.focus();
+  if (!isOnPage(scene)) return;
+  scene.focus();
+  // The browser counts what lies under the bar at the top as in sight.
+  const bar = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+  const { top } = scene.getBoundingClientRect();
+  if (top < bar) window.scrollBy({ top: top - bar, behavior: "instant" });
 }
 
 /** A scene can be a row of a table as well as a part of a drawing. */

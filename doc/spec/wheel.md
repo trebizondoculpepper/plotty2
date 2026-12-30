@@ -82,13 +82,12 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 
 ## Tools
 
-In the bar above the view, three lists that show what is chosen, so that the wheel has more room:
+In the bar above the view, two lists that show what is chosen, so that the wheel has more room:
 
 - **"Layout"**: "Book" for one circle, or ["By chapter"](#by-chapter), which is "By act" in a play.
-- **"Show"**: "Story" for the scenes alone, or ["Threads"](#threads-mode). It isn't there By chapter, and has the same choice again afterwards.
 - **["Scene size"](#scene-size)**.
 
-After them come "Rotate" with "Reset" and "Scene to the top", and "Hub", or By chapter "Wrap" and "Continuum". In Threads the tags to follow are buttons, since several can be picked out. None of these changes the story.
+After them come "Rotate" with "Reset" and "Scene to the top", and "Hub", or By chapter "Wrap" and "Continuum". None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
 
 ### Turning
 
@@ -97,7 +96,7 @@ After them come "Rotate" with "Reset" and "Scene to the top", and "Hub", or By c
 - **The rim can be held and dragged,** with a mouse, a pen or a finger. It is a band with marks round the outer track, apart from all scenes, and the wheel follows the pointer round its centre, as far as the author likes in either direction. It stays where it is let go, and what is selected stays selected. The corners beside the rim turn the wheel too, so that a finger finds it on a small page. A finger on the scenes still scrolls the page, and two fingers zoom it.
 - Swiping sideways with two fingers, or a sideways scroll wheel, turns the wheel by a quarter of a degree for each pixel, so that its top goes where the fingers go. Scrolling up and down scrolls the page as usual.
 - Twisting on a trackpad turns the wheel by the same angle, in a browser that reports it, which is Safari. The first 10° don't count, because fingers that pinch turn a little too. A pinch zooms the page as usual.
-- The ring and the words of the hub turn together. The words stay readable. The scenes on the outer track stay where they are, and so do the dots of [Threads](#threads-mode), whose lines follow their scenes. The order doesn't change, and a scene that is dropped lands at what is under the pointer.
+- The ring and the words of the hub turn together. The words stay readable. The scenes on the outer track stay where they are. The order doesn't change, and a scene that is dropped lands at what is under the pointer.
 - The angle isn't saved, and turning can't be undone with "Undo". It stays while the author looks at the wheels by chapter. The wheel opens unturned.
 
 ## Reading a scene
@@ -158,7 +157,7 @@ The hub has three circles of words. Each can be hidden by itself.
 | Middle | Diagonals, which also name the quarters: top right Familiar, bottom right Unfamiliar, bottom left Death, top left Life |
 | Outer  | Axes: top Order, bottom Chaos, right Ignorance, left Enlightenment. Shown in capitals, with two dotted lines           |
 
-The stages and the dotted lines show in Story mode only. The words turn with the wheel.
+The words turn with the wheel.
 
 "Hub" opens a dialog with three groups: "Journey / Inner circle", "Middle circle / Corners" and "Outer circle / Axes". Each has a box to hide it and fields for its words. The contrasts are shown in pairs of opposites.
 
@@ -181,34 +180,11 @@ A guide is a way to look at the shape of a story, such as Dan Harmon's Story Cir
 - Up to eight stages stand in rounded boxes, which are wider if there are five or fewer. More of them share a ring round the middle, each with its words level on up to three lines, in letters of one size. The words keep clear of the lines round their part, wherever it lies. The hub and all around it keep their sizes.
 - **While it is off,** as in every blank story, the middle of the hub has the title of the story, or "Untitled", and the link "Choose story guidance". A long title gets smaller letters and up to three lines, and is cut short with "…" if that isn't enough. A screen reader gets all of it. The author's own stages stand around them.
 - The link opens Story, with the focus on the choice of a guide. It chooses none by itself. All of the middle can be clicked or tapped. With `Tab` it comes after the scenes and the places to add one.
-- In Threads mode the dots are there instead. The wheels by chapter have no hub.
-
-## Threads mode
-
-Shows which scenes each chosen tag runs through. The tags are chosen as in [Threads](threads.md#the-list-of-tags), and it is the same choice.
-
-- Each chosen tag has a dot in the hub, in its colour. The dots are in a small grid round the centre, about 30 units apart across and 15 down. With very many they move closer together, so that all stay inside the hub.
-- Lines run from the dot to the inner edge of the tag's scenes: solid to those where it is introduced and last seen, and dashed to the steps between. Lines to unplaced scenes are dotted, and end at the inner edge of the track. Where several tags have the same scene, their lines end beside each other.
-- Above the wheel is "All tags", and a button for each chosen tag. With no tags it says "No tags yet. Tag a scene to follow it here.", and with none chosen "Choose a tag in Threads to see it here."
-- Hovering a dot, or a scene that has chosen tags, makes those tags stand out while the pointer is there. Other tags and scenes fade.
-- Clicking a dot **picks out** the tag, so that it stays. Several can be picked out. Clicking the dot again lets it go.
-- Clicking a scene picks out every chosen tag it has. If they were all picked out already, they are let go.
-- "All tags" lets them all go. So does "Clear filters".
-- Double-clicking a dot, or clicking a tag's button, opens [its window](threads.md#the-window-of-a-tag). The button also picks the tag out.
-- Dragging a dot onto a scene, placed or not, links that scene to the tag. A line follows the pointer, and the scene under it is marked. If the scene has the tag already, nothing changes. `Escape` ends it. A finger drags a dot only once its tag is picked out, since on the others it scrolls the page.
-- With the keyboard, `Tab` reaches the dots, the arrow keys go from one to the next, and `Return` or `Space` picks a tag out. A tag is linked to a scene in its window.
-
-## Threads panel
-
-In Threads mode, a list of tags stands beside the wheel. It has the chosen tags that are linked to at least one scene.
-
-- The list stands below the wheel on a narrow page. A row shows the tag's icon, colour and name, and "Linked scenes:" with their titles in story order.
-- Clicking a row picks the tag out on the wheel, or lets it go. While any are picked out, the other rows fade.
-- "✎" opens the window of the tag.
+- The wheels by chapter have no hub.
 
 ## By chapter
 
-A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the bar switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub, no outer track and no Threads mode. An empty chapter has an empty ring and says "No scenes yet".
+A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the bar switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub and no outer track. An empty chapter has an empty ring and says "No scenes yet".
 
 - Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has a [rim](#turning) too. Turning one doesn't turn the others.
 - Double-clicking the title renames the chapter, as "✎" does. `Return` or leaving the field saves, and `Escape` cancels. An empty title is ignored.
@@ -233,7 +209,6 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 ## Tips
 
 - "Drag an unplaced scene from the outer track onto the wheel to place it", when there are unplaced scenes.
-- "Drag a tag's dot onto a scene to link them", in Threads mode with a chosen tag, in place of the other one.
 
 ## Checks
 
@@ -249,4 +224,3 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 - Pressing `Delete` while typing anywhere removes no scene.
 - Deleting one of eight scenes leaves seven wedges that are equally wide. Undo brings it back to the same place.
 - After You is split, its new card stands right after it, and all wedges are equally wide.
-- In Threads mode, dragging a tag's dot onto a scene links them, and doing it again changes nothing.

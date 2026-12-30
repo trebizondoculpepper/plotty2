@@ -26,27 +26,24 @@ interface HubProps {
   readonly measure: Measure;
   /** How far the wheel is turned, in degrees. The words stay level, or follow the circle. */
   readonly turn: number;
-  /** Otherwise the dots and lines of tags take their place, and that of the dotted cross. */
-  readonly hasStages: boolean;
 }
 
 /** What shows in the middle: the author’s stages, and while there is no guide, the title and the link. */
-function partsOf({ story, measure, hasStages }: Pick<HubProps, "story" | "measure" | "hasStages">) {
+function partsOf({ story, measure }: Pick<HubProps, "story" | "measure">) {
   // The first words are those of a guide, which is off. The author's own stay.
   const isOwn = story.hub.inner.join() !== FIRST_HUB.inner.join();
   const own = isOwn && !story.hub.hidden.includes("inner") ? story.hub.inner : [];
   // A guide has its own stages there, which are buttons.
   const inner = story.guide ? [] : own;
   const title = story.title.trim() === "" ? "Untitled" : story.title.trim();
-  if (!hasStages) return { inner: [], title, center: null };
   const center = story.guide ? null : centerOf(title, inner.length > 0, measure);
   return { inner, title, center };
 }
 
 /** The words in the middle. They don't depend on the scenes. */
-export function Hub({ story, measure, turn, hasStages }: HubProps) {
+export function Hub({ story, measure, turn }: HubProps) {
   const { middle, outer, hidden } = story.hub;
-  const { inner, title, center } = partsOf({ story, measure, hasStages });
+  const { inner, title, center } = partsOf({ story, measure });
   const isShown = (circle: Circle) => !hidden.includes(circle);
   const gap = center?.radius ?? 0;
   const contrasts = [...(isShown("outer") ? outer : []), ...(isShown("middle") ? middle : [])];
@@ -60,7 +57,7 @@ export function Hub({ story, measure, turn, hasStages }: HubProps) {
   /* oxlint-disable react/no-array-index-key */
   return (
     <g role="img" aria-label={said.join(" ")} className={styles.hub}>
-      {hasStages && isShown("outer") && (
+      {isShown("outer") && (
         <path
           d={`M 0 -152 V ${-gap} M 0 ${gap} V 152 M -152 0 H ${-gap} M ${gap} 0 H 152`}
           transform={`rotate(${turn})`}

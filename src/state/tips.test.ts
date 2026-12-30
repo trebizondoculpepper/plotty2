@@ -17,11 +17,11 @@ test("a tip that was closed stays closed on this device, and the others don't", 
   tips.closeTip("track");
   tips.closeTip("track");
   expect(tips.isTipOpen("track")).toBe(false);
-  expect(tips.isTipOpen("dots")).toBe(true);
+  expect(tips.isTipOpen("points")).toBe(true);
   vi.resetModules();
   const later = await open();
   expect(later.isTipOpen("track")).toBe(false);
-  expect(later.isTipOpen("dots")).toBe(true);
+  expect(later.isTipOpen("points")).toBe(true);
   later.resetTips();
   expect(later.isTipOpen("track")).toBe(true);
 });
@@ -56,6 +56,6 @@ test("in a browser that keeps nothing, a tip stays closed until the page closes"
     throw new Error("Full");
   });
   const tips = await open();
-  tips.closeTip("dots");
-  expect(tips.isTipOpen("dots")).toBe(false);
+  tips.closeTip("points");
+  expect(tips.isTipOpen("points")).toBe(false);
 });
