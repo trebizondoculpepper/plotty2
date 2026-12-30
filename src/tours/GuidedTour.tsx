@@ -2,22 +2,25 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
   type RefObject,
 } from "react";
-import { endMessages, messagesHad, onToursChange } from "../state/tours.ts";
+import { areToursOn, endMessages, messagesHad, onToursChange } from "../state/tours.ts";
 import { canHaveFocus } from "../ui/canHaveFocus.ts";
 import { keysAreTaken } from "../ui/keys.ts";
 import { Said } from "../ui/Said.tsx";
 import { useSizeOf } from "../ui/useSizeOf.ts";
 import styles from "./GuidedTour.module.css";
 import { tourNow } from "./tourNow.ts";
-import { TOURS, type Message } from "./tours.ts";
+import { TOURS, WELCOME, type Message, type Tour } from "./tours.ts";
 import { useBeside } from "./useBeside.ts";
 import { targetOf, usePresent } from "./usePresent.ts";
 import { useRoomBelow } from "./useRoomBelow.ts";
+
+const NONE: readonly Tour[] = [];
 
 interface GuidedTourProps {
   /** The open view, by its id. */
@@ -32,13 +35,14 @@ interface GuidedTourProps {
  */
 export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
   const had = useSyncExternalStore(onToursChange, messagesHad);
-  const present = usePresent(TOURS);
+  const tours = useSyncExternalStore(onToursChange, areToursOn) ? TOURS : NONE;
+  const present = usePresent(tours);
   // "Previous" and "Next" count only for the view where they were pressed.
   const [wanted, setWanted] = useState<{ id: string | null; view: typeof view }>({
     id: null,
     view,
   });
-  const now = tourNow(TOURS, {
+  const now = tourNow(tours, {
     view,
     present,
     had,
@@ -48,16 +52,30 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
   const region = useRef<HTMLElement>(null);
   const isOn = now !== null;
 
-  /** The focus goes back before the buttons go, or else the browser forgets where it was. */
-  function leave() {
-    if (!region.current?.contains(document.activeElement)) return;
+  function giveBack() {
     if (canHaveFocus(from.current)) from.current.focus({ preventScroll: true });
     else focusElsewhere();
   }
 
+  /** The focus goes back before the buttons go, or else the browser forgets where it was. */
+  function leave() {
+    if (region.current?.contains(document.activeElement)) giveBack();
+  }
+
+  /** Whether a button of the tour has the focus, or had it when the tour went by itself. */
+  const holds = useRef(false);
+  const onGone = useEffectEvent(() => {
+    if (holds.current && document.activeElement === document.body) giveBack();
+    holds.current = false;
+  });
+  useLayoutEffect(() => {
+    // What the last message is about can go, as with "Undo", and takes the tour along.
+    if (!isOn) onGone();
+  }, [isOn]);
+
   /** Ends messages, and shows the wanted one or else the first that is new. */
   function goOn(ended: readonly string[], id: string | null) {
-    const after = tourNow(TOURS, { view, present, had: [...had, ...ended], wanted: id });
+    const after = tourNow(tours, { view, present, had: [...had, ...ended], wanted: id });
     if (!after || after.tour !== now?.tour) leave();
     setWanted({ id, view });
     if (ended.length > 0) endMessages(ended);
@@ -104,7 +122,7 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
   useRoomBelow(isOn ? height : 0, view);
   const message = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
-  const place = now ? `${now.place} of ${now.count}` : "";
+  const place = now?.message === WELCOME ? "Welcome" : `${now?.place} of ${now?.count}`;
   const said = now
     ? `Guided tour, ${now.tour.name}, ${place}. ${now.message.words}${now.tour.view === null ? "" : " Escape dismisses it."} The region “Guided tour” has more.`
     : "";
@@ -117,7 +135,11 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
           ref={region}
           aria-label="Guided tour"
           data-part="tour"
+          onBlur={() => {
+            holds.current = false;
+          }}
           onFocus={({ relatedTarget }) => {
+            holds.current = true;
             if (relatedTarget && !region.current?.contains(relatedTarget)) {
               from.current = relatedTarget;
             }
@@ -136,7 +158,8 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
             <button
               type="button"
               onClick={() => {
-                targetOf(now.message.target)?.scrollIntoView({ block: "center" });
+                const { target } = now.message;
+                if (target !== null) targetOf(target)?.scrollIntoView({ block: "center" });
                 message.current?.focus({ preventScroll: true });
               }}
             >
@@ -160,7 +183,7 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
               type="button"
               onClick={() =>
                 goOn(
-                  now.tour.messages.map(({ id }) => id),
+                  [WELCOME, ...now.tour.messages].map(({ id }) => id),
                   null,
                 )
               }

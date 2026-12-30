@@ -23,7 +23,6 @@ The title of the page, which shows on the browser's own tab, is "Plotty: Cindere
 | Button            | What it does                                                                                                                                                                                                                                                                                                                                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **? Help**        | Shows or hides an explanation in every view and window. Starts off                                                                                                                                                                                                                                                                                                                               |
-| **Reset tips**    | Shows the messages of the [guided tours](#guided-tours) again. Only there while help is on. Until there is help, it is in [System settings](#system-settings)                                                                                                                                                                                                                                    |
 | **↔ Full width**  | The page uses the whole window. Off, it is at most 1400 pixels wide, in the middle. Starts on, and is remembered on this device                                                                                                                                                                                                                                                                  |
 | **Set up**        | Opens or closes [Set up](#set-up). Says "Set-up on" while open                                                                                                                                                                                                                                                                                                                                   |
 | **Clear filters** | Ends every way of narrowing down: the tag filter, dimming by stamp, filters by colour, [following a tag](tags.md#following-a-tag-through-the-story), "Show only unplaced", and the picked-out tag or scene. Only there while there is something to end. It takes no room until then. If the bar gets another row for it, the page scrolls by as much, so that nothing moves under a double click |
@@ -71,6 +70,8 @@ About the app. They are remembered on this device, apply to every story and aren
 
 - The [skin](appearance.md#skins), such as Paper or Neon.
 - **"Themed pointers"**, a switch: whether each skin has a [mouse pointer of its own](appearance.md#pointers).
+- **"Enable guided tours"**, a switch, on at first. Off, no message of the [guided tours](#guided-tours) shows. Which ones the author has seen stays known, so on again they go on where they were.
+- **"Reset guided tours"** shows all their messages again, also the welcome, and the notice about the [first copy](#autosave). It neither turns the tours on nor changes the story.
 
 A click on a skin changes the page at once, and "Close" closes the window. Which other buttons move from the top is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
 
@@ -252,6 +253,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 
 - **A message floats beside what it is about,** with an arrow. It has "Dismiss". It lies over the page, so nothing moves, fades or is blocked, and it stays in sight while the page scrolls.
 - **At the bottom of the window** a bar says "Guided tour · Wheel · 1 of 9". It has "Show message", which brings the message and what it is about into sight and gives it the focus, "Previous", "Next", which is "Finish" on the last one, and **"Skip all for this tab"**. For a window that is "Skip all for Notes". Where the bar would cover the end of the page, the page is longer until another view opens.
+- **The first message of all is a welcome.** It comes once, before the first message of whichever tour is first, and stands above the bar. It says how to dismiss one, how to skip the rest, and where the tours can be turned off or started again.
 - **A message comes back until it is dismissed,** or left with "Next". Showing it, or going to another tab, is not enough. The device remembers each by its own name, whichever story is open.
 - **"Skip all for this tab"** ends the messages that this tour has now, also those about things that don't show yet. The other tabs keep theirs, and a new feature still introduces itself.
 - **A message waits until what it is about is on the page.** Those that wait aren't counted. While a dialog is open, all of them wait. The tour of an open window goes before that of the view.
@@ -265,11 +267,11 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 | Intensity | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                             | The first point in the graph |
 | Notes     | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage." | The first note of a scene    |
 
-"Reset tips" brings them all back, together with the notice about the [first copy](#autosave), which stands above the view as before.
+[System settings](#system-settings) turns the tours off, and starts them again.
 
 ## Remembered on this device
 
-- **The page:** the skin, full width, tabs, hidden parts, the messages of the guided tours that were seen, how autosave works, and the copies.
+- **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back).
 - **Windows and panels:** place and size of the Jotter, the Scene Inspector, Colours, Stamps and the window of a tag, and which of them are open. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.

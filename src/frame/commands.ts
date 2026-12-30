@@ -63,6 +63,7 @@ export function appCommands(actions: AppActions): readonly Command[] {
     ...named("Menu", menu),
     setting("Skin", skins.join(", "), "skin"),
     setting("Themed pointers", "A mouse pointer of its own for each skin", "pointers"),
-    setting("Reset tips", "Shows the tips again", "tips"),
+    setting("Enable guided tours", "Messages that explain each view once", "tours"),
+    setting("Reset guided tours", "Shows all their messages again", "resetTours"),
   ];
 }

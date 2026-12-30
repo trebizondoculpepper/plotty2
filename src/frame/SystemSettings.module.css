@@ -43,7 +43,7 @@
   color: var(--text-quiet);
 }
 
-.tips {
+.reset {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;

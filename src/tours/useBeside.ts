@@ -10,10 +10,11 @@ const EDGE = 8;
  * Puts a message beside its target, and keeps it there while the page scrolls, grows or changes. It
  * always stays in sight, and points at the target while that is in sight too.
  *
+ * @param selector of the target, or null for a message that stands above the bar.
  * @param below how much at the bottom of the window belongs to something else.
  */
 export function useBeside(
-  selector: string,
+  selector: string | null,
   message: RefObject<HTMLElement | null>,
   pointer: RefObject<HTMLElement | null>,
   below: number,
@@ -24,13 +25,16 @@ export function useBeside(
     if (!own || !tip) return undefined;
     // React can draw another in its place, so each time the one that is there now counts.
     const target = {
-      getBoundingClientRect: () => (targetOf(selector) ?? own).getBoundingClientRect(),
-      contextElement: targetOf(selector) ?? undefined,
+      getBoundingClientRect: () =>
+        selector === null
+          ? new DOMRect(document.documentElement.clientWidth / 2, window.innerHeight - below)
+          : (targetOf(selector) ?? own).getBoundingClientRect(),
+      contextElement: (selector === null ? null : targetOf(selector)) ?? undefined,
     };
     const padding = { top: EDGE, left: EDGE, right: EDGE, bottom: EDGE + below };
     let isOn = true;
     const place = async () => {
-      if (!targetOf(selector)) return;
+      if (selector !== null && !targetOf(selector)) return;
       const { x, y, placement, middlewareData } = await computePosition(target, own, {
         strategy: "fixed",
         placement: "top",
@@ -48,7 +52,7 @@ export function useBeside(
       own.dataset.placement = placement.split("-")[0];
       tip.style.left = middlewareData.arrow?.x === undefined ? "" : `${middlewareData.arrow.x}px`;
       tip.style.top = middlewareData.arrow?.y === undefined ? "" : `${middlewareData.arrow.y}px`;
-      tip.hidden = middlewareData.hide?.referenceHidden ?? false;
+      tip.hidden = selector === null || (middlewareData.hide?.referenceHidden ?? false);
     };
     const stop = autoUpdate(target, own, () => void place());
     return () => {
