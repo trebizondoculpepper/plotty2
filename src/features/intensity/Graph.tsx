@@ -20,6 +20,7 @@ import {
   BOTTOM,
   haveRoom,
   layOut,
+  isUnderArrows,
   NUMBERS,
   sideBySide,
   spreadNames,
@@ -143,6 +144,8 @@ export function Graph(props: GraphProps) {
   const highest = Math.max(1, ...sums);
   const bandTop = Math.max(NUMBERS, ...names) + 24;
   const height = bandTop + (hasOverall ? BAND + 8 : 0);
+  const all = drawn.flatMap(({ points }) => points);
+  const under = all.find(({ tag, scene }) => tag.id === seen?.tag && scene.id === seen.scene);
   const isFaded = (tag: string) => picked !== null && tag !== picked;
   const starts = columns.flatMap(({ scene }, i) => {
     if (i > 0 && scene.chapter === columns[i - 1].scene.chapter) return [];
@@ -152,8 +155,6 @@ export function Graph(props: GraphProps) {
     return chapter ? [{ chapter, x: layout.x(i - 0.5), width }] : [];
   });
 
-  const all = drawn.flatMap(({ points }) => points);
-  const under = all.find(({ tag, scene }) => tag.id === seen?.tag && scene.id === seen.scene);
   const sameSpot = under
     ? all.filter(({ scene, intensity }) => scene === under.scene && intensity === under.intensity)
     : [];
@@ -334,17 +335,19 @@ export function Graph(props: GraphProps) {
                 ))}
               </g>
             ))}
-            {shownRoles.map(({ tag, text, x, y }) => (
-              <text
-                key={`${tag} ${x}`}
-                x={x}
-                y={y}
-                data-faded={isFaded(tag)}
-                className={styles.role}
-              >
-                {text}
-              </text>
-            ))}
+            {shownRoles
+              .filter((role) => !(under && isUnderArrows(role, under, measure)))
+              .map(({ tag, text, x, y }) => (
+                <text
+                  key={`${tag} ${x}`}
+                  x={x}
+                  y={y}
+                  data-faded={isFaded(tag)}
+                  className={styles.role}
+                >
+                  {text}
+                </text>
+              ))}
             {named.map(({ tag, paint, end }, i) => (
               <g key={tag.id} data-faded={isFaded(tag.id)} onClick={() => onPick(tag.id)}>
                 <path

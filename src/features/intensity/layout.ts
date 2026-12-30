@@ -5,11 +5,13 @@ import type { Measure } from "../../ui/measure.ts";
 
 /** The height of one whole step of intensity, in pixels like everything here. */
 const STEP = 44;
-/** Above the highest line, for the titles of the chapters and for roles. */
-export const TOP = 48;
+/** The arrows above and below a point: how far from its middle they begin and end. */
+export const ARROWS = { from: 17, to: 23 } as const;
+/** Above the highest line, for the titles of the chapters, and for roles and arrows. */
+export const TOP = 56;
 export const BOTTOM = TOP + (INTENSITY.max - INTENSITY.min) * STEP;
-/** The numbers of the scenes stand below the lowest line. */
-export const NUMBERS = BOTTOM + 24;
+/** The numbers of the scenes stand below the lowest line, with room for the arrow of a point. */
+export const NUMBERS = BOTTOM + 42;
 const NARROWEST = 44;
 /** Lines at the same height are this far apart, or less when there are many. */
 const APART = 5;
@@ -114,6 +116,26 @@ export interface Role {
   readonly text: string;
   readonly x: number;
   readonly y: number;
+}
+
+/** How far an arrow reaches to each side. */
+const ARROW_HALF = 4;
+
+/**
+ * Whether a role stands where the arrows of a point are, also one of the scene beside it. The
+ * pop-up says the role of the point too, so the word gives way to the arrows while they show.
+ */
+export function isUnderArrows(
+  { text, x, y }: Role,
+  point: { readonly left: number; readonly top: number },
+  measure: Measure,
+): boolean {
+  const half = (measure(text) * ROLE_SIZE) / 2;
+  return (
+    Math.abs(x - point.left) < half + ARROW_HALF &&
+    y > point.top - ARROWS.to &&
+    y - ROLE_SIZE < point.top + ARROWS.to
+  );
 }
 
 /** Whether all roles can show without covering each other. */
