@@ -271,7 +271,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 
 | Tour      | Message                                                                                                                              | Beside                                              |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| Wheel     | "Drag an unplaced scene from the outer track onto the wheel to place it."                                                            | The first scene on the track                        |
+| Wheel     | "Point at or tap a scene on the outer track, then drag its dots onto the wheel."                                                     | The first scene on the track                        |
 | Threads   | "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do."                      | The first scene of the first lane, or the first dot |
 | Intensity | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                             | The first point in the graph                        |
 | Text      | "Click below a scene’s title and write its text right here. The tools for bold, lists and notes show while you write."               | The first main text on the page                     |

@@ -121,3 +121,9 @@ No gaps were found.
 | "Which scene is this?" | The heading of the Scene Inspector | Going into the window, whose name has it, or reading it | "Scene Inspector: Chapter 1, Scene 2 — The ball" | Tests in [exampleStory](../../e2e/exampleStory.spec.ts), [play](../../e2e/play.spec.ts) and [editScene](../../e2e/trial/sceneInspector.spec.ts) |
 
 **2.4.6 Headings and labels: Pass.** The heading names the scene's place, and changes when another scene is clicked or this one is moved. **1.3.1 Info and relationships: Pass.** It describes the window for a screen reader. No screen reader was tried.
+
+### Expanded tools and the caret
+
+Plan. Measure the full formatting header as it changes. At 320 pixels expand Names and Quick colours, move up by keyboard and compare the caret with the bottom of the header. This keeps the existing controls, labels and focus order.
+
+Chromium evidence. The 320-pixel caret test passes with Names and Quick colours expanded. The wide-window caret and long-draft scroll tests also pass.

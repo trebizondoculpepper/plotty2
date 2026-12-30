@@ -78,3 +78,7 @@ The owner has set one priority so far: **saving and loading stories comes early,
 ## What is free to choose
 
 The language is TypeScript, and the rules of the story are checked as contracts. [How it is built](how-it-is-built.md) says how, and recommends components to reuse. Structure, names in code, and how preferences are stored on the device are all open. So are details of layout that aren't described. These are fixed: the [story file](story-file.md), what each action does, the words on the screen, and the rule that every feature works in every skin.
+
+## Measuring use
+
+The [usage audit](../usage.md) defines one use of each feature. Change a row to “counted” in the same pull request that adds its counter.

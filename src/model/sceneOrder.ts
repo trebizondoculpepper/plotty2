@@ -34,6 +34,16 @@ export function moveScenes(
   ids: readonly string[],
   spot: SceneSpot,
 ): StoryEdit<readonly Scene[]> {
+  return moveOn(unplacedMiddles(story), story, ids, spot);
+}
+
+/** The same, with the track as it was before. A scene that is new isn't on it yet. */
+function moveOn(
+  track: Middles,
+  story: Story,
+  ids: readonly string[],
+  spot: SceneSpot,
+): StoryEdit<readonly Scene[]> {
   const chosen = new Set(ids);
   const moving = storyOrder(story).filter(({ id }) => chosen.has(id));
   if (moving.length < chosen.size) return { ok: false, problem: "missing" };
@@ -41,7 +51,6 @@ export function moveScenes(
   const rest = story.scenes.filter(({ id }) => !chosen.has(id));
   let chapter: string | null;
   let at: number;
-  const track = unplacedMiddles(story);
   if ("at" in spot) {
     chapter = null;
     const angle = toAngle(spot.at);
@@ -67,19 +76,20 @@ export function moveScenes(
   if (moving.length === 0) return { ok: true, story, thing: moving };
 
   const moved = insert(story, rest, at, moving, chapter);
-  // A scene that is dropped where it was already leaves nothing to undo.
-  if (isSameOrder(story, moved.story) && !("at" in spot && isAway(moving[0], spot.at, track))) {
-    return { ok: true, story, thing: moving };
-  }
   const own = moving.map(({ id }) => id);
   const others = new Map([...track].filter(([id]) => !chosen.has(id)));
   const angles = placedIn(story)({ chapter }) ? others : middlesAt(others, own, spot, rest);
+  // A scene that is dropped where it was already leaves nothing to undo. On the track the order can
+  // be the same and the place another. Only the end is no place there, so the last one stays.
+  const isThere = "endOf" in spot || own.every((id) => !isAway(track.get(id), angles.get(id)));
+  if (isSameOrder(story, moved.story) && isThere) return { ok: true, story, thing: moving };
   const after = withAngles(moved.story, angles);
   return { ok: true, story: after, thing: storyOrder(after).filter(({ id }) => chosen.has(id)) };
 }
 
-function isAway({ id }: Scene, angle: number, track: Middles): boolean {
-  return Math.abs((track.get(id) ?? 0) - toAngle(angle)) > CRUMB;
+function isAway(before: number | undefined, after: number | undefined): boolean {
+  if (before === undefined || after === undefined) return before !== after;
+  return Math.abs(before - after) > CRUMB;
 }
 
 /** Where the scenes stand on the track after a move to a spot that isn't in the book. */
@@ -193,8 +203,10 @@ function scenesIn(chapters: readonly Chapter[], scenes: readonly Scene[]): Scene
 /** Adds a "New Card" at a place, in the chapter that is there, or unplaced as well. */
 export function addSceneAt(story: Story, spot: SceneSpot): StoryEdit<Scene> {
   // The others stay where they are, also when there wasn't an angle for them yet.
-  const added = addScene(withAngles(story, unplacedMiddles(story)), null);
+  const track = unplacedMiddles(story);
+  const added = addScene(withAngles(story, track), null);
   if (!added.ok) return added;
-  const moved = moveScenes(added.story, [added.thing.id], spot);
+  // The new one makes room only where it goes, and none where it never stands.
+  const moved = moveOn(track, added.story, [added.thing.id], spot);
   return moved.ok ? { ...moved, thing: moved.thing[0] } : moved;
 }
