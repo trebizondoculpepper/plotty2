@@ -2,7 +2,7 @@ import { useEditorState } from "@tiptap/react";
 import { useState, type MouseEvent } from "react";
 import type { ColoredField } from "../editor/coloring.ts";
 import { Tabs } from "../frame/Tabs.tsx";
-import { recolor, type Colored } from "../model/recolor.ts";
+import { recolor, sharedColor, type Colored } from "../model/recolor.ts";
 import type { Story } from "../model/story.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
@@ -110,8 +110,6 @@ function ThingColors({ story, change, part, ids }: ThingColorsProps) {
     chapters: things.length === 1 ? things[0].name : count(things.length, division.one),
     ideas: count(things.length, "idea"),
   };
-  const [first] = things;
-  const isSame = things.every(({ color }) => color === first.color);
   return (
     <Palette
       heading={things.length === 0 ? hintsOf(division)[part] : `Recolouring: ${names[part]}`}
@@ -119,7 +117,7 @@ function ThingColors({ story, change, part, ids }: ThingColorsProps) {
       table={LABELS}
       label="Colour labels"
       isOff={things.length === 0}
-      color={things.length > 0 && isSame ? first.color : undefined}
+      color={sharedColor(things)}
       onPick={(color) =>
         attempt(story, change, (now) =>
           recolor(

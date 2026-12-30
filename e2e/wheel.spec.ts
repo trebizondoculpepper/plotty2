@@ -163,7 +163,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
     "Split",
     "Add before",
     "Show details",
-    "Colour…",
+    /^Colour/,
     "Move to…",
     "Unplace",
     "Delete",
@@ -180,7 +180,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await expect(items).toHaveText([
     "Scene settings",
     "Show details",
-    "Colour…",
+    /^Colour/,
     "Move to…",
     "Delete",
   ]);

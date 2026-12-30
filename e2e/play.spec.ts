@@ -190,7 +190,8 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
   await chooseActs(page, "Storm");
   await openChapterMenu(page, "Storm");
   await check("The menu of an act");
-  await page.getByRole("menuitem", { name: "Colour…" }).click();
+  await page.keyboard.press("Escape");
+  await button(page, "Colour of Storm").click();
   await check("Colours");
   await chooseForChapter(page, "Storm", "Delete…");
   await expect(button(page, "Delete act")).toBeDisabled();

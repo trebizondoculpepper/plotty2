@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { deleteChapter, moveChapter, type ChapterSpot } from "../model/chapters.ts";
+import { recolor, sharedColor } from "../model/recolor.ts";
 import type { Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { chapterTitle } from "../model/titles.ts";
@@ -7,6 +8,7 @@ import { attempt } from "../state/attempt.ts";
 import type { Selection } from "../state/selection.ts";
 import { chapterAt, chapterOnPage } from "../ui/chapterOnPage.ts";
 import { SceneMenu } from "../ui/SceneMenu.tsx";
+import { count } from "../ui/words.ts";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 import { ChapterSettings } from "./ChapterSettings.tsx";
 import { DeleteChapter } from "./DeleteChapter.tsx";
@@ -27,8 +29,6 @@ interface ChapterActionsProps {
   /** The chapters that the views show. */
   readonly choice: Selection;
   readonly onChoose: (choice: Selection) => void;
-  /** Opens Colours for one chapter, or for all that are chosen. */
-  readonly onColor: (id: string | null) => void;
   readonly onSave: () => string | null;
   /** Says what came of it. */
   readonly onSaid: (words: string) => void;
@@ -38,7 +38,7 @@ interface ChapterActionsProps {
 
 /** The menu of a chapter, which any view opens, and what it leads to. */
 export function ChapterActions(props: ChapterActionsProps) {
-  const { story, change, task, onTask, choice, onChoose, onColor, onSave, onSaid } = props;
+  const { story, change, task, onTask, choice, onChoose, onSave, onSaid } = props;
   const { focusElsewhere } = props;
   const { chapters } = story;
   const at = chapters.findIndex(({ id }) => id === task?.id);
@@ -111,6 +111,9 @@ export function ChapterActions(props: ChapterActionsProps) {
     );
   }
   const isOneOfSeveral = choice.chosen.length > 1 && choice.chosen.includes(id);
+  const colored = isOneOfSeveral
+    ? chapters.filter((each) => choice.chosen.includes(each.id))
+    : [chapter];
   return (
     <SceneMenu
       of={division.One}
@@ -123,8 +126,18 @@ export function ChapterActions(props: ChapterActionsProps) {
             run: () => open(() => onTask({ what: "settings", id })),
           },
           {
-            label: isOneOfSeveral ? `Colour ${choice.chosen.length} ${division.many}…` : "Colour…",
-            run: () => open(() => onColor(isOneOfSeveral ? null : id)),
+            label: isOneOfSeveral ? `Colour ${count(colored.length, division.one)}` : "Colour",
+            none: "No colour",
+            color: sharedColor(colored),
+            pick: (color) =>
+              attempt(story, change, (now) =>
+                recolor(
+                  now,
+                  "chapters",
+                  colored.map((each) => each.id),
+                  color,
+                ),
+              ),
           },
           {
             label: "Move earlier",

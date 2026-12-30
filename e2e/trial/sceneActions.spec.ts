@@ -44,12 +44,14 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   await expect(scene(page, 1)).toHaveAttribute("aria-selected", "false");
   await expect(page.getByRole("menuitem")).toHaveText([
     "Scene settings",
+    /^Colour/,
     "Move to…",
     "Unplace",
     "Delete",
   ]);
   await expect(item(page, "Scene settings")).toBeFocused();
   await expectAccessible(page);
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await expect(item(page, "Move to…")).toBeFocused();
   await page.keyboard.press("ArrowDown");
@@ -85,6 +87,7 @@ test("the menu is for all selected scenes when the scene is one of them", async 
   await scene(page, 6).click({ modifiers: ["ControlOrMeta"] });
   await scene(page, 3).click({ button: "right" });
   await expect(page.getByRole("menuitem")).toHaveText([
+    /^Colour 3 scenes/,
     "Move 3 scenes to…",
     "Unplace 2 scenes",
     "Delete 3 scenes",
@@ -94,7 +97,11 @@ test("the menu is for all selected scenes when the scene is one of them", async 
   await expect(scene(page, 3)).toBeFocused();
   await page.clock.runFor(1000);
   await scene(page, 3).click({ button: "right" });
-  await expect(page.getByRole("menuitem")).toHaveText(["Move 3 scenes to…", "Delete 3 scenes"]);
+  await expect(page.getByRole("menuitem")).toHaveText([
+    /^Colour 3 scenes/,
+    "Move 3 scenes to…",
+    "Delete 3 scenes",
+  ]);
 });
 
 test("Delete in the menu needs a second click before another item is reached", async ({ page }) => {

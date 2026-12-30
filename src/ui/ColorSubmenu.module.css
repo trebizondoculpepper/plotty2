@@ -1,0 +1,66 @@
+.opener {
+  gap: 8px;
+}
+
+.now {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: auto;
+  border: 1px solid var(--text-quiet);
+  border-radius: 4px;
+}
+
+/* A line across says that there is no colour. */
+.now[data-none="true"] {
+  background: linear-gradient(
+    to top right,
+    var(--surface) 45%,
+    var(--text-quiet) 45% 55%,
+    var(--surface) 55%
+  );
+}
+
+.now[data-several="true"] {
+  border-style: dashed;
+}
+
+.colors {
+  display: grid;
+  max-width: calc(100vw - 32px);
+  gap: 2px 0;
+  padding: 4px;
+  outline: none;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  min-height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  outline: none;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.swatch[data-selected] {
+  border: 2px solid var(--text);
+}
+
+.swatch[data-focused] {
+  z-index: 1;
+  outline: 3px solid var(--action);
+  outline-offset: 1px;
+}
+
+.none {
+  grid-column: 1 / -1;
+}
+
+.name {
+  margin: 0;
+  padding: 0 16px 8px;
+  color: var(--text-quiet);
+}

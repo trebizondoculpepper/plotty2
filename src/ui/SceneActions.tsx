@@ -25,7 +25,14 @@ import {
   STAMPS,
   type StampKind,
 } from "../model/stamps.ts";
-import { deleteScenes, type Scene, type Story, type StoryEdit } from "../model/story.ts";
+import { recolor, sharedColor } from "../model/recolor.ts";
+import {
+  deleteScenes,
+  type Color,
+  type Scene,
+  type Story,
+  type StoryEdit,
+} from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import type { ViewProps } from "../view.ts";
@@ -55,8 +62,6 @@ interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo">
   readonly hasStamps?: boolean;
   /** What else the menu of a single scene has in this view. */
   readonly moreItems?: (scene: Scene) => readonly Item[];
-  /** Opens the colours for a scene, and for the others when it is selected with them. */
-  readonly onColor?: (id: string) => void;
   readonly className?: string;
   /** What shows the scenes. A click on an empty place in it clears the selection. */
   readonly children: ReactNode;
@@ -103,7 +108,6 @@ export function SceneActions({
   canSplit = false,
   hasStamps = false,
   moreItems,
-  onColor,
   className,
   children,
 }: SceneActionsProps) {
@@ -387,16 +391,12 @@ export function SceneActions({
           },
         ...(ids.length === 1 ? (moreItems?.(scenes[0]) ?? []) : []),
         ...(hasStamps ? STAMPS.map((kind) => stampItem(ids, scenes, kind)) : []),
-        onColor !== undefined && {
-          label: `${several("Colour", ids.length)}…`,
-          run() {
-            wanted.current = null;
-            afterMenu(() => {
-              // The window of the colours gives the focus back to the scene.
-              sceneOnPage(id)?.focus();
-              onColor(id);
-            });
-          },
+        {
+          label: several("Colour", ids.length),
+          none: "Automatic colour",
+          color: sharedColor(scenes),
+          pick: (color: Color | null) =>
+            attempt(story, change, (now) => recolor(now, "scenes", ids, color)),
         },
         {
           label: ids.length === 1 ? "Move to…" : `Move ${count(ids.length, "scene")} to…`,

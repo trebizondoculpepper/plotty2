@@ -202,7 +202,6 @@ export function BookWheel(props: BookWheelProps) {
         undo={undo}
         selecting={selecting}
         canSplit
-        onColor={props.onSceneColor}
         moreItems={({ id }) => [previews.menuItem(id)]}
         className={styles.wheel}
       >

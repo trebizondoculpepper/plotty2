@@ -33,9 +33,9 @@ It starts at 560 by 480 pixels, 24 from the left and 240 from the top. It can be
 One window for every colour in the story. It opens from what it colours:
 
 - a scene's colour dot, which stands above every view for the scene clicked last, in Edit scene and on the cards of Detail,
-- a chapter's square in [Scenes](scenes.md#overview), or "Colour…" in the [menu of a chapter](page-frame.md#chapter-menu), also for all chosen chapters,
+- a chapter's square in [Scenes](scenes.md#overview),
 - "Colour" beside the selected cards in [Ideas](ideas.md), and beside each [note on a passage](writing-text.md#the-notes-column), which is an idea too,
-- "Colour…" in the right-click menu of a scene or an idea,
+- "Colour…" in the right-click menu of an idea,
 - A in the text tools.
 
 Closing it gives the focus back to what opened it, or to the tab of the open view when that is gone. Whether it is open and where it is are remembered on this device. It starts near the top right.
@@ -63,6 +63,15 @@ Scenes, chapters, ideas and notes share the [32 labels](appearance.md#labels), a
 - The palettes are in [Appearance](appearance.md#palettes). A chapter's colour shows on its tab, its headings and its squares. It doesn't change its scenes.
 
 Each choice is one step of Undo.
+
+### Colours in a menu
+
+"Colour" in the menu of a [scene](#scene-menu) or a [chapter](page-frame.md#chapter-menu) shows the colour of now in a small square, and opens the 32 labels beside it, with "Automatic colour" or, for chapters, "No colour" as the last choice. A click colours at once and closes the menu. The window Colours doesn't open.
+
+- The colour of now has a "✓". The square is empty, with a dashed line, when several things have different ones.
+- The name of the colour under the pointer, or with the focus, stands below the colours.
+- `Return` or `→` opens the colours, on the one that is on. The arrow keys, `Home` and `End` go through the rows, and typing "Teal" goes to that one. `Escape`, or `←` at the start of a row, goes back to the menu without a change.
+- In a narrow window the colours open below the item.
 
 ## Stamps
 
@@ -111,7 +120,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 | "Add before"                               | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
 | "Show details" or "Hide details"           | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                |
 | "Split here"                               | In [Overview](scenes.md#splitting-a-chapter) only, for one placed scene that isn't the first of its chapter |
-| "Colour…", or "Colour 3 scenes…"           | Always. It opens [Colours](#colours)                                                                        |
+| "Colour", or "Colour 3 scenes"             | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                          |
 | "Move to…", or "Move 3 scenes to…"         | Always. It opens a window with two lists, for the chapter and the position                                  |
 | "Unplace", or "Unplace 3 scenes"           | At least one of them is placed                                                                              |
 | "Stamp: ?" and so on, or "Remove stamp: ?" | In List only. It says "Remove" when all of them have that stamp                                             |

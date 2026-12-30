@@ -186,12 +186,12 @@ What Threads and Tags do with the choice: they show the whole story and say so. 
 
 Right-click the heading of a chapter in Scenes, or its name on the wheel, or press and hold it. The menu key or `Shift`+`F10` does the same while the heading has the focus. In Scenes and on the wheels by chapter, "⋯" beside the heading opens it too, also on a folded chapter. On the whole wheel `Tab` reaches the chapters, the arrow keys go from one to the next, and `Return` opens the menu. In a play it says "act".
 
-| Item                         | What it does                                                                                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Chapter settings"           | Opens the [settings](#chapter-settings)                                                                                                                 |
-| "Colour…"                    | Opens [Colours](shared-windows.md#colours) for this chapter. When it is one of several chosen ones, it says "Colour 3 chapters…" and is for all of them |
-| "Move earlier", "Move later" | Moves it one place in the order of the story, with its scenes. It says where it is now, and the chapter keeps the focus                                 |
-| "Delete…"                    | Opens the [question](#deleting-a-chapter)                                                                                                               |
+| Item                         | What it does                                                                                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Chapter settings"           | Opens the [settings](#chapter-settings)                                                                                                                                      |
+| "Colour"                     | Opens the [colours beside the menu](shared-windows.md#colours-in-a-menu). When the chapter is one of several chosen ones, it says "Colour 3 chapters" and is for all of them |
+| "Move earlier", "Move later" | Moves it one place in the order of the story, with its scenes. It says where it is now, and the chapter keeps the focus                                                      |
+| "Delete…"                    | Opens the [question](#deleting-a-chapter)                                                                                                                                    |
 
 The items are always in this order. What can't be done now is off: the first chapter can't go earlier, the last one can't go later, and the only one can't be deleted. Opening the menu changes neither the selection nor what is folded.
 

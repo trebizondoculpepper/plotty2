@@ -653,7 +653,6 @@ export function App({ views, opened }: AppProps) {
           onTask={setChapterTask}
           choice={chapterChoice}
           onChoose={setChapterChoice}
-          onColor={(id) => (id === null ? coloring.openChosenChapters() : coloring.openChapter(id))}
           onSave={files.save}
           onSaid={setSaid}
           focusElsewhere={() => chapterChooser.current?.focus()}

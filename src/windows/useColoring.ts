@@ -109,11 +109,6 @@ export function useColoring(options: ColoringOptions) {
       setTab("scene");
       open();
     },
-    openChosenChapters: () => {
-      setChapter(null);
-      setTab("chapter");
-      open();
-    },
     openChapter: (id: string) => {
       setChapter(id);
       setTab("chapter");

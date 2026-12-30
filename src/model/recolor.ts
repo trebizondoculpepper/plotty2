@@ -8,6 +8,14 @@ export function isColor(value: string): value is Color {
   return /^#[0-9a-f]{6}$/.test(value);
 }
 
+/** The colour that all of them have, null when none has one, and undefined when they differ. */
+export function sharedColor(
+  things: readonly { readonly color: Color | null }[],
+): Color | null | undefined {
+  const [first] = things;
+  return things.every(({ color }) => color === first.color) ? first?.color : undefined;
+}
+
 /** Gives things a colour, or takes theirs away. The same story comes back if they have it. */
 export function recolor(
   story: Story,
