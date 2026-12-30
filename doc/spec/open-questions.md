@@ -22,7 +22,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
     - Do the words in the [hub](wheel.md#hub) follow the template? Until this is decided, every story starts with those of the Story Circle.
     - Do the two templates for plays also set the [kind of story](story-model.md#kind-of-story) to a play?
 11. **The [kind of story](story-model.md#kind-of-story).** The owner chose Novel and Play for now. Do lengths, such as those of a novella or a short story, come later as targets or presets? How does the kind guide importing and writing? Does an import work out the kind?
-12. **[Settings](page-frame.md#settings).** Story settings hold the kind of story, and System settings the skin. What else belongs in each? New story, Load story, Save story and System settings are in a menu now. Which other buttons move from the top, and does Set up become a part of System settings?
+12. **[Settings](page-frame.md#settings).** The page [Story](story-page.md) holds the kind of story, and System settings the skin. What else belongs in each? New story, Load story, Save story and System settings are in a menu now. Which other buttons move from the top, and does Set up become a part of System settings?
 13. **[Skins](appearance.md#skins).** Which come first, and what does each look like? Do Paper and Neon keep the same layout as each other?
 14. **What belongs in a tool for planning plots.** The owner said that Plotty is one. A scene has a précis and an optional [main text](story-model.md#a-scenes-précis-and-main-text), and both are written in [Edit scene](shared-windows.md#edit-scene). Nothing has been removed, but these parts are in question:
     - [Importing a manuscript](import.md) with its text, as opposed to working out the plan of an existing story.
@@ -61,7 +61,7 @@ The owner asked for these:
 - **A formal data structure** is the record, saved as [TypeScript without logic](story-file.md), and the Markdown is an outline made from it. In the prototype, one file in the style of Markdown was both.
 - **Stories saved by the prototype,** or by the version built from it, don't open in the new app. Characters, themes and labels from an earlier way of tagging, which only came from such files, are gone.
 - **Any existing story** can be imported, and the app works out its structure. The prototype could only bring in text that had a heading for each scene.
-- **Story settings and System settings** are two separate places. In the prototype the look had buttons at the top.
+- **What is about the story and System settings** are two separate places, a page and a window. In the prototype the look had buttons at the top.
 - **Skins** can be added, and can differ radically, also in fonts and sizes. The prototype had two fixed looks, Paper and Neon.
 - **The kind of story** is a setting, which decides words such as "act" or "chapter". The prototype always said "chapter".
 - **Unplaced scenes** have a column of their own in Overview. In the prototype they were in a part of each chapter's column.

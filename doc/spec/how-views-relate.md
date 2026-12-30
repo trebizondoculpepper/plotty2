@@ -10,7 +10,7 @@ One story has eight views. This page says what they share, what each is for, and
 
 | View                      | What it asks                                         | What it changes                                                                                                                    |
 | ------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [Story](story-page.md)    | What is it about, as a whole?                        | The title and the synopsis                                                                                                         |
+| [Story](story-page.md)    | What is it about, as a whole?                        | The title, the synopsis and the kind of story                                                                                      |
 | [Ideas](ideas.md)         | What could be in the story?                          | Ideas. Makes scenes and tags, and adds to the précis of scenes                                                                     |
 | [Wheel](wheel.md)         | Where does each scene fall in the arc of the book?   | Where on the circle a scene is, and so its order and chapter. Placed or unplaced, which tags a scene has, and the words in the hub |
 | [Scenes](scenes.md)       | What happens, scene by scene?                        | Order, chapter, placed or unplaced, and everything on a scene's card                                                               |

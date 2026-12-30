@@ -3,14 +3,14 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { chooseKind } from "../src/model/storyKind.ts";
 import { expectAccessible } from "./accessible.ts";
+import { expectSaid, tabTo } from "./byName.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
-const settings = (page: Page) => page.getByRole("dialog", { name: "Story settings" });
 const kind = (page: Page, name: "Novel" | "Play") =>
-  settings(page).getByRole("group", { name: "Kind of story" }).getByRole("radio", { name });
+  page.getByRole("group", { name: "Kind of story" }).getByRole("radio", { name });
 const bar = (page: Page, name: "Chapters" | "Acts") =>
   page.getByRole("region", { name, exact: true });
 
@@ -59,19 +59,14 @@ for (const width of [1280, 320]) {
     await openBlank(page);
     await expect(bar(page, "Chapters").getByRole("button", { name: "Chapter 1" })).toBeVisible();
 
-    await button(page, "Menu").focus();
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("menuitem", { name: "New story" })).toBeFocused();
-    await page.keyboard.press("End");
-    await page.keyboard.press("ArrowUp");
-    await page.keyboard.press("Enter");
-    await expect(kind(page, "Novel")).toBeFocused();
+    await view(page, "Wheel").focus();
+    await page.keyboard.press("Home");
+    await tabTo(page, kind(page, "Novel"));
     await expect(kind(page, "Novel")).toBeChecked();
     await page.keyboard.press("ArrowDown");
     await expect(kind(page, "Play")).toBeChecked();
     await expectAccessible(page);
-    await page.keyboard.press("Escape");
-    await expect(button(page, "Menu")).toBeFocused();
+    await expect(kind(page, "Play")).toBeFocused();
     await expect(bar(page, "Acts").getByRole("button", { name: "Act 1" })).toBeVisible();
     await expect(button(page, "Add an act")).toBeVisible();
     // The first copy of the story brings the notice.
@@ -87,12 +82,14 @@ for (const width of [1280, 320]) {
     await page.clock.runFor(1000);
     await button(page, "Undo").click();
     await expect(bar(page, "Chapters").getByRole("button", { name: "Chapter 1" })).toBeVisible();
+    await expectSaid(page, "The settings of the story changed.");
     await button(page, "Redo").click();
     await expect(bar(page, "Acts")).toBeVisible();
 
     // The copy in this browser is a play too.
     await page.reload();
     await expect(bar(page, "Acts")).toBeVisible();
+    await expect(kind(page, "Play")).toBeChecked();
   });
 }
 
@@ -101,14 +98,14 @@ test("a story from a file changes only its words, and keeps the author’s title
 }) => {
   await openScenes(page);
   const titles = () => bar(page, "Acts").locator("[data-chapter] > [aria-pressed]");
-  await chooseInMenu(page, "Story settings");
+  await view(page, "Story").click();
   await expect(kind(page, "Novel")).toBeChecked();
   await kind(page, "Play").check();
-  await button(page, "Close").click();
+  await view(page, "Scenes").click();
   await expect(titles()).toHaveText(["Arrival", "Storm", "Home"]);
   await expect(page.getByRole("region", { name: "Arrival (2)" }).getByRole("row")).toHaveCount(2);
-  await chooseInMenu(page, "Story settings");
-  await expect(kind(page, "Play")).toBeFocused();
+  await view(page, "Story").click();
+  await expect(kind(page, "Play")).toBeChecked();
 });
 
 test("a single act has no heading in Text until the author names it", async ({ page }) => {
