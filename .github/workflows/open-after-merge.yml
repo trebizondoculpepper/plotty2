@@ -3,11 +3,11 @@ name: Open after merge
 # Tells the designer, once, about a ticket that is still open although its pull request was merged.
 # It closes nothing. See doc/quality.md.
 #
-# It looks once an hour at the merges of the last three days. So it also finds those that start no
+# It looks once a day at the merges of the last three days. So it also finds those that start no
 # workflow, and leaves GitHub the time to close a ticket itself.
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "23 3 * * *"
   workflow_dispatch:
 
 permissions: {}
