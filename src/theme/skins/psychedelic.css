@@ -1,0 +1,264 @@
+/*
+ * The skin Psychedelic: a concert of about 1968, with coloured oil projected behind the band. The colours
+ * stay at the edges, and one writes on ivory.
+ */
+:root {
+  --skin-name: "Psychedelic";
+  color-scheme: dark;
+
+  --font-page: "Avenir Next", Avenir, "Trebuchet MS", system-ui, sans-serif;
+  --font-typewriter: "Cooper Black", "Arial Rounded MT Bold", "Avenir Next", Avenir, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --page: #1b1040;
+  --surface: #2a1a5e;
+  --text: #fff4e0;
+  --text-quiet: #cbbcf0;
+  --line: #5a3f9e;
+  --window-shadow: #00000080;
+  --backdrop: #0d0624b0;
+
+  --bar: #24124f;
+  --view-tab: #2a1a5e;
+  --view-tab-text: #ffd9a8;
+  --view-tab-open: #ff8a3c;
+  --view-tab-open-text: #1b1040;
+  --chapter-tab: #2a1a5e;
+  --chapter-tab-text: #7ff0e4;
+  --chapter-tab-chosen: #5fe6d8;
+  --chapter-tab-chosen-text: #1b1040;
+
+  --focus: #ffd23f;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #1b1040;
+  --action: #5fe6d8;
+  --action-text: #1b1040;
+  --undo: #2a1a5e;
+  --undo-text: #ff9ccd;
+  --undo-line: #ff5fae;
+  --danger: #ff6a6a;
+  --danger-text: #ff9a94;
+
+  --writing: #fff8e8;
+  --writing-text: #2a1636;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #6a5480;
+  --writing-rule: #f0e2c8;
+  --writing-margin: #ff9ccd;
+  --precis: #fff8e8;
+  --precis-text: #2a1636;
+  --jotter: #3a1450;
+  --jotter-text: #ffc4e2;
+  --stamps: #10404a;
+  --stamps-text: #9ff5ec;
+  --note: #6a3a00;
+  --note-selected: #8a4c00;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #14463f;
+  --quarter-1-line: #5fe6d8;
+  --quarter-2: #5a1650;
+  --quarter-2-line: #ff7fc2;
+  --quarter-3: #5e3108;
+  --quarter-3-line: #ffa54f;
+  --quarter-4: #2f2a86;
+  --quarter-4-line: #9f9bff;
+  --unplaced: #33275e;
+  --unplaced-line: #a996dc;
+
+  --stamp-question: #123f66;
+  --stamp-question-text: #8fdcff;
+  --stamp-fix: #5c1430;
+  --stamp-fix-text: #ffa9b8;
+  --stamp-keep: #14463f;
+  --stamp-keep-text: #86f0c8;
+  --stamp-star: #5e3f00;
+  --stamp-star-text: #ffd86a;
+  --stamp-rewrite: #5a1650;
+  --stamp-rewrite-text: #ffb0dc;
+  --stamp-words: #3a2a6e;
+  --stamp-words-text: #fff4e0;
+
+  --idea-place: #14463f;
+  --idea-place-text: #86f0c8;
+  --idea-person: #5c1430;
+  --idea-person-text: #ffa9b8;
+  --idea-event: #5e3f00;
+  --idea-event-text: #ffd86a;
+  --idea-object: #123f6e;
+  --idea-object-text: #9fdcff;
+  --idea-theme: #431a78;
+  --idea-theme-text: #dcb4ff;
+
+  --ink-0: #2a1636;
+  --ink-1: #b01468;
+  --ink-2: #3a2ca0;
+  --ink-3: #0a625a;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2c12 1 24 6 24 15a9 9 0 0 1-9 9C8 26 3 14 2 2z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2c12 1 24 6 24 15a9 9 0 0 1-9 9C8 26 3 14 2 2z' fill='%23ff3fa4' stroke='%231b1040' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2c3 10 7 18 15 18 4 0 7-1 9-3a9 9 0 0 1-9 9C8 26 3 14 2 2z' fill='%2325c9bc'/%3e%3c/svg%3e")
+      2 2,
+    auto;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 68));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+/* The pages for writing are light, so there the colours are as they were chosen. */
+:is([data-part="paper"], [data-part="writing"], [data-part="precis"])
+  :is([contenteditable], [data-formatted])
+  [style*="color:"][style] {
+  -webkit-text-fill-color: currentcolor;
+}
+
+/* Pools of coloured oil. They lie still, and show only at the edges. */
+body {
+  background:
+    radial-gradient(ellipse 320px 460px at 0 18%, #ff3fa4c0, transparent 72%) fixed,
+    radial-gradient(ellipse 260px 380px at 1% 62%, #ff8a3cc0, transparent 72%) fixed,
+    radial-gradient(ellipse 300px 420px at 3% 100%, #25c9bcc0, transparent 72%) fixed,
+    radial-gradient(ellipse 300px 420px at 100% 8%, #25c9bcc0, transparent 72%) fixed,
+    radial-gradient(ellipse 280px 460px at 99% 50%, #8a4dffd0, transparent 72%) fixed,
+    radial-gradient(ellipse 320px 380px at 98% 96%, #ff3fa4c0, transparent 72%) fixed,
+    #1b1040;
+}
+
+#root {
+  min-height: 100vh;
+  background: var(--page);
+}
+
+@media (min-width: 700px) {
+  #root {
+    margin: 0 28px;
+    border-radius: 28px;
+  }
+}
+
+/* The same light along the lower edge of the bar. */
+[data-part="top"] {
+  border-bottom: 8px solid;
+  border-image: linear-gradient(90deg, #ff3fa4, #ff8a3c 25%, #8a4dff 50%, #25c9bc 75%, #ff3fa4) 1;
+}
+
+[data-part="top"] h1 {
+  color: #ffd23f;
+  font-family: var(--font-typewriter);
+  font-size: 22px;
+}
+
+h2 {
+  font-family: var(--font-typewriter);
+  font-weight: 700;
+}
+
+button {
+  border: 2px solid #a98bf0;
+  border-radius: 18px;
+}
+
+input,
+select,
+textarea {
+  border: 2px solid #8a6fd0;
+  border-radius: 12px;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 2px solid #ff8a3c;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border-color: #ffd23f;
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 3px solid #ff5fae;
+  border-radius: 22px;
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-radius: 18px 18px 0 0;
+}
+
+[data-window]:not([data-paint]) [data-part="caption"] {
+  background: #5a1650;
+  color: #fff4e0;
+}
+
+[data-part="card"] {
+  border-width: 2px;
+  border-radius: 16px;
+}
+
+[data-part="corner"] {
+  border-radius: 0 0 18px;
+}
+
+:is([data-part="writing"], [data-part="precis"]) [contenteditable] {
+  --action: #3a2ca0;
+}
+
+[data-part="paper"] {
+  --text: #2a1636;
+  --text-quiet: #6a5480;
+  --action: #3a2ca0;
+  --action-text: #ffffff;
+  --surface: #fff8e8;
+  --page: #fff8e8;
+
+  padding: 28px 0;
+  border: 3px solid #ff5fae;
+  border-radius: 22px;
+  background: #fff8e8;
+  color: #2a1636;
+}
+
+/* The pools go around the wheel too, outside everything that is on it. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      var(--page) calc(var(--wheel-rim) + 0.8%),
+      transparent calc(var(--wheel-rim) + 1%)
+    ),
+    conic-gradient(#ff3fa4, #ff8a3c, #ffd23f, #25c9bc, #8a4dff, #ff3fa4);
+}

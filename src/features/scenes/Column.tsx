@@ -7,6 +7,7 @@ import type { Chapter, Scene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { ColorDot } from "../../ui/ColorDot.tsx";
 import { ownPaint, scenePaint, type Paint } from "../../ui/paint.ts";
+import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useDropEnd, useMovableChapter, useMovableScene } from "../../ui/useMovableScene.ts";
@@ -42,7 +43,7 @@ interface ChapterColumnProps extends ColumnProps {
 /** A chapter with its placed scenes, which can be moved as a whole. */
 export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: ChapterColumnProps) {
   const { moveProps, side, gripRef } = useMovableChapter(chapter.id);
-  const title = chapterTitle(chapter);
+  const title = chapterTitle(chapter, rest.story);
   const name = `${title} (${rest.scenes.length})`;
 
   function onKeyDown(event: KeyboardEvent) {
@@ -57,6 +58,7 @@ export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: Cha
     <div {...moveProps} data-side={side} data-column={chapter.id} className={styles.place}>
       <Column
         {...rest}
+        name={title}
         spotAtEnd={{ endOf: chapter.id }}
         paint={ownPaint(chapter.color)}
         heading={
@@ -79,7 +81,13 @@ export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: Cha
               )}
             </h2>
             {!rest.isFolded && (
-              <ColorDot name={title} paint={ownPaint(chapter.color)} isSquare onClick={onColor} />
+              <ColorDot
+                name={title}
+                color={chapter.color}
+                paint={ownPaint(chapter.color)}
+                isSquare
+                onClick={onColor}
+              />
             )}
           </>
         }
@@ -94,6 +102,7 @@ export function UnplacedColumn({ onFold, ...rest }: ColumnProps & { readonly onF
     <div className={`${styles.place} ${styles.unplaced}`}>
       <Column
         {...rest}
+        name="Unplaced"
         spotAtEnd={{ endOf: null }}
         heading={
           <h2>
@@ -108,12 +117,13 @@ export function UnplacedColumn({ onFold, ...rest }: ColumnProps & { readonly onF
 }
 
 interface AnyColumnProps extends ColumnProps {
+  readonly name: string;
   readonly heading: ReactNode;
   readonly paint?: Paint;
   readonly spotAtEnd: { readonly endOf: string | null };
 }
 
-function Column({ scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyColumnProps) {
+function Column({ name, scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyColumnProps) {
   const id = useId();
   const { className, ...drop } = useDropEnd(spotAtEnd.endOf);
   return (
@@ -121,9 +131,10 @@ function Column({ scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyCo
       {...drop}
       aria-labelledby={id}
       data-folded={isFolded}
+      data-part="column"
       className={`${styles.column} ${className}`}
     >
-      <header id={id} {...paint} className={styles.heading}>
+      <header id={id} {...paint} data-part="heading" className={styles.heading}>
         {heading}
       </header>
       {!isFolded && (
@@ -137,7 +148,10 @@ function Column({ scenes, isFolded, heading, paint, spotAtEnd, ...cards }: AnyCo
               ))}
             </div>
           )}
-          <AddHere name="Add a scene at the end" onAdd={() => cards.onAdd(spotAtEnd)} />
+          <AddHere
+            name={`Add a scene at the end of ${name}`}
+            onAdd={() => cards.onAdd(spotAtEnd)}
+          />
         </div>
       )}
     </section>
@@ -163,10 +177,12 @@ function Card({
       {...move}
       role="row"
       aria-label={sceneTitle(scene)}
+      aria-describedby={placeId(id)}
       aria-selected={selecting.selected.includes(id)}
       aria-current={id === current}
       {...scenePaint(scene.color, colors.get(id))}
       data-dimmed={faded.has(id)}
+      data-part="card"
       className={`${look.card} ${styles.card} ${className}`}
     >
       <div role="gridcell" className={styles.gap}>

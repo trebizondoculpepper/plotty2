@@ -1,0 +1,230 @@
+/*
+ * The skin Aqua: a polished desktop of the early two-thousands. Fine stripes, brushed silver, white
+ * sheets, and buttons like drops of blue glass.
+ */
+:root {
+  --skin-name: "Aqua";
+  color-scheme: light;
+
+  --font-page: "Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", system-ui, sans-serif;
+  --font-typewriter: "Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", sans-serif;
+  --font-serif: "Hoefler Text", Baskerville, Georgia, serif;
+
+  --page: #f8fafc;
+  --surface: #ffffff;
+  --text: #19283a;
+  --text-quiet: #526579;
+  --line: #c3cedb;
+  --window-shadow: #19283a50;
+  --backdrop: #19283a40;
+
+  --bar: #dbe3ec;
+  --view-tab: #eef2f7;
+  --view-tab-text: #19283a;
+  --view-tab-open: #bce8ff;
+  --view-tab-open-text: #064888;
+  --chapter-tab: #eef2f7;
+  --chapter-tab-text: #19283a;
+  --chapter-tab-chosen: #d8f1ff;
+  --chapter-tab-chosen-text: #064888;
+
+  --focus: #1a78d6;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #ffffff;
+  --action: #064888;
+  --action-text: #ffffff;
+  --undo: #ffffff;
+  --undo-text: #064888;
+  --undo-line: #7f93a8;
+  --danger: #cf2f2f;
+  --danger-text: #b02020;
+
+  --writing: #ffffff;
+  --writing-text: #19283a;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #526579;
+  --writing-rule: #ebf0f6;
+  --writing-margin: #c9dcf0;
+  --precis: #ffffff;
+  --precis-text: #19283a;
+  --jotter: #fffbd6;
+  --jotter-text: #3a3410;
+  --stamps: #eef2f7;
+  --stamps-text: #064888;
+  --note: #fff6c2;
+  --note-selected: #ffe27a;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #dcf2d8;
+  --quarter-1-line: #7fb877;
+  --quarter-2: #f7e0ee;
+  --quarter-2-line: #cc8bb2;
+  --quarter-3: #fbecd0;
+  --quarter-3-line: #cfa55c;
+  --quarter-4: #d6eefa;
+  --quarter-4-line: #6fb0d2;
+  --unplaced: #eceff3;
+  --unplaced-line: #a3b0be;
+
+  --stamp-question: #dceeff;
+  --stamp-question-text: #064888;
+  --stamp-fix: #ffe2e0;
+  --stamp-fix-text: #9c2020;
+  --stamp-keep: #e0f5d8;
+  --stamp-keep-text: #2c6414;
+  --stamp-star: #fff0c4;
+  --stamp-star-text: #7a5200;
+  --stamp-rewrite: #fbe0ec;
+  --stamp-rewrite-text: #7c2350;
+  --stamp-words: #eceff3;
+  --stamp-words-text: #33475c;
+
+  --idea-place: #d5efcf;
+  --idea-place-text: #24521a;
+  --idea-person: #fcd6d4;
+  --idea-person-text: #742020;
+  --idea-event: #fdf0b4;
+  --idea-event-text: #594600;
+  --idea-object: #d2e6fb;
+  --idea-object-text: #0a4078;
+  --idea-theme: #e8daf6;
+  --idea-theme-text: #4a2a74;
+
+  --ink-0: #19283a;
+  --ink-1: #b02020;
+  --ink-2: #064888;
+  --ink-3: #2c6414;
+
+  /* A tight reflection above and a darker edge below. Both end before the words begin. */
+  --gel:
+    linear-gradient(#ffffffd0, #ffffff20) 50% 2px / calc(100% - 12px) 7px no-repeat,
+    linear-gradient(transparent 78%, #064a8a1c);
+  --stripes: repeating-linear-gradient(#ffffff40 0 2px, #8fa3b81c 2px 4px);
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M2 2v21l5.5-5 4 9 4-1.8-4-8.7h7.5z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M2 2v21l5.5-5 4 9 4-1.8-4-8.7h7.5z' fill='%231c1c1e' stroke='%231c1c1e' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M4 7v10l3-2.5' fill='none' stroke='%238a8a92' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e")
+      2 2,
+    auto;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+[data-part="bar"] {
+  background-image: var(--stripes);
+}
+
+[data-part="top"] {
+  border-bottom: 1px solid #9fafc0;
+  background-image: var(--stripes), linear-gradient(#ffffff90, transparent 40%, #8fa3b830);
+  box-shadow: 0 1px 6px #19283a30;
+}
+
+/* Drops of glass. */
+button {
+  padding: 0 14px;
+  border-color: #7f93a8;
+  border-radius: 18px;
+  background: var(--gel), var(--surface);
+}
+
+:where(button) {
+  box-shadow: 0 1px 2px #19283a30;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid #7f93a8;
+  background-image: var(--gel);
+  background-position:
+    50% 2px,
+    0 0;
+  background-repeat: no-repeat;
+  background-size:
+    calc(100% - 12px) 7px,
+    100% 100%;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border-color: #064888;
+  background-image:
+    linear-gradient(#ffffffe0, #ffffff40), linear-gradient(transparent 60%, #1a8ad650);
+}
+
+input:not([type="radio"], [type="checkbox"], [type="range"]),
+select,
+textarea {
+  border-color: #8fa0b2;
+}
+
+:where(input[type="text"], input[type="search"], input[type="number"]) {
+  box-shadow: inset 0 1px 3px #19283a30;
+}
+
+/* Brushed silver around white sheets. */
+[data-window],
+dialog {
+  border-color: #8fa0b2;
+  border-radius: 12px;
+}
+
+[data-part="caption"] {
+  border-radius: 11px 11px 0 0;
+}
+
+[data-window]:not([data-paint]) [data-part="caption"] {
+  background: var(--stripes), linear-gradient(#f4f7fa, #d4dce6);
+  color: var(--text);
+}
+
+dialog > [data-part="caption"] {
+  margin: -16px -16px 14px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #b4c0cd;
+  background: var(--stripes), linear-gradient(#f4f7fa, #d4dce6);
+}
+
+:is(h2, h3) button {
+  background-image: none;
+  box-shadow: none;
+}
+
+[data-part="column"],
+[data-part="paper"],
+[data-part="drawing"] {
+  background-color: var(--surface);
+  box-shadow: 0 1px 5px #19283a28;
+}
+
+[data-part="paper"] {
+  padding: 24px 0;
+  border-radius: 6px;
+}
+
+[data-part="card"],
+[data-part="preview"] {
+  border-radius: 8px;
+  box-shadow: 0 1px 4px #19283a30;
+}
+
+/* A satin bezel, and a blue hub around the words in the middle. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #ffffff 0 calc(var(--wheel-hub) - 3.5%),
+    #bce8ff calc(var(--wheel-hub) - 0.5%),
+    #064888 var(--wheel-hub),
+    #ffffff calc(var(--wheel-hub) + 0.2%) calc(var(--wheel-rim) + 0.5%),
+    #9fafc0 calc(var(--wheel-rim) + 1%),
+    #f4f7fa calc(var(--wheel-rim) + 2.2%),
+    #a9b7c6 99.4%,
+    transparent 100%
+  );
+}

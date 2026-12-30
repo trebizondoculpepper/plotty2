@@ -1,7 +1,8 @@
 import type { ChapterSpot } from "../model/chapters.ts";
 import type { SceneSpot } from "../model/sceneOrder.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
-import type { Story } from "../model/story.ts";
+import type { Chapter, Scene, Story } from "../model/story.ts";
+import { divisionOf } from "../model/storyKind.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
 
 /** Marks what scenes can be dropped on: another scene. */
@@ -41,10 +42,65 @@ export function moveWords(before: Story, after: Story, ids: readonly string[]): 
   if (before === after) return "Nothing moved.";
   const moved = after.scenes.filter(({ id }) => ids.includes(id));
   if (moved.length !== 1) return `${moved.length} scenes moved.`;
-  const [scene] = moved;
-  const beside = storyOrder(after).filter(({ chapter }) => chapter === scene.chapter);
-  const chapter = after.chapters.find(({ id }) => id === scene.chapter);
-  const place = `${beside.findIndex(({ id }) => id === scene.id) + 1} of ${beside.length}`;
-  const where = chapter ? `in ${chapterTitle(chapter)}` : "of the unplaced scenes";
-  return `${sceneTitle(scene)} moved: ${place} ${where}.`;
+  return `${sceneTitle(moved[0])} moved: ${placeWords(after, moved[0])}.`;
+}
+
+/** What a screen reader says after adding a scene. */
+export function addWords(story: Story, scene: Scene): string {
+  return `${sceneTitle(scene)} added: ${placeWords(story, scene)}.`;
+}
+
+/** "2 of 3 in Arrival. Between Ash and Snow". */
+function placeWords(story: Story, { id, chapter }: Scene): string {
+  const beside = storyOrder(story).filter((scene) => scene.chapter === chapter);
+  const at = beside.findIndex((scene) => scene.id === id);
+  const [before, after] = [beside.at(at - 1), beside.at(at + 1)].map(
+    (scene) => scene && sceneTitle(scene),
+  );
+  const place = scenePlaces(story).get(id) ?? "";
+  if (beside.length === 1) return place;
+  if (at === 0) return `${place}. Before ${after}`;
+  if (at === beside.length - 1) return `${place}. After ${before}`;
+  return `${place}. Between ${before} and ${after}`;
+}
+
+/** The element with the words for where a scene is. See `ScenePlaces`. */
+export const placeId = (scene: string) => `place-${scene}`;
+
+/**
+ * Where each scene is: "2 of 3 in Arrival". It tells scenes of the same title apart, and also
+ * chapters: "1 of 3 in The Ball, chapter 2".
+ */
+export function scenePlaces(story: Story): ReadonlyMap<string, string> {
+  const order = storyOrder(story);
+  const places = new Map<string, string>();
+  const titles = story.chapters.map((chapter) => chapterTitle(chapter, story));
+  const nameOf = (chapter: Chapter) => {
+    const title = chapterTitle(chapter, story);
+    if (titles.filter((each) => each === title).length === 1) return title;
+    return `${title}, ${divisionOf(story).one} ${story.chapters.indexOf(chapter) + 1}`;
+  };
+  for (const chapter of [...story.chapters, null]) {
+    const own = order.filter((scene) => scene.chapter === (chapter?.id ?? null));
+    const where = chapter ? `in ${nameOf(chapter)}` : "of the unplaced scenes";
+    own.forEach(({ id }, i) => places.set(id, `${i + 1} of ${own.length} ${where}`));
+  }
+  return places;
+}
+
+/**
+ * What to call each of these scenes in the names of buttons and fields: its title, and also its
+ * place where another of them has the same title.
+ */
+export function distinctTitles(
+  scenes: readonly Scene[],
+  places: ReadonlyMap<string, string>,
+): ReadonlyMap<string, string> {
+  const titles = scenes.map(sceneTitle);
+  return new Map(
+    scenes.map(({ id }, i) => {
+      const isRepeated = titles.filter((title) => title === titles[i]).length > 1;
+      return [id, isRepeated ? `${titles[i]}, ${places.get(id)}` : titles[i]];
+    }),
+  );
 }

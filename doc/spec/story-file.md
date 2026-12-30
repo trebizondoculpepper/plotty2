@@ -7,23 +7,15 @@ The owner decided three things. A story file is written in **TypeScript** and de
 ## What a file looks like
 
 ```ts
-import type { Chapter, Idea, Scene, Story, Tag, TagType } from "plotty";
+import type { Chapter, Idea, Scene, Story, Tag } from "plotty";
 
 const chapter_a1: Chapter = {
   title: "The Ball",
 };
 
-const type_object: TagType = {
-  name: "Object",
-};
-
-const type_unknown: TagType = {
-  name: "Unknown",
-};
-
 const tag_k1: Tag = {
   name: "Glass slippers",
-  type: type_object,
+  type: "thing",
   icon: "👠",
   description: "<p>Made by magic. They fit only one foot.</p>",
   color: "#d8eed8",
@@ -46,8 +38,6 @@ const scene_m2: Scene = {
 const idea_p1: Idea = {
   type: "object",
   text: "Shoes made of glass",
-  where: "used",
-  outcome: "New tag: Glass slippers",
   became: [tag_k1],
 };
 
@@ -55,7 +45,6 @@ export const story: Story = {
   format: 1,
   title: "Cinder",
   chapters: [chapter_a1],
-  tagTypes: [type_object, type_unknown],
   tags: [tag_k1],
   scenes: [scene_m1, scene_m2],
   ideas: [idea_p1],
@@ -90,17 +79,17 @@ type RichText = string;
 /** Such as "#d8eed8". */
 type Color = `#${string}`;
 
-type StoryKind = "novel" | "novella" | "short story" | "play" | "solo speech";
+type StoryKind = "novel" | "play";
 
 interface Story {
   format: 1;
   title: string;
-  /** Without one, the words are those of a novel. */
+  /** A novel when left out. A play has acts where a novel has chapters. */
   kind?: StoryKind;
+  /** What happens in the story as a whole. */
+  synopsis?: RichText;
   /** At least one. */
   chapters: Chapter[];
-  /** In their order. type_unknown is always there, and last. */
-  tagTypes: TagType[];
   tags?: Tag[];
   references?: Reference[];
   /** In story order. Those without a chapter come last. */
@@ -111,6 +100,8 @@ interface Story {
   links?: Link[];
   notes?: RichText;
   hub?: Hub;
+  /** Guidance is off when left out. */
+  guide?: "story-circle" | "heros-journey";
 }
 
 interface Chapter {
@@ -119,19 +110,26 @@ interface Chapter {
   notes?: RichText;
 }
 
-interface TagType {
-  /** No two types have the same name. */
-  name: string;
-}
-
 interface Tag {
   /** No two tags have the same name. */
   name: string;
-  type: TagType;
-  /** One symbol. */
+  type:
+    | "location"
+    | "character"
+    | "thing"
+    | "macguffin"
+    | "scenario"
+    | "premise"
+    | "detail"
+    | "theme"
+    | "emotion"
+    | "event"
+    | "unknown";
+  /** One symbol, or "" for none. That of its type when left out. */
   icon?: string;
   description?: RichText;
-  color: Color;
+  /** That of its type when left out. */
+  color?: Color;
   otherNames?: string[];
   notes?: string;
 }
@@ -182,12 +180,14 @@ interface Idea {
   x?: number;
   y?: number;
   /** "board" when left out. */
-  where?: "parked" | "used";
-  /** What last happened to it, such as "New tag: Glass slippers". */
-  outcome?: string;
+  where?: "retired";
+  /** Why it is retired, such as "Merged". */
+  reason?: string;
   color?: Color;
   /** Written as described in Ideas. */
   drawing?: string;
+  /** Those that it became aren't here too. */
+  tags?: Tag[];
   became?: (Scene | Tag)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };
@@ -215,16 +215,15 @@ About some of them:
 
 - **What the app works out** isn't saved, such as the places on the wheel, automatic colours and [threads](story-model.md#threads). It follows from the rest.
 - **`links`** holds the [links between ideas](ideas.md#linking-ideas), also those that don't show because an idea isn't on the board.
-- **A type that the app starts with** has a fixed name in the file, such as `type_character`, also after the author renames it. So [promoting an idea](ideas.md#promoting-an-idea) still finds it.
+- **The `icon` and `color` of a tag** are in the file only when the author chose them. So a tag without them takes on the look of another type when its type changes.
 - **A turning point** is a tag, and has no field.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
-- **What is still open can change the types:** the list of kinds.
 
 ## Saving
 
 - The file is UTF-8, with line feeds, and its name ends in `.story.ts`.
-- Definitions come in this order: chapters, types, tags, scenes, ideas, `story`. Within each group they follow the story. A name is always defined before it is used.
+- Definitions come in this order: chapters, tags, scenes, ideas, `story`. Within each group they follow the story. A name is always defined before it is used.
 - References and links stand in the lists of `story` as objects, because nothing refers to them.
 - Fields come in the order of the types. A field that is empty, or has the value that it would have anyway, is left out.
 - The scenes stand in story order.
@@ -258,21 +257,23 @@ A file with anything else in it is refused as a whole. Leaving that part out cou
 
 A file that holds only definitions opens, even if some of them are wrong:
 
-| Mistake                                                       | What happens                                                                  |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| A name that isn't defined, or is another kind of thing        | That link or entry is left out. A scene whose chapter isn't there is unplaced |
-| A field that is missing but needed                            | It gets the value that a new thing would have                                 |
-| A field of the wrong type, or with a value that isn't allowed | It is treated as missing                                                      |
-| An intensity that is too high, too low or between two steps   | The nearest one that is allowed                                               |
-| A field that the types don't have                             | It is left out                                                                |
-| The highlight of a note that isn't an idea about this scene   | It is left out. The words stay                                                |
-| Something defined but in no list of `story`                   | It is added at the end of its list                                            |
-| Two tags with the same name, or a scene linked to a tag twice | The first link counts. The second tag gets a number after its name            |
-| A link that doesn't join two different ideas                  | It is left out                                                                |
-| Two ideas that are linked twice                               | The first link counts                                                         |
-| No type Unknown, or not as the last                           | It is there, and last                                                         |
-| A circle of the hub with too few or too many words            | The missing ones are those of a new story. The rest is left out               |
-| No chapters                                                   | There is one, named "Chapter 1"                                               |
+| Mistake                                                                | What happens                                                                  |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| A name that isn't defined, or is another kind of thing                 | That link or entry is left out. A scene whose chapter isn't there is unplaced |
+| A field that is missing but needed                                     | It gets the value that a new thing would have                                 |
+| A field of the wrong type, or with a value that isn't allowed          | It is treated as missing                                                      |
+| An intensity that is too high, too low or between two steps            | The nearest one that is allowed                                               |
+| A field that the types don't have                                      | It is left out                                                                |
+| The highlight of a note that isn't an idea about this scene            | It is left out. The words stay                                                |
+| Something defined but in no list of `story`                            | It is added at the end of its list                                            |
+| Two tags with the same name, or a scene linked to a tag twice          | The first link counts. The second tag gets a number after its name            |
+| A link that doesn't join two different ideas                           | It is left out                                                                |
+| A retired idea with links, a scene or tag that it became, or a passage | They are left out                                                             |
+| Two ideas that are linked twice                                        | The first link counts                                                         |
+| A tag without a type, or with one that doesn't exist                   | It is Unknown                                                                 |
+| A guide that the app doesn't know                                      | Guidance is off                                                               |
+| A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out               |
+| No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                         |
 
 Then a window says "The story opened, but N things in the file weren't right." and lists each one with its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
 

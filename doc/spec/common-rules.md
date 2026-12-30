@@ -4,17 +4,19 @@ What works the same everywhere, and what every part of the app must meet. A page
 
 ## Clicking and selecting
 
-| Action                                      | What it does                                                                                                     |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Click a scene                               | Selects it, and makes it the scene that Edit scene, the Jotter and the text panel show                           |
-| `Cmd`+click                                 | Adds it to the selection, or takes it out                                                                        |
-| `Shift`+click                               | Selects from the last scene clicked without `Shift` to this one, in the view's order                             |
-| Double-click, or `Return` with one selected | Opens it in Edit scene. In Overview a double-click [goes to its card](scenes.md#going-to-a-scene)                |
-| Right-click, or press for 0.55 seconds      | Opens its [menu](shared-windows.md#scene-menu)                                                                   |
-| Click an empty place, or `Escape`           | Clears the selection                                                                                             |
-| Arrow keys                                  | Select the next or previous scene, and stop at the ends. With none selected, they start at the first or the last |
-| `Shift`+arrow key                           | Makes the range longer or shorter                                                                                |
-| Drag                                        | Moves it, where the view allows, as in [Dragging](#dragging)                                                     |
+| Action                                      | What it does                                                                                                                                                                                                                |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Click a scene                               | Selects it, and makes it the scene that Edit scene, the Jotter and the text panel show                                                                                                                                      |
+| `Cmd`+click                                 | Adds it to the selection, or takes it out                                                                                                                                                                                   |
+| `Shift`+click                               | Selects from the last scene clicked without `Shift` to this one, in the view's order                                                                                                                                        |
+| Double-click, or `Return` with one selected | Opens it in Edit scene. In Overview a double-click [goes to its card](scenes.md#going-to-a-scene)                                                                                                                           |
+| Right-click, or press for 0.55 seconds      | Opens its [menu](shared-windows.md#scene-menu). "Scene actions" above the view opens it for the selected scenes                                                                                                             |
+| Click an empty place, or `Escape`           | Clears the selection                                                                                                                                                                                                        |
+| Arrow keys                                  | Select the next or previous scene, and stop at the ends. From a scene that has the focus and isn't selected they go on from there. With none selected and the focus on the first scene, they start at the first or the last |
+| `Option`+`↑`, `Option`+`↓`                  | Moves only the focus to the scene before or after                                                                                                                                                                           |
+| `Cmd`+`Return`                              | Adds the scene that has the focus to the selection, or takes it out, like `Cmd`+click                                                                                                                                       |
+| `Shift`+arrow key                           | Makes the range longer or shorter                                                                                                                                                                                           |
+| Drag                                        | Moves it, where the view allows, as in [Dragging](#dragging)                                                                                                                                                                |
 
 Of the scenes in a view, `Tab` reaches only the one that was last clicked, or else the first, and the arrow keys go on from there. Fields and buttons inside scenes are reached as well. In a field or a button inside a scene, keys belong to that field or button.
 
@@ -42,14 +44,27 @@ Each view has a selection of its own, which goes when the view changes. The scen
 
 ## Undo
 
-- Every change to the story can be undone, also deleting, importing and starting over. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
+- Every change to the story can be undone, also deleting, loading and starting over. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
 - Changes to the app rather than the story, such as the place of a window, aren't undone.
+- What came back or went again is said for a screen reader, such as "Undone. “Ash” is back." Older messages, such as where a scene was moved to, end with it.
+
+## Settings and views
+
+**Settings, guidance and views never change what the author wrote.** An author can try every one of them without thinking about it. **Why:** nobody tries out a setting that might cost them a scene.
+
+- Only an action whose purpose is to edit changes the story: its text, drafts, order of scenes, chapters, links, tags, colours and the words in the hub. Opening a view, filtering, sorting, zooming, and opening or closing a window are never edits.
+- A setting changes its own value and nothing else. One that belongs to the app is remembered on the device. One that belongs to the story, such as its kind, is saved in the story, changes only that one field, and is a step of Undo.
+- A setting doesn't clear Undo or Redo, and doesn't stop a change that is still to be saved.
+- What a template sets, it sets once, when the story is made. Opening a story never applies it again.
+- An action that would replace something the author wrote says so before it runs.
+
+[e2e/settingsKeepWork.spec.ts](../../e2e/settingsKeepWork.spec.ts) holds every setting and every view to this. A new setting gets a line there.
 
 ## Deleting
 
 What can't easily be seen to be gone asks first:
 
-- A button that deletes needs a second click. The first changes its label for 3 seconds.
+- A button that deletes needs a second click. The first changes its label to a question, which is also said for a screen reader. It stays as long as the button has the focus, so that nobody has to hurry, and otherwise for 3 seconds. `Escape` ends it.
 - Deleting a chapter needs its name typed.
 - Deleting with a key happens at once, with the message above. The message stays until the story changes again, since "Undo" would then take back something else. The focus goes to the next scene, which isn't selected, so that pressing the key again deletes nothing more.
 
@@ -57,7 +72,39 @@ No message may say that something can't be undone when Undo brings it back.
 
 ## Filters
 
-A filter fades scenes and never hides them. Only the chapter bar and [following a tag](tags.md#following-a-tag-through-the-story) hide. Faded scenes are at 30%, or 15% on the wheel, and can still be used. Filters and chosen chapters never change the story, and aren't saved in it.
+A filter fades scenes and never hides them. Only the chapter bar and [following a tag](tags.md#following-a-tag-through-the-story) hide. Faded scenes can still be [read and used](#how-things-fade). Filters and chosen chapters never change the story, and aren't saved in it.
+
+### How things fade
+
+What a filter leaves out fades. So do the other tags while one is picked out. It looks the same everywhere:
+
+- **It loses its colour.** Its background is that of a card without a colour, its border is a faint line, and its words are in the quiet text colour. That includes its stamps, and the words and highlights that the author coloured. A tag's line turns grey and pale, and its dots or points turn grey. In Web, the dots are hollow as well.
+- **Its words can always be read.** They have a contrast of at least 4.5:1 in every skin, without pointing at them. So words are never made transparent.
+- In [Text](text.md), where a précis is pale already, a line stands beside a faded scene.
+- It has its colours again while the pointer or the keyboard is on it. Its buttons, fields and focus outline stay as clear as they were.
+- Colour isn't the only sign: a line on the page says what is filtered, with the numbers, and a screen reader hears "Left out by the filter" for each scene.
+
+The story keeps every colour, since this is only how it is drawn.
+
+### By colour
+
+"Filter by colour" opens a list of the [labels](appearance.md#labels) that are in use, each with its name, its swatch and how many things have it. Choosing one narrows down to those things, and "All colours" ends that. The button then says "Filter by colour: Red". What a colour means is up to the author.
+
+- **Only a colour that the author gave counts,** and only the thing's own. A scene with a colour that it got by itself doesn't match, nor does one whose tag or chapter is red. Colours of words and highlights don't count.
+- Each kind of thing has its own filter, where that kind is listed:
+
+| Things            | Where                                                        | What becomes of the others                   |
+| ----------------- | ------------------------------------------------------------ | -------------------------------------------- |
+| Scenes            | In the row of the [tag filter](shared-windows.md#tag-filter) | They fade in every view, as with a tag       |
+| Chapters          | In the [chapter bar](page-frame.md#chapter-bar)              | Their tabs fade. The scenes stay as they are |
+| Ideas             | Above the [board](ideas.md#the-board)                        | They fade on the board and in Retired        |
+| Tags              | In the [library](tags.md#by-tag)                             | They are left out, as by the search          |
+| Notes on passages | In [All notes](finding.md#all-notes)                         | They are left out, as by the search          |
+
+- It works together with the tag, the stamp and the words that are searched for: a thing must match all of them.
+- A line says what is filtered, with the number: "1 of 3 chapters coloured Teal, others dimmed". It follows every change, also Undo. A chosen colour that nothing has any more stays chosen, with 0.
+- "Clear filters" ends the filters of scenes, chapters and ideas. So does opening another story. None of them is remembered.
+- The button is there only while something of its kind has a label.
 
 ## Touch
 
@@ -82,6 +129,7 @@ These rules are the one place that says what Plotty must meet. How to plan for t
 - What an action did is said to a screen reader, also when it failed, and when a story couldn't be saved.
 - A target is at least 24 by 24 pixels, or has that much space to itself.
 - Colour is never the only sign: a selected, matched or unplaced scene also has a mark, an outline or a word.
+- A colour that the author gave a scene, a chapter or an idea is also there in words, such as "Coloured Red", in what a screen reader says after its name.
 - Text has a contrast of at least 4.5 to 1 in every skin.
 - With reduced motion set in the system, nothing slides or scrolls smoothly.
 

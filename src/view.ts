@@ -1,7 +1,8 @@
 import type { ComponentType } from "react";
-import type { Story, Tag } from "./model/story.ts";
+import type { Color, Story, Tag } from "./model/story.ts";
 import type { TagChoice } from "./model/tagChoice.ts";
 import type { TagFilter } from "./model/tagFilter.ts";
+import type { Autosave, AutosaveState } from "./state/autosave.ts";
 
 /** A note on a passage, chosen in Edit scene or from elsewhere. Each choice is a new object. */
 export interface NoteChoice {
@@ -15,6 +16,9 @@ export interface ViewProps {
   readonly story: Story;
   /** Changes the story. The function gets the story as it is by then. */
   readonly change: (edit: (story: Story) => Story) => void;
+  readonly autosave: Autosave;
+  /** How the copies of the story are doing. */
+  readonly saving: AutosaveState;
   /** Takes back the last change, for a message that offers it. */
   readonly undo: () => void;
   /** The id of the scene that was last clicked, which all views share. It can be gone by now. */
@@ -36,6 +40,8 @@ export interface ViewProps {
   readonly onIdea: (id: string) => void;
   /** Opens the Jotter at a chapter. */
   readonly onJotter: (chapter: string) => void;
+  /** Goes to where a guide to the structure is chosen, and chooses none. */
+  readonly onGuidance: () => void;
   /** The chapters to show, by their ids. With none, a view shows all of them. */
   readonly chosenChapters: readonly string[];
   /** Shows a chapter too, when the author has chosen which ones show. */
@@ -47,6 +53,16 @@ export interface ViewProps {
   readonly filter: TagFilter;
   /** Filters by a tag, by its id, or ends that. */
   readonly onFilter: (tag: string | null) => void;
+  /** Filters the scenes by a colour that the author gave them, or ends that. */
+  readonly onFilterColor: (color: Color | null) => void;
+  /** Ends every filter of the scenes, and gives the focus to the view. */
+  readonly onClearFilter: () => void;
+  /** The colour of the ideas that Ideas doesn't fade. */
+  readonly ideaColor: Color | null;
+  readonly onIdeaColor: (color: Color | null) => void;
+  /** The words of an idea that isn't added yet. They stay while other views are open. */
+  readonly ideaDraft: string;
+  readonly onIdeaDraft: (text: string) => void;
   /** The tags that stand out in this view, by their ids. They can be gone by now. */
   readonly pickedTags: readonly string[];
   readonly onPickTags: (tags: readonly string[]) => void;
@@ -72,6 +88,8 @@ export interface View {
   readonly opensFirst?: boolean;
   /** Whether this is where ideas are shown. */
   readonly hasIdeas?: boolean;
+  /** Whether this is where the author chooses how the story is autosaved. */
+  readonly hasAutosave?: boolean;
   /** Whether the story is read here. */
   readonly isReading?: boolean;
   /** Whether this is the tag library, which other views can open over them. */

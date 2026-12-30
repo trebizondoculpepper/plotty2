@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
+import { isFaded } from "./fading.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 
@@ -13,7 +14,7 @@ const columns = (page: Page) => page.locator("[data-column]");
 /** The shoe is in Ash, Rose and Fog, the clock in Snow and Rose, and the cat in no scene. */
 function tagged(): Story {
   const story = example();
-  const look = { type: "object", icon: "", description: "", otherNames: [], notes: "" };
+  const look = { type: "thing" as const, icon: "", description: "", otherNames: [], notes: "" };
   const links: Record<string, readonly (readonly [string, string])[]> = {
     Ash: [["tshoe", "made"]],
     Snow: [["tclock", ""]],
@@ -56,7 +57,7 @@ test.describe("on a wide screen", () => {
     await expect(dot(page, "Introduced — Ash")).toHaveCSS("color", "rgb(21, 101, 192)");
     await expect(page.getByText("made", { exact: true })).toBeVisible();
     // Where several meet, their roles show on hovering.
-    await expect(page.getByText("lost")).toHaveCount(0);
+    await expect(page.getByText("lost", { exact: true })).toHaveCount(0);
     await dot(page, "Rose").hover();
     await expect(page.getByRole("tooltip")).toContainText("Shoe — Last seen — lost");
     await expect(page.getByRole("tooltip")).toContainText("Clock — Last seen — strikes");
@@ -80,10 +81,10 @@ test.describe("on a wide screen", () => {
 
   test("a tag is picked out in either layout, and the choice is the same", async ({ page }) => {
     await names(page).getByRole("button", { name: "Clock" }).click();
-    await expect(line(page, "Shoe")).toHaveCSS("opacity", "0.2");
-    await expect(line(page, "Clock")).toHaveCSS("opacity", "1");
-    await expect(dot(page, "Introduced — Ash")).toHaveCSS("opacity", "0.2");
-    await expect(dot(page, "Rose")).toHaveCSS("opacity", "1");
+    expect(await isFaded(line(page, "Shoe"))).toBe(true);
+    expect(await isFaded(line(page, "Clock"))).toBe(false);
+    expect(await isFaded(dot(page, "Introduced — Ash"))).toBe(true);
+    await expect(dot(page, "Rose")).toHaveAttribute("data-faded", "false");
     const list = page.getByRole("region", { name: "Tags to show" });
     await expect(list.getByRole("button", { name: "Clock", exact: true })).toHaveAttribute(
       "aria-pressed",

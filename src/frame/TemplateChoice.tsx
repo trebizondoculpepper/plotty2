@@ -1,17 +1,21 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
+import type { Example } from "../examples.ts";
 import { templatesOf, type Template } from "../model/template.ts";
 import { count } from "../ui/words.ts";
 import styles from "./TemplateChoice.module.css";
 
+/** What a new story begins with. Null is the completely blank story. */
+export type Start = Template | Example | null;
+
 interface TemplateChoiceProps {
   readonly templates: readonly Template[];
-  /** Null is the completely blank story. */
-  readonly chosen: Template | null;
-  readonly onChoose: (template: Template | null) => void;
+  readonly examples: readonly Example[];
+  readonly chosen: Start;
+  readonly onChoose: (start: Start) => void;
 }
 
 /** Cards for the ways that a new story can begin. The arrow keys move between them. */
-export function TemplateChoice({ templates, chosen, onChoose }: TemplateChoiceProps) {
+export function TemplateChoice({ templates, examples, chosen, onChoose }: TemplateChoiceProps) {
   const radio = useId();
   const groups = [
     ["Structures", templatesOf(templates, "structure")],
@@ -27,6 +31,22 @@ export function TemplateChoice({ templates, chosen, onChoose }: TemplateChoicePr
         isChosen={chosen === null}
         onChoose={() => onChoose(null)}
       />
+      <fieldset>
+        <legend>Example story</legend>
+        {examples.map((example) => (
+          <Card
+            key={example.name}
+            radio={radio}
+            icon={example.icon}
+            name={example.name}
+            description={example.description}
+            isChosen={example === chosen}
+            onChoose={() => onChoose(example)}
+          >
+            <Contents example={example} />
+          </Card>
+        ))}
+      </fieldset>
       {groups.map(
         ([name, those]) =>
           those.length > 0 && (
@@ -38,11 +58,13 @@ export function TemplateChoice({ templates, chosen, onChoose }: TemplateChoicePr
                   radio={radio}
                   icon={template.icon}
                   name={template.name}
-                  description={template.description}
-                  template={template}
+                  description={`${template.description} ${count(template.scenes.length, "beat")}.`}
+                  link={template.link}
                   isChosen={template === chosen}
                   onChoose={() => onChoose(template)}
-                />
+                >
+                  <Beats template={template} />
+                </Card>
               ))}
             </fieldset>
           ),
@@ -56,12 +78,16 @@ interface CardProps {
   readonly icon: string;
   readonly name: string;
   readonly description: string;
-  readonly template?: Template;
+  /** A page elsewhere that explains it. */
+  readonly link?: string;
   readonly isChosen: boolean;
   readonly onChoose: () => void;
+  /** What shows once it is chosen. */
+  readonly children?: ReactNode;
 }
 
-function Card({ radio, icon, name, description, template, isChosen, onChoose }: CardProps) {
+function Card(props: CardProps) {
+  const { radio, icon, name, description, link, isChosen, onChoose, children } = props;
   const id = useId();
   return (
     <div className={styles.card} data-chosen={isChosen}>
@@ -81,21 +107,15 @@ function Card({ radio, icon, name, description, template, isChosen, onChoose }: 
           <strong id={`${id}-name`}>{name}</strong>
           <span id={`${id}-about`} className={styles.about}>
             {description}
-            {template && ` ${count(template.scenes.length, "beat")}.`}
           </span>
         </span>
       </label>
-      {template?.link && (
-        <a
-          href={template.link}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Read more about ${name}`}
-        >
+      {link && (
+        <a href={link} target="_blank" rel="noreferrer" aria-label={`Read more about ${name}`}>
           Read more
         </a>
       )}
-      {isChosen && template && <Beats template={template} />}
+      {isChosen && children}
     </div>
   );
 }
@@ -124,6 +144,32 @@ function Beats({ template }: { readonly template: Template }) {
         </div>
       ))}
       <p>This is only a start. You can change all of it.</p>
+    </section>
+  );
+}
+
+function Contents({ example }: { readonly example: Example }) {
+  const { chapters, scenes, tags } = example.read();
+  const parts = [...chapters, { id: null, title: "Unplaced" }].filter(({ id }) =>
+    scenes.some(({ chapter }) => chapter === id),
+  );
+  return (
+    <section aria-label={`What ${example.name} begins with`} className={styles.beats}>
+      {parts.map(({ id, title }) => (
+        <div key={id}>
+          <h3>{title}</h3>
+          <ul>
+            {scenes
+              .filter(({ chapter }) => chapter === id)
+              .map((scene) => (
+                <li key={scene.id}>{scene.title}</li>
+              ))}
+          </ul>
+        </div>
+      ))}
+      <h3>Tags</h3>
+      <p>{tags.map(({ name }) => name).join(", ")}</p>
+      <p>You get a copy of your own, and can change all of it.</p>
     </section>
   );
 }

@@ -1,9 +1,10 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { SIZE } from "../src/features/wheel/geometry.ts";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const size = (page: Page) => page.getByRole("combobox", { name: "Scene size" });
 const placed = (page: Page) =>
   page.getByRole("group", { name: "Placed scenes", exact: true }).getByRole("option");
@@ -71,7 +72,7 @@ test("the keyboard chooses what the widths stand for, and each scene says its ow
   expect(await widths(page)).toEqual([29, 29, 289]);
 
   // It is a way of looking, and no change of the story.
-  await expect(page.getByText("✓ Saved to a file")).toBeVisible();
+  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
   await page.reload();
   await expect(size(page)).toHaveValue("actual");
   await names(page, ["Ash, 0 words", "Snow, 0 words", "Rose, 3 words"]);
@@ -81,7 +82,7 @@ test("each wheel by chapter shares its own circle, by the same size", async ({ p
   await openScenes(page, weighed());
   await page.getByRole("tab", { name: "Wheel" }).click();
   await size(page).selectOption({ label: "Importance" });
-  await button(page, "By chapter").click();
+  await chooseLayout(page, "By chapter");
   await expect(size(page)).toHaveValue("importance");
   const arrival = page.getByRole("listbox", { name: "Scenes of Arrival" }).getByRole("option");
   await expect(arrival.nth(0)).toHaveAccessibleName("Ash, importance 1 Minor");
@@ -116,7 +117,7 @@ test("a scene that is dragged lands where the line shows, and takes its size alo
   const box = await page.getByRole("group", { name: "Wheel" }).boundingBox();
   if (!box) throw new Error("There is no wheel");
   const on = (radius: number, angle: number) => {
-    const [unit, radians] = [box.width / 1100, (angle * Math.PI) / 180];
+    const [unit, radians] = [box.width / SIZE, (angle * Math.PI) / 180];
     return [
       box.x + box.width / 2 + radius * unit * Math.sin(radians),
       box.y + box.height / 2 - radius * unit * Math.cos(radians),

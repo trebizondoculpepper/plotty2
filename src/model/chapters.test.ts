@@ -32,7 +32,7 @@ const link = (tag: string) => ({ tag, intensity: 0, role: "" });
 const blank = newStory();
 const tag = {
   otherNames: [],
-  type: blank.tagTypes[0].id,
+  type: "location" as const,
   color: "#aa0000" as const,
   icon: "",
   description: "",

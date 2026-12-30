@@ -1,11 +1,15 @@
+import { TagName } from "./TagName.tsx";
 import { useId, useState } from "react";
-import type { TagType } from "../model/tagTypes.ts";
+import { TAG_TYPES, type TagType } from "../model/tagTypes.ts";
 import { chooseTags, isChosen, THREAD_ORDERS, type ThreadOrder } from "../model/tagChoice.ts";
-import { isFoundBy } from "../model/tags.ts";
+import { isFoundBy, tagColor } from "../model/tags.ts";
 import type { Thread } from "../model/threads.ts";
 import type { ViewProps } from "../view.ts";
+import { count, matchWords } from "./words.ts";
+import { Said } from "./Said.tsx";
 import { NewTag } from "./NewTag.tsx";
 import styles from "./TagChoiceList.module.css";
+import { useSaid } from "./useSaid.ts";
 
 const ORDERS: Readonly<Record<ThreadOrder, string>> = {
   introduction: "By introduction",
@@ -39,8 +43,13 @@ export function TagChoiceList({
   canAdd = false,
 }: TagChoiceListProps) {
   const [search, setSearch] = useState("");
+  const [said, setSaid] = useSaid();
   const found = threads.filter(({ tag }) => isFoundBy(tag, search));
-  const show = (some: readonly Thread[], on: boolean) =>
+  const show = (some: readonly Thread[], on: boolean) => {
+    if (some.length > 0) {
+      const [is, are] = on ? ["shows", "show"] : ["is hidden", "are hidden"];
+      setSaid(`${count(some.length, "tag")} ${some.length === 1 ? is : are}.`);
+    }
     onTagChoice((choice) =>
       chooseTags(
         choice,
@@ -48,6 +57,7 @@ export function TagChoiceList({
         on,
       ),
     );
+  };
   return (
     <section aria-label="Tags to show" className={styles.list}>
       <input
@@ -55,8 +65,13 @@ export function TagChoiceList({
         aria-label="Search tags"
         placeholder="Search tags…"
         value={search}
-        onChange={({ target }) => setSearch(target.value)}
+        onChange={({ target }) => {
+          setSearch(target.value);
+          const many = threads.filter(({ tag }) => isFoundBy(tag, target.value)).length;
+          setSaid(target.value === "" ? "" : matchWords(many, threads.length));
+        }}
       />
+      <Said>{said}</Said>
       <label>
         Order
         <select
@@ -84,7 +99,7 @@ export function TagChoiceList({
       </div>
       {found.length === 0 && <p>No tag matches.</p>}
       <div className={styles.groups}>
-        {story.tagTypes.map((type) => {
+        {TAG_TYPES.map((type) => {
           const some = found.filter(({ tag }) => tag.type === type.id);
           return (
             some.length > 0 && (
@@ -155,11 +170,21 @@ function Group({ type, threads, chosen, onShow, picked, onPick, onOpenTag }: Gro
                 onClick={() => onPick(tag.id)}
                 onDoubleClick={() => onOpenTag(tag.id)}
               >
-                <span className={styles.swatch} style={{ background: tag.color }} />
+                <span className={styles.swatch} style={{ background: tagColor(tag) }} />
                 <span className={styles.name}>
-                  {tag.icon} {tag.name}
+                  <TagName tag={tag} />
                 </span>
               </button>
+              {tag.id === picked && (
+                <button
+                  type="button"
+                  aria-label={`Open the tag ${tag.name}`}
+                  title="Open this tag"
+                  onClick={() => onOpenTag(tag.id)}
+                >
+                  ✎
+                </button>
+              )}
             </li>
           );
         })}

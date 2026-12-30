@@ -21,6 +21,7 @@ import { useAfterClosing } from "../../ui/useAfterClosing.ts";
 import { useMenuPress } from "../../ui/useMenuPress.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 
 /** What tells a point from all others: the ids of its scene and its tag. */
 export interface PointId {
@@ -40,7 +41,7 @@ const keyOf = ({ scene, tag }: PointId) => `${scene} ${tag}`;
 export function usePointActions(options: PointActionsOptions) {
   const { story, change, points, onCurrent, onOpen } = options;
   const [kept, setSelection] = useState(NOTHING);
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid();
   const [menu, setMenu] = useState<{ keys: readonly string[]; x: number; y: number } | null>(null);
   const afterMenu = useAfterClosing(menu !== null);
   const order = points.map(keyOf);

@@ -7,11 +7,15 @@ const skins = Object.entries(
 ).map(([path, styles]) => {
   const root = styles.slice(0, styles.indexOf("}"));
   const values = new Map(
-    [...root.matchAll(/--([\w-]+): ([^;]+);/g)].map(([, name, value]) => [name, value]),
+    [...root.matchAll(/--([\w-]+):\s+([^;]+);/g)].map(([, name, value]) => [name, value]),
   );
   return { path, styles, values };
 });
 const paper = skins.find(({ path }) => path.endsWith("/paper.css"));
+
+/** A skin without a pointer has that of the computer. */
+const names = [...(paper?.values.keys() ?? [])].filter((name) => name !== "pointer");
+const SVG = "http://www.w3.org/2000/svg";
 
 describe.each(skins)("$path", ({ styles, values }) => {
   function color(name: string): Color {
@@ -22,7 +26,19 @@ describe.each(skins)("$path", ({ styles, values }) => {
 
   test("it has a name, and a value for each name that Paper has", () => {
     expect(values.get("skin-name")).toMatch(/^".+"$/);
-    expect([...values.keys()].toSorted()).toEqual([...(paper?.values.keys() ?? [])].toSorted());
+    expect([...values.keys()]).toEqual(expect.arrayContaining([...names]));
+  });
+
+  test("its pointer, if it has one, is a drawing in the style sheet, with a point that clicks", () => {
+    const pointer = values.get("pointer");
+    if (!pointer) return;
+    expect(pointer).toMatch(/^url\("data:image\/svg\+xml,[^"]+"\)\s+\d+ \d+,\s+auto$/);
+    const drawing = decodeURIComponent(pointer);
+    expect(drawing).toContain("width='32' height='32'");
+    // Nothing in it is fetched, moves or runs.
+    expect(drawing.replace(SVG, "")).not.toMatch(/https?:|href|<(image|script|style|animate)/);
+    const [x = 99, y = 99] = [.../\)\s+(\d+) (\d+)/.exec(pointer)!.slice(1)].map(Number);
+    expect(Math.max(x, y)).toBeLessThan(32);
   });
 
   test.each([
@@ -41,7 +57,9 @@ describe.each(skins)("$path", ({ styles, values }) => {
     ["action-text", "danger-text"],
     ["danger-text", "page"],
     ["danger-text", "surface"],
-    ["text", "writing"],
+    ["writing-text", "writing"],
+    ["writing-quiet", "writing"],
+    ["writing-quiet", "precis"],
     ["precis-text", "precis"],
     ["jotter-text", "jotter"],
     ["stamps-text", "stamps"],
@@ -69,7 +87,11 @@ describe.each(skins)("$path", ({ styles, values }) => {
     expect(contrast(color("danger"), color("surface"))).toBeGreaterThanOrEqual(3);
   });
 
+  test("nothing moves", () => {
+    expect(styles).not.toMatch(/@keyframes|animation|transition/);
+  });
+
   test("the skin loads nothing", () => {
-    expect(styles).not.toMatch(/@import|@font-face|url\(|https?:/);
+    expect(styles.replace(/--pointer:[^;]+;/, "")).not.toMatch(/@import|@font-face|url\(|https?:/);
   });
 });

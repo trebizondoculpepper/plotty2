@@ -40,11 +40,14 @@ export function FileChooser({ ref, onLoad }: FileChooserProps) {
   );
 }
 
-/** Whether a file has the story as it is now. */
+/**
+ * Whether the story is as it was in the last file. A page can’t know if a download arrived, and says
+ * no more than that.
+ */
 export function FileState({ inFile }: { readonly inFile: string | null }) {
   return (
-    <output className={styles.state}>
-      {inFile === null ? "● Not saved to a file" : "✓ Saved to a file"}
-    </output>
+    <span className={styles.state}>
+      {inFile === null ? "● Not saved to a file" : "✓ No changes since the last file"}
+    </span>
   );
 }

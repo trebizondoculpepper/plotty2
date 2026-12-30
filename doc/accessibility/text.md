@@ -1,6 +1,59 @@
 # Text: accessibility
 
-The [plan and evidence](index.md) for [Text](../spec/text.md). So far it covers reading only the scenes of a tag. The rest follows in #149.
+The [plan and evidence](index.md) for [Text](../spec/text.md).
+
+## Reading and the contents
+
+> Read from The Ball. Open "Midnight", change its last sentence and resume reading.
+
+### Actions
+
+| Spoken intent              | Target                                                                  | Path                                                                      | Spoken result                                                                                                      | How it is shown |
+| -------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------- |
+| "Read from The Ball"       | The text, with a heading for each chapter and, below it, for each scene | The headings of a screen reader. Or "Contents", and `Return` on the scene | "Midnight, heading", described as "2 of 3 in The Ball". The focus is there, and reading goes on from it            | Test            |
+| "Which of the two?"        | The rows of the contents, "Edit Midnight" and the headings              | Reading                                                                   | The place of each in its chapter, since titles can be the same                                                     | Test            |
+| "Open Midnight"            | "Edit Midnight", which comes after the heading                          | `Tab`, then `Return`, a click or a tap                                    | The region "Edit scene" opens                                                                                      | Test            |
+| "Change its last sentence" | "Main text" in it                                                       | Type. Words such as "Delete" or "Undo" are only words there               | The page follows                                                                                                   | Test            |
+| "Resume reading"           | Edit scene                                                              | `Escape`, or "Close Edit scene"                                           | The focus is on "Edit Midnight". After a double click it is on the title of the scene. The page stays where it was | Test            |
+| "Move Midnight to Storm"   | "Move Midnight to…" in the contents                                     | `Return`, a click or a tap on the grip, then the chapter and the position | "Midnight moved: 1 of 2 in Storm". The focus is on its row, and the text is in the new order                       | Test            |
+| "One step on"              | The row of the scene                                                    | `Cmd`+`→`                                                                 | The same message                                                                                                   | Test            |
+| "Fold all", "Unfold all"   | The buttons of that name                                                | `Return`, a click or a tap                                                | "All chapters are folded."                                                                                         | Test            |
+| "Make the contents wider"  | "Wider" and "Narrower", or the separator "Width of the contents"        | `Return`, a click or a tap. The arrow keys on the separator               | The separator has the new width                                                                                    | Test            |
+
+The tests are in [e2e/textByName.spec.ts](../../e2e/textByName.spec.ts), [e2e/contents.spec.ts](../../e2e/contents.spec.ts) and [e2e/text.spec.ts](../../e2e/text.spec.ts).
+
+### Writing and notes
+
+| Spoken intent            | Target                                                                                           | Path                                                                                              | Spoken result                                                | How it is shown |
+| ------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------- |
+| "Note on this"           | "+ Add note" in the tools of the text                                                            | Select words with `Shift` and the arrow keys, then `Return`, a click or a tap                     | The field "Note on “It is cold.”" has the focus              | Test            |
+| "What is the note here?" | The highlighted words                                                                            | `Option`+`Return` with the caret on them. Or "Notes (1)", which lists every note with its passage | The same field has the focus                                 | Test            |
+| "Delete it"              | "Delete the note on “It is cold.”"                                                               | `Return`, a click or a tap                                                                        | "Note deleted. Undo brings it back." The focus is on "Notes" | Test            |
+| "Make it red"            | "Quick colours", then "Red text". Or "A, colours", which opens the 32 colours and the highlights | The same, with words selected                                                                     | "Red text" is pressed                                        | Test            |
+| "Clear the format"       | "Clear the format"                                                                               | The same                                                                                          | "Red text" is no longer pressed                              | Test            |
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                               |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and relationships      | Pass       | Chapters and scenes are headings in order, in the test                                                 |
+| 1.3.2 Meaningful sequence         | Pass       | The test reads the headings again after a move                                                         |
+| 1.4.10 Reflow                     | Pass       | The test opens the contents and goes to a scene at 320 pixels, and a picture in Paper was looked at    |
+| 1.4.4 Resize text                 | Unverified | No page was zoomed. 320 pixels is what 1280 are at 400%                                                |
+| 1.4.13 Content on hover or focus  | Pass       | The title in the margin also shows with the focus                                                      |
+| 2.1.1 Keyboard                    | Pass       | The tests go through the journey with keys only                                                        |
+| 2.3.3 Animation from interactions | Pass       | The bar has no transition with reduced motion, and going to a scene never glides. Seen in the code     |
+| 2.4.3 Focus order                 | Pass       | The focus goes to the scene, and back after editing, in the tests                                      |
+| 2.5.7 Dragging movements          | Pass       | Moving a scene and the width of the contents both work with clicks                                     |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the text, with the contents, the window for a place, a note and the colours open |
+| 4.1.3 Status messages             | Pass       | Moving, folding and deleting a note are said, in the tests                                             |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                         |
+
+### Gaps
+
+| Gap | What is missing                                                               | Ticket |
+| --- | ----------------------------------------------------------------------------- | ------ |
+| 1   | Mended with #224: The words of a scene that a filter fades had a low contrast |        |
 
 ## Reading only the scenes of a tag
 

@@ -12,6 +12,7 @@ First, show that planning a plot in Plotty is useful and fun. Prioritise changes
 - Work on tickets. Each ticket has its own branch and its own worktree, and reaches `main` through a pull request whose checks pass.
 - If you are the implementer, ask your questions on the ticket and not in chat with a person. Write the question as a comment, and mark the ticket as needing human attention. `pdb needs-human N --designer NAME --why TEXT --question TEXT` does both. Then go on with the next ticket. Never stop work because a question has no answer yet.
 - Before you code anything that an author sees or does, write its accessibility plan, and bring evidence to the review, as in [Accessibility: plan and evidence](doc/accessibility/index.md). A reviewer sends visual work without them back.
+- Settings, guidance and views never change what an author wrote. Only an action whose purpose is to edit does. The rule is in [Settings and views](doc/spec/common-rules.md#settings-and-views), and a new setting gets a line in its test.
 - Never let two agents share a folder. The commit hook can mix up or lose their changes.
 - Run `npm ci` first in every new worktree, and again whenever `package-lock.json` has changed. Until then the commit hook doesn't run.
 - Never force push `main` or rewrite its history.
@@ -22,8 +23,18 @@ First, show that planning a plot in Plotty is useful and fun. Prioritise changes
 
 ## Project facts
 
-- Built with Vite+. `./dev-server.sh` installs what is needed and starts the app at `/plotty2/`.
+- Built with Vite+. `./dev-server.sh` installs what is needed and starts the app. The live page is https://plotty.stodge.org/.
 - How to check the code, and what the linter enforces, is in [doc/quality.md](doc/quality.md).
+
+## Code Review Rules
+
+For whoever reviews a pull request here. The checks already cover types, lint, formatting, tests and unused code, so leave those out.
+
+- **No author loses work.** Flag a change that can drop or alter part of a story on saving, loading, autosaving or Undo. A new field of a story needs all of: `src/storage/storyFile.ts`, the writer, the reader and `doc/spec/story-file.md`. An older file must still load.
+- **A setting or a view changes no story.** Flag one that alters what the author wrote, clears Undo, or applies a template again to a story that exists. Its line in `e2e/settingsKeepWork.spec.ts` must be there.
+- **Everything can be done by keyboard, by touch and by name.** Flag a control without a name or without keys, a focus that gets lost, and a state shown by colour alone.
+- **The specification agrees with the code.** Flag a change in behaviour that `doc/spec/` doesn't have, or that contradicts it.
+- **Nothing private is published.** Flag email addresses, keys and internal addresses, and anything that sends a story off the device.
 
 <!-- pdb:coordination:start -->
 

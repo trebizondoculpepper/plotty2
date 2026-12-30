@@ -1,5 +1,6 @@
 import { FULL, readDrawing, writeDrawing } from "../model/drawing.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, sameHub } from "../model/hub.ts";
+import { isUsed } from "../model/ideas.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { isColor } from "../model/recolor.ts";
@@ -8,22 +9,23 @@ import type { Story } from "../model/story.ts";
 import { importanceOf, isTarget } from "../model/sceneWeight.ts";
 import { newStamp, withStamp, type Stamp } from "../model/stamps.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
-import { BUILT_IN } from "../model/tagTypes.ts";
+import { firstSymbol } from "../model/tags.ts";
+import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
 import { SCENE_SIZES } from "../model/sceneSizes.ts";
 import { bookCircle } from "../model/wheelPlaces.ts";
 import { PARTS, type AnyEdit } from "./edits.ts";
 
 /** What is wrong with a story that every story must have right, whatever was done to it. */
 export function brokenContracts(story: Story): string[] {
-  const { chapters, scenes, tagTypes, tags, ideas, links } = story;
+  const { chapters, scenes, tags, ideas, links } = story;
   const broken: string[] = [];
   const expect = (holds: boolean, contract: string) => {
     if (!holds) broken.push(contract);
   };
   const ids = (things: readonly { readonly id: string }[]) => new Set(things.map(({ id }) => id));
-  const [chapterIds, sceneIds, typeIds, tagIds] = [chapters, scenes, tagTypes, tags].map(ids);
+  const [chapterIds, sceneIds, tagIds] = [chapters, scenes, tags].map(ids);
 
-  const all = [...chapters, ...scenes, ...tagTypes, ...tags, ...ideas];
+  const all = [...chapters, ...scenes, ...tags, ...ideas];
   expect(ids(all).size === all.length, "no two things have the same id");
   expect(chapters.length > 0, "a story has a chapter");
   for (const { id, color } of [...chapters, ...scenes, ...ideas]) {
@@ -57,17 +59,13 @@ export function brokenContracts(story: Story): string[] {
     }
   }
 
-  expect(tagTypes.at(-1)?.id === BUILT_IN.unknown, "Unknown is the last type");
-  for (const named of [tagTypes, tags]) {
-    named.forEach(({ id, name }, i) => {
-      expect(name !== "" && name === cleanName(name), `${id} has a clean name`);
-      expect(
-        !named.slice(0, i).some((other) => sameName(other.name, name)),
-        `${id} has its own name`,
-      );
-    });
-  }
-  for (const { id, type } of tags) expect(typeIds.has(type), `tag ${id} has a type of the story`);
+  tags.forEach(({ id, name, type, icon, color }, i) => {
+    expect(name !== "" && name === cleanName(name), `${id} has a clean name`);
+    expect(!tags.slice(0, i).some((other) => sameName(other.name, name)), `${id} has its own name`);
+    expect(TAG_TYPE_IDS.includes(type), `tag ${id} has a type that exists`);
+    expect(icon === null || icon === firstSymbol(icon), `tag ${id} has one symbol as an icon`);
+    expect(color === null || isColor(color), `tag ${id} has a colour, or that of its type`);
+  });
 
   for (const scene of scenes) {
     const about = new Map(ideas.map((idea) => [idea.id, idea.about?.scene]));
@@ -88,6 +86,24 @@ export function brokenContracts(story: Story): string[] {
       const there = link.kind === "scene" ? sceneIds : tagIds;
       expect(there.has(link.id), `idea ${id} became things of the story`);
     }
+  }
+
+  for (const { id, tags: own, became } of ideas) {
+    const all = [...own, ...became.map((link) => link.id)];
+    expect(new Set(all).size === all.length, `idea ${id} has each tag once`);
+    expect(
+      own.every((tag) => tagIds.has(tag)),
+      `idea ${id} has tags of the story`,
+    );
+  }
+  for (const idea of ideas) {
+    const { id, where, reason } = idea;
+    const isJoined = links.some(({ between }) => between.includes(id));
+    expect(
+      where !== "retired" || !(isUsed(idea) || isJoined),
+      `idea ${id} is joined to nothing while it is retired`,
+    );
+    expect(where === "retired" || reason === "", `idea ${id} has a reason only when it is retired`);
   }
 
   const ideaIds = ids(ideas);

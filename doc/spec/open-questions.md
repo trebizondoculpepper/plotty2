@@ -8,30 +8,24 @@ Nobody has decided these. Ask the owner before building the parts that depend on
 
 1. **Setup and Payoff.** They are kinds of tag. Are a setup and its payoff joined in some way, so that the app can tell when a setup is never paid off?
 2. **The warning about a tag that never matters.** Where does it show? Can the author dismiss it?
-3. **Tagging by names.** Tags found in a précis or a main text get an intensity of 1. Is that right for a name that is only mentioned?
+3. **Tagging by names.** [Names in a text](writing-text.md#names-in-the-text) tag the scene by themselves, with an intensity of 1. This is on trial. Is it a help, and is 1 right for a name that is only mentioned?
 4. **Only the scenes of a tag.** [That](tags.md#following-a-tag-through-the-story) works in Text, with one tag. Should other views do it too? Can it take several tags at once?
 5. **Links between ideas.** They are plain lines with a label for now. What do authors miss after trying them: [an explanation, a direction, kinds of links, or links between what the ideas became](ideas.md#linking-ideas)?
 6. **Editing a story file by hand.** A [story file](story-file.md) can be read and changed in an editor. Does the author want to do that? Then comments might have to be kept when the app saves.
-7. **The outline in Markdown.** Which parts of the plan does it show: précis, tags and intensities, notes, text that is written already? What are its headings: chapters, scenes?
-8. **Importing into an open story.** Reading Markdown back in is an [import](starting-a-story.md#importing-an-existing-story) that works out the structure, not an exact reverse. When a story is already open, does the import match its scenes, for example after someone filled in the outline, or does it always start a new story?
-9. **Writing with an AI.** Does it happen in the app, or outside it with the exported Markdown? Writing in the app would send the story to a service, while today [nothing is sent anywhere](common-rules.md#speed-and-safety).
-10. **Working out the structure of an existing story.** It makes the [scenes, tags and chapters](starting-a-story.md#importing-an-existing-story). Does it also place the scenes on the wheel, which is likely, and infer the intensity of each link? What becomes of a source with neither acts nor chapters, or with both? What does the reading? An AI is likely, but the owner hasn't chosen, and it could mean sending the story to a service. Which kinds of file can it read?
-11. **[Templates](templates.md).** The owner chose nine structures and six genres.
-    - Does a genre also bring tags to begin with, such as "Clue" and "Red herring" for a murder mystery? This is a suggestion.
-    - Are the beats of the genres right? They are in the app for authors to try. They are put together from several sources, and those of body horror follow one film.
-    - Save the Cat, Story Circle and others are methods with names that belong to other people. The names, and the use of their beats, need checking before the app has them.
-    - Do the words in the [hub](wheel.md#hub) follow the template? Until this is decided, every story starts with those of the Story Circle.
-    - Do the two plays also set the [kind of story](story-model.md#kind-of-story) to a play?
-12. **The [kind of story](story-model.md#kind-of-story).** The owner's examples are a novel, a novella, a short story, a play and a solo speech. Are there others? What does each call its divisions, and which other words does it change? How does it guide importing and writing? Does an import work out the kind?
-13. **[Settings](page-frame.md#settings).** Story settings hold the kind of story, and System settings the skin. What else belongs in each? New story, Load story, Save story and System settings are in a menu now. Which other buttons move from the top, and does Set up become a part of System settings?
-14. **[Skins](appearance.md#skins).** Which come first, and what does each look like? Do Paper and Neon keep the same layout as each other?
-15. **What belongs in a tool for planning plots.** The owner said that Plotty is one. A scene has a précis and an optional [main text](story-model.md#a-scenes-précis-and-main-text), and both are written in [Edit scene](shared-windows.md#edit-scene). Nothing has been removed, but these parts are in question:
-    - The [scene text panel](writing-text.md#the-scene-text-panel) beside other views. Edit scene and the [Text](text.md) view may be enough.
-    - [Importing a manuscript](import.md) with its text, as opposed to working out the plan of an existing story.
-16. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
-17. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
-18. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
-19. **Selecting several scenes by touch.** `Cmd`, `Shift` and the arrow keys need a keyboard. How does one do it with a finger alone? It could be an item in the menu of a scene.
+7. **Writing with an AI.** Does it happen in the app, or outside it with the exported Markdown? Writing in the app would send the story to a service, while today [nothing is sent anywhere](common-rules.md#speed-and-safety).
+8. **[Templates](templates.md).** The owner chose nine structures and six genres.
+   - Does a genre also bring tags to begin with, such as "Clue" and "Red herring" for a murder mystery? This is a suggestion.
+   - Are the beats of the genres right? They are in the app for authors to try. They are put together from several sources, and those of body horror follow one film.
+   - Save the Cat, Story Circle and others are methods with names that belong to other people. The names, and the use of their beats, need checking before the app has them.
+   - Decided: the [guide](wheel.md#guidance) in the hub follows the template (#217), as [Templates](templates.md#the-guide-at-first) says. Which guide do the six genres and Cinderella begin with? They have none until the designer has looked at a proposal.
+   - Do the two templates for plays also set the [kind of story](story-model.md#kind-of-story) to a play?
+9. **The [kind of story](story-model.md#kind-of-story).** The owner chose Novel and Play for now. Do lengths, such as those of a novella or a short story, come later as targets or presets? How does the kind guide writing?
+10. **[Settings](page-frame.md#settings).** The page [Story](story-page.md) holds the kind of story, and System settings the skin. What else belongs in each? New story, Load story, Save story and System settings are in a menu now. Which other buttons move from the top, and does Set up become a part of System settings?
+11. **[Skins](appearance.md#skins).** Which come first, and what does each look like? Do Paper and Neon keep the same layout as each other?
+12. **Writing in the [Text](text.md) view.** Is it only for reading, with changes made in Edit scene, or can the author also write in the page itself, if that doesn't spoil the reading?
+13. **The overall band in [Intensity](intensity.md#overall).** The owner wants one single graph with a line for each tag. Is a sum of all lines still useful below it? It is hidden at first.
+14. **[Components to reuse](how-it-is-built.md#recommended).** The owner agreed to TypeScript with contracts, and asked for popular, well-designed components. The tools and components on that page are recommendations. Are they right?
+15. **Selecting several scenes by touch.** `Cmd`, `Shift` and the arrow keys need a keyboard. How does one do it with a finger alone? It could be an item in the menu of a scene.
 
 ## Later ideas
 
@@ -62,8 +56,7 @@ The owner asked for these:
 - **Ideas** can become tags, and stay linked to what they became. In the prototype they could only become scenes, or be added to one, and nothing joined the two afterwards. Ideas can also be linked to each other, with labels.
 - **A formal data structure** is the record, saved as [TypeScript without logic](story-file.md), and the Markdown is an outline made from it. In the prototype, one file in the style of Markdown was both.
 - **Stories saved by the prototype,** or by the version built from it, don't open in the new app. Characters, themes and labels from an earlier way of tagging, which only came from such files, are gone.
-- **Any existing story** can be imported, and the app works out its structure. The prototype could only bring in text that had a heading for each scene.
-- **Story settings and System settings** are two separate places. In the prototype the look had buttons at the top.
+- **What is about the story and System settings** are two separate places, a page and a window. In the prototype the look had buttons at the top.
 - **Skins** can be added, and can differ radically, also in fonts and sizes. The prototype had two fixed looks, Paper and Neon.
 - **The kind of story** is a setting, which decides words such as "act" or "chapter". The prototype always said "chapter".
 - **Unplaced scenes** have a column of their own in Overview. In the prototype they were in a part of each chapter's column.
@@ -78,18 +71,17 @@ The owner asked for these:
 
 Here the prototype does something surprising, and this specification has a safer or clearer behaviour. The owner hasn't confirmed them one by one.
 
-| Subject                                       | In the prototype                        | Here                                           |
-| --------------------------------------------- | --------------------------------------- | ---------------------------------------------- |
-| Keys for scenes while typing                  | They sometimes delete scenes            | They never work while typing                   |
-| The `Delete` key                              | Deletes without a word                  | Deletes, with a message and Undo               |
-| Right-click menu on the wheel                 | Promised in the help, but missing       | Open, Unplace and Delete                       |
-| Clicking a scene in the wheel's Threads mode  | Picks out only the first of its threads | Picks out all of them                          |
-| A hidden outer track                          | Still takes clicks                      | Takes none                                     |
-| Merging tags                                  | Happens at once                         | Needs a second click                           |
-| Threads and Tags with chapters chosen         | Show the whole story without saying so  | Show the whole story and say so                |
-| Folded chapters in Cards                      | Forgotten                               | Remembered on this device                      |
-| New scenes from a manuscript                  | Go in the last chapter without a word   | Go in the last chapter, which the window names |
-| Typing a word count for a scene that has text | Possible, but the next edit replaces it | Not possible                                   |
+| Subject                                       | In the prototype                        | Here                             |
+| --------------------------------------------- | --------------------------------------- | -------------------------------- |
+| Keys for scenes while typing                  | They sometimes delete scenes            | They never work while typing     |
+| The `Delete` key                              | Deletes without a word                  | Deletes, with a message and Undo |
+| Right-click menu on the wheel                 | Promised in the help, but missing       | Open, Unplace and Delete         |
+| Clicking a scene in the wheel's Threads mode  | Picks out only the first of its threads | Picks out all of them            |
+| A hidden outer track                          | Still takes clicks                      | Takes none                       |
+| Merging tags                                  | Happens at once                         | Needs a second click             |
+| Threads and Tags with chapters chosen         | Show the whole story without saying so  | Show the whole story and say so  |
+| Folded chapters in Cards                      | Forgotten                               | Remembered on this device        |
+| Typing a word count for a scene that has text | Possible, but the next edit replaces it | Not possible                     |
 
 These were added, because everything must work without a mouse:
 
@@ -102,14 +94,17 @@ These were added, because everything must work without a mouse:
 
 Nobody has confirmed these:
 
-- The details of the [types of tags](story-model.md#types-of-tags): that two types can't have the same name, that Unknown is the last, and that a built-in type which is removed and added again is a new one. The owner decided that authors can add, rename and remove types, that every tag has exactly one, and that Unknown is permanent and takes the tags of a type that is removed.
+- For the [outline in Markdown](data-and-markdown.md#what-it-shows): that a chapter without scenes keeps its heading, that Jotter notes are those on the book, the chapters and the scenes, the labels "Notes", "Text" and "Tags", and that a tag without a description isn't explained at the end.
+- For [filters by colour](common-rules.md#by-colour): that a filter of chapters fades only their tabs, that the library and All notes leave out what doesn't match, one colour at a time, and that only labels are offered, not other colours from older files.
+- For [names in a text](writing-text.md#names-in-the-text): that a name waits until the author has gone on, that suggestions start at the second letter and that none is chosen at first, `Alt`+`Return`, the lines and the "?", and the button "Names". The owner decided what tags a scene, what never does, and that an ambiguous name is for the author to choose.
+- Which 32 [labels](appearance.md#labels) there are, that they are all light, and that an [older colour of a tag](appearance.md#tags) counts as chosen by the author unless it is one of the six that new tags take. The owner decided that there are 32 named colours, the same for everything.
+- For the [types of tags](story-model.md#types-of-tags): which icon and which of the named colours each has, that the app keeps the word type for what the tickets call a kind, that an idea of the type Event becomes Unknown, that a tag can be without an icon, and that a file with an older type opens with that tag as Unknown. The owner decided on the eleven types, what they mean, that authors can't change the list, and how icons and colours are inherited.
 - That changes [merge by themselves](how-it-is-built.md#what-must-change-in-the-new-repository) once every test has passed, and that `main` takes in only branches that are up to date. The owner said that the app is to be developed autonomously, with tickets, branches, worktrees and several agents at the same time, and that it is published on every merge to main.
-- That the descriptions of tags are part of the [outline in Markdown](data-and-markdown.md#the-markdown). The owner said that tags can have descriptions, and that some need none.
 - The [build order](build-order.md), apart from the three things that the owner fixed.
 - That scenes which move together follow each other in [story order](story-model.md#moving-a-scene), and that a step across the end of a chapter also passes the first scene of the next. The owner decided that a story starts from a template, that beats can be split and inserted, that they needn't line up after one is deleted, that the author decides where each goes, that one circle is the entire book, and later that all scenes on it are equally wide.
 - How [templates](templates.md) work: the prompts, that beats share the circle equally at first, that only the two plays have several chapters, their icons, and that the story doesn't remember its template. The owner chose the nine structures and the six genres, and wants to lean into the anatomy of stories.
 - How [following a tag](tags.md#following-a-tag-through-the-story) works: that it is read in Text, that scenes without any text are listed too, that the contents list the same scenes, and that it isn't remembered.
-- On the [New story screen](starting-a-story.md#the-new-story-screen): that it takes the place of Start Over and shows when the browser has no story, that a chosen card shows its beats, and that loading and importing are offered there too. The owner asked for a tentative name, and then a choice of structures with a title, a description, a link and an icon.
+- On the [New story screen](starting-a-story.md#the-new-story-screen): that it takes the place of Start Over and shows when the browser has no story, that a chosen card shows its beats, and that loading is offered there too. The owner asked for a tentative name, and then a choice of structures with a title, a description, a link and an icon.
 - How the browser [remembers the story](page-frame.md#coming-back): that every change is kept, that each story has a copy of its own and not one for each title, so that no story replaces another, what happens with a damaged copy and with two tabs, which story comes back, and where older copies are listed. The owner decided that a refresh brings the story back by itself. The prototype asked first, in a banner.
 - That no scene on the wheel is narrower than [a quarter of its equal width](wheel.md#scene-size) when words are shown. The designer wants to try it out.
 - What comes back [with a story](page-frame.md#coming-back) besides its view: the tag filter, but not the scroll position, the selection, dimming by stamp, picked-out tags or chosen chapters.
@@ -119,20 +114,19 @@ Nobody has confirmed these:
 - In the [menu](page-frame.md#menu): the order of its items, that "Colour" in the chapter bar and in Ideas takes the place of the button at the top, and the words "Nothing is filtered now."
 - In the [chapter bar](page-frame.md#chapter-bar): that unplaced scenes show whichever chapters are chosen, and the buttons for the chosen chapter that serve touch and the keys.
 - That typing never makes a list or a format by itself, such as after "1. " or `**`. Only the tools and their keys do.
-- That the author manages the [types of tags](tags.md#types) in the tag library.
-- The details of [promoting an idea](ideas.md#promoting-an-idea): what is copied, that places and events become Unknown tags, that the idea then goes to Used, where the link shows and how it is saved. The owner decided that an idea can be promoted into a scene or a tag from its right-click menu, that it keeps the link, and that other targets may follow.
+- The details of [promoting an idea](ideas.md#promoting-an-idea): what is copied, that events become Unknown tags, where the link shows and how it is saved. The owner decided that an idea can be promoted into a scene or a tag from its right-click menu, that it keeps the link, and that other targets may follow.
 - On the [ideas board](ideas.md#the-board): how far it zooms, that the map stands beside it, that a card moves with the arrow keys, and "Select several" for touch.
-- How [links between ideas](ideas.md#linking-ideas) are made, changed and shown, where the card of a new linked idea lands, that two ideas have one link at most, that cards lie over the lines, and what merging, parking and deleting do to links. The owner decided that a new idea can be made from any card, that two cards can be joined by a plain line with an optional label, and that the rest waits for what authors say.
+- How [links between ideas](ideas.md#linking-ideas) are made, changed and shown, where the card of a new linked idea lands, that two ideas have one link at most, that cards lie over the lines, and what merging, retiring and deleting do to links. The owner decided that a new idea can be made from any card, that two cards can be joined by a plain line with an optional label, and that the rest waits for what authors say.
 - That every feature works in every skin. The owner decided only that skins can be radically different, and that things needn't stay in the same place.
 - The word "skin". The owner said that the appearance should be skinnable, and apart from the themes of a story.
-- That changing the [kind of story](story-model.md#kind-of-story) leaves the author's own words alone, and that a story without one uses the words of a novel.
+- That changing the [kind of story](story-model.md#kind-of-story) leaves the author's own words alone, that "Chapter 1" of a blank story becomes "Act 1", and that a single chapter with that title has no heading in Text.
 - The details of the [story file](story-file.md): one definition for each thing, the names of types and fields, the ending `.story.ts`, that the app reads a file without running it, that a file with anything besides definitions is refused, and what happens with each kind of mistake. The owner decided that it is TypeScript and holds no logic.
 - The names "Load story", "Save story" and "Export Markdown", and the messages about saving. The prototype said "Import .md" and "Export .md".
 - How [Threads](threads.md) works for tags: the names Introduced, Step and Last seen, the choice of tags that Threads, Intensity and the wheel share, that a tag linked later joins it, that picking out a tag ticks it, that the threads are ordered as one list and not by type, the words about how long a tag has been gone, that unplaced scenes don't count for that, and that notes and the window went from threads to tags. The owner decided that a thread is a view of a tag over time, and that it is there to see the timeline of anything in the story.
 - That a tag which falls to zero after it has mattered gets no warning.
 - On the [wheel](wheel.md#parts-of-the-wheel): that the stages stand in the middle of their sections, that unplaced scenes always stand in story order from the top, and that the arrow keys go on from the ring to the track.
 - In [Web](threads.md#web): that titles of chapters and scenes stand above the columns, that lines keep to their own level between scenes, and that a dot moves aside from the line of a tag that its scene doesn't have.
-- That clicking a scene in the [window of a tag](threads.md#the-window-of-a-tag) opens Edit scene, as long as there is no scene text panel.
+- That clicking a scene in the [window of a tag](threads.md#the-window-of-a-tag) opens Edit scene.
 - That a finger drags a point of [Intensity](intensity.md#changing-points) only once it is selected.
 - In the window for the [hub](wheel.md#hub), each field is named by its place: "Stage 1" to "Stage 8", "Top right" and so on.
 - For [turning](wheel.md#turning) the wheel: the button "Scene to the top", that a sideways swipe takes the top of the wheel along with the fingers, and that the first 10° of a twist don't count.
@@ -149,12 +143,12 @@ Nobody has confirmed these:
 - How [Intensity](intensity.md) works in detail: that one kind shows at a time, that all lines share the same axes with zero in the middle, that each line is named on the graph in the colour of its tag, that lines can be hidden or picked out, that a line goes on dotted to the end of the story after the last scene with the tag, and the "+" on a dotted line. The owner decided on one single graph for a kind of tag, and on a dotted line where the intensity is assumed to stay the same.
 - That what was called the strength of a tag is the same number as its intensity, so that there is one word for it.
 - In the [contents](text.md#the-contents) of Text: that the unplaced scenes are a group of their own, that a scene with nothing to read opens in Edit scene, that `Cmd`+arrow keys move a scene there, and that on a phone the list lies over the text.
-- That several cards dropped on "Turn into scenes" each become a scene, that the tag an idea became opens over Ideas, and that the menu is only on cards on the board, not on parked or used ideas.
+- That several cards dropped on "Turn into scenes" each become a scene, that the tag an idea became opens over Ideas, and that the menu is only on cards on the board, not on retired ideas.
 - In the [Sketch panel](ideas.md#sketch-panel): that the width of a stroke goes by its average pressure, that dragging a card doesn't open the panel, and that in merged sketches a later eraser takes away from the earlier ones too.
 - In the [Jotter](finding.md#jotter): what the Chapter tab shows for an unplaced scene.
 - How [stamps](shared-windows.md#stamps) work in detail: that Aa can be without words, that a click with other words replaces the old ones, that `Return` on a scene stamps it, that dimming goes on after the window closes, and that stamps stand between the hub and the title on the wheel.
 - In the [Colours window](shared-windows.md#colours): what it says when no words are selected, that a tick shows only when everything selected has the same colour, that a chapter without a colour has a square with a line across, and that a dark colour from a file is [shown paler](appearance.md#quarters) than it is saved.
-- In [All notes](finding.md#all-notes): that the tags of a note are those that its idea was made into or added to, since a note no longer has a tag of its own.
+- In [All notes](finding.md#all-notes): that the tags of a note are those of its idea, since a note no longer has a tag of its own.
 - How a [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) works: that it is possible in the précis too, that the idea stays, linked to the scene, when the passage goes, that a note without words is known by its passage everywhere, and that such an idea keeps the passage as its words when the scene is deleted. The owner decided that a note becomes an idea, which can be elaborated on and linked.
 - Where the role of a link shows and is changed, that it can be any words, and that the field suggests roles already used in the story. The owner decided that it is one optional piece of free text for each link.
 - How icons, descriptions and intensities are saved, and where an intensity can be changed.
@@ -165,3 +159,26 @@ Nobody has confirmed these:
 - For [tips](page-frame.md#tips): what the one about notes says, that the line below the graph in Intensity is one of them, that the wheel shows one at a time, and that "Reset tips" is in System settings as long as there is no help.
 - For the [importance and target](story-model.md#importance-and-target) of a scene: that both show only in Edit scene, that a target of zero isn't the same as none, and the highest target. The owner chose the four steps, and that they are independent of tags and of length.
 - That a skin in [System settings](page-frame.md#system-settings) is put on as soon as it is clicked.
+- How the [example story](starting-a-story.md#the-example-stories) was taken over from the owner's older file: that a scene without any words was left out, that "Desdamona" is spelled "Desdemona" everywhere, the order of the first scenes in Aftermath, and the words on its card.
+- In the [details of a scene](wheel.md#reading-a-scene) on the wheel: that they begin with the title, that they have the colours of the skin and aren't always dark, how long the pointer rests before they show, that the keyboard shows them too, and that "Show details" is in the scene menu.
+- For [adding a scene](wheel.md#adding-a-scene) on the wheel: that the "+" is at the inner edge of the ring, that the one on the track always adds at the end, that it always shows in a chapter without scenes and on the track, that the new scene doesn't open at once, and "Add before" in the scene menu, which a finger needs.
+- That the scene menu has ["Move to…"](shared-windows.md#scene-menu), since a place inside another chapter could be reached only by dragging or with many steps, and that a message after moving or adding a scene names the scenes beside it.
+- That `Escape` cancels a button that has asked for a second click, that a scene of the same title as another gets its chapter and number in the [tag library](tags.md#its-scenes) names, and that the messages of the library are for screen readers only.
+- That the arrow keys go on from the scene that has the focus when it isn’t selected, and `Return` opens that one, since a screen reader can move the focus by itself.
+- That "✎" beside a tag that is picked out opens its window from the [list of tags](threads.md#the-list-of-tags), since a double-click was the only way there.
+- For the [table of intensities](intensity.md#the-table): that it has a column for each tag, that emptying a field is refused and doesn’t take the tag off, and that Intensity opens with the graph each time.
+- For [retired ideas](ideas.md#retired): that a note on a passage ends too and keeps the words of the passage, that a merged idea gets the scenes and tags that the originals became, that an unretired card lies beside its old place when that is taken, and that retiring doesn't ask first, because Undo brings everything back. The owner decided that Retired replaces Parked, that retiring ends all links and keeps the contents, and that merging retires the originals.
+- For [ideas](ideas.md): that "Move to…" puts a card at the first clear place on one side of another, that ideas with the same words are numbered, and that an idea becomes a tag of its usual type first, whose type is then changed in Tags.
+- For [what every view shares](page-frame.md): that the title of the page names the view, the words after saving and undoing, that the question before deleting stays as long as its button has the focus, that "Scene actions" stands in the bar of the view, and that `Option` with an arrow key and `Cmd`+`Return` select scenes that aren't side by side.
+- For [Text](text.md): that scenes have headings for a screen reader though their titles don't show, that a grip in the contents also asks for a place when it is clicked, "Narrower" and "Wider", that `Option`+`Return` goes from a highlight to its note, and that the lines below names aren't announced while reading, since "Names" says the same in words.
+- For [how things fade](common-rules.md#how-things-fade): the owner chose that only what isn’t text fades. That they lose their colour altogether, stamps and coloured words too, the line beside a scene in Text, and hollow dots in Web, are assumptions.
+- For [pointers](appearance.md#pointers): that they start on, that they are off with high-contrast colours, that buttons keep the hand of the computer in every skin, and what each one looks like beyond the few words on its ticket.
+- For [used ideas and their tags](ideas.md#used-and-unused): that a note on a passage counts as used because it is linked to a scene, that "Show" goes back to All when something leads to a hidden idea, that Tidy up and Shuffle also arrange the hidden ones, that a dashed line shows beside a direct link too, that a scene can be unlinked like a tag, and that "On ideas" on the page of a tag is apart from "From idea".
+- For the [rim](wheel.md#turning) of the wheel: that it is a band of its own round the outer track, which makes the rest of the wheel 4% smaller on a page of the same width, that the corners beside it turn the wheel too, and that the scenes on the track don’t turn.
+- For the page [Story](story-page.md): that a story still opens on Wheel, that its title also stands as text above every view, that the synopsis is formatted text of its own in the story file, apart from the notes on the whole book, that the outline shows it together with the précis, that the number of words includes unplaced scenes, that only types of tags in use are listed, besides Location and Character, and that the five first ranks of the most frequent characters show, without those in no placed scene, and that no chapter is marked as the largest while there is only one or no scene is placed.
+- For [colours in words](common-rules.md#accessibility): that only a colour the author chose is said and not one that comes by itself, that it comes after the place of a scene, and that the tip of a chapter’s tab and of a colour button says it too.
+- For [autosave](page-frame.md#what-the-tabs-say): that the dot has the colour of a skin's buttons, which is blue in Paper, that autosave turned off always shows its sign, that "Try again" is there, and that "● Not saved to a file" stays beside the title because it is about files.
+- For [Search](finding.md#search): that each text that matches is a result of its own, that a group shows four results under All, that `Return` opens the first result when none was chosen, that a chapter leads to its tab without choosing it, that the words stay after `Escape`, that stamps, prompts, links of ideas and the synopsis are searched too, and that the window All notes stays for its filters, though its button is gone.
+- For [guidance](wheel.md#guidance): that one list has both "Off" and the guides, that choosing one can be undone since it is saved in the story, that a guide shows also when the inner circle is hidden, that the first words of the inner circle count as those of the Story Circle and so don’t show while guidance is off, also in older files, that the diagonals and axes stay in either case, and that the Story Circle is offered before its own ticket is done, because the app had its stages already.
+- For the [stages of a guide](wheel.md#guidance): that a stage always opens a note in the app, with the page elsewhere as a link in it, and not that page itself. So a tap also gives the explanation, it works offline, and nobody leaves the app by surprise. Also that more than eight stages share a ring, that the note has “Previous stage” and “Next stage”, that the links go to Reedsy, whose pages have a heading for each stage, the words of the two guides, and where Shrek fits the twelve stages.
+- For the example [Shrek](starting-a-story.md#the-example-stories): which scenes it has, which stage each stands for, that Donkey is read as the mentor, and how the intensities run. The onion is its icon.

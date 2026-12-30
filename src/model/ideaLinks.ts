@@ -1,5 +1,5 @@
 import { spotBeside, type Board } from "./ideaBoard.ts";
-import { addIdea } from "./ideas.ts";
+import { activeIdea, addIdea } from "./ideas.ts";
 import { cleanName } from "./names.ts";
 import type { Idea, IdeaLink, IdeaType, Story, StoryEdit } from "./story.ts";
 
@@ -46,7 +46,7 @@ export function linkIdeas(
 ): StoryEdit<IdeaLink, LinkProblem> {
   const [one, other] = between;
   if (one === other) return { ok: false, problem: "itself" };
-  if (!between.every((id) => story.ideas.some((idea) => idea.id === id))) {
+  if (!between.every((id) => activeIdea(story, id))) {
     return { ok: false, problem: "missing" };
   }
   if (linkBetween(story, between)) return { ok: false, problem: "linked" };
@@ -82,7 +82,7 @@ export function addLinkedIdea(
   words: { readonly text: string; readonly type: IdeaType; readonly label: string },
   seen?: Board,
 ): StoryEdit<Idea, "missing" | "blank"> {
-  const from = story.ideas.find((idea) => idea.id === id);
+  const from = activeIdea(story, id);
   if (!from) return { ok: false, problem: "missing" };
   const others = story.ideas.filter(({ where }) => where === "board");
   const made = addIdea(story, words.text, words.type, spotBeside(from, others, seen));

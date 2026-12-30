@@ -1,5 +1,8 @@
+import { expectAutosaved } from "../autosaved.ts";
+import { expectTitle, rename } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
+import { guidance, guidanceLink, stages } from "../guidance.ts";
 import { chooseInMenu, openBlank } from "../open.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
@@ -19,6 +22,10 @@ test("a story starts from a template, chosen with the keys, and is ready to be c
   await page.keyboard.press("Tab");
   await expect(card(page, "Completely blank")).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(card(page, "Cinderella")).toBeChecked();
+  await page.keyboard.press("ArrowDown");
+  await expect(card(page, "Shrek")).toBeChecked();
+  await page.keyboard.press("ArrowDown");
   await expect(card(page, "Trial walk")).toBeChecked();
   await expect(card(page, "Trial walk")).toHaveAccessibleDescription(
     "Someone goes out and comes back. 3 beats.",
@@ -35,21 +42,58 @@ test("a story starts from a template, chosen with the keys, and is ready to be c
   await expectAccessible(page);
   await page.keyboard.press("Enter");
   await expect(screen(page)).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
   await expect(column(page, "Day")).toHaveCount(2);
   await expect(column(page, "Night")).toHaveCount(1);
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
   await expect(column(page, "Night")).toHaveCount(1);
+});
+
+test("a template chooses the first guide, and what the author chooses after that stays", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await card(page, "Trial walk").check();
+  await button(page, "Create story").click();
+  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await expect(stages(page).getByRole("button")).toHaveCount(12);
+  const wedges = page.locator("[data-scene] > path, [data-band] > path");
+  const shapes = () => wedges.evaluateAll((all) => all.map((path) => path.getAttribute("d")));
+  const before = await shapes();
+  expect(before.length).toBeGreaterThan(3);
+
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await expect(guidance(page)).toHaveValue("heros-journey");
+  await guidance(page).selectOption("story-circle");
+  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await expect(stages(page).getByRole("button")).toHaveCount(8);
+  expect(await shapes()).toEqual(before);
+
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await guidance(page).selectOption("Off");
+  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await expect(guidanceLink(page)).toBeVisible();
+  expect(await shapes()).toEqual(before);
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(guidanceLink(page)).toBeVisible();
+  await expect(stages(page)).toHaveCount(0);
+
+  await chooseInMenu(page, "New story");
+  await card(page, "Trial walk").check();
+  await button(page, "Create story").click();
+  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await expect(stages(page).getByRole("button")).toHaveCount(12);
 });
 
 test("without a name it is kept too, and Undo brings the story from before back", async ({
   page,
 }) => {
   await openBlank(page);
-  await page.getByRole("textbox", { name: "Title of the story" }).fill("Mine");
+  await rename(page, "Mine");
   await chooseInMenu(page, "New story");
   await card(page, "Trial errand").click();
   await expect(beats(page)).toContainText("What it depends on: The reader has to want the thing");
@@ -60,12 +104,10 @@ test("without a name it is kept too, and Undo brings the story from before back"
   // One without a page about it has no link.
   await expect(screen(page).getByRole("link", { name: /Trial play/ })).toHaveCount(0);
   await screen(page).getByRole("button", { name: "Create story" }).click();
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("");
-  await expect(page.getByRole("region", { name: "Story", exact: true })).toContainText(
-    /autosaved \d\d:\d\d/,
-  );
+  await expectTitle(page, "");
+  await expectAutosaved(page);
   await button(page, "Undo").click();
-  await expect(page.getByRole("textbox", { name: "Title of the story" })).toHaveValue("Mine");
+  await expectTitle(page, "Mine");
 });
 
 test.describe("on a phone", () => {

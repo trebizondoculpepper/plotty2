@@ -1,0 +1,57 @@
+.sizes {
+  display: grid;
+  gap: 8px;
+}
+
+.sizes h3,
+.sizes p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.sizes ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sizes li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 12px;
+  align-items: center;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  height: 10px;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--action);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A small page has no room for a third column. */
+@media (width < 600px) {
+  .sizes li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .track {
+    display: none;
+  }
+}

@@ -12,6 +12,7 @@ import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import type { ViewProps } from "../view.ts";
+import { useSaid } from "../ui/useSaid.ts";
 
 const SCENE = "[data-scene], [data-reads]";
 /** What has a use of its own on a scene. */
@@ -25,12 +26,16 @@ const OVER_THE_VIEW = "dialog, [data-window]";
  * The stamps, in whichever view shows the scenes. While one is picked, it takes the clicks on
  * scenes before the view gets them, so that no view needs to know of it.
  */
-export function useStamping({ story, change }: Pick<ViewProps, "story" | "change">) {
+export function useStamping({
+  story,
+  change,
+  turns,
+}: Pick<ViewProps, "story" | "change"> & { readonly turns: number }) {
   const [isOpen, turn] = useSwitch("stamps-open", false);
   const [kind, setKind] = useState<StampKind | null>(null);
   const [words, setWords] = useState("");
   const [dimmedBy, setDimmedBy] = useState<StampKind | null>(null);
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useSaid(turns);
   const [focusCount, setFocusCount] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
   const pressed = useRef({ x: 0, y: 0 });

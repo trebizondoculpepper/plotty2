@@ -1,3 +1,4 @@
+import { expectAutosaved } from "./autosaved.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Scene, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -177,7 +178,8 @@ test.describe("on a wide screen", () => {
       x: 0,
       y: 0,
       where: "board",
-      outcome: "",
+      reason: "",
+      tags: [],
       became: [],
       color: null,
       drawing: "",
@@ -219,7 +221,7 @@ test.describe("on a wide screen", () => {
     await expect(heading("Arrival")).toHaveAttribute("aria-expanded", "false");
 
     // Leave time for the browser to keep the story as well as the folding.
-    await expect(page.getByText(/autosaved \d\d:\d\d/)).toBeVisible();
+    await expectAutosaved(page);
     await page.reload();
     await page.getByRole("tab", { name: "Scenes" }).click();
     await button(page, "Detail").click();
@@ -249,4 +251,14 @@ test.describe("on a phone", () => {
     await group(page, "Arrival").locator("h2").getByRole("button").tap();
     await expect(card(page, "Ash")).toHaveCount(0);
   });
+});
+
+test("the columns scroll, and the page is no taller than the window", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await openScenes(page, example());
+  await page.getByRole("button", { name: "Detail", exact: true }).click();
+  await expect(page.getByRole("article", { name: "Mist" })).toBeAttached();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight))
+    .toBeLessThan(10);
 });

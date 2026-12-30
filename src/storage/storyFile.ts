@@ -12,10 +12,12 @@ type Color = `#${string}`;
 export interface Story {
   format: 1;
   title: string;
+  /** A novel when left out. A play has acts where a novel has chapters. */
+  kind?: "novel" | "play";
+  /** What happens in the story as a whole. */
+  synopsis?: RichText;
   /** At least one, in their order. */
   chapters: Chapter[];
-  /** In their order. type_unknown is always there, and last. */
-  tagTypes: TagType[];
   tags?: Tag[];
   /** In story order. Those without a chapter come last. */
   scenes?: Scene[];
@@ -26,6 +28,8 @@ export interface Story {
   notes?: RichText;
   /** The words of the Story Circle when left out. */
   hub?: Hub;
+  /** The guide in the middle of the wheel. It is off when left out. */
+  guide?: "story-circle" | "heros-journey";
 }
 
 export interface Chapter {
@@ -34,19 +38,26 @@ export interface Chapter {
   notes?: RichText;
 }
 
-export interface TagType {
-  /** No two types have the same name. */
-  name: string;
-}
-
 export interface Tag {
   /** No two tags have the same name. */
   name: string;
-  type: TagType;
-  /** One symbol. */
+  type:
+    | "location"
+    | "character"
+    | "thing"
+    | "macguffin"
+    | "scenario"
+    | "premise"
+    | "detail"
+    | "theme"
+    | "emotion"
+    | "event"
+    | "unknown";
+  /** One symbol, or "" for none. That of its type when left out. */
   icon?: string;
   description?: RichText;
-  color: Color;
+  /** That of its type when left out. */
+  color?: Color;
   otherNames?: string[];
   notes?: string;
 }
@@ -88,13 +99,15 @@ export interface Idea {
   x?: number;
   y?: number;
   /** "board" when left out. */
-  where?: "parked" | "used";
-  /** What last happened to it, such as "New tag: Glass slippers". */
-  outcome?: string;
+  where?: "retired";
+  /** Why it is retired, such as "Merged". */
+  reason?: string;
   /** That of its type when left out. */
   color?: Color;
   /** Its sketch: strokes as text, as the specification of Ideas describes. */
   drawing?: string;
+  /** Those that it became aren't here too. */
+  tags?: Tag[];
   became?: (Scene | Tag)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };

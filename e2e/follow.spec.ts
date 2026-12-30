@@ -26,8 +26,8 @@ function tagged(): Story {
     ...story,
     tags: [
       { ...look, id: "tmara", type: "character", name: "Mara", color: "#aa3333" },
-      { ...look, id: "tshoe", type: "object", name: "Shoe", color: "#1565c0", icon: "👠" },
-      { ...look, id: "tclock", type: "object", name: "Clock", color: "#aa3333" },
+      { ...look, id: "tshoe", type: "thing", name: "Shoe", color: "#1565c0", icon: "👠" },
+      { ...look, id: "tclock", type: "thing", name: "Clock", color: "#aa3333" },
     ],
     scenes: story.scenes.map((scene) => ({ ...scene, ...own[scene.title] })),
   };
@@ -43,7 +43,7 @@ async function tabTo(page: Page, target: Locator) {
 /** Opens the window of a tag from Threads. */
 async function openTag(page: Page, name: string) {
   await tab(page, "Threads").click();
-  await button(page, "👠 Shoe").last().click();
+  await button(page, "Shoe").last().click();
   if (name !== "👠 Shoe") {
     await tagWindow(page).getByRole("combobox", { name: "Tag" }).selectOption({ label: name });
   }
@@ -61,7 +61,7 @@ test("the keyboard goes from a tag to its scenes, and back to the whole story", 
   for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
   await expect(tab(page, "Threads")).toHaveAttribute("aria-selected", "true");
-  await tabTo(page, button(page, "👠 Shoe").last());
+  await tabTo(page, button(page, "Shoe").last());
   await page.keyboard.press("Enter");
   await expect(tagWindow(page)).toBeFocused();
   await tabTo(page, tagWindow(page).getByRole("button", { name: "Read only its scenes" }));
@@ -82,14 +82,16 @@ test("the keyboard goes from a tag to its scenes, and back to the whole story", 
   await expect(button(page, "Show the whole story")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(button(page, "Edit Ash")).toBeFocused();
-  await expect(button(page, "Edit Ash")).toHaveAccessibleDescription("Intensity 0 · made · précis");
+  await expect(button(page, "Edit Ash")).toHaveAccessibleDescription(
+    "Intensity 0 · made · précis 1 of 2 in Arrival",
+  );
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
   await expect(following(page)).toHaveCount(0);
   await expect(tab(page, "Text")).toBeFocused();
   await expect(page.getByText("Nothing is filtered now.")).toHaveCount(1);
   await expect(book(page)).toContainText("Only snow.");
-  await expect(steps(page)).toHaveCount(0);
+  await expect(steps(page)).toHaveText(["Ash", "Snow"]);
 });
 
 test("the tag stays picked out in Threads and Intensity until the filters are cleared", async ({
@@ -99,22 +101,22 @@ test("the tag stays picked out in Threads and Intensity until the filters are cl
   await openTag(page, "👠 Shoe");
   await tagWindow(page).getByRole("button", { name: "Read only its scenes" }).click();
   await tab(page, "Threads").click();
-  await expect(picked(page, "👠 Shoe")).toHaveAttribute("aria-pressed", "true");
+  await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "true");
   // Characters come first there, and the shoe is an object.
   await tab(page, "Intensity").click();
-  await expect(page.getByRole("combobox", { name: "Show" })).toHaveValue("object");
-  await expect(picked(page, "👠 Shoe")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("combobox", { name: "Show" })).toHaveValue("thing");
+  await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "true");
   await expectAccessible(page);
   // Unticked in one of them, it still stands out in the next.
   await page.getByRole("checkbox", { name: /Shoe/ }).uncheck();
   await tab(page, "Threads").click();
-  await expect(picked(page, "👠 Shoe")).toHaveAttribute("aria-pressed", "true");
+  await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "true");
   await tab(page, "Text").click();
   await expect(steps(page)).toHaveText(["Ash", "Rose"]);
   await button(page, "Clear filters").click();
   await expect(following(page)).toHaveCount(0);
   await tab(page, "Threads").click();
-  await expect(picked(page, "👠 Shoe")).toHaveAttribute("aria-pressed", "false");
+  await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "false");
 });
 
 test("it follows the edits, and says when nothing is left", async ({ page }) => {
@@ -162,14 +164,14 @@ test("deleting the tag ends it, also after Undo", async ({ page }) => {
   await openTag(page, "👠 Shoe");
   await tagWindow(page).getByRole("button", { name: "Read only its scenes" }).click();
   await tab(page, "Threads").click();
-  await button(page, "👠 Shoe").last().click();
+  await button(page, "Shoe").last().click();
   for (const name of ["Delete this tag", "Click again to confirm"]) {
     await tagWindow(page).getByRole("button", { name, exact: true }).click();
   }
   await expect(tagWindow(page)).toHaveCount(0);
   await page.clock.runFor(1000);
   await button(page, "Undo").first().click();
-  await expect(picked(page, "👠 Shoe")).toHaveAttribute("aria-pressed", "false");
+  await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "false");
   await expect(button(page, "Clear filters")).toHaveCount(0);
   await tab(page, "Text").click();
   await expect(following(page)).toHaveCount(0);
@@ -218,7 +220,7 @@ test.describe("on a phone", () => {
     await page.setViewportSize({ width: 320, height: 700 });
     await openScenes(page, tagged());
     await tab(page, "Threads").tap();
-    await button(page, "👠 Shoe").last().tap();
+    await button(page, "Shoe").last().tap();
     await tagWindow(page).getByRole("button", { name: "Read only its scenes" }).tap();
     await expect(steps(page)).toHaveText(["Ash", "Rose"]);
     await expectAccessible(page);

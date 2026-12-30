@@ -7,6 +7,7 @@ export const template: Template = {
   name: "Trial play",
   group: "structure",
   place: 20,
+  guide: "story-circle",
   icon: "🎪",
   description: "Two acts, of which the second is dark.",
   chapters: [chapter_day, chapter_night],

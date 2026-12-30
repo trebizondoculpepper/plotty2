@@ -16,8 +16,11 @@ import { chapterTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ownPaint, type Paint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
+import { addWords } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
+import { Said } from "../../ui/Said.tsx";
+import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
 import { useDropEnd } from "../../ui/useMovableScene.ts";
 import { useSelection } from "../../ui/useSelection.ts";
@@ -28,6 +31,7 @@ import { AddHere } from "./AddHere.tsx";
 import styles from "./Detail.module.css";
 import { DetailedCard } from "./DetailedCard.tsx";
 import { SceneRow } from "./SceneRow.tsx";
+import { useSaid } from "../../ui/useSaid.ts";
 
 /** From this width there are two columns, until there is less than the second. */
 const WIDE = 735;
@@ -57,6 +61,7 @@ export function Detail(props: DetailProps) {
   const above = useAbove(area);
 
   const colors = quarters(story);
+  const [said, setSaid] = useSaid();
   const scenes = storyOrder(story);
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
 
@@ -100,6 +105,7 @@ export function Detail(props: DetailProps) {
     // A line has no field for the title, and Edit scene does.
     if (isList) selecting.open(edit.thing.id);
     setAdded({ id: edit.thing.id });
+    setSaid(addWords(edit.story, edit.thing));
   }
 
   const cardsOf = (chapter: string | null) => {
@@ -155,6 +161,7 @@ export function Detail(props: DetailProps) {
       }
       hasMenu={isList}
       hasStamps
+      onColor={props.onSceneColor}
       className={styles.view}
     >
       <div className={styles.tools}>
@@ -183,6 +190,7 @@ export function Detail(props: DetailProps) {
                   <Group
                     key={chapter.id}
                     chapter={chapter.id}
+                    name={chapterTitle(chapter, story)}
                     paint={ownPaint(chapter.color)}
                     heading={
                       <button
@@ -191,7 +199,7 @@ export function Detail(props: DetailProps) {
                         onClick={() => onFold([chapter.id], !isFolded)}
                       >
                         <span aria-hidden="true">{isFolded ? "▸" : "▾"}</span>{" "}
-                        {chapterTitle(chapter)} ({own.length})
+                        {chapterTitle(chapter, story)} ({own.length})
                       </button>
                     }
                     empty="No placed scenes yet. Drop a scene here."
@@ -207,6 +215,7 @@ export function Detail(props: DetailProps) {
           <div className={styles.unplaced}>
             <Group
               chapter={null}
+              name="Unplaced"
               heading={`Unplaced (${unplaced.length})`}
               empty="No unplaced scenes."
               cards={unplaced}
@@ -216,12 +225,15 @@ export function Detail(props: DetailProps) {
           </div>
         </div>
       </SceneMoves>
+      <ScenePlaces story={story} faded={props.filter.faded} />
+      <Said>{said}</Said>
     </SceneActions>
   );
 }
 
 interface GroupProps {
   readonly chapter: string | null;
+  readonly name: string;
   readonly paint?: Paint;
   readonly heading: ReactNode;
   readonly cards: readonly ReactNode[];
@@ -234,7 +246,7 @@ interface GroupProps {
 
 /** The scenes of a chapter, or the unplaced ones. */
 function Group(props: GroupProps) {
-  const { chapter, paint, heading, cards, empty, isFolded = false, isList, onAdd } = props;
+  const { chapter, name, paint, heading, cards, empty, isFolded = false, isList, onAdd } = props;
   const id = useId();
   const { className, ...drop } = useDropEnd(chapter);
   return (
@@ -258,7 +270,10 @@ function Group(props: GroupProps) {
           ) : (
             cards
           )}
-          <AddHere name="Add a scene at the end" onAdd={() => onAdd({ endOf: chapter })} />
+          <AddHere
+            name={`Add a scene at the end of ${name}`}
+            onAdd={() => onAdd({ endOf: chapter })}
+          />
         </div>
       )}
     </section>

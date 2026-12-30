@@ -39,7 +39,6 @@
 
 /* Quieter, and still easy to read. */
 .names li[data-faded="true"]:not(:hover, :focus-within) button {
-  color: var(--text-quiet);
   font-weight: 400;
 }
 
@@ -112,8 +111,8 @@
   pointer-events: none;
 }
 
-.sheet [data-faded="true"]:not(:hover, :focus-within) {
-  opacity: 0.2;
+.sheet [data-faded="true"]:not(:hover, :focus-within) .line {
+  opacity: 0.3;
 }
 
 .line {
@@ -137,6 +136,11 @@
 .dot[data-unplaced="true"] .spot {
   fill: var(--surface);
   stroke-dasharray: 3 2;
+}
+
+/* A dot for several tags is always quiet, so only its fill can fade. */
+.dot:is([data-faded="true"], [data-dimmed="true"]):not(:hover, :focus-within) .spot {
+  fill: var(--surface);
 }
 
 .current {

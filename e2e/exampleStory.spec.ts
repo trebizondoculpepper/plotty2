@@ -1,0 +1,145 @@
+import { expectAutosaved } from "./autosaved.ts";
+import { expectTitle, rename } from "./storyTitle.ts";
+import { expect, test, type Page } from "@playwright/test";
+import { expectAccessible } from "./accessible.ts";
+import { guidance, guidanceLink, stages } from "./guidance.ts";
+import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
+
+const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
+const example = (page: Page) =>
+  screen(page)
+    .getByRole("group", { name: "Example story" })
+    .getByRole("radio", { name: "Cinderella", exact: true });
+const contents = (page: Page) =>
+  screen(page).getByRole("region", { name: "What Cinderella begins with" });
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+const chapter = (page: Page, name: RegExp) => page.getByRole("region", { name });
+
+test("the example says what is in it, and opens with scenes and tags", async ({ page }) => {
+  await page.goto("./");
+  await screen(page).getByRole("radio", { name: "Completely blank" }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(example(page)).toBeFocused();
+  await expect(example(page)).toBeChecked();
+  await expect(contents(page).getByRole("heading")).toHaveText([
+    ...["Household", "The Ball", "Aftermath", "Unplaced", "Tags"],
+  ]);
+  await expect(contents(page).getByRole("listitem")).toHaveCount(44);
+  await expectAccessible(page);
+  await button(page, "Create story").press("Enter");
+
+  await expect(screen(page)).toHaveCount(0);
+  await expectTitle(page, "Cinderella");
+  await view(page, "Scenes").click();
+  await expect(chapter(page, /^Household \(/).getByRole("row")).toHaveCount(11);
+  await expect(chapter(page, /^The Ball \(/).getByRole("row")).toHaveCount(17);
+  await expect(chapter(page, /^Aftermath \(/).getByRole("row")).toHaveCount(13);
+  await page
+    .getByRole("region", { name: "Tags", exact: true })
+    .getByRole("button", { name: /Glass slipper 4$/ })
+    .click();
+  await expect(page.getByRole("status").filter({ hasText: "tagged Glass slipper" })).toContainText(
+    "4 of 44 shown",
+  );
+});
+
+test("changes stay in one copy, which comes back, and the next one is fresh", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Mine");
+  await closeAutosaveNews(page);
+  await chooseInMenu(page, "New story");
+  await expect(screen(page)).toContainText("has changes that aren’t saved to a file");
+  await example(page).check();
+  await button(page, "Cancel").click();
+  await expectTitle(page, "Mine");
+  await expect(button(page, "Menu")).toBeFocused();
+
+  await chooseInMenu(page, "New story");
+  await screen(page).getByRole("textbox", { name: "Name of the story" }).fill("My Cinders");
+  await example(page).check();
+  await button(page, "Create story").click();
+  await expectTitle(page, "My Cinders");
+  await button(page, "Undo").click();
+  await expectTitle(page, "Mine");
+  await button(page, "Redo").click();
+
+  await view(page, "Scenes").click();
+  await page.getByRole("row", { name: "Cinders scrubs the floors", exact: true }).press("Enter");
+  const scene = page.getByRole("textbox", { name: "Title", exact: true });
+  await scene.fill("Cinders sings");
+  await scene.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("row", { name: "Cinders sings", exact: true })).toBeVisible();
+  await expectAutosaved(page);
+  await page.reload();
+  await expectTitle(page, "My Cinders");
+  await view(page, "Scenes").click();
+  await expect(page.getByRole("row", { name: "Cinders sings", exact: true })).toBeVisible();
+
+  await chooseInMenu(page, "New story");
+  await example(page).check();
+  await button(page, "Create story").click();
+  await expectTitle(page, "Cinderella");
+  await view(page, "Scenes").click();
+  await expect(
+    page.getByRole("row", { name: "Cinders scrubs the floors", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("row", { name: "Cinders sings", exact: true })).toHaveCount(0);
+});
+
+test("Shrek opens with its guide, which can go without touching the plot", async ({ page }) => {
+  await page.goto("./");
+  await example(page).focus();
+  await page.keyboard.press("ArrowDown");
+  const card = screen(page).getByRole("radio", { name: "Shrek", exact: true });
+  await expect(card).toBeChecked();
+  await expect(card).toHaveAccessibleDescription(/Hero’s Journey/);
+  const inside = screen(page).getByRole("region", { name: "What Shrek begins with" });
+  await expect(inside.getByRole("heading")).toHaveText([
+    ...["The Swamp", "The Rescue", "The Wedding", "Tags"],
+  ]);
+  await expect(inside.getByRole("listitem")).toHaveCount(19);
+  await expectAccessible(page);
+  await button(page, "Create story").press("Enter");
+  await expectTitle(page, "Shrek");
+  await expect(stages(page)).toHaveAccessibleName("Stages of Christopher Vogler’s Hero’s Journey");
+  await expect(stages(page).getByRole("button")).toHaveCount(12);
+  const wedges = page.locator("[data-scene] > path, [data-band] > path");
+  const shapes = () => wedges.evaluateAll((all) => all.map((path) => path.getAttribute("d")));
+  const before = await shapes();
+  expect(before).toHaveLength(22);
+  await stages(page).getByRole("button", { name: "Ordinary World" }).click();
+  await expect(page.getByRole("dialog", { name: "Ordinary World" })).toContainText("his swamp");
+  await page.keyboard.press("Escape");
+
+  await view(page, "Story").click();
+  await expect(guidance(page)).toHaveValue("heros-journey");
+  await guidance(page).selectOption("Off");
+  await view(page, "Wheel").click();
+  await expect(guidanceLink(page)).toBeVisible();
+  expect(await shapes()).toEqual(before);
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(guidanceLink(page)).toBeVisible();
+  await expect(stages(page)).toHaveCount(0);
+
+  await chooseInMenu(page, "New story");
+  await card.check();
+  await button(page, "Create story").click();
+  await expect(stages(page).getByRole("button")).toHaveCount(12);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
+
+  test("a finger opens the example", async ({ page }) => {
+    await page.goto("./");
+    await example(page).tap();
+    await expect(contents(page)).toBeVisible();
+    await expectAccessible(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await button(page, "Create story").tap();
+    await expectTitle(page, "Cinderella");
+  });
+});

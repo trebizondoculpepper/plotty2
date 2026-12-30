@@ -6,52 +6,70 @@ import { hsl } from "./colors.ts";
  * whichever skin is on, and have no meaning of their own.
  */
 
-interface NamedColor {
+export interface NamedColor {
   readonly name: string;
   readonly color: Color;
 }
 
-/** Rows from light to dark or dark to light, with a column for each hue and one for greys. */
-export type Table = readonly (readonly Color[])[];
+/** Colours in rows, with a column for each hue and one for greys. */
+export interface Table {
+  readonly columns: number;
+  readonly colors: readonly NamedColor[];
+}
 
-const HUES = [0, 22, 42, 65, 120, 165, 195, 215, 255, 285, 325];
+type Hue = readonly [name: string, hue: number];
 
-/** What the columns are called, for a screen reader and for the pointer. */
-const HUE_NAMES = [
-  "Red",
-  "Orange",
-  "Yellow",
-  "Lime",
-  "Green",
-  "Teal",
-  "Light blue",
-  "Blue",
-  "Violet",
-  "Purple",
-  "Pink",
-  "Grey",
+const HUES: readonly Hue[] = [
+  ["Red", 0],
+  ["Orange", 22],
+  ["Yellow", 42],
+  ["Lime", 65],
+  ["Green", 120],
+  ["Teal", 165],
+  ["Light blue", 195],
+  ["Blue", 215],
+  ["Violet", 255],
+  ["Purple", 285],
+  ["Pink", 325],
 ];
 
-/** Such as "Pink, shade 2 of 5". */
-export function swatchName(column: number, row: number, { length }: Table): string {
-  return `${HUE_NAMES[column]}, shade ${row + 1} of ${length}`;
+/** The colours are called "Pink, shade 2 of 5", for a screen reader and for the pointer. */
+function table(
+  saturation: number,
+  rows: readonly (readonly [color: number, grey: number])[],
+): Table {
+  return {
+    columns: HUES.length + 1,
+    colors: rows.flatMap(([lightness, grey], row) =>
+      [
+        ...HUES.map(([name, hue]) => ({ name, color: hsl(hue, saturation, lightness) })),
+        { name: "Grey", color: hsl(0, 0, grey) },
+      ].map(({ name, color }) => ({ name: `${name}, shade ${row + 1} of ${rows.length}`, color })),
+    ),
+  };
 }
 
-function table(saturation: number, rows: readonly (readonly [color: number, grey: number])[]) {
-  return rows.map(([lightness, grey]) => [
-    ...HUES.map((hue) => hsl(hue, saturation, lightness)),
-    hsl(0, 0, grey),
-  ]);
-}
+const LABEL_HUES = HUES.filter(([name]) => name !== "Light blue");
+const labels = (shade: string, lightness: number) =>
+  LABEL_HUES.map(([hue, degrees]) => ({
+    name: shade === "" ? hue : `${shade} ${hue.toLowerCase()}`,
+    color: hsl(degrees, 72, lightness),
+  }));
 
-/** For scenes, ideas and chapters. */
-export const PALE_COLORS: Table = table(72, [
-  [93, 97],
-  [89, 93],
-  [85, 89],
-  [81, 85],
-  [77, 81],
-]);
+/**
+ * The 32 labels for scenes, chapters, ideas and tags. All are light enough for a title in black, so
+ * that a label looks the same on each. A story has the colours and not the names, so neither changes.
+ */
+export const LABELS: Table = {
+  columns: LABEL_HUES.length + 1,
+  colors: [
+    ...labels("Pale", 93),
+    { name: "Pale grey", color: hsl(0, 0, 93) },
+    ...labels("", 85),
+    { name: "Grey", color: hsl(0, 0, 81) },
+    ...labels("Deep", 77),
+  ],
+};
 
 export const TEXT_COLORS: Table = table(68, [
   [28, 10],
@@ -79,14 +97,14 @@ export const NAMED_TEXT_COLORS: readonly NamedColor[] = [
   { name: "Grey", color: "#8a8a8a" },
 ];
 
-/** Besides the six that new tags take in turn. */
-export const STRONG_TAG_COLORS: readonly NamedColor[] = [
-  { name: "Violet", color: "#7f77dd" },
-  { name: "Coral", color: "#d85a30" },
-  { name: "Teal", color: "#1d9e75" },
-  { name: "Pink", color: "#d4537e" },
-  { name: "Amber", color: "#ba7517" },
-  { name: "Blue", color: "#378add" },
-  { name: "Green", color: "#639922" },
-  { name: "Gray", color: "#888780" },
-];
+/** Says a colour that the author gave something, or nothing where there is none: "Coloured Red". */
+export function colorWords(color: string | null): string {
+  if (color === null) return "";
+  const label = LABELS.colors.find((each) => each.color === color);
+  return label ? `Coloured ${label.name}` : "Coloured, without a name for it";
+}
+
+/** The name of a colour among the labels. A colour from an older file has none. */
+export function nameOfLabel(color: string): string {
+  return LABELS.colors.find((each) => each.color === color)?.name ?? "another one";
+}

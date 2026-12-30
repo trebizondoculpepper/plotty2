@@ -1,12 +1,14 @@
+import { tagsOfIdea } from "./ideas.ts";
 import { notesOn, type PassageNote } from "./passages.ts";
 import { storyOrder } from "./sceneOrder.ts";
-import type { Scene, Story, Tag } from "./story.ts";
+import type { Color, Scene, Story, Tag } from "./story.ts";
 import { sceneTitle } from "./titles.ts";
+import { isIn } from "./words.ts";
 
 /** A note on a passage, with what it is about. */
 export interface FoundNote extends PassageNote {
   readonly scene: Scene;
-  /** The tags that its idea was made into or added to, by their names. */
+  /** The tags of its idea, by their names. */
   readonly tags: readonly Tag[];
 }
 
@@ -17,6 +19,8 @@ export interface NoteSearch {
   readonly chapter: string | null;
   /** Only with one of these tags, by their ids. Empty for any. */
   readonly tags: readonly string[];
+  /** Only those whose idea the author gave this colour. null for any. */
+  readonly color: Color | null;
   readonly order: "story" | "tag";
 }
 
@@ -27,8 +31,8 @@ export function allNotes(story: Story): readonly FoundNote[] {
     .filter(({ id }) => about.has(id))
     .flatMap((scene) =>
       notesOn(story, scene).map((note) => {
-        const links = note.idea.became.filter(({ kind }) => kind === "tag");
-        const tags = story.tags.filter(({ id }) => links.some((link) => link.id === id));
+        const own = tagsOfIdea(note.idea);
+        const tags = story.tags.filter(({ id }) => own.includes(id));
         return { ...note, scene, tags: tags.toSorted(byName) };
       }),
     );
@@ -37,12 +41,13 @@ export function allNotes(story: Story): readonly FoundNote[] {
 /** Those that an author looks for. By tag, notes without one are last. */
 export function searchNotes(
   notes: readonly FoundNote[],
-  { words, chapter, tags, order }: NoteSearch,
+  { words, chapter, tags, color, order }: NoteSearch,
 ): readonly FoundNote[] {
   const found = notes.filter(
     (note) =>
       (chapter === null || note.scene.chapter === chapter) &&
       (tags.length === 0 || note.tags.some(({ id }) => tags.includes(id))) &&
+      (color === null || note.idea.color === color) &&
       wordsOf(note).some((text) => isIn(text, words)),
   );
   if (order === "story") return found;
@@ -52,23 +57,8 @@ export function searchNotes(
   });
 }
 
-/** A text in parts, of which every second one is what was looked for. */
-export function partsOf(text: string, words: string): readonly string[] {
-  const pattern = patternOf(words);
-  return pattern ? text.split(pattern) : [text];
-}
-
 function wordsOf({ idea, scene, tags }: FoundNote): readonly string[] {
   return [idea.text, idea.about?.passage ?? "", sceneTitle(scene), ...tags.map(({ name }) => name)];
-}
-
-function isIn(text: string, words: string): boolean {
-  return patternOf(words)?.test(text) ?? true;
-}
-
-function patternOf(words: string): RegExp | null {
-  const wanted = words.trim().replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
-  return wanted === "" ? null : new RegExp(`(${wanted})`, "iu");
 }
 
 function byName(a: Tag, b: Tag): number {

@@ -1,30 +1,46 @@
+import { TagName } from "../../ui/TagName.tsx";
 import { useId, useState } from "react";
-import type { Story, Tag } from "../../model/story.ts";
-import { addTag, isFoundBy } from "../../model/tags.ts";
+import type { Color, Story, Tag } from "../../model/story.ts";
+import { addTag, isFoundBy, tagColor } from "../../model/tags.ts";
+import { TAG_TYPES } from "../../model/tagTypes.ts";
 import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
-import { count } from "../../ui/words.ts";
+import { ColorFilter } from "../../ui/ColorFilter.tsx";
+import { Said } from "../../ui/Said.tsx";
+import { count, matchWords } from "../../ui/words.ts";
 
 interface TagListProps extends Pick<ViewProps, "story" | "change"> {
   readonly chosen: string | null;
-  readonly onChoose: (id: string) => void;
-  readonly onAdded: (id: string) => void;
+  readonly onChoose: (tag: Tag) => void;
+  /** Also for a name that a tag has already. That one isn't new. */
+  readonly onAdded: (tag: Tag, isNew: boolean) => void;
+  /** Escape ended the new name. */
+  readonly onStopped: () => void;
+  readonly onSay: (words: string) => void;
 }
 
 /** The tags by type, with a field that finds them and one that adds them. */
-export function TagList({ story, change, chosen, onChoose, onAdded }: TagListProps) {
+export function TagList(props: TagListProps) {
+  const { story, change, chosen, onChoose, onAdded, onStopped, onSay } = props;
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
-  const found = story.tags.filter((tag) => isFoundBy(tag, search));
+  const [color, setColor] = useState<Color | null>(null);
+  const found = story.tags.filter(
+    (tag) => isFoundBy(tag, search) && (color === null || tagColor(tag) === color),
+  );
 
   function add(name: string) {
     const edit = attempt(story, change, (now) => addTag(now, name));
-    if (!edit.ok) return;
+    if (!edit.ok) {
+      onSay("A tag needs a name.");
+      return;
+    }
     setAdding(false);
     // Otherwise the new tag might not show.
     setSearch("");
-    onAdded(edit.thing.id);
+    setColor(null);
+    onAdded(edit.thing, edit.story !== story);
   }
 
   return (
@@ -36,6 +52,14 @@ export function TagList({ story, change, chosen, onChoose, onAdded }: TagListPro
         placeholder="Search tags…"
         value={search}
         onChange={({ target }) => setSearch(target.value)}
+      />
+      <Said>{search === "" ? "" : matchWords(found.length, story.tags.length)}</Said>
+      <ColorFilter
+        things="tags"
+        colors={story.tags.map(tagColor)}
+        chosen={color}
+        onChoose={setColor}
+        others="left out"
       />
       {adding ? (
         <input
@@ -56,7 +80,7 @@ export function TagList({ story, change, chosen, onChoose, onAdded }: TagListPro
             if (event.key === "Escape") {
               event.preventDefault();
               setAdding(false);
-              onAdded("new");
+              onStopped();
             }
           }}
         />
@@ -68,7 +92,7 @@ export function TagList({ story, change, chosen, onChoose, onAdded }: TagListPro
       {story.tags.length === 0 && <p>No tags yet. Add one with + New tag.</p>}
       {story.tags.length > 0 && found.length === 0 && <p>No tag matches.</p>}
       <div className={styles.groups}>
-        {story.tagTypes.map((type) => {
+        {TAG_TYPES.map((type) => {
           const tags = found.filter((tag) => tag.type === type.id);
           return (
             tags.length > 0 && (
@@ -106,11 +130,11 @@ function TagGroup({ name, tags, story, chosen, onChoose }: TagGroupProps) {
               className={styles.tag}
               data-tag={tag.id}
               aria-current={tag.id === chosen}
-              onClick={() => onChoose(tag.id)}
+              onClick={() => onChoose(tag)}
             >
-              <span className={styles.swatch} style={{ background: tag.color }} />
+              <span className={styles.swatch} style={{ background: tagColor(tag) }} />
               <span className={styles.name}>
-                {tag.icon} {tag.name}
+                <TagName tag={tag} />
               </span>
               <span className={styles.quiet}>{count(scenesOf(story, tag), "scene")}</span>
             </button>

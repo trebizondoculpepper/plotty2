@@ -1,0 +1,39 @@
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.colors {
+  display: grid;
+  gap: 2px;
+  min-width: 200px;
+  padding: 6px;
+}
+
+.colors button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-color: transparent;
+  text-align: start;
+}
+
+.on {
+  width: 16px;
+}
+
+.swatch {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 4px;
+  vertical-align: -3px;
+}
+
+.filter > button .swatch {
+  margin-right: 6px;
+}

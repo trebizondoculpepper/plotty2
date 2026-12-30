@@ -41,12 +41,48 @@ A reviewer sends a change back when it affects an author action and its plan or 
 
 Each area of the app has a page in this folder with its actions, results and gaps. A change to an area updates its page in the same pull request. An area without a page gets one with its first change.
 
-| Area                      | Page                                                          |
-| ------------------------- | ------------------------------------------------------------- |
-| Wheel                     | [Wheel](wheel.md), which is also the worked example           |
-| The page around the views | [The page around the views](page-frame.md)                    |
-| Text                      | [Text](text.md)                                               |
-| All others                | None yet. The tickets under #141 make them, one for each area |
+| Area                      | Page                                                  |
+| ------------------------- | ----------------------------------------------------- |
+| Wheel                     | [Wheel](wheel.md), which is also the worked example   |
+| The page around the views | [The page around the views](page-frame.md)            |
+| Story                     | [Story](story.md)                                     |
+| Scenes                    | [Scenes](scenes.md)                                   |
+| Tags                      | [Tags](tags.md)                                       |
+| Threads                   | [Threads](threads.md)                                 |
+| Ideas                     | [Ideas](ideas.md)                                     |
+| Intensity                 | [Intensity](intensity.md)                             |
+| Text                      | [Text](text.md)                                       |
+| Names in a text           | [Names in a text](names.md)                           |
+| Search                    | [Search](search.md)                                   |
+| Colour labels             | [Colour labels](colors.md)                            |
+| Skins                     | [Skins](skins.md)                                     |
+| All others                | None yet. An area gets its page with its first change |
+
+## Where it stands
+
+As of 30 December 2026. This sums up the pages of the areas, which have the details and the evidence.
+
+**Every view has its actions listed and tested by names and keys:** Story, Scenes, Tags, Wheel, Threads, Intensity, Ideas and Text, and also the menu, the windows and the messages they share. [e2e/journey.spec.ts](../../e2e/journey.spec.ts) goes through one whole story: it opens a file, finds a chapter, writes a scene, cancels a move, moves the scene, follows a tag, reads a point of the graph, corrects a mistake, undoes a change and saves. It uses `Tab`, the arrow keys, `Return` and `Escape`, with three scenes of the same title, and checks what is said on the way.
+
+**No criterion is known to fail.** That isn't the same as conforming to WCAG, since these are still unverified:
+
+| What                                             | Where                     | What is missing                                                                                                                                |
+| ------------------------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen readers and speech input                  | Everywhere                | None was tried, so nobody knows yet what it is like to use Plotty by voice alone                                                               |
+| An assistant that works the page for an author   | Everywhere                | None was tried                                                                                                                                 |
+| Safari and Firefox                               | Everywhere                | Every test runs in Chromium                                                                                                                    |
+| 1.4.4 Resize text                                | Text and the skins        | No page was zoomed, and no larger text was set in a browser or system. Windows 320 pixels wide were tried, which shows only how a page reflows |
+| 2.5.8 Target size                                | The wheel of a long story | The narrowest wedges are under 24 pixels. The same scenes open in Scenes, but nobody judged if that is enough                                  |
+| A real touch screen                              | Everywhere                | Touch was tried only as the browser imitates it                                                                                                |
+| The browser's own lists and its window for files | Everywhere                | The tests reach them with keys and then choose by script, because how they open is up to the browser and the system                            |
+
+| Tool                                             | Tried | For what                                                                                                             |
+| ------------------------------------------------ | ----- | -------------------------------------------------------------------------------------------------------------------- |
+| Chromium with Playwright                         | Yes   | The journeys, by roles, names and keys. Selected actions of most areas also at 320 pixels, but not the whole journey |
+| axe, through `expectAccessible`                  | Yes   | Names, roles, contrast, structure and the size of targets                                                            |
+| The accessibility tree                           | Yes   | Read as text for the main journeys                                                                                   |
+| VoiceOver, NVDA, JAWS, TalkBack                  | No    |                                                                                                                      |
+| Voice Control, Dragon, or another app for speech | No    |                                                                                                                      |
 
 ## Voice
 

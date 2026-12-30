@@ -1,17 +1,14 @@
 import { useMemo, useState } from "react";
-import {
-  allNotes,
-  partsOf,
-  searchNotes,
-  type FoundNote,
-  type NoteSearch,
-} from "../model/allNotes.ts";
+import { allNotes, searchNotes, type FoundNote, type NoteSearch } from "../model/allNotes.ts";
 import { ideaPaint } from "../ui/paint.ts";
 import type { Story } from "../model/story.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
+import { Marked } from "../ui/Marked.tsx";
+import { ColorFilter } from "../ui/ColorFilter.tsx";
 import { Dialog } from "../ui/Dialog.tsx";
 import { count } from "../ui/words.ts";
 import styles from "./AllNotes.module.css";
+import { divisionOf } from "../model/storyKind.ts";
 
 interface AllNotesProps {
   readonly story: Story;
@@ -19,7 +16,7 @@ interface AllNotesProps {
   readonly onClose: () => void;
 }
 
-const EVERYTHING: NoteSearch = { words: "", chapter: null, tags: [], order: "story" };
+const EVERYTHING: NoteSearch = { words: "", chapter: null, tags: [], color: null, order: "story" };
 
 /** A list of the notes on all passages, to search and to go to them. */
 export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
@@ -58,15 +55,15 @@ export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
           />
         </label>
         <label>
-          Chapter
+          {divisionOf(story).One}
           <select
             value={search.chapter ?? ""}
             onChange={({ target }) => look({ chapter: target.value === "" ? null : target.value })}
           >
-            <option value="">All chapters</option>
+            <option value="">All {divisionOf(story).many}</option>
             {story.chapters.map((chapter) => (
               <option key={chapter.id} value={chapter.id}>
-                {chapterTitle(chapter)}
+                {chapterTitle(chapter, story)}
               </option>
             ))}
           </select>
@@ -106,6 +103,13 @@ export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
             </fieldset>
           </>
         )}
+        <ColorFilter
+          things="notes"
+          colors={notes.map(({ idea }) => idea.color)}
+          chosen={search.color}
+          onChoose={(color) => look({ color })}
+          others="left out"
+        />
       </div>
       <output>
         {notes.length === 0
@@ -139,7 +143,7 @@ function Row({ story, note: { idea, scene, place, tags }, words }: RowProps) {
         <b>
           <Marked text={sceneTitle(scene)} words={words} />
         </b>{" "}
-        <small>· {chapter ? chapterTitle(chapter) : "unplaced"}</small>
+        <small>· {chapter ? chapterTitle(chapter, story) : "unplaced"}</small>
       </span>{" "}
       <span>
         “<Marked text={idea.about?.passage ?? ""} words={words} />”
@@ -157,12 +161,5 @@ function Row({ story, note: { idea, scene, place, tags }, words }: RowProps) {
         </small>
       )}
     </>
-  );
-}
-
-function Marked({ text, words }: { readonly text: string; readonly words: string }) {
-  return partsOf(text, words).map((part, i) =>
-    // oxlint-disable-next-line react/no-array-index-key -- the parts have nothing else, and keep nothing
-    i % 2 === 1 ? <mark key={i}>{part}</mark> : part,
   );
 }

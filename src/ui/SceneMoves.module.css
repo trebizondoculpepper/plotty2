@@ -10,6 +10,12 @@
   user-select: none;
 }
 
+.button {
+  border-color: transparent;
+  padding: 0;
+  background: none;
+}
+
 @media (pointer: coarse) {
   .grip {
     min-width: 44px;

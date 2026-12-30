@@ -1,8 +1,8 @@
-import type { Chapter } from "../model/story.ts";
+import type { Story } from "../model/story.ts";
 import { chapterTitle } from "../model/titles.ts";
 
 interface ChapterSelectProps {
-  readonly chapters: readonly Chapter[];
+  readonly story: Story;
   /** The chapter that a scene is in, or null for one that is unplaced. */
   readonly value: string | null;
   readonly onChange: (chapter: string | null) => void;
@@ -11,7 +11,7 @@ interface ChapterSelectProps {
 }
 
 /** Puts a scene in a chapter, or in none. */
-export function ChapterSelect({ chapters, value, onChange, label }: ChapterSelectProps) {
+export function ChapterSelect({ story, value, onChange, label }: ChapterSelectProps) {
   return (
     <select
       aria-label={label}
@@ -19,9 +19,9 @@ export function ChapterSelect({ chapters, value, onChange, label }: ChapterSelec
       onChange={({ target }) => onChange(target.value === "" ? null : target.value)}
     >
       <option value="">Unplaced</option>
-      {chapters.map((chapter, i) => (
+      {story.chapters.map((chapter, i) => (
         <option key={chapter.id} value={chapter.id}>
-          {i + 1}. {chapterTitle(chapter)}
+          {i + 1}. {chapterTitle(chapter, story)}
         </option>
       ))}
     </select>

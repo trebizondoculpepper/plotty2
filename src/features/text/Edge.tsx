@@ -1,8 +1,6 @@
 import { useRef } from "react";
 import styles from "./Edge.module.css";
-import { WIDTHS } from "./useContentsWidth.ts";
-
-const STEP = 20;
+import { STEP, WIDTHS } from "./useContentsWidth.ts";
 
 interface EdgeProps {
   readonly width: number;

@@ -1,3 +1,5 @@
+import { expectAutosaved } from "./autosaved.ts";
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { addIdea } from "../src/model/ideas.ts";
@@ -12,8 +14,8 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const row = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
 const sheet = (page: Page) => page.getByRole("region", { name: "Colours", exact: true });
 const swatch = (page: Page, name: string) => sheet(page).getByRole("button", { name, exact: true });
-const pink = (page: Page) => swatch(page, "Pink, shade 5 of 5");
-const blue = (page: Page) => swatch(page, "Blue, shade 1 of 5");
+const pink = (page: Page) => swatch(page, "Deep pink");
+const blue = (page: Page) => swatch(page, "Pale blue");
 const part = (page: Page, name: string) => sheet(page).getByRole("tab", { name });
 const view = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "Views" }).getByRole("tab", { name });
@@ -82,7 +84,7 @@ test.describe("on a wide screen", () => {
     await expectAccessible(page);
     await view(page, "Wheel").click();
     expectNear(await drawn(page, 'g[data-scene="sash"] > path', "fill"), channels(PINK));
-    await button(page, "By chapter").click();
+    await chooseLayout(page, "By chapter");
     expectNear(await drawn(page, 'g[data-scene="sash"] > path', "fill"), channels(PINK));
     await expectAccessible(page);
 
@@ -154,7 +156,7 @@ test.describe("on a wide screen", () => {
     await expect(page.locator('h2[data-paint="own"]')).toHaveCount(3);
     await expectAccessible(page);
     await view(page, "Wheel").click();
-    await button(page, "By chapter").click();
+    await chooseLayout(page, "By chapter");
     await expect(page.locator('h2[data-paint="own"]')).toHaveCount(3);
     await expectAccessible(page);
   });
@@ -290,7 +292,7 @@ test.describe("on a wide screen", () => {
     await button(page, "Colour of Home").click();
     await pink(page).click();
     await page.clock.runFor(3000);
-    await expect(page.getByText(/^autosaved/)).toBeVisible();
+    await expectAutosaved(page);
     await page.reload();
     await expect(sheet(page)).toBeVisible();
     await expect(page.locator('[data-chapter="chome"]')).toHaveAttribute("data-paint", "own");

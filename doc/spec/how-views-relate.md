@@ -1,6 +1,6 @@
 # How the views relate
 
-One story has seven views. This page says what they share, what each is for, and what a change in one shows in the others. The page of each view has the details. The order of the tabs has no meaning, and the writer can change it.
+One story has eight views. This page says what they share, what each is for, and what a change in one shows in the others. The page of each view has the details. The order of the tabs has no meaning, and the writer can change it.
 
 ## The scene ties them together
 
@@ -10,6 +10,7 @@ One story has seven views. This page says what they share, what each is for, and
 
 | View                      | What it asks                                         | What it changes                                                                                                                    |
 | ------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [Story](story-page.md)    | What is it about, as a whole?                        | The title, the synopsis and the kind of story                                                                                      |
 | [Ideas](ideas.md)         | What could be in the story?                          | Ideas. Makes scenes and tags, and adds to the précis of scenes                                                                     |
 | [Wheel](wheel.md)         | Where does each scene fall in the arc of the book?   | Where on the circle a scene is, and so its order and chapter. Placed or unplaced, which tags a scene has, and the words in the hub |
 | [Scenes](scenes.md)       | What happens, scene by scene?                        | Order, chapter, placed or unplaced, and everything on a scene's card                                                               |
@@ -71,14 +72,14 @@ The [word meter](page-frame.md#word-meter) leaves out the words of unplaced scen
 
 ## What goes along from view to view
 
-| What                                    | How far it reaches                                                                                          |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **The scene last clicked**              | Every view. Edit scene, the Jotter and the scene text panel follow it, and Text scrolls to it when it opens |
-| **The chosen chapters**                 | Wheel, Scenes, Text and Intensity. Threads, Tags and the word meter always cover the whole book             |
-| **The tag filter and dimming by stamp** | Every view that shows scenes, where they fade the others.                                                   |
-| **The tags chosen to show**             | Threads, Intensity and the wheel's Threads mode                                                             |
-| **The selection**                       | Only its own view. It goes when the view changes                                                            |
-| **A tag that is picked out**            | Only its own view                                                                                           |
+| What                                    | How far it reaches                                                                              |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **The scene last clicked**              | Every view. Edit scene and the Jotter follow it, and Text scrolls to it when it opens           |
+| **The chosen chapters**                 | Wheel, Scenes, Text and Intensity. Threads, Tags and the word meter always cover the whole book |
+| **The tag filter and dimming by stamp** | Every view that shows scenes, where they fade the others.                                       |
+| **The tags chosen to show**             | Threads, Intensity and the wheel's Threads mode                                                 |
+| **The selection**                       | Only its own view. It goes when the view changes                                                |
+| **A tag that is picked out**            | Only its own view                                                                               |
 
 These never change the story.
 

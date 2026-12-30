@@ -1,9 +1,11 @@
+import type { GuideId } from "./guide.ts";
 import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
 import { ideaWords } from "./titles.ts";
+import { firstTitle, type StoryKind } from "./storyKind.ts";
 import type { Stamp } from "./stamps.ts";
 import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
-import { newTagTypes, type TagType } from "./tagTypes.ts";
+import type { TagTypeId } from "./tagTypes.ts";
 
 /** Text with the formatting that the specification allows, as HTML. */
 export type RichText = string;
@@ -60,12 +62,12 @@ export interface Tag {
   readonly id: string;
   /** No two tags have the same name. */
   readonly name: string;
-  /** The id of a type that the story has. */
-  readonly type: string;
-  /** One symbol, or empty. */
-  readonly icon: string;
+  readonly type: TagTypeId;
+  /** One symbol, or empty for none. Null while it is that of the type. */
+  readonly icon: string | null;
   readonly description: RichText;
-  readonly color: Color;
+  /** Null while it is that of the type. */
+  readonly color: Color | null;
   /** Two tags may share one of these. */
   readonly otherNames: readonly string[];
   /** Plain text. */
@@ -91,12 +93,14 @@ export interface Idea {
   /** Where its card lies on the board, in whole pixels. */
   readonly x: number;
   readonly y: number;
-  readonly where: "board" | "parked" | "used";
-  /** What last happened to it, such as "New tag: Glass slippers". Empty until then. */
-  readonly outcome: string;
+  readonly where: "board" | "retired";
+  /** Why it is retired, such as "Merged". Empty when the author gave none. */
+  readonly reason: string;
   /** Without one it has the colour of its type. */
   readonly color: Color | null;
-  /** In the order in which it became them, without repeats. */
+  /** The tags that the author gave it, by their ids. Those that it became aren't among them. */
+  readonly tags: readonly string[];
+  /** The scenes and tags that it was made into or added to, in that order, without repeats. */
   readonly became: readonly Became[];
   /** The strokes of its sketch, as text. Empty without one. */
   readonly drawing: string;
@@ -117,11 +121,13 @@ export interface IdeaLink {
 
 export interface Story {
   readonly title: string;
+  readonly kind: StoryKind;
+  /** What happens in the story as a whole. */
+  readonly synopsis: RichText;
   /** In their order. There is always at least one. */
   readonly chapters: readonly Chapter[];
   /** All scenes. Within a chapter, and among the unplaced ones, this is their order. */
   readonly scenes: readonly Scene[];
-  readonly tagTypes: readonly TagType[];
   readonly tags: readonly Tag[];
   readonly ideas: readonly Idea[];
   /** In the order in which they were made. */
@@ -129,6 +135,8 @@ export interface Story {
   /** On the whole book. */
   readonly notes: RichText;
   readonly hub: HubWords;
+  /** What the hub shows in place of its inner circle. null when guidance is off. */
+  readonly guide: GuideId | null;
 }
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
@@ -144,25 +152,35 @@ export type StoryEdit<Thing, Problem = "missing"> =
   | { readonly ok: true; readonly story: Story; readonly thing: Thing }
   | { readonly ok: false; readonly problem: Problem };
 
+/** What a scene asks for until the author or a template gives it something better. */
+export const FIRST_PROMPT = "What change turns the plot?";
+
 const MISSING = { ok: false, problem: "missing" } as const;
 
 /** A blank story: one chapter and no scenes. */
 export function newStory(title = ""): Story {
   return {
     title,
-    chapters: [{ id: newId([]), title: "Chapter 1", color: null, notes: "" }],
+    kind: "novel",
+    synopsis: "",
+    chapters: [{ id: newId([]), title: firstTitle("novel"), color: null, notes: "" }],
     scenes: [],
-    tagTypes: newTagTypes(),
     tags: [],
     ideas: [],
     links: [],
     notes: "",
     hub: FIRST_HUB,
+    guide: null,
   };
 }
 
 export function renameStory(story: Story, title: string): Story {
   return { ...story, title };
+}
+
+/** Replaces the words on what happens in the story as a whole. */
+export function editSynopsis(story: Story, synopsis: RichText): Story {
+  return { ...story, synopsis };
 }
 
 /** Replaces the notes on the whole book. */
@@ -185,7 +203,7 @@ export function addScene(
   chapter: string | null,
   {
     title = "New Card",
-    prompt = "What change turns the plot?",
+    prompt = FIRST_PROMPT,
     precis = "",
     text = "",
     notes = "",
@@ -269,9 +287,15 @@ export function unlinked(
   id: string,
 ): readonly Idea[] {
   const isIt = (link: Became) => link.kind === kind && link.id === id;
-  return ideas.map((idea) =>
-    idea.became.some(isIt) ? { ...idea, became: idea.became.filter((link) => !isIt(link)) } : idea,
-  );
+  return ideas.map((idea) => {
+    const isTagged = kind === "tag" && idea.tags.includes(id);
+    if (!isTagged && !idea.became.some(isIt)) return idea;
+    return {
+      ...idea,
+      tags: isTagged ? idea.tags.filter((tag) => tag !== id) : idea.tags,
+      became: idea.became.filter((link) => !isIt(link)),
+    };
+  });
 }
 
 export function replace<Thing extends { readonly id: string }>(
@@ -283,6 +307,6 @@ export function replace<Thing extends { readonly id: string }>(
 
 /** An id that nothing in the story has, whatever sort of thing it is. */
 export function freshId(story: Story): string {
-  const { chapters, scenes, tagTypes, tags, ideas } = story;
-  return newId([...chapters, ...scenes, ...tagTypes, ...tags, ...ideas].map(({ id }) => id));
+  const { chapters, scenes, tags, ideas } = story;
+  return newId([...chapters, ...scenes, ...tags, ...ideas].map(({ id }) => id));
 }

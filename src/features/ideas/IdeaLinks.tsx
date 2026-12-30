@@ -1,9 +1,11 @@
+import { tagType } from "../../model/tagTypes.ts";
 import { useId, useState } from "react";
 import { linkable, linkBetween, linksOf, type Pair } from "../../model/ideaLinks.ts";
 import type { Idea, Story } from "../../model/story.ts";
-import { ideaWords } from "../../model/titles.ts";
+import { sceneTitle } from "../../model/titles.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Dialog } from "../../ui/Dialog.tsx";
+import { TYPE_WORDS } from "./types.ts";
 import styles from "./Ideas.module.css";
 
 /** What the window for links is open for. */
@@ -16,12 +18,21 @@ export type Linking =
 interface IdeaLinksProps {
   readonly story: Story;
   readonly idea: Idea;
+  readonly names: ReadonlyMap<string, string>;
   readonly onLink: (linking: Linking) => void;
+  /** Goes to a linked idea, wherever it is. */
+  readonly onGoTo: (idea: Idea) => void;
+  /** Those of the filter. */
+  readonly isShown: (idea: Idea) => boolean;
+  /** What the idea is joined to through hidden ones, in words. */
+  readonly through: readonly string[];
 }
 
 /** The links of the selected idea, and the buttons that make new ones. */
-export function IdeaLinks({ story, idea, onLink }: IdeaLinksProps) {
-  const links = linksOf(story, idea.id).filter((link) => link.idea.where === "board");
+export function IdeaLinks(props: IdeaLinksProps) {
+  const { story, idea, names, onLink, onGoTo, isShown, through } = props;
+  const about = useId();
+  const links = linksOf(story, idea.id);
   return (
     <section aria-label="Links" className={styles.links}>
       <div className={styles.row}>
@@ -41,20 +52,44 @@ export function IdeaLinks({ story, idea, onLink }: IdeaLinksProps) {
               <button
                 type="button"
                 title="Edit the link"
+                aria-describedby={`${about}-${other.id}`}
                 onClick={() => onLink({ kind: "link", between: [idea.id, other.id] })}
               >
                 {label !== "" && <small>{label}</small>}
-                <span>{ideaWords(other)}</span>
+                <span>{names.get(other.id)}</span>
               </button>
+              <button
+                type="button"
+                aria-label={`Go to ${names.get(other.id)}`}
+                aria-describedby={`${about}-${other.id}`}
+                onClick={() => onGoTo(other)}
+              >
+                Go to
+              </button>
+              <small id={`${about}-${other.id}`}>{kindOf(story, other, isShown(other))}</small>
             </li>
           ))}
         </ul>
       )}
+      {through.length > 0 && <p>Through hidden ideas: {through.join("; ")}.</p>}
     </section>
   );
 }
 
+/** "Theme, hidden now. Tag: Kindness repaid, Emotion." */
+function kindOf(story: Story, idea: Idea, isShown: boolean): string {
+  const type = TYPE_WORDS.find(([each]) => each === idea.type)?.[1];
+  const things = [...idea.tags, ...idea.became.map(({ id }) => id)].flatMap((id) => {
+    const scene = story.scenes.find((each) => each.id === id);
+    const tag = story.tags.find((each) => each.id === id);
+    if (scene) return ` Scene: ${sceneTitle(scene)}.`;
+    return tag ? ` Tag: ${tag.name}, ${tagType(tag.type).name}.` : [];
+  });
+  return `${type}${isShown ? "" : ", hidden now"}.${things.join("")}`;
+}
+
 interface LinkWindowProps {
+  readonly names: ReadonlyMap<string, string>;
   readonly story: Story;
   readonly linking: Linking;
   readonly onNew: (id: string, text: string, label: string) => void;
@@ -68,7 +103,7 @@ const TITLES = { new: "New linked idea", to: "Link to another idea", link: "Link
 
 /** Makes a link, or changes one. */
 export function LinkWindow(props: LinkWindowProps) {
-  const { story, linking, onNew, onLink, onLabel, onDelete, onClose } = props;
+  const { story, names, linking, onNew, onLink, onLabel, onDelete, onClose } = props;
   const { kind } = linking;
   const [text, setText] = useState("");
   const [other, setOther] = useState("");
@@ -95,6 +130,7 @@ export function LinkWindow(props: LinkWindowProps) {
             <ConfirmButton
               label="Delete link"
               question="Sure?"
+              asks="Delete this link? The ideas stay."
               onConfirm={() => onDelete(linking.between)}
             />
           )}
@@ -117,7 +153,7 @@ export function LinkWindow(props: LinkWindowProps) {
       >
         <ul aria-label="Linked ideas">
           {ideas.map((idea) => (
-            <li key={idea.id}>{ideaWords(idea)}</li>
+            <li key={idea.id}>{names.get(idea.id)}</li>
           ))}
         </ul>
         {kind === "new" && (
@@ -145,7 +181,7 @@ export function LinkWindow(props: LinkWindowProps) {
               <option value="">Choose an idea…</option>
               {linkable(story, linking.id).map((idea) => (
                 <option key={idea.id} value={idea.id}>
-                  {ideaWords(idea)}
+                  {names.get(idea.id)}
                 </option>
               ))}
             </select>

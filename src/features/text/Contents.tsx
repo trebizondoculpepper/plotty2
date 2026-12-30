@@ -8,7 +8,12 @@ import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { useFolded } from "../../state/useFolded.ts";
 import { SceneActions, useSceneActions } from "../../ui/SceneActions.tsx";
-import { SceneGrip } from "../../ui/SceneGrip.tsx";
+import { Said } from "../../ui/Said.tsx";
+import { placeId } from "../../ui/sceneMoves.ts";
+import { useSaid } from "../../ui/useSaid.ts";
+import { STEP, WIDTHS } from "./useContentsWidth.ts";
+import { divisionOf } from "../../model/storyKind.ts";
+import { MoveButton } from "../../ui/SceneGrip.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useDropEnd, useMovableScene } from "../../ui/useMovableScene.ts";
@@ -23,14 +28,18 @@ interface ContentsProps extends Pick<
   readonly id: string;
   /** The scene that is being read. */
   readonly read: string | null;
-  readonly onRead: (scene: string) => void;
+  /** Goes to a scene in the text, and with keys takes the focus there. */
+  readonly onRead: (scene: string, withKeys?: boolean) => void;
   readonly onClose: () => void;
+  readonly width: number;
+  readonly onWidth: (width: number) => void;
 }
 
 /** The chapters and scenes beside the text, to find the way and to change the order. */
 export function Contents(props: ContentsProps) {
   const { story, change, undo, chosenChapters, followed, onOpen, id, read } = props;
-  const { onRead, onClose } = props;
+  const { onRead, onClose, width, onWidth } = props;
+  const [said, setSaid] = useSaid();
   const [folded, fold] = useFolded("folded-contents");
   const scenes = storyOrder(story).filter(
     (scene) => !followed || (scene.chapter !== null && hasTag(scene, followed.id)),
@@ -73,27 +82,51 @@ export function Contents(props: ContentsProps) {
     />
   );
   return (
-    <nav id={id} aria-label="Contents" className={styles.contents}>
+    <nav id={id} aria-label="Contents" data-part="panel" className={styles.contents}>
       <header>
         <h2>Contents</h2>
         <button
           type="button"
-          onClick={() =>
+          onClick={() => {
             fold(
               chapters.map((chapter) => chapter.id),
               true,
-            )
-          }
+            );
+            setSaid(`All ${divisionOf(story).many} are folded.`);
+          }}
         >
           Fold all
         </button>
-        <button type="button" onClick={() => fold(folded, false)}>
+        <button
+          type="button"
+          onClick={() => {
+            fold(folded, false);
+            setSaid(`All ${divisionOf(story).many} are unfolded.`);
+          }}
+        >
           Unfold all
         </button>
+        <span className={styles.widths}>
+          <button
+            type="button"
+            aria-disabled={width <= WIDTHS.min}
+            onClick={() => onWidth(width - 2 * STEP)}
+          >
+            Narrower
+          </button>
+          <button
+            type="button"
+            aria-disabled={width >= WIDTHS.max}
+            onClick={() => onWidth(width + 2 * STEP)}
+          >
+            Wider
+          </button>
+        </span>
         <button type="button" aria-label="Close the contents" onClick={onClose}>
           ×
         </button>
       </header>
+      <Said>{said}</Said>
       <SceneActions
         story={story}
         change={change}
@@ -105,7 +138,7 @@ export function Contents(props: ContentsProps) {
       >
         <SceneMoves story={story} selected={[]}>
           <div ref={list} className={styles.groups}>
-            {chapters.map((chapter) => group(chapter.id, chapterTitle(chapter)))}
+            {chapters.map((chapter) => group(chapter.id, chapterTitle(chapter, story)))}
             {!followed && group(null, "Unplaced")}
           </div>
         </SceneMoves>
@@ -122,14 +155,14 @@ interface GroupProps {
   readonly isFolded: boolean;
   readonly read: string | null;
   readonly onFold: (isFolded: boolean) => void;
-  readonly onRead: (scene: string) => void;
+  readonly onRead: (scene: string, withKeys: boolean) => void;
   readonly onAdd: (() => void) | null;
 }
 
 function Group(props: GroupProps) {
   const { chapter, title, scenes, isFolded, read, onFold, onRead, onAdd } = props;
   const id = useId();
-  const { move } = useSceneActions();
+  const { move, place } = useSceneActions();
   const { className, ...drop } = useDropEnd(chapter);
 
   function onKeyDown(event: KeyboardEvent, scene: string) {
@@ -158,13 +191,14 @@ function Group(props: GroupProps) {
       {!isFolded && scenes.length > 0 && (
         <ol>
           {scenes.map((scene) => (
-            <Row key={scene.id} scene={scene}>
+            <Row key={scene.id} scene={scene} onMove={() => place([scene.id])}>
               <button
                 type="button"
                 data-scene={scene.id}
                 aria-current={scene.id === read}
+                aria-describedby={placeId(scene.id)}
                 aria-keyshortcuts={chapter === null ? undefined : "Meta+ArrowLeft Meta+ArrowRight"}
-                onClick={() => onRead(scene.id)}
+                onClick={({ detail }) => onRead(scene.id, detail === 0)}
                 onKeyDown={(event) => onKeyDown(event, scene.id)}
               >
                 <span className={styles.title}>{sceneTitle(scene)}</span>{" "}
@@ -178,11 +212,17 @@ function Group(props: GroupProps) {
   );
 }
 
-function Row({ scene, children }: { readonly scene: Scene; readonly children: ReactNode }) {
+interface RowProps {
+  readonly scene: Scene;
+  readonly onMove: () => void;
+  readonly children: ReactNode;
+}
+
+function Row({ scene, onMove, children }: RowProps) {
   const { moveProps } = useMovableScene(scene.id);
   return (
     <li {...moveProps} className={`${styles.row} ${moveProps.className}`}>
-      <SceneGrip />
+      <MoveButton title={sceneTitle(scene)} onMove={onMove} />
       {children}
       <Stamps scene={scene} />
     </li>

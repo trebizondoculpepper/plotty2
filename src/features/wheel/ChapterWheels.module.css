@@ -83,6 +83,11 @@
   align-items: center;
 }
 
+.wheels .wheel svg {
+  --wheel-hub: 36.3%;
+  --wheel-rim: 87.8%;
+}
+
 .wheel h2 {
   min-width: 0;
   overflow-wrap: anywhere;

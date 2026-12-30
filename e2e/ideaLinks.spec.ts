@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank } from "./open.ts";
+import { knowsAutosave, openBlank } from "./open.ts";
 import { swipe } from "./touch.ts";
 
 const board = (page: Page) => page.getByRole("region", { name: "Board" });
@@ -53,6 +53,7 @@ test.describe("on a wide screen", () => {
     });
     await page.clock.install();
     await page.setViewportSize({ width: 1700, height: 1100 });
+    await knowsAutosave(page);
     await openBlank(page);
     await page.getByRole("tab", { name: "Ideas" }).click();
   });
@@ -123,9 +124,13 @@ test.describe("on a wide screen", () => {
     await card(page, "Midnight").focus();
     await page.getByRole("region", { name: "Board" }).press("Escape");
     for (let i = 0; i < 6; i++) await card(page, "Midnight").press("Shift+ArrowDown");
-    const [a, b] = [await middle(page, "Godmother"), await middle(page, "Midnight")];
-    await page.mouse.click((a.x + b.x) / 2, (a.y + b.y) / 2);
-    await expect(page.getByRole("dialog", { name: "Link", exact: true })).toBeVisible();
+    // The card can still be on its way.
+    await expect(async () => {
+      const [a, b] = [await middle(page, "Godmother"), await middle(page, "Midnight")];
+      await page.mouse.click((a.x + b.x) / 2, (a.y + b.y) / 2);
+      const window = page.getByRole("dialog", { name: "Link", exact: true });
+      await expect(window).toBeVisible({ timeout: 500 });
+    }).toPass();
     await expect(label(page)).toBeFocused();
     await expectAccessible(page);
     await label(page).fill("ends the magic of");
@@ -134,7 +139,7 @@ test.describe("on a wide screen", () => {
 
     await page.clock.runFor(1000);
     // The words on the line open it too.
-    await board(page).getByText("ends the magic of").click();
+    await board(page).getByText("ends the magic of", { exact: true }).click();
     await expect(label(page)).toHaveValue("ends the magic of");
     await button(page, "Delete link").click();
     await expect(lines(page)).toHaveCount(1);
@@ -166,17 +171,17 @@ test.describe("on a wide screen", () => {
 
     await page.keyboard.press("Enter");
     await expect(button(page, "Link to…")).toHaveCount(0);
-    const link = links(page).getByRole("button", { name: "Slippers" });
+    const link = links(page).getByRole("button", { name: "Slippers", exact: true });
     await link.focus();
     await link.press("Enter");
     await label(page).fill("lends");
     await label(page).press("Enter");
-    await expect(links(page)).toHaveText(["lendsSlippers"]);
-    await expect(links(page).getByRole("button")).toBeFocused();
+    await expect(links(page)).toHaveText([/^lendsSlippers/]);
+    await expect(links(page).getByRole("button").first()).toBeFocused();
     await page.keyboard.press("Enter");
     await label(page).fill("nothing");
     await page.keyboard.press("Escape");
-    await expect(links(page)).toHaveText(["lendsSlippers"]);
+    await expect(links(page)).toHaveText([/^lendsSlippers/]);
     await page.keyboard.press("Enter");
     await button(page, "Delete link").press("Enter");
     await button(page, "Sure?").press("Enter");
@@ -184,17 +189,33 @@ test.describe("on a wide screen", () => {
     await expect(card(page, "Godmother")).toBeFocused();
   });
 
-  test("a link to a card that isn't on the board is back with it", async ({ page }) => {
+  test("retiring a card ends its links, also after saving, and Undo brings them back", async ({
+    page,
+  }) => {
     await add(page, "Godmother");
     await card(page, "Godmother").click();
     await addLinked(page, "Slippers", "creates");
-    await button(page, "Park").click();
+    await button(page, "Promote to scene").click();
+    await expect(button(page, "Scene: Slippers")).toBeVisible();
+    await page.clock.runFor(1000);
+    await button(page, "Retire").click();
     await expect(lines(page)).toHaveCount(0);
-    await card(page, "Godmother").click();
-    await expect(links(page)).toHaveCount(0);
-    await page.getByRole("region", { name: "Parked" }).getByRole("button").click();
+    await button(page, "Undo").click();
     await expect(lines(page)).toHaveCount(1);
-    await expect(links(page)).toHaveCount(1);
+    await button(page, "Redo").click();
+    await expect(lines(page)).toHaveCount(0);
+    await page.clock.runFor(1000);
+    await page.reload();
+    await page.getByRole("tab", { name: "Ideas" }).click();
+    const retired = page.getByRole("region", { name: "Retired" });
+    await expect(retired.getByRole("listitem")).toHaveText(/^Slippers/);
+    await retired.getByRole("button", { name: "Unretire Slippers" }).click();
+    await card(page, "Slippers").click();
+    await expect(links(page)).toHaveCount(0);
+    await expect(button(page, "Scene: Slippers")).toHaveCount(0);
+    await expect(lines(page)).toHaveCount(0);
+    await page.getByRole("tab", { name: "Scenes" }).click();
+    await expect(page.getByRole("tabpanel")).toContainText("Slippers");
   });
 });
 
@@ -206,6 +227,7 @@ test.describe("on a phone", () => {
       Math.random = () => 0.1;
     });
     await page.clock.install();
+    await knowsAutosave(page);
     await openBlank(page);
     await page.getByRole("tab", { name: "Ideas" }).tap();
     await add(page, "Godmother");

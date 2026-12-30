@@ -6,6 +6,7 @@ export const template: Template = {
   name: "Trial walk",
   group: "structure",
   place: 10,
+  guide: "heros-journey",
   icon: "🥾",
   description: "Someone goes out and comes back.",
   link: "https://example.com/walk",

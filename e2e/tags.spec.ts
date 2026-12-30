@@ -1,3 +1,4 @@
+import { chooseType, typeOf } from "./tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -12,9 +13,12 @@ async function add(page: Page, name: string) {
   await expect(inList(page, name)).toBeFocused();
 }
 
-async function openTypes(page: Page) {
-  await page.getByText("Types of tags").click();
-}
+const OPEN_LIST = [
+  // Only the open list can be used, so the rest of the page is hidden.
+  ...["landmark-one-main", "page-has-heading-one", "region"],
+  // The name of an option is the type. What the type means is its description, and visible too.
+  "label-content-name-mismatch",
+];
 
 test.beforeEach(async ({ page }) => {
   await openBlank(page);
@@ -28,7 +32,7 @@ test("a new tag is Unknown and opens, and a name that exists opens the tag that 
   await expectAccessible(page);
   await add(page, "Mara");
   await expect(page.getByRole("region", { name: "Unknown" }).getByText("Mara")).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Type" })).toHaveValue("unknown");
+  await expect(typeOf(page)).toHaveAccessibleName("Unknown Type");
   await add(page, "Fog");
   await add(page, "mara");
   await expect(page.locator("button[data-tag][aria-current]")).toHaveCount(2);
@@ -43,8 +47,9 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
   await field(page, "Icon (one symbol, or none)").fill("🗝️ key");
   await page.keyboard.press("Tab");
   await expect(field(page, "Icon (one symbol, or none)")).toHaveValue("🗝️");
-  await page.getByRole("combobox", { name: "Type" }).selectOption("Character");
-  await page.getByRole("radio", { name: "Violet" }).check();
+  await chooseType(page, "Character");
+  await page.getByRole("button", { name: "Colour: Blue, as its type" }).click();
+  await page.getByRole("button", { name: "Violet", exact: true }).click();
   await field(page, "Description").click();
   await page.keyboard.type("The keeper.");
   await page.keyboard.press("Enter");
@@ -55,12 +60,12 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
   await page.keyboard.press("Tab");
 
   // Everything is still there after another view was open.
-  await page.getByRole("textbox", { name: "Title of the story" }).focus();
+  await page.getByRole("tab", { name: "Tags" }).focus();
   await inList(page, "Mara Quill").click();
   await expect(page.getByRole("region", { name: "Character", exact: true })).toContainText(
     "🗝️ Mara Quill",
   );
-  await expect(page.getByRole("radio", { name: "Violet" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Colour: Violet" })).toBeVisible();
   await expect(field(page, "Description")).toContainText("She is <old> & kind.");
   await expect(field(page, "Notes")).toHaveValue("Ask about her age.");
   await expectAccessible(page);
@@ -111,13 +116,15 @@ test("a name that two tags share says so, and can be removed", async ({ page }) 
   await expect(page.getByText("Also a name of Ann.")).toHaveCount(0);
 });
 
-test("deleting needs a second click within three seconds", async ({ page }) => {
+test("deleting needs a second click before the focus goes elsewhere", async ({ page }) => {
   await page.clock.install();
   await add(page, "Mara");
   await add(page, "Fog");
   await page.getByRole("button", { name: "Delete the tag Fog" }).click();
   await expect(page.getByRole("button", { name: "Delete tag?" })).toBeVisible();
-  await page.clock.runFor(3100);
+  await page.clock.runFor(60_000);
+  await expect(page.getByRole("button", { name: "Delete tag?" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await page.getByRole("button", { name: "Delete the tag Fog" }).click();
   await page.getByRole("button", { name: "Delete tag?" }).click();
   await expect(inList(page, "Fog")).toHaveCount(0);
@@ -127,38 +134,58 @@ test("deleting needs a second click within three seconds", async ({ page }) => {
   await expect(page.getByRole("button", { name: "+ New tag" })).toBeFocused();
 });
 
-test("types can be added, renamed and removed, and Unknown takes the tags", async ({ page }) => {
-  await openTypes(page);
-  await field(page, "New type").fill("Place");
-  await page.keyboard.press("Enter");
-  const type = page.getByRole("combobox", { name: "Type" });
+test("the keys choose a type, and each says what it means", async ({ page }) => {
   await add(page, "The pier");
-  await type.selectOption("Place");
-  await expect(type.getByRole("option")).toHaveText([
-    "Character",
-    "Emotion",
-    "Scene type",
-    "Setup",
-    "Payoff",
-    "Object",
-    "Theme",
-    "Place",
-    "Unknown",
-  ]);
-
-  await field(page, "Name of the type Place").fill("theme");
+  await typeOf(page).focus();
+  await expect(typeOf(page)).toHaveAccessibleDescription(
+    "No type has been chosen yet, or none fits.",
+  );
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("alert")).toHaveText("Another type is already called “theme”.");
-  await field(page, "Name of the type Place").fill("Setting");
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("region", { name: "Setting" })).toContainText("The pier");
-  await expectAccessible(page);
+  const options = page.getByRole("listbox").getByRole("option");
+  await expect(options).toHaveCount(11);
+  const here = page.getByRole("option", { name: "Unknown", exact: true });
+  await expect(here).toBeFocused();
+  await expect(here).toHaveAttribute("aria-selected", "true");
+  await expect(
+    page.getByRole("option", { name: "Thing", exact: true }),
+  ).toHaveAccessibleDescription(/what it does, what it reveals.*For example: The glass slipper/);
+  await expectAccessible(page, OPEN_LIST);
+  await page.keyboard.type("loc");
+  await expect(page.getByRole("option", { name: "Location", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(typeOf(page)).toBeFocused();
+  await expect(typeOf(page)).toHaveAccessibleName("Unknown Type");
 
-  await page.getByRole("button", { name: "Remove the type Setting" }).click();
-  await page.getByRole("button", { name: "Remove? 1 tag will be Unknown." }).click();
-  await expect(page.getByRole("region", { name: "Unknown" })).toContainText("The pier");
-  await expect(page.getByRole("button", { name: "Remove the type Unknown" })).toHaveCount(0);
-  await expect(field(page, "Name of the type Unknown")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  await expect(typeOf(page)).toBeFocused();
+  await expect(typeOf(page)).toHaveAccessibleName("Location Type");
+  await expect(page.getByRole("region", { name: "Location" })).toContainText("The pier");
+  // The list of types can't be changed.
+  await expect(
+    page.getByRole("button", { name: /(new|add|rename|remove|delete).* type/i }),
+  ).toHaveCount(0);
+});
+
+test("a tag has the icon and colour of its type, until it has its own", async ({ page }) => {
+  await add(page, "The pier");
+  const icon = field(page, "Icon (one symbol, or none)");
+  const reset = page.getByRole("button", { name: "Reset to defaults" });
+  await chooseType(page, "Location");
+  await expect(icon).toHaveValue("📍");
+  await expect(page.getByRole("button", { name: "Colour: Green, as its type" })).toBeVisible();
+  await expect(reset).toHaveCount(0);
+
+  await icon.fill("★");
+  await page.keyboard.press("Enter");
+  await chooseType(page, "Theme");
+  await expect(icon).toHaveValue("★");
+  await expect(page.getByRole("button", { name: "Colour: Purple, as its type" })).toBeVisible();
+  await reset.press("Enter");
+  await expect(icon).toHaveValue("🧭");
+  await expect(icon).toBeFocused();
+  await expect(reset).toHaveCount(0);
 });
 
 test.describe("on a phone", () => {
@@ -170,9 +197,9 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "+ New tag" }).tap();
     await page.keyboard.type("A tag with a very long name that needs more than one line");
     await page.keyboard.press("Enter");
-    await page.getByRole("radio", { name: "Coral" }).tap();
-    await expect(page.getByRole("radio", { name: "Coral" })).toBeChecked();
-    await openTypes(page);
+    await page.getByRole("button", { name: "Colour: Grey, as its type" }).tap();
+    await page.getByRole("button", { name: "Deep pink", exact: true }).tap();
+    await expect(page.getByRole("button", { name: "Colour: Deep pink" })).toBeVisible();
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

@@ -1,3 +1,4 @@
+import type { GuideId } from "./guide.ts";
 import { newId } from "./id.ts";
 import { FIRST_IMPORTANCE } from "./sceneWeight.ts";
 import { newStory, type Story } from "./story.ts";
@@ -19,6 +20,8 @@ export interface Template {
   readonly group: "structure" | "genre";
   /** Templates of a group stand in the order of these numbers. Leave gaps between them. */
   readonly place: number;
+  /** What the hub of the wheel shows in a story that begins with it. null for none. */
+  readonly guide: GuideId | null;
   /** One symbol. */
   readonly icon: string;
   readonly description: string;
@@ -42,6 +45,7 @@ export function storyFrom(template: Template, title: string): Story {
   const ids = new Map(template.chapters.map((chapter) => [chapter, freshId()]));
   return {
     ...newStory(title),
+    guide: template.guide,
     chapters: template.chapters.map((chapter) => ({
       id: ids.get(chapter) ?? freshId(),
       title: chapter.title,

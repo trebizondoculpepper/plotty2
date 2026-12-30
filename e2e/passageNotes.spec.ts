@@ -114,7 +114,7 @@ test.beforeEach(async ({ page }) => {
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle("Cinderella — Plotty");
+  await expect(page).toHaveTitle(/^Cinderella — /);
   await tab(page, "Wheel").click();
   await openScene(page, "sflight");
   await expect(text(page, "Précis")).toBeVisible();
@@ -203,10 +203,10 @@ test("a note stays when its passage goes, and can be attached again", async ({ p
   await expect(words(page, "midnight")).toHaveValue("Too early?");
   await pause(page);
   await page.keyboard.press("ArrowLeft");
-  await button(page, "Re-attach").click();
+  await page.getByRole("button", { name: /^Re-attach/ }).click();
   await expect(notes(page)).toContainText("Highlight some text first");
   await select(page, "Précis", "shoe");
-  await button(page, "Re-attach").click();
+  await page.getByRole("button", { name: /^Re-attach/ }).click();
   await expect(words(page, "shoe")).toHaveValue("Too early?");
   await expect(highlights(page)).toHaveText(["shoe"]);
 });
@@ -240,18 +240,18 @@ test("the note is an idea on the board, with a way to the passage and back", asy
   await expect(highlights(page)).toBeInViewport();
   await words(page, "twelve").fill("Count them");
   await tab(page, "Wheel").click();
-  await button(page, "Open in Ideas").click();
+  await page.getByRole("button", { name: /^Open in Ideas/ }).click();
   await page.clock.runFor(100);
   const named = board(page).getByRole("button", { name: "Count them ¶ The flight, Event" });
   await expect(named).toHaveAttribute("aria-pressed", "true");
   await expect(named).toBeFocused();
-  // Parked, it is still a note on its passage.
-  await button(page, "Park").click();
-  await expect(notes(page)).toContainText("Parked");
-  await button(page, "Open in Ideas").click();
-  await expect(
-    page.getByRole("region", { name: "Parked" }).getByRole("button", { name: "Count them" }),
-  ).toBeFocused();
+  // Retired, it is no longer a note, and keeps the words of its passage.
+  await button(page, "Retire").click();
+  await expect(notes(page)).not.toContainText("twelve");
+  await expect(page.getByRole("region", { name: "Retired" }).getByRole("listitem")).toContainText(
+    "Count them\n“twelve”",
+    { useInnerText: true },
+  );
 });
 
 test("the button beside the board opens the scene too, and unfolds its text", async ({ page }) => {

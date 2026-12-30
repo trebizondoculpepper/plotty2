@@ -1,3 +1,4 @@
+import { chooseShown } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { addTag } from "../src/model/tags.ts";
@@ -47,13 +48,13 @@ test("each tip shows where it helps, until it is closed once", async ({ page }) 
   await view(page, "Wheel").click();
   await expect(tip(page)).toContainText("Drag an unplaced scene from the outer track");
   await expectAccessible(page);
-  await button(page, "Threads").click();
+  await chooseShown(page, "Threads");
   await expect(tip(page)).toContainText("Drag a tag’s dot onto a scene to link them");
   await expectAccessible(page);
   await gotIt(page).click();
   await expect(tip(page)).toHaveCount(0);
   // Closing one leaves the others.
-  await button(page, "Story").click();
+  await chooseShown(page, "Story");
   await expect(tip(page)).toContainText("outer track");
   await gotIt(page).click();
   await expect(tip(page)).toHaveCount(0);
@@ -92,7 +93,7 @@ test("Reset tips brings all of them back, and leaves the story alone", async ({ 
   await page.keyboard.press("Escape");
   await expect(tip(page)).toContainText("Drag a point");
   await expect(news(page)).toBeVisible();
-  await expect(page.getByText("✓ Saved to a file")).toBeVisible();
+  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
   await view(page, "Wheel").click();
   await expect(tip(page)).toContainText("outer track");
 });
@@ -112,7 +113,7 @@ test("there is no tip without anything to try it on", async ({ page }) => {
   await view(page, "Wheel").click();
   await expect(page.locator('[data-scene="sash"]')).toBeVisible();
   await expect(tip(page)).toHaveCount(0);
-  await button(page, "Threads").click();
+  await chooseShown(page, "Threads");
   await expect(tip(page)).toHaveCount(0);
 });
 

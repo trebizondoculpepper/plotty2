@@ -1,0 +1,228 @@
+/*
+ * The skin Gutenberg: a decorated book from the first printing presses, about 1455. Rag paper, near-black
+ * ink, red marks, and wide margins.
+ */
+:root {
+  --skin-name: "Gutenberg";
+  color-scheme: light;
+
+  --font-page:
+    "Hoefler Text", Garamond, "EB Garamond", "Adobe Garamond Pro", "Palatino Linotype", Palatino,
+    Georgia, serif;
+  --font-typewriter:
+    "Hoefler Text", Garamond, "EB Garamond", "Adobe Garamond Pro", "Palatino Linotype", Palatino,
+    Georgia, serif;
+  --font-serif:
+    "Hoefler Text", Garamond, "EB Garamond", "Adobe Garamond Pro", "Palatino Linotype", Palatino,
+    Georgia, serif;
+
+  --page: #f1ead8;
+  --surface: #faf6ea;
+  --text: #1a1613;
+  --text-quiet: #5d5449;
+  --line: #cfc4ab;
+  --window-shadow: #1a161340;
+  --backdrop: #1a161360;
+
+  --bar: #f1ead8;
+  --view-tab: #f1ead8;
+  --view-tab-text: #2f2822;
+  --view-tab-open: #faf6ea;
+  --view-tab-open-text: #a02418;
+  --chapter-tab: #f1ead8;
+  --chapter-tab-text: #2f2822;
+  --chapter-tab-chosen: #faf6ea;
+  --chapter-tab-chosen-text: #a02418;
+
+  --focus: #2c5282;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #faf6ea;
+  --action: #a02418;
+  --action-text: #faf6ea;
+  --undo: #faf6ea;
+  --undo-text: #1a1613;
+  --undo-line: #1a1613;
+  --danger: #b52a1c;
+  --danger-text: #a02418;
+
+  --writing: #faf6ea;
+  --writing-text: #1a1613;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #5d5449;
+  --writing-rule: #f0e8d4;
+  --writing-margin: #dcb0a4;
+  --precis: #faf6ea;
+  --precis-text: #1a1613;
+  --jotter: #f5eccf;
+  --jotter-text: #2a2216;
+  --stamps: #f1ead8;
+  --stamps-text: #a02418;
+  --note: #f3e4b2;
+  --note-selected: #e6cb74;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #e2e5c8;
+  --quarter-1-line: #8d9560;
+  --quarter-2: #f1d8cb;
+  --quarter-2-line: #b87a66;
+  --quarter-3: #f0e0b4;
+  --quarter-3-line: #ab8e48;
+  --quarter-4: #d8dfdc;
+  --quarter-4-line: #7c908c;
+  --unplaced: #eae3d0;
+  --unplaced-line: #a29880;
+
+  --stamp-question: #d8e1e6;
+  --stamp-question-text: #23486c;
+  --stamp-fix: #f3d3c8;
+  --stamp-fix-text: #8e2014;
+  --stamp-keep: #dfe4c4;
+  --stamp-keep-text: #45521a;
+  --stamp-star: #f3dfa4;
+  --stamp-star-text: #634804;
+  --stamp-rewrite: #eed0ce;
+  --stamp-rewrite-text: #742030;
+  --stamp-words: #e9e1cc;
+  --stamp-words-text: #3b332a;
+
+  --idea-place: #dbe0bc;
+  --idea-place-text: #3a4716;
+  --idea-person: #f2ccbf;
+  --idea-person-text: #7c2014;
+  --idea-event: #f3e0a4;
+  --idea-event-text: #554004;
+  --idea-object: #d0dce4;
+  --idea-object-text: #214264;
+  --idea-theme: #e0d4dc;
+  --idea-theme-text: #4a2a50;
+
+  --ink-0: #1a1613;
+  --ink-1: #a02418;
+  --ink-2: #23486c;
+  --ink-3: #45521a;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M3 3l4-.5 9 9 2-1.5 9 7-1 4 3 3-6 5-3-3-6-1-4-5 1-1.5z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M3 3l4-.5 9 9 2-1.5 9 7-1 4 3 3-6 5-3-3-6-1-4-5 1-1.5z' fill='%23faf5e8' stroke='%231a1613' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M14 21l3-2M16 24l4-2.5M23 17l-4-4' fill='none' stroke='%231a1613' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e")
+      3 3,
+    auto;
+}
+
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h s max(l, 77));
+  --paint-line: rgb(from var(--paint) calc(r * 0.7) calc(g * 0.7) calc(b * 0.7));
+}
+
+[data-tag-line] {
+  color: var(--on-light);
+}
+
+body {
+  font-variant-numeric: lining-nums;
+}
+
+#root {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* The margins of a book, where there is room. */
+@media (min-width: 900px) {
+  #root {
+    padding: 0 28px;
+  }
+}
+
+[data-part="top"] {
+  border-bottom: 3px double #1a1613;
+}
+
+/* Black letters only in short headings. */
+[data-part="top"] h1,
+[data-part="paper"] h2 {
+  font-family:
+    "UnifrakturCook", "Old English Text MT", "Blackletter686 BT", "Luminari", var(--font-serif);
+}
+
+[data-part="top"] h1 {
+  font-size: 22px;
+}
+
+[data-part="paper"] h2 {
+  color: #a02418;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #6f6455;
+  border-radius: 0;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid transparent;
+  border-bottom-color: #1a1613;
+}
+
+[role="tablist"] [role="tab"][aria-selected="true"] {
+  border: 1px solid #1a1613;
+}
+
+/* The red sign that begins a section. It isn't spoken. */
+[role="tablist"] [role="tab"][aria-selected="true"]::before {
+  content: "¶ " / "";
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 4px double #1a1613;
+  border-radius: 0;
+}
+
+[data-window][data-paint] {
+  outline: 2px solid var(--paint-line);
+}
+
+[data-part="drawing"],
+[data-part="paper"] {
+  background: var(--surface);
+}
+
+[data-part="paper"] {
+  padding: 40px 0;
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-bottom: 1px solid #1a1613;
+  border-radius: 0;
+}
+
+/* Fine black rules between the scenes. */
+[data-part="card"] {
+  border-color: #1a1613;
+  border-radius: 0;
+}
+
+/* A woodcut: hatching between two lines around the wheel, and around its hub. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      var(--surface) calc(var(--wheel-hub) - 1.1%),
+      #1a1613 calc(var(--wheel-hub) - 1%) calc(var(--wheel-hub) - 0.5%),
+      var(--surface) calc(var(--wheel-hub) - 0.4%) calc(var(--wheel-rim) + 0.6%),
+      #1a1613 calc(var(--wheel-rim) + 0.7%) calc(var(--wheel-rim) + 1.2%),
+      transparent calc(var(--wheel-rim) + 1.3%) 99.2%,
+      #1a1613 99.3% 99.8%,
+      transparent 99.9%
+    ),
+    repeating-conic-gradient(#1a1613 0 0.35deg, #faf6ea 0.45deg 1.4deg, #1a1613 1.5deg);
+}

@@ -1,0 +1,236 @@
+/*
+ * The skin Blueprint: an architect’s drawing. White lines on Prussian blue, with a faint grid behind
+ * what is empty.
+ */
+:root {
+  --skin-name: "Blueprint";
+  color-scheme: dark;
+
+  --font-page: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  --font-typewriter:
+    "Avenir Next Condensed", "Bahnschrift", "Arial Narrow", "Avenir Next", Avenir, sans-serif;
+  --font-serif: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+
+  --page: #0c3158;
+  --surface: #0f3a68;
+  --text: #ffffff;
+  --text-quiet: #c4dcf0;
+  --line: #5f93bd;
+  --window-shadow: #00000060;
+  --backdrop: #00000090;
+
+  --bar: #0a2a4d;
+  --view-tab: #0f3a68;
+  --view-tab-text: #ffffff;
+  --view-tab-open: #ffffff;
+  --view-tab-open-text: #0a2a4d;
+  --chapter-tab: #0f3a68;
+  --chapter-tab-text: #ffffff;
+  --chapter-tab-chosen: #c8f0ff;
+  --chapter-tab-chosen-text: #0a2a4d;
+
+  --focus: #ffe08a;
+  /* Between the focus and whatever is behind it. */
+  --focus-gap: #0a2a4d;
+  --action: #c8f0ff;
+  --action-text: #0a2a4d;
+  --undo: #0f3a68;
+  --undo-text: #ffffff;
+  --undo-line: #8fc4e4;
+  --danger: #ff9d8a;
+  --danger-text: #ffb4a4;
+
+  --writing: #0d335c;
+  --writing-text: #ffffff;
+  /* Words that aren’t the author’s, on such a page and in a précis. */
+  --writing-quiet: #c4dcf0;
+  --writing-rule: #1d4a7a;
+  --writing-margin: #9a7f9c;
+  --precis: #0d335c;
+  --precis-text: #ffffff;
+  --jotter: #0a2744;
+  --jotter-text: #dff3ff;
+  --stamps: #15466f;
+  --stamps-text: #ffffff;
+  --note: #4e4310;
+  --note-selected: #6e5e14;
+
+  /* The colours that placed scenes start with. They mean nothing. */
+  --quarter-1: #14506e;
+  --quarter-1-line: #8fdcf0;
+  --quarter-2: #4a3560;
+  --quarter-2-line: #d0b0f0;
+  --quarter-3: #4f4a2a;
+  --quarter-3-line: #e4d88a;
+  --quarter-4: #1a5850;
+  --quarter-4-line: #8fe4d0;
+  --unplaced: #1c4468;
+  --unplaced-line: #8fb8d8;
+
+  --stamp-question: #14506e;
+  --stamp-question-text: #b8f0ff;
+  --stamp-fix: #5c2a3a;
+  --stamp-fix-text: #ffc4cc;
+  --stamp-keep: #1a5838;
+  --stamp-keep-text: #b4f4c8;
+  --stamp-star: #554a10;
+  --stamp-star-text: #ffeb9c;
+  --stamp-rewrite: #4f2f60;
+  --stamp-rewrite-text: #ecc8ff;
+  --stamp-words: #1c4468;
+  --stamp-words-text: #ffffff;
+
+  --idea-place: #1a5838;
+  --idea-place-text: #b4f4c8;
+  --idea-person: #5c2a3a;
+  --idea-person-text: #ffc4cc;
+  --idea-event: #554a10;
+  --idea-event-text: #ffeb9c;
+  --idea-object: #14506e;
+  --idea-object-text: #b8f0ff;
+  --idea-theme: #43357a;
+  --idea-theme-text: #d8ccff;
+
+  --ink-0: #ffffff;
+  --ink-1: #ffeb9c;
+  --ink-2: #b8f0ff;
+  --ink-3: #ffc4cc;
+
+  /* The pointer, and the point in it that clicks. */
+  --pointer:
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3e%3cpath d='M3 29L15 6l3 1.5z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M3 29L15 6l3 1.5z' fill='%23fff' stroke='%230c3158' stroke-width='1.3' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M28 27L15 6l3-1.5z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M28 27L15 6l3-1.5z' fill='%23c8f0ff' stroke='%230c3158' stroke-width='1.3' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M16.5 2.5a3 3 0 1 0 .1 0' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3e%3cpath d='M16.5 2.5a3 3 0 1 0 .1 0' fill='%23fff' stroke='%230c3158' stroke-width='1.3' stroke-linejoin='round' stroke-linecap='round'/%3e%3c/svg%3e")
+      3 29,
+    auto;
+}
+
+/* A dark colour of the hue that the author chose, with a bright outline and light text. */
+[data-paint="own"] {
+  --paint: hsl(from var(--own) h calc(s * 0.6) clamp(11, 11 + (93 - l) * 0.9, 26));
+  --paint-line: hsl(from var(--own) h s 64);
+}
+
+[data-paint] {
+  --paint-dot: var(--paint-line);
+}
+
+[data-idea-type] {
+  --card-wash: var(--card-line);
+}
+
+[data-tag-line] {
+  color: var(--on-dark);
+}
+
+/* Words keep the hue that the author chose, and are as light as it takes to read them. */
+:is([contenteditable], [data-formatted]) [style*="color:"] {
+  -webkit-text-fill-color: hsl(from currentcolor h s max(l, 78));
+}
+
+/* A highlight stays as pale as it was chosen, so the words on it are dark. */
+:is([contenteditable], [data-formatted])
+  :is([style*="background-color:"], [style*="background-color:"] *) {
+  -webkit-text-fill-color: hsl(from currentcolor h calc(s * 0.6) min(l, 16));
+}
+
+/* A measured grid, on what is empty. */
+body {
+  background-color: #0c3158;
+}
+
+[data-part="content"],
+[data-part="column"],
+[data-part="drawing"] {
+  background:
+    linear-gradient(#ffffff0a 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--page);
+}
+
+[data-part="top"] {
+  border-bottom: 2px solid #c4dcf0;
+}
+
+[data-part="top"] h1 {
+  font-family: var(--font-typewriter);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+button,
+input,
+select,
+textarea {
+  border-color: #8fc4e4;
+  border-radius: 0;
+}
+
+[role="tablist"] [role="tab"] {
+  border: 1px solid #5f93bd;
+}
+
+[data-window],
+dialog,
+[data-part="column"],
+[data-part="drawing"],
+[data-part="paper"],
+[data-part="preview"],
+[data-part="menu"] {
+  border: 1px solid #c4dcf0;
+  border-radius: 0;
+}
+
+[data-window],
+dialog,
+[data-part="paper"] {
+  outline: 1px solid #8fc4e4;
+  outline-offset: 3px;
+}
+
+[data-window]:focus,
+dialog:focus {
+  outline-color: var(--focus);
+}
+
+[data-window][data-paint] {
+  border-color: var(--paint-line);
+}
+
+[data-part="caption"],
+[data-part="heading"] {
+  border-bottom: 1px solid #c4dcf0;
+  border-radius: 0;
+}
+
+/* The block in the corner of a drawing that says what it is. */
+[data-part="card"] {
+  border-width: 1px 1px 3px;
+  border-style: solid solid double;
+  border-radius: 0;
+}
+
+[data-part="paper"] {
+  background: #0d335c;
+}
+
+/* Circles of a pair of compasses. */
+[data-part="wheel"] {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    transparent calc(var(--wheel-hub) - 1.1%),
+    #c4dcf0 calc(var(--wheel-hub) - 1%) calc(var(--wheel-hub) - 0.8%),
+    transparent calc(var(--wheel-hub) - 0.7%) calc(var(--wheel-rim) + 0.8%),
+    #ffffff calc(var(--wheel-rim) + 0.9%) calc(var(--wheel-rim) + 1.15%),
+    transparent calc(var(--wheel-rim) + 1.25%) calc(var(--wheel-rim) + 2.1%),
+    #8fc4e4 calc(var(--wheel-rim) + 2.2%) calc(var(--wheel-rim) + 2.35%),
+    transparent calc(var(--wheel-rim) + 2.45%)
+  );
+}

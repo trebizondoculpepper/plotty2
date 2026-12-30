@@ -1,14 +1,54 @@
 # Finding things
 
-All notes and the Jotter. Both can be opened from any view.
+Search, All notes and the Jotter. All can be used from any view.
+
+## Search
+
+"Search", with a magnifying glass, is a field at the top of every page. It grows when it gets the focus, by a click, a tap or `Tab`, and lies over the page, so that nothing moves. `Cmd`+`K`, or `Ctrl`+`K` on other computers, goes to it from anywhere but a text, a menu or a dialog, where the keys keep what they do there. On a Mac, `Ctrl`+`K` stays the key that deletes the rest of a line.
+
+The results show while the author types. Capitals don't matter, and signs are only signs. Straight and curly quotes and apostrophes find each other. Everything stays in the browser. Searching changes nothing in the story, and no filter. Opening a result keeps the chapters that are chosen, except for a note, which shows as from All notes.
+
+### What is searched
+
+The results are in groups, in this order. In a group they are in the order of the story.
+
+| Group    | What it finds                                                                              | Where a result leads                                          |
+| -------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Scenes   | Titles, précis, the words of stamps, and prompts that the app didn't write                 | The field in [Edit scene](shared-windows.md#edit-scene)       |
+| Text     | The main texts                                                                             | "Main text" in Edit scene, which opens if it is folded        |
+| Chapters | Titles. In a play the group is "Acts"                                                      | The tab of the chapter, which gets the focus and isn't chosen |
+| Tags     | Names, each other name, descriptions and notes of tags, and their roles in scenes          | The field in the [library](tags.md#by-tag), or in Edit scene  |
+| Ideas    | Ideas, why they were retired, and the words on links                                       | The card in [Ideas](ideas.md), or its place in Retired        |
+| Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in Edit scene   |
+| Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                           |
+| Story    | The title and the synopsis                                                                 | The page [Story](story-page.md)                               |
+
+A prompt is found only while the scene has no précis, since it doesn't show otherwise. The words in the hub of the wheel and in sketches aren't searched.
+
+Each text that matches is one result. It shows what the text belongs to, which text it is, the chapter, and the line with the first match, cut around it if it is long. The words are marked. "and 3 more" says how often the same text has them besides. In the field that it leads to, the first match is selected. Two texts don't show in a field: a prompt leads to the empty précis, and the words of a stamp lead to the title of its scene, since Edit scene doesn't show stamps.
+
+### Narrowing it down
+
+Above the results are "All" and a button for each group, with the number of its results. Choosing one keeps the words and shows only that group. Under All, a group shows four results, with "Show all 23 in Scenes" below. A group on its own shows 50, with "Show more of 120".
+
+With nothing typed, "Notes" lists every note. "Filter and sort notes…" below them opens [All notes](#all-notes).
+
+### Keys
+
+- `↓` and `↑` go through the results and round, and `Option`+`Home` and `End` to the first and the last. The focus stays in the field. `Return` opens the active result, or the first one if none is.
+- `Tab` goes on to "Clear search" and the groups.
+- `Escape` closes the results, makes the field small again, and gives the focus back to what had it. The words stay for the next time. Clicking elsewhere closes the results too.
+
+When nothing fits it says "Nothing found.", or "Nothing in Ideas. 7 elsewhere."
 
 ## All notes
 
-"All notes" in the row with the title opens a list of every [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea), which are ideas. Its heading counts them all: "All notes: 12 notes in 5 scenes". The tags of a note are those that its idea [was made into or added to](ideas.md).
+"Filter and sort notes…" in the group Notes of the [search](#search) opens a list of every [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea), which are ideas. Its heading counts them all: "All notes: 12 notes in 5 scenes". The tags of a note are those that its idea [was made into or added to](ideas.md).
 
 Once tags of a scene can have a comment or a passage, those are in the list too, with tabs All, Notes and Tags. A row then says "Tagged for the whole scene" for a tag without a passage.
 
-- **"Search notes":** keeps notes where the words typed are in the note, its passage, the scene's title or the tag. Capitals don't matter. What was found is marked. The field has the focus when the list opens.
+- **"Search notes":** keeps notes where the words typed are in the note, its passage, the scene's title or the tag. Capitals don't matter, nor whether quotes are straight or curly. What was found is marked. The field has the focus when the list opens.
+- **"Filter by colour":** keeps notes with [that colour](common-rules.md#by-colour).
 - **Chapter:** "All chapters", with the unplaced scenes, or one of them. This is separate from the chapter bar.
 - **Order:** "Story order" or "By tag". The second sorts by the tag's name, with notes that have none at the end, and keeps story order within a name. A note with several tags goes by the first of their names. The menu shows only when a note has a tag.
 - **Tags:** a button for each tag that has a note. Choosing some shows the notes that have at least one of them.
@@ -57,6 +97,8 @@ Under a scene's Jotter notes on its card, and under notes on passages, the web a
 
 ## Checks
 
+- Searching for a name finds it in a title, a main text, a role, an idea, a note and the Jotter, and each result leads to its own field, with the name selected.
+- Choosing a group keeps the words, and All brings the other results back.
 - A note added to a passage shows in All notes at once, and clicking it goes to the passage.
 - The Jotter follows a click on another scene.
 - Of "See https://example.org/a." the link is `https://example.org/a`.

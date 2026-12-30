@@ -35,6 +35,8 @@ export interface AutosaveState {
   readonly savedAt: number | null;
   /** The browser refused the last copy. */
   readonly failed: boolean;
+  /** The story has changed since the last copy. */
+  readonly isPending: boolean;
   /** The author hasn't been told yet that copies are kept. */
   readonly isNews: boolean;
   /** The name of the file that holds the story as it is now, or null if no file does. */
@@ -169,6 +171,7 @@ export class Autosave {
       place: readChoice("autosave", PLACES, "browser"),
       savedAt: origin?.savedAt ?? null,
       failed,
+      isPending: false,
       isNews: false,
       inFile: origin?.inFile ?? null,
     };
@@ -189,6 +192,7 @@ export class Autosave {
     this.own = this.openedAs.get(story) ?? this.own;
     this.keepScreen();
     this.lookAtFile();
+    this.set({});
     clearTimeout(this.timer);
     if (this.isBehind() && this.state.place !== "off") {
       this.timer = setTimeout(() => void this.save(), PAUSE);
@@ -261,6 +265,7 @@ export class Autosave {
     } else if (place !== "off") {
       void this.save();
     }
+    this.set({});
   };
 
   readonly choosePlace = (place: AutosavePlace) => {
@@ -269,6 +274,12 @@ export class Autosave {
     this.set({ place, savedAt: null, failed: false });
     this.tell();
     if (place !== "off" && !this.isUntouched()) void this.save();
+  };
+
+  /** Tries again after a failure, and says whether there is a copy now. */
+  readonly retry = async (): Promise<boolean> => {
+    await this.save();
+    return !this.state.failed;
   };
 
   /** The author knows now that copies are kept. */
@@ -365,7 +376,10 @@ export class Autosave {
   }
 
   private set(changes: Partial<AutosaveState>): void {
-    this.state = { ...this.state, ...changes };
+    const next = { ...this.state, ...changes, isPending: this.isBehind() };
+    // Nobody has to look again at what is the same.
+    if (next.isPending === this.state.isPending && Object.keys(changes).length === 0) return;
+    this.state = next;
     for (const listener of this.listeners) listener();
   }
 }

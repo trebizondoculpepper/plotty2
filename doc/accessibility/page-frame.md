@@ -1,6 +1,6 @@
 # The page around the views: accessibility
 
-The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, and opening Colours. The rest follows in #148.
+The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, the kind of story, Export Markdown, the example stories, and opening Colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
 
 ## Coming back to the last view
 
@@ -8,12 +8,12 @@ The [plan and evidence](index.md) for [the page around the views](../spec/page-f
 
 ### Actions
 
-| Spoken intent           | Target                                                            | Path                                                  | Spoken result                                                       | How it is shown      |
-| ----------------------- | ----------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- | -------------------- |
-| "Where am I?"           | The tab that is selected, in the list of tabs "Views"             | `Tab` reaches the tab of the open view, and no other  | "Ideas, tab, selected". It isn't said by itself: gap 1              | Test                 |
-| "Go to the first view"  | The same tabs                                                     | `Home` and the arrow keys, or a click or tap on a tab | The tab that is selected now                                        | Test                 |
-| "Is anything filtered?" | A status "Tag filter: scenes tagged Mara (1 of 5); others dimmed" | Reading on from the tabs                              | The words themselves. After opening they aren't said by themselves  | Test, and inspection |
-| "Clear the filter"      | "Clear filter" beside it, or "Clear filters" at the top           | `Return`, a click or a tap                            | "Nothing is filtered now." The focus is on the tab of the open view | Test                 |
+| Spoken intent           | Target                                                            | Path                                                  | Spoken result                                                                       | How it is shown      |
+| ----------------------- | ----------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------- |
+| "Where am I?"           | The tab that is selected, in the list of tabs "Views"             | `Tab` reaches the tab of the open view, and no other  | "Ideas, tab, selected". The title of the page has it too, "Cinder — Ideas — Plotty" | Test                 |
+| "Go to the first view"  | The same tabs                                                     | `Home` and the arrow keys, or a click or tap on a tab | The tab that is selected now                                                        | Test                 |
+| "Is anything filtered?" | A status "Tag filter: scenes tagged Mara (1 of 5); others dimmed" | Reading on from the tabs                              | The words themselves. After opening they aren't said by themselves                  | Test, and inspection |
+| "Clear the filter"      | "Clear filter" beside it, or "Clear filters" at the top           | `Return`, a click or a tap                            | "Nothing is filtered now." The focus is on the tab of the open view                 | Test                 |
 
 Nothing new can be clicked or typed, nothing moves, and no colour is new. The focus starts at the top of the page, as before. When the remembered view fails, its place says so in an alert, and the tabs work.
 
@@ -27,7 +27,7 @@ Only the criteria that this touches, of [WCAG 2.2](https://www.w3.org/TR/WCAG22/
 | --------------------------------- | ---------- | ------------------------------------------------------- |
 | 1.3.1 Info and relationships      | Pass       | The tab is selected, and names its panel                |
 | 2.1.1 Keyboard                    | Pass       | The test goes on from the tab that came back, with keys |
-| 2.4.2 Page titled                 | Pass       | The title names the story. It doesn't name the view     |
+| 2.4.2 Page titled                 | Pass       | The title names the story and the view                  |
 | 3.2.3 Consistent navigation       | Pass       | The tabs keep their order, whichever is open            |
 | 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                         |
 | 4.1.3 Status messages             | Pass       | Clearing a filter says so, in a status                  |
@@ -35,9 +35,9 @@ Only the criteria that this touches, of [WCAG 2.2](https://www.w3.org/TR/WCAG22/
 
 ### Gaps
 
-| Gap | What is missing                                                                                                | Ticket |
-| --- | -------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | On opening, nothing says which story and view came back. The title of the page has the story, but not the view | #148   |
+| Gap | What is missing                                                                                                      | Ticket |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Mended with #148: the title of the page names the story and the view, which a screen reader says when the page opens |        |
 
 ## The menu, and opening Colours
 
@@ -45,16 +45,16 @@ Only the criteria that this touches, of [WCAG 2.2](https://www.w3.org/TR/WCAG22/
 
 ### Actions
 
-| Spoken intent           | Target                                                                           | Path                                                              | Spoken result                                                         | How it is shown |
-| ----------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- | --------------- |
-| "Open the menu"         | The button "Menu", the last in the top bar                                       | `Return`, `Space` or `↓`, a click or a tap                        | The menu opens on "New story"                                         | Test            |
-| "Save the story"        | "Save story" in the menu, beside "New story", "Load story" and "System settings" | The arrow keys, `Home`, `End` or the first letters, then `Return` | What it did as a button. When a window closes, the focus is on "Menu" | Test            |
-| "Never mind"            | The open menu                                                                    | `Escape`, or a click beside it                                    | The focus is on "Menu"                                                | Test            |
-| "Clear the filters"     | "Clear filters", which is only there while there is something to clear           | `Return`, a click or a tap                                        | "Nothing is filtered now." The focus is on the tab of the open view   | Test            |
-| "Colour this scene"     | "Colour of the scene clicked last"                                               | `Return`, a click or a tap                                        | The window Colours takes the focus: "Recolouring: Ash"                | Test            |
-| "Colour these chapters" | "Colour" in the group "The chosen chapter" or "The chosen chapters"              | The same                                                          | "Recolouring: Arrival" or "Recolouring: 2 chapters"                   | Test            |
-| "Colour these ideas"    | "Colour" in the region "Selected ideas"                                          | The same                                                          | "Recolouring: 1 idea"                                                 | Test            |
-| "Close Colours"         | "Close Colours", or `Escape`                                                     | The same                                                          | The focus is on what opened it, or on the tab of the open view        | Test            |
+| Spoken intent           | Target                                                                                              | Path                                                              | Spoken result                                                         | How it is shown |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- | --------------- |
+| "Open the menu"         | The button "Menu", the last in the top bar                                                          | `Return`, `Space` or `↓`, a click or a tap                        | The menu opens on "New story"                                         | Test            |
+| "Save the story"        | "Save story" in the menu, beside "New story", "Load story", "Export Markdown" and "System settings" | The arrow keys, `Home`, `End` or the first letters, then `Return` | What it did as a button. When a window closes, the focus is on "Menu" | Test            |
+| "Never mind"            | The open menu                                                                                       | `Escape`, or a click beside it                                    | The focus is on "Menu"                                                | Test            |
+| "Clear the filters"     | "Clear filters", which is only there while there is something to clear                              | `Return`, a click or a tap                                        | "Nothing is filtered now." The focus is on the tab of the open view   | Test            |
+| "Colour this scene"     | "Colour of the scene clicked last"                                                                  | `Return`, a click or a tap                                        | The window Colours takes the focus: "Recolouring: Ash"                | Test            |
+| "Colour these chapters" | "Colour" in the group "The chosen chapter" or "The chosen chapters"                                 | The same                                                          | "Recolouring: Arrival" or "Recolouring: 2 chapters"                   | Test            |
+| "Colour these ideas"    | "Colour" in the region "Selected ideas"                                                             | The same                                                          | "Recolouring: 1 idea"                                                 | Test            |
+| "Close Colours"         | "Close Colours", or `Escape`                                                                        | The same                                                          | The focus is on what opened it, or on the tab of the open view        | Test            |
 
 The tests are [e2e/menu.spec.ts](../../e2e/menu.spec.ts), [e2e/colors.spec.ts](../../e2e/colors.spec.ts) and [e2e/tagFilter.spec.ts](../../e2e/tagFilter.spec.ts).
 
@@ -73,3 +73,144 @@ The tests are [e2e/menu.spec.ts](../../e2e/menu.spec.ts), [e2e/colors.spec.ts](.
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                         |
 
 There are up to two buttons named "Colour" on the page, one for chapters and one for ideas. Each is in a named group or region.
+
+## Novel or play
+
+> Go to the story. Make it a play. Add an act. Undo that.
+
+### Actions
+
+| Spoken intent     | Target                                                                        | Path                                                | Spoken result                                                                    | How it is shown |
+| ----------------- | ----------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- | --------------- |
+| "Go to the story" | The tab "Story", and the group "Kind of story"                                | `Home` in the tabs, then `Tab`, or a click or a tap | "Kind of story", and the kind that is chosen                                     | Test            |
+| "Make it a play"  | "Play, with acts and scenes", one of two choices in the group "Kind of story" | An arrow key, a click or a tap                      | The choice is checked, and applies at once                                       | Test            |
+| "Add an act"      | "Add an act" in the region "Acts"                                             | As for a chapter                                    | The same, with the word act. So it is in every view and window                   | Test            |
+| "Undo that"       | "Undo"                                                                        | As always                                           | The words are those of a novel again. The author's titles are the same all along | Test            |
+
+The tests are in [e2e/play.spec.ts](../../e2e/play.spec.ts). One goes through every view and the windows of a play, and looks for "chapter" in the text and in the names.
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                       |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| 1.3.1 Info and relationships      | Pass       | A group with a name, and two radio buttons                                     |
+| 1.4.10 Reflow                     | Pass       | The test runs at 320 pixels too, and pictures were looked at in Paper and Neon |
+| 2.1.1 Keyboard                    | Pass       | The test uses only keys                                                        |
+| 2.4.3 Focus order                 | Pass       | The choice follows the title and the synopsis, and keeps the focus             |
+| 3.2.2 On input                    | Pass       | A choice changes words, and neither the focus nor the place                    |
+| 3.2.4 Consistent identification   | Pass       | One word for the same thing in every view                                      |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` after choosing                                              |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                 |
+
+## Export Markdown
+
+> Export the outline. Include the written text. Leave out the scene headings. Export. Never mind.
+
+### Actions
+
+| Spoken intent                               | Target                                                                                                                   | Path                                                                 | Spoken result                                                                 | How it is shown |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------- |
+| "Export Markdown"                           | "Export Markdown" in the menu                                                                                            | The arrow keys or the first letters, then `Return`. A click or a tap | The dialog "Export Markdown". The focus is on "Story title", which is checked | Test            |
+| "Include the written text"                  | The checkbox "Written text" in the group "What the outline shows". Each part has one, and all of them can always be used | `Space`, a click or a tap                                            | Checked or not checked                                                        | Test            |
+| "Export"                                    | "Export"                                                                                                                 | `Return`, a click or a tap                                           | "Exported Cinder.md". The focus is on "Menu"                                  | Test            |
+| "Export", when that leaves nothing or fails | The same                                                                                                                 | The same                                                             | An alert says why. The window and the choices stay                            | Test            |
+| "Never mind"                                | "Cancel", `Escape`, or a click beside the window                                                                         | The same                                                             | The focus is on "Menu". The next time, the choices are those of the last file | Test            |
+
+The tests are in [e2e/exportMarkdown.spec.ts](../../e2e/exportMarkdown.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                       |
+| --------------------------------- | ---------- | -------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | A group with a name, and a checkbox with a label for each part |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in Paper and Neon                           |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and a look at it in Neon               |
+| 2.1.1 Keyboard                    | Pass       | The tests open, choose, export and cancel with keys            |
+| 2.4.3 Focus order                 | Pass       | The tests check where the focus is on opening and closing      |
+| 3.3.1 Error identification        | Pass       | The alert says why there is no file                            |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                |
+| 4.1.3 Status messages             | Pass       | A status names the file. The tests find it by its role         |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                 |
+
+## The example stories
+
+> Start a new story. What is in Cinderella? Create it. Start again with a fresh one.
+
+### Actions
+
+| Spoken intent           | Target                                                               | Path                                                                   | Spoken result                                                                          | How it is shown |
+| ----------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------- |
+| "Choose Cinderella"     | The choice "Cinderella" in the group "Example story", in "New story" | `↓` from "Completely blank", a click or a tap                          | Checked, with its description                                                          | Test            |
+| "What is in it?"        | The region "What Cinderella begins with"                             | Reading on from the choice                                             | A heading for each chapter, for the unplaced scenes and for the tags, each with a list | Test            |
+| "Create it"             | "Create story"                                                       | `Return`, a click or a tap                                             | The title of the story is "Cinderella", or the name that was typed                     | Test            |
+| "Never mind"            | "Cancel"                                                             | A click or a tap, or `Return`                                          | The story from before is unchanged, and the focus is on "Menu"                         | Test            |
+| "Start with a new copy" | "New story" in the menu                                              | The same as the first time. The warning about unsaved changes is there | Nothing of the last copy is in the new one. "Undo" brings the replaced story back      | Test            |
+
+Shrek is chosen and read in the same way, one `↓` further on. The stages of its guide are in [the wheel](wheel.md).
+
+The tests are in [e2e/exampleStory.spec.ts](../../e2e/exampleStory.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                        |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | A group and a region with names, and headings with lists, in the tests          |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in Paper and Neon, with Cinderella open. Shrek only in Paper |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and a look at it in Neon                                |
+| 2.1.1 Keyboard                    | Pass       | A test chooses and creates it with keys only                                    |
+| 2.4.3 Focus order                 | Pass       | After "Cancel" the focus is on "Menu", in the test                              |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                 |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                  |
+
+## What the views share
+
+> Open the menu. Open a story. Dictate a précis, save it and tell me whether it succeeded.
+
+### Actions
+
+| Spoken intent                                   | Target                                                                                   | Path                                                                                      | Spoken result                                                                                                                          | How it is shown                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| "Skip to the view"                              | The link of that name, the first thing on the page. It shows only while it has the focus | `Tab` once, then `Return`                                                                 | The name of the view, which gets the focus                                                                                             | Test                                                                |
+| "Open the menu", "Open a story"                 | "Menu", then "Load story"                                                                | `Return`, and the arrow keys                                                              | The browser's own window for choosing a file, which Plotty can't see into. Then the title of the page                                  | Test, without the window for files                                  |
+| "Dictate a précis"                              | The field "Précis" in the region "Edit scene"                                            | `Return` on a scene, then `Tab`                                                           | The words, as they are typed                                                                                                           | Test                                                                |
+| "Put it in Storm", "One place later"            | "Chapter", and "Move one place later"                                                    | The arrow keys, `Return`                                                                  | "Ash moved: 2 of 2 in Storm."                                                                                                          | Test                                                                |
+| "Tag it Kindness. How strong is it?"            | "+ tag", then "Intensity, Kindness" and "Role in this scene, Kindness"                   | Typing and `Return`                                                                       | "Tagged Kindness.", "Kindness taken off."                                                                                              | Test                                                                |
+| "Save the story"                                | "Save story" in the menu                                                                 | `Return`                                                                                  | "Cinder.story.ts was handed to the browser to download." If the file couldn't be made, a window says so                                | Test of both                                                        |
+| "Is it saved?"                                  | "● Not saved to a file" or "✓ No changes since the last file" beside the title           | Reading                                                                                   | The words themselves, never by themselves                                                                                              | Test                                                                |
+| "When was it autosaved, and where?"             | The region "Autosave" in Story                                                           | Reading                                                                                   | "Last autosaved at 21:47. In this browser, on this device." A copy that is kept says nothing by itself                                 | Test of three copies                                                |
+| "Is my last change kept?"                       | The tab "Story", whose name never changes                                                | Reading, or the arrow keys                                                                | "Changes are waiting to be autosaved.", "Autosave is off." or "Autosave is unavailable.", as its description. Nothing when all is kept | Test of each, in [e2e/autosave.spec.ts](../../e2e/autosave.spec.ts) |
+| "Keep it to this tab only", "Turn autosave off" | "Keep copies of this story" in Story                                                     | The arrow keys, a click or a tap                                                          | The choice, by its name                                                                                                                | Test, also by touch                                                 |
+| Autosave fails during something else            | An alert above every view                                                                | "Try again", "Save story" or "OK", which are the next things after the row with the title | The warning at once. Then "It still can’t be kept.", or "Autosave works again." with the focus on the tab of the open view             | Test of a failure, a second one, and recovery                       |
+| "Undo", "Redo"                                  | The buttons, or their keys                                                               | `Return`, or the keys                                                                     | "Undone. “Ash” is back." What was said before, such as "Ash moved", ends                                                               | Unit tests of the words, and a test                                 |
+| "Delete it"                                     | Every button that deletes                                                                | The same twice. `Escape`, or going elsewhere, cancels                                     | The question, with "Press again to confirm." It stays as long as the button has the focus                                              | Test                                                                |
+| "What can I do with these scenes?"              | "Scene actions" beside "Stamps"                                                          | `Return`, a click or a tap                                                                | The menu. Without a selected scene, "Select a scene first."                                                                            | Test                                                                |
+| "Ash, and also Rose"                            | The scenes                                                                               | `Option` with `↑` or `↓` moves only the focus. `Cmd`+`Return` adds or takes out           | The scene, and whether it is selected                                                                                                  | Test                                                                |
+
+The focus goes back to what opened a menu or window. After a deleted scene it is on "Edit scene", since its window closes. Nothing new moves, and no colour is new. The whole journey runs with keys alone in [e2e/sharedByName.spec.ts](../../e2e/sharedByName.spec.ts), and what such tests share is in [e2e/byName.ts](../../e2e/byName.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                   |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and relationships      | Pass       | Tests by name. The tab "Story" is described by the state of autosave                       |
+| 1.4.10 Reflow                     | Pass       | Looked at a picture 320 pixels wide                                                        |
+| 2.1.1 Keyboard                    | Pass       | The journey from an empty page to a saved file, with keys alone                            |
+| 2.1.2 No keyboard trap            | Pass       | The same test, through a dialog, a menu, a window and formatted text                       |
+| 2.2.1 Timing adjustable           | Pass       | The question before deleting is still there after a minute, while its button has the focus |
+| 2.4.1 Bypass blocks               | Pass       | The link, in the test                                                                      |
+| 2.4.2 Page titled                 | Pass       | The title names the story and the view                                                     |
+| 2.4.3 Focus order                 | Pass       | The tests say where the focus goes after menus, windows and deleting                       |
+| 2.4.7 Focus visible               | Pass       | The skin's outline, looked at in Paper                                                     |
+| 2.5.3 Label in name               | Pass       | "Scene actions" and the link are named by what they show                                   |
+| 3.3.1 Error identification        | Pass       | A file that can't be made is said in a window, in the test                                 |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                            |
+| 4.1.3 Status messages             | Pass       | Saving, undo, moves, tags and questions, in the tests                                      |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                             |
+
+### What the browser and the system do
+
+These are outside Plotty, and weren't tested:
+
+- The window for choosing a file belongs to the system. An assistant that only works the page can't go through it, and needs access to the computer too.
+- Plotty hands a file to the browser, and can't know whether it arrived, or where. So it never says that a file was saved.
+- Some browsers ask before a download, or before a page closes. Those questions are theirs.

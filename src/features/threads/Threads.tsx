@@ -1,12 +1,16 @@
+import { tagColor } from "../../model/tags.ts";
+import { TagName } from "../../ui/TagName.tsx";
 import { useId, useMemo, useState } from "react";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
-import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { sceneTitle } from "../../model/titles.ts";
 import { textOn } from "../../theme/colors.ts";
+import { scenePlaces } from "../../ui/sceneMoves.ts";
 import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
+import { linkWords } from "./linkWords.ts";
 import { Web } from "./Web.tsx";
 
 /** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
@@ -28,7 +32,7 @@ export function Threads({
   const all = useMemo(() => inThreadOrder(threads(story), order), [story, order]);
   const rows = all.filter((thread) => isChosen(tagChoice, thread));
   const picked = rows.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
-  const chapters = new Map(story.chapters.map((chapter) => [chapter.id, chapterTitle(chapter)]));
+  const places = scenePlaces(story);
 
   function pick(id: string) {
     onPickTags(id === picked ? [] : [id]);
@@ -40,7 +44,7 @@ export function Threads({
     <>
       <h2>Threads</h2>
       <p className={styles.quiet}>Each tag through the whole story.</p>
-      <WholeStory chosenChapters={chosenChapters} />
+      <WholeStory story={story} chosenChapters={chosenChapters} />
       <div className={styles.columns}>
         <TagChoiceList
           story={story}
@@ -87,7 +91,7 @@ export function Threads({
                 key={thread.tag.id}
                 thread={thread}
                 isFaded={picked !== null && thread.tag.id !== picked}
-                chapters={chapters}
+                places={places}
                 current={current}
                 faded={filter.faded}
                 onOpen={onOpen}
@@ -104,12 +108,13 @@ interface LaneProps extends Pick<ViewProps, "current" | "onOpen" | "onOpenTag"> 
   readonly thread: Thread;
   /** Another tag is picked out. */
   readonly isFaded: boolean;
-  readonly chapters: ReadonlyMap<string, string>;
+  /** Where each scene is, in words. */
+  readonly places: ReadonlyMap<string, string>;
   /** The scenes that a filter leaves out. */
   readonly faded: ReadonlySet<string>;
 }
 
-function Lane({ thread, isFaded, chapters, faded, current, onOpen, onOpenTag }: LaneProps) {
+function Lane({ thread, isFaded, places, faded, current, onOpen, onOpenTag }: LaneProps) {
   const { tag, scenes, goneFor } = thread;
   const id = useId();
   const box = ({ scene, link, name }: ThreadScene) => (
@@ -119,8 +124,8 @@ function Lane({ thread, isFaded, chapters, faded, current, onOpen, onOpenTag }: 
         aria-current={scene.id === current}
         data-unplaced={scene.chapter === null}
         data-dimmed={faded.has(scene.id)}
-        title={`${chapters.get(scene.chapter ?? "") ?? "In no chapter"}, intensity ${link.intensity}`}
-        style={{ background: tag.color, color: textOn(tag.color) }}
+        title={linkWords(places.get(scene.id), link, faded.has(scene.id))}
+        style={{ "--tag": tagColor(tag), "--tag-text": textOn(tagColor(tag)) }}
         onClick={() => onOpen(scene.id)}
       >
         <span>
@@ -132,10 +137,10 @@ function Lane({ thread, isFaded, chapters, faded, current, onOpen, onOpenTag }: 
   );
   const placed = scenes.filter(({ scene }) => scene.chapter !== null);
   return (
-    <section aria-labelledby={id} className={styles.lane} data-faded={isFaded}>
+    <section aria-labelledby={id} data-part="panel" className={styles.lane} data-faded={isFaded}>
       <h3>
         <button type="button" id={id} title="Open this tag" onClick={() => onOpenTag(tag.id)}>
-          {tag.icon} {tag.name}
+          <TagName tag={tag} />
         </button>
       </h3>
       {scenes.length === 0 && <p className={styles.quiet}>No scenes yet</p>}

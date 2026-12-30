@@ -1,5 +1,6 @@
 import { useDraggable } from "@dnd-kit/react";
 import { useContext, type ReactNode, type SVGProps } from "react";
+import type { SceneSpot } from "../../model/sceneOrder.ts";
 import { GRIP } from "../../ui/dragging.ts";
 import { DragContext } from "../../ui/useMovableScene.ts";
 import { bandPath, CHAPTERS, into, point, RING, TRACK, wedgePath, type Arc } from "./geometry.ts";
@@ -46,9 +47,18 @@ interface LandingProps {
 const INSIDE = 0.8;
 
 /** Shows where scenes that are being dragged would land, and in which chapter. */
-export function Landing({ ring, track, chapters }: LandingProps) {
+export function Landing(props: LandingProps) {
   const { spot } = useContext(DragContext);
-  if (spot === null) return null;
+  return spot && <LandingAt {...props} spot={spot} />;
+}
+
+/** Shows where a scene would come, and in which chapter. */
+export function LandingAt({
+  spot,
+  ring,
+  track,
+  chapters,
+}: LandingProps & { readonly spot: SceneSpot }) {
   if ("endOf" in spot) {
     const empty = chapters.find(({ chapter }) => chapter === spot.endOf);
     return (

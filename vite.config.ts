@@ -8,8 +8,6 @@ const { BUILD_NUMBER = "0-dev", BUILD_COMMIT = "local" } = process.env;
 
 // https://vite.dev/config/
 export default defineConfig({
-  // GitHub Pages serves this project from /plotty2/.
-  base: "/plotty2/",
   define: {
     __BUILD__: { version: versionOf(packageJson.version, BUILD_NUMBER), commit: BUILD_COMMIT },
   },
@@ -21,6 +19,8 @@ export default defineConfig({
     ignorePatterns: ["rules.md"],
   },
   lint: {
+    // Story files, which import the types of "plotty". A test reads them as the app does.
+    ignorePatterns: ["examples/**"],
     plugins: ["react", "typescript", "oxc", "import", "jsx-a11y"],
     rules: {
       "react/rules-of-hooks": "error",

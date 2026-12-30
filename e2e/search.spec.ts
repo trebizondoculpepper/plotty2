@@ -1,0 +1,370 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Idea, Story } from "../src/model/story.ts";
+import { expectAccessible } from "./accessible.ts";
+import { button, expectSaid } from "./byName.ts";
+import { choose, SKIN_NAMES } from "./skins.ts";
+import { openBlank } from "./open.ts";
+import { example, openScenes } from "./scenes.ts";
+import { results, search, searchIn, searching } from "./search.ts";
+
+const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const jotter = (page: Page) => page.getByRole("region", { name: "Jotter", exact: true });
+const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+const active = (page: Page) => results(page).and(page.locator('[aria-selected="true"]'));
+const selected = (page: Page) => page.evaluate(() => document.getSelection()?.toString());
+
+async function openCinderella(page: Page): Promise<void> {
+  await page.goto("./");
+  await page.getByRole("radio", { name: "Cinderella", exact: true }).check();
+  await page.getByRole("button", { name: "Create story", exact: true }).press("Enter");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+/** A story with the word "zebra" in a place of every kind. */
+function zebras(): Story {
+  const story = example();
+  const idea: Idea = {
+    ...{ id: "zi", text: "Zebra dream", type: "event", x: 0, y: 0, where: "board", reason: "" },
+    ...{ color: null, drawing: "", tags: [], became: [], about: null },
+  };
+  const lines = Array.from({ length: 60 }, (_, i) => `<p>Line ${i + 1}.</p>`).join("");
+  const texts: Readonly<Record<string, object>> = {
+    sash: { title: "Zebra crossing", notes: "<p>A zebra jotted</p>" },
+    srose: {
+      precis: "<p>One zebra waits</p>",
+      text: `${lines}<p>The last ze<strong>bra</strong> runs</p>`,
+      tags: [{ tag: "zt", intensity: 5, role: "Zebra keeper" }],
+    },
+    sfog: { precis: '<p>Fog and <mark data-n="zn">stripes</mark></p>' },
+  };
+  return {
+    ...story,
+    synopsis: "<p>Of zebra and men</p>",
+    notes: "<p>The zebra book</p>",
+    chapters: story.chapters.map((each, i) =>
+      i === 1 ? { ...each, title: "Zebra act", notes: "<p>Chapter zebra</p>" } : each,
+    ),
+    scenes: story.scenes.map((scene) => ({ ...scene, ...texts[scene.id] })),
+    tags: [
+      {
+        ...{ id: "zt", name: "Zoo", type: "location", icon: null, color: null },
+        ...{ otherNames: ["Zebra house", "Park"], description: "", notes: "Has a zebra" },
+      },
+    ],
+    ideas: [
+      idea,
+      { ...idea, id: "zr", text: "Retired zebra", where: "retired" },
+      { ...idea, id: "zn", text: "Zebra note", about: { scene: "sfog", passage: "stripes" } },
+    ],
+  };
+}
+
+test("by name and by what is said: find Cinders, keep to Scenes, and open one", async ({
+  page,
+}) => {
+  await openCinderella(page);
+  await view(page, "Tags").click();
+  await search(page).click();
+  await expect(search(page)).toHaveAttribute("aria-expanded", "true");
+  await search(page).pressSequentially("Cinders", { delay: 30 });
+  // Nothing is said at each key.
+  await expectSaid(page, /^\d+ results: \d+ in Scenes.*\.$/);
+  await expectAccessible(page);
+
+  await searchIn(page, "Scenes").click();
+  await expect(searchIn(page, "Scenes")).toHaveAttribute("aria-pressed", "true");
+  await expect(search(page)).toHaveValue("Cinders");
+  await expectSaid(page, /^\d+ results in Scenes\.$/);
+  await expectAccessible(page);
+
+  const first = results(page).first();
+  const title = (await first.locator("b").textContent()) ?? "";
+  await expect(first).toContainText(/(Title|Précis) · Household/);
+  await first.click();
+  await expect(search(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue(title);
+  // It is a way to look, and changes no view.
+  await expect(view(page, "Tags")).toHaveAttribute("aria-selected", "true");
+});
+
+test("with keys alone: the shortcut, the list, the kinds and the way back", async ({ page }) => {
+  await openCinderella(page);
+  await view(page, "Scenes").click();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(search(page)).toBeFocused();
+  await page.keyboard.type("prince");
+  await expect(results(page).first()).toContainText(/prince/i);
+  await expect(active(page)).toHaveCount(0);
+  await page.keyboard.press("ArrowDown");
+  await expect(active(page)).toHaveText((await results(page).first().textContent()) ?? "");
+  const id = (await active(page).getAttribute("id")) ?? "";
+  await expect(search(page)).toHaveAttribute("aria-activedescendant", id);
+  await page.keyboard.press("ArrowUp");
+  await expect(results(page).last()).toHaveAttribute("aria-selected", "true");
+  await expect(results(page).last()).toBeInViewport();
+  await page.keyboard.press("Alt+Home");
+  await expect(results(page).first()).toHaveAttribute("aria-selected", "true");
+
+  // To the clear button, All and Scenes.
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("Tab");
+  await expect(searchIn(page, "Scenes")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(searchIn(page, "Scenes")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(searchIn(page, "All")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Shift+Tab");
+  await expect(button(page, "Clear search")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(search(page)).toBeFocused();
+  await expect(search(page)).toHaveValue("");
+
+  await page.keyboard.type("xyzzy");
+  await expectSaid(page, "Nothing found.");
+  await expect(results(page)).toHaveCount(0);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(search(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(view(page, "Scenes")).toBeFocused();
+
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("slipper");
+  // Return counts for all that was typed, however soon it comes.
+  await page.keyboard.press("Enter");
+  await expect(editor(page)).toBeVisible();
+  expect(
+    await page.evaluate(() => document.activeElement?.closest("[data-window]")),
+  ).not.toBeNull();
+});
+
+test("each kind of result leads to its own place", async ({ page }) => {
+  await openScenes(page, zebras());
+  const open = async (text: RegExp) => {
+    await search(page).fill("zebra");
+    await results(page).filter({ hasText: text }).click();
+  };
+  const field = (name: string) => editor(page).getByRole("textbox", { name, exact: true });
+
+  await open(/Zebra crossing.*Title · Arrival/);
+  await expect(field("Title")).toBeFocused();
+  await open(/Précis/);
+  await expect(field("Précis")).toBeFocused();
+  await expect.poll(() => selected(page)).toBe("zebra");
+  await field("Précis").press("Escape");
+
+  await open(/Main text/);
+  await expect(field("Main text")).toBeFocused();
+  await expect.poll(() => selected(page)).toBe("zebra");
+  await expect(field("Main text").getByText("runs")).toBeInViewport();
+
+  await open(/Role of Zoo/);
+  await expect(
+    editor(page).getByRole("listitem", { name: "Zoo" }).getByRole("combobox", { name: /^Role/ }),
+  ).toBeFocused();
+  await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
+
+  await open(/^Zebra act Chapter$/);
+  await expect(
+    page.getByRole("region", { name: "Chapters", exact: true }).getByRole("button", {
+      name: "Zebra act",
+    }),
+  ).toBeFocused();
+
+  await open(/Zoo.*Notes/);
+  const library = page.getByRole("dialog", { name: "Tag library" });
+  await expect(library.getByRole("textbox", { name: "Notes", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(library).toHaveCount(0);
+
+  await open(/Zoo.*Other name/);
+  await expect(library.getByText("Zebra house", { exact: true })).toBeFocused();
+  await expect.poll(() => selected(page)).toBe("Zebra");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(library).toHaveCount(0);
+
+  await open(/Zebra note/);
+  await expect(editor(page).locator('[data-chosen="true"]')).toContainText("stripes");
+  await expect(editor(page).getByRole("textbox", { name: "Note on “stripes”" })).toBeFocused();
+  await search(page).fill("stripes");
+  await results(page).filter({ hasText: "Passage" }).click();
+  await expect(editor(page).getByRole("button", { name: /^1 “stripes”/ })).toBeFocused();
+  await expect.poll(() => selected(page)).toBe("stripes");
+  await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
+
+  for (const [found, text] of [
+    [/Zebra crossing.*Jotter/, "A zebra jotted"],
+    [/Zebra act.*Jotter/, "Chapter zebra"],
+    [/The zebra book/, "The zebra book"],
+  ] as const) {
+    await open(found);
+    const notes = jotter(page).getByRole("textbox", { name: "Jotter notes" });
+    await expect(notes).toHaveText(text);
+    await expect(notes).toBeFocused();
+    await expect.poll(() => selected(page)).toBe("zebra");
+  }
+  await jotter(page).getByRole("button", { name: "Close Jotter" }).click();
+
+  await open(/Zebra dream/);
+  await expect(view(page, "Ideas")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('.react-flow__node[data-id="zi"]')).toBeInViewport();
+  await open(/Retired zebra/);
+  await expect(page.locator('[data-retired="zr"]')).toBeFocused();
+
+  await open(/Synopsis/);
+  await expect(view(page, "Story")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("textbox", { name: "Synopsis" })).toBeFocused();
+  await expect.poll(() => selected(page)).toBe("zebra");
+});
+
+test("a result keeps the chosen chapters, and asks for the main text only once", async ({
+  page,
+}) => {
+  await openScenes(page, zebras());
+  const tab = page
+    .getByRole("region", { name: "Chapters", exact: true })
+    .getByRole("button", { name: "Zebra act", exact: true });
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-pressed", "true");
+  await search(page).fill("Zebra crossing");
+  await results(page).first().click();
+  await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("Zebra crossing");
+  await expect(tab).toHaveAttribute("aria-pressed", "true");
+
+  await search(page).fill("runs");
+  await results(page).filter({ hasText: "Main text" }).click();
+  const fold = editor(page).getByRole("button", { name: /^Main text/ });
+  await expect(fold).toHaveAttribute("aria-expanded", "true");
+  await fold.click();
+  await button(page, "Close Edit scene").click();
+  await button(page, "Edit scene").click();
+  await expect(fold).toHaveAttribute("aria-expanded", "false");
+  await search(page).fill("runs");
+  await results(page).filter({ hasText: "Main text" }).click();
+  await expect(fold).toHaveAttribute("aria-expanded", "true");
+});
+
+test("a note whose passage is gone is found by it all the same", async ({ page }) => {
+  const story = zebras();
+  const scenes = story.scenes.map((scene) =>
+    scene.id === "sfog" ? { ...scene, precis: "<p>Fog</p>" } : scene,
+  );
+  await openScenes(page, { ...story, scenes });
+  await search(page).fill("stripes");
+  await results(page).filter({ hasText: "Passage" }).click();
+  await expect(editor(page).getByText("“stripes” · passage gone")).toBeFocused();
+  await expect.poll(() => selected(page)).toBe("stripes");
+});
+
+test("the shortcut leaves a text and an open dialog alone", async ({ page }) => {
+  await openScenes(page, zebras());
+  await search(page).fill("One zebra");
+  await results(page).first().click();
+  await expect(editor(page).getByRole("textbox", { name: "Précis" })).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(search(page)).not.toBeFocused();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(search(page)).not.toBeFocused();
+});
+
+test("searching changes nothing in the story, and follows a change to it", async ({ page }) => {
+  await openScenes(page, zebras());
+  await search(page).fill("zebra");
+  await expect(searchIn(page, "Text")).toHaveText("Text 1");
+  await page
+    .getByRole("heading", { name: "Plotty" })
+    .click({ force: true, position: { x: 1, y: 1 } });
+  await expect(search(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(button(page, "Undo")).toBeEnabled();
+  await search(page).fill("giraffe");
+  await expect(searching(page).getByText("Nothing found.")).toBeVisible();
+  await search(page).fill("Zebra crossing");
+  await results(page).first().click();
+  await editor(page).getByRole("textbox", { name: "Title" }).fill("Giraffe crossing");
+  await search(page).fill("giraffe");
+  await expect(results(page)).toHaveCount(1);
+});
+
+test("a blank story says so, and Notes without words shows the notes", async ({ page }) => {
+  await openBlank(page);
+  await search(page).click();
+  await expect(searching(page)).toContainText("Type to search everything you wrote");
+  await search(page).fill("anything");
+  await expect(searching(page).getByText("Nothing found.")).toBeVisible();
+  await searchIn(page, "Notes").click();
+  await button(page, "Clear search").click();
+  await expect(searching(page)).toContainText("No notes yet.");
+});
+
+test("Notes lists every note without a word typed", async ({ page }) => {
+  await openScenes(page, zebras());
+  await search(page).click();
+  await searchIn(page, "Notes").click();
+  await expectSaid(page, "1 note.");
+  await expect(results(page)).toHaveText([/“stripes”.*Zebra note/, /Filter and sort notes/]);
+  await searchIn(page, "Ideas").click();
+  await search(page).fill("crossing");
+  await expect(searching(page).getByText("Nothing in Ideas. 1 elsewhere.")).toBeVisible();
+});
+
+test("a long list is cut, and more of it can be asked for", async ({ page }) => {
+  const story = example();
+  const [scene] = story.scenes;
+  const scenes = Array.from({ length: 120 }, (_, i) => ({
+    ...scene,
+    id: `s${i}`,
+    title: `Owl ${i}`,
+  }));
+  await openScenes(page, { ...story, scenes });
+  await search(page).fill("owl");
+  await expect(results(page)).toHaveCount(5);
+  await results(page).filter({ hasText: "Show all 120 in Scenes" }).click();
+  await expect(search(page)).toBeFocused();
+  await expect(results(page)).toHaveCount(51);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(results(page)).toHaveCount(101);
+});
+
+for (const width of [390, 320]) {
+  test.describe(`on a phone ${width} wide`, () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width, height: 700 } });
+
+    test("the list fits below the field, and taps do everything", async ({ page }) => {
+      await openScenes(page, zebras());
+      await search(page).tap();
+      await search(page).fill("zebra");
+      await expect(results(page).first()).toBeVisible();
+      const box = await searching(page).boundingBox();
+      const list = await searching(page).getByRole("listbox").boundingBox();
+      const input = await search(page).boundingBox();
+      if (!box || !list || !input) throw new Error("It isn't there.");
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(list.y).toBeGreaterThanOrEqual(input.y + input.height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expectAccessible(page);
+      await searchIn(page, "Scenes").tap();
+      await results(page).first().tap();
+      await expect(editor(page)).toBeVisible();
+    });
+  });
+}
+
+test("the list can be read in every skin", async ({ page }) => {
+  test.slow();
+  await openScenes(page, zebras());
+  for (const skin of SKIN_NAMES) {
+    // One page has one skin at a time.
+    /* oxlint-disable no-await-in-loop */
+    await choose(page, skin);
+    await search(page).fill("zebra");
+    await expect(results(page).first()).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await test.step(skin, () => expectAccessible(page));
+    await page.keyboard.press("Escape");
+    /* oxlint-enable no-await-in-loop */
+  }
+});

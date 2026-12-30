@@ -1,5 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { allNotes, partsOf, searchNotes, type NoteSearch } from "./allNotes.ts";
+import { allNotes, searchNotes, type NoteSearch } from "./allNotes.ts";
+import { partsOf } from "./words.ts";
 import { newStory, type Idea, type Scene, type Story, type Tag } from "./story.ts";
 
 const mark = (id: string, words: string) => `<mark data-n="${id}">${words}</mark>`;
@@ -33,15 +34,16 @@ function example(): Story {
       x: 0,
       y: 0,
       where: "board",
-      outcome: "",
+      reason: "",
       color: null,
       drawing: "",
     },
+    tags: [],
     became: tags.map((tag) => ({ kind: "tag", id: tag })),
     about: { scene: about, passage },
   });
   const tag = (id: string, name: string): Tag => ({
-    ...{ id, name, type: blank.tagTypes[0].id, icon: "", description: "", color: "#aa0000" },
+    ...{ id, name, type: "location", icon: "", description: "", color: "#aa0000" },
     ...{ otherNames: [], notes: "" },
   });
   return {
@@ -73,7 +75,7 @@ function example(): Story {
 
 const look = (search: Partial<NoteSearch>) =>
   searchNotes(allNotes(example()), {
-    ...{ words: "", chapter: null, tags: [], order: "story" },
+    ...{ words: "", chapter: null, tags: [], color: null, order: "story" },
     ...search,
   }).map(({ idea }) => idea.id);
 
@@ -100,6 +102,7 @@ test("a chapter and tags narrow the notes down", () => {
 });
 
 test("by tag, notes go by the first name, and those without one are last in story order", () => {
+  expect(look({ color: "#bdf4e7" })).toEqual([]);
   expect(look({ order: "tag" })).toEqual(["n2", "n4", "n5", "n3", "n1"]);
 });
 

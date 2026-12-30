@@ -1,0 +1,65 @@
+/* It scrolls by itself, and the page doesn't. */
+.scroller {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.table {
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table thead span {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 3px;
+}
+
+/* The scene stays in sight beside the numbers. */
+.table tr > :first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  min-width: 112px;
+  max-width: 200px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.table small {
+  display: block;
+  color: var(--text-quiet);
+  font-weight: 400;
+}
+
+.cell {
+  display: flex;
+  gap: 4px;
+  align-items: start;
+}
+
+/* What is said about a wrong value wraps under its field. */
+.cell > :first-child {
+  width: 112px;
+}
+
+.cell input {
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .table tr > :first-child {
+    max-width: 112px;
+  }
+}

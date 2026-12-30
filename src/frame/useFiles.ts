@@ -1,14 +1,17 @@
 import { useState } from "react";
+import { FIRST_PARTS, OUTLINE_PARTS, outlineOf, type OutlinePart } from "../model/outline.ts";
 import { renameStory, type Story } from "../model/story.ts";
 import type { Autosave } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
 import type { Screen } from "../storage/screens.ts";
+import { keepList, readList } from "../storage/device.ts";
 import { fileNameFor, titleFrom } from "../storage/fileNames.ts";
 import { readStory, type Mistake } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 
 export type FileMessage =
   | { readonly kind: "same"; readonly name: string }
+  | { readonly kind: "unsaved" }
   | { readonly kind: "refused"; readonly from: Source; readonly reason: string }
   | {
       readonly kind: "mistakes";
@@ -25,20 +28,41 @@ interface FilesOptions {
   readonly inFile: string | null;
   /** Puts another story in place of this one, with what the author last looked at in it, if known. */
   readonly onOpen: (story: Story, screen: Screen | null) => void;
+  /** Takes what a screen reader is told. */
+  readonly onSay: (words: string) => void;
+}
+
+/** The name of the choices for the outline on this device. */
+const OUTLINE = "outline";
+
+/** What the last outline showed, or the first choices when that isn't known. */
+export function lastParts(): readonly OutlinePart[] {
+  const kept = readList(OUTLINE);
+  const known = OUTLINE_PARTS.filter((part) => kept.includes(part));
+  return known.length > 0 && known.length === kept.length ? known : FIRST_PARTS;
 }
 
 /** Far more than any story, and little enough to read at once. */
 const MOST_BYTES = 100_000_000;
 
 /** Saving the story as a file, and opening another one from a file or a copy. */
-export function useFiles({ story, autosave, inFile, onOpen }: FilesOptions) {
+export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOptions) {
   const [message, setMessage] = useState<FileMessage | null>(null);
 
-  function save() {
+  /** Gives what a page can know of it: the browser has the file, or that it couldn’t be made. */
+  function save(): string | null {
     const name = fileNameFor(story.title);
-    download(name, writeStory(story));
+    try {
+      download(name, writeStory(story));
+    } catch {
+      setMessage({ kind: "unsaved" });
+      return null;
+    }
     autosave.inFile(story, name);
     setMessage(null);
+    const words = `${name} was handed to the browser to download.`;
+    onSay(words);
+    return words;
   }
 
   /** Only once the whole text is read and checked does the story change. */
@@ -60,6 +84,20 @@ export function useFiles({ story, autosave, inFile, onOpen }: FilesOptions) {
 
   return {
     message,
+    /** Gives the reason when there is no file. Only then are the choices not remembered. */
+    exportOutline: (parts: readonly OutlinePart[]) => {
+      const outline = outlineOf(story, parts);
+      if (outline === "") return "There is nothing to export with these choices.";
+      const name = fileNameFor(story.title, ".md");
+      try {
+        download(name, outline);
+      } catch {
+        return "The browser couldn’t make the file.";
+      }
+      keepList(OUTLINE, parts);
+      onSay(`Exported ${name}`);
+      return null;
+    },
     closeMessage: () => setMessage(null),
     save,
     /** Asks first when the file would be the same as the last one. */

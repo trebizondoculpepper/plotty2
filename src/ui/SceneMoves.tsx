@@ -62,7 +62,7 @@ export function SceneMoves({
   const first = story.scenes.find(({ id }) => id === drag.moving[0]);
   const held = story.chapters.find(({ id }) => id === chapter);
   const several = drag.moving.length > 1 ? `${drag.moving.length} scenes` : undefined;
-  const label = held ? chapterTitle(held) : (several ?? (first && sceneTitle(first)));
+  const label = held ? chapterTitle(held, story) : (several ?? (first && sceneTitle(first)));
   return (
     <DragDropProvider
       sensors={BY_GRIP}

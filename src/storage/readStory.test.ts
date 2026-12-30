@@ -3,21 +3,22 @@ import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { FIRST_HUB } from "../model/hub.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
+import { chooseKind } from "../model/storyKind.ts";
 import { newStory, type Story } from "../model/story.ts";
 import { brokenContracts } from "../testing/contracts.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { readStory } from "./readStory.ts";
 import { writeStory } from "./writeStory.ts";
 
-const FILE = `import type { Chapter, Idea, Scene, Story, Tag, TagType } from "plotty";
+const FILE = `import type { Chapter, Idea, Scene, Story, Tag } from "plotty";
 
 // A comment, and an unknown sign in it: \`
 const chapter_a1: Chapter = { title: 'The "Ball"' };
-const type_object: TagType = { name: "Prop" };
-const type_unknown: TagType = { name: "Unknown" };
+// A line,
+// and another.
 const tag_k1: Tag = {
   name: "Slippers",
-  type: type_object,
+  type: "thing",
   color: "#D8EED8",
   otherNames: ["the slipper"],
 };
@@ -36,7 +37,7 @@ export const story: Story = {
   format: 1,
   title: "Cinder",
   chapters: [chapter_a1],
-  tagTypes: [type_object, type_unknown],
+  // The lists.
   tags: [tag_k1],
   scenes: [scene_m1, scene_m2],
   ideas: [idea_p1],
@@ -67,16 +68,12 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
   expect(story).toEqual({
     title: "Cinder",
     chapters: [{ id: "a1", title: 'The "Ball"', color: null, notes: "" }],
-    tagTypes: [
-      { id: "object", name: "Prop" },
-      { id: "unknown", name: "Unknown" },
-    ],
     tags: [
       {
         id: "k1",
         name: "Slippers",
-        type: "object",
-        icon: "",
+        type: "thing",
+        icon: null,
         description: "",
         color: "#d8eed8",
         otherNames: ["the slipper"],
@@ -124,9 +121,10 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         x: 14,
         y: 14,
         where: "board",
-        outcome: "",
+        reason: "",
         color: null,
         drawing: "",
+        tags: [],
         became: [
           { kind: "tag", id: "k1" },
           { kind: "scene", id: "m1" },
@@ -137,6 +135,9 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
     links: [],
     notes: "",
     hub: FIRST_HUB,
+    guide: null,
+    kind: "novel",
+    synopsis: "",
   } satisfies Story);
 });
 
@@ -157,11 +158,37 @@ test("saving, loading and saving again gives the same story and the same file", 
   );
 });
 
+test("a play is read as one, and any other kind is a novel", () => {
+  const play = writeStory(chooseKind(newStory(), "play"));
+  expect(play).toContain('kind: "play"');
+  const read = readStory(play);
+  expect(read.ok && read.story.kind).toBe("play");
+  expect(writeStory(newStory())).not.toContain("kind");
+  const poem = readStory(play.replace('"play"', '"poem"'));
+  expect(poem.ok && [poem.story.kind, poem.mistakes.length]).toEqual(["novel", 1]);
+});
+
+test("the synopsis is read, and cleaned", () => {
+  const text = "\"<p onclick='x()'>She loses a <b>shoe</b>.</p>\"";
+  const { story } = read("  // The lists.\n", `  synopsis: ${text},\n`);
+  expect(story.synopsis).toBe("<p>She loses a <b>shoe</b>.</p>");
+});
+
 test("notes on the whole book are read, and cleaned", () => {
   const notes = (text: string) =>
     read("  ideas: [idea_p1],\n", `  ideas: [idea_p1],\n  notes: ${text},\n`).story.notes;
   expect(notes('"<p>Slower.</p>"')).toBe("<p>Slower.</p>");
   expect(notes("\"<p><i onclick='x()'>Slower.</i></p>\"")).toBe("<p><i>Slower.</i></p>");
+});
+
+test("a guide is read, and one that isn't known is off", () => {
+  const file = writeStory({ ...newStory(), guide: "story-circle" });
+  expect(file).toContain('guide: "story-circle"');
+  const known = readStory(file);
+  expect(known.ok && known.story.guide).toBe("story-circle");
+  const other = readStory(file.replace("story-circle", "tarot"));
+  expect(other.ok && [other.story.guide, other.mistakes.length]).toEqual([null, 1]);
+  expect(writeStory(newStory())).not.toContain("guide");
 });
 
 test("the hub is read, and what is wrong in it is what a new story has", () => {
@@ -354,12 +381,12 @@ test.each([
     "otherNames: [1]",
     "11: “otherNames” isn't what it should be. It was left out.",
   ],
-  ["type: type_object", "type: type_x", "9: type_x isn't defined. It is Unknown."],
-  ["  type: type_object,", "", "7: tag_k1 has no type. It is Unknown."],
+  ['type: "thing"', 'type: "prop"', "9: “type” isn't what it should be. It is Unknown."],
+  ['  type: "thing",', "", "7: tag_k1 has no type. It is Unknown."],
   [
     'color: "#D8EED8"',
     'color: "red"',
-    "10: “color” isn't a colour such as #d8eed8. It has the next one for tags.",
+    "10: “color” isn't a colour such as #d8eed8. It has the one of its type.",
   ],
   [
     '{ title: "Midnight" }',
@@ -370,14 +397,6 @@ test.each([
     'text: "Glass",',
     'text: "Glass", color: "#fff",',
     "22: “color” isn't a colour such as #d8eed8. It has the one of its type.",
-  ],
-  ['  color: "#D8EED8",', "", "7: “color” is missing. It has the next colour for tags."],
-  ['name: "Prop"', 'name: "unknown"', "5: Another one is called “unknown”. This is “unknown 2”."],
-  ['name: "Unknown"', 'name: "Other"', "6: Unknown can't have another name. It is Unknown."],
-  [
-    "[type_object, type_unknown]",
-    "[type_unknown, type_object]",
-    "24: The type Unknown isn't there, or isn't the last. It is there, and last.",
   ],
   ['type: "object"', 'type: "animal"', "22: “type” isn't what it should be. It was left out."],
   ['type: "object", ', "", "22: idea_p1 has no type. It is an event."],
@@ -421,6 +440,20 @@ test.each([
   expect(read(from, to).mistakes).toEqual([mistake]);
 });
 
+test("a tag has the icon and colour of its type when the file has none", () => {
+  const tag = (from: string, to: string) => {
+    const { story, mistakes } = read(from, to);
+    expect(mistakes).toEqual([]);
+    const { icon, color } = story.tags[0];
+    return { icon, color };
+  };
+  const line = '  color: "#D8EED8",\n';
+  expect(tag(line, "\n")).toEqual({ icon: null, color: null });
+  expect(tag(line, '  icon: "★", color: "#d8eed8",\n')).toEqual({ icon: "★", color: "#d8eed8" });
+  expect(tag(line, '  icon: "★",\n')).toEqual({ icon: "★", color: null });
+  expect(tag(line, '  icon: "",\n')).toEqual({ icon: "", color: null });
+});
+
 test("a story without anything but its definition opens as a blank one", () => {
   const result = readStory("export const story: Story = [];");
   expect(result).toMatchObject({
@@ -428,11 +461,10 @@ test("a story without anything but its definition opens as a blank one", () => {
     story: {
       title: "",
       chapters: [{ title: "Chapter 1" }],
-      tagTypes: [{ id: "unknown", name: "Unknown" }],
       scenes: [],
     },
   });
-  expect(result.ok && result.mistakes).toHaveLength(5);
+  expect(result.ok && result.mistakes).toHaveLength(4);
 });
 
 test("a sketch keeps the strokes that make sense, and the rest is mentioned", () => {
@@ -460,7 +492,7 @@ test("an idea keeps its place, and one without a place gets a free one", () => {
 test("two tags with one name keep their own links", () => {
   const { story, mistakes } = read(
     "const scene_m1: Scene",
-    'const tag_k2: Tag = { name: "slippers", type: type_unknown, color: "#000000" };\nconst scene_m1: Scene',
+    'const tag_k2: Tag = { name: "slippers", type: "unknown" };\nconst scene_m1: Scene',
   );
   expect(story.tags.map(({ id, name }) => `${id} ${name}`)).toEqual([
     "k1 Slippers",
@@ -585,4 +617,22 @@ test("a link needs two different ideas of the story, and two ideas have one", ()
   expect(links("{ between: [idea_p1, tag_k1] }").mistakes).toEqual([
     "tag_k1 is something else. The link was left out.",
   ]);
+});
+
+test("a retired idea is joined to nothing, whatever the file says", () => {
+  const { story, mistakes } = read('type: "object",', 'type: "object", where: "retired",');
+  expect(story.ideas[0]).toMatchObject({ text: "Glass", where: "retired", became: [] });
+  expect(mistakes).toEqual(["22: idea_p1 is retired, and linked. Its links were left out."]);
+});
+
+test("the tags of an idea are in the file, each once", () => {
+  const { story, mistakes } = read("became: [tag_k1, scene_m1]", "tags: [tag_k1, tag_k1]");
+  expect(story.ideas[0]).toMatchObject({ tags: ["k1"], became: [] });
+  expect(mistakes).toEqual(["22: The idea has this tag already. The first link counts."]);
+});
+
+test("only a retired idea has a reason", () => {
+  const { story, mistakes } = read("became: [tag_k1, scene_m1]", 'reason: "Merged"');
+  expect(story.ideas[0]).toMatchObject({ where: "board", reason: "" });
+  expect(mistakes).toEqual(["22: Only a retired idea has a reason. It was left out."]);
 });

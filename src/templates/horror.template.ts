@@ -6,6 +6,7 @@ export const template: Template = {
   name: "Horror",
   group: "genre",
   place: 50,
+  guide: null,
   icon: "👻",
   description: "Something that shouldn’t exist is found, doubted, proved and faced.",
   dependsOn:

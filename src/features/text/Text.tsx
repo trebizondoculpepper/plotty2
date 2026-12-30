@@ -1,3 +1,4 @@
+import { tagWords } from "../../model/tags.ts";
 import {
   useEffect,
   useId,
@@ -17,6 +18,9 @@ import { attempt } from "../../state/attempt.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
+import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
+import { placeId } from "../../ui/sceneMoves.ts";
+import { sceneInText } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
 import { FOLLOWED_ID } from "../../ui/followedId.ts";
 import type { ViewProps } from "../../view.ts";
@@ -27,6 +31,7 @@ import { useContentsWidth } from "./useContentsWidth.ts";
 import { useIsNarrow } from "./useIsNarrow.ts";
 import { useRead } from "./useRead.ts";
 import { useSamePlace } from "./useSamePlace.ts";
+import { divisionOf, isImplicit } from "../../model/storyKind.ts";
 
 /** Here the contents lie over the text, as in the styles. */
 const OVER_TEXT = "(max-width: 700px)";
@@ -69,11 +74,16 @@ export function Text(props: ViewProps) {
   const isAway = useAway();
   const [read, go] = useRead(page, top, hasContents, followedId);
 
-  function goTo(id: string) {
+  function goTo(id: string, withKeys = false) {
     onCurrent(id);
     // Without a word in the text there is nowhere to go to.
-    if (!go(id)) onOpen(id);
-    else if (window.matchMedia(OVER_TEXT).matches) closeContents();
+    if (!go(id)) {
+      onOpen(id);
+      return;
+    }
+    if (window.matchMedia(OVER_TEXT).matches) closeContents();
+    // A mouse leaves the text as it is, since the focus shows the title.
+    if (withKeys) sceneInText(id)?.focus({ preventScroll: true });
   }
 
   function closeContents() {
@@ -110,6 +120,7 @@ export function Text(props: ViewProps) {
           </span>
         )}
       </div>
+      <ScenePlaces story={story} faded={filter.faded} />
       <div className={styles.columns} data-contents={hasContents}>
         {hasContents && (
           <>
@@ -124,6 +135,8 @@ export function Text(props: ViewProps) {
               read={read}
               onRead={goTo}
               onClose={closeContents}
+              width={width}
+              onWidth={setWidth}
             />
             <Edge width={width} controls={contents} onWidth={setWidth} />
           </>
@@ -134,6 +147,7 @@ export function Text(props: ViewProps) {
               tag={followed}
               scenes={chapters.reduce((sum, { scenes }) => sum + scenes.length, 0)}
               isPart={chosenChapters.length > 0}
+              many={divisionOf(story).many}
               onEnd={() => onFollow(null)}
             />
           )}
@@ -145,10 +159,15 @@ export function Text(props: ViewProps) {
               </button>
             </div>
           ) : (
-            <article aria-label="The story" className={styles.book}>
+            <article aria-label="The story" data-part="paper" className={styles.book}>
               {chapters.map(({ chapter, scenes }) => (
-                <section key={chapter.id} aria-label={chapterTitle(chapter)}>
-                  <h2>{chapterTitle(chapter)}</h2>
+                <section key={chapter.id} aria-label={chapterTitle(chapter, story)}>
+                  {followed || !isImplicit(story) ? (
+                    <h2>{chapterTitle(chapter, story)}</h2>
+                  ) : (
+                    // The titles of scenes are below it for a screen reader.
+                    <h2 className={styles.unseen}>The story</h2>
+                  )}
                   {scenes.map((each, i) => (
                     <SceneText
                       key={each.scene.id}
@@ -177,12 +196,14 @@ interface FollowedProps {
   readonly scenes: number;
   /** Whether only some chapters show. */
   readonly isPart: boolean;
+  /** The word for chapters. */
+  readonly many: string;
   readonly onEnd: () => void;
 }
 
 /** Says why most of the story is missing, and again when an edit changes how much. */
-function Followed({ tag, scenes, isPart, onEnd }: FollowedProps) {
-  const name = `${tag.icon} ${tag.name}`.trim();
+function Followed({ tag, scenes, isPart, many, onEnd }: FollowedProps) {
+  const name = tagWords(tag);
   return (
     <section
       id={FOLLOWED_ID}
@@ -194,7 +215,7 @@ function Followed({ tag, scenes, isPart, onEnd }: FollowedProps) {
         {scenes > 0
           ? `Only ${count(scenes, "scene")} tagged ${name}, in story order`
           : isPart
-            ? `No scene of the chosen chapters is tagged ${name}.`
+            ? `No scene of the chosen ${many} is tagged ${name}.`
             : `No placed scene is tagged ${name} yet.`}
       </output>
       <button type="button" onClick={onEnd}>
@@ -222,11 +243,17 @@ function SceneText(props: SceneTextProps) {
     <button
       type="button"
       aria-label={`Edit ${title}`}
-      aria-describedby={link ? doing : undefined}
+      aria-describedby={link ? `${doing} ${placeId(scene.id)}` : placeId(scene.id)}
       onClick={onEdit}
     >
       Edit
     </button>
+  );
+
+  const heading = (
+    <h3 tabIndex={-1} aria-describedby={placeId(scene.id)}>
+      {title}
+    </h3>
   );
 
   function onClick({ nativeEvent }: MouseEvent) {
@@ -247,7 +274,7 @@ function SceneText(props: SceneTextProps) {
       >
         {link && (
           <div className={styles.step}>
-            <h3>{title}</h3>
+            {heading}
             <span id={doing}>
               {[
                 `Intensity ${String(link.intensity).replace("-", "−")}`,
@@ -263,10 +290,8 @@ function SceneText(props: SceneTextProps) {
         <div className={styles.margin}>
           {!link && (
             <div className={styles.line}>
-              <span>
-                {title}
-                {isPrecis && " · précis"}
-              </span>
+              {heading}
+              {isPrecis && <span>· précis</span>}
               {edit}
             </div>
           )}

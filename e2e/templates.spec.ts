@@ -27,9 +27,11 @@ async function create(page: Page) {
 
 test("the six genres stand together, and the keys go through them", async ({ page }) => {
   await page.goto("./");
-  await expect(screen(page).getByRole("radio")).toHaveCount(1 + GENRES.length);
-  await expect(screen(page).getByRole("group")).toHaveAccessibleName("Genres");
-  await card(page, "Completely blank").focus();
+  await expect(screen(page).getByRole("radio")).toHaveCount(3 + GENRES.length);
+  const groups = screen(page).getByRole("group");
+  await expect(groups).toHaveCount(2);
+  await expect(groups.last()).toHaveAccessibleName("Genres");
+  await card(page, "Shrek").focus();
   for (const [name, count, first, last] of GENRES) {
     await page.keyboard.press("ArrowDown");
     await expect(card(page, name)).toBeFocused();

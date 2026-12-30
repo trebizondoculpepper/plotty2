@@ -6,6 +6,7 @@ export const template: Template = {
   name: "Body horror",
   group: "genre",
   place: 60,
+  guide: null,
   icon: "🪰",
   description: "Someone’s own body changes and is no longer theirs.",
   dependsOn:

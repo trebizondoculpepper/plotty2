@@ -1,3 +1,5 @@
+import { tagColor } from "../../model/tags.ts";
+import { TagName } from "../../ui/TagName.tsx";
 import { useState } from "react";
 import { hasSizes, SCENE_SIZES, type SceneSize } from "../../model/sceneSizes.ts";
 import { useChoice } from "../../state/useChoice.ts";
@@ -9,6 +11,7 @@ import { onCircle } from "./geometry.ts";
 import { Turning } from "./Turning.tsx";
 import { useFollowedTags } from "./useFollowedTags.ts";
 import styles from "./Wheel.module.css";
+import { divisionOf } from "../../model/storyKind.ts";
 
 const SIZE_NAMES: Readonly<Record<SceneSize, string>> = {
   equal: "Equal",
@@ -31,6 +34,7 @@ export function Wheel(props: ViewProps) {
   const [hasThreads, setHasThreads] = useState(false);
   const [turn, setTurn] = useState(0);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
+  const division = divisionOf(story);
   const placed = story.scenes.filter(({ chapter }) => chapter !== null);
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
   const following = useFollowedTags(props, hasThreads);
@@ -38,15 +42,29 @@ export function Wheel(props: ViewProps) {
   return (
     <>
       <div className={styles.bar}>
-        <fieldset aria-label="Book or chapters">
-          <button type="button" aria-pressed={!isByChapter} onClick={() => setIsByChapter(false)}>
-            Book
-          </button>
-          <button type="button" aria-pressed={isByChapter} onClick={() => setIsByChapter(true)}>
-            By chapter
-          </button>
-        </fieldset>
-        <label className={styles.size}>
+        <label className={styles.choice}>
+          Layout
+          <select
+            value={isByChapter ? "chapters" : "book"}
+            onChange={({ target }) => setIsByChapter(target.value === "chapters")}
+          >
+            <option value="book">Book</option>
+            <option value="chapters">By {division.one}</option>
+          </select>
+        </label>
+        {!isByChapter && (
+          <label className={styles.choice}>
+            Show
+            <select
+              value={hasThreads ? "threads" : "story"}
+              onChange={({ target }) => setHasThreads(target.value === "threads")}
+            >
+              <option value="story">Story</option>
+              <option value="threads">Threads</option>
+            </select>
+          </label>
+        )}
+        <label className={styles.choice}>
           Scene size
           <select
             value={size}
@@ -72,14 +90,6 @@ export function Wheel(props: ViewProps) {
           </fieldset>
         ) : (
           <>
-            <fieldset aria-label="Story or threads">
-              <button type="button" aria-pressed={!hasThreads} onClick={() => setHasThreads(false)}>
-                Story
-              </button>
-              <button type="button" aria-pressed={hasThreads} onClick={() => setHasThreads(true)}>
-                Threads
-              </button>
-            </fieldset>
             {hasThreads && (
               <fieldset aria-label="Tags to follow">
                 {followed.length > 0 && (
@@ -101,8 +111,8 @@ export function Wheel(props: ViewProps) {
                       onOpenTag(tag.id);
                     }}
                   >
-                    <span className={styles.swatch} style={{ background: tag.color }} />
-                    {tag.icon} {tag.name}
+                    <span className={styles.swatch} style={{ background: tagColor(tag) }} />
+                    <TagName tag={tag} />
                   </button>
                 ))}
               </fieldset>
@@ -121,6 +131,7 @@ export function Wheel(props: ViewProps) {
           size={size}
           turn={turn}
           onTurn={(by) => setTurn((now) => onCircle(now + by))}
+          onTurnTo={setTurn}
           hasThreads={hasThreads}
           following={following}
         />

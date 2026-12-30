@@ -81,8 +81,9 @@
   accent-color: var(--action);
 }
 
+/* Out of the way, but there for screen readers, which hear only what changes. */
 .news:empty {
-  display: none;
+  position: absolute;
 }
 
 .middle {
@@ -180,6 +181,10 @@
   stroke-width: 2px;
 }
 
+.line[data-hidden="true"] {
+  stroke-dasharray: 6 6;
+}
+
 /* A line is too thin for a finger. */
 .lineReach {
   fill: none;
@@ -225,7 +230,16 @@
 }
 
 .links li {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
   max-width: 100%;
+}
+
+.links li > small {
+  flex: 1 1 100%;
 }
 
 .links li button {
@@ -404,42 +418,32 @@
   margin-top: 8px;
 }
 
-.aside li > button {
+.retired li {
   display: grid;
-  max-width: 260px;
-  padding: 6px 10px;
-  border-color: var(--card-line);
+  gap: 6px;
+  align-content: start;
+  justify-items: start;
+  box-sizing: border-box;
+  width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
   background: var(--card);
   color: var(--card-text);
-  text-align: start;
 }
 
-.aside li > button span,
-.aside li > button small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.became {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.retired li p {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  color: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
-.became li {
+.retired li svg {
+  width: 132px;
   max-width: 100%;
-}
-
-.became button {
-  max-width: min(260px, 100%);
-  overflow: hidden;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border-radius: 3px;
+  background: var(--surface);
 }
 
 .column {

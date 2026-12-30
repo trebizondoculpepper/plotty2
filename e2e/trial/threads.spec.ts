@@ -1,5 +1,7 @@
+import { chooseType } from "../tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank } from "../open.ts";
+import { isFaded } from "../fading.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const open = (page: Page, name: string) => page.getByRole("tab", { name, exact: true }).click();
@@ -42,7 +44,7 @@ test("a row has a box for each scene with the tag, and follows the order of the 
     "not seen in the last 2 scenes",
     "Unplaced — Scene 4",
   ]);
-  await expect(boxes(page).first()).toHaveAttribute("title", "Chapter 1, intensity 1");
+  await expect(boxes(page).first()).toHaveAttribute("title", /^1 of \d+ in Chapter 1, intensity 1/);
   await expectAccessible(page);
 
   await open(page, "Trial scenes");
@@ -66,7 +68,7 @@ test("a role shows in its box as soon as it changes, and no role leaves nothing"
   await expect(boxes(page).first()).toHaveText("Introduced — Scene 1revealed");
   await page.getByRole("textbox", { name: "Intensity" }).fill("0");
   await page.keyboard.press("Tab");
-  await expect(boxes(page).first()).toHaveAttribute("title", "Chapter 1, intensity 0");
+  await expect(boxes(page).first()).toHaveAttribute("title", /^1 of \d+ in Chapter 1, intensity 0/);
   await expect(boxes(page)).toHaveCount(3);
   await expect(boxes(page).first()).toHaveAttribute("aria-current", "true");
   await role.fill("");
@@ -122,12 +124,8 @@ test("the choice of tags is the same in every view, and follows what happens to 
   await expect(tick(page, "Show Slippers")).toBeChecked();
 
   await open(page, "Tags");
-  await page.getByText("Types of tags").click();
   await page.getByRole("button", { name: "Pumpkin" }).first().click();
-  await page.getByRole("combobox", { name: "Type" }).selectOption("Object");
-  const type = page.getByRole("textbox", { name: "Object" });
-  await type.fill("Thing");
-  await type.press("Enter");
+  await chooseType(page, "Thing");
   await open(page, "Threads");
   await tick(page, "Show all of Thing").uncheck();
   await expect(lane(page, "Pumpkin")).toHaveCount(0);
@@ -152,9 +150,9 @@ test("a tag that is picked out stands out, and searching narrows down what All t
   await pick("Pumpkin").click();
   await expect(tick(page, "Show Pumpkin")).toBeChecked();
   await expect(pick("Pumpkin")).toHaveAttribute("aria-pressed", "true");
-  await expect(lane(page, "Slippers").last()).toHaveCSS("opacity", "0.35");
+  expect(await isFaded(lane(page, "Slippers").last())).toBe(true);
   await lane(page, "Slippers").last().getByRole("button").first().focus();
-  await expect(lane(page, "Slippers").last()).toHaveCSS("opacity", "1");
+  expect(await isFaded(lane(page, "Slippers").last())).toBe(false);
   await pick("Pumpkin").click();
   await expect(pick("Pumpkin")).toHaveAttribute("aria-pressed", "false");
 
@@ -173,12 +171,12 @@ test("the threads follow the order that is chosen", async ({ page }) => {
   await addTag(page, "Ash");
   await tick(page, "Show Ash").check();
   const names = lanes(page).filter({ hasNot: page.getByRole("checkbox") });
-  await expect(names).toHaveText(["Slippers", "Ash"]);
+  await expect(names).toHaveText(["🏷️ Slippers", "🏷️ Ash"]);
   await page.getByRole("combobox", { name: "Order" }).selectOption("By name");
-  await expect(names).toHaveText(["Ash", "Slippers"]);
+  await expect(names).toHaveText(["🏷️ Ash", "🏷️ Slippers"]);
   await open(page, "Tags");
   await open(page, "Threads");
-  await expect(names).toHaveText(["Ash", "Slippers"]);
+  await expect(names).toHaveText(["🏷️ Ash", "🏷️ Slippers"]);
 });
 
 test("the window of a new tag closes without one by Escape, Cancel and a click outside", async ({

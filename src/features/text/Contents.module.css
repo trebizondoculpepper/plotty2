@@ -87,7 +87,7 @@
   border-radius: 6px;
 }
 
-.row > button {
+.row > button:not([data-grip]) {
   display: flex;
   flex: 1;
   gap: 4px 8px;
@@ -118,8 +118,17 @@
   font-weight: 400;
 }
 
+.widths {
+  display: flex;
+  gap: 4px;
+}
+
 /* Without room beside the text it lies over it. */
 @media (max-width: 700px) {
+  .widths {
+    display: none;
+  }
+
   .contents {
     position: fixed;
     inset: var(--top) 48px 0 0;

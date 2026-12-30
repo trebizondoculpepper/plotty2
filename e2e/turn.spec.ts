@@ -1,6 +1,9 @@
+import { chooseLayout, chooseShown } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { RIM, SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { openScenes } from "./scenes.ts";
+import { swipe } from "./touch.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
@@ -15,7 +18,7 @@ const shape = (page: Page, name: string) =>
 async function on(page: Page, radius: number, angle: number) {
   const box = await drawing(page).boundingBox();
   if (!box) throw new Error("There is no wheel");
-  const [unit, radians] = [box.width / 1100, (angle * Math.PI) / 180];
+  const [unit, radians] = [box.width / SIZE, (angle * Math.PI) / 180];
   return [
     box.x + box.width / 2 + radius * unit * Math.sin(radians),
     box.y + box.height / 2 - radius * unit * Math.cos(radians),
@@ -48,7 +51,8 @@ test.describe("on a wide screen", () => {
 
     for (const name of ["Ash", "Snow", "Rose"]) {
       // With none selected, the first one, and then the next of the last that was clicked.
-      await placed(page).first().focus();
+      // The one that Tab reaches.
+      await placed(page).and(page.locator('[tabindex="0"]')).focus();
       await page.keyboard.press("ArrowRight");
       await expect(scene(page, name)).toBeFocused();
       await button(page, `Scene to the top: ${name}`).focus();
@@ -78,7 +82,7 @@ test.describe("on a wide screen", () => {
     await scene(page, "Fog").click();
     await expect(button(page, "Scene to the top")).toBeDisabled();
     // None of it changed the story.
-    await expect(page.getByText("Saved to a file")).toBeVisible();
+    await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
   });
 
   test("a scene that is dropped lands where it is on the turned wheel", async ({ page }) => {
@@ -90,7 +94,7 @@ test.describe("on a wide screen", () => {
     await page.mouse.down();
     await page.mouse.move(x + 8, y + 8);
     await page.mouse.move(endX, endY, { steps: 4 });
-    await expect(page.getByText("In Arrival")).toBeVisible();
+    await expect(page.getByText("In Arrival", { exact: true })).toBeVisible();
     await expect(page.locator('[data-landing="after"]')).toHaveCount(1);
     await expect(page.locator('[data-landing-in="carrival"]')).toHaveCount(1);
     await page.mouse.up();
@@ -132,10 +136,10 @@ test.describe("on a wide screen", () => {
     page,
   }) => {
     await rotate(page).fill("90");
-    await button(page, "By chapter").click();
-    await button(page, "Book").click();
+    await chooseLayout(page, "By chapter");
+    await chooseLayout(page, "Book");
     await expect(rotate(page)).toHaveValue("90");
-    await button(page, "Threads").click();
+    await chooseShown(page, "Threads");
     await expect(rotate(page)).toHaveValue("90");
     await page.getByRole("tab", { name: "Scenes" }).click();
     await page.getByRole("tab", { name: "Wheel" }).click();
@@ -143,8 +147,82 @@ test.describe("on a wide screen", () => {
   });
 });
 
+test.describe("by its rim", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 1400 });
+    await openScenes(page);
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    await page.evaluate(() => scrollTo(0, 0));
+  });
+
+  const RIM_MIDDLE = (RIM.inner + RIM.outer) / 2;
+  const degrees = async (page: Page) => Number(await rotate(page).inputValue());
+
+  test("the wheel follows the pointer round and round, and stays where it is let go", async ({
+    page,
+  }) => {
+    const before = await shape(page, "Ash");
+    await scene(page, "Snow").click();
+    await page.mouse.move(...(await on(page, RIM_MIDDLE, 40)));
+    await page.mouse.down();
+    // Once round and a bit more, and then back past the start.
+    for (const angle of [90, 150, 210, 270, 330, 390, 450, 390, 330, 270, 210, 150, 90, 10]) {
+      // The pointer doesn't have to stay on the rim.
+      // oxlint-disable-next-line no-await-in-loop
+      await page.mouse.move(...(await on(page, angle % 60 === 0 ? 300 : RIM_MIDDLE, angle)));
+      const expected = (angle - 40 + 360) % 360;
+      // oxlint-disable-next-line no-await-in-loop
+      await expect.poll(async () => Math.abs((await degrees(page)) - expected)).toBeLessThan(2);
+    }
+    await page.mouse.up();
+    const left = await degrees(page);
+    await page.mouse.move(...(await on(page, RIM_MIDDLE, 200)));
+    expect(await degrees(page)).toBe(left);
+    await expect(rotate(page)).toHaveAttribute("aria-valuetext", /°, .+ at the top$/);
+
+    // It is only the view that turned, and what was selected still is.
+    await expect(scene(page, "Snow")).toHaveAttribute("aria-selected", "true");
+    await expect(placed(page)).toHaveText([/Ash/, /Snow/, /Rose/]);
+    await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+    await expectAccessible(page);
+    await button(page, "Reset").click();
+    await expect(rotate(page)).toHaveValue("0");
+    expect(await shape(page, "Ash")).toBe(before);
+  });
+
+  test("a scene that is dragged moves, and doesn’t turn the wheel", async ({ page }) => {
+    await page.mouse.move(...(await on(page, 500, 7)));
+    await page.mouse.down();
+    await page.mouse.move(...(await on(page, 480, 20)), { steps: 3 });
+    // Over the rim, and then onto the ring.
+    await page.mouse.move(...(await on(page, RIM_MIDDLE, 60)), { steps: 3 });
+    await page.mouse.move(...(await on(page, 400, 105)), { steps: 3 });
+    await page.mouse.up();
+    await expect(placed(page)).toHaveCount(4);
+    await expect(rotate(page)).toHaveValue("0");
+  });
+});
+
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true });
+
+  test("a finger on the rim turns the wheel, and one on the ring scrolls the page", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.clock.install();
+    await openScenes(page);
+    await page.getByRole("tab", { name: "Wheel" }).tap();
+    await drawing(page).evaluate((element) => element.scrollIntoView({ block: "center" }));
+    const from = await on(page, (RIM.inner + RIM.outer) / 2, 60);
+    const scrolled = await page.evaluate(() => scrollY);
+    await swipe(page, from, await on(page, (RIM.inner + RIM.outer) / 2, 120));
+    await expect(rotate(page)).toHaveValue(/^(5[89]|6[012])$/);
+    expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+    await swipe(page, await on(page, 300, 60), await on(page, 300, 120));
+    await expect.poll(() => page.evaluate(() => scrollY)).not.toBe(scrolled);
+    await expect(rotate(page)).toHaveValue(/^(5[89]|6[012])$/);
+  });
 
   test("a finger turns the wheel and brings a scene to the top", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });

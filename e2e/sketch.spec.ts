@@ -10,7 +10,8 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const card = (page: Page, words: string) =>
   page.getByRole("region", { name: "Board" }).getByRole("button", { name: words });
 const tab = (page: Page) => button(page, "SKETCH");
-const sheet = (page: Page) => page.getByRole("img", { name: /^Sketch of/ });
+const sheet = (page: Page) =>
+  page.getByRole("region", { name: "Selected ideas" }).getByRole("img", { name: /^Sketch of/ });
 const strokes = (page: Page) => sheet(page).locator("path");
 
 const stroke = (more: Partial<Stroke> = {}): Stroke => ({
@@ -34,7 +35,8 @@ function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
       x: 14 + 146 * i,
       y: 14,
       where: "board",
-      outcome: "",
+      reason: "",
+      tags: [],
       became: [],
       color: null,
       drawing: "",

@@ -2,6 +2,7 @@ import * as fc from "fast-check";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { deleteChapter, moveChapter, splitChapterAt } from "../model/chapters.ts";
 import { INKS, SHEET, type Stroke } from "../model/drawing.ts";
+import { chooseGuide, GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, editHub } from "../model/hub.ts";
 import {
   addIdea,
@@ -15,7 +16,10 @@ import {
   orderIdea,
   promoteToScene,
   promoteToTag,
-  putIdeas,
+  tagIdea,
+  unlinkFromStory,
+  retireIdeas,
+  unretireIdea,
 } from "../model/ideas.ts";
 import { addLinkedIdea, labelLink, linkIdeas, unlinkIdeas, type Pair } from "../model/ideaLinks.ts";
 import {
@@ -28,12 +32,14 @@ import {
 import { recolor } from "../model/recolor.ts";
 import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
+  type Became,
   addChapter,
   addScene,
   deleteScenes,
   editChapter,
   editScene,
   editStoryNotes,
+  editSynopsis,
   renameStory,
   type Story,
   type StoryEdit,
@@ -48,6 +54,7 @@ import {
   removeStamp,
   STAMPS,
 } from "../model/stamps.ts";
+import { chooseKind, STORY_KINDS } from "../model/storyKind.ts";
 import {
   addTaggedScene,
   editTagLink,
@@ -55,10 +62,12 @@ import {
   linkTagNamed,
   unlinkTag,
   unlinkTags,
+  writeScene,
 } from "../model/tagLinks.ts";
-import { addTag, addType, deleteTag, editTag, removeType, renameType } from "../model/tags.ts";
+import { addTag, deleteTag, editTag, recolorTag } from "../model/tags.ts";
+import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
 
-export const PARTS = ["chapters", "scenes", "tagTypes", "tags", "ideas"] as const;
+export const PARTS = ["chapters", "scenes", "tags", "ideas"] as const;
 type Part = (typeof PARTS)[number];
 
 /** One edit of any story. It says what it does when a test fails. */
@@ -78,18 +87,10 @@ const pick: fc.Arbitrary<Pick> = fc.nat({ max: 30 }).map((n) => {
   return Object.assign(choose, { [fc.toStringMethod]: () => `number ${n}` });
 });
 
+const tagTypeId = fc.constantFrom(...TAG_TYPE_IDS);
+
 // Few names, so that they often meet.
-const name = fc.constantFrom(
-  "Mara",
-  "mara ",
-  "Fog",
-  "Object",
-  "Place",
-  "Unknown",
-  "",
-  "  ",
-  "The storm",
-);
+const name = fc.constantFrom("Mara", "mara ", "Fog", "", "  ", "The storm");
 const words = fc.oneof(name, fc.string({ unit: "grapheme", maxLength: 100 }));
 const rich = fc.constantFrom("", "<p>Fog</p>", "<p><b>Dark.</b></p>");
 const intensity = fc.oneof(
@@ -171,9 +172,7 @@ const adding = [
   edit("add a scene", "scenes", [fc.option(pick), words], (story, chapter, title) =>
     addScene(story, chapter && chapter(story.chapters), { title }),
   ),
-  edit("add a tag", "tags", [name, fc.option(pick, { nil: undefined })], (story, tag, type) =>
-    addTag(story, tag, type?.(story.tagTypes)),
-  ),
+  edit("add a tag", "tags", [name, fc.option(tagTypeId, { nil: undefined })], addTag),
   edit("link a tag", null, [pick, pick, intensity, words], (story, scene, tag, strength, role) =>
     linkTag(story, scene(story.scenes), tag(story.tags), { intensity: strength, role }),
   ),
@@ -203,6 +202,9 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ...adding,
   ...adding,
   edit("rename the story", null, [words], renameStory),
+  edit("choose a guide", null, [fc.constantFrom(null, ...GUIDE_IDS)], chooseGuide),
+  edit("choose the kind", null, [fc.constantFrom(...STORY_KINDS)], chooseKind),
+  edit("write the synopsis", null, [rich], editSynopsis),
   edit("note on the book", null, [rich], editStoryNotes),
   edit(
     "change the hub",
@@ -235,6 +237,9 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("edit a scene", null, [pick, words, rich], (story, scene, title, precis) =>
     editScene(story, scene(story.scenes), { title, precis }),
+  ),
+  edit("write a scene that names a tag", null, [pick, rich, pick], (story, scene, text, tag) =>
+    writeScene(story, scene(story.scenes), { text }, [tag(story.tags)]),
   ),
   edit(
     "weigh a scene",
@@ -271,15 +276,17 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       way,
     ),
   ),
-  edit("add a type", "tagTypes", [name], addType),
-  edit("rename a type", null, [pick, name], (story, type, to) =>
-    renameType(story, type(story.tagTypes), to),
+  edit(
+    "edit a tag",
+    null,
+    [pick, name, tagTypeId, fc.option(words)],
+    (story, tag, to, type, icon) => editTag(story, tag(story.tags), { name: to, type, icon }),
   ),
-  edit("remove a type", "tagTypes", [pick], (story, type) =>
-    removeType(story, type(story.tagTypes)),
-  ),
-  edit("edit a tag", null, [pick, name, pick, words], (story, tag, to, type, icon) =>
-    editTag(story, tag(story.tags), { name: to, type: type(story.tagTypes), icon }),
+  edit(
+    "recolour a tag",
+    null,
+    [pick, fc.constantFrom("#d8eed8", "#abcdef", null)],
+    (story, tag, color) => recolorTag(story, tag(story.tags), color),
   ),
   edit("delete a tag", "tags", [pick], (story, tag) => deleteTag(story, tag(story.tags))),
   edit("link a tag by its name", "tags", [pick, name], (story, scene, tag) =>
@@ -318,9 +325,20 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("erase a sketch", null, [pick, fc.constantFrom("last", "all")], (story, idea, which) =>
     eraseStrokes(story, idea(story.ideas), which),
   ),
-  edit("put an idea", null, [pick, fc.constantFrom("board", "parked")], (story, idea, where) =>
-    putIdeas(story, [idea(story.ideas)], where),
+  edit("retire an idea", null, [pick], (story, idea) => retireIdeas(story, [idea(story.ideas)])),
+  edit("unretire an idea", null, [pick], (story, idea) => unretireIdea(story, idea(story.ideas))),
+  edit("tag an idea", null, [pick, pick], (story, idea, tag) =>
+    tagIdea(story, idea(story.ideas), tag(story.tags)),
   ),
+  edit("unlink an idea", null, [pick, pick], (story, id, link) => {
+    const idea = story.ideas.find((each) => each.id === id(story.ideas));
+    const links = [
+      ...(idea?.became ?? []),
+      ...(idea?.tags ?? []).map((tag): Became => ({ kind: "tag", id: tag })),
+    ];
+    const thing = links.find((each) => each.id === link(links)) ?? { kind: "tag", id: "gone" };
+    return unlinkFromStory(story, idea?.id ?? "gone", thing);
+  }),
   edit(
     "move ideas",
     null,

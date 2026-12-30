@@ -14,6 +14,8 @@ interface NotesProps extends Pick<ViewProps, "story" | "change"> {
   readonly chosen: NoteChoice | null;
   readonly onChoose: (choice: NoteChoice) => void;
   readonly onOpenInIdeas: (id: string) => void;
+  /** Opens the colours for a note. */
+  readonly onColor: (id: string) => void;
   readonly onReattach: (id: string) => void;
   /** Called when a note is deleted, whose button had the focus. */
   readonly onDeleted: () => void;
@@ -44,7 +46,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
       )}
       <output className={styles.hint}>{hint}</output>
       <ol ref={list}>
-        {notes.map(({ idea: { id, text, type, color, where, about }, place }) => {
+        {notes.map(({ idea: { id, text, type, color, about }, place }) => {
           const passage = `“${about?.passage ?? ""}”`;
           const isChosen = chosen?.id === id;
           return (
@@ -60,6 +62,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
               {place ? (
                 <button
                   type="button"
+                  data-passage
                   className={styles.passage}
                   aria-pressed={isChosen}
                   title="Show it in the text"
@@ -68,9 +71,10 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
                   <b>{place.number}</b> {passage}
                 </button>
               ) : (
-                <p>{passage} · passage gone</p>
+                <p tabIndex={-1} data-passage>
+                  {passage} · passage gone
+                </p>
               )}
-              {where !== "board" && <p>{where === "used" ? "Used" : "Parked"}</p>}
               <DraftField
                 label={`Note on ${passage}`}
                 hideLabel
@@ -84,11 +88,26 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
               <WebLinks text={text} />
               <div className={styles.row}>
                 {!place && (
-                  <button type="button" onClick={() => actions.onReattach(id)}>
+                  <button
+                    type="button"
+                    aria-label={`Re-attach the note on ${passage}`}
+                    onClick={() => actions.onReattach(id)}
+                  >
                     Re-attach
                   </button>
                 )}
-                <button type="button" onClick={() => actions.onOpenInIdeas(id)}>
+                <button
+                  type="button"
+                  aria-label={`Colour of the note on ${passage}`}
+                  onClick={() => actions.onColor(id)}
+                >
+                  Colour
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Open in Ideas: the note on ${passage}`}
+                  onClick={() => actions.onOpenInIdeas(id)}
+                >
                   Open in Ideas
                 </button>
                 <button
