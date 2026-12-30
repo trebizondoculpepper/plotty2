@@ -35,6 +35,7 @@ The choice is saved in the story, and can be undone. The guides:
 | Three-act structure                      | 3      | One reading of Cinderella             | Reedsy                     |
 | Freytag's Pyramid                        | 5      | One reading of Macbeth                | Reedsy                     |
 | Save the Cat beat sheet, by Blake Snyder | 15     | None, but the page linked to has some | Reedsy                     |
+| Dan Wells's Seven-point structure        | 7      | One small story, written for Plotty   | Reedsy                     |
 
 Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
 
