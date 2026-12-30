@@ -1,4 +1,7 @@
 import { expect, type Page } from "@playwright/test";
+import type { Story } from "../src/model/story.ts";
+import { lastMoment } from "../src/storage/copies.ts";
+import { writeStory } from "../src/storage/writeStory.ts";
 
 /** Opens the page in a browser that has no story, and goes on with a blank one. */
 export async function openBlank(page: Page): Promise<void> {
@@ -7,6 +10,29 @@ export async function openBlank(page: Page): Promise<void> {
   await expect(screen).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(screen).toHaveCount(0);
+}
+
+/**
+ * Opens the page with a story that the browser has kept, as after closing it. That is much quicker
+ * than the menu and a file, which `files.spec.ts` tests. The app itself takes the story in, from
+ * where it leaves one when a page closes. The author knows about autosave.
+ */
+export async function openKept(page: Page, story: Story | string): Promise<void> {
+  const isText = typeof story === "string";
+  const file = isText ? story : writeStory(story);
+  const title = isText ? "" : story.title;
+  const copy = { id: "kept", title, savedAt: Date.now(), writer: "before", mark: "before-1", file };
+  await knowsAutosave(page);
+  await page.addInitScript(
+    ([name, words]) => {
+      // Only when it opens, and not when a test reloads it.
+      if (sessionStorage.getItem("test.kept") !== null) return;
+      sessionStorage.setItem("test.kept", "yes");
+      localStorage.setItem(name, words);
+    },
+    lastMoment({ ...copy, inFile: "a.story.ts" }, null),
+  );
+  await page.goto("./");
 }
 
 /**

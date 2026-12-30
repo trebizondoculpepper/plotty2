@@ -115,7 +115,12 @@ export function dropTabCopy(): void {
  * the database. It goes there the next time that copies are read.
  */
 export function keepLastMoment(copy: Copy, base: string | null): void {
-  tryTo(() => localStorage.setItem(LAST_MOMENT + copy.writer, JSON.stringify({ copy, base })));
+  tryTo(() => localStorage.setItem(...lastMoment(copy, base)));
+}
+
+/** The name and the words with which such a copy waits in the store. */
+export function lastMoment(copy: Copy, base: string | null): [name: string, words: string] {
+  return [LAST_MOMENT + copy.writer, JSON.stringify({ copy, base })];
 }
 
 export function dropLastMoment(writer: string): void {

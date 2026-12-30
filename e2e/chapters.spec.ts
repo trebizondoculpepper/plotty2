@@ -11,7 +11,7 @@ import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseForChapter, openChapterMenu } from "./chapterMenu.ts";
-import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
+import { chooseInMenu, openKept } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -99,10 +99,8 @@ async function load(page: Page, story: Story) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await openBlank(page);
-  await load(page, example());
+  await openKept(page, example());
   await expectChapters(page, "Arrival", "Storm", "Home");
-  await closeAutosaveNews(page);
 });
 
 test("the wheel shows the chosen chapters, and the unplaced scenes always", async ({ page }) => {

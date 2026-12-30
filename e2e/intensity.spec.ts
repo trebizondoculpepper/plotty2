@@ -2,9 +2,8 @@ import { chooseFromElsewhere } from "./chapterMenu.ts";
 import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
-import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu, knowsAutosave, openBlank } from "./open.ts";
+import { chooseInMenu, openBlank, openKept } from "./open.ts";
 import { swipe } from "./touch.ts";
 import { expectInFile } from "./storyTitle.ts";
 
@@ -58,12 +57,7 @@ function example(): Story {
 }
 
 async function open(page: Page, story = example()) {
-  await knowsAutosave(page);
-  await openBlank(page);
-  const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
-  const buffer = Buffer.from(writeStory(story));
-  await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
+  await openKept(page, story);
   await expect(page).toHaveTitle("Plotty: Cinderella");
   await page.getByRole("tab", { name: "Intensity" }).click();
 }
