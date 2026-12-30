@@ -75,7 +75,7 @@ Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use th
 
 ### Tickets left open
 
-GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.github/workflows/open-after-merge.yml](../.github/workflows/open-after-merge.yml) looks once an hour at the merges of the last three days, and tells the designer on the ticket when one is still open. It says so once for each pull request, and closes nothing. It also finds a description that forgot to name the ticket, but only when the branch is called after it and it was claimed for that branch in PDB. Write "Part of #N" when something is still missing, and nothing is said. The rules are in [ci/openAfterMerge.ts](../ci/openAfterMerge.ts).
+GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.github/workflows/open-after-merge.yml](../.github/workflows/open-after-merge.yml) looks once a day at the merges of the last three days, and tells the designer on the ticket when one is still open. It says so once for each pull request, and closes nothing. It also finds a description that forgot to name the ticket, but only when the branch is called after it and it was claimed for that branch in PDB. Write "Part of #N" when something is still missing, and nothing is said. The rules are in [ci/openAfterMerge.ts](../ci/openAfterMerge.ts).
 
 ### Reviews of issues
 
