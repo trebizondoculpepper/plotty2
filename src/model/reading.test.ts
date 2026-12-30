@@ -35,21 +35,23 @@ const story: Story = {
 const read = (chosen: readonly string[] = []) =>
   readingOf(story, chosen).chapters.map(({ chapter, scenes }) => [
     chapter.id,
-    ...scenes.map((each) => `${each.scene.id}: ${each.words}${each.isPrecis ? " (précis)" : ""}`),
+    ...scenes.map(({ scene: { id }, hasPrecis }) => (hasPrecis ? `${id} with a précis` : id)),
   ]);
 
-test("the placed scenes follow each other, with a précis for one without a main text", () => {
+test("the placed scenes follow each other, also those without a word", () => {
   expect(read()).toEqual([
-    ["one", "told: <p>She runs far.</p>", "planned: <p>He looks for her.</p> (précis)"],
-    ["three", "last: <p>The end.</p>"],
+    ["one", "told with a précis", "planned with a précis", "empty"],
+    ["two", "idea"],
+    ["three", "last"],
   ]);
   expect(readingOf(story, []).words).toBe(5);
 });
 
 test("only the chosen chapters are read and counted", () => {
-  expect(read(["three"])).toEqual([["three", "last: <p>The end.</p>"]]);
+  expect(read(["three"])).toEqual([["three", "last"]]);
   expect(readingOf(story, ["three"]).words).toBe(2);
-  expect(readingOf(story, ["two"])).toEqual({ chapters: [], words: 0 });
+  expect(readingOf(story, ["two"]).words).toBe(0);
+  expect(readingOf({ ...story, scenes: [] }, []).chapters).toHaveLength(3);
 });
 
 test("with a tag only its scenes are read, also at zero and without a word", () => {
@@ -67,12 +69,12 @@ test("with a tag only its scenes are read, also at zero and without a word", () 
   const { chapters, words } = readingOf(armed, [], "gun");
   expect(
     chapters.flatMap(({ scenes }) =>
-      scenes.map((each) => [each.scene.id, each.words, each.link?.intensity, each.link?.role]),
+      scenes.map((each) => [each.scene.id, each.link?.intensity, each.link?.role]),
     ),
   ).toEqual([
-    ["hangs", "<p>On the wall.</p>", 0, ""],
-    ["blank", "", -1, ""],
-    ["fired", "<p>Bang.</p>", 5, "fired"],
+    ["hangs", 0, ""],
+    ["blank", -1, ""],
+    ["fired", 5, "fired"],
   ]);
   expect(words).toBe(1);
   expect(readingOf(armed, ["two"], "gun").chapters).toHaveLength(1);

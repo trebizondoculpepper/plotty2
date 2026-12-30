@@ -274,6 +274,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 | Wheel     | "Drag an unplaced scene from the outer track onto the wheel to place it."                                                            | The first scene on the track                        |
 | Threads   | "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do."                      | The first scene of the first lane, or the first dot |
 | Intensity | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                             | The first point in the graph                        |
+| Text      | "Click below a scene’s title and write its text right here. The tools for bold, lists and notes show while you write."               | The first main text on the page                     |
 | Notes     | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage." | The first note of a scene                           |
 
 [System settings](#system-settings) turns the tours off, and starts them again.

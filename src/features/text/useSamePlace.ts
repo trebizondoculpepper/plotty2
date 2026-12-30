@@ -15,7 +15,7 @@ const BLOCKS = "p, li";
 
 /**
  * Keeps the line that is being read where it is on the screen when the text before it changes.
- * The browser can't, because a scene that changes gets new paragraphs.
+ * The browser can't always, because a scene that changes can get new paragraphs.
  */
 export function useSamePlace(
   page: RefObject<HTMLElement | null>,
@@ -41,9 +41,21 @@ export function useSamePlace(
   useLayoutEffect(() => {
     const before = place.current;
     if (!before || window.scrollY === 0) return;
+    // Where the author writes, the editor keeps the caret in sight.
+    if (document.activeElement?.closest('[data-reads] [role="textbox"]')) {
+      place.current = placeIn(page.current, before.line);
+      return;
+    }
     const block = blockAt(page.current, before);
     const by = block ? block.getBoundingClientRect().top - before.top : 0;
     if (Math.abs(by) < 1) return;
+    // Where the paragraphs stayed the same, the browser would move the page once more.
+    const root = document.documentElement;
+    root.style.setProperty("overflow-anchor", "none");
+    // The page is only laid out after the first of these.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => root.style.removeProperty("overflow-anchor")),
+    );
     window.scrollBy({ top: by, behavior: "instant" });
     settled.current = window.scrollY;
     // The browser rounds where it scrolls to. What was meant is kept, or it would add up.

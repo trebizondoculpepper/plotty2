@@ -2,7 +2,7 @@ import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank, openKept } from "./open.ts";
+import { chooseInMenu, openBlank, openKept } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const book = (page: Page) => page.getByRole("article", { name: "The story" });
@@ -55,20 +55,203 @@ async function open(page: Page, story = example()) {
   await expect(page).toHaveTitle("Plotty: Cinder");
 }
 
-test("the scenes read as one text, with only titles of chapters and breaks", async ({ page }) => {
+const draft = (page: Page, name: string) =>
+  book(page).getByRole("textbox", { name: `Main text of ${name}`, exact: true });
+const inspector = (page: Page, name: string) => button(page, `Scene Inspector, ${name}`);
+const tools = (page: Page, name: string) =>
+  page.getByRole("toolbar", { name: `Format of Main text of ${name}`, exact: true });
+
+test("chapters and scenes follow each other on one page, also those without a word", async ({
+  page,
+}) => {
   await open(page);
   await tab(page, "Text").click();
-  await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival", "Storm"]);
-  await expect(book(page).locator("p").first()).toHaveText("She sweeps the ash.");
-  await expect(book(page).locator("[data-precis=true]")).toHaveText("A letter comes.");
-  await expect(book(page).getByRole("separator")).toHaveCount(2);
+  await expect(book(page).getByRole("heading", { level: 2 })).toHaveText([
+    "Arrival",
+    "Storm",
+    "Home",
+  ]);
+  await expect(book(page).getByRole("heading", { level: 3 })).toHaveText([
+    "Ash",
+    "Snow",
+    "Blank",
+    "Rose",
+    "Rain",
+  ]);
+  await expect(draft(page, "Ash")).toContainText("She sweeps the ash.");
+  // A précis is no draft, and an empty draft says what it is for.
+  await expect(book(page).getByRole("heading", { level: 4 })).toHaveText(["Précis"]);
+  await expect(book(page).locator("[data-precis]")).toContainText("A letter comes.");
+  await expect(draft(page, "Snow")).not.toContainText("A letter comes.");
+  await expect(draft(page, "Snow").locator("[data-placeholder]")).toHaveAttribute(
+    "data-placeholder",
+    "Write this scene here...",
+  );
   await expect(book(page)).not.toContainText("Nowhere yet.");
+  await expect(book(page)).toContainText("No scenes yet.");
   await expect(bar(page)).toHaveText("Total 210 words");
   await expect(page.getByText("1 unplaced scene isn’t part of it")).toBeVisible();
   await expectAccessible(page);
   await chooseChapters(page, "Storm");
   await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Storm"]);
   await expect(bar(page)).toHaveText("Total 4 words");
+});
+
+test("a scene is written on the page, is kept, and can be undone", async ({ page }) => {
+  await open(page);
+  await tab(page, "Text").click();
+  await draft(page, "Snow").click();
+  await expect(draft(page, "Snow")).toBeFocused();
+  await page.keyboard.type("She opens it.");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ControlOrMeta+b");
+  await page.keyboard.type("Nothing.");
+  await expect(draft(page, "Snow").locator("p")).toHaveText(["She opens it.", "Nothing."]);
+  await expect(draft(page, "Snow").locator("strong, b")).toHaveText("Nothing.");
+  await expect(tools(page, "Snow").getByRole("button", { name: "Bold" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(bar(page)).toHaveText("Total 214 words");
+  await expectAccessible(page);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(draft(page, "Snow")).not.toContainText("Nothing.");
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(draft(page, "Snow")).toContainText("Nothing.");
+
+  // The Scene Inspector has the same words, and what is written there comes here.
+  await inspector(page, "Snow").click();
+  const writing = page.getByRole("textbox", { name: "Main text", exact: true });
+  await expect(writing).toHaveText("She opens it.Nothing.");
+  // Changes that follow quickly would be undone together.
+  await page.waitForTimeout(800);
+  await writing.fill("It is blank.");
+  await expect(draft(page, "Snow")).toHaveText("It is blank.");
+  await page.keyboard.press("Escape");
+  await chooseInMenu(page, "Undo");
+  await expect(draft(page, "Snow")).toContainText("Nothing.");
+  await expect(book(page).locator("[data-precis]")).toContainText("A letter comes.");
+
+  await page.reload();
+  await tab(page, "Text").click();
+  await expect(draft(page, "Snow")).toHaveText("She opens it.Nothing.");
+});
+
+test("nothing that is typed, pasted, selected or deleted leaves its scene", async ({ page }) => {
+  await open(page);
+  await tab(page, "Text").click();
+  const headings = ["Arrival", "Ash", "Snow", "Précis", "Blank", "Rose", "Storm", "Rain", "Home"];
+  const others = async () => {
+    await expect(book(page).getByRole("heading")).toHaveText(headings);
+    await expect(book(page).locator("[data-precis]")).toContainText("A letter comes.");
+    await expect(draft(page, "Ash")).toHaveText("She sweeps the ash.It snows.");
+    await expect(draft(page, "Rose").locator("p")).toHaveCount(40);
+  };
+  await draft(page, "Blank").click();
+  for (const key of ["Backspace", "Delete", "ArrowUp", "Backspace", "ArrowDown", "Delete"]) {
+    await page.keyboard.press(key);
+  }
+  await others();
+  await page.keyboard.type("Here.");
+  await draft(page, "Blank").evaluate((field) => {
+    const data = new DataTransfer();
+    data.setData("text/html", "<h1>Big</h1><p>One <b>two</b></p>");
+    field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true }));
+  });
+  await expect(draft(page, "Blank")).toContainText("Big");
+  await others();
+  // All of it is all of this scene.
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Delete");
+  await expect(draft(page, "Blank")).toHaveText("");
+  await others();
+  // Marking from a heading over the drafts is for copying.
+  const from = await book(page).getByRole("heading", { name: "Ash" }).boundingBox();
+  const to = await draft(page, "Blank").boundingBox();
+  if (!from || !to) throw new Error("Not on the page");
+  await page.mouse.move(from.x + 2, from.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 40, to.y + 10, { steps: 6 });
+  await page.mouse.up();
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("x");
+  await others();
+  await expect(draft(page, "Blank")).toHaveText("");
+});
+
+test("the format tools come right before the field, and cover neither the caret nor the page's end", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 600 });
+  await open(page);
+  await tab(page, "Text").click();
+  await expect(tools(page, "Rose")).toHaveCount(0);
+  await draft(page, "Rose").focus();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type(" The end.");
+  await expect(draft(page, "Rose").getByText("The end.")).toBeInViewport();
+  const edges = () =>
+    page.evaluate(() => {
+      const caret = getSelection()?.getRangeAt(0).getBoundingClientRect();
+      const tool = document.querySelector("[data-reads] [role=toolbar]")?.getBoundingClientRect();
+      return (caret?.top ?? 0) - (tool?.bottom ?? 0);
+    });
+  for (let i = 0; i < 39; i++) await page.keyboard.press("ArrowUp");
+  await expect.poll(edges).toBeGreaterThan(0);
+  await expectAccessible(page);
+  await page.keyboard.press("Shift+Tab");
+  await expect(tools(page, "Rose").getByRole("button", { name: "+ Add note" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(draft(page, "Rose")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(tools(page, "Rose")).toHaveCount(0);
+});
+
+test("in a long draft the page stays where it is while the author writes", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  const long = example();
+  const lines = Array.from({ length: 200 }, (_, i) => `<p>Line ${i} of a long night.</p>`).join("");
+  await open(page, {
+    ...long,
+    scenes: long.scenes.map((each) => ({ ...each, text: lines })),
+  });
+  await tab(page, "Text").click();
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const whole = await height();
+  const line = draft(page, "Blank").getByText("Line 100 of");
+  // In the middle, where the format tools don't lie over it.
+  await line.evaluate((words) => words.scrollIntoView({ block: "center" }));
+  await line.click({ position: { x: 1, y: 8 } });
+  // A text is as high with an editor as before it has one.
+  expect(Math.abs((await height()) - whole)).toBeLessThanOrEqual(2);
+  await page.waitForTimeout(300);
+  const before = await line.boundingBox();
+  await page.keyboard.type("Slowly, ");
+  await expect(draft(page, "Blank").getByText("Slowly, Line 100 of")).toBeVisible();
+  expect((await line.boundingBox())?.y).toBeCloseTo(before?.y ?? NaN, 0);
+  // The caret never leaves the window, however much is written.
+  for (let i = 0; i < 30; i++) await page.keyboard.press("Enter");
+  await page.keyboard.type("Here.");
+  await expect(draft(page, "Blank").getByText("Here.")).toBeInViewport({ ratio: 1 });
+});
+
+test("a note on a passage stays with its words", async ({ page }) => {
+  await open(page);
+  await tab(page, "Text").click();
+  await draft(page, "Ash").getByText("It snows.").click({ clickCount: 3 });
+  await tools(page, "Ash").getByRole("button", { name: "+ Add note" }).click();
+  await expect(page.getByRole("textbox", { name: "Note on “It snows.”" })).toBeFocused();
+  await page.keyboard.type("Too soon?");
+  await button(page, "Close Scene Inspector").click();
+  await expect(draft(page, "Ash").locator("[data-note]")).toHaveText("It snows.");
+  await draft(page, "Ash").getByText("She sweeps").click();
+  await page.keyboard.type("Slowly");
+  // A click is for the caret, and the keys go to the note.
+  await draft(page, "Ash").locator("[data-note]").click();
+  await expect(draft(page, "Ash")).toBeFocused();
+  await page.keyboard.press("Alt+Enter");
+  await expect(page.getByRole("textbox", { name: "Note on “It snows.”" })).toHaveText("Too soon?");
 });
 
 test("the bar goes when reading on, and comes back", async ({ page }) => {
@@ -82,33 +265,21 @@ test("the bar goes when reading on, and comes back", async ({ page }) => {
   await expect(bar(page)).toBeInViewport();
 });
 
-test("a scene's title and Edit show in the margin or with Tab, and open the scene", async ({
-  page,
-}) => {
+test("a scene opens from its title, and the keys of other views do nothing", async ({ page }) => {
   await open(page);
   await tab(page, "Text").click();
-  const edit = button(page, "Edit Ash");
-  const shown = () => edit.evaluate((element) => getComputedStyle(element.parentElement!).opacity);
-  expect(await shown()).toBe("0");
-  const words = await book(page).getByText("She sweeps").boundingBox();
-  if (!words) throw new Error("Not on the page");
-  await page.mouse.move(words.x - 60, words.y + 10);
-  await expect.poll(shown).toBe("1");
-  await page.mouse.move(words.x + 60, words.y + 10);
-  await expect.poll(shown).toBe("0");
-  await edit.focus();
-  await expect.poll(shown).toBe("1");
-  await page.keyboard.press("Enter");
   const title = page.getByRole("textbox", { name: "Title", exact: true });
+  await inspector(page, "Ash").focus();
+  await expect(inspector(page, "Ash")).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Enter");
   await expect(title).toHaveValue("Ash");
   await expectAccessible(page);
   await page.keyboard.press("Escape");
-  await expect(edit).toBeFocused();
-  // Keys that change scenes elsewhere do nothing here.
+  await expect(inspector(page, "Ash")).toBeFocused();
   await page.keyboard.press("Delete");
   await page.keyboard.press("u");
   await expect(book(page)).toContainText("She sweeps");
-  await book(page).getByText("A letter comes.").dblclick();
+  await book(page).getByRole("heading", { name: "Snow" }).dblclick();
   await expect(title).toHaveValue("Snow");
 });
 
@@ -118,10 +289,10 @@ test("what is written in the Scene Inspector is in the text at once, and the rea
   await page.setViewportSize({ width: 1400, height: 700 });
   await open(page);
   await tab(page, "Text").click();
-  await button(page, "Edit Ash").focus();
+  await inspector(page, "Ash").focus();
   await page.keyboard.press("Enter");
   await page.mouse.move(1300, 500);
-  await page.mouse.wheel(0, 900);
+  await page.mouse.wheel(0, 1200);
   await expect(book(page).getByText("Night line 20 ")).toBeInViewport();
   const before = await topOf(page, "Night line 20 ");
   const writing = page.getByRole("textbox", { name: "Main text", exact: true });
@@ -137,9 +308,13 @@ test("what is written in the Scene Inspector is in the text at once, and the rea
     .poll(async () => Math.abs((await topOf(page, "Night line 20 ")) - before))
     .toBeLessThanOrEqual(1);
   // Also when the scene that is being read changes above the line.
-  await button(page, "Edit Rose").focus();
+  await inspector(page, "Rose").focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveValue("Rose");
+  // The button stands at the top of the scene, and brought the page there.
+  await page.mouse.wheel(0, 600);
+  await expect(book(page).getByText("Night line 20 ")).toBeInViewport();
+  await page.waitForTimeout(300);
   const again = await topOf(page, "Night line 20 ");
   await writing.focus();
   await page.keyboard.press("ControlOrMeta+a");
@@ -164,13 +339,18 @@ test("it opens at the scene that was last clicked, and follows a move", async ({
   await page.getByRole("row", { name: "Rain" }).click({ position: { x: 4, y: 4 } });
   await page.keyboard.press("u");
   await tab(page, "Text").click();
-  await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival"]);
+  await expect(book(page).getByRole("heading", { level: 2 })).toHaveText([
+    "Arrival",
+    "Storm",
+    "Home",
+  ]);
+  await expect(book(page)).not.toContainText("Rain on the road.");
 });
 
-test("with nothing to read it offers a scene to write", async ({ page }) => {
+test("without scenes it offers one to write", async ({ page }) => {
   await openBlank(page);
   await tab(page, "Text").click();
-  await expect(page.getByText("Nothing to read yet.")).toBeVisible();
+  await expect(page.getByText("No scenes to write yet.")).toBeVisible();
   await expectAccessible(page);
   await button(page, "+ Add scene").click();
   await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveValue("New Card");
@@ -197,7 +377,7 @@ test("a story of 300,000 words opens and follows typing without a delay", async 
   const opened = Date.now() - start;
   await button(page, "Contents").click();
   await expect(page.getByRole("navigation").getByRole("listitem")).toHaveCount(1000);
-  await button(page, "Edit N0").focus();
+  await inspector(page, "N0").focus();
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: "Précis", exact: true }).focus();
   const typing = Date.now();
@@ -208,32 +388,39 @@ test("a story of 300,000 words opens and follows typing without a delay", async 
   const perKey = (Date.now() - typing) / 20;
   expect(opened).toBeLessThan(3000);
   expect(perKey).toBeLessThan(200);
+  // And on the page itself, far down.
+  await page.keyboard.press("Escape");
+  await page.getByRole("navigation").getByRole("button", { name: /^N500/ }).click();
+  await draft(page, "N500").click({ position: { x: 5, y: 5 } });
+  const writing = Date.now();
+  await page.keyboard.type("twenty letters here.");
+  await expect(draft(page, "N500")).toContainText("twenty letters here.");
+  expect((Date.now() - writing) / 20).toBeLessThan(200);
+  // Only what is near the window has an editor.
+  expect(await book(page).locator("[contenteditable]").count()).toBeLessThan(12);
 });
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("a tap on a scene shows its title and Edit, and another hides them", async ({ page }) => {
+  test("a finger writes in a scene, and nothing is wider than the page", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
     await open(page);
     await tab(page, "Text").click();
-    const edit = button(page, "Edit Ash");
-    const shown = () =>
-      edit.evaluate((element) => getComputedStyle(element.parentElement!).opacity);
-    expect(await shown()).toBe("0");
-    const words = book(page).getByText("She sweeps");
-    await words.tap();
-    await expect.poll(shown).toBe("1");
-    await expect(edit).toBeInViewport();
+    await draft(page, "Snow").tap();
+    await expect(draft(page, "Snow")).toBeFocused();
+    await page.keyboard.type("She opens it.");
+    await expect(draft(page, "Snow")).toHaveText("She opens it.");
+    await expect(draft(page, "Snow")).toBeInViewport();
+    await tools(page, "Snow").getByRole("button", { name: "Bulleted list" }).tap();
+    await expect(draft(page, "Snow").getByRole("listitem")).toHaveText("She opens it.");
+    await expect(draft(page, "Snow")).toBeFocused();
     await expectAccessible(page);
-    // Two quick taps on the same words would open the scene.
-    await book(page).getByText("It snows.").tap();
-    await expect.poll(shown).toBe("0");
     const isWide = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(isWide).toBe(false);
-    await words.tap();
-    await edit.tap();
+    await inspector(page, "Ash").tap();
     await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveValue("Ash");
   });
 });

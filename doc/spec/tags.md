@@ -56,7 +56,7 @@ This is more than the [tag filter](shared-windows.md#tag-filter), which only fad
 "Read only its scenes" is in the library and in the [window of a tag](threads.md#the-window-of-a-tag). It opens [Text](text.md), and works like this:
 
 - A line above the text says "Only 3 scenes tagged Slipper, in story order", with "Show the whole story". It gets the focus.
-- Each scene has its title, and beside it its intensity, its role and "Edit", such as "Intensity 0 · hangs on the wall". An intensity of 0 counts like any other. A scene without a main text shows its précis, and one with neither says "Nothing written yet.", so that no step is missing.
+- Each scene has its title, and beside it its intensity, its role and "Scene Inspector", such as "Intensity 0 · hangs on the wall". An intensity of 0 counts like any other. A scene without a main text stands there too, so that no step is missing.
 - Only the chosen chapters are read. Chapters without such a scene are left out. Unplaced scenes aren't part of the reading. The bar says how many of them have the tag.
 - The contents list only these scenes too, without "+ Add scene".
 - With no scene it says "No placed scene is tagged Slipper yet." or, when only some chapters show, "No scene of the chosen chapters is tagged Slipper."

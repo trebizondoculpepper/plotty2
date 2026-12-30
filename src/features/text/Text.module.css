@@ -1,7 +1,3 @@
-.view {
-  --margin: minmax(16px, 1fr);
-}
-
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -20,6 +16,8 @@
 }
 
 .bar {
+  /* The format tools stand below it. */
+  anchor-name: --above-tools;
   position: sticky;
   top: var(--top);
   z-index: 2;
@@ -84,6 +82,19 @@
   line-height: 1.7;
 }
 
+/* Room for the format tools, so that they cover no heading at the start. */
+.book::before {
+  display: block;
+  height: 40px;
+  content: "";
+}
+
+@media (max-width: 700px) {
+  .book::before {
+    height: 72px;
+  }
+}
+
 .book h2 {
   margin: 96px 0 48px;
   font-size: 28px;
@@ -97,107 +108,85 @@
   margin-top: 40px;
 }
 
-.book hr {
-  height: auto;
-  margin: 40px 0;
-  border: 0;
+/* About 65 letters, which are narrower than the figure that "ch" goes by. */
+.scene,
+.none {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(55ch + 32px);
+  margin: 0 auto 64px;
+  padding: 0 16px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: calc(var(--top) + 24px);
+}
+
+.none {
   color: var(--text-quiet);
   text-align: center;
 }
 
-.book hr::before {
-  content: "❦";
-}
-
-.scene {
-  display: grid;
-  /* About 65 letters, which are narrower than the figure that "ch" goes by. */
-  grid-template-columns: var(--margin) minmax(0, 55ch) var(--margin);
-  scroll-margin-top: calc(var(--top) + 24px);
-}
-
-.step {
+.head {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 2;
   gap: 4px 12px;
-  align-items: baseline;
-  margin-bottom: 16px;
+  align-items: center;
+  min-height: 40px;
+  margin-bottom: 8px;
   color: var(--text-quiet);
   font-family: var(--font-page);
   font-size: 14px;
   line-height: 1.3;
-  overflow-wrap: anywhere;
 }
 
-.step > * {
+.head > * {
   min-width: 0;
 }
 
-.step + .margin {
-  grid-column: 1;
-}
-
-.step h3 {
+.head h3 {
+  flex: 1 1 60%;
   margin: 0;
   color: var(--text);
-  font-size: 16px;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 600;
 }
 
-.unwritten {
+/* It only distracts from the text until the author is at the scene. A finger can't point at one. */
+@media (hover: hover) {
+  .scene:not(:hover, :focus-within) .head button {
+    opacity: 0;
+  }
+}
+
+.precis {
+  margin-bottom: 16px;
   color: var(--text-quiet);
-  font-style: italic;
+  font-size: 0.85em;
+  line-height: 1.5;
 }
 
-.words {
-  overflow-wrap: anywhere;
+.precis h4 {
+  margin: 0;
+  font-family: var(--font-page);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.words p {
+.precis p {
   margin: 0;
 }
 
-.words p + p {
-  text-indent: 1.5em;
+.precis p + p {
+  margin-top: 0.4em;
 }
 
-.words :is(ul, ol) {
-  margin: 0.5em 0;
+.precis :is(ul, ol) {
+  margin: 0.4em 0;
 }
 
 /* A précis is pale already, so a line beside it says that a filter leaves the scene out. */
-.scene[data-dimmed="true"]:not(:hover, :focus-within) .words {
-  box-shadow:
-    -14px 0 var(--page),
-    -16px 0 var(--text-quiet);
-}
-
-.words[data-precis="true"] {
-  color: var(--text-quiet);
-  font-size: 0.95em;
-}
-
-.line {
-  position: sticky;
-  top: calc(var(--top) + 48px);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 24px 0 0;
-  color: var(--text-quiet);
-  font-family: var(--font-page);
-  font-size: 14px;
-  line-height: 1.3;
-  text-align: end;
-  overflow-wrap: anywhere;
-  opacity: 0;
-}
-
-.line h3 {
-  margin: 0;
-  font: inherit;
+.scene[data-dimmed="true"]:not(:hover, :focus-within) {
+  background: linear-gradient(var(--text-quiet), var(--text-quiet)) 0 0 / 2px 100% no-repeat;
 }
 
 /* For a screen reader only. */
@@ -208,33 +197,4 @@
   margin: 0;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-.line:focus-within,
-.scene[data-tapped="true"] .line {
-  opacity: 1;
-}
-
-.page[data-narrow="false"] .scene:has(.margin:hover) .line {
-  opacity: 1;
-}
-
-/* Without room beside the text, it stands at the bottom of the window. */
-.page[data-narrow="true"] .line {
-  position: fixed;
-  inset: auto 16px 28px;
-  z-index: 3;
-  width: fit-content;
-  margin: 0 auto;
-  padding: 6px 6px 6px 16px;
-  border: 1px solid var(--text-quiet);
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: 0 2px 8px var(--window-shadow);
-  text-align: start;
-}
-
-/* Otherwise it would cover the text while it can't be seen. */
-.page[data-narrow="true"] .line:not(:focus-within, [data-tapped="true"] .line) {
-  pointer-events: none;
 }

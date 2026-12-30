@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
 } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { readingOf, type ReadScene } from "../../model/reading.ts";
@@ -17,6 +16,7 @@ import { hasTag } from "../../model/tagFilter.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
+import { useHeight } from "../../ui/useHeight.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
@@ -26,10 +26,10 @@ import { count } from "../../ui/words.ts";
 import { FOLLOWED_ID } from "../../ui/followedId.ts";
 import type { ViewProps } from "../../view.ts";
 import { Contents } from "./Contents.tsx";
+import { Draft } from "./Draft.tsx";
 import { Edge } from "./Edge.tsx";
 import styles from "./Text.module.css";
 import { useContentsWidth } from "./useContentsWidth.ts";
-import { useIsNarrow } from "./useIsNarrow.ts";
 import { useRead } from "./useRead.ts";
 import { useSamePlace } from "./useSamePlace.ts";
 import { divisionOf, isImplicit } from "../../model/storyKind.ts";
@@ -37,7 +37,10 @@ import { divisionOf, isImplicit } from "../../model/storyKind.ts";
 /** Here the contents lie over the text, as in the styles. */
 const OVER_TEXT = "(max-width: 700px)";
 
-/** The story to read from beginning to end, as close as possible to a book. */
+/** How high the format tools are at most, in one row of a wide window or two of a phone. */
+const TOOLS = 100;
+
+/** The story on one page, to read and to write from beginning to end. */
 export function Text(props: ViewProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
   const { followed, onFollow } = props;
@@ -47,15 +50,14 @@ export function Text(props: ViewProps) {
     [story, chosenChapters, followedId],
   );
   const page = useRef<HTMLDivElement>(null);
-  const [book, setBook] = useState<HTMLElement | null>(null);
-  const isNarrow = useIsNarrow(book);
+  const bar = useRef<HTMLDivElement>(null);
+  const barHeight = useHeight(bar);
   const [hasContents, switchContents] = useSwitch("contents", false);
   const [width, setWidth] = useContentsWidth();
   const contents = useId();
   const contentsButton = useRef<HTMLButtonElement>(null);
   // Reading starts below it.
   const top = useTopHeight();
-  const [tapped, setTapped] = useState<string | null>(null);
   const isPlaced = placedIn(story);
   const unplaced = story.scenes.filter(
     (scene) => !isPlaced(scene) && (followedId === null || hasTag(scene, followedId)),
@@ -74,6 +76,7 @@ export function Text(props: ViewProps) {
 
   useSamePlace(page, story, followedId, top);
   const isAway = useAway();
+  const isEmpty = chapters.every(({ scenes }) => scenes.length === 0);
   const [read, go] = useRead(page, top, hasContents, followedId);
 
   function goTo(id: string, withKeys = false) {
@@ -93,19 +96,20 @@ export function Text(props: ViewProps) {
     contentsButton.current?.focus({ preventScroll: true });
   }
 
-  function add() {
-    const chapter = story.chapters.find(({ id }) => isChapterShown(chosenChapters, id));
-    const edit = attempt(story, change, (now) => addScene(now, chapter?.id ?? null));
+  function add(chapter = story.chapters.find(({ id }) => isChapterShown(chosenChapters, id))?.id) {
+    const edit = attempt(story, change, (now) => addScene(now, chapter ?? null));
     if (edit.ok) onOpen(edit.thing.id);
   }
 
-  const offset: CSSProperties & Record<"--top" | "--contents", string> = {
+  const offset: CSSProperties & Record<"--top" | "--tools-top" | "--contents", string> = {
     "--top": `${top}px`,
+    // The bar can still be further down than where it stays.
+    "--tools-top": isAway ? `${top}px` : "anchor(bottom)",
     "--contents": `${width}px`,
   };
   return (
     <div ref={page} className={styles.view} style={offset}>
-      <div className={styles.bar} data-away={isAway}>
+      <div ref={bar} className={styles.bar} data-away={isAway}>
         <button
           ref={contentsButton}
           type="button"
@@ -143,7 +147,7 @@ export function Text(props: ViewProps) {
             <Edge width={width} controls={contents} onWidth={setWidth} />
           </>
         )}
-        <div ref={setBook} data-narrow={isNarrow} className={styles.page}>
+        <div className={styles.page}>
           {followed && (
             <Followed
               tag={followed}
@@ -153,10 +157,10 @@ export function Text(props: ViewProps) {
               onEnd={() => onFollow(null)}
             />
           )}
-          {chapters.length === 0 && followed ? null : chapters.length === 0 ? (
+          {chapters.length === 0 && followed ? null : isEmpty ? (
             <div className={styles.nothing}>
-              <p>Nothing to read yet. Write a précis or a main text for a scene.</p>
-              <button type="button" onClick={add}>
+              <p>No scenes to write yet.</p>
+              <button type="button" onClick={() => add()}>
                 + Add scene
               </button>
             </div>
@@ -170,18 +174,31 @@ export function Text(props: ViewProps) {
                     // The titles of scenes are below it for a screen reader.
                     <h2 className={styles.unseen}>The story</h2>
                   )}
-                  {scenes.map((each, i) => (
+                  {scenes.map((each) => (
                     <SceneText
                       key={each.scene.id}
                       {...each}
-                      isFirst={i === 0}
+                      story={story}
+                      change={change}
+                      onOpen={onOpen}
+                      onOpenNote={props.onOpenNote}
+                      onCurrent={onCurrent}
+                      covered={top + barHeight + TOOLS}
                       isDimmed={filter.faded.has(each.scene.id)}
-                      isNarrow={isNarrow}
-                      isTapped={each.scene.id === tapped}
-                      onTap={() => setTapped(each.scene.id === tapped ? null : each.scene.id)}
-                      onEdit={() => onOpen(each.scene.id)}
                     />
                   ))}
+                  {scenes.length === 0 && (
+                    <div className={styles.none}>
+                      <p>No scenes yet.</p>
+                      <button
+                        type="button"
+                        aria-label={`+ Add scene to ${chapterTitle(chapter, story)}`}
+                        onClick={() => add(chapter.id)}
+                      >
+                        + Add scene
+                      </button>
+                    </div>
+                  )}
                 </section>
               ))}
             </article>
@@ -227,93 +244,49 @@ function Followed({ tag, scenes, isPart, many, onEnd }: FollowedProps) {
   );
 }
 
-interface SceneTextProps extends ReadScene {
-  readonly isFirst: boolean;
+interface SceneTextProps
+  extends ReadScene, Pick<ViewProps, "story" | "change" | "onOpen" | "onOpenNote" | "onCurrent"> {
+  readonly covered: number;
   readonly isDimmed: boolean;
-  readonly isNarrow: boolean;
-  readonly isTapped: boolean;
-  readonly onTap: () => void;
-  readonly onEdit: () => void;
 }
 
+/** A scene with its title, its précis and its main text, of which only the last is written here. */
 function SceneText(props: SceneTextProps) {
-  const { scene, words, isPrecis, link, isFirst, isDimmed, isNarrow, isTapped, onTap, onEdit } =
-    props;
+  const { scene, hasPrecis, link, isDimmed, onOpen, onCurrent, ...rest } = props;
   const title = sceneTitle(scene);
   const doing = useId();
-  const edit = (
-    <button
-      type="button"
-      aria-label={`Edit ${title}`}
-      aria-describedby={link ? `${doing} ${placeId(scene.id)}` : placeId(scene.id)}
-      onClick={onEdit}
-    >
-      Edit
-    </button>
-  );
-
-  const heading = (
-    <h3 tabIndex={-1} aria-describedby={placeId(scene.id)}>
-      {title}
-    </h3>
-  );
-
-  function onClick({ nativeEvent }: MouseEvent) {
-    // A mouse has the margin, if there is one. Marking words isn't a tap.
-    const isTouch = nativeEvent instanceof PointerEvent && nativeEvent.pointerType === "touch";
-    if (!isTouch && !isNarrow) return;
-    if (getSelection()?.isCollapsed ?? true) onTap();
-  }
-
+  const open = () => onOpen(scene.id);
   return (
-    <>
-      {!isFirst && <hr />}
-      <div
-        data-reads={scene.id}
-        data-dimmed={isDimmed}
-        data-tapped={isTapped}
-        className={styles.scene}
-      >
+    <div data-reads={scene.id} data-dimmed={isDimmed} className={styles.scene}>
+      <div className={styles.head}>
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the button beside it does the same */}
+        <h3 tabIndex={-1} aria-describedby={placeId(scene.id)} onDoubleClick={open}>
+          {title}
+        </h3>
         {link && (
-          <div className={styles.step}>
-            {heading}
-            <span id={doing}>
-              {[
-                `Intensity ${String(link.intensity).replace("-", "−")}`,
-                link.role,
-                isPrecis ? "précis" : "",
-              ]
-                .filter((part) => part !== "")
-                .join(" · ")}
-            </span>
-            {edit}
-          </div>
+          <span id={doing}>
+            {[`Intensity ${String(link.intensity).replace("-", "−")}`, link.role]
+              .filter((part) => part !== "")
+              .join(" · ")}
+          </span>
         )}
-        <div className={styles.margin}>
-          {!link && (
-            <div className={styles.line}>
-              {heading}
-              {isPrecis && <span>· précis</span>}
-              {edit}
-            </div>
-          )}
-        </div>
-        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the keys have the button in the margin */}
-        <div
-          className={styles.words}
-          data-precis={isPrecis}
-          onClick={onClick}
-          onDoubleClick={onEdit}
+        <button
+          type="button"
+          aria-label={`Scene Inspector, ${title}`}
+          aria-describedby={link ? `${doing} ${placeId(scene.id)}` : placeId(scene.id)}
+          onClick={open}
         >
-          {words === "" ? (
-            <p className={styles.unwritten}>Nothing written yet.</p>
-          ) : (
-            <FormattedText text={words} />
-          )}
-        </div>
-        <div className={styles.margin} />
+          Scene Inspector
+        </button>
       </div>
-    </>
+      {hasPrecis && (
+        <div data-precis className={styles.precis}>
+          <h4>Précis</h4>
+          <FormattedText text={scene.precis} />
+        </div>
+      )}
+      <Draft {...rest} scene={scene} onWriting={() => onCurrent(scene.id)} />
+    </div>
   );
 }
 
