@@ -6,7 +6,6 @@ import { divisionOf } from "../model/storyKind.ts";
 import { chapterTitle } from "../model/titles.ts";
 import { choose, NOTHING, type Selection } from "../state/selection.ts";
 import { colorWords } from "../theme/palettes.ts";
-import { ChapterField } from "../ui/ChapterField.tsx";
 import { BY_ITSELF, PLUGINS, pointerIn } from "../ui/dragging.ts";
 import { ownPaint } from "../ui/paint.ts";
 import styles from "./ChapterBar.module.css";
@@ -22,20 +21,18 @@ interface ChapterListProps {
   /** The checkbox that Tab reaches: a chapter, or all of them. */
   readonly at: string;
   readonly onAt: (at: string) => void;
-  readonly onRename: (id: string, title: string) => void;
   readonly onMove: (id: string, to: ChapterSpot) => void;
   readonly onDragging: (isDragging: boolean) => void;
 }
 
 /** A checkbox for each chapter, and one for all. */
 export function ChapterList(props: ChapterListProps) {
-  const { story, choice, onChoose, filterColor, at, onAt, onRename, onMove, onDragging } = props;
+  const { story, choice, onChoose, filterColor, at, onAt, onMove, onDragging } = props;
   const { chapters } = story;
   const { chosen } = choice;
   const list = useRef<HTMLDivElement>(null);
   /** What takes the focus next. At first it is where the list opens. */
   const focusOn = useRef<string | null>(at);
-  const [editing, setEditing] = useState<string | null>(null);
   const [spot, setSpot] = useState<ChapterSpot | null>(null);
   const order = chapters.map(({ id }) => id);
   const stops = [ALL, ...order];
@@ -56,8 +53,6 @@ export function ChapterList(props: ChapterListProps) {
 
   function onKeyDown(event: KeyboardEvent) {
     const { target, key, metaKey, ctrlKey, altKey, shiftKey } = event;
-    // It ends the renaming, and would close the list too.
-    if (key === "Escape" && editing !== null) event.stopPropagation();
     const id = target instanceof HTMLElement ? target.dataset.stop : undefined;
     if (id === undefined || altKey) return;
     if (key === "Enter") {
@@ -104,32 +99,18 @@ export function ChapterList(props: ChapterListProps) {
           if (to) onMove(String(event.operation.source?.id), to);
         }}
       >
-        {chapters.map((chapter) =>
-          chapter.id === editing ? (
-            <ChapterField
-              key={chapter.id}
-              label={`New title of ${chapterTitle(chapter, story)}`}
-              title={chapter.title}
-              onDone={(title, how) => {
-                setEditing(null);
-                if (how === "key") focusOn.current = chapter.id;
-                if (title !== null) onRename(chapter.id, title);
-              }}
-            />
-          ) : (
-            <Row
-              key={chapter.id}
-              title={chapterTitle(chapter, story)}
-              chapter={chapter}
-              isChosen={chosen.includes(chapter.id)}
-              isFaded={filterColor !== null && chapter.color !== filterColor}
-              isReached={reached === chapter.id}
-              side={sideOf(spot, chapter.id)}
-              onPick={(range) => pick(chapter.id, range)}
-              onRename={() => setEditing(chapter.id)}
-            />
-          ),
-        )}
+        {chapters.map((chapter) => (
+          <Row
+            key={chapter.id}
+            title={chapterTitle(chapter, story)}
+            chapter={chapter}
+            isChosen={chosen.includes(chapter.id)}
+            isFaded={filterColor !== null && chapter.color !== filterColor}
+            isReached={reached === chapter.id}
+            side={sideOf(spot, chapter.id)}
+            onPick={(range) => pick(chapter.id, range)}
+          />
+        ))}
       </DragDropProvider>
     </div>
   );
@@ -144,11 +125,10 @@ interface RowProps {
   /** Where the chapter that is being dragged would land. */
   readonly side: "before" | "after" | undefined;
   readonly onPick: (range: boolean) => void;
-  readonly onRename: () => void;
 }
 
 function Row(props: RowProps) {
-  const { chapter, title, isChosen, isFaded, isReached, side, onPick, onRename } = props;
+  const { chapter, title, isChosen, isFaded, isReached, side, onPick } = props;
   const { ref } = useDraggable({ id: chapter.id });
   return (
     // The checkbox has the keys, and this only adds Shift to a click on its words.
@@ -160,7 +140,6 @@ function Row(props: RowProps) {
       data-side={side}
       data-dimmed={isFaded}
       className={styles.row}
-      onDoubleClick={onRename}
       onClick={(event) => {
         // Some browsers leave the checkbox alone when its words are clicked with Shift.
         if (!event.shiftKey || event.target instanceof HTMLInputElement) return;

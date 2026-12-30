@@ -23,10 +23,12 @@ interface ChapterBandProps {
   readonly story: Story;
   readonly chapters: readonly DrawnChapter[];
   readonly measure: Measure;
+  /** For a double click. Whoever can't do that has the same in the bar above. */
+  readonly onSettings: (chapter: string) => void;
 }
 
 /** Round the ring, each chapter as wide as its scenes. One without scenes has a place for some. */
-export function ChapterBand({ story, chapters, measure }: ChapterBandProps) {
+export function ChapterBand({ story, chapters, measure, onSettings }: ChapterBandProps) {
   const shown = chapters.filter(({ isShown }) => isShown);
   const said = shown.map(({ title, scenes }) => `${title}, ${count(scenes, "scene")}`);
   return (
@@ -40,7 +42,14 @@ export function ChapterBand({ story, chapters, measure }: ChapterBandProps) {
       <g role="img" aria-label={`${divisionOf(story).Many}: ${said.join("; ")}.`}>
         {chapters.map(({ chapter, title, color, arc, isShown }) =>
           isShown ? (
-            <g key={chapter} {...ownPaint(color)} data-band={chapter} className={styles.chapter}>
+            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the bar above has the same
+            <g
+              key={chapter}
+              {...ownPaint(color)}
+              data-band={chapter}
+              className={styles.chapter}
+              onDoubleClick={() => onSettings(chapter)}
+            >
               <title>{title}</title>
               <path d={wedgePath(CHAPTERS, arc)} />
               <CurvedLabel label={chapterLabel(title, arc, measure)} arc={arc} band={CHAPTERS} />

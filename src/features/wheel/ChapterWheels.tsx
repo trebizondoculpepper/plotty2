@@ -6,11 +6,10 @@ import { isChapterShown } from "../../model/chapters.ts";
 import { quarters, type Quarter } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
-import { editChapter, type Chapter } from "../../model/story.ts";
+import type { Chapter } from "../../model/story.ts";
+import { divisionOf } from "../../model/storyKind.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { chapterWedges } from "../../model/wheelPlaces.ts";
-import { attempt } from "../../state/attempt.ts";
-import { ChapterField } from "../../ui/ChapterField.tsx";
 import { GRIP } from "../../ui/dragging.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
@@ -144,7 +143,6 @@ export function ChapterWheels(props: ChapterWheelsProps) {
               <ChapterWheel
                 key={chapter.id}
                 story={story}
-                change={change}
                 current={current}
                 chapter={chapter}
                 size={size}
@@ -156,6 +154,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                 turn={turns[chapter.id] ?? 0}
                 onTurn={(turn) => setTurns((now) => ({ ...now, [chapter.id]: turn }))}
                 onJotter={onJotter}
+                onSettings={props.onChapterSettings}
                 onSpots={(spotAt) => {
                   spots.current.set(chapter.id, spotAt);
                   return () => spots.current.delete(chapter.id);
@@ -195,7 +194,7 @@ function Unplaced({ scene, isSelected, children, ...props }: UnplacedProps) {
   );
 }
 
-interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "current" | "onJotter"> {
+interface ChapterWheelProps extends Pick<ViewProps, "story" | "current" | "onJotter"> {
   readonly chapter: Chapter;
   readonly size: SceneSize;
   readonly selecting: Selecting;
@@ -206,15 +205,16 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "change" | "curren
   /** How far it is turned, in degrees. */
   readonly turn: number;
   readonly onTurn: (turn: number) => void;
+  readonly onSettings: (chapter: string) => void;
   /** Says where scenes land that are dropped on this wheel. */
   readonly onSpots: (spotAt: SpotAt) => () => void;
 }
 
 function ChapterWheel(props: ChapterWheelProps) {
-  const { story, change, current, chapter, size, selecting, colors, faded, measure, onSpots } =
-    props;
+  const { story, current, chapter, size, selecting, colors, faded, measure, onSpots } = props;
   const { previews, turn, onTurn } = props;
   const hasNotes = chapter.notes !== "";
+  const settings = `${divisionOf(story).One} settings`;
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter, story);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
@@ -248,7 +248,23 @@ function ChapterWheel(props: ChapterWheelProps) {
   return (
     <section aria-label={title} className={styles.wheel}>
       <header>
-        <ChapterName story={story} change={change} chapter={chapter} />
+        {/* The button beside it does the same. */}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+        <h2
+          {...ownPaint(chapter.color)}
+          title={`Double-click for ${settings}`}
+          onDoubleClick={() => props.onSettings(chapter.id)}
+        >
+          {title}
+        </h2>
+        <button
+          type="button"
+          aria-label={`${settings} of ${title}`}
+          title={settings}
+          onClick={() => props.onSettings(chapter.id)}
+        >
+          ✎
+        </button>
         <button
           type="button"
           aria-label={`Jotter of ${title}${hasNotes ? ", has notes" : ""}`}
@@ -348,51 +364,6 @@ function ChapterWheel(props: ChapterWheelProps) {
         </svg>
       </div>
     </section>
-  );
-}
-
-type ChapterNameProps = Pick<ChapterWheelProps, "story" | "change" | "chapter">;
-
-function ChapterName({ story, change, chapter }: ChapterNameProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const renameButton = useRef<HTMLButtonElement>(null);
-  const title = chapterTitle(chapter, story);
-  if (isEditing) {
-    return (
-      <ChapterField
-        label={`New title of ${title}`}
-        title={chapter.title}
-        onDone={(value, how) => {
-          setIsEditing(false);
-          // The button is back a moment later.
-          if (how === "key") requestAnimationFrame(() => renameButton.current?.focus());
-          const words = value?.trim() ?? "";
-          if (words === "" || words === chapter.title) return;
-          attempt(story, change, (now) => editChapter(now, chapter.id, { title: words }));
-        }}
-      />
-    );
-  }
-  return (
-    <>
-      {/* The button beside it does the same. */}
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-      <h2
-        {...ownPaint(chapter.color)}
-        title="Double-click to rename"
-        onDoubleClick={() => setIsEditing(true)}
-      >
-        {title}
-      </h2>
-      <button
-        ref={renameButton}
-        type="button"
-        aria-label={`Rename ${title}`}
-        onClick={() => setIsEditing(true)}
-      >
-        ✎
-      </button>
-    </>
   );
 }
 

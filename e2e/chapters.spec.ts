@@ -14,6 +14,7 @@ import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const dialog = (page: Page) => page.getByRole("dialog");
 const words = (page: Page, name: string) => chapterList(page).getByText(name, { exact: true });
 const rows = (page: Page) => chapterList(page).locator("[data-chapter]");
@@ -166,37 +167,85 @@ test("a chapter is added at the end, and nothing else changes", async ({ page })
   await expectChapters(page, "Arrival", "Storm", "Home", "Winter", "Spring");
 });
 
-test("a chapter is renamed by a double click, or by the keys", async ({ page }) => {
-  await chapterChooser(page).click();
-  await words(page, "Storm").dblclick();
-  const field = page.getByRole("textbox", { name: "New title of Storm" });
-  await expect(field).toBeFocused();
-  await expectAccessible(page);
-  await page.keyboard.type("Nothing");
-  await page.keyboard.press("Escape");
-  // That was for the field, and the list is still open.
-  await expect(chapterBox(page, "Storm")).toBeFocused();
-  await words(page, "Storm").dblclick();
-  await page.keyboard.type("The gale");
-  await page.keyboard.press("Enter");
-  await expect(chapterBox(page, "The gale")).toBeFocused();
-  // The two clicks have undone each other.
-  await expect(chapterBox(page, "All chapters")).toBeChecked();
-  await chapterBox(page, "The gale").check();
-  await closeChapterList(page);
+/** A double click or the command opens it. The first click may fold what the heading stands over. */
+const settings = (page: Page) => page.getByRole("dialog", { name: /^Chapter \d/ });
 
-  await button(page, "Rename").click();
-  await page.keyboard.type("Nothing");
-  await page.keyboard.press("Escape");
-  await expect(button(page, "Rename")).toBeFocused();
+test("a chapter has settings, which change nothing until they are saved", async ({ page }) => {
+  await view(page, "Scenes").click();
+  await page.getByRole("button", { name: "Storm (1)" }).dblclick();
+  await expect(settings(page)).toHaveAccessibleName("Chapter 2 — Storm");
+  const title = settings(page).getByRole("textbox", { name: "Title" });
+  await expect(title).toBeFocused();
+  await expectAccessible(page);
+  await title.fill("Nothing");
+  // A click beside it would lose the words.
+  await page.mouse.click(5, 5);
+  await expect(title).toHaveValue("Nothing");
+  await button(page, "Cancel").click();
+  await expect(settings(page)).toHaveCount(0);
+  await expectInFile(page, true);
+
+  // The same command for a finger, the keys and the voice.
+  await chooseChapters(page, "Storm");
+  await button(page, "Chapter settings").press("Enter");
+  await title.fill(" The gale ");
+  await settings(page).getByRole("textbox", { name: "Notes on this chapter" }).fill("Loud.");
+  await settings(page).getByRole("button", { name: "Red", exact: true }).click();
+  await title.press("Enter");
+  await expect(settings(page)).toHaveCount(0);
+  await expect(button(page, "Chapter settings")).toBeFocused();
   await expectChapters(page, "Arrival", "The gale", "Home");
-  await button(page, "Rename").click();
-  await page.keyboard.press("Backspace");
-  await page.keyboard.press("Enter");
-  await expectChosen(page, "Untitled chapter");
+
+  // The number follows the order. Undo joins what is done within a moment.
+  await page.waitForTimeout(800);
+  await button(page, "Move later").click();
+  await button(page, "Chapter settings").click();
+  await expect(settings(page)).toHaveAccessibleName("Chapter 3 — The gale");
+  await expect(settings(page)).toContainText("Loud.");
+  await expect(settings(page).getByRole("button", { name: "Red", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await chooseInMenu(page, "Undo");
+  await button(page, "Chapter settings").click();
+  await expect(settings(page)).toHaveAccessibleName("Chapter 2 — The gale");
+  await title.fill("");
+  await button(page, "Save").click();
   await expectChapters(page, "Arrival", "Untitled chapter", "Home");
+  await button(page, "Chapter settings").click();
+  await expect(settings(page)).toHaveAccessibleName("Chapter 2");
+  await button(page, "Cancel").click();
+  await chooseInMenu(page, "Undo");
+  // One step takes back all that was saved at once.
   await chooseInMenu(page, "Undo");
   await expectChapters(page, "Arrival", "Storm", "Home");
+  await button(page, "Chapter settings").click();
+  await expect(settings(page)).not.toContainText("Loud.");
+  await expect(settings(page)).toContainText("No colour");
+});
+
+test("a double click on a chapter opens its settings in Overview and on the wheel", async ({
+  page,
+}) => {
+  // A band is bent, so its middle is elsewhere.
+  await page.locator('[data-band="cstorm"] text').dblclick();
+  await expect(settings(page)).toHaveAccessibleName("Chapter 2 — Storm");
+  await button(page, "Cancel").click();
+  await view(page, "Scenes").click();
+  await button(page, "Overview").click();
+  const heading = page.getByRole("button", { name: "Storm (1)" });
+  await heading.dblclick();
+  await expect(settings(page)).toHaveAccessibleName("Chapter 2 — Storm");
+  await button(page, "Cancel").click();
+  await expect(heading).toHaveAttribute("aria-expanded", "true");
+  await heading.click();
+  await expect(heading).toHaveAttribute("aria-expanded", "false");
+  // The list only chooses.
+  await chapterChooser(page).click();
+  await words(page, "Storm").dblclick();
+  await expect(settings(page)).toHaveCount(0);
+  await expect(chapterBox(page, "Storm")).not.toBeChecked();
 });
 
 test("a chapter is dragged to another place, with its scenes", async ({ page }) => {
@@ -250,7 +299,7 @@ test("the keys reach, choose and move chapters", async ({ page }) => {
   }
   await closeChapterList(page);
   await expectChosen(page, "3 of 3");
-  await expect(button(page, "Rename")).toHaveCount(0);
+  await expect(button(page, "Chapter settings")).toHaveCount(0);
 
   await chooseChapters(page, "Home");
   await page.keyboard.press("Tab");
@@ -319,7 +368,7 @@ test("an empty chapter goes without its name, and the last one stays", async ({ 
     await expectChapters(page, ...rest);
   }
   await chooseChapters(page, "Arrival");
-  await expect(button(page, "Rename")).toBeVisible();
+  await expect(button(page, "Chapter settings")).toBeVisible();
   await expect(button(page, "Delete")).toHaveCount(0);
 });
 

@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Popover } from "react-aria-components/Popover";
 import { deleteChapter, moveChapter, type ChapterSpot } from "../model/chapters.ts";
-import { addChapter, editChapter, type Color, type Story } from "../model/story.ts";
+import { addChapter, type Color, type Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { chapterTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
@@ -29,22 +29,22 @@ interface ChapterBarProps {
   /** Opens Colours for the chosen chapters. */
   readonly onColor: () => void;
   readonly onSave: () => string | null;
+  /** Opens the title, the notes and the colour of a chapter. */
+  readonly onSettings: (id: string) => void;
 }
 
-/** Chooses which chapters the views show, and adds, names, orders and deletes them. */
+/** Chooses which chapters the views show, and adds, orders and deletes them. */
 export function ChapterBar(props: ChapterBarProps) {
   const { story, change, choice, onChoose, openAt, onOpenAt, onColor, onSave } = props;
-  const { filterColor, onFilterColor } = props;
+  const { filterColor, onFilterColor, onSettings } = props;
   const { chapters } = story;
   const { chosen } = choice;
   const list = useRef<HTMLButtonElement>(null);
   const add = useRef<HTMLButtonElement>(null);
-  const rename = useRef<HTMLButtonElement>(null);
   /** What takes the focus once it is there again. */
   const focusOn = useRef<typeof add | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [isNaming, setIsNaming] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const titlesId = useId();
   const division = divisionOf(story);
@@ -62,11 +62,6 @@ export function ChapterBar(props: ChapterBarProps) {
 
   function move(id: string, to: ChapterSpot) {
     attempt(story, change, (now) => moveChapter(now, id, to));
-  }
-
-  function giveTitle(id: string, title: string) {
-    if (title.trim() === chapters.find((each) => each.id === id)?.title) return;
-    attempt(story, change, (now) => editChapter(now, id, { title: title.trim() }));
   }
 
   function summary() {
@@ -115,7 +110,6 @@ export function ChapterBar(props: ChapterBarProps) {
           filterColor={filterColor}
           at={openAt ?? ALL}
           onAt={onOpenAt}
-          onRename={giveTitle}
           onMove={move}
           onDragging={setIsDragging}
         />
@@ -123,7 +117,6 @@ export function ChapterBar(props: ChapterBarProps) {
       {isAdding ? (
         <ChapterField
           label={`Title of the new ${division.one}`}
-          title=""
           placeholder={`${division.One} title...`}
           onDone={(title, how) => {
             setIsAdding(false);
@@ -159,21 +152,9 @@ export function ChapterBar(props: ChapterBarProps) {
           </button>
           {only && (
             <>
-              {isNaming ? (
-                <ChapterField
-                  label={`New title of ${titles[0]}`}
-                  title={only.title}
-                  onDone={(title, how) => {
-                    setIsNaming(false);
-                    if (how === "key") focusOn.current = rename;
-                    if (title !== null) giveTitle(only.id, title);
-                  }}
-                />
-              ) : (
-                <button ref={rename} type="button" onClick={() => setIsNaming(true)}>
-                  Rename
-                </button>
-              )}
+              <button type="button" onClick={() => onSettings(only.id)}>
+                {division.One} settings
+              </button>
               <button
                 type="button"
                 disabled={at === 0}

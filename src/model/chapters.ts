@@ -113,3 +113,10 @@ export function isChapterShown(chosen: readonly string[], chapter: string | null
 function scenesOf({ scenes }: Story, id: string): readonly Scene[] {
   return scenes.filter(({ chapter }) => chapter === id);
 }
+
+/** Which chapter it is, and its title where that says more, such as "Chapter 3 — The storm". */
+export function chapterHeading(story: Story, { id, title }: Chapter): string {
+  const number = story.chapters.findIndex((chapter) => chapter.id === id) + 1;
+  const where = `${divisionOf(story).One} ${number}`;
+  return title.trim() === "" || title.trim() === where ? where : `${where} — ${title.trim()}`;
+}

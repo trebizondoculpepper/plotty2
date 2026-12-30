@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import {
   chapterContents,
+  chapterHeading,
   deleteChapter,
   isChapterShown,
   moveChapter,
@@ -162,4 +163,23 @@ test("there is nothing to split off at a first scene, or at an unplaced one", ()
   expect(splitChapterAt(story, "a")).toEqual({ ok: false, problem: "first" });
   expect(splitChapterAt(story, "loose")).toEqual({ ok: false, problem: "unplaced" });
   expect(splitChapterAt(story, "gone")).toEqual({ ok: false, problem: "missing" });
+});
+
+test("the heading of a chapter follows its place, and has its title where that says more", () => {
+  const chapters = ["The storm", " ", "Chapter 3", "Chapter 9"].map((title, i) => ({
+    ...blank.chapters[0],
+    id: `c${i}`,
+    title,
+  }));
+  const headings = (now: Story) => now.chapters.map((chapter) => chapterHeading(now, chapter));
+  const now: Story = { ...blank, chapters };
+  expect(headings(now)).toEqual([
+    "Chapter 1 — The storm",
+    "Chapter 2",
+    "Chapter 3",
+    "Chapter 4 — Chapter 9",
+  ]);
+  expect(headings({ ...now, kind: "play", chapters: chapters.toReversed() }).at(-1)).toBe(
+    "Act 4 — The storm",
+  );
 });

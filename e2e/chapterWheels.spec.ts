@@ -124,18 +124,16 @@ test.describe("on a wide screen", () => {
     await expect(button(page, "Reset Arrival")).toBeDisabled();
   });
 
-  test("a chapter is renamed on its wheel", async ({ page }) => {
+  test("the settings of a chapter open on its wheel", async ({ page }) => {
+    const title = page.getByRole("dialog").getByRole("textbox", { name: "Title" });
     await chapter(page, "Storm").getByRole("heading").dblclick();
-    await page.keyboard.type("Flood");
-    await page.keyboard.press("Enter");
-    await expect(button(page, "Rename Flood")).toBeFocused();
-    await page.keyboard.press("Enter");
-    await page.keyboard.type("Nothing");
-    await page.keyboard.press("Escape");
-    await button(page, "Rename Flood").click();
-    await page.keyboard.press("Backspace");
+    await title.fill("Flood");
     await page.keyboard.press("Enter");
     await expect(chapter(page, "Flood").getByRole("heading")).toHaveText("Flood");
+    await button(page, "Chapter settings of Flood").press("Enter");
+    await expect(title).toHaveValue("Flood");
+    await page.keyboard.press("Escape");
+    await expect(button(page, "Chapter settings of Flood")).toBeFocused();
   });
 
   test("the keys work on what was selected last", async ({ page }) => {

@@ -235,7 +235,12 @@ export function BookWheel(props: BookWheelProps) {
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />
               ))}
-              <ChapterBand story={story} chapters={chapters} measure={measure} />
+              <ChapterBand
+                story={story}
+                chapters={chapters}
+                measure={measure}
+                onSettings={props.onChapterSettings}
+              />
               <Hub story={story} measure={measure} turn={turn} />
               {scenes.length > 0 && (
                 <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
