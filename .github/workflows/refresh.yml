@@ -1,0 +1,40 @@
+name: Refresh
+
+# Brings a pull request up to date when the one that it stands on was merged and main has moved on
+# in another way too. Never by force. See doc/quality.md.
+#
+# It looks every 15 minutes, since it leaves half an hour after a merge to whoever is moving the
+# stack by hand. It runs with the code of main, and never checks out a pull request.
+on:
+  schedule:
+    - cron: "11/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # One at a time, so that nothing is brought up to date twice.
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # To start the tests and the review of the new commit.
+      actions: write
+      # To add main to the branch.
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node ci/refresh.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
