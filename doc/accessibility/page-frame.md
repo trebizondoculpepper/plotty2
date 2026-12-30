@@ -263,3 +263,42 @@ These are outside Plotty, and weren't tested:
 | 1.4.10 Reflow     | Pass       | [A test](../../e2e/topRows.spec.ts) goes from 1500 to 320 pixels in Paper and Aqua. Nothing is cut off, and no row is there without need |
 | 1.4.4 Resize text | Unverified | A narrow window is what zoom comes to, but the browser's zoom itself wasn't tried                                                        |
 | 2.5.8 Target size | Pass       | No control got smaller, and none moves between the two clicks of a double click                                                          |
+
+## Guided tours
+
+One message at a time explains a part of the page (#419, with #416, #417, #424 and #425).
+
+> What is this about? Read it again. Dismiss it. Skip all of them here.
+
+### Actions
+
+| Spoken intent                              | Target                                                                                        | Path                                                             | Spoken result                                                                                                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "What is new here?"                        | A status, once when the message comes                                                         | None. The focus stays                                            | "Guided tour, Wheel, 1 of 1. Drag an unplaced scene from the outer track onto the wheel to place it. Escape dismisses it. The region “Guided tour” has more." |
+| "Read it again"                            | "Show message" in the region "Guided tour", which is at the end of the page                   | `Tab`, or going to the region, then `Return`, a click or a tap   | The message has the focus, and its name is its words                                                                                                          |
+| "Dismiss"                                  | "Dismiss" in the message                                                                      | The button, or `Escape`                                          | The next message is said. After the last, the focus is back where it was                                                                                      |
+| "Next", "Previous", "Finish"               | The buttons of these names                                                                    | `Return`, a click or a tap                                       | The other message is said, and the focus stays on the button                                                                                                  |
+| "Skip all for this tab"                    | The button of that name                                                                       | The same                                                         | The region is gone, and the focus is back                                                                                                                     |
+| "Turn the tours off", "Start them again"   | "Enable guided tours" and "Reset guided tours" in System settings, which the search finds too | The menu or the search, then `Space` or `Return`                 | "off", or "The guided tours start again."                                                                                                                     |
+| "How do I place a scene without dragging?" | "Move to…" in the scene menu                                                                  | As in [placing a scene](wheel.md#worked-example-placing-a-scene) | As there                                                                                                                                                      |
+
+The tests are in [e2e/tours.spec.ts](../../e2e/tours.spec.ts).
+
+### Results
+
+| Criterion                         | Result         | Evidence                                                                                                                                      |
+| --------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.3 Contrast                    | Pass           | `expectAccessible` with each of the three messages                                                                                            |
+| 1.4.10 Reflow                     | Pass           | At 320 pixels the message and its bar are whole and apart, and nothing scrolls sideways                                                       |
+| 1.4.13 Content on hover or focus  | Not applicable | Neither brings a message                                                                                                                      |
+| 2.1.1 Keyboard                    | Pass           | A test shows, reads and dismisses a message with keys                                                                                         |
+| 2.2.1 Timing                      | Pass           | No message goes by itself                                                                                                                     |
+| 2.4.3 Focus order                 | Pass           | A test: the focus comes back to the slider that had it                                                                                        |
+| 2.4.11 Focus not obscured         | Unverified     | The bar lies over the page, and the page scrolls out from under it. A control that gets the focus while it is under the bar wasn't looked for |
+| 2.5.8 Target size                 | Pass           | `expectAccessible`                                                                                                                            |
+| 3.2.1 On focus, 3.2.2 On input    | Pass           | A message never takes the focus                                                                                                               |
+| 4.1.3 Status messages             | Pass           | A test reads the status                                                                                                                       |
+| By voice, or with a screen reader | Unverified     | No screen reader and no speech input was tried                                                                                                |
+| With the page zoomed in           | Unverified     | The width of 320 pixels stands for 400%. The zoom of a browser itself wasn't tried                                                            |
+
+**A gap:** the words of the wheel and of Intensity speak only of dragging, as the tips did. The keys and the menus do the same, and a message could say so. The tickets asked for the old words, so new ones are for the tickets with the new lessons.

@@ -512,8 +512,12 @@ for (const skin of ["Paper", "Neon"]) {
     await page.keyboard.press("Enter");
     await expect(settings.getByRole("switch", { name: "Themed pointers" })).toBeFocused();
     await page.keyboard.press("Escape");
-    await search(page).fill("tips");
+    await search(page).fill("enable guided");
     await page.keyboard.press("Enter");
-    await expect(settings.getByRole("button", { name: "Reset tips" })).toBeFocused();
+    await expect(settings.getByRole("switch", { name: "Enable guided tours" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await search(page).fill("reset guided");
+    await page.keyboard.press("Enter");
+    await expect(settings.getByRole("button", { name: "Reset guided tours" })).toBeFocused();
   });
 }

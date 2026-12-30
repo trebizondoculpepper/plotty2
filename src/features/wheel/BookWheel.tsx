@@ -17,7 +17,6 @@ import { scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
-import { Tip } from "../../ui/Tip.tsx";
 import type { ViewProps } from "../../view.ts";
 import {
   bandPath,
@@ -226,13 +225,6 @@ export function BookWheel(props: BookWheelProps) {
   const half = SIZE / 2;
   return (
     <>
-      {track.length > 0 && (
-        <div className={styles.beside}>
-          <Tip name="track">
-            Drag an unplaced scene from the outer track onto the wheel to place it
-          </Tip>
-        </div>
-      )}
       <SceneActions
         story={story}
         change={change}
@@ -310,7 +302,7 @@ export function BookWheel(props: BookWheelProps) {
                     </g>
                   )}
                   {track.length > 0 && (
-                    <g role="group" aria-label="Unplaced scenes">
+                    <g role="group" aria-label="Unplaced scenes" data-tour="track">
                       {track.map(({ scene, title, arc, path }) => (
                         <WheelScene key={scene} {...optionProps(scene, title)}>
                           <path d={path} />

@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { resetTips } from "../state/tips.ts";
+import { useState, useSyncExternalStore } from "react";
+import { areToursOn, onToursChange, resetTours, turnTours } from "../state/tours.ts";
 import { turnPointers, useThemedPointers } from "../theme/pointers.ts";
 import { chooseSkin, SKINS, useSkin } from "../theme/skins.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import styles from "./SystemSettings.module.css";
 
 /** What can be changed here. */
-export type Setting = "skin" | "pointers" | "tips";
+export type Setting = "skin" | "pointers" | "tours" | "resetTours";
 
 interface SystemSettingsProps {
   /** Which of them has the focus first. */
@@ -20,6 +20,7 @@ interface SystemSettingsProps {
 export function SystemSettings({ wanted, onClose, onTellAgain }: SystemSettingsProps) {
   const skin = useSkin();
   const hasPointers = useThemedPointers();
+  const hasTours = useSyncExternalStore(onToursChange, areToursOn);
   const [isReset, setIsReset] = useState(false);
   return (
     <Dialog
@@ -64,19 +65,40 @@ export function SystemSettings({ wanted, onClose, onTellAgain }: SystemSettingsP
       <p id="about-pointers" className={styles.about}>
         Each skin has a mouse pointer of its own. Off, the pointer of your computer shows.
       </p>
-      <div className={styles.tips}>
+      <label className={styles.switch}>
+        <input
+          type="checkbox"
+          role="switch"
+          data-focus-first={wanted === "tours" || undefined}
+          checked={hasTours}
+          aria-checked={hasTours}
+          aria-describedby="about-tours"
+          onChange={(event) => turnTours(event.target.checked)}
+        />
+        Enable guided tours
+      </label>
+      <p id="about-tours" className={styles.about}>
+        Short messages that explain each view once. Off, none shows, and Plotty remembers which ones
+        you have seen.
+      </p>
+      <div className={styles.reset}>
         <button
           type="button"
-          data-focus-first={wanted === "tips" || undefined}
+          data-focus-first={wanted === "resetTours" || undefined}
           onClick={() => {
-            resetTips();
+            resetTours();
             onTellAgain();
             setIsReset(true);
           }}
         >
-          Reset tips
+          Reset guided tours
         </button>
-        <output>{isReset && "Tips show again until you close them."}</output>
+        <output>
+          {isReset &&
+            (hasTours
+              ? "The guided tours start again."
+              : "The guided tours start again once they are enabled.")}
+        </output>
       </div>
     </Dialog>
   );

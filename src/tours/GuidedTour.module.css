@@ -1,0 +1,83 @@
+/* Both lie over the page and its windows, so nothing moves when they come or go. */
+.message,
+.bar {
+  position: fixed;
+  z-index: 23;
+  box-sizing: border-box;
+  border: 1px solid var(--text-quiet);
+  background: var(--note);
+  color: var(--text);
+  box-shadow: 0 2px 8px var(--window-shadow);
+}
+
+.message {
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.message p,
+.bar p {
+  margin: 0;
+  color: inherit;
+}
+
+.message p {
+  /* Zoomed in, there may be little room above the bar. */
+  overflow: auto;
+  max-height: 50vh;
+  justify-self: start;
+}
+
+/* The corner of a square, half of which the message covers. */
+.arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--text-quiet);
+  background: var(--note);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.arrow[hidden] {
+  display: none;
+}
+
+.message[data-placement="top"] .arrow {
+  bottom: -7px;
+  rotate: -45deg;
+}
+
+.message[data-placement="bottom"] .arrow {
+  top: -7px;
+  rotate: 135deg;
+}
+
+.message[data-placement="left"] .arrow {
+  right: -7px;
+  rotate: -135deg;
+}
+
+.message[data-placement="right"] .arrow {
+  left: -7px;
+  rotate: 45deg;
+}
+
+.bar {
+  inset: auto 8px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px 8px 6px 12px;
+  border-radius: 8px;
+}

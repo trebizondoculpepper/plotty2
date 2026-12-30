@@ -6,7 +6,6 @@ import { attempt } from "../state/attempt.ts";
 import { DraftField } from "../ui/DraftField.tsx";
 import { WebLinks } from "../ui/WebLinks.tsx";
 import type { NoteChoice, ViewProps } from "../view.ts";
-import { Tip } from "../ui/Tip.tsx";
 import styles from "./Notes.module.css";
 
 interface NotesProps extends Pick<ViewProps, "story" | "change"> {
@@ -38,14 +37,8 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
       {notes.length === 0 && (
         <p>Highlight a passage and press Add note. The note becomes an idea.</p>
       )}
-      {notes.length > 0 && (
-        <Tip name="notes">
-          Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or
-          the words of a note to find its passage.
-        </Tip>
-      )}
       <output className={styles.hint}>{hint}</output>
-      <ol ref={list}>
+      <ol ref={list} data-tour="notes">
         {notes.map(({ idea: { id, text, type, color, about }, place }) => {
           const passage = `“${about?.passage ?? ""}”`;
           const isChosen = chosen?.id === id;

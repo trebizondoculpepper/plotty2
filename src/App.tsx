@@ -51,6 +51,7 @@ import { changeWords } from "./ui/changeWords.ts";
 import { Said } from "./ui/Said.tsx";
 import { TurnsContext, useSaid } from "./ui/useSaid.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
+import { GuidedTour } from "./tours/GuidedTour.tsx";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { EXAMPLES } from "./examples.ts";
 import type { Start } from "./frame/TemplateChoice.tsx";
@@ -759,6 +760,7 @@ export function App({ views, opened }: AppProps) {
           />
         )}
         <FileMessages message={files.message} onClose={files.closeMessage} onSave={files.save} />
+        <GuidedTour view={open?.id} focusElsewhere={focusTab} />
         <footer>
           <VersionLabel {...__BUILD__} />
         </footer>

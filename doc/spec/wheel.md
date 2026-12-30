@@ -86,7 +86,7 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 ## Tools
 
 Above the view stands only **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. Below them, **"Story structure guidance…"** closes the window and goes to the choice of a [guide](#guidance) in Story, as the link in the hub does. The window stays open after any other choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
-The gear takes no row of its own. It lies in the empty corner at the top left of the circle, and a tip above the circle stands beside it. By chapter the unplaced scenes do.
+The gear takes no row of its own. It lies in the empty corner at the top left of the circle. By chapter the unplaced scenes stand beside it.
 
 "Scene Inspector", "Jotter", "Stamps" and "Scene actions", which other views have [above them](page-frame.md#the-bar-of-the-view), float at the bottom left of the window, in two rows of two. The colour and the title of the scene that was last clicked stay above the wheel.
 
@@ -200,10 +200,6 @@ A way of looking at one chapter's scenes at a time. The circle of the book stays
 [Set up](page-frame.md#set-up) chooses the wheel's place (left, centre or right), its size from 40% to 160%, and whether the outer track shows. A hidden track takes no clicks, and unplaced scenes can then be reached only in other views.
 
 The width of the wheel is at most 1100 pixels and at least 300 at 100%, and never more than its box.
-
-## Tips
-
-- "Drag an unplaced scene from the outer track onto the wheel to place it", when there are unplaced scenes.
 
 ## Checks
 
