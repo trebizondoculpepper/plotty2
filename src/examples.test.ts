@@ -43,6 +43,7 @@ test("each example begins with the guide that the specification gives it, and al
     ["Julius Caesar", "freytags-pyramid", 18],
     ["Groundhog Day", "save-the-cat", 18],
     ["The Silence of the Lambs", "seven-points", 17],
+    ["Pride and Prejudice", "seven-points", 20],
     ["My Neighbor Totoro", "kishotenketsu", 14],
     ["Star Wars", "monomyth", 18],
   ]);
@@ -139,6 +140,10 @@ test.each([
     "The dog at the edge",
     "Chilton has been listening",
   ],
+  ["Pride and Prejudice", "Elizabeth Bennet", "Till this moment", "Bingley comes back"],
+  ["Pride and Prejudice", "Mr Darcy", "The first proposal", "What Wickham says"],
+  ["Pride and Prejudice", "Jane Bennet", "Bingley comes back", "The first proposal"],
+  ["Pride and Prejudice", "Mr Wickham", "What Wickham says", "The ball at Netherfield"],
   ["Star Wars", "Luke", "He switches it off", "That’s no moon"],
   ["Star Wars", "Leia", "Into the rubbish", "A cell with a princess in it"],
   ["Star Wars", "Obi-Wan Kenobi", "The old knight stops", "The port"],
