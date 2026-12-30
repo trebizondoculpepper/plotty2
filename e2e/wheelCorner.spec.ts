@@ -66,7 +66,7 @@ for (const [width, height] of [
     expect(own.y + own.height).toBeGreaterThan((width < 540 ? box.y : height) - 60);
 
     // Everything on the wheel that Tab and the arrow keys reach.
-    await button(page, "Wheel settings").focus();
+    await button(page, "View options").focus();
     for (let i = 0; i < 150; i++) {
       // One key after the other.
       /* oxlint-disable no-await-in-loop */
@@ -120,9 +120,7 @@ for (const [width, height] of [
       const wheel = document.querySelector("[data-part=wheel]")?.getBoundingClientRect();
       if (!wheel) return [];
       const [x, y] = [(wheel.left + wheel.right) / 2, (wheel.top + wheel.bottom) / 2];
-      const corners = [
-        ...document.querySelectorAll("[data-corner], [aria-label='Wheel settings']"),
-      ];
+      const corners = [...document.querySelectorAll("[data-corner], [aria-label='View options']")];
       return corners.map((one) => {
         const { left, right, top, bottom } = one.getBoundingClientRect();
         const [wide, high] = [Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0)];
@@ -161,7 +159,7 @@ test("choosing scenes never moves the wheel, and what is between the tools is th
   await openWheel(page);
   const wheel = page.getByRole("group", { name: "Wheel", exact: true });
   const actions = button(page, "Scene actions");
-  const parts = [wheel, tools(page), actions, button(page, "Wheel settings")];
+  const parts = [wheel, tools(page), actions, button(page, "View options")];
   const places = () => Promise.all(parts.map((one) => one.boundingBox()));
   const before = await places();
   // Without a scene, what needs none works, and the rest says what it needs.

@@ -30,7 +30,8 @@ const isOnText = (tab: ColorTab) => tab === "text" || tab === "highlight";
 /** Every colour that an author can give to something in the story. */
 export function ColorsWindow({ story, change, coloring }: ColorsWindowProps) {
   const { tab, setTab, field, isAboutIdeas, focusCount } = coloring;
-  const [start] = useState(() => ({ ...SIZE, x: window.innerWidth - SIZE.width - 24, y: 120 }));
+  // Below the gear of the wheel, which an author uses while it is open.
+  const [start] = useState(() => ({ ...SIZE, x: window.innerWidth - SIZE.width - 24, y: 156 }));
   const tabs: readonly { readonly id: ColorTab; readonly name: string }[] = [
     { id: "scene", name: isAboutIdeas ? "Idea" : "Scene" },
     { id: "chapter", name: divisionOf(story).One },

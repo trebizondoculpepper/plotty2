@@ -1,5 +1,6 @@
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Drawer } from "../../ui/Drawer.tsx";
+import { ViewOptionsButton } from "../../ui/ViewOptionsButton.tsx";
 import { useAfterClosing } from "../../ui/useAfterClosing.ts";
 import styles from "./Wheel.module.css";
 
@@ -15,25 +16,10 @@ interface WheelSettingsProps {
 /** A gear that opens how the wheel is shown, in a drawer that stays, so that several choices can be tried. */
 export function WheelSettings({ now, children, onGuidance }: WheelSettingsProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const id = useId();
   const afterClosing = useAfterClosing(isOpen);
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-label="Wheel settings"
-        aria-describedby={id}
-        title={`Wheel settings. ${now}`}
-        className={styles.gear}
-        onClick={() => setIsOpen(true)}
-      >
-        <span aria-hidden="true">⚙︎</span>
-      </button>
-      <span id={id} hidden>
-        {now}
-      </span>
+      <ViewOptionsButton now={now} isOpen={isOpen} onOpen={() => setIsOpen(true)} />
       {isOpen && (
         <Drawer label="Wheel settings" onClose={() => setIsOpen(false)}>
           <div className={styles.options}>
