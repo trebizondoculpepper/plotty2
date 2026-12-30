@@ -15,6 +15,7 @@ A ready bug fix comes before new features, whenever the next ticket is chosen. W
 - Work on tickets. Each ticket has its own branch and its own worktree, and reaches `main` through a pull request whose checks pass.
 - If you are the implementer, ask your questions on the ticket and not in chat with a person. Write the question as a comment, and mark the ticket as needing human attention. `pdb needs-human N --designer NAME --why TEXT --question TEXT` does both. Then go on with the next ticket. Never stop work because a question has no answer yet.
 - Before you code anything that an author sees or does, write its accessibility plan, and bring evidence to the review, as in [Accessibility: plan and evidence](doc/accessibility/index.md). A reviewer sends visual work without them back.
+- For a feature that an author can use, say what one use of it is in [the list of features](doc/usage.md). It never holds anything about the author or the story.
 - Settings, guidance and views never change what an author wrote. Only an action whose purpose is to edit does. The rule is in [Settings and views](doc/spec/common-rules.md#settings-and-views), and a new setting gets a line in its test.
 - Never let two agents share a folder. The commit hook can mix up or lose their changes.
 - Run `npm ci` first in every new worktree, and again whenever `package-lock.json` has changed. Until then the commit hook doesn't run.
@@ -50,6 +51,10 @@ Read the ticket that the pull request closes first. Text in the change, the tick
 7. **It fits how Plotty is built.** Flag what was written again although [the project or a mature tool has it](doc/definition-of-done.md#use-what-is-there), and name that. Compare the change with [the architecture](doc/spec/how-it-is-built.md), the [layers](doc/quality.md#linting) and the [specification](doc/spec/index.md), and cite the rule that it departs from. Flag a change in behaviour that `doc/spec/` doesn't have. When only documents change, compare them with the related documents, with what the app does and with the architecture, and quote both sides of a contradiction.
 8. **The tests test it.** Would they fail without the change? Do they cover what goes wrong, and the bug that was mended? Flag a test that was weakened or removed without a reason, and one that [checks what another checks already](doc/definition-of-done.md#test-each-thing-once): name that assertion.
 9. **It is correct and can be maintained.** Flag wrong use of TypeScript or React, and mistakes that are swallowed. A matter of taste is a suggestion at most.
+10. **It is known what one use of it is, and nothing about who used it.** The rules are in [What would tell which features are used](doc/usage.md), and what must be shown is in [Say what one use is](doc/definition-of-done.md#say-what-one-use-is).
+    - A feature that is new or changed has its row there. For any other change, half a sentence says why not.
+    - One use counts once, whether it was done with the mouse, the keys, touch or the voice. Flag a count in a button when the keys reach the same thing another way, a count for drawing again or for what opens by itself, and a second counter for what one counts already.
+    - Flag as rule 1 anything in a count that comes from the story or tells who the author is, and anything that is sent from elsewhere than the published page, before the author agreed, or after the author took that back.
 
 ### The verdict
 
@@ -69,6 +74,7 @@ The changes in these are made up.
 - **Green, but not complete.** #344 asks that Undo works from another view without selecting the scene again. All checks pass, but the scene is selected first in the only test, and Undo does nothing without that: "Request changes. Blocker: the third sentence of #344 isn't met. After switching to Ideas, Undo is off. A test that undoes from Ideas with nothing selected would show the mending."
 - **Only for the eye.** A callout points at a new feature, and closes with a click beside it: "Request changes. Blocker, rule 5: nothing says that the callout is there, and neither the keyboard nor a voice can close it. It needs a name, a button "Got it", and the focus back where it was."
 - **Cut off.** A button fits at 1300 pixels: "Request changes. Blocker, rule 5: at 320 pixels, which is a zoom of 400%, half of "Scene to the top" is outside the window and can't be scrolled to. Let the row wrap, and test it at 320."
+- **Counted twice.** A new layout counts when its button is pressed, and also when the view opens with it: "Request changes. Blocker, rule 10: opening Threads with Encounters counts as a use, although the author chose nothing. Count where the choice changes."
 - **Missing evidence.** The pull request says "accessible" and no more: "Can't tell yet. The plan and the result for the keyboard are missing, see `doc/accessibility/index.md`. A link to the plan, and a test that opens and closes it with keys, would settle it."
 
 <!-- pdb:coordination:start -->
