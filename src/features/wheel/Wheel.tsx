@@ -41,7 +41,10 @@ export function Wheel(props: ViewProps) {
   return (
     <>
       <div className={styles.bar} data-over={!isByChapter}>
-        <ViewOptions now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}`}>
+        <ViewOptions
+          now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}`}
+          onGuidance={props.onGuidance}
+        >
           <label className={styles.choice}>
             Layout
             <select

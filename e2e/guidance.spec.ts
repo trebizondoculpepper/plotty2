@@ -2,12 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { FIRST_HUB } from "../src/model/hub.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid, tabTo } from "./byName.ts";
+import { expectInFile } from "./storyTitle.ts";
 import { guidance, guidanceLink, hub, stages } from "./guidance.ts";
 import { openBlank, chooseInMenu, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 import { rename } from "./storyTitle.ts";
-import { chooseLayout } from "./wheelBar.ts";
+import { chooseLayout, gear, options } from "./wheelBar.ts";
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 
@@ -107,6 +108,42 @@ test("a guide on and off changes only the hub, which never shows the words of an
   await page.clock.runFor(5000);
   await page.reload();
   await expect(stages(page)).toHaveAccessibleName("Stages of Dan Harmon’s Story Circle");
+});
+
+test("the options of the wheel lead to the guides too, with the keys, and change nothing", async ({
+  page,
+}) => {
+  await openScenes(page);
+  await view(page, "Wheel").click();
+  for (const layout of ["Book", "By chapter"]) {
+    // One layout at a time.
+    /* oxlint-disable no-await-in-loop */
+    await chooseLayout(page, layout);
+    await gear(page).press("Enter");
+    const shortcut = options(page).getByRole("button", { name: "Story structure guidance…" });
+    await tabTo(page, shortcut);
+    await expectAccessible(page);
+    await page.keyboard.press("Enter");
+    await expect(guidance(page)).toBeFocused();
+    await expect(options(page)).toHaveCount(0);
+    await expect(guidance(page)).toHaveValue("");
+    await expectInFile(page, true);
+    await view(page, "Wheel").click();
+    /* oxlint-enable no-await-in-loop */
+  }
+
+  // A guide chosen there shows on the wheel, and can be switched off in the same way.
+  await gear(page).click();
+  await options(page).getByRole("button", { name: "Story structure guidance…" }).click();
+  await guidance(page).selectOption("Dan Harmon’s Story Circle");
+  await view(page, "Wheel").click();
+  await expect(stages(page).getByRole("button")).toHaveCount(8);
+  await gear(page).click();
+  await options(page).getByRole("button", { name: "Story structure guidance…" }).click();
+  await expect(guidance(page)).toHaveValue("story-circle");
+  await guidance(page).selectOption("Off");
+  await view(page, "Wheel").click();
+  await expect(stages(page)).toHaveCount(0);
 });
 
 test("the wheels by chapter have no such link", async ({ page }) => {
