@@ -76,7 +76,10 @@ export function Text(props: ViewProps) {
 
   useSamePlace(page, story, followedId, top);
   const isAway = useAway();
-  const isEmpty = chapters.every(({ scenes }) => scenes.length === 0);
+  // With chapters of the author’s own, each has a button for its first scene.
+  const isEmpty =
+    (chapters.length === 0 || isImplicit(story)) &&
+    chapters.every(({ scenes }) => scenes.length === 0);
   const [read, go] = useRead(page, top, hasContents, followedId);
 
   function goTo(id: string, withKeys = false) {

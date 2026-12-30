@@ -12,6 +12,7 @@ import {
   plain,
   setting,
   words,
+  WRITER,
   writeComment,
 } from "./issues.ts";
 
@@ -86,7 +87,8 @@ export function discussion(comments: readonly Comment[]) {
     });
   const first = Math.min(...questions.map(({ comment }) => comment));
   const replies = trusted
-    .filter(({ id, body }) => id > first && !body.includes(PDB))
+    // What a workflow wrote is no reply, and would start this again each time it changes.
+    .filter(({ id, author, body }) => id > first && author !== WRITER && !body.includes(PDB))
     .map(({ id, author, body }) => ({ comment: id, author, text: body }));
   return { questions, replies };
 }

@@ -347,6 +347,50 @@ test("it opens at the scene that was last clicked, and follows a move", async ({
   await expect(book(page)).not.toContainText("Rain on the road.");
 });
 
+test("chapters without any scene each offer their first one", async ({ page }) => {
+  await open(page, { ...example(), scenes: [] });
+  await tab(page, "Text").click();
+  await expect(book(page).getByRole("heading", { level: 2 })).toHaveText([
+    "Arrival",
+    "Storm",
+    "Home",
+  ]);
+  await button(page, "+ Add scene to Storm").click();
+  await expect(
+    book(page).getByRole("region", { name: "Storm" }).getByRole("heading", { level: 3 }),
+  ).toHaveText("New Card");
+});
+
+test("Undo in a text still works after the author was far away on the page", async ({ page }) => {
+  const long = `<p>${"She goes on through the snow. ".repeat(400).trim()}</p>`;
+  const scenes = ["One", "Two", "Three", "Four"].map((name) =>
+    scene(name, "carrival", { text: long }),
+  );
+  await open(page, { ...example(), scenes });
+  await tab(page, "Text").click();
+  await draft(page, "One").click({ position: { x: 5, y: 5 } });
+  await page.keyboard.type("Zebra ");
+  await expect(draft(page, "One")).toContainText("Zebra");
+  await draft(page, "Four").scrollIntoViewIfNeeded();
+  await draft(page, "Four").focus();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 200)));
+  await draft(page, "One").focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(draft(page, "One")).not.toContainText("Zebra");
+});
+
+test("smart quotes are on or off in every text at once", async ({ page }) => {
+  const scenes = ["One", "Two"].map((name) => scene(name, "carrival", { text: "<p>Snow.</p>" }));
+  await open(page, { ...example(), scenes });
+  await tab(page, "Text").click();
+  await draft(page, "One").click();
+  await tools(page, "One").getByRole("button", { name: "Smart quotes" }).click();
+  await draft(page, "Two").click();
+  await page.keyboard.type('"');
+  await expect(draft(page, "Two")).toContainText('"');
+});
+
 test("without scenes it offers one to write", async ({ page }) => {
   await openBlank(page);
   await tab(page, "Text").click();

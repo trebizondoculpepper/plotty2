@@ -8,6 +8,7 @@
   gap: 4px;
 }
 
+.form input,
 .form select {
   width: 100%;
   min-width: 0;

@@ -9,6 +9,8 @@ import {
   nodesOf,
   note,
   ownComment,
+  pullRequests,
+  type Query,
   words,
   writeComment,
 } from "./issues.ts";
@@ -24,11 +26,12 @@ const SETTLING = 10 * 60 * 1000;
 /** Merges from before this are not looked at. Long enough for a weekend without any run. */
 const RECENT = 3 * 24 * 60 * 60 * 1000;
 
-const QUERY = `query($owner: String!, $name: String!) {
+const QUERY = `query($owner: String!, $name: String!, $after: String) {
   repository(owner: $owner, name: $name) {
-    pullRequests(states: MERGED, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) {
+    pullRequests(states: MERGED, first: 100, after: $after, orderBy: { field: UPDATED_AT, direction: DESC }) {
+      pageInfo { hasNextPage endCursor }
       nodes {
-        number mergedAt headRefName baseRefName isCrossRepository body
+        number mergedAt updatedAt headRefName baseRefName isCrossRepository body
         closingIssuesReferences(first: 50) {
           nodes {
             number state repository { nameWithOwner }
@@ -51,16 +54,18 @@ interface Left {
 /** The open tickets whose pull request was merged a while ago, and why each should be closed. */
 export async function leftOpen(
   ask: Ask,
-  query: (text: string) => Promise<unknown>,
+  query: Query,
   repository: string,
   now: number,
 ): Promise<Left[]> {
-  const pulls = nodesOf(at(await query(QUERY), "data", "repository"), "pullRequests").filter(
-    (pull) => {
-      const age = now - Date.parse(words(get(pull, "mergedAt")));
-      return age >= SETTLING && age <= RECENT && get(pull, "baseRefName") === "main";
-    },
-  );
+  const ageOf = (pull: unknown, date: string) => now - Date.parse(words(get(pull, date)));
+  // A merge is a change too, so behind the first one that is unchanged for so long there is none.
+  const isLast = (page: readonly unknown[]) =>
+    page.some((pull) => ageOf(pull, "updatedAt") > RECENT);
+  const pulls = (await pullRequests(query, QUERY, isLast)).filter((pull) => {
+    const age = ageOf(pull, "mergedAt");
+    return age >= SETTLING && age <= RECENT && get(pull, "baseRefName") === "main";
+  });
   const found = await Promise.all(
     pulls.map(async (pull): Promise<Left[]> => {
       const number = Number(get(pull, "number"));
@@ -106,7 +111,10 @@ async function claimedFor(ask: Ask, pull: unknown): Promise<number | undefined> 
   const number = Number(/^ticket-(\d+)-/.exec(branch)?.[1]);
   if (Number.isNaN(number) || get(pull, "isCrossRepository") !== false) return undefined;
   if (new RegExp(`\\bpart of #${number}\\b`, "i").test(words(get(pull, "body")))) return undefined;
-  const issue = await ask(`issues/${number}`);
+  const issue = await ask(`issues/${number}`).catch((error: unknown) => {
+    if (error instanceof Error && /^(404|410)\b/.test(error.message)) return undefined;
+    throw error;
+  });
   // One that was closed and opened again has a reason for being open.
   if (get(issue, "state") !== "open" || get(issue, "state_reason") === "reopened") return undefined;
   const claimed = (await commentsOf(ask, number)).some(

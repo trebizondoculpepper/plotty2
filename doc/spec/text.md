@@ -13,7 +13,7 @@ The same story as in the other views, as one long page to write on and to read. 
 - Unplaced scenes aren't part of the page, because they have no place in the story yet. The contents list them, and the bar says how many there are.
 - Opening the view scrolls to the scene that was last clicked in any view, or else to the start.
 - A long story opens and scrolls without a delay that can be seen.
-- Without any scene it says "No scenes to write yet." and offers "+ Add scene".
+- Without any scene and without chapters of the author's own, it says "No scenes to write yet." and offers "+ Add scene".
 
 A tag or stamp filter [fades](common-rules.md#how-things-fade) the other scenes. [Following a tag](tags.md#following-a-tag-through-the-story) leaves them out.
 

@@ -20,11 +20,15 @@ interface DraftProps extends Pick<ViewProps, "story" | "change" | "onOpenNote"> 
   readonly onWriting: () => void;
 }
 
-/** The main text of a scene, to write in. It has an editor only near the window. */
+/**
+ * The main text of a scene, to write in. It has an editor only near the window, and from then on
+ * once something was written there, since the editor knows what Undo takes back.
+ */
 export function Draft({ scene, onWriting, ...props }: DraftProps) {
   const area = useRef<HTMLDivElement>(null);
   const isNear = useIsNear(area);
   const [isWriting, setIsWriting] = useState(false);
+  const [isWritten, setIsWritten] = useState(false);
   /** The focus came to the text before the editor, which then has to take it. */
   const [isAwaited, setIsAwaited] = useState(false);
   const label = `Main text of ${sceneTitle(scene)}`;
@@ -45,8 +49,14 @@ export function Draft({ scene, onWriting, ...props }: DraftProps) {
       }}
       onBlur={onBlur}
     >
-      {isNear || isWriting || isAwaited ? (
-        <Editor {...props} scene={scene} label={label} startsWriting={isAwaited} />
+      {isNear || isWriting || isWritten || isAwaited ? (
+        <Editor
+          {...props}
+          scene={scene}
+          label={label}
+          startsWriting={isAwaited}
+          onWritten={() => setIsWritten(true)}
+        />
       ) : (
         <WaitingText
           label={label}
@@ -63,9 +73,11 @@ export function Draft({ scene, onWriting, ...props }: DraftProps) {
 interface EditorProps extends Omit<DraftProps, "onWriting"> {
   readonly label: string;
   readonly startsWriting: boolean;
+  readonly onWritten: () => void;
 }
 
-function Editor({ story, change, onOpenNote, scene, covered, label, startsWriting }: EditorProps) {
+function Editor({ story, change, onOpenNote, scene, onWritten, ...rest }: EditorProps) {
+  const { covered, label, startsWriting } = rest;
   const { id, text } = scene;
   const names = useSceneNames({ story, change }, scene);
   const notes = useMemo(() => notesOn(story, scene), [story, scene]);
@@ -79,9 +91,10 @@ function Editor({ story, change, onOpenNote, scene, covered, label, startsWritin
       startsWriting={startsWriting}
       placeholder={PLACEHOLDER}
       value={text}
-      onChange={(words, named) =>
-        attempt(story, change, (now) => writeScene(now, id, { text: words }, named))
-      }
+      onChange={(words, named) => {
+        onWritten();
+        return attempt(story, change, (now) => writeScene(now, id, { text: words }, named));
+      }}
       names={names}
       passages={{
         notes,
