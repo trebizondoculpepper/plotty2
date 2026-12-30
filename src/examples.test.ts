@@ -124,6 +124,10 @@ test.each([
   ["Back to the Future", "Marty McFly", "Earth Angel", "No roads"],
   ["Back to the Future", "Doc Brown", "The cable comes loose", "A letter for later"],
   ["Back to the Future", "George McFly", "You leave her alone", "The car hits the wrong boy"],
+  ["Julius Caesar", "Brutus", "Two speeches", "Beware the ides of March"],
+  ["Julius Caesar", "Mark Antony", "Two speeches", "Let us be sacrificers"],
+  ["Julius Caesar", "Cassius", "Cassius holds up a mirror", "The Capitol"],
+  ["Julius Caesar", "Caesar", "The Capitol", "A holiday for Caesar"],
   // PEAKS
 ] as const)(
   "in $0, $1 matters most in “$2”, and little in “$3”",
