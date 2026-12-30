@@ -29,7 +29,10 @@ test("a line says how many scenes it has, and since when the tag is gone", () =>
     "1 scene, not seen in the last 2 scenes",
   ]);
   const [{ tag, scenes }] = threads(last);
-  expect(dotWords("1 of 3 in Arrival", [{ tag, ...scenes[0] }], true)).toMatch(
+  expect(dotWords("1 of 3 in Arrival", [{ tag, ...scenes[0] }], true, "")).toMatch(
     /^1 of 3 in Arrival\. Shoe: Introduced, no role, intensity .*\. Left out by the filter\.$/,
+  );
+  expect(dotWords("1 of 3 in Arrival", [], false, "A shoe is lost.")).toBe(
+    "1 of 3 in Arrival. Précis: A shoe is lost.",
   );
 });

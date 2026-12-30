@@ -2,10 +2,12 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { tagColor, tagWords } from "../../model/tags.ts";
 import { TagName } from "../../ui/TagName.tsx";
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { toPlainText } from "../../model/richText.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Thread } from "../../model/threads.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import type { Scene } from "../../model/story.ts";
 import type { ViewProps } from "../../view.ts";
 import { scenePlaces } from "../../ui/sceneMoves.ts";
 import { dotWords, lineWords } from "./linkWords.ts";
@@ -28,6 +30,27 @@ export function Web(props: WebProps) {
   const { columns, unplaced, dots, lines, width, height } = web;
   const [seen, setSeen] = useState<string | null>(null);
   const isSeen = seen !== null;
+  /** The dot whose pop-up shows, and the pop-up. */
+  const seenDot = useRef<SVGGElement>(null);
+  const popUp = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!isSeen) return undefined;
+    const put = () => {
+      if (seenDot.current && popUp.current) placeBeside(seenDot.current, popUp.current);
+    };
+    put();
+    window.addEventListener("resize", put);
+    // The drawing scrolls sideways under it.
+    window.addEventListener("scroll", put, true);
+    return () => {
+      window.removeEventListener("resize", put);
+      window.removeEventListener("scroll", put, true);
+    };
+  }, [isSeen, seen]);
+  const look = (dot: SVGGElement, scene: string) => {
+    seenDot.current = dot;
+    setSeen(scene);
+  };
   useEffect(() => {
     if (!isSeen) return undefined;
     // The pop-up can cover other dots.
@@ -145,9 +168,9 @@ export function Web(props: WebProps) {
                 className={styles.dot}
                 transform={`translate(${x} ${y})`}
                 onClick={() => onOpen(scene.id)}
-                onPointerEnter={() => setSeen(scene.id)}
+                onPointerEnter={({ currentTarget }) => look(currentTarget, scene.id)}
                 onPointerLeave={() => setSeen(null)}
-                onFocus={() => setSeen(scene.id)}
+                onFocus={({ currentTarget }) => look(currentTarget, scene.id)}
                 onBlur={() => setSeen(null)}
                 onKeyDown={(event) => onKeyDown(event, scene.id)}
               >
@@ -175,22 +198,16 @@ export function Web(props: WebProps) {
           <div hidden>
             {dots.map(({ scene, tags }) => (
               <span key={scene.id} id={`${words}-${scene.id}`}>
-                {dotWords(places.get(scene.id), tags, faded.has(scene.id))}
+                {dotWords(places.get(scene.id), tags, faded.has(scene.id), precisOf(scene))}
               </span>
             ))}
           </div>
           {under && (
-            <div
-              role="tooltip"
-              className={styles.popUp}
-              style={{
-                ...(under.x > width / 2 ? { right: width - under.x + 16 } : { left: under.x + 16 }),
-                ...(under.y > height / 2
-                  ? { bottom: height - under.y + 12 }
-                  : { top: under.y + 12 }),
-              }}
-            >
+            <div ref={popUp} role="tooltip" className={styles.popUp}>
               <strong>{labelOf(under)}</strong>
+              {precisOf(under.scene) !== "" && (
+                <span className={styles.precis}>{precisOf(under.scene)}</span>
+              )}
               {under.tags.map(({ tag, link, name }) => (
                 <span key={tag.id}>
                   {[tagWords(tag), under.tags.length > 1 && name, link.role]
@@ -205,6 +222,22 @@ export function Web(props: WebProps) {
     </div>
   );
 }
+
+/** Below the dot, or above it where there is more room, and always inside the window. */
+function placeBeside(dot: Element, popUp: HTMLElement) {
+  const gap = 8;
+  const { left, right, top, bottom } = dot.getBoundingClientRect();
+  const { offsetWidth: wide, offsetHeight: high } = popUp;
+  const page = document.documentElement;
+  const isBelow = bottom + high + 2 * gap <= page.clientHeight || page.clientHeight - bottom > top;
+  const x = Math.min((left + right) / 2 + gap, page.clientWidth - wide - gap);
+  const y = isBelow ? Math.min(bottom + gap, page.clientHeight - high - gap) : top - high - gap;
+  popUp.style.left = `${Math.max(x, gap)}px`;
+  popUp.style.top = `${Math.max(y, gap)}px`;
+}
+
+/** What the author wrote, without its formatting. */
+const precisOf = ({ precis }: Scene) => toPlainText(precis).trim();
 
 /** "Step 1 — title", or the title alone where several tags meet. */
 function labelOf({ scene, tags }: Pick<Layout["dots"][number], "scene" | "tags">): string {

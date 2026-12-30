@@ -16,13 +16,22 @@ export function linkWords(place = "", { intensity, role }: TagLink, isLeftOut: b
 
 type DotTag = Pick<ThreadScene, "link" | "name"> & Pick<Thread, "tag">;
 
-/** What a dot shows only by where it is: "2 of 3 in Arrival. Shoe: Step 1, lost, intensity 5." */
-export function dotWords(place = "", tags: readonly DotTag[], isLeftOut: boolean): string {
+/**
+ * What a dot shows only by where it is, and the précis of its scene: "2 of 3 in Arrival. Shoe: Step 1,
+ * lost, intensity 5. Précis: Someone loses a shoe."
+ */
+export function dotWords(
+  place = "",
+  tags: readonly DotTag[],
+  isLeftOut: boolean,
+  precis: string,
+): string {
   const each = tags.map(
     ({ tag, link, name }) =>
       `${tag.name}: ${name}, ${link.role || "no role"}, intensity ${link.intensity}`,
   );
-  return `${[place, ...each, isLeftOut && "Left out by the filter"].filter(Boolean).join(". ")}.`;
+  const words = [place, ...each, isLeftOut && "Left out by the filter"].filter(Boolean).join(". ");
+  return precis === "" ? `${words}.` : `${words}. Précis: ${precis}`;
 }
 
 /** What the line of a tag shows: "3 scenes, not seen in the last 2 scenes". */
