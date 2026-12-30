@@ -273,7 +273,7 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
   await heading.click({ button: "right" });
   await expect(items).toHaveText([
     "Chapter settings",
-    "Colour…",
+    /^Colour/,
     "Move earlier",
     "Move later",
     "Delete…",
@@ -298,16 +298,6 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
   await expectChapters(page, "Storm", "Arrival", "Home");
   await chooseInMenu(page, "Undo");
   await expectChapters(page, "Arrival", "Storm", "Home");
-
-  // For one of several that are chosen, the colour is for all of them.
-  await chooseForChapter(page, "Home", "Colour…");
-  const sheet = page.getByRole("region", { name: "Colours" });
-  await expect(sheet).toContainText("Recolouring: Home");
-  await page.keyboard.press("Escape");
-  await expect(button(page, "Menu of Home")).toBeFocused();
-  await chooseChapters(page, "Arrival", "Storm");
-  await chooseForChapter(page, "Storm", "Colour 2 chapters…");
-  await expect(sheet).toContainText("Recolouring: 2 chapters");
 });
 
 test("the chapters on the wheel have the same menu, also with the keys", async ({ page }) => {
@@ -326,9 +316,8 @@ test("the chapters on the wheel have the same menu, also with the keys", async (
   await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
   await expectScenes(page, "Rose", "Ash", "Snow", "Fog");
   await page.keyboard.press("Enter");
-  await page.getByRole("menuitem", { name: "Colour…" }).press("Enter");
-  await expect(page.getByRole("region", { name: "Colours" })).toContainText("Recolouring: Arrival");
-  await page.keyboard.press("Escape");
+  await page.getByRole("menuitem", { name: "Colour: No colour" }).press("Enter");
+  await page.keyboard.press("Enter");
   await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
 });
 

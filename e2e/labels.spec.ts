@@ -1,4 +1,5 @@
-import { chapterChooser } from "./chapterBar.ts";
+import { chapterChooser, chooseChapters } from "./chapterBar.ts";
+import { openChapterMenu } from "./chapterMenu.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { LABELS } from "../src/theme/palettes.ts";
@@ -13,6 +14,8 @@ const sheet = (page: Page) => page.getByRole("region", { name: "Colours", exact:
 const labels = (within: Page | Locator) => within.getByRole("group", { name: "Colour labels" });
 const row = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
 const item = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
+/** A colour in a menu, or the choice of none. */
+const swatch = (page: Page, name: string) => page.getByRole("menuitemradio", { name, exact: true });
 const own = (place: Locator) =>
   place.evaluate((element: HTMLElement) => element.style.getPropertyValue("--own"));
 const colorOf = (name: string) => LABELS.colors.find((each) => each.name === name)?.color;
@@ -61,7 +64,87 @@ test("the keyboard gives a scene a colour from its menu, and the colour is named
 }) => {
   await openScenes(page);
   await row(page, "Ash").press("Shift+F10");
-  await item(page, "Colour…").press("Enter");
+  await item(page, "Colour: Automatic colour").press("Enter");
+  await expect(swatch(page, "Automatic colour")).toBeFocused();
+  await expect(swatch(page, "Automatic colour")).toBeChecked();
+  await expect(page.getByRole("menuitemradio")).toHaveCount(33);
+  await expectAccessible(page);
+  // There is no 33rd colour below the last grey, but the choice of none.
+  await page.keyboard.press("ArrowDown");
+  await expect(swatch(page, "Pale red")).toBeFocused();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowDown");
+  await expect(swatch(page, "Grey")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(swatch(page, "Automatic colour")).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+  await expect(swatch(page, "Teal")).toBeFocused();
+  // Escape goes back without a change.
+  await page.keyboard.press("Escape");
+  await expect(item(page, "Colour: Automatic colour")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type("Teal");
+  await page.keyboard.press("Enter");
+  await expect(row(page, "Ash")).toBeFocused();
+  expect(await own(row(page, "Ash"))).toBe(colorOf("Teal"));
+
+  await page.keyboard.press("Shift+F10");
+  await item(page, "Colour: Teal").press("Enter");
+  await expect(swatch(page, "Teal")).toBeChecked();
+  await expect(swatch(page, "Teal")).toHaveText("✓");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.clock.runFor(1000);
+  await chooseInMenu(page, "Undo");
+  expect(await own(row(page, "Ash"))).toBe("");
+});
+
+test("the menu of several scenes or chapters colours all of them, in one step", async ({
+  page,
+}) => {
+  await openScenes(page);
+  await row(page, "Ash").click({ position: { x: 100, y: 4 } });
+  await row(page, "Rose").click({ position: { x: 3, y: 3 }, modifiers: ["ControlOrMeta"] });
+  await row(page, "Rose").click({ position: { x: 3, y: 3 }, button: "right" });
+  await item(page, "Colour 2 scenes: Automatic colour").click();
+  await swatch(page, "Deep blue").click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(row(page, "Rose")).toBeFocused();
+  expect(await own(row(page, "Ash"))).toBe(colorOf("Deep blue"));
+  expect(await own(row(page, "Rose"))).toBe(colorOf("Deep blue"));
+  await page.clock.runFor(1000);
+  // Another scene has the menu for itself alone.
+  await row(page, "Snow").click({ position: { x: 3, y: 3 }, button: "right" });
+  await item(page, "Colour: Automatic colour").click();
+  await swatch(page, "Lime").click();
+  expect(await own(row(page, "Ash"))).toBe(colorOf("Deep blue"));
+  await page.clock.runFor(1000);
+  await chooseInMenu(page, "Undo");
+  await chooseInMenu(page, "Undo");
+  for (const name of ["Ash", "Rose", "Snow"]) expect(await own(row(page, name))).toBe("");
+
+  await openChapterMenu(page, "Home");
+  await item(page, "Colour: No colour").click();
+  await swatch(page, "Red").click();
+  await expect(button(page, "Menu of Home")).toBeFocused();
+  await chooseChapters(page, "Home", "Storm");
+  await openChapterMenu(page, "Storm");
+  await item(page, "Colour 2 chapters: several colours").click();
+  await swatch(page, "Deep blue").click();
+  await chapterChooser(page).click();
+  const chapter = (id: string) => own(page.locator(`[data-chapter="${id}"]`));
+  expect(await chapter("chome")).toBe(colorOf("Deep blue"));
+  expect(await chapter("cstorm")).toBe(colorOf("Deep blue"));
+  expect(await chapter("carrival")).toBe("");
+});
+
+test("the window of the colours names the colour, and the keys go through it", async ({ page }) => {
+  await openScenes(page);
+  await row(page, "Ash").click({ position: { x: 100, y: 4 } });
+  const dot = button(page, "Colour of the scene clicked last");
+  await dot.press("Enter");
   await expect(button(sheet(page), "Automatic colour")).toBeFocused();
   await expect(sheet(page).getByRole("status")).toHaveText([
     "Recolouring: Ash",
@@ -72,41 +155,20 @@ test("the keyboard gives a scene a colour from its menu, and the colour is named
   await expect(button(sheet(page), "Pale red")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
-  await expect(button(sheet(page), "Teal")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sheet(page).getByRole("status").last()).toHaveText("Colour: Teal");
   await expect(button(sheet(page), "Teal")).toHaveAttribute("aria-pressed", "true");
   await expect(button(sheet(page), "Teal")).toHaveText("✓");
-  expect(await own(row(page, "Ash"))).toBe(colorOf("Teal"));
   await expectAccessible(page);
-  // There is no 33rd colour below the last grey.
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowDown");
   await expect(button(sheet(page), "Grey")).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(row(page, "Ash")).toBeFocused();
-
-  await row(page, "Ash").press("Shift+F10");
-  await item(page, "Colour…").press("Enter");
   await page.clock.runFor(1000);
   await chooseInMenu(page, "Undo");
   await expect(sheet(page).getByRole("status").last()).toHaveText("Automatic colour");
-});
-
-test("the menu of several scenes colours all of them", async ({ page }) => {
-  await openScenes(page);
-  await row(page, "Ash").click({ position: { x: 100, y: 4 } });
-  await row(page, "Rose").click({ position: { x: 3, y: 3 }, modifiers: ["ControlOrMeta"] });
-  await row(page, "Rose").click({ position: { x: 3, y: 3 }, button: "right" });
-  await item(page, "Colour 2 scenes…").click();
-  await expect(sheet(page)).toContainText("Recolouring: 2 scenes");
-  await button(sheet(page), "Deep blue").click();
-  expect(await own(row(page, "Ash"))).toBe(colorOf("Deep blue"));
-  expect(await own(row(page, "Rose"))).toBe(colorOf("Deep blue"));
-  await button(page, "Colour of Home").click();
-  await button(sheet(page), "Deep blue").click();
-  await chapterChooser(page).click();
-  expect(await own(page.locator('[data-chapter="chome"]'))).toBe(colorOf("Deep blue"));
+  await sheet(page).getByRole("button", { name: "Pale red" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(dot).toBeFocused();
 });
 
 test("a note and its idea have the same colour, from the note and from the card", async ({

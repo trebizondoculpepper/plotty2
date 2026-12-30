@@ -95,7 +95,6 @@ export function ChapterWheels(props: ChapterWheelsProps) {
       undo={undo}
       selecting={selecting}
       canSplit
-      onColor={props.onSceneColor}
       moreItems={({ id }) => [previews.menuItem(id)]}
       className={styles.chapters}
     >

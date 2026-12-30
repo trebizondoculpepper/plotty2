@@ -119,8 +119,8 @@ test("a colour and a tag filter together, and follow what changes", async ({ pag
     said(page, "Filtering: scenes tagged Mara and coloured Red — 0 of 5 shown"),
   ).toBeVisible();
   await row(page, "Snow").press("Shift+F10");
-  await page.getByRole("menuitem", { name: "Colour…" }).click();
-  await button(page.getByRole("region", { name: "Colours", exact: true }), "Red").click();
+  await page.getByRole("menuitem", { name: /^Colour:/ }).click();
+  await page.getByRole("menuitemradio", { name: "Red", exact: true }).click();
   await expect(said(page, "coloured Red — 1 of 5 shown")).toBeVisible();
   await page.clock.runFor(1000);
   await chooseInMenu(page, "Undo");

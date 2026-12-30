@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { addIdea, mergeIdeas } from "./ideas.ts";
-import { isColor, recolor } from "./recolor.ts";
+import { isColor, recolor, sharedColor } from "./recolor.ts";
 import { addChapter, addScene, newStory, type Story } from "./story.ts";
 import type { StoryEdit } from "./story.ts";
 import { done } from "../testing/done.ts";
@@ -49,6 +49,13 @@ test("ideas that are merged have the colour of the first", () => {
   const pink = edited(recolor(story, "ideas", [ash], PINK));
   expect(edited(mergeIdeas(pink, [ash, fog])).ideas.at(-1)?.color).toBe(PINK);
   expect(edited(mergeIdeas(pink, [fog, ash])).ideas.at(-1)?.color).toBeNull();
+});
+
+test("things share a colour only when all of them have it", () => {
+  expect(sharedColor([])).toBeUndefined();
+  expect(sharedColor([{ color: PINK }, { color: PINK }])).toBe(PINK);
+  expect(sharedColor([{ color: null }, { color: null }])).toBeNull();
+  expect(sharedColor([{ color: PINK }, { color: null }])).toBeUndefined();
 });
 
 test("a colour has six figures", () => {
