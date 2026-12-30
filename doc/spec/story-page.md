@@ -22,7 +22,7 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 ## Story structure guidance
 
-A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub of the wheel. "Off" is what a blank story has. Below the list it says what guidance does and that scenes and chapters stay as they are. With a guide chosen, it says what the guide is for, who thought of it and from what, and lists its stages, each with one sentence.
+A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub of the wheel. "Off" is what a blank story has. Below the list it says what guidance does and that scenes and chapters stay as they are. With a guide chosen, it says what the guide is for, who thought of it and from what, and lists its stages, each with one sentence. If they belong to parts, such as Campbell's Departure, Initiation and Return, they stand under these.
 
 The choice is saved in the story, and can be undone. The guides:
 
@@ -37,6 +37,7 @@ The choice is saved in the story, and can be undone. The guides:
 | Save the Cat beat sheet, by Blake Snyder | 15     | None, but the page linked to has some           | Reedsy                     |
 | Dan Wells's Seven-point structure        | 7      | One small story, written for Plotty             | Reedsy                     |
 | Kishōtenketsu                            | 4      | One story in four sentences, written for Plotty | Wikipedia                  |
+| Joseph Campbell's Monomyth               | 17     | Seventeen myths and folk tales                  | Wikipedia                  |
 
 Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
 

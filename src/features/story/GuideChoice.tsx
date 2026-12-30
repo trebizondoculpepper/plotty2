@@ -1,5 +1,6 @@
-import { useId } from "react";
+import { Fragment, useId } from "react";
 import { GUIDES } from "../../guides.ts";
+import type { Guide, Stage } from "../../guides/guide.ts";
 import { chooseGuide, GUIDE_IDS } from "../../model/guide.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./StoryPage.module.css";
@@ -38,15 +39,43 @@ export function GuideChoice({ story, change }: Pick<ViewProps, "story" | "change
         <>
           <p>{guide.purpose}</p>
           <p>{guide.background}</p>
-          <ol aria-label={`Stages of ${guide.name}`} className={styles.stages}>
-            {guide.stages.map(({ name, hint }) => (
-              <li key={name}>
-                <b>{name}.</b> {hint}
-              </li>
-            ))}
-          </ol>
+          {partsOf(guide).map(({ part, first, stages }) => (
+            <Fragment key={first}>
+              {part && <h3 className={styles.stagePart}>{part}</h3>}
+              <ol
+                aria-label={`${part ? `${part}: stages` : "Stages"} of ${guide.name}`}
+                start={first + 1}
+                className={styles.stages}
+              >
+                {stages.map(({ name, hint }) => (
+                  <li key={name}>
+                    <b>{name}.</b> {hint}
+                  </li>
+                ))}
+              </ol>
+            </Fragment>
+          ))}
         </>
       )}
     </section>
   );
+}
+
+interface Part {
+  readonly part: string | undefined;
+  /** The place of its first stage, from 0. */
+  readonly first: number;
+  readonly stages: readonly Stage[];
+}
+
+/** The stages by the part they belong to. A guide without parts is one part without a name. */
+function partsOf({ stages }: Guide): readonly Part[] {
+  const starts = stages.flatMap(({ part }, i) =>
+    i === 0 || part !== stages[i - 1].part ? [i] : [],
+  );
+  return starts.map((first, i) => ({
+    part: stages[first].part,
+    first,
+    stages: stages.slice(first, starts[i + 1]),
+  }));
 }

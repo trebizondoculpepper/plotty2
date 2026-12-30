@@ -1,6 +1,8 @@
 /** One stage of a guide. */
 export interface Stage {
   readonly name: string;
+  /** The part of the guide that it belongs to, if its stages have parts. */
+  readonly part?: string;
   /** In one sentence, what happens in it. */
   readonly hint: string;
   /** What it does for the story as a whole. */

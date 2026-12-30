@@ -94,6 +94,36 @@ test("the page elsewhere is named, and opens in a tab of its own", async ({ page
   await expect(note(page, "Ordeal")).toBeVisible();
 });
 
+test("Campbell’s stages stand under their parts, and his guide changes only the hub", async ({
+  page,
+}) => {
+  await open(page, "heros-journey");
+  const around = () =>
+    page
+      .locator("[data-scene]")
+      .evaluateAll((all) => all.map((one) => JSON.stringify(one.getBoundingClientRect())));
+  const before = await around();
+  expect(before.length).toBeGreaterThan(0);
+  await view(page, "Story").click();
+  await guidance(page).selectOption(GUIDES.monomyth.name);
+  const lists = page.getByRole("list", { name: /stages of Joseph Campbell/ });
+  await expect(lists).toHaveCount(3);
+  await expect(lists.nth(1)).toHaveAccessibleName(/^Initiation/);
+  await expect(lists.nth(1)).toHaveAttribute("start", "6");
+  await expect(lists.getByRole("listitem")).toHaveCount(17);
+  await expectAccessible(page);
+  await view(page, "Wheel").click();
+  await expect(stages(page).getByRole("button")).toHaveCount(17);
+  expect(await around()).toEqual(before);
+  await tabTo(page, stage(page, "The call"));
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(note(page, "Freedom")).toContainText("Stage 17 of 17");
+  await expect(note(page, "Freedom")).toContainText("Part: Return.");
+  await expect(note(page, "Freedom")).toContainText("Freedom to Live");
+  await expectAccessible(page);
+});
+
 test("another guide brings its own names, hints and links, all inside the hub", async ({
   page,
 }) => {
@@ -183,5 +213,21 @@ test.describe("on a phone", () => {
     await expect(note(page, "Search")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await expectAccessible(page);
+  });
+
+  test("all seventeen stages show whole in a small hub, and each can be read", async ({ page }) => {
+    await open(page, "monomyth");
+    const buttons = stages(page).getByRole("button");
+    await expect(buttons).toHaveCount(17);
+    await expectInside(buttons);
+    await stage(page, "The call").locator("text").first().tap();
+    for (const { name } of GUIDES.monomyth.stages) {
+      // One note after the other.
+      /* oxlint-disable no-await-in-loop */
+      await expect(note(page, name)).toBeInViewport();
+      await button(page, "Next stage").tap();
+      /* oxlint-enable no-await-in-loop */
+    }
+    await expect(note(page, "The call")).toBeVisible();
   });
 });
