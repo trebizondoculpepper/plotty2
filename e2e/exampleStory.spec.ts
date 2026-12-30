@@ -144,6 +144,7 @@ const OPENED = [
   ["Finding Nemo", "Kenn Adams’s Story Spine", 8, 18],
   ["Baby Boom", "Maureen Murdock’s Heroine’s Journey", 8, 16],
   ["Back to the Future", "Three-act structure", 3, 17],
+  ["Julius Caesar", "Freytag’s Pyramid", 5, 18],
 ] as const;
 
 for (const [name, guide, stageCount, sceneCount] of OPENED) {
