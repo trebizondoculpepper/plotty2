@@ -42,15 +42,29 @@ export function Wheel(props: ViewProps) {
   return (
     <>
       <div className={styles.bar}>
-        <fieldset aria-label={`Book or ${division.many}`}>
-          <button type="button" aria-pressed={!isByChapter} onClick={() => setIsByChapter(false)}>
-            Book
-          </button>
-          <button type="button" aria-pressed={isByChapter} onClick={() => setIsByChapter(true)}>
-            By {division.one}
-          </button>
-        </fieldset>
-        <label className={styles.size}>
+        <label className={styles.choice}>
+          Layout
+          <select
+            value={isByChapter ? "chapters" : "book"}
+            onChange={({ target }) => setIsByChapter(target.value === "chapters")}
+          >
+            <option value="book">Book</option>
+            <option value="chapters">By {division.one}</option>
+          </select>
+        </label>
+        {!isByChapter && (
+          <label className={styles.choice}>
+            Show
+            <select
+              value={hasThreads ? "threads" : "story"}
+              onChange={({ target }) => setHasThreads(target.value === "threads")}
+            >
+              <option value="story">Story</option>
+              <option value="threads">Threads</option>
+            </select>
+          </label>
+        )}
+        <label className={styles.choice}>
           Scene size
           <select
             value={size}
@@ -76,14 +90,6 @@ export function Wheel(props: ViewProps) {
           </fieldset>
         ) : (
           <>
-            <fieldset aria-label="Story or threads">
-              <button type="button" aria-pressed={!hasThreads} onClick={() => setHasThreads(false)}>
-                Story
-              </button>
-              <button type="button" aria-pressed={hasThreads} onClick={() => setHasThreads(true)}>
-                Threads
-              </button>
-            </fieldset>
             {hasThreads && (
               <fieldset aria-label="Tags to follow">
                 {followed.length > 0 && (

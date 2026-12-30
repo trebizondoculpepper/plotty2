@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -138,7 +139,7 @@ test.describe("on a wide screen", () => {
 
   test("the wheels by chapter show the same, and details go with their scene", async ({ page }) => {
     await openWheel(page);
-    await page.getByRole("button", { name: "By chapter" }).click();
+    await chooseLayout(page, "By chapter");
     await scene(page, "Ash").hover();
     await expect(preview(page)).toContainText("Ash finds a key.");
     await scene(page, "Fog").click();

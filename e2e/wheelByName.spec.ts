@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -78,7 +79,7 @@ for (const kind of ["Book", "By chapter"]) {
   test(`the scenes are read in order, with their places, in ${kind}`, async ({ page }) => {
     await openScenes(page, twins());
     await page.getByRole("tab", { name: "Wheel" }).press("Enter");
-    await page.getByRole("button", { name: kind, exact: true }).press("Enter");
+    await chooseLayout(page, kind);
     await page.getByRole("option", { name: "Ash", exact: true }).focus();
     await expectFocus(page, "Ash", /^1 of 2 in Arrival/);
     // The first step only selects the first scene.
@@ -136,7 +137,7 @@ test("a scene goes to places on both sides of a border, and out and back", async
 test("the wheel of a chapter turns and goes back with the keys", async ({ page }) => {
   await openScenes(page);
   await page.getByRole("tab", { name: "Wheel" }).press("Enter");
-  await page.getByRole("button", { name: "By chapter" }).press("Enter");
+  await chooseLayout(page, "By chapter");
   const slider = page.getByRole("slider", { name: "Rotate Arrival" });
   await expect(slider).toHaveAttribute("aria-valuetext", "0°, Ash at the top");
   await slider.press("End");

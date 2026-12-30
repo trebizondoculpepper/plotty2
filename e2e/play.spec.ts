@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { chooseKind } from "../src/model/storyKind.ts";
@@ -145,7 +146,7 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
     await bar(page, "Acts").getByRole("button", { name: "All", exact: true }).click();
   }
   await view(page, "Wheel").click();
-  await button(page, "By act").click();
+  await chooseLayout(page, "By act");
   await check("By act");
 
   await button(page, "Jotter").click();

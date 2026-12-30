@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { newStamp } from "../src/model/stamps.ts";
@@ -126,7 +127,7 @@ test.describe("on a wide screen", () => {
       .click({ position: { x: 5, y: 12 } });
     await expect(page.getByRole("option", { name: "Fog, stamps: too slow" })).toBeVisible();
     await expect(sheet(page)).toContainText("3 PLACED");
-    await button(page, "By chapter").click();
+    await chooseLayout(page, "By chapter");
     await page.getByRole("option", { name: "Mist", exact: true }).click();
     await expect(sheet(page)).toContainText("4 PLACED");
     await page.getByRole("tab", { name: "Text" }).click();
@@ -157,7 +158,7 @@ test.describe("on a wide screen", () => {
       page.getByRole("option", { name: "Ash, stamps: Question, Keep, Star, Rewrite" }),
     ).toBeVisible();
     await expect(edit(page)).toHaveCount(0);
-    await button(page, "By chapter").click();
+    await chooseLayout(page, "By chapter");
     await expect(page.locator('[data-wheel="carrival"] [data-stamp]')).toHaveCount(3);
   });
 
