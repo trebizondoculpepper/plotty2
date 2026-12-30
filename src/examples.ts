@@ -33,7 +33,14 @@ const SHREK: Example = {
   read: () => readExample("shrek"),
 };
 
-export const EXAMPLES: readonly Example[] = [CINDERELLA, SHREK];
+const FINDING_NEMO: Example = {
+  name: "Finding Nemo",
+  icon: "🐠",
+  description: "The film as a chain of consequences, the Story Spine, with a note on each scene.",
+  read: () => readExample("finding-nemo"),
+};
+
+export const EXAMPLES: readonly Example[] = [CINDERELLA, SHREK, FINDING_NEMO];
 
 function readExample(name: string): Story {
   const read = readStory(FILES[`../examples/${name}.story.ts`]);

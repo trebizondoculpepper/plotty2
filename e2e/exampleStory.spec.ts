@@ -16,6 +16,15 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const chapter = (page: Page, name: RegExp) => page.getByRole("region", { name });
 
+/** Makes a story from an example, and looks at its wheel. */
+async function openExample(page: Page, name: string) {
+  await page.goto("./");
+  await screen(page).getByRole("radio", { name, exact: true }).check();
+  await button(page, "Create story").click();
+  await expectTitle(page, name);
+  await view(page, "Wheel").click();
+}
+
 test("the example says what is in it, and opens with scenes and tags", async ({ page }) => {
   await page.goto("./");
   await screen(page).getByRole("radio", { name: "Completely blank" }).focus();
@@ -128,6 +137,18 @@ test("Shrek opens with its guide, which can go without touching the plot", async
   await card.check();
   await button(page, "Create story").click();
   await expect(stages(page).getByRole("button")).toHaveCount(12);
+});
+
+test("Finding Nemo opens with its scenes on the wheel and its guide in the hub", async ({
+  page,
+}) => {
+  await openExample(page, "Finding Nemo");
+  await expect(stages(page)).toHaveAccessibleName("Stages of Kenn Adams’s Story Spine");
+  await expect(stages(page).getByRole("button")).toHaveCount(8);
+  await expect(page.locator("[data-scene]")).toHaveCount(18);
+  await stages(page).getByRole("button", { name: "One day" }).click();
+  await expect(page.getByRole("dialog", { name: "One day" })).toContainText("Nemo swims out");
+  await expectAccessible(page);
 });
 
 test.describe("on a phone", () => {

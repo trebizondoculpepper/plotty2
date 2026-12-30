@@ -21,11 +21,13 @@ test("a story starts from a template, chosen with the keys, and is ready to be c
   await page.keyboard.type("Cinder");
   await page.keyboard.press("Tab");
   await expect(card(page, "Completely blank")).toBeFocused();
-  await page.keyboard.press("ArrowDown");
-  await expect(card(page, "Cinderella")).toBeChecked();
-  await page.keyboard.press("ArrowDown");
-  await expect(card(page, "Shrek")).toBeChecked();
-  await page.keyboard.press("ArrowDown");
+  // The first template comes after all the examples.
+  const cards = await screen(page).getByRole("radio").all();
+  for (const next of cards.slice(1)) {
+    await page.keyboard.press("ArrowDown");
+    await expect(next).toBeChecked();
+    if (await card(page, "Trial walk").isChecked()) break;
+  }
   await expect(card(page, "Trial walk")).toBeChecked();
   await expect(card(page, "Trial walk")).toHaveAccessibleDescription(
     "Someone goes out and comes back. 3 beats.",
