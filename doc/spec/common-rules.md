@@ -48,6 +48,18 @@ Each view has a selection of its own, which goes when the view changes. The scen
 - Changes to the app rather than the story, such as the place of a window, aren't undone.
 - What came back or went again is said for a screen reader, such as "Undone. “Ash” is back." Older messages, such as where a scene was moved to, end with it.
 
+## Settings and views
+
+**Settings, guidance and views never change what the author wrote.** An author can try every one of them without thinking about it. **Why:** nobody tries out a setting that might cost them a scene.
+
+- Only an action whose purpose is to edit changes the story: its text, drafts, order of scenes, chapters, links, tags, colours and the words in the hub. Opening a view, filtering, sorting, zooming, and opening or closing a window are never edits.
+- A setting changes its own value and nothing else. One that belongs to the app is remembered on the device. One that belongs to the story, such as its kind, is saved in the story, changes only that one field, and is a step of Undo.
+- A setting doesn't clear Undo or Redo, and doesn't stop a change that is still to be saved.
+- What a template sets, it sets once, when the story is made. Opening a story never applies it again.
+- An action that would replace something the author wrote says so before it runs.
+
+[e2e/settingsKeepWork.spec.ts](../../e2e/settingsKeepWork.spec.ts) holds every setting and every view to this. A new setting gets a line there.
+
 ## Deleting
 
 What can't easily be seen to be gone asks first:

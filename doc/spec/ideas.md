@@ -8,7 +8,7 @@ The view has four areas: the tools at the top, the board, the Sketch panel that 
 
 ## Capturing
 
-- The box says "Type an idea and press Enter". `Return` adds a card with those words and empties the box, which keeps the focus. Text that is empty or only spaces adds nothing.
+- The box says "Type an idea and press Enter". `Return` adds a card with those words and empties the box, which keeps the focus. Text that is empty or only spaces adds nothing. Words that aren’t added yet are still there after another view was open. They go when another story is opened or begun, and when the page closes.
 - Coloured dots beside it choose the type of the next idea: Place, Person, Event, Object or Theme. It starts on Event, and the name of the chosen one is shown.
 - The new card lands at a random spot in the part of the board that can be seen, at least 20 pixels from its edges.
 - With no cards the board says "No ideas yet. Type one above."
