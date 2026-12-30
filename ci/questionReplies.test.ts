@@ -112,6 +112,33 @@ test("one answer to two questions leaves the other open", () => {
   expect(shown).toContain("**Not answered:** [question 2]");
 });
 
+test("a later reply asks Claude again, and completes the answer", async () => {
+  const asked = asks(10, "Which colour, and where?");
+  const before = found(asked, said(11, "Red."));
+  const partly = { ...yes, state: "partial" as const, summary: "Red. Where is open." };
+  const old = own(12, comment(5, before, [partly], fingerprint(before)));
+  expect(old.body).toContain("**Partly answered:**");
+  const { ask, written } = project(asked, said(11, "Red."), old, said(13, "Below."));
+  const ready = await prepare(ask, 5);
+  if (!("print" in ready)) throw new Error("skipped");
+  expect(ready).toHaveProperty("about", expect.stringContaining("Below."));
+  await tell(ask, 5, ready.print, [{ ...yes, summary: "Red, below.", evidence: [11, 13] }]);
+  expect(written).toMatchObject([{ path: "issues/comments/12", method: "PATCH" }]);
+  expect(written[0]?.body).toContain("**Answered:**");
+});
+
+test("what a workflow wrote is never a reply, whatever GitHub calls its author", () => {
+  const { replies } = found(asks(10, "One?"), said(11, "Yes", "github-actions[bot]", "OWNER"));
+  expect(replies).toEqual([]);
+});
+
+test("a summary can't bring in a link", () => {
+  const talk = found(asks(10, "One?"), said(11, "Below."));
+  const summary = "Below, see [the rules](https://example.com/a) or https://www.example.com/b.";
+  const shown = comment(5, talk, [{ ...yes, summary }], "0abc");
+  expect(shown).toContain("Below, see the rules or example.com/b.");
+});
+
 test("an answer that is taken back is open again, without asking Claude", async () => {
   const before = found(asks(10, "One?"), said(11, "Below."));
   const old = own(12, comment(5, before, [yes], fingerprint(before)));

@@ -31,6 +31,12 @@ export async function judge(ask: Ask, id: number): Promise<{ again: boolean; why
   if (jobs.some((job) => get(job, "conclusion") === "cancelled")) {
     return no("A job was stopped by somebody, or took too long.");
   }
+  // Such as one that took too long, whose cause nobody knows.
+  const known = ["success", "skipped", "neutral", "failure"];
+  const odd = jobs.filter((job) => !known.includes(words(get(job, "conclusion"))));
+  if (odd.length > 0) {
+    return no(`Not known to be GitHub's fault: ${odd.map((job) => get(job, "name")).join(", ")}.`);
+  }
   const failed = jobs.filter(
     (job) => get(job, "conclusion") === "failure" && !SUMS.test(words(get(job, "name"))),
   );
@@ -41,7 +47,8 @@ export async function judge(ask: Ask, id: number): Promise<{ again: boolean; why
   if (other.length > 0) return no(`Not known to be GitHub's fault: ${other.join(", ")}.`);
   const branch = words(get(run, "head_branch"));
   // Asked last, since it can change at any moment.
-  const newest = at(await ask(`git/ref/heads/${branch}`), "object", "sha");
+  const path = branch.split("/").map(encodeURIComponent).join("/");
+  const newest = at(await ask(`git/ref/heads/${path}`), "object", "sha");
   if (newest !== get(run, "head_sha")) return no(`${branch} has a newer commit.`);
   return { again: true, why: names.map((name, index) => `${name}: ${reasons[index]}`).join("\n") };
 }
