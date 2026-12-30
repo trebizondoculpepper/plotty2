@@ -180,13 +180,13 @@ The tests are in [e2e/exportMarkdown.spec.ts](../../e2e/exportMarkdown.spec.ts).
 
 ### Actions
 
-| Spoken intent           | Target                                                               | Path                                                                   | Spoken result                                                                          | How it is shown |
-| ----------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------- |
-| "Choose Cinderella"     | The choice "Cinderella" in the group "Example story", in "New story" | `↓` from "Completely blank", a click or a tap                          | Checked, with its description                                                          | Test            |
-| "What is in it?"        | The region "What Cinderella begins with"                             | Reading on from the choice                                             | A heading for each chapter, for the unplaced scenes and for the tags, each with a list | Test            |
-| "Create it"             | "Create story"                                                       | `Return`, a click or a tap                                             | The title of the story is "Cinderella", or the name that was typed                     | Test            |
-| "Never mind"            | "Cancel"                                                             | A click or a tap, or `Return`                                          | The story from before is unchanged, and the focus is on "Menu"                         | Test            |
-| "Start with a new copy" | "New story" in the menu                                              | The same as the first time. The warning about unsaved changes is there | Nothing of the last copy is in the new one. "Undo" brings the replaced story back      | Test            |
+| Spoken intent           | Target                                                                 | Path                                                                   | Spoken result                                                                          | How it is shown |
+| ----------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------- |
+| "Choose Cinderella"     | The choice "Cinderella" in the group "Example stories", in "New story" | `↓` from "Completely blank", a click or a tap                          | Checked, with its description                                                          | Test            |
+| "What is in it?"        | The region "What Cinderella begins with"                               | Reading on from the choice                                             | A heading for each chapter, for the unplaced scenes and for the tags, each with a list | Test            |
+| "Create it"             | "Create story"                                                         | `Return`, a click or a tap                                             | The title of the story is "Cinderella", or the name that was typed                     | Test            |
+| "Never mind"            | "Cancel"                                                               | A click or a tap, or `Return`                                          | The story from before is unchanged, and the focus is on "Menu"                         | Test            |
+| "Start with a new copy" | "New story" in the menu                                                | The same as the first time. The warning about unsaved changes is there | Nothing of the last copy is in the new one. "Undo" brings the replaced story back      | Test            |
 
 Shrek is chosen and read in the same way, one `↓` further on. The stages of its guide are in [the wheel](wheel.md).
 

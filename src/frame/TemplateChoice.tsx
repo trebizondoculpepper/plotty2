@@ -27,12 +27,12 @@ export function TemplateChoice({ templates, examples, chosen, onChoose }: Templa
         radio={radio}
         icon="⬜"
         name="Completely blank"
-        description="Nothing but an empty wheel. Make it up as you go."
+        description="A completely empty project with no structure or predefined chapters."
         isChosen={chosen === null}
         onChoose={() => onChoose(null)}
       />
       <fieldset>
-        <legend>Example story</legend>
+        <legend>Example stories</legend>
         {examples.map((example) => (
           <Card
             key={example.name}

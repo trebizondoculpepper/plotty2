@@ -20,7 +20,7 @@ A structure gives the shape of a story, whatever it is about. The owner chose th
 
 | Template                  | Icon | Chapters | Beats | Description                                                                                     | Link                                                                                 |
 | ------------------------- | ---- | -------- | ----- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **Completely blank**      | ⬜   | 1        | 0     | Nothing but an empty wheel. Make it up as you go.                                               | None                                                                                 |
+| **Completely blank**      | ⬜   | 1        | 0     | A completely empty project with no structure or predefined chapters.                            | None                                                                                 |
 | **Hero's Journey**        | ⚔️   | 1        | 12    | Someone leaves home, faces the worst, and comes back with something of value.                   | [Reedsy](https://reedsy.com/blog/guide/story-structure/heros-journey/)               |
 | **Heroine's Journey**     | 🌙   | 1        | 8     | Someone succeeds on other people's terms, finds that empty, and becomes whole.                  | [Maureen Murdock](https://maureenmurdock.com/articles-the-heroines-journey/)         |
 | **Three-act play**        | 🎭   | 3        | 9     | Setup, confrontation and resolution.                                                            | [Reedsy](https://reedsy.com/blog/guide/story-structure/three-act-structure/)         |
