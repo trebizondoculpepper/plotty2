@@ -8,7 +8,7 @@ import { openBlank, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { results, search, searchIn, searching } from "./search.ts";
 
-const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const jotter = (page: Page) => page.getByRole("region", { name: "Jotter", exact: true });
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const active = (page: Page) => results(page).and(page.locator('[aria-selected="true"]'));
@@ -162,7 +162,7 @@ test("each kind of result leads to its own place", async ({ page }) => {
   await expect(
     editor(page).getByRole("listitem", { name: "Zoo" }).getByRole("combobox", { name: /^Role/ }),
   ).toBeFocused();
-  await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
+  await editor(page).getByRole("button", { name: "Close Scene Inspector" }).click();
 
   await open(/^Zebra act Chapter$/);
   await expect(chapterBox(page, "Zebra act")).toBeFocused();
@@ -192,7 +192,7 @@ test("each kind of result leads to its own place", async ({ page }) => {
   await results(page).filter({ hasText: "Passage" }).click();
   await expect(editor(page).getByRole("button", { name: /^1 “stripes”/ })).toBeFocused();
   await expect.poll(() => selected(page)).toBe("stripes");
-  await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
+  await editor(page).getByRole("button", { name: "Close Scene Inspector" }).click();
 
   for (const [found, text] of [
     [/Zebra crossing.*Jotter/, "A zebra jotted"],
@@ -236,8 +236,8 @@ test("a result keeps the chosen chapters, and asks for the main text only once",
   const fold = editor(page).getByRole("button", { name: /^Main text/ });
   await expect(fold).toHaveAttribute("aria-expanded", "true");
   await fold.click();
-  await button(page, "Close Edit scene").click();
-  await button(page, "Edit scene").click();
+  await button(page, "Close Scene Inspector").click();
+  await button(page, "Scene Inspector").click();
   await expect(fold).toHaveAttribute("aria-expanded", "false");
   await search(page).fill("runs");
   await results(page).filter({ hasText: "Main text" }).click();
@@ -262,10 +262,10 @@ test("whoever goes on typing keeps the focus, however late a result opens", asyn
 });
 
 for (const from of ["its scene", "the button"]) {
-  test(`Edit scene, asked for from its own field, closes to ${from}`, async ({ page }) => {
+  test(`Scene Inspector, asked for from its own field, closes to ${from}`, async ({ page }) => {
     await openScenes(page, zebras());
     const scene = page.locator('main [data-scene="sash"]').first();
-    const opener = from === "its scene" ? scene : button(page, "Edit scene");
+    const opener = from === "its scene" ? scene : button(page, "Scene Inspector");
     await scene.click();
     await opener.press("Enter");
     const title = editor(page).getByRole("textbox", { name: "Title" });
@@ -273,17 +273,17 @@ for (const from of ["its scene", "the button"]) {
       // One after the other.
       /* oxlint-disable no-await-in-loop */
       await title.click();
-      await search(page).fill("edit scene");
-      await results(page).filter({ hasText: "Edit scene" }).first().click();
+      await search(page).fill("scene inspector");
+      await results(page).filter({ hasText: "Scene Inspector" }).first().click();
       await expect(search(page)).toHaveAttribute("aria-expanded", "false");
       /* oxlint-enable no-await-in-loop */
     }
-    await button(page, "Close Edit scene").press("Enter");
+    await button(page, "Close Scene Inspector").press("Enter");
     await expect(editor(page)).toHaveCount(0);
     await expect(opener).toBeFocused();
 
     await opener.press("Enter");
-    await button(page, "Close Edit scene").press("Enter");
+    await button(page, "Close Scene Inspector").press("Enter");
     await expect(opener).toBeFocused();
   });
 }
@@ -431,7 +431,7 @@ test("commands are found after the story, and do what their buttons do", async (
   for (const [name, id] of [
     ["Jotter", "jotter"],
     ["Stamps", "stamps"],
-    ["Edit scene", "edit-scene"],
+    ["Scene Inspector", "edit-scene"],
   ] as const) {
     // The second time it is open already, and stays so.
     for (let i = 0; i < 2; i += 1) {

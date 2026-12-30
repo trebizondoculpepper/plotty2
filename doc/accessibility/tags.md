@@ -1,6 +1,6 @@
 # Tags: accessibility
 
-The [plan and evidence](index.md) for [Tags](../spec/tags.md): the library as a view and as a window, the type of a tag, and the row of tags above Scenes. The window of a tag belongs to Threads (#145), and the tags in Edit scene to the shared controls (#148). Merging, "By reference", "Unassigned" and the scan aren't built yet.
+The [plan and evidence](index.md) for [Tags](../spec/tags.md): the library as a view and as a window, the type of a tag, and the row of tags above Scenes. The window of a tag belongs to Threads (#145), and the tags in the Scene Inspector to the shared controls (#148). Merging, "By reference", "Unassigned" and the scan aren't built yet.
 
 ## Main journey
 

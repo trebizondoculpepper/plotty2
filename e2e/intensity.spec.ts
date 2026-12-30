@@ -156,9 +156,9 @@ test("a point tells about its scene, and the keys go along the line", async ({ p
   await expect(popUp).toContainText("The gun: Last seen, fired, intensity 5");
   await expectAccessible(page);
   await page.keyboard.press("Enter");
-  const editor = page.getByRole("region", { name: "Edit scene" });
+  const editor = page.getByRole("region", { name: "Scene Inspector" });
   await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Search");
-  await button(page, "Close Edit scene").click();
+  await button(page, "Close Scene Inspector").click();
   await expect(point(page, "The gun", "Search")).toBeFocused();
 });
 
@@ -332,11 +332,11 @@ test.describe("changing points", () => {
   test("the menu opens the scene, or takes the tag off after a second click", async ({ page }) => {
     const items = page.getByRole("menuitem");
     await point(page, "His loneliness", "Search").click({ button: "right" });
-    await expect(items).toHaveText(["Scene settings", "Untag"]);
-    await items.getByText("Scene settings").click();
-    const editor = page.getByRole("region", { name: "Edit scene" });
+    await expect(items).toHaveText(["Scene Inspector", "Untag"]);
+    await items.getByText("Scene Inspector").click();
+    const editor = page.getByRole("region", { name: "Scene Inspector" });
     await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Search");
-    await button(page, "Close Edit scene").click();
+    await button(page, "Close Scene Inspector").click();
 
     await point(page, "Kindness", "Morning").click();
     await point(page, "Kindness", "Alone").click({ modifiers: ["Shift"] });
@@ -372,7 +372,7 @@ test.describe("changing points", () => {
 
   test("a double click opens the scene", async ({ page }) => {
     await point(page, "Kindness", "Alone").dblclick();
-    const editor = page.getByRole("region", { name: "Edit scene" });
+    const editor = page.getByRole("region", { name: "Scene Inspector" });
     await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Alone");
   });
 });

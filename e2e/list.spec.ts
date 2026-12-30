@@ -8,7 +8,7 @@ const row = (page: Page, name: string) => page.getByRole("option", { name, exact
 const group = (page: Page, name: string) =>
   page.getByRole("region", { name: new RegExp(`${name} \\(`) });
 const editorTitle = (page: Page) =>
-  page.getByRole("region", { name: "Edit scene" }).getByRole("textbox", { name: "Title" });
+  page.getByRole("region", { name: "Scene Inspector" }).getByRole("textbox", { name: "Title" });
 
 async function expectRows(page: Page, name: string, ...titles: string[]) {
   await expect(group(page, name).locator("h2")).toContainText(`${name} (${titles.length})`);
@@ -99,7 +99,7 @@ test.describe("on a wide screen", () => {
     await expectRows(page, "Arrival", "Fog", "Mist", "Snow");
   });
 
-  test("a new scene is named in Edit scene", async ({ page }) => {
+  test("a new scene is named in the Scene Inspector", async ({ page }) => {
     await button(page, "+ New Card").click();
     await expectRows(page, "Unplaced", "Fog", "Mist", "New Card");
     await expect(row(page, "New Card")).toHaveAttribute("aria-selected", "true");

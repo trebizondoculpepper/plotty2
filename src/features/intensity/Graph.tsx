@@ -280,7 +280,7 @@ export function Graph(props: GraphProps) {
               passing.map(({ x, intensity, top }) => {
                 const { scene } = columns[x];
                 return (
-                  // With the keys, a tag is linked in Edit scene.
+                  // With the keys, a tag is linked in the Scene Inspector.
                   // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
                   <g
                     key={tag.id}

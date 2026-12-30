@@ -43,13 +43,13 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   await expect(scene(page, 2)).toHaveAttribute("aria-selected", "true");
   await expect(scene(page, 1)).toHaveAttribute("aria-selected", "false");
   await expect(page.getByRole("menuitem")).toHaveText([
-    "Scene settings",
+    "Scene Inspector",
     /^Colour/,
     "Move to…",
     "Unplace",
     "Delete",
   ]);
-  await expect(item(page, "Scene settings")).toBeFocused();
+  await expect(item(page, "Scene Inspector")).toBeFocused();
   await expectAccessible(page);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
@@ -68,16 +68,16 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   await expect(scene(page, 2)).toBeFocused();
 });
 
-test("Scene settings shows the scene in the editor, and closing that goes back to it", async ({
+test("Scene Inspector shows the scene in the editor, and closing that goes back to it", async ({
   page,
 }) => {
   await scene(page, 4).click({ button: "right" });
-  await item(page, "Scene settings").press("Enter");
-  const editor = page.getByRole("region", { name: "Edit scene" });
+  await item(page, "Scene Inspector").press("Enter");
+  const editor = page.getByRole("region", { name: "Scene Inspector" });
   await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Scene 4");
   await expect(editor.getByRole("textbox", { name: "Title" })).toBeFocused();
   await expect(menu(page)).toHaveCount(0);
-  await button(page, "Close Edit scene").click();
+  await button(page, "Close Scene Inspector").click();
   await expect(scene(page, 4)).toBeFocused();
 });
 

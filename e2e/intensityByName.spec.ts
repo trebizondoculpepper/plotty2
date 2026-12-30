@@ -113,7 +113,7 @@ test("a scene opens from the table, and the focus comes back", async ({ page }) 
   const rose = table(page).getByRole("button", { name: "3. Rose" });
   await rose.press("Enter");
   await expect(
-    page.getByRole("region", { name: "Edit scene" }).getByRole("textbox", { name: "Title" }),
+    page.getByRole("region", { name: "Scene Inspector" }).getByRole("textbox", { name: "Title" }),
   ).toHaveValue("Rose");
   await page.keyboard.press("Escape");
   await expect(rose).toBeFocused();

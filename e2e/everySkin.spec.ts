@@ -46,7 +46,7 @@ for (const skin of OTHERS) {
       ["Stamps", "Stamps"],
       ["Jotter", "Jotter"],
       ["Colours", "Colour of the scene clicked last"],
-      ["Edit scene", "Edit scene"],
+      ["Scene Inspector", "Scene Inspector"],
     ]) {
       await button(page, opener).click();
       await expectAccessible(page);

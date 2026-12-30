@@ -103,7 +103,7 @@ export function Detail(props: DetailProps) {
   function add(spot: SceneSpot) {
     const edit = attempt(story, change, (now) => addSceneAt(now, spot));
     if (!edit.ok) return;
-    // A line has no field for the title, and Edit scene does.
+    // A line has no field for the title, and the Scene Inspector does.
     if (isList) selecting.open(edit.thing.id);
     setAdded({ id: edit.thing.id });
     setSaid(addWords(edit.story, edit.thing));

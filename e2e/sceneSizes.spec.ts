@@ -140,7 +140,7 @@ test("an edit that takes the last target away says why all are equal", async ({ 
   const said = page.getByRole("tabpanel").getByRole("status");
   await expect(said.filter({ hasText: "equally wide" })).toHaveCount(0);
   await placed(page).filter({ hasText: "Ash" }).press("Enter");
-  const target = page.getByRole("region", { name: "Edit scene" }).getByLabel(/^Target/);
+  const target = page.getByRole("region", { name: "Scene Inspector" }).getByLabel(/^Target/);
   await target.fill("");
   await target.press("Tab");
   await expect(said.filter({ hasText: "equally wide" })).toHaveText(

@@ -152,7 +152,7 @@ export function usePointActions(options: PointActionsOptions) {
               ? []
               : [
                   {
-                    label: "Scene settings",
+                    label: "Scene Inspector",
                     run() {
                       wanted.current = null;
                       afterMenu(() => onOpen(menu.keys[0].split(" ")[0]));

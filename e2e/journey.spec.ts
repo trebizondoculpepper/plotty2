@@ -111,7 +111,7 @@ test("a whole story, from opening to saving, by names and keys alone", async ({ 
     await expect(balls.last()).toHaveAccessibleDescription("1 of 1 in Home");
 
     await page.keyboard.press("Enter");
-    const editor = page.getByRole("region", { name: "Edit scene" });
+    const editor = page.getByRole("region", { name: "Scene Inspector" });
     await tabTo(page, editor.getByRole("textbox", { name: "Précis" }));
     await page.keyboard.type("She loses a shoe.");
     await page.keyboard.press("Escape");

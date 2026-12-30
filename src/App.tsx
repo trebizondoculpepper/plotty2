@@ -58,7 +58,7 @@ import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
 import { AllNotes } from "./windows/AllNotes.tsx";
 import { ColorsWindow } from "./windows/ColorsWindow.tsx";
-import { EditScene } from "./windows/EditScene.tsx";
+import { SceneInspector } from "./windows/SceneInspector.tsx";
 import { Jotter } from "./windows/Jotter.tsx";
 import { StampsWindow } from "./windows/StampsWindow.tsx";
 import { TagWindow } from "./windows/TagWindow.tsx";
@@ -417,7 +417,7 @@ export function App({ views, opened }: AppProps) {
       },
       onSetting: setSetting,
       windows: {
-        "Edit scene": openEditor,
+        "Scene Inspector": openEditor,
         Jotter: () => openJotter(null),
         Stamps: () => stamping.open(),
         "All notes": () => setIsListingNotes(true),
@@ -584,7 +584,7 @@ export function App({ views, opened }: AppProps) {
             aria-expanded={editing}
             onClick={editing ? closeEditor : openEditor}
           >
-            Edit scene
+            Scene Inspector
           </button>
           <button
             ref={jotterButton}
@@ -623,8 +623,8 @@ export function App({ views, opened }: AppProps) {
           )}
         </main>
         {editing && (
-          <ViewGuard name="Edit scene">
-            <EditScene
+          <ViewGuard name="Scene Inspector">
+            <SceneInspector
               story={story}
               change={change}
               current={current}

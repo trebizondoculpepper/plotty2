@@ -12,7 +12,7 @@ const card = (page: Page, name: string) => page.getByRole("row", { name, exact: 
 const sheet = (page: Page) => page.getByRole("region", { name: "Stamps", exact: true });
 const kind = (page: Page, name: string) => sheet(page).getByRole("button", { name, exact: true });
 const stamps = (page: Page) => page.locator("main [data-stamp]");
-const edit = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const edit = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const undo = (page: Page) => chooseInMenu(page, "Undo");
 
 /** Opens the window, and moves it away from the scenes. */

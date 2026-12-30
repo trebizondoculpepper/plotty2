@@ -113,7 +113,7 @@ function Card({ data: { idea, source, isFaded } }: NodeProps<CardNode>) {
       <LineEnds />
       <span>{ideaWords(idea)}</span>
       {source !== null && (
-        <small data-source title="Show it in Edit scene">
+        <small data-source title="Show it in the Scene Inspector">
           ¶ {source}
         </small>
       )}

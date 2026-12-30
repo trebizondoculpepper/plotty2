@@ -89,7 +89,7 @@ No ready-made component fits these, because they are particular to this app:
 - The Wheel: which wedge the pointer is over, splitting a wedge, and dragging round a circle.
 - Dragging points in Intensity.
 - The freehand drawing on an idea.
-- Windows that float over a view, such as Edit scene and the Jotter, which can be moved and resized while the view stays in use.
+- Windows that float over a view, such as the Scene Inspector and the Jotter, which can be moved and resized while the view stays in use.
 - Reading a story file without running it. What [a story file may contain](story-file.md#what-a-file-may-contain) is so little of TypeScript that the app takes it apart itself, in `src/storage/definitions.ts`. A parser for the whole language would only bring in what must then be refused.
 
 ## Build tooling

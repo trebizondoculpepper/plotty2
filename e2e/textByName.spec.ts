@@ -8,7 +8,7 @@ const contents = (page: Page) => page.getByRole("navigation", { name: "Contents"
 const row = (page: Page, name: RegExp) => contents(page).getByRole("button", { name });
 const book = (page: Page) => page.getByRole("article", { name: "The story" });
 const heading = (page: Page, name: string) => book(page).getByRole("heading", { level: 3, name });
-const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const main = (page: Page) => editor(page).getByRole("textbox", { name: "Main text" });
 const precis = (page: Page) => editor(page).getByRole("textbox", { name: "Précis" });
 
@@ -84,7 +84,7 @@ test("after a double click the title of the scene has the focus, and the page st
   await expect(editor(page)).toBeVisible();
   const before = await page.evaluate(() => window.scrollY);
   expect(before).toBeGreaterThan(100);
-  await button(page, "Close Edit scene").press("Enter");
+  await button(page, "Close Scene Inspector").press("Enter");
   await expect(heading(page, "The invitation").last()).toBeFocused();
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });

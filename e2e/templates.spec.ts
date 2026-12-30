@@ -59,7 +59,7 @@ test("a genre gives a story that can be changed, and a fresh one the next time",
   await expect(scenes(page).last()).toContainText(last);
 
   await scenes(page).first().click();
-  await button(page, "Edit scene").click();
+  await button(page, "Scene Inspector").click();
   await title(page).fill("The Milk Run");
   await title(page).press("Enter");
   await page.keyboard.press("Escape");

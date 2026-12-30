@@ -5,7 +5,7 @@ import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openBlank } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const panel = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const panel = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const text = (page: Page, name: "Précis" | "Main text") =>
   panel(page).getByRole("textbox", { name, exact: true });
 const addNote = (page: Page, name: "Précis" | "Main text") =>
@@ -232,7 +232,7 @@ test("the note is an idea on the board, with a way to the passage and back", asy
   await tab(page, "Ideas").click();
   const card = board(page).getByRole("button", { name: "“twelve” ¶ The flight, Event" });
   await expect(card).toBeVisible();
-  await button(page, "Close Edit scene").click();
+  await button(page, "Close Scene Inspector").click();
   await expectAccessible(page);
   await card.getByText("¶ The flight").click();
   await page.clock.runFor(100);
@@ -260,7 +260,7 @@ test("the button beside the board opens the scene too, and unfolds its text", as
     .getByRole("button", { name: /^▾ Main text|Main text —/ })
     .click();
   await expect(text(page, "Main text")).toHaveCount(0);
-  await button(page, "Close Edit scene").click();
+  await button(page, "Close Scene Inspector").click();
   await tab(page, "Ideas").click();
   await board(page).getByRole("button", { name: "Count them" }).click();
   await page

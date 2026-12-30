@@ -103,12 +103,12 @@ Hovering a point shows small arrows for up and down, and a pop-up: the scene's t
 - Dragging a point up or down by 4 pixels or more sets its intensity, in the steps and within the range. The graph follows while dragging, and one Undo reverts it. `Escape` puts it back. A finger drags a point that is selected, and scrolls on the others.
 - With a point focused, `Up` and `Down` change its intensity by one step.
 - Click selects a point, and so does `Space`. `Cmd`+click, `Shift`+click or `Shift`+`Space` adds or removes one. A selected point has a ring. There is no range of scenes to select here. `Escape` or a click on empty space clears the selection.
-- Double-click opens the scene in Edit scene.
+- Double-click opens the scene in the Scene Inspector.
 - `Delete` takes the tags of the selected points off their scenes. The scenes stay.
-- Right-click, or press and hold, opens a menu: "Scene settings" for a single point, and "Untag" or "Untag N scenes", which needs a second click.
+- Right-click, or press and hold, opens a menu: "Scene Inspector" for a single point, and "Untag" or "Untag N scenes", which needs a second click.
 - On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in the [table](#the-table).
 
-Below the graph a [tip](page-frame.md#tips) says "Drag a point up or down to set its intensity; double-click it to open the scene".
+Below the graph a [tip](page-frame.md#tips) says "Drag a point up or down to set its intensity; double-click it for the Scene Inspector".
 
 ## Checks
 

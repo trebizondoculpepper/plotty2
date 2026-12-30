@@ -117,7 +117,7 @@ test("a scene's title and Edit show in the margin or with Tab, and open the scen
   await expect(title).toHaveValue("Snow");
 });
 
-test("what is written in Edit scene is in the text at once, and the reader keeps the place", async ({
+test("what is written in the Scene Inspector is in the text at once, and the reader keeps the place", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1400, height: 700 });

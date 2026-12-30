@@ -131,7 +131,8 @@ export function Intensity(props: ViewProps) {
             )}
             {!isTable && graph.lines.length > 0 && (
               <Tip name="points">
-                Drag a point up or down to set its intensity; double-click it to open the scene.
+                Drag a point up or down to set its intensity; double-click it for the Scene
+                Inspector.
               </Tip>
             )}
           </div>

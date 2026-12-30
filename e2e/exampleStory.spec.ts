@@ -165,13 +165,15 @@ test.describe("on a phone", () => {
   });
 });
 
-test("the heading of Edit scene says which scene of which chapter it is", async ({ page }) => {
+test("the heading of the Scene Inspector says which scene of which chapter it is", async ({
+  page,
+}) => {
   await openExample(page, "Cinderella");
   await page.getByRole("tab", { name: "Wheel", exact: true }).click();
   const placed = page.getByRole("group", { name: "Placed scenes" }).getByRole("option");
-  const editor = page.getByRole("region", { name: "Edit scene" });
+  const editor = page.getByRole("region", { name: "Scene Inspector" });
   await placed.first().press("Enter");
-  await expect(editor).toHaveAccessibleName(/^Edit scene: Chapter 1, Scene 1 — \S/);
+  await expect(editor).toHaveAccessibleName(/^Scene Inspector: Chapter 1, Scene 1 — \S/);
   // Each scene in turn, until the first one of the second chapter.
   let number = 1;
   for (const next of (await placed.all()).slice(1)) {
@@ -182,5 +184,5 @@ test("the heading of Edit scene says which scene of which chapter it is", async 
     if (await heading.getByText("Chapter 2").isVisible()) break;
   }
   expect(number).toBeGreaterThan(2);
-  await expect(editor).toHaveAccessibleName(/^Edit scene: Chapter 2, Scene 1 — \S/);
+  await expect(editor).toHaveAccessibleName(/^Scene Inspector: Chapter 2, Scene 1 — \S/);
 });

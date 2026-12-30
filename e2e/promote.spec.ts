@@ -15,7 +15,7 @@ const column = (page: Page) => page.getByRole("region", { name: "Turn into scene
 const place = (page: Page, title: string) =>
   column(page).getByRole("listitem").filter({ hasText: title });
 const item = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
-const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 
 function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
   return {
@@ -294,7 +294,7 @@ test("a place becomes a Location with the keys, tags a scene, filters, and is sa
   await page.keyboard.press("Enter");
   await expectSaid(page, "Tagged The pier.");
   await expect(editor(page).getByLabel("Role in this scene, The pier")).toHaveCount(1);
-  await button(page, "Close Edit scene").press("Enter");
+  await button(page, "Close Scene Inspector").press("Enter");
 
   const row = page.getByRole("region", { name: "Tags", exact: true });
   await row.getByRole("button", { name: /^The pier 1$/ }).press("Enter");

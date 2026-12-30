@@ -11,7 +11,7 @@ const group = (page: Page, name: string) =>
   page.getByRole("region", { name: new RegExp(`${name} \\(`) });
 const title = (page: Page, name: string) =>
   page.getByRole("textbox", { name: `Title of ${name}`, exact: true });
-const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const isWider = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 
@@ -104,7 +104,7 @@ test.describe("on a wide screen", () => {
       "It is just dusk.",
     );
     await expect(editor(page).getByRole("listitem", { name: "Fire" })).toBeVisible();
-    await button(page, "Close Edit scene").click();
+    await button(page, "Close Scene Inspector").click();
     await button(page, "Overview").click();
     await expect(page.getByRole("row", { name: "Ember", exact: true })).toBeVisible();
   });

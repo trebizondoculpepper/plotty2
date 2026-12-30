@@ -91,7 +91,7 @@ test("the menu undoes and redoes what was written in a scene, from another view"
   await expectCan(page, "Redo", false);
   await page.getByRole("tab", { name: "Wheel" }).click();
   await page.getByRole("option", { name: "Ash", exact: true }).dblclick();
-  const editor = page.getByRole("region", { name: "Edit scene" });
+  const editor = page.getByRole("region", { name: "Scene Inspector" });
   const title = editor.getByRole("textbox", { name: "Title" });
   await title.fill("Embers");
   await editor.getByRole("button", { name: "Close" }).click();

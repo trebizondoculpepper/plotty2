@@ -12,7 +12,7 @@ It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", whi
 
 Tags grouped by [type](story-model.md#types-of-tags), in the order of the types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too. If nothing fits it says "No tag matches." Screen readers hear how many match, and what a tag is when it opens. "+ New tag" opens a field "Tag name, then Enter".
 
-With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in Edit scene."
+With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in the Scene Inspector."
 
 ### One tag
 
@@ -37,7 +37,7 @@ The icon stands before the name wherever the tag shows. A screen reader says onl
 
 Below that, "Scenes — 4 tagged, 2 found but not tagged".
 
-- Each row shows the chapter with the scene's number in it, its title, and the form found most often with its count, such as "Miss Quill ×3". Clicking a row opens the scene in Edit scene.
+- Each row shows the chapter with the scene's number in it, its title, and the form found most often with its count, such as "Miss Quill ×3". Clicking a row opens the scene in the Scene Inspector.
 - **Tagged** scenes come first. Each shows its intensity, its [role](story-model.md#the-role) and the passage of its tag, which can all be edited, and "×" to untag it. An empty passage means the whole scene.
 - **Found but not tagged** scenes stand out and have "Tag scene". "Tag all 2" does them all. The passage is the form found most often, in the précis if it is there.
 - With none it says "No scene has this tag yet."

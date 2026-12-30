@@ -12,28 +12,28 @@ The results show while the author types. Capitals don't matter, and signs are on
 
 The results are in groups, in this order. In a group they are in the order of the story, and commands in that of the page.
 
-| Group    | What it finds                                                                              | Where a result leads                                          |
-| -------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| Scenes   | Titles, précis, the words of stamps, and prompts that the app didn't write                 | The field in [Edit scene](shared-windows.md#edit-scene)       |
-| Text     | The main texts                                                                             | "Main text" in Edit scene, which opens if it is folded        |
-| Chapters | Titles. In a play the group is "Acts"                                                      | The tab of the chapter, which gets the focus and isn't chosen |
-| Tags     | Names, each other name, descriptions and notes of tags, and their roles in scenes          | The field in the [library](tags.md#by-tag), or in Edit scene  |
-| Ideas    | Ideas, why they were retired, and the words on links                                       | The card in [Ideas](ideas.md), or its place in Retired        |
-| Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in Edit scene   |
-| Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                           |
-| Story    | The title and the synopsis                                                                 | The page [Story](story-page.md)                               |
-| Commands | [What Plotty can do](#commands)                                                            | It is done, or what it opens has the focus                    |
+| Group    | What it finds                                                                              | Where a result leads                                                  |
+| -------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Scenes   | Titles, précis, the words of stamps, and prompts that the app didn't write                 | The field in [the Scene Inspector](shared-windows.md#scene-inspector) |
+| Text     | The main texts                                                                             | "Main text" in the Scene Inspector, which opens if it is folded       |
+| Chapters | Titles. In a play the group is "Acts"                                                      | The tab of the chapter, which gets the focus and isn't chosen         |
+| Tags     | Names, each other name, descriptions and notes of tags, and their roles in scenes          | The field in the [library](tags.md#by-tag), or in the Scene Inspector |
+| Ideas    | Ideas, why they were retired, and the words on links                                       | The card in [Ideas](ideas.md), or its place in Retired                |
+| Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in the Scene Inspector  |
+| Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                                   |
+| Story    | The title and the synopsis                                                                 | The page [Story](story-page.md)                                       |
+| Commands | [What Plotty can do](#commands)                                                            | It is done, or what it opens has the focus                            |
 
 A prompt is found only while the scene has no précis, since it doesn't show otherwise. The words in the hub of the wheel and in sketches aren't searched.
 
-Each text that matches is one result. It shows what the text belongs to, which text it is, the chapter, and the line with the first match, cut around it if it is long. The words are marked. "and 3 more" says how often the same text has them besides. In the field that it leads to, the first match is selected. Two texts don't show in a field: a prompt leads to the empty précis, and the words of a stamp lead to the title of its scene, since Edit scene doesn't show stamps.
+Each text that matches is one result. It shows what the text belongs to, which text it is, the chapter, and the line with the first match, cut around it if it is long. The words are marked. "and 3 more" says how often the same text has them besides. In the field that it leads to, the first match is selected. Two texts don't show in a field: a prompt leads to the empty précis, and the words of a stamp lead to the title of its scene, since the Scene Inspector doesn't show stamps.
 
 ### Commands
 
 The last group has what can be done at any time, whatever is selected. Each shows its name and where it is found without the search.
 
 - The **views**, such as "Wheel". The tab of the view gets the focus.
-- The **windows** Edit scene, Jotter, Stamps, All notes and Tag library.
+- The **windows** the Scene Inspector, Jotter, Stamps, All notes and Tag library.
 - The items of the [menu](page-frame.md#menu). **Undo** and **Redo** are there only while there is something to undo or redo.
 - Each of the [System settings](page-frame.md#system-settings), also found by what it offers, so "Neon" finds "Skin". It opens the settings with the focus on that one, and changes nothing yet.
 
@@ -68,7 +68,7 @@ Once tags of a scene can have a comment or a passage, those are in the list too,
 
 A row shows the scene's title, its chapter and "· unplaced"; the passage, with "· passage gone" if it is; the note as plain text; and "Tag: name".
 
-Clicking a row closes the list, opens the scene in [Edit scene](shared-windows.md#edit-scene) with the Notes column, and selects the note. If the scene's chapter isn't showing, every chapter is shown first.
+Clicking a row closes the list, opens the scene in [the Scene Inspector](shared-windows.md#scene-inspector) with the Notes column, and selects the note. If the scene's chapter isn't showing, every chapter is shown first.
 
 With no notes it says "No notes yet. Highlight a passage in a scene and use + Add note." When nothing is left it says "No notes match." "Close", `Escape` or a click outside closes the list.
 

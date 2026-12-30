@@ -2,13 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { openBlank, chooseInMenu, undoAll } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
-const panel = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const panel = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const field = (page: Page, name: string) => panel(page).getByRole("textbox", { name, exact: true });
 const combo = (page: Page, name: string) => panel(page).getByRole("combobox", { name });
 const button = (page: Page, name: string) => panel(page).getByRole("button", { name, exact: true });
 const row = (page: Page, name: string) => page.getByRole("row", { name });
 const tag = (page: Page, name: string) => panel(page).getByRole("listitem", { name });
-const openButton = (page: Page) => page.getByRole("button", { name: "Edit scene", exact: true });
+const openButton = (page: Page) =>
+  page.getByRole("button", { name: "Scene Inspector", exact: true });
 const heading = (page: Page) => panel(page).getByRole("heading", { level: 2 });
 
 async function drag(page: Page, from: { x: number; y: number }, right: number, down: number) {
@@ -56,7 +57,7 @@ test("without a scene it says what to do, and it follows each click", async ({ p
   await openButton(page).click();
   await expect(panel(page)).toContainText("Click a scene to edit it here.");
   await expectAccessible(page);
-  await button(page, "Close Edit scene").click();
+  await button(page, "Close Scene Inspector").click();
   await expect(openButton(page)).toBeFocused();
 
   await open(page, "Scene 1");
@@ -326,7 +327,7 @@ test("the window stays within reach, and its place is remembered", async ({ page
   await heading(page).getByRole("button").focus();
   for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowDown");
-  await button(page, "Size of Edit scene").focus();
+  await button(page, "Size of Scene Inspector").focus();
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowUp");
   await expect.poll(() => placeOf(page)).toEqual({ x: 20, y: 20, width: 440, height: 500 });

@@ -68,7 +68,7 @@ Each chosen tag is a line that runs from left to right through its scenes.
 - With a tag picked out, other lines and dots [fade](common-rules.md#how-things-fade).
 - The drawing scrolls sideways when it is wide.
 
-Clicking a scene in either layout opens it in Edit scene.
+Clicking a scene in either layout opens it in the Scene Inspector.
 
 ## Clearing
 
@@ -90,7 +90,7 @@ From top to bottom:
 1. **A menu of tags** at the top, when there is more than one. Choosing another shows it in the same window.
 2. **The icon and the name,** in fields. `Return` or leaving the field renames the tag everywhere. An empty name goes back to the one before. The name of another tag is refused, as in the [library](tags.md#one-tag).
 3. **"Colour",** as in the library.
-4. **"Scenes with this tag":** each with Introduced, Step N, Last seen or Unplaced, its title, its intensity and its role, which can be changed, and "×" to take the tag off. Clicking one opens it in [Edit scene](shared-windows.md#edit-scene). With none it says "None yet."
+4. **"Scenes with this tag":** each with Introduced, Step N, Last seen or Unplaced, its title, its intensity and its role, which can be changed, and "×" to take the tag off. Clicking one opens it in [the Scene Inspector](shared-windows.md#scene-inspector). With none it says "None yet."
 5. **"Choose a scene…" and "+ Add scene":** tags a scene. The menu offers only scenes that don't have the tag.
 6. **"+ New unplaced card":** asks for a title. `Return` or "Create" makes an unplaced scene with that title, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
 7. **"Notes / commentary":** plain text, saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."

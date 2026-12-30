@@ -16,7 +16,7 @@ An empty column says "No cards". A long column scrolls by itself.
 
 - A scene is a small card in its colour, with its title, which can be edited there and takes as many lines as it needs. `Return` in a title goes back to the scene. The card also has a "⋮⋮" grip and its stamps.
 - Between any two scenes, and above the first, "+" shows when the pointer comes near or it gets the focus. The one below the last scene always shows, and so do all of them on a touch screen. It adds a scene named "New Card" there, placed in a chapter's column and unplaced in "Unplaced". The new scene is selected, and its title is ready to be typed.
-- Double-clicking a scene [goes to it](#going-to-a-scene) in Cards. "Scene settings" in the menu and `Return` open Edit scene.
+- Double-clicking a scene, also on its title, `Return`, and "Scene Inspector" in its [menu](shared-windows.md#scene-menu) open the [Scene Inspector](shared-windows.md#scene-inspector) on that scene. While the author writes in a title, a double click there selects a word, and a right-click opens the browser's own menu. "Detail" above the view [goes to the scene](#going-to-a-scene) that was clicked last.
 
 ### Folding and moving around
 
@@ -70,11 +70,11 @@ It has the scene's colour, and holds:
 - The title, the colour dot, and "↑" and "↓", which swap it with the scene before or after it in the same group.
 - The précis, as formatted text. "Edit", or a click on it, opens it for writing, and one précis is open at a time. "+ Add note" puts a [note](writing-text.md#a-note-on-a-passage-becomes-an-idea) on a passage, which is then written on the card.
 - "Jotter", folded: the scene's notes, which say "Jot ideas, quotes or citations here..." when empty, and the links in them. "●" after the word means that there are notes.
-- "Notes on passages (3)", folded, when there are any. Each is an idea, with its passage, which opens [Edit scene](shared-windows.md#edit-scene) there, its words, which can be changed, and the links in them.
+- "Notes on passages (3)", folded, when there are any. Each is an idea, with its passage, which opens [the Scene Inspector](shared-windows.md#scene-inspector) there, its words, which can be changed, and the links in them.
 - "Tags": its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag". `Return` adds the tag with that name, and makes a new one if there is none. The field suggests the tags it doesn't have.
 - A list to choose its chapter from, or "Unplaced". It moves the scene to the end there.
 - The number of words of its main text, with the stamps and "+ Stamp" beside it. For a scene with text the count can't be typed in.
-- "Open", which opens Edit scene, where the main text is.
+- "Open", which opens the Scene Inspector, where the main text is.
 - Delete, which needs a [second click](common-rules.md#deleting).
 
 Everything is saved as it is typed. Cards aren't selected and have no menu, since all of it is on the card. So pressing a key on or inside a card never moves or deletes the scene. Whatever is clicked or gets the focus on a card makes it the scene that was last clicked.
@@ -91,7 +91,7 @@ The same as Cards, with the same groups, folding and widths, but one line for ea
 
 - Lines are [selected](common-rules.md#clicking-and-selecting), and have the keys and the [menu](shared-windows.md#scene-menu) with stamps. Scenes in a folded chapter aren't selected, and the arrow keys pass over them.
 - A line is dragged as a whole. With a finger it is dragged by its grip, since elsewhere a finger scrolls or opens the menu.
-- "+ New Card", and "+" at the end of each group, add a scene and open it in Edit scene, where it gets its title.
+- "+ New Card", and "+" at the end of each group, add a scene and open it in the Scene Inspector, where it gets its title.
 - With nothing to show it says "No scenes to show."
 
 ## Going to a scene

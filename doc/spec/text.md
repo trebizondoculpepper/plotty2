@@ -21,7 +21,7 @@ A tag or stamp filter [fades](common-rules.md#how-things-fade) the other scenes.
 ## What appears when asked for
 
 - **A scene's own line.** Resting the pointer in the margin beside a scene, or reaching the scene with `Tab`, shows its title there with "Edit". It goes when the pointer leaves. A précis is marked as one there. Without room for a margin, where the text has less than about 1,000 pixels, the line stands at the bottom of the window, and a click or tap on the scene shows and hides it. On any touch screen a tap on the scene shows it, and another tap hides it.
-- **Editing.** "Edit", or double-clicking in a scene, opens it in [Edit scene](shared-windows.md#edit-scene), where the title, tags, précis and main text are changed. The page follows while the author writes, and keeps its place. After closing Edit scene, the focus is on "Edit" again, or on the title of the scene. Whether the author can also write in the page itself is [open](open-questions.md#still-open). It must not spoil the reading.
+- **Editing.** "Edit", or double-clicking in a scene, opens it in [the Scene Inspector](shared-windows.md#scene-inspector), where the title, tags, précis and main text are changed. The page follows while the author writes, and keeps its place. After closing the Scene Inspector, the focus is on "Edit" again, or on the title of the scene. Whether the author can also write in the page itself is [open](open-questions.md#still-open). It must not spoil the reading.
 - **The bar** above the page has "Contents" and "Total N words", which counts the main texts that are shown. It slides away as soon as the author scrolls down to read, and comes back on scrolling up or with `Tab`.
 - **The contents.** See below.
 
@@ -31,9 +31,9 @@ A tag or stamp filter [fades](common-rules.md#how-things-fade) the other scenes.
 
 A list of chapters and scenes at the left. "Contents" in the bar shows and hides it, and so does its "×". It starts hidden. It is for finding the way and for changing the order. It lists the chosen chapters with their placed scenes, and after them the unplaced scenes under a heading of their own. It stays in sight while the page scrolls. In a window up to 700 pixels wide it lies over the text, and goes when a scene is chosen.
 
-- Clicking a scene scrolls the page to it. The scene being read is marked in the list as the page scrolls. Choosing it with `Return` also takes the focus to its title in the text. Clicking a scene that isn't in the reading, because it is unplaced or has nothing to read, opens it in Edit scene.
+- Clicking a scene scrolls the page to it. The scene being read is marked in the list as the page scrolls. Choosing it with `Return` also takes the focus to its title in the text. Clicking a scene that isn't in the reading, because it is unplaced or has nothing to read, opens it in the Scene Inspector.
 - A row shows the title, the number of words in the main text, and stamps.
-- "+ Add scene" on a chapter's heading adds "New Card" after the chapter's last scene and opens it in Edit scene. On the heading of the unplaced scenes it adds an unplaced one.
+- "+ Add scene" on a chapter's heading adds "New Card" after the chapter's last scene and opens it in the Scene Inspector. On the heading of the unplaced scenes it adds an unplaced one.
 - Dragging a scene onto the top half of another puts it before that one, and onto the bottom half after it. It takes the other scene's chapter, and is placed or unplaced like that scene. Dropped on the rest of a chapter, it goes to its end. A finger drags it by its grip.
 - A click on the grip, or `Return`, asks for a chapter and a position, like ["Move to…"](shared-windows.md#scene-menu).
 - `Cmd`+`Left` and `Cmd`+`Right` on a row move its scene one step through the story, [as in every view](common-rules.md). No other key acts on scenes here.
@@ -46,4 +46,4 @@ A list of chapters and scenes at the left. "Contents" in the bar shows and hides
 - With the bar slid away and the contents hidden, a screenshot of the page shows only chapter titles, text and scene breaks.
 - Three scenes of which the second has only a précis read as one text: text, a lighter précis, text.
 - Moving a scene to another chapter in Scenes moves its text in the page.
-- Writing in Edit scene changes the page at once, and the line being read stays where it was.
+- Writing in the Scene Inspector changes the page at once, and the line being read stays where it was.
