@@ -43,6 +43,15 @@
   color: var(--text-quiet);
 }
 
+.part h3 {
+  margin: 24px 0 0;
+  font-size: 16px;
+}
+
+.part .switch {
+  margin-top: 4px;
+}
+
 .reset {
   display: flex;
   flex-wrap: wrap;

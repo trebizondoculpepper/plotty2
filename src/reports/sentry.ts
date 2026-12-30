@@ -26,9 +26,21 @@ class AllButSafe extends Array<string> {
   }
 }
 
+/** Everything that leaves the page goes through here, so nothing does once this is closed. */
+let isOpen = true;
+
+const transport: typeof Sentry.makeFetchTransport = (options) => {
+  const fetching = Sentry.makeFetchTransport(options);
+  return {
+    flush: (timeout) => fetching.flush(timeout),
+    send: (envelope) => (isOpen ? fetching.send(envelope) : Promise.resolve({})),
+  };
+};
+
 export function start(): void {
   Sentry.init({
     dsn: DSN,
+    transport,
     release: `plotty@${__BUILD__.version}`,
     environment: "production",
     // Nothing about who it is, not even the address of the device. `hide.ts` adds the browser.
@@ -73,6 +85,14 @@ export function start(): void {
     // The type of the SDK for events doesn’t have the parts of a replay.
     event.type === "replay_event" ? safeReplay(event) : event,
   );
+}
+
+/** Ends it for good. What wasn’t sent yet is dropped. */
+export function stop(): void {
+  isOpen = false;
+  const client = Sentry.getClient();
+  if (client) client.getOptions().enabled = false;
+  void Sentry.getReplay()?.stop({ flush: false });
 }
 
 const report = Sentry.reactErrorHandler();
