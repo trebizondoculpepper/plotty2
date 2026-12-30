@@ -12,9 +12,14 @@ export interface Sent {
 
 /**
  * Shows the built page as if it were the published one, and catches what it sends to Sentry, so that
- * nothing gets there. Samples nothing out: every visit is measured and recorded.
+ * nothing gets there. Samples nothing out: every visit is measured and recorded. The part that
+ * reports arrives when `ready` does.
  */
-export async function asPublished(page: Page, baseURL: string): Promise<readonly Sent[]> {
+export async function asPublished(
+  page: Page,
+  baseURL: string,
+  ready: Promise<void> = Promise.resolve(),
+): Promise<readonly Sent[]> {
   const sent: Sent[] = [];
   await page.addInitScript(() => {
     // The SDK draws lots for which visits to report.
@@ -22,6 +27,7 @@ export async function asPublished(page: Page, baseURL: string): Promise<readonly
   });
   await page.route(`${LIVE}**`, async (route) => {
     const { pathname } = new URL(route.request().url());
+    if (pathname.startsWith("/assets/sentry-")) await ready;
     await route.fulfill({ response: await page.request.get(new URL(pathname, baseURL).href) });
   });
   await page.route("https://*.sentry.io/**", async (route) => {

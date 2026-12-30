@@ -173,3 +173,31 @@ test("the published page works when Sentry can’t be reached", async ({ page, b
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
   await expect(page.getByRole("tabpanel")).toContainText(SECRET);
 });
+
+test("a mistake from before the part that reports has loaded is reported", async ({
+  page,
+  baseURL,
+}) => {
+  let load = () => {};
+  const ready = new Promise<void>((resolve) => {
+    load = resolve;
+  });
+  const sent = await asPublished(page, baseURL ?? "", ready);
+  await page.evaluate((secret) => {
+    setTimeout(() => {
+      throw new TypeError(`Cannot read properties of undefined (reading '${secret}')`);
+    });
+    setTimeout(() => void Promise.reject(new Error(secret)));
+  }, SECRET);
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+  expect(sent).toEqual([]);
+  load();
+  await expect
+    .poll(() => sent.filter(({ kind }) => kind === "event").length, { timeout: 30_000 })
+    .toBe(2);
+  const events = all(sent, "event");
+  expect(events).toContain("Cannot read properties of undefined");
+  expect(events).toContain('"operation":"action"');
+  expect(events).toContain('"operation":"background"');
+  expect(events).not.toContain(SECRET);
+});
