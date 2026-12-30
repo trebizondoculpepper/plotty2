@@ -69,7 +69,7 @@ async function open(page: Page) {
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle(/^Cinder — /);
+  await expect(page).toHaveTitle("Plotty: Cinder");
   await closeAutosaveNews(page);
   await tab(page, "Scenes").click();
 }
@@ -111,7 +111,7 @@ test("a chip fades the scenes without its tag, and they can still be used", asyn
   // Nothing of this is a change to the story.
   await expectCan(page, "Undo", true);
   await chooseInMenu(page, "Undo");
-  await expect(page).toHaveTitle("Scenes — Plotty");
+  await expect(page).toHaveTitle("Plotty: Untitled plot");
 });
 
 test("the filter works in every view, until it is cleared", async ({ page }) => {

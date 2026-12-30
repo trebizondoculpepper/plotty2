@@ -16,7 +16,7 @@ With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Ho
 
 The top bar stays at the top of the window while the page scrolls.
 
-The title of the page, which shows on the browser's own tab, names the story and the view: "Cinderella — Wheel — Plotty". Without a title it is "Wheel — Plotty". The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
+The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Untitled plot" while the story has no title. It is the same in every view. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
 
 ## Buttons
 
@@ -53,7 +53,7 @@ When "Clear filters" or "Clear filter" is pressed, it goes away with the filter.
 
 There is no button for [Colours](shared-windows.md#colours) at the top. It opens from what has the colour.
 
-- The **title** of the story is the main heading, at the top left, or "Untitled plot" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Story](story-page.md#title). The word "Plotty" isn't on the page. The browser's tab says "Title — Plotty", or "Plotty" without a title.
+- The **title** of the story is the main heading, at the top left, or "Untitled plot" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Story](story-page.md#title). The word "Plotty" isn't on the page.
 - **"Clear unused beats (N)"** has a row of its own below the top bar. It removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
 - A small label in the bottom right corner names the version of the app.
 

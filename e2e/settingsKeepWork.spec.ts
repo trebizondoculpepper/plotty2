@@ -103,7 +103,7 @@ test("every setting and view leaves the story, its undo and what is unsaved as t
   for (const [name, change] of SETTINGS) {
     await test.step(name, async () => {
       await change(page);
-      await expect(page).toHaveTitle(/^Cinder and Ash — /);
+      await expect(page).toHaveTitle("Plotty: Cinder and Ash");
       await expectCan(page, "Undo", true);
       await expectCan(page, "Redo", false);
     });
@@ -114,7 +114,7 @@ test("every setting and view leaves the story, its undo and what is unsaved as t
 
   // The last step is still the edit from before, so nothing in between was one.
   await chooseInMenu(page, "Undo");
-  await expect(page).toHaveTitle(/^Cinder — /);
+  await expect(page).toHaveTitle("Plotty: Cinder");
   await choose(page, "Paper");
   await chooseInMenu(page, "Redo");
   const after = await savedFile(page);
@@ -187,7 +187,7 @@ test("Undo takes back a guide, and then the work before it", async ({ page }) =>
   await view(page, "Ideas").click();
   await expect(ideaBox(page)).toHaveValue("A pumpkin that");
   await chooseInMenu(page, "Undo");
-  await expect(page).toHaveTitle(/^Cinder and Ash — /);
+  await expect(page).toHaveTitle("Plotty: Cinder and Ash");
   await chooseInMenu(page, "Undo");
-  await expect(page).toHaveTitle(/^Cinder — /);
+  await expect(page).toHaveTitle("Plotty: Cinder");
 });

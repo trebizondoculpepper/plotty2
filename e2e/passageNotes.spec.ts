@@ -114,7 +114,7 @@ test.beforeEach(async ({ page }) => {
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from(writeStory(example()));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
-  await expect(page).toHaveTitle(/^Cinderella — /);
+  await expect(page).toHaveTitle("Plotty: Cinderella");
   await tab(page, "Wheel").click();
   await openScene(page, "sflight");
   await expect(text(page, "Précis")).toBeVisible();

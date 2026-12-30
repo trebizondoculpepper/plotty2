@@ -95,7 +95,7 @@ test("a file that isn't a story gives a message, and nothing in it runs", async 
   await expect(refused).toContainText("This file has more than definitions in it");
   await refused.getByRole("button", { name: "OK" }).click();
   await expectTitle(page, "Mine");
-  await expect(page).toHaveTitle(/^Mine — /);
+  await expect(page).toHaveTitle("Plotty: Mine");
 });
 
 test("a file with mistakes opens, and a window lists them", async ({ page }) => {

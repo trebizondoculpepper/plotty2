@@ -29,7 +29,7 @@ async function open(page: Page, placed: readonly string[], unplaced: readonly st
   await (
     await chooser
   ).setFiles({ name: "a.ts", mimeType: "text/plain", buffer: Buffer.from(file.join("\n")) });
-  await expect(page).toHaveTitle(/^Ball — /);
+  await expect(page).toHaveTitle("Plotty: Ball");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 

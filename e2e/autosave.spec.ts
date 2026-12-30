@@ -146,7 +146,7 @@ test("a browser that keeps nothing says so, and the app works", async ({ page })
   await rename(page, "Cinder");
   await expect(page.getByRole("alert")).toContainText("Autosave is unavailable.");
   await expect(storyTab(page)).toHaveAccessibleDescription("Autosave is unavailable.");
-  await expect(page).toHaveTitle(/^Cinder — /);
+  await expect(page).toHaveTitle("Plotty: Cinder");
   await expectAccessible(page);
 });
 

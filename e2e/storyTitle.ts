@@ -22,11 +22,11 @@ export async function rename(page: Page, title: string): Promise<void> {
   await view(page, before).click();
 }
 
-/** Looks at the title at the top of the page. */
+/** Looks at the title at the top of the page, and on the browser’s tab. */
 export async function expectTitle(page: Page, title: string): Promise<void> {
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    title === "" ? "Untitled plot" : title,
-  );
+  const shown = title === "" ? "Untitled plot" : title;
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(shown);
+  await expect(page).toHaveTitle(`Plotty: ${shown}`);
 }
 
 /** Looks in Story whether the story is as in the last file, and goes back to the open view. */

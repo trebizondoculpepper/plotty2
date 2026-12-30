@@ -18,7 +18,7 @@ test("from an empty page to a saved story, with keys alone", async ({ page }) =>
   await page.keyboard.type("Cinder");
   await page.keyboard.press("Enter");
   await expect(screen).toHaveCount(0);
-  await expect(page).toHaveTitle(/^Cinder — .+ — Plotty$/);
+  await expect(page).toHaveTitle("Plotty: Cinder");
 
   const tabs = page.getByRole("tablist", { name: "Views" });
   await tabTo(page, tabs.getByRole("tab", { selected: true }));
@@ -27,7 +27,8 @@ test("from an empty page to a saved story, with keys alone", async ({ page }) =>
   for (let i = 0; i < 10 && (await scenes.getAttribute("aria-selected")) !== "true"; i++) {
     await page.keyboard.press("ArrowRight");
   }
-  await expect(page).toHaveTitle("Cinder — Scenes — Plotty");
+  await expect(scenes).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveTitle("Plotty: Cinder");
 
   // The link is the first thing on the page.
   const skip = page.getByRole("link", { name: "Skip to the view" });
