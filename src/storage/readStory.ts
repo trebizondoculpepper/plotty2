@@ -26,13 +26,15 @@ import { isColor } from "../model/recolor.ts";
 import { divisionOf, firstTitle, STORY_KINDS, type StoryKind } from "../model/storyKind.ts";
 import { nearestIntensity } from "../model/tagLinks.ts";
 import { differentNames, firstSymbol } from "../model/tags.ts";
-import { FIRST_TAG_TYPE, TAG_TYPE_IDS } from "../model/tagTypes.ts";
+import { FIRST_TAG_TYPE, TAG_TYPE_IDS, TAG_TYPES, type TagTypeId } from "../model/tagTypes.ts";
 import { readDefinitions, type Definition, type Field, type Value } from "./definitions.ts";
 import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
 
 /** Something in a file that wasn't right, and what became of it. */
 export interface Mistake {
   readonly line: number;
+  /** What it is in, such as "Tag “Cinders”", or null for something without a name. */
+  readonly thing: string | null;
   readonly problem: string;
   readonly result: string;
 }
@@ -60,6 +62,12 @@ export function readStory(file: string): ReadStory {
   return new Reader(read.definitions).read();
 }
 
+/**
+ * Until tags had fixed types, each story had types of its own, as things of this type. Copies and
+ * files from then still have them.
+ */
+const OLD_TYPE = "TagType";
+
 const KINDS: readonly Kind[] = ["chapter", "tag", "scene", "idea"];
 
 /** One thing in the file, with the id that it gets in the story. */
@@ -71,15 +79,23 @@ interface Thing {
 
 class Reader {
   private readonly mistakes: Mistake[] = [];
+  private readonly definitions: readonly Definition[];
   private readonly things = new Map<string, Thing>();
   private readonly story: Definition | undefined;
+  /** What a story from an older version calls its types, by the names of their definitions. */
+  private readonly oldTypes = new Map<string, string>();
 
   constructor(definitions: readonly Definition[]) {
+    this.definitions = definitions;
     this.story = definitions.find(({ name }) => name === "story");
     const ids = new Set<string>();
     for (const definition of definitions) {
-      const { name, type, line } = definition;
+      const { name, type, line, value } = definition;
       if (definition === this.story) continue;
+      if (type === OLD_TYPE) {
+        this.oldTypes.set(name, this.text(this.fieldsOf(value, name, ["name"]), "name", line));
+        continue;
+      }
       const kind = KINDS.find((each) => TYPE_NAMES[each] === type);
       if (!kind) {
         this.note(line, `${name} has the type ${type}, which doesn't exist.`, "It was left out.");
@@ -103,6 +119,7 @@ class Reader {
       "synopsis",
       "chapters",
       "tags",
+      ...(this.oldTypes.size > 0 ? ["tagTypes"] : []),
       "scenes",
       "ideas",
       "links",
@@ -168,7 +185,7 @@ class Reader {
         "otherNames",
         "notes",
       ]);
-      const type = this.oneOf(fields.get("type"), TAG_TYPE_IDS, "It is Unknown.");
+      const type = this.tagType(fields.get("type"), definition.name);
       if (!fields.has("type")) {
         this.note(line, `${definition.name} has no type.`, "It is Unknown.");
       }
@@ -189,6 +206,21 @@ class Reader {
         notes: this.optional(fields, "notes"),
       };
     });
+  }
+
+  private tagType(field: Field | undefined, tag: string): TagTypeId | undefined {
+    const name = field?.value.kind === "name" ? this.oldTypes.get(field.value.name) : undefined;
+    if (!field || name === undefined) return this.oneOf(field, TAG_TYPE_IDS, "It is Unknown.");
+    const same = TAG_TYPES.find((type) => sameName(type.name, name))?.id;
+    const type = same ?? (sameName(name, "Object") ? "thing" : undefined);
+    if (type === undefined) {
+      this.note(
+        field.line,
+        `The type “${name}” of ${tag} doesn't exist any more.`,
+        "It is Unknown.",
+      );
+    }
+    return type;
   }
 
   private scene({ id, definition }: Thing): Scene {
@@ -619,8 +651,19 @@ class Reader {
     this.note(line, `“${name}” isn't what it should be.`, result);
   }
 
+  /** The chapter, tag, scene or idea whose definition a line is in, unless that isn't clear. */
+  private thingAt(line: number): string | null {
+    if (this.definitions.filter((definition) => definition.line === line).length > 1) return null;
+    const at = this.definitions.findLast((definition) => definition.line <= line);
+    const kind = KINDS.find((each) => TYPE_NAMES[each] === at?.type);
+    if (!at || !kind || at.value.kind !== "object") return null;
+    const field = at.value.fields.find(({ name }) => name === "title" || name === "name");
+    const name = field?.value.kind === "text" ? field.value.text.trim() : "";
+    return `${TYPE_NAMES[kind]} “${name === "" ? "Untitled" : name}”`;
+  }
+
   private note(line: number, problem: string, result: string): void {
-    this.mistakes.push({ line, problem, result });
+    this.mistakes.push({ line, thing: this.thingAt(line), problem, result });
   }
 }
 

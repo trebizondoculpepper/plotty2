@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
 import { chapterChooser, chooseChapters } from "./chapterBar.ts";
+import { chooseForChapter } from "./chapterMenu.ts";
 import { chooseInMenu } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, settings, SKIN_NAMES, throughScreens, view } from "./skins.ts";
@@ -69,6 +70,10 @@ for (const skin of OTHERS) {
     await chooseChapters(page, "Arrival");
     await expectAccessible(page, SIGNS);
     await chapterChooser(page).click();
+    await expectAccessible(page, SIGNS);
+    await page.keyboard.press("Escape");
+    await view(page, "Scenes").click();
+    await chooseForChapter(page, "Arrival", "Chapter Inspector");
     await expectAccessible(page, SIGNS);
   });
 }

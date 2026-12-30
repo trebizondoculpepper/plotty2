@@ -20,6 +20,7 @@ const tag_luke: Tag = {
   type: "character",
   description:
     "<p>He lives with his aunt and uncle on a farm, and would rather be anywhere else.</p>",
+  color: "#9abdef",
 };
 
 const tag_leia: Tag = {
@@ -27,12 +28,14 @@ const tag_leia: Tag = {
   type: "character",
   description:
     "<p>A princess and a leader of the rebels. She is a prisoner, and nobody’s victim.</p>",
+  color: "#d99aef",
 };
 
 const tag_ben: Tag = {
   name: "Obi-Wan Kenobi",
   type: "character",
   description: "<p>An old knight who has been hiding in the desert as Ben.</p>",
+  color: "#9aef9a",
 };
 
 const tag_han: Tag = {
@@ -40,18 +43,21 @@ const tag_han: Tag = {
   type: "character",
   description:
     "<p>A smuggler with a fast ship and a debt. He says that he only believes in money.</p>",
+  color: "#efd59a",
 };
 
 const tag_vader: Tag = {
   name: "Darth Vader",
   type: "character",
   description: "<p>He was Obi-Wan’s pupil. Now he serves the Empire.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_droids: Tag = {
   name: "R2-D2 and C-3PO",
   type: "character",
   description: "<p>Two droids. One carries the secret, and the other worries about it.</p>",
+  color: "#9aefd9",
 };
 
 const tag_tatooine: Tag = {

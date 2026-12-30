@@ -38,12 +38,13 @@ A gun that is shown and never fires does get a [warning](story-model.md#a-gun-th
 On the left is a list of all tags, grouped by type as in the [library](tags.md#the-list), with a field to search them. Each has a tick box "Show", its icon, its colour and its name.
 
 - **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked, and so does one that is linked later, unless the author has unticked it. "All", "None" and the heading of each type tick or untick several at once. While something is searched for, that is only the tags that were found. [Intensity](intensity.md) uses the same choice.
+- **"Tag kind: All"** opens a list of the [types](story-model.md#types-of-tags) with a checkbox each, and the number of their tags. It is there in [Swimlanes](#swimlanes) only. With "Character" ticked, the list and the lanes have characters only, and with "Emotion" too they have both. "All kinds" ends it. What is ticked with "Show" stays as it was, and only what is ticked has a lane. It works together with the search. The button says what is chosen: "Tag kind: Character", or "Tag kind: 2 of 11". It ends when another view is opened, or a new tag is added. Encounters shows every kind, and back in Swimlanes the choice is there again.
 - **Order:** "By introduction", which is chosen at first, "By last seen", or "By name". "By last seen" puts the tags that disappear earliest at the top. The threads follow it as one list, and the list of tags follows it within each type. Tags that are only in unplaced scenes come after the others, and tags without scenes last.
 - Clicking a name **picks out** the tag: the others fade. Clicking it again, or "Clear filters", ends that. Only one can be picked out here. A tag that wasn't ticked is ticked by it. A faded thread is clear again while the pointer or the keyboard is on it.
 - Double-clicking a name in the list or in Encounters, or clicking it in Swimlanes, opens the [window of the tag](#the-window-of-a-tag). So does "✎", which stands beside the name in the list while the tag is picked out.
 - "+ New tag" asks for a name, and works as in the [library](tags.md#the-list). `Return` or "Add" adds it, and `Escape`, Cancel or a click outside closes the dialog.
 
-With no tags the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread."
+With no tags the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread.", and when no tag is of the chosen kinds, "No tag is of this kind."
 
 The choice and the order stay when another view is opened, and start afresh when the page is opened again.
 
@@ -64,11 +65,19 @@ Each chosen tag is a line that runs from left to right through its scenes.
 - A scene with one of the tags is a dot of radius 6 in the tag's colour, at the tag's level. A scene with several is one grey dot of radius 8, halfway between their levels on average. All their lines run through it. If that would put it on the line of a tag that the scene doesn't have, it stands 20 pixels beside that line.
 - A line begins at the scene that introduces the tag, and ends at the one where it is last seen. Between its scenes it runs along its own level. Unplaced scenes stand apart at the right, with dashed dots, and no line runs to them.
 - The role stands in small letters above the dot of a scene with one of the tags. In a scene with several it shows on hovering, after the name of each tag.
-- Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title. Below it stands the précis of the scene, as text without formatting, if there is one. A long one ends after ten lines, and the Scene Inspector has all of it. The pop-up stays inside the window. A screen reader gets the whole précis with the dot. The keyboard does the same: `Tab` reaches the dots, `Left` and `Right` go from one to the next, and `Return` or `Space` opens the scene.
+- Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title. Below it stands the précis of the scene, as text without formatting, if there is one. A long one ends after ten lines, and the Scene Inspector has all of it. The pop-up stays inside the window. A screen reader gets the whole précis with the dot. The keyboard does the same: `Tab` reaches the dots, and the arrow keys go from one to the next.
 - With a tag picked out, other lines and dots [fade](common-rules.md#how-things-fade).
 - The drawing scrolls sideways when it is wide.
 
-Clicking a scene in either layout opens it in the Scene Inspector.
+## Selecting scenes
+
+In both layouts scenes are [selected and opened as in every view](common-rules.md#clicking-and-selecting): a click selects, `Cmd`+click adds or takes out, `Shift`+click takes a range, and a double-click or `Return` opens the [Scene Inspector](shared-windows.md#scene-inspector). `Space` does what a click does. A right-click or a long press opens the [scene menu](shared-windows.md#scene-menu), and the [keys for scenes](common-rules.md#keys) work too.
+
+- **A scene in several lanes is one scene.** Selecting it in one lane selects it in all of them, and it counts once.
+- **In Swimlanes the arrow keys and `Shift` go by the lane** that they are used in. `Shift`+click in another lane, where the first scene isn't, takes the scenes between the two in story order.
+- `Tab` stops once in each lane, and once in Encounters. When a menu or window closes, the focus is back in the same lane.
+- The other layout shows the same scenes, so the selection stays when the layout changes.
+- `Escape` closes the pop-up of a dot first, and then clears the selection.
 
 ## Clearing
 

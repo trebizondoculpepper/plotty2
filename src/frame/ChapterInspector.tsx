@@ -7,7 +7,7 @@ import { editChapter, type Chapter, type Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { attempt } from "../state/attempt.ts";
 import { LABELS } from "../theme/palettes.ts";
-import { Dialog } from "../ui/Dialog.tsx";
+import { Drawer } from "../ui/Drawer.tsx";
 import { Palette } from "../ui/Palette.tsx";
 import styles from "./ChapterInspector.module.css";
 
@@ -37,7 +37,7 @@ export function ChapterInspector({ story, change, chapter, onClose }: ChapterIns
   }
 
   return (
-    <Dialog
+    <Drawer
       label={`${divisionOf(story).One} Inspector`}
       title={chapterHeading(story, chapter)}
       onClose={onClose}
@@ -97,6 +97,6 @@ export function ChapterInspector({ story, change, chapter, onClose }: ChapterIns
           />
         </section>
       </div>
-    </Dialog>
+    </Drawer>
   );
 }

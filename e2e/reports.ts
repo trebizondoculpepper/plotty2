@@ -10,21 +10,33 @@ export interface Sent {
   readonly text: string;
 }
 
+interface Options {
+  readonly ready?: Promise<void>;
+  readonly isAllowed?: boolean;
+}
+
 /**
  * Shows the built page as if it were the published one, and catches what it sends to Sentry, so that
  * nothing gets there. Samples nothing out: every visit is measured and recorded. The part that
- * reports arrives when `ready` does.
+ * reports arrives when `ready` does. The author has allowed it, unless `isAllowed` is false.
  */
 export async function asPublished(
   page: Page,
   baseURL: string,
-  ready: Promise<void> = Promise.resolve(),
+  { ready = Promise.resolve(), isAllowed = true }: Options = {},
 ): Promise<readonly Sent[]> {
   const sent: Sent[] = [];
   await page.addInitScript(() => {
     // The SDK draws lots for which visits to report.
     Math.random = () => 0.01;
   });
+  if (isAllowed) {
+    // Only once, so that a choice made on the page is there after a reload.
+    await page.addInitScript(() => {
+      const key = "plotty.device.diagnostics";
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, "on");
+    });
+  }
   await page.route(`${LIVE}**`, async (route) => {
     const { pathname } = new URL(route.request().url());
     if (pathname.startsWith("/assets/sentry-")) await ready;

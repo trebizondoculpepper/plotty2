@@ -2,24 +2,33 @@ import { tagColor } from "../../model/tags.ts";
 import { TagName } from "../../ui/TagName.tsx";
 import { useId, useMemo, useState } from "react";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
+import { storyOrder } from "../../model/sceneOrder.ts";
+import type { TagTypeId } from "../../model/tagTypes.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { textOn } from "../../theme/colors.ts";
 import { scenePlaces } from "../../ui/sceneMoves.ts";
 import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
+import { SceneActions } from "../../ui/SceneActions.tsx";
+import { useSelection, type Selecting } from "../../ui/useSelection.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
 import { linkWords } from "./linkWords.ts";
+import { TagKinds } from "./TagKinds.tsx";
 import { Web } from "./Web.tsx";
 
 /** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
 export function Threads({
   story,
   change,
+  undo,
   chosenChapters,
   current,
+  onCurrent,
   onOpen,
+  onSelected,
+  onSceneJotter,
   tagChoice,
   onTagChoice,
   filter,
@@ -28,11 +37,20 @@ export function Threads({
   onOpenTag,
 }: ViewProps) {
   const [isWeb, setIsWeb] = useState(false);
-  const { order } = tagChoice;
-  const all = useMemo(() => inThreadOrder(threads(story), order), [story, order]);
-  const rows = all.filter((thread) => isChosen(tagChoice, thread));
+  const { order: tagOrder } = tagChoice;
+  const all = useMemo(() => inThreadOrder(threads(story), tagOrder), [story, tagOrder]);
+  const [kinds, setKinds] = useState<readonly TagTypeId[]>([]);
+  // Encounters shows all of them.
+  const listed =
+    isWeb || kinds.length === 0 ? all : all.filter(({ tag }) => kinds.includes(tag.type));
+  const rows = listed.filter((thread) => isChosen(tagChoice, thread));
   const picked = rows.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
   const places = scenePlaces(story);
+  const shown = new Set(rows.flatMap(({ scenes }) => scenes.map(({ scene }) => scene.id)));
+  const order = storyOrder(story).flatMap(({ id }) => (shown.has(id) ? [id] : []));
+  const selecting = useSelection({ order, current, onCurrent, onOpen, onSelected });
+  /** The tag of the lane that was last used, since a scene can be in several. */
+  const [used, setUsed] = useState<string | null>(null);
 
   function pick(id: string) {
     onPickTags(id === picked ? [] : [id]);
@@ -49,15 +67,23 @@ export function Threads({
         <TagChoiceList
           story={story}
           change={change}
-          threads={all}
+          threads={listed}
           tagChoice={tagChoice}
           onTagChoice={onTagChoice}
           picked={picked}
           onPick={pick}
           onOpenTag={onOpenTag}
-          canAdd
+          onAdded={() => setKinds([])}
+          filter={!isWeb && <TagKinds tags={story.tags} chosen={kinds} onChoose={setKinds} />}
         />
-        <div className={styles.main}>
+        <SceneActions
+          story={story}
+          change={change}
+          undo={undo}
+          selecting={selecting}
+          onJotter={onSceneJotter}
+          className={styles.main}
+        >
           <fieldset aria-label="Layout" className={styles.layout}>
             <button type="button" aria-pressed={!isWeb} onClick={() => setIsWeb(false)}>
               Swimlanes
@@ -68,9 +94,9 @@ export function Threads({
           </fieldset>
           {rows.length === 0 && (
             <p>
-              {all.length === 0
-                ? "No tags yet. Tag a scene to follow it here."
-                : "Choose a tag to see its thread."}
+              {all.length === 0 && "No tags yet. Tag a scene to follow it here."}
+              {all.length > 0 && listed.length === 0 && "No tag is of this kind."}
+              {listed.length > 0 && "Choose a tag to see its thread."}
             </p>
           )}
           {isWeb && rows.length > 0 && (
@@ -81,7 +107,7 @@ export function Threads({
               onPick={pick}
               faded={filter.faded}
               current={current}
-              onOpen={onOpen}
+              selecting={selecting}
               onOpenTag={onOpenTag}
             />
           )}
@@ -94,17 +120,19 @@ export function Threads({
                 places={places}
                 current={current}
                 faded={filter.faded}
-                onOpen={onOpen}
+                selecting={selecting}
+                isUsed={thread.tag.id === used}
+                onUse={() => setUsed(thread.tag.id)}
                 onOpenTag={onOpenTag}
               />
             ))}
-        </div>
+        </SceneActions>
       </div>
     </>
   );
 }
 
-interface LaneProps extends Pick<ViewProps, "current" | "onOpen" | "onOpenTag"> {
+interface LaneProps extends Pick<ViewProps, "current" | "onOpenTag"> {
   readonly thread: Thread;
   /** Another tag is picked out. */
   readonly isFaded: boolean;
@@ -112,21 +140,33 @@ interface LaneProps extends Pick<ViewProps, "current" | "onOpen" | "onOpenTag"> 
   readonly places: ReadonlyMap<string, string>;
   /** The scenes that a filter leaves out. */
   readonly faded: ReadonlySet<string>;
+  readonly selecting: Selecting;
+  /** Whether it is the lane that was last used. */
+  readonly isUsed: boolean;
+  readonly onUse: () => void;
 }
 
-function Lane({ thread, isFaded, places, faded, current, onOpen, onOpenTag }: LaneProps) {
+function Lane(props: LaneProps) {
+  const { thread, isFaded, places, faded, current, selecting, isUsed, onUse, onOpenTag } = props;
   const { tag, scenes, goneFor } = thread;
+  const { selected, sceneProps } = selecting;
+  // The one that Tab reaches. The arrow keys go on from there.
+  const entry = (scenes.find(({ scene }) => scene.id === current) ?? scenes.at(0))?.scene.id;
   const id = useId();
   const box = ({ scene, link, name }: ThreadScene) => (
     <li key={scene.id}>
       <button
         type="button"
+        {...sceneProps(scene.id)}
+        tabIndex={scene.id === entry ? 0 : -1}
+        aria-pressed={selected.includes(scene.id)}
+        onFocus={onUse}
+        onPointerDown={onUse}
         aria-current={scene.id === current}
         data-unplaced={scene.chapter === null}
         data-dimmed={faded.has(scene.id)}
         title={linkWords(places.get(scene.id), link, faded.has(scene.id))}
         style={{ "--tag": tagColor(tag), "--tag-text": textOn(tagColor(tag)) }}
-        onClick={() => onOpen(scene.id)}
       >
         <span>
           {name} — {sceneTitle(scene)}
@@ -144,7 +184,7 @@ function Lane({ thread, isFaded, places, faded, current, onOpen, onOpenTag }: La
         </button>
       </h3>
       {scenes.length === 0 && <p className={styles.quiet}>No scenes yet</p>}
-      <ol>
+      <ol data-scene-row data-row-used={isUsed}>
         {placed.map(box)}
         {goneFor > 0 && (
           <li className={styles.quiet}>

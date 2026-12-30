@@ -30,7 +30,12 @@ export function useStamping({
   story,
   change,
   turns,
-}: Pick<ViewProps, "story" | "change"> & { readonly turns: number }) {
+  focusElsewhere,
+}: Pick<ViewProps, "story" | "change"> & {
+  readonly turns: number;
+  /** Takes the focus when the button that opens the window isn't there. */
+  readonly focusElsewhere: () => void;
+}) {
   const [isOpen, turn] = useSwitch("stamps-open", false);
   const [kind, setKind] = useState<StampKind | null>(null);
   const [words, setWords] = useState("");
@@ -101,7 +106,8 @@ export function useStamping({
   function close() {
     setKind(null);
     setSaid("");
-    button.current?.focus();
+    if (button.current) button.current.focus();
+    else focusElsewhere();
     turn();
   }
 

@@ -110,7 +110,7 @@ test.describe("on a wide screen", () => {
   });
 
   test("scenes and tags open with the pointer and the keyboard", async ({ page }) => {
-    await dot(page, "Introduced — Ash").focus();
+    await dot(page, "Introduced — Ash").click();
     await page.keyboard.press("ArrowRight");
     await expect(dot(page, "Introduced — Snow")).toBeFocused();
     await expect(page.getByRole("tooltip")).toContainText("Introduced — Snow");
@@ -121,7 +121,7 @@ test.describe("on a wide screen", () => {
     await expect(title).toHaveValue("Snow");
     await button(page, "Close Scene Inspector").click();
     await expect(dot(page, "Introduced — Snow")).toBeFocused();
-    await dot(page, "Rose").click();
+    await dot(page, "Rose").dblclick();
     await expect(title).toHaveValue("Rose");
     await expect(dot(page, "Rose")).toHaveAttribute("aria-current", "true");
     await button(page, "Close Scene Inspector").click();
@@ -185,10 +185,11 @@ for (const width of [1300, 320]) {
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 
-  test("only the drawing scrolls sideways, and a tap opens a scene", async ({ page }) => {
+  test("only the drawing scrolls sideways, and the Inspector opens by touch", async ({ page }) => {
     await open(page);
     await expectAccessible(page);
     await dot(page, "Unplaced — Fog").tap();
+    await page.keyboard.press("Enter");
     await expect(
       page.getByRole("region", { name: "Scene Inspector" }).getByRole("textbox", { name: "Title" }),
     ).toHaveValue("Fog");

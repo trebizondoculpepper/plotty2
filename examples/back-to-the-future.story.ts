@@ -17,36 +17,42 @@ const tag_marty: Tag = {
   type: "character",
   description:
     "<p>He plays the guitar, is late for school, and doesn’t like to be called a chicken.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_doc: Tag = {
   name: "Doc Brown",
   type: "character",
   description: "<p>An inventor. One of his machines works.</p>",
+  color: "#9aef9a",
 };
 
 const tag_george: Tag = {
   name: "George McFly",
   type: "character",
   description: "<p>Marty’s father, who has never stood up to anybody.</p>",
+  color: "#9abdef",
 };
 
 const tag_lorraine: Tag = {
   name: "Lorraine",
   type: "character",
   description: "<p>Marty’s mother. She wasn’t as good as she says.</p>",
+  color: "#d99aef",
 };
 
 const tag_biff: Tag = {
   name: "Biff Tannen",
   type: "character",
   description: "<p>He has pushed George around since school.</p>",
+  color: "#efd59a",
 };
 
 const tag_jennifer: Tag = {
   name: "Jennifer",
   type: "character",
   description: "<p>Marty’s girlfriend.</p>",
+  color: "#9aefd9",
 };
 
 const tag_car: Tag = {

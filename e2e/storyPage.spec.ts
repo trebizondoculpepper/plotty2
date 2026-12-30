@@ -53,6 +53,29 @@ test("the keys reach the page of the story, and write its title and synopsis", a
   await expectTitle(page, "The Ball");
 });
 
+test("the page of the story has no row for a scene, and the scene stays chosen", async ({
+  page,
+}) => {
+  await openScenes(page);
+  const row = page.getByRole("region", { name: "This view", exact: true });
+  await tab(page, "Scenes").click();
+  await expect(row).toContainText("click a scene");
+  await tab(page, "Story").click();
+  await expect(row).toHaveCount(0);
+  await expectAccessible(page);
+  await tab(page, "Scenes").click();
+  await page.getByRole("row", { name: "Ash", exact: true }).click();
+  await expect(row).toContainText("Ash");
+  await tab(page, "Scenes").press("Home");
+  await expect(titleField(page)).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await titleField(page).fill("The Ball");
+  await tab(page, "Scenes").click();
+  await expect(row).toContainText("Ash");
+  await expect(row.getByRole("button", { name: "Scene Inspector" })).toBeVisible();
+  await expectTitle(page, "The Ball");
+});
+
 test("the title at the top leads to the settings of the story", async ({ page }) => {
   await openScenes(page);
   const title = page.getByRole("heading", { level: 1 });

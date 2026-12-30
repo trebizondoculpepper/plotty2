@@ -71,6 +71,15 @@ What can't easily be seen to be gone asks first:
 
 No message may say that something can't be undone when Undo brings it back.
 
+## Inspectors
+
+An Inspector shows everything about one thing, and changes it. It opens as a drawer at the right of the page, as high as the page and up to 520 pixels wide, so that it fills a phone. The [Chapter Inspector](page-frame.md#chapter-inspector) is one. The owner wants the others in the same drawer, one after another.
+
+- **The page behind it waits.** Nothing there can be used until the drawer is closed. A click beside it closes it when nothing in it is unsaved, and does nothing else: it selects nothing.
+- Its heading, with "×", and its buttons stay in sight while the rest scrolls.
+- **`Escape` and "×" never lose words.** If something isn't saved, they ask first: "Some changes aren’t saved." with "Keep editing" and "Discard changes". `Escape` then goes back to editing. "Cancel" gives the changes up at once.
+- It gives the focus back to where it was opened from.
+
 ## Filters
 
 A filter fades scenes and never hides them. Only the chapter bar and [following a tag](tags.md#following-a-tag-through-the-story) hide. Faded scenes can still be [read and used](#how-things-fade). Filters and chosen chapters never change the story, and aren't saved in it.
@@ -123,7 +132,7 @@ These rules are the one place that says what Plotty must meet. How to plan for t
 
 - Everything works with the keyboard alone: every control can be reached with `Tab`, in an order that makes sense, and the focus can be seen.
 - Every control has a name for screen readers, also when it shows only a symbol. Switches, tabs and folded parts say their state.
-- Dialogs take the focus, keep it, close with `Escape`, and give it back.
+- Dialogs and [Inspectors](#inspectors) take the focus, keep it, close with `Escape`, and give it back.
 - Whatever can be dragged can also be done with the keyboard, and with clicks or taps alone.
 - Whatever shows when the pointer is over it also shows with the keyboard focus, and by touch.
 - What is only drawn, such as the wheel or a graph, has the same information as words, and the same ways to change it.
@@ -163,7 +172,7 @@ From 320 pixels wide, every control can be reached, and the page itself doesn't 
 
 ## Reports
 
-The published page tells its makers when something goes wrong, through [Sentry](https://sentry.io/). A copy at any other address sends nothing. The page doesn't wait for this part, and works the same when it is blocked or there is no connection. Mistakes from before it has loaded are kept, and reported once it has.
+The published page can tell its makers when something goes wrong, through [Sentry](https://sentry.io/). It does so only if the author has turned on "Send diagnostics to Sentry" in [System settings](page-frame.md#system-settings). Until then nothing is collected or sent, and what does it isn't even loaded. A choice that can't be read counts as no. If the browser can't keep a yes, it counts until the page is closed. A copy at any other address never sends anything. The page doesn't wait for this part, and works the same when it is blocked or there is no connection. Mistakes that happen while it loads are kept, and reported once it has.
 
 | What                                     | When                                                                | What is in it                                                                                                                                                                                                                               |
 | ---------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -173,6 +182,8 @@ The published page tells its makers when something goes wrong, through [Sentry](
 | **Recordings** of the page, for a replay | One visit in ten, and around each mistake                           | The layout, the pointer and the clicks. Every letter is an asterisk. The wheel and all other drawings, pictures, links and formatted texts are empty boxes. Colours and lengths can be seen                                                 |
 
 **A story is never in a report.** That holds for its text, précis, titles, notes, ideas, sketches and pictures, for the names of tags, chapters and files, for what is searched for, and for every label or attribute that repeats one of them. The report is made from the few things that are known to be safe, so whatever is new is left out until somebody says that it is safe. The address of the device isn't sent, nor the line in which a browser describes itself.
+
+Turned off, it stops at once: the recording ends, what waits to be sent is dropped, and nothing more leaves the page. Other tabs of the same browser stop too. Turned on again, reports start when the page is refreshed or opened next, and tell nothing of the time before. The switch says so then.
 
 ## Requirements for every view
 

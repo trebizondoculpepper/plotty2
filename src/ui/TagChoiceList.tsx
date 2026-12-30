@@ -1,5 +1,5 @@
 import { TagName } from "./TagName.tsx";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { TAG_TYPES, type TagType } from "../model/tagTypes.ts";
 import { chooseTags, isChosen, THREAD_ORDERS, type ThreadOrder } from "../model/tagChoice.ts";
 import { isFoundBy, tagColor } from "../model/tags.ts";
@@ -26,8 +26,10 @@ interface TagChoiceListProps extends Pick<
   /** The tag that stands out. */
   readonly picked: string | null;
   readonly onPick: (id: string) => void;
-  /** Whether a new tag would show up in this list. */
-  readonly canAdd?: boolean;
+  /** Called when a tag was added here. Without it, a new tag wouldn't show up in this list. */
+  readonly onAdded?: () => void;
+  /** Another way to find tags, beside the search. */
+  readonly filter?: ReactNode;
 }
 
 /** Tags by type, each with a tick that says whether its thread shows. */
@@ -40,7 +42,8 @@ export function TagChoiceList({
   picked,
   onPick,
   onOpenTag,
-  canAdd = false,
+  onAdded,
+  filter,
 }: TagChoiceListProps) {
   const [search, setSearch] = useState("");
   const [said, setSaid] = useSaid();
@@ -72,6 +75,7 @@ export function TagChoiceList({
         }}
       />
       <Said>{said}</Said>
+      {filter}
       <label>
         Order
         <select
@@ -95,7 +99,16 @@ export function TagChoiceList({
         <button type="button" onClick={() => show(found, false)}>
           None
         </button>
-        {canAdd && <NewTag story={story} change={change} onAdded={() => setSearch("")} />}
+        {onAdded && (
+          <NewTag
+            story={story}
+            change={change}
+            onAdded={() => {
+              setSearch("");
+              onAdded();
+            }}
+          />
+        )}
       </div>
       {found.length === 0 && <p>No tag matches.</p>}
       <div className={styles.groups}>

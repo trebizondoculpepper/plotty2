@@ -5,6 +5,6 @@ export const view: View = {
   name: "Wheel",
   place: 20,
   opensFirst: true,
-  placesTools: true,
+  sceneTools: "inside",
   Screen: Wheel,
 };

@@ -5,6 +5,7 @@ import { GUIDES } from "./guides.ts";
 import { firstSymbol } from "./model/tags.ts";
 import { readStory } from "./storage/readStory.ts";
 import { writeStory } from "./storage/writeStory.ts";
+import { LABELS } from "./theme/palettes.ts";
 import { brokenContracts } from "./testing/contracts.ts";
 
 const [CINDERELLA, SHREK] = EXAMPLES;
@@ -63,6 +64,15 @@ test("Cinderella has three chapters, and tags that are used in its scenes", () =
   expect(tags.filter(({ id }) => !used.has(id))).toEqual([]);
 });
 
+test("the characters of an example each have a label of their own as colour", () => {
+  const labels = LABELS.colors.map(({ color }) => color);
+  for (const { name, read } of EXAMPLES) {
+    const colors = read().tags.flatMap(({ type, color }) => (type === "character" ? [color] : []));
+    expect(new Set(colors).size, name).toBe(colors.length);
+    expect(colors.filter((color) => color === null || !labels.includes(color))).toEqual([]);
+  }
+});
+
 test("each reading is a story of its own", () => {
   const [one, two] = [CINDERELLA.read(), CINDERELLA.read()];
   expect(one).toEqual(two);
@@ -100,6 +110,23 @@ test("Shrek’s wish to be alone gives way to trust", () => {
   const [alone, trust] = [course("Wish to be alone"), course("Trust in others")];
   expect([alone[0], alone.at(-1)]).toEqual([5, -5]);
   expect([trust[0], trust.at(-1)]).toEqual([-4, 5]);
+});
+
+test("Cinderella’s threads rise and fall with the story", () => {
+  const { scenes, tags } = CINDERELLA.read();
+  const course = (name: string) => {
+    const own = tags.find((tag) => tag.name === name)?.id;
+    return scenes.flatMap((scene) =>
+      scene.tags.filter(({ tag }) => tag === own).map(({ intensity }) => intensity),
+    );
+  };
+  // The invitation, the refusal, the magic, the dance, midnight, the outhouse, and the slipper fits.
+  expect(course("Cinders’ hope")).toEqual([-2, 1, -4, 3, 4, -3, -5, 4, 5]);
+  // It matters at midnight, and most when it fits.
+  expect(course("Glass slipper")).toEqual([1, 1, 4, 3, 3, 5]);
+  expect(course("Stepfamily cruelty")).toEqual([2, 4, 1, 5, 4, 2]);
+  expect(course("Desmond’s search for a bride")).toEqual([1, 2, 4, 3, 4, 5]);
+  expect(course("Desdemona’s search for a suitable match")).toEqual([3, 2, 4, 3, 5]);
 });
 
 // How much a character matters in a scene, from being mentioned to turning the story.
