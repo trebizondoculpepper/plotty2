@@ -63,7 +63,7 @@ Choices that are made once in a while. **Why:** too many buttons stood at the to
 
 ### Story settings
 
-What is about this story is on its own page, [Story](story-page.md), which is the first tab. It is saved in the story, and changing it is one step of Undo. The menu has no item for it.
+What is about this story is on its own page, [Story](story-page.md), which is the first tab. It is saved in the story, and changing it is one step of Undo. "☰ Menu" has no item for it. Double-clicking the title at the top opens the page with the focus in "Title". Right-clicking the title, or pressing and holding it, opens a menu with "Story settings", which does the same.
 
 ### System settings
 

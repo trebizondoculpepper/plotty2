@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { editSynopsis, renameStory } from "../../model/story.ts";
+import { storyHeading } from "../../model/titles.ts";
 import type { ViewProps } from "../../view.ts";
 import { AutosaveChoice } from "./AutosaveChoice.tsx";
 import { ChapterSizes } from "./ChapterSizes.tsx";
@@ -16,10 +17,12 @@ export function StoryPage({ story, change, autosave, saving, onOpenTag }: ViewPr
   const title = useId();
   return (
     <div className={styles.page}>
+      <h2 className={styles.which}>{storyHeading(story)}</h2>
       <div className={styles.part}>
         <label htmlFor={title}>Title</label>
         <input
           id={title}
+          data-story-title
           type="text"
           aria-label="Title of the story"
           placeholder="Untitled plot"

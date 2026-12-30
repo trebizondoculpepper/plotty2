@@ -4,6 +4,12 @@
   max-width: 760px;
 }
 
+.which {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
 .part {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

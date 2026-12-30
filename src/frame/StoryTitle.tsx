@@ -1,0 +1,42 @@
+import { useRef, useState } from "react";
+import type { Story } from "../model/story.ts";
+import { storyTitle } from "../model/titles.ts";
+import { SceneMenu } from "../ui/SceneMenu.tsx";
+import { useAfterClosing } from "../ui/useAfterClosing.ts";
+import { useMenuPress } from "../ui/useMenuPress.ts";
+
+interface StoryTitleProps {
+  readonly story: Story;
+  /** Goes to the page of the story, where the title is changed. */
+  readonly onSettings: () => void;
+}
+
+/** The title at the top of every view. Its menu and a double click lead to the page of the story, as the first tab does. */
+export function StoryTitle({ story, onSettings }: StoryTitleProps) {
+  const title = storyTitle(story);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [menu, setMenu] = useState<{ readonly x: number; readonly y: number } | null>(null);
+  const press = useMenuPress(
+    () => title,
+    (_, x, y) => setMenu({ x, y }),
+  );
+  const afterMenu = useAfterClosing(menu !== null);
+  return (
+    <>
+      {/* The tab "Story" does the same for keys, screen readers and voice. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+      <h1 ref={heading} title={title} tabIndex={-1} {...press} onDoubleClick={onSettings}>
+        {title}
+      </h1>
+      {menu && (
+        <SceneMenu
+          of="Story"
+          {...menu}
+          items={{ actions: [{ label: "Story settings", run: () => afterMenu(onSettings) }] }}
+          onClose={() => setMenu(null)}
+          focusAfter={() => heading.current}
+        />
+      )}
+    </>
+  );
+}
