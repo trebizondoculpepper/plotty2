@@ -3,6 +3,7 @@ import { FIRST_PARTS, OUTLINE_PARTS, outlineOf, type OutlinePart } from "../mode
 import { renameStory, type Story } from "../model/story.ts";
 import type { Autosave } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
+import { note } from "../reports/reports.ts";
 import type { Screen } from "../storage/screens.ts";
 import { keepList, readList } from "../storage/device.ts";
 import { fileNameFor, titleFrom } from "../storage/fileNames.ts";
@@ -55,6 +56,7 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
     try {
       download(name, writeStory(story));
     } catch {
+      note("A story couldn’t be saved to a file");
       setMessage({ kind: "unsaved" });
       return null;
     }
@@ -74,10 +76,12 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
   ) {
     const read = readStory(text);
     if (!read.ok) {
+      note("A story couldn’t be opened");
       setMessage({ kind: "refused", from, reason: read.message });
       return;
     }
     const { mistakes } = read;
+    if (mistakes.length > 0) note("A story opened with mistakes");
     onOpen(begin(read.story, mistakes.length === 0), screen);
     setMessage(mistakes.length === 0 ? null : { kind: "mistakes", from, mistakes });
   }
@@ -109,6 +113,7 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
       const text = file.size > MOST_BYTES ? "" : await file.text().catch(() => null);
       if (text === null) {
         const reason = "The browser can’t read this file.";
+        note("A story couldn’t be opened");
         setMessage({ kind: "refused", from: "file", reason });
         return;
       }

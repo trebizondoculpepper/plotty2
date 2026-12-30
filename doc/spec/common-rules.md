@@ -158,8 +158,21 @@ From 320 pixels wide, every control can be reached, and the page itself doesn't 
 
 - A story with 60 chapters, 1,000 scenes and 300,000 words stays usable: typing, dragging and scrolling show no delay that can be seen.
 - Nothing from a file, a paste or the browser's storage is ever run as code. Formatted text is always [cleaned](writing-text.md#cleaning-rich-text) before it is shown.
-- The app sends nothing anywhere. It works without a connection once it is loaded.
+- The app sends no story anywhere, only [reports](#reports) without one. It works without a connection once it is loaded.
 - If a view fails, it says so in its place, and the rest of the app, with saving, keeps working.
+
+## Reports
+
+The published page tells its makers when something goes wrong, through [Sentry](https://sentry.io/). A copy at any other address sends nothing. The page doesn't wait for this part, and works the same when it is blocked or there is no connection.
+
+| What                                     | When                                                                | What is in it                                                                                                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mistakes** of the app                  | Each one, also when a view says in its place that it can't be shown | The kind of mistake, the place in the code, the browser and the version. The message only as far as it is one that browsers and React always use                                            |
+| **Times**                                | One visit in ten                                                    | How long loading and reacting to a click took                                                                                                                                               |
+| **Logs**                                 | When a story can't be opened, saved to a file or autosaved          | One of a few fixed sentences                                                                                                                                                                |
+| **Recordings** of the page, for a replay | One visit in ten, and around each mistake                           | The layout, the pointer and the clicks. Every letter is an asterisk. The wheel and all other drawings, pictures, links and formatted texts are empty boxes. Colours and lengths can be seen |
+
+**A story is never in a report.** That holds for its text, précis, titles, notes, ideas, sketches and pictures, for the names of tags, chapters and files, for what is searched for, and for every label or attribute that repeats one of them. The report is made from the few things that are known to be safe, so whatever is new is left out until somebody says that it is safe. The address of the device isn't sent.
 
 ## Requirements for every view
 

@@ -95,6 +95,8 @@ jobs:
     with:
       commit: ${{ matrix.test.commit }}
       since: ${{ matrix.test.since }}
+    secrets:
+      SENTRY_AUTH_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.SENTRY_AUTH_TOKEN || '' }}
 
   # The one result to look at. It passes only when every commit of the push passed, here or elsewhere.
   checks:

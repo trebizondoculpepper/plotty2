@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { note } from "../reports/reports.ts";
 import type { Autosave, AutosaveState } from "../state/autosave.ts";
 import styles from "./AutosaveNews.module.css";
 
@@ -23,6 +24,10 @@ export function AutosaveTrouble({ autosave, state, onSaveFile, onGone }: Autosav
   }
   const [hadTrouble, setHadTrouble] = useState(false);
   if (isTrouble && !hadTrouble) setHadTrouble(true);
+
+  useEffect(() => {
+    if (isTrouble) note("Autosave can’t keep a copy");
+  }, [isTrouble]);
 
   async function retry() {
     if (await autosave.retry()) onGone();
