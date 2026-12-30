@@ -48,6 +48,11 @@ export interface Scene {
   readonly importance: Importance;
   /** How many words the author means the text to have. Zero isn't the same as none. */
   readonly target: number | null;
+  /**
+   * Where its middle is on the outer track of the wheel, in degrees clockwise from the start of the
+   * story. null while it is placed, and in an older story until its unplaced scenes change.
+   */
+  readonly angle: number | null;
 }
 
 /** That a tag is at work in a scene. */
@@ -150,7 +155,7 @@ export interface Story {
 export type ChapterWords = Omit<Chapter, "id" | "color">;
 export type SceneWords = Omit<
   Scene,
-  "id" | "chapter" | "color" | "tags" | "stamps" | keyof SceneWeight
+  "id" | "chapter" | "color" | "tags" | "stamps" | "angle" | keyof SceneWeight
 >;
 export type SceneWeight = Pick<Scene, "importance" | "target">;
 
@@ -228,6 +233,7 @@ export function addScene(
     stamps: [],
     importance: FIRST_IMPORTANCE,
     target: null,
+    angle: null,
   };
   return { ok: true, story: { ...story, scenes: [...story.scenes, thing] }, thing };
 }

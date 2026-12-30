@@ -28,6 +28,7 @@ function scene(id: string, chapter: string | null, words: Partial<Scene> = {}): 
     stamps: [],
     importance: 2,
     target: null,
+    angle: null,
     ...words,
   };
 }
@@ -97,6 +98,7 @@ const both: Story = {
       stamps: [{ kind: "star", words: "" }],
       importance: 4,
       target: 300,
+      angle: null,
       color: "#f6c9c9",
       tags: [{ tag: "mara", intensity: 2.5, role: "lost" }],
     }),

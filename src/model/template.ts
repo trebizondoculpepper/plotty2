@@ -65,6 +65,7 @@ export function storyFrom(template: Template, title: string): Story {
       stamps: [],
       importance: FIRST_IMPORTANCE,
       target: null,
+      angle: null,
     })),
   };
 }

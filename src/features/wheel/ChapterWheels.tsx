@@ -376,6 +376,7 @@ function Landing(props: LandingProps) {
 
 function LandingAt({ spot, chapter, ring }: LandingProps & { readonly spot: SceneSpot }) {
   const { inner, outer } = CHAPTER_RING;
+  if ("at" in spot) return null;
   if ("endOf" in spot) {
     if (spot.endOf !== chapter) return null;
     return <path data-landing="end" d={bandPath(CHAPTER_RING)} className={wheel.landing} />;

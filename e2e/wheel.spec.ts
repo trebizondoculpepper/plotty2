@@ -158,6 +158,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
     "Split",
     "Add before",
     "Show details",
+    "Add unplaced scene here",
     /^Stamps/,
     /^Colour/,
     "Move to…",
@@ -169,7 +170,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await expect(scene(page, "Scene 1")).toBeFocused();
   await page.clock.runFor(1000);
   await scene(page, "Scene 2").click({ button: "right" });
-  await items.getByText("Unplace").click();
+  await items.getByText("Unplace", { exact: true }).click();
   await expect(track(page)).toHaveText([/Loose/, /Scene 2/]);
   await expect(scene(page, "Scene 2")).toBeFocused();
   await scene(page, "Loose").click({ button: "right" });
@@ -177,6 +178,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
     "Scene Inspector",
     "Jotter",
     "Show details",
+    "Add unplaced scene here",
     /^Stamps/,
     /^Colour/,
     "Move to…",

@@ -1,8 +1,9 @@
 import { expect, test } from "vite-plus/test";
 import { moveScenes } from "../model/sceneOrder.ts";
-import { addScene, newStory, renameStory, type Story } from "../model/story.ts";
+import { addScene, deleteScenes, newStory, renameStory, type Story } from "../model/story.ts";
 import { linkTag } from "../model/tagLinks.ts";
 import { addTag, deleteTag, editTag } from "../model/tags.ts";
+import { attempt } from "./attempt.ts";
 import { changeStory, newHistory, redo, replaceStory, undo, type History } from "./history.ts";
 import { done } from "../testing/done.ts";
 
@@ -99,6 +100,22 @@ test("changing the type of a tag or deleting it is one step, and undo restores e
 
   const deleted = changed(newHistory(story), (now) => done(deleteTag(now, gun.thing.id)).story);
   expect(deleted.story.scenes[0].tags).toEqual([]);
+  expect(undo(deleted).story).toBe(story);
+});
+
+test("the result of an edit is the very story that the history then holds", () => {
+  const { story } = done(addScene(done(addScene(start.story, null)).story, null));
+  let history = newHistory(story);
+  const change = (edit: (now: Story) => Story) => void (history = changeStory(history, edit, 0));
+  const edit = attempt(story, change, (now) => deleteScenes(now, [now.scenes[0].id]));
+  expect(edit.ok && edit.story === history.story).toBe(true);
+});
+
+test("a deleted unplaced scene leaves its gap on the wheel, and undo brings the arrangement back", () => {
+  const { story } = done(addScene(done(addScene(start.story, null)).story, null));
+  const [first, second] = story.scenes;
+  const deleted = changed(newHistory(story), (now) => done(deleteScenes(now, [first.id])).story);
+  expect(deleted.story.scenes).toEqual([{ ...second, angle: 21 }]);
   expect(undo(deleted).story).toBe(story);
 });
 

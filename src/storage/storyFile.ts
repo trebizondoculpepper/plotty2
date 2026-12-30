@@ -91,6 +91,11 @@ export interface Scene {
   importance?: 1 | 2 | 3 | 4;
   /** How many words the text is meant to have. */
   target?: number;
+  /**
+   * Where an unplaced scene stands on the outer track of the wheel: the degrees from the start of the
+   * story to its middle, clockwise. The next free place when left out.
+   */
+  angle?: number;
 }
 
 /** Something to fix, a tick and a rewrite are "fix", "keep" and "rewrite". */

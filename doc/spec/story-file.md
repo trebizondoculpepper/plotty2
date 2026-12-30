@@ -167,6 +167,8 @@ interface Scene {
   importance?: 1 | 2 | 3 | 4;
   /** How many words the text is meant to have. */
   target?: number;
+  /** Where an unplaced scene stands on the outer track, in degrees clockwise from the start. */
+  angle?: number;
   precis?: RichText;
   text?: RichText;
   notes?: RichText;
@@ -263,6 +265,8 @@ The words of TypeScript that a story file never uses, such as `function`, count 
 
 A story that was saved before chapters could be unplaced has no `unplacedChapters`. It opens as it was, without a message, and its scenes without a chapter are in the shared unplaced one.
 
+In a story that was saved before unplaced scenes had places, none has an `angle`. They stand one after the other from the top, as they did.
+
 A story that was saved before tags had [fixed types](story-model.md#types-of-tags), on 29 December 2026 or earlier, still has types of its own, as things of the type `TagType` and a list `tagTypes`. They are read without a message: a tag keeps its type where a fixed one has the same name, and "Object" is Thing now. A tag with any other type is Unknown, which counts as a [mistake](#files-with-mistakes).
 
 Whoever writes a file by hand has some freedom: single quotation marks, any order of the definitions, and any names. The app then saves it in its own form.
@@ -291,6 +295,9 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out               |
 | No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                         |
 | A chapter in `chapters` and in `unplacedChapters`                      | It is placed                                                                  |
+| An `angle` below 0, or 360 or more                                     | It is treated as missing                                                      |
+| Two unplaced scenes with the same `angle`                              | The first one stands there, and the other gets the next free place            |
+| A placed scene with an `angle`                                         | The angle is left out                                                         |
 | No placed chapter, but unplaced ones                                   | There is a new, empty one in the book                                         |
 
 Then a window says "The story opened, but N things in the file weren't right." and lists each one with the chapter, tag, scene or idea that it is in, if it is in one and shares its line with no other, its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.

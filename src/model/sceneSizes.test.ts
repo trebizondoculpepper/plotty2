@@ -11,7 +11,7 @@ const targets = (...words: readonly (number | null)[]) =>
   scenes(...words.map((target) => ({ target })));
 
 test("equal is equal, whatever the scenes are like", () => {
-  const all = scenes({ importance: 4 }, { target: 9000 }, { text: "<p>One two</p>" });
+  const all = scenes({ importance: 4 }, { target: 9000, angle: null }, { text: "<p>One two</p>" });
   expect(shareOut(all, "equal", 360)).toEqual([120, 120, 120]);
 });
 

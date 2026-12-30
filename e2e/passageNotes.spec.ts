@@ -35,6 +35,7 @@ function example(): Story {
     stamps: [],
     importance: 2 as const,
     target: null,
+    angle: null,
     chapter: "cone",
   };
   return {

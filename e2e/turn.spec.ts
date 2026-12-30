@@ -69,17 +69,19 @@ test.describe("on a wide screen", () => {
       await expect(placed(page)).toHaveText([/Ash/, /Snow/, /Rose/]);
     }
     expect(await shape(page, "Ash")).not.toBe(before[0]);
-    expect(await shape(page, "Fog")).toBe(before[1]);
+    // The unplaced scenes turn with the story.
+    expect(await shape(page, "Fog")).not.toBe(before[1]);
     await expectAccessible(page);
 
     await button(page, "Reset").focus();
     await page.keyboard.press("Enter");
     await expect(rotate(page)).toBeFocused();
     expect(await shape(page, "Ash")).toBe(before[0]);
+    expect(await shape(page, "Fog")).toBe(before[1]);
     await page.keyboard.press("ArrowRight");
     await expect(rotate(page)).toHaveValue("1");
     await expect(rotate(page)).toHaveAttribute("aria-valuetext", "1°");
-    // An unplaced scene stays on the track.
+    // An unplaced scene is no place to begin at.
     await scene(page, "Fog").click();
     await expect(button(page, "Scene to the top")).toBeDisabled();
     // None of it changed the story.
@@ -88,7 +90,7 @@ test.describe("on a wide screen", () => {
 
   test("a scene that is dropped lands where it is on the turned wheel", async ({ page }) => {
     await rotate(page).fill("180");
-    const [x, y] = await on(page, 500, 7);
+    const [x, y] = await on(page, 500, 187);
     // Ash is from 181 to 296 now, and Snow goes on from there.
     const [endX, endY] = await on(page, 400, 285);
     await page.mouse.move(x, y);
