@@ -1,0 +1,50 @@
+.autosave {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.autosave h2,
+.autosave p {
+  margin: 0;
+}
+
+.autosave h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.autosave fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.autosave legend {
+  font-weight: 600;
+}
+
+.autosave label {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.autosave input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--action);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}

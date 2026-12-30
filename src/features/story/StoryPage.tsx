@@ -2,6 +2,7 @@ import { useId } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { editSynopsis, renameStory } from "../../model/story.ts";
 import type { ViewProps } from "../../view.ts";
+import { AutosaveChoice } from "./AutosaveChoice.tsx";
 import { ChapterSizes } from "./ChapterSizes.tsx";
 import { FrequentCharacters } from "./FrequentCharacters.tsx";
 import { Numbers } from "./Numbers.tsx";
@@ -9,7 +10,7 @@ import { StoryKindChoice } from "./StoryKindChoice.tsx";
 import styles from "./StoryPage.module.css";
 
 /** What is about the whole story, and not about one part of it. */
-export function StoryPage({ story, change, onOpenTag }: ViewProps) {
+export function StoryPage({ story, change, autosave, saving, onOpenTag }: ViewProps) {
   const title = useId();
   return (
     <div className={styles.page}>
@@ -36,6 +37,7 @@ export function StoryPage({ story, change, onOpenTag }: ViewProps) {
         />
       </section>
       <StoryKindChoice story={story} change={change} />
+      <AutosaveChoice autosave={autosave} saving={saving} />
       <Numbers story={story} />
       <ChapterSizes story={story} />
       <FrequentCharacters story={story} onOpenTag={onOpenTag} />

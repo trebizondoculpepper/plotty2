@@ -1,3 +1,4 @@
+import { choosePlace, expectAutosaved } from "./autosaved.ts";
 import { expectTitle } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story, Tag } from "../src/model/story.ts";
@@ -108,9 +109,7 @@ test("another story opens on its own view, and a new one on Wheel", async ({ pag
   await expectOpen(page, "Wheel");
   await tab(page, "Text").click();
   await page.clock.runFor(2000);
-  await expect(page.getByRole("region", { name: "This story", exact: true })).toContainText(
-    /autosaved \d/,
-  );
+  await expectAutosaved(page);
   await chooseInMenu(page, "New story");
   await page.getByRole("button", { name: /^Open Cinder/ }).click();
   await expectTitle(page, "Cinder");
@@ -140,13 +139,11 @@ test("with nonsense in its place the story opens on Wheel, and is as it was", as
 
 test("with autosave off, nothing about the view is kept", async ({ page }) => {
   await openScenes(page);
-  await button(page, "Autosave").click();
-  await page.getByRole("radio", { name: "Off" }).check();
-  await page.keyboard.press("Escape");
+  await choosePlace(page, "Off");
   await tab(page, "Ideas").click();
   await page.reload();
   // It is the copy from before that opens, with the view from then.
-  await expectOpen(page, "Scenes");
+  await expectOpen(page, "Story");
 });
 
 test.describe("on a phone", () => {

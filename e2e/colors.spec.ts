@@ -1,3 +1,4 @@
+import { expectAutosaved } from "./autosaved.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
@@ -291,7 +292,7 @@ test.describe("on a wide screen", () => {
     await button(page, "Colour of Home").click();
     await pink(page).click();
     await page.clock.runFor(3000);
-    await expect(page.getByText(/^autosaved/)).toBeVisible();
+    await expectAutosaved(page);
     await page.reload();
     await expect(sheet(page)).toBeVisible();
     await expect(page.locator('[data-chapter="chome"]')).toHaveAttribute("data-paint", "own");

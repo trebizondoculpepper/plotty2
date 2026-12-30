@@ -1,3 +1,4 @@
+import { expectAutosaved } from "./autosaved.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
@@ -13,10 +14,6 @@ const contents = (page: Page) =>
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const chapter = (page: Page, name: RegExp) => page.getByRole("region", { name });
-const saved = (page: Page) =>
-  expect(page.getByRole("region", { name: "This story", exact: true })).toContainText(
-    /autosaved \d\d:\d\d/,
-  );
 
 test("the example says what is in it, and opens with scenes and tags", async ({ page }) => {
   await page.goto("./");
@@ -73,7 +70,7 @@ test("changes stay in one copy, which comes back, and the next one is fresh", as
   await scene.press("Enter");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("row", { name: "Cinders sings", exact: true })).toBeVisible();
-  await saved(page);
+  await expectAutosaved(page);
   await page.reload();
   await expectTitle(page, "My Cinders");
   await view(page, "Scenes").click();

@@ -1,3 +1,4 @@
+import { expectAutosaved } from "./autosaved.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Scene, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -220,7 +221,7 @@ test.describe("on a wide screen", () => {
     await expect(heading("Arrival")).toHaveAttribute("aria-expanded", "false");
 
     // Leave time for the browser to keep the story as well as the folding.
-    await expect(page.getByText(/autosaved \d\d:\d\d/)).toBeVisible();
+    await expectAutosaved(page);
     await page.reload();
     await page.getByRole("tab", { name: "Scenes" }).click();
     await button(page, "Detail").click();

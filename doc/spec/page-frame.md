@@ -50,7 +50,7 @@ When "Clear filters" or "Clear filter" is pressed, it goes away with the filter.
 
 There is no button for [Colours](shared-windows.md#colours) at the top. It opens from what has the colour.
 
-The second row has the title, the state of saving, "Autosave", "All notes", and "Clear unused beats (N)".
+The second row has the title, the state of saving, "All notes", and "Clear unused beats (N)".
 
 - The **title** is there as text, or "Untitled plot" while it is empty. A long one is cut off with "…". It is changed in [Story](story-page.md#title). The browser's tab says "Title — Plotty", or "Plotty" without a title.
 - **"Clear unused beats (N)"** removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
@@ -111,10 +111,7 @@ Opens the [New story screen](starting-a-story.md#the-new-story-screen), which as
 
 ### State of saving
 
-Beside the title:
-
-- "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so.
-- Then "autosaved 14:05"; "autosaved 14:05 (this tab only)"; "autosave on" or "autosave: this tab only" before the first copy; "autosave off"; or "autosave unavailable", when the browser refuses to store.
+Beside the title it says "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so. How [autosave](#what-the-tabs-say) is doing isn't here.
 
 ## Autosave
 
@@ -125,19 +122,27 @@ The browser remembers the story. Every change is kept in it by itself, so that r
 - If the same story is open in two tabs, the first change in the second one starts a copy of its own, so that neither tab writes over the other.
 - When the page closes before the browser's database is ready, the last change waits in the simpler store and goes to the database when the app opens next.
 - The newest 8 copies are kept.
-- If storing fails, for example because the browser is full, the state says so. The app keeps working. Only this is also said for a screen reader. A copy that is kept says nothing by itself, however often, and its time can be read beside "Autosave".
+- If storing fails, for example because the browser is full, [that is said](#what-the-tabs-say). The app keeps working. A copy that is kept says nothing by itself, however often, and its time can be read in [Story](story-page.md#autosave).
+
+### What the tabs say
+
+The tab [Story](story-page.md#autosave) says in every view when there is something to know about autosave. Its name stays the same, so that it can always be opened by its name. The words below are its description for a screen reader.
+
+| State                               | Sign on the tab            | Description                            |
+| ----------------------------------- | -------------------------- | -------------------------------------- |
+| Everything is kept                  | None                       | None                                   |
+| A change is waiting to be kept      | A small dot, blue in Paper | "Changes are waiting to be autosaved." |
+| Autosave is off                     | A square with "!"          | "Autosave is off."                     |
+| Autosave is on, but no copy is kept | A square with "!"          | "Autosave is unavailable."             |
+
+- The dot goes without a word, and only when the latest change is kept. A copy that is older than that leaves it there.
+- The sign lies over the corner of the tab, so nothing moves when it comes or goes.
+
+**A failure is also said at once, above every view:** "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work." It has "Try again", "Save story" and "OK". It goes when a copy is kept again, which is said for a screen reader as "Autosave works again.", or after "OK". The sign on the tab stays until then. A failure after that shows it again.
 
 ### Choosing how
 
-"Autosave" opens a menu:
-
-| Choice                   | Description shown                                                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Save in this browser** | "Kept on this device until you delete it. Survives closing the tab and restarting the computer."                             |
-| **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
-| **Off**                  | "Nothing is stored. Save the story to a file to keep your work."                                                             |
-
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser, and nothing is sent anywhere; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
+The author chooses in [Story](story-page.md#autosave) where copies are kept, and sees there when the last one was.
 
 The first time a copy is saved, a notice says: "Autosave is on: a copy of your work is now kept in this browser, on this device only. Using a shared computer? Keep it to this tab only, or turn it off." It has "This tab only", "Turn autosave off" and "Got it", and doesn't come back after one of them.
 
@@ -255,6 +260,8 @@ If the browser gives nothing back, or something that makes no sense, use the sta
 - With no copies in the browser, the app opens on the New story screen.
 - `Return` on "☰ Menu", `End` and `Return` open System settings, and after `Escape` the focus is on "☰ Menu" again.
 - With autosave off, changing something and closing the page makes the browser ask.
+- In Tags, change something: a dot is on the tab Story, and goes about a second later. With autosave off, it is a square with "!".
+- Make the browser refuse copies while Tags is open: the warning is there at once, and goes after "Try again" once there is room.
 - Loading a file and pressing Undo brings back the story from before.
 - Creating a new story and then Undo brings everything back.
 - Adding a chapter gives an empty one at the end, and the chapters that show stay as they were.

@@ -1,9 +1,8 @@
+import { expectAutosaved } from "./autosaved.ts";
 import { expectTitle, rename, storyRow } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openBlank } from "./open.ts";
-
-const SAVED = /autosaved \d\d:\d\d/;
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
 const name = (page: Page) => screen(page).getByRole("textbox", { name: "Name of the story" });
@@ -28,7 +27,7 @@ test("a browser without a story asks for a name, and makes one that is blank", a
   await expect(page.getByText("No scenes yet.")).toBeVisible();
   // There was no story before it.
   await expect(button(page, "Undo")).toBeDisabled();
-  await expect(storyRow(page)).toContainText(SAVED);
+  await expectAutosaved(page);
 
   await page.reload();
   await expectTitle(page, "Cinder");
@@ -96,7 +95,7 @@ test("the other copies in the browser are listed, and open again", async ({ page
   await openBlank(page);
   await rename(page, "Mine");
   await create(page, "Other");
-  await expect(storyRow(page)).toContainText(SAVED);
+  await expectAutosaved(page);
   await chooseInMenu(page, "New story");
   const copies = screen(page).getByRole("region", { name: "Autosaved in this browser" });
   await expect(copies.getByRole("listitem")).toHaveText([/^Mine\d+ \w+, \d\d:\d\dOpen$/]);

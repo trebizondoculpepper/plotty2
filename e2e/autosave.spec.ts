@@ -1,20 +1,11 @@
-import { expectTitle, rename, storyRow } from "./storyTitle.ts";
+import { expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { button, expectSaid, tabTo } from "./byName.ts";
 import { openBlank } from "./open.ts";
+import { autosave, choosePlace, expectAutosaved, storyTab } from "./autosaved.ts";
 import { expectAccessible } from "./accessible.ts";
 
-/** The menu, which is there but hidden, has the word "autosaved" too. */
-const SAVED = /autosaved \d\d:\d\d/;
-
-const menu = (page: Page) => page.getByRole("region", { name: "Autosave", exact: true });
 const news = (page: Page) => page.getByRole("region", { name: "About autosave" });
-
-async function choose(page: Page, place: string) {
-  await page.getByRole("button", { name: "Autosave", exact: true }).click();
-  await menu(page).getByRole("radio", { name: place }).check();
-  await page.keyboard.press("Escape");
-  await expect(menu(page)).toBeHidden();
-}
 
 test("a change survives a refresh, and closing the page", async ({ page, context, baseURL }) => {
   const elsewhere: string[] = [];
@@ -22,16 +13,15 @@ test("a change survives a refresh, and closing the page", async ({ page, context
     if (!request.url().startsWith(baseURL ?? "")) elsewhere.push(request.url());
   });
   await openBlank(page);
-  await expect(storyRow(page)).toContainText("autosave on");
   await page.getByRole("tab", { name: "Tags" }).click();
   await page.getByRole("button", { name: "+ New tag" }).click();
   await page.keyboard.type("Mara");
   await page.keyboard.press("Enter");
   await rename(page, "Cinder");
-  await expect(storyRow(page)).toContainText(SAVED);
+  await expectAutosaved(page);
   await page.reload();
   await expectTitle(page, "Cinder");
-  await expect(storyRow(page)).toContainText(SAVED);
+  await expectAutosaved(page);
   await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
   await page.getByRole("tab", { name: "Tags" }).click();
   await expect(page.locator("button[data-tag]", { hasText: "Mara" })).toBeVisible();
@@ -77,18 +67,20 @@ test("the notice comes once, and its answers work", async ({ page }) => {
   await expectAccessible(page);
   await news(page).getByRole("button", { name: "This tab only" }).click();
   await expect(news(page)).toHaveCount(0);
-  await expect(storyRow(page)).toContainText("(this tab only)");
+  await storyTab(page).click();
+  await expect(autosave(page)).toContainText(/Last autosaved at \d\d:\d\d\. Only in this tab\./);
   await rename(page, "Ash");
   await page.reload();
   await expectTitle(page, "Ash");
   await expect(news(page)).toHaveCount(0);
-  await expect(storyRow(page)).toContainText("(this tab only)");
+  await storyTab(page).click();
+  await expect(autosave(page)).toContainText(/Last autosaved at \d\d:\d\d\. Only in this tab\./);
 });
 
 test("with autosave off, the browser asks before it closes the page", async ({ page }) => {
   await openBlank(page);
-  await choose(page, "Off");
-  await expect(storyRow(page)).toContainText("autosave off");
+  await choosePlace(page, "Off");
+  await expect(autosave(page)).toContainText("Autosave is off. Nothing is kept.");
   await rename(page, "Cinder");
   const asked = page.waitForEvent("dialog");
   await page.close({ runBeforeUnload: true });
@@ -97,25 +89,48 @@ test("with autosave off, the browser asks before it closes the page", async ({ p
   await dialog.accept();
 });
 
-test("the menu works with the keyboard, and deletes on the second click", async ({ page }) => {
+test("copies are deleted on the second click, with the keyboard", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Cinder");
   await news(page).getByRole("button", { name: "Got it" }).click();
-  const button = page.getByRole("button", { name: "Autosave", exact: true });
-  await button.focus();
-  await page.keyboard.press("Enter");
-  await expect(menu(page)).toContainText("nothing is sent anywhere");
+  await storyTab(page).click();
+  await expect(autosave(page)).toContainText("nothing is sent anywhere");
   await expectAccessible(page);
-  await page.keyboard.press("Tab");
-  await expect(menu(page).getByRole("radio", { name: "Save in this browser" })).toBeFocused();
-  await menu(page).getByRole("button", { name: "Delete autosaved copies" }).click();
-  await menu(page).getByRole("button", { name: "Click again to delete" }).click();
-  await expect(menu(page)).toContainText("Deleted.");
-  await page.keyboard.press("Escape");
-  await expect(menu(page)).toBeHidden();
+  await tabTo(page, autosave(page).getByRole("radio", { name: "Save in this browser" }));
+  await tabTo(page, button(page, "Delete autosaved copies"));
+  await page.keyboard.press("Enter");
+  await button(page, "Click again to delete").press("Enter");
+  await expect(autosave(page)).toContainText("Deleted.");
+  await expect(autosave(page)).toContainText("Not autosaved yet.");
   await expectTitle(page, "Cinder");
   await page.reload();
   await expectTitle(page, "");
+});
+
+test("the tab of Story says what waits, and nothing once all is kept", async ({ page }) => {
+  await page.clock.install();
+  await openBlank(page);
+  const mark = storyTab(page).locator("[data-mark]");
+  const before = await storyTab(page).boundingBox();
+  await expectAutosaved(page);
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await button(page, "+ New tag").click();
+  await page.keyboard.type("Mara");
+  await page.keyboard.press("Enter");
+  await expect(storyTab(page)).toHaveAccessibleDescription("Changes are waiting to be autosaved.");
+  await expect(mark).toHaveAttribute("data-mark", "waiting");
+  expect(await storyTab(page).boundingBox()).toEqual(before);
+  await page.clock.runFor(2000);
+  await expectAutosaved(page);
+  await expect(mark).toHaveCount(0);
+
+  await choosePlace(page, "Off");
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await expect(storyTab(page)).toHaveAccessibleDescription("Autosave is off.");
+  await expect(mark).toHaveAttribute("data-mark", "warning");
+  await expectAccessible(page);
+  await choosePlace(page, "Save in this browser");
+  await expectAutosaved(page);
 });
 
 test("a browser that keeps nothing says so, and the app works", async ({ page }) => {
@@ -129,15 +144,52 @@ test("a browser that keeps nothing says so, and the app works", async ({ page })
   });
   await openBlank(page);
   await rename(page, "Cinder");
-  await expect(storyRow(page)).toContainText("autosave unavailable");
+  await expect(page.getByRole("alert")).toContainText("Autosave is unavailable.");
+  await expect(storyTab(page)).toHaveAccessibleDescription("Autosave is unavailable.");
   await expect(page).toHaveTitle(/^Cinder — /);
   await expectAccessible(page);
+});
+
+test("a failure is said in any view, until a copy can be kept again", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await news(page).getByRole("button", { name: "Got it" }).click();
+  await expectAutosaved(page);
+  await page.evaluate(() => {
+    const open: unknown = Reflect.get(IDBFactory.prototype, "open");
+    IDBFactory.prototype.open = () => {
+      throw new DOMException("No", "QuotaExceededError");
+    };
+    Object.assign(globalThis, {
+      makeRoom: () => Object.assign(IDBFactory.prototype, { open }),
+    });
+  });
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await button(page, "+ New tag").click();
+  await page.keyboard.type("Mara");
+  await page.keyboard.press("Enter");
+  const trouble = page.getByRole("region", { name: "Autosave problem" });
+  await expect(trouble.getByRole("alert")).toContainText("Save the story to a file");
+  await expect(storyTab(page)).toHaveAccessibleDescription("Autosave is unavailable.");
+  await expectAccessible(page);
+
+  await trouble.getByRole("button", { name: "Try again" }).press("Enter");
+  await expectSaid(page, "It still can’t be kept.");
+  await expect(trouble.getByRole("button", { name: "Try again" })).toBeFocused();
+  await page.evaluate("makeRoom()");
+  await page.keyboard.press("Enter");
+  await expect(trouble).toHaveCount(0);
+  await expectSaid(page, "Autosave works again.");
+  await expect(page.getByRole("tab", { name: "Tags" })).toBeFocused();
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(page.locator("button[data-tag]", { hasText: "Mara" }).first()).toBeVisible();
 });
 
 test("a damaged copy is named and stays, and a blank story opens", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Cinder");
-  await expect(storyRow(page)).toContainText(SAVED);
+  await expectAutosaved(page);
   /** Gives the files in the browser, and puts another text in the first one. */
   const change = (file: string | null) =>
     page.evaluate(async (text) => {
@@ -160,21 +212,19 @@ test("a damaged copy is named and stays, and a blank story opens", async ({ page
   await expectAccessible(page);
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await rename(page, "New");
-  await expect(storyRow(page)).toContainText(SAVED);
+  await expectAutosaved(page);
   expect(await change(null)).toContain("alert(1)");
 });
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
 
-  test("the menu fits", async ({ page }) => {
+  test("the choice is made by touch, and fits", async ({ page }) => {
     await openBlank(page);
-    await page.getByRole("button", { name: "Autosave", exact: true }).tap();
-    await menu(page).getByRole("radio", { name: "This tab only" }).tap();
-    await expect(storyRow(page)).toContainText("autosave: this tab only");
-    const box = await menu(page).boundingBox();
+    await storyTab(page).tap();
+    await autosave(page).getByRole("radio", { name: "This tab only" }).tap();
+    await expect(autosave(page)).toContainText("Not autosaved yet. Only in this tab.");
+    const box = await autosave(page).boundingBox();
     expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true);
-    await menu(page).getByRole("button", { name: "Close" }).tap();
-    await expect(menu(page)).toBeHidden();
   });
 });

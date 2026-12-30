@@ -1,3 +1,4 @@
+import { autosave } from "./autosaved.ts";
 import { rename, titleField } from "./storyTitle.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
@@ -81,7 +82,7 @@ test("copies are kept without a word, and the last time can be asked for", async
     // Only the time of day changes. The page saves a little after the typing ends.
     await page.clock.setFixedTime(new Date(`2026-12-29T${time}:00`));
     await page.keyboard.type(".");
-    await expect(button(page, "Autosave")).toHaveAccessibleDescription(`autosaved ${time}`);
+    await expect(autosave(page)).toContainText(`Last autosaved at ${time}. In this browser`);
     expect(await everySaid(page).allTextContents()).toEqual(before);
   }
 });

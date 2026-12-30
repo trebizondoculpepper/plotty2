@@ -17,3 +17,39 @@
   text-decoration: underline 2px;
   text-underline-offset: 6px;
 }
+
+.tabs [role="tab"] {
+  position: relative;
+}
+
+/* Over the corner, so that no tab moves when it comes or goes. */
+.mark {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: var(--action);
+}
+
+.mark[data-mark="warning"] {
+  top: -3px;
+  right: -3px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--danger-text);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--danger-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+.mark[data-mark="warning"]::before {
+  content: "!";
+}

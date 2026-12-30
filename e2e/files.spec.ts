@@ -1,3 +1,4 @@
+import { expectAutosaved } from "./autosaved.ts";
 import { expectTitle, rename, storyRow } from "./storyTitle.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
@@ -114,7 +115,7 @@ test("a file with mistakes opens, and a window lists them", async ({ page }) => 
 test("a refresh remembers that the story is in a file", async ({ page }) => {
   await rename(page, "Cinder");
   await save(page);
-  await expect(storyRow(page)).toContainText(/autosaved \d\d:\d\d/);
+  await expectAutosaved(page);
   await page.reload();
   await expectTitle(page, "Cinder");
   await expect(storyRow(page)).toContainText("✓ No changes since the last file");

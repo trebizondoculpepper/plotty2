@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./App.module.css";
-import { AutosaveMenu, AutosaveNews, CopyProblems } from "./frame/AutosaveMenu.tsx";
+import { AutosaveNews, AutosaveTrouble, CopyProblems } from "./frame/AutosaveNews.tsx";
+import { autosaveMark } from "./frame/autosaveMark.ts";
 import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
 import { TextColoringContext } from "./editor/coloring.ts";
@@ -77,6 +78,8 @@ export function App({ views, opened }: AppProps) {
   const [bar, setBar] = useState<HTMLElement | null>(null);
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, story);
+  const mark = autosaveMark(saving);
+  const storyTab = views.find(({ hasAutosave }) => hasAutosave);
   const [openId, setOpenId] = useState(
     () => (views.find(({ id }) => id === opened.screen?.view) ?? openingView(views))?.id,
   );
@@ -353,6 +356,8 @@ export function App({ views, opened }: AppProps) {
     ideaColor: colors.idea,
     onIdeaColor: (color) => filterColor("idea", color),
     ideaDraft,
+    autosave,
+    saving,
     onIdeaDraft: setIdeaDraft,
     pickedTags,
     onPickTags: setPickedTags,
@@ -379,7 +384,15 @@ export function App({ views, opened }: AppProps) {
         )}
         <header data-part="top" className={styles.top}>
           <h1>Plotty</h1>
-          {open && <Tabs label="Views" tabs={views} open={open.id} onOpen={openView} />}
+          {open && (
+            <Tabs
+              label="Views"
+              tabs={views}
+              open={open.id}
+              mark={mark && storyTab ? { ...mark, tab: storyTab.id } : null}
+              onOpen={openView}
+            />
+          )}
           <UndoButtons {...history} />
           {isNarrowed && (
             <button
@@ -419,12 +432,17 @@ export function App({ views, opened }: AppProps) {
             {story.title.trim() === "" ? "Untitled plot" : story.title}
           </strong>
           <FileState inFile={saving.inFile} />
-          <AutosaveMenu autosave={autosave} state={saving} />
           <button type="button" onClick={() => setIsListingNotes(true)}>
             All notes
           </button>
         </section>
         <CopyProblems problems={problems} />
+        <AutosaveTrouble
+          autosave={autosave}
+          state={saving}
+          onSaveFile={files.save}
+          onGone={focusTab}
+        />
         {saving.isNews && <AutosaveNews autosave={autosave} />}
         <ChapterBar
           story={story}
