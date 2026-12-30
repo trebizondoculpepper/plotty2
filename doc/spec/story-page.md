@@ -16,6 +16,10 @@ It is saved in the [story file](story-file.md), and stands below the title in th
 
 Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
+## Kind of story
+
+"Novel, with chapters and scenes" or "Play, with acts and scenes". It is the [kind of story](story-model.md#kind-of-story), and changes the words of the app at once. Later settings of the story as a whole get their place here too.
+
 ## In numbers
 
 How much of everything the story has. The numbers follow every change and can't be changed here.

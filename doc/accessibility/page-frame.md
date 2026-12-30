@@ -1,6 +1,6 @@
 # The page around the views: accessibility
 
-The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, Story settings, Export Markdown, the example story, and opening Colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
+The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, the kind of story, Export Markdown, the example story, and opening Colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
 
 ## Coming back to the last view
 
@@ -45,16 +45,16 @@ Only the criteria that this touches, of [WCAG 2.2](https://www.w3.org/TR/WCAG22/
 
 ### Actions
 
-| Spoken intent           | Target                                                                                             | Path                                                              | Spoken result                                                         | How it is shown |
-| ----------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- | --------------- |
-| "Open the menu"         | The button "Menu", the last in the top bar                                                         | `Return`, `Space` or `↓`, a click or a tap                        | The menu opens on "New story"                                         | Test            |
-| "Save the story"        | "Save story" in the menu, beside "New story", "Load story", "Story settings" and "System settings" | The arrow keys, `Home`, `End` or the first letters, then `Return` | What it did as a button. When a window closes, the focus is on "Menu" | Test            |
-| "Never mind"            | The open menu                                                                                      | `Escape`, or a click beside it                                    | The focus is on "Menu"                                                | Test            |
-| "Clear the filters"     | "Clear filters", which is only there while there is something to clear                             | `Return`, a click or a tap                                        | "Nothing is filtered now." The focus is on the tab of the open view   | Test            |
-| "Colour this scene"     | "Colour of the scene clicked last"                                                                 | `Return`, a click or a tap                                        | The window Colours takes the focus: "Recolouring: Ash"                | Test            |
-| "Colour these chapters" | "Colour" in the group "The chosen chapter" or "The chosen chapters"                                | The same                                                          | "Recolouring: Arrival" or "Recolouring: 2 chapters"                   | Test            |
-| "Colour these ideas"    | "Colour" in the region "Selected ideas"                                                            | The same                                                          | "Recolouring: 1 idea"                                                 | Test            |
-| "Close Colours"         | "Close Colours", or `Escape`                                                                       | The same                                                          | The focus is on what opened it, or on the tab of the open view        | Test            |
+| Spoken intent           | Target                                                                                              | Path                                                              | Spoken result                                                         | How it is shown |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- | --------------- |
+| "Open the menu"         | The button "Menu", the last in the top bar                                                          | `Return`, `Space` or `↓`, a click or a tap                        | The menu opens on "New story"                                         | Test            |
+| "Save the story"        | "Save story" in the menu, beside "New story", "Load story", "Export Markdown" and "System settings" | The arrow keys, `Home`, `End` or the first letters, then `Return` | What it did as a button. When a window closes, the focus is on "Menu" | Test            |
+| "Never mind"            | The open menu                                                                                       | `Escape`, or a click beside it                                    | The focus is on "Menu"                                                | Test            |
+| "Clear the filters"     | "Clear filters", which is only there while there is something to clear                              | `Return`, a click or a tap                                        | "Nothing is filtered now." The focus is on the tab of the open view   | Test            |
+| "Colour this scene"     | "Colour of the scene clicked last"                                                                  | `Return`, a click or a tap                                        | The window Colours takes the focus: "Recolouring: Ash"                | Test            |
+| "Colour these chapters" | "Colour" in the group "The chosen chapter" or "The chosen chapters"                                 | The same                                                          | "Recolouring: Arrival" or "Recolouring: 2 chapters"                   | Test            |
+| "Colour these ideas"    | "Colour" in the region "Selected ideas"                                                             | The same                                                          | "Recolouring: 1 idea"                                                 | Test            |
+| "Close Colours"         | "Close Colours", or `Escape`                                                                        | The same                                                          | The focus is on what opened it, or on the tab of the open view        | Test            |
 
 The tests are [e2e/menu.spec.ts](../../e2e/menu.spec.ts), [e2e/colors.spec.ts](../../e2e/colors.spec.ts) and [e2e/tagFilter.spec.ts](../../e2e/tagFilter.spec.ts).
 
@@ -76,17 +76,16 @@ There are up to two buttons named "Colour" on the page, one for chapters and one
 
 ## Novel or play
 
-> Open the story settings. Make it a play. Close. Add an act. Undo that.
+> Go to the story. Make it a play. Add an act. Undo that.
 
 ### Actions
 
-| Spoken intent             | Target                                                                        | Path                                                                 | Spoken result                                                                    | How it is shown |
-| ------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------- |
-| "Open the story settings" | "Story settings" in the menu                                                  | The arrow keys or the first letters, then `Return`, a click or a tap | The window "Story settings". The focus is on the kind that is chosen             | Test            |
-| "Make it a play"          | "Play, with acts and scenes", one of two choices in the group "Kind of story" | An arrow key, a click or a tap                                       | The choice is checked, and applies at once                                       | Test            |
-| "Close"                   | "Close"                                                                       | `Escape` or the button                                               | The focus is on "Menu"                                                           | Test            |
-| "Add an act"              | "Add an act" in the region "Acts"                                             | As for a chapter                                                     | The same, with the word act. So it is in every view and window                   | Test            |
-| "Undo that"               | "Undo"                                                                        | As always                                                            | The words are those of a novel again. The author's titles are the same all along | Test            |
+| Spoken intent     | Target                                                                        | Path                                                | Spoken result                                                                    | How it is shown |
+| ----------------- | ----------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- | --------------- |
+| "Go to the story" | The tab "Story", and the group "Kind of story"                                | `Home` in the tabs, then `Tab`, or a click or a tap | "Kind of story", and the kind that is chosen                                     | Test            |
+| "Make it a play"  | "Play, with acts and scenes", one of two choices in the group "Kind of story" | An arrow key, a click or a tap                      | The choice is checked, and applies at once                                       | Test            |
+| "Add an act"      | "Add an act" in the region "Acts"                                             | As for a chapter                                    | The same, with the word act. So it is in every view and window                   | Test            |
+| "Undo that"       | "Undo"                                                                        | As always                                           | The words are those of a novel again. The author's titles are the same all along | Test            |
 
 The tests are in [e2e/play.spec.ts](../../e2e/play.spec.ts). One goes through every view and the windows of a play, and looks for "chapter" in the text and in the names.
 
@@ -97,10 +96,10 @@ The tests are in [e2e/play.spec.ts](../../e2e/play.spec.ts). One goes through ev
 | 1.3.1 Info and relationships      | Pass       | A group with a name, and two radio buttons                                     |
 | 1.4.10 Reflow                     | Pass       | The test runs at 320 pixels too, and pictures were looked at in Paper and Neon |
 | 2.1.1 Keyboard                    | Pass       | The test uses only keys                                                        |
-| 2.4.3 Focus order                 | Pass       | The focus goes to the choice, and back to "Menu"                               |
-| 3.2.2 On input                    | Pass       | A choice changes words behind the window, and neither the focus nor the place  |
+| 2.4.3 Focus order                 | Pass       | The choice follows the title and the synopsis, and keeps the focus             |
+| 3.2.2 On input                    | Pass       | A choice changes words, and neither the focus nor the place                    |
 | 3.2.4 Consistent identification   | Pass       | One word for the same thing in every view                                      |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible` with the window open                                        |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` after choosing                                              |
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                 |
 
 ## Export Markdown

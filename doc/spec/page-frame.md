@@ -35,14 +35,13 @@ The title of the page, which shows on the browser's own tab, names the story and
 
 "☰ Menu" is the last button in the top bar, at every width of the window. **Why:** the page belongs to the author's work, and these are not needed all the time.
 
-| Item                | What it does                                        |
-| ------------------- | --------------------------------------------------- |
-| **New story**       | [Begins a new story](#new-story)                    |
-| **Load story**      | [Opens a story file](#load)                         |
-| **Save story**      | [Saves the story as a file](#save)                  |
-| **Export Markdown** | [Makes the readable outline](#export-markdown)      |
-| **Story settings**  | Opens the [settings of this story](#story-settings) |
-| **System settings** | Opens the [settings of the app](#system-settings)   |
+| Item                | What it does                                      |
+| ------------------- | ------------------------------------------------- |
+| **New story**       | [Begins a new story](#new-story)                  |
+| **Load story**      | [Opens a story file](#load)                       |
+| **Save story**      | [Saves the story as a file](#save)                |
+| **Export Markdown** | [Makes the readable outline](#export-markdown)    |
+| **System settings** | Opens the [settings of the app](#system-settings) |
 
 - `Return`, `Space` or `↓` opens it, on its first item. The arrow keys, `Home`, `End` and the first letters go to the others, and `Return` or `Space` chooses.
 - `Escape` or a click beside it closes it. The focus is then on "☰ Menu", also after a window that was opened from it has closed.
@@ -63,9 +62,7 @@ Choices that are made once in a while. **Why:** too many buttons stood at the to
 
 ### Story settings
 
-About this story. They are saved in the story, and changing one is one step of Undo.
-
-- The [kind of story](story-model.md#kind-of-story): "Novel, with chapters and scenes" or "Play, with acts and scenes". A choice changes the words at once.
+What is about this story is on its own page, [Story](story-page.md), which is the first tab. It is saved in the story, and changing it is one step of Undo. The menu has no item for it.
 
 ### System settings
 

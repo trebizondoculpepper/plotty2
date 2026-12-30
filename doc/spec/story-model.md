@@ -81,7 +81,7 @@ The scene goes, with its text and notes. Its tags stay in the story, also when n
 
 ## Kind of story
 
-Each story is either a **novel** or a **play**. The author chooses it in [Story settings](page-frame.md#story-settings). It belongs to the whole story, like the page setup of a document in a word processor, which says whether the page is portrait or landscape. The owner chose just these two for now.
+Each story is either a **novel** or a **play**. The author chooses it on the page [Story](story-page.md#kind-of-story). It belongs to the whole story, like the page setup of a document in a word processor, which says whether the page is portrait or landscape. The owner chose just these two for now.
 
 **The words of the app follow from it.** A novel has chapters and scenes, and a play has acts and scenes. A play shows "Act" where a novel shows "Chapter", in every view, menu, window and message, and in every name for a screen reader. The author doesn't choose the word by itself. Texts quoted in this specification use the words of a novel.
 
