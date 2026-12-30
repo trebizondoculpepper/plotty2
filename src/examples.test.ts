@@ -139,7 +139,10 @@ test.each([
     "The dog at the edge",
     "Chilton has been listening",
   ],
-  // PEAKS
+  ["Star Wars", "Luke", "He switches it off", "That’s no moon"],
+  ["Star Wars", "Leia", "Into the rubbish", "A cell with a princess in it"],
+  ["Star Wars", "Obi-Wan Kenobi", "The old knight stops", "The port"],
+  ["Star Wars", "Han Solo", "Han comes back", "That’s no moon"],
 ] as const)(
   "in $0, $1 matters most in “$2”, and little in “$3”",
   (name, character, most, little) => {
