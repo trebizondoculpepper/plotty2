@@ -115,7 +115,63 @@ test("a blank story has numbers too, on a small page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await openBlank(page);
   await tab(page, "Story").click();
+  await expect(page.getByText("No character is in a placed scene yet.")).toBeVisible();
   await expectNumbers(page, { Chapters: "1", "Placed scenes": "0", "Words in the scenes": "0" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expectAccessible(page);
+});
+
+test("the characters in most placed scenes come first, and open their tag", async ({ page }) => {
+  await page.clock.install();
+  const story = example();
+  const tag = (name: string, type: "character" | "location") => ({
+    id: `t${name.toLowerCase()}`,
+    type,
+    name,
+    color: null,
+    icon: "",
+    description: "",
+    otherNames: [],
+    notes: "",
+  });
+  const inScenes: Readonly<Record<string, readonly string[]>> = {
+    Ash: ["tmara", "tben", "tfield"],
+    Snow: ["tmara", "tfield"],
+    Rose: ["tfield"],
+    Fog: ["tben", "tcleo"],
+    Mist: ["tben"],
+  };
+  await openScenes(page, {
+    ...story,
+    tags: [
+      tag("Ben", "character"),
+      tag("Cleo", "character"),
+      tag("Mara", "character"),
+      tag("Field", "location"),
+    ],
+    scenes: story.scenes.map((scene) => ({
+      ...scene,
+      tags: inScenes[scene.title].map((id) => ({ tag: id, intensity: 0, role: "" })),
+    })),
+  });
+  await tab(page, "Story").click();
+  const ranks = page.getByRole("region", { name: "Most frequent characters" });
+  const entries = ranks.getByRole("listitem");
+  await expect(entries).toHaveText([/^1\..*Mara2 scenes$/, /^2\..*Ben1 scene$/]);
+  await expectAccessible(page);
+
+  await tab(page, "Scenes").click();
+  await page
+    .getByRole("row", { name: "Snow", exact: true })
+    .click({ button: "right", position: { x: 4, y: 26 } });
+  await page.getByRole("menuitem", { name: "Unplace", exact: true }).click();
+  await tab(page, "Story").click();
+  await expect(entries).toHaveText([/^1\..*Ben1 scene$/, /^1\..*Mara1 scene$/]);
+  await page.clock.runFor(1000);
+  await button(page, "Undo").click();
+  await expect(entries).toHaveText([/^1\..*Mara2 scenes$/, /^2\..*Ben1 scene$/]);
+
+  await tabTo(page, ranks.getByRole("button", { name: "Mara" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Tag window" })).toContainText("Mara");
 });

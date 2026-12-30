@@ -29,3 +29,12 @@ How much of everything the story has. The numbers follow every change and can't 
 - "Words in the scenes": the words of the main texts of all scenes, placed or not. A précis, a synopsis and notes don't count.
 - "Used ideas" and "Unused ideas", as in [Ideas](ideas.md#used-and-unused). Retired ones are in neither.
 - "Tags", and below them how many there are of each [type](story-model.md#types-of-tags). Location and Character are always there, and the others while a tag has them.
+
+## Most frequent characters
+
+The [Character](story-model.md#types-of-tags) tags in most placed scenes, each with its rank, its name and its number of scenes. A scene counts once, whatever the [intensity](story-model.md#linking-a-tag-to-a-scene) of the tag in it, also when that is 0. Unplaced scenes don't count.
+
+- Those with most scenes come first. **Those in as many scenes share a rank,** in the order of their names, and the next has the number after all of them: 1, 2, 2, 4.
+- The first five ranks show, with everyone who shares the last of them. A character in no placed scene isn't there.
+- A click on a name opens the window of the tag.
+- With none it says "No character is in a placed scene yet."

@@ -39,3 +39,34 @@
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
+
+.numbers p {
+  margin: 0;
+  color: var(--text-quiet);
+}
+
+.ranks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranks li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranks button {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranks span {
+  flex: none;
+}
