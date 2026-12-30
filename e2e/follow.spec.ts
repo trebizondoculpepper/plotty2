@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
@@ -147,7 +148,7 @@ test("it follows the edits, and says when nothing is left", async ({ page }) => 
   );
   await expect(steps(page)).toHaveText(["Ash"]);
   await page.clock.runFor(1000);
-  await button(page, "Undo").first().click();
+  await chooseInMenu(page, "Undo");
   await expect(steps(page)).toHaveText(["Ash", "Thorn"]);
   await button(page, "Close Edit scene").click();
 
@@ -170,7 +171,7 @@ test("deleting the tag ends it, also after Undo", async ({ page }) => {
   }
   await expect(tagWindow(page)).toHaveCount(0);
   await page.clock.runFor(1000);
-  await button(page, "Undo").first().click();
+  await chooseInMenu(page, "Undo");
   await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "false");
   await expect(button(page, "Clear filters")).toHaveCount(0);
   await tab(page, "Text").click();

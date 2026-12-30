@@ -133,12 +133,12 @@ test("a passage gets a note to type in, which one Undo takes back with its highl
     "https://www.example.org/clocks",
   );
   await expectAccessible(page);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(words(page, "midnight")).toHaveValue("");
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(highlights(page)).toHaveCount(0);
   await expect(notes(page)).toContainText("Highlight a passage and press Add note.");
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Redo");
   await expect(highlights(page)).toHaveText(["midnight"]);
 });
 
@@ -173,7 +173,7 @@ test("notes are numbered by place, and one inside another goes without the other
   await expect(notes(page).getByRole("textbox")).toHaveCount(3);
   await expect(words(page, "from the ball")).toBeVisible();
   await expect(text(page, "Précis")).toContainText(PRECIS);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(words(page, "ball")).toBeVisible();
   expect(await numbers(page)).toBe("1 2 3 4");
 });

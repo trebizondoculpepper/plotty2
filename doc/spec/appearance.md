@@ -57,7 +57,6 @@ A skin may draw behind these, and never over them. What it draws takes no clicks
 | View tabs                         | `#c4d3b3` with `#44593a`; the open one `#f0f5e9`       | `#02030a` with `#4aa8b8`; the open one `#00e5ff`, glowing |
 | Chapter tabs                      | `#c9dcf5` with `#2a4a7a`; chosen ones white            | `#02030a` with `#9be9f5`; chosen ones have `#ffe600`      |
 | Selection and focus               | `#378add`                                              | `#00e5ff`                                                 |
-| Undo and Redo                     | `#185fa5` with white                                   | Outline and text `#ff2bd6`                                |
 | Danger                            | `#e24b4a`, and `#c93231` as text                       | `#f83534`                                                 |
 | Page for writing                  | White, blue rules `#d3e3f5`, red margin line `#e9a0a0` | `#03060e`, rules `#1a4163`, margin line `#ff2bd6`         |
 | Précis                            | `#fdfcf6` with `#2b2b28`                               | `#050a14` with `#cfffff`                                  |

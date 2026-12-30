@@ -4,7 +4,7 @@ import { newStory, type Scene, type Story, type Tag } from "../src/model/story.t
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectReadable, isFaded } from "./fading.ts";
-import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
+import { chooseInMenu, closeAutosaveNews, openBlank, expectCan } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
@@ -109,8 +109,8 @@ test("a chip fades the scenes without its tag, and they can still be used", asyn
   await expect(filtering(page)).toHaveCount(0);
   await expect(page.locator('[data-dimmed="true"]')).toHaveCount(0);
   // Nothing of this is a change to the story.
-  await expect(button(page, "Undo")).toBeEnabled();
-  await button(page, "Undo").click();
+  await expectCan(page, "Undo", true);
+  await chooseInMenu(page, "Undo");
   await expect(page).toHaveTitle("Scenes — Plotty");
 });
 
@@ -192,7 +192,7 @@ test("tags are added and deleted here, and the menu shows those of one type", as
   // Its filter ends with it.
   await expect(filtering(page)).toHaveCount(0);
   await expect(page.locator('[data-dimmed="true"]')).toHaveCount(0);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(chip(page, /Glass shoe 1/)).toBeVisible();
 });
 

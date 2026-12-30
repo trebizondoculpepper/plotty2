@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import type { Story } from "../src/model/story.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
@@ -142,7 +143,7 @@ test("deleting needs a second click, and leaves the scenes", async ({ page }) =>
   await expect(tagWindow(page)).toHaveCount(0);
   await expect(tab(page, "Threads")).toBeFocused();
   await expect(lane(page, "The shoe")).toHaveCount(0);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(lane(page, "The shoe").getByRole("listitem")).toHaveCount(3);
   await expect(tagWindow(page)).toHaveCount(0);
 });

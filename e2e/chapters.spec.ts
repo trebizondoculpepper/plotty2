@@ -141,7 +141,7 @@ test("a chapter is renamed by a double click, or by the keys", async ({ page }) 
   await page.keyboard.press("Backspace");
   await page.keyboard.press("Enter");
   await expectChapters(page, "Arrival", "Untitled chapter", "Home");
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(tab(page, "Storm")).toBeVisible();
 });
 
@@ -167,7 +167,7 @@ test("a chapter is dragged to another place, with its scenes", async ({ page }) 
   await page.keyboard.press("Escape");
   await page.mouse.up();
   await expectChapters(page, "Storm", "Arrival", "Home");
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectChapters(page, "Arrival", "Storm", "Home");
 });
 
@@ -231,7 +231,7 @@ test("deleting a chapter with scenes asks for its name, and undo brings it back"
   await expectChosen(page, "All");
   await expect(tab(page, "All")).toBeFocused();
   await expectScenes(page, "Rose", "Fog");
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectChapters(page, "Arrival", "Storm", "Home");
   await expectChosen(page, "All");
   await expectScenes(page, "Ash", "Snow", "Rose", "Fog");

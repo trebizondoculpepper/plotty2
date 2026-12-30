@@ -116,7 +116,7 @@ test.describe("on a wide screen", () => {
       /^Scene: Glass slippers/,
     ]);
     await page.clock.runFor(1000);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expect(place(page, "Glass slippers")).toHaveCount(0);
     await expect(card(page, "Glass slippers")).toBeVisible();
   });
@@ -196,7 +196,7 @@ test.describe("on a wide screen", () => {
       "Two",
     ]);
     await page.clock.runFor(1000);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await card(page, "Two").click();
     await expect(inStory(page).getByRole("listitem")).toHaveCount(0);
     await card(page, "One").click();

@@ -53,7 +53,6 @@ describe.each(skins)("$path", ({ styles, values }) => {
     ["chapter-tab-chosen-text", "chapter-tab-chosen"],
     ["action-text", "action"],
     ["action", "surface"],
-    ["undo-text", "undo"],
     ["action-text", "danger-text"],
     ["danger-text", "page"],
     ["danger-text", "surface"],

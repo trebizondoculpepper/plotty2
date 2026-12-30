@@ -108,7 +108,7 @@ test("without a name it is kept too, and Undo brings the story from before back"
   await screen(page).getByRole("button", { name: "Create story" }).click();
   await expectTitle(page, "");
   await expectAutosaved(page);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectTitle(page, "Mine");
 });
 

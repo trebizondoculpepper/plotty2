@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
@@ -82,7 +83,7 @@ test("the keys accept a name that is begun, which tags the scene", async ({ page
   );
   await expect(said(page).filter({ hasText: "Tagged: Cinderella" })).toHaveCount(1);
   await pause(page);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(tagged(page)).toHaveCount(1);
   await expect(text(page)).not.toContainText("Cinderella");
 });
@@ -150,7 +151,7 @@ test("a name can go on, so it only tags when the author has finished it", async 
   await editor(page).getByRole("textbox", { name: "Title" }).click();
   await expect(link(page, "Ann")).toBeVisible();
   await pause(page);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(link(page, "Ann")).toHaveCount(0);
 });
 

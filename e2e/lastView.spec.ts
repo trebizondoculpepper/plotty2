@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
-import { chooseInMenu } from "./open.ts";
+import { chooseInMenu, expectCan } from "./open.ts";
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -79,7 +79,7 @@ test("the tag filter comes back and says so", async ({ page }) => {
   await expect(page.getByRole("option", { name: "Snow" })).toHaveAttribute("data-dimmed", "true");
   await expectAccessible(page);
   // It narrows down only what is seen.
-  await expect(button(page, "Undo")).toBeDisabled();
+  await expectCan(page, "Undo", false);
   await button(page, "Clear filters").click();
   await page.reload();
   await expectOpen(page, "Wheel");

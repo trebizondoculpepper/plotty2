@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const hub = (page: Page) => page.getByRole("img", { name: /^The hub/ });
@@ -65,9 +66,9 @@ test("circles can be hidden, one Undo brings all back, and so does the reset", a
     "The hub. Story: Cinder. Contrasts: Familiar, Unfamiliar, Death, Dawn.",
   );
   await expect(hub(page).locator("rect")).toHaveCount(0);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(hub(page)).toHaveAccessibleName(FIRST);
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Redo");
   await expect(hub(page)).toHaveAccessibleName(/^The hub. Story: Cinder. Contrasts: Familiar/);
 
   await button(page, "Hub").click();

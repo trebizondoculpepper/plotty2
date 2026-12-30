@@ -57,9 +57,9 @@ export function appCommands(actions: AppActions): readonly Command[] {
   });
   return [
     ...views.map(({ id, name }) => ({ name, where: "View", run: () => onView(id) })),
-    ...(canUndo ? named("Top bar", { Undo: undo }) : []),
-    ...(canRedo ? named("Top bar", { Redo: redo }) : []),
     ...named("Window", windows),
+    ...(canUndo ? named("Menu", { Undo: undo }) : []),
+    ...(canRedo ? named("Menu", { Redo: redo }) : []),
     ...named("Menu", menu),
     setting("Skin", skins.join(", "), "skin"),
     setting("Themed pointers", "A mouse pointer of its own for each skin", "pointers"),

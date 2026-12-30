@@ -7,7 +7,7 @@ import { GUIDE_IDS } from "../src/model/guide.ts";
 import { choosePlace } from "./autosaved.ts";
 import { button } from "./byName.ts";
 import { guidance } from "./guidance.ts";
-import { chooseInMenu } from "./open.ts";
+import { chooseInMenu, expectCan } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
 import { chooseLayout } from "./wheelBar.ts";
@@ -95,8 +95,8 @@ test("every setting and view leaves the story, its undo and what is unsaved as t
   await view(page, "Story").click();
   await title(page).fill("Cinder and Ash");
   await title(page).blur();
-  await button(page, "Undo").click();
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Undo");
+  await chooseInMenu(page, "Redo");
   await view(page, "Ideas").click();
   await ideaBox(page).fill("A pumpkin that");
 
@@ -104,8 +104,8 @@ test("every setting and view leaves the story, its undo and what is unsaved as t
     await test.step(name, async () => {
       await change(page);
       await expect(page).toHaveTitle(/^Cinder and Ash — /);
-      await expect(button(page, "Undo")).toHaveAttribute("aria-disabled", "false");
-      await expect(button(page, "Redo")).toHaveAttribute("aria-disabled", "true");
+      await expectCan(page, "Undo", true);
+      await expectCan(page, "Redo", false);
     });
   }
   await throughScreens(page, async () => {});
@@ -113,10 +113,10 @@ test("every setting and view leaves the story, its undo and what is unsaved as t
   await expect(ideaBox(page)).toHaveValue("A pumpkin that");
 
   // The last step is still the edit from before, so nothing in between was one.
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(page).toHaveTitle(/^Cinder — /);
   await choose(page, "Paper");
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Redo");
   const after = await savedFile(page);
   expect(after).toContain('"Cinder and Ash"');
   expect(after.replace('"Cinder and Ash"', '"Cinder"')).toBe(before);
@@ -186,8 +186,8 @@ test("Undo takes back a guide, and then the work before it", async ({ page }) =>
   await page.clock.runFor(1000);
   await view(page, "Ideas").click();
   await expect(ideaBox(page)).toHaveValue("A pumpkin that");
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(page).toHaveTitle(/^Cinder and Ash — /);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(page).toHaveTitle(/^Cinder — /);
 });

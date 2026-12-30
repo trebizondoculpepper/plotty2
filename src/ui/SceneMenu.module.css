@@ -29,6 +29,18 @@
   color: var(--action-text);
 }
 
+.item[data-disabled] {
+  color: var(--text-quiet);
+  cursor: default;
+}
+
+.line {
+  height: 1px;
+  margin: 4px 0;
+  border: 0;
+  background: var(--line);
+}
+
 @media (pointer: coarse) {
   .item {
     min-height: 44px;

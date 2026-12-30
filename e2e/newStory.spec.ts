@@ -2,7 +2,7 @@ import { expectAutosaved } from "./autosaved.ts";
 import { expectInFile, expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu, openBlank } from "./open.ts";
+import { chooseInMenu, openBlank, expectCan } from "./open.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
 const name = (page: Page) => screen(page).getByRole("textbox", { name: "Name of the story" });
@@ -26,7 +26,7 @@ test("a browser without a story asks for a name, and makes one that is blank", a
   await expect(page.getByRole("tab", { name: "Wheel" })).toBeFocused();
   await expect(page.getByText("No scenes yet.")).toBeVisible();
   // There was no story before it.
-  await expect(button(page, "Undo")).toBeDisabled();
+  await expectCan(page, "Undo", false);
   await expectAutosaved(page);
 
   await page.reload();
@@ -40,7 +40,7 @@ test("without a name the story is blank, and asks again until something is kept"
   await page.goto("./");
   await screen(page).getByRole("button", { name: "Create story" }).click();
   await expectTitle(page, "");
-  await expect(button(page, "Undo")).toBeDisabled();
+  await expectCan(page, "Undo", false);
   await page.reload();
   await expect(screen(page)).toBeVisible();
 });
@@ -86,7 +86,7 @@ test("a new story takes the place of the open one, which can be saved first and 
   await expectTitle(page, "Other");
   await expect(page.getByRole("tab", { name: "Wheel" })).toHaveAttribute("aria-selected", "true");
   await expectInFile(page, false);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectTitle(page, "Mine");
   await expectInFile(page, true);
 });

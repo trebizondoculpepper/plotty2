@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { editHub, FIRST_HUB } from "../src/model/hub.ts";
 import { expectAccessible } from "./accessible.ts";
-import { button, expectSaid, tabTo } from "./byName.ts";
+import { expectSaid, tabTo } from "./byName.ts";
 import { guidance, guidanceLink, hub, stages } from "./guidance.ts";
-import { openBlank } from "./open.ts";
+import { openBlank, chooseInMenu, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 import { rename } from "./storyTitle.ts";
@@ -35,7 +35,7 @@ test("a blank story has its title and the way to a guide in the hub, by keys alo
   await expect(guidance(page)).toBeFocused();
   // Going there chooses nothing.
   await expect(guidance(page)).toHaveValue("");
-  await expect(button(page, "Undo")).toHaveAttribute("aria-disabled", "true");
+  await expectCan(page, "Undo", false);
   await expectAccessible(page);
 
   await guidance(page).selectOption("Dan Harmon’s Story Circle");
@@ -97,7 +97,7 @@ test("a guide on and off leaves the wheel and the author’s own words as they a
   await view(page, "Wheel").click();
   await expect(hub(page)).toHaveAccessibleName(own);
   expect(await around(page)).toEqual(before);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectSaid(page, "Story structure guidance is Dan Harmon’s Story Circle.");
   await expect(stages(page)).toHaveAccessibleName("Stages of Dan Harmon’s Story Circle");
 

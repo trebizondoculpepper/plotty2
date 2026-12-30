@@ -62,7 +62,7 @@ test("loading is one step of undo, and the same file can be chosen twice", async
   await load(page, "Snow.story.ts", text);
   // The file has no title.
   await expectTitle(page, "Snow");
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectTitle(page, "Mine");
   await expectInFile(page, false);
   await load(page, "Snow.story.ts", text);

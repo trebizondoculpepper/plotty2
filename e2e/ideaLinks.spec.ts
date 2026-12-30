@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { knowsAutosave, openBlank } from "./open.ts";
+import { knowsAutosave, openBlank, chooseInMenu } from "./open.ts";
 import { swipe } from "./touch.ts";
 
 const board = (page: Page) => page.getByRole("region", { name: "Board" });
@@ -75,14 +75,14 @@ test.describe("on a wide screen", () => {
     await addLinked(page, "Midnight");
     await expect(lines(page)).toHaveCount(2);
     await page.clock.runFor(1000);
-    await button(page, "Undo").first().click();
+    await chooseInMenu(page, "Undo");
     await expect(lines(page)).toHaveCount(1);
     await expect(card(page, "Midnight")).toHaveCount(0);
     await page.clock.runFor(1000);
-    await button(page, "Undo").first().click();
+    await chooseInMenu(page, "Undo");
     await expect(lines(page)).toHaveCount(0);
     await expect(card(page, "Slippers")).toHaveCount(0);
-    await button(page, "Redo").click();
+    await chooseInMenu(page, "Redo");
     await expect(lines(page)).toHaveCount(1);
   });
 
@@ -148,7 +148,7 @@ test.describe("on a wide screen", () => {
     await expect(card(page, "Godmother")).toBeVisible();
     await expect(card(page, "Midnight")).toBeVisible();
     await page.clock.runFor(1000);
-    await button(page, "Undo").first().click();
+    await chooseInMenu(page, "Undo");
     await expect(lines(page)).toHaveAccessibleName("Link: Godmother – Midnight, ends the magic of");
   });
 
@@ -200,9 +200,9 @@ test.describe("on a wide screen", () => {
     await page.clock.runFor(1000);
     await button(page, "Retire").click();
     await expect(lines(page)).toHaveCount(0);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expect(lines(page)).toHaveCount(1);
-    await button(page, "Redo").click();
+    await chooseInMenu(page, "Redo");
     await expect(lines(page)).toHaveCount(0);
     await page.clock.runFor(1000);
     await page.reload();

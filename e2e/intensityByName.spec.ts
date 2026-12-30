@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 // Everything here goes by roles, names and keys, as a screen reader or an app for speech does it.
 
@@ -76,7 +77,7 @@ test("a value is set, refused, cancelled and undone", async ({ page }) => {
   await kindness.press("Enter");
   await said(page, `Kindness in ${second}: intensity -2.5.`);
   await page.clock.runFor(1000);
-  await button(page, "Undo").press("Enter");
+  await chooseInMenu(page, "Undo");
   await expect(kindness).toHaveValue("0");
 
   for (const wrong of ["7", "much", ""]) {
@@ -103,7 +104,7 @@ test("a tag is given to a scene and taken off it", async ({ page }) => {
   await expect(rose).toHaveValue("");
   await expect(rose).toBeFocused();
   await page.clock.runFor(1000);
-  await button(page, "Undo").press("Enter");
+  await chooseInMenu(page, "Undo");
   await expect(rose).toHaveValue("3");
 });
 

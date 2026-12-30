@@ -1,11 +1,16 @@
 import { useRef, useState } from "react";
 import { Button } from "react-aria-components/Button";
 import { Menu, MenuItem, MenuTrigger } from "react-aria-components/Menu";
+import { Separator } from "react-aria-components/Separator";
 import { Popover } from "react-aria-components/Popover";
 import menu from "../ui/SceneMenu.module.css";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 
 interface MainMenuProps {
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly undo: () => void;
+  readonly redo: () => void;
   readonly onNew: () => void;
   readonly onLoad: () => void;
   readonly onSave: () => void;
@@ -13,8 +18,9 @@ interface MainMenuProps {
   readonly onSettings: () => void;
 }
 
-/** What is done to the story as a whole or to the app, and not all the time. */
+/** Undo and Redo, and what is done to the story as a whole or to the app, and not all the time. */
 export function MainMenu(props: MainMenuProps) {
+  const { canUndo, canRedo, undo, redo } = props;
   const { onNew, onLoad, onSave, onExport, onSettings } = props;
   const [isOpen, setIsOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -35,6 +41,13 @@ export function MainMenu(props: MainMenuProps) {
       </Button>
       <Popover placement="bottom end" className={menu.popover}>
         <Menu className={menu.menu}>
+          <MenuItem className={menu.item} isDisabled={!canUndo} onAction={() => choose(undo)}>
+            Undo
+          </MenuItem>
+          <MenuItem className={menu.item} isDisabled={!canRedo} onAction={() => choose(redo)}>
+            Redo
+          </MenuItem>
+          <Separator className={menu.line} />
           <MenuItem className={menu.item} onAction={() => choose(onNew)}>
             New story
           </MenuItem>

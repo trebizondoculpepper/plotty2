@@ -31,10 +31,10 @@ test("the keys reach the page of the story, and write its title and synopsis", a
   await page.keyboard.type("shoe");
   await page.clock.runFor(1000);
 
-  await button(page, "Undo").press("Enter");
+  await chooseInMenu(page, "Undo");
   await expectSaid(page, "The synopsis of the story changed.");
   await expect(synopsis(page)).toHaveText("");
-  await button(page, "Redo").press("Enter");
+  await chooseInMenu(page, "Redo");
   await expect(synopsis(page).locator("strong, b")).toHaveText("shoe");
 
   // Both are in the file, and the page opens again where it was.
@@ -107,7 +107,7 @@ test("the numbers of the story follow every change, and undo", async ({ page }) 
   await tab(page, "Story").click();
   await expectNumbers(page, { "Used ideas": "1", "Unused ideas": "0", Tags: "1", Unknown: "1" });
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectNumbers(page, { "Used ideas": "0", "Unused ideas": "1", Tags: "0" });
 });
 
@@ -168,7 +168,7 @@ test("the characters in most placed scenes come first, and open their tag", asyn
   await tab(page, "Story").click();
   await expect(entries).toHaveText([/^1\..*Ben1 scene$/, /^1\..*Mara1 scene$/]);
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(entries).toHaveText([/^1\..*Mara2 scenes$/, /^2\..*Ben1 scene$/]);
 
   await tabTo(page, ranks.getByRole("button", { name: "Mara" }));
@@ -200,7 +200,7 @@ test("each chapter has its number of scenes, and the largest says so", async ({ 
   ]);
   await expect(sizes.getByText("Unplaced: 3 scenes")).toBeVisible();
   await page.clock.runFor(1000);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(entries).toHaveText(before);
 
   await page.getByRole("radio", { name: "Play, with acts and scenes" }).check();

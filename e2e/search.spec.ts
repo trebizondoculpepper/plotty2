@@ -3,7 +3,7 @@ import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid } from "./byName.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
-import { openBlank } from "./open.ts";
+import { openBlank, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { results, search, searchIn, searching } from "./search.ts";
 
@@ -319,7 +319,7 @@ test("searching changes nothing in the story, and follows a change to it", async
   await expect(searchIn(page, "Text")).toHaveText("Text 1");
   await page.getByRole("heading", { level: 1 }).click({ force: true, position: { x: 1, y: 1 } });
   await expect(search(page)).toHaveAttribute("aria-expanded", "false");
-  await expect(button(page, "Undo")).toBeEnabled();
+  await expectCan(page, "Undo", true);
   await search(page).fill("giraffe");
   await expect(searching(page).getByText("Nothing found.")).toBeVisible();
   await search(page).fill("Zebra crossing");
@@ -462,11 +462,11 @@ test("Undo is a command while there is something to undo, and says what it did",
   await search(page).fill("redo");
   await expect(searching(page).getByText("Nothing found.")).toBeVisible();
   await search(page).fill("undo");
-  await expect(results(page)).toHaveText(["Undo Top bar"]);
+  await expect(results(page)).toHaveText(["Undo Menu"]);
   await page.keyboard.press("Enter");
   await expectSaid(page, /^Undone\./);
   await search(page).fill("redo");
-  await expect(results(page)).toHaveText(["Redo Top bar"]);
+  await expect(results(page)).toHaveText(["Redo Menu"]);
 });
 
 test("Undo from the search leaves the focus on the view when what had it is gone", async ({

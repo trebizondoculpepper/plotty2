@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
-import { closeAutosaveNews, openBlank } from "../open.ts";
+import { closeAutosaveNews, openBlank, chooseInMenu } from "../open.ts";
 import { swipe } from "../touch.ts";
 
 const list = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
@@ -72,11 +72,11 @@ test("a scene is dragged before or after another, and one undo brings it back", 
   await expect(scene(page, 2)).toHaveClass(/before/);
   await page.mouse.up();
   await expectLists(page, [6, 2, 3], [4, 1, 5], []);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectLists(page, [2, 3], [4, 1, 5], [6]);
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expectLists(page, [1, 2, 3], [4, 5], [6]);
-  await button(page, "Redo").click();
+  await chooseInMenu(page, "Redo");
   await expectLists(page, [2, 3], [4, 1, 5], [6]);
 });
 
@@ -123,7 +123,7 @@ test("Escape stops a drag, and a drop elsewhere or in the same place changes not
   await page.mouse.up();
   await expectLists(page, [1, 2, 3], [4, 5], [6]);
   // The only step is still the one that filled the story.
-  await button(page, "Undo").click();
+  await chooseInMenu(page, "Undo");
   await expect(page.getByRole("option")).toHaveCount(0);
 });
 

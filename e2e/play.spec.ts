@@ -82,10 +82,10 @@ for (const width of [1280, 320]) {
     expect(file).toContain('kind: "play"');
 
     await page.clock.runFor(1000);
-    await button(page, "Undo").click();
+    await chooseInMenu(page, "Undo");
     await expect(bar(page, "Chapters").getByRole("button", { name: "Chapter 1" })).toBeVisible();
     await expectSaid(page, "The settings of the story changed.");
-    await button(page, "Redo").click();
+    await chooseInMenu(page, "Redo");
     await expect(bar(page, "Acts")).toBeVisible();
 
     // The copy in this browser is a play too.

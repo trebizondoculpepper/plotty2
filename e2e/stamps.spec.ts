@@ -5,6 +5,7 @@ import type { Story } from "../src/model/story.ts";
 import { newStamp } from "../src/model/stamps.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const card = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
@@ -12,7 +13,7 @@ const sheet = (page: Page) => page.getByRole("region", { name: "Stamps", exact: 
 const kind = (page: Page, name: string) => sheet(page).getByRole("button", { name, exact: true });
 const stamps = (page: Page) => page.locator("main [data-stamp]");
 const edit = (page: Page) => page.getByRole("region", { name: "Edit scene" });
-const undo = (page: Page) => button(page, "Undo").first().click();
+const undo = (page: Page) => chooseInMenu(page, "Undo");
 
 /** Opens the window, and moves it away from the scenes. */
 async function openSheet(page: Page) {

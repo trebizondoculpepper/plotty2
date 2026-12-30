@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openBlank } from "../open.ts";
+import { openBlank, chooseInMenu, undoAll } from "../open.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const panel = (page: Page) => page.getByRole("region", { name: "Edit scene" });
@@ -9,7 +9,6 @@ const button = (page: Page, name: string) => panel(page).getByRole("button", { n
 const row = (page: Page, name: string) => page.getByRole("row", { name });
 const tag = (page: Page, name: string) => panel(page).getByRole("listitem", { name });
 const openButton = (page: Page) => page.getByRole("button", { name: "Edit scene", exact: true });
-const undo = (page: Page) => page.getByRole("button", { name: "Undo" });
 const heading = (page: Page) => panel(page).getByRole("heading", { level: 2 });
 
 async function drag(page: Page, from: { x: number; y: number }, right: number, down: number) {
@@ -159,7 +158,7 @@ test("a scene can be placed, moved and unplaced", async ({ page }) => {
   await expect(titles).toHaveText(["Scene 2", "Scene 1", "Scene 3"]);
   await expect(heading(page)).toHaveText("Scene 1 / Chapter 1");
   await expect(button(page, "Move one place earlier")).toBeFocused();
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
   await expect(titles).toHaveText(["Scene 1", "Scene 2", "Scene 3"]);
   await expect(heading(page)).toHaveText("Scene 2 / Chapter 1");
   await combo(page, "Chapter").selectOption("Unplaced");
@@ -204,11 +203,11 @@ test("a scene has an importance and a target, whatever its tags and its text", a
   await expect(importance).toHaveValue("4");
 
   await pause(page);
-  await undo(page).click();
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
+  await chooseInMenu(page, "Undo");
   await expect(target).toHaveValue("");
   await expect(importance).toHaveValue("4");
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
   await expect(importance).toHaveValue("2");
 });
 
@@ -259,7 +258,7 @@ test("deleting needs a second click, closes the window and can be undone", async
   await expect(panel(page)).toHaveCount(0);
   await expect(row(page, "Scene 2")).toHaveCount(0);
   await expect(openButton(page)).toBeFocused();
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
   await openButton(page).click();
   await expect(field(page, "Title")).toHaveValue("Scene 2");
   await expect(tag(page, "Mara")).toBeVisible();
@@ -273,14 +272,14 @@ test("changes can be undone, also while the window shows them", async ({ page })
   await page.keyboard.type("Fog");
   await pause(page);
   await addTag(page, "Mara");
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
   await expect(tag(page, "Mara")).toHaveCount(0);
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
   await expect(field(page, "Précis")).toHaveText("");
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
   await expect(field(page, "Title")).toHaveValue("Scene 1");
   // Back to before there was a scene.
-  while ((await undo(page).getAttribute("aria-disabled")) === "false") await undo(page).click();
+  await undoAll(page);
   await expect(panel(page)).toContainText("Click a scene to edit it here.");
 });
 

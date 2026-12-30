@@ -6,6 +6,7 @@ import { addIdea } from "../src/model/ideas.ts";
 import { hsl } from "../src/theme/colors.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseInMenu } from "./open.ts";
 
 const PINK = hsl(325, 72, 77);
 const BLUE = hsl(215, 72, 93);
@@ -21,7 +22,7 @@ const view = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "Views" }).getByRole("tab", { name });
 const edit = (page: Page) => page.getByRole("region", { name: "Edit scene" });
 const main = (page: Page) => edit(page).getByRole("textbox", { name: "Main text" });
-const undo = (page: Page) => button(page, "Undo").first().click();
+const undo = (page: Page) => chooseInMenu(page, "Undo");
 const own = (page: Page, place: string) =>
   page.locator(place).evaluate((element: HTMLElement) => element.style.getPropertyValue("--own"));
 

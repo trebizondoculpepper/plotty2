@@ -1,9 +1,7 @@
 import { expectTitle, titleField } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
-import { openBlank } from "../open.ts";
+import { openBlank, chooseInMenu, expectCan } from "../open.ts";
 
-const undo = (page: Page) => page.getByRole("button", { name: "Undo" });
-const redo = (page: Page) => page.getByRole("button", { name: "Redo" });
 const panel = (page: Page) => page.getByRole("tabpanel");
 
 /** Two steps: a scene, and another one after more than 0.7 seconds. */
@@ -22,20 +20,22 @@ test.beforeEach(async ({ page }) => {
   await openBlank(page);
 });
 
-test("the buttons undo and redo, and are off when there is nothing to do", async ({ page }) => {
-  await expect(undo(page)).toBeDisabled();
-  await expect(redo(page)).toBeDisabled();
+test("the menu undoes and redoes, and its items are off when there is nothing to do", async ({
+  page,
+}) => {
+  await expectCan(page, "Undo", false);
+  await expectCan(page, "Redo", false);
   await addTwoScenes(page);
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
   await expect(panel(page)).toContainText("Scenes: 1");
-  await undo(page).press("Enter");
+  await chooseInMenu(page, "Undo");
   await expect(panel(page)).toContainText("Scenes: 0");
-  await expect(undo(page)).toBeDisabled();
-  await expect(undo(page)).toBeFocused();
-  await redo(page).click();
-  await redo(page).click();
+  await expectCan(page, "Undo", false);
+  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+  await chooseInMenu(page, "Redo");
+  await chooseInMenu(page, "Redo");
   await expect(panel(page)).toContainText("Scenes: 2");
-  await expect(redo(page)).toBeDisabled();
+  await expectCan(page, "Redo", false);
 });
 
 test("the keys undo and redo, whichever view is open, and the view stays", async ({ page }) => {
@@ -70,8 +70,8 @@ test("in a field, the keys act on the typing and leave the rest of the story", a
 test("a word typed without a pause is undone at once", async ({ page }) => {
   await tab(page, "Story").click();
   await titleField(page).pressSequentially("The Ball", { delay: 20 });
-  await undo(page).click();
+  await chooseInMenu(page, "Undo");
   await expectTitle(page, "");
-  await redo(page).click();
+  await chooseInMenu(page, "Redo");
   await expectTitle(page, "The Ball");
 });
