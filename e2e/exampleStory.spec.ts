@@ -143,6 +143,7 @@ test("Shrek opens with its guide, which can go without touching the plot", async
 const OPENED = [
   ["Finding Nemo", "Kenn Adams’s Story Spine", 8, 18],
   ["Baby Boom", "Maureen Murdock’s Heroine’s Journey", 8, 16],
+  ["Back to the Future", "Three-act structure", 3, 17],
 ] as const;
 
 for (const [name, guide, stageCount, sceneCount] of OPENED) {

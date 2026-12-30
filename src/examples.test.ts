@@ -34,6 +34,7 @@ test("each example begins with the guide that the specification gives it", () =>
     ["Shrek", "heros-journey"],
     ["Finding Nemo", "story-spine"],
     ["Baby Boom", "heroines-journey"],
+    ["Back to the Future", "three-acts"],
   ]);
 });
 

@@ -47,7 +47,21 @@ const BABY_BOOM: Example = {
   read: () => readExample("baby-boom"),
 };
 
-export const EXAMPLES: readonly Example[] = [CINDERELLA, SHREK, FINDING_NEMO, BABY_BOOM];
+const BACK_TO_THE_FUTURE: Example = {
+  name: "Back to the Future",
+  icon: "⚡",
+  description:
+    "The film in three acts, in which the last one answers nearly everything in the first.",
+  read: () => readExample("back-to-the-future"),
+};
+
+export const EXAMPLES: readonly Example[] = [
+  CINDERELLA,
+  SHREK,
+  FINDING_NEMO,
+  BABY_BOOM,
+  BACK_TO_THE_FUTURE,
+];
 
 function readExample(name: string): Story {
   const read = readStory(FILES[`../examples/${name}.story.ts`]);
