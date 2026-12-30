@@ -3,6 +3,7 @@ import { FREYTAGS_PYRAMID } from "./guides/freytags-pyramid.ts";
 import { HEROINES_JOURNEY } from "./guides/heroines-journey.ts";
 import { HEROS_JOURNEY } from "./guides/heros-journey.ts";
 import { SAVE_THE_CAT } from "./guides/save-the-cat.ts";
+import { SEVEN_POINTS } from "./guides/seven-points.ts";
 import { STORY_CIRCLE } from "./guides/story-circle.ts";
 import { STORY_SPINE } from "./guides/story-spine.ts";
 import { THREE_ACTS } from "./guides/three-acts.ts";
@@ -17,4 +18,5 @@ export const GUIDES: Readonly<Record<GuideId, Guide>> = {
   "three-acts": THREE_ACTS,
   "freytags-pyramid": FREYTAGS_PYRAMID,
   "save-the-cat": SAVE_THE_CAT,
+  "seven-points": SEVEN_POINTS,
 };

@@ -23,5 +23,6 @@ test("the stages are in the order of their guides", () => {
     "Setup, Confrontation, Resolution",
     "Exposition, Rising action, Climax, Falling action, Resolution",
     "Opening Image, Theme Stated, Set-Up, Catalyst, Debate, Break into Two, B Story, Fun and Games, Midpoint, Bad Guys Close In, All Is Lost, Dark Night of the Soul, Break into Three, Finale, Final Image",
+    "Hook, Plot Turn 1, Pinch 1, Midpoint, Pinch 2, Plot Turn 2, Resolution",
   ]);
 });
