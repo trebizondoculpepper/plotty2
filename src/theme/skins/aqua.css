@@ -114,7 +114,7 @@
   color: var(--on-light);
 }
 
-[data-part="bar"] {
+[data-part="bars"] {
   background-image: var(--stripes);
 }
 
