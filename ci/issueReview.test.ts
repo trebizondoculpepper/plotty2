@@ -1,6 +1,5 @@
 import { expect, test } from "vite-plus/test";
 import {
-  type Ask,
   comment,
   fingerprint,
   linked,
@@ -9,6 +8,7 @@ import {
   type Review,
   tell,
 } from "./issueReview.ts";
+import type { Ask } from "./issues.ts";
 
 const issue = { number: 5, title: "Fix numbering", body: "See #3.", state: "open" };
 const clear: Review = { kind: "bug", why: "It worked before.", parts: [], questions: [] };

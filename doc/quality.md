@@ -66,6 +66,14 @@ Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use th
 - An issue that changes during its review gets no comment from that one, since the next is on its way already.
 - At the limit of the subscription there is only a notice in the run. To review an issue later, start the workflow by hand with its number.
 
+### Replies to questions
+
+[.github/workflows/question-replies.yml](../.github/workflows/question-replies.yml) reads the replies to the questions that PDB keeps on an issue, whenever a comment is written, changed or deleted. One comment says for each question whether it is answered, partly answered or not, with a link to the reply. It resolves nothing and changes no label.
+
+- Only what people with write access wrote counts, as in PDB itself. A question without a reply that shows the answer stays open. So does one whose answer was taken back.
+- How Claude judges is in [ci/questionReplies.md](../ci/questionReplies.md). [ci/questionReplies.ts](../ci/questionReplies.ts) finds the questions and the replies, and doesn't ask Claude when there is nothing to judge.
+- A reply that is written during a reading makes that one void, since the next is on its way already.
+
 ## Coverage
 
 At least 90% of statements, branches, functions and lines in `src/model`, `src/storage` and `src/state`. The hooks in `src/state` are covered by the browser tests instead. Reach the limit with more tests, not by leaving files out.

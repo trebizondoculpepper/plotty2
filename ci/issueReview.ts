@@ -1,15 +1,27 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import {
+  type Ask,
+  commentsOf,
+  get,
+  github,
+  list,
+  note,
+  ownComment,
+  PAGE,
+  plain,
+  setting,
+  words,
+  WRITER,
+  writeComment,
+} from "./issues.ts";
 
 /*
  * Advice on whether an issue says enough to be built. Claude only reads: this collects what it
  * needs beforehand, and afterwards puts its answer into one comment, which later reviews change.
  * It changes no label and no state, and decides nothing.
  */
-
-/** Asks GitHub for a path below the repository. With a body it changes something. */
-export type Ask = (path: string, change?: { method: string; body: string }) => Promise<unknown>;
 
 /** What Claude answers. The same shape stands in `SHAPE`. */
 export interface Review {
@@ -49,14 +61,9 @@ export const SHAPE = {
   },
 };
 
-const WRITER = "github-actions[bot]";
-const MARK = /^<!-- issue-review:([0-9a-f]+) -->/;
-/** Those whose words count as the project's own. */
-const TRUSTED = ["OWNER", "MEMBER", "COLLABORATOR"];
+const NAME = "issue-review";
 /** How many issues that this one names are read with it. */
 const LINKED = 10;
-/** How many things GitHub gives at a time. */
-const PAGE = 100;
 
 interface Issue {
   number: number;
@@ -95,7 +102,7 @@ export async function prepare(
   }
   const comments = await commentsOf(ask, number);
   const print = fingerprint(issue);
-  if (ownComment(comments)?.print === print) {
+  if (ownComment(comments, NAME)?.note === print) {
     return { skipped: "Its title and text are as they were at the last review." };
   }
   const others = await Promise.all(
@@ -133,11 +140,7 @@ export async function tell(
   if (fingerprint(issue) !== print || !issue.open) {
     return "The issue has changed since, so this review isn't shown.";
   }
-  const old = ownComment(await commentsOf(ask, number));
-  const body = JSON.stringify({ body: comment(review, print) });
-  if (old) await ask(`issues/comments/${old.id}`, { method: "PATCH", body });
-  else await ask(`issues/${number}/comments`, { method: "POST", body });
-  return old ? "The comment is changed." : "The comment is written.";
+  return writeComment(ask, number, NAME, comment(review, print));
 }
 
 const KINDS = {
@@ -162,7 +165,7 @@ export function comment({ kind, why, parts, questions }: Review, print: string):
             .join("\n"),
         ];
   return [
-    `<!-- issue-review:${print} -->`,
+    note(NAME, print),
     ...found,
     `**Kind:** ${KINDS[kind]}. ${plain(why)}`,
     ...(parts.length > 1
@@ -170,20 +173,6 @@ export function comment({ kind, why, parts, questions }: Review, print: string):
       : []),
     "_Advice from an automatic review of the title and the text. It holds up nothing, and it changes with the next edit._",
   ].join("\n\n");
-}
-
-/**
- * Text from outside on one line. It calls nobody, and hides nothing that a program could take for
- * a note of its own.
- */
-function plain(words: string): string {
-  return words
-    .replaceAll("<!--", "")
-    .replaceAll("-->", "")
-    .replace(/@(?=\w)/g, "@\u200b")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 1000);
 }
 
 /** Claude's answer, if it is one. */
@@ -226,34 +215,6 @@ async function mayWrite(ask: Ask, person: string): Promise<boolean> {
   }
 }
 
-interface Comment {
-  id: number;
-  author: string;
-  trusted: boolean;
-  body: string;
-}
-
-async function commentsOf(ask: Ask, issue: number, page = 1): Promise<Comment[]> {
-  const comments = list(await ask(`issues/${issue}/comments?per_page=${PAGE}&page=${page}`)).map(
-    (each) => ({
-      id: Number(get(each, "id")),
-      author: String(get(get(each, "user"), "login")),
-      trusted: TRUSTED.includes(String(get(each, "author_association"))),
-      body: words(get(each, "body")),
-    }),
-  );
-  if (comments.length < PAGE) return comments;
-  return [...comments, ...(await commentsOf(ask, issue, page + 1))];
-}
-
-function ownComment(comments: readonly Comment[]) {
-  for (const { id, author, body } of comments) {
-    const print = MARK.exec(body)?.[1];
-    if (author === WRITER && print !== undefined) return { id, print };
-  }
-  return undefined;
-}
-
 function readIssue(answer: unknown): Issue {
   const number = get(answer, "number");
   const title = get(answer, "title");
@@ -267,40 +228,8 @@ function readIssue(answer: unknown): Issue {
   };
 }
 
-/** GitHub gives null for a text that is empty. */
-function words(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
-function get(value: unknown, name: string): unknown {
-  return typeof value === "object" && value !== null ? Reflect.get(value, name) : undefined;
-}
-
-function list(answer: unknown): unknown[] {
-  if (!Array.isArray(answer)) throw new Error("GitHub gave no list");
-  return answer;
-}
-
-/** The value of a variable that the workflow must set. */
-function setting(name: string): string {
-  const value = process.env[name];
-  if (value === undefined || value === "") throw new Error(`${name} isn't set`);
-  return value;
-}
-
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const ask: Ask = async (path, change) => {
-    const url = `https://api.github.com/repos/${setting("GITHUB_REPOSITORY")}/${path}`;
-    const response = await fetch(url, {
-      ...change,
-      headers: {
-        accept: "application/vnd.github+json",
-        authorization: `Bearer ${setting("GH_TOKEN")}`,
-      },
-    });
-    if (!response.ok) throw new Error(`${response.status} from ${url}`);
-    return response.json();
-  };
+  const ask = github();
   const number = Number(setting("NUMBER"));
   if (process.argv[2] === "prepare") {
     const ready = await prepare(ask, number, setting("SENDER"));
