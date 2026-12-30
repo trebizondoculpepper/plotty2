@@ -65,7 +65,9 @@ test("an error keeps its kind and its place, and loses its words and all that is
     "div[role=tab]",
     undefined,
   ]);
-  expect(event.tags).toEqual({ replayId: "r1" });
+  expect(event.request).toEqual({ url: `${location.origin}/` });
+  expect(event.contexts?.build).toEqual(__BUILD__);
+  expect(event.tags).toEqual({ replayId: "r1", code: "other", operation: "action" });
 });
 
 test("only an address of Plotty is kept, without what follows its path", () => {

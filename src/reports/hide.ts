@@ -1,4 +1,5 @@
 import type { Breadcrumb, BrowserOptions, ErrorEvent, Event, Log } from "@sentry/react";
+import { deviceOf } from "./device.ts";
 import { NOTES } from "./notes.ts";
 
 /*
@@ -31,7 +32,7 @@ const SAFE_WORDS: ReadonlySet<string> = new Set([
   ...["sentry.op", "sentry.origin", "sentry.source", "sentry.release", "sentry.environment"],
   ...["sentry.sdk.name", "sentry.sdk.version", "sentry.segment.id", "sentry.replay_id"],
   ...["sentry.trace_lifecycle", "sentry.idle_span_finish_reason", "sentry.span.source"],
-  ...["browser.name", "browser.version", "user_agent.original", "http.request.method"],
+  ...["browser.name", "browser.version", "http.request.method"],
 ]);
 
 function safeAttributes(all: Readonly<Record<string, unknown>>): Record<string, unknown> {
@@ -129,10 +130,35 @@ function safeCrumbAgain({ category = "", timestamp, level, type, message = "" }:
   return { category, timestamp, level, type, ...(isElement && { message }) };
 }
 
+/** The view that is open, by the name of its folder. A view of another kind of name is left out. */
+function safeView() {
+  const tab = document.querySelector(`[role="tab"][aria-selected="true"][id^="tab-"]`);
+  const view = /^tab-([a-z][a-z-]{0,30})$/.exec(tab?.id ?? "")?.[1];
+  return view === undefined ? {} : { view };
+}
+
+/** A name for the kind of mistake, to search for: "react-185", "null-access", or "other". */
+function codeOf(message = ""): string {
+  const [, react] = /^Minified React error #(\d+)/.exec(message) ?? [];
+  if (react !== undefined) return `react-${react}`;
+  if (/^(Cannot (read|set) properties of|undefined is not|null is not)/.test(message))
+    return "null-access";
+  if (message.startsWith("Maximum call stack")) return "endless-recursion";
+  if (/dynamically imported module|^Importing a module/.test(message)) return "file-not-loaded";
+  return "other";
+}
+
+/** What the app was doing: drawing the page, something it had put off, or answering an action. */
+function operationOf(mechanism = ""): string {
+  if (mechanism.includes("react")) return "draw";
+  return /unhandledrejection|setTimeout|setInterval|requestAnimationFrame/.test(mechanism)
+    ? "background"
+    : "action";
+}
+
 /** The parts that every report has, and that the SDK and the build made. */
 function safeEnvelope(event: Event) {
   const { trace, replay } = event.contexts ?? {};
-  const agent = event.request?.headers?.["User-Agent"];
   return {
     event_id: event.event_id,
     timestamp: event.timestamp,
@@ -145,20 +171,29 @@ function safeEnvelope(event: Event) {
     contexts: {
       ...(trace && { trace: { trace_id: trace.trace_id, span_id: trace.span_id } }),
       ...(replay && { replay }),
+      ...deviceOf(navigator.userAgent),
+      build: { version: __BUILD__.version, commit: __BUILD__.commit },
     },
-    request: {
-      url: safeAddress(event.request?.url),
-      // Says which browser it was.
-      ...(agent !== undefined && { headers: { "User-Agent": agent } }),
+    request: { url: safeAddress(event.request?.url) },
+    tags: {
+      ...(typeof event.tags?.replayId === "string" && { replayId: event.tags.replayId }),
+      ...safeView(),
     },
-    ...(typeof event.tags?.replayId === "string" && { tags: { replayId: event.tags.replayId } }),
   };
 }
 
 export function safeError(event: ErrorEvent): ErrorEvent {
   const images = event.debug_meta?.images;
+  const envelope = safeEnvelope(event);
+  // The last one is what was thrown, and those before it are its causes.
+  const thrown = event.exception?.values?.at(-1);
   return {
-    ...safeEnvelope(event),
+    ...envelope,
+    tags: {
+      ...envelope.tags,
+      code: codeOf(thrown?.value),
+      operation: operationOf(thrown?.mechanism?.type),
+    },
     type: undefined,
     exception: { values: (event.exception?.values ?? []).map(safeException) },
     breadcrumbs: (event.breadcrumbs ?? []).map(safeCrumbAgain),

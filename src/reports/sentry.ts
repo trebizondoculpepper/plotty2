@@ -31,11 +31,11 @@ export function start(): void {
     dsn: DSN,
     release: `plotty@${__BUILD__.version}`,
     environment: "production",
-    // Nothing about who it is, not even the address of the device. Only which browser it is.
+    // Nothing about who it is, not even the address of the device. `hide.ts` adds the browser.
     dataCollection: {
       userInfo: false,
       cookies: false,
-      httpHeaders: { request: { allow: ["User-Agent"] }, response: false },
+      httpHeaders: { request: false, response: false },
       httpBodies: [],
       urlQueryParams: false,
       graphQL: { document: false, variables: false },

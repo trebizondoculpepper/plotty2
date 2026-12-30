@@ -134,7 +134,14 @@ test("nothing of a story is in what the published page reports", async ({ page, 
       false,
     );
   }
-  expect(all(sent, "event")).toContain("User-Agent");
+  // Which build, browser and view it was, and not the line in which a browser describes itself.
+  const events = all(sent, "event");
+  const label = page.locator("[data-commit]");
+  expect(events).toContain(`"commit":"${await label.getAttribute("data-commit")}"`);
+  expect(events).toContain('"browser":{"name":"Chrome","version":');
+  expect(events).toContain('"view":"tags"');
+  expect(events).toContain('"operation":"background"');
+  expect(sent.filter(({ text }) => text.includes("Mozilla/"))).toEqual([]);
   // It still says what went wrong and where, and shows the page.
   expect(all(sent, "event")).toContain("Cannot read properties of undefined");
   expect(all(sent, "log")).toContain("A story couldn’t be opened");
