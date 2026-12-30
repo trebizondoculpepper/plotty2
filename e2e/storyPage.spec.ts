@@ -53,6 +53,34 @@ test("the keys reach the page of the story, and write its title and synopsis", a
   await expectTitle(page, "The Ball");
 });
 
+test("the title at the top leads to the settings of the story", async ({ page }) => {
+  await openScenes(page);
+  const title = page.getByRole("heading", { level: 1 });
+  const settings = page.getByRole("menuitem", { name: "Story settings", exact: true });
+  await title.dblclick();
+  await expect(titleField(page)).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Novel — Cinder", exact: true })).toBeVisible();
+  await titleField(page).fill("The Ball");
+  await expect(page.getByRole("heading", { name: "Novel — The Ball", exact: true })).toBeVisible();
+
+  await tab(page, "Wheel").click();
+  await title.click({ button: "right" });
+  await expect(settings).toBeFocused();
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+  await expect(title).toBeFocused();
+  await expect(tab(page, "Wheel")).toHaveAttribute("aria-selected", "true");
+  // A long press, which the button of the mouse does as well as a finger.
+  await title.hover();
+  await page.mouse.down();
+  await expect(settings).toBeVisible();
+  await page.mouse.up();
+  await settings.click();
+  await expect(titleField(page)).toBeFocused();
+  await expect(titleField(page)).toHaveValue("The Ball");
+});
+
 test("a very long title fits on a small page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await openScenes(page);

@@ -4,6 +4,8 @@ The page about the story as a whole. It is the first tab. What belongs to one sc
 
 A story still [opens on Wheel](page-frame.md#tabs), or on the view that was open last.
 
+The page begins with the kind of story and its title, such as "Novel — Cinderella" or "Play — Untitled plot".
+
 ## Title
 
 The field "Title" says "Untitled plot" while it is empty. What is typed is there at once at the top of every view, on the browser's tab and in the name of a [saved file](page-frame.md#save).

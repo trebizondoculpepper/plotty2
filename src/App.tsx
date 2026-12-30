@@ -3,6 +3,7 @@ import type { JotterChoice } from "./model/jotter.ts";
 import { foundPlace } from "./frame/foundPlace.ts";
 import { Search } from "./frame/Search.tsx";
 import { showFound } from "./ui/showFound.ts";
+import { StoryTitle } from "./frame/StoryTitle.tsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./App.module.css";
 import { useStillPage } from "./ui/useStillPage.ts";
@@ -492,7 +493,13 @@ export function App({ views, opened }: AppProps) {
           </a>
         )}
         <header data-part="top" className={styles.top}>
-          <h1 title={storyTitle(story)}>{storyTitle(story)}</h1>
+          <StoryTitle
+            story={story}
+            onSettings={() => {
+              openView(storyTab?.id ?? openId);
+              showFound({ within: "[data-story-title]" }, "");
+            }}
+          />
           <Search
             story={story}
             commandsNow={commandsNow}

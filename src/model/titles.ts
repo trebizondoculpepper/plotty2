@@ -23,3 +23,8 @@ export function ideaWords({ text, about }: Pick<Idea, "text" | "about">): string
 export function storyTitle({ title }: Pick<Story, "title">): string {
   return title.trim() === "" ? "Untitled plot" : title;
 }
+
+/** What kind of story it is, and its title, such as "Novel — Cinderella". */
+export function storyHeading(story: Pick<Story, "title" | "kind">): string {
+  return `${story.kind === "play" ? "Play" : "Novel"} — ${storyTitle(story).trim()}`;
+}

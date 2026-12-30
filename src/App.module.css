@@ -34,6 +34,9 @@
   font-size: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* A double click opens the page of the story, and selects no word. */
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .top > button:last-of-type {
