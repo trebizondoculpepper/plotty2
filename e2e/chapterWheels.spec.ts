@@ -1,4 +1,4 @@
-import { chooseLayout } from "./wheelBar.ts";
+import { chooseLayout, chooseOption, gear } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { drag, openScenes } from "./scenes.ts";
@@ -46,6 +46,11 @@ test.describe("on a wide screen", () => {
     await expect(wheel(page, "Home")).toContainText("No scenes yet");
     await expect(unplaced(page)).toHaveText(["Fog", "Mist"]);
     const heading = page.getByRole("heading", { name: /^Unplaced/ });
+    // It is where it was in the book.
+    const place = await gear(page).boundingBox();
+    await chooseLayout(page, "Book");
+    expect(await gear(page).boundingBox()).toEqual(place);
+    await chooseLayout(page, "By chapter");
     await expect(heading).toHaveCSS("font-size", "18px");
     await expect(heading).toHaveCSS("margin-top", "0px");
     // Half of the circle each.
@@ -155,11 +160,28 @@ test.describe("on a wide screen", () => {
     ).toHaveValue("Ash");
   });
 
+  test("the gear shares its row with the unplaced scenes", async ({ page }) => {
+    const heading = page.getByRole("heading", { name: /^Unplaced/ });
+    for (const width of [1300, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [own, beside, below] = [
+        await gear(page).boundingBox(),
+        await heading.boundingBox(),
+        await wheel(page, "Arrival").boundingBox(),
+      ];
+      if (!own || !beside || !below) throw new Error("Not on the page");
+      expect(beside.x).toBeGreaterThanOrEqual(own.x + own.width);
+      expect(beside.y).toBeLessThan(own.y + own.height);
+      expect(below.y).toBeGreaterThan(own.y + own.height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+
   test("in one line only the wheels scroll sideways", async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 900 });
     const top = async (name: string) => (await wheel(page, name).boundingBox())?.y;
     expect(await top("Home")).not.toBe(await top("Arrival"));
-    await button(page, "Continuum").click();
+    await chooseOption(page, "Arrangement", "Continuum");
     expect(await top("Home")).toBe(await top("Arrival"));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(800);
     await expectAccessible(page);

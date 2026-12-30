@@ -84,8 +84,8 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 
 The bar above the view is kept small, so that the wheel has more room. It has:
 
-- **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
-- "Hub", or By chapter "Wrap" and "Continuum".
+- **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
+- "Hub", for the circle of the book. By chapter only the gear is left, so the unplaced scenes stand beside it and it takes no row of its own.
 
 "Rotate" with "Reset" and "Scene to the top" stand [at the bottom right](#turning). None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
 
@@ -190,7 +190,7 @@ A way of looking at one chapter's scenes at a time. The circle of the book stays
 - Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has a [rim](#turning) too. Turning one doesn't turn the others.
 - Double-clicking the title renames the chapter, as "✎" does. `Return` or leaving the field saves, and `Escape` cancels. An empty title is ignored.
 - "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
-- "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
+- "Arrangement" in the [view options](#tools) has two choices. "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
 - **The scenes of a chapter share its whole circle,** equally or by the chosen [size](#scene-size), in story order from the top. So these wheels don't use the places on the big wheel.
 - **Unplaced scenes are in no chapter.** They stand together above the wheels, whichever chapters are chosen, and belong to none of them.
 - Dropping an unplaced scene on a wheel puts it in that chapter, at the nearest boundary between two wedges. In an empty chapter that is anywhere on the wheel. A drag from ring to ring changes nothing here.

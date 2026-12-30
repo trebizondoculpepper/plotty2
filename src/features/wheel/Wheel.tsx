@@ -32,14 +32,15 @@ export function Wheel(props: ViewProps) {
   const [turn, setTurn] = useState(0);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const byChapter = `By ${divisionOf(story).one}`;
+  const layout = isByChapter
+    ? `${byChapter}. Arrangement: ${isInLine ? "Continuum" : "Wrap"}`
+    : "Book";
   const placed = story.scenes.filter(({ chapter }) => chapter !== null);
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
   return (
     <>
-      <div className={styles.bar}>
-        <ViewOptions
-          now={`Layout: ${isByChapter ? byChapter : "Book"}. Scene size: ${SIZE_NAMES[size]}`}
-        >
+      <div className={styles.bar} data-alone={isByChapter}>
+        <ViewOptions now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}`}>
           <label className={styles.choice}>
             Layout
             <select
@@ -50,6 +51,18 @@ export function Wheel(props: ViewProps) {
               <option value="chapters">{byChapter}</option>
             </select>
           </label>
+          {isByChapter && (
+            <label className={styles.choice}>
+              Arrangement
+              <select
+                value={isInLine ? "line" : "rows"}
+                onChange={({ target }) => setIsInLine(target.value === "line")}
+              >
+                <option value="rows">Wrap</option>
+                <option value="line">Continuum</option>
+              </select>
+            </label>
+          )}
           <label className={styles.choice}>
             Scene size
             <select
@@ -68,18 +81,7 @@ export function Wheel(props: ViewProps) {
           {/* The status below the bar is hidden from screen readers while the options are open. */}
           <output className={styles.news}>{news}</output>
         </ViewOptions>
-        {isByChapter ? (
-          <fieldset aria-label="Arrangement">
-            <button type="button" aria-pressed={!isInLine} onClick={() => setIsInLine(false)}>
-              Wrap
-            </button>
-            <button type="button" aria-pressed={isInLine} onClick={() => setIsInLine(true)}>
-              Continuum
-            </button>
-          </fieldset>
-        ) : (
-          <EditHub story={story} change={change} />
-        )}
+        {!isByChapter && <EditHub story={story} change={change} />}
       </div>
       {/* An edit can bring this too, such as when the last target is removed. */}
       <output>{news !== undefined && <p>{news}</p>}</output>

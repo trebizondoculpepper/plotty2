@@ -14,7 +14,7 @@ export const chooseLayout = (page: Page, name: string) => chooseOption(page, "La
 export const chooseSize = (page: Page, name: string) => chooseOption(page, "Scene size", name);
 
 /** Chooses in one of the lists behind the gear. */
-async function chooseOption(page: Page, list: string, name: string): Promise<void> {
+export async function chooseOption(page: Page, list: string, name: string): Promise<void> {
   await gear(page).click();
   await options(page)
     .getByRole("combobox", { name: list, exact: true })
