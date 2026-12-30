@@ -96,12 +96,26 @@ function middlesAt(
   return last ? putBeside(others, moving, last.id, "after") : putAtEnd(others, moving);
 }
 
+// Both the drawing and its controls use the same immutable story while the wheel turns.
+const trackByStory = new WeakMap<
+  Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
+  Middles
+>();
+
 /** Where the unplaced scenes stand on the outer track of the wheel. */
 export function unplacedMiddles(
   story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
 ): Middles {
+  const previous = trackByStory.get(story);
+  if (previous) return previous;
+  const track = middlesOf(unplacedOrder(story));
+  trackByStory.set(story, track);
+  return track;
+}
+
+function unplacedOrder(story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">) {
   const isPlaced = placedIn(story);
-  return middlesOf(storyOrder(story).filter((scene) => !isPlaced(scene)));
+  return storyOrder(story).filter((scene) => !isPlaced(scene));
 }
 
 /**
@@ -110,11 +124,12 @@ export function unplacedMiddles(
  */
 export function keepAngles(before: Story, after: Story): Story {
   if (before.scenes === after.scenes && before.chapters === after.chapters) return after;
-  const was = unplacedMiddles(before);
-  const isPlaced = placedIn(after);
-  const unplaced = storyOrder(after).filter((scene) => !isPlaced(scene));
-  const isSame = unplaced.length === was.size && unplaced.every(({ id }) => was.has(id));
-  if (isSame) return after;
+  const outside = unplacedOrder(before);
+  const ids = new Set(outside.map(({ id }) => id));
+  const unplaced = unplacedOrder(after);
+  // Almost every edit, such as each letter that is typed, so this comes before the slow part.
+  if (unplaced.length === ids.size && unplaced.every(({ id }) => ids.has(id))) return after;
+  const was = middlesOf(outside);
   const known = unplaced.map((scene) => ({
     ...scene,
     angle: scene.angle ?? was.get(scene.id) ?? null,

@@ -78,12 +78,32 @@ test("the branch is updated at the commit that was looked at, then tested and re
       body: { ref: "ticket-5-menu", inputs: { before: "old" } },
     },
     {
-      path: "actions/workflows/review.yml/dispatches",
+      path: "actions/workflows/review-refresh.yml/dispatches",
       body: { ref: "main", inputs: { pull: "9", commit: "new" } },
     },
     { path: "issues/9/comments" },
   ]);
   expect(words(get(sent[3]?.body, "body"))).toMatch(/^@codex review/);
+});
+
+test("what GitHub refuses to start for a moment is tried again", async () => {
+  const { ask, sent } = project();
+  let refusals = 2;
+  const busy: Ask = (path, change) =>
+    path.includes("ci.yml") && refusals-- > 0
+      ? Promise.reject(new Error("503"))
+      : ask(path, change);
+  await refresh(busy, pull, wait);
+  expect(sent.filter(({ path }) => path.includes("ci.yml"))).toHaveLength(1);
+});
+
+test("what never starts is told to the implementer, and the rest starts all the same", async () => {
+  const { ask, sent } = project();
+  const broken: Ask = (path, change) =>
+    path.includes("ci.yml") ? Promise.reject(new Error("503")) : ask(path, change);
+  await expect(refresh(broken, pull, wait)).rejects.toThrow("the tests didn't start");
+  expect(sent.map(({ path }) => path)).toContain("actions/workflows/review-refresh.yml/dispatches");
+  expect(words(get(sent.at(-1)?.body, "body"))).toContain("start the tests of new by hand");
 });
 
 test("a conflict is told to the implementer, once for each commit", async () => {

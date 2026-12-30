@@ -110,3 +110,13 @@ test("the next place is after the last scene, or where there is most room", () =
   expect(at(7, 21)).toBe(35);
   expect(at(10, 350)).toBe(180);
 });
+
+test("legacy track positions fill one arc and are reused while turning", () => {
+  const { story, ids } = older(1000);
+  const positions = unplacedMiddles(story);
+  expect(positions.size).toBe(1000);
+  expect(positions.get(ids[0])).toBe(0.17);
+  expect(positions.get(ids[999])).toBe(339.83);
+  expect(unplacedMiddles(story)).toBe(positions);
+  expect(story.scenes.every((scene) => scene.angle === null)).toBe(true);
+});

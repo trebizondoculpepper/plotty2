@@ -1,10 +1,11 @@
+import { expectTitle, rename } from "./storyTitle.ts";
 import { chapterBox, chapterChooser, chapterList, chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid } from "./byName.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
-import { openBlank, expectCan } from "./open.ts";
+import { chooseInMenu, openBlank, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { results, search, searchIn, searching } from "./search.ts";
 
@@ -314,10 +315,13 @@ test("the shortcut leaves a text and an open dialog alone", async ({ page }) => 
 
 test("searching changes nothing in the story, and follows a change to it", async ({ page }) => {
   await openScenes(page, zebras());
+  await rename(page, "Stripes");
   await search(page).fill("zebra");
   await expect(searchIn(page, "Text")).toHaveText("Text 1");
   await page.getByRole("heading", { level: 1 }).click({ force: true, position: { x: 1, y: 1 } });
   await expect(search(page)).toHaveAttribute("aria-expanded", "false");
+  await chooseInMenu(page, "Undo");
+  await expectTitle(page, "Cinder");
   await expectCan(page, "Undo", false);
   await search(page).fill("giraffe");
   await expect(searching(page).getByText("Nothing found.")).toBeVisible();
