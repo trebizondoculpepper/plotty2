@@ -100,3 +100,24 @@ test("Shrek’s wish to be alone gives way to trust", () => {
   expect([alone[0], alone.at(-1)]).toEqual([5, -5]);
   expect([trust[0], trust.at(-1)]).toEqual([-4, 5]);
 });
+
+// How much a character matters in a scene, from being mentioned to turning the story.
+test.each([
+  ["Shrek", "Shrek", "I object", "Paid in full"],
+  ["Shrek", "Fiona", "The kiss", "Why he lives alone"],
+  ["Shrek", "Donkey", "The quiet he asked for", "A meal at the windmill"],
+  // PEAKS
+] as const)(
+  "in $0, $1 matters most in “$2”, and little in “$3”",
+  (name, character, most, little) => {
+    const { scenes, tags } = EXAMPLES.find((example) => example.name === name)!.read();
+    const own = tags.find((tag) => tag.name === character)?.id;
+    const course = scenes.flatMap(({ title, tags: links }) =>
+      links.filter(({ tag }) => tag === own).map(({ intensity }) => [title, intensity] as const),
+    );
+    const at = new Map(course);
+    expect(at.get(most)).toBe(Math.max(...course.map(([, intensity]) => intensity)));
+    expect(at.get(little)).toBeLessThanOrEqual((at.get(most) ?? 0) - 2);
+    expect(at.get(little)).toBeGreaterThan(0);
+  },
+);
