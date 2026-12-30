@@ -11,6 +11,7 @@ export const GUIDE_IDS = [
   "save-the-cat",
   "seven-points",
   "kishotenketsu",
+  "monomyth",
 ] as const;
 export type GuideId = (typeof GUIDE_IDS)[number];
 

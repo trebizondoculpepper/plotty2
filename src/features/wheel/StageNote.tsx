@@ -11,7 +11,7 @@ interface StageNoteProps {
 
 /** One stage of a guide in more words. It stands on its own, so it needs no other page. */
 export function StageNote({ guide, stage: at, onStage, onClose }: StageNoteProps) {
-  const { name, hint, purpose, example, link } = guide.stages[at];
+  const { name, part, hint, purpose, example, link } = guide.stages[at];
   const { length } = guide.stages;
   return (
     <Dialog
@@ -33,7 +33,7 @@ export function StageNote({ guide, stage: at, onStage, onClose }: StageNoteProps
     >
       <div aria-live="polite">
         <p>
-          Stage {at + 1} of {length} in {guide.name}.
+          Stage {at + 1} of {length} in {guide.name}.{part && ` Part: ${part}.`}
         </p>
         <p>
           <strong>{hint}</strong> {purpose}

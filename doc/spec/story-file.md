@@ -110,7 +110,8 @@ interface Story {
     | "freytags-pyramid"
     | "save-the-cat"
     | "seven-points"
-    | "kishotenketsu";
+    | "kishotenketsu"
+    | "monomyth";
 }
 
 interface Chapter {
