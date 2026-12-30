@@ -56,7 +56,7 @@ An entry is a few lines in [src/tours/tours.ts](../src/tours/tours.ts), as [Guid
 
 Whether a feature is used at all should be known without knowing anything about who used it or for what. [What would tell which features are used](usage.md) has a row for each thing that an author can do. A pull request that adds or changes one adds or changes its row there: what one use is, the name of its counter, and its state. Its rules say [what a use is](usage.md#what-a-use-is) and [what a counter may hold](usage.md#what-a-counter-may-hold).
 
-- **Until counting is built,** which is [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), the row is all that is needed. Its state is "gap", or "planned" when #564 names it.
+- **Until counting is built,** which is [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), the row is all that is needed. Its state is "gap", "planned" when #564 names it, or "joined" when the counter of something else covers it.
 - **After that,** the change counts it too. It takes a counter that is there if one fits, and otherwise adds one to the shared list in the app. A test does the thing in two ways, such as with the mouse and with the keys, looks at what would be sent, and finds one use each time and nothing of the story. It also shows that nothing is sent before the author agrees, or after the author takes that back, and that the feature works all the same without a connection.
 - **When no signal is safe,** the row says "not counted" and why. If the number would matter for a decision, ask the designer on the ticket. Never send something doubtful meanwhile.
 

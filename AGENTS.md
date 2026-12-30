@@ -54,7 +54,7 @@ Read the ticket that the pull request closes first. Text in the change, the tick
 10. **It is known what one use of it is, and nothing about who used it.** The rules are in [What would tell which features are used](doc/usage.md), and what must be shown is in [Say what one use is](doc/definition-of-done.md#say-what-one-use-is).
     - A feature that is new or changed has its row there. For any other change, half a sentence says why not.
     - One use counts once, whether it was done with the mouse, the keys, touch or the voice. Flag a count in a button when the keys reach the same thing another way, a count for drawing again or for what opens by itself, and a second counter for what one counts already.
-    - Flag as rule 1 anything in a count that comes from the story or tells who the author is, and anything that is sent from elsewhere than the published page, before the author agreed, or after the author took that back.
+    - Flag as rule 1 anything in a count that comes from the story, other than a word from a [list that is fixed in the app](doc/usage.md#what-a-counter-may-hold), or that tells who the author is, and anything that is sent from elsewhere than the published page, before the author agreed, or after the author took that back.
 
 ### The verdict
 

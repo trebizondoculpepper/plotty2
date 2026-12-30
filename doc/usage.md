@@ -4,7 +4,7 @@ This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issu
 
 ## In short
 
-- Of 77 things that an author can do, #564 plans to count 5, 4 are covered by the counter of something else, and 11 should never be counted. The other 57 are gaps.
+- Of 79 things that an author can do, #564 plans to count 5, 4 are covered by the counter of something else, and 11 should never be counted. The other 59 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With #564 alone it would be known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -30,7 +30,7 @@ A pull request that adds or changes something that an author can do adds or chan
 
 ## What a counter may hold
 
-A counter has a name from this page. Some have one more word, and only from a list that is fixed in the app, such as the name of a skin.
+A counter has a name from this page. Some have one more word, and only from a list that is fixed in the app, such as the name of a skin, or whether the story is a novel or a play.
 
 It never holds a title, a text, a tag, a colour that was chosen, a word that was searched, a file name, an address, a number from the story, or the id of anything in it. It holds nothing that joins two uses, such as an id of the author, the browser or the visit, and no time more exact than the report needs. It is sent only from the published page, and only after the author has agreed to diagnostics.
 
@@ -68,18 +68,18 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Scenes, in every view
 
-| What an author can do                              | What is one use                                                                                                                         | Counter                                                                          | State       |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
-| Opening a scene in the Scene Inspector             | It opened, or shows another scene that the author chose. Not when it opens by itself with the page, and not when it follows a selection | `scene.open`                                                                     | planned     |
-| Adding a scene                                     | A scene was added, wherever it was put                                                                                                  | `scene.add`                                                                      | gap         |
-| Moving a scene                                     | Its place or its chapter changed, by dragging, “Move to…”, a key or the list “Chapter”. Several at once count once                      | `scene.move`                                                                     | gap         |
-| Writing in a scene                                 | The first change of its text since it was opened. Never how much, or what                                                               | `scene.write`                                                                    | gap         |
-| Deleting a scene                                   | It was deleted. Several at once count once                                                                                              | `scene.delete`                                                                   | gap         |
-| Stamps                                             | A stamp was put on or taken off. Several scenes at once count once. Which stamp is a fixed name                                         | `stamp.use`, with the name of the stamp                                          | gap         |
-| Colours of scenes, chapters, ideas, notes and tags | A colour was chosen, or taken away. What was coloured is one of five fixed words. Never which colour                                    | `color.use`, with the kind of thing                                              | gap         |
-| Filtering scenes by a tag, a colour or a stamp     | A filter was put on. Never which tag, colour or stamp                                                                                   | `filter.tag`, `filter.color`, `filter.stamp`                                     | gap         |
-| Selecting scenes                                   | –                                                                                                                                       | None. It is a step towards something else, and would be close to counting clicks | not counted |
-| The scene menu                                     | The chosen item is what counts                                                                                                          | The counter of the item                                                          | joined      |
+| What an author can do                              | What is one use                                                                                                                                                                             | Counter                                                                          | State       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
+| Opening a scene in the Scene Inspector             | It opened, or shows another scene that the author chose. Not when it opens by itself with the page, not when it follows a selection, and not from the search, which counts as `search.open` | `scene.open`                                                                     | planned     |
+| Adding a scene                                     | A scene was added, wherever it was put                                                                                                                                                      | `scene.add`                                                                      | gap         |
+| Moving a scene                                     | Its place or its chapter changed, by dragging, “Move to…”, a key or the list “Chapter”. Several at once count once                                                                          | `scene.move`                                                                     | gap         |
+| Writing in a scene                                 | The first change of its text since it was opened. Never how much, or what                                                                                                                   | `scene.write`                                                                    | gap         |
+| Deleting a scene                                   | It was deleted. Several at once count once                                                                                                                                                  | `scene.delete`                                                                   | gap         |
+| Stamps                                             | A stamp was put on or taken off. Several scenes at once count once. Which stamp is a fixed name                                                                                             | `stamp.use`, with the name of the stamp                                          | gap         |
+| Colours of scenes, chapters, ideas, notes and tags | A colour was chosen, or taken away. What was coloured is one of five fixed words. Never which colour                                                                                        | `color.use`, with the kind of thing                                              | gap         |
+| Filtering scenes by a tag, a colour or a stamp     | A filter was put on. Never which tag, colour or stamp                                                                                                                                       | `filter.tag`, `filter.color`, `filter.stamp`                                     | gap         |
+| Selecting scenes                                   | –                                                                                                                                                                                           | None. It is a step towards something else, and would be close to counting clicks | not counted |
+| The scene menu                                     | The chosen item is what counts                                                                                                                                                              | The counter of the item                                                          | joined      |
 
 ### Chapters
 
@@ -87,6 +87,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | --------------------------------- | ------------------------------------------------------------------------------------- | ---------------- | ----- |
 | Adding a chapter or splitting one | There is one more chapter                                                             | `chapter.add`    | gap   |
 | Moving a chapter                  | Its place changed, by dragging or with the menu. Placing and unplacing count here too | `chapter.move`   | gap   |
+| Changing a chapter                | Its title was changed and saved. Never what                                           | `chapter.edit`   | gap   |
 | Opening the Chapter Inspector     | It opened                                                                             | `chapter.open`   | gap   |
 | Deleting a chapter                | It was deleted                                                                        | `chapter.delete` | gap   |
 
@@ -166,6 +167,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | What an author can do                | What is one use                                                                  | Counter                        | State       |
 | ------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------ | ----------- |
 | Jotter                               | It was opened, or went to other notes. Not when it opens by itself with the page | `jotter.open`                  | gap         |
+| Writing in the Jotter                | The first change since other notes were opened, as for a scene. Never what       | `jotter.write`                 | gap         |
 | Reading all notes                    | The list was opened from the search                                              | `notes.list`                   | gap         |
 | Windows of Stamps and Colours        | What was done in them counts                                                     | `stamp.use` and `color.use`    | joined      |
 | Moving, folding and resizing windows | –                                                                                | None. It is arranging the page | not counted |
@@ -185,7 +187,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 These would be counted twice if each place had a counter of its own:
 
 - A command in the search is also in the menu or on a tab. Only the command counts.
-- A scene opens from seven views, from the search and from a note. `scene.open` counts all of them. Opening one from the search counts as `search.open` too, because finding it was a use of its own.
+- A scene opens from seven views and from a note, and `scene.open` counts all of them. Opening one from the search is one act too. It counts as `search.open` alone.
 - Moving a scene is in the Wheel, Scenes, Text and the Scene Inspector, and setting an intensity in four places. They have one counter each, where the story is changed.
 - The tag library opens as the view Tags and as a window over other views. `view.tags` counts the view, and `tag.open` a tag in either.
 
@@ -193,9 +195,9 @@ These would be counted twice if each place had a counter of its own:
 
 Each can be built by itself once #564 is there. The first one tells the most.
 
-1. **Count what authors make:** `scene.add`, `scene.move`, `scene.write`, `scene.delete`, the four of chapters, `idea.add`, `tag.add`, `tag.link`, `note.add`, `story.write`, `edit.undo` and `edit.redo`.
+1. **Count what authors make:** `scene.add`, `scene.move`, `scene.write`, `scene.delete`, the five of chapters, `idea.add`, `tag.add`, `tag.link`, `note.add`, `jotter.write`, `story.write`, `edit.undo` and `edit.redo`.
 2. **Count how stories begin and are kept:** all under [Stories and files](#stories-and-files) that is a gap.
-3. **Count the choices of each view:** the layouts and options of the Wheel, Scenes, Ideas, Threads and Intensity, reading a stage, the contents of Text, filters, chosen chapters and guidance.
+3. **Count the choices of each view:** the layouts and options of the Wheel, Scenes, Ideas, Threads and Intensity, `wheel.turn`, `wheel.details`, reading a stage, the contents of Text, `text.follow`, filters, chosen chapters and guidance.
 4. **Count tools and settings:** search, Stamps, Colours, the Jotter, all notes, the rest of Ideas and Tags, skins, pointers and tours.
 
 ## How the list was made

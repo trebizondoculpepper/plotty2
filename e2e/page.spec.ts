@@ -23,11 +23,11 @@ test("the built page opens with every file it needs", async ({ page, baseURL }) 
 
   // Relative, so that the same build works at plotty.stodge.org and under /plotty2/ on github.io.
   for (const url of await page
-    .locator("script[src], link[rel=stylesheet]")
+    .locator("script[src], link[rel=stylesheet], link[rel=icon]")
     .evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute("src") ?? node.getAttribute("href") ?? ""),
     )) {
-    expect(url).toMatch(/^\.\/assets\//);
+    expect(url).toMatch(/^\.\/(assets\/|favicon\.svg$)/);
   }
   await expect(page).toHaveTitle("Plotty: Untitled plot");
   // The browser's own tab has the icon, which a wrong address would leave out without a word.

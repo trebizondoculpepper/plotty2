@@ -26,6 +26,13 @@ test("a click beside the drawer closes it and selects nothing", async ({ page })
   await expect(options(page)).toHaveCount(0);
   await expect(gear(page)).toBeFocused();
   await expect(scene).toHaveAttribute("aria-selected", "false");
+  // Safari opens it without focusing the gear, as this does.
+  await scene.focus();
+  await gear(page).evaluate((button: HTMLButtonElement) => button.click());
+  await expect(options(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(options(page)).toHaveCount(0);
+  await expect(gear(page)).toBeFocused();
 });
 
 for (const { kind, layout, width } of [

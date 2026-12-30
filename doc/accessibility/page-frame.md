@@ -341,3 +341,7 @@ The tests are in [e2e/reports.spec.ts](../../e2e/reports.spec.ts), and one of th
 | "Show the source" | The link "Source code (opens in a new tab)" in the footer | `Tab` to the end of the page, then `Return` | The other page. The story is as it was in its own tab | Test            |
 
 [The test](../../e2e/page.spec.ts) goes there with `Tab` alone at 320 pixels, where the link is the last stop. It looks at the contrast, the ring of the focus and the size, at least 24 pixels, in every skin. No screen reader, speech input or real touch screen was tried.
+
+## The icon of the tab
+
+It is a picture beside the title of the page, which says the same in words, so no action needs it. I looked at it at 16 and 32 pixels on a pale, a white and a dark ground, where its outline or the white behind it keeps it apart. [The test](../../e2e/page.spec.ts) shows that it loads, from an address that is relative to the page. It wasn't looked at in the tabs of other browsers, or in a mode of high contrast.

@@ -41,7 +41,11 @@ export function ViewOptionsButton({ now, isOpen, onOpen }: ViewOptionsButtonProp
         aria-describedby={id}
         title={`View options. ${now}`}
         className={styles.button}
-        onClick={onOpen}
+        onClick={({ currentTarget }) => {
+          // Safari doesn't focus a button that is clicked, and the drawer gives the focus back.
+          currentTarget.focus();
+          onOpen();
+        }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d={`M${OUTLINE}Z`} />
