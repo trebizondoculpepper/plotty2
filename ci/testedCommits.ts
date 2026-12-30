@@ -8,6 +8,10 @@ import { pathToFileURL } from "node:url";
  */
 
 const WORKFLOW = ".github/workflows/ci.yml";
+/** The jobs of the workflow that test a commit, such as "build abc" and "browser abc 2/4". */
+const JOB = /^(?:build|browser) (\w+)(?: (\d\/4))?$/;
+/** What a commit must have passed, all in one run. */
+const PARTS = ["build", "1/4", "2/4", "3/4", "4/4"];
 /** Later than this, GitHub's machines and Node can have changed too much, in milliseconds. */
 const FRESH = 24 * 60 * 60 * 1000;
 
@@ -32,7 +36,7 @@ interface Push {
 
 export interface Tested {
   commit: string;
-  /** The page of the job that tested it. */
+  /** The page of the run that tested it. */
   link: string;
 }
 
@@ -59,7 +63,7 @@ export async function sortCommits(
   };
 }
 
-/** For each commit that has passed, the page of the job that tested it. */
+/** For each commit that has passed, the page of the run that tested it. */
 async function proofsFor(
   { repository, commits, head, now }: Push,
   ask: Ask,
@@ -90,18 +94,24 @@ async function proofsFor(
     if (text(value(run, "head_repository"), "full_name") !== repository) return;
     const jobs = await everything(`actions/runs/${number(run, "id")}/jobs?filter=all`, "jobs");
     const ours = jobs.flatMap((job) => {
-      const commit = /^commit (\w+)$/.exec(text(job, "name"))?.[1];
-      return commit !== undefined && commits.includes(commit) ? [{ job, commit }] : [];
+      const [, commit, part] = JOB.exec(text(job, "name")) ?? [];
+      return commit !== undefined && commits.includes(commit)
+        ? [{ commit, part: part ?? "build", conclusion: outcomeOf(job) }]
+        : [];
     });
     if (ours.length === 0) return;
-    const isSame = (await workflowAt(text(run, "head_sha"))) === workflow;
-    for (const { job, commit } of ours) {
-      const conclusion = outcomeOf(job);
+    for (const { commit, conclusion } of ours) {
       if (conclusion === "failure" || conclusion === "timed_out") failed.add(commit);
-      // Only a run that passed as a whole counts.
-      if (conclusion === "success" && result === "success" && isSame) {
-        passed.set(commit, text(job, "html_url"));
-      }
+    }
+    // Only a run that passed as a whole counts.
+    if (result !== "success" || (await workflowAt(text(run, "head_sha"))) !== workflow) return;
+    for (const commit of new Set(ours.map((job) => job.commit))) {
+      const done = new Set(
+        ours
+          .filter((job) => job.commit === commit && job.conclusion === "success")
+          .map(({ part }) => part),
+      );
+      if (PARTS.every((part) => done.has(part))) passed.set(commit, text(run, "html_url"));
     }
   }
 
