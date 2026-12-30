@@ -10,6 +10,7 @@ export const GUIDE_IDS = [
   "freytags-pyramid",
   "save-the-cat",
   "seven-points",
+  "kishotenketsu",
 ] as const;
 export type GuideId = (typeof GUIDE_IDS)[number];
 
