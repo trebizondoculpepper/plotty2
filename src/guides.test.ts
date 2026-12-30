@@ -21,5 +21,6 @@ test("the stages are in the order of their guides", () => {
     "Once, Every day, One day, Because 1, Because 2, Because 3, Finally, Since then",
     "Separation, New values, Trials, Emptiness, Descent, Yearning, Healing, Union",
     "Setup, Confrontation, Resolution",
+    "Exposition, Rising action, Climax, Falling action, Resolution",
   ]);
 });

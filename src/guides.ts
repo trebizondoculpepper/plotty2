@@ -1,4 +1,5 @@
 import type { Guide } from "./guides/guide.ts";
+import { FREYTAGS_PYRAMID } from "./guides/freytags-pyramid.ts";
 import { HEROINES_JOURNEY } from "./guides/heroines-journey.ts";
 import { HEROS_JOURNEY } from "./guides/heros-journey.ts";
 import { STORY_CIRCLE } from "./guides/story-circle.ts";
@@ -13,4 +14,5 @@ export const GUIDES: Readonly<Record<GuideId, Guide>> = {
   "story-spine": STORY_SPINE,
   "heroines-journey": HEROINES_JOURNEY,
   "three-acts": THREE_ACTS,
+  "freytags-pyramid": FREYTAGS_PYRAMID,
 };
