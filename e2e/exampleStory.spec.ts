@@ -1,6 +1,6 @@
 import { expectAutosaved } from "./autosaved.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { guidance, guidanceLink, stages } from "./guidance.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
@@ -15,6 +15,8 @@ const contents = (page: Page) =>
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const chapter = (page: Page, name: RegExp) => page.getByRole("region", { name });
+
+const paragraphs = (region: Locator) => region.getByRole("paragraph");
 
 /** Makes a story from an example, and looks at its wheel. */
 async function openExample(page: Page, name: string) {
@@ -35,7 +37,22 @@ test("the example says what is in it, and opens with scenes and tags", async ({ 
     ...["Household", "The Ball", "Aftermath", "Unplaced", "Tags"],
   ]);
   await expect(contents(page).getByRole("listitem")).toHaveCount(44);
+  // The names of the tags end it.
+  await expect(paragraphs(contents(page))).toHaveText([/^Cinders, .*Glass slipper/]);
+  await expect(example(page)).toHaveAccessibleDescription(
+    "A finished plan to look around in, with its chapters, scenes and tags.",
+  );
   await expectAccessible(page);
+  await page.keyboard.press("ArrowDown");
+  const shrek = screen(page).getByRole("radio", { name: "Shrek", exact: true });
+  await expect(shrek).toBeChecked();
+  await expect(shrek).toHaveAccessibleDescription(
+    "The film as a plan in twelve stages, the Hero’s Journey, with a note on each scene.",
+  );
+  await expect(
+    paragraphs(screen(page).getByRole("region", { name: "What Shrek begins with" })),
+  ).toHaveText([/^Shrek, Donkey, .*secret$/]);
+  await page.keyboard.press("ArrowUp");
   await button(page, "Create story").press("Enter");
 
   await expect(screen(page)).toHaveCount(0);

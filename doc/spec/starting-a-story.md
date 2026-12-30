@@ -24,7 +24,7 @@ Each of them is a card with:
 - a short description, and for a template the number of beats,
 - "Read more", a link to a page elsewhere that explains it, if there is one. It opens in a new tab, without telling the other site where it came from.
 
-Choosing a card shows its beats in order in it, under the description, and for a genre what it depends on, so that the author knows what they will get. The card of an example shows the titles of its scenes under their chapters, the unplaced ones if there are any, and the names of its tags. A line says: "This is only a start. You can change all of it." One card can be chosen.
+Choosing a card shows its beats in order in it, under the description, and for a genre what it depends on, so that the author knows what they will get. The card of an example shows the titles of its scenes under their chapters, the unplaced ones if there are any, and the names of its tags, and nothing below them. Below the beats of a structure or a genre a line says: "This is only a start. You can change all of it." One card can be chosen.
 
 "Create story" stays in sight while the cards scroll. It makes the story and opens it on the view that opens first, with all its chapters showing.
 
