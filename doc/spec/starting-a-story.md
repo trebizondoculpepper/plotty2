@@ -53,6 +53,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **Finding Nemo** is the film from 2003 as a plan: three chapters (The Reef, The Open Sea and Sydney) with 18 scenes and 12 tags. The notes show how each part of the search is caused by the one before, as in Kenn Adams's Story Spine, its [guide](wheel.md#guidance). In Intensity, "Marlin's fear" falls while "Trust" rises.
 
+**Baby Boom** is the film from 1987 as a plan: three chapters (New York, Vermont and The Offer) with 16 scenes and 12 tags. J.C. Wiatt gives up a career for a child and builds another. It opens with [Maureen Murdock's Heroine's Journey](wheel.md#guidance), whose stages are found in the film afterwards.
+
 What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.
