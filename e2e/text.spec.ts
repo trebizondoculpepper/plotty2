@@ -471,3 +471,47 @@ test.describe("on a phone", () => {
     await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveValue("Ash");
   });
 });
+
+test("the caret clears expanded Names and Quick colours at 320 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  const story = example();
+  const tags = ["Mara", "Jan", "Ken", "Annie", "Frank", "Lucy"].map((name) => ({
+    name,
+    id: "t" + name,
+    type: "theme" as const,
+    color: "#1565c0" as const,
+    icon: "",
+    description: "",
+    otherNames: [],
+    notes: "",
+  }));
+  await open(page, {
+    ...story,
+    tags,
+    scenes: story.scenes.map((scene) =>
+      scene.title === "Rose"
+        ? { ...scene, text: "<p>Mara Jan Ken Annie Frank Lucy</p>" + LINES }
+        : scene,
+    ),
+  });
+  await tab(page, "Text").click();
+  const field = draft(page, "Rose");
+  await field.focus();
+  await tools(page, "Rose")
+    .getByRole("button", { name: /^Names/ })
+    .click();
+  await button(page, "Quick colours").click();
+  const names = page.getByRole("group", { name: /Names in Main text of Rose/ });
+  await expect(names).toBeVisible();
+  await field.focus();
+  await page.keyboard.press("ControlOrMeta+End");
+  for (let i = 0; i < 38; i++) await page.keyboard.press("ArrowUp");
+  await expect
+    .poll(() =>
+      names.evaluate((node) => {
+        const caret = getSelection()?.getRangeAt(0).getBoundingClientRect();
+        return (caret?.top ?? 0) - node.parentElement!.getBoundingClientRect().bottom;
+      }),
+    )
+    .toBeGreaterThan(0);
+});

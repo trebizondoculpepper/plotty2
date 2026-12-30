@@ -20,23 +20,20 @@ interface Group {
   name: string;
 }
 
-interface Answer {
-  readonly body: unknown;
-  /** Where the next page begins, if there is one. */
-  readonly next: string | undefined;
-}
-
 /** Asks Sentry for a path below the organization. */
-export type AskSentry = (path: string) => Promise<Answer>;
+export type AskSentry = (path: string) => Promise<{ data: unknown; link?: string | null }>;
 
-/** The next page in the header "Link", which Sentry always gives, also when that page is empty. */
-export function nextPage(link: string | null): string | undefined {
-  const next = link?.split(/,\s*(?=<)/).find((each) => each.includes('rel="next"'));
-  return next?.includes('results="true"') ? /cursor="([^"]+)"/.exec(next)?.[1] : undefined;
+/** Use only the cursor, so the token is always sent to the same Sentry endpoint. */
+function nextPage(link: string | null | undefined): string | undefined {
+  const entry = link?.split(/,\s*</).find((part) => /;\s*rel="next"/.test(part));
+  if (!entry || !/;\s*results="true"/.test(entry)) return undefined;
+  const cursor = /;\s*cursor="([^"]+)"/.exec(entry)?.[1];
+  if (!cursor) throw new Error("Missing Sentry page cursor");
+  return cursor;
 }
 
-/** All groups since then, the newest first, which is how Sentry gives them. */
-async function found(ask: AskSentry, since: number, cursor?: string): Promise<unknown[]> {
+/** The groups of errors that were seen for the first time since then, the oldest first. */
+export async function newGroups(ask: AskSentry, since: number): Promise<Group[]> {
   const query = new URLSearchParams({
     project: PROJECT,
     environment: "production",
@@ -44,18 +41,20 @@ async function found(ask: AskSentry, since: number, cursor?: string): Promise<un
     statsPeriod: "14d",
     sort: "new",
     limit: String(PAGE),
-    ...(cursor === undefined ? {} : { cursor }),
   });
-  const { body, next } = await ask(`issues/?${query}`);
-  const groups = list(body);
-  const isPast = Date.parse(words(get(groups.at(-1), "firstSeen"))) < since;
-  if (next === undefined || next === cursor || groups.length === 0 || isPast) return groups;
-  return [...groups, ...(await found(ask, since, next))];
-}
-
-/** The groups of errors that were seen for the first time since then, the oldest first. */
-export async function newGroups(ask: AskSentry, since: number): Promise<Group[]> {
-  const groups = (await found(ask, since))
+  const found: unknown[] = [];
+  const visited = new Set<string>();
+  for (;;) {
+    // oxlint-disable-next-line no-await-in-loop -- the next page depends on this response
+    const { data, link } = await ask(`issues/?${query}`);
+    found.push(...list(data));
+    const cursor = nextPage(link);
+    if (!cursor) break;
+    if (visited.has(cursor)) throw new Error("Repeated Sentry page cursor");
+    visited.add(cursor);
+    query.set("cursor", cursor);
+  }
+  const groups = found
     .filter((group) => get(group, "issueCategory") === "error")
     .filter((group) => Date.parse(words(get(group, "firstSeen"))) >= since)
     .map((group) => ({ id: words(get(group, "id")), name: words(get(group, "shortId")) }));
@@ -65,7 +64,7 @@ export async function newGroups(ask: AskSentry, since: number): Promise<Group[]>
       throw new Error("Sentry gave a group whose id or name looks different from what it should");
     }
   }
-  return groups.reverse();
+  return [...new Map(groups.reverse().map((group) => [group.id, group])).values()];
 }
 
 export function bug({ id, name }: Group) {
@@ -138,8 +137,8 @@ function sentry(): AskSentry {
     });
     // Without its answer, since the log is public too.
     if (!response.ok) throw new Error(`Sentry answers ${response.status}`);
-    const body: unknown = await response.json();
-    return { body, next: nextPage(response.headers.get("link")) };
+    const answer: unknown = await response.json();
+    return { data: answer, link: response.headers.get("link") };
   };
 }
 
