@@ -1,0 +1,131 @@
+name: Test a commit
+
+# All tests of one commit. Only ci.yml starts it, and waits while another run tests the same commit.
+on:
+  workflow_call:
+    inputs:
+      commit:
+        required: true
+        type: string
+      # When the oldest run began that can have tested it meanwhile. Empty if there was none.
+      since:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # Whether another run has tested the commit while this one waited. If anything is in doubt, this
+  # gives no link, and the commit is tested here.
+  before:
+    if: inputs.since != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      link: ${{ steps.look.outputs.link }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - id: look
+        run: node ci/testedCommits.ts meanwhile
+        env:
+          COMMIT: ${{ inputs.commit }}
+          SINCE: ${{ inputs.since }}
+          GH_TOKEN: ${{ github.token }}
+
+  # Everything but the browser tests. What it builds is what they test, and what is published.
+  build:
+    needs: before
+    if: ${{ !cancelled() && needs.before.outputs.link == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          # The number of the build is counted from the history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      # Runs all unit and property tests, and measures the coverage.
+      - run: npm run test:coverage
+      - run: npm run unused
+      - run: BUILD_NUMBER=$(node ci/buildNumber.ts) npm run build
+        env:
+          BUILD_COMMIT: ${{ inputs.commit }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ inputs.commit }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+          # When the job is started again.
+          overwrite: true
+      - if: github.ref == 'refs/heads/main' && inputs.commit == github.sha
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  # The browser tests take most of the time, so four machines share them.
+  browser:
+    needs: build
+    # Says itself what must have passed, since `before` is often left out.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    # `testedCommits.ts` counts a commit only with all of these parts.
+    name: browser ${{ matrix.part }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-${{ inputs.commit }}
+          path: dist
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright test --trace off --shard ${{ matrix.part }}/4
+        env:
+          # How many tests each part gets, out of about 630, so that all take equally long. Those in
+          # every skin are slow, and come early. Every test runs in one of the parts whatever this
+          # says, so it needs a change only when one part takes much longer than the others.
+          PWTEST_SHARD_WEIGHTS: "125:179:130:197"
+
+  # A job that is left out counts as passed for GitHub, so this says what must have happened.
+  result:
+    needs: [before, build, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - shell: bash
+        env:
+          LINK: ${{ needs.before.outputs.link }}
+          TESTED: ${{ needs.build.result }} ${{ needs.browser.result }}
+        run: |
+          echo "Build and browser tests: $TESTED. Passed elsewhere: ${LINK:-no}."
+          [ "$TESTED" = 'success success' ] ||
+            { [ -n "$LINK" ] && [ "$TESTED" = 'skipped skipped' ]; }
