@@ -1,4 +1,5 @@
 import type { Color, Idea } from "../../model/story.ts";
+import { colorWords } from "../../theme/palettes.ts";
 import { SHEET } from "../../model/drawing.ts";
 import { focusBeside } from "../../ui/focusBeside.ts";
 import { ideaPaint } from "../../ui/paint.ts";
@@ -48,6 +49,7 @@ export function Retired({ ideas, names, onlyColor, drop, onUnretire }: RetiredPr
             <button
               type="button"
               aria-label={`Unretire ${names.get(idea.id)}`}
+              title={colorWords(idea.color) || undefined}
               onClick={({ currentTarget }) => {
                 onUnretire(idea.id, !focusBeside(currentTarget.closest("ul"), at));
               }}

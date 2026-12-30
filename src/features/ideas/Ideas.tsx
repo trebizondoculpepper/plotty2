@@ -1,3 +1,4 @@
+import { colorWords } from "../../theme/palettes.ts";
 import { tagType } from "../../model/tagTypes.ts";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { useCallback, useRef, useState } from "react";
@@ -360,7 +361,14 @@ function IdeasOnBoard(props: ViewProps) {
       links.length === 0
         ? "Not linked."
         : `Linked to ${count(links.length, "idea")}: ${links.join("; ")}.`;
-    return through.length === 0 ? direct : `${direct} Through hidden ideas: ${through.join("; ")}.`;
+    const color = colorWords(story.ideas.find((idea) => idea.id === id)?.color ?? null);
+    return [
+      color && `${color}.`,
+      direct,
+      through.length > 0 && `Through hidden ideas: ${through.join("; ")}.`,
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
 
   function makeScenes(ids: readonly string[]): boolean {

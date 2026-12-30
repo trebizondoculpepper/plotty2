@@ -39,7 +39,7 @@ Only the criteria that this journey touches, of [WCAG 2.2](https://www.w3.org/TR
 | 2.5.7 Dragging movements          | Pass       | "Move to…" in the scene menu reaches every place ([e2e/scenesByName.spec.ts](../../e2e/scenesByName.spec.ts)). The menu is the same on the wheel |
 | 2.5.8 Target size (minimum)       | Pass       | `expectAccessible` in the test. A very narrow wedge isn't covered by it                                                                          |
 | 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the inspection                                                                                                           |
-| 4.1.3 Status messages             | Fail       | Nothing is said after choosing a chapter or undoing (gaps 2 and 4)                                                                               |
+| 4.1.3 Status messages             | Pass       | Choosing a chapter, moving and undoing are said, in [e2e/sharedByName.spec.ts](../../e2e/sharedByName.spec.ts)                                   |
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                   |
 
 ### Gaps

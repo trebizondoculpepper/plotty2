@@ -1,7 +1,13 @@
 import { expect, test } from "vite-plus/test";
 import { TAG_TYPES } from "../model/tagTypes.ts";
 import { contrast, hsl, lineOn, textOn } from "./colors.ts";
-import { HIGHLIGHT_COLORS, LABELS, NAMED_TEXT_COLORS, TEXT_COLORS } from "./palettes.ts";
+import {
+  colorWords,
+  HIGHLIGHT_COLORS,
+  LABELS,
+  NAMED_TEXT_COLORS,
+  TEXT_COLORS,
+} from "./palettes.ts";
 
 test.each([
   [0, 100, 50, "#ff0000"],
@@ -113,4 +119,12 @@ test("text can be read on every tag colour, and on any other", () => {
   for (const color of [...LABELS.colors.map((each) => each.color), ...greys]) {
     expect(contrast(textOn(color), color)).toBeGreaterThanOrEqual(4.5);
   }
+});
+
+test("a colour is said in words", () => {
+  const red = LABELS.colors.find(({ name }) => name === "Red")?.color ?? "";
+  expect(colorWords(red)).toBe("Coloured Red");
+  expect(colorWords(null)).toBe("");
+  // From an older file.
+  expect(colorWords("#123456")).toBe("Coloured, without a name for it");
 });

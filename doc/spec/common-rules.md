@@ -117,6 +117,7 @@ These rules are the one place that says what Plotty must meet. How to plan for t
 - What an action did is said to a screen reader, also when it failed, and when a story couldn't be saved.
 - A target is at least 24 by 24 pixels, or has that much space to itself.
 - Colour is never the only sign: a selected, matched or unplaced scene also has a mark, an outline or a word.
+- A colour that the author gave a scene, a chapter or an idea is also there in words, such as "Coloured Red", in what a screen reader says after its name.
 - Text has a contrast of at least 4.5 to 1 in every skin.
 - With reduced motion set in the system, nothing slides or scrolls smoothly.
 
