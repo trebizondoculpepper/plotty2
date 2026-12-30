@@ -2,6 +2,7 @@ import { useId } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { editSynopsis, renameStory } from "../../model/story.ts";
 import type { ViewProps } from "../../view.ts";
+import { Numbers } from "./Numbers.tsx";
 import styles from "./StoryPage.module.css";
 
 /** What is about the whole story, and not about one part of it. */
@@ -31,6 +32,7 @@ export function StoryPage({ story, change }: ViewProps) {
           onChange={(synopsis) => change((now) => editSynopsis(now, synopsis))}
         />
       </section>
+      <Numbers story={story} />
     </div>
   );
 }

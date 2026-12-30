@@ -1,0 +1,41 @@
+.numbers {
+  display: grid;
+  gap: 8px;
+}
+
+.numbers h2,
+.numbers h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.numbers h3 {
+  font-size: 14px;
+}
+
+.numbers dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.numbers dl > div {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.numbers dt {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.numbers dd {
+  margin: 0;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
