@@ -120,8 +120,9 @@ export function useStamping({
       setKind(next);
       setSaid("");
     },
+    /** Opens the window, or goes to it when it is open. */
     open: () => {
-      turn();
+      if (!isOpen) turn();
       setFocusCount((count) => count + 1);
     },
     close,

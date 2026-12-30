@@ -10,7 +10,7 @@ The results show while the author types. Capitals don't matter, and signs are on
 
 ### What is searched
 
-The results are in groups, in this order. In a group they are in the order of the story.
+The results are in groups, in this order. In a group they are in the order of the story, and commands in that of the page.
 
 | Group    | What it finds                                                                              | Where a result leads                                          |
 | -------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
@@ -22,16 +22,29 @@ The results are in groups, in this order. In a group they are in the order of th
 | Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in Edit scene   |
 | Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                           |
 | Story    | The title and the synopsis                                                                 | The page [Story](story-page.md)                               |
+| Commands | [What Plotty can do](#commands)                                                            | It is done, or what it opens has the focus                    |
 
 A prompt is found only while the scene has no précis, since it doesn't show otherwise. The words in the hub of the wheel and in sketches aren't searched.
 
 Each text that matches is one result. It shows what the text belongs to, which text it is, the chapter, and the line with the first match, cut around it if it is long. The words are marked. "and 3 more" says how often the same text has them besides. In the field that it leads to, the first match is selected. Two texts don't show in a field: a prompt leads to the empty précis, and the words of a stamp lead to the title of its scene, since Edit scene doesn't show stamps.
 
+### Commands
+
+The last group has what can be done at any time, whatever is selected. Each shows its name and where it is found without the search.
+
+- The **views**, such as "Wheel". The tab of the view gets the focus.
+- **Undo** and **Redo**, only while there is something to undo or redo.
+- The **windows** Edit scene, Jotter, Stamps, All notes and Tag library.
+- The items of the [menu](page-frame.md#menu).
+- Each of the [System settings](page-frame.md#system-settings), also found by what it offers, so "Neon" finds "Skin". It opens the settings with the focus on that one, and changes nothing yet.
+
+Typing never does anything. A command runs when it is clicked, tapped or opened with `Return`. It does and asks the same as its own button, and can be undone in the same way. What needs something selected, such as deleting a scene, isn't here. **Why last:** what the author wrote comes first, so `Return` right after typing opens that if there is any.
+
 ### Narrowing it down
 
 Above the results are "All" and a button for each group, with the number of its results. Choosing one keeps the words and shows only that group. Under All, a group shows four results, with "Show all 23 in Scenes" below. A group on its own shows 50, with "Show more of 120".
 
-With nothing typed, "Notes" lists every note. "Filter and sort notes…" below them opens [All notes](#all-notes).
+With nothing typed, "Notes" lists every note. "Filter and sort notes…" below them opens [All notes](#all-notes). "Commands" lists every command.
 
 ### Keys
 

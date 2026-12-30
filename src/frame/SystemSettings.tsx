@@ -5,14 +5,19 @@ import { chooseSkin, SKINS, useSkin } from "../theme/skins.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import styles from "./SystemSettings.module.css";
 
+/** What can be changed here. */
+export type Setting = "skin" | "pointers" | "tips";
+
 interface SystemSettingsProps {
+  /** Which of them has the focus first. */
+  readonly wanted: Setting;
   readonly onClose: () => void;
   /** Shows the notice about autosave again. */
   readonly onTellAgain: () => void;
 }
 
 /** Choices about the app. This device remembers them, and they never go into a story. */
-export function SystemSettings({ onClose, onTellAgain }: SystemSettingsProps) {
+export function SystemSettings({ wanted, onClose, onTellAgain }: SystemSettingsProps) {
   const skin = useSkin();
   const hasPointers = useThemedPointers();
   const [isReset, setIsReset] = useState(false);
@@ -33,7 +38,7 @@ export function SystemSettings({ onClose, onTellAgain }: SystemSettingsProps) {
             <input
               type="radio"
               name="skin"
-              data-focus-first={id === skin ? true : undefined}
+              data-focus-first={(wanted === "skin" && id === skin) || undefined}
               checked={id === skin}
               onChange={() => chooseSkin(id)}
             />
@@ -48,6 +53,7 @@ export function SystemSettings({ onClose, onTellAgain }: SystemSettingsProps) {
         <input
           type="checkbox"
           role="switch"
+          data-focus-first={wanted === "pointers" || undefined}
           checked={hasPointers}
           aria-checked={hasPointers}
           aria-describedby="about-pointers"
@@ -61,6 +67,7 @@ export function SystemSettings({ onClose, onTellAgain }: SystemSettingsProps) {
       <div className={styles.tips}>
         <button
           type="button"
+          data-focus-first={wanted === "tips" || undefined}
           onClick={() => {
             resetTips();
             onTellAgain();

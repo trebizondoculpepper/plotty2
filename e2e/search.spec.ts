@@ -368,3 +368,90 @@ test("the list can be read in every skin", async ({ page }) => {
     /* oxlint-enable no-await-in-loop */
   }
 });
+
+test("commands are found after the story, and do what their buttons do", async ({ page }) => {
+  await openScenes(page, zebras());
+  await view(page, "Scenes").click();
+  const run = async (words: string, name: RegExp) => {
+    await search(page).fill(words);
+    await expect(search(page)).toHaveValue(words);
+    await results(page).filter({ hasText: name }).click();
+  };
+  await run("tags", /^Tags View$/);
+  await expect(view(page, "Tags")).toHaveAttribute("aria-selected", "true");
+  await expect(view(page, "Tags")).toBeFocused();
+
+  // A window gives the focus back to where the author was before the search.
+  await run("export", /^Export Markdown Menu$/);
+  await expect(page.getByRole("dialog", { name: "Export Markdown" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(view(page, "Tags")).toBeFocused();
+
+  for (const [name, id] of [
+    ["Jotter", "jotter"],
+    ["Stamps", "stamps"],
+    ["Edit scene", "edit-scene"],
+  ] as const) {
+    // The second time it is open already, and stays so.
+    for (let i = 0; i < 2; i += 1) {
+      await run(name, new RegExp(`^${name} Window$`));
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            document.activeElement?.closest("[data-window]")?.getAttribute("data-window"),
+          ),
+        )
+        .toBe(id);
+    }
+  }
+  await run("library", /^Tag library Window$/);
+  await expect(page.getByRole("dialog", { name: "Tag library" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const chooser = page.waitForEvent("filechooser", { timeout: 20_000 });
+  await run("load", /^Load story Menu$/);
+  await chooser;
+});
+
+test("Undo is a command while there is something to undo, and says what it did", async ({
+  page,
+}) => {
+  await openScenes(page, zebras());
+  await search(page).fill("redo");
+  await expect(searching(page).getByText("Nothing found.")).toBeVisible();
+  await search(page).fill("undo");
+  await expect(results(page)).toHaveText(["Undo Top bar"]);
+  await page.keyboard.press("Enter");
+  await expectSaid(page, /^Undone\./);
+  await search(page).fill("redo");
+  await expect(results(page)).toHaveText(["Redo Top bar"]);
+});
+
+test("a setting is found by what it offers, and is opened and not changed", async ({ page }) => {
+  await openBlank(page);
+  await view(page, "Ideas").click();
+  await page.keyboard.press("ControlOrMeta+k");
+  await searchIn(page, "Commands").click();
+  await expectSaid(page, /^\d+ commands\.$/);
+  await expect(results(page).first()).toContainText("View");
+  await expectAccessible(page);
+
+  const settings = page.getByRole("dialog", { name: "System settings" });
+  const skin = settings.getByRole("radio", { name: "Paper", exact: true });
+  await search(page).fill("neon");
+  await expect(results(page)).toHaveCount(1);
+  await expect(settings).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(skin).toBeFocused();
+  await expect(skin).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(view(page, "Ideas")).toBeFocused();
+
+  await search(page).fill("pointers");
+  await page.keyboard.press("Enter");
+  await expect(settings.getByRole("switch", { name: "Themed pointers" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await search(page).fill("tips");
+  await page.keyboard.press("Enter");
+  await expect(settings.getByRole("button", { name: "Reset tips" })).toBeFocused();
+});
