@@ -1,7 +1,7 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { placedIn } from "../../model/placement.ts";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   isChapterShown,
   moveChapter,
@@ -55,6 +55,7 @@ import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { useTurning } from "./useTurning.ts";
 import styles from "./Wheel.module.css";
+import { useUnit } from "./useUnit.ts";
 import { ChapterLanding, Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
 import { withStamps } from "../../model/stamps.ts";
 import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
@@ -135,7 +136,6 @@ export function BookWheel(props: BookWheelProps) {
     ...sceneProps(scene),
     ...scenePaint(colorOf(scene), colors.get(scene)),
     scene,
-    isSelected: selected.includes(scene),
     role: "option",
     "aria-label": withStamps(whole(scene, title), stampsOf(scene)),
     "aria-selected": selected.includes(scene),
@@ -167,6 +167,8 @@ export function BookWheel(props: BookWheelProps) {
     return [chapterTitle(own, story), ...(quarter ? [quarter] : [])].join(" · ");
   }
   const drawing = useRef<SVGSVGElement>(null);
+  const unit = useUnit(drawing, SIZE);
+  const [gripLayer, setGripLayer] = useState<SVGGElement | null>(null);
   useTurning(drawing, onTurn);
   /** A point of the window, in the units of the drawing. */
   function placeOf(x: number, y: number) {
@@ -258,6 +260,11 @@ export function BookWheel(props: BookWheelProps) {
         selecting={selecting}
         canSplit
         onJotter={props.onSceneJotter}
+        unplacedSpot={(ids) => {
+          // Beside the part of the story that they were in.
+          const first = circle.scenes.find(({ scene }) => ids.includes(scene));
+          return first ? { at: toAngle(middle(drawn(first))) } : { endOf: null };
+        }}
         moreItems={({ id }, create) => [previews.menuItem(id), addHere(id, create)]}
         className={styles.wheel}
       >
@@ -317,7 +324,14 @@ export function BookWheel(props: BookWheelProps) {
                   {ring.length > 0 && (
                     <g role="group" aria-label="Placed scenes">
                       {ring.map(({ scene, title, arc, path }) => (
-                        <WheelScene key={scene} {...optionProps(scene, title)}>
+                        <WheelScene
+                          key={scene}
+                          {...optionProps(scene, title)}
+                          arc={arc}
+                          isPlaced
+                          unit={unit}
+                          gripLayer={gripLayer}
+                        >
                           <path d={path} />
                           <RingLabel
                             label={ringLabel(title, arc, measure, roomFor(stampsOf(scene), RING))}
@@ -335,7 +349,14 @@ export function BookWheel(props: BookWheelProps) {
                   {track.length > 0 && (
                     <g role="group" aria-label="Unplaced scenes" data-tour="track">
                       {track.map(({ scene, title, arc, path }) => (
-                        <WheelScene key={scene} {...optionProps(scene, title)}>
+                        <WheelScene
+                          key={scene}
+                          {...optionProps(scene, title)}
+                          arc={arc}
+                          isPlaced={false}
+                          unit={unit}
+                          gripLayer={gripLayer}
+                        >
                           <path d={path} />
                           <CurvedLabel
                             label={trackLabel(title, arc, measure)}
@@ -360,6 +381,8 @@ export function BookWheel(props: BookWheelProps) {
                     <path key={scene} d={path} className={styles.selected} />
                   ),
               )}
+              {/* React listens for the focus on it, and Chromium lets Tab stop at what does that. */}
+              <g ref={setGripLayer} tabIndex={-1} />
               <AddOnWheel
                 label="Add a scene"
                 drawing={drawing}

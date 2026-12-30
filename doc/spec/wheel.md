@@ -77,13 +77,13 @@ Round the ring, a band for each chapter shows which scenes belong to it, with it
 
 - Each has a slot. Slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less.
 - Where a new one has no room, its neighbours move away on both sides, no further than they must. They stay there when it leaves again, so the gap stays too.
-- Scenes that never got a place stand one after the other from the start of the story, in story order, as all did before places were kept. One that becomes unplaced without a place, such as with `U`, goes after the last on the track, or into the widest gap if there is no room.
+- Scenes that never got a place stand one after the other from the start of the story, in story order, as all did before places were kept. One that becomes unplaced in another view goes after the last on the track, or into the widest gap if there is no room.
 
 ## Labels
 
 - The contrasts of the hub follow the circle, and its stages are level.
 - A wedge shows the scene's title. It runs along the radius, and is wrapped and made smaller to fit, from 12 units down to 8. If it doesn't fit even then, it is cut with "…". A wedge too narrow for that has no label. Pointing at a scene always gives its whole title.
-- A scene on the track shows its title in at most two lines along the curve, with small dots at one end as a grip.
+- A scene on the track shows its title in at most two lines along the curve.
 - Labels are always readable from below. None is upside down, however the wheel is turned.
 - Up to three stamps show on a scene, and then "+N" for the rest.
 
@@ -138,7 +138,14 @@ The pointer can move onto the details, and they stay while it is there. They go 
 
 ## Dragging scenes
 
-As in [Rules for every view](common-rules.md#dragging), also for several selected scenes at once. After a drop a scene keeps its [size](#scene-size), so the others shift.
+**A scene is dragged by its grip,** six dots on a small disc, and by nothing else. So a click or a press on a scene never moves it by mistake.
+
+- The grip shows while the pointer is on the scene, and on every selected scene. With a finger, a tap selects the scene and shows it. It is at the outer end of a wedge, and at the first end of a scene on the track.
+- It is at least 24 pixels wide on a wheel of any size, and takes a finger within 44. A click on it is a click on the scene, and pressing it long opens the menu.
+- Elsewhere on a scene a finger scrolls the page, or opens the menu when it stays. The rim turns the wheel.
+- On the wheels by chapter, the unplaced scenes have the same grip as in Scenes, always in sight.
+
+Otherwise it is as in [Rules for every view](common-rules.md#dragging), also for several selected scenes at once. After a drop a scene keeps its [size](#scene-size), so the others shift.
 
 - **Onto the ring:** the scene goes before the one under the pointer if that is on the first half of its wedge, and after it on the second half. It takes the chapter of that scene. So where two chapters meet there are two places: one side of the border is the end of the first chapter, and the other side the start of the next. The same holds at the top, between the last chapter and the first.
 - **Onto a chapter without scenes:** the scene goes into that chapter. The band round the ring counts as the ring.
@@ -146,8 +153,7 @@ As in [Rules for every view](common-rules.md#dragging), also for several selecte
 - While dragging, a line shows where the scene would land, or an outline round the empty part of a chapter. The band of the chapter that it would join is outlined, and at a border the line stands a little inside that chapter. Beside the pointer it says the same in words: "Start of Storm", "In Storm", "End of Storm", "Into Home", "Unplaced" or "Nowhere".
 - With only some chapters showing, nothing lands on the outlines of others.
 - Dropping in the hub counts as the ring if it is no more than 10 units inside it, and outside the wheel as the track for 20 units. Further away, nothing changes.
-- A finger drags a scene that is selected. On the others it scrolls the page.
-- With the keys, `Cmd`+`Left` or `Right` and `U` do the same, and the list of chapters in [the Scene Inspector](shared-windows.md#scene-inspector) places a scene from the track.
+- With the keys, `Cmd`+`Left` or `Right` moves a scene through the story. `U`, and "Unplace" in the menu, put it on the track beside where it was. "Move to…" in the menu chooses a chapter and a position, and the list of chapters in [the Scene Inspector](shared-windows.md#scene-inspector) places a scene from the track.
 
 ## Adding a scene
 

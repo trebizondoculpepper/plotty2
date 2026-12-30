@@ -14,6 +14,7 @@ import { useSceneActions } from "../../ui/SceneActions.tsx";
 import { DragContext } from "../../ui/useMovableScene.ts";
 import { placeAt, type AddPlace } from "./addPlaces.ts";
 import { point } from "./geometry.ts";
+import { useUnit } from "./useUnit.ts";
 import styles from "./Wheel.module.css";
 
 interface AddOnWheelProps {
@@ -132,18 +133,4 @@ export function AddOnWheel(props: AddOnWheelProps) {
       </g>
     </>
   );
-}
-
-/** How many units of the drawing a button needs for each pixel, so that it is never too small. */
-function useUnit(drawing: RefObject<SVGSVGElement | null>, size: number): number {
-  const [unit, setUnit] = useState(1);
-  useEffect(() => {
-    if (!drawing.current) return undefined;
-    const observer = new ResizeObserver(([{ contentRect }]) => {
-      if (contentRect.width > 0) setUnit(Math.max(1, size / contentRect.width));
-    });
-    observer.observe(drawing.current);
-    return () => observer.disconnect();
-  }, [drawing, size]);
-  return unit;
 }

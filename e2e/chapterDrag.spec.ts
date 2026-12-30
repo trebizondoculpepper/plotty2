@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
+import { gripAt } from "./wheelGrip.ts";
 import { expectSaid } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -38,9 +39,13 @@ async function carry(page: Page, from: Locator, over: Locator) {
     await over.locator("text").first().boundingBox(),
   ];
   if (!start || !end) throw new Error("Not on the page");
-  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  const middle = [start.x + start.width / 2, start.y + start.height / 2] as const;
+  // A scene is held by its grip, and a chapter anywhere.
+  const isScene = (await from.getAttribute("role")) === "option";
+  const [x, y] = isScene ? await gripAt(page, middle) : middle;
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(start.x + start.width / 2 + 10, start.y + start.height / 2 + 10);
+  await page.mouse.move(x + 10, y + 10);
   await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 4 });
 }
 

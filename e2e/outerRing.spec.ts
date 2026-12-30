@@ -38,11 +38,12 @@ async function expectAt(page: Page, angle: number, title: string) {
   const [x, y] = await on(page, angle);
   const found = () =>
     page.evaluate(
-      ([left, top]) =>
-        document
-          .elementFromPoint(left, top)
-          ?.closest('[role="option"]')
-          ?.getAttribute("aria-label") ?? "",
+      ([left, top]) => {
+        // Its grip can lie over it.
+        const part = document.elementFromPoint(left, top)?.closest<SVGElement>("[data-scene]");
+        const option = `[role="option"][data-scene="${part?.dataset.scene}"]`;
+        return document.querySelector(option)?.getAttribute("aria-label") ?? "";
+      },
       [x, y],
     );
   await expect.poll(found).toBe(title);
@@ -130,7 +131,8 @@ test.describe("on a phone", () => {
     await item(page).tap();
     await name(page, "First");
     await expectAt(page, 120, "First");
-    await scene(page, "First").click({ button: "right" });
+    // Its grip is over the middle of it.
+    await scene(page, "First").click({ button: "right", force: true });
     await item(page).tap();
     await name(page, "Second");
     await expectAt(page, 120, "Second");
