@@ -48,7 +48,7 @@ function example(): Story {
       { ...look, id: "tlonely", name: "Her loneliness", type: "theme", color: "#1565c0" },
       { ...look, id: "tprince", name: "His loneliness", type: "theme", color: "#aa3333" },
       { ...look, id: "tkind", name: "Kindness", type: "theme", color: "#2d7d32" },
-      { ...look, id: "tgun", name: "The gun", type: "thing", color: "#444444" },
+      { ...look, id: "tgun", name: "The gun", type: "thing", color: "#444444", icon: null },
       { ...look, id: "tnone", name: "Hope", type: "theme", color: "#ffee88" },
     ],
   };
@@ -161,6 +161,14 @@ test("a point tells about its scene, and the keys go along the line", async ({ p
   await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Search");
   await button(page, "Close Edit scene").click();
   await expect(point(page, "The gun", "Search")).toBeFocused();
+});
+
+test("a name has the icon of the tag’s type, unless the author wants none", async ({ page }) => {
+  await open(page);
+  await show(page).selectOption("Thing (1)");
+  await expect(graph(page).locator("text", { hasText: "The gun" })).toHaveText("🔑 The gun");
+  await show(page).selectOption("Theme (3)");
+  await expect(graph(page).locator("text", { hasText: "Kindness" })).toHaveText("Kindness");
 });
 
 test("a line is picked out from the list, by its name or by itself", async ({ page }) => {

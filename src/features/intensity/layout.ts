@@ -1,5 +1,6 @@
 import type { GraphLine, IntensityGraph } from "../../model/intensityGraph.ts";
 import { INTENSITY, nearestIntensity } from "../../model/tagLinks.ts";
+import { tagWords } from "../../model/tags.ts";
 import type { Measure } from "../../ui/measure.ts";
 
 /** The height of one whole step of intensity, in pixels like everything here. */
@@ -47,7 +48,7 @@ export function layOut(
   room: number,
   measure: Measure,
 ): Layout {
-  const names = lines.map(({ tag }) => measure(nameOf(tag)) * NAME_SIZE);
+  const names = lines.map(({ tag }) => measure(tagWords(tag)) * NAME_SIZE);
   const namesWidth = Math.min(LONGEST_NAME, Math.max(0, ...names)) + 24;
   const unplacedWidth =
     unplaced.length === 0 ? 0 : Math.max(unplaced.length * NARROWEST, UNPLACED_WORD) + 24;
@@ -63,10 +64,6 @@ export function layOut(
     namesAt,
     namesWidth,
   };
-}
-
-export function nameOf({ icon, name }: GraphLine["tag"]): string {
-  return `${icon} ${name}`.trim();
 }
 
 /**

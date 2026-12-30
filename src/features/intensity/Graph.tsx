@@ -1,5 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import { tagWords } from "../../model/tags.ts";
 import { tagColor } from "../../model/tags.ts";
 import { useEffect, useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { overall, type GraphPoint, type IntensityGraph } from "../../model/intensityGraph.ts";
@@ -19,7 +20,6 @@ import {
   BOTTOM,
   haveRoom,
   layOut,
-  nameOf,
   NUMBERS,
   sideBySide,
   spreadNames,
@@ -361,7 +361,7 @@ export function Graph(props: GraphProps) {
                 >
                   <title>{tag.name}</title>
                   <text y={15} className={styles.name}>
-                    {nameOf(tag)}
+                    {tagWords(tag)}
                   </text>
                 </svg>
               </g>
@@ -422,7 +422,7 @@ function PopUp({ points, story }: PopUpProps) {
       <span>{chapter ? chapterTitle(chapter, story) : "Unplaced"}</span>
       {points.map(({ tag, name, role, intensity }) => (
         <span key={tag.id}>
-          {nameOf(tag)}: {name === "Unplaced" ? "" : `${name}, `}
+          {tagWords(tag)}: {name === "Unplaced" ? "" : `${name}, `}
           {role !== "" && `${role}, `}intensity {intensity}
         </span>
       ))}
