@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid, tabTo } from "./byName.ts";
-import { chooseInMenu } from "./open.ts";
-import { openScenes } from "./scenes.ts";
+import { chooseInMenu, openBlank } from "./open.ts";
+import { example, openScenes } from "./scenes.ts";
 import { expectTitle, titleField } from "./storyTitle.ts";
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
@@ -63,4 +63,59 @@ test("a very long title fits on a small page", async ({ page }) => {
   await titleField(page).fill("");
   await expectTitle(page, "");
   await expect(page).toHaveTitle("Story — Plotty");
+});
+
+/** The numbers on the page, as a screen reader reads them. */
+async function expectNumbers(page: Page, expected: Readonly<Record<string, string>>) {
+  const list = page.getByRole("region", { name: "In numbers" }).locator("dl > div");
+  for (const [name, number] of Object.entries(expected)) {
+    const entry = list.filter({ has: page.locator("dt").getByText(name, { exact: true }) });
+    // One number after the other, so that a failure names the first one that is wrong.
+    // oxlint-disable-next-line no-await-in-loop
+    await expect(entry.locator("dd")).toHaveText(number);
+  }
+}
+
+test("the numbers of the story follow every change, and undo", async ({ page }) => {
+  await page.clock.install();
+  const story = example();
+  const text = `<p>${"word ".repeat(1200).trim()}</p>`;
+  const scenes = story.scenes.map((scene) =>
+    scene.id === "sfog" ? { ...scene, text, precis: "<p>Not counted.</p>" } : scene,
+  );
+  await openScenes(page, { ...story, scenes, kind: "play" });
+  await tab(page, "Story").click();
+  await expectNumbers(page, {
+    Acts: "3",
+    "Placed scenes": "3",
+    "Unplaced scenes": "2",
+    "Words in the scenes": "1,200",
+    "Used ideas": "0",
+    "Unused ideas": "0",
+    Tags: "0",
+    Location: "0",
+    Character: "0",
+  });
+  await expectAccessible(page);
+
+  await tab(page, "Ideas").click();
+  await page.getByRole("textbox", { name: "New idea" }).fill("Mara");
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(1000);
+  await page.locator(".react-flow__node").filter({ hasText: "Mara" }).click();
+  await button(page, "Promote to tag").click();
+  await tab(page, "Story").click();
+  await expectNumbers(page, { "Used ideas": "1", "Unused ideas": "0", Tags: "1", Unknown: "1" });
+  await page.clock.runFor(1000);
+  await button(page, "Undo").click();
+  await expectNumbers(page, { "Used ideas": "0", "Unused ideas": "1", Tags: "0" });
+});
+
+test("a blank story has numbers too, on a small page", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openBlank(page);
+  await tab(page, "Story").click();
+  await expectNumbers(page, { Chapters: "1", "Placed scenes": "0", "Words in the scenes": "0" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expectAccessible(page);
 });
