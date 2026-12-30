@@ -27,9 +27,18 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
 
   useEffect(() => {
     const note = list.current?.querySelector<HTMLElement>("[data-chosen='true']");
-    if (chosen?.why === "new") note?.querySelector("textarea")?.focus();
+    if (chosen?.why === "new") {
+      const words = note?.querySelector("textarea");
+      words?.focus();
+      // A window that opens at the same moment gives the focus to its first field.
+      const frame = requestAnimationFrame(() => {
+        if (document.activeElement?.matches("[data-first], [data-window]")) words?.focus();
+      });
+      return () => cancelAnimationFrame(frame);
+    }
     if (chosen?.why === "highlight" || chosen?.why === "list")
       note?.scrollIntoView({ block: "nearest" });
+    return undefined;
   }, [chosen]);
 
   return (

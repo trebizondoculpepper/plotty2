@@ -34,6 +34,8 @@ export interface ViewProps {
   readonly onSelectedColor: () => void;
   /** Opens a scene in the Scene Inspector, at the passage of a note if there is one, and makes it the one that was last clicked. */
   readonly onOpen: (id: string, note?: string) => void;
+  /** Opens a scene in the Scene Inspector, to write in one of its notes. */
+  readonly onOpenNote: (id: string, note: string) => void;
   /** An idea to show, which was asked for elsewhere. Each time it is a new object. */
   readonly wantedIdea: { readonly id: string } | null;
   /** Shows an idea in Ideas. */

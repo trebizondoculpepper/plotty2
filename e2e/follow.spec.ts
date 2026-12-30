@@ -73,9 +73,8 @@ test("the keyboard goes from a tag to its scenes, and back to the whole story", 
   await expect(following(page)).toBeFocused();
   await expect(following(page)).toContainText("Only 2 scenes tagged 👠 Shoe, in story order");
   await expect(steps(page)).toHaveText(["Ash", "Rose"]);
-  await expect(book(page)).toContainText("Intensity 0 · made · précis");
+  await expect(book(page)).toContainText("Intensity 0 · made");
   await expect(book(page)).toContainText("Intensity −3 · lost");
-  await expect(book(page)).toContainText("Nothing written yet.");
   await expect(book(page)).not.toContainText("Only snow.");
   await expect(page.getByText("1 unplaced scene isn’t part of it")).toBeVisible();
   await expectAccessible(page);
@@ -83,9 +82,9 @@ test("the keyboard goes from a tag to its scenes, and back to the whole story", 
   await page.keyboard.press("Tab");
   await expect(button(page, "Show the whole story")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(button(page, "Edit Ash")).toBeFocused();
-  await expect(button(page, "Edit Ash")).toHaveAccessibleDescription(
-    "Intensity 0 · made · précis 1 of 2 in Arrival",
+  await expect(button(page, "Scene Inspector, Ash")).toBeFocused();
+  await expect(button(page, "Scene Inspector, Ash")).toHaveAccessibleDescription(
+    "Intensity 0 · made 1 of 2 in Arrival",
   );
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
@@ -93,7 +92,7 @@ test("the keyboard goes from a tag to its scenes, and back to the whole story", 
   await expect(tab(page, "Text")).toBeFocused();
   await expect(page.getByText("Nothing is filtered now.")).toHaveCount(1);
   await expect(book(page)).toContainText("Only snow.");
-  await expect(steps(page)).toHaveText(["Ash", "Snow"]);
+  await expect(steps(page)).toHaveText(["Ash", "Snow", "Rose"]);
 });
 
 test("the tag stays picked out in Threads and Intensity until the filters are cleared", async ({
@@ -136,7 +135,7 @@ test("it follows the edits, and says when nothing is left", async ({ page }) => 
   ]);
   await button(page, "Contents").click();
 
-  await button(page, "Edit Rose").click();
+  await button(page, "Scene Inspector, Rose").click();
   const editor = page.getByRole("region", { name: "Scene Inspector" });
   await editor.getByRole("textbox", { name: "Title" }).fill("Thorn");
   await page.keyboard.press("Enter");
@@ -226,7 +225,7 @@ test.describe("on a phone", () => {
     await expect(steps(page)).toHaveText(["Ash", "Rose"]);
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    await button(page, "Edit Rose").tap();
+    await button(page, "Scene Inspector, Rose").tap();
     await expect(page.getByRole("region", { name: "Scene Inspector" })).toBeVisible();
   });
 });

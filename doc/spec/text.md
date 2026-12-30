@@ -1,37 +1,44 @@
 # Text
 
-The same story as in the other views, seen as text. One scene follows another, and it all looks continuous.
+The same story as in the other views, as one long page to write on and to read. One scene follows another in a single scroll.
 
-**What it is for:** to be as close as possible to reading a book. That decides every detail of this view. Whatever breaks the reading stays out of sight until the author asks for it.
+**What it is for:** to write the story from beginning to end, and to see how it reads. The page is spacious and quiet, and what isn't text stays small or out of sight until the author asks for it.
 
 ## The page
 
-- Scenes of the chosen chapters follow each other in story order and scroll as one text. There are no boxes, cards, buttons, tags, stamps, colours or word counts in it.
-- A chapter begins as in a book: with some space, and its title as a heading. The [single chapter that the app made](story-model.md#kind-of-story) has no heading.
-- Between two scenes of a chapter there is only a scene break, as in a printed book: a wider space with a small ornament. The titles of scenes don't show. For a screen reader each scene still has its title as a heading, below that of its chapter.
-- The text is set like a page of a book. The column is about 65 characters wide with wide margins, the letters and lines are roomy, and the first line of a paragraph is indented, except after a heading or a scene break. There are no ruled lines. A [skin](appearance.md#what-a-skin-may-change) can change the look, but must keep it comfortable to read for a long time.
-- A scene shows its [main text](story-model.md#a-scenes-précis-and-main-text). **Without one, it shows its précis,** in a lighter style, so that a plan of précis can be read from start to finish too. A scene with neither is left out of the reading, and so is a chapter without anything to read.
-- Unplaced scenes aren't part of the reading, because they have no place in the story yet. The contents list them, and the bar says how many there are.
+- The chosen chapters follow each other in story order, each with its title as a heading. The [single chapter that the app made](story-model.md#kind-of-story) has none. A chapter without scenes says so and has "+ Add scene".
+- Under it stand its placed scenes in their order, **also the empty ones,** so that a plan can be filled in from any point. Each has its title as a heading, with "Scene Inspector" beside it, then its [précis](story-model.md#a-scenes-précis-and-main-text) if there is one, under the small heading "Précis" and in a quiet colour, and then its main text.
+- **The main text is written right there.** A click, a tap or `Tab` puts the caret into it, without a mode and without a window. An empty one says "Write this scene here...". The précis is never copied into it.
+- The text is set like a page of a book. The column is about 65 characters wide, the letters and lines are roomy, and the first line of each paragraph but the first is indented. There are no ruled lines and no boxes. A [skin](appearance.md#what-a-skin-may-change) can change the look, but must keep it comfortable to read for a long time.
+- Unplaced scenes aren't part of the page, because they have no place in the story yet. The contents list them, and the bar says how many there are.
 - Opening the view scrolls to the scene that was last clicked in any view, or else to the start.
 - A long story opens and scrolls without a delay that can be seen.
-- With nothing to read it says "Nothing to read yet. Write a précis or a main text for a scene." and offers "+ Add scene".
+- Without any scene and without chapters of the author's own, it says "No scenes to write yet." and offers "+ Add scene".
 
-A tag or stamp filter [fades](common-rules.md#how-things-fade) the other scenes. [Following a tag](tags.md#following-a-tag-through-the-story) leaves them out, and shows the title of each scene.
+A tag or stamp filter [fades](common-rules.md#how-things-fade) the other scenes. [Following a tag](tags.md#following-a-tag-through-the-story) leaves them out.
 
-## What appears when asked for
+## Writing
 
-- **A scene's own line.** Resting the pointer in the margin beside a scene, or reaching the scene with `Tab`, shows its title there with "Edit". It goes when the pointer leaves. A précis is marked as one there. Without room for a margin, where the text has less than about 1,000 pixels, the line stands at the bottom of the window, and a click or tap on the scene shows and hides it. On any touch screen a tap on the scene shows it, and another tap hides it.
-- **Editing.** "Edit", or double-clicking in a scene, opens it in [the Scene Inspector](shared-windows.md#scene-inspector), where the title, tags, précis and main text are changed. The page follows while the author writes, and keeps its place. After closing the Scene Inspector, the focus is on "Edit" again, or on the title of the scene. Whether the author can also write in the page itself is [open](open-questions.md#still-open). It must not spoil the reading.
-- **The bar** above the page has "Contents" and "Total N words", which counts the main texts that are shown. It slides away as soon as the author scrolls down to read, and comes back on scrolling up or with `Tab`.
-- **The contents.** See below.
+It is the [editor of the Scene Inspector](writing-text.md) without its paper, so formatting, pasting, names of tags and smart quotes work the same.
 
-`Delete`, `U` and the arrow keys never act on scenes here. The arrow keys, `Space` and `Page Down` scroll the page. There is no right-click menu.
+- **A scene ends where its text ends.** Each main text is a field of its own. Typing, pasting, `Cmd`+`A`, `Backspace` and `Delete` never reach a heading, a précis or another scene. Marking words across several scenes is for copying only.
+- **The format tools** show while a main text has the focus, below the bar or, when it is away, at the top of the window. In the order of `Tab` they come right before their text. A line beside the text shows which one has the focus.
+- **The page keeps still.** Writing never moves the line that is written on, unless it would leave the window or lie under the tools. What changes elsewhere, such as in the Scene Inspector, leaves the line being read where it was.
+- **A [note](writing-text.md#a-note-on-a-passage-becomes-an-idea)** is added with "+ Add note", which opens the Scene Inspector with the new note. Highlights show in the text. A click on one is for the caret, and `Option`+`Return` goes to its note.
+- **Titles, précis and tags** are changed in [the Scene Inspector](shared-windows.md#scene-inspector). "Scene Inspector" beside the title opens it, and so does a double-click on the title. After closing it, the focus is there again. Both can be written in side by side, and each shows at once what the other changes.
+- The scene that is written in becomes the one that was last clicked.
+
+## The bar
+
+It stands above the page, with "Contents" and "Total N words", which counts the main texts that are shown. It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`.
+
+`Delete`, `U` and the arrow keys never act on scenes here. Outside a text, the arrow keys, `Space` and `Page Down` scroll the page. There is no menu for scenes.
 
 ## The contents
 
 A list of chapters and scenes at the left. "Contents" in the bar shows and hides it, and so does its "×". It starts hidden. It is for finding the way and for changing the order. It lists the chosen chapters with their placed scenes, and after them all unplaced scenes under a heading of their own. It stays in sight while the page scrolls. In a window up to 700 pixels wide it lies over the text, and goes when a scene is chosen.
 
-- Clicking a scene scrolls the page to it. The scene being read is marked in the list as the page scrolls. Choosing it with `Return` also takes the focus to its title in the text. Clicking a scene that isn't in the reading, because it is unplaced or has nothing to read, opens it in the Scene Inspector.
+- Clicking a scene scrolls the page to it. The scene being read is marked in the list as the page scrolls. Choosing it with `Return` also takes the focus to its title in the text. Clicking a scene that isn't on the page, because it is unplaced, opens it in the Scene Inspector.
 - A row shows the title, the number of words in the main text, and stamps.
 - "+ Add scene" on a chapter's heading adds "New Card" after the chapter's last scene and opens it in the Scene Inspector. On the heading of the unplaced scenes it adds an unplaced one.
 - Dragging a scene onto the top half of another puts it before that one, and onto the bottom half after it. It takes the other scene's chapter, and is placed or unplaced like that scene. Dropped on the rest of a chapter, it goes to its end. A finger drags it by its grip.
@@ -43,7 +50,7 @@ A list of chapters and scenes at the left. "Contents" in the bar shows and hides
 
 ## Checks
 
-- With the bar slid away and the contents hidden, a screenshot of the page shows only chapter titles, text and scene breaks.
-- Three scenes of which the second has only a précis read as one text: text, a lighter précis, text.
+- With three scenes of which the second has only a précis, the author clicks below that précis and types. The précis stays, and the story has a main text for the second scene.
+- `Cmd`+`A` and `Delete` in the second scene empty its main text, and all else on the page stays. `Backspace` at its start and `Delete` at its end do nothing.
 - Moving a scene to another chapter in Scenes moves its text in the page.
 - Writing in the Scene Inspector changes the page at once, and the line being read stays where it was.

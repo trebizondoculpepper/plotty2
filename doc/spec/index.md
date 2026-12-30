@@ -49,7 +49,7 @@ It is a single web page that works without a server or an account. The story sta
 | [Finding things](finding.md)                | Search, All notes and the Jotter                                                        |
 | [Story](story-page.md)                      | The title, the synopsis, and what is about the whole story                              |
 | [Scenes](scenes.md)                         | Overview, Cards and List                                                                |
-| [Text](text.md)                             | The story as one continuous text, to be read like a book                                |
+| [Text](text.md)                             | The story as one long page, to write on and to read                                     |
 | [Wheel](wheel.md)                           | The story as a circle, wheels by chapter                                                |
 | [Threads](threads.md)                       | Each tag over time, as rows and as lines that meet, and the window of a tag             |
 | [Tags](tags.md)                             | The tag library                                                                         |

@@ -74,4 +74,16 @@ export const TOURS: readonly Tour[] = [
       },
     ],
   },
+  {
+    view: "text",
+    name: "Text",
+    messages: [
+      {
+        id: "write-in-text",
+        target: "[data-reads] [role='textbox']",
+        words:
+          "Click below a scene’s title and write its text right here. The tools for bold, lists and notes show while you write.",
+      },
+    ],
+  },
 ];

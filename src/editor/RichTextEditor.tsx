@@ -7,6 +7,7 @@ import {
   useEffectEvent,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type Ref,
@@ -67,8 +68,18 @@ interface RichTextEditorProps {
   readonly value: RichText;
   /** Also gets the tags that the text names, in a field where they are found. */
   readonly onChange: (value: RichText, named: readonly string[]) => void;
-  /** A page is for the main text of a scene, and has every tool. A note is for all else. */
-  readonly size: "page" | "note";
+  /**
+   * A page is for the main text of a scene, and has every tool. A note is for all else. Paper is a
+   * page that is itself a part of a longer one. Its tools show only while it has the focus, below
+   * the top of the window.
+   */
+  readonly size: "page" | "note" | "paper";
+  /** The id of what else a screen reader says about it. */
+  readonly describedBy?: string;
+  /** How much of the window is covered above the text, in pixels. The caret stays clear of it. */
+  readonly covered?: number;
+  /** Takes the focus as soon as it is there. */
+  readonly startsWriting?: boolean;
   readonly placeholder?: string;
   readonly passages?: PassageProps;
   readonly names?: NameProps;
@@ -81,6 +92,9 @@ export function RichTextEditor({
   value,
   onChange,
   size,
+  describedBy,
+  covered,
+  startsWriting = false,
   placeholder = "",
   passages,
   names,
@@ -98,7 +112,7 @@ export function RichTextEditor({
   const clean = (html: string) =>
     cleanRichText(html, { passages: (id) => (isNote(id) ? id : null) });
 
-  const field = (which: Editor) => ({ editor: which, hasHighlights: size === "page" });
+  const field = (which: Editor) => ({ editor: which, hasHighlights: size !== "note" });
 
   const listId = useId();
   const [showsAll, setShowsAll] = useState(false);
@@ -144,6 +158,7 @@ export function RichTextEditor({
     enableInputRules: false,
     enablePasteRules: false,
     editorProps: {
+      ...(covered !== undefined && roomAround(covered)),
       handleClick(view, at, { target }) {
         const isOnPassage = target instanceof Element && target.closest("[data-note]");
         const id = isOnPassage ? noteAt(view.state.doc, at) : undefined;
@@ -159,7 +174,7 @@ export function RichTextEditor({
         passages?.onSelect(id, true);
         return true;
       },
-      handleTextInput: size === "page" && smart ? typeSmartly : undefined,
+      handleTextInput: size !== "note" && smart ? typeSmartly : undefined,
       // The editor would keep this key to itself, for nothing, and then no window closes with it.
       handleDOMEvents: {
         keydown(view, event) {
@@ -174,6 +189,7 @@ export function RichTextEditor({
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": label,
+        ...(describedBy !== undefined && { "aria-describedby": describedBy }),
         spellcheck: "true",
         class: styles.text,
       },
@@ -191,7 +207,14 @@ export function RichTextEditor({
     },
   });
 
-  useEffect(() => {
+  const takeFocus = useEffectEvent(() => {
+    if (startsWriting) editor.view.focus();
+  });
+  // At once, or the first letters would go nowhere.
+  useLayoutEffect(() => takeFocus(), []);
+
+  // Before the page is drawn, so that what is around it can keep its place.
+  useLayoutEffect(() => {
     if (value === known.current) return;
     // Something else changed the text, such as the Undo button.
     known.current = value;
@@ -234,48 +257,50 @@ export function RichTextEditor({
   return (
     <div
       data-part={size === "page" ? "writing" : undefined}
-      className={size === "page" ? styles.page : styles.note}
+      className={styles[size]}
       onBlur={({ currentTarget, relatedTarget }) => {
         finish();
         if (!currentTarget.contains(relatedTarget)) closeNames(editor.view);
       }}
     >
-      <Tools
-        editor={editor}
-        label={label}
-        onAddNote={
-          passages &&
-          (() => {
-            const passage = find();
-            if (typeof passage === "string") return passage;
-            passages.onAdd(passage);
-            return "";
-          })
-        }
-        onColor={coloring && ((withKeys) => coloring.onOpen(field(editor), withKeys))}
-        names={
-          phrases.length > 0 && (
-            <button type="button" aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}>
-              Names ({phrases.length}
-              {toChoose.length > 0 && `, ${toChoose.length} to choose`})
-            </button>
-          )
-        }
-        smartQuotes={size === "page" ? { on: smart, turn: turnSmart } : null}
-      />
-      {showsAll && phrases.length > 0 && (
-        <fieldset aria-label={`Names in ${label}`} className={styles.all}>
-          {phrases.map(({ from, words, tags: ids }) => (
-            <NameSwitches
-              key={from}
-              words={words}
-              tags={meant(ids)}
-              linked={linked}
-              onTurn={onTurn}
-            />
-          ))}
-        </fieldset>
-      )}
+      <div className={styles.head}>
+        <Tools
+          editor={editor}
+          label={label}
+          onAddNote={
+            passages &&
+            (() => {
+              const passage = find();
+              if (typeof passage === "string") return passage;
+              passages.onAdd(passage);
+              return "";
+            })
+          }
+          onColor={coloring && ((withKeys) => coloring.onOpen(field(editor), withKeys))}
+          names={
+            phrases.length > 0 && (
+              <button type="button" aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}>
+                Names ({phrases.length}
+                {toChoose.length > 0 && `, ${toChoose.length} to choose`})
+              </button>
+            )
+          }
+          smartQuotes={size !== "note" ? { on: smart, turn: turnSmart } : null}
+        />
+        {showsAll && phrases.length > 0 && (
+          <fieldset aria-label={`Names in ${label}`} className={styles.all}>
+            {phrases.map(({ from, words, tags: ids }) => (
+              <NameSwitches
+                key={from}
+                words={words}
+                tags={meant(ids)}
+                linked={linked}
+                onTurn={onTurn}
+              />
+            ))}
+          </fieldset>
+        )}
+      </div>
       <div className={styles.field}>
         <EditorContent editor={editor} />
         {box?.kind === "suggestions" && (
@@ -304,6 +329,12 @@ export function RichTextEditor({
       {names && <output className={styles.said}>{said}</output>}
     </div>
   );
+}
+
+/** Keeps the caret clear of what covers the window above the text. */
+function roomAround(covered: number) {
+  const room = { top: covered + 8, right: 0, bottom: 40, left: 0 };
+  return { scrollThreshold: room, scrollMargin: room };
 }
 
 /**
