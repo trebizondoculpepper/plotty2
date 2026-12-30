@@ -8,7 +8,7 @@ import { example, openScenes } from "./scenes.ts";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const said = (page: Page, words: string) =>
   expect(page.getByRole("status").filter({ hasText: words })).toHaveText(words);
-const web = (page: Page) => page.getByRole("group", { name: "Web", exact: true });
+const web = (page: Page) => page.getByRole("group", { name: "Encounters", exact: true });
 const editTitle = (page: Page) =>
   page.getByRole("region", { name: "Scene Inspector" }).getByRole("textbox", { name: "Title" });
 
@@ -77,10 +77,10 @@ test("a thread is followed from scene to scene, and is still there afterwards", 
   await expectAccessible(page);
 });
 
-test("Web says in words where the tags meet", async ({ page }) => {
+test("Encounters says in words where the tags meet", async ({ page }) => {
   await openThreads(page);
-  await button(page, "Web").press("Enter");
-  const names = page.getByRole("list", { name: "Tags in the web" });
+  await button(page, "Encounters").press("Enter");
+  const names = page.getByRole("list", { name: "Tags in Encounters" });
   await expect(names.getByRole("button", { name: "Kindness" })).toHaveAccessibleDescription(
     "3 scenes, not seen in the last scene",
   );
@@ -103,7 +103,7 @@ test("Web says in words where the tags meet", async ({ page }) => {
   await expect(editTitle(page)).toHaveValue("The ball");
   await page.keyboard.press("Escape");
   await expect(dots.nth(1)).toBeFocused();
-  await expect(button(page, "Web")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "Encounters")).toHaveAttribute("aria-pressed", "true");
   await expectAccessible(page);
 });
 

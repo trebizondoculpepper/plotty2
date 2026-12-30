@@ -63,7 +63,7 @@ export function Threads({
               Swimlanes
             </button>
             <button type="button" aria-pressed={isWeb} onClick={() => setIsWeb(true)}>
-              Web
+              Encounters
             </button>
           </fieldset>
           {rows.length === 0 && (

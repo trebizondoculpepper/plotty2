@@ -100,7 +100,7 @@ When another part of the app opens a scene here, its chapter is unfolded, the pa
 
 ## Checks
 
-- Dragging the first chapter's heading to the end moves its scenes to the end in Text, Web and Intensity.
+- Dragging the first chapter's heading to the end moves its scenes to the end in Text, Encounters and Intensity.
 - Dragging an unplaced scene between two placed ones in another chapter places it there, in that chapter.
 - In Overview, no chapter's column has an unplaced scene. Dragging a scene of chapter 2 to "Unplaced" takes it out of chapter 2.
 - Dropping a scene on a folded chapter puts it last, and the chapter stays folded.

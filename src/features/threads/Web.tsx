@@ -21,7 +21,7 @@ interface WebProps extends Pick<ViewProps, "story" | "current" | "onOpen" | "onO
   readonly faded: ReadonlySet<string>;
 }
 
-/** Each tag as a line through its scenes, so that one can see where they meet. */
+/** Encounters: each tag as a line through its scenes, so that one can see where they meet. */
 export function Web(props: WebProps) {
   const { story, threads, picked, onPick, faded, current, onOpen, onOpenTag } = props;
   const web = layOutWeb(threads, storyOrder(story));
@@ -63,7 +63,7 @@ export function Web(props: WebProps) {
 
   return (
     <div className={styles.web}>
-      <ul aria-label="Tags in the web" className={styles.names} style={{ paddingTop: HEAD }}>
+      <ul aria-label="Tags in Encounters" className={styles.names} style={{ paddingTop: HEAD }}>
         {threads.map((thread) => {
           const { tag, scenes } = thread;
           return (
@@ -118,7 +118,7 @@ export function Web(props: WebProps) {
               {sceneTitle(scene)}
             </div>
           ))}
-          <svg width={width} height={height} role="group" aria-label="Web">
+          <svg width={width} height={height} role="group" aria-label="Encounters">
             {lines.map(({ tag, path }) => (
               <g key={tag.id} data-line={tag.name} data-faded={isFaded([tag.id])}>
                 <path
