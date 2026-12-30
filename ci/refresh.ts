@@ -9,6 +9,8 @@ import {
   nodesOf,
   note,
   ownComment,
+  pullRequests,
+  type Query,
   words,
   writeComment,
 } from "./issues.ts";
@@ -25,9 +27,10 @@ const PATIENCE = 30 * 60 * 1000;
 const TRIES = 10;
 const NAME = "refresh";
 
-const QUERY = `query($owner: String!, $name: String!) {
+const QUERY = `query($owner: String!, $name: String!, $after: String) {
   repository(owner: $owner, name: $name) {
-    pullRequests(states: OPEN, first: 100) {
+    pullRequests(states: OPEN, first: 100, after: $after) {
+      pageInfo { hasNextPage endCursor }
       nodes {
         number headRefOid headRefName baseRefName isDraft isCrossRepository body
         labels(first: 50) { nodes { name } }
@@ -49,12 +52,8 @@ export function standsOn(body: string): number[] {
 }
 
 /** The pull requests that stood on others which are all merged, and that lack something of main. */
-export async function stale(
-  ask: Ask,
-  query: (text: string) => Promise<unknown>,
-  now: number,
-): Promise<Stale[]> {
-  const open = nodesOf(at(await query(QUERY), "data", "repository"), "pullRequests");
+export async function stale(ask: Ask, query: Query, now: number): Promise<Stale[]> {
+  const open = await pullRequests(query, QUERY);
   const found = await Promise.all(
     open.map(async (pull) => {
       const below = standsOn(words(get(pull, "body")));
@@ -98,6 +97,7 @@ export async function refresh(
   } catch (error) {
     const newest = await headOf(ask, number);
     if (newest !== head) return `#${number} has a newer commit, so it is left alone.`;
+    if (!(error instanceof Error && /^(409|422)\b/.test(error.message))) throw error;
     const old = ownComment(await commentsOf(ask, number), NAME);
     if (old?.note === head) return `#${number} still has to be brought up to date by hand.`;
     const text = `**For the implementer: this has to be brought up to date with \`main\` by hand.** What it stood on is merged, and \`main\` has moved on. GitHub couldn't join the two by itself, such as because of a conflict, or because a workflow changed.`;
@@ -116,15 +116,44 @@ export async function refresh(
       method: "POST",
       body: JSON.stringify({ ref, inputs }),
     });
-  await start("ci.yml", branch, { before: head });
-  await start("review.yml", "main", { pull: String(number), commit: newest });
-  await ask(`issues/${number}/comments`, {
-    method: "POST",
-    body: JSON.stringify({
-      body: `@codex review\n\n_Brought up to date with \`main\`, so ${newest} needs its own tests and reviews._`,
-    }),
-  });
-  return `#${number} is up to date, and ${newest} is being tested and reviewed.`;
+  // A later run finds the branch up to date and does nothing, so none of these may be forgotten.
+  const missing = [
+    await started("the tests", wait, () => start("ci.yml", branch, { before: head })),
+    await started("Claude's review", wait, () =>
+      start("review-refresh.yml", "main", { pull: String(number), commit: newest }),
+    ),
+    await started("Codex's review", wait, () =>
+      ask(`issues/${number}/comments`, {
+        method: "POST",
+        body: JSON.stringify({
+          body: `@codex review\n\n_Brought up to date with \`main\`, so ${newest} needs its own tests and reviews._`,
+        }),
+      }),
+    ),
+  ].filter((what) => what !== undefined);
+  if (missing.length === 0) {
+    return `#${number} is up to date, and ${newest} is being tested and reviewed.`;
+  }
+  const text = `**For the implementer: start ${missing.join(" and ")} of ${newest} by hand.** This was brought up to date with \`main\`, and GitHub then refused to start that.`;
+  await writeComment(ask, number, NAME, `${note(NAME, newest)}\n${text}`);
+  throw new Error(`#${number} is up to date, but ${missing.join(" and ")} didn't start`);
+}
+
+/** Tries something a few times. Returns its name if it never worked. */
+async function started(
+  what: string,
+  wait: () => Promise<unknown>,
+  start: () => Promise<unknown>,
+  tries = 3,
+): Promise<string | undefined> {
+  try {
+    await start();
+    return undefined;
+  } catch {
+    if (tries === 1) return what;
+    await wait();
+    return started(what, wait, start, tries - 1);
+  }
 }
 
 async function headOf(ask: Ask, number: number): Promise<string> {
@@ -139,6 +168,14 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
   const said =
     process.argv[2] === "look"
       ? found.map((pull) => JSON.stringify(pull))
-      : await Promise.all(found.map((pull) => refresh(ask, pull, wait)));
+      : await Promise.all(
+          found.map((pull) =>
+            refresh(ask, pull, wait).catch((error: unknown) => {
+              // The others go on, and the run says that it failed.
+              process.exitCode = 1;
+              return String(error);
+            }),
+          ),
+        );
   for (const line of said) console.log(line);
 }
