@@ -169,7 +169,6 @@ function Contents({ example }: { readonly example: Example }) {
       ))}
       <h3>Tags</h3>
       <p>{tags.map(({ name }) => name).join(", ")}</p>
-      <p>You get a copy of your own, and can change all of it.</p>
     </section>
   );
 }
