@@ -55,6 +55,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **Baby Boom** is the film from 1987 as a plan: three chapters (New York, Vermont and The Offer) with 16 scenes and 12 tags. J.C. Wiatt gives up a career for a child and builds another. It opens with [Maureen Murdock's Heroine's Journey](wheel.md#guidance), whose stages are found in the film afterwards.
 
+**Back to the Future** is the first film, from 1985, as a plan: three chapters (1985, 1955 and The Lightning) with 17 scenes and 13 tags. It opens with the [three-act structure](wheel.md#guidance), and here the chapters are the acts.
+
 What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.

@@ -32,7 +32,7 @@ The choice is saved in the story, and can be undone. The guides:
 | Christopher Vogler's Hero's Journey      | 12     | The film Shrek                                  | Reedsy                     |
 | Kenn Adams's Story Spine                 | 8      | Finding Nemo                                    | Aerogramme Writers' Studio |
 | Maureen Murdock's Heroine's Journey      | 8      | One reading of Baby Boom                        | Murdock's own account      |
-| Three-act structure                      | 3      | One reading of Cinderella                       | Reedsy                     |
+| Three-act structure                      | 3      | One reading of Back to the Future               | Reedsy                     |
 | Freytag's Pyramid                        | 5      | One reading of Macbeth                          | Reedsy                     |
 | Save the Cat beat sheet, by Blake Snyder | 15     | None, but the page linked to has some           | Reedsy                     |
 | Dan Wells's Seven-point structure        | 7      | One small story, written for Plotty             | Reedsy                     |
