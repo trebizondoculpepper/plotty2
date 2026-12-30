@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
-import { openScenes } from "./scenes.ts";
+import { chooseChapters } from "./chapterBar.ts";
+import { example, openScenes } from "./scenes.ts";
 import { rename } from "./storyTitle.ts";
 import { choose, colorful, SKIN_NAMES, view } from "./skins.ts";
 
@@ -121,3 +123,90 @@ test("a long title leaves the search, the tabs and the buttons their places", as
     /* oxlint-enable no-await-in-loop */
   }
 });
+
+for (const [width, height] of [
+  [1300, 900],
+  [390, 800],
+  [320, 480],
+]) {
+  test(`the bars over the wheel are one surface in every skin, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const story = example();
+    const title = "The very long winter in which nobody came to the house by the lake";
+    await openScenes(page, {
+      ...story,
+      chapters: story.chapters.map((chapter, i) => (i === 0 ? { ...chapter, title } : chapter)),
+    });
+    await chooseChapters(page, title);
+    const bars = page.locator('[data-part="bars"]');
+    const look = (of: string) =>
+      bars.evaluate((all, style) => getComputedStyle(all).getPropertyValue(style), of);
+    for (const skin of SKIN_NAMES) {
+      // One page has one skin at a time.
+      /* oxlint-disable no-await-in-loop */
+      await view(page, "Scenes").click();
+      await choose(page, skin);
+      const inScenes = [await look("background"), await look("border-bottom")];
+      await view(page, "Wheel").click();
+      expect([await look("background"), await look("border-bottom")], skin).toEqual(inScenes);
+      if (skin === "Typewriter") expect(inScenes[1]).toMatch(/^1px solid/);
+      // Neither of the two has a surface of its own, which would end where it ends.
+      for (const bar of await bars.locator('[data-part="bar"]').all()) {
+        await expect(bar, skin).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+        await expect(bar, skin).toHaveCSS("background-image", "none");
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), skin).toBe(width);
+      /* oxlint-enable no-await-in-loop */
+    }
+  });
+
+  test(`the wheel begins close below the bars, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const story = example();
+    const title = "The very long night on which everybody waits for somebody else";
+    await openScenes(page, {
+      ...story,
+      scenes: story.scenes.map((scene, i) => (i === 0 ? { ...scene, title } : scene)),
+    });
+    await view(page, "Wheel").click();
+    const top = async (name: string) =>
+      (await page.getByRole("region", { name, exact: true }).boundingBox()) ?? { y: 0, height: 0 };
+    // From the top of the page, which a click can have scrolled.
+    const rim = () =>
+      page.locator('[data-part="wheel"]').evaluate((wheel) => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return wheel.getBoundingClientRect().top;
+      });
+    const start = await rim();
+    const chapters = await top("Chapters");
+    // Beside them or below them, the name has the same margin.
+    const words = await page.getByText("click a scene").boundingBox();
+    expect(words?.x).toBeGreaterThanOrEqual(16);
+    expect(start - chapters.y - chapters.height).toBeGreaterThan(0);
+    // On the smallest page the name still needs a row, to be read.
+    const row = width > 320 ? 0 : 44;
+    expect(start - chapters.y - chapters.height).toBeLessThan(24 + row);
+    // Another name doesn't move it.
+    await page.getByRole("option", { name: title }).click();
+    await expect(page.getByRole("region", { name: "This view" })).toContainText(title);
+    expect(await rim()).toBeCloseTo(start, 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    // What stands beside the chapters now can be reached after them, and is seen whole.
+    const dot = page.getByRole("button", { name: /the scene clicked last/ });
+    // On a page as low as 480 the floating buttons lie over the gear until it is scrolled.
+    await page.setViewportSize({ width, height: 900 });
+    for (const skin of ["Paper", "Neon"]) {
+      // One page has one skin at a time.
+      /* oxlint-disable no-await-in-loop */
+      await choose(page, skin);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.getByRole("region", { name: "Chapters" }).getByRole("button").last().focus();
+      await page.keyboard.press("Tab");
+      await expect(dot).toBeFocused();
+      await expect(dot).toBeInViewport({ ratio: 1 });
+      // A name that is cut off in the drawing is whole in its label.
+      await expectAccessible(page, ["label-content-name-mismatch"]);
+      /* oxlint-enable no-await-in-loop */
+    }
+  });
+}

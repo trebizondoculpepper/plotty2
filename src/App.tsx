@@ -602,36 +602,38 @@ export function App({ views, opened }: AppProps) {
           onGone={focusTab}
         />
         {saving.isNews && <AutosaveNews autosave={autosave} />}
-        <ChapterBar
-          story={story}
-          change={change}
-          choice={chapterChoice}
-          onChoose={(choice) => {
-            coloring.chooseChapters();
-            setChapterChoice(choice);
-          }}
-          openAt={chaptersOpenAt}
-          onOpenAt={setChaptersOpenAt}
-          filterColor={colors.chapter}
-          onFilterColor={(color) => filterColor("chapter", color)}
-          chooser={chapterChooser}
-        />
-        {open?.sceneTools !== "none" && (
-          <section aria-label="This view" data-part="bar" className={styles.view}>
-            <div className={styles.current}>
-              {scene && (
-                <ColorDot
-                  name="the scene clicked last"
-                  color={scene.color}
-                  paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                  onClick={() => coloring.openScene(scene.id)}
-                />
-              )}
-              <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-            </div>
-            {open?.sceneTools !== "inside" && tools}
-          </section>
-        )}
+        <div data-part="bars" className={styles.bars} data-one-row={open?.sceneTools === "inside"}>
+          <ChapterBar
+            story={story}
+            change={change}
+            choice={chapterChoice}
+            onChoose={(choice) => {
+              coloring.chooseChapters();
+              setChapterChoice(choice);
+            }}
+            openAt={chaptersOpenAt}
+            onOpenAt={setChaptersOpenAt}
+            filterColor={colors.chapter}
+            onFilterColor={(color) => filterColor("chapter", color)}
+            chooser={chapterChooser}
+          />
+          {open?.sceneTools !== "none" && (
+            <section aria-label="This view" data-part="bar" className={styles.view}>
+              <div className={styles.current}>
+                {scene && (
+                  <ColorDot
+                    name="the scene clicked last"
+                    color={scene.color}
+                    paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                    onClick={() => coloring.openScene(scene.id)}
+                  />
+                )}
+                <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+              </div>
+              {open?.sceneTools !== "inside" && tools}
+            </section>
+          )}
+        </div>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
         <main {...chapterPress}>
           {open && (

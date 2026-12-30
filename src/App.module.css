@@ -78,6 +78,27 @@
   padding: 8px 16px 0;
 }
 
+/* With nothing but the name of the scene, the bar of the view needs no row of its own. */
+.bars[data-one-row="true"] {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* So that a long title of a chapter is cut off there and doesn't widen the page. */
+.bars[data-one-row="true"] > * {
+  min-width: 0;
+}
+
+.bars[data-one-row="true"] > .view {
+  /* As wide whatever the name is, so that another scene doesn't move the page. */
+  flex: 1 1 140px;
+}
+
+/* The bar of the view has this space, also where it has a row of its own. */
+.bars[data-one-row="true"] > :first-child {
+  padding-inline-end: 0;
+}
+
 /* The name changes while a scene is pressed, and must not move what is below it. */
 .current {
   display: flex;

@@ -303,3 +303,14 @@ The list "Show" and all that belonged to its choice "Threads" are gone (#339).
 | "Scene size", after "View options" | The next list in the options                                                   | `Tab` from the list before it                         | Its name and value                                   | Test            |
 
 **2.4.11 Focus not obscured: Pass.** A scene that is reached with the arrow keys is moved out from under the bar at the top. [A test](../../e2e/wheelByName.spec.ts) goes to scenes in the ring and on the track in two sizes of window. With a screen reader or by voice nothing was tried.
+
+## The name of the scene beside the chapters
+
+The row above the wheel is gone, and the name of the scene that was clicked last stands beside the chapters (#554).
+
+| Spoken intent                       | Target                                         | Path                                        | Spoken result                     | How it is shown |
+| ----------------------------------- | ---------------------------------------------- | ------------------------------------------- | --------------------------------- | --------------- |
+| "Which scene did I choose?"         | The region "This view", right after "Chapters" | The next region, or `Tab` past the chapters | The title of the scene            | Test            |
+| "Color of the scene I clicked last" | The button with its colour, before the name    | `Tab` from the last button of the chapters  | "Color of the scene clicked last" | Test            |
+
+[A test](../../e2e/topRows.spec.ts) goes from the chapters to the name with `Tab` at 1300, 390 and 320 pixels, in Paper and Neon. Another one looks at the row in every skin at the same widths, with a long chapter chosen: both parts are on one surface, and the page is no wider than the window. **1.4.3, 2.4.3 and 4.1.2: Pass** there, and **1.4.10 Reflow: Pass**, since nothing is wider than the page and the button is seen whole. Browser zoom, a screen reader, speech input and touch weren't tried.
