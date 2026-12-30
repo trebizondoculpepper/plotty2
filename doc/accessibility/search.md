@@ -20,7 +20,7 @@ The [plan and evidence](index.md) for [Search](../spec/finding.md#search), which
 | "Never mind"                      | Anything in it                                                       | `Escape`                                                                     | The field says that it is closed, and the focus is where it was. If that is gone, it is on the tab of the view | Test            |
 | "Show me all notes"               | "Notes" with nothing typed, and "Filter and sort notes…" in its list | As above                                                                     | "12 notes."                                                                                                    | Test            |
 
-When nothing fits, "Nothing found." or "Nothing in Ideas. 7 elsewhere." is said and shown. Undo has nothing to do with it, since searching changes nothing. A command that changes the story is undone like its button.
+When nothing fits, "Nothing found." or "Nothing in Ideas. 7 elsewhere." is said and shown. Undo has nothing to do with it, since searching changes nothing. A command that changes the story is undone like its button. When Undo takes away what had the focus, the focus goes to the tab of the view.
 
 The tests are in [e2e/search.spec.ts](../../e2e/search.spec.ts).
 

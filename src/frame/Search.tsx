@@ -124,8 +124,15 @@ export function Search({ story, commandsNow, onOpen, onAllNotes, focusElsewhere 
           onLeave={leave}
           onOpen={(found, typed) => {
             leave();
-            if (found.kind === "commands") found.run();
-            else onOpen(found, typed);
+            if (found.kind !== "commands") {
+              onOpen(found, typed);
+              return;
+            }
+            found.run();
+            // Undo can take away what had the focus.
+            requestAnimationFrame(() => {
+              if (document.activeElement === document.body) focusElsewhere();
+            });
           }}
           onAllNotes={() => {
             leave();
