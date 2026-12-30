@@ -115,6 +115,9 @@ test.each([
   ],
   ["Baby Boom", "J.C. Wiatt", "No, thank you", "She wants to go back"],
   ["Baby Boom", "Elizabeth", "She doesn’t sign", "A house from a picture"],
+  ["Finding Nemo", "Marlin", "Swim down", "The story travels ahead"],
+  ["Finding Nemo", "Nemo", "Nemo swims to the boat", "One egg is left"],
+  ["Finding Nemo", "Dory", "A light in the deep", "The turtles let their children fall"],
   // PEAKS
 ] as const)(
   "in $0, $1 matters most in “$2”, and little in “$3”",
