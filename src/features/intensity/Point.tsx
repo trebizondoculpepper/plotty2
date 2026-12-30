@@ -3,6 +3,7 @@
 import type { SVGProps } from "react";
 import type { GraphPoint } from "../../model/intensityGraph.ts";
 import styles from "./Intensity.module.css";
+import { ARROWS } from "./layout.ts";
 import { usePull } from "./usePull.ts";
 
 interface PointProps extends Omit<SVGProps<SVGGElement>, "name" | "ref"> {
@@ -39,7 +40,13 @@ export function Point({
       <circle r={12} className={styles.reach} />
       <PointShape name={name} />
       {isSelected && <circle r={13} className={styles.selected} />}
-      {isSeen && <path d="M-18 -3l-4 -6l-4 6zM-18 3l-4 6l-4 -6z" className={styles.arrows} />}
+      {isSeen && (
+        <path
+          d={`M-4 ${-ARROWS.from}L0 ${-ARROWS.to}L4 ${-ARROWS.from}zM-4 ${ARROWS.from}L0 ${ARROWS.to}L4 ${ARROWS.from}z`}
+          data-part="arrows"
+          className={styles.arrows}
+        />
+      )}
     </g>
   );
 }
