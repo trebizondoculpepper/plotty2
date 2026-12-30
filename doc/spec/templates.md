@@ -68,8 +68,11 @@ Each way to start says which [guide](wheel.md#guidance) shows in the hub at firs
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Completely blank                               | Off                                                                                                                                       |
 | Shrek                                          | Christopher Vogler's Hero's Journey                                                                                                       |
-| Cinderella                                     | Off, until its guide is [decided](open-questions.md#still-open)                                                                           |
-| The six genres                                 | Off, until their guides are [decided](open-questions.md#still-open)                                                                       |
+| Cinderella                                     | Dan Harmon's Story Circle                                                                                                                 |
+| Murder mystery, romance and horror             | Three-act structure                                                                                                                       |
+| Tragedy                                        | Freytag's Pyramid, which Freytag described from tragedies                                                                                 |
+| Heist                                          | Save the Cat beat sheet, by Blake Snyder                                                                                                  |
+| Body horror                                    | Off, since none of the guides fits it clearly                                                                                             |
 | Hero's Journey                                 | Christopher Vogler's Hero's Journey, once the template is in the app                                                                      |
 | Story Circle, and an example of Rick and Morty | Dan Harmon's Story Circle, once they are in the app                                                                                       |
 | Monomyth                                       | Joseph Campbell's seventeen stages, once the template and the guide are in the app                                                        |

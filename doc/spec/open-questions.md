@@ -17,7 +17,7 @@ Nobody has decided these. Ask the owner before building the parts that depend on
    - Does a genre also bring tags to begin with, such as "Clue" and "Red herring" for a murder mystery? This is a suggestion.
    - Are the beats of the genres right? They are in the app for authors to try. They are put together from several sources, and those of body horror follow one film.
    - Save the Cat, Story Circle and others are methods with names that belong to other people. The names, and the use of their beats, need checking before the app has them.
-   - Decided: the [guide](wheel.md#guidance) in the hub follows the template (#217), as [Templates](templates.md#the-guide-at-first) says. Which guide do the six genres and Cinderella begin with? They have none until the designer has looked at a proposal.
+   - Decided: the [guide](wheel.md#guidance) in the hub follows the template (#217), as [Templates](templates.md#the-guide-at-first) says. The designer has settled the guides of the six genres and Cinderella (#314), as suggestions for a new story. They change no story that exists.
    - Do the two templates for plays also set the [kind of story](story-model.md#kind-of-story) to a play?
 9. **The [kind of story](story-model.md#kind-of-story).** The owner chose Novel and Play for now. Do lengths, such as those of a novella or a short story, come later as targets or presets? How does the kind guide writing?
 10. **[Settings](page-frame.md#settings).** The page [Story](story-page.md) holds the kind of story, and System settings the skin. What else belongs in each? New story, Load story, Save story and System settings are in a menu now. Which other buttons move from the top, and does Set up become a part of System settings?

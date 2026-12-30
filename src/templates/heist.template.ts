@@ -6,7 +6,7 @@ export const template: Template = {
   name: "Heist",
   group: "genre",
   place: 40,
-  guide: null,
+  guide: "save-the-cat",
   icon: "💎",
   description: "A crew, a plan, and the plan going wrong.",
   dependsOn:

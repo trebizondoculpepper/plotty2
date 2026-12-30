@@ -414,4 +414,5 @@ export const story: Story = {
     scene_s43,
     scene_s44,
   ],
+  guide: "story-circle",
 };

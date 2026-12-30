@@ -103,8 +103,14 @@ test("two stories from one template have nothing in common", () => {
 
 test("the guide of a template is only where a story begins", () => {
   expect(newStory().guide).toBeNull();
-  // None of the genres has a clear match so far.
-  expect(TEMPLATES.map(({ guide }) => guide)).toEqual(TEMPLATES.map(() => null));
+  expect(Object.fromEntries(TEMPLATES.map(({ name, guide }) => [name, guide]))).toEqual({
+    "Murder mystery": "three-acts",
+    Romance: "three-acts",
+    Tragedy: "freytags-pyramid",
+    Horror: "three-acts",
+    "Body horror": null,
+    Heist: "save-the-cat",
+  });
   const again = (story: Story) => {
     const read = readStory(writeStory(story));
     if (!read.ok) throw new Error(read.message);
