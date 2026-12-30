@@ -1,0 +1,203 @@
+# What would tell which features are used
+
+This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. **Nothing is counted yet, and this page changes nothing in the app.** The counting itself is [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), and the report about it is [#565](https://github.com/trebizondoculpepper/plotty2/issues/565).
+
+## In short
+
+- Of 77 things that an author can do, #564 plans to count 5, 4 are covered by the counter of something else, and 11 should never be counted. The other 57 are gaps.
+- The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With #564 alone it would be known which views are opened, but not whether anyone does anything there.
+- Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
+
+## States
+
+| State       | What it means                                     | What a report shows for it                                                                     |
+| ----------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| planned     | #564 names it                                     | "Unknown" until it is built. After that it is "counted"                                        |
+| counted     | The published app counts it. Nothing is, today    | Its number. Nought means that nobody used it, but only for a time in which the counting worked |
+| gap         | It could be counted and isn't                     | "Not measured", and never nought                                                               |
+| joined      | Something else in this table counts it            | Nothing of its own, but the name of the other counter                                          |
+| not counted | It is left out on purpose, and the table says why | Nothing                                                                                        |
+
+When a counter is built, its row changes to "counted" in the same pull request, with the first version that has it. So a report can tell a nought from a time before the counter was there.
+
+## What a use is
+
+- **It is something that the author meant to do and that happened.** A window that was cancelled, a file that was refused and a move that changed nothing don't count.
+- **It counts once, whichever way it was done.** The mouse, the keyboard, touch and the voice reach the same function, and that is where it counts. The way itself is never counted, since it could tell who has a disability.
+- **What the app does by itself doesn't count.** That is drawing again, opening the view of last time, and windows that were left open.
+- **One act is one use.** Moving five scenes at once is one move, and dragging a point through ten values is one change.
+- **Undo doesn't take a count back.** The feature was used.
+
+## What a counter may hold
+
+A counter has a name from this page. Some have one more word, and only from a list that is fixed in the app, such as the name of a skin.
+
+It never holds a title, a text, a tag, a colour that was chosen, a word that was searched, a file name, an address, a number from the story, or the id of anything in it. It holds nothing that joins two uses, such as an id of the author, the browser or the visit, and no time more exact than the report needs. It is sent only from the published page, and only after the author has agreed to diagnostics.
+
+**Signals that would be unsafe,** and that nobody should add: the number of scenes or words in a story, since a rare number can tell one story from the others; names that an author gave to tags; the order in which things were used; and everything marked "not counted" for that reason below.
+
+## The features
+
+### The app
+
+| What an author can do                                                        | What is one use                                                                                                                                                | Counter                                                                                                             | State       |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Opening Plotty                                                               | The page opened and showed a story or the New story screen. A refresh counts too, so this is no number of people                                               | `app.start`                                                                                                         | planned     |
+| Going to a view: Story, Wheel, Scenes, Ideas, Threads, Intensity, Text, Tags | The author went to another view, by its tab, the search or a link in another view. Not the view that opens with the page, and not the one that is open already | `view.story`, `view.wheel`, `view.scenes`, `view.ideas`, `view.threads`, `view.intensity`, `view.text`, `view.tags` | planned     |
+| Searching the story                                                          | A result was opened. Not each letter typed, and never the words                                                                                                | `search.open`                                                                                                       | gap         |
+| Finding a command in the search                                              | The command ran. It counts as what it does, and not again as a search                                                                                          | The counter of the command                                                                                          | joined      |
+| Undo and Redo                                                                | A change was taken back or made again, by the menu, the keys or the button in a message. Holding the key down counts once for each step                        | `edit.undo`, `edit.redo`                                                                                            | gap         |
+| Showing only some chapters                                                   | The choice changed and leaves something out                                                                                                                    | `chapters.choose`                                                                                                   | gap         |
+| Clearing filters                                                             | Filters were on, and are off                                                                                                                                   | None. Setting a filter says enough                                                                                  | not counted |
+| Skip to the view                                                             | –                                                                                                                                                              | None. It would show who uses a keyboard or a screen reader                                                          | not counted |
+
+### Stories and files
+
+| What an author can do                | What is one use                                                                                            | Counter                                              | State       |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ----------- |
+| A new blank story                    | It was created                                                                                             | `story.new-blank`                                    | gap         |
+| A new story from a template          | It was created. Which template is a fixed name of the app                                                  | `story.new-template`, with the name of the template  | gap         |
+| A new story from an example          | It was created. Which example is a fixed name of the app                                                   | `story.new-example`, with the name of the example    | gap         |
+| Going back to an autosaved story     | It opened from the New story screen                                                                        | `story.open-copy`                                    | gap         |
+| Loading a story file                 | It opened. Not when the window for files was cancelled or the file was refused. Never its name or its size | `file.load`                                          | gap         |
+| Saving a story file                  | The file was handed to the browser. Never its name or its size                                             | `file.save`                                          | gap         |
+| Exporting Markdown                   | The outline was handed to the browser, and not only its window opened                                      | `export.markdown`                                    | planned     |
+| Choosing where autosave keeps copies | Another place was chosen. The place is one of three fixed words                                            | `autosave.place`, with the place                     | gap         |
+| Deleting autosaved copies            | They were deleted                                                                                          | None. Someone who removes traces shouldn’t leave one | not counted |
+| Recovering a damaged copy            | “Continue with recovered story” was chosen                                                                 | `story.recover`                                      | gap         |
+
+### Scenes, in every view
+
+| What an author can do                              | What is one use                                                                                                                         | Counter                                                                          | State       |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
+| Opening a scene in the Scene Inspector             | It opened, or shows another scene that the author chose. Not when it opens by itself with the page, and not when it follows a selection | `scene.open`                                                                     | planned     |
+| Adding a scene                                     | A scene was added, wherever it was put                                                                                                  | `scene.add`                                                                      | gap         |
+| Moving a scene                                     | Its place or its chapter changed, by dragging, “Move to…”, a key or the list “Chapter”. Several at once count once                      | `scene.move`                                                                     | gap         |
+| Writing in a scene                                 | The first change of its text since it was opened. Never how much, or what                                                               | `scene.write`                                                                    | gap         |
+| Deleting a scene                                   | It was deleted. Several at once count once                                                                                              | `scene.delete`                                                                   | gap         |
+| Stamps                                             | A stamp was put on or taken off. Several scenes at once count once. Which stamp is a fixed name                                         | `stamp.use`, with the name of the stamp                                          | gap         |
+| Colours of scenes, chapters, ideas, notes and tags | A colour was chosen, or taken away. What was coloured is one of five fixed words. Never which colour                                    | `color.use`, with the kind of thing                                              | gap         |
+| Filtering scenes by a tag, a colour or a stamp     | A filter was put on. Never which tag, colour or stamp                                                                                   | `filter.tag`, `filter.color`, `filter.stamp`                                     | gap         |
+| Selecting scenes                                   | –                                                                                                                                       | None. It is a step towards something else, and would be close to counting clicks | not counted |
+| The scene menu                                     | The chosen item is what counts                                                                                                          | The counter of the item                                                          | joined      |
+
+### Chapters
+
+| What an author can do             | What is one use                                                                       | Counter          | State |
+| --------------------------------- | ------------------------------------------------------------------------------------- | ---------------- | ----- |
+| Adding a chapter or splitting one | There is one more chapter                                                             | `chapter.add`    | gap   |
+| Moving a chapter                  | Its place changed, by dragging or with the menu. Placing and unplacing count here too | `chapter.move`   | gap   |
+| Opening the Chapter Inspector     | It opened                                                                             | `chapter.open`   | gap   |
+| Deleting a chapter                | It was deleted                                                                        | `chapter.delete` | gap   |
+
+### Story
+
+| What an author can do                                  | What is one use                                          | Counter                                                                                                                                | State       |
+| ------------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Writing the title or the synopsis                      | The first change since the view was opened. Never what   | `story.write`                                                                                                                          | gap         |
+| Changing between a novel and a play                    | The other one was chosen                                 | `story.kind`, with the kind                                                                                                            | gap         |
+| Choosing story structure guidance                      | A guide was chosen. Which one is a fixed name of the app | `guidance.choose`, with the name of the guide                                                                                          | gap         |
+| Reading numbers, long chapters and frequent characters | –                                                        | None. They are there without being asked for, so that they are used can’t be seen. Opening a character from there counts as `tag.open` | not counted |
+
+### Wheel
+
+| What an author can do                         | What is one use                                                                     | Counter                                                      | State       |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------- |
+| One wheel or one for each chapter             | The other layout was chosen                                                         | `wheel.layout`, with the layout                              | gap         |
+| Scene size, and chapters in lines or rings    | Another choice was made                                                             | `wheel.options`                                              | gap         |
+| Turning the wheel                             | A turn ended, by dragging, the slider or “Scene to the top”. Not each step of it    | `wheel.turn`                                                 | gap         |
+| Reading the details of a scene                | They were pinned. What shows while the pointer is over a scene is no deliberate use | `wheel.details`                                              | gap         |
+| Reading about a stage or a concept of a guide | Its note opened                                                                     | `guidance.read`, with the name of the guide                  | gap         |
+| Following a link to an article                | –                                                                                   | None. The site that opens sees the visit, and Plotty needn’t | not counted |
+
+### Scenes view
+
+| What an author can do                       | What is one use           | Counter                                              | State       |
+| ------------------------------------------- | ------------------------- | ---------------------------------------------------- | ----------- |
+| Overview, Cards and List                    | Another layout was chosen | `scenes.layout`, with the layout                     | gap         |
+| Folding, unfolding and jumping to a chapter | –                         | None. It is moving about in the page, like scrolling | not counted |
+
+### Ideas
+
+| What an author can do                | What is one use                                                            | Counter                             | State |
+| ------------------------------------ | -------------------------------------------------------------------------- | ----------------------------------- | ----- |
+| Adding an idea                       | An idea was added, also as a linked one                                    | `idea.add`                          | gap   |
+| Writing many ideas against the clock | A round was started                                                        | `idea.burst`                        | gap   |
+| Free board and grid                  | The other layout was chosen                                                | `idea.layout`, with the layout      | gap   |
+| Tidy, shuffle and pair               | The cards were arranged                                                    | `idea.arrange`                      | gap   |
+| Linking ideas                        | A link was made. Never its words                                           | `idea.link`                         | gap   |
+| Merging ideas                        | They were merged                                                           | `idea.merge`                        | gap   |
+| Promoting an idea                    | It became a tag, a scene, or part of a scene, which are three fixed words  | `idea.promote`, with what it became | gap   |
+| Retiring an idea                     | It was retired                                                             | `idea.retire`                       | gap   |
+| Drawing a sketch                     | The first stroke since the panel was opened. Never the drawing or its size | `idea.sketch`                       | gap   |
+
+### Threads and Intensity
+
+| What an author can do                                       | What is one use                                                                                        | Counter                                   | State   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ------- |
+| Swimlanes and Encounters                                    | The author switched to the other one. Not when Threads opens with it                                   | `threads.swimlanes`, `threads.encounters` | planned |
+| Choosing the kind of tags, which tags show, and their order | The choice changed. Never which tags                                                                   | `threads.choose`                          | gap     |
+| Graph and table in Intensity                                | The other layout was chosen                                                                            | `intensity.layout`, with the layout       | gap     |
+| Setting an intensity                                        | It changed, by dragging a point, a key or a field, in any view. One drag counts once. Never the number | `tag.intensity`                           | gap     |
+
+### Text and writing
+
+| What an author can do                                 | What is one use                                                                 | Counter                                                                         | State       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------- |
+| Reading the text of the story                         | –                                                                               | `view.text` says so already                                                     | joined      |
+| The contents beside the text                          | They were opened                                                                | `text.contents`                                                                 | gap         |
+| Reading only the scenes of a tag                      | It was started. Never the tag                                                   | `text.follow`                                                                   | gap         |
+| Making text bold, a heading or a list, and the like   | –                                                                               | None. A counter for each button would be close to following what someone writes | not counted |
+| Adding a note on a passage                            | A note was added                                                                | `note.add`                                                                      | gap         |
+| Suggested tags, and names that were found in the text | A tag was put on a scene from there. It counts here, and not also as `tag.link` | `tag.suggested`                                                                 | gap         |
+
+### Tags
+
+| What an author can do                      | What is one use                                                | Counter                  | State |
+| ------------------------------------------ | -------------------------------------------------------------- | ------------------------ | ----- |
+| Making a tag                               | It was made, in any view. Which type is one of the fixed types | `tag.add`, with the type | gap   |
+| Opening a tag                              | Its window or its page in the library opened                   | `tag.open`               | gap   |
+| Putting a tag on a scene, or taking it off | It was put on or taken off. Several scenes at once count once  | `tag.link`               | gap   |
+| Changing a tag                             | The first change since it was opened. Never what               | `tag.edit`               | gap   |
+| Deleting a tag                             | It was deleted                                                 | `tag.delete`             | gap   |
+
+### Notes and other windows
+
+| What an author can do                | What is one use                                                                  | Counter                        | State       |
+| ------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------ | ----------- |
+| Jotter                               | It was opened, or went to other notes. Not when it opens by itself with the page | `jotter.open`                  | gap         |
+| Reading all notes                    | The list was opened from the search                                              | `notes.list`                   | gap         |
+| Windows of Stamps and Colours        | What was done in them counts                                                     | `stamp.use` and `color.use`    | joined      |
+| Moving, folding and resizing windows | –                                                                                | None. It is arranging the page | not counted |
+
+### Settings and help
+
+| What an author can do                        | What is one use                                                                                               | Counter                                                                                                                               | State       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Choosing a skin                              | Another one was chosen. Its name is a fixed one of the app                                                    | `settings.skin`, with the name of the skin                                                                                            | gap         |
+| Themed pointers                              | The switch was changed                                                                                        | `settings.pointers`                                                                                                                   | gap         |
+| Guided tours                                 | A tour was finished, or skipped. Turning them off or starting them again counts too. All four are fixed words | `tour.end`, `tour.switch`                                                                                                             | gap         |
+| Agreeing to diagnostics, or taking that back | –                                                                                                             | None. Before agreeing nothing may be sent, and after taking it back neither. So this can’t be counted, whatever the number would tell | not counted |
+| The link to the source code                  | –                                                                                                             | None, as for every link that leaves Plotty                                                                                            | not counted |
+
+## Counted twice
+
+These would be counted twice if each place had a counter of its own:
+
+- A command in the search is also in the menu or on a tab. Only the command counts.
+- A scene opens from seven views, from the search and from a note. `scene.open` counts all of them. Opening one from the search counts as `search.open` too, because finding it was a use of its own.
+- Moving a scene is in the Wheel, Scenes, Text and the Scene Inspector, and setting an intensity in four places. They have one counter each, where the story is changed.
+- The tag library opens as the view Tags and as a window over other views. `view.tags` counts the view, and `tag.open` a tag in either.
+
+## Tickets for the gaps
+
+Each can be built by itself once #564 is there. The first one tells the most.
+
+1. **Count what authors make:** `scene.add`, `scene.move`, `scene.write`, `scene.delete`, the four of chapters, `idea.add`, `tag.add`, `tag.link`, `note.add`, `story.write`, `edit.undo` and `edit.redo`.
+2. **Count how stories begin and are kept:** all under [Stories and files](#stories-and-files) that is a gap.
+3. **Count the choices of each view:** the layouts and options of the Wheel, Scenes, Ideas, Threads and Intensity, reading a stage, the contents of Text, filters, chosen chapters and guidance.
+4. **Count tools and settings:** search, Stamps, Colours, the Jotter, all notes, the rest of Ideas and Tags, skins, pointers and tours.
+
+## How the list was made
+
+From the lists of actions in [doc/accessibility](accessibility/index.md), the [commands of the search](../src/frame/commands.ts), the menus, and the pages of the [specification](spec/index.md) for each view. The trial views are left out, since no author has them. What is only in tickets, such as [unplaced chapters on the ring](https://github.com/trebizondoculpepper/plotty2/issues/571), gets its row when it is built.
