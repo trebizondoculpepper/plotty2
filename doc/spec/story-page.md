@@ -26,18 +26,18 @@ A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub o
 
 The choice is saved in the story, and can be undone. The guides:
 
-| Guide                                    | Stages | Examples in its notes                           | Links to                   |
-| ---------------------------------------- | ------ | ----------------------------------------------- | -------------------------- |
-| Dan Harmon's Story Circle                | 8      | None                                            | Reedsy                     |
-| Christopher Vogler's Hero's Journey      | 12     | The film Shrek                                  | Reedsy                     |
-| Kenn Adams's Story Spine                 | 8      | Finding Nemo                                    | Aerogramme Writers' Studio |
-| Maureen Murdock's Heroine's Journey      | 8      | One reading of Baby Boom                        | Murdock's own account      |
-| Three-act structure                      | 3      | One reading of Back to the Future               | Reedsy                     |
-| Freytag's Pyramid                        | 5      | One reading of Julius Caesar                    | Reedsy                     |
-| Save the Cat beat sheet, by Blake Snyder | 15     | One reading of Groundhog Day                    | Reedsy                     |
-| Dan Wells's Seven-point structure        | 7      | One reading of The Silence of the Lambs         | Reedsy                     |
-| Kishōtenketsu                            | 4      | One story in four sentences, written for Plotty | Wikipedia                  |
-| Joseph Campbell's Monomyth               | 17     | Seventeen myths and folk tales                  | Wikipedia                  |
+| Guide                                    | Stages | Examples in its notes                   | Links to                   |
+| ---------------------------------------- | ------ | --------------------------------------- | -------------------------- |
+| Dan Harmon's Story Circle                | 8      | None                                    | Reedsy                     |
+| Christopher Vogler's Hero's Journey      | 12     | The film Shrek                          | Reedsy                     |
+| Kenn Adams's Story Spine                 | 8      | Finding Nemo                            | Aerogramme Writers' Studio |
+| Maureen Murdock's Heroine's Journey      | 8      | One reading of Baby Boom                | Murdock's own account      |
+| Three-act structure                      | 3      | One reading of Back to the Future       | Reedsy                     |
+| Freytag's Pyramid                        | 5      | One reading of Julius Caesar            | Reedsy                     |
+| Save the Cat beat sheet, by Blake Snyder | 15     | One reading of Groundhog Day            | Reedsy                     |
+| Dan Wells's Seven-point structure        | 7      | One reading of The Silence of the Lambs | Reedsy                     |
+| Kishōtenketsu                            | 4      | One reading of My Neighbor Totoro       | Wikipedia                  |
+| Joseph Campbell's Monomyth               | 17     | Seventeen myths and folk tales          | Wikipedia                  |
 
 Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
 
