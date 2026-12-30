@@ -121,6 +121,9 @@ test.each([
   ["Groundhog Day", "Phil Connors", "Coffee for the crew", "The road is closed"],
   ["Groundhog Day", "Rita", "Slapped, and slapped again", "It will be cold and grey"],
   ["Groundhog Day", "Ned Ryerson", "Rise and shine", "The same song"],
+  ["Back to the Future", "Marty McFly", "Earth Angel", "No roads"],
+  ["Back to the Future", "Doc Brown", "The cable comes loose", "A letter for later"],
+  ["Back to the Future", "George McFly", "You leave her alone", "The car hits the wrong boy"],
   // PEAKS
 ] as const)(
   "in $0, $1 matters most in “$2”, and little in “$3”",
