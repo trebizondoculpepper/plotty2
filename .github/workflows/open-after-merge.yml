@@ -1,0 +1,36 @@
+name: Open after merge
+
+# Tells the designer, once, about a ticket that is still open although its pull request was merged.
+# It closes nothing. See doc/quality.md.
+#
+# It looks once an hour at the merges of the last three days. So it also finds those that start no
+# workflow, and leaves GitHub the time to close a ticket itself.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: open-after-merge
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node ci/openAfterMerge.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
