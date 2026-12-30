@@ -108,7 +108,7 @@ const scene_s01: Scene = {
     "<p>Exposition. It shows how quickly the people change sides, which will decide everything.</p>",
   importance: 2,
   tags: [
-    { tag: tag_people, role: "setup" },
+    { tag: tag_people, intensity: 3, role: "setup" },
     { tag: tag_caesar, role: "mentioned" },
     { tag: tag_rome },
     { tag: tag_words },
@@ -123,7 +123,7 @@ const scene_s02: Scene = {
   notes: "<p>Exposition. We meet nearly everyone, and hear the end in one sentence.</p>",
   importance: 3,
   tags: [
-    { tag: tag_caesar, role: "introduced" },
+    { tag: tag_caesar, intensity: 3, role: "introduced" },
     { tag: tag_antony },
     { tag: tag_brutus },
     { tag: tag_cassius },
@@ -142,8 +142,8 @@ const scene_s03: Scene = {
     "<p>Exposition ends here: this is what sets it all off. Cassius works on the best in Brutus.</p>",
   importance: 3,
   tags: [
-    { tag: tag_cassius },
-    { tag: tag_brutus },
+    { tag: tag_cassius, intensity: 4 },
+    { tag: tag_brutus, intensity: 3 },
     { tag: tag_caesar, role: "mentioned" },
     { tag: tag_power, intensity: 1, role: "setup" },
     { tag: tag_honour, role: "setup" },
@@ -159,10 +159,10 @@ const scene_s04: Scene = {
   notes: "<p>Rising action begins. A trick helps along what an argument began.</p>",
   importance: 2,
   tags: [
-    { tag: tag_cassius, role: "sets a trap" },
-    { tag: tag_caesar },
-    { tag: tag_antony },
-    { tag: tag_people },
+    { tag: tag_cassius, intensity: 3, role: "sets a trap" },
+    { tag: tag_caesar, intensity: 2 },
+    { tag: tag_antony, intensity: 2 },
+    { tag: tag_people, intensity: 2 },
     { tag: tag_power, intensity: 2 },
     { tag: tag_words },
   ],
@@ -176,7 +176,7 @@ const scene_s05: Scene = {
   notes: "<p>Rising action. The thought is laid open before us, with its weak point.</p>",
   importance: 3,
   tags: [
-    { tag: tag_brutus, role: "decides" },
+    { tag: tag_brutus, intensity: 4, role: "decides" },
     { tag: tag_caesar, role: "mentioned" },
     { tag: tag_rome },
     { tag: tag_power, intensity: 3 },
@@ -192,8 +192,8 @@ const scene_s06: Scene = {
   notes: "<p>Rising action. It is a noble decision, and his first great mistake.</p>",
   importance: 3,
   tags: [
-    { tag: tag_brutus },
-    { tag: tag_cassius },
+    { tag: tag_brutus, intensity: 4 },
+    { tag: tag_cassius, intensity: 3 },
     { tag: tag_antony, role: "spared" },
     { tag: tag_power, intensity: 4 },
     { tag: tag_honour },
@@ -206,7 +206,12 @@ const scene_s07: Scene = {
   precis:
     "<p>Portia asks her husband what weighs on him, and shows him a wound to prove that she can bear it. He promises to tell her.</p>",
   notes: "<p>Rising action. It shows what he is putting at risk.</p>",
-  tags: [{ tag: tag_brutus }, { tag: tag_portia }, { tag: tag_rome }, { tag: tag_honour }],
+  tags: [
+    { tag: tag_brutus, intensity: 3 },
+    { tag: tag_portia, intensity: 4 },
+    { tag: tag_rome },
+    { tag: tag_honour },
+  ],
 };
 
 const scene_s08: Scene = {
@@ -217,8 +222,8 @@ const scene_s08: Scene = {
   notes: "<p>Rising action. He could still be saved, and is flattered out of it.</p>",
   importance: 2,
   tags: [
-    { tag: tag_caesar },
-    { tag: tag_calpurnia },
+    { tag: tag_caesar, intensity: 4 },
+    { tag: tag_calpurnia, intensity: 3 },
     { tag: tag_omens },
     { tag: tag_words },
     { tag: tag_power, intensity: 4 },
@@ -233,9 +238,9 @@ const scene_s09: Scene = {
   notes: "<p>Climax. The plot has reached its goal, and has no plan for what comes next.</p>",
   importance: 3,
   tags: [
-    { tag: tag_caesar, role: "killed" },
-    { tag: tag_brutus },
-    { tag: tag_cassius },
+    { tag: tag_caesar, intensity: 4, role: "killed" },
+    { tag: tag_brutus, intensity: 3 },
+    { tag: tag_cassius, intensity: 2 },
     { tag: tag_rome },
     { tag: tag_omens, role: "payoff" },
     { tag: tag_power, intensity: 5 },
@@ -251,9 +256,9 @@ const scene_s10: Scene = {
   notes: "<p>Climax. The second great mistake.</p>",
   importance: 2,
   tags: [
-    { tag: tag_antony },
-    { tag: tag_brutus, role: "allows it" },
-    { tag: tag_cassius },
+    { tag: tag_antony, intensity: 4 },
+    { tag: tag_brutus, intensity: 2, role: "allows it" },
+    { tag: tag_cassius, intensity: 2 },
     { tag: tag_caesar },
     { tag: tag_power, intensity: 4 },
     { tag: tag_honour },
@@ -269,10 +274,10 @@ const scene_s11: Scene = {
     "<p>Climax. The story turns here, in the middle of the play, and by nothing but words.</p>",
   importance: 3,
   tags: [
-    { tag: tag_brutus },
-    { tag: tag_antony, role: "turns the crowd" },
-    { tag: tag_people, role: "change sides" },
-    { tag: tag_caesar },
+    { tag: tag_brutus, intensity: 4.5 },
+    { tag: tag_antony, intensity: 5, role: "turns the crowd" },
+    { tag: tag_people, intensity: 4, role: "change sides" },
+    { tag: tag_caesar, intensity: 2 },
     { tag: tag_power, intensity: -1 },
     { tag: tag_words, role: "payoff" },
     { tag: tag_honour },
@@ -286,7 +291,7 @@ const scene_s12: Scene = {
     "<p>The crowd meets a poet who has the same name as one of the conspirators. They kill him for his bad verses.</p>",
   notes: "<p>Falling action begins. The first consequence is senseless.</p>",
   tags: [
-    { tag: tag_people },
+    { tag: tag_people, intensity: 4 },
     { tag: tag_rome },
     { tag: tag_power, intensity: -2 },
     { tag: tag_words },
@@ -302,8 +307,8 @@ const scene_s13: Scene = {
     "<p>Falling action. Those who avenge Caesar are no better than what was feared of him.</p>",
   importance: 2,
   tags: [
-    { tag: tag_antony },
-    { tag: tag_octavius, role: "introduced" },
+    { tag: tag_antony, intensity: 3 },
+    { tag: tag_octavius, intensity: 2, role: "introduced" },
     { tag: tag_power, intensity: -2 },
   ],
 };
@@ -317,9 +322,9 @@ const scene_s14: Scene = {
     "<p>Falling action. What was done for honour begins to rot from within, and takes his home.</p>",
   importance: 3,
   tags: [
-    { tag: tag_brutus },
-    { tag: tag_cassius },
-    { tag: tag_portia, role: "dead" },
+    { tag: tag_brutus, intensity: 4 },
+    { tag: tag_cassius, intensity: 4 },
+    { tag: tag_portia, intensity: 2, role: "dead" },
     { tag: tag_power, intensity: -2 },
     { tag: tag_honour },
   ],
@@ -333,9 +338,9 @@ const scene_s15: Scene = {
   notes: "<p>Falling action. The third mistake is made, and the end is named.</p>",
   importance: 3,
   tags: [
-    { tag: tag_brutus },
-    { tag: tag_cassius },
-    { tag: tag_caesar, role: "a ghost" },
+    { tag: tag_brutus, intensity: 3 },
+    { tag: tag_cassius, intensity: 2 },
+    { tag: tag_caesar, intensity: 3, role: "a ghost" },
     { tag: tag_philippi, role: "mentioned" },
     { tag: tag_omens },
     { tag: tag_power, intensity: -3 },
@@ -350,7 +355,7 @@ const scene_s16: Scene = {
   notes: "<p>Resolution. He saw through everyone, and dies of an error about what he sees.</p>",
   importance: 3,
   tags: [
-    { tag: tag_cassius, role: "dies" },
+    { tag: tag_cassius, intensity: 4, role: "dies" },
     { tag: tag_brutus },
     { tag: tag_philippi },
     { tag: tag_octavius },
@@ -366,7 +371,7 @@ const scene_s17: Scene = {
   notes: "<p>Resolution. The conflict ends where it began, between Brutus and his friend.</p>",
   importance: 3,
   tags: [
-    { tag: tag_brutus, role: "dies" },
+    { tag: tag_brutus, intensity: 4, role: "dies" },
     { tag: tag_caesar, role: "remembered" },
     { tag: tag_philippi },
     { tag: tag_power, intensity: -5, role: "payoff" },
@@ -383,8 +388,8 @@ const scene_s18: Scene = {
   importance: 2,
   tags: [
     { tag: tag_brutus, role: "remembered" },
-    { tag: tag_antony },
-    { tag: tag_octavius },
+    { tag: tag_antony, intensity: 3 },
+    { tag: tag_octavius, intensity: 3 },
     { tag: tag_philippi },
     { tag: tag_honour, role: "payoff" },
     { tag: tag_words },
