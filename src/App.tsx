@@ -5,6 +5,7 @@ import { Search } from "./frame/Search.tsx";
 import { showFound } from "./ui/showFound.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./App.module.css";
+import { useStillPage } from "./ui/useStillPage.ts";
 import { AutosaveNews, AutosaveTrouble, CopyProblems } from "./frame/AutosaveNews.tsx";
 import { autosaveMark } from "./frame/autosaveMark.ts";
 import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
@@ -158,6 +159,8 @@ export function App({ views, opened }: AppProps) {
     story.tags.some(({ id }) => pickedTags.includes(id));
   const [wasNarrowed, setWasNarrowed] = useState(false);
   if (isNarrowed && !wasNarrowed) setWasNarrowed(true);
+  // "Clear filters" can take a line of its own.
+  useStillPage(isNarrowed);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [libraryTag, setLibraryTag] = useState<string | null>(null);
   const [openTag, setOpenTag] = useState<{ id: string; focusCount: number } | null>(null);

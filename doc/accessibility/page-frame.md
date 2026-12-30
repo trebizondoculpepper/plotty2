@@ -214,3 +214,13 @@ These are outside Plotty, and weren't tested:
 - The window for choosing a file belongs to the system. An assistant that only works the page can't go through it, and needs access to the computer too.
 - Plotty hands a file to the browser, and can't know whether it arrived, or where. So it never says that a file was saved.
 - Some browsers ask before a download, or before a page closes. Those questions are theirs.
+
+## The rows of the top bar
+
+"Clear filters" takes no room while there is nothing to clear (#353). Its name, its place in the order of `Tab` and what it says are as before.
+
+| Criterion         | Result     | Evidence                                                                                                                                 |
+| ----------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.10 Reflow     | Pass       | [A test](../../e2e/topRows.spec.ts) goes from 1500 to 320 pixels in Paper and Aqua. Nothing is cut off, and no row is there without need |
+| 1.4.4 Resize text | Unverified | A narrow window is what zoom comes to, but the browser's zoom itself wasn't tried                                                        |
+| 2.5.8 Target size | Pass       | No control got smaller, and none moves between the two clicks of a double click                                                          |
