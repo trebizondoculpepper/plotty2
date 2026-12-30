@@ -85,7 +85,7 @@ const scene_s01: Scene = {
   chapter: chapter_household,
   title: "Cinders scrubs the floors",
   tags: [
-    { tag: tag_cinders, role: "emotion goes down" },
+    { tag: tag_cinders, intensity: 3, role: "emotion goes down" },
     { tag: tag_stepfamilyCruelty, role: "setup" },
     { tag: tag_cindersHope, intensity: -2 },
   ],
@@ -115,7 +115,7 @@ const scene_s05: Scene = {
   chapter: chapter_household,
   title: "Desdemona pressures Desmond to choose a bride",
   tags: [
-    { tag: tag_desdemona, role: "emotion goes up" },
+    { tag: tag_desdemona, intensity: 4, role: "emotion goes up" },
     { tag: tag_desdemonaSearchForASuitableMatch, role: "setup" },
   ],
 };
@@ -138,7 +138,7 @@ const scene_s08: Scene = {
   chapter: chapter_household,
   title: "The fairy godmother’s magic",
   tags: [
-    { tag: tag_cinders, role: "emotion goes up" },
+    { tag: tag_cinders, intensity: 4, role: "emotion goes up" },
     { tag: tag_glassSlipper, role: "setup" },
     { tag: tag_cindersHope, intensity: 3 },
   ],
@@ -189,7 +189,7 @@ const scene_s16: Scene = {
   chapter: chapter_ball,
   title: "Desdemona scrutinizes Cinders from across the room",
   tags: [
-    { tag: tag_desdemona, role: "confidence goes down" },
+    { tag: tag_desdemona, intensity: 2, role: "confidence goes down" },
     { tag: tag_desdemonaSearchForASuitableMatch },
   ],
 };
@@ -301,7 +301,7 @@ const scene_s36: Scene = {
   chapter: chapter_aftermath,
   title: "Desdemona gives her blessing",
   tags: [
-    { tag: tag_desdemona, role: "approval goes up" },
+    { tag: tag_desdemona, intensity: 5, role: "approval goes up" },
     { tag: tag_desdemonaSearchForASuitableMatch, role: "payoff" },
     { tag: tag_desdemonaApproval, intensity: 3 },
   ],
@@ -311,7 +311,7 @@ const scene_s37: Scene = {
   chapter: chapter_aftermath,
   title: "Cinders and Desmond marry",
   tags: [
-    { tag: tag_cinders, role: "emotion goes up" },
+    { tag: tag_cinders, intensity: 5, role: "emotion goes up" },
     { tag: tag_cindersHope, intensity: 2 },
   ],
   importance: 3,

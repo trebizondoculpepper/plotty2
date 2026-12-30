@@ -106,6 +106,13 @@ test.each([
   ["Shrek", "Shrek", "I object", "Paid in full"],
   ["Shrek", "Fiona", "The kiss", "Why he lives alone"],
   ["Shrek", "Donkey", "The quiet he asked for", "A meal at the windmill"],
+  ["Cinderella", "Cinders", "Cinders and Desmond marry", "Cinders scrubs the floors"],
+  [
+    "Cinderella",
+    "Desdemona",
+    "Desdemona gives her blessing",
+    "Desdemona scrutinizes Cinders from across the room",
+  ],
   // PEAKS
 ] as const)(
   "in $0, $1 matters most in “$2”, and little in “$3”",
