@@ -11,11 +11,6 @@
 }
 
 .unplaced h2,
-.wheels .wheel svg {
-  --wheel-hub: 36.3%;
-  --wheel-rim: 87.8%;
-}
-
 .wheel h2 {
   margin: 0;
   font-size: 18px;

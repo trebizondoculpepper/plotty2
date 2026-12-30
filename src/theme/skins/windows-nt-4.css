@@ -236,8 +236,9 @@ dialog > [data-part="caption"] {
   box-shadow: none;
 }
 
-/* The dots inside what has the focus. The ring around it stays. */
-button:focus-visible {
+/* The dots inside what has the focus or is selected. The ring around it stays. */
+button:focus-visible,
+:is([data-part="card"], [role="option"])[aria-selected="true"] {
   background-image:
     repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 3px);

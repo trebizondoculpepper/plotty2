@@ -75,9 +75,10 @@
   content: "";
 }
 
+/* Nothing joins these, also in a lane that is faded. */
 .lane li + li:has([data-unplaced="true"])::before,
 .lane li + .quiet::before {
-  border-color: transparent;
+  border-color: transparent !important;
 }
 
 .lane button {
