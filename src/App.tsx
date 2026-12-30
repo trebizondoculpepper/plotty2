@@ -45,7 +45,7 @@ import { Said } from "./ui/Said.tsx";
 import { TurnsContext, useSaid } from "./ui/useSaid.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
-import { CINDERELLA } from "./examples.ts";
+import { EXAMPLES } from "./examples.ts";
 import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
@@ -671,7 +671,7 @@ export function App({ views, opened }: AppProps) {
           <NewStory
             autosave={autosave}
             templates={TEMPLATES}
-            example={CINDERELLA}
+            examples={EXAMPLES}
             isFirst={beginning === "first"}
             isUnsaved={saving.inFile === null && !autosave.isUntouched()}
             onCreate={create}

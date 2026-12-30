@@ -1,6 +1,6 @@
 # The page around the views: accessibility
 
-The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, the kind of story, Export Markdown, the example story, and opening Colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
+The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, the kind of story, Export Markdown, the example stories, and opening Colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
 
 ## Coming back to the last view
 
@@ -132,7 +132,7 @@ The tests are in [e2e/exportMarkdown.spec.ts](../../e2e/exportMarkdown.spec.ts).
 | 4.1.3 Status messages             | Pass       | A status names the file. The tests find it by its role         |
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                 |
 
-## The example story
+## The example stories
 
 > Start a new story. What is in Cinderella? Create it. Start again with a fresh one.
 
@@ -146,19 +146,21 @@ The tests are in [e2e/exportMarkdown.spec.ts](../../e2e/exportMarkdown.spec.ts).
 | "Never mind"            | "Cancel"                                                             | A click or a tap, or `Return`                                          | The story from before is unchanged, and the focus is on "Menu"                         | Test            |
 | "Start with a new copy" | "New story" in the menu                                              | The same as the first time. The warning about unsaved changes is there | Nothing of the last copy is in the new one. "Undo" brings the replaced story back      | Test            |
 
+Shrek is chosen and read in the same way, one `↓` further on. The stages of its guide are in [the wheel](wheel.md).
+
 The tests are in [e2e/exampleStory.spec.ts](../../e2e/exampleStory.spec.ts).
 
 ### Results
 
-| Criterion                         | Result     | Evidence                                                               |
-| --------------------------------- | ---------- | ---------------------------------------------------------------------- |
-| 1.3.1 Info and relationships      | Pass       | A group and a region with names, and headings with lists, in the tests |
-| 1.4.3 Contrast                    | Pass       | `expectAccessible` in Paper and Neon, with the example open            |
-| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and a look at it in Neon                       |
-| 2.1.1 Keyboard                    | Pass       | A test chooses and creates it with keys only                           |
-| 2.4.3 Focus order                 | Pass       | After "Cancel" the focus is on "Menu", in the test                     |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                        |
-| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                         |
+| Criterion                         | Result     | Evidence                                                                        |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | A group and a region with names, and headings with lists, in the tests          |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in Paper and Neon, with Cinderella open. Shrek only in Paper |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and a look at it in Neon                                |
+| 2.1.1 Keyboard                    | Pass       | A test chooses and creates it with keys only                                    |
+| 2.4.3 Focus order                 | Pass       | After "Cancel" the focus is on "Menu", in the test                              |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                 |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                  |
 
 ## What the views share
 

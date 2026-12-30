@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { expect, test } from "vite-plus/test";
-import { CINDERELLA } from "./examples.ts";
+import { EXAMPLES } from "./examples.ts";
+import { GUIDES } from "./guides.ts";
 import { firstSymbol } from "./model/tags.ts";
 import { readStory } from "./storage/readStory.ts";
 import { writeStory } from "./storage/writeStory.ts";
 import { brokenContracts } from "./testing/contracts.ts";
+
+const [CINDERELLA, SHREK] = EXAMPLES;
 
 const files = import.meta.glob<string>("../examples/*.story.ts", {
   query: "?raw",
@@ -12,14 +15,17 @@ const files = import.meta.glob<string>("../examples/*.story.ts", {
   eager: true,
 });
 
-test("the example is a story file without a mistake, and can be saved", () => {
+test("each example is a story file without a mistake, and can be saved", () => {
   for (const file of Object.values(files)) {
     expect(readStory(file)).toMatchObject({ ok: true, mistakes: [] });
   }
-  const story = CINDERELLA.read();
-  expect(brokenContracts(story)).toEqual([]);
-  expect(readStory(writeStory(story))).toEqual({ ok: true, story, mistakes: [] });
-  expect(CINDERELLA.icon).toBe(firstSymbol(CINDERELLA.icon));
+  for (const { name, icon, read } of EXAMPLES) {
+    const story = read();
+    expect(story.title).toBe(name);
+    expect(brokenContracts(story)).toEqual([]);
+    expect(readStory(writeStory(story))).toEqual({ ok: true, story, mistakes: [] });
+    expect(icon).toBe(firstSymbol(icon));
+  }
 });
 
 test("Cinderella has three chapters, and tags that are used in its scenes", () => {
@@ -40,4 +46,32 @@ test("each reading is a story of its own", () => {
   const [one, two] = [CINDERELLA.read(), CINDERELLA.read()];
   expect(one).toEqual(two);
   expect(one.scenes[0]).not.toBe(two.scenes[0]);
+});
+
+test("Shrek names every stage of its guide, and each scene and tag is worked out", () => {
+  const { scenes, tags, chapters, guide } = SHREK.read();
+  expect(guide).toBe("heros-journey");
+  const notes = scenes.map((scene) => scene.notes).join(" ");
+  for (const { name } of GUIDES["heros-journey"].stages) expect(notes).toContain(name);
+  expect(chapters).toHaveLength(3);
+  for (const { chapter, precis, tags: links } of scenes) {
+    expect(chapter).not.toBeNull();
+    expect(precis).not.toBe("");
+    expect(links.length).toBeGreaterThan(1);
+  }
+  const used = new Set(scenes.flatMap((scene) => scene.tags.map(({ tag }) => tag)));
+  expect(tags.filter(({ id }) => !used.has(id))).toEqual([]);
+});
+
+test("Shrek’s wish to be alone gives way to trust", () => {
+  const { scenes, tags } = SHREK.read();
+  const course = (name: string) => {
+    const own = tags.find((tag) => tag.name === name)?.id;
+    return scenes.flatMap((scene) =>
+      scene.tags.filter(({ tag }) => tag === own).map(({ intensity }) => intensity),
+    );
+  };
+  const [alone, trust] = [course("Wish to be alone"), course("Trust in others")];
+  expect([alone[0], alone.at(-1)]).toEqual([5, -5]);
+  expect([trust[0], trust.at(-1)]).toEqual([-4, 5]);
 });
