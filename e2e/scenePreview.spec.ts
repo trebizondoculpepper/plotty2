@@ -23,6 +23,8 @@ function detailed(): Story {
   };
   return {
     ...story,
+    // Its concepts name the quarters.
+    guide: "story-circle",
     tags: [tag("tann", "Ann", "🙂"), tag("tkey", "Key", "🔑")],
     scenes: story.scenes.map((scene) => ({ ...scene, ...more[scene.id] })),
   };

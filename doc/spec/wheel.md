@@ -9,7 +9,7 @@ This is the view that opens first.
 Many models of stories are circles: the story leaves a familiar place, goes through an unfamiliar one, and comes back changed.
 
 - The eight stages of the first [guide](#guidance) are those of Dan Harmon's Story Circle, which he based on Joseph Campbell's hero's journey. See [Harmon's essay](https://channel101.fandom.com/wiki/Story_Structure_101:_Super_Basic_Shit) and [Reedsy's summary](https://reedsy.com/blog/guide/story-structure/dan-harmon-story-circle/). The top half is the familiar world and order, and the bottom half the unfamiliar one and chaos.
-- Life and death, and order and chaos, are pairs that are often read into that circle. Ignorance and enlightenment seem to be the app's own.
+- Life and death, and order and chaos, are pairs that are often read into that circle. Ignorance and enlightenment seem to be the app's own. The eight words belong to the Story Circle here, and no other guide borrows them.
 - Other models are cycles too, such as Maureen Murdock's [heroine's journey](https://en.wikipedia.org/wiki/Heroine%27s_journey) and Northrop Frye's four kinds of story, which follow the seasons.
 
 The wheel stands for the arc of the story, and one circle represents the entire book. An author can put a beat in any part of it, because the parts of a story may be added in any order. To follow another model, choose another [guide](#guidance).
@@ -113,7 +113,7 @@ Resting the pointer on a scene shows its details beside the pointer. Reaching a 
 2. Its précis, in at most two lines, with "…" if there is more.
 3. "820 words", or nothing if it has none.
 4. Its tags.
-5. "Chapter title · name of the quarter", or "Unplaced". The quarter's name is the word on that diagonal of the hub. It is left out on the wheels by chapter.
+5. "Chapter title · name of the quarter", or "Unplaced". The quarter's name is the word on that diagonal of the hub. It is left out while the guide has no such words or is off, and on the wheels by chapter.
 
 The pointer can move onto the details, and they stay while it is there. They go when it leaves, when a button is pressed, and with `Escape`. For a screen reader they are the description of the scene.
 
@@ -155,26 +155,20 @@ While a "+" has the pointer or the focus, a line and the outline of the chapter 
 
 ## Hub
 
-The hub has two circles of contrasts, the same in every story, and what the [guide](#guidance) shows inside them.
+The hub shows what the chosen [guide](#guidance) has to say, or the title of the story while guidance is off. Its words turn with the wheel, and never move or resize a scene.
 
-| Circle | Words                                                                                                                  |
-| ------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Inner  | The stages of the guide. While guidance is off, the title of the story and the way to a guide                          |
-| Middle | Diagonals, which also name the quarters: top right Familiar, bottom right Unfamiliar, bottom left Death, top left Life |
-| Outer  | Axes: top Order, bottom Chaos, right Ignorance, left Enlightenment. Shown in capitals, with two dotted lines           |
-
-The words turn with the wheel, and never move or resize a scene.
-
-In an older version the author could change these words and hide them. A story from then opens as any other, and its [file](story-file.md) keeps those words. They show nowhere, also not to a screen reader.
+In an older version the author could change the words in the hub and hide them. A story from then opens as any other, and its [file](story-file.md) keeps those words. They show nowhere, also not to a screen reader.
 
 ### Guidance
 
 A guide is a way to look at the shape of a story, such as Dan Harmon's Story Circle. It is chosen in [Story](story-page.md#story-structure-guidance), one for each story, or none. It is only a reminder: it never moves or changes a scene, a chapter or the size of the wheel, and doesn't warn about anything.
 
-- **With a guide,** its stages are the inner circle.
-- **Each stage is a button.** Its hint, one sentence, shows beside it while the pointer or the focus is on it, and `Escape` hides it. A click, a tap, `Return` or `Space` opens its note. A finger may miss the words a little.
-- **The note** is a window with the place of the stage in the guide, its part if the guide has parts, the hint, what the stage does for the story, sometimes an example, and a link to a page elsewhere about exactly this stage, if there is one. The link names the site and says that it opens in a new tab. All but the link works offline. "Previous stage" and "Next stage" go round the circle. "Close", `Escape` or a click outside goes back to the stage.
-- `Tab` goes to the stages as one stop, after the places to add a scene, and the arrow keys go round.
+- **A guide has one or two layers.** Its **stages** stand inside, in level words. Its broader **concepts** follow the edge of the hub around them, such as Order and Chaos in the Story Circle. There can be more or fewer of them than stages, and one can have a longer part, for instance beside several stages. A layer that a guide doesn't have leaves nothing behind: no words, no line and no stop for the keys, and the other layer takes its room.
+- **One choice shows or hides both.** No layer can be switched off by itself.
+- **The Story Circle has eight contrasts** as its concepts. Order, Ignorance, Chaos and Enlightenment stand in capitals at the ends of two dotted lines, clockwise from the top. Familiar, Unfamiliar, Death and Life stand between them, and also name the quarters of the wheel. No other guide has them.
+- **Each stage and each concept is a button.** Its hint, one sentence, shows beside it while the pointer or the focus is on it, and `Escape` hides it. A click, a tap, `Return` or `Space` opens its note. A finger may miss the words of a stage a little.
+- **The note** is a window with the place of the stage or concept in the guide, its part if the guide has parts, the hint, what the stage does for the story, sometimes an example, and a link to a page elsewhere about exactly this stage, if there is one. The link names the site and says that it opens in a new tab. All but the link works offline. "Previous stage" and "Next stage", or "Previous concept" and "Next concept", go round the circle. With both layers, "Go to the concepts" and "Go to the stages" lead to the first of the other, since the words round the edge are small on a phone. "Close", `Escape` or a click outside goes back to where it was opened.
+- `Tab` goes to the stages as one stop, after the places to add a scene, and then to the concepts as another. The arrow keys go round.
 - Up to eight stages stand in rounded boxes, which are wider if there are five or fewer. More of them share a ring round the middle, each with its words level on up to three lines, in letters of one size. The words keep clear of the lines round their part, wherever it lies. A name that is too wide there moves in or out along its part, so that it is whole however the wheel is turned. The hub and all around it keep their sizes.
 - **While it is off,** as in every blank story, the middle of the hub has the title of the story, or "Untitled", and the link "Choose story guidance". A long title gets smaller letters and up to three lines, and is cut short with "…" if that isn't enough. A screen reader gets all of it.
 - The link opens Story, with the focus on the choice of a guide. It chooses none by itself. All of the middle can be clicked or tapped. With `Tab` it comes after the scenes and the places to add one.

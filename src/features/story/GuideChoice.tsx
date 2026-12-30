@@ -49,6 +49,18 @@ export function GuideChoice({ story, change }: Pick<ViewProps, "story" | "change
               </ol>
             </Fragment>
           ))}
+          {guide.perimeter && (
+            <>
+              {guide.stages.length > 0 && <h3 className={styles.stagePart}>Around the stages</h3>}
+              <ul aria-label={`Concepts of ${guide.name}`} className={styles.stages}>
+                {guide.perimeter.concepts.map(({ name, hint }) => (
+                  <li key={name}>
+                    <b>{name}.</b> {hint}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
     </section>

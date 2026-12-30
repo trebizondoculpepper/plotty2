@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import type { Guide } from "../../guides/guide.ts";
+import { wordsOf } from "./guideWords.ts";
 import type { Stages } from "./useStages.ts";
 import styles from "./Wheel.module.css";
 
@@ -9,16 +10,18 @@ interface StageHintProps {
   readonly drawing: RefObject<SVGSVGElement | null>;
 }
 
-/** What a stage is for, beside its words in the hub. A screen reader gets it with the stage. */
+/** What a word of the guide means, beside it. A screen reader gets it with the word. */
 export function StageHint({ guide, stages, drawing }: StageHintProps) {
   const { hinted, stay, leave } = stages;
   const card = useRef<HTMLDivElement>(null);
-  const stage = hinted && guide.stages[hinted.stage];
+  const word = hinted && wordsOf(guide, hinted.layer).at(hinted.at);
   // Every time, since the wheel can have been turned.
   useLayoutEffect(() => {
     const own = card.current;
     const area = own?.offsetParent?.getBoundingClientRect();
-    const words = drawing.current?.querySelector(`[data-stage="${hinted?.stage}"] [data-shape]`);
+    const words = drawing.current?.querySelector(
+      `[data-${hinted?.layer}="${hinted?.at}"] [data-shape]`,
+    );
     const at = words?.getBoundingClientRect();
     const wheel = drawing.current?.getBoundingClientRect();
     if (!own || !area || !at || !wheel) return;
@@ -34,7 +37,7 @@ export function StageHint({ guide, stages, drawing }: StageHintProps) {
     own.style.left = `${Math.max(8, Math.min(beside, right)) - area.left}px`;
     own.style.top = `${top - area.top}px`;
   });
-  if (!stage) return null;
+  if (!word) return null;
   return (
     <div
       ref={card}
@@ -46,8 +49,8 @@ export function StageHint({ guide, stages, drawing }: StageHintProps) {
       onPointerLeave={leave}
     >
       <div data-part="preview">
-        <strong>{stage.name}</strong>
-        <p>{stage.hint}</p>
+        <strong>{word.name}</strong>
+        <p>{word.hint}</p>
       </div>
     </div>
   );

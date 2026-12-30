@@ -67,4 +67,56 @@ export const STORY_CIRCLE: Guide = {
       link: `${CIRCLE}#8__having_changed`,
     },
   ],
+  perimeter: {
+    isCross: true,
+    concepts: [
+      {
+        name: "Order",
+        hint: "Things are as they usually are, and everyone knows the rules.",
+        purpose:
+          "It lies opposite Chaos. The first and the last stage meet here, so that one can see what the way round has changed.",
+      },
+      {
+        name: "Familiar",
+        hint: "They are among what they know.",
+        purpose:
+          "It lies opposite Death. The more a reader sees of what is familiar, the more it means to leave it.",
+      },
+      {
+        name: "Ignorance",
+        hint: "They don’t know yet what they need, or what it will cost.",
+        purpose:
+          "It lies opposite Enlightenment. On this side the story goes down, and each step takes them further from what they were sure of.",
+      },
+      {
+        name: "Unfamiliar",
+        hint: "They are on new ground, where old habits don’t help.",
+        purpose: "It lies opposite Life. Here they have to try, and can fail.",
+      },
+      {
+        name: "Chaos",
+        hint: "The old rules are gone, and nothing is certain.",
+        purpose:
+          "It lies opposite Order. At the bottom of the circle they are as far from home as they will ever be, and find what they came for.",
+      },
+      {
+        name: "Death",
+        hint: "Something ends, or something in them does.",
+        purpose:
+          "It lies opposite Familiar. It needn’t be a person who dies. It can be a hope, or who they believed they were.",
+      },
+      {
+        name: "Enlightenment",
+        hint: "They have understood something, and take it with them.",
+        purpose:
+          "It lies opposite Ignorance. On this side the story goes up again, and they know what they do.",
+      },
+      {
+        name: "Life",
+        hint: "They live in the world that they know again, and differently.",
+        purpose:
+          "It lies opposite Unfamiliar. What they have learned has to hold in ordinary days.",
+      },
+    ],
+  },
 };

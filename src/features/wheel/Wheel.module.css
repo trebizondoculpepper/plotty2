@@ -218,6 +218,11 @@
   stroke: var(--text-quiet);
 }
 
+.perimeter [data-shape] {
+  fill: transparent;
+  stroke: none;
+}
+
 .stage:hover [data-shape] {
   stroke: var(--action);
   stroke-width: 3;

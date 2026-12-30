@@ -5,7 +5,7 @@ export type Circle = (typeof CIRCLES)[number];
 export interface HubWords {
   /** Eight stages, clockwise from the top. */
   readonly inner: readonly string[];
-  /** Four, clockwise from the top right. They also name the quarters. */
+  /** Four, clockwise from the top right. */
   readonly middle: readonly string[];
   /** Four, clockwise from the top. */
   readonly outer: readonly string[];
@@ -13,7 +13,7 @@ export interface HubWords {
   readonly hidden: readonly Circle[];
 }
 
-/** The words that every story has. The wheel shows the contrasts, and these name the quarters. */
+/** What the file of a story without words of its own stands for. Nothing shows them. */
 export const FIRST_HUB: HubWords = {
   inner: ["You", "Need", "Go", "Search", "Find", "Take", "Return", "Change"],
   middle: ["Familiar", "Unfamiliar", "Death", "Life"],

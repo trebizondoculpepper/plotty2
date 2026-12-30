@@ -3,7 +3,7 @@ import { GUIDES } from "../src/guides.ts";
 import { FIRST_HUB } from "../src/model/hub.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid, tabTo } from "./byName.ts";
-import { guidance, guidanceLink, hub, stages } from "./guidance.ts";
+import { concepts, guidance, guidanceLink, hub, stages } from "./guidance.ts";
 import { openBlank, chooseInMenu, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -16,19 +16,17 @@ const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: 
 const around = (page: Page) =>
   page
     .locator(
-      'svg[aria-label="Wheel"] > :not([aria-label^="The hub"], [aria-label^="Stages of"], a)',
+      'svg[aria-label="Wheel"] > :not([aria-label^="The hub"], [aria-label^="Stages of"], :has([aria-label^="Concepts of"]), a)',
     )
     .evaluateAll((parts) => parts.map((part) => part.outerHTML.replaceAll(/_r_\w+/g, "")));
-
-const CONTRASTS =
-  "Contrasts: Order, Ignorance, Chaos, Enlightenment, Familiar, Unfamiliar, Death, Life.";
 
 test("a blank story has its title and the way to a guide in the hub, by keys alone", async ({
   page,
 }) => {
   await openBlank(page);
-  await expect(hub(page)).toHaveAccessibleName(`The hub. Story: Untitled. ${CONTRASTS}`);
-  await expect(hub(page)).toContainText("Untitled");
+  await expect(hub(page)).toHaveAccessibleName(`The hub. Story: Untitled.`);
+  await expect(hub(page)).toHaveText("Untitled");
+  await expect(concepts(page)).toHaveCount(0);
   await expectAccessible(page);
   await tabTo(page, guidanceLink(page));
   await page.keyboard.press("Enter");
@@ -53,7 +51,8 @@ test("a blank story has its title and the way to a guide in the hub, by keys alo
   await expectAccessible(page);
   await view(page, "Wheel").click();
   await expect(guidanceLink(page)).toHaveCount(0);
-  await expect(hub(page)).toHaveAccessibleName(`The hub. ${CONTRASTS}`);
+  await expect(hub(page)).toHaveCount(0);
+  await expect(concepts(page).getByRole("button")).toHaveCount(8);
   await expect(stages(page).getByRole("button")).toHaveCount(8);
   await expect(stages(page).getByRole("button").first()).toHaveAccessibleName("You");
 });
@@ -66,7 +65,7 @@ test("the title in the hub follows a new name, and a long one stays inside", asy
     "The very long and winding story of a girl who lost a shoe at the ball and everything after it";
   await rename(page, long);
   await view(page, "Wheel").click();
-  await expect(hub(page)).toHaveAccessibleName(`The hub. Story: ${long}. ${CONTRASTS}`);
+  await expect(hub(page)).toHaveAccessibleName(`The hub. Story: ${long}.`);
   const ring = await guidanceLink(page).locator("circle").boundingBox();
   const boxes = await Promise.all(
     (await hub(page).locator("> text[y]").all()).map((text) => text.boundingBox()),
@@ -87,9 +86,9 @@ test("a guide on and off changes only the hub, which never shows the words of an
   const middle = ["Dawn", "Noon", "Dusk", "Night"];
   await openScenes(page, { ...example(), hub: { ...FIRST_HUB, inner, middle, hidden: ["outer"] } });
   await view(page, "Wheel").click();
-  const own = `The hub. Story: Cinder. ${CONTRASTS}`;
+  const own = `The hub. Story: Cinder.`;
   await expect(hub(page)).toHaveAccessibleName(own);
-  await expect(hub(page)).not.toContainText(/Home|Dawn/);
+  await expect(hub(page)).not.toContainText(/Home|Dawn|Order/i);
   await expectAccessible(page);
   const before = await around(page);
   expect(before.length).toBeGreaterThan(3);
