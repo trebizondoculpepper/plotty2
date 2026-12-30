@@ -5,7 +5,8 @@ import { GUIDE_IDS } from "./model/guide.ts";
 test.each(GUIDE_IDS)("every stage of %s has a name of its own, and its words", (id) => {
   const { stages } = GUIDES[id];
   expect(new Set(stages.map(({ name }) => name)).size).toBe(stages.length);
-  for (const { hint, purpose, link } of stages) {
+  for (const { hint, purpose, link, example } of stages) {
+    expect(example?.trim()).toBeTruthy();
     expect(hint).toMatch(/^\p{Lu}.{10,70}\.$/u);
     expect(purpose.length).toBeGreaterThan(40);
     // Straight to the stage, and not to the top of the page.

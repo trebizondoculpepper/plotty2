@@ -17,7 +17,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: The Call to Adventure. It can be a summons, an accident or a mistake. It shows that the known world has become too small.",
       example:
-        "In The Frog King, a golden ball rolls into a well, and a frog offers to bring it back.",
+        "In The Frog King, a princess loses her golden ball down a well. A voice from the water offers to fetch it if she’ll take a frog as her companion.",
       link: `${STAGES}#The_Call_to_Adventure`,
     },
     {
@@ -27,7 +27,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Refusal of the Call. Fear or duty holds the hero back. In some tales the story ends here, and life stands still.",
       example:
-        "In a Greek myth, Daphne flees from the love of the god Apollo, and becomes a laurel tree.",
+        "In the Book of Jonah, God sends Jonah east to Nineveh. Jonah boards a ship bound for Tarshish in the opposite direction.",
       link: `${STAGES}#Refusal_of_the_Call`,
     },
     {
@@ -37,7 +37,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Supernatural Aid. It comes to those who have set out, often from someone old or overlooked. It says that the hero isn’t alone.",
       example:
-        "In the Grimms’ Cinderella, a bird in the tree on her mother’s grave throws down her dress for the feast.",
+        "In the Grimms’ Cinderella, a bird in the tree on her mother’s grave throws down the dress and shoes Cinderella needs for the feast.",
       link: `${STAGES}#Supernatural_Aid`,
     },
     {
@@ -47,7 +47,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: The Crossing of the First Threshold. Often someone guards it. On the other side the old rules don’t hold.",
       example:
-        "In Jack and the Beanstalk, Jack climbs through the clouds and comes to the house of a giant.",
+        "In Jack and the Beanstalk, Jack climbs through the clouds and steps into a land where a giant lives.",
       link: `${STAGES}#The_Crossing_of_the_First_Threshold`,
     },
     {
@@ -56,7 +56,8 @@ export const MONOMYTH: Guide = {
       hint: "The unknown closes over the hero.",
       purpose:
         "Campbell: The Belly of the Whale. To the world the hero seems dead. It is a kind of death, of the one who set out.",
-      example: "In Little Red Riding Hood, the wolf swallows the girl, and she comes out alive.",
+      example:
+        "In the Book of Jonah, the sailors throw Jonah overboard. A great fish swallows him and he spends three days in its belly.",
       link: `${STAGES}#Belly_of_the_Whale`,
     },
     {
@@ -66,7 +67,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: The Road of Trials. There are often three, and some are failed. The helper from before can still be of use.",
       example:
-        "In the tale of Cupid and Psyche, Psyche must sort a heap of mixed grain in one night. Ants do it for her.",
+        "In Cupid and Psyche, Venus orders Psyche to sort a mountain of seeds, collect wool from dangerous sheep and fetch water from a sheer cliff. Each task calls for a different helper.",
       link: `${STAGES}#The_Road_of_Trials`,
     },
     {
@@ -76,7 +77,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: The Meeting with the Goddess. In his myths the hero is a man and this is a woman or a goddess. It can be anyone who accepts the hero as a whole.",
       example:
-        "In an Irish tale, Niall kisses an ugly old woman who guards a well. She becomes beautiful and makes him king.",
+        "In Beauty and the Beast, Beauty returns to find the Beast dying. She tells him she loves him while he still has the face that first terrified her.",
       link: `${STAGES}#The_Meeting_with_the_Goddess`,
     },
     {
@@ -86,7 +87,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Woman as the Temptress. The name shows its time, and he meant all the pleasures of life by it. What matters is what could keep this hero from going on.",
       example:
-        "In the Odyssey, Odysseus has himself tied to the mast to hear the Sirens and still sail past them.",
+        "In the Odyssey, some of the crew taste the lotus and lose all desire to go home. Odysseus has to drag them back to the ships.",
       link: `${STAGES}#Woman_as_a_Temptress`,
     },
     {
@@ -96,7 +97,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Atonement with the Father. It needn’t be a father. The hero stops fearing this power or fighting it, and is accepted by it.",
       example:
-        "In a Navajo story that Campbell retells, twin brothers go to their father, the Sun, who tests them before he knows them as his own.",
+        "In Return of the Jedi, Luke throws away his lightsaber rather than kill his father. When the Emperor attacks Luke, Vader turns on his master to save his son.",
       link: `${STAGES}#Atonement_with_the_Father/Abyss`,
     },
     {
@@ -106,7 +107,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Apotheosis, which means becoming a god. The hero understands something that takes away fear, and rests before the end of the quest.",
       example:
-        "In a Greek myth, what was mortal in Heracles burns away on the pyre, and the gods take him in.",
+        "In The Matrix, Neo gets back to his feet and sees the corridor as streams of code. The bullets he once struggled to dodge stop when he raises a hand.",
       link: `${STAGES}#Apotheosis`,
     },
     {
@@ -116,7 +117,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: The Ultimate Boon. All before it made the hero ready for this. It is often meant for more people than the hero.",
       example:
-        "In the epic of Gilgamesh, he brings up a plant from the bottom of the sea that makes the old young again.",
+        "In The Wizard of Oz, the Scarecrow receives a diploma. He immediately starts reciting a theorem, convinced at last that he has the brains he came for.",
       link: `${STAGES}#The_Ultimate_Boon`,
     },
     {
@@ -126,7 +127,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Refusal of the Return. Why leave a place of bliss for the old world, which may not even listen?",
       example:
-        "In an Irish tale, Oisín stays with Niamh in the Land of Youth, and doesn’t notice that three hundred years go by.",
+        "In Peter Pan, Wendy offers Peter a home with her family. He would have to grow up, so he flies back to Neverland instead.",
       link: `${STAGES}#Refusal_of_the_Return`,
     },
     {
@@ -136,7 +137,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: The Magic Flight. If the prize was guarded, the way back is a chase, and it can be as wild as the way there.",
       example:
-        "In a Russian tale, a girl who flees from Baba Yaga throws a comb behind her, and it becomes a thick forest.",
+        "In Jack and the Beanstalk, Jack grabs the golden harp. It cries out to its master, and the giant races after Jack down the beanstalk.",
       link: `${STAGES}#The_Magic_Flight`,
     },
     {
@@ -146,7 +147,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Rescue from Without. The hero can be too hurt, or too content, to come back alone. The world wants them again.",
       example:
-        "In a Sumerian myth, Inanna lies dead in the underworld until her servant gets help for her from the gods.",
+        "In The Lord of the Rings, Frodo and Sam are stranded on a slope of Mount Doom surrounded by lava. Gandalf comes with the eagles to carry them away.",
       link: `${STAGES}#Rescue_from_Without`,
     },
     {
@@ -156,7 +157,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: The Crossing of the Return Threshold. What was learned there has to stand up to ordinary days here, where few understand it.",
       example:
-        "In a Japanese tale, Urashima comes home from the palace under the sea and finds that everyone he knew is long dead.",
+        "In The Lord of the Rings, Frodo is back in the Shire. His friends can settle down again, but his old wound still hurts and even home feels strange to him.",
       link: `${STAGES}#The_Crossing_of_the_Return_Threshold`,
     },
     {
@@ -166,7 +167,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Master of the Two Worlds. The hero can go from one to the other, and loses neither through it.",
       example:
-        "In a Greek myth, Persephone spends a part of each year with the dead and a part with her mother, and belongs to both.",
+        "In the myth of Persephone, the daughter who returns to her mother Demeter each year is also the queen who rules beside Hades in the underworld.",
       link: `${STAGES}#Master_of_the_Two_Worlds`,
     },
     {
@@ -176,7 +177,7 @@ export const MONOMYTH: Guide = {
       purpose:
         "Campbell: Freedom to Live. Whoever no longer fears an end can live in the moment, and act without holding on to what comes of it.",
       example:
-        "In a Welsh tale, the boy Gwion is chased through many shapes and born again as the poet Taliesin, who speaks up before a king.",
+        "In A Christmas Carol, Scrooge wakes on Christmas morning after seeing his own grave. He laughs, orders a turkey for the Cratchits and goes to dinner with his nephew.",
       link: `${STAGES}#Freedom_to_Live`,
     },
   ],

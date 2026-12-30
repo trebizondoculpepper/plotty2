@@ -123,7 +123,7 @@ const scene_s02: Scene = {
   precis:
     "<p>Donkey escapes from the soldiers who round up fairy-tale creatures. Shrek happens to scare them off, and gets a companion he didn’t ask for.</p>",
   notes:
-    "<p>Meeting the Mentor, early and in disguise. Donkey is hardly wise, yet he is the one who later says what Shrek doesn’t want to hear. This is one reading; the film has no clear mentor.</p>",
+    "<p>Shrek skips Meeting the Mentor. He picks up an ally here instead. Donkey knows the way to Duloc, and his constant chatter puts Shrek’s love of solitude to the test.</p>",
   tags: [
     { tag: tag_donkey, intensity: 4, role: "introduced" },
     { tag: tag_shrek, intensity: 3 },
@@ -152,7 +152,7 @@ const scene_s04: Scene = {
   precis:
     "<p>Shrek promises to see Farquaad, not to help anyone but to have his swamp back. The creatures cheer for him anyway.</p>",
   notes:
-    "<p>Refusal of the Call, combined with the call itself. He goes, and refuses what going could mean.</p>",
+    "<p>There’s no Refusal of the Call here. Shrek agrees to go at once. The joke is that the creatures see a champion where Shrek sees a way to get rid of them.</p>",
   tags: [
     { tag: tag_shrek, intensity: 4 },
     { tag: tag_donkey, intensity: 2, role: "guide" },
@@ -342,7 +342,8 @@ const scene_s16: Scene = {
   title: "The quiet he asked for",
   precis:
     "<p>Shrek sits in his empty house. Donkey comes, claims his half of the swamp and tells him that he pushes everyone away.</p>",
-  notes: "<p>The Road Back ends. Donkey does here what a mentor does.</p>",
+  notes:
+    "<p>The Road Back ends. Shrek has the empty swamp he wanted. It takes a quarrel with his friend to show him why he’s miserable.</p>",
   importance: 4,
   tags: [
     { tag: tag_shrek, intensity: 3 },
@@ -453,6 +454,6 @@ export const story: Story = {
     scene_s19,
   ],
   notes:
-    "<p>This is one reading of the first film, from 2001, in words of its own. It shows how Shrek’s wish to be alone gives way as he comes to trust others.</p><p>The notes of each scene say which of Christopher Vogler’s twelve stages it stands for. The stages don’t divide the story evenly. The Refusal of the Call is part of the scene in which he sets out. The Mentor appears before the Call. The Ordeal is divided between the dragon and the conversation that he overhears. The Reward takes two scenes, and two others belong to no stage at all.</p><p>In Intensity, the tags “Wish to be alone” and “Trust in others” show the change.</p>",
+    "<p>This is one reading of the first film, from 2001, in words of its own. It shows how Shrek’s wish to be alone gives way as he comes to trust others.</p><p>Some of Christopher Vogler’s twelve stages are missing. Shrek agrees to go straight away and sets out without a mentor. Donkey joins him as an ally. The Ordeal is divided between the dragon and the conversation that he overhears. The Reward takes two scenes, and two others belong to no stage at all.</p><p>In Intensity, the tags “Wish to be alone” and “Trust in others” show the change.</p>",
   guide: "heros-journey",
 };
