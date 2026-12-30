@@ -115,7 +115,7 @@ export async function prepare(
       }
     }),
   );
-  const open = list(await ask(`issues?state=open&per_page=${PAGE}`)).map(readIssue);
+  const open = await openIssues(ask);
   const about = {
     issue: { number, title: issue.title, body: issue.body },
     comments: comments
@@ -127,6 +127,13 @@ export async function prepare(
       .map((other) => ({ number: other.number, title: other.title })),
   };
   return { print, about: JSON.stringify(about, null, 2) };
+}
+
+async function openIssues(ask: Ask, page = 1): Promise<Issue[]> {
+  const found = list(await ask(`issues?state=open&per_page=${PAGE}&page=${page}`)).map(readIssue);
+  // GitHub counts pull requests among the issues.
+  const issues = found.filter((each) => !each.isPullRequest);
+  return found.length < PAGE ? issues : [...issues, ...(await openIssues(ask, page + 1))];
 }
 
 /** Puts a review into the comment of the issue, unless the issue has changed since. */

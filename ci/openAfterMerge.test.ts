@@ -57,6 +57,26 @@ test("a ticket that GitHub should have closed is found", async () => {
   expect(await look(pull)).toMatchObject([{ issue: 5, pull: 9 }]);
 });
 
+test("recent merges are found on every page, and older pages aren't asked for", async () => {
+  const left = merged({ closingIssuesReferences: nodes(closes("OPEN")) });
+  const page = (updatedAt: string, endCursor: string, pull = merged({ body: "" })) => ({
+    nodes: [{ ...pull, updatedAt }],
+    pageInfo: { hasNextPage: true, endCursor },
+  });
+  const pages: Record<string, unknown> = {
+    first: page("2026-12-30T11:50:00Z", "second", merged({ headRefName: "other", body: "" })),
+    second: page("2026-12-30T10:00:00Z", "third", left),
+    third: page("2026-12-20T10:00:00Z", "fourth", merged({ mergedAt: "2026-12-20T10:00:00Z" })),
+  };
+  const asked: string[] = [];
+  const query = (_: string, after = "first") => {
+    asked.push(after);
+    return Promise.resolve({ data: { repository: { pullRequests: pages[after] } } });
+  };
+  expect(await leftOpen(project().ask, query, "owner/app", NOW)).toMatchObject([{ issue: 5 }]);
+  expect(asked).toEqual(["first", "second", "third"]);
+});
+
 test("a ticket whose link was forgotten is found by its branch and its claim", async () => {
   expect(await look(merged({ body: "Adds a menu" }))).toMatchObject([{ issue: 5, pull: 9 }]);
 });
@@ -92,25 +112,16 @@ test("it is said once, however often this runs", async () => {
   expect(written).toHaveLength(2);
 });
 
-test("an eligible merge on the next page is found", async () => {
+test("a missing ticket inferred from a branch does not hide the others", async () => {
+  const { ask } = project();
   const result = await leftOpen(
-    project().ask,
-    (_, cursor) =>
+    (path, change) =>
+      path === "issues/6" ? Promise.reject(new Error("404 from GitHub")) : ask(path, change),
+    () =>
       Promise.resolve({
         data: {
           repository: {
-            pullRequests:
-              cursor === "second"
-                ? nodes(merged())
-                : {
-                    nodes: [
-                      merged({
-                        updatedAt: new Date(NOW).toISOString(),
-                        mergedAt: new Date(NOW).toISOString(),
-                      }),
-                    ],
-                    pageInfo: { hasNextPage: true, endCursor: "second" },
-                  },
+            pullRequests: nodes(merged({ headRefName: "ticket-6-missing", number: 10 }), merged()),
           },
         },
       }),

@@ -152,7 +152,7 @@ const quiet = () => undefined;
 
 test("without being switched on it merges nothing, and says once what it would do", async () => {
   const { ask, read, written } = project(pull());
-  expect(await run(ask, read, undefined, quiet)).toBeUndefined();
+  await run(ask, read, undefined, quiet);
   await run(ask, read, undefined, quiet);
   expect(written).toMatchObject([{ path: "issues/7/comments", method: "POST" }]);
   expect(written[0]?.body).toContain("This would be merged now.");
@@ -164,25 +164,56 @@ test("switched on, it moves main forward without force, once for each of a stack
     pull(),
     pull({ number: 8, head: "vague", commits: ["vague"] }),
   );
-  expect(await run(ask, read, 6, quiet)).toBe("main");
+  await run(ask, read, 6, quiet);
   const merges = written.filter(({ path }) => path === "git/refs/heads/main");
   expect(merges.map(({ body }): unknown => JSON.parse(body))).toEqual([
     { sha: "old", force: false },
     { sha: "new", force: false },
   ]);
+  // Main is then tested and published once, from where it was.
+  expect(written.filter(({ path }) => path.startsWith("actions/"))).toMatchObject([
+    {
+      path: "actions/workflows/ci.yml/dispatches",
+      body: JSON.stringify({ ref: "main", inputs: { before: "main" } }),
+    },
+  ]);
+});
+
+test("when something fails after a merge, main is tested and published all the same", async () => {
+  const { ask, read, written } = project(pull());
+  let reads = 0;
+  const breaks = () => (reads++ === 0 ? read() : Promise.reject(new Error("503")));
+  await expect(run(ask, breaks, 1, quiet)).rejects.toThrow("503");
+  expect(written.at(-1)?.path).toBe("actions/workflows/ci.yml/dispatches");
 });
 
 test("pull requests from before it was switched on are left alone", async () => {
   const { ask, read, written } = project(pull());
-  expect(await run(ask, read, 8, quiet)).toBeUndefined();
+  await run(ask, read, 8, quiet);
   expect(written.filter(({ path }) => path.startsWith("git/"))).toEqual([]);
 });
 
 test("when main has moved meanwhile, nothing is merged", async () => {
-  const { ask, read } = project(pull());
+  const { ask, read, written } = project(pull());
   const refuses: Ask = (path, change) =>
     path === "git/refs/heads/main" ? Promise.reject(new Error("422")) : ask(path, change);
   await expect(run(refuses, read, 1, quiet)).rejects.toThrow("422");
+  expect(written.filter(({ path }) => path.startsWith("actions/"))).toEqual([]);
+});
+
+test("the pull requests come from every page", async () => {
+  const page = (number: number, endCursor: string | null) => ({
+    nodes: [{ number, headRefOid: `head${number}` }],
+    pageInfo: { hasNextPage: endCursor !== null, endCursor },
+  });
+  const found = await openPullRequests(
+    () => Promise.resolve({ status: "ahead" }),
+    (_, after) => {
+      const pulls = after === "here" ? page(2, null) : page(1, "here");
+      return Promise.resolve({ data: { repository: { pullRequests: pulls } } });
+    },
+  );
+  expect(found.map(({ number }) => number)).toEqual([1, 2]);
 });
 
 test("the comment names what is missing", () => {
@@ -253,21 +284,4 @@ test("words of the comment that change make a new one", () => {
   const all = conditions(pull(), []);
   expect(mark(all)).toBe(mark(all));
   expect(mark(all)).not.toBe(mark(conditions(pull({ draft: true }), [])));
-});
-
-test("a later read failure still starts publication for the successful merge", async () => {
-  const { ask, written } = project();
-  let count = 0;
-  await expect(
-    run(
-      ask,
-      () => (++count === 1 ? Promise.resolve([pull()]) : Promise.reject(new Error("read failed"))),
-      1,
-      quiet,
-    ),
-  ).rejects.toThrow("read failed");
-  expect(written.at(-1)).toMatchObject({
-    path: "actions/workflows/ci.yml/dispatches",
-    body: JSON.stringify({ ref: "main", inputs: { before: "main" } }),
-  });
 });
