@@ -113,6 +113,8 @@ test.each([
     "Desdemona gives her blessing",
     "Desdemona scrutinizes Cinders from across the room",
   ],
+  ["Baby Boom", "J.C. Wiatt", "No, thank you", "She wants to go back"],
+  ["Baby Boom", "Elizabeth", "She doesn’t sign", "A house from a picture"],
   // PEAKS
 ] as const)(
   "in $0, $1 matters most in “$2”, and little in “$3”",
