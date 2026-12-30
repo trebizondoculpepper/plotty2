@@ -48,7 +48,7 @@ export function useDropEnd(chapter: string | null) {
 }
 
 /**
- * Lets a chapter be dragged by a grip, and others be dropped before or after it. `SceneMoves`
+ * Lets a chapter be dragged by its heading, and others be dropped before or after it. `SceneMoves`
  * needs `onMoveChapter` for it.
  */
 export function useMovableChapter(id: string) {
@@ -59,6 +59,6 @@ export function useMovableChapter(id: string) {
   return {
     moveProps: { ref, "data-drop-chapter": id },
     side: isBefore ? "before" : isAfter ? "after" : undefined,
-    gripRef: handleRef,
+    handleRef,
   } as const;
 }

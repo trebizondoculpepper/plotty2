@@ -98,14 +98,32 @@ test.describe("on a wide screen", () => {
     await expectCards(page, "Arrival", "Ash", "Snow", "Rose");
   });
 
-  test("a chapter is moved by its grip or with the keys, also when it is folded", async ({
+  test("a chapter is moved by its heading or with the keys, also when it is folded", async ({
     page,
   }) => {
     const order = async (...names: string[]) => {
       await expect(page.locator("[data-column] h2")).toHaveText(names);
     };
-    await drag(page, grip(column(page, "Arrival")), column(page, "Home"), 0.8);
+    const arrival = heading(page, "Arrival").getByRole("button");
+    await card(page, "Snow").click({ position: { x: 4, y: 26 } });
+    // Given up, nothing has changed.
+    const [from, to] = [await arrival.boundingBox(), await column(page, "Home").boundingBox()];
+    if (!from || !to) throw new Error("Not on the page");
+    await page.mouse.move(from.x + 40, from.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width * 0.8, from.y + 10, { steps: 5 });
+    await expect(column(page, "Home").locator("..")).toHaveAttribute("data-side", "after");
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await order("Arrival (2)", "Storm (1)", "Home (0)");
+    await drag(page, arrival, column(page, "Home"), 0.8);
     await order("Storm (1)", "Home (0)", "Arrival (2)");
+    // A drag is no click, which would fold it.
+    await expect(arrival).toHaveAttribute("aria-expanded", "true");
+    await expect(card(page, "Snow")).toHaveAttribute("aria-selected", "true");
+    await chooseInMenu(page, "Undo");
+    await order("Arrival (2)", "Storm (1)", "Home (0)");
+    await drag(page, grip(column(page, "Arrival")), column(page, "Home"), 0.8);
     await expectCards(page, "Arrival", "Ash", "Snow");
     await button(page, "Collapse all").click();
     await expect(page.locator("[data-column] [role=row]")).toHaveCount(0);
