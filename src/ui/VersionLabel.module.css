@@ -14,7 +14,8 @@
 
 .version a {
   display: inline-block;
-  padding: 3px 4px;
+  /* With the words, as high as something to press has to be. */
+  padding: 6px 4px;
   color: inherit;
   pointer-events: auto;
 }

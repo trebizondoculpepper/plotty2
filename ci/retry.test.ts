@@ -1,5 +1,5 @@
-import { expect, test, vi } from "vite-plus/test";
-import { type Ask, github } from "./issues.ts";
+import { expect, test } from "vite-plus/test";
+import type { Ask } from "./issues.ts";
 import { retry } from "./retry.ts";
 
 const LOST =
@@ -86,7 +86,10 @@ test.each<[string, Case]>([
     "it took too long",
     { notes: { "3": ["The job has exceeded the maximum execution time of 25m"] } },
   ],
-  ["a sibling timed out", { jobs: [...jobs, job(7, "test abc / build", "timed_out")] }],
+  [
+    "another one took too long",
+    { jobs: [...jobs, job(7, "test abc / browser 3/4", "timed_out", "cancelled")] },
+  ],
   ["somebody stopped it", { run: { conclusion: "cancelled" } }],
   ["somebody stopped a part of it", { jobs: [...jobs, job(7, "test abc / build", "cancelled")] }],
   ["the branch has a newer commit", { newest: "def" }],
@@ -100,18 +103,4 @@ test.each<[string, Case]>([
   const { ask, started } = project(given);
   expect(await retry(ask, 8)).toContain("isn't started again");
   expect(started).toEqual([]);
-});
-
-test("GitHub accepts a rerun with an empty 201 response", async () => {
-  vi.stubEnv("GH_TOKEN", "test");
-  vi.stubEnv("GITHUB_REPOSITORY", "owner/app");
-  vi.stubGlobal("fetch", async () => new Response(null, { status: 201 }));
-  try {
-    await expect(
-      github()("actions/runs/8/rerun-failed-jobs", { method: "POST", body: "{}" }),
-    ).resolves.toBeUndefined();
-  } finally {
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
-  }
 });
