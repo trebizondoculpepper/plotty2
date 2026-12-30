@@ -32,6 +32,15 @@ function nextPage(link: string | null | undefined): string | undefined {
   return cursor;
 }
 
+/**
+ * When a group was seen for the first time ever. The time of the group itself can count only the
+ * days that were asked for, and then an old error that comes back looks new.
+ */
+function firstSeen(group: unknown): number {
+  const ever = get(get(group, "lifetime"), "firstSeen");
+  return Date.parse(words(ever ?? get(group, "firstSeen")));
+}
+
 /** The groups of errors that were seen for the first time since then, the oldest first. */
 export async function newGroups(ask: AskSentry, since: number): Promise<Group[]> {
   const query = new URLSearchParams({
@@ -56,7 +65,7 @@ export async function newGroups(ask: AskSentry, since: number): Promise<Group[]>
   }
   const groups = found
     .filter((group) => get(group, "issueCategory") === "error")
-    .filter((group) => Date.parse(words(get(group, "firstSeen"))) >= since)
+    .filter((group) => firstSeen(group) >= since)
     .map((group) => ({ id: words(get(group, "id")), name: words(get(group, "shortId")) }));
   for (const { id, name } of groups) {
     // Both go into a public text, so they must be what they seem. The message doesn't repeat them.

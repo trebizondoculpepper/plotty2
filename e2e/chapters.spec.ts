@@ -11,7 +11,7 @@ import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseForChapter, openChapterMenu } from "./chapterMenu.ts";
-import { chooseInMenu, openKept } from "./open.ts";
+import { chooseInMenu, loadFile, openKept } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -105,6 +105,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("the wheel shows the chosen chapters, and the unplaced scenes always", async ({ page }) => {
+  await loadFile(page, example());
   await expectChosen(page, "All");
   await expectScenes(page, "Ash", "Snow", "Rose", "Fog");
   await chapterChooser(page).click();
@@ -184,6 +185,7 @@ const inspector = (page: Page) =>
   page.getByRole("dialog", { name: /^Chapter Inspector: Chapter \d/ });
 
 test("a chapter has an inspector, which changes nothing until it is saved", async ({ page }) => {
+  await loadFile(page, example());
   await view(page, "Scenes").click();
   await page.getByRole("button", { name: "Storm (1)" }).dblclick();
   await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 2 — Storm");
@@ -237,6 +239,7 @@ test("a chapter has an inspector, which changes nothing until it is saved", asyn
 });
 
 test("an inspector stands at the right, and asks before unsaved words go", async ({ page }) => {
+  await loadFile(page, example());
   await view(page, "Scenes").click();
   const heading = page.getByRole("button", { name: "Storm (1)" });
   await chooseForChapter(page, "Storm", "Chapter Inspector");
@@ -297,6 +300,7 @@ test.describe("on a narrow page", () => {
 test("a double click on a chapter opens its inspector in Overview and on the wheel", async ({
   page,
 }) => {
+  await loadFile(page, example());
   // A band is bent, so its middle is elsewhere.
   await page.locator('[data-band="cstorm"] text').dblclick();
   await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 2 — Storm");

@@ -1,3 +1,4 @@
+import { loadFile } from "./open.ts";
 import { button } from "./byName.ts";
 import { chooseLayout, chooseSize, gear, options } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
@@ -47,6 +48,7 @@ test("the keyboard chooses what the widths stand for, and each scene says its ow
   page,
 }) => {
   await openScenes(page, weighed());
+  await loadFile(page, weighed());
   await page.getByRole("tab", { name: "Wheel" }).click();
   await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Equal$/);
   await names(page, ["Ash", "Snow", "Rose"]);

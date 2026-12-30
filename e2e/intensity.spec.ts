@@ -3,7 +3,7 @@ import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu, openBlank, openKept } from "./open.ts";
+import { chooseInMenu, loadFile, openBlank, openKept } from "./open.ts";
 import { swipe } from "./touch.ts";
 import { expectInFile } from "./storyTitle.ts";
 
@@ -339,6 +339,7 @@ test.describe("changing points", () => {
   });
 
   test("Escape, a small movement and the way back change nothing", async ({ page }) => {
+    await loadFile(page, example());
     const kindness = point(page, "Kindness", "Alone");
     await pull(page, "Kindness", "Alone", STEP * 2);
     await expect(kindness).toHaveAccessibleName(named("Kindness", 2, "Alone"));

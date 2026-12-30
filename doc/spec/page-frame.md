@@ -144,8 +144,6 @@ The tab [Story](story-page.md#autosave) says in every view when there is somethi
 
 **A failure is also said at once, above every view:** "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work." It has "Try again", "Save story" and "OK". It goes when a copy is kept again, which is said for a screen reader as "Autosave works again.", or after "OK". The sign on the tab stays until then. A failure after that shows it again.
 
-### Choosing how
-
 ### Where copies are kept
 
 "Autosave" in [System settings](#system-settings) has the choice, "Keep copies of your stories". It is one for every story, and is no change to any of them. "Autosave settings…" in [Story](story-page.md#autosave), beside the state of the copy, and "Autosave" in the search lead to it.
@@ -168,7 +166,7 @@ The first time a copy is saved, a notice says: "Autosave is on: a copy of your w
 
 - Each story has its own, for as long as it has a copy. A tab that is refreshed comes back to its own view, also when another tab shows the same story.
 - A view that is gone, or a tag that was deleted, is left out: the story then opens on the view that opens first, or without a filter. A new story always opens on that view, and a story that is loaded from a file on the view that is open.
-- It follows the [choice for autosave](#choosing-how): with "This tab only" it goes with the tab, and with "Off" nothing is remembered. "Delete autosaved copies" deletes it too.
+- It follows the [choice for autosave](#where-copies-are-kept): with "This tab only" it goes with the tab, and with "Off" nothing is remembered. "Delete autosaved copies" deletes it too.
 - It is kept apart from the copies and holds no words of the story. If it is damaged, the story opens all the same, and no copy changes.
 
 **A copy that can't be opened** isn't deleted or replaced. A notice names it and says why, and the next newest copy opens.
@@ -182,7 +180,7 @@ The first time a copy is saved, a notice says: "Autosave is on: a copy of your w
 
 The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Opening one puts it in place of the story that is open, and can be undone.
 
-**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#save) is what an author keeps, and moves to another computer. With autosave [off](#choosing-how), nothing is remembered. "● Not saved to a file" stays in sight as a reminder.
+**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#save) is what an author keeps, and moves to another computer. With autosave [off](#where-copies-are-kept), nothing is remembered. "● Not saved to a file" stays in sight as a reminder.
 
 ### Leaving the page
 

@@ -86,8 +86,14 @@ test("what was there before, and what isn't an error, is left out", async () => 
       group("2", { issueCategory: "feedback" }),
       group("3", { firstSeen: undefined }),
       group("4"),
+      // An old one that came back, whose own time counts only the days that were asked for.
+      group("5", { lifetime: { firstSeen: "2026-12-01T00:00:00Z" } }),
+      group("6", { lifetime: { firstSeen: "2026-12-30T13:00:00Z" } }),
     ),
-  ).toEqual([{ id: "4", name: "PLOTTY-4" }]);
+  ).toEqual([
+    { id: "6", name: "PLOTTY-6" },
+    { id: "4", name: "PLOTTY-4" },
+  ]);
 });
 
 test("only errors of the published page are asked for", async () => {

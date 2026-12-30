@@ -36,6 +36,23 @@ export async function openKept(page: Page, story: Story | string): Promise<void>
 }
 
 /**
+ * Loads a story through the menu, for tests that say whether it is as in the last file. It has
+ * another title there, so that it can be seen to have come from the file. After `openBlank` it can
+ * have its own.
+ */
+export async function loadFile(
+  page: Page,
+  story: Story,
+  title = `${story.title} from a file`,
+): Promise<void> {
+  const chooser = page.waitForEvent("filechooser");
+  await chooseInMenu(page, "Load story");
+  const buffer = Buffer.from(writeStory({ ...story, title }));
+  await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
+  await expect(page).toHaveTitle(`Plotty: ${title}`);
+}
+
+/**
  * For tests that measure or drag. The notice comes after the first save, which on a slow machine can
  * be in the middle of a drag, and moves everything down.
  */

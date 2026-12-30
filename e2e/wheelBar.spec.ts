@@ -5,9 +5,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { button } from "./byName.ts";
-import { expectCan } from "./open.ts";
+import { chooseInMenu, expectCan, knowsAutosave, loadFile, openBlank } from "./open.ts";
 import { chooseLayout, gear, options } from "./wheelBar.ts";
-import { expectInFile } from "./storyTitle.ts";
+import { expectInFile, expectTitle } from "./storyTitle.ts";
 
 /** Something on the page has the focus that isn't in the drawer. The browser's own bar can have it. */
 const focusIsBehind = (page: Page) =>
@@ -38,7 +38,9 @@ for (const { kind, layout, width } of [
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await openScenes(page, { ...example(), kind });
+    await knowsAutosave(page);
+    await openBlank(page);
+    await loadFile(page, { ...example(), kind });
     await page.getByRole("tab", { name: "Wheel" }).press("Enter");
     const list = (name: string) => page.getByRole("combobox", { name, exact: true });
     const book = page.getByRole("listbox", { name: /^Scenes/ });
@@ -97,8 +99,11 @@ for (const { kind, layout, width } of [
     await expect(gear(page)).toHaveAccessibleDescription("Layout: Book. Scene size: Equal");
     await expect(list("Show")).toHaveCount(0);
     await expectInFile(page, true);
-    await expectCan(page, "Undo", false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    // The only step to take back is that the file was loaded.
+    await chooseInMenu(page, "Undo");
+    await expectTitle(page, "");
+    await expectCan(page, "Undo", false);
   });
 }
 

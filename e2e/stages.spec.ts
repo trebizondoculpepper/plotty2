@@ -1,3 +1,4 @@
+import { loadFile } from "./open.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { GUIDES } from "../src/guides.ts";
 import { chooseGuide, GUIDE_IDS } from "../src/model/guide.ts";
@@ -24,6 +25,7 @@ async function open(page: Page, guide: (typeof GUIDE_IDS)[number]): Promise<void
 
 test("with the keys: a hint on focus, a note, and back to the stage", async ({ page }) => {
   await open(page, "story-circle");
+  await loadFile(page, guided("story-circle"));
   await tabTo(page, stage(page, "You"));
   await expect(hint(page)).toContainText("Someone is in a place that they know.");
   await expect(stage(page, "You")).toHaveAccessibleDescription(
@@ -82,6 +84,7 @@ test("the concepts round the stages are explained in the same way, and are a sto
   page,
 }) => {
   await open(page, "story-circle");
+  await loadFile(page, guided("story-circle"));
   const concept = (name: string) => concepts(page).getByRole("button", { name, exact: true });
   await tabTo(page, stage(page, "You"));
   await page.keyboard.press("Tab");

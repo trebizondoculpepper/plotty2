@@ -4,7 +4,7 @@ import { FIRST_HUB } from "../src/model/hub.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid, tabTo } from "./byName.ts";
 import { concepts, guidance, guidanceLink, hub, stages } from "./guidance.ts";
-import { openBlank, chooseInMenu, expectCan } from "./open.ts";
+import { chooseInMenu, expectCan, loadFile, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 import { expectInFile, rename } from "./storyTitle.ts";
@@ -120,6 +120,7 @@ test("the options of the wheel lead to the guides too, with the keys, and change
   page,
 }) => {
   await openScenes(page);
+  await loadFile(page, example());
   await view(page, "Wheel").click();
   for (const layout of ["Book", "By chapter"]) {
     // One layout at a time.

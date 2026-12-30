@@ -3,7 +3,7 @@ import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
 import { chapterChooser, chooseChapters } from "./chapterBar.ts";
 import { chooseForChapter } from "./chapterMenu.ts";
-import { chooseInMenu } from "./open.ts";
+import { chooseInMenu, loadFile } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, settings, SKIN_NAMES, throughScreens, view } from "./skins.ts";
 import { expectInFile } from "./storyTitle.ts";
@@ -34,6 +34,7 @@ for (const skin of OTHERS) {
     test.slow();
     await page.setViewportSize({ width: 1500, height: 950 });
     await openScenes(page, colorful());
+    await loadFile(page, colorful());
     await choose(page, skin);
     await page.reload();
     await expectInFile(page, true);

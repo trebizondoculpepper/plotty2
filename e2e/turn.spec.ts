@@ -1,8 +1,9 @@
+import { loadFile } from "./open.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { RIM, SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
-import { openScenes } from "./scenes.ts";
+import { example, openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
 import { gripAt } from "./wheelGrip.ts";
 import { expectInFile } from "./storyTitle.ts";
@@ -46,6 +47,7 @@ test.describe("on a wide screen", () => {
   test("any scene comes to the top with the keys, and Reset puts the wheel back", async ({
     page,
   }) => {
+    await loadFile(page, example());
     const before = await Promise.all(["Ash", "Fog"].map((name) => shape(page, name)));
     await expect(rotate(page)).toHaveAttribute("aria-valuetext", "0°, Ash at the top");
     await expect(button(page, "Reset")).toBeDisabled();
@@ -163,6 +165,7 @@ test.describe("by its rim", () => {
   test("the wheel follows the pointer round and round, and stays where it is let go", async ({
     page,
   }) => {
+    await loadFile(page, example());
     const before = await shape(page, "Ash");
     await scene(page, "Snow").click();
     await page.mouse.move(...(await on(page, RIM_MIDDLE, 40)));

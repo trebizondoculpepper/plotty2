@@ -113,6 +113,15 @@ test("a scene goes beside another one, and moves along the track", () => {
   expect(angles(block)).toEqual([21, 90, 104]);
 });
 
+test("a scene that is dropped on the track comes last in lists, wherever it stands", () => {
+  const { story, ids } = older(3);
+  const [first, second, third] = ids;
+  const moved = done(moveScenes(story, [second], { at: 2 })).story;
+  expect(moved.scenes.map(({ id }) => id)).toEqual([first, third, second]);
+  const added = done(addSceneAt(story, { at: 2 }));
+  expect(added.story.scenes.map(({ id }) => id)).toEqual([...ids, added.thing.id]);
+});
+
 test("a scene has room however full the track is, and none covers another", () => {
   return fc.assert(
     fc.property(fc.array(fc.integer({ min: 0, max: 35999 }), { maxLength: 60 }), (places) => {

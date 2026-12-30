@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
-import { chooseInMenu } from "./open.ts";
-import { openScenes } from "./scenes.ts";
+import { chooseInMenu, loadFile } from "./open.ts";
+import { example, openScenes } from "./scenes.ts";
 import { choose, colorful, SKIN_NAMES, throughScreens } from "./skins.ts";
 
 const places = (page: Page) =>
@@ -21,6 +21,7 @@ test("the skin is chosen in System settings, with the keyboard too, and is remem
   page,
 }) => {
   await openScenes(page);
+  await loadFile(page, example());
   await chooseInMenu(page, "System settings");
   await expect(page.getByRole("group", { name: "Skin" }).getByRole("radio")).toHaveCount(
     SKIN_NAMES.length,

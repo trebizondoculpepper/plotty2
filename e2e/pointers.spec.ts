@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
-import { chooseInMenu } from "./open.ts";
-import { openScenes } from "./scenes.ts";
+import { chooseInMenu, loadFile } from "./open.ts";
+import { example, openScenes } from "./scenes.ts";
 import { choose, colorful, settings, SKIN_NAMES, view } from "./skins.ts";
 import { expectInFile } from "./storyTitle.ts";
 
@@ -47,6 +47,7 @@ test("every skin has a pointer that can be drawn, and a point in it that clicks"
 
 test("the keyboard turns the pointers off, for every skin and after a reload", async ({ page }) => {
   await openScenes(page);
+  await loadFile(page, example());
   await chooseInMenu(page, "System settings");
   await expect(pointers(page)).toBeChecked();
   await expect(pointers(page)).toHaveAccessibleDescription(/the pointer of your computer shows/);

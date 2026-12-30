@@ -5,7 +5,7 @@ import { linkTag } from "../src/model/tagLinks.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid } from "./byName.ts";
 import { example, openScenes } from "./scenes.ts";
-import { chooseInMenu } from "./open.ts";
+import { chooseInMenu, loadFile } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 /** Nobody has had a message yet. */
@@ -193,6 +193,7 @@ test("System settings turn the tours off and start them again, apart from the st
   page,
 }) => {
   await openScenes(page, withTag());
+  await loadFile(page, withTag());
   await view(page, "Wheel").click();
   // From the welcome, this ends the welcome too.
   await inTour(page, "Skip all for this tab").click();

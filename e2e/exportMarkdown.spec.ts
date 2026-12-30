@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu, openBlank } from "./open.ts";
+import { chooseInMenu, knowsAutosave, loadFile, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { expectInFile } from "./storyTitle.ts";
 
@@ -33,7 +33,9 @@ async function save(page: Page) {
 }
 
 test("the first outline has the headings and the précis, and changes nothing", async ({ page }) => {
-  await openScenes(page, story());
+  await knowsAutosave(page);
+  await openBlank(page);
+  await loadFile(page, story(), story().title);
   await button(page, "Menu").press("Enter");
   await page.keyboard.press("E");
   await page.keyboard.press("Enter");

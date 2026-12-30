@@ -1,7 +1,7 @@
 import { allChapters, placedIn } from "./placement.ts";
 import { addScene, type Chapter, type Scene, type Story, type StoryEdit } from "./story.ts";
 
-import { CRUMB, middlesOf, putAt, putAtEnd, putBeside, toAngle, type Middles } from "./track.ts";
+import { CRUMB, middlesOf, putAt, putAtEnd, putBeside, type Middles } from "./track.ts";
 
 /**
  * Where scenes can go. The end of null is the end of the shared unplaced chapter. They come into the
@@ -51,15 +51,9 @@ function moveOn(
   const rest = story.scenes.filter(({ id }) => !chosen.has(id));
   let chapter: string | null;
   let at: number;
-  if ("at" in spot) {
-    chapter = null;
-    const angle = toAngle(spot.at);
-    const isEarlier = ({ id, chapter: own }: Scene) =>
-      own === null && (track.get(id) ?? 0) <= angle;
-    const first = rest.findIndex((scene) => scene.chapter === null);
-    at = rest.findLastIndex(isEarlier) + 1 || (first < 0 ? rest.length : first);
-  } else if ("endOf" in spot) {
-    chapter = spot.endOf;
+  if ("at" in spot || "endOf" in spot) {
+    // The angle is only for the track. In lists the scene comes last, as at the end.
+    chapter = "at" in spot ? null : spot.endOf;
     if (chapter !== null && !allChapters(story).some(({ id }) => id === chapter)) {
       return { ok: false, problem: "missing" };
     }
