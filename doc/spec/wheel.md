@@ -205,10 +205,6 @@ A way of looking at one chapter's scenes at a time. The circle of the book stays
 - Dropping an unplaced scene on a wheel puts it in that chapter, at the nearest boundary between two wedges. In an empty chapter that is anywhere on the wheel. A drag from ring to ring changes nothing here.
 - There is one selection for all the wheels, as in Scenes, and the keys act on what is selected. The arrow keys go on from the last scene of a wheel to the first of the next, and then to the unplaced ones.
 
-## Matching on the wheel
-
-Used during a [manuscript import](import.md#matching-on-the-wheel), to give sections to scenes by hand.
-
 ## Filters and chapters
 
 - Only scenes of the chosen chapters are on the wheel, each at its own place. Places of other scenes show as faint outlines without a title, so that they don't look empty.

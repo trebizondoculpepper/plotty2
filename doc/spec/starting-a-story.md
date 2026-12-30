@@ -1,15 +1,12 @@
 # Starting a story
 
-The app is for experimenting creatively with stories. There are four ways to start:
+The app is for experimenting creatively with stories. There are three ways to start:
 
 1. **A template.** Begin with the first beats of a known structure, such as the Hero's Journey, or with a completely blank story. [Templates](templates.md) lists them.
 2. **The example story.** Begin with a [finished plan](#the-example-story), to look around in and change.
 3. **A saved story.** Open a story file that the app saved.
-4. **An existing story.** Import one that was written elsewhere, and the app works out its structure.
 
-**A story is just a story.** However it began, it is the same kind of thing and can be changed in the same ways. It has no state such as draft, trusted, checked or finished, and an imported story carries no mark that sets it apart.
-
-**Priority:** saving and loading stories matters more than importing, and is built early. Importing an existing story has a fairly low priority, and is built late.
+**A story is just a story.** However it began, it is the same kind of thing and can be changed in the same ways. It has no state such as draft, trusted, checked or finished.
 
 The first two are chosen in [New story](#the-new-story-screen). The third is in [The page around the views](page-frame.md#load).
 
@@ -31,7 +28,7 @@ Choosing a card shows its beats in order in it, under the description, and for a
 
 "Create story" stays in sight while the cards scroll. It makes the story and opens it on the view that opens first, with all its chapters showing.
 
-A group without templates doesn't show. Below the cards are the other ways to start: the stories autosaved in this browser, "Load story", and "Scenes imported from Scrivener", which makes a blank story and opens the [manuscript import](import.md).
+A group without templates doesn't show. Below the cards are the other ways to start: the stories autosaved in this browser, and "Load story".
 
 **When it shows:**
 
@@ -57,30 +54,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 - **It has a name already.** A name that the author types is used instead.
 - **It isn't a template.** It has no beats, and its scenes are ordinary scenes.
 
-## Importing an existing story
+## A story that was written elsewhere
 
-_Low priority: build this late._
+**The app has no import.** It doesn't read a manuscript, a script or a play and work out its plan. The owner first wanted that, and decided on 29 December 2026 against it, because turning a text into a structure of scenes and tags is a hard task.
 
-The app reads any story, in Markdown or any other form, and works out how it is built. The owner's example is to put in the screenplay of Star Wars and get its narrative structure.
-
-**Why:** to look at how a story works, and to play with it in every view, without entering it scene by scene.
-
-The import works out:
-
-1. **The scenes.** Each scene in the source becomes a scene, in the same order.
-2. **The tags.** It infers which [tags](story-model.md#tags) the story needs, such as its characters and objects, and links each to the scenes it belongs to.
-3. **The chapters.** Each act of a play, or chapter of a book, becomes a chapter with its scenes. Acts and chapters are [the same concept](story-model.md#chapters), and the [kind of story](story-model.md#kind-of-story) decides which word is shown.
-
-It probably also gives each scene its place on the wheel, but the owner hasn't settled that.
-
-About the import as a whole:
-
-- **The [kind of story](story-model.md#kind-of-story) may guide it,** because a play is built and written down in another way than a novel. How is still open.
-- **It is the reverse of compiling, but looser.** The [outline](data-and-markdown.md#the-markdown) is compiled from the data structure by fixed rules. Going back means working the structure out, because Markdown isn't as formal a language, and other texts are less formal still. The owner calls it decompiling, or reverse engineering.
-- **So it isn't an exact reverse.** Compiling a story and importing the result needn't give the same story back. To keep a story exactly, save it.
-- **The result is an ordinary story,** which the author can change like any other.
-- **It is one step of Undo,** like every other import.
-
-What does the reading, whether it also infers the intensity of each link, and what happens when a story is already open are [open](open-questions.md#still-open).
-
-[Importing a manuscript](import.md) is a different tool, and stays. It brings text into the scenes of a story by its headings, and doesn't work out any structure.
+**The way to do it is an AI outside Plotty.** The author gives it the play, and it drives Plotty: it adds the scenes, chapters and tags as the author would, through the [names of the controls](common-rules.md#using-plotty-by-voice), or it writes a [story file](story-file.md) for "Load story". Plotty itself sends nothing to an AI, and does nothing special for one. The result is an ordinary story.
