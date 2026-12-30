@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -152,10 +153,9 @@ test("it follows the edits, and says when nothing is left", async ({ page }) => 
   await expect(steps(page)).toHaveText(["Ash", "Thorn"]);
   await button(page, "Close Edit scene").click();
 
-  const chapters = page.getByRole("region", { name: "Chapters", exact: true });
-  await chapters.getByRole("button", { name: "Home", exact: true }).click();
+  await chooseChapters(page, "Home");
   await expect(following(page)).toContainText("No scene of the chosen chapters is tagged 👠 Shoe.");
-  await chapters.getByRole("button", { name: "All", exact: true }).click();
+  await chooseChapters(page);
   await expect(steps(page)).toHaveText(["Ash", "Thorn"]);
 });
 

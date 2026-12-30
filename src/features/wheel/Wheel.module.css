@@ -361,7 +361,7 @@
 }
 
 /* What gets the focus isn't left behind it. */
-:global(html):has(.corner) {
+:global(html):has(.corner):not(:has(:global([role="dialog"]))) {
   scroll-padding-bottom: 130px;
 }
 

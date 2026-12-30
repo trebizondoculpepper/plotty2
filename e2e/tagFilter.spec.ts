@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import type { TagTypeId } from "../src/model/tagTypes.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story, type Tag } from "../src/model/story.ts";
@@ -100,10 +101,7 @@ test("a chip fades the scenes without its tag, and they can still be used", asyn
   // Another chip takes its place, and only the scenes that show are counted.
   await chip(page, /^Glass shoe 1/).click();
   await expect(chip(page, /^Mara 2/)).toHaveAttribute("aria-pressed", "false");
-  await page
-    .getByRole("region", { name: "Chapters", exact: true })
-    .getByRole("button", { name: "Arrival", exact: true })
-    .click();
+  await chooseChapters(page, "Arrival");
   await expect(filtering(page)).toContainText("Glass shoe — 1 of 3 shown");
   await chip(page, /Glass shoe 1/).click();
   await expect(filtering(page)).toHaveCount(0);

@@ -1,3 +1,4 @@
+import { chapterBox, chapterChooser, chapterList, chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -164,11 +165,11 @@ test("each kind of result leads to its own place", async ({ page }) => {
   await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
 
   await open(/^Zebra act Chapter$/);
-  await expect(
-    page.getByRole("region", { name: "Chapters", exact: true }).getByRole("button", {
-      name: "Zebra act",
-    }),
-  ).toBeFocused();
+  await expect(chapterBox(page, "Zebra act")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(chapterList(page)).toHaveCount(0);
+  // Where the search was opened from.
+  await expect(view(page, "Scenes")).toBeFocused();
 
   await open(/Zoo.*Notes/);
   const library = page.getByRole("dialog", { name: "Tag library" });
@@ -222,15 +223,13 @@ test("a result keeps the chosen chapters, and asks for the main text only once",
   page,
 }) => {
   await openScenes(page, zebras());
-  const tab = page
-    .getByRole("region", { name: "Chapters", exact: true })
-    .getByRole("button", { name: "Zebra act", exact: true });
-  await tab.click();
-  await expect(tab).toHaveAttribute("aria-pressed", "true");
+  await chooseChapters(page, "Zebra act");
+  const chosen = chapterChooser(page);
+  await expect(chosen).toHaveAccessibleName("Chapters: Zebra act");
   await search(page).fill("Zebra crossing");
   await results(page).first().click();
   await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("Zebra crossing");
-  await expect(tab).toHaveAttribute("aria-pressed", "true");
+  await expect(chosen).toHaveAccessibleName("Chapters: Zebra act");
 
   await search(page).fill("runs");
   await results(page).filter({ hasText: "Main text" }).click();
@@ -473,15 +472,15 @@ test("Undo from the search leaves the focus on the view when what had it is gone
   page,
 }) => {
   await openScenes(page, zebras());
-  const chapters = page.getByRole("region", { name: "Chapters", exact: true });
   await button(page, "Add a chapter").click();
   await page.keyboard.type("Moth");
   await page.keyboard.press("Enter");
-  await chapters.getByRole("button", { name: "Moth", exact: true }).focus();
+  await chooseChapters(page, "Moth");
+  await button(page, "Rename").focus();
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.type("undo");
   await page.keyboard.press("Enter");
-  await expect(chapters.getByRole("button", { name: "Moth", exact: true })).toHaveCount(0);
+  await expect(chapterChooser(page)).toHaveAccessibleName("Chapters: All");
   await expect(view(page, "Scenes")).toBeFocused();
 });
 

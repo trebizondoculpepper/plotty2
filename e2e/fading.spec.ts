@@ -1,3 +1,4 @@
+import { chapterChooser, closeChapterList } from "./chapterBar.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story, Tag } from "../src/model/story.ts";
@@ -120,8 +121,10 @@ test("with a filter by colour, faded chapters and ideas can be read", async ({ p
     await expect(list).toHaveCount(0);
   };
   await filterBy("chapters", "Red, 1");
+  await chapterChooser(page).press("Enter");
   await expect(page.locator('[data-dimmed="true"]').first()).toBeVisible();
   await expectAccessible(page);
+  await closeChapterList(page);
   await view(page, "Ideas").press("Enter");
   await filterBy("ideas", "Red, 1");
   await check(page, 2);

@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { chooseLayout, chooseOption, gear } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
@@ -63,10 +64,7 @@ test.describe("on a wide screen", () => {
     await expectAccessible(page);
 
     // The chapter bar chooses among them.
-    await page
-      .getByRole("region", { name: "Chapters" })
-      .getByRole("button", { name: "Storm" })
-      .click();
+    await chooseChapters(page, "Storm");
     await expect(wheel(page, "Arrival")).toHaveCount(0);
     await expectScenes(page, "Storm", "Rose");
 

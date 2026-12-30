@@ -1,3 +1,4 @@
+import { chapterChooser, chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { openAllNotes, search as storySearch, searchIn, searching } from "./search.ts";
 import type { Idea, Story } from "../src/model/story.ts";
@@ -93,8 +94,7 @@ test("a row goes to the note and its passage, also in a chapter that doesn't sho
   page,
 }) => {
   await openScenes(page, withNotes());
-  const bar = page.getByRole("region", { name: "Chapters", exact: true });
-  await bar.getByRole("button", { name: "Arrival" }).click();
+  await chooseChapters(page, "Arrival");
   await expect(page.locator('[data-scene="srose"]')).toHaveCount(0);
   await openAllNotes(page);
   await search(page).fill("petal");
@@ -109,7 +109,7 @@ test("a row goes to the note and its passage, also in a chapter that doesn't sho
   await expect(page.locator('[data-scene="srose"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.activeElement?.closest("dialog"))).toBeNull();
   await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
-  await expect(bar.getByRole("button", { name: "Arrival" })).toBeFocused();
+  await expect(chapterChooser(page)).toBeFocused();
 });
 
 test("the list follows changes, and says when it is empty", async ({ page }) => {

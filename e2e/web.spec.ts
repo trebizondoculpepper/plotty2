@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { isFaded } from "./fading.ts";
@@ -68,10 +69,7 @@ test.describe("on a wide screen", () => {
 
   test("the columns follow the order of the chapters", async ({ page }) => {
     await page.getByRole("tab", { name: "Scenes" }).click();
-    await page
-      .getByRole("region", { name: "Chapters" })
-      .getByRole("button", { name: "Arrival", exact: true })
-      .click();
+    await chooseChapters(page, "Arrival");
     await button(page, "Move later").click();
     await page.getByRole("tab", { name: "Threads" }).click();
     await button(page, "Web").click();

@@ -1,6 +1,6 @@
 # The page around the views: accessibility
 
-The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, the menu, the kind of story, Export Markdown, the example stories, and opening Colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
+The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, choosing chapters, the menu, the kind of story, Export Markdown, the example stories, and opening Colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
 
 ## Coming back to the last view
 
@@ -39,6 +39,40 @@ Only the criteria that this touches, of [WCAG 2.2](https://www.w3.org/TR/WCAG22/
 | Gap | What is missing                                                                                                                                                                  | Ticket |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 1   | Mended with #148: the title of the page names the story, which a screen reader says when the page opens. It named the view too, until #350 gave it the form "Plotty: Cinderella" |        |
+
+## Choosing chapters
+
+> Which chapters am I looking at? Show only The storm. Show the prologue as well. Everything from here to the ball. All chapters again.
+
+### Actions
+
+| Spoken intent                  | Target                                                                                                              | Path                                                            | Spoken result                                                                | How it is shown |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
+| "Which chapters show?"         | The button "Chapters: All", "Chapters: The storm" or "Chapters: 2 of 8" in the region "Chapters". In a play, "Acts" | `Tab`                                                           | Its name. With several, its description has their titles                     | Test            |
+| "Choose chapters"              | The same button, which opens the dialog "Choose chapters"                                                           | `Return`, a click or a tap                                      | The checkbox that has the focus: "All chapters", or the first chosen chapter | Test            |
+| "Add The storm"                | The checkbox with that title                                                                                        | The arrow keys, `Home` or `End`, then `Space`; a click or a tap | "Checked" or "not checked". Its colour is in the description                 | Test            |
+| "From here to there"           | The same                                                                                                            | `Space` or a click, with `Shift`                                | "Checked"                                                                    | Test            |
+| "All chapters"                 | The first checkbox                                                                                                  | `Space`, a click or a tap                                       | "Checked". The others are not any more                                       | Test            |
+| "Never mind"                   | The dialog                                                                                                          | `Escape`, or a click beside it                                  | The focus is on the button, or where the search was opened from              | Test            |
+| "Move it earlier", "Rename it" | "Move earlier", "Move later" and "Rename" in the group "The chosen chapter"                                         | `Tab` from the button                                           | The focus stays on the button that was used                                  | Test            |
+
+The test is [e2e/chapters.spec.ts](../../e2e/chapters.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                          |
+| --------------------------------- | ---------- | --------------------------------------------------------------------------------- |
+| 1.4.1 Use of color                | Pass       | A chosen chapter has a tick and bold words                                        |
+| 1.4.3 Contrast (minimum)          | Pass       | `expectAccessible` with the list open, in every skin                              |
+| 1.4.10 Reflow                     | Pass       | At 390 pixels nothing scrolls sideways, and sixty chapters scroll inside the list |
+| 2.1.1 Keyboard                    | Pass       | The test chooses, takes a range, renames and moves with keys                      |
+| 2.4.3 Focus order                 | Pass       | The list opens on the first chosen chapter and gives the focus back               |
+| 2.5.7 Dragging movements          | Pass       | "Move earlier" and "Move later" do the same                                       |
+| 2.5.8 Target size (minimum)       | Pass       | A row is 36 pixels high, and 44 for a finger                                      |
+| 4.1.2 Name, role, value           | Pass       | Ordinary checkboxes, and `expectAccessible`                                       |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                    |
+
+One gap stays: when a chapter is ticked, nothing says that "All chapters" isn't any more. The button says the choice once the list is closed.
 
 ## The menu, and opening Colours
 

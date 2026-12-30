@@ -94,13 +94,13 @@ The story keeps every colour, since this is only how it is drawn.
 - **Only a colour that the author gave counts,** and only the thing's own. A scene with a colour that it got by itself doesn't match, nor does one whose tag or chapter is red. Colours of words and highlights don't count.
 - Each kind of thing has its own filter, where that kind is listed:
 
-| Things            | Where                                                        | What becomes of the others                   |
-| ----------------- | ------------------------------------------------------------ | -------------------------------------------- |
-| Scenes            | In the row of the [tag filter](shared-windows.md#tag-filter) | They fade in every view, as with a tag       |
-| Chapters          | In the [chapter bar](page-frame.md#chapter-bar)              | Their tabs fade. The scenes stay as they are |
-| Ideas             | Above the [board](ideas.md#the-board)                        | They fade on the board and in Retired        |
-| Tags              | In the [library](tags.md#by-tag)                             | They are left out, as by the search          |
-| Notes on passages | In [All notes](finding.md#all-notes)                         | They are left out, as by the search          |
+| Things            | Where                                                        | What becomes of the others                         |
+| ----------------- | ------------------------------------------------------------ | -------------------------------------------------- |
+| Scenes            | In the row of the [tag filter](shared-windows.md#tag-filter) | They fade in every view, as with a tag             |
+| Chapters          | In the [chapter bar](page-frame.md#chapter-bar)              | They fade in its list. The scenes stay as they are |
+| Ideas             | Above the [board](ideas.md#the-board)                        | They fade on the board and in Retired              |
+| Tags              | In the [library](tags.md#by-tag)                             | They are left out, as by the search                |
+| Notes on passages | In [All notes](finding.md#all-notes)                         | They are left out, as by the search                |
 
 - It works together with the tag, the stamp and the words that are searched for: a thing must match all of them.
 - A line says what is filtered, with the number: "1 of 3 chapters coloured Teal, others dimmed". It follows every change, also Undo. A chosen colour that nothing has any more stays chosen, with 0.
