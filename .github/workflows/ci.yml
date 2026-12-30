@@ -11,7 +11,8 @@ permissions:
 # No concurrency group: every pushed commit is checked to the end.
 jobs:
   # GitHub starts one run for a push, however many commits it has. This lists them all, apart from
-  # those that have passed the same tests already. The summary of the run links to where they did.
+  # those that change only documents, and those that have passed the same tests already. The summary
+  # of the run says which, and links to where they passed.
   commits:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -20,6 +21,7 @@ jobs:
       contents: read
     outputs:
       commits: ${{ steps.list.outputs.commits }}
+      documents: ${{ steps.prose.outputs.documents }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,18 +30,42 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      - id: list
+      - id: prose
         shell: bash
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
           BRANCH: ${{ github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           COMMITS=$(node ci/pushedCommits.ts)
           export COMMITS
+          node ci/prose.ts | tee -a "$GITHUB_OUTPUT"
+      - id: list
+        shell: bash
+        env:
+          COMMITS: ${{ steps.prose.outputs.commits }}
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
           commits=$(node ci/testedCommits.ts)
           echo "commits=$commits" | tee -a "$GITHUB_OUTPUT"
+
+  # Commits that change only documents need no build and no tests, but a wrong format would stop main.
+  documents:
+    needs: commits
+    if: needs.commits.outputs.documents == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx vp fmt --check
 
   # Everything but the browser tests. What it builds is what they test, and what is published.
   build:
@@ -121,10 +147,15 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npx playwright test --trace off --shard ${{ matrix.part }}/4
+        env:
+          # How many tests each part gets, out of about 630, so that all take equally long. Those in
+          # every skin are slow, and come early. Every test runs in one of the parts whatever this
+          # says, so it needs a change only when one part takes much longer than the others.
+          PWTEST_SHARD_WEIGHTS: "109:98:205:217"
 
   # The one result to look at. It passes only when every commit of the push passed, here or before.
   checks:
-    needs: [commits, build, browser]
+    needs: [commits, documents, build, browser]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -132,13 +163,16 @@ jobs:
       - shell: bash
         env:
           LISTED: ${{ needs.commits.result }}
+          DOCUMENTS: ${{ needs.documents.result }} ${{ needs.commits.outputs.documents }}
           BUILT: ${{ needs.build.result }}
           # Is only a success when no part failed, was cancelled or is missing.
           TESTED: ${{ needs.browser.result }}
           COMMITS: ${{ needs.commits.outputs.commits }}
         run: |
           echo "Listing the commits: $LISTED. Of $COMMITS, building: $BUILT, browser tests: $TESTED."
+          echo "The format of the documents, and whether some change only those: $DOCUMENTS."
           [ "$LISTED" = success ] || exit 1
+          [ "$DOCUMENTS" = 'success true' ] || [ "$DOCUMENTS" = 'skipped false' ] || exit 1
           [ "$BUILT $TESTED" = 'success success' ] ||
             { [ "$COMMITS" = '[]' ] && [ "$BUILT $TESTED" = 'skipped skipped' ]; }
 
