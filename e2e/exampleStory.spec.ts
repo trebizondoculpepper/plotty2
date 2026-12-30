@@ -63,10 +63,10 @@ test("the example says what is in it, and opens with scenes and tags", async ({ 
   await expect(chapter(page, /^Aftermath \(/).getByRole("row")).toHaveCount(13);
   await page
     .getByRole("region", { name: "Tags", exact: true })
-    .getByRole("button", { name: /Glass slipper 4$/ })
+    .getByRole("button", { name: /Glass slipper 6$/ })
     .click();
   await expect(page.getByRole("status").filter({ hasText: "tagged Glass slipper" })).toContainText(
-    "4 of 44 shown",
+    "6 of 44 shown",
   );
 });
 
