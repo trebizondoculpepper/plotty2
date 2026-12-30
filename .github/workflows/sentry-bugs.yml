@@ -1,0 +1,42 @@
+name: Sentry bugs
+
+# Files one public bug for each new group of errors that the published page has sent to Sentry. It
+# says only which group it is. See doc/quality.md for how to turn it on and off.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      look:
+        description: Only say which groups would be filed
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  # One at a time, so that no group is filed twice.
+  group: sentry-bugs
+  cancel-in-progress: false
+
+jobs:
+  file:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node ci/sentryBugs.ts ${{ inputs.look && 'look' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # It can only read groups and events.
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+          SENTRY_BUGS_FROM: ${{ vars.SENTRY_BUGS_FROM }}
