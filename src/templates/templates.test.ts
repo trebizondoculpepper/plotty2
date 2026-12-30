@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { expect, test } from "vite-plus/test";
+import { chooseGuide, GUIDE_IDS } from "../model/guide.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { firstSymbol } from "../model/tags.ts";
+import { newStory, type Story } from "../model/story.ts";
 import { storyFrom, templatesOf, type Template } from "../model/template.ts";
 import { bookCircle } from "../model/wheelPlaces.ts";
 import { readStory } from "../storage/readStory.ts";
@@ -60,7 +62,10 @@ test.each(all.map((template) => [template.name, template] as const))(
     expect(template.dependsOn !== undefined).toBe(template.group === "genre");
     expect(template.chapters.length).toBeGreaterThan(0);
 
+    expect([null, ...GUIDE_IDS]).toContain(template.guide);
+
     const story = storyFrom(template, "Cinder");
+    expect(story.guide).toBe(template.guide);
     expect(story.title).toBe("Cinder");
     expect(story.chapters.map(({ title }) => title)).toEqual(
       template.chapters.map(({ title }) => title),
@@ -94,6 +99,22 @@ test("two stories from one template have nothing in common", () => {
   expect(new Set(ids.map(({ id }) => id)).size).toBe(10);
   expect(new Set(ids).size).toBe(10);
   expect(template).toEqual(before);
+});
+
+test("the guide of a template is only where a story begins", () => {
+  expect(newStory().guide).toBeNull();
+  // None of the genres has a clear match so far.
+  expect(TEMPLATES.map(({ guide }) => guide)).toEqual(TEMPLATES.map(() => null));
+  const again = (story: Story) => {
+    const read = readStory(writeStory(story));
+    if (!read.ok) throw new Error(read.message);
+    return read.story;
+  };
+  const template = trial("walk");
+  const off = chooseGuide(storyFrom(template, "One"), null);
+  const other = chooseGuide(storyFrom(template, "Two"), "story-circle");
+  expect([again(off).guide, again(other).guide]).toEqual([null, "story-circle"]);
+  expect(storyFrom(template, "Three").guide).toBe("heros-journey");
 });
 
 test("structures and genres are listed apart, each in their order", () => {

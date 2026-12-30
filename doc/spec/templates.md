@@ -54,13 +54,30 @@ A genre template goes into the **anatomy of a story:** what makes that kind of s
 - **Beats,** which are ordinary placed scenes, each with a title and a prompt. They have no précis, tags or colour of their own.
 - **Places on the wheel.** The beats stand in order from the top and share the circle equally. That is only a neutral start. It doesn't say that beats should be of equal length, and the author can move them.
 
+- **The guide** in the hub of the wheel, from the table [below](#the-guide-at-first).
+
 Nothing else follows from a template. The story doesn't remember which one it came from, no view treats it differently, and no message says that a beat is missing or in the wrong place.
 
 **A template and the [kind of story](story-model.md#kind-of-story) are separate choices.** The template gives the first beats, once. The kind sets the words of the app, such as "act" or "chapter", for as long as the story exists, and may guide writing. So a novel can start from the five-act play, and a play from the Hero's Journey. Changing the kind later changes no beat.
 
+## The guide at first
+
+Each way to start says which [guide](wheel.md#guidance) shows in the hub at first, or that none does. **It is applied once, when the story is made.** After that the choice belongs to the story: opening it never brings the first guide back, and another guide or "Off" is kept in the file. Changing it changes no scene, no chapter and nothing on the wheel but the hub.
+
+| Start                                          | Guide at first                                                                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Completely blank                               | Off                                                                                                                                       |
+| Shrek                                          | Christopher Vogler's Hero's Journey                                                                                                       |
+| Cinderella                                     | Off, until its guide is [decided](open-questions.md#still-open)                                                                           |
+| The six genres                                 | Off, until their guides are [decided](open-questions.md#still-open)                                                                       |
+| Hero's Journey                                 | Christopher Vogler's Hero's Journey, once the template is in the app                                                                      |
+| Story Circle, and an example of Rick and Morty | Dan Harmon's Story Circle, once they are in the app                                                                                       |
+| Monomyth                                       | Joseph Campbell's seventeen stages, once the template and the guide are in the app                                                        |
+| The other structures                           | The guide of the same name, once both are in the app. The three-act play has Three-act structure, and the five-act play Freytag's Pyramid |
+
 ## Adding a template
 
-**A template is definitions, not code.** Its chapters and scenes are written in the form of a [story file](story-file.md), with nothing in it but titles, prompts and places. Beside them stand its name, description, icon and link. Adding one means adding such a file, `src/templates/….template.ts`. No other part of the app changes, and none asks which template was used.
+**A template is definitions, not code.** Its chapters and scenes are written in the form of a [story file](story-file.md), with nothing in it but titles, prompts and places. Beside them stand its name, description, icon, link and guide. Adding one means adding such a file, `src/templates/….template.ts`. No other part of the app changes, and none asks which template was used.
 
 **The app has Completely blank and the six genres so far.** The structures go in once their names and beats have been [checked](open-questions.md#still-open). What the genres don't use, such as several chapters, is tested with made-up templates that only a build for the tests has.
 

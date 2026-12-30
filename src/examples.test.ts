@@ -28,6 +28,13 @@ test("each example is a story file without a mistake, and can be saved", () => {
   }
 });
 
+test("each example begins with the guide that the specification gives it", () => {
+  expect(EXAMPLES.map(({ name, read }) => [name, read().guide])).toEqual([
+    ["Cinderella", null],
+    ["Shrek", "heros-journey"],
+  ]);
+});
+
 test("Cinderella has three chapters, and tags that are used in its scenes", () => {
   const { title, chapters, scenes, tags } = CINDERELLA.read();
   expect(title).toBe("Cinderella");

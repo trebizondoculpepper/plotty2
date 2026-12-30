@@ -245,6 +245,18 @@ test("a result keeps the chosen chapters, and asks for the main text only once",
   await expect(fold).toHaveAttribute("aria-expanded", "true");
 });
 
+test("a note whose passage is gone is found by it all the same", async ({ page }) => {
+  const story = zebras();
+  const scenes = story.scenes.map((scene) =>
+    scene.id === "sfog" ? { ...scene, precis: "<p>Fog</p>" } : scene,
+  );
+  await openScenes(page, { ...story, scenes });
+  await search(page).fill("stripes");
+  await results(page).filter({ hasText: "Passage" }).click();
+  await expect(editor(page).getByText("“stripes” · passage gone")).toBeFocused();
+  await expect.poll(() => selected(page)).toBe("stripes");
+});
+
 test("the shortcut leaves a text and an open dialog alone", async ({ page }) => {
   await openScenes(page, zebras());
   await search(page).fill("One zebra");

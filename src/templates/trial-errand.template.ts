@@ -6,6 +6,7 @@ export const template: Template = {
   name: "Trial errand",
   group: "genre",
   place: 10,
+  guide: null,
   icon: "🧺",
   description: "Something has to be fetched, and isn’t there.",
   dependsOn: "The reader has to want the thing as much as the one who fetches it.",
