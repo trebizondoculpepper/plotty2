@@ -175,3 +175,34 @@ test("the characters in most placed scenes come first, and open their tag", asyn
   await page.keyboard.press("Enter");
   await expect(page.getByRole("region", { name: "Tag window" })).toContainText("Mara");
 });
+
+test("each chapter has its number of scenes, and the largest says so", async ({ page }) => {
+  await page.clock.install();
+  await openScenes(page);
+  await tab(page, "Story").click();
+  const sizes = page.getByRole("region", { name: "Scenes per chapter" });
+  const entries = sizes.getByRole("listitem");
+  const before = ["Arrival2 scenes, the most", "Storm1 scene", "Home0 scenes"];
+  await expect(entries).toHaveText(before);
+  await expect(sizes.getByText("Unplaced: 2 scenes")).toBeVisible();
+  await expectAccessible(page);
+
+  await tab(page, "Scenes").click();
+  await page
+    .getByRole("row", { name: "Snow", exact: true })
+    .click({ button: "right", position: { x: 4, y: 26 } });
+  await page.getByRole("menuitem", { name: "Unplace", exact: true }).click();
+  await tab(page, "Story").click();
+  await expect(entries).toHaveText([
+    "Arrival1 scene, tied for most",
+    "Storm1 scene, tied for most",
+    "Home0 scenes",
+  ]);
+  await expect(sizes.getByText("Unplaced: 3 scenes")).toBeVisible();
+  await page.clock.runFor(1000);
+  await button(page, "Undo").click();
+  await expect(entries).toHaveText(before);
+
+  await page.getByRole("radio", { name: "Play, with acts and scenes" }).check();
+  await expect(page.getByRole("region", { name: "Scenes per act" })).toBeVisible();
+});

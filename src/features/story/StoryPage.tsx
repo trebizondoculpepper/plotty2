@@ -2,6 +2,7 @@ import { useId } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { editSynopsis, renameStory } from "../../model/story.ts";
 import type { ViewProps } from "../../view.ts";
+import { ChapterSizes } from "./ChapterSizes.tsx";
 import { FrequentCharacters } from "./FrequentCharacters.tsx";
 import { Numbers } from "./Numbers.tsx";
 import { StoryKindChoice } from "./StoryKindChoice.tsx";
@@ -36,6 +37,7 @@ export function StoryPage({ story, change, onOpenTag }: ViewProps) {
       </section>
       <StoryKindChoice story={story} change={change} />
       <Numbers story={story} />
+      <ChapterSizes story={story} />
       <FrequentCharacters story={story} onOpenTag={onOpenTag} />
     </div>
   );

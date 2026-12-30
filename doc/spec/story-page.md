@@ -30,6 +30,14 @@ How much of everything the story has. The numbers follow every change and can't 
 - "Used ideas" and "Unused ideas", as in [Ideas](ideas.md#used-and-unused). Retired ones are in neither.
 - "Tags", and below them how many there are of each [type](story-model.md#types-of-tags). Location and Character are always there, and the others while a tag has them.
 
+## Scenes per chapter
+
+"Scenes per act" in a play. Every chapter with its number of scenes, in story order, also those that have none.
+
+- The chapter with most scenes says "the most". Several with as many say "tied for most" each. With only one chapter, or without placed scenes, none says so.
+- A bar shows the same number, from 600 pixels wide.
+- Below the list is the number of unplaced scenes, which belong to no chapter.
+
 ## Most frequent characters
 
 The [Character](story-model.md#types-of-tags) tags in most placed scenes, each with its rank, its name and its number of scenes. A scene counts once, whatever the [intensity](story-model.md#linking-a-tag-to-a-scene) of the tag in it, also when that is 0. Unplaced scenes don't count.
