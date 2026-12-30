@@ -7,13 +7,16 @@ import styles from "./SceneMoves.module.css";
 
 /** What is being dragged, and where it would land. */
 interface Drag {
+  /** The scenes. */
   readonly moving: readonly string[];
+  /** Or the chapter. */
+  readonly movingChapter: string | null;
   readonly spot: SceneSpot | null;
   /** Where a chapter that is being dragged would land. */
   readonly chapterSpot: ChapterSpot | null;
 }
 
-export const NO_DRAG: Drag = { moving: [], spot: null, chapterSpot: null };
+export const NO_DRAG: Drag = { moving: [], movingChapter: null, spot: null, chapterSpot: null };
 export const CHAPTER = "chapter";
 export const DragContext = createContext(NO_DRAG);
 
@@ -48,11 +51,11 @@ export function useDropEnd(chapter: string | null) {
 }
 
 /**
- * Lets a chapter be dragged by its heading, and others be dropped before or after it. `SceneMoves`
+ * Lets a chapter be dragged, by its heading if that has the `handleRef`, and others be dropped before or after it. `SceneMoves`
  * needs `onMoveChapter` for it.
  */
 export function useMovableChapter(id: string) {
-  const { chapterSpot: spot } = useContext(DragContext);
+  const { chapterSpot: spot, movingChapter } = useContext(DragContext);
   const { ref, handleRef } = useDraggable({ id, type: CHAPTER });
   const isBefore = spot !== null && "before" in spot && spot.before === id;
   const isAfter = spot !== null && "after" in spot && spot.after === id;
@@ -60,5 +63,6 @@ export function useMovableChapter(id: string) {
     moveProps: { ref, "data-drop-chapter": id },
     side: isBefore ? "before" : isAfter ? "after" : undefined,
     handleRef,
+    isMoving: movingChapter === id,
   } as const;
 }

@@ -1,3 +1,4 @@
+import type { ChapterSpot } from "../../model/chapters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import {
   CHAPTER_RING,
@@ -49,6 +50,32 @@ export function spotOn(x: number, y: number, places: Places): SceneSpot | null {
   if (!under) return null;
   if ("chapter" in under) return places.isShown(under.chapter) ? { endOf: under.chapter } : null;
   return places.isShown(under.scene) ? sideOf(under, angle) : null;
+}
+
+/** A chapter on the big wheel, also one that doesn't show. */
+interface ChapterPlace {
+  readonly chapter: string;
+  readonly arc: Arc;
+  readonly isShown: boolean;
+}
+
+/**
+ * Where a chapter lands that is dropped at a point of the wheel: on the first half of another it
+ * comes before it. Over itself, over one that doesn't show and in the hub it lands nowhere.
+ */
+export function chapterSpotOn(
+  x: number,
+  y: number,
+  chapters: readonly ChapterPlace[],
+  moving: string,
+): ChapterSpot | null {
+  const radius = Math.hypot(x, y);
+  if (radius < RING.inner - INTO_HUB || radius > TRACK.outer + BEYOND) return null;
+  const angle = onCircle((Math.atan2(x, -y) * 180) / Math.PI);
+  const under = nearest(chapters, angle);
+  if (!under?.isShown || under.chapter === moving) return null;
+  const isBefore = onCircle(angle - middle(under.arc)) >= 180;
+  return isBefore ? { before: under.chapter } : { after: under.chapter };
 }
 
 /**

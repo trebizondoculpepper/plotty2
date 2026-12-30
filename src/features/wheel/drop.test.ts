@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { spotInChapter, spotOn } from "./drop.ts";
+import { chapterSpotOn, spotInChapter, spotOn } from "./drop.ts";
 import { CHAPTER_RING, drawn, RING, TRACK, turned } from "./geometry.ts";
 
 const four = ["a", "b", "c", "d"].map((scene, i) => ({
@@ -30,6 +30,29 @@ test("on the track, a scene is unplaced, and stands where it is dropped", () => 
   expect(at(500, 12)).toEqual({ after: "x" });
   expect(at(500, 200)).toEqual({ endOf: null });
   expect(at(500, 200, { track: [] })).toEqual({ endOf: null });
+});
+
+test("a chapter lands before or after another that shows, also when the wheel is turned", () => {
+  const chapterAt = (radius: number, angle: number, turn = 0) => {
+    const chapters = four.map(({ scene, arc }) => ({
+      ...{ chapter: scene, arc: turned(arc, turn), isShown: scene !== "d" },
+    }));
+    const radians = (angle * Math.PI) / 180;
+    return chapterSpotOn(radius * Math.sin(radians), -radius * Math.cos(radians), chapters, "b");
+  };
+  expect(chapterAt(455, 20)).toEqual({ before: "a" });
+  expect(chapterAt(300, 70)).toEqual({ after: "a" });
+  expect(chapterAt(500, 190)).toEqual({ before: "c" });
+  expect(chapterAt(300, 20, 90)).toBeNull();
+  expect(chapterAt(300, 110, 90)).toEqual({ before: "a" });
+  // Over itself, over one that doesn't show, in the hub and outside.
+  for (const [radius, angle] of [
+    [300, 100],
+    [300, 300],
+    [100, 20],
+    [560, 20],
+  ])
+    expect(chapterAt(radius, angle)).toBeNull();
 });
 
 test("nothing lands in the hub or outside the wheel", () => {

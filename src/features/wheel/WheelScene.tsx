@@ -96,6 +96,24 @@ export function LandingAt({
   );
 }
 
+/** Shows where a chapter that is being dragged would come: across the ring and the bands. */
+export function ChapterLanding({ chapters }: Pick<LandingProps, "chapters">) {
+  const { chapterSpot: spot } = useContext(DragContext);
+  if (!spot) return null;
+  const isBefore = "before" in spot;
+  const beside = chapters.find(({ chapter }) => chapter === (isBefore ? spot.before : spot.after));
+  if (!beside) return null;
+  const { start, width } = beside.arc;
+  const angle = isBefore ? start : start + width;
+  return (
+    <path
+      data-landing-chapter={isBefore ? "before" : "after"}
+      d={`M ${point(RING.inner - 6, angle)} L ${point(CHAPTERS.outer + 4, angle)}`}
+      className={styles.landing}
+    />
+  );
+}
+
 function LandingChapter({ chapter, arc }: Pick<DrawnChapter, "chapter" | "arc">) {
   return <path data-landing-in={chapter} d={wedgePath(CHAPTERS, arc)} className={styles.landing} />;
 }

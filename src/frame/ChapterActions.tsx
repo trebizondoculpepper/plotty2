@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import { deleteChapter, moveChapter, type ChapterSpot } from "../model/chapters.ts";
+import { chapterMoveWords } from "../ui/sceneMoves.ts";
 import { recolor, sharedColor } from "../model/recolor.ts";
 import type { Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
-import { chapterTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import type { Selection } from "../state/selection.ts";
 import { chapterAt, chapterOnPage } from "../ui/chapterOnPage.ts";
@@ -69,10 +69,7 @@ export function ChapterActions(props: ChapterActionsProps) {
   function move(to: ChapterSpot) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, to));
     if (!edit.ok) return;
-    const place = edit.story.chapters.findIndex((other) => other.id === id) + 1;
-    onSaid(
-      `${chapterTitle(edit.thing, story)} moved: ${division.one} ${place} of ${chapters.length}.`,
-    );
+    onSaid(chapterMoveWords(edit.story, edit.thing));
   }
 
   /** What the menu was opened from. A finger that holds a heading doesn't give it the focus. */

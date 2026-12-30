@@ -42,7 +42,7 @@ const BUTTON = 12;
 export function AddOnWheel(props: AddOnWheelProps) {
   const { label, drawing, size, places, radiusOf, spotAt, current, landing } = props;
   const { add } = useSceneActions();
-  const { moving } = useContext(DragContext);
+  const { moving, movingChapter } = useContext(DragContext);
   const [near, setNear] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
@@ -98,7 +98,7 @@ export function AddOnWheel(props: AddOnWheelProps) {
     if (next instanceof SVGElement) next.focus();
   }
 
-  if (moving.length > 0) return null;
+  if (moving.length > 0 || movingChapter !== null) return null;
   return (
     <>
       {active && landing(active.spots[0])}

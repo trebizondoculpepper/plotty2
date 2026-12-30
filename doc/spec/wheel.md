@@ -68,6 +68,9 @@ Round the ring, a band for each chapter shows which scenes belong to it, with it
 - **A chapter without scenes has a small part of its own,** in its place among the others, so that scenes can be dropped there. It is 12° wide, or less when there are many, so that all of them together never take more than 90°. The scenes share the rest of the circle.
 - If no chapter has scenes, the chapters share the whole circle equally.
 - Nothing warns about a chapter without scenes, because nothing is wrong with it.
+- **Dragging a band moves the chapter** with its scenes, which keep their order, as [a heading in Overview](scenes.md) does. Over the first half of another chapter it goes before that one, and over the second half after it, from the hub's edge to the outer track. A line across the ring and the bands shows the place, and beside the pointer it says so: "Before Storm", "After Storm" or "Nowhere". Dropped on itself, in the hub, outside the wheel or on a chapter that doesn't show, nothing changes. `Escape` cancels it. One drop is one step for "Undo".
+- **With the keys,** `Cmd`+`Left` or `Right` on a band moves its chapter by one place among all chapters, and the band keeps the focus. A finger uses "Move earlier" and "Move later" in the menu, since on a band it scrolls the page or opens that menu.
+- Dragging a scene moves only scenes, and dragging the [rim](#turning) only turns the wheel.
 - With only some chapters showing, the others keep their places as faint outlines without a title.
 
 Unplaced scenes stand on the track one after the other from the top, in story order. Each has a slot: slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less. The scene in slot _i_, counting from 0, has its middle at -90° plus the width times (_i_ + 0.5).

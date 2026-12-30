@@ -103,6 +103,7 @@
   box-shadow: none;
 }
 
+.chapter[data-moving="true"],
 .scene[data-moving="true"] {
   opacity: 0.4;
 }

@@ -1,9 +1,10 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent, type ReactNode, type SVGProps } from "react";
 import type { ChapterPart } from "../../model/wheelPlaces.ts";
 import type { Color, Story } from "../../model/story.ts";
 import { chapterOnPage } from "../../ui/chapterOnPage.ts";
+import { useMovableChapter } from "../../ui/useMovableScene.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { count, inspectorHint } from "../../ui/words.ts";
@@ -27,6 +28,17 @@ interface ChapterBandProps {
   readonly measure: Measure;
   readonly onOpenChapter: (chapter: string) => void;
   readonly onMenu: (chapter: string, x: number, y: number) => void;
+  /** Moves it by one place among all chapters. */
+  readonly onStep: (chapter: string, by: 1 | -1) => void;
+}
+
+/** One chapter, which can be dragged to another place. A finger uses its menu for that. */
+function MovableChapter({
+  chapter,
+  ...props
+}: SVGProps<SVGGElement> & { readonly chapter: string; readonly children: ReactNode }) {
+  const { moveProps, isMoving } = useMovableChapter(chapter);
+  return <g {...props} {...moveProps} data-moving={isMoving} />;
 }
 
 /**
@@ -34,7 +46,7 @@ interface ChapterBandProps {
  * reaches one of them, and the arrow keys the others.
  */
 export function ChapterBand(props: ChapterBandProps) {
-  const { story, chapters, measure, onOpenChapter, onMenu } = props;
+  const { story, chapters, measure, onOpenChapter, onMenu, onStep } = props;
   const [reached, setReached] = useState<string | null>(null);
   const shown = chapters.filter(({ isShown }) => isShown).map(({ chapter }) => chapter);
   const stop = shown.find((id) => id === reached) ?? shown.at(0);
@@ -48,7 +60,15 @@ export function ChapterBand(props: ChapterBandProps) {
 
   function onKeyDown(id: string, event: KeyboardEvent) {
     const { key } = event;
-    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (event.altKey || event.shiftKey) return;
+    if (event.metaKey || event.ctrlKey) {
+      // As on the heading of a column in Overview.
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[key];
+      if (by !== 1 && by !== -1) return;
+      event.preventDefault();
+      onStep(id, by);
+      return;
+    }
     if (key === "Enter" || key === " ") {
       event.preventDefault();
       openMenu(id, event);
@@ -79,8 +99,9 @@ export function ChapterBand(props: ChapterBandProps) {
       <g role="toolbar" aria-label={divisionOf(story).Many}>
         {chapters.map(({ chapter, title, color, arc, scenes, isShown }) =>
           isShown ? (
-            <g
+            <MovableChapter
               key={chapter}
+              chapter={chapter}
               {...ownPaint(color)}
               role="button"
               aria-haspopup="menu"
@@ -100,7 +121,7 @@ export function ChapterBand(props: ChapterBandProps) {
               <title>{inspectorHint(title, story)}</title>
               <path d={wedgePath(CHAPTERS, arc)} />
               <CurvedLabel label={chapterLabel(title, arc, measure)} arc={arc} band={CHAPTERS} />
-            </g>
+            </MovableChapter>
           ) : (
             <path key={chapter} d={wedgePath(CHAPTERS, arc)} className={styles.elsewhere} />
           ),
