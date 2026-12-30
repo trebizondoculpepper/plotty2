@@ -65,6 +65,7 @@ export function appCommands(actions: AppActions): readonly Command[] {
     setting("Themed pointers", "A mouse pointer of its own for each skin", "pointers"),
     setting("Enable guided tours", "Messages that explain each view once", "tours"),
     setting("Reset guided tours", "Shows all their messages again", "resetTours"),
+    setting("Autosave", "Where copies of your stories are kept, or none", "autosave"),
     setting("Send diagnostics to Sentry", "Privacy, error reports and recordings", "diagnostics"),
   ];
 }

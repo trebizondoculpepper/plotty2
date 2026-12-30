@@ -49,17 +49,11 @@ Whether the story is as it was in the last file that was [saved or loaded](page-
 
 ## Autosave
 
-How the copies in the browser are doing, and where they are kept. What autosave does is in [The page around the views](page-frame.md#autosave).
+How the copy of this story in the browser is doing. What autosave does is in [The page around the views](page-frame.md#autosave).
 
 A line says when the last copy was made and where it is, such as "Last autosaved at 14:05. In this browser, on this device." While a later change waits, "A newer change is waiting." comes between. Before the first copy it says "Not autosaved yet." With "This tab only" the place is "Only in this tab. The copy is gone when the tab closes." Otherwise it says "Autosave is off. Nothing is kept." or "Autosave is unavailable. This browser refuses to keep a copy."
 
-| Choice                   | Description shown                                                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Save in this browser** | "Kept on this device until you delete it. Survives closing the tab and restarting the computer."                             |
-| **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
-| **Off**                  | "Nothing is stored. Save the story to a file to keep your work."                                                             |
-
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent only if they are turned on in System settings, and that the story is never in them. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
+"Autosave settings…" opens the [choice of where copies are kept](page-frame.md#where-copies-are-kept), which is the same for every story. Closing it gives the focus back.
 
 ## In numbers
 

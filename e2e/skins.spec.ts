@@ -22,7 +22,9 @@ test("the skin is chosen in System settings, with the keyboard too, and is remem
 }) => {
   await openScenes(page);
   await chooseInMenu(page, "System settings");
-  await expect(page.getByRole("radio")).toHaveCount(SKIN_NAMES.length);
+  await expect(page.getByRole("group", { name: "Skin" }).getByRole("radio")).toHaveCount(
+    SKIN_NAMES.length,
+  );
   await expect(page.getByRole("radio", { name: "Paper" })).toBeFocused();
   await expect(page.getByRole("radio", { name: "Paper" })).toBeChecked();
   for (const name of SKIN_NAMES.slice(1, SKIN_NAMES.indexOf("Neon") + 1)) {

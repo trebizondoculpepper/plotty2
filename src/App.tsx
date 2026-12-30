@@ -482,7 +482,7 @@ export function App({ views, opened }: AppProps) {
     ideaColor: colors.idea,
     onIdeaColor: (color) => filterColor("idea", color),
     ideaDraft,
-    autosave,
+    onAutosave: () => setSetting("autosave"),
     saving,
     onIdeaDraft: setIdeaDraft,
     pickedTags,
@@ -779,8 +779,9 @@ export function App({ views, opened }: AppProps) {
         {setting && (
           <SystemSettings
             wanted={setting}
+            autosave={autosave}
+            saving={saving}
             onClose={() => setSetting(null)}
-            onTellAgain={autosave.tellAgain}
           />
         )}
         {isListingNotes && (

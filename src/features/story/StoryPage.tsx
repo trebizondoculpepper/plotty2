@@ -3,7 +3,7 @@ import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { editSynopsis, renameStory } from "../../model/story.ts";
 import { storyHeading } from "../../model/titles.ts";
 import type { ViewProps } from "../../view.ts";
-import { AutosaveChoice } from "./AutosaveChoice.tsx";
+import { AutosaveStatus } from "./AutosaveStatus.tsx";
 import { ChapterSizes } from "./ChapterSizes.tsx";
 import { FrequentCharacters } from "./FrequentCharacters.tsx";
 import { GuideChoice } from "./GuideChoice.tsx";
@@ -13,7 +13,7 @@ import { StoryKindChoice } from "./StoryKindChoice.tsx";
 import styles from "./StoryPage.module.css";
 
 /** What is about the whole story, and not about one part of it. */
-export function StoryPage({ story, change, autosave, saving, onOpenTag }: ViewProps) {
+export function StoryPage({ story, change, saving, onAutosave, onOpenTag }: ViewProps) {
   const title = useId();
   return (
     <div className={styles.page}>
@@ -44,7 +44,7 @@ export function StoryPage({ story, change, autosave, saving, onOpenTag }: ViewPr
       <StoryKindChoice story={story} change={change} />
       <GuideChoice story={story} change={change} />
       <StoryFile inFile={saving.inFile} />
-      <AutosaveChoice autosave={autosave} saving={saving} />
+      <AutosaveStatus saving={saving} onSettings={onAutosave} />
       <Numbers story={story} />
       <ChapterSizes story={story} />
       <FrequentCharacters story={story} onOpenTag={onOpenTag} />

@@ -1,8 +1,8 @@
 import { expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { button, expectSaid, tabTo } from "./byName.ts";
-import { openBlank, expectCan } from "./open.ts";
-import { autosave, choosePlace, expectAutosaved, storyTab } from "./autosaved.ts";
+import { chooseInMenu, expectCan, openBlank } from "./open.ts";
+import { autosave, autosaveChoice, choosePlace, expectAutosaved, storyTab } from "./autosaved.ts";
 import { expectAccessible } from "./accessible.ts";
 
 const news = (page: Page) => page.getByRole("region", { name: "About autosave" });
@@ -89,18 +89,46 @@ test("with autosave off, the browser asks before it closes the page", async ({ p
   await dialog.accept();
 });
 
+test("the choice is for every story, and is there after a refresh", async ({ page }) => {
+  await openBlank(page);
+  await expect(page.getByRole("tabpanel").getByRole("radio", { name: "Off" })).toHaveCount(0);
+  await choosePlace(page, "This tab only");
+  // Nothing of it is a change to the story.
+  await expectCan(page, "Undo", false);
+  await rename(page, "Cinder");
+  await chooseInMenu(page, "New story");
+  await button(page, "Create story").click();
+  await expectTitle(page, "");
+  await storyTab(page).click();
+  await expect(autosave(page)).toContainText("Only in this tab.");
+  await page.reload();
+  // The search opens it too.
+  await page.getByRole("combobox", { name: "Search" }).fill("autosave");
+  await page
+    .getByRole("option", { name: /^Autosave/ })
+    .first()
+    .click();
+  await expect(autosaveChoice(page).getByRole("radio", { name: "This tab only" })).toBeFocused();
+  await expect(autosaveChoice(page).getByRole("radio", { name: "This tab only" })).toBeChecked();
+});
+
 test("copies are deleted on the second click, with the keyboard", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Cinder");
   await news(page).getByRole("button", { name: "Got it" }).click();
   await storyTab(page).click();
-  await expect(autosave(page)).toContainText("Your story is never in it.");
+  await tabTo(page, button(page, "Autosave settings…"));
+  await page.keyboard.press("Enter");
+  const place = autosaveChoice(page).getByRole("radio", { name: "Save in this browser" });
+  await expect(place).toBeFocused();
+  await expect(autosaveChoice(page)).toContainText("Your story is never in it.");
   await expectAccessible(page);
-  await tabTo(page, autosave(page).getByRole("radio", { name: "Save in this browser" }));
   await tabTo(page, button(page, "Delete autosaved copies"));
   await page.keyboard.press("Enter");
   await button(page, "Click again to delete").press("Enter");
-  await expect(autosave(page)).toContainText("Deleted.");
+  await expect(autosaveChoice(page)).toContainText("Deleted.");
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Autosave settings…")).toBeFocused();
   await expect(autosave(page)).toContainText("Not autosaved yet.");
   await expectTitle(page, "Cinder");
   await page.reload();
@@ -278,9 +306,12 @@ test.describe("on a phone", () => {
   test("the choice is made by touch, and fits", async ({ page }) => {
     await openBlank(page);
     await storyTab(page).tap();
-    await autosave(page).getByRole("radio", { name: "This tab only" }).tap();
-    await expect(autosave(page)).toContainText("Not autosaved yet. Only in this tab.");
-    const box = await autosave(page).boundingBox();
+    await button(page, "Autosave settings…").tap();
+    const settings = autosaveChoice(page);
+    await settings.getByRole("radio", { name: "This tab only" }).tap();
+    const box = await settings.boundingBox();
     expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true);
+    await button(page, "Close").tap();
+    await expect(autosave(page)).toContainText("Not autosaved yet. Only in this tab.");
   });
 });

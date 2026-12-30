@@ -2,14 +2,15 @@
   display: grid;
   gap: 12px;
   min-width: 0;
+  margin-top: 24px;
 }
 
-.autosave h2,
+.autosave h3,
 .autosave p {
   margin: 0;
 }
 
-.autosave h2 {
+.autosave h3 {
   font-size: 16px;
   font-weight: 600;
 }

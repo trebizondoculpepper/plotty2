@@ -8,22 +8,24 @@ import {
 import { areToursOn, onToursChange, resetTours, turnTours } from "../state/tours.ts";
 import { turnPointers, useThemedPointers } from "../theme/pointers.ts";
 import { chooseSkin, SKINS, useSkin } from "../theme/skins.ts";
+import type { Autosave, AutosaveState } from "../state/autosave.ts";
 import { Dialog } from "../ui/Dialog.tsx";
+import { AutosaveChoice } from "./AutosaveChoice.tsx";
 import styles from "./SystemSettings.module.css";
 
 /** What can be changed here. */
-export type Setting = "skin" | "pointers" | "tours" | "resetTours" | "diagnostics";
+export type Setting = "skin" | "pointers" | "tours" | "resetTours" | "autosave" | "diagnostics";
 
 interface SystemSettingsProps {
   /** Which of them has the focus first. */
   readonly wanted: Setting;
   readonly onClose: () => void;
-  /** Shows the notice about autosave again. */
-  readonly onTellAgain: () => void;
+  readonly autosave: Autosave;
+  readonly saving: AutosaveState;
 }
 
 /** Choices about the app. This device remembers them, and they never go into a story. */
-export function SystemSettings({ wanted, onClose, onTellAgain }: SystemSettingsProps) {
+export function SystemSettings({ wanted, onClose, autosave, saving }: SystemSettingsProps) {
   const skin = useSkin();
   const hasPointers = useThemedPointers();
   const hasTours = useSyncExternalStore(onToursChange, areToursOn);
@@ -93,7 +95,8 @@ export function SystemSettings({ wanted, onClose, onTellAgain }: SystemSettingsP
           data-focus-first={wanted === "resetTours" || undefined}
           onClick={() => {
             resetTours();
-            onTellAgain();
+            // The notice about autosave is a message of the same kind.
+            autosave.tellAgain();
             setIsReset(true);
           }}
         >
@@ -106,6 +109,7 @@ export function SystemSettings({ wanted, onClose, onTellAgain }: SystemSettingsP
               : "The guided tours start again once they are enabled.")}
         </output>
       </div>
+      <AutosaveChoice autosave={autosave} saving={saving} isWanted={wanted === "autosave"} />
       <Diagnostics isWanted={wanted === "diagnostics"} />
     </Dialog>
   );

@@ -72,6 +72,7 @@ About the app. They are remembered on this device, apply to every story and aren
 - **"Themed pointers"**, a switch: whether each skin has a [mouse pointer of its own](appearance.md#pointers).
 - **"Enable guided tours"**, a switch, on at first. Off, no message of the [guided tours](#guided-tours) shows. Which ones the author has seen stays known, so on again they go on where they were.
 - **"Reset guided tours"** shows all their messages again, also the welcome, and the notice about the [first copy](#autosave). It neither turns the tours on nor changes the story.
+- **"Autosave"**: [where copies of the stories are kept](#where-copies-are-kept), or that none is.
 - **"Send diagnostics to Sentry"**, a switch under "Privacy and diagnostics", off at first: whether the published page sends [reports](common-rules.md#reports) about itself. Below it stands what they are, and that the story is never in them. Another copy of Plotty says that it never sends any.
 
 A click on a skin changes the page at once, and "Close" closes the window. Which other buttons move from the top is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
@@ -145,7 +146,17 @@ The tab [Story](story-page.md#autosave) says in every view when there is somethi
 
 ### Choosing how
 
-The author chooses in [Story](story-page.md#autosave) where copies are kept, and sees there when the last one was.
+### Where copies are kept
+
+"Autosave" in [System settings](#system-settings) has the choice, "Keep copies of your stories". It is one for every story, and is no change to any of them. "Autosave settings…" in [Story](story-page.md#autosave), beside the state of the copy, and "Autosave" in the search lead to it.
+
+| Choice                   | Description shown                                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Save in this browser** | "Kept on this device until you delete it. Survives closing the tab and restarting the computer."                             |
+| **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
+| **Off**                  | "Nothing is stored. Save the story to a file to keep your work."                                                             |
+
+It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent only if they are turned on below, and that the story is never in them. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
 
 The first time a copy is saved, a notice says: "Autosave is on: a copy of your work is now kept in this browser, on this device only. Using a shared computer? Keep it to this tab only, or turn it off." It has "This tab only", "Turn autosave off" and "Got it", and doesn't come back after one of them.
 

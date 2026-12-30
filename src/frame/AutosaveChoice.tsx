@@ -1,7 +1,11 @@
 import { useId, useState } from "react";
-import { PLACES, type AutosavePlace, type AutosaveState } from "../../state/autosave.ts";
-import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
-import type { ViewProps } from "../../view.ts";
+import {
+  PLACES,
+  type Autosave,
+  type AutosavePlace,
+  type AutosaveState,
+} from "../state/autosave.ts";
+import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import styles from "./AutosaveChoice.module.css";
 
 const CHOICES: Readonly<Record<AutosavePlace, { readonly name: string; readonly what: string }>> = {
@@ -19,40 +23,28 @@ const CHOICES: Readonly<Record<AutosavePlace, { readonly name: string; readonly 
   },
 };
 
-function lastTime({ savedAt, isPending }: AutosaveState): string {
-  if (savedAt === null) return "Not autosaved yet.";
-  const time = new Date(savedAt).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  return `Last autosaved at ${time}${isPending ? ". A newer change is waiting." : "."}`;
+interface AutosaveChoiceProps {
+  readonly autosave: Autosave;
+  readonly saving: AutosaveState;
+  /** Whether the choice has the focus first. */
+  readonly isWanted: boolean;
 }
 
-function howItIs(state: AutosaveState): string {
-  if (state.place === "off") return "Autosave is off. Nothing is kept.";
-  if (state.failed) return "Autosave is unavailable. This browser refuses to keep a copy.";
-  const where =
-    state.place === "tab"
-      ? "Only in this tab. The copy is gone when the tab closes."
-      : "In this browser, on this device.";
-  return `${lastTime(state)} ${where}`;
-}
-
-/** How the copies in the browser are doing, and the choice of where they are kept. */
-export function AutosaveChoice({ autosave, saving }: Pick<ViewProps, "autosave" | "saving">) {
+/** Where the copies of all stories are kept, and a way to delete them. */
+export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoiceProps) {
   const name = useId();
   const [isDeleted, setIsDeleted] = useState(false);
   return (
     <section aria-label="Autosave" className={styles.autosave}>
-      <h2>Autosave</h2>
-      <p>{howItIs(saving)}</p>
+      <h3>Autosave</h3>
       <fieldset>
-        <legend>Keep copies of this story</legend>
+        <legend>Keep copies of your stories</legend>
         {PLACES.map((place) => (
           <label key={place}>
             <input
               type="radio"
               name={name}
+              data-focus-first={(isWanted && saving.place === place) || undefined}
               checked={saving.place === place}
               onChange={() => autosave.choosePlace(place)}
             />
@@ -71,7 +63,7 @@ export function AutosaveChoice({ autosave, saving }: Pick<ViewProps, "autosave" 
       </p>
       <p>
         <strong>Reports.</strong> Plotty sends reports about itself only if “Send diagnostics to
-        Sentry” is on in System settings. It starts off. Your story is never in it.
+        Sentry” is on, below. It starts off. Your story is never in it.
       </p>
       <div className={styles.row}>
         <ConfirmButton

@@ -73,6 +73,11 @@
   margin: 0;
 }
 
+.away {
+  justify-self: start;
+  min-height: 36px;
+}
+
 .guides {
   justify-self: start;
   max-width: 100%;
