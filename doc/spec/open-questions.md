@@ -200,3 +200,4 @@ Nobody has confirmed these:
 - For the example [Star Wars](starting-a-story.md#the-example-stories): which scene stands for which of Campbell’s stages, that Deep love and Rescue are called uncertain, that some stages stand in another order than his, that the guide keeps its examples from myths and folk tales, and how the intensities run.
 - For the [view options](wheel.md#tools): that the gear has no words beside it, and that its window stays open after a choice, so that several can be tried.
 - For [turning the wheel](wheel.md#turning): that the controls are in two rows, so that they fit in the corner beside the circle, and that in a narrow window they float over the wheel until the page is scrolled to its end.
+- For the [title at the top](page-frame.md#menu): that it takes at most 240 pixels, and that the word "Plotty" is only in the title of the browser's tab.

@@ -29,7 +29,7 @@ import { newStory, renameStory, type Color, type Story } from "./model/story.ts"
 import { storyFrom } from "./model/template.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
-import { sceneTitle } from "./model/titles.ts";
+import { sceneTitle, storyTitle } from "./model/titles.ts";
 import { SKINS } from "./theme/skins.ts";
 import type { OpenedStory } from "./state/autosave.ts";
 import { NOTHING, present } from "./state/selection.ts";
@@ -484,7 +484,7 @@ export function App({ views, opened }: AppProps) {
           </a>
         )}
         <header data-part="top" className={styles.top}>
-          <h1>Plotty</h1>
+          <h1 title={storyTitle(story)}>{storyTitle(story)}</h1>
           <Search
             story={story}
             commandsNow={commandsNow}
@@ -531,9 +531,6 @@ export function App({ views, opened }: AppProps) {
           <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
         </header>
         <section aria-label="This story" data-part="bar" className={styles.story}>
-          <strong className={styles.title}>
-            {story.title.trim() === "" ? "Untitled plot" : story.title}
-          </strong>
           <FileState inFile={saving.inFile} />
         </section>
         <CopyProblems problems={problems} />

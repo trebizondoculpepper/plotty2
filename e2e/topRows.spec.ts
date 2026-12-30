@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { button } from "./byName.ts";
 import { openScenes } from "./scenes.ts";
-import { choose, colorful, view } from "./skins.ts";
+import { rename } from "./storyTitle.ts";
+import { choose, colorful, SKIN_NAMES, view } from "./skins.ts";
 
 const bar = (page: Page) => page.locator('[data-part="top"]');
 const height = async (page: Page) => (await bar(page).boundingBox())?.height ?? 0;
@@ -91,4 +92,32 @@ test("the room that a page gets for “Clear filters” goes with the view", asy
   await view(page, "Story").click();
   await expect(button(page, "Clear filters")).toBeVisible();
   expect(await room()).toBe("");
+});
+
+const LONG = "The Girl Who Swept the Ashes and Lost a Glass Shoe on the Stairs at Midnight";
+
+test("a long title leaves the search, the tabs and the buttons their places", async ({ page }) => {
+  test.slow();
+  await openScenes(page, colorful());
+  await rename(page, LONG);
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveAccessibleName(LONG);
+  await expect(heading).toHaveAttribute("title", LONG);
+  for (const skin of SKIN_NAMES) {
+    // One page has one skin and one size at a time.
+    /* oxlint-disable no-await-in-loop */
+    await choose(page, skin);
+    for (const width of [1500, 1000, 640, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const what = `${skin}, ${width} wide`;
+      const box = await heading.boundingBox();
+      expect(box?.width, what).toBeLessThanOrEqual(240);
+      expect(box?.height, what).toBeLessThan(50);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), what).toBe(width);
+      for (const { right } of (await rows(page)).found)
+        expect(right, what).toBeLessThanOrEqual(width);
+      await expect(button(page, "Menu")).toBeInViewport({ ratio: 1 });
+    }
+    /* oxlint-enable no-await-in-loop */
+  }
 });

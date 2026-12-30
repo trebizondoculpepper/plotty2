@@ -317,9 +317,7 @@ test("searching changes nothing in the story, and follows a change to it", async
   await openScenes(page, zebras());
   await search(page).fill("zebra");
   await expect(searchIn(page, "Text")).toHaveText("Text 1");
-  await page
-    .getByRole("heading", { name: "Plotty" })
-    .click({ force: true, position: { x: 1, y: 1 } });
+  await page.getByRole("heading", { level: 1 }).click({ force: true, position: { x: 1, y: 1 } });
   await expect(search(page)).toHaveAttribute("aria-expanded", "false");
   await expect(button(page, "Undo")).toBeEnabled();
   await search(page).fill("giraffe");

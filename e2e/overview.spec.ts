@@ -188,7 +188,7 @@ test("the board scrolls to a chapter, and the unplaced scenes stay in sight", as
   await page.addStyleTag({ content: '[aria-label="This view"] { padding-top: 60px !important }' });
   await expect(column(page, "Unplaced")).toBeInViewport({ ratio: 0.99 });
   // On the tab, the arrow keys go to the next one.
-  await page.getByRole("heading", { name: "Plotty" }).click();
+  await page.getByRole("heading", { level: 1 }).click();
   await page.keyboard.press("ArrowRight");
   const board = page.locator("[data-only]");
   expect(await board.evaluate((element) => element.scrollLeft)).toBe(60);

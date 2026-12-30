@@ -1,7 +1,7 @@
 import { lineToMarkdown, linesToMarkdown, toMarkdown } from "./markdown.ts";
 import { notesOn } from "./passages.ts";
 import type { RichText, Scene, Story, Tag } from "./story.ts";
-import { chapterTitle, sceneTitle } from "./titles.ts";
+import { chapterTitle, sceneTitle, storyTitle } from "./titles.ts";
 
 /** What the outline can show, in the order in which the choices are listed. */
 export const OUTLINE_PARTS = [
@@ -39,9 +39,7 @@ export function outlineOf(story: Story, parts: readonly OutlinePart[]): string {
   );
   const synopsis = has("precis") ? toMarkdown(story.synopsis) : "";
   const blocks = [
-    ...(has("title")
-      ? [`# ${heading(story.title.trim() === "" ? "Untitled plot" : story.title)}`]
-      : []),
+    ...(has("title") ? [`# ${heading(storyTitle(story))}`] : []),
     ...(synopsis === "" ? [] : [synopsis]),
     ...(has("jotter") ? labelled("Notes", story.notes) : []),
     ...placed,

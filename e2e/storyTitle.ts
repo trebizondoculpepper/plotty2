@@ -7,7 +7,7 @@ const view = (page: Page, name: string) =>
 export const titleField = (page: Page) =>
   page.getByRole("textbox", { name: "Title of the story", exact: true });
 
-/** The row above every view, with the title and the state of saving. */
+/** The row above every view, with the state of saving. */
 export const storyRow = (page: Page) =>
   page.getByRole("region", { name: "This story", exact: true });
 
@@ -20,9 +20,9 @@ export async function rename(page: Page, title: string): Promise<void> {
   await view(page, before).click();
 }
 
-/** Looks at the title above the view. */
+/** Looks at the title at the top of the page. */
 export async function expectTitle(page: Page, title: string): Promise<void> {
-  await expect(storyRow(page).locator("> strong")).toHaveText(
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     title === "" ? "Untitled plot" : title,
   );
 }
