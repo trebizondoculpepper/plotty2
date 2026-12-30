@@ -57,6 +57,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **Back to the Future** is the first film, from 1985, as a plan: three chapters (1985, 1955 and The Lightning) with 17 scenes and 13 tags. It opens with the [three-act structure](wheel.md#guidance), and here the chapters are the acts.
 
+**Julius Caesar** is Shakespeare's play as a plan: his five acts with 18 scenes and 14 tags. It is a [play](story-model.md#kind-of-story), so Plotty speaks of acts. It opens with [Freytag's Pyramid](wheel.md#guidance).
+
 What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.

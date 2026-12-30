@@ -55,12 +55,20 @@ const BACK_TO_THE_FUTURE: Example = {
   read: () => readExample("back-to-the-future"),
 };
 
+const JULIUS_CAESAR: Example = {
+  name: "Julius Caesar",
+  icon: "🗡️",
+  description: "Shakespeare’s play in five acts, which rises to a murder and falls from a speech.",
+  read: () => readExample("julius-caesar"),
+};
+
 export const EXAMPLES: readonly Example[] = [
   CINDERELLA,
   SHREK,
   FINDING_NEMO,
   BABY_BOOM,
   BACK_TO_THE_FUTURE,
+  JULIUS_CAESAR,
 ];
 
 function readExample(name: string): Story {
