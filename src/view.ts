@@ -102,10 +102,13 @@ export interface View {
   readonly isLibrary?: boolean;
   /** Whether it shows the tag filter itself, so that the page needn't say that there is one. */
   readonly hasTagFilter?: boolean;
-  /** Whether it shows the tools for scenes itself, with `ToolsContext`, so that they take no row above it. */
-  readonly placesTools?: boolean;
-  /** Whether the menu of a scene is enough here, so that of the tools for scenes only "Scene actions" shows. */
-  readonly hasOnlyMenu?: boolean;
+  /**
+   * Where the tools for scenes are. Without it, they stand above the view, beside the scene that was
+   * clicked last. "inside": the view shows them itself, with `ToolsContext`. "menu": the menu of a
+   * scene is enough, and only "Scene actions" shows. "none": the view is not about scenes, so that
+   * the whole row goes.
+   */
+  readonly sceneTools?: "inside" | "menu" | "none";
   readonly Screen: ComponentType<ViewProps>;
 }
 

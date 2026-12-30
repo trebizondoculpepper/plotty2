@@ -496,7 +496,7 @@ export function App({ views, opened }: AppProps) {
 
   const tools = (
     <>
-      {!open?.hasOnlyMenu && (
+      {open?.sceneTools !== "menu" && (
         <>
           <button
             ref={editButton}
@@ -616,20 +616,22 @@ export function App({ views, opened }: AppProps) {
           onFilterColor={(color) => filterColor("chapter", color)}
           chooser={chapterChooser}
         />
-        <section aria-label="This view" data-part="bar" className={styles.view}>
-          <div className={styles.current}>
-            {scene && (
-              <ColorDot
-                name="the scene clicked last"
-                color={scene.color}
-                paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                onClick={() => coloring.openScene(scene.id)}
-              />
-            )}
-            <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-          </div>
-          {!open?.placesTools && tools}
-        </section>
+        {open?.sceneTools !== "none" && (
+          <section aria-label="This view" data-part="bar" className={styles.view}>
+            <div className={styles.current}>
+              {scene && (
+                <ColorDot
+                  name="the scene clicked last"
+                  color={scene.color}
+                  paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                  onClick={() => coloring.openScene(scene.id)}
+                />
+              )}
+              <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+            </div>
+            {open?.sceneTools !== "inside" && tools}
+          </section>
+        )}
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
         <main {...chapterPress}>
           {open && (
@@ -642,7 +644,7 @@ export function App({ views, opened }: AppProps) {
               )}
               <ViewGuard key={open.id} name={open.name}>
                 <BarContext value={bar}>
-                  <ToolsContext value={open.placesTools ? tools : null}>
+                  <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
                     <open.Screen {...viewProps} />
                   </ToolsContext>
                 </BarContext>
