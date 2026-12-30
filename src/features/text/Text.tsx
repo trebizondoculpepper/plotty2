@@ -37,9 +37,6 @@ import { divisionOf, isImplicit } from "../../model/storyKind.ts";
 /** Here the contents lie over the text, as in the styles. */
 const OVER_TEXT = "(max-width: 700px)";
 
-/** How high the format tools are at most, in one row of a wide window or two of a phone. */
-const TOOLS = 100;
-
 /** The story on one page, to read and to write from beginning to end. */
 export function Text(props: ViewProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
@@ -186,7 +183,7 @@ export function Text(props: ViewProps) {
                       onOpen={onOpen}
                       onOpenNote={props.onOpenNote}
                       onCurrent={onCurrent}
-                      covered={top + barHeight + TOOLS}
+                      covered={top + barHeight}
                       isDimmed={filter.faded.has(each.scene.id)}
                     />
                   ))}
