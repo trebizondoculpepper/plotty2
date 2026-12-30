@@ -33,6 +33,7 @@ test("each example begins with the guide that the specification gives it", () =>
     ["Cinderella", "story-circle"],
     ["Shrek", "heros-journey"],
     ["Finding Nemo", "story-spine"],
+    ["Baby Boom", "heroines-journey"],
   ]);
 });
 
