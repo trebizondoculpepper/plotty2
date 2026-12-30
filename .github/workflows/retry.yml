@@ -1,0 +1,38 @@
+name: Retry
+
+# Starts the tests once more when GitHub lost its machine in the middle, and never when a test
+# failed. See doc/quality.md. It runs with the code of main, and never checks out what it judges.
+on:
+  workflow_run:
+    workflows: [Check and publish]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  # One at a time for each run. The second then sees that it was started again.
+  group: retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    # The second attempt is looked at too, to write down how it ended.
+    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.run_attempt > 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # To start a run again.
+      actions: write
+      checks: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node ci/retry.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}

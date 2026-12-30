@@ -57,6 +57,12 @@ Two reviewers comment on pull requests, each paid for by a subscription of the o
 
 Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use the [Definition of Done](definition-of-done.md). They only comment: neither of them blocks a merge or replaces a check. Pull requests from forks get no review by Claude, because GitHub keeps the secret from them.
 
+### When GitHub loses a machine
+
+[.github/workflows/retry.yml](../.github/workflows/retry.yml) starts what failed once more when GitHub itself noted that it lost the machine of a test. It doesn't when a step failed, when the reason isn't known, after a timeout, when somebody stopped the run, when the branch has a newer commit, or when publishing failed. There is no third attempt. The merge stays blocked until `checks` has passed. The summary of the run of "Retry" says why, and how the second attempt ended. The messages that count are in [ci/retry.ts](../ci/retry.ts).
+
+A test that fails now and then is never repeated by itself. Mend it.
+
 ### Merging by itself
 
 [.github/workflows/auto-merge.yml](../.github/workflows/auto-merge.yml) says in one comment on each pull request what it still waits for. Once it is switched on, it moves `main` forward to the newest commit of a pull request when all of this is so:
