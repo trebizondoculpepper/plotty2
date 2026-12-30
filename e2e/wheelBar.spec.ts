@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseLayout, gear, options } from "./wheelBar.ts";
 
 for (const { kind, layout, width } of [
   { kind: "novel", layout: "By chapter", width: 1300 },
@@ -16,28 +17,42 @@ for (const { kind, layout, width } of [
     await page.getByRole("tab", { name: "Wheel" }).press("Enter");
     const list = (name: string) => page.getByRole("combobox", { name, exact: true });
     const book = page.getByRole("listbox", { name: /^Scenes/ });
-    await expect(list("Layout").getByRole("option")).toHaveText(["Book", layout]);
-    await expect(list("Layout")).toHaveValue("book");
     // Threads has a view of its own, and nothing of it is here.
     await expect(list("Show")).toHaveCount(0);
     await expect(page.getByRole("group", { name: /tags/i })).toHaveCount(0);
-    await list("Layout").focus();
+    await expect(list("Layout")).toHaveCount(0);
+    await expect(gear(page)).toHaveAccessibleDescription("Layout: Book");
+    await gear(page).focus();
     await page.keyboard.press("Tab");
     await expect(list("Scene size")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(gear(page)).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Enter");
+    await expect(options(page)).toBeVisible();
+    await expect(list("Layout").getByRole("option")).toHaveText(["Book", layout]);
+    await expect(list("Layout")).toHaveValue("book");
     await expectAccessible(page);
 
-    await list("Layout").focus();
+    await page.keyboard.press("Tab");
+    await expect(list("Layout")).toBeFocused();
     await page.keyboard.type("By");
     await expect(list("Layout")).toHaveValue("chapters");
     await expect(list("Layout")).toBeFocused();
+    await expect(page.locator("[data-wheel]").nth(1)).toBeAttached();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.keyboard.press("Escape");
+    await expect(options(page)).toHaveCount(0);
+    await expect(gear(page)).toBeFocused();
+    await expect(gear(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(gear(page)).toHaveAccessibleDescription(`Layout: ${layout}`);
     await expect(list("Scene size")).toBeVisible();
     await expect(page.getByRole("group", { name: "Arrangement" })).toBeVisible();
     await expect(book.nth(1)).toBeAttached();
     await expectAccessible(page);
 
     // The story is as it was.
-    await list("Layout").selectOption("book");
-    await expect(list("Layout")).toHaveValue("book");
+    await chooseLayout(page, "Book");
+    await expect(gear(page)).toHaveAccessibleDescription("Layout: Book");
     await expect(list("Show")).toHaveCount(0);
     await expect(page.getByText("No changes since the last file")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
