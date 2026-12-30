@@ -7,14 +7,13 @@ name: Auto-merge
 # a pull request.
 on:
   workflow_run:
-    workflows: [Check and publish, Claude review]
+    workflows: [Check and publish, Claude review, Review refreshed branch]
     types: [completed]
   # Codex and Claude write their verdicts as comments.
   issue_comment:
     types: [created, edited]
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, labeled, unlabeled]
-  # GitHub starts nothing when a review thread is resolved.
+  # GitHub starts nothing when a review thread is resolved. A label, or the end of a draft, waits for
+  # this too: `pull_request_target`, which would tell of them, is off for public repositories.
   schedule:
     - cron: "7/15 * * * *"
   workflow_dispatch:
@@ -34,7 +33,7 @@ jobs:
   # Can't change the code, whatever happens in it.
   try:
     if: >-
-      !vars.AUTO_MERGE_FROM && (github.event_name != 'issue_comment'
+      !(vars.AUTO_MERGE_FROM > 0) && (github.event_name != 'issue_comment'
       || contains(fromJSON('["claude[bot]", "chatgpt-codex-connector[bot]"]'),
       github.event.comment.user.login))
     runs-on: ubuntu-latest
@@ -56,9 +55,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+  # A value that isn't a number keeps this off.
   merge:
     if: >-
-      vars.AUTO_MERGE_FROM && (github.event_name != 'issue_comment'
+      vars.AUTO_MERGE_FROM > 0 && (github.event_name != 'issue_comment'
       || contains(fromJSON('["claude[bot]", "chatgpt-codex-connector[bot]"]'),
       github.event.comment.user.login))
     runs-on: ubuntu-latest

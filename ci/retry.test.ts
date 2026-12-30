@@ -86,6 +86,10 @@ test.each<[string, Case]>([
     "it took too long",
     { notes: { "3": ["The job has exceeded the maximum execution time of 25m"] } },
   ],
+  [
+    "another one took too long",
+    { jobs: [...jobs, job(7, "test abc / browser 3/4", "timed_out", "cancelled")] },
+  ],
   ["somebody stopped it", { run: { conclusion: "cancelled" } }],
   ["somebody stopped a part of it", { jobs: [...jobs, job(7, "test abc / build", "cancelled")] }],
   ["the branch has a newer commit", { newest: "def" }],

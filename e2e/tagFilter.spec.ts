@@ -3,6 +3,7 @@ import type { TagTypeId } from "../src/model/tagTypes.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story, type Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
+import { expectTitle, rename } from "./storyTitle.ts";
 import { expectReadable, isFaded } from "./fading.ts";
 import { chooseInMenu, expectCan, openKept } from "./open.ts";
 
@@ -78,6 +79,7 @@ async function expectDimmed(page: Page, ...titles: string[]) {
 
 test("a chip fades the scenes without its tag, and they can still be used", async ({ page }) => {
   await open(page);
+  await rename(page, "Cinder two");
   await expectAccessible(page);
   await expect(button(page, "Clear filters")).toHaveCount(0);
   await chip(page, /^Mara 2/).click();
@@ -101,7 +103,9 @@ test("a chip fades the scenes without its tag, and they can still be used", asyn
   await chip(page, /Glass shoe 1/).click();
   await expect(filtering(page)).toHaveCount(0);
   await expect(page.locator('[data-dimmed="true"]')).toHaveCount(0);
-  // Nothing of this is a change to the story.
+  // Nothing of this is a change to the story, and what could be undone before still can.
+  await chooseInMenu(page, "Undo");
+  await expectTitle(page, "Cinder");
   await expectCan(page, "Undo", false);
 });
 
