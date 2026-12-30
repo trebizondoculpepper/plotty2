@@ -82,10 +82,10 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 
 ## Tools
 
-In the bar above the view, two lists that show what is chosen, so that the wheel has more room:
+The bar above the view is kept small, so that the wheel has more room. It has:
 
-- **"Layout"**: "Book" for one circle, or ["By chapter"](#by-chapter), which is "By act" in a play.
-- **["Scene size"](#scene-size)**.
+- **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the list **"Layout"**: "Book" for one circle, or ["By chapter"](#by-chapter), which is "By act" in a play. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
+- The list **["Scene size"](#scene-size)**.
 
 After them come "Rotate" with "Reset" and "Scene to the top", and "Hub", or By chapter "Wrap" and "Continuum". None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
 
@@ -184,7 +184,7 @@ A guide is a way to look at the shape of a story, such as Dan Harmon's Story Cir
 
 ## By chapter
 
-A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the bar switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub and no outer track. An empty chapter has an empty ring and says "No scenes yet".
+A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the [view options](#tools) switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub and no outer track. An empty chapter has an empty ring and says "No scenes yet".
 
 - Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has a [rim](#turning) too. Turning one doesn't turn the others.
 - Double-clicking the title renames the chapter, as "✎" does. `Return` or leaving the field saves, and `Escape` cancels. An empty title is ignored.

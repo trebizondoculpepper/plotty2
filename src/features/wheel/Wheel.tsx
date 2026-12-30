@@ -7,6 +7,7 @@ import { ChapterWheels } from "./ChapterWheels.tsx";
 import { EditHub } from "./EditHub.tsx";
 import { onCircle } from "./geometry.ts";
 import { Turning } from "./Turning.tsx";
+import { ViewOptions } from "./ViewOptions.tsx";
 import styles from "./Wheel.module.css";
 import { divisionOf } from "../../model/storyKind.ts";
 
@@ -30,22 +31,24 @@ export function Wheel(props: ViewProps) {
   const [isInLine, setIsInLine] = useState(false);
   const [turn, setTurn] = useState(0);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
-  const division = divisionOf(story);
+  const byChapter = `By ${divisionOf(story).one}`;
   const placed = story.scenes.filter(({ chapter }) => chapter !== null);
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
   return (
     <>
       <div className={styles.bar}>
-        <label className={styles.choice}>
-          Layout
-          <select
-            value={isByChapter ? "chapters" : "book"}
-            onChange={({ target }) => setIsByChapter(target.value === "chapters")}
-          >
-            <option value="book">Book</option>
-            <option value="chapters">By {division.one}</option>
-          </select>
-        </label>
+        <ViewOptions now={`Layout: ${isByChapter ? byChapter : "Book"}`}>
+          <label className={styles.choice}>
+            Layout
+            <select
+              value={isByChapter ? "chapters" : "book"}
+              onChange={({ target }) => setIsByChapter(target.value === "chapters")}
+            >
+              <option value="book">Book</option>
+              <option value="chapters">{byChapter}</option>
+            </select>
+          </label>
+        </ViewOptions>
         <label className={styles.choice}>
           Scene size
           <select

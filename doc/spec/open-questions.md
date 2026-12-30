@@ -198,3 +198,4 @@ Nobody has confirmed these:
 - For the example [The Silence of the Lambs](starting-a-story.md#the-example-stories): that the points follow Clarice, that the Midpoint is where she goes to Lecter without leave, how much the summaries leave unsaid, and how the intensities run.
 - For the example [My Neighbor Totoro](starting-a-story.md#the-example-stories): that the Turn is Mei’s disappearance and not the meeting at the bus stop, which scenes it has, and how the intensities run.
 - For the example [Star Wars](starting-a-story.md#the-example-stories): which scene stands for which of Campbell’s stages, that Deep love and Rescue are called uncertain, that some stages stand in another order than his, that the guide keeps its examples from myths and folk tales, and how the intensities run.
+- For the [view options](wheel.md#tools): that the gear has no words beside it, and that its window stays open after a choice, so that several can be tried.
