@@ -6,7 +6,7 @@ Search, All notes and the Jotter. All can be used from any view.
 
 "Search", with a magnifying glass, is a field at the top of every page. It grows when it gets the focus, by a click, a tap or `Tab`, and lies over the page, so that nothing moves. `Cmd`+`K`, or `Ctrl`+`K` on other computers, goes to it from anywhere but a text, a menu or a dialog, where the keys keep what they do there. On a Mac, `Ctrl`+`K` stays the key that deletes the rest of a line.
 
-The results show while the author types. Capitals don't matter, and signs are only signs. Everything stays in the browser. Searching changes nothing in the story, and no filter. Opening a result keeps the chapters that are chosen, except for a note, which shows as from All notes.
+The results show while the author types. Capitals don't matter, and signs are only signs. Straight and curly quotes and apostrophes find each other. Everything stays in the browser. Searching changes nothing in the story, and no filter. Opening a result keeps the chapters that are chosen, except for a note, which shows as from All notes.
 
 ### What is searched
 
@@ -47,7 +47,7 @@ When nothing fits it says "Nothing found.", or "Nothing in Ideas. 7 elsewhere."
 
 Once tags of a scene can have a comment or a passage, those are in the list too, with tabs All, Notes and Tags. A row then says "Tagged for the whole scene" for a tag without a passage.
 
-- **"Search notes":** keeps notes where the words typed are in the note, its passage, the scene's title or the tag. Capitals don't matter. What was found is marked. The field has the focus when the list opens.
+- **"Search notes":** keeps notes where the words typed are in the note, its passage, the scene's title or the tag. Capitals don't matter, nor whether quotes are straight or curly. What was found is marked. The field has the focus when the list opens.
 - **"Filter by colour":** keeps notes with [that colour](common-rules.md#by-colour).
 - **Chapter:** "All chapters", with the unplaced scenes, or one of them. This is separate from the chapter bar.
 - **Order:** "Story order" or "By tag". The second sorts by the tag's name, with notes that have none at the end, and keeps story order within a name. A note with several tags goes by the first of their names. The menu shows only when a note has a tag.
