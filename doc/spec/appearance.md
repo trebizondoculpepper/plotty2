@@ -36,7 +36,7 @@ Class names change with every build, so a skin doesn't use them. It uses the nam
 | `data-part="column"`, `"heading"`, `"card"`     | A chapter in Scenes, its title, and a scene                                                                                          |
 | `data-part="wheel"`                             | The drawing of a wheel. `--wheel-hub` and `--wheel-rim` are the radius of its hub and of its outermost circle, as a part of its half |
 | `data-part="preview"`, `"menu"`                 | The details of a scene beside the wheel, and a menu                                                                                  |
-| `data-part="drawing"`                           | The board of Ideas, the web of Threads and the graph of Intensity                                                                    |
+| `data-part="drawing"`                           | The board of Ideas, the encounters of Threads and the graph of Intensity                                                             |
 | `data-part="paper"`, `"panel"`, `"writing"`     | The whole story in Text, a panel beside or among other things, and a page for writing                                                |
 | `data-part="precis"`                            | A précis, to read or to write                                                                                                        |
 | `data-window`                                   | A shared window, by its name                                                                                                         |
@@ -312,7 +312,7 @@ A tag has the colour of its [type](story-model.md#types-of-tags), which is one o
 
 Tags of one type look alike until then. In [Intensity](intensity.md), which shows one type at a time, a colour of its own tells a line from the others at a glance. The names beside the lines do so in any case.
 
-Where a tag is drawn as a line or a dot in Wheel, Web and Intensity, a colour that is too close to the page takes another shade of the same hue, so that it can be seen with a contrast of at least 3 to 1. The shade is darker on a light skin, and lighter on a dark one.
+Where a tag is drawn as a line or a dot in Wheel, Encounters and Intensity, a colour that is too close to the page takes another shade of the same hue, so that it can be seen with a contrast of at least 3 to 1. The shade is darker on a light skin, and lighter on a dark one.
 
 ### Stamps
 

@@ -79,7 +79,7 @@ A filter fades scenes and never hides them. Only the chapter bar and [following 
 
 What a filter leaves out fades. So do the other tags while one is picked out. It looks the same everywhere:
 
-- **It loses its colour.** Its background is that of a card without a colour, its border is a faint line, and its words are in the quiet text colour. That includes its stamps, and the words and highlights that the author coloured. A tag's line turns grey and pale, and its dots or points turn grey. In Web, the dots are hollow as well.
+- **It loses its colour.** Its background is that of a card without a colour, its border is a faint line, and its words are in the quiet text colour. That includes its stamps, and the words and highlights that the author coloured. A tag's line turns grey and pale, and its dots or points turn grey. In Encounters, the dots are hollow as well.
 - **Its words can always be read.** They have a contrast of at least 4.5:1 in every skin, without pointing at them. So words are never made transparent.
 - In [Text](text.md), where a précis is pale already, a line stands beside a faded scene.
 - It has its colours again while the pointer or the keyboard is on it. Its buttons, fields and focus outline stay as clear as they were.
@@ -146,7 +146,7 @@ A blind author can do everything in Plotty with speech and spoken answers alone.
 
 ## Small windows
 
-From 320 pixels wide, every control can be reached, and the page itself doesn't scroll sideways. A wide part, such as the Overview board or Web, scrolls inside its own area.
+From 320 pixels wide, every control can be reached, and the page itself doesn't scroll sideways. A wide part, such as the Overview board or Encounters, scrolls inside its own area.
 
 ## Numbers and words
 

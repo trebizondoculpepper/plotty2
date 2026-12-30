@@ -64,7 +64,7 @@ The owner asked for these:
 ### Faults that aren't repeated
 
 - Start Over and clearing threads said that they couldn't be undone. They can.
-- Web drew scenes in an old order after chapters were moved.
+- Encounters drew scenes in an old order after chapters were moved.
 - Ideas could end up out of reach in a narrower window.
 
 ### Smaller differences
@@ -124,7 +124,7 @@ Nobody has confirmed these:
 - How [Threads](threads.md) works for tags: the names Introduced, Step and Last seen, the choice of tags that Threads and Intensity share, that a tag linked later joins it, that picking out a tag ticks it, that the threads are ordered as one list and not by type, the words about how long a tag has been gone, that unplaced scenes don't count for that, and that notes and the window went from threads to tags. The owner decided that a thread is a view of a tag over time, and that it is there to see the timeline of anything in the story.
 - That a tag which falls to zero after it has mattered gets no warning.
 - On the [wheel](wheel.md#parts-of-the-wheel): that the stages stand in the middle of their sections, that unplaced scenes always stand in story order from the top, and that the arrow keys go on from the ring to the track.
-- In [Web](threads.md#web): that titles of chapters and scenes stand above the columns, that lines keep to their own level between scenes, and that a dot moves aside from the line of a tag that its scene doesn't have.
+- In [Encounters](threads.md#encounters): that titles of chapters and scenes stand above the columns, that lines keep to their own level between scenes, and that a dot moves aside from the line of a tag that its scene doesn't have.
 - That clicking a scene in the [window of a tag](threads.md#the-window-of-a-tag) opens the Scene Inspector.
 - That a finger drags a point of [Intensity](intensity.md#changing-points) only once it is selected.
 - For [turning](wheel.md#turning) the wheel: the button "Scene to the top", that a sideways swipe takes the top of the wheel along with the fingers, and that the first 10° of a twist don't count.
@@ -168,7 +168,7 @@ Nobody has confirmed these:
 - For [ideas](ideas.md): that "Move to…" puts a card at the first clear place on one side of another, that ideas with the same words are numbered, and that an idea becomes a tag of its usual type first, whose type is then changed in Tags.
 - For [what every view shares](page-frame.md): the words after saving and undoing, that the question before deleting stays as long as its button has the focus, that "Scene actions" stands in the bar of the view, and that `Option` with an arrow key and `Cmd`+`Return` select scenes that aren't side by side.
 - For [Text](text.md): that scenes have headings for a screen reader though their titles don't show, that a grip in the contents also asks for a place when it is clicked, "Narrower" and "Wider", that `Option`+`Return` goes from a highlight to its note, and that the lines below names aren't announced while reading, since "Names" says the same in words.
-- For [how things fade](common-rules.md#how-things-fade): the owner chose that only what isn’t text fades. That they lose their colour altogether, stamps and coloured words too, the line beside a scene in Text, and hollow dots in Web, are assumptions.
+- For [how things fade](common-rules.md#how-things-fade): the owner chose that only what isn’t text fades. That they lose their colour altogether, stamps and coloured words too, the line beside a scene in Text, and hollow dots in Encounters, are assumptions.
 - For [pointers](appearance.md#pointers): that they start on, that they are off with high-contrast colours, that buttons keep the hand of the computer in every skin, and what each one looks like beyond the few words on its ticket.
 - For [used ideas and their tags](ideas.md#used-and-unused): that a note on a passage counts as used because it is linked to a scene, that "Show" goes back to All when something leads to a hidden idea, that Tidy up and Shuffle also arrange the hidden ones, that a dashed line shows beside a direct link too, that a scene can be unlinked like a tag, and that "On ideas" on the page of a tag is apart from "From idea".
 - For the [rim](wheel.md#turning) of the wheel: that it is a band of its own round the outer track, which makes the rest of the wheel 4% smaller on a page of the same width, that the corners beside it turn the wheel too, and that the scenes on the track don’t turn.

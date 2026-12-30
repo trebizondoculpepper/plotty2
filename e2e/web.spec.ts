@@ -6,10 +6,10 @@ import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const web = (page: Page) => page.getByRole("group", { name: "Web", exact: true });
+const web = (page: Page) => page.getByRole("group", { name: "Encounters", exact: true });
 const dot = (page: Page, name: string) => web(page).getByRole("button", { name, exact: true });
 const line = (page: Page, tag: string) => page.locator(`[data-line="${tag}"]`);
-const names = (page: Page) => page.getByRole("list", { name: "Tags in the web" });
+const names = (page: Page) => page.getByRole("list", { name: "Tags in Encounters" });
 const columns = (page: Page) => page.locator("[data-column]");
 
 /** The shoe is in Ash, Rose and Fog, the clock in Snow and Rose, and the cat in no scene. */
@@ -43,7 +43,7 @@ async function open(page: Page) {
   await page.clock.install();
   await openScenes(page, tagged());
   await page.getByRole("tab", { name: "Threads" }).click();
-  await button(page, "Web").click();
+  await button(page, "Encounters").click();
 }
 
 test.describe("on a wide screen", () => {
@@ -71,7 +71,7 @@ test.describe("on a wide screen", () => {
     await page.getByRole("tab", { name: "Scenes" }).click();
     await chooseForChapter(page, "Arrival", "Move later");
     await page.getByRole("tab", { name: "Threads" }).click();
-    await button(page, "Web").click();
+    await button(page, "Encounters").click();
     await expect(columns(page)).toHaveText(["Rose", "Ash", "Snow", "Fog"]);
     await expect(dot(page, "Last seen — Ash")).toBeVisible();
   });
@@ -102,7 +102,7 @@ test.describe("on a wide screen", () => {
     await expect(lane("Clock")).toHaveAttribute("data-faded", "false");
     await expect(lane("Cat")).toHaveAttribute("data-faded", "true");
     await button(page, "Clear filters").click();
-    await button(page, "Web").click();
+    await button(page, "Encounters").click();
     await expect(names(page).getByRole("button", { name: "Clock" })).toHaveAttribute(
       "aria-pressed",
       "false",
