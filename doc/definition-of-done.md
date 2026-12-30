@@ -1,10 +1,10 @@
 # Definition of Done
 
-When is a change ready to merge? These eleven points hold for every pull request, also when its ticket doesn't mention them. Publishing comes afterwards and isn't part of it.
+When is a change ready to merge? These twelve points hold for every pull request, also when its ticket doesn't mention them. Publishing comes afterwards and isn't part of it.
 
 The implementer looks at them while planning the work and again before review. A reviewer looks at the same list. A comment on a ticket before the work begins may point at one of them, but is only advice.
 
-**Show each thing once.** The checks on GitHub, the sections of the pull request and the pages in `doc/accessibility/` are the evidence. Link to them instead of repeating them, and don't copy this list into tickets. Where a point has nothing to do with the change, half a sentence says why. One sentence can cover several points: "Only documentation, so 2 to 5, 9 and 11 don't apply."
+**Show each thing once.** The checks on GitHub, the sections of the pull request and the pages in `doc/accessibility/` are the evidence. Link to them instead of repeating them, and don't copy this list into tickets. Where a point has nothing to do with the change, half a sentence says why. One sentence can cover several points: "Only documentation, so 2 to 5, 9, 11 and 12 don't apply."
 
 ## What every change meets
 
@@ -19,6 +19,7 @@ The implementer looks at them while planning the work and again before review. A
 9. **The tests test it.** The checks pass, and a test fails without the change. Mending a bug adds a test for that bug. A test that was changed still checks what it did before, or the pull request says why it needn't. Nothing is [tested twice](#test-each-thing-once).
 10. **The documents agree.** The [specification](spec/index.md) and whatever explains the thing to its users say what it does now. A major feature has its [entry in the guided tour](#introduce-what-is-new). What was assumed is in [Open questions](spec/open-questions.md) and in the pull request.
 11. **It isn't slower.** Turning and drawing the wheel, dragging, filtering, typing and changing the view show no new delay in a [long story](spec/common-rules.md#speed-and-safety). Measure when the change is in one of these, and otherwise say that it isn't.
+12. **It is known what one use of it is.** A feature that an author can use, new or changed, has its [row in the list of features](#say-what-one-use-is), with a signal that is safe or the reason why there is none.
 
 ## Test each thing once
 
@@ -51,6 +52,18 @@ An author who has finished or skipped the old tour sees the new entry the next t
 
 An entry is a few lines in [src/tours/tours.ts](../src/tours/tours.ts), as [Guided tours](spec/page-frame.md#guided-tours) describes.
 
+## Say what one use is
+
+Whether a feature is used at all should be known without knowing anything about who used it or for what. [What would tell which features are used](usage.md) has a row for each thing that an author can do. A pull request that adds or changes one adds or changes its row there: what one use is, the name of its counter, and its state. Its rules say [what a use is](usage.md#what-a-use-is) and [what a counter may hold](usage.md#what-a-counter-may-hold).
+
+- **Until counting is built,** which is [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), the row is all that is needed. Its state is "gap", or "planned" when #564 names it.
+- **After that,** the change counts it too. It takes a counter that is there if one fits, and otherwise adds one to the shared list in the app. A test does the thing in two ways, such as with the mouse and with the keys, looks at what would be sent, and finds one use each time and nothing of the story. It also shows that nothing is sent before the author agrees, or after the author takes that back, and that the feature works all the same without a connection.
+- **When no signal is safe,** the row says "not counted" and why. If the number would matter for a decision, ask the designer on the ticket. Never send something doubtful meanwhile.
+
+A fix, a change of looks and work that no author sees need no row, and half a sentence says so.
+
+**Example:** a button sorts the ideas by colour. One use is that the order changed. The keys and the button call the same function, and the count is there and not in the button. The colours, the number of ideas and the way it was done are in no count.
+
 ## What a review can lead to
 
 - **Merging waits** for a criterion that isn't met, an accessibility gap that is new or worse, and anything else above that applies and isn't met. Passing checks don't make up for it.
@@ -78,6 +91,7 @@ These are rules for people and reviewers. Only the check `checks` is enforced by
 | 8     | The lines of the bar were changed too, since the menu would otherwise have had a line without need                                                                                                                           |
 | 9     | The checks, the new test, and one that got stricter                                                                                                                                                                          |
 | 10    | Every page that mentioned the two buttons, and the assumptions                                                                                                                                                               |
+| 12    | It is older than this point. Today it would name the row "Undo and Redo" in `doc/usage.md`, whose use is the same wherever the button is                                                                                     |
 
 **If evidence were missing:** suppose that it said nothing about where the focus goes when the menu closes. The reviewer writes: "Point 2: the focus after Undo isn't shown. `doc/accessibility/index.md` asks for it. A test that expects the focus on ‘Menu’ would do." The change waits for that, although every check is green.
 

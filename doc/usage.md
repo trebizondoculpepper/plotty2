@@ -18,7 +18,7 @@ This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issu
 | joined      | Something else in this table counts it            | Nothing of its own, but the name of the other counter                                          |
 | not counted | It is left out on purpose, and the table says why | Nothing                                                                                        |
 
-When a counter is built, its row changes to "counted" in the same pull request, with the first version that has it. So a report can tell a nought from a time before the counter was there.
+A pull request that adds or changes something that an author can do adds or changes its row here, as the [Definition of Done](definition-of-done.md#say-what-one-use-is) asks. When a counter is built, its row changes to "counted" in the same pull request, with the first version that has it. So a report can tell a nought from a time before the counter was there.
 
 ## What a use is
 
