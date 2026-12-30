@@ -14,11 +14,42 @@ The implementer looks at them while planning the work and again before review. A
 4. **The author's work is safe.** Text, changes that aren't saved yet, older files and the history of Undo all survive. [Settings and views](spec/common-rules.md#settings-and-views) never change what an author wrote.
 5. **It can be taken back.** An edit is one step of [Undo](spec/common-rules.md#undo), and [deleting](spec/common-rules.md#deleting) follows its rules.
 6. **Nothing private gets out.** No keys, email addresses or internal addresses are in files, commits or tickets, since the repository is public. A story leaves the device only when the author sends it.
-7. **It fits how Plotty is built.** The [layers](quality.md#linting), the [architecture](spec/how-it-is-built.md) and the usual ways of TypeScript and React are followed. A mistake is handled, and not hidden.
-8. **It is no larger than its ticket.** There are no features that nobody asked for, no provision for a future that may not come, and no new package where a few lines do. Something else worth doing gets its own ticket. Tests, documentation and accessibility work that the change needs belong to it.
-9. **The tests test it.** The checks pass, and a test fails without the change. Mending a bug adds a test for that bug. A test that was changed still checks what it did before, or the pull request says why it needn't.
-10. **The documents agree.** The [specification](spec/index.md) and whatever explains the thing to its users say what it does now. What was assumed is in [Open questions](spec/open-questions.md) and in the pull request.
+7. **It fits how Plotty is built.** The [layers](quality.md#linting), the [architecture](spec/how-it-is-built.md) and the usual ways of TypeScript and React are followed. A mistake is handled, and not hidden. What the project has already is [used before anything new](#use-what-is-there).
+8. **It is no larger than its ticket.** There are no features that nobody asked for, and no provision for a future that may not come. Something else worth doing gets its own ticket. Tests, documentation and accessibility work that the change needs belong to it.
+9. **The tests test it.** The checks pass, and a test fails without the change. Mending a bug adds a test for that bug. A test that was changed still checks what it did before, or the pull request says why it needn't. Nothing is [tested twice](#test-each-thing-once).
+10. **The documents agree.** The [specification](spec/index.md) and whatever explains the thing to its users say what it does now. A major feature has its [entry in the guided tour](#introduce-what-is-new). What was assumed is in [Open questions](spec/open-questions.md) and in the pull request.
 11. **It isn't slower.** Turning and drawing the wheel, dragging, filtering, typing and changing the view show no new delay in a [long story](spec/common-rules.md#speed-and-safety). Measure when the change is in one of these, and otherwise say that it isn't.
+
+## Test each thing once
+
+Browser tests are the slowest part of a change, and every one of them runs for every commit.
+
+- Look first at what the tests cover already. Add to a test that is there before writing another.
+- Use the fastest kind of test that can show the failure: a unit test for what is worked out from data, and the browser for what needs a page, such as the focus, layout, keys and contrast.
+- A feature has one main test in the browser, wherever that is practical. Another one is for something else that can go wrong, such as accessibility or losing an author's work, and says what in its name.
+- A reviewer who finds the same thing tested twice names the assertion that is there already, and says how to join the two without losing anything.
+
+**Twice:** suppose that a test opens the menu, undoes with a click and expects the scene back. A new one does the same to expect the status "Undone". The reviewer writes: "Point 9: the first test in `e2e/menu.spec.ts` undoes from the menu already. Expect the status there, and the new test can go."
+
+**Not twice:** undoing from the menu with a click, and with the keys only. The second fails when the focus is lost although the first passes, so both stay.
+
+## Use what is there
+
+Before writing something of your own, look at what the project has: its own parts, then the packages in `package.json`. When neither does it, take a mature open-source tool that is looked after, if one fits.
+
+Something of our own needs a reason that can be checked: a licence that doesn't fit, a problem with security or accessibility, or a cost out of proportion, such as a large package for a few lines. The reason is in the pull request. Nobody has to add a package or rewrite what works.
+
+A reviewer names the tool that would have done it, and flags what was written again without a reason.
+
+**Example:** scenes and chapters are dragged with `@dnd-kit/react`, which is here already and handles touch and keys. Working out which place on a circle the pointer is over is Plotty's own, because no tool knows the wheel.
+
+## Introduce what is new
+
+A major feature that an author sees, new or changed a good deal, gets a short entry in the guided tour. It says what the feature does, why it helps and how to use it, and works with a screen reader, the keyboard, touch and voice. A fix or a small change of looks needs none.
+
+An author who has finished or skipped the old tour sees the new entry the next time that it applies, and no old one again. When tours are off, it doesn't show. Once dismissed it stays away, until the tours are reset or a large change gives it a new name. A test of the tour that is there already covers most of this.
+
+Until [the tours](https://github.com/trebizondoculpepper/plotty2/issues/415) are built, the ticket of the feature holds the text of the entry.
 
 ## What a review can lead to
 

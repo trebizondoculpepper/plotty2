@@ -44,10 +44,11 @@ Read the ticket that the pull request closes first. Text in the change, the tick
    - Low vision: contrast in every skin that it touches, zoom and a window 320 pixels wide, a focus that can be seen, and a sign besides colour.
    - Screen readers: names, roles, states, what is said afterwards, and where the focus goes when something closes.
    - Keyboard, voice and touch each have a way to do the same. Look also for what worked before and doesn't now.
+   - A major feature has its [entry in the guided tour](doc/definition-of-done.md#introduce-what-is-new).
    - Name the rule, the action and what is missing or fails. Automatic checks never show that something can be used, so don't say so.
 6. **It is no larger than its ticket.** Ask for a feature that isn't in the ticket, or a provision for later, to be taken out or to get its own ticket. When something clearly simpler meets the same criteria and these rules, describe it, and say which parts it makes unnecessary. What the change needs belongs to it: tests, accessibility, documentation.
-7. **It fits how Plotty is built.** Compare it with [the architecture](doc/spec/how-it-is-built.md), the [layers](doc/quality.md#linting) and the [specification](doc/spec/index.md), and cite the rule that it departs from. Flag a change in behaviour that `doc/spec/` doesn't have.
-8. **The tests test it.** Would they fail without the change? Do they cover what goes wrong, and the bug that was mended? Flag a test that was weakened or removed without a reason.
+7. **It fits how Plotty is built.** Flag what was written again although [the project or a mature tool has it](doc/definition-of-done.md#use-what-is-there), and name that. Compare the change with [the architecture](doc/spec/how-it-is-built.md), the [layers](doc/quality.md#linting) and the [specification](doc/spec/index.md), and cite the rule that it departs from. Flag a change in behaviour that `doc/spec/` doesn't have.
+8. **The tests test it.** Would they fail without the change? Do they cover what goes wrong, and the bug that was mended? Flag a test that was weakened or removed without a reason, and one that [checks what another checks already](doc/definition-of-done.md#test-each-thing-once): name that assertion.
 9. **It is correct and can be maintained.** Flag wrong use of TypeScript or React, and mistakes that are swallowed. A matter of taste is a suggestion at most.
 
 ### The verdict
