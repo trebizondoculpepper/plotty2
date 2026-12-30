@@ -8,7 +8,7 @@ This is the view that opens first.
 
 Many models of stories are circles: the story leaves a familiar place, goes through an unfamiliar one, and comes back changed.
 
-- The eight stages in the hub are those of Dan Harmon's Story Circle, which he based on Joseph Campbell's hero's journey. See [Harmon's essay](https://channel101.fandom.com/wiki/Story_Structure_101:_Super_Basic_Shit) and [Reedsy's summary](https://reedsy.com/blog/guide/story-structure/dan-harmon-story-circle/). The top half is the familiar world and order, and the bottom half the unfamiliar one and chaos.
+- The eight stages of the first [guide](#guidance) are those of Dan Harmon's Story Circle, which he based on Joseph Campbell's hero's journey. See [Harmon's essay](https://channel101.fandom.com/wiki/Story_Structure_101:_Super_Basic_Shit) and [Reedsy's summary](https://reedsy.com/blog/guide/story-structure/dan-harmon-story-circle/). The top half is the familiar world and order, and the bottom half the unfamiliar one and chaos.
 - Life and death, and order and chaos, are pairs that are often read into that circle. Ignorance and enlightenment seem to be the app's own.
 - Other models are cycles too, such as Maureen Murdock's [heroine's journey](https://en.wikipedia.org/wiki/Heroine%27s_journey) and Northrop Frye's four kinds of story, which follow the seasons.
 
@@ -154,7 +154,7 @@ The hub has three circles of words. Each can be hidden by itself.
 
 | Circle | Words when a story is new                                                                                              |
 | ------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Inner  | Eight stages, clockwise from the top: You, Need, Go, Search, Find, Take, Return, Change                                |
+| Inner  | None, until the author changes one of the eight stages in the dialog, or chooses a [guide](#guidance)                  |
 | Middle | Diagonals, which also name the quarters: top right Familiar, bottom right Unfamiliar, bottom left Death, top left Life |
 | Outer  | Axes: top Order, bottom Chaos, right Ignorance, left Enlightenment. Shown in capitals, with two dotted lines           |
 
@@ -162,12 +162,22 @@ The stages and the dotted lines show in Story mode only. The words turn with the
 
 "Hub" opens a dialog with three groups: "Journey / Inner circle", "Middle circle / Corners" and "Outer circle / Axes". Each has a box to hide it and fields for its words. The contrasts are shown in pairs of opposites.
 
+- Below "Journey / Inner circle" it says when those words show: once the author has changed one of them, and while guidance is off. The fields begin with the stages of the Story Circle.
 - Nothing changes until Save. Cancel, `Escape` and a click outside leave the hub as it was.
 - "Reset to default" puts the first words back and shows every circle, in the dialog only.
 - An empty word is saved as "Untitled".
 - A long word gets smaller letters, and is cut short with "…" if that isn't enough.
 - The words never move or resize a scene. Saving is one change for Undo.
 - The words and what is hidden are saved in the story.
+
+### Guidance
+
+A guide is a way to look at the shape of a story, such as Dan Harmon's Story Circle. It is chosen in [Story](story-page.md#story-structure-guidance), one for each story, or none. It is only a reminder: it never moves or changes a scene, a chapter or the size of the wheel, and doesn't warn about anything.
+
+- **With a guide,** its stages take the place of the inner circle, also when that is hidden. The author's own words for it are kept, and come back when guidance is off.
+- **While it is off,** as in every blank story, the middle of the hub has the title of the story, or "Untitled", and the link "Choose story guidance". A long title gets smaller letters and up to three lines, and is cut short with "…" if that isn't enough. A screen reader gets all of it. The author's own stages stand around them.
+- The link opens Story, with the focus on the choice of a guide. It chooses none by itself. All of the middle can be clicked or tapped. With `Tab` it comes after the scenes and the places to add one.
+- In Threads mode the dots are there instead. The wheels by chapter have no hub.
 
 ## Threads mode
 

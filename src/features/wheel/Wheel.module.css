@@ -176,6 +176,33 @@
   pointer-events: none;
 }
 
+.guidance {
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+}
+
+.guidance circle {
+  fill: transparent;
+}
+
+.guidance:hover circle {
+  stroke: var(--text-quiet);
+}
+
+.guidance:focus-visible circle {
+  stroke: var(--focus);
+  stroke-width: 4;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.guidance .link {
+  text-decoration: underline;
+}
+
 .axes {
   stroke: var(--text-quiet);
   stroke-dasharray: 1 6;

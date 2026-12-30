@@ -3,6 +3,7 @@ import { cleanRichText } from "../model/cleanRichText.ts";
 import { freeSpot, type Spot } from "../model/ideaBoard.ts";
 import { linksOf } from "../model/ideaLinks.ts";
 import { isUsed, retireIdeas } from "../model/ideas.ts";
+import { GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
 import { cleanName, sameName } from "../model/names.ts";
@@ -107,6 +108,7 @@ class Reader {
       "links",
       "notes",
       "hub",
+      "guide",
     ]);
     const { line } = this.story;
     const format = fields.get("format")?.value;
@@ -128,6 +130,7 @@ class Reader {
       links: this.links(fields.get("links")),
       notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
+      guide: this.oneOf(fields.get("guide"), GUIDE_IDS, "Guidance is off.") ?? null,
     };
     const apart = story.ideas.reduce((now, idea) => this.withoutLinks(now, idea), story);
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);

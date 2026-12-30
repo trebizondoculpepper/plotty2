@@ -20,6 +20,12 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 "Novel, with chapters and scenes" or "Play, with acts and scenes". It is the [kind of story](story-model.md#kind-of-story), and changes the words of the app at once. Later settings of the story as a whole get their place here too.
 
+## Story structure guidance
+
+A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub of the wheel. "Off" is what a blank story has. Below the list it says what guidance does and that scenes and chapters stay as they are. With a guide chosen, it says what the guide is for, who thought of it and from what, and lists its stages, each with one sentence.
+
+The choice is saved in the story, and can be undone. So far there is one guide, Dan Harmon's Story Circle, whose stages the hub had before.
+
 ## Autosave
 
 How the copies in the browser are doing, and where they are kept. What autosave does is in [The page around the views](page-frame.md#autosave).

@@ -201,3 +201,32 @@ The test is [e2e/addOnWheel.spec.ts](../../e2e/addOnWheel.spec.ts).
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                             |
 
 No new gaps.
+
+## Guidance in the hub
+
+> Which story is this? Choose story guidance. Story Circle. Off.
+
+### Actions
+
+| Spoken intent            | Target                                                       | Path                                                                        | Spoken result                                                                      | How it is shown |
+| ------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
+| "What is in the middle?" | An image named "The hub. Story: Cinder. Contrasts: Order, …" | Reading on                                                                  | The whole title, also where it is drawn short. With a guide, its stages in order   | Test            |
+| "Choose story guidance"  | The link of that name                                        | `Tab`, after the scenes and the places to add one. `Return`, a click, a tap | The list "Story structure guidance", with what is chosen. Nothing else has changed | Test            |
+| "Story Circle", "Off"    | That list, on the page Story                                 | The arrow keys and first letters, or the list of the browser                | The browser says the choice. The stages are a list below it                        | Test            |
+| "Undo"                   | The button "Undo"                                            | `Cmd`+`Z`, or the button                                                    | "Story structure guidance is off."                                                 | Test            |
+
+The tests are in [e2e/guidance.spec.ts](../../e2e/guidance.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                                                                                         |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and relationships      | Pass       | The stages below the list are a numbered list with a name                                                                                                                                        |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in every skin. Axe can't judge every text over a drawing                                                                                                                      |
+| 1.4.4 Resize text                 | Unverified | The words in the drawing get larger with the browser's zoom, which wasn't tried. On a phone they are as small as all others on the wheel. The page Story has the title and the list in full size |
+| 2.1.1 Keyboard                    | Pass       | A test goes from the hub to a guide with keys                                                                                                                                                    |
+| 2.4.3 Focus order                 | Pass       | The focus goes to the list that the link names                                                                                                                                                   |
+| 2.5.3 Label in name               | Pass       | The link is named as it reads                                                                                                                                                                    |
+| 2.5.8 Target size                 | Pass       | The whole middle is the target, which is over 24 pixels wide in a window of 320                                                                                                                  |
+| 3.2.2 On input                    | Pass       | Choosing a guide moves nothing but the lines below it                                                                                                                                            |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                                                                   |

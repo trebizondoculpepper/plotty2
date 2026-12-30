@@ -397,6 +397,10 @@ export function App({ views, opened }: AppProps) {
     onSceneColor: coloring.openScene,
     onChapterColor: coloring.openChapter,
     onSelectedColor: coloring.openSelected,
+    onGuidance() {
+      openView(storyTab?.id ?? openId);
+      showFound({ within: "[data-guidance]" }, "");
+    },
     wantedIdea,
     onIdea: showIdea,
     onJotter: (chapter) => openJotter({ tab: "chapter", chapter }),

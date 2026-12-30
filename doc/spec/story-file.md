@@ -100,6 +100,8 @@ interface Story {
   links?: Link[];
   notes?: RichText;
   hub?: Hub;
+  /** Guidance is off when left out. */
+  guide?: "story-circle";
 }
 
 interface Chapter {
@@ -269,6 +271,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A retired idea with links, a scene or tag that it became, or a passage | They are left out                                                             |
 | Two ideas that are linked twice                                        | The first link counts                                                         |
 | A tag without a type, or with one that doesn't exist                   | It is Unknown                                                                 |
+| A guide that the app doesn't know                                      | Guidance is off                                                               |
 | A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out               |
 | No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                         |
 

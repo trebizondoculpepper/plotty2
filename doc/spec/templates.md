@@ -154,7 +154,7 @@ The fifteen beats of the screenwriter Blake Snyder. Source: [Reedsy](https://ree
 
 ### Story Circle
 
-Dan Harmon's eight steps, which he based on Campbell. They are also the first words in the [hub of the wheel](wheel.md#hub), so each beat stands at its own word. Source: [Reedsy](https://reedsy.com/blog/guide/story-structure/dan-harmon-story-circle/).
+Dan Harmon's eight steps, which he based on Campbell. They are also the stages of a [guide in the hub of the wheel](wheel.md#guidance), where each beat stands at its own stage. Source: [Reedsy](https://reedsy.com/blog/guide/story-structure/dan-harmon-story-circle/).
 
 | Beat   | Prompt                                             |
 | ------ | -------------------------------------------------- |

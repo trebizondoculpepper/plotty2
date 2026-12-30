@@ -40,6 +40,8 @@ export interface ViewProps {
   readonly onIdea: (id: string) => void;
   /** Opens the Jotter at a chapter. */
   readonly onJotter: (chapter: string) => void;
+  /** Goes to where a guide to the structure is chosen, and chooses none. */
+  readonly onGuidance: () => void;
   /** The chapters to show, by their ids. With none, a view shows all of them. */
   readonly chosenChapters: readonly string[];
   /** Shows a chapter too, when the author has chosen which ones show. */

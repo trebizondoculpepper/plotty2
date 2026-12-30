@@ -104,6 +104,12 @@ function HubDialog({ words, onSave, onClose }: HubDialogProps) {
         {GROUPS.map(({ circle, name, places }) => (
           <fieldset key={circle}>
             <legend>{name}</legend>
+            {circle === "inner" && (
+              <p>
+                Once you change one of these words, they show in the wheel while story structure
+                guidance is off.
+              </p>
+            )}
             <label className={styles.hide}>
               <input
                 type="checkbox"

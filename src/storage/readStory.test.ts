@@ -135,6 +135,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
     links: [],
     notes: "",
     hub: FIRST_HUB,
+    guide: null,
     kind: "novel",
     synopsis: "",
   } satisfies Story);
@@ -178,6 +179,16 @@ test("notes on the whole book are read, and cleaned", () => {
     read("  ideas: [idea_p1],\n", `  ideas: [idea_p1],\n  notes: ${text},\n`).story.notes;
   expect(notes('"<p>Slower.</p>"')).toBe("<p>Slower.</p>");
   expect(notes("\"<p><i onclick='x()'>Slower.</i></p>\"")).toBe("<p><i>Slower.</i></p>");
+});
+
+test("a guide is read, and one that isn't known is off", () => {
+  const file = writeStory({ ...newStory(), guide: "story-circle" });
+  expect(file).toContain('guide: "story-circle"');
+  const known = readStory(file);
+  expect(known.ok && known.story.guide).toBe("story-circle");
+  const other = readStory(file.replace("story-circle", "tarot"));
+  expect(other.ok && [other.story.guide, other.mistakes.length]).toEqual([null, 1]);
+  expect(writeStory(newStory())).not.toContain("guide");
 });
 
 test("the hub is read, and what is wrong in it is what a new story has", () => {
