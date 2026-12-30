@@ -13,6 +13,8 @@ The working rules are in [AGENTS.md](../AGENTS.md). This page says which tools c
 
 All of these run on GitHub for every push to any branch, in [.github/workflows/ci.yml](../.github/workflows/ci.yml). A push with several commits has each of them tested, in a job of its own. The job `checks` passes only when all of them passed. [ci/pushedCommits.ts](../ci/pushedCommits.ts) works out which commits a push brought.
 
+A commit that has passed isn't tested again when another branch brings it, such as one that stands on it. [ci/testedCommits.ts](../ci/testedCommits.ts) leaves it out only when this very commit passed in a completed run that passed as a whole, began less than 24 hours ago in this repository, and had the same `ci.yml`. It must not have failed in any other run of that time. The summary of the run links to where it passed. If anything is missing or in doubt, it is tested. The newest commit on `main` always is, since its build is published.
+
 ## Publishing
 
 On `main`, the job `publish` puts the page at https://plotty.stodge.org/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). GitHub lets only `main` publish.

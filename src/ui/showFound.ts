@@ -15,16 +15,27 @@ const PATIENCE = 90;
 
 /**
  * Gives the focus to a place that is about to be on the page. The first of the words in it is
- * selected, so that the author sees where it is.
+ * selected, so that the author sees where it is. An author who goes on with something else before
+ * that keeps the focus there.
  */
 export function showFound({ within, field, isText = false }: FoundPlace, words: string): void {
   let frames = 0;
+  const goneOn = new AbortController();
+  for (const sign of ["pointerdown", "keydown", "input"]) {
+    const options = { capture: true, signal: goneOn.signal };
+    document.addEventListener(sign, () => goneOn.abort(), options);
+  }
   const look = () => {
+    if (goneOn.signal.aborted) return;
     frames += 1;
     const holder = document.querySelector<HTMLElement>(within);
     const place = holder && field !== undefined ? fieldIn(holder, field) : holder;
+    if (!place && frames < PATIENCE) {
+      requestAnimationFrame(look);
+      return;
+    }
+    goneOn.abort();
     if (place) select(place, words, isText);
-    else if (frames < PATIENCE) requestAnimationFrame(look);
   };
   // What opens takes the focus itself first.
   requestAnimationFrame(() => requestAnimationFrame(look));

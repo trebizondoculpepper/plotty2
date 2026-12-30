@@ -10,10 +10,14 @@ permissions:
 
 # No concurrency group: every pushed commit is checked to the end.
 jobs:
-  # GitHub starts one run for a push, however many commits it has. This lists them all.
+  # GitHub starts one run for a push, however many commits it has. This lists them all, apart from
+  # those that have passed the same tests already. The summary of the run links to where they did.
   commits:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     outputs:
       commits: ${{ steps.list.outputs.commits }}
     steps:
@@ -30,12 +34,17 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
           BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          commits=$(node ci/pushedCommits.ts)
+          COMMITS=$(node ci/pushedCommits.ts)
+          export COMMITS
+          commits=$(node ci/testedCommits.ts)
           echo "commits=$commits" | tee -a "$GITHUB_OUTPUT"
 
   commit:
     needs: commits
+    # A job without anything to do is an error for GitHub.
+    if: needs.commits.outputs.commits != '[]'
     name: commit ${{ matrix.commit }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -72,7 +81,7 @@ jobs:
         with:
           path: dist
 
-  # The one result to look at. It passes only when every commit of the push passed.
+  # The one result to look at. It passes only when every commit of the push passed, here or before.
   checks:
     needs: [commits, commit]
     if: always()
@@ -83,9 +92,11 @@ jobs:
         env:
           LISTED: ${{ needs.commits.result }}
           TESTED: ${{ needs.commit.result }}
+          COMMITS: ${{ needs.commits.outputs.commits }}
         run: |
-          echo "Listing the commits: $LISTED. Testing them: $TESTED."
-          [ "$LISTED" = success ] && [ "$TESTED" = success ]
+          echo "Listing the commits: $LISTED. Testing $COMMITS: $TESTED."
+          [ "$LISTED" = success ] || exit 1
+          [ "$TESTED" = success ] || { [ "$COMMITS" = '[]' ] && [ "$TESTED" = skipped ]; }
 
   publish:
     needs: checks

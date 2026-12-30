@@ -245,6 +245,23 @@ test("a result keeps the chosen chapters, and asks for the main text only once",
   await expect(fold).toHaveAttribute("aria-expanded", "true");
 });
 
+test("whoever goes on typing keeps the focus, however late a result opens", async ({ page }) => {
+  // As on a slow computer.
+  await page.addInitScript(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (run) => Number(setTimeout(() => next(run), 150));
+  });
+  await openScenes(page, zebras());
+  await search(page).fill("Zebra crossing");
+  await results(page).first().click();
+  await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("Zebra crossing");
+  await search(page).fill("runs");
+  await page.waitForTimeout(800);
+  await expect(search(page)).toBeFocused();
+  await results(page).filter({ hasText: "Main text" }).click();
+  await expect(editor(page).getByRole("textbox", { name: "Main text" })).toBeFocused();
+});
+
 test("a note whose passage is gone is found by it all the same", async ({ page }) => {
   const story = zebras();
   const scenes = story.scenes.map((scene) =>
