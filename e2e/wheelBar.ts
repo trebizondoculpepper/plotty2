@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { button } from "./byName.ts";
 
 /** The gear in the bar above the wheel. */
-export const gear = (page: Page) => button(page, "Wheel settings");
+export const gear = (page: Page) => button(page, "View options");
 
 /** What the gear opens. */
 export const options = (page: Page) =>

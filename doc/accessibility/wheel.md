@@ -126,7 +126,7 @@ No new gaps.
 
 | Spoken intent                           | Target                                                                                                                       | Path                                                              | Spoken result                                                                     | How it is shown                                                                           |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| "Which layout is it?"                   | The gear "Wheel settings"                                                                                                    | `Tab`                                                             | "Wheel settings, Layout: Book", and whether it is open                            | [e2e/wheelBar.spec.ts](../../e2e/wheelBar.spec.ts), in both formats                       |
+| "Which layout is it?"                   | The gear "View options"                                                                                                      | `Tab`                                                             | "Wheel settings, Layout: Book", and whether it is open                            | [e2e/wheelBar.spec.ts](../../e2e/wheelBar.spec.ts), in both formats                       |
 | "Show each chapter by itself"           | "By chapter" in the list "Layout", in the drawer that the gear opens. `Escape` closes it, and the focus is on the gear again | Arrow keys or the first letter, a click or a tap. The focus stays | Its value                                                                         | [e2e/wheelBar.spec.ts](../../e2e/wheelBar.spec.ts), in both formats                       |
 | "Read the scenes"                       | The lists "Unplaced scenes", "Scenes of Arrival" and so on                                                                   | `Tab`, then the arrow keys, which go on from wheel to wheel       | The title, its place and its details                                              | Test                                                                                      |
 | "Turn the wheel of Arrival"             | The slider "Rotate Arrival"                                                                                                  | The arrow keys, a click or a tap                                  | "90°, Snow at the top"                                                            | Test                                                                                      |
@@ -357,12 +357,12 @@ The list "Show" and all that belonged to its choice "Threads" are gone (#339).
 
 > Which scenes have the shoe? Open its tag. Link Rose to it. Back to the wheel.
 
-| Spoken intent                        | Target                                                                           | Path                                                  | Spoken result                                        | How it is shown |
-| ------------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------- | --------------- |
-| "Which scenes have this tag?"        | The tab "Threads", or the [window of the tag](threads.md)                        | As described there                                    | As described there                                   | Test            |
-| "Which tags has this scene?"         | "Show details" in the scene menu, or the Scene Inspector                         | `Space` on the scene, the menu key, or press and hold | Its tags by name                                     | Test            |
-| "Put the chapters in one line"       | The list "Arrangement" in the "Wheel settings", only when "Layout" is by chapter | `Tab` from "Layout", then a letter or the arrow keys  | "Continuum". The description of the gear says it too | Test            |
-| "Scene size", after "Wheel settings" | The next list in the options                                                     | `Tab` from the list before it                         | Its name and value                                   | Test            |
+| Spoken intent                      | Target                                                                           | Path                                                  | Spoken result                                        | How it is shown |
+| ---------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------- | --------------- |
+| "Which scenes have this tag?"      | The tab "Threads", or the [window of the tag](threads.md)                        | As described there                                    | As described there                                   | Test            |
+| "Which tags has this scene?"       | "Show details" in the scene menu, or the Scene Inspector                         | `Space` on the scene, the menu key, or press and hold | Its tags by name                                     | Test            |
+| "Put the chapters in one line"     | The list "Arrangement" in the "Wheel settings", only when "Layout" is by chapter | `Tab` from "Layout", then a letter or the arrow keys  | "Continuum". The description of the gear says it too | Test            |
+| "Scene size", after "View options" | The next list in the options                                                     | `Tab` from the list before it                         | Its name and value                                   | Test            |
 
 **2.4.11 Focus not obscured: Pass.** A scene that is reached with the arrow keys is moved out from under the bar at the top. [A test](../../e2e/wheelByName.spec.ts) goes to scenes in the ring and on the track in two sizes of window. With a screen reader or by voice nothing was tried.
 
@@ -379,15 +379,15 @@ The row above the wheel is gone, and the name of the scene that was clicked last
 
 ## The settings in a drawer
 
-> Wheel settings. By chapter. Scene size, importance. Close.
+> View options. By chapter. Scene size, importance. Close.
 
-The window of the gear became a drawer, with the same lists (#545).
+The window of the gear became a drawer, with the same lists (#545). The gear itself is drawn, 44 pixels large and 40 in the narrowest window, and is called "View options", as it will be in every view that gets one (#621). [A test](../../e2e/wheelBar.spec.ts) looks at it in every skin: its lines have a contrast of at least 3:1, and none is cut off (**1.4.11 and 2.5.8: Pass**).
 
-| Spoken intent    | Target                                   | Path                                            | Spoken result                                                       | How it is shown |
-| ---------------- | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------- | --------------- |
-| "Wheel settings" | The gear, a button of that name          | `Tab`, then `Return`. A click or a tap          | A dialog "Wheel settings". The focus is on its first list, "Layout" | Test            |
-| "By chapter"     | The list "Layout"                        | A letter or the arrow keys, a click or a tap    | Its value. The focus stays                                          | Test            |
-| "Close"          | "Close Wheel settings", the × at its top | `Return`, `Escape`, a tap, or a click beside it | The focus is on the gear, whose description says what is chosen now | Test            |
+| Spoken intent  | Target                                   | Path                                            | Spoken result                                                       | How it is shown |
+| -------------- | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------- | --------------- |
+| "View options" | The gear, a button of that name          | `Tab`, then `Return`. A click or a tap          | A dialog "Wheel settings". The focus is on its first list, "Layout" | Test            |
+| "By chapter"   | The list "Layout"                        | A letter or the arrow keys, a click or a tap    | Its value. The focus stays                                          | Test            |
+| "Close"        | "Close Wheel settings", the × at its top | `Return`, `Escape`, a tap, or a click beside it | The focus is on the gear, whose description says what is chosen now | Test            |
 
 | Criterion                                                        | Result     | Evidence                                                                                                                       |
 | ---------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |

@@ -1,0 +1,18 @@
+/* Large enough for a finger. In the narrowest windows the wheel leaves a little less room. */
+.button {
+  --size: clamp(40px, 12.5vw, 44px);
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+}
+
+.button svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}

@@ -323,7 +323,7 @@
 
 /* In the empty corner beside the circle, which begins at the same height and gets no narrower. */
 .bar[data-over="true"] {
-  margin-block-end: -36px;
+  height: 0;
 }
 
 .choice {
@@ -437,13 +437,6 @@
   :global(html):has(.corner):not(:has(:global([role="dialog"]))) {
     scroll-padding-bottom: 214px;
   }
-}
-
-.gear {
-  min-width: 36px;
-  padding: 0;
-  font-size: 20px;
-  line-height: 1;
 }
 
 .options {

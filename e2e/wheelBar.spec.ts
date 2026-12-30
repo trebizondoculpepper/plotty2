@@ -1,3 +1,6 @@
+import { contrast } from "../src/theme/colors.ts";
+import type { Color } from "../src/model/story.ts";
+import { choose, SKIN_NAMES } from "./skins.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -97,4 +100,36 @@ for (const { kind, layout, width } of [
     await expectCan(page, "Undo", false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
+}
+
+test("the gear is clear and whole in every skin", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openScenes(page);
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  for (const skin of SKIN_NAMES) {
+    // One page has one skin at a time.
+    /* oxlint-disable no-await-in-loop */
+    await choose(page, skin);
+    const { line, ground, drawn, room } = await gear(page).evaluate((button) => {
+      const picture = button.querySelector("svg");
+      const { width = 0, height = 0 } = picture?.getBoundingClientRect() ?? {};
+      return {
+        line: picture ? getComputedStyle(picture).stroke : "",
+        ground: getComputedStyle(button).backgroundColor,
+        drawn: Math.max(width, height),
+        room: Math.min(button.clientWidth, button.clientHeight),
+      };
+    });
+    expect(contrast(hex(line), hex(ground)), skin).toBeGreaterThanOrEqual(3);
+    // Some space is left around it on every side.
+    expect(room - drawn, skin).toBeGreaterThanOrEqual(12);
+    /* oxlint-enable no-await-in-loop */
+  }
+});
+
+/** "rgb(1, 2, 3)" as the app writes colours. One that lets something through is no answer. */
+function hex(words: string): Color {
+  const parts = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(words)?.slice(1);
+  if (!parts) throw new Error(`Not a plain colour: ${words}`);
+  return `#${parts.map((part) => Number(part).toString(16).padStart(2, "0")).join("")}`;
 }
