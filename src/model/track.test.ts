@@ -39,6 +39,40 @@ test("the others move no further than they must, also across the top", () => {
   expect(angles(rest).sort((a, b) => a - b)).toEqual([12, 40, 200, 344]);
 });
 
+test("a scene goes beside another one on the track, also when their order stays the same", () => {
+  const first = done(addSceneAt(newStory(), { at: 120 }));
+  const second = done(addSceneAt(first.story, { at: 270 }));
+  const [a, b] = [first.thing.id, second.thing.id];
+  const beside = done(moveScenes(second.story, [a], { before: b })).story;
+  expect(unplacedMiddles(beside)).toEqual(
+    new Map([
+      [a, 256],
+      [b, 270],
+    ]),
+  );
+  // Once it is there, there is nothing to undo.
+  expect(done(moveScenes(beside, [a], { before: b })).story).toBe(beside);
+});
+
+test("a new scene makes room only where it goes", () => {
+  // They fill the track but for one gap, so that a slot anywhere else would move some of them.
+  const { story } = older(30);
+  const spread = {
+    ...story,
+    scenes: story.scenes.map((one, i) => ({ ...one, angle: i * 12 })),
+  };
+  const before = angles(spread);
+  const placed = done(addSceneAt(spread, { endOf: story.chapters[0].id }));
+  expect(placed.thing.angle).toBeNull();
+  expect(angles(placed.story).filter((angle) => angle !== null)).toEqual(before);
+  const beside = done(addSceneAt(spread, { at: 180 }));
+  expect(beside.thing.angle).toBe(180);
+  // Those on the other side of the track have room enough, and stay.
+  const far = spread.scenes.filter(({ angle }) => angle < 60 || angle > 300);
+  const now = unplacedMiddles(beside.story);
+  expect(far.map(({ id }) => now.get(id))).toEqual(far.map(({ angle }) => angle));
+});
+
 test("scenes keep their places when others are placed, deleted or added elsewhere", () => {
   const { story, ids } = older(4);
   const [first, second, third, fourth] = ids;

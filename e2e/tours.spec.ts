@@ -63,10 +63,10 @@ test("each view explains itself once, over the page and without moving it", asyn
 
   await view(page, "Wheel").click();
   await skipWelcome(page);
-  await expect(message(page)).toContainText("Drag an unplaced scene from the outer track");
+  await expect(message(page)).toContainText("drag its dots onto the wheel");
   await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 1");
   await expect(inTour(page, "Previous")).toBeDisabled();
-  await expectSaid(page, "Guided tour, Wheel, 1 of 1. Drag an unplaced scene");
+  await expectSaid(page, "Guided tour, Wheel, 1 of 1. Point at or tap a scene");
   await expectAccessible(page);
   const wheel = page.getByRole("group", { name: "Wheel", exact: true });
   const place = await boxOf(wheel);
@@ -125,7 +125,7 @@ test("with the keys, the message is read again, dismissed, and gives the focus b
   await inTour(page, "Show message").focus();
   await page.keyboard.press("Enter");
   await expect(message(page)).toBeFocused();
-  await expect(message(page)).toHaveAccessibleName(/^Drag an unplaced scene/);
+  await expect(message(page)).toHaveAccessibleName(/^Point at or tap a scene/);
   await page.keyboard.press("Tab");
   await expect(inTour(page, "Dismiss")).toBeFocused();
   await page.keyboard.press("Enter");
@@ -225,6 +225,21 @@ test("System settings turn the tours off and start them again, apart from the st
   await view(page, "Wheel").click();
   await skipWelcome(page);
   await expect(message(page)).toContainText("outer track");
+});
+
+test("who had the message from before the grip gets the new one, once", async ({ page }) => {
+  await openScenes(page, withTag());
+  await page.evaluate(() => {
+    localStorage.setItem("plotty.device.tips-closed", JSON.stringify(["welcome", "track"]));
+  });
+  await page.reload();
+  await view(page, "Wheel").click();
+  await expect(message(page)).toContainText("drag its dots");
+  await inTour(page, "Dismiss").click();
+  await expect(tour(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("tabpanel", { name: "Wheel" })).toBeVisible();
+  await expect(tour(page)).toHaveCount(0);
 });
 
 test("there is no message without anything to try it on", async ({ page }) => {

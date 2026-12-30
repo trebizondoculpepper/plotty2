@@ -44,9 +44,9 @@ export const TOURS: readonly Tour[] = [
     name: "Wheel",
     messages: [
       {
-        id: "track",
+        id: "track-grip",
         target: "[data-tour='track'] > :first-child",
-        words: "Drag an unplaced scene from the outer track onto the wheel to place it.",
+        words: "Point at or tap a scene on the outer track, then drag its dots onto the wheel.",
       },
     ],
   },
