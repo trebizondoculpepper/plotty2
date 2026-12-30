@@ -5,6 +5,7 @@ import type { Quarter } from "../../model/quarters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import type { Chapter, Scene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { ChapterMenuButton } from "../../ui/ChapterMenuButton.tsx";
 import { ColorDot } from "../../ui/ColorDot.tsx";
 import { ownPaint, scenePaint, type Paint } from "../../ui/paint.ts";
 import { placeId } from "../../ui/sceneMoves.ts";
@@ -38,10 +39,12 @@ interface ChapterColumnProps extends ColumnProps {
   readonly onFold: (() => void) | null;
   readonly onStep: (by: 1 | -1) => void;
   readonly onColor: () => void;
+  readonly onChapterMenu: ViewProps["onChapterMenu"];
 }
 
 /** A chapter with its placed scenes, which can be moved as a whole. */
-export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: ChapterColumnProps) {
+export function ChapterColumn(props: ChapterColumnProps) {
+  const { chapter, onFold, onStep, onColor, onChapterMenu, ...rest } = props;
   const { moveProps, side, gripRef } = useMovableChapter(chapter.id);
   const title = chapterTitle(chapter, rest.story);
   const name = `${title} (${rest.scenes.length})`;
@@ -64,7 +67,7 @@ export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: Cha
         heading={
           <>
             {onFold && <SceneGrip gripRef={gripRef} />}
-            <h2>
+            <h2 data-chapter-menu={chapter.id}>
               {onFold ? (
                 <button
                   type="button"
@@ -80,6 +83,7 @@ export function ChapterColumn({ chapter, onFold, onStep, onColor, ...rest }: Cha
                 name
               )}
             </h2>
+            <ChapterMenuButton id={chapter.id} title={title} onChapterMenu={onChapterMenu} />
             {!rest.isFolded && (
               <ColorDot
                 name={title}

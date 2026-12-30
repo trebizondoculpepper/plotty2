@@ -42,6 +42,8 @@ export interface ViewProps {
   readonly onJotter: (chapter: string) => void;
   /** Opens the title, the notes and the colour of a chapter. */
   readonly onChapterSettings: (chapter: string) => void;
+  /** Opens the menu of a chapter at a point of the window. A heading with `data-chapter-menu` has it for a right-click and a long press. */
+  readonly onChapterMenu: (chapter: string, x: number, y: number) => void;
   /** Goes to where a guide to the structure is chosen, and chooses none. */
   readonly onGuidance: () => void;
   /** The chapters to show, by their ids. With none, a view shows all of them. */

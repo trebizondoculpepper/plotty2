@@ -10,6 +10,7 @@ import type { Chapter } from "../../model/story.ts";
 import { divisionOf } from "../../model/storyKind.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { chapterWedges } from "../../model/wheelPlaces.ts";
+import { ChapterMenuButton } from "../../ui/ChapterMenuButton.tsx";
 import { GRIP } from "../../ui/dragging.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
@@ -155,6 +156,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                 onTurn={(turn) => setTurns((now) => ({ ...now, [chapter.id]: turn }))}
                 onJotter={onJotter}
                 onSettings={props.onChapterSettings}
+                onChapterMenu={props.onChapterMenu}
                 onSpots={(spotAt) => {
                   spots.current.set(chapter.id, spotAt);
                   return () => spots.current.delete(chapter.id);
@@ -206,6 +208,7 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "current" | "onJot
   readonly turn: number;
   readonly onTurn: (turn: number) => void;
   readonly onSettings: (chapter: string) => void;
+  readonly onChapterMenu: ViewProps["onChapterMenu"];
   /** Says where scenes land that are dropped on this wheel. */
   readonly onSpots: (spotAt: SpotAt) => () => void;
 }
@@ -214,7 +217,6 @@ function ChapterWheel(props: ChapterWheelProps) {
   const { story, current, chapter, size, selecting, colors, faded, measure, onSpots } = props;
   const { previews, turn, onTurn } = props;
   const hasNotes = chapter.notes !== "";
-  const settings = `${divisionOf(story).One} settings`;
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter, story);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
@@ -248,23 +250,17 @@ function ChapterWheel(props: ChapterWheelProps) {
   return (
     <section aria-label={title} className={styles.wheel}>
       <header>
-        {/* The button beside it does the same. */}
+        {/* The menu beside it has the same. */}
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
         <h2
           {...ownPaint(chapter.color)}
-          title={`Double-click for ${settings}`}
+          data-chapter-menu={chapter.id}
+          title={`Double-click for ${divisionOf(story).One} settings`}
           onDoubleClick={() => props.onSettings(chapter.id)}
         >
           {title}
         </h2>
-        <button
-          type="button"
-          aria-label={`${settings} of ${title}`}
-          title={settings}
-          onClick={() => props.onSettings(chapter.id)}
-        >
-          ✎
-        </button>
+        <ChapterMenuButton id={chapter.id} title={title} onChapterMenu={props.onChapterMenu} />
         <button
           type="button"
           aria-label={`Jotter of ${title}${hasNotes ? ", has notes" : ""}`}

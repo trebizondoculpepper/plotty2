@@ -476,7 +476,7 @@ test("Undo from the search leaves the focus on the view when what had it is gone
   await page.keyboard.type("Moth");
   await page.keyboard.press("Enter");
   await chooseChapters(page, "Moth");
-  await button(page, "Chapter settings").focus();
+  await button(page, "Menu of Moth").focus();
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.type("undo");
   await page.keyboard.press("Enter");

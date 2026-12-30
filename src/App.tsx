@@ -10,7 +10,7 @@ import { AutosaveNews, AutosaveTrouble, CopyProblems } from "./frame/AutosaveNew
 import { autosaveMark } from "./frame/autosaveMark.ts";
 import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
-import { ChapterSettings } from "./frame/ChapterSettings.tsx";
+import { ChapterActions, type ChapterTask } from "./frame/ChapterActions.tsx";
 import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
@@ -23,6 +23,8 @@ import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
 import { useUndoKeys } from "./frame/useUndoKeys.ts";
+import { chapterAt } from "./ui/chapterOnPage.ts";
+import { useMenuPress } from "./ui/useMenuPress.ts";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
 import { quarters } from "./model/quarters.ts";
@@ -61,6 +63,7 @@ import { StampsWindow } from "./windows/StampsWindow.tsx";
 import { TagWindow } from "./windows/TagWindow.tsx";
 import { useColoring } from "./windows/useColoring.ts";
 import { useStamping } from "./windows/useStamping.ts";
+import { canHaveFocus } from "./ui/canHaveFocus.ts";
 
 interface AppProps {
   readonly views: readonly FoundView[];
@@ -110,7 +113,11 @@ export function App({ views, opened }: AppProps) {
   const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
   const [jotterFocus, setJotterFocus] = useState(0);
   const [jotterPage, setJotterPage] = useState<JotterChoice | null>(null);
-  const [chapterInSettings, setChapterInSettings] = useState<string | null>(null);
+  const [chapterTask, setChapterTask] = useState<ChapterTask | null>(null);
+  const chapterChooser = useRef<HTMLButtonElement>(null);
+  const openChapterMenu = (id: string, x: number, y: number) =>
+    setChapterTask({ what: "menu", id, x, y });
+  const chapterPress = useMenuPress(chapterAt, openChapterMenu);
   const [wantedText, setWantedText] = useState<{ readonly id: string } | null>(null);
   const jotterFrom = useRef<Element | null>(null);
   const jotterButton = useRef<HTMLButtonElement>(null);
@@ -313,11 +320,7 @@ export function App({ views, opened }: AppProps) {
   function closeEditor() {
     const from = openedFrom.current;
     // From a scene, back to the scene that the window shows by now.
-    const isStillThere =
-      (from instanceof HTMLElement || from instanceof SVGElement) &&
-      from.dataset.scene === undefined &&
-      from.isConnected &&
-      from !== document.body;
+    const isStillThere = canHaveFocus(from) && from.dataset.scene === undefined;
     const back = isStillThere ? from : (sceneInText(current) ?? sceneOnPage(current));
     (back ?? editButton.current)?.focus();
     setNote(null);
@@ -337,8 +340,7 @@ export function App({ views, opened }: AppProps) {
 
   function closeJotter() {
     const from = jotterFrom.current;
-    const isThere = from instanceof HTMLElement && from.isConnected && from !== document.body;
-    (isThere ? from : jotterButton.current)?.focus();
+    (canHaveFocus(from) ? from : jotterButton.current)?.focus();
     turnJotting();
   }
 
@@ -353,8 +355,7 @@ export function App({ views, opened }: AppProps) {
   /** What opened the window can go together with the tag. */
   function closeTag(isDeleted = false) {
     const from = isDeleted ? null : tagFrom.current;
-    const canHaveFocus = from instanceof HTMLElement || from instanceof SVGElement;
-    if (canHaveFocus && from.isConnected && from !== document.body) from.focus();
+    if (canHaveFocus(from)) from.focus();
     else focusTab();
     setOpenTag(null);
   }
@@ -453,7 +454,8 @@ export function App({ views, opened }: AppProps) {
     wantedIdea,
     onIdea: showIdea,
     onJotter: (chapter) => openJotter({ tab: "chapter", chapter }),
-    onChapterSettings: setChapterInSettings,
+    onChapterSettings: (id) => setChapterTask({ what: "settings", id }),
+    onChapterMenu: openChapterMenu,
     tagChoice,
     onTagChoice: setTagChoice,
     filter,
@@ -555,9 +557,7 @@ export function App({ views, opened }: AppProps) {
           onOpenAt={setChaptersOpenAt}
           filterColor={colors.chapter}
           onFilterColor={(color) => filterColor("chapter", color)}
-          onColor={coloring.openChosenChapters}
-          onSave={files.save}
-          onSettings={setChapterInSettings}
+          chooser={chapterChooser}
         />
         <section aria-label="This view" data-part="bar" className={styles.view}>
           <div className={styles.current}>
@@ -597,7 +597,8 @@ export function App({ views, opened }: AppProps) {
           </button>
           <span ref={setBar} className={styles.bar} />
         </section>
-        <main>
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
+        <main {...chapterPress}>
           {open && (
             <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
               <p id={VIEW_START_ID} tabIndex={-1} className={styles.skip}>
@@ -638,17 +639,18 @@ export function App({ views, opened }: AppProps) {
             />
           </ViewGuard>
         )}
-        {story.chapters
-          .filter(({ id }) => id === chapterInSettings)
-          .map((chapter) => (
-            <ChapterSettings
-              key={chapter.id}
-              story={story}
-              change={change}
-              chapter={chapter}
-              onClose={() => setChapterInSettings(null)}
-            />
-          ))}
+        <ChapterActions
+          story={story}
+          change={change}
+          task={chapterTask}
+          onTask={setChapterTask}
+          choice={chapterChoice}
+          onChoose={setChapterChoice}
+          onColor={(id) => (id === null ? coloring.openChosenChapters() : coloring.openChapter(id))}
+          onSave={files.save}
+          onSaid={setSaid}
+          focusElsewhere={() => chapterChooser.current?.focus()}
+        />
         {isJotting && (
           <ViewGuard name="Jotter">
             <Jotter

@@ -15,6 +15,7 @@ import type { Scene } from "../../model/story.ts";
 import { chapterTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ownPaint, type Paint } from "../../ui/paint.ts";
+import { ChapterMenuButton } from "../../ui/ChapterMenuButton.tsx";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { addWords } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
@@ -193,6 +194,13 @@ export function Detail(props: DetailProps) {
                     name={chapterTitle(chapter, story)}
                     paint={ownPaint(chapter.color)}
                     onSettings={() => props.onChapterSettings(chapter.id)}
+                    menu={
+                      <ChapterMenuButton
+                        id={chapter.id}
+                        title={chapterTitle(chapter, story)}
+                        onChapterMenu={props.onChapterMenu}
+                      />
+                    }
                     heading={
                       <button
                         type="button"
@@ -237,8 +245,10 @@ interface GroupProps {
   readonly name: string;
   readonly paint?: Paint;
   readonly heading: ReactNode;
-  /** For a double click on the heading. The bar above has the same. */
+  /** For a double click on the heading. The menu has the same. */
   readonly onSettings?: () => void;
+  /** What opens the menu. */
+  readonly menu?: ReactNode;
   readonly cards: readonly ReactNode[];
   /** What it says without any. */
   readonly empty: string;
@@ -259,10 +269,13 @@ function Group(props: GroupProps) {
       data-group={chapter ?? ""}
       className={`${styles.group} ${className}`}
     >
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- as above */}
-      <h2 id={id} {...paint} onDoubleClick={props.onSettings}>
-        {heading}
-      </h2>
+      <header {...paint}>
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the menu has the same */}
+        <h2 id={id} data-chapter-menu={chapter ?? undefined} onDoubleClick={props.onSettings}>
+          {heading}
+        </h2>
+        {props.menu}
+      </header>
       {!isFolded && (
         <div className={styles.cards}>
           {cards.length === 0 ? (

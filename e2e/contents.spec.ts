@@ -1,3 +1,4 @@
+import { chooseFromElsewhere } from "./chapterMenu.ts";
 import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
@@ -138,7 +139,7 @@ test.describe("on a wide screen", () => {
     await expectRows(page, "Ash", "Snow", "Rose", "New Card", "Fog", "Mist");
     await chooseChapters(page, "Storm");
     await expectRows(page, "Rose", "Fog", "Mist");
-    await button(page, "Move earlier").click();
+    await chooseFromElsewhere(page, "Storm", "Move earlier");
     await chooseChapters(page);
     await expectRows(page, "Rose", "Ash", "Snow", "New Card", "Fog", "Mist");
   });

@@ -8,7 +8,7 @@ import {
 } from "@dnd-kit/dom";
 import type { DragEndEvent, DragMoveEvent } from "@dnd-kit/react";
 
-const { Delay, Distance } = PointerActivationConstraints;
+const { Distance } = PointerActivationConstraints;
 
 /** Less than this, in pixels, is a click. */
 const CLICK = 6;
@@ -22,16 +22,6 @@ export const BY_GRIP = [
     activationConstraints: () => [new Distance({ value: CLICK })],
     preventActivation: ({ pointerType, target }) =>
       pointerType === "touch" && !(target instanceof Element && target.closest("[data-grip]")),
-  }),
-];
-
-/** Drags the thing itself. A finger holds it for a moment first, since otherwise it scrolls. */
-export const BY_ITSELF = [
-  PointerSensor.configure({
-    activationConstraints: ({ pointerType }) =>
-      pointerType === "touch"
-        ? [new Delay({ value: 250, tolerance: 5 })]
-        : [new Distance({ value: CLICK })],
   }),
 ];
 

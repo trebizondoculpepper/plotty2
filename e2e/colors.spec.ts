@@ -1,5 +1,4 @@
 import {
-  chapterBar,
   chapterBox,
   chapterChooser,
   chapterList,
@@ -165,39 +164,12 @@ test.describe("on a wide screen", () => {
     await closeChapterList(page);
     await expect(sheet(page)).toContainText("Choose a chapter, or press");
     await button(page, "Detail").click();
-    await expect(page.locator('h2[data-paint="own"]')).toHaveCount(3);
+    await expect(page.locator('[data-paint="own"]:is(h2, :has(> h2))')).toHaveCount(3);
     await expectAccessible(page);
     await view(page, "Wheel").click();
     await chooseLayout(page, "By chapter");
-    await expect(page.locator('h2[data-paint="own"]')).toHaveCount(3);
+    await expect(page.locator('[data-paint="own"]:is(h2, :has(> h2))')).toHaveCount(3);
     await expectAccessible(page);
-  });
-
-  test("the chosen chapters get a colour from any view, with the keyboard", async ({ page }) => {
-    await openScenes(page);
-    await view(page, "Threads").click();
-    const bar = chapterBar(page);
-    const color = bar.getByRole("button", { name: "Colour", exact: true });
-    await expect(color).toHaveCount(0);
-    await chapterChooser(page).press("Enter");
-    await expect(chapterBox(page, "All chapters")).toBeFocused();
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Space");
-    await closeChapterList(page);
-    await color.focus();
-    await page.keyboard.press("Enter");
-    await expect(sheet(page)).toContainText("Recolouring: Arrival");
-    await expect(swatch(page, "No colour")).toBeFocused();
-    await expectAccessible(page);
-    await page.keyboard.press("Escape");
-    await expect(color).toBeFocused();
-    await chapterChooser(page).press("Enter");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Shift+Space");
-    await closeChapterList(page);
-    await expect(bar.getByRole("group", { name: "The chosen chapters" })).toBeVisible();
-    await color.click();
-    await expect(sheet(page)).toContainText("Recolouring: 2 chapters");
   });
 
   test("words get a colour and a highlight, and stay selected", async ({ page }) => {

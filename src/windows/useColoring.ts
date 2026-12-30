@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { ColoredField, TextColoring } from "../editor/coloring.ts";
 import { useSwitch } from "../state/useSwitch.ts";
+import { canHaveFocus } from "../ui/canHaveFocus.ts";
 
 export type ColorTab = "scene" | "chapter" | "text" | "highlight";
 
@@ -39,8 +40,7 @@ export function useColoring(options: ColoringOptions) {
 
   function close() {
     const back = from.current;
-    const isThere = back instanceof HTMLElement && back.isConnected && back !== document.body;
-    if (isThere) back.focus();
+    if (canHaveFocus(back)) back.focus();
     else focusElsewhere();
     turn();
   }
