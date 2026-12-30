@@ -29,7 +29,7 @@ A scene without a main text isn't unfinished, and no view or message says so. Bo
 
 Two scenes called “The Bad Beginning” can even have identical text. Each keeps its own id. The same rule applies to chapters and acts. Renaming, moving, saving and reopening preserve those ids.
 
-The story orders its chapters. Each chapter orders its scenes. “Chapter 3, Scene 2” means the second scene in the third placed chapter. These numbers are read-only and follow the order in the manuscript. Filtering the view leaves them unchanged.
+The story orders its chapters. Each chapter orders its scenes. “Chapter 3, Scene 2” means the second scene in the third placed chapter. A play shows “Act 3, Scene 2”. These numbers are read-only and follow the order in the manuscript. Filtering the view leaves them unchanged.
 
 A move changes only membership and order. The scene keeps its title, prompt, précis, text, notes, stamps, tags, intensities, links and all other authored details. An explicit colour stays with it. An automatic colour can change with position. Moving a chapter keeps its own details and every scene in the same internal order. These rules apply equally to dragging, keyboard commands and other ways of moving.
 
@@ -106,7 +106,7 @@ Each story is either a **novel** or a **play**. The author chooses it on the pag
 
 After migration, every scene belongs to exactly one chapter and inherits its placement. Older loose scenes move into a shared unplaced chapter in their existing order. Dropping an individual scene on the outer track creates that container on demand. Only this automatic container disappears when emptied. A chapter the author creates or moves there keeps its identity even when empty.
 
-Moving a whole chapter between rings changes its placement and position together. Keep at least one placed chapter. Save both sets of chapters, but use only placed chapters and their scenes for manuscript numbering and Markdown export. Undo restores the previous placement and order.
+Moving a whole chapter between rings changes its placement and position together. The [minimum of one chapter](#chapters) now applies to placed chapters alone. An unplaced chapter cannot satisfy that minimum. Save both sets of chapters, but use only placed chapters and their scenes for manuscript numbering and Markdown export. Undo restores the previous placement and order.
 
 ## Chapters
 
@@ -283,7 +283,6 @@ The author can give any scene any colour, and colours have no meaning of their o
 ## Checks
 
 - Give two scenes the same title and different notes. Move the second to another chapter, then undo and redo. Check both by id. Only placement and derived display values may change.
-
 - With scenes A and B in chapter 1 and C in chapter 2, moving chapter 2 to the front gives the story order C, A, B.
 - A tag at 0 in a scene and a tag that isn't on it are told apart, also after saving and loading.
 - An intensity of 7 can't be set. It becomes 5. One of 1.3 becomes 1.5.
