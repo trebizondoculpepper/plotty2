@@ -9,6 +9,14 @@ export async function openBlank(page: Page): Promise<void> {
   await expect(screen).toHaveCount(0);
 }
 
+/**
+ * For tests that measure or drag. The notice comes after the first save, which on a slow machine can
+ * be in the middle of a drag, and moves everything down.
+ */
+export async function knowsAutosave(page: Page): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem("plotty.device.autosave-told", "on"));
+}
+
 /** Closes the notice that copies are kept. Tips have buttons of the same name. */
 export async function closeAutosaveNews(page: Page): Promise<void> {
   const news = page.getByRole("region", { name: "About autosave" });

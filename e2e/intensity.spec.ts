@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu, openBlank } from "./open.ts";
+import { chooseInMenu, knowsAutosave, openBlank } from "./open.ts";
 import { swipe } from "./touch.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -55,6 +55,7 @@ function example(): Story {
 }
 
 async function open(page: Page) {
+  await knowsAutosave(page);
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
   await chooseInMenu(page, "Load story");
