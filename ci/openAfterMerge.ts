@@ -111,7 +111,10 @@ async function claimedFor(ask: Ask, pull: unknown): Promise<number | undefined> 
   const number = Number(/^ticket-(\d+)-/.exec(branch)?.[1]);
   if (Number.isNaN(number) || get(pull, "isCrossRepository") !== false) return undefined;
   if (new RegExp(`\\bpart of #${number}\\b`, "i").test(words(get(pull, "body")))) return undefined;
-  const issue = await ask(`issues/${number}`);
+  const issue = await ask(`issues/${number}`).catch((error: unknown) => {
+    if (error instanceof Error && /^(404|410)\b/.test(error.message)) return undefined;
+    throw error;
+  });
   // One that was closed and opened again has a reason for being open.
   if (get(issue, "state") !== "open" || get(issue, "state_reason") === "reopened") return undefined;
   const claimed = (await commentsOf(ask, number)).some(

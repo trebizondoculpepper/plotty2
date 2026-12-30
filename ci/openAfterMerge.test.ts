@@ -111,3 +111,22 @@ test("it is said once, however often this runs", async () => {
   await tell(ask, [{ issue: 5, pull: 12, why: "It says so." }]);
   expect(written).toHaveLength(2);
 });
+
+test("a missing ticket inferred from a branch does not hide the others", async () => {
+  const { ask } = project();
+  const result = await leftOpen(
+    (path, change) =>
+      path === "issues/6" ? Promise.reject(new Error("404 from GitHub")) : ask(path, change),
+    () =>
+      Promise.resolve({
+        data: {
+          repository: {
+            pullRequests: nodes(merged({ headRefName: "ticket-6-missing", number: 10 }), merged()),
+          },
+        },
+      }),
+    "owner/app",
+    NOW,
+  );
+  expect(result).toMatchObject([{ issue: 5, pull: 9 }]);
+});

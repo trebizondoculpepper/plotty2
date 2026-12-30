@@ -399,3 +399,9 @@ The window of the gear became a drawer, with the same lists (#545). The gear its
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                         |
 
 The gear moved to the top right of the view (#544). Its name, its place in the order of `Tab` and what it does are the same, so the table above holds. **1.4.10 Reflow and 2.5.8 Target size: Pass.** [A test](../../e2e/chapterWheels.spec.ts) measures it at 1300 and 320 pixels by chapter, and [another](../../e2e/wheelCorner.spec.ts) that it is outside the circle of the book and stays when a scene is chosen. Browser zoom and touch weren't tried.
+
+### Moving an unplaced scene by angle
+
+Plan for #593. Offer a labelled number field in Move to when Unplaced is selected. A keyboard, touch or voice user can enter the angle clockwise from the start of the story, submit Move and return to the scene. Keep the existing position list available with the angle blank. Check the label, keyboard submission and Undo in a browser. Real voice and touch input remain unverified.
+
+Browser evidence. The keyboard test in e2e/wheelByName.spec.ts passed in Chromium. It enters 180 degrees, checks that the Position list is disabled, submits with Enter, checks scene focus and undoes the move.
