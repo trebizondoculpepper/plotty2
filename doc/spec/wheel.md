@@ -86,7 +86,7 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 ## Tools
 
 Above the view stands only **"Wheel settings"**, a gear without words, whose tooltip and description say what is chosen. It opens a [drawer](common-rules.md#inspectors) of that name at the right of the page, with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. Below them, **"Story structure guidance…"** closes the drawer and goes to the choice of a [guide](#guidance) in Story, as the link in the hub does. A choice shows at once behind the drawer, which stays open for the next one. Nothing in it has to be saved and none of it is a step of Undo. "×", `Escape` or a click beside it closes it, and the focus is on the gear again.
-The gear takes no row of its own. It lies in the empty corner at the top left of the circle. By chapter the unplaced scenes stand beside it.
+The gear takes no row of its own. It lies at the top right of the view, in the empty corner beside the circle, and never moves when a scene is chosen. By chapter the unplaced scenes stand at its left.
 
 "Scene Inspector", "Jotter", "Stamps" and "Scene actions", which other views have [above them](page-frame.md#the-bar-of-the-view), float at the bottom left of the window, in two rows of two. The colour and the title of the scene that was last clicked stay above the wheel, in the row of the chapters, or below it where the page is too narrow for both.
 

@@ -161,7 +161,8 @@ test("choosing scenes never moves the wheel, and what is between the tools is th
   await openWheel(page);
   const wheel = page.getByRole("group", { name: "Wheel", exact: true });
   const actions = button(page, "Scene actions");
-  const places = () => Promise.all([wheel, tools(page), actions].map((one) => one.boundingBox()));
+  const parts = [wheel, tools(page), actions, button(page, "Wheel settings")];
+  const places = () => Promise.all(parts.map((one) => one.boundingBox()));
   const before = await places();
   // Without a scene, what needs none works, and the rest says what it needs.
   await expect(actions).toHaveAttribute("aria-disabled", "true");

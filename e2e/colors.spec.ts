@@ -166,6 +166,8 @@ test.describe("on a wide screen", () => {
     await button(page, "Detail").click();
     await expect(page.locator('[data-paint="own"]:is(h2, :has(> h2))')).toHaveCount(3);
     await expectAccessible(page);
+    // The window can lie over the gear of the wheel.
+    await sheet(page).getByRole("button", { name: "Close" }).click();
     await view(page, "Wheel").click();
     await chooseLayout(page, "By chapter");
     await expect(page.locator('[data-paint="own"]:is(h2, :has(> h2))')).toHaveCount(3);

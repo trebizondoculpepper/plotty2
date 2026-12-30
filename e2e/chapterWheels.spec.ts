@@ -178,7 +178,9 @@ test.describe("on a wide screen", () => {
         await wheel(page, "Arrival").boundingBox(),
       ];
       if (!own || !beside || !below) throw new Error("Not on the page");
-      expect(beside.x).toBeGreaterThanOrEqual(own.x + own.width);
+      expect(beside.x + beside.width).toBeLessThanOrEqual(own.x);
+      // At the right end of the view, which has the same edge on both sides.
+      expect(width - own.x - own.width).toBeCloseTo(beside.x, 0);
       expect(beside.y).toBeLessThan(own.y + own.height);
       expect(below.y).toBeGreaterThan(own.y + own.height);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
