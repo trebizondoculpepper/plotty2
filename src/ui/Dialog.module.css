@@ -47,3 +47,64 @@
   padding: 12px 16px 16px;
   background: var(--surface);
 }
+
+/* At the right, and as high as the page. A narrow page is full of it. */
+.drawer {
+  width: min(520px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  scroll-padding-top: 64px;
+}
+
+.drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer .buttons {
+  margin-top: auto;
+}
+
+.drawer .buttons[hidden] {
+  display: none;
+}
+
+.drawer .buttons p {
+  flex: 1 1 auto;
+  align-self: center;
+  margin: 0;
+}
+
+/* A skin can give it a look of its own. */
+:where(.drawer) > .caption {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+  justify-content: space-between;
+  position: sticky;
+  z-index: 1;
+  top: -16px;
+  margin: -16px -16px 12px;
+  padding: 16px 16px 8px;
+  background: var(--surface);
+}
+
+.drawer .caption h2 {
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The heading can be read on what a skin puts behind it, so this has the same colour. */
+.drawer .caption button {
+  flex: none;
+  min-width: 36px;
+  border-color: currentcolor;
+  background: transparent;
+  color: inherit;
+}

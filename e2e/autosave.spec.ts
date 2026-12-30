@@ -186,26 +186,26 @@ test("a failure is said in any view, until a copy can be kept again", async ({ p
   await expect(page.locator("button[data-tag]", { hasText: "Mara" }).first()).toBeVisible();
 });
 
+/** Gives the files in the browser, and puts another text in the first one. */
+const change = (page: Page, file: string | null) =>
+  page.evaluate(async (text) => {
+    const done = <Result>(request: IDBRequest<Result>) =>
+      new Promise<Result>((resolve, reject) => {
+        request.addEventListener("success", () => resolve(request.result));
+        request.addEventListener("error", () => reject(request.error ?? new Error("No answer")));
+      });
+    const database = await done(indexedDB.open("plotty"));
+    const store = database.transaction("copies", "readwrite").objectStore("copies");
+    const copies: unknown[] = await done(store.getAll());
+    if (text !== null) await done(store.put(Object.assign({}, copies[0], { file: text })));
+    database.close();
+    return JSON.stringify(copies);
+  }, file);
 test("a damaged copy is named and stays, and a blank story opens", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Cinder");
   await expectAutosaved(page);
-  /** Gives the files in the browser, and puts another text in the first one. */
-  const change = (file: string | null) =>
-    page.evaluate(async (text) => {
-      const done = <Result>(request: IDBRequest<Result>) =>
-        new Promise<Result>((resolve, reject) => {
-          request.addEventListener("success", () => resolve(request.result));
-          request.addEventListener("error", () => reject(request.error ?? new Error("No answer")));
-        });
-      const database = await done(indexedDB.open("plotty"));
-      const store = database.transaction("copies", "readwrite").objectStore("copies");
-      const copies: unknown[] = await done(store.getAll());
-      if (text !== null) await done(store.put(Object.assign({}, copies[0], { file: text })));
-      database.close();
-      return JSON.stringify(copies);
-    }, file);
-  await change("alert(1)");
+  await change(page, "alert(1)");
   await page.reload();
   await expect(page.getByRole("alert")).toContainText("The copy of “Cinder”");
   await expectTitle(page, "");
@@ -213,7 +213,63 @@ test("a damaged copy is named and stays, and a blank story opens", async ({ page
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await rename(page, "New");
   await expectAutosaved(page);
-  expect(await change(null)).toContain("alert(1)");
+  expect(await change(page, null)).toContain("alert(1)");
+});
+
+test("a copy that opens only in part says what is there and what isn’t, and stays", async ({
+  page,
+}) => {
+  // Made up: one tag has a type that there isn't, and a scene has a tag that isn't defined.
+  const file = `
+const chapter_a: Chapter = { title: "Home" };
+const tag_mara: Tag = {
+  name: "Mara",
+  type: "hero",
+};
+const scene_a: Scene = {
+  chapter: chapter_a,
+  title: "Ash",
+  tags: [{ tag: tag_gone, intensity: 1 }],
+};
+export const story: Story = {
+  format: 1,
+  title: "Cinder",
+  chapters: [chapter_a],
+  tags: [tag_mara],
+  scenes: [scene_a],
+};`;
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await expectAutosaved(page);
+  await change(page, file);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.reload();
+  const notice = page.getByRole("region", { name: "Autosaved copies" });
+  await expect(notice.getByRole("alert")).toHaveText(
+    "“Cinder” was recovered, but not all of it. It opened with 1 chapter, 1 scene and 1 tag. 2 things were left out or replaced, as the details say. The copy itself is unchanged. “New story” in the menu lists it.",
+  );
+  // On the wheel, the buttons that float over it would lie over others at this place of the page.
+  await page.getByRole("tab", { name: "Tags", exact: true }).click();
+  await expect(notice.getByRole("listitem")).toHaveCount(0);
+  await notice.getByRole("button", { name: "Show details" }).press("Enter");
+  await expect(notice.getByRole("button", { name: "Hide details" })).toBeFocused();
+  await expect(notice.getByRole("listitem")).toHaveText([
+    "Tag “Mara”, line 5: “type” isn't what it should be. It is Unknown.",
+    "Scene “Ash”, line 10: tag_gone isn't defined. The link was left out.",
+  ]);
+  await expectAccessible(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await notice.getByRole("button", { name: "Continue with recovered story" }).press("Enter");
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole("tab", { selected: true })).toBeFocused();
+
+  // It comes back whole after that, with what is changed in it. The first copy is as it was.
+  await rename(page, "Cinder 2");
+  await expectAutosaved(page);
+  await page.reload();
+  await expectTitle(page, "Cinder 2");
+  await expect(notice).toHaveCount(0);
+  expect(await change(page, null)).toContain('type: \\"hero\\"');
 });
 
 test.describe("on a phone", () => {

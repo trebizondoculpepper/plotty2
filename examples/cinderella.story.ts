@@ -15,6 +15,7 @@ const chapter_aftermath: Chapter = {
 const tag_cinders: Tag = {
   name: "Cinders",
   type: "character",
+  color: "#9abdef",
 };
 
 const tag_grizelda: Tag = {
@@ -86,7 +87,7 @@ const scene_s01: Scene = {
   title: "Cinders scrubs the floors",
   tags: [
     { tag: tag_cinders, intensity: 3, role: "emotion goes down" },
-    { tag: tag_stepfamilyCruelty, role: "setup" },
+    { tag: tag_stepfamilyCruelty, intensity: 2, role: "setup" },
     { tag: tag_cindersHope, intensity: -2 },
   ],
 };
@@ -99,15 +100,18 @@ const scene_s02: Scene = {
 const scene_s03: Scene = {
   chapter: chapter_household,
   title: "The ugly sisters receive an invitation",
+  tags: [{ tag: tag_cindersHope }],
 };
 
 const scene_s04: Scene = {
   chapter: chapter_household,
   title: "Crudella forbids the ball",
   tags: [
-    { tag: tag_crudella, role: "emotion goes up" },
-    { tag: tag_stepfamilyCruelty },
-    { tag: tag_crudellaControl, intensity: 2 },
+    { tag: tag_crudella, intensity: 4, role: "emotion goes up" },
+    { tag: tag_stepfamilyCruelty, intensity: 4 },
+    { tag: tag_crudellaControl, intensity: 3 },
+    { tag: tag_cinders, intensity: 2 },
+    { tag: tag_cindersHope, intensity: -4 },
   ],
 };
 
@@ -116,7 +120,7 @@ const scene_s05: Scene = {
   title: "Desdemona pressures Desmond to choose a bride",
   tags: [
     { tag: tag_desdemona, intensity: 4, role: "emotion goes up" },
-    { tag: tag_desdemonaSearchForASuitableMatch, role: "setup" },
+    { tag: tag_desdemonaSearchForASuitableMatch, intensity: 3, role: "setup" },
   ],
 };
 
@@ -124,7 +128,7 @@ const scene_s06: Scene = {
   chapter: chapter_household,
   title: "Desmond complains about the endless balls",
   tags: [
-    { tag: tag_desmond, role: "emotion goes down" },
+    { tag: tag_desmond, intensity: 3, role: "emotion goes down" },
     { tag: tag_desmondSearchForABride, role: "setup" },
   ],
 };
@@ -165,8 +169,9 @@ const scene_s12: Scene = {
   tags: [
     { tag: tag_glassSlipper },
     { tag: tag_stepfamilyCruelty },
-    { tag: tag_desmondSearchForABride },
-    { tag: tag_desdemonaSearchForASuitableMatch },
+    { tag: tag_desmondSearchForABride, intensity: 2 },
+    { tag: tag_desdemonaSearchForASuitableMatch, intensity: 2 },
+    { tag: tag_cinders, intensity: 4 },
   ],
 };
 
@@ -190,7 +195,8 @@ const scene_s16: Scene = {
   title: "Desdemona scrutinizes Cinders from across the room",
   tags: [
     { tag: tag_desdemona, intensity: 2, role: "confidence goes down" },
-    { tag: tag_desdemonaSearchForASuitableMatch },
+    { tag: tag_desdemonaSearchForASuitableMatch, intensity: 4 },
+    { tag: tag_desdemonaApproval, intensity: -3 },
   ],
 };
 
@@ -202,12 +208,22 @@ const scene_s17: Scene = {
 const scene_s18: Scene = {
   chapter: chapter_ball,
   title: "Cinders and Des dance",
+  tags: [
+    { tag: tag_cinders, intensity: 4 },
+    { tag: tag_desmond, intensity: 4 },
+    { tag: tag_cindersHope, intensity: 4 },
+    { tag: tag_desmondSearchForABride, intensity: 4 },
+  ],
 };
 
 const scene_s19: Scene = {
   chapter: chapter_ball,
   title: "Midnight strikes, the slipper is left behind",
-  tags: [{ tag: tag_glassSlipper }],
+  tags: [
+    { tag: tag_glassSlipper, intensity: 4 },
+    { tag: tag_cinders, intensity: 4 },
+    { tag: tag_cindersHope, intensity: -3 },
+  ],
 };
 
 const scene_s20: Scene = {
@@ -233,11 +249,16 @@ const scene_s23: Scene = {
 const scene_s24: Scene = {
   chapter: chapter_ball,
   title: "Queen Desdemona presents portraits of bride options",
+  tags: [
+    { tag: tag_desdemona, intensity: 3 },
+    { tag: tag_desdemonaSearchForASuitableMatch, intensity: 3 },
+  ],
 };
 
 const scene_s25: Scene = {
   chapter: chapter_ball,
   title: "Desmond can’t choose. There’s one missing. Where’s Cinders…?",
+  tags: [{ tag: tag_desmondSearchForABride, intensity: 3 }],
 };
 
 const scene_s26: Scene = {
@@ -248,6 +269,10 @@ const scene_s26: Scene = {
 const scene_s27: Scene = {
   chapter: chapter_ball,
   title: "Des won’t accept this and vows to find Cinders.",
+  tags: [
+    { tag: tag_desmond, intensity: 5 },
+    { tag: tag_desmondSearchForABride, intensity: 4 },
+  ],
 };
 
 const scene_s28: Scene = {
@@ -258,17 +283,30 @@ const scene_s28: Scene = {
 const scene_s29: Scene = {
   chapter: chapter_aftermath,
   title: "The prince’s men take the slipper house to house",
+  tags: [{ tag: tag_glassSlipper, intensity: 3 }],
 };
 
 const scene_s30: Scene = {
   chapter: chapter_aftermath,
   title: "Crudella locks Cinders in the outhouse",
+  tags: [
+    { tag: tag_cinders, intensity: 2 },
+    { tag: tag_crudella, intensity: 5 },
+    { tag: tag_stepfamilyCruelty, intensity: 5 },
+    { tag: tag_crudellaControl, intensity: 5 },
+    { tag: tag_cindersHope, intensity: -5 },
+  ],
 };
 
 const scene_s31: Scene = {
   chapter: chapter_aftermath,
   title: "Grizelda and Crudella force the slipper",
-  tags: [{ tag: tag_grizelda, role: "emotion goes down" }, { tag: tag_stepfamilyCruelty }],
+  tags: [
+    { tag: tag_grizelda, intensity: 3, role: "emotion goes down" },
+    { tag: tag_stepfamilyCruelty, intensity: 4 },
+    { tag: tag_crudella, intensity: 3 },
+    { tag: tag_glassSlipper, intensity: 3 },
+  ],
 };
 
 const scene_s32: Scene = {
@@ -285,10 +323,12 @@ const scene_s34: Scene = {
   chapter: chapter_aftermath,
   title: "The slipper fits Cinders",
   tags: [
-    { tag: tag_glassSlipper, role: "payoff" },
-    { tag: tag_stepfamilyCruelty, role: "payoff" },
-    { tag: tag_desmondSearchForABride, role: "payoff" },
+    { tag: tag_glassSlipper, intensity: 5, role: "payoff" },
+    { tag: tag_stepfamilyCruelty, intensity: 2, role: "payoff" },
+    { tag: tag_desmondSearchForABride, intensity: 5, role: "payoff" },
     { tag: tag_crudellaControl, intensity: -3 },
+    { tag: tag_cinders, intensity: 5 },
+    { tag: tag_cindersHope, intensity: 4 },
   ],
 };
 
@@ -302,7 +342,7 @@ const scene_s36: Scene = {
   title: "Desdemona gives her blessing",
   tags: [
     { tag: tag_desdemona, intensity: 5, role: "approval goes up" },
-    { tag: tag_desdemonaSearchForASuitableMatch, role: "payoff" },
+    { tag: tag_desdemonaSearchForASuitableMatch, intensity: 5, role: "payoff" },
     { tag: tag_desdemonaApproval, intensity: 3 },
   ],
 };
@@ -312,7 +352,8 @@ const scene_s37: Scene = {
   title: "Cinders and Desmond marry",
   tags: [
     { tag: tag_cinders, intensity: 5, role: "emotion goes up" },
-    { tag: tag_cindersHope, intensity: 2 },
+    { tag: tag_cindersHope, intensity: 5 },
+    { tag: tag_desmond, intensity: 4 },
   ],
   importance: 3,
 };

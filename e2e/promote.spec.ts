@@ -225,7 +225,8 @@ test.describe("on a wide screen", () => {
     const after = await marked.textContent();
     await page.mouse.up();
     await expect(page.getByText(`2 ideas added to ${after}`)).toBeVisible();
-    await card(page, "One").click();
+    // The board may have moved on while the cards were held at its edge, and the pointer can't get there.
+    await card(page, "One").press("Enter");
     await expect(button(page, `Scene: ${after}`)).toBeVisible();
   });
 

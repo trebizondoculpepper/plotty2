@@ -181,6 +181,20 @@ test("notes on the whole book are read, and cleaned", () => {
   expect(notes("\"<p><i onclick='x()'>Slower.</i></p>\"")).toBe("<p><i>Slower.</i></p>");
 });
 
+test("a mistake has the name of its tag, unless another one shares the line", () => {
+  const things = (tags: string) => {
+    const file = `${tags}\nexport const story: Story = { format: 1, title: "S", tags: [tag_a, tag_b] };`;
+    const result = readStory(file);
+    return result.ok ? result.mistakes.map(({ thing }) => thing) : result.message;
+  };
+  const mara = 'const tag_a: Tag = { name: "Mara", type: "nonsense" };';
+  const ash = 'const tag_b: Tag = { name: "Ash", type: "character" };';
+  expect(things(`${mara}\n${ash}`)).toContain("Tag “Mara”");
+  const shared = things(`${mara} ${ash}`);
+  expect(shared).toContain(null);
+  expect(shared).not.toContain("Tag “Ash”");
+});
+
 test("a guide is read, and one that isn't known is off", () => {
   const file = writeStory({ ...newStory(), guide: "story-circle" });
   expect(file).toContain('guide: "story-circle"');
@@ -452,6 +466,44 @@ test("a tag has the icon and colour of its type when the file has none", () => {
   expect(tag(line, '  icon: "★", color: "#d8eed8",\n')).toEqual({ icon: "★", color: "#d8eed8" });
   expect(tag(line, '  icon: "★",\n')).toEqual({ icon: "★", color: null });
   expect(tag(line, '  icon: "",\n')).toEqual({ icon: "", color: null });
+});
+
+test("a story from before tags had fixed types keeps the types of its tags", () => {
+  const type = (id: string, name: string) => `const type_${id}: TagType = { name: "${name}" };`;
+  const tag = (id: string, of: string) =>
+    `const tag_${id}: Tag = { name: "${id}", type: type_${of}, color: "#d6e4f7" };`;
+  const file = (...tags: readonly string[]) => `
+${type("character", "Character")}
+${type("object", "Object")}
+${type("payoff", "Payoff")}
+${type("unknown", "Unknown")}
+${tags.join("\n")}
+const chapter_a: Chapter = { title: "One" };
+export const story: Story = {
+  format: 1,
+  title: "Embers",
+  chapters: [chapter_a],
+  tagTypes: [type_character, type_object, type_payoff, type_unknown],
+  tags: [${tags.map((one) => one.slice(6, one.indexOf(":"))).join(", ")}],
+};`;
+  const typesIn = (text: string) => {
+    const read = readStory(text);
+    return read.ok && [read.story.tags.map((one) => one.type), read.mistakes.length];
+  };
+  expect(
+    typesIn(file(tag("mara", "character"), tag("shoe", "object"), tag("cat", "unknown"))),
+  ).toEqual([["character", "thing", "unknown"], 0]);
+  // One of the author's own has no place any more, and that is said.
+  const read = readStory(file(tag("mara", "payoff")));
+  expect(read).toMatchObject({
+    story: { tags: [{ type: "unknown" }] },
+    mistakes: [
+      {
+        problem: "The type “Payoff” of tag_mara doesn't exist any more.",
+        result: "It is Unknown.",
+      },
+    ],
+  });
 });
 
 test("a story without anything but its definition opens as a blank one", () => {

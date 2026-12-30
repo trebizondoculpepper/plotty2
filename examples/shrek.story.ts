@@ -19,24 +19,28 @@ const tag_shrek: Tag = {
   name: "Shrek",
   type: "character",
   description: "<p>An ogre who says that he wants to be left alone.</p>",
+  color: "#9aef9a",
 };
 
 const tag_donkey: Tag = {
   name: "Donkey",
   type: "character",
   description: "<p>He talks without a pause, and doesn’t let himself be sent away.</p>",
+  color: "#9abdef",
 };
 
 const tag_fiona: Tag = {
   name: "Fiona",
   type: "character",
   description: "<p>A princess in a tower. After sunset she is an ogre, which she hides.</p>",
+  color: "#efb99a",
 };
 
 const tag_farquaad: Tag = {
   name: "Lord Farquaad",
   type: "character",
   description: "<p>The ruler of Duloc. To be king he needs a princess.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_dragon: Tag = {
@@ -44,6 +48,7 @@ const tag_dragon: Tag = {
   type: "character",
   icon: "🐉",
   description: "<p>She guards the tower.</p>",
+  color: "#af9aef",
 };
 
 const tag_swamp: Tag = {

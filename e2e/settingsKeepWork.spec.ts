@@ -52,6 +52,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "whether diagnostics are sent",
+    async (page) => {
+      await chooseInMenu(page, "System settings");
+      const diagnostics = page.getByRole("switch", { name: "Send diagnostics to Sentry" });
+      await diagnostics.click();
+      await diagnostics.click();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "where copies are kept",
     async (page) => {
       for (const place of ["Off", "This tab only", "Save in this browser"])
@@ -74,6 +84,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
       await view(page, "Wheel").click();
       await chooseSize(page, "Target words");
       await chooseSize(page, "Equal");
+    },
+  ],
+  [
+    "the kinds of tags in Swimlanes",
+    async (page) => {
+      await view(page, "Threads").click();
+      await button(page, "Tag kind: All").click();
+      await page.getByRole("checkbox", { name: /^Character, / }).check();
+      await page.getByRole("checkbox", { name: "All kinds" }).check();
+      await page.keyboard.press("Escape");
     },
   ],
 ];

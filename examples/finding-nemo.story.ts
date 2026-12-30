@@ -13,30 +13,35 @@ const tag_marlin: Tag = {
   name: "Marlin",
   type: "character",
   description: "<p>A clownfish and a father. He expects the worst, because it has happened.</p>",
+  color: "#efb99a",
 };
 
 const tag_nemo: Tag = {
   name: "Nemo",
   type: "character",
   description: "<p>His son, who has one small fin and wants to see the world.</p>",
+  color: "#d99aef",
 };
 
 const tag_dory: Tag = {
   name: "Dory",
   type: "character",
   description: "<p>She forgets nearly everything, and trusts nearly everybody.</p>",
+  color: "#9abdef",
 };
 
 const tag_gill: Tag = {
   name: "Gill",
   type: "character",
   description: "<p>The leader of the fish in the tank. He has tried to escape before.</p>",
+  color: "#9aef9a",
 };
 
 const tag_darla: Tag = {
   name: "Darla",
   type: "character",
   description: "<p>The dentist’s niece. Fish don’t live long with her.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_reef: Tag = {

@@ -149,7 +149,7 @@ export function App({ views, opened }: AppProps) {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.getElementById(FOLLOWED_ID)?.focus({ preventScroll: true });
   }, [followCount]);
-  const stamping = useStamping({ story, change, turns });
+  const stamping = useStamping({ story, change, turns, focusElsewhere: focusTab });
   const coloring = useColoring({
     current: story.scenes.some(({ id }) => id === current) ? current : null,
     chosenChapters: chapterChoice.chosen,
@@ -203,6 +203,12 @@ export function App({ views, opened }: AppProps) {
   /** For when what had the focus is gone. */
   function focusTab() {
     if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
+  }
+
+  /** Some views have no buttons that open the windows. */
+  function focusOr(element: HTMLElement | SVGElement | null) {
+    if (element) element.focus();
+    else focusTab();
   }
 
   function show(other: Story, screen: Screen | null) {
@@ -324,7 +330,7 @@ export function App({ views, opened }: AppProps) {
     // From a scene, back to the scene that the window shows by now.
     const isStillThere = canHaveFocus(from) && from.dataset.scene === undefined;
     const back = isStillThere ? from : (sceneInText(current) ?? sceneOnPage(current));
-    (back ?? editButton.current)?.focus();
+    focusOr(back ?? editButton.current);
     setNote(null);
     setWantedText(null);
     turnEditing();
@@ -342,7 +348,7 @@ export function App({ views, opened }: AppProps) {
 
   function closeJotter() {
     const from = jotterFrom.current;
-    (canHaveFocus(from) ? from : jotterButton.current)?.focus();
+    focusOr(canHaveFocus(from) ? from : jotterButton.current);
     turnJotting();
   }
 
@@ -490,30 +496,34 @@ export function App({ views, opened }: AppProps) {
 
   const tools = (
     <>
-      <button
-        ref={editButton}
-        type="button"
-        aria-expanded={editing}
-        onClick={editing ? closeEditor : openEditor}
-      >
-        Scene Inspector
-      </button>
-      <button
-        ref={jotterButton}
-        type="button"
-        aria-expanded={isJotting}
-        onClick={() => (isJotting ? closeJotter() : openJotter(null))}
-      >
-        Jotter
-      </button>
-      <button
-        ref={stamping.button}
-        type="button"
-        aria-expanded={stamping.isOpen}
-        onClick={stamping.isOpen ? stamping.close : stamping.open}
-      >
-        Stamps
-      </button>
+      {open?.sceneTools !== "menu" && (
+        <>
+          <button
+            ref={editButton}
+            type="button"
+            aria-expanded={editing}
+            onClick={editing ? closeEditor : openEditor}
+          >
+            Scene Inspector
+          </button>
+          <button
+            ref={jotterButton}
+            type="button"
+            aria-expanded={isJotting}
+            onClick={() => (isJotting ? closeJotter() : openJotter(null))}
+          >
+            Jotter
+          </button>
+          <button
+            ref={stamping.button}
+            type="button"
+            aria-expanded={stamping.isOpen}
+            onClick={stamping.isOpen ? stamping.close : stamping.open}
+          >
+            Stamps
+          </button>
+        </>
+      )}
       <span ref={setBar} className={styles.bar} />
     </>
   );
@@ -579,7 +589,12 @@ export function App({ views, opened }: AppProps) {
           <MainMenu {...history} {...menu} />
           <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
         </header>
-        <CopyProblems problems={problems} />
+        <CopyProblems
+          problems={problems}
+          story={opened.story}
+          autosave={autosave}
+          onGone={focusTab}
+        />
         <AutosaveTrouble
           autosave={autosave}
           state={saving}
@@ -601,20 +616,22 @@ export function App({ views, opened }: AppProps) {
           onFilterColor={(color) => filterColor("chapter", color)}
           chooser={chapterChooser}
         />
-        <section aria-label="This view" data-part="bar" className={styles.view}>
-          <div className={styles.current}>
-            {scene && (
-              <ColorDot
-                name="the scene clicked last"
-                color={scene.color}
-                paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                onClick={() => coloring.openScene(scene.id)}
-              />
-            )}
-            <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-          </div>
-          {!open?.placesTools && tools}
-        </section>
+        {open?.sceneTools !== "none" && (
+          <section aria-label="This view" data-part="bar" className={styles.view}>
+            <div className={styles.current}>
+              {scene && (
+                <ColorDot
+                  name="the scene clicked last"
+                  color={scene.color}
+                  paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                  onClick={() => coloring.openScene(scene.id)}
+                />
+              )}
+              <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+            </div>
+            {open?.sceneTools !== "inside" && tools}
+          </section>
+        )}
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
         <main {...chapterPress}>
           {open && (
@@ -627,7 +644,7 @@ export function App({ views, opened }: AppProps) {
               )}
               <ViewGuard key={open.id} name={open.name}>
                 <BarContext value={bar}>
-                  <ToolsContext value={open.placesTools ? tools : null}>
+                  <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
                     <open.Screen {...viewProps} />
                   </ToolsContext>
                 </BarContext>
@@ -654,7 +671,7 @@ export function App({ views, opened }: AppProps) {
               onDeleted={(name) => {
                 setSaid(`“${name}” deleted. Undo brings it back.`);
                 turnEditing();
-                editButton.current?.focus();
+                focusOr(editButton.current);
               }}
             />
           </ViewGuard>

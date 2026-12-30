@@ -10,36 +10,42 @@ const tag_jc: Tag = {
   name: "J.C. Wiatt",
   type: "character",
   description: "<p>A management consultant whom they call the Tiger Lady.</p>",
+  color: "#9abdef",
 };
 
 const tag_elizabeth: Tag = {
   name: "Elizabeth",
   type: "character",
   description: "<p>A small girl who lost her parents, and comes to J.C. as an inheritance.</p>",
+  color: "#efb99a",
 };
 
 const tag_steven: Tag = {
   name: "Steven",
   type: "character",
   description: "<p>He lives with J.C., and works as much as she does.</p>",
+  color: "#af9aef",
 };
 
 const tag_fritz: Tag = {
   name: "Fritz",
   type: "character",
   description: "<p>Her boss. He says that a man can have it all, and that she can’t.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_ken: Tag = {
   name: "Ken",
   type: "character",
   description: "<p>Her young assistant, who learns quickly whose place he can take.</p>",
+  color: "#9aefd9",
 };
 
 const tag_jeff: Tag = {
   name: "Jeff Cooper",
   type: "character",
   description: "<p>The vet in the village.</p>",
+  color: "#9aef9a",
 };
 
 const tag_office: Tag = {

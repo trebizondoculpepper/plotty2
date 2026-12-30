@@ -1,4 +1,10 @@
-import { useState, useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
+import { areReportsWaiting, canReport } from "../reports/reports.ts";
+import {
+  allowDiagnostics,
+  areDiagnosticsAllowed,
+  onDiagnosticsChange,
+} from "../state/diagnostics.ts";
 import { areToursOn, onToursChange, resetTours, turnTours } from "../state/tours.ts";
 import { turnPointers, useThemedPointers } from "../theme/pointers.ts";
 import { chooseSkin, SKINS, useSkin } from "../theme/skins.ts";
@@ -6,7 +12,7 @@ import { Dialog } from "../ui/Dialog.tsx";
 import styles from "./SystemSettings.module.css";
 
 /** What can be changed here. */
-export type Setting = "skin" | "pointers" | "tours" | "resetTours";
+export type Setting = "skin" | "pointers" | "tours" | "resetTours" | "diagnostics";
 
 interface SystemSettingsProps {
   /** Which of them has the focus first. */
@@ -100,6 +106,40 @@ export function SystemSettings({ wanted, onClose, onTellAgain }: SystemSettingsP
               : "The guided tours start again once they are enabled.")}
         </output>
       </div>
+      <Diagnostics isWanted={wanted === "diagnostics"} />
     </Dialog>
+  );
+}
+
+/** Whether Plotty may tell its makers how it does. */
+function Diagnostics({ isWanted }: { readonly isWanted: boolean }) {
+  const id = useId();
+  const isAllowed = useSyncExternalStore(onDiagnosticsChange, areDiagnosticsAllowed);
+  const isWaiting = useSyncExternalStore(onDiagnosticsChange, areReportsWaiting);
+  return (
+    <section aria-labelledby={`${id}-title`} className={styles.part}>
+      <h3 id={`${id}-title`}>Privacy and diagnostics</h3>
+      <label className={styles.switch}>
+        <input
+          type="checkbox"
+          role="switch"
+          data-focus-first={isWanted || undefined}
+          checked={isAllowed}
+          aria-checked={isAllowed}
+          aria-describedby={`${id}-about`}
+          onChange={(event) => allowDiagnostics(event.target.checked)}
+        />
+        Send diagnostics to Sentry
+      </label>
+      <p id={`${id}-about`} className={styles.about}>
+        On, Plotty sends reports by itself to Sentry, a service that collects them: what failed, a
+        short log, how fast the page was, and sometimes a recording of where the pointer went, with
+        every word and picture hidden. Your story is never in it. Off, none is sent.
+        {!canReport() && " This copy of Plotty never sends any."}
+      </p>
+      <output>
+        {isWaiting && "Reports start again when you refresh the page or next open Plotty."}
+      </output>
+    </section>
   );
 }

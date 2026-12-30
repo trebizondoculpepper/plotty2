@@ -72,6 +72,7 @@ About the app. They are remembered on this device, apply to every story and aren
 - **"Themed pointers"**, a switch: whether each skin has a [mouse pointer of its own](appearance.md#pointers).
 - **"Enable guided tours"**, a switch, on at first. Off, no message of the [guided tours](#guided-tours) shows. Which ones the author has seen stays known, so on again they go on where they were.
 - **"Reset guided tours"** shows all their messages again, also the welcome, and the notice about the [first copy](#autosave). It neither turns the tours on nor changes the story.
+- **"Send diagnostics to Sentry"**, a switch under "Privacy and diagnostics", off at first: whether the published page sends [reports](common-rules.md#reports) about itself. Below it stands what they are, and that the story is never in them. Another copy of Plotty says that it never sends any.
 
 A click on a skin changes the page at once, and "Close" closes the window. Which other buttons move from the top is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
 
@@ -159,7 +160,14 @@ The first time a copy is saved, a notice says: "Autosave is on: a copy of your w
 - It follows the [choice for autosave](#choosing-how): with "This tab only" it goes with the tab, and with "Off" nothing is remembered. "Delete autosaved copies" deletes it too.
 - It is kept apart from the copies and holds no words of the story. If it is damaged, the story opens all the same, and no copy changes.
 
-A copy that can't be opened isn't deleted or replaced. A message names it and says why, and the next newest copy opens. If only parts of a copy can't be read, the rest opens, a message says so, and the story gets a new copy beside the damaged one.
+**A copy that can't be opened** isn't deleted or replaced. A notice names it and says why, and the next newest copy opens.
+
+**If only parts of a copy can't be read,** the rest opens, and a notice says so:
+
+- which story it is, how many chapters, scenes, tags and ideas opened, and how many things were left out or replaced. It never says that the story is whole;
+- "Show details": each of those things with its chapter, tag, scene or idea, its line, and what became of it, as when a [file has mistakes](story-file.md#files-with-mistakes);
+- where the copy itself still is. It stays as it was, and is listed in the [New story screen](starting-a-story.md#the-new-story-screen). Those that only this tab keeps are set aside until the tab closes, one beside the other. If the browser has no room for that, the notice says that the next change replaces it;
+- "Continue with recovered story" closes the notice, and keeps the story in a new copy, which then comes back without a notice. A change does the same. Until then a refresh recovers the first copy again.
 
 The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Opening one puts it in place of the story that is open, and can be undone.
 
@@ -198,11 +206,11 @@ The items are always in this order. What can't be done now is off: the first cha
 
 ### Chapter Inspector
 
-In a play it is the "Act Inspector". A dialog with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
+In a play it is the "Act Inspector". An [Inspector](common-rules.md#inspectors) with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
 
 - It opens with "Chapter Inspector" in the [menu](#chapter-menu), and with a double click on the heading of a chapter in Scenes, or on its band or heading on the wheel. Over these the pointer shows "The storm. Double-click for the Chapter Inspector".
 - Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3". The name of the dialog begins with "Chapter Inspector:", which a screen reader hears.
-- "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" and `Escape` change nothing. After something was changed, a click beside the dialog doesn't close it.
+- "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" changes nothing.
 - Colours of words in the notes stay, and are changed in the Jotter.
 
 ### Deleting a chapter
@@ -219,7 +227,7 @@ A dialog "Delete “title”?" says what goes with it:
 
 ## The bar of the view
 
-Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, and the buttons for scenes float at the bottom left:
+Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, and the buttons for scenes float at the bottom left. In [Threads](threads.md) there are only the scene name and "Scene actions", since the scene menu has the Scene Inspector, the Jotter and the stamps. [Story](story-page.md) isn't about scenes and has no such bar. In both, a window that closes gives the focus to what opened it, or else to the open tab:
 
 | Tool                    | What it does                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -261,17 +269,18 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 - A screen reader hears each message once when it comes, and the focus stays where it is. When a tour ends, the focus goes back to where it was before.
 - No message changes the story.
 
-| Tour      | Message                                                                                                                              | Beside                       |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
-| Wheel     | "Drag an unplaced scene from the outer track onto the wheel to place it."                                                            | The first scene on the track |
-| Intensity | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                             | The first point in the graph |
-| Notes     | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage." | The first note of a scene    |
+| Tour      | Message                                                                                                                              | Beside                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| Wheel     | "Drag an unplaced scene from the outer track onto the wheel to place it."                                                            | The first scene on the track                        |
+| Threads   | "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do."                      | The first scene of the first lane, or the first dot |
+| Intensity | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                             | The first point in the graph                        |
+| Notes     | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage." | The first note of a scene                           |
 
 [System settings](#system-settings) turns the tours off, and starts them again.
 
 ## Remembered on this device
 
-- **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, how autosave works, and the copies.
+- **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back).
 - **Windows and panels:** place and size of the Jotter, the Scene Inspector, Colours, Stamps and the window of a tag, and which of them are open. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.

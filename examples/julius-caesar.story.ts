@@ -18,48 +18,56 @@ const tag_brutus: Tag = {
   type: "character",
   description:
     "<p>He loves Caesar, and Rome more. Everyone trusts him, and he trusts his reasons.</p>",
+  color: "#9abdef",
 };
 
 const tag_cassius: Tag = {
   name: "Cassius",
   type: "character",
   description: "<p>He sees through people, and gives way to Brutus each time that it matters.</p>",
+  color: "#9aef9a",
 };
 
 const tag_caesar: Tag = {
   name: "Caesar",
   type: "character",
   description: "<p>He speaks of himself as of a monument.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_antony: Tag = {
   name: "Mark Antony",
   type: "character",
   description: "<p>A friend of Caesar’s, whom the conspirators take for a man of pleasure.</p>",
+  color: "#d99aef",
 };
 
 const tag_octavius: Tag = {
   name: "Octavius",
   type: "character",
   description: "<p>Caesar’s young heir.</p>",
+  color: "#efd59a",
 };
 
 const tag_portia: Tag = {
   name: "Portia",
   type: "character",
   description: "<p>The wife of Brutus. She knows that he is hiding something.</p>",
+  color: "#9aefd9",
 };
 
 const tag_calpurnia: Tag = {
   name: "Calpurnia",
   type: "character",
   description: "<p>Caesar’s wife, who has dreamt of his death.</p>",
+  color: "#efb99a",
 };
 
 const tag_people: Tag = {
   name: "The people of Rome",
   type: "character",
   description: "<p>They cheer for whoever spoke last.</p>",
+  color: "#cfcfcf",
 };
 
 const tag_rome: Tag = {

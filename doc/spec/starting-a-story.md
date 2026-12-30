@@ -75,6 +75,7 @@ What is true of all of them:
 - **It is a story file,** such as [examples/cinderella.story.ts](../../examples/cinderella.story.ts), in the [usual format](story-file.md), which is part of the app and needs no connection. The app reads it as it reads any other, and never runs it.
 - **It has a name already.** A name that the author types is used instead.
 - **Its characters matter more in some scenes than in others,** and their [intensity](story-model.md#linking-a-tag-to-a-scene) says how much: 1 where one is mentioned or stands by, about 3 where one takes part, and up to 5 where one turns the story. It is never below zero. What a character feels has tags of its own.
+- **Each of its characters has a colour of its own,** a [label](appearance.md#labels) on the character's tag, so that one can follow a character by it in Intensity and Threads. The deeper labels tell characters from what has the colour of its type. In Cinderella, four of them have the colours that the owner chose. The name is always beside the colour.
 - **It is one reading of the story,** if it is somebody else's, in words of our own, and its notes say so. Its guide shows at first, and the guide's own examples come from the same story where it has one.
 - **It isn't a template.** It has no beats, and its scenes are ordinary scenes.
 
