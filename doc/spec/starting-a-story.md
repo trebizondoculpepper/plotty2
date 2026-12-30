@@ -63,6 +63,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **The Silence of the Lambs** is the film from 1991 as a plan: three chapters (Sent, Something for Something and By Herself) with 17 scenes and 12 tags. It opens with [Dan Wells's Seven-point structure](wheel.md#guidance), whose points follow Clarice and not the hunt. The violence stays at a distance, and the notes name the criticism of how the film shows its murderer.
 
+**Pride and Prejudice** is Jane Austen's novel from 1813 as a plan: three chapters (First Impressions, The Letter and What He Did), which are its volumes, with 20 scenes and 19 tags. The notes name the chapters of the book. It opens with [Dan Wells's Seven-point structure](wheel.md#guidance) too, so that one can compare two stories with one guide. The Midpoint is the first proposal with the letter that follows. Several scenes stand for no point, and the notes say so. In Intensity, "Sure of her first impression" falls all at once while "Regard for Darcy" rises slowly.
+
 **My Neighbor Totoro** is the film from 1988 as a plan: four chapters (The House, The Wood, The Telegram and The Catbus) with 14 scenes and 15 tags. It opens with [Kishōtenketsu](wheel.md#guidance). The Turn is Mei's disappearance, and the notes say where else one may see it.
 
 **Star Wars** is the first film, from 1977, as a plan: three chapters (The Farm, The Death Star and The Battle) with 18 scenes and 14 tags. It follows Luke through [Campbell's seventeen stages](wheel.md#guidance), and its notes say where a stage is missing, uncertain or in another place.

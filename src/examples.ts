@@ -76,6 +76,13 @@ const SILENCE_OF_THE_LAMBS: Example = {
   read: () => readExample("silence-of-the-lambs"),
 };
 
+const PRIDE_AND_PREJUDICE: Example = {
+  name: "Pride and Prejudice",
+  icon: "💌",
+  description: "Austen’s novel in seven points, from a first impression to a second proposal.",
+  read: () => readExample("pride-and-prejudice"),
+};
+
 const MY_NEIGHBOR_TOTORO: Example = {
   name: "My Neighbor Totoro",
   icon: "🌳",
@@ -100,6 +107,7 @@ export const EXAMPLES: readonly Example[] = [
   JULIUS_CAESAR,
   GROUNDHOG_DAY,
   SILENCE_OF_THE_LAMBS,
+  PRIDE_AND_PREJUDICE,
   MY_NEIGHBOR_TOTORO,
   STAR_WARS,
 ];
