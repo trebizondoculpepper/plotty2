@@ -7,7 +7,7 @@ const MOST = 256;
 interface Push {
   /** The folder of the repository, with its whole history. */
   folder: string;
-  /** What the branch pointed to before the push. All zeros for a new branch. */
+  /** What the branch pointed to before the push. All zeros for a new branch, empty for no push. */
   before: string;
   after: string;
   branch: string;
@@ -26,6 +26,9 @@ export function pushedCommits({ folder, before, after, branch }: Push): string[]
       return false;
     }
   };
+
+  // Started by hand. All of main would be every commit there ever was.
+  if (before === "" && branch === "main") return [git("rev-parse", after)];
 
   const without: string[] = [];
   if (isAncestor()) without.push(`^${before}`);

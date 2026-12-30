@@ -67,3 +67,8 @@ test("a new branch without commits of its own still has its newest one tested", 
   const after = git("rev-parse", "main");
   expect(pushedCommits({ folder, before: NEW_BRANCH, after, branch: "work" })).toEqual([after]);
 });
+
+test("main started by hand tests its newest commit, and not its whole history", () => {
+  const after = commit("one");
+  expect(pushedCommits({ folder, before: "", after, branch: "main" })).toEqual([after]);
+});

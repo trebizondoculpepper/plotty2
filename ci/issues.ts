@@ -12,19 +12,34 @@ export const PAGE = 100;
 
 /** GitHub, for the repository and with the token that the workflow gives. */
 export function github(): Ask {
-  return async (path, change) => {
-    const url = `https://api.github.com/repos/${setting("GITHUB_REPOSITORY")}/${path}`;
-    const response = await fetch(url, {
-      ...change,
-      headers: {
-        accept: "application/vnd.github+json",
-        authorization: `Bearer ${setting("GH_TOKEN")}`,
-      },
-    });
-    if (!response.ok) throw new Error(`${response.status} from ${url}`);
-    const answer: unknown = await response.json();
-    return answer;
-  };
+  return (path, change) => send(`repos/${setting("GITHUB_REPOSITORY")}/${path}`, change);
+}
+
+/** Asks GitHub in GraphQL. `$owner` and `$name` are those of the repository. */
+export async function graphql(query: string): Promise<unknown> {
+  const [owner, name] = setting("GITHUB_REPOSITORY").split("/");
+  const body = JSON.stringify({ query, variables: { owner, name } });
+  const answer = await send("graphql", { method: "POST", body });
+  if (get(answer, "errors") !== undefined) {
+    throw new Error(`GitHub answers: ${JSON.stringify(get(answer, "errors"))}`);
+  }
+  return answer;
+}
+
+async function send(path: string, change?: { method: string; body: string }): Promise<unknown> {
+  const url = `https://api.github.com/${path}`;
+  const response = await fetch(url, {
+    ...change,
+    headers: {
+      accept: "application/vnd.github+json",
+      authorization: `Bearer ${setting("GH_TOKEN")}`,
+    },
+  });
+  if (!response.ok) throw new Error(`${response.status} from ${url}`);
+  // Such as after starting a workflow.
+  if (response.status === 204) return undefined;
+  const answer: unknown = await response.json();
+  return answer;
 }
 
 export interface Comment {
