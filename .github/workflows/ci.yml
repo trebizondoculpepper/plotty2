@@ -4,6 +4,10 @@ on:
   push:
     branches: ["**"]
   workflow_dispatch:
+    inputs:
+      before:
+        description: What the branch was before, to test every commit since. Otherwise only the newest.
+        required: false
 
 permissions:
   contents: read
@@ -33,7 +37,7 @@ jobs:
       - id: prose
         shell: bash
         env:
-          BEFORE: ${{ github.event.before }}
+          BEFORE: ${{ github.event.before || inputs.before }}
           AFTER: ${{ github.sha }}
           BRANCH: ${{ github.ref_name }}
         run: |

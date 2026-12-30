@@ -1,12 +1,20 @@
 .version {
   position: fixed;
   right: 4px;
-  bottom: 2px;
-  z-index: 20;
+  bottom: 0;
+  /* Under the floating windows, whose corner can lie here. */
+  z-index: 19;
   /* Clicks go to whatever is underneath. */
   pointer-events: none;
   /* A skin can draw something behind the page. */
   background: var(--page);
   font-size: 10px;
   line-height: 1.2;
+}
+
+.version a {
+  display: inline-block;
+  padding: 3px 4px;
+  color: inherit;
+  pointer-events: auto;
 }
