@@ -14,11 +14,12 @@ import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
 import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
 import { MainMenu } from "./frame/MainMenu.tsx";
-import { FileState } from "./frame/Files.tsx";
+import { appCommands } from "./frame/commands.ts";
+import { FileChooser, FileState } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
-import { SystemSettings } from "./frame/SystemSettings.tsx";
+import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
 import { UndoButtons } from "./frame/UndoButtons.tsx";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
@@ -28,6 +29,7 @@ import { storyFrom } from "./model/template.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle } from "./model/titles.ts";
+import { SKINS } from "./theme/skins.ts";
 import type { OpenedStory } from "./state/autosave.ts";
 import { NOTHING, present } from "./state/selection.ts";
 import type { Screen } from "./storage/screens.ts";
@@ -110,7 +112,8 @@ export function App({ views, opened }: AppProps) {
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [isListingNotes, setIsListingNotes] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [isInSettings, setIsInSettings] = useState(false);
+  const [setting, setSetting] = useState<Setting | null>(null);
+  const chooser = useRef<HTMLInputElement>(null);
   const afterList = useAfterClosing(isListingNotes);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
@@ -382,6 +385,42 @@ export function App({ views, opened }: AppProps) {
     setIsLibraryOpen(true);
   }
 
+  const menu = {
+    onNew: () => setBeginning("asked"),
+    onLoad: () => chooser.current?.click(),
+    onSave: files.askToSave,
+    onExport: () => setIsExporting(true),
+    onSettings: () => setSetting("skin"),
+  };
+
+  /** Asked for only when the search needs them. */
+  function commandsNow() {
+    return appCommands({
+      ...history,
+      views,
+      skins: SKINS.map(({ name }) => name),
+      onView: (id) => {
+        openView(id);
+        document.getElementById(tabId(id))?.focus();
+      },
+      onSetting: setSetting,
+      windows: {
+        "Edit scene": openEditor,
+        Jotter: () => openJotter(null),
+        Stamps: () => stamping.open(),
+        "All notes": () => setIsListingNotes(true),
+        "Tag library": () => openLibrary(null),
+      },
+      menu: {
+        "New story": menu.onNew,
+        "Load story": menu.onLoad,
+        "Save story": menu.onSave,
+        "Export Markdown": menu.onExport,
+        "System settings": menu.onSettings,
+      },
+    });
+  }
+
   const viewProps: ViewProps = {
     story,
     chosenChapters: chapterChoice.chosen,
@@ -443,6 +482,7 @@ export function App({ views, opened }: AppProps) {
           <h1>Plotty</h1>
           <Search
             story={story}
+            commandsNow={commandsNow}
             onOpen={showResult}
             onAllNotes={() => setIsListingNotes(true)}
             focusElsewhere={focusTab}
@@ -482,13 +522,8 @@ export function App({ views, opened }: AppProps) {
               </span>
             )}
           </output>
-          <MainMenu
-            onNew={() => setBeginning("asked")}
-            onLoad={(file) => void files.load(file)}
-            onSave={files.askToSave}
-            onExport={() => setIsExporting(true)}
-            onSettings={() => setIsInSettings(true)}
-          />
+          <MainMenu {...menu} />
+          <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
         </header>
         <section aria-label="This story" data-part="bar" className={styles.story}>
           <strong className={styles.title}>
@@ -661,8 +696,12 @@ export function App({ views, opened }: AppProps) {
             onClose={() => setIsExporting(false)}
           />
         )}
-        {isInSettings && (
-          <SystemSettings onClose={() => setIsInSettings(false)} onTellAgain={autosave.tellAgain} />
+        {setting && (
+          <SystemSettings
+            wanted={setting}
+            onClose={() => setSetting(null)}
+            onTellAgain={autosave.tellAgain}
+          />
         )}
         {isListingNotes && (
           <AllNotes story={story} onOpen={showListed} onClose={() => setIsListingNotes(false)} />

@@ -19,17 +19,24 @@ import {
   searchStory,
   SEARCH_KINDS,
   type Found,
-  type SearchKind,
 } from "../model/search.ts";
 import type { Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { keysAreTaken } from "../ui/keys.ts";
 import { Marked } from "../ui/Marked.tsx";
 import { count } from "../ui/words.ts";
+import { findCommands, type Command, type FoundCommand } from "./commands.ts";
 import styles from "./Search.module.css";
+
+/** What the app can do stands after what the story has. */
+const KINDS = [...SEARCH_KINDS, "commands"] as const;
+type SearchKind = (typeof KINDS)[number];
+type Hit = Found | FoundCommand;
 
 interface SearchProps {
   readonly story: Story;
+  /** What the app can do now. */
+  readonly commandsNow: () => readonly Command[];
   /** Takes the author to a result, for these words. */
   readonly onOpen: (found: Found, words: string) => void;
   /** Opens the window with all notes. */
@@ -45,7 +52,7 @@ const MANY = 50;
 const SETTLED = 700;
 
 /** Finds anything in the story, from any view. It is a small field until it is used. */
-export function Search({ story, onOpen, onAllNotes, focusElsewhere }: SearchProps) {
+export function Search({ story, commandsNow, onOpen, onAllNotes, focusElsewhere }: SearchProps) {
   const [words, setWords] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -105,6 +112,7 @@ export function Search({ story, onOpen, onAllNotes, focusElsewhere }: SearchProp
       >
         <Panel
           story={story}
+          commandsNow={commandsNow}
           words={words}
           isOpen={isOpen}
           field={field}
@@ -116,7 +124,8 @@ export function Search({ story, onOpen, onAllNotes, focusElsewhere }: SearchProp
           onLeave={leave}
           onOpen={(found, typed) => {
             leave();
-            onOpen(found, typed);
+            if (found.kind === "commands") found.run();
+            else onOpen(found, typed);
           }}
           onAllNotes={() => {
             leave();
@@ -130,6 +139,7 @@ export function Search({ story, onOpen, onAllNotes, focusElsewhere }: SearchProp
 
 interface PanelProps {
   readonly story: Story;
+  readonly commandsNow: () => readonly Command[];
   readonly words: string;
   readonly isOpen: boolean;
   readonly field: RefObject<HTMLInputElement | null>;
@@ -137,13 +147,13 @@ interface PanelProps {
   readonly onStart: () => void;
   readonly onLeave: () => void;
   /** With the words that it was found for, which can be older than those in the field. */
-  readonly onOpen: (found: Found, typed: string) => void;
+  readonly onOpen: (found: Hit, typed: string) => void;
   readonly onAllNotes: () => void;
 }
 
 /** A line in the list: a result, or what leads to more of them. */
 type Line =
-  | { readonly does: "open"; readonly found: Found }
+  | { readonly does: "open"; readonly found: Hit }
   | { readonly does: "narrow"; readonly kind: SearchKind; readonly label: string }
   | { readonly does: "more" | "notes"; readonly label: string };
 
@@ -153,7 +163,18 @@ interface Group {
 }
 
 function Panel(props: PanelProps) {
-  const { story, words, isOpen, field, onWords, onStart, onLeave, onOpen, onAllNotes } = props;
+  const {
+    story,
+    commandsNow,
+    words,
+    isOpen,
+    field,
+    onWords,
+    onStart,
+    onLeave,
+    onOpen,
+    onAllNotes,
+  } = props;
   const id = useId();
   const [kind, setKind] = useState<SearchKind | null>(null);
   const [limit, setLimit] = useState(MANY);
@@ -165,13 +186,15 @@ function Panel(props: PanelProps) {
   const wanted = useDeferredValue(words);
   const isEmpty = wanted.trim() === "";
   const entries = useMemo(() => (isOpen ? searchable(story) : []), [isOpen, story]);
-  const all = useMemo(
+  const inStory = useMemo(
     () => (isEmpty ? notesToBrowse(entries) : searchStory(entries, wanted)),
     [entries, wanted, isEmpty],
   );
-  const counts = countKinds(all);
+  const inApp = isOpen ? findCommands(commandsNow(), wanted) : [];
+  const all = [...inStory, ...inApp];
+  const counts = { ...countKinds(inStory), commands: inApp.length };
   const hasNotes = story.ideas.some(({ about }) => about !== null);
-  const isBrowsing = isEmpty && kind !== "notes";
+  const isBrowsing = isEmpty && kind !== "notes" && kind !== "commands";
   const groups = isBrowsing ? [] : groupsOf(all, { kind, limit, names, hasNotes });
   const lines = groups.flatMap((group) => group.lines);
   const reached = active < lines.length ? active : -1;
@@ -199,8 +222,9 @@ function Panel(props: PanelProps) {
 
   function linesFor(typed: string): readonly Line[] {
     const isNothing = typed.trim() === "";
-    if (isNothing && kind !== "notes") return [];
-    const found = isNothing ? notesToBrowse(entries) : searchStory(entries, typed);
+    if (isNothing && kind !== "notes" && kind !== "commands") return [];
+    const texts = isNothing ? notesToBrowse(entries) : searchStory(entries, typed);
+    const found = [...texts, ...findCommands(commandsNow(), typed)];
     return groupsOf(found, { kind, limit, names, hasNotes }).flatMap((group) => group.lines);
   }
 
@@ -284,7 +308,7 @@ function Panel(props: PanelProps) {
         {isOpen && (
           <div className={styles.panel}>
             <fieldset aria-label="Search in" className={styles.kinds}>
-              {[null, ...SEARCH_KINDS].map((each) => (
+              {[null, ...KINDS].map((each) => (
                 <button
                   key={each ?? "all"}
                   type="button"
@@ -298,7 +322,9 @@ function Panel(props: PanelProps) {
               ))}
             </fieldset>
             <p className={styles.news}>
-              {isBrowsing ? "Type to search everything you wrote in this story." : news}
+              {isBrowsing
+                ? "Type to search everything you wrote in this story, and what Plotty can do."
+                : news}
             </p>
             <div ref={list} id={`${id}-list`} role="listbox" aria-label="Results">
               {groups.map((group, at) => {
@@ -340,7 +366,7 @@ function Panel(props: PanelProps) {
   );
 }
 
-function Result({ found, words }: { readonly found: Found; readonly words: string }) {
+function Result({ found, words }: { readonly found: Hit; readonly words: string }) {
   const { title, where, place, excerpt, more } = found;
   return (
     <>
@@ -371,6 +397,7 @@ function kindNames(story: Story): Names {
     notes: "Notes",
     jotter: "Jotter",
     story: "Story",
+    commands: "Commands",
   };
 }
 
@@ -382,10 +409,10 @@ interface Showing {
 }
 
 function groupsOf(
-  all: readonly Found[],
+  all: readonly Hit[],
   { kind, limit, names, hasNotes }: Showing,
 ): readonly Group[] {
-  return SEARCH_KINDS.filter((each) => kind === null || kind === each).flatMap((each) => {
+  return KINDS.filter((each) => kind === null || kind === each).flatMap((each) => {
     const found = all.filter((one) => one.kind === each);
     // A line that shows all is no use where it stands for a single result.
     const most = kind === null ? (found.length === FEW + 1 ? FEW + 1 : FEW) : limit;
@@ -408,22 +435,23 @@ function groupsOf(
 
 interface News extends Pick<Showing, "kind" | "names"> {
   readonly isEmpty: boolean;
-  readonly all: readonly Found[];
+  readonly all: readonly Hit[];
   readonly counts: Readonly<Record<SearchKind, number>>;
 }
 
 function newsOf({ all, counts, kind, names, isEmpty }: News): string {
+  if (isEmpty && kind === "commands") return `${count(counts.commands, "command")}.`;
   if (isEmpty)
-    return all.length === 0
+    return counts.notes === 0
       ? "No notes yet. Highlight a passage in a scene and use + Add note."
-      : `${count(all.length, "note")}.`;
+      : `${count(counts.notes, "note")}.`;
   if (all.length === 0) return "Nothing found.";
   if (kind !== null) {
     const here = counts[kind];
     if (here > 0) return `${count(here, "result")} in ${names[kind]}.`;
     return `Nothing in ${names[kind]}. ${all.length.toLocaleString("en")} elsewhere.`;
   }
-  const parts = SEARCH_KINDS.filter((each) => counts[each] > 0).map(
+  const parts = KINDS.filter((each) => counts[each] > 0).map(
     (each) => `${counts[each].toLocaleString("en")} in ${names[each]}`,
   );
   return `${count(all.length, "result")}: ${parts.join(", ")}.`;
