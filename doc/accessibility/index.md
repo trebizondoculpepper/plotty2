@@ -2,7 +2,7 @@
 
 The rules are in [Rules for every view](../spec/common-rules.md#accessibility), and only there. This page says how to plan for them before coding, and how to show afterwards that they are met.
 
-This holds for every change that adds or changes something an author sees or does. For any other change, the pull request says "No author action is affected" and why.
+This holds for every change that adds or changes something an author sees or does. It is the second point of the [Definition of Done](../definition-of-done.md). For any other change, the pull request says "No author action is affected" and why.
 
 ## Before coding: the plan
 

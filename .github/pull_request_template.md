@@ -1,4 +1,8 @@
+<!-- Ready to merge means: doc/definition-of-done.md. Link to evidence instead of repeating it. -->
+
 ## What it does
+
+<!-- Each acceptance criterion of the ticket, and what shows it. What was assumed. -->
 
 ## Accessibility
 

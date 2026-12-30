@@ -11,6 +11,7 @@ A ready bug fix comes before new features, whenever the next ticket is chosen. W
 ## Working rules
 
 - The [specification](doc/spec/index.md) says what to build. When it is wrong or silent, change it in the same piece of work as the code.
+- A change is ready to merge when it meets the [Definition of Done](doc/definition-of-done.md). Look at it while planning and again before review, also when the ticket says nothing about it.
 - Work on tickets. Each ticket has its own branch and its own worktree, and reaches `main` through a pull request whose checks pass.
 - If you are the implementer, ask your questions on the ticket and not in chat with a person. Write the question as a comment, and mark the ticket as needing human attention. `pdb needs-human N --designer NAME --why TEXT --question TEXT` does both. Then go on with the next ticket. Never stop work because a question has no answer yet.
 - Before you code anything that an author sees or does, write its accessibility plan, and bring evidence to the review, as in [Accessibility: plan and evidence](doc/accessibility/index.md). A reviewer sends visual work without them back.
@@ -30,7 +31,7 @@ A ready bug fix comes before new features, whenever the next ticket is chosen. W
 
 ## Code Review Rules
 
-For whoever reviews a pull request here. The checks already cover types, lint, formatting, tests and unused code, so leave those out.
+For whoever reviews a pull request here. The [Definition of Done](doc/definition-of-done.md) says what every change meets, and what a review can lead to. The checks already cover types, lint, formatting, tests and unused code, so leave those out.
 
 - **No author loses work.** Flag a change that can drop or alter part of a story on saving, loading, autosaving or Undo. A new field of a story needs all of: `src/storage/storyFile.ts`, the writer, the reader and `doc/spec/story-file.md`. An older file must still load.
 - **A setting or a view changes no story.** Flag one that alters what the author wrote, clears Undo, or applies a template again to a story that exists. Its line in `e2e/settingsKeepWork.spec.ts` must be there.
