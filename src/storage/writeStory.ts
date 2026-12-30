@@ -86,6 +86,7 @@ export function writeStory(story: Story): string {
         ),
         importance: scene.importance === FIRST_IMPORTANCE ? null : String(scene.importance),
         target: scene.target === null ? null : String(scene.target),
+        angle: scene.angle === null ? null : String(scene.angle),
       }),
     ),
     ...ideas.map((idea) =>

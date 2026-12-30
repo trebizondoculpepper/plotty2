@@ -18,6 +18,7 @@ function scene(id: string, chapter: string | null): Scene {
     stamps: [{ kind: "words", words: `Words on ${id}` }],
     importance: 4,
     target: 1200,
+    angle: null,
   };
 }
 
@@ -59,7 +60,7 @@ function moved(ids: readonly string[], spot: SceneSpot, from = story): Story {
 function expectNothingLost(now: Story): void {
   const words = ({ scenes }: Story) =>
     scenes
-      .map((each) => ({ ...each, chapter: "" }))
+      .map((each) => ({ ...each, chapter: "", angle: null }))
       .sort((one, other) => one.id.localeCompare(other.id));
   expect(words(now)).toEqual(words(story));
 }

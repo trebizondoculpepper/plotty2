@@ -205,6 +205,36 @@ The test is [e2e/addOnWheel.spec.ts](../../e2e/addOnWheel.spec.ts).
 
 No new gaps.
 
+## A scene at any point of the outer ring
+
+> Add an unplaced scene here, beside Snow. Put another at nine o’clock. Take that back.
+
+### Actions
+
+| Spoken intent                       | Target                                                          | Path                                                                                   | Spoken result                                                                             | How it is shown                                                   |
+| ----------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| "Add an unplaced scene beside Snow" | "Add unplaced scene here" in the menu of any scene on the wheel | The menu key, `Shift`+`F10`, a right-click or a long press on the scene, then the item | "New Card added: 3 of 3 of the unplaced scenes." The Scene Inspector opens with its title | Test, with a right-click, also at 320 pixels                      |
+| "Put one here", with a pointer      | The empty track                                                 | A double-click                                                                         | The same                                                                                  | Test, on a turned wheel                                           |
+| "Put one here", with a finger       | "Add unplaced scene here" in the menu of the track              | Press and hold on the empty track, then a tap                                          | The same                                                                                  | Test at 320 pixels, with a right-click in place of the long press |
+| "Go back to the wheel"              | The new scene                                                   | `Escape` closes the Scene Inspector                                                    | The new scene has the focus                                                               | Test                                                              |
+| "Take that back"                    | "Undo"                                                          | `Cmd`+`Z` or the menu                                                                  | The arrangement is as before                                                              | Test                                                              |
+
+The test is [e2e/outerRing.spec.ts](../../e2e/outerRing.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                                                         |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels                                                                                                                                           |
+| 2.1.1 Keyboard                    | Pass       | Every scene has the menu with the item, and "+" adds one without choosing a place                                                                                |
+| 2.4.3 Focus order                 | Pass       | The focus goes to the title of the new scene, and to that scene after closing                                                                                    |
+| 2.5.7 Dragging movements          | Pass       | A place is chosen with a double-click or a menu                                                                                                                  |
+| 2.5.8 Target size (minimum)       | Pass       | Measured: the track is 14 pixels wide at a page width of 320, and 46 at 1,000. On the small page the menus of the scenes and "+" do the same with larger targets |
+| 4.1.3 Status messages             | Pass       | The same status as for every added scene                                                                                                                         |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                                   |
+
+**Gap:** the angle of an unplaced scene isn't said. A screen reader hears the order round the track, but not which part of the story a scene is beside.
+
 ## Guidance in the hub
 
 > Which story is this? Choose story guidance. Story Circle. Off.

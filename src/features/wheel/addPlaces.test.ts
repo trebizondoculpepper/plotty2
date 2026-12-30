@@ -29,6 +29,5 @@ test("a chapter without scenes and the outer track have one place each", () => {
     angle: 90,
     spots: [{ endOf: "one" }],
   });
-  expect(placeOnTrack([]).angle).toBe(6);
-  expect(placeOnTrack([wedge("x", 0)])).toMatchObject({ angle: 96, spots: [{ endOf: null }] });
+  expect(placeOnTrack(96)).toMatchObject({ angle: 96, spots: [{ endOf: null }] });
 });

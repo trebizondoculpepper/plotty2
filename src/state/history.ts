@@ -1,3 +1,4 @@
+import { keepAngles } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 
 /** Changes that are closer together than this, in milliseconds, are undone together. */
@@ -20,8 +21,9 @@ export function newHistory(story: Story): History {
 /** Changes the story at a time in milliseconds. An edit that gives the same story is no step. */
 export function changeStory(history: History, edit: (story: Story) => Story, at: number): History {
   const { past, story: before, changedAt } = history;
-  const story = edit(before);
-  if (story === before) return history;
+  const edited = edit(before);
+  if (edited === before) return history;
+  const story = keepAngles(before, edited);
   const together = changedAt !== null && at - changedAt < TOGETHER;
   return {
     past: together ? past : [...past, before].slice(-MOST_STEPS),

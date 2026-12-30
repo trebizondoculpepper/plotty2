@@ -38,6 +38,8 @@ interface LandingProps {
   readonly ring: readonly Drawn[];
   readonly track: readonly Drawn[];
   readonly chapters: readonly DrawnChapter[];
+  /** How far the wheel is turned. */
+  readonly turn: number;
 }
 
 /**
@@ -58,7 +60,11 @@ export function LandingAt({
   ring,
   track,
   chapters,
+  turn,
 }: LandingProps & { readonly spot: SceneSpot }) {
+  if ("at" in spot) {
+    return <path data-landing="at" d={acrossTrack(spot.at + turn)} className={styles.landing} />;
+  }
   if ("endOf" in spot) {
     const empty = chapters.find(({ chapter }) => chapter === spot.endOf);
     return (
@@ -94,6 +100,11 @@ export function LandingAt({
       />
     </>
   );
+}
+
+/** A line across the outer track. */
+function acrossTrack(angle: number): string {
+  return `M ${point(TRACK.inner - 6, angle)} L ${point(TRACK.outer, angle)}`;
 }
 
 /** Shows where a chapter that is being dragged would come: across the ring and the bands. */

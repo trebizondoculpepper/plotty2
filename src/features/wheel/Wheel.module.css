@@ -37,6 +37,8 @@
   fill: none;
   stroke: var(--unplaced-line);
   stroke-dasharray: 4 6;
+  /* It takes a double-click and has a menu, though nothing fills it. */
+  pointer-events: all;
 }
 
 .rim {

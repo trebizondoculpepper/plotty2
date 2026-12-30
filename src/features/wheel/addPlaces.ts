@@ -1,6 +1,9 @@
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import { middle, onCircle, type Arc } from "./geometry.ts";
 
+/** What a menu on the wheel calls it to add a scene to the outer track, right there. */
+export const ADD_HERE = "Add unplaced scene here";
+
 /** A place on a wheel where a scene can be added. */
 export interface AddPlace {
   /** The same as long as what is beside it stays. */
@@ -74,14 +77,13 @@ export function placesIn({ chapter, title, arc, scenes }: Part): readonly AddPla
   ];
 }
 
-/** After the last scene on the outer track. */
-export function placeOnTrack(track: readonly { readonly arc: Arc }[]): AddPlace {
-  const last = track.at(-1)?.arc;
+/** Where the next unplaced scene goes on the outer track, at this angle. */
+export function placeOnTrack(angle: number): AddPlace {
   return {
     id: "unplaced",
     spots: [{ endOf: null }],
     name: "Add an unplaced scene",
-    angle: last ? last.start + last.width + 6 : 6,
+    angle,
     isFree: true,
   };
 }

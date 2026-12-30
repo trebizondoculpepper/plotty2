@@ -6,6 +6,7 @@ import { isUsed, retireIdeas } from "../model/ideas.ts";
 import { GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
+import { placedIn } from "../model/placement.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import {
   replace,
@@ -21,6 +22,7 @@ import {
   type TagLink,
 } from "../model/story.ts";
 import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
+import { CRUMB, toAngle } from "../model/track.ts";
 import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
 import { isColor } from "../model/recolor.ts";
 import { divisionOf, firstTitle, STORY_KINDS, type StoryKind } from "../model/storyKind.ts";
@@ -82,6 +84,8 @@ class Reader {
   private readonly definitions: readonly Definition[];
   private readonly things = new Map<string, Thing>();
   private readonly story: Definition | undefined;
+  /** Where unplaced scenes stand that were read so far. */
+  private readonly angles: number[] = [];
   /** What a story from an older version calls its types, by the names of their definitions. */
   private readonly oldTypes = new Map<string, string>();
 
@@ -154,7 +158,12 @@ class Reader {
       hub: this.hub(fields.get("hub")),
       guide: this.oneOf(fields.get("guide"), GUIDE_IDS, "Guidance is off.") ?? null,
     };
-    const apart = story.ideas.reduce((now, idea) => this.withoutLinks(now, idea), story);
+    const isPlaced = placedIn(story);
+    const onlyUnplaced = story.scenes.map((scene) =>
+      scene.angle !== null && isPlaced(scene) ? { ...scene, angle: null } : scene,
+    );
+    const clean: Story = { ...story, scenes: onlyUnplaced };
+    const apart = clean.ideas.reduce((now, idea) => this.withoutLinks(now, idea), clean);
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
     return { ok: true, story: apart, mistakes };
   }
@@ -245,6 +254,7 @@ class Reader {
       "stamps",
       "importance",
       "target",
+      "angle",
     ]);
     const chapter = fields.get("chapter");
     const tags: TagLink[] = [];
@@ -271,6 +281,7 @@ class Reader {
       stamps: this.stamps(fields.get("stamps")),
       importance: this.importance(fields.get("importance")),
       target: this.target(fields.get("target")),
+      angle: this.angle(fields.get("angle")),
     };
   }
 
@@ -286,6 +297,23 @@ class Reader {
     if (field.value.kind === "number" && isTarget(field.value.number)) return field.value.number;
     this.wrong(field.line, field.name);
     return null;
+  }
+
+  /** Two scenes at one place would cover each other, so only the first has it. */
+  private angle(field: Field | undefined): number | null {
+    if (!field) return null;
+    const { value } = field;
+    if (value.kind !== "number" || value.number < 0 || value.number >= 360) {
+      this.wrong(field.line, field.name);
+      return null;
+    }
+    const angle = toAngle(value.number);
+    if (this.angles.some((other) => Math.abs(other - angle) < CRUMB)) {
+      this.note(field.line, "Another scene stands here already.", "It gets the next free place.");
+      return null;
+    }
+    this.angles.push(angle);
+    return angle;
   }
 
   private stamps(field: Field | undefined): readonly Stamp[] {

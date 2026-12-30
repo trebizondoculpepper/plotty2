@@ -4,7 +4,7 @@ import { FIRST_PROMPT, newStory, type Idea, type Scene, type Story } from "./sto
 
 const plainScene: Scene = {
   ...{ id: "", chapter: null, title: "", prompt: FIRST_PROMPT, precis: "", text: "", notes: "" },
-  ...{ tags: [], color: null, stamps: [], importance: 2, target: null },
+  ...{ tags: [], color: null, stamps: [], importance: 2, target: null, angle: null },
 };
 const plainIdea: Idea = {
   ...{ id: "", text: "", type: "event", x: 0, y: 0, where: "board", reason: "", color: null },

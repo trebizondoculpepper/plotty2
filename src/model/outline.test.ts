@@ -4,7 +4,7 @@ import { newStory, type Idea, type Scene, type Story, type Tag } from "./story.t
 
 const scene = (id: string, chapter: string | null, title: string, more: Partial<Scene>): Scene => ({
   ...{ id, chapter, title, prompt: "", precis: "", text: "", notes: "", tags: [], stamps: [] },
-  ...{ color: null, importance: 2, target: null },
+  ...{ color: null, importance: 2, target: null, angle: null },
   ...more,
 });
 const tag = (id: string, name: string, description: string): Tag => ({

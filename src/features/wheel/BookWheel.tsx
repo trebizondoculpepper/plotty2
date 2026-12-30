@@ -14,8 +14,9 @@ import { Said } from "../../ui/Said.tsx";
 import { chapterMoveWords } from "../../ui/sceneMoves.ts";
 import { useSaid } from "../../ui/useSaid.ts";
 import { quarters } from "../../model/quarters.ts";
-import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
+import { storyOrder, unplacedMiddles, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { Scene } from "../../model/story.ts";
+import { nextAngle, toAngle } from "../../model/track.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { bookCircle, slots } from "../../model/wheelPlaces.ts";
@@ -60,6 +61,8 @@ import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelStamps } from "./WheelStamps.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
 import { AddOnWheel } from "./AddOnWheel.tsx";
+import { ADD_HERE } from "./addPlaces.ts";
+import { FreeTrack } from "./FreeTrack.tsx";
 import { placeOnTrack, placesIn } from "./addPlaces.ts";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews } from "./usePreviews.ts";
@@ -87,8 +90,10 @@ export function BookWheel(props: BookWheelProps) {
   const measure = useMeasure();
   const stages = useStages();
   const guide = story.guide ? GUIDES[story.guide] : null;
+  const circle = bookCircle(story, size);
+  const waiting = slots(story);
   const selecting = useSelection({
-    order: scenes.map(({ id }) => id),
+    order: [...circle.scenes, ...waiting].map(({ scene }) => scene).filter((id) => titles.has(id)),
     current,
     onCurrent,
     onOpen,
@@ -96,7 +101,6 @@ export function BookWheel(props: BookWheelProps) {
   });
   const { selected, sceneProps } = selecting;
   const previews = usePreviews(story, selected);
-  const circle = bookCircle(story, size);
   const all = circle.scenes.map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
     const place = turned(drawn(arc), turn);
@@ -115,9 +119,12 @@ export function BookWheel(props: BookWheelProps) {
     arc: turned(drawn(arc), turn),
     isShown: isChapterShown(chosenChapters, id),
   }));
-  const track = slots(story).map(({ scene, ...arc }) => {
+  // They turn with the story, so that each stays beside the part that it was put next to.
+  const track = waiting.map(({ scene, ...own }) => {
     const title = titles.get(scene) ?? "";
-    return { scene, title, arc, path: wedgePath(TRACK, arc) };
+    const arc = turned(own, turn);
+    const isInChapter = scenes.some(({ id, chapter }) => id === scene && chapter !== null);
+    return { scene, title, arc, isInChapter, path: wedgePath(TRACK, arc) };
   });
   /** The title, and in words what the width shows. */
   const whole = (id: string, title: string) => {
@@ -136,6 +143,16 @@ export function BookWheel(props: BookWheelProps) {
     "aria-describedby": previews.describedBy(scene),
     "data-dimmed": filter.faded.has(scene),
   });
+  /** A place on the track is chosen by a scene beside it, for whoever has no pointer. */
+  function addHere(id: string, create: (spot: SceneSpot) => void) {
+    const placed = circle.scenes.find(({ scene }) => scene === id);
+    const arc = placed ? drawn(placed) : waiting.find(({ scene }) => scene === id);
+    return {
+      label: ADD_HERE,
+      isDisabled: !arc,
+      run: () => arc && create({ at: toAngle(middle(arc)) }),
+    };
+  }
   function edgeOf(id: string): Edge | null {
     const placed = ring.find(({ scene }) => scene === id);
     const own = placed ?? track.find(({ scene }) => scene === id);
@@ -162,12 +179,14 @@ export function BookWheel(props: BookWheelProps) {
     return spotOn(place.x, place.y, {
       ring: all,
       track,
+      turn,
       empty: chapters.filter(({ isEmpty }) => isEmpty),
       isShown: (id) => titles.has(id) || chapters.some((one) => one.chapter === id && one.isShown),
     });
   }
   /** Beside the pointer, since the line alone doesn't name the chapter. */
   function spotWords(spot: SceneSpot) {
+    if ("at" in spot) return "Unplaced";
     if ("endOf" in spot) {
       const chapter = chapters.find((one) => one.chapter === spot.endOf);
       return chapter ? `Into ${chapter.title}` : "Unplaced";
@@ -227,7 +246,7 @@ export function BookWheel(props: BookWheelProps) {
           scenes: ring.filter(({ scene }) => own.has(scene)),
         });
       }),
-    placeOnTrack(track),
+    placeOnTrack(turned({ start: nextAngle(unplacedMiddles(story)), width: 0 }, turn).start),
   ];
   const half = SIZE / 2;
   return (
@@ -239,7 +258,7 @@ export function BookWheel(props: BookWheelProps) {
         selecting={selecting}
         canSplit
         onJotter={props.onSceneJotter}
-        moreItems={({ id }) => [previews.menuItem(id)]}
+        moreItems={({ id }, create) => [previews.menuItem(id), addHere(id, create)]}
         className={styles.wheel}
       >
         {scenes.length === 0 && (
@@ -274,7 +293,12 @@ export function BookWheel(props: BookWheelProps) {
               fontFamily="inherit"
             >
               <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
-              <path d={bandPath(TRACK)} fillRule="evenodd" className={styles.track} />
+              <FreeTrack
+                angleAt={(x, y) => {
+                  const spot = spotAt(x, y);
+                  return spot && "at" in spot ? spot.at : null;
+                }}
+              />
               <Rim band={RIM} reach={half * 1.12} turn={turn} onTurn={onTurnTo} />
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />
@@ -347,7 +371,7 @@ export function BookWheel(props: BookWheelProps) {
                 spotAt={spotAt}
                 current={current}
                 landing={(spot) => (
-                  <LandingAt spot={spot} ring={all} track={track} chapters={chapters} />
+                  <LandingAt spot={spot} ring={all} track={track} chapters={chapters} turn={turn} />
                 )}
               />
               {guide && (
@@ -362,7 +386,7 @@ export function BookWheel(props: BookWheelProps) {
 
                 onGuidance={props.onGuidance}
               />
-              <Landing ring={all} track={track} chapters={chapters} />
+              <Landing ring={all} track={track} chapters={chapters} turn={turn} />
               <ChapterLanding chapters={chapters} />
             </svg>
             <Said>{said}</Said>

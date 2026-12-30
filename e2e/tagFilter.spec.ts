@@ -40,6 +40,7 @@ function example(): Story {
     stamps: [],
     importance: 2,
     target: null,
+    angle: null,
   });
   return {
     ...blank,

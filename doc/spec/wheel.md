@@ -57,7 +57,7 @@ A margin of 1.5° at the top is left free when drawing, so that the start of the
 - **With words, no scene is narrower than a quarter of the width it would have if all were equal.** That also goes for one with few words, none, or no target. The others share what is left by their words.
 - If no placed scene has a target, or any text, all are equally wide, and a line says so: "No placed scene has a target yet, so all are equally wide." or "No placed scene has any text yet, so all are equally wide."
 - For whoever can't see the widths, the name of each placed scene goes on with what its size stands for, and so do the words that show when pointing at it: "The mill, importance 3 Major", "The mill, target 1,500 words", "The mill, no target" or "The mill, 820 words". With "Equal" it is the title alone.
-- The outer track stays as it is, and its scenes have their titles alone.
+- On the outer track nothing changes, and its scenes have their titles alone.
 
 A wedge has the scene's own colour, or else the automatic colour from its order in its chapter, as in [Story model](story-model.md#quarters). The colours say nothing about the quarters of the wheel.
 
@@ -73,7 +73,11 @@ Round the ring, a band for each chapter shows which scenes belong to it, with it
 - Dragging a scene moves only scenes, and dragging the [rim](#turning) only turns the wheel.
 - With only some chapters showing, the others keep their places as faint outlines without a title.
 
-Unplaced scenes stand on the track one after the other from the top, in story order. Each has a slot: slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less. The scene in slot _i_, counting from 0, has its middle at -90° plus the width times (_i_ + 0.5).
+**Unplaced scenes stand on the track where the author put them,** so that an idea can wait beside the part of the story where it might fit. Their places are in the story, as an angle clockwise from where the story starts, and turn with it.
+
+- Each has a slot. Slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less.
+- Where a new one has no room, its neighbours move away on both sides, no further than they must. They stay there when it leaves again, so the gap stays too.
+- Scenes that never got a place stand one after the other from the start of the story, in story order, as all did before places were kept. One that becomes unplaced without a place, such as with `U`, goes after the last on the track, or into the widest gap if there is no room.
 
 ## Labels
 
@@ -105,7 +109,7 @@ The gear takes no row of its own. It lies at the top right of the view, in the e
 - **The rim can be held and dragged,** with a mouse, a pen or a finger. It is a band with marks round the outer track, apart from all scenes, and the wheel follows the pointer round its centre, as far as the author likes in either direction. It stays where it is let go, and what is selected stays selected. The corners beside the rim turn the wheel too, so that a finger finds it on a small page. A finger on the scenes still scrolls the page, and two fingers zoom it.
 - Swiping sideways with two fingers, or a sideways scroll wheel, turns the wheel by a quarter of a degree for each pixel, so that its top goes where the fingers go. Scrolling up and down scrolls the page as usual.
 - Twisting on a trackpad turns the wheel by the same angle, in a browser that reports it, which is Safari. The first 10° don't count, because fingers that pinch turn a little too. A pinch zooms the page as usual.
-- The ring and the words of the hub turn together. The words stay readable. The scenes on the outer track stay where they are. The order doesn't change, and a scene that is dropped lands at what is under the pointer.
+- The ring and the words of the hub turn together. The words stay readable. The scenes on the outer track turn with them, and stay beside the part of the story that they are at. The order doesn't change, and a scene that is dropped lands at what is under the pointer.
 - The angle isn't saved, and turning can't be undone with "Undo". It stays while the author looks at the wheels by chapter. The wheel opens unturned.
 
 ## Reading a scene
@@ -138,8 +142,8 @@ As in [Rules for every view](common-rules.md#dragging), also for several selecte
 
 - **Onto the ring:** the scene goes before the one under the pointer if that is on the first half of its wedge, and after it on the second half. It takes the chapter of that scene. So where two chapters meet there are two places: one side of the border is the end of the first chapter, and the other side the start of the next. The same holds at the top, between the last chapter and the first.
 - **Onto a chapter without scenes:** the scene goes into that chapter. The band round the ring counts as the ring.
-- **Onto the track:** the scene becomes unplaced and is in no chapter any more. It goes before or after the scene under the pointer, or to the end where there is none. Scenes on the track are moved in the same way.
-- While dragging, a line shows where the scene would land, or an outline round the track or the empty part of a chapter. The band of the chapter that it would join is outlined, and at a border the line stands a little inside that chapter. Beside the pointer it says the same in words: "Start of Storm", "In Storm", "End of Storm", "Into Home", "Unplaced" or "Nowhere".
+- **Onto the track:** the scene becomes unplaced and is in no chapter any more. It stays at the point where it is dropped, and the others make room. Over a scene of an [unplaced chapter](story-model.md#chapters) it goes into that chapter, before or after that scene. Scenes on the track are moved in the same way.
+- While dragging, a line shows where the scene would land, or an outline round the empty part of a chapter. The band of the chapter that it would join is outlined, and at a border the line stands a little inside that chapter. Beside the pointer it says the same in words: "Start of Storm", "In Storm", "End of Storm", "Into Home", "Unplaced" or "Nowhere".
 - With only some chapters showing, nothing lands on the outlines of others.
 - Dropping in the hub counts as the ring if it is no more than 10 units inside it, and outside the wheel as the track for 20 units. Further away, nothing changes.
 - A finger drags a scene that is selected. On the others it scrolls the page.
@@ -149,7 +153,9 @@ As in [Rules for every view](common-rules.md#dragging), also for several selecte
 
 - **Between scenes:** with the pointer on a scene, a "+" shows at the inner edge of the ring, on the border that a scene would go to if it were dropped there. Clicking it adds a placed "New Card" by the [same rules](#dragging-scenes). So where two chapters meet there are two: one at the end of the first chapter, and one at the start of the next.
 - **In a chapter without scenes** a "+" always shows in its part of the ring.
-- **Unplaced:** after the last scene on the track a "+" always shows. It adds an unplaced "New Card" at the end, in no chapter.
+- **Unplaced, at any point:** a double-click on the empty track adds an unplaced "New Card" right there, in no chapter, and opens it in the Scene Inspector. A right-click or a long press there has "Add unplaced scene here", which does the same. A single click only ends the selection. The wheel stays as it is turned, and the page where it is scrolled to.
+- **Unplaced, beside a scene:** the menu of every scene on the wheel has "Add unplaced scene here" too. It adds one on the track at the angle of that scene. So the keys, a finger and speech can choose the place as well.
+- **Unplaced, anywhere:** a "+" always shows after the last scene on the track, or in the widest gap when there is no room after it. It adds an unplaced "New Card" there, in no chapter.
 - **From the menu:** "Split" in the menu of a placed scene puts a "New Card" right after it, in the same chapter, and "Add before" puts one right before it. The wedges make room for it.
 
 While a "+" has the pointer or the focus, a line and the outline of the chapter show where the scene would come, as they do while dragging. The new scene is selected and has the focus. If it is undone while it has the focus, the focus goes back to the "+".
@@ -209,6 +215,7 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 - On the wheels by chapter, a chapter with 10 placed scenes has ten wedges that are equally wide. An unplaced scene is on none of the wheels.
 - A story with 2, 0 and 1 scenes in its chapters has three wedges of 116° and an empty part of 12° between the second and the third.
 - Dropping a track scene on the second half of the last scene of chapter 1 puts it at the end of chapter 1.
+- With the wheel turned, scenes made at four and at nine o'clock stand there, turn with the story, and are at the same part of it after saving and opening again. Taking one away leaves its gap, and Undo brings back the arrangement.
 - Dragging a scene from the ring onto the track takes it out of its chapter, and it is under "Unplaced" in Scenes.
 - Dragging the rim once round and further turns the wheel all the way and on, without a jump. The story stays the same, and Reset puts the wheel back.
 - Turning the wheel by any angle leaves no label upside down.
