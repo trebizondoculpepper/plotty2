@@ -163,6 +163,8 @@ test("a whole story, from opening to saving, by names and keys alone", async ({ 
   const value = page.getByRole("textbox", { name: `Kindness, ${second}`, exact: true });
 
   await test.step("read a value of the graph, and change it after a mistake", async () => {
+    // Changes within 0.7 seconds are one step for Undo.
+    await page.waitForTimeout(800);
     await goToView(page, "Intensity");
     await press(page, button(page, "Graph"));
     const points = page

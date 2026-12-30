@@ -151,7 +151,7 @@ jobs:
           # How many tests each part gets, out of about 630, so that all take equally long. Those in
           # every skin are slow, and come early. Every test runs in one of the parts whatever this
           # says, so it needs a change only when one part takes much longer than the others.
-          PWTEST_SHARD_WEIGHTS: "109:98:205:217"
+          PWTEST_SHARD_WEIGHTS: "125:179:130:197"
 
   # The one result to look at. It passes only when every commit of the push passed, here or before.
   checks:

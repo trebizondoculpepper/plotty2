@@ -350,6 +350,8 @@ test.describe("on a phone", () => {
   test("a finger that holds a chapter drags it", async ({ page }) => {
     const finger = await page.context().newCDPSession(page);
     await chapterChooser(page).tap();
+    // The rows can be dragged a moment after the list opens, sooner than any finger gets there.
+    await page.waitForTimeout(100);
     const box = await rows(page).filter({ hasText: "Arrival" }).boundingBox();
     const goal = await rows(page).filter({ hasText: "Storm" }).boundingBox();
     if (!box || !goal) throw new Error("The chapters don't show");
