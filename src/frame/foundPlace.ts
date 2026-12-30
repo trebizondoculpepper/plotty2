@@ -34,7 +34,7 @@ export function foundPlace({ source, where }: Found): FoundPlace {
       const note = `${EDITOR} li[data-chosen="true"]`;
       return where === "Note"
         ? { within: note, field: "Note on" }
-        : { within: `${note} button`, isText: true };
+        : { within: `${note} [data-passage]`, isText: true };
     }
   }
 }

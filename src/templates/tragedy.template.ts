@@ -6,6 +6,7 @@ export const template: Template = {
   name: "Tragedy",
   group: "genre",
   place: 30,
+  guide: null,
   icon: "🥀",
   description: "Someone’s own mistake brings them down.",
   dependsOn:

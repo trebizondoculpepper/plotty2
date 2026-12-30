@@ -62,6 +62,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
               {place ? (
                 <button
                   type="button"
+                  data-passage
                   className={styles.passage}
                   aria-pressed={isChosen}
                   title="Show it in the text"
@@ -70,7 +71,9 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
                   <b>{place.number}</b> {passage}
                 </button>
               ) : (
-                <p>{passage} · passage gone</p>
+                <p tabIndex={-1} data-passage>
+                  {passage} · passage gone
+                </p>
               )}
               <DraftField
                 label={`Note on ${passage}`}

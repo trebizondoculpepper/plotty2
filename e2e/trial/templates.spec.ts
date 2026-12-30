@@ -2,6 +2,7 @@ import { expectAutosaved } from "../autosaved.ts";
 import { expectTitle, rename } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
+import { guidance, guidanceLink, stages } from "../guidance.ts";
 import { chooseInMenu, openBlank } from "../open.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
@@ -49,6 +50,43 @@ test("a story starts from a template, chosen with the keys, and is ready to be c
   await expectTitle(page, "Cinder");
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
   await expect(column(page, "Night")).toHaveCount(1);
+});
+
+test("a template chooses the first guide, and what the author chooses after that stays", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await card(page, "Trial walk").check();
+  await button(page, "Create story").click();
+  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await expect(stages(page).getByRole("button")).toHaveCount(12);
+  const wedges = page.locator("[data-scene] > path, [data-band] > path");
+  const shapes = () => wedges.evaluateAll((all) => all.map((path) => path.getAttribute("d")));
+  const before = await shapes();
+  expect(before.length).toBeGreaterThan(3);
+
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await expect(guidance(page)).toHaveValue("heros-journey");
+  await guidance(page).selectOption("story-circle");
+  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await expect(stages(page).getByRole("button")).toHaveCount(8);
+  expect(await shapes()).toEqual(before);
+
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await guidance(page).selectOption("Off");
+  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await expect(guidanceLink(page)).toBeVisible();
+  expect(await shapes()).toEqual(before);
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(guidanceLink(page)).toBeVisible();
+  await expect(stages(page)).toHaveCount(0);
+
+  await chooseInMenu(page, "New story");
+  await card(page, "Trial walk").check();
+  await button(page, "Create story").click();
+  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await expect(stages(page).getByRole("button")).toHaveCount(12);
 });
 
 test("without a name it is kept too, and Undo brings the story from before back", async ({
