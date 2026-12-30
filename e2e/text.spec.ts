@@ -113,6 +113,8 @@ test("a scene is written on the page, is kept, and can be undone", async ({ page
     "true",
   );
   await expect(bar(page)).toHaveText("Total 214 words");
+  // Writing can scroll the page so far that a button above it is cut in half, and looks too small.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expectAccessible(page);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(draft(page, "Snow")).not.toContainText("Nothing.");
