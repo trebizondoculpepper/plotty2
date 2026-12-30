@@ -57,6 +57,15 @@ Two reviewers comment on pull requests, each paid for by a subscription of the o
 
 Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use the [Definition of Done](definition-of-done.md). They only comment: neither of them blocks a merge or replaces a check. Pull requests from forks get no review by Claude, because GitHub keeps the secret from them.
 
+### Reviews of issues
+
+[.github/workflows/issue-review.yml](../.github/workflows/issue-review.yml) looks at an issue when it is opened, and again when its title or text changes. Claude says in one comment what an implementer would have to guess, with words that would settle it, and whether it is a bug or a feature. The next review changes that comment, and what has been settled goes away. It is advice: no label changes and nothing waits for it.
+
+- What it asks and what it leaves out is in [ci/issueReview.md](../ci/issueReview.md). [ci/issueReview.ts](../ci/issueReview.ts) collects what Claude reads and writes the comment. The job in which Claude reads can write nothing.
+- Only issues and edits by people with write access are reviewed, since each review uses the owner's subscription. An edit that changes only spaces starts none.
+- An issue that changes during its review gets no comment from that one, since the next is on its way already.
+- At the limit of the subscription there is only a notice in the run. To review an issue later, start the workflow by hand with its number.
+
 ## Coverage
 
 At least 90% of statements, branches, functions and lines in `src/model`, `src/storage` and `src/state`. The hooks in `src/state` are covered by the browser tests instead. Reach the limit with more tests, not by leaving files out.
