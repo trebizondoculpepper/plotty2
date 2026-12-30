@@ -90,8 +90,13 @@ test("each view explains itself once, over the page and without moving it", asyn
   await inTour(page, "Finish").click();
   await expect(tour(page)).toHaveCount(0);
 
+  await view(page, "Text").click();
+  await expect(message(page)).toContainText("Click below a scene’s title and write its text");
+  await expectAccessible(page);
+  await inTour(page, "Dismiss").click();
+
   await page.reload();
-  for (const name of ["Wheel", "Intensity"]) {
+  for (const name of ["Wheel", "Intensity", "Text"]) {
     await view(page, name).click();
     await expect(page.getByRole("tabpanel", { name })).toBeVisible();
     await expect(tour(page)).toHaveCount(0);

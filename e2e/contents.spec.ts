@@ -75,7 +75,8 @@ test.describe("on a wide screen", () => {
     await expect(entry(page, "Ash")).toHaveAttribute("aria-current", "true");
     await entry(page, "Snow").click();
     await expect(book(page).getByText("Snow lies.").first()).toBeInViewport();
-    await expect(book(page).getByText("Ash falls.").last()).not.toBeInViewport();
+    const heading = book(page).getByRole("heading", { name: "Snow" });
+    await expect.poll(async () => (await heading.boundingBox())?.y).toBeLessThan(120);
     await expect(entry(page, "Snow")).toHaveAttribute("aria-current", "true");
     await expect(entry(page, "Ash")).toHaveAttribute("aria-current", "false");
     await page.mouse.move(900, 500);
@@ -93,7 +94,11 @@ test.describe("on a wide screen", () => {
   test("dragging changes the order everywhere, and Undo takes it back", async ({ page }) => {
     await drag(page, row(page, "Rose"), row(page, "Snow"), 0.5, 0.2);
     await expectRows(page, "Ash", "Rose", "Snow", "Fog", "Mist");
-    await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival"]);
+    await expect(book(page).getByRole("heading", { level: 2 })).toHaveText([
+      "Arrival",
+      "Storm",
+      "Home",
+    ]);
     await page.clock.runFor(1000);
     await drag(page, row(page, "Fog"), row(page, "Snow"), 0.5, 0.8);
     await expectRows(page, "Ash", "Rose", "Snow", "Fog", "Mist");
@@ -113,7 +118,11 @@ test.describe("on a wide screen", () => {
     await page.clock.runFor(1000);
     await chooseInMenu(page, "Undo");
     await expectRows(page, "Ash", "Snow", "Rose", "Fog", "Mist");
-    await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Arrival", "Storm"]);
+    await expect(book(page).getByRole("heading", { level: 2 })).toHaveText([
+      "Arrival",
+      "Storm",
+      "Home",
+    ]);
   });
 
   test("the keys move a scene, and keep the focus on it", async ({ page }) => {
@@ -134,7 +143,7 @@ test.describe("on a wide screen", () => {
   test("a scene is added to a chapter, and a change of chapters shows at once", async ({
     page,
   }) => {
-    await button(page, "+ Add scene to Home").click();
+    await contents(page).getByRole("button", { name: "+ Add scene to Home" }).click();
     await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("New Card");
     await expectRows(page, "Ash", "Snow", "Rose", "New Card", "Fog", "Mist");
     await chooseChapters(page, "Storm");

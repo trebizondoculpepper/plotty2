@@ -5,6 +5,12 @@
   min-width: 0;
 }
 
+.head {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
 .tools {
   display: flex;
   flex-wrap: wrap;
@@ -86,6 +92,74 @@
 
 .page .text > p {
   text-indent: 1.5em;
+}
+
+/* A part of a longer page, which has the look. */
+.paper:not(:focus-within) .head {
+  display: none;
+}
+
+.paper .text {
+  min-height: 3.4em;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.paper .text p {
+  min-height: 1lh;
+}
+
+.paper .text p + p {
+  text-indent: 1.5em;
+}
+
+.paper .text :is(ul, ol) {
+  margin: 0.5em 0;
+}
+
+.waiting {
+  color: var(--text-quiet);
+}
+
+/* A line beside the text says that it can be written in, and where the focus is. */
+.paper .field::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -10px;
+  width: 3px;
+  background: transparent;
+  content: "";
+}
+
+.paper .field:hover::before {
+  background: var(--text-quiet);
+}
+
+.paper .field:focus-within::before {
+  background: var(--action);
+}
+
+/* Below what stays at the top of the window, so that nothing moves when they come and go. */
+.paper .head {
+  position: fixed;
+  position-anchor: --above-tools;
+  inset: var(--tools-top) 0 auto;
+  z-index: 2;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  margin-inline: auto;
+  padding: 6px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px var(--window-shadow);
+  font-family: var(--font-page);
+  font-size: 16px;
+  line-height: 1.3;
 }
 
 /* A highlight whose note is gone shows as plain words. */

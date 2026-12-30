@@ -14,7 +14,7 @@ One story has eight views. This page says what they share, what each is for, and
 | [Ideas](ideas.md)         | What could be in the story?                          | Ideas. Makes scenes and tags, and adds to the précis of scenes                                               |
 | [Wheel](wheel.md)         | Where does each scene fall in the arc of the book?   | Where on the circle a scene is, and so its order and chapter. Placed or unplaced, and which tags a scene has |
 | [Scenes](scenes.md)       | What happens, scene by scene?                        | Order, chapter, placed or unplaced, and everything on a scene's card                                         |
-| [Text](text.md)           | How does it read, from beginning to end?             | Order and chapter, from its contents. The words are changed in the Scene Inspector                           |
+| [Text](text.md)           | How does it read, from beginning to end?             | The main texts, and order and chapter from its contents                                                      |
 | [Threads](threads.md)     | What becomes of each tag, from its introduction on?  | Which scenes have a tag                                                                                      |
 | [Intensity](intensity.md) | How does the intensity of each tag change over time? | The intensity of a tag in a scene. Can link a tag to a scene, or take it off                                 |
 | [Tags](tags.md)           | Who and what is in which scene?                      | Tags, which scenes have them, and how strongly                                                               |

@@ -39,9 +39,11 @@ test("the scenes are headings in order, and the contents go to them with the foc
   await expect(book(page).getByRole("heading")).toHaveText([
     "Arrival",
     "Ash",
+    "Précis",
     "The invitation",
     "Storm",
     "The invitation",
+    "Home",
   ]);
   await button(page, "Contents").press("Enter");
   const invitations = row(page, /^The invitation/);
@@ -56,12 +58,12 @@ test("the scenes are headings in order, and the contents go to them with the foc
     "1 of 1 in Storm",
   );
   await page.keyboard.press("Tab");
-  await expect(button(page, "Edit The invitation").last()).toBeFocused();
+  await expect(button(page, "Scene Inspector, The invitation").last()).toBeFocused();
 });
 
 test("a scene is edited, and reading goes on where it was", async ({ page }) => {
   await open(page);
-  const edit = button(page, "Edit The invitation").last();
+  const edit = button(page, "Scene Inspector, The invitation").last();
   await edit.press("Enter");
   await tabTo(page, main(page));
   // Words that are keys elsewhere are only words here.
@@ -78,9 +80,7 @@ test("after a double click the title of the scene has the focus, and the page st
   page,
 }) => {
   await open(page);
-  const words = book(page).getByText("Here is srose.").nth(5);
-  await words.scrollIntoViewIfNeeded();
-  await words.dblclick();
+  await heading(page, "The invitation").last().dblclick();
   await expect(editor(page)).toBeVisible();
   const before = await page.evaluate(() => window.scrollY);
   expect(before).toBeGreaterThan(100);
@@ -143,7 +143,7 @@ test("a note is reached from its words with the keys, and says what happens to i
   page,
 }) => {
   await open(page);
-  await button(page, "Edit Ash").press("Enter");
+  await button(page, "Scene Inspector, Ash").press("Enter");
   await precis(page).focus();
   await page.keyboard.press("ControlOrMeta+a");
   const tools = editor(page).getByRole("toolbar", { name: "Format of Précis" });
@@ -167,7 +167,7 @@ test("a note is reached from its words with the keys, and says what happens to i
 
 test("words get a colour by its name, which says that it is on", async ({ page }) => {
   await open(page);
-  await button(page, "Edit Ash").press("Enter");
+  await button(page, "Scene Inspector, Ash").press("Enter");
   await precis(page).focus();
   await page.keyboard.press("ControlOrMeta+a");
   const tools = editor(page).getByRole("toolbar", { name: "Format of Précis" });

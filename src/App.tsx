@@ -496,6 +496,12 @@ export function App({ views, opened }: AppProps) {
       setNote(about === undefined ? null : { id: about, why: "note" });
       openEditor();
     },
+    onOpenNote: (id, idea) => {
+      setCurrent(id);
+      setNote({ id: idea, why: "new" });
+      if (!showsNotes) turnNotes();
+      openEditor();
+    },
   };
 
   const tools = (
