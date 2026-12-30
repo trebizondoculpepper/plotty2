@@ -335,3 +335,5 @@ The window of the gear became a drawer, with the same lists (#545).
 | 2.4.3 Focus order                                                | Pass       | A test presses `Tab` past the end, and nothing behind the drawer gets the focus. After closing it is on the gear               |
 | 4.1.3 Status messages                                            | Pass       | A status in the drawer says when no scene has a size yet, as before                                                            |
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                         |
+
+The gear moved to the top right of the view (#544). Its name, its place in the order of `Tab` and what it does are the same, so the table above holds. **1.4.10 Reflow and 2.5.8 Target size: Pass.** [A test](../../e2e/chapterWheels.spec.ts) measures it at 1300 and 320 pixels by chapter, and [another](../../e2e/wheelCorner.spec.ts) that it is outside the circle of the book and stays when a scene is chosen. Browser zoom and touch weren't tried.
