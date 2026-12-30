@@ -317,6 +317,55 @@
   margin-inline-start: auto;
 }
 
+/*
+ * In the empty corner beside the circle, or below the wheel where that is too small. Until the page
+ * is scrolled to there, it floats over the wheel.
+ */
+.corner {
+  position: sticky;
+  bottom: 20px;
+  /* Below the details of a scene, which can be opened there. */
+  z-index: 1;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0 0 auto;
+  padding: 8px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--window-shadow);
+}
+
+.corner fieldset {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.corner .rotate {
+  grid-column: 1 / -1;
+}
+
+.corner .rotate input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .corner {
+    margin-top: -104px;
+  }
+}
+
+/* What gets the focus isn't left behind it. */
+:global(html):has(.corner) {
+  scroll-padding-bottom: 130px;
+}
+
 .gear {
   min-width: 36px;
   padding: 0;

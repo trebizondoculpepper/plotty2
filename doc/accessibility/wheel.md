@@ -88,12 +88,14 @@ No new gaps.
 
 ### Actions
 
-| Spoken intent           | Target                                         | Path                                                                                      | Spoken result                                                                | How it is shown |
-| ----------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
-| "Turn the wheel"        | The slider "Rotate" in the bar                 | The arrow keys, a click or a tap on it. Dragging the rim, swiping and twisting are extras | "90°, Snow at the top"                                                       | Test            |
-| "Bring Rose to the top" | "Scene to the top: Rose", after selecting Rose | `Return`, a click or a tap                                                                | "Rose is at the top." The focus stays on the button                          | Test            |
-| "Put it back"           | "Reset"                                        | `Return`, a click or a tap                                                                | The focus goes to "Rotate", because "Reset" is off now: "0°, Ash at the top" | Test            |
-| "Read the scenes"       | The list "Scenes"                              | The arrow keys                                                                            | The same scenes in the same order, whatever the angle                        | Test            |
+| Spoken intent           | Target                                                   | Path                                                                                      | Spoken result                                                                | How it is shown |
+| ----------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
+| "Turn the wheel"        | The slider "Rotate" at the bottom right, after the wheel | The arrow keys, a click or a tap on it. Dragging the rim, swiping and twisting are extras | "90°, Snow at the top"                                                       | Test            |
+| "Bring Rose to the top" | "Scene to the top: Rose", after selecting Rose           | `Return`, a click or a tap                                                                | "Rose is at the top." The focus stays on the button                          | Test            |
+| "Put it back"           | "Reset"                                                  | `Return`, a click or a tap                                                                | The focus goes to "Rotate", because "Reset" is off now: "0°, Ash at the top" | Test            |
+| "Read the scenes"       | The list "Scenes"                                        | The arrow keys                                                                            | The same scenes in the same order, whatever the angle                        | Test            |
+
+**2.4.11 Focus not obscured: Pass.** The controls float over the wheel while the page scrolls. [e2e/wheelCorner.spec.ts](../../e2e/wheelCorner.spec.ts) gives the focus to everything on a wheel with forty narrow scenes, also to what lay behind the controls, in three sizes of window. None stays behind them, and at the end of the page nothing of the circle does. Browser zoom, a screen reader and voice control were not tried.
 
 The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts), and [e2e/chapterWheels.spec.ts](../../e2e/chapterWheels.spec.ts) for the rim of a chapter. The rim is hidden from screen readers, since the slider says the angle and the scene at the top after a drag too.
 
