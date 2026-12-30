@@ -46,31 +46,31 @@ test("the six genres stand together, and the keys go through them", async ({ pag
   await expectAccessible(page);
 });
 
-for (const [name, count, first, last] of GENRES) {
-  test(`${name} gives a story that can be changed, and a fresh one the next time`, async ({
-    page,
-  }) => {
-    await page.goto("./");
-    await card(page, name).click();
-    await create(page);
-    await expect(scenes(page)).toHaveCount(count);
-    await expect(scenes(page).first()).toContainText(first);
-    await expect(scenes(page).last()).toContainText(last);
+// The beats of each genre are in src/templates/templates.test.ts.
+test("a genre gives a story that can be changed, and a fresh one the next time", async ({
+  page,
+}) => {
+  const [name, count, first, last] = GENRES[0];
+  await page.goto("./");
+  await card(page, name).click();
+  await create(page);
+  await expect(scenes(page)).toHaveCount(count);
+  await expect(scenes(page).first()).toContainText(first);
+  await expect(scenes(page).last()).toContainText(last);
 
-    await scenes(page).first().click();
-    await button(page, "Edit scene").click();
-    await title(page).fill("The Milk Run");
-    await title(page).press("Enter");
-    await page.keyboard.press("Escape");
-    await expect(scenes(page).first()).toContainText("The Milk Run");
+  await scenes(page).first().click();
+  await button(page, "Edit scene").click();
+  await title(page).fill("The Milk Run");
+  await title(page).press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(scenes(page).first()).toContainText("The Milk Run");
 
-    await chooseInMenu(page, "New story");
-    await card(page, name).click();
-    await create(page);
-    await expect(scenes(page)).toHaveCount(count);
-    await expect(scenes(page).first()).toContainText(first);
-  });
-}
+  await chooseInMenu(page, "New story");
+  await card(page, name).click();
+  await create(page);
+  await expect(scenes(page)).toHaveCount(count);
+  await expect(scenes(page).first()).toContainText(first);
+});
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });

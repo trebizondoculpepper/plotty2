@@ -28,18 +28,23 @@ test("each example is a story file without a mistake, and can be saved", () => {
   }
 });
 
-test("each example begins with the guide that the specification gives it", () => {
-  expect(EXAMPLES.map(({ name, read }) => [name, read().guide])).toEqual([
-    ["Cinderella", "story-circle"],
-    ["Shrek", "heros-journey"],
-    ["Finding Nemo", "story-spine"],
-    ["Baby Boom", "heroines-journey"],
-    ["Back to the Future", "three-acts"],
-    ["Julius Caesar", "freytags-pyramid"],
-    ["Groundhog Day", "save-the-cat"],
-    ["The Silence of the Lambs", "seven-points"],
-    ["My Neighbor Totoro", "kishotenketsu"],
-    ["Star Wars", "monomyth"],
+test("each example begins with the guide that the specification gives it, and all its scenes", () => {
+  expect(
+    EXAMPLES.map(({ name, read }) => {
+      const { guide, scenes } = read();
+      return [name, guide, scenes.length];
+    }),
+  ).toEqual([
+    ["Cinderella", "story-circle", 44],
+    ["Shrek", "heros-journey", 19],
+    ["Finding Nemo", "story-spine", 18],
+    ["Baby Boom", "heroines-journey", 16],
+    ["Back to the Future", "three-acts", 17],
+    ["Julius Caesar", "freytags-pyramid", 18],
+    ["Groundhog Day", "save-the-cat", 18],
+    ["The Silence of the Lambs", "seven-points", 17],
+    ["My Neighbor Totoro", "kishotenketsu", 14],
+    ["Star Wars", "monomyth", 18],
   ]);
 });
 
