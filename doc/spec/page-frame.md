@@ -188,19 +188,19 @@ Right-click the heading of a chapter in Scenes, or its name on the wheel, or pre
 
 | Item                         | What it does                                                                                                                                                                 |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Chapter settings"           | Opens the [settings](#chapter-settings)                                                                                                                                      |
+| "Chapter Inspector"          | Opens the [Chapter Inspector](#chapter-inspector)                                                                                                                            |
 | "Colour"                     | Opens the [colours beside the menu](shared-windows.md#colours-in-a-menu). When the chapter is one of several chosen ones, it says "Colour 3 chapters" and is for all of them |
 | "Move earlier", "Move later" | Moves it one place in the order of the story, with its scenes. It says where it is now, and the chapter keeps the focus                                                      |
 | "Delete…"                    | Opens the [question](#deleting-a-chapter)                                                                                                                                    |
 
 The items are always in this order. What can't be done now is off: the first chapter can't go earlier, the last one can't go later, and the only one can't be deleted. Opening the menu changes neither the selection nor what is folded.
 
-### Chapter settings
+### Chapter Inspector
 
-A dialog with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
+In a play it is the "Act Inspector". A dialog with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
 
-- It opens with "Chapter settings" in the [menu](#chapter-menu), and with a double click on the heading of a chapter in Scenes or on its name on the wheel.
-- Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3".
+- It opens with "Chapter Inspector" in the [menu](#chapter-menu), and with a double click on the heading of a chapter in Scenes, or on its band or heading on the wheel. Over these the pointer shows "The storm. Double-click for the Chapter Inspector".
+- Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3". The name of the dialog begins with "Chapter Inspector:", which a screen reader hears.
 - "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" and `Escape` change nothing. After something was changed, a click beside the dialog doesn't close it.
 - Colours of words in the notes stay, and are changed in the Jotter.
 

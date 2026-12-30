@@ -181,13 +181,14 @@ test("a chapter is added at the end, and nothing else changes", async ({ page })
 });
 
 /** A double click or the command opens it. The first click may fold what the heading stands over. */
-const settings = (page: Page) => page.getByRole("dialog", { name: /^Chapter \d/ });
+const inspector = (page: Page) =>
+  page.getByRole("dialog", { name: /^Chapter Inspector: Chapter \d/ });
 
-test("a chapter has settings, which change nothing until they are saved", async ({ page }) => {
+test("a chapter has an inspector, which changes nothing until it is saved", async ({ page }) => {
   await view(page, "Scenes").click();
   await page.getByRole("button", { name: "Storm (1)" }).dblclick();
-  await expect(settings(page)).toHaveAccessibleName("Chapter 2 — Storm");
-  const title = settings(page).getByRole("textbox", { name: "Title" });
+  await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 2 — Storm");
+  const title = inspector(page).getByRole("textbox", { name: "Title" });
   await expect(title).toBeFocused();
   await expectAccessible(page);
   await title.fill("Nothing");
@@ -195,59 +196,59 @@ test("a chapter has settings, which change nothing until they are saved", async 
   await page.mouse.click(5, 5);
   await expect(title).toHaveValue("Nothing");
   await button(page, "Cancel").click();
-  await expect(settings(page)).toHaveCount(0);
+  await expect(inspector(page)).toHaveCount(0);
   await expectInFile(page, true);
 
   // The menu has the same for a finger, the keys and the voice.
-  await chooseForChapter(page, "Storm", "Chapter settings");
+  await chooseForChapter(page, "Storm", "Chapter Inspector");
   await title.fill(" The gale ");
-  await settings(page).getByRole("textbox", { name: "Notes on this chapter" }).fill("Loud.");
-  await settings(page).getByRole("button", { name: "Red", exact: true }).click();
+  await inspector(page).getByRole("textbox", { name: "Notes on this chapter" }).fill("Loud.");
+  await inspector(page).getByRole("button", { name: "Red", exact: true }).click();
   await title.press("Enter");
-  await expect(settings(page)).toHaveCount(0);
+  await expect(inspector(page)).toHaveCount(0);
   await expectChapters(page, "Arrival", "The gale", "Home");
 
   // The number follows the order. Undo joins what is done within a moment.
   await page.waitForTimeout(800);
   await chooseForChapter(page, "The gale", "Move later");
-  await chooseForChapter(page, "The gale", "Chapter settings");
-  await expect(settings(page)).toHaveAccessibleName("Chapter 3 — The gale");
-  await expect(settings(page)).toContainText("Loud.");
-  await expect(settings(page).getByRole("button", { name: "Red", exact: true })).toHaveAttribute(
+  await chooseForChapter(page, "The gale", "Chapter Inspector");
+  await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 3 — The gale");
+  await expect(inspector(page)).toContainText("Loud.");
+  await expect(inspector(page).getByRole("button", { name: "Red", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await page.keyboard.press("Escape");
   await chooseInMenu(page, "Undo");
-  await chooseForChapter(page, "The gale", "Chapter settings");
-  await expect(settings(page)).toHaveAccessibleName("Chapter 2 — The gale");
+  await chooseForChapter(page, "The gale", "Chapter Inspector");
+  await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 2 — The gale");
   await title.fill("");
   await button(page, "Save").click();
   await expectChapters(page, "Arrival", "Untitled chapter", "Home");
-  await chooseForChapter(page, "Untitled chapter", "Chapter settings");
-  await expect(settings(page)).toHaveAccessibleName("Chapter 2");
+  await chooseForChapter(page, "Untitled chapter", "Chapter Inspector");
+  await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 2");
   await button(page, "Cancel").click();
   await chooseInMenu(page, "Undo");
   // One step takes back all that was saved at once.
   await chooseInMenu(page, "Undo");
   await expectChapters(page, "Arrival", "Storm", "Home");
-  await chooseForChapter(page, "Storm", "Chapter settings");
-  await expect(settings(page)).not.toContainText("Loud.");
-  await expect(settings(page)).toContainText("No colour");
+  await chooseForChapter(page, "Storm", "Chapter Inspector");
+  await expect(inspector(page)).not.toContainText("Loud.");
+  await expect(inspector(page)).toContainText("No colour");
 });
 
-test("a double click on a chapter opens its settings in Overview and on the wheel", async ({
+test("a double click on a chapter opens its inspector in Overview and on the wheel", async ({
   page,
 }) => {
   // A band is bent, so its middle is elsewhere.
   await page.locator('[data-band="cstorm"] text').dblclick();
-  await expect(settings(page)).toHaveAccessibleName("Chapter 2 — Storm");
+  await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 2 — Storm");
   await button(page, "Cancel").click();
   await view(page, "Scenes").click();
   await button(page, "Overview").click();
   const heading = page.getByRole("button", { name: "Storm (1)" });
   await heading.dblclick();
-  await expect(settings(page)).toHaveAccessibleName("Chapter 2 — Storm");
+  await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 2 — Storm");
   await button(page, "Cancel").click();
   await expect(heading).toHaveAttribute("aria-expanded", "true");
   await heading.click();
@@ -255,7 +256,7 @@ test("a double click on a chapter opens its settings in Overview and on the whee
   // The list only chooses.
   await chapterChooser(page).click();
   await words(page, "Storm").dblclick();
-  await expect(settings(page)).toHaveCount(0);
+  await expect(inspector(page)).toHaveCount(0);
   await expect(chapterBox(page, "Storm")).not.toBeChecked();
   await words(page, "Home").dragTo(words(page, "Arrival"));
   await expectChapters(page, "Arrival", "Storm", "Home");
@@ -272,7 +273,7 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
   await page.getByRole("row", { name: "Ash", exact: true }).click({ position: { x: 4, y: 26 } });
   await heading.click({ button: "right" });
   await expect(items).toHaveText([
-    "Chapter settings",
+    "Chapter Inspector",
     /^Colour/,
     "Move earlier",
     "Move later",

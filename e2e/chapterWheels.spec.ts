@@ -125,13 +125,13 @@ test.describe("on a wide screen", () => {
     await expect(button(page, "Reset Arrival")).toBeDisabled();
   });
 
-  test("the settings of a chapter open on its wheel", async ({ page }) => {
+  test("the inspector of a chapter opens on its wheel", async ({ page }) => {
     const title = page.getByRole("dialog").getByRole("textbox", { name: "Title" });
     await chapter(page, "Storm").getByRole("heading").dblclick();
     await title.fill("Flood");
     await page.keyboard.press("Enter");
     await expect(chapter(page, "Flood").getByRole("heading")).toHaveText("Flood");
-    await chooseForChapter(page, "Flood", "Chapter settings");
+    await chooseForChapter(page, "Flood", "Chapter Inspector");
     await expect(title).toHaveValue("Flood");
     await page.keyboard.press("Escape");
     await expect(button(page, "Menu of Flood")).toBeFocused();

@@ -27,6 +27,7 @@ import { useDropEnd } from "../../ui/useMovableScene.ts";
 import { useSelection } from "../../ui/useSelection.ts";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
+import { inspectorHint } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import { AddHere } from "./AddHere.tsx";
 import styles from "./Detail.module.css";
@@ -192,7 +193,8 @@ export function Detail(props: DetailProps) {
                     chapter={chapter.id}
                     name={chapterTitle(chapter, story)}
                     paint={ownPaint(chapter.color)}
-                    onSettings={() => props.onChapterSettings(chapter.id)}
+                    hint={inspectorHint(chapterTitle(chapter, story), story)}
+                    onOpenChapter={() => props.onOpenChapter(chapter.id)}
                     menu={
                       <ChapterMenuButton
                         id={chapter.id}
@@ -244,8 +246,10 @@ interface GroupProps {
   readonly name: string;
   readonly paint?: Paint;
   readonly heading: ReactNode;
+  /** What the pointer shows over the heading. */
+  readonly hint?: string;
   /** For a double click on the heading. The menu has the same. */
-  readonly onSettings?: () => void;
+  readonly onOpenChapter?: () => void;
   /** What opens the menu. */
   readonly menu?: ReactNode;
   readonly cards: readonly ReactNode[];
@@ -270,7 +274,12 @@ function Group(props: GroupProps) {
     >
       <header {...paint}>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the menu has the same */}
-        <h2 id={id} data-chapter-menu={chapter ?? undefined} onDoubleClick={props.onSettings}>
+        <h2
+          id={id}
+          data-chapter-menu={chapter ?? undefined}
+          title={props.hint}
+          onDoubleClick={props.onOpenChapter}
+        >
           {heading}
         </h2>
         {props.menu}

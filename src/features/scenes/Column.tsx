@@ -13,6 +13,7 @@ import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useDropEnd, useMovableChapter, useMovableScene } from "../../ui/useMovableScene.ts";
 import type { Selecting } from "../../ui/useSelection.ts";
+import { inspectorHint } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import { AddHere } from "./AddHere.tsx";
 import styles from "./Overview.module.css";
@@ -68,13 +69,12 @@ export function ChapterColumn(props: ChapterColumnProps) {
         heading={
           <>
             {onFold && <SceneGrip />}
-            <h2 data-chapter-menu={chapter.id}>
+            <h2 data-chapter-menu={chapter.id} title={inspectorHint(title, rest.story)}>
               {onFold ? (
                 <button
                   type="button"
                   aria-expanded={!rest.isFolded}
                   aria-keyshortcuts="Meta+ArrowLeft Meta+ArrowRight"
-                  title={title}
                   onClick={onFold}
                   onKeyDown={onKeyDown}
                 >

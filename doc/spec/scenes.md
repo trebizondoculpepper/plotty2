@@ -16,7 +16,7 @@ An empty column says "No cards". A long column scrolls by itself.
 
 - A scene is a small card in its colour, with its title, which can be edited there and takes as many lines as it needs. `Return` in a title goes back to the scene. The card also has a "⋮⋮" grip and its stamps.
 - Between any two scenes, and above the first, "+" shows when the pointer comes near or it gets the focus. The one below the last scene always shows, and so do all of them on a touch screen. It adds a scene named "New Card" there, placed in a chapter's column and unplaced in "Unplaced". The new scene is selected, and its title is ready to be typed.
-- Double-clicking a scene, also on its title, `Return`, and "Scene Inspector" in its [menu](shared-windows.md#scene-menu) open the [Scene Inspector](shared-windows.md#scene-inspector) on that scene. While the author writes in a title, a double click there selects a word, and a right-click opens the browser's own menu. "Detail" above the view [goes to the scene](#going-to-a-scene) that was clicked last.
+- Double-clicking a scene, also on its title, `Return`, and "Scene Inspector" in its [menu](shared-windows.md#scene-menu) open the [Scene Inspector](shared-windows.md#scene-inspector) on that scene. Once the cursor is in a title, a double click there selects a word, and a right-click opens the browser's own menu. "Detail" above the view [goes to the scene](#going-to-a-scene) that was clicked last.
 
 ### Folding and moving around
 
@@ -25,7 +25,7 @@ With more than one chapter showing:
 - Clicking a heading, also that of "Unplaced", folds the column into an upright strip 40 pixels wide, with its title and number of scenes. Clicking the strip unfolds it. At first every chapter is unfolded. "Unplaced" can also be folded when only one chapter shows. In a window narrower than 600 pixels it starts folded, to leave room for a chapter.
 - "Expand all" and "Collapse all" do it for every chapter, and leave "Unplaced" as it is.
 - Scenes in a folded column aren't selected, and the arrow keys pass over them.
-- Double-clicking the heading of a chapter opens its [settings](page-frame.md#chapter-settings), and leaves it folded or unfolded as it was.
+- Double-clicking the heading of a chapter opens the [Chapter Inspector](page-frame.md#chapter-inspector), and leaves it folded or unfolded as it was.
 - "Jump to..." and a row of small squares, one for each chapter with its number, unfold a chapter and scroll to it. A square also gives the focus to its heading.
 
 The board scrolls sideways. `←` and `→` scroll it by 60 pixels, unless a scene has the focus, where they [select](common-rules.md#clicking-and-selecting) the next one, or something else that uses them.
@@ -54,7 +54,7 @@ Folding every chapter with "Collapse all" makes a long story easy to rearrange. 
 
 ## Cards
 
-Scenes in full, under the headings of their chapters. "Detail" above the view shows them, and "Overview" goes back to the board. Clicking a heading folds or unfolds its chapter, and double-clicking opens its [settings](page-frame.md#chapter-settings). The heading stays at the top while its chapter scrolls. What is folded is remembered on this device, separately from Overview.
+Scenes in full, under the headings of their chapters. "Detail" above the view shows them, and "Overview" goes back to the board. Clicking a heading folds or unfolds its chapter, and double-clicking opens the [Chapter Inspector](page-frame.md#chapter-inspector). The heading stays at the top while its chapter scrolls. What is folded is remembered on this device, separately from Overview.
 
 ### Wide and narrow
 

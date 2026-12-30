@@ -63,7 +63,7 @@ A wedge has the scene's own colour, or else the automatic colour from its order 
 
 ### Chapters on the wheel
 
-Round the ring, a band for each chapter shows which scenes belong to it, with its title along the curve and in its own [colour](shared-windows.md#colours), if it has one. Each has the [menu of the chapter](page-frame.md#chapter-menu), and double-clicking it opens the [settings](page-frame.md#chapter-settings).
+Round the ring, a band for each chapter shows which scenes belong to it, with its title along the curve and in its own [colour](shared-windows.md#colours), if it has one. Each has the [menu of the chapter](page-frame.md#chapter-menu), and double-clicking it opens the [Chapter Inspector](page-frame.md#chapter-inspector).
 
 - **A chapter without scenes has a small part of its own,** in its place among the others, so that scenes can be dropped there. It is 12° wide, or less when there are many, so that all of them together never take more than 90°. The scenes share the rest of the circle.
 - If no chapter has scenes, the chapters share the whole circle equally.
@@ -188,7 +188,7 @@ A guide is a way to look at the shape of a story, such as Dan Harmon's Story Cir
 A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the [view options](#tools) switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub and no outer track. An empty chapter has an empty ring and says "No scenes yet".
 
 - Above each wheel: the chapter's title, "⋯" for its [menu](page-frame.md#chapter-menu), a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has a [rim](#turning) too. Turning one doesn't turn the others.
-- Double-clicking the title opens the [settings](page-frame.md#chapter-settings).
+- Double-clicking the title opens the [Chapter Inspector](page-frame.md#chapter-inspector).
 - "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
 - "Arrangement" in the [view options](#tools) has two choices. "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
 - **The scenes of a chapter share its whole circle,** equally or by the chosen [size](#scene-size), in story order from the top. So these wheels don't use the places on the big wheel.

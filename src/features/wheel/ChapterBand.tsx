@@ -6,7 +6,7 @@ import type { Color, Story } from "../../model/story.ts";
 import { chapterOnPage } from "../../ui/chapterOnPage.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { ownPaint } from "../../ui/paint.ts";
-import { count } from "../../ui/words.ts";
+import { count, inspectorHint } from "../../ui/words.ts";
 import { CurvedLabel } from "./CurvedLabel.tsx";
 import { CHAPTERS, RING, wedgePath, type Arc } from "./geometry.ts";
 import { chapterLabel } from "./labels.ts";
@@ -25,7 +25,7 @@ interface ChapterBandProps {
   readonly story: Story;
   readonly chapters: readonly DrawnChapter[];
   readonly measure: Measure;
-  readonly onSettings: (chapter: string) => void;
+  readonly onOpenChapter: (chapter: string) => void;
   readonly onMenu: (chapter: string, x: number, y: number) => void;
 }
 
@@ -34,7 +34,7 @@ interface ChapterBandProps {
  * reaches one of them, and the arrow keys the others.
  */
 export function ChapterBand(props: ChapterBandProps) {
-  const { story, chapters, measure, onSettings, onMenu } = props;
+  const { story, chapters, measure, onOpenChapter, onMenu } = props;
   const [reached, setReached] = useState<string | null>(null);
   const shown = chapters.filter(({ isShown }) => isShown).map(({ chapter }) => chapter);
   const stop = shown.find((id) => id === reached) ?? shown.at(0);
@@ -95,9 +95,9 @@ export function ChapterBand(props: ChapterBandProps) {
                 // Only what presses it without a pointer, such as a screen reader.
                 if (event.detail === 0) openMenu(chapter, event);
               }}
-              onDoubleClick={() => onSettings(chapter)}
+              onDoubleClick={() => onOpenChapter(chapter)}
             >
-              <title>{title}</title>
+              <title>{inspectorHint(title, story)}</title>
               <path d={wedgePath(CHAPTERS, arc)} />
               <CurvedLabel label={chapterLabel(title, arc, measure)} arc={arc} band={CHAPTERS} />
             </g>

@@ -116,13 +116,13 @@ export function Overview(props: ViewProps) {
 
   /** The heading that was clicked, and what was folded before that. */
   const first = useRef<{ chapter: string; folded: readonly string[] } | null>(null);
-  /** A double click opens the settings. Its first click folds the column, which can take the heading from under the pointer. */
+  /** A double click opens the inspector. Its first click folds the column, which can take the heading from under the pointer. */
   function onClicks(event: MouseEvent) {
     const { target, detail } = event;
     if (detail === 2 && first.current) {
       event.stopPropagation();
       setFolded(first.current.folded);
-      props.onChapterSettings(first.current.chapter);
+      props.onOpenChapter(first.current.chapter);
     }
     const heading = detail === 1 && target instanceof Element ? target.closest("h2") : null;
     const chapter = heading?.closest<HTMLElement>("[data-column]")?.dataset.column;

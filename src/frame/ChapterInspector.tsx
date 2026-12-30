@@ -9,9 +9,9 @@ import { attempt } from "../state/attempt.ts";
 import { LABELS } from "../theme/palettes.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { Palette } from "../ui/Palette.tsx";
-import styles from "./ChapterSettings.module.css";
+import styles from "./ChapterInspector.module.css";
 
-interface ChapterSettingsProps {
+interface ChapterInspectorProps {
   readonly story: Story;
   readonly change: (edit: (story: Story) => Story) => void;
   readonly chapter: Chapter;
@@ -19,7 +19,7 @@ interface ChapterSettingsProps {
 }
 
 /** The title, the notes and the colour of a chapter. Nothing changes until they are saved. */
-export function ChapterSettings({ story, change, chapter, onClose }: ChapterSettingsProps) {
+export function ChapterInspector({ story, change, chapter, onClose }: ChapterInspectorProps) {
   const form = useId();
   const [title, setTitle] = useState(chapter.title);
   const [notes, setNotes] = useState(chapter.notes);
@@ -38,6 +38,7 @@ export function ChapterSettings({ story, change, chapter, onClose }: ChapterSett
 
   return (
     <Dialog
+      label={`${divisionOf(story).One} Inspector`}
       title={chapterHeading(story, chapter)}
       onClose={onClose}
       holdsWork={isChanged}
