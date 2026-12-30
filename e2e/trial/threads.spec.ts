@@ -210,6 +210,8 @@ test.describe("on a phone", () => {
     );
     expect(extra).toBeLessThanOrEqual(0);
     await boxes(page).nth(1).tap();
+    await page.getByRole("button", { name: "Scene actions" }).tap();
+    await page.getByRole("menuitem", { name: "Scene Inspector" }).tap();
     await expect(page.getByRole("combobox", { name: "Role in this scene" })).toBeVisible();
     await expectAccessible(page);
   });

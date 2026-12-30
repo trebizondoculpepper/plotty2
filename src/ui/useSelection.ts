@@ -19,7 +19,8 @@ const CONTROLS =
 /**
  * Selecting scenes, the same in every view. A view puts `areaProps` on the part that holds the
  * scenes and `sceneProps(id)` on each scene, and says with `aria-selected` which are selected.
- * The selection goes when the view does.
+ * The selection goes when the view does. A view that shows a scene in several rows puts
+ * `data-scene-row` on each row. The arrow keys and Shift then go by the row that they are used in.
  */
 export function useSelection({ order, current, onCurrent, onOpen, onSelected }: SelectionOptions) {
   const [kept, setSelection] = useState(NOTHING);
@@ -52,14 +53,15 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
     // Not from a field or a button inside a scene.
     if (!isOnPage(target) || target.dataset.scene === undefined) return;
     const from = target.dataset.scene;
+    const row = orderAt(target, order);
     const isChosen = chosen.includes(from);
     if (event.altKey) {
       // Only the focus moves, so that scenes can be chosen that aren't side by side.
       const step = { ArrowDown: 1, ArrowUp: -1 }[key];
       if (step === undefined) return;
       event.preventDefault();
-      const to = order[order.indexOf(from) + step];
-      if (to !== undefined) focusScene(currentTarget, to);
+      const to = row[row.indexOf(from) + step];
+      if (to !== undefined) focusScene(rowOf(target) ?? currentTarget, to);
       return;
     }
     // The same as a click with that key.
@@ -71,8 +73,9 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
       return;
     }
     if (key === "Enter") {
-      if (isChosen && chosen.length > 1) return;
+      // A scene that is a button would be clicked by it.
       event.preventDefault();
+      if (isChosen && chosen.length > 1) return;
       open(from);
       return;
     }
@@ -80,13 +83,16 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
     if (direction !== 1 && direction !== -1) return;
     event.preventDefault();
     // A screen reader can take the focus to a scene that isn't selected.
-    const isElsewhere = !isChosen && (chosen.length > 0 || from !== order[0]);
-    const start = isElsewhere ? choose(NOTHING, from, order) : selection;
-    const next = step(start, order, direction, event.shiftKey);
+    const isElsewhere = !isChosen && (chosen.length > 0 || from !== row[0]);
+    const start = isElsewhere ? choose(NOTHING, from, row) : selection;
+    // The last one, or where a range starts, can be in another row.
+    const inRow = (id: string | null) => (id === null || row.includes(id) ? id : from);
+    const here = { ...start, anchor: inRow(start.anchor), last: inRow(start.last) };
+    const next = step(here, row, direction, event.shiftKey);
     if (next.last === null) return;
     setSelection(next);
     onCurrent(next.last);
-    focusScene(currentTarget, next.last);
+    focusScene(rowOf(target) ?? currentTarget, next.last);
   }
 
   // The one scene that Tab reaches. The arrow keys go on from there.
@@ -117,7 +123,9 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
       onClick(event: MouseEvent) {
         const typing = pressIsTaken(event.target);
         const toggle = !typing && (event.metaKey || event.ctrlKey);
-        setSelection(choose(selection, id, order, { toggle, range: !typing && event.shiftKey }));
+        const row = orderAt(event.currentTarget, order);
+        const within = selection.anchor !== null && row.includes(selection.anchor) ? row : order;
+        setSelection(choose(selection, id, within, { toggle, range: !typing && event.shiftKey }));
         onCurrent(id);
       },
       onDoubleClick(event: MouseEvent) {
@@ -130,6 +138,20 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
 }
 
 export type Selecting = ReturnType<typeof useSelection>;
+
+/** The row that a scene is in, in a view that has several. */
+function rowOf(scene: EventTarget): Element | null {
+  return scene instanceof Element ? scene.closest("[data-scene-row]") : null;
+}
+
+/** The scenes of that row, or else all of them. */
+function orderAt(scene: EventTarget, order: readonly string[]): readonly string[] {
+  const row = rowOf(scene);
+  if (!row) return order;
+  return [...row.querySelectorAll<HTMLElement>("[data-scene]")].map(
+    ({ dataset }) => dataset.scene ?? "",
+  );
+}
 
 function focusScene(area: Element, id: string) {
   const scene = area.querySelector(`[data-scene="${CSS.escape(id)}"]`);

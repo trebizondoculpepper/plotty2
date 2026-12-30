@@ -107,9 +107,22 @@
   border-width: 2px;
 }
 
+/* The scene that the page is about, whether or not it is selected. */
 .lane [aria-current="true"] {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--text-quiet);
   outline-offset: 1px;
+}
+
+.lane [aria-pressed="true"] {
+  outline: 4px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* A second ring, because the same scene is selected in other lanes too. */
+.lane [aria-pressed="true"]:focus-visible {
+  outline-width: 3px;
+  outline-offset: 5px;
+  box-shadow: 0 0 0 3px var(--focus);
 }
 
 @media (max-width: 700px) {

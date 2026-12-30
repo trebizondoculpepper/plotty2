@@ -2,7 +2,7 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { tagColor, tagWords } from "../../model/tags.ts";
 import { TagName } from "../../ui/TagName.tsx";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { toPlainText } from "../../model/richText.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Thread } from "../../model/threads.ts";
@@ -10,13 +10,15 @@ import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import type { Scene } from "../../model/story.ts";
 import type { ViewProps } from "../../view.ts";
 import { scenePlaces } from "../../ui/sceneMoves.ts";
+import type { Selecting } from "../../ui/useSelection.ts";
 import { dotWords, lineWords } from "./linkWords.ts";
 import styles from "./Web.module.css";
 import { tagLine } from "../../ui/paint.ts";
 import { COLUMN, HEAD, layOutWeb, LEVEL, type Web as Layout } from "./webLayout.ts";
 
-interface WebProps extends Pick<ViewProps, "story" | "current" | "onOpen" | "onOpenTag"> {
+interface WebProps extends Pick<ViewProps, "story" | "current" | "onOpenTag"> {
   readonly threads: readonly Thread[];
+  readonly selecting: Selecting;
   readonly picked: string | null;
   readonly onPick: (tag: string) => void;
   /** The scenes that a filter leaves out. */
@@ -25,7 +27,8 @@ interface WebProps extends Pick<ViewProps, "story" | "current" | "onOpen" | "onO
 
 /** Encounters: each tag as a line through its scenes, so that one can see where they meet. */
 export function Web(props: WebProps) {
-  const { story, threads, picked, onPick, faded, current, onOpen, onOpenTag } = props;
+  const { story, threads, picked, onPick, faded, current, selecting, onOpenTag } = props;
+  const { selected, sceneProps } = selecting;
   const web = layOutWeb(threads, storyOrder(story));
   const { columns, unplaced, dots, lines, width, height } = web;
   const [seen, setSeen] = useState<string | null>(null);
@@ -59,8 +62,9 @@ export function Web(props: WebProps) {
       event.preventDefault();
       setSeen(null);
     };
-    window.addEventListener("keydown", onEscape);
-    return () => window.removeEventListener("keydown", onEscape);
+    // Before the selection, which listens on the window.
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
   }, [isSeen]);
   const words = useId();
   const places = scenePlaces(story);
@@ -72,17 +76,6 @@ export function Web(props: WebProps) {
     const own = columns.filter(({ scene }) => scene.chapter === chapter.id);
     return own.length === 0 ? [] : [{ chapter, x: own[0].x - COLUMN / 2, count: own.length }];
   });
-
-  function onKeyDown(event: KeyboardEvent<SVGElement>, scene: string) {
-    const { key, currentTarget, metaKey, ctrlKey, altKey, shiftKey } = event;
-    if (metaKey || ctrlKey || altKey || shiftKey) return;
-    if (key === "Enter" || key === " ") onOpen(scene);
-    else if (key === "ArrowLeft" || key === "ArrowRight") {
-      const all = [...(currentTarget.parentNode?.querySelectorAll<SVGElement>("[data-dot]") ?? [])];
-      all[all.indexOf(currentTarget) + (key === "ArrowLeft" ? -1 : 1)]?.focus();
-    } else return;
-    event.preventDefault();
-  }
 
   return (
     <div className={styles.web}>
@@ -157,7 +150,9 @@ export function Web(props: WebProps) {
                 key={scene.id}
                 role="button"
                 data-dot
+                {...sceneProps(scene.id)}
                 tabIndex={scene.id === first ? 0 : -1}
+                aria-pressed={selected.includes(scene.id)}
                 aria-label={labelOf({ scene, tags })}
                 aria-describedby={`${words}-${scene.id}`}
                 aria-current={scene.id === current}
@@ -167,15 +162,22 @@ export function Web(props: WebProps) {
                 {...(tags.length === 1 && tagLine(tagColor(tags[0].tag)))}
                 className={styles.dot}
                 transform={`translate(${x} ${y})`}
-                onClick={() => onOpen(scene.id)}
                 onPointerEnter={({ currentTarget }) => look(currentTarget, scene.id)}
                 onPointerLeave={() => setSeen(null)}
                 onFocus={({ currentTarget }) => look(currentTarget, scene.id)}
                 onBlur={() => setSeen(null)}
-                onKeyDown={(event) => onKeyDown(event, scene.id)}
+                // What a button does with it by itself. The selection takes the other keys.
+                onKeyDown={(event) => {
+                  if (event.key !== " ") return;
+                  event.preventDefault();
+                  const { ctrlKey, metaKey, shiftKey, currentTarget } = event;
+                  const keys = { bubbles: true, ctrlKey, metaKey, shiftKey };
+                  currentTarget.dispatchEvent(new MouseEvent("click", keys));
+                }}
               >
                 <circle r={16} className={styles.reach} />
                 <circle r={tags.length === 1 ? 6 : 8} className={styles.spot} />
+                {selected.includes(scene.id) && <circle r={15} className={styles.selected} />}
                 {scene.id === current && <circle r={12} className={styles.current} />}
               </g>
             ))}
