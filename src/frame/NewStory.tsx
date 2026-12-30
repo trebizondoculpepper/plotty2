@@ -11,7 +11,7 @@ import { TemplateChoice, type Start } from "./TemplateChoice.tsx";
 interface NewStoryProps {
   readonly autosave: Autosave;
   readonly templates: readonly Template[];
-  readonly example: Example;
+  readonly examples: readonly Example[];
   /** The browser has no story yet, so there is nothing to go back to. */
   readonly isFirst: boolean;
   /** The story that is open would be lost with the browser's copies. */
@@ -28,7 +28,7 @@ interface NewStoryProps {
 export function NewStory({
   autosave,
   templates,
-  example,
+  examples,
   isFirst,
   isUnsaved,
   onCreate,
@@ -83,7 +83,7 @@ export function NewStory({
         <p>You can leave it empty, and change it at any time.</p>
         <TemplateChoice
           templates={templates}
-          example={example}
+          examples={examples}
           chosen={start}
           onChoose={setStart}
         />

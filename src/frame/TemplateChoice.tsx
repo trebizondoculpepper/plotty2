@@ -9,13 +9,13 @@ export type Start = Template | Example | null;
 
 interface TemplateChoiceProps {
   readonly templates: readonly Template[];
-  readonly example: Example;
+  readonly examples: readonly Example[];
   readonly chosen: Start;
   readonly onChoose: (start: Start) => void;
 }
 
 /** Cards for the ways that a new story can begin. The arrow keys move between them. */
-export function TemplateChoice({ templates, example, chosen, onChoose }: TemplateChoiceProps) {
+export function TemplateChoice({ templates, examples, chosen, onChoose }: TemplateChoiceProps) {
   const radio = useId();
   const groups = [
     ["Structures", templatesOf(templates, "structure")],
@@ -33,16 +33,19 @@ export function TemplateChoice({ templates, example, chosen, onChoose }: Templat
       />
       <fieldset>
         <legend>Example story</legend>
-        <Card
-          radio={radio}
-          icon={example.icon}
-          name={example.name}
-          description={example.description}
-          isChosen={example === chosen}
-          onChoose={() => onChoose(example)}
-        >
-          <Contents example={example} />
-        </Card>
+        {examples.map((example) => (
+          <Card
+            key={example.name}
+            radio={radio}
+            icon={example.icon}
+            name={example.name}
+            description={example.description}
+            isChosen={example === chosen}
+            onChoose={() => onChoose(example)}
+          >
+            <Contents example={example} />
+          </Card>
+        ))}
       </fieldset>
       {groups.map(
         ([name, those]) =>
@@ -147,7 +150,9 @@ function Beats({ template }: { readonly template: Template }) {
 
 function Contents({ example }: { readonly example: Example }) {
   const { chapters, scenes, tags } = example.read();
-  const parts = [...chapters, { id: null, title: "Unplaced" }];
+  const parts = [...chapters, { id: null, title: "Unplaced" }].filter(({ id }) =>
+    scenes.some(({ chapter }) => chapter === id),
+  );
   return (
     <section aria-label={`What ${example.name} begins with`} className={styles.beats}>
       {parts.map(({ id, title }) => (

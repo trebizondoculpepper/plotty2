@@ -18,12 +18,22 @@ export interface Example {
   readonly read: () => Story;
 }
 
-export const CINDERELLA: Example = {
+const CINDERELLA: Example = {
   name: "Cinderella",
   icon: "👠",
   description: "A finished plan to look around in, with its chapters, scenes and tags.",
   read: () => readExample("cinderella"),
 };
+
+const SHREK: Example = {
+  name: "Shrek",
+  icon: "🧅",
+  description:
+    "The film as a plan in twelve stages, the Hero’s Journey, with a note on each scene.",
+  read: () => readExample("shrek"),
+};
+
+export const EXAMPLES: readonly Example[] = [CINDERELLA, SHREK];
 
 function readExample(name: string): Story {
   const read = readStory(FILES[`../examples/${name}.story.ts`]);

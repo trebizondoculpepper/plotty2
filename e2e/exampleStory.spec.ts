@@ -2,6 +2,7 @@ import { expectAutosaved } from "./autosaved.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
+import { guidance, guidanceLink, stages } from "./guidance.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
@@ -85,6 +86,48 @@ test("changes stay in one copy, which comes back, and the next one is fresh", as
     page.getByRole("row", { name: "Cinders scrubs the floors", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("row", { name: "Cinders sings", exact: true })).toHaveCount(0);
+});
+
+test("Shrek opens with its guide, which can go without touching the plot", async ({ page }) => {
+  await page.goto("./");
+  await example(page).focus();
+  await page.keyboard.press("ArrowDown");
+  const card = screen(page).getByRole("radio", { name: "Shrek", exact: true });
+  await expect(card).toBeChecked();
+  await expect(card).toHaveAccessibleDescription(/Hero’s Journey/);
+  const inside = screen(page).getByRole("region", { name: "What Shrek begins with" });
+  await expect(inside.getByRole("heading")).toHaveText([
+    ...["The Swamp", "The Rescue", "The Wedding", "Tags"],
+  ]);
+  await expect(inside.getByRole("listitem")).toHaveCount(19);
+  await expectAccessible(page);
+  await button(page, "Create story").press("Enter");
+  await expectTitle(page, "Shrek");
+  await expect(stages(page)).toHaveAccessibleName("Stages of Christopher Vogler’s Hero’s Journey");
+  await expect(stages(page).getByRole("button")).toHaveCount(12);
+  const wedges = page.locator("[data-scene] > path, [data-band] > path");
+  const shapes = () => wedges.evaluateAll((all) => all.map((path) => path.getAttribute("d")));
+  const before = await shapes();
+  expect(before).toHaveLength(22);
+  await stages(page).getByRole("button", { name: "Ordinary World" }).click();
+  await expect(page.getByRole("dialog", { name: "Ordinary World" })).toContainText("his swamp");
+  await page.keyboard.press("Escape");
+
+  await view(page, "Story").click();
+  await expect(guidance(page)).toHaveValue("heros-journey");
+  await guidance(page).selectOption("Off");
+  await view(page, "Wheel").click();
+  await expect(guidanceLink(page)).toBeVisible();
+  expect(await shapes()).toEqual(before);
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(guidanceLink(page)).toBeVisible();
+  await expect(stages(page)).toHaveCount(0);
+
+  await chooseInMenu(page, "New story");
+  await card.check();
+  await button(page, "Create story").click();
+  await expect(stages(page).getByRole("button")).toHaveCount(12);
 });
 
 test.describe("on a phone", () => {
