@@ -1,7 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useId } from "react";
-import { GUIDES } from "../../guides.ts";
 import { FIRST_HUB, type Circle } from "../../model/hub.ts";
 import type { Story } from "../../model/story.ts";
 import type { Measure } from "../../ui/measure.ts";
@@ -31,12 +30,13 @@ interface HubProps {
   readonly hasStages: boolean;
 }
 
-/** What shows in the middle: the stages, and while there is no guide, the title and the link. */
+/** What shows in the middle: the author’s stages, and while there is no guide, the title and the link. */
 function partsOf({ story, measure, hasStages }: Pick<HubProps, "story" | "measure" | "hasStages">) {
   // The first words are those of a guide, which is off. The author's own stay.
   const isOwn = story.hub.inner.join() !== FIRST_HUB.inner.join();
   const own = isOwn && !story.hub.hidden.includes("inner") ? story.hub.inner : [];
-  const inner = story.guide ? GUIDES[story.guide].stages.map(({ name }) => name) : own;
+  // A guide has its own stages there, which are buttons.
+  const inner = story.guide ? [] : own;
   const title = story.title.trim() === "" ? "Untitled" : story.title.trim();
   if (!hasStages) return { inner: [], title, center: null };
   const center = story.guide ? null : centerOf(title, inner.length > 0, measure);

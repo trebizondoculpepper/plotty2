@@ -33,6 +33,11 @@ import { CurvedLabel } from "./CurvedLabel.tsx";
 import { withSize } from "./sizeWords.ts";
 import { spotOn } from "./drop.ts";
 import { GuidanceLink, Hub } from "./Hub.tsx";
+import { HubStages } from "./HubStages.tsx";
+import { StageHint } from "./StageHint.tsx";
+import { StageNote } from "./StageNote.tsx";
+import { useStages } from "./useStages.ts";
+import { GUIDES } from "../../guides.ts";
 import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
 import { drawThreads } from "./threadLines.ts";
@@ -77,6 +82,8 @@ export function BookWheel(props: BookWheelProps) {
   const colorOf = (id: string) => scenes.find((scene) => scene.id === id)?.color ?? null;
   const colors = quarters(story);
   const measure = useMeasure();
+  const stages = useStages();
+  const guide = story.guide && !hasThreads ? GUIDES[story.guide] : null;
   const selecting = useSelection({
     order: scenes.map(({ id }) => id),
     current,
@@ -350,6 +357,7 @@ export function BookWheel(props: BookWheelProps) {
                     <LandingAt spot={spot} ring={all} track={track} chapters={chapters} />
                   )}
                 />
+                {guide && <HubStages guide={guide} stages={stages} measure={measure} turn={turn} />}
                 <GuidanceLink
                   story={story}
                   measure={measure}
@@ -358,6 +366,7 @@ export function BookWheel(props: BookWheelProps) {
                 />
                 <Landing ring={all} track={track} chapters={chapters} />
               </svg>
+              {guide && <StageHint guide={guide} stages={stages} drawing={drawing} />}
             </ScenePreviews>
           </SceneMoves>
         </SceneActions>
@@ -370,6 +379,9 @@ export function BookWheel(props: BookWheelProps) {
           />
         )}
       </div>
+      {guide && stages.open !== null && (
+        <StageNote guide={guide} stage={stages.open} onStage={stages.show} onClose={stages.close} />
+      )}
       <output className={styles.said}>{said}</output>
     </>
   );

@@ -10,3 +10,6 @@ export const guidanceLink = (page: Page) =>
 
 /** What the hub says in one go. */
 export const hub = (page: Page) => page.getByRole("img", { name: /^The hub/ });
+
+/** The stages of the guide in the hub, which are buttons. */
+export const stages = (page: Page) => page.getByRole("toolbar", { name: /^Stages of/ });
