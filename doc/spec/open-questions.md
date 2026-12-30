@@ -220,3 +220,4 @@ Nobody has confirmed these:
 - For the [settings of the guided tours](page-frame.md#system-settings): that the welcome doesn’t come where nothing follows it, that “Skip all for this tab” ends it too, and that “Reset guided tours” still brings back the notice about autosave, as “Reset tips” did.
 - For [selecting scenes in Threads](threads.md#selecting-scenes): that a scene is selected in all its lanes at once; that the arrow keys and `Shift` go by the lane; that the selection stays when the layout changes; and that `Delete`, `U` and `Cmd` with the arrow keys work here as in Scenes.
 - For [copies that open only in part](page-frame.md#coming-back): that “Continue with recovered story” keeps a new copy at once, and that a damaged copy of only this tab is set aside until the tab closes.
+- For the [example stories](starting-a-story.md#the-example-stories): which colour each character has. The deeper labels were chosen because their lines are easiest to tell apart.

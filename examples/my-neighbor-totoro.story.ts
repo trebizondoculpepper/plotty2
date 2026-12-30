@@ -13,36 +13,42 @@ const tag_satsuki: Tag = {
   type: "character",
   description:
     "<p>She is about ten. She cooks, looks after her sister, and seldom says that she is afraid.</p>",
+  color: "#9abdef",
 };
 
 const tag_mei: Tag = {
   name: "Mei",
   type: "character",
   description: "<p>She is about four, and does what comes into her head.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_father: Tag = {
   name: "Father",
   type: "character",
   description: "<p>He teaches at a university, and believes his daughters.</p>",
+  color: "#af9aef",
 };
 
 const tag_mother: Tag = {
   name: "Mother",
   type: "character",
   description: "<p>She has been ill for a long time, and hopes to come home soon.</p>",
+  color: "#d99aef",
 };
 
 const tag_granny: Tag = {
   name: "Granny",
   type: "character",
   description: "<p>The old neighbour. She could see the soot spirits too, when she was small.</p>",
+  color: "#9aefd9",
 };
 
 const tag_kanta: Tag = {
   name: "Kanta",
   type: "character",
   description: "<p>A boy from next door, who can’t say what he means.</p>",
+  color: "#efd59a",
 };
 
 const tag_totoro: Tag = {
@@ -50,6 +56,7 @@ const tag_totoro: Tag = {
   type: "character",
   icon: "🌳",
   description: "<p>Large, furry and mostly asleep. He is the keeper of the wood.</p>",
+  color: "#9aef9a",
 };
 
 const tag_catbus: Tag = {
@@ -57,6 +64,7 @@ const tag_catbus: Tag = {
   type: "character",
   icon: "🚌",
   description: "<p>A cat with twelve legs, and seats inside.</p>",
+  color: "#efb99a",
 };
 
 const tag_house: Tag = {

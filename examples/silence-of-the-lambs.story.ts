@@ -17,36 +17,42 @@ const tag_clarice: Tag = {
   type: "character",
   description:
     "<p>She is still in training at the FBI, and comes from a poor place that she doesn’t talk about.</p>",
+  color: "#9abdef",
 };
 
 const tag_lecter: Tag = {
   name: "Hannibal Lecter",
   type: "character",
   description: "<p>A psychiatrist behind glass. He is polite, and has killed and eaten people.</p>",
+  color: "#ef9a9a",
 };
 
 const tag_crawford: Tag = {
   name: "Jack Crawford",
   type: "character",
   description: "<p>He leads the hunt, and doesn’t tell Clarice all that he should.</p>",
+  color: "#9aef9a",
 };
 
 const tag_chilton: Tag = {
   name: "Dr Chilton",
   type: "character",
   description: "<p>He runs the asylum, and wants to be famous.</p>",
+  color: "#efd59a",
 };
 
 const tag_gumb: Tag = {
   name: "Jame Gumb",
   type: "character",
   description: "<p>The man whom the papers call Buffalo Bill.</p>",
+  color: "#d99aef",
 };
 
 const tag_catherine: Tag = {
   name: "Catherine Martin",
   type: "character",
   description: "<p>The daughter of a senator. She has been taken, and doesn’t give up.</p>",
+  color: "#9aefd9",
 };
 
 const tag_asylum: Tag = {
