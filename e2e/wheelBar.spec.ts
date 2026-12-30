@@ -1,8 +1,29 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { button } from "./byName.ts";
+import { expectCan } from "./open.ts";
 import { chooseLayout, gear, options } from "./wheelBar.ts";
 import { expectInFile } from "./storyTitle.ts";
+
+/** Something on the page has the focus that isn't in the drawer. The browser's own bar can have it. */
+const focusIsBehind = (page: Page) =>
+  page.evaluate(() => {
+    const now = document.activeElement;
+    return now !== document.body && now?.closest("dialog") === null;
+  });
+
+test("a click beside the drawer closes it and selects nothing", async ({ page }) => {
+  await openScenes(page);
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  const scene = page.getByRole("option", { name: "Snow" });
+  const place = await scene.boundingBox();
+  await gear(page).click();
+  await page.mouse.click(place!.x + place!.width / 2, place!.y + place!.height / 2);
+  await expect(options(page)).toHaveCount(0);
+  await expect(gear(page)).toBeFocused();
+  await expect(scene).toHaveAttribute("aria-selected", "false");
+});
 
 for (const { kind, layout, width } of [
   { kind: "novel", layout: "By chapter", width: 1300 },
@@ -32,8 +53,18 @@ for (const { kind, layout, width } of [
     await expect(list("Arrangement")).toHaveCount(0);
     await expectAccessible(page);
 
-    await page.keyboard.press("Tab");
     await expect(list("Layout")).toBeFocused();
+    // It is a drawer, so the page behind it waits, and its end leads nowhere on the page.
+    await expect(options(page).getByRole("heading", { name: "Wheel settings" })).toBeVisible();
+    await page.keyboard.press("Shift+Tab");
+    await expect(button(page, "Close Wheel settings")).toBeFocused();
+    for (let i = 0; i < 6; i++) {
+      // oxlint-disable-next-line no-await-in-loop -- each key goes on from the one before
+      await page.keyboard.press("Tab");
+      // oxlint-disable-next-line no-await-in-loop
+      expect(await focusIsBehind(page)).toBe(false);
+    }
+    await list("Layout").focus();
     await page.keyboard.type("By");
     await expect(list("Layout")).toHaveValue("chapters");
     await expect(list("Layout")).toBeFocused();
@@ -63,6 +94,7 @@ for (const { kind, layout, width } of [
     await expect(gear(page)).toHaveAccessibleDescription("Layout: Book. Scene size: Equal");
     await expect(list("Show")).toHaveCount(0);
     await expectInFile(page, true);
+    await expectCan(page, "Undo", false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

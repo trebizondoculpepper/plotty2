@@ -66,7 +66,7 @@ for (const [width, height] of [
     expect(own.y + own.height).toBeGreaterThan((width < 540 ? box.y : height) - 60);
 
     // Everything on the wheel that Tab and the arrow keys reach.
-    await button(page, "View options").focus();
+    await button(page, "Wheel settings").focus();
     for (let i = 0; i < 150; i++) {
       // One key after the other.
       /* oxlint-disable no-await-in-loop */
@@ -120,7 +120,9 @@ for (const [width, height] of [
       const wheel = document.querySelector("[data-part=wheel]")?.getBoundingClientRect();
       if (!wheel) return [];
       const [x, y] = [(wheel.left + wheel.right) / 2, (wheel.top + wheel.bottom) / 2];
-      const corners = [...document.querySelectorAll("[data-corner], [aria-label='View options']")];
+      const corners = [
+        ...document.querySelectorAll("[data-corner], [aria-label='Wheel settings']"),
+      ];
       return corners.map((one) => {
         const { left, right, top, bottom } = one.getBoundingClientRect();
         const [wide, high] = [Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0)];

@@ -419,12 +419,11 @@
 
 .options {
   display: grid;
-  gap: 8px;
-  padding: 12px;
+  gap: 12px;
 }
 
 .news {
-  max-width: 260px;
+  max-width: 100%;
 }
 
 /* It stays there while it is empty, so that a screen reader hears what comes. */
