@@ -277,20 +277,24 @@
   letter-spacing: 1px;
 }
 
+/* It takes no row of its own: what follows stands beside it. */
 .bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: start;
-}
-
-/* With only the gear in it, it takes no row of its own: what follows stands beside it. */
-.bar[data-alone="true"] {
   position: relative;
   /* Over the area of the wheels, which would take its clicks. */
   z-index: 1;
   float: inline-start;
   margin-inline-end: 16px;
+}
+
+/* In the empty corner beside the circle, which begins at the same height and gets no narrower. */
+.bar[data-over="true"] {
+  margin-block-end: -36px;
+}
+
+/* What stands above the circle keeps clear of the gear. */
+.beside {
+  display: block;
+  margin-inline-start: 52px;
 }
 
 .choice {
@@ -316,23 +320,53 @@
 }
 
 /*
- * In the empty corner beside the circle, or below the wheel where that is too small. Until the page
- * is scrolled to there, it floats over the wheel.
+ * The tools for scenes at the left and the rotation at the right. They stand in the empty corners
+ * beside the circle, or below the wheel where those are too small. Until the page is scrolled to
+ * there, they float over the wheel, which gets the clicks between them.
  */
-.corner {
+.foot {
   position: sticky;
   bottom: 20px;
   /* Below the details of a scene, which can be opened there. */
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  margin-top: 8px;
+  pointer-events: none;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tools button,
+.corner {
+  box-shadow: 0 2px 8px var(--window-shadow);
+  pointer-events: auto;
+}
+
+/* The wheel behind it would show through. */
+.tools button[aria-disabled="true"] {
+  color: var(--text-quiet);
+  opacity: 1;
+}
+
+.corner {
   box-sizing: border-box;
-  width: fit-content;
   max-width: 100%;
-  margin: 8px 0 0 auto;
+  margin-inline-start: auto;
   padding: 8px;
   border: 1px solid var(--text-quiet);
   border-radius: 6px;
   background: var(--surface);
-  box-shadow: 0 2px 8px var(--window-shadow);
 }
 
 .corner fieldset {
@@ -354,14 +388,26 @@
 }
 
 @media (min-width: 1180px) {
-  .corner {
+  .foot[data-beside="true"] {
     margin-top: -104px;
   }
 }
 
 /* What gets the focus isn't left behind it. */
-:global(html):has(.corner):not(:has(:global([role="dialog"]))) {
+:global(html):has(.foot):not(:has(:global([role="dialog"]))) {
   scroll-padding-bottom: 130px;
+}
+
+/* These are always in sight, so the page needn't scroll when one of them gets the focus. */
+.foot :is(button, input) {
+  scroll-margin-bottom: -214px;
+}
+
+/* There one stands above the other. */
+@media (max-width: 540px) {
+  :global(html):has(.corner):not(:has(:global([role="dialog"]))) {
+    scroll-padding-bottom: 214px;
+  }
 }
 
 .gear {
@@ -398,37 +444,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.circles {
-  display: grid;
-  gap: 16px;
-}
-
-.circles fieldset {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: 12px;
-  min-width: 0;
-  margin: 0;
-  padding: 12px;
-}
-
-.circles label {
-  display: grid;
-  gap: 4px;
-}
-
-.circles .hide {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 8px;
-  align-items: center;
-}
-
-.circles input[type="text"] {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 36px;
-  padding: 6px 8px;
 }

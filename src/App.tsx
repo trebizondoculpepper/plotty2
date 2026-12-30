@@ -46,7 +46,7 @@ import { ColorDot } from "./ui/ColorDot.tsx";
 import { scenePaint } from "./ui/paint.ts";
 import { FOLLOWED_ID } from "./ui/followedId.ts";
 import { sceneInText, sceneOnPage } from "./ui/sceneOnPage.ts";
-import { BarContext } from "./ui/barContext.ts";
+import { BarContext, ToolsContext } from "./ui/barContext.ts";
 import { changeWords } from "./ui/changeWords.ts";
 import { Said } from "./ui/Said.tsx";
 import { TurnsContext, useSaid } from "./ui/useSaid.ts";
@@ -487,6 +487,36 @@ export function App({ views, opened }: AppProps) {
     },
   };
 
+  const tools = (
+    <>
+      <button
+        ref={editButton}
+        type="button"
+        aria-expanded={editing}
+        onClick={editing ? closeEditor : openEditor}
+      >
+        Scene Inspector
+      </button>
+      <button
+        ref={jotterButton}
+        type="button"
+        aria-expanded={isJotting}
+        onClick={() => (isJotting ? closeJotter() : openJotter(null))}
+      >
+        Jotter
+      </button>
+      <button
+        ref={stamping.button}
+        type="button"
+        aria-expanded={stamping.isOpen}
+        onClick={stamping.isOpen ? stamping.close : stamping.open}
+      >
+        Stamps
+      </button>
+      <span ref={setBar} className={styles.bar} />
+    </>
+  );
+
   return (
     <TurnsContext value={turns}>
       <TextColoringContext value={coloring.text}>
@@ -582,31 +612,7 @@ export function App({ views, opened }: AppProps) {
             )}
             <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
           </div>
-          <button
-            ref={editButton}
-            type="button"
-            aria-expanded={editing}
-            onClick={editing ? closeEditor : openEditor}
-          >
-            Scene Inspector
-          </button>
-          <button
-            ref={jotterButton}
-            type="button"
-            aria-expanded={isJotting}
-            onClick={() => (isJotting ? closeJotter() : openJotter(null))}
-          >
-            Jotter
-          </button>
-          <button
-            ref={stamping.button}
-            type="button"
-            aria-expanded={stamping.isOpen}
-            onClick={stamping.isOpen ? stamping.close : stamping.open}
-          >
-            Stamps
-          </button>
-          <span ref={setBar} className={styles.bar} />
+          {!open?.placesTools && tools}
         </section>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
         <main {...chapterPress}>
@@ -620,7 +626,9 @@ export function App({ views, opened }: AppProps) {
               )}
               <ViewGuard key={open.id} name={open.name}>
                 <BarContext value={bar}>
-                  <open.Screen {...viewProps} />
+                  <ToolsContext value={open.placesTools ? tools : null}>
+                    <open.Screen {...viewProps} />
+                  </ToolsContext>
                 </BarContext>
               </ViewGuard>
             </div>

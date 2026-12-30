@@ -83,7 +83,14 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 ## Tools
 
 Above the view stands only **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
-By chapter the unplaced scenes stand beside the gear, so it takes no row of its own.
+The gear takes no row of its own. It lies in the empty corner at the top left of the circle, and a tip above the circle stands beside it. By chapter the unplaced scenes do.
+
+"Scene Inspector", "Jotter", "Stamps" and "Scene actions", which other views have [above them](page-frame.md#the-bar-of-the-view), float at the bottom left of the window, in two rows of two. The colour and the title of the scene that was last clicked stay above the wheel.
+
+- They always stand there and in the same places, so that choosing a scene or none never moves or resizes the wheel. "Scene actions" is dimmed without a selected scene, and says so.
+- What is between and beside them belongs to the wheel, for the pointer and for a finger.
+- They keep to the window in the same way as the [rotation](#turning) at the bottom right. In a narrow window they stand above it.
+- With `Tab` they come after the wheel and before the rotation.
 
 "Rotate" with "Reset" and "Scene to the top" stand [at the bottom right](#turning). None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
 

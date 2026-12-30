@@ -218,7 +218,7 @@ A dialog "Delete “title”?" says what goes with it:
 
 ## The bar of the view
 
-Above every view: "This view" and its name, the view's own switches, and these tools:
+Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, and the buttons for scenes float at the bottom left:
 
 | Tool                    | What it does                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
