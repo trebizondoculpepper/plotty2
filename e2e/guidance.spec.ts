@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
+import { GUIDES } from "../src/guides.ts";
 import { FIRST_HUB } from "../src/model/hub.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid, tabTo } from "./byName.ts";
-import { expectInFile } from "./storyTitle.ts";
 import { guidance, guidanceLink, hub, stages } from "./guidance.ts";
 import { openBlank, chooseInMenu, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
-import { rename } from "./storyTitle.ts";
+import { expectInFile, rename } from "./storyTitle.ts";
 import { chooseLayout, gear, options } from "./wheelBar.ts";
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
@@ -34,12 +34,19 @@ test("a blank story has its title and the way to a guide in the hub, by keys alo
   await page.keyboard.press("Enter");
   await expect(view(page, "Story")).toHaveAttribute("aria-selected", "true");
   await expect(guidance(page)).toBeFocused();
-  // Going there chooses nothing.
+  // Going there chooses nothing, and nothing but the list is there.
   await expect(guidance(page)).toHaveValue("");
+  await expect(guidance(page)).toHaveAccessibleDescription("");
+  await expect(
+    page.getByRole("region", { name: "Story structure guidance" }).getByRole("paragraph"),
+  ).toHaveCount(0);
   await expectCan(page, "Undo", false);
   await expectAccessible(page);
 
   await guidance(page).selectOption("Dan Harmon’s Story Circle");
+  await expect(
+    page.getByRole("region", { name: "Story structure guidance" }).getByRole("paragraph"),
+  ).toHaveText([GUIDES["story-circle"].purpose, GUIDES["story-circle"].background]);
   await expect(
     page.getByRole("list", { name: /^Stages of Dan/ }).getByRole("listitem"),
   ).toHaveCount(8);

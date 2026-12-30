@@ -80,10 +80,6 @@
   padding: 4px 8px;
 }
 
-.quiet {
-  color: var(--text-quiet);
-}
-
 .stages {
   display: grid;
   gap: 4px;
