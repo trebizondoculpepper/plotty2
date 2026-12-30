@@ -1,3 +1,4 @@
+import { placedIn } from "../../model/placement.ts";
 import type { Ref } from "react";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Scene, Story } from "../../model/story.ts";
@@ -17,6 +18,7 @@ interface SceneColumnProps {
 /** Where ideas are dropped to become scenes, or a part of one. The menu of an idea does the same. */
 export function SceneColumn({ story, over, listRef, onScroll }: SceneColumnProps) {
   const scenes = storyOrder(story);
+  const isPlaced = placedIn(story);
   const group = (name: string, own: readonly Scene[]) =>
     own.length > 0 && (
       <>
@@ -39,12 +41,9 @@ export function SceneColumn({ story, over, listRef, onScroll }: SceneColumnProps
       <div ref={listRef} tabIndex={0} onScroll={onScroll}>
         {group(
           "Unplaced scenes",
-          scenes.filter(({ chapter }) => chapter === null),
+          scenes.filter((scene) => !isPlaced(scene)),
         )}
-        {group(
-          "Placed scenes",
-          scenes.filter(({ chapter }) => chapter !== null),
-        )}
+        {group("Placed scenes", scenes.filter(isPlaced))}
       </div>
     </section>
   );

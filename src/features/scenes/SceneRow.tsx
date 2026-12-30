@@ -2,7 +2,7 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import type { Quarter } from "../../model/quarters.ts";
 import type { Scene, Story } from "../../model/story.ts";
-import { chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { chapterPlace, sceneTitle } from "../../model/titles.ts";
 import { scenePaint } from "../../ui/paint.ts";
 import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
@@ -28,7 +28,6 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
   const { id } = scene;
   const { moveProps } = useMovableScene(id);
   const { className, ...move } = moveProps;
-  const chapter = story.chapters.find((each) => each.id === scene.chapter);
   return (
     <div
       {...selecting.sceneProps(id)}
@@ -47,7 +46,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       <Stamps scene={scene} />
       {/* The heading of its list says it to a screen reader. */}
       <span aria-hidden="true" className={styles.where}>
-        {chapter ? chapterTitle(chapter, story) : "Unplaced"}
+        {chapterPlace(story, scene.chapter)}
       </span>
     </div>
   );

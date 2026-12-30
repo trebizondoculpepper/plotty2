@@ -32,16 +32,16 @@ A structure gives the shape of a story, whatever it is about. The owner chose th
 
 ### Genres
 
-A genre template goes into the **anatomy of a story:** what makes that kind of story work. The owner chose these six:
+A genre template goes into the **anatomy of a story:** what makes that kind of story work. Its description tells how it works: the mechanism, how the tension grows and how the end pays it off. The owner chose these six:
 
-| Template           | Icon | Chapters | Beats | Description                                                                | Link                                                                  |
-| ------------------ | ---- | -------- | ----- | -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Murder mystery** | 🔍   | 1        | 8     | A crime, clues and false leads, and an answer the reader could have found. | [Wikipedia](https://en.wikipedia.org/wiki/Whodunit)                   |
-| **Romance**        | ❤️   | 1        | 8     | Two people find each other, lose each other, and choose love.              | [Wikipedia](https://en.wikipedia.org/wiki/Romance_novel)              |
-| **Tragedy**        | 🥀   | 1        | 6     | Someone's own mistake brings them down.                                    | [Wikipedia](https://en.wikipedia.org/wiki/Tragedy)                    |
-| **Heist**          | 💎   | 1        | 7     | A crew, a plan, and the plan going wrong.                                  | [No Film School](https://nofilmschool.com/heist-movie-beats-template) |
-| **Horror**         | 👻   | 1        | 6     | Something that shouldn't exist is found, doubted, proved and faced.        | [Wikipedia](https://en.wikipedia.org/wiki/Horror_fiction)             |
-| **Body horror**    | 🪰   | 1        | 9     | Someone's own body changes and is no longer theirs.                        | [Wikipedia](https://en.wikipedia.org/wiki/Body_horror)                |
+| Template           | Icon | Chapters | Beats | Description                                                                                                                                                                                         | Link                                                                  |
+| ------------------ | ---- | -------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Murder mystery** | 🔍   | 1        | 8     | Open with a crime in a closed circle where everyone hides something. Each clue narrows the answer while a false lead bends it, until one detail seen in a new way makes everything fit.             | [Wikipedia](https://en.wikipedia.org/wiki/Whodunit)                   |
+| **Romance**        | ❤️   | 1        | 8     | Bring two people together, and give them a reason to stay when they would rather leave. Closeness raises what they can lose, so that an old fear parts them, and coming back has to cost something. | [Wikipedia](https://en.wikipedia.org/wiki/Romance_novel)              |
+| **Tragedy**        | 🥀   | 1        | 6     | Give someone much to lose and one thing they fail to see. The mistake seems to pay at first, so the reader waits for the turn, and understanding arrives together with the fall.                    | [Wikipedia](https://en.wikipedia.org/wiki/Tragedy)                    |
+| **Heist**          | 💎   | 1        | 7     | Establish the target, crew and plan so the audience understands the risks. Build suspense by disrupting the plan or withholding a key step until the payoff.                                        | [No Film School](https://nofilmschool.com/heist-movie-beats-template) |
+| **Horror**         | 👻   | 1        | 6     | Start where life feels safe, and let the reader see the first sign. Dread grows from discovery to doubt to proof that comes too late, and facing the threat costs something and may not end it.     | [Wikipedia](https://en.wikipedia.org/wiki/Horror_fiction)             |
+| **Body horror**    | 🪰   | 1        | 9     | Begin with a small change that can be hidden, or even enjoyed. It speeds up, drives others away and defeats every cure, until the question is no longer how to stop it but who is left.             | [Wikipedia](https://en.wikipedia.org/wiki/Body_horror)                |
 
 ### Icons and links
 

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { isChapterShown } from "../../model/chapters.ts";
+import { shownScenes } from "../../model/chapters.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { bookCircle } from "../../model/wheelPlaces.ts";
@@ -21,11 +21,10 @@ export function Turning(props: TurningProps) {
   const [brought, setBrought] = useState<{ readonly title: string; readonly to: number } | null>(
     null,
   );
+  const isShown = shownScenes(story, chosenChapters);
   const placed = bookCircle(story, size).scenes.flatMap(({ scene: id, ...arc }) => {
     const scene = story.scenes.find((one) => one.id === id);
-    return scene && isChapterShown(chosenChapters, scene.chapter)
-      ? [{ id, title: sceneTitle(scene), arc }]
-      : [];
+    return scene && isShown(scene) ? [{ id, title: sceneTitle(scene), arc }] : [];
   });
   const degrees = Math.round(turn) % 360;
   const top = placed.find(({ arc }) => into(arc, -turn) < arc.width);

@@ -1,10 +1,11 @@
+import { allChapters, partOf } from "./placement.ts";
 import type { JotterTab } from "./jotter.ts";
 import { toPlainText } from "./richText.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import { FIRST_PROMPT, type Scene, type Story } from "./story.ts";
 import { allNotes } from "./allNotes.ts";
 import { divisionOf } from "./storyKind.ts";
-import { chapterTitle, ideaWords, sceneTitle } from "./titles.ts";
+import { chapterPlace, chapterTitle, ideaWords, sceneTitle } from "./titles.ts";
 import { patternOf } from "./words.ts";
 
 /** What can be searched, in the order in which the results show. */
@@ -25,6 +26,8 @@ type Source =
   | { readonly what: "scene"; readonly id: string; readonly field: "title" | "precis" | "text" }
   | { readonly what: "role"; readonly id: string; readonly tag: string }
   | { readonly what: "chapter"; readonly id: string }
+  /** The chapters to show don't list it, so this opens its Inspector. */
+  | { readonly what: "unplacedChapter"; readonly id: string }
   /** The library has everything about a tag. */
   | { readonly what: "tag"; readonly id: string }
   | { readonly what: "otherName"; readonly id: string; readonly name: string }
@@ -71,13 +74,13 @@ export function searchable(story: Story): readonly Entry[] {
     if (text.trim() !== "") entries.push({ kind, source, title, where, place, text });
   };
   const division = divisionOf(story);
-  const chapters = new Map(story.chapters.map((each) => [each.id, chapterTitle(each, story)]));
+  const chapters = new Map(allChapters(story).map((each) => [each.id, chapterTitle(each, story)]));
   const tags = new Map(story.tags.map(({ id, name }) => [id, name]));
 
   for (const scene of storyOrder(story)) {
     const { id, chapter, prompt } = scene;
     const title = sceneTitle(scene);
-    const place = chapter === null ? "Unplaced" : (chapters.get(chapter) ?? "");
+    const place = chapterPlace(story, chapter);
     const { precis, text, notes } = plainTexts(scene);
     const at = (field: "title" | "precis" | "text") => ({ what: "scene", id, field }) as const;
     add("scenes", at("title"), [title, "Title", scene.title], place);
@@ -96,10 +99,14 @@ export function searchable(story: Story): readonly Entry[] {
     }
     add("jotter", { what: "jotter", id, tab: "scene" }, [title, "Jotter", notes], place);
   }
-  for (const { id, title, notes } of story.chapters) {
+  for (const { id, title, notes } of allChapters(story)) {
     const name = chapters.get(id) ?? "";
-    add("chapters", { what: "chapter", id }, [name, division.One, title]);
-    add("jotter", { what: "jotter", id, tab: "chapter" }, [name, "Jotter", toPlainText(notes)]);
+    const isPlaced = partOf(story, id) === "chapters";
+    const place = isPlaced ? "" : "Unplaced";
+    const words = [name, division.One, title] as const;
+    add("chapters", { what: isPlaced ? "chapter" : "unplacedChapter", id }, words, place);
+    const jotted = [name, "Jotter", toPlainText(notes)] as const;
+    add("jotter", { what: "jotter", id, tab: "chapter" }, jotted, place);
   }
   for (const { id, name, otherNames, description, notes } of story.tags) {
     const source = { what: "tag", id } as const;

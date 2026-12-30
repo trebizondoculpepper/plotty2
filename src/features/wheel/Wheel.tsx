@@ -1,3 +1,4 @@
+import { placedIn } from "../../model/placement.ts";
 import { useContext, useState } from "react";
 import { hasSizes, SCENE_SIZES, type SceneSize } from "../../model/sceneSizes.ts";
 import { useChoice } from "../../state/useChoice.ts";
@@ -36,7 +37,7 @@ export function Wheel(props: ViewProps) {
   const layout = isByChapter
     ? `${byChapter}. Arrangement: ${isInLine ? "Continuum" : "Wrap"}`
     : "Book";
-  const placed = story.scenes.filter(({ chapter }) => chapter !== null);
+  const placed = story.scenes.filter(placedIn(story));
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
   return (
     <>

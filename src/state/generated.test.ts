@@ -2,6 +2,7 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { highlightsIn } from "../model/passages.ts";
+import { placedIn } from "../model/placement.ts";
 import { newStory, type Scene, type Story } from "../model/story.ts";
 import { brokenByEdit, brokenContracts } from "../testing/contracts.ts";
 import { anyEdit } from "../testing/edits.ts";
@@ -46,8 +47,11 @@ test("the edits that are generated reach every part of a story", async () => {
   const seen = new Set<string>();
   for (const all of await fc.sample(edits, { numRuns: 200, seed: 1 })) {
     const story = all.reduce((now, { run }) => run(now), newStory());
+    const isPlaced = placedIn(story);
     if (story.scenes.some(({ chapter }) => chapter === null)) seen.add("unplaced");
-    if (story.scenes.some(({ chapter }) => chapter !== null)) seen.add("placed");
+    if (story.scenes.some((scene) => scene.chapter !== null && !isPlaced(scene)))
+      seen.add("in an unplaced chapter");
+    if (story.scenes.some(isPlaced)) seen.add("placed");
     if (story.scenes.some(({ tags }) => tags.length > 1)) seen.add("several tags");
     if (story.scenes.some(({ tags }) => tags.some(({ intensity }) => intensity === 0)))
       seen.add("zero");
@@ -59,6 +63,7 @@ test("the edits that are generated reach every part of a story", async () => {
     if (story.scenes.some(({ precis }) => highlightsIn(precis).length > 1)) seen.add("two notes");
   }
   expect([...seen].sort()).toEqual([
+    "in an unplaced chapter",
     "own icon",
     "placed",
     "retired",

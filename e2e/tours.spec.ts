@@ -60,7 +60,6 @@ test("each view explains itself once, over the page and without moving it", asyn
   await page.setViewportSize({ width: 1400, height: 950 });
   await openScenes(page, withTag());
   await expect(tour(page)).toHaveCount(0);
-  const before = await boxOf(page.getByRole("tabpanel"));
 
   await view(page, "Wheel").click();
   await skipWelcome(page);
@@ -71,6 +70,7 @@ test("each view explains itself once, over the page and without moving it", asyn
   await expectAccessible(page);
   const wheel = page.getByRole("group", { name: "Wheel", exact: true });
   const place = await boxOf(wheel);
+  const panel = await boxOf(page.getByRole("tabpanel"));
   // Showing it isn't having read it.
   await view(page, "Scenes").click();
   await expect(tour(page)).toHaveCount(0);
@@ -78,7 +78,7 @@ test("each view explains itself once, over the page and without moving it", asyn
   await inTour(page, "Dismiss").click();
   await expect(tour(page)).toHaveCount(0);
   expect(await boxOf(wheel)).toEqual(place);
-  expect((await boxOf(page.getByRole("tabpanel"))).y).toBe(before.y);
+  expect((await boxOf(page.getByRole("tabpanel"))).y).toBe(panel.y);
 
   // One that is dismissed leaves the others.
   await view(page, "Intensity").click();

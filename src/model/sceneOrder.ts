@@ -1,6 +1,7 @@
-import { addScene, type Scene, type Story, type StoryEdit } from "./story.ts";
+import { allChapters } from "./placement.ts";
+import { addScene, type Chapter, type Scene, type Story, type StoryEdit } from "./story.ts";
 
-/** Where scenes can go. The end of null is the end of the unplaced scenes. */
+/** Where scenes can go. The end of null is the end of the shared unplaced chapter. */
 export type SceneSpot =
   | { readonly before: string }
   | { readonly after: string }
@@ -8,14 +9,19 @@ export type SceneSpot =
 
 type Direction = "earlier" | "later";
 
-/** The placed scenes, chapter by chapter, and then the unplaced ones. */
-export function storyOrder(story: Pick<Story, "chapters" | "scenes">): readonly Scene[] {
-  return [...placedScenes(story), ...story.scenes.filter(({ chapter }) => chapter === null)];
+/** The placed scenes, chapter by chapter, and then the unplaced ones, those without a chapter last. */
+export function storyOrder(
+  story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
+): readonly Scene[] {
+  return [
+    ...scenesIn(allChapters(story), story.scenes),
+    ...story.scenes.filter(({ chapter }) => chapter === null),
+  ];
 }
 
 /**
  * Moves scenes to one place, where they follow each other in story order. They take the chapter
- * that they land in, or none, and nothing else about them changes.
+ * that they land in, placed or not, and nothing else about them changes.
  */
 export function moveScenes(
   story: Story,
@@ -31,7 +37,7 @@ export function moveScenes(
   let at: number;
   if ("endOf" in spot) {
     chapter = spot.endOf;
-    if (chapter !== null && !story.chapters.some(({ id }) => id === chapter)) {
+    if (chapter !== null && !allChapters(story).some(({ id }) => id === chapter)) {
       return { ok: false, problem: "missing" };
     }
     const last = rest.findLastIndex((scene) => scene.chapter === chapter);
@@ -90,7 +96,9 @@ function insert(
   return { story: { ...story, scenes: rest.toSpliced(at, 0, ...thing) }, thing };
 }
 
-function placedScenes({ chapters, scenes }: Pick<Story, "chapters" | "scenes">): Scene[] {
+const placedScenes = ({ chapters, scenes }: Story) => scenesIn(chapters, scenes);
+
+function scenesIn(chapters: readonly Chapter[], scenes: readonly Scene[]): Scene[] {
   return chapters.flatMap(({ id }) => scenes.filter(({ chapter }) => chapter === id));
 }
 

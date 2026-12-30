@@ -1,3 +1,4 @@
+import { placedIn } from "./placement.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import { shareOut, type SceneSize } from "./sceneSizes.ts";
 import type { Story } from "./story.ts";
@@ -66,7 +67,7 @@ export function bookCircle(
 
 /** The circle of one chapter, which only its own scenes share. */
 export function chapterWedges(
-  story: Pick<Story, "chapters" | "scenes">,
+  story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
   id: string,
   size: SceneSize = "equal",
 ): readonly Wedge[] {
@@ -85,8 +86,11 @@ const SLOT = 14;
 const TRACK = 340;
 
 /** Where unplaced scenes wait on the outer track, one after the other from the top. */
-export function slots(story: Pick<Story, "chapters" | "scenes">): readonly Wedge[] {
-  const unplaced = storyOrder(story).filter(({ chapter }) => chapter === null);
+export function slots(
+  story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
+): readonly Wedge[] {
+  const isPlaced = placedIn(story);
+  const unplaced = storyOrder(story).filter((scene) => !isPlaced(scene));
   const width = Math.min(SLOT, TRACK / unplaced.length);
   return unplaced.map(({ id }, i) => ({ scene: id, start: i * width, width }));
 }

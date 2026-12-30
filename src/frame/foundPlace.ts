@@ -14,6 +14,8 @@ export function foundPlace({ source, where }: Found): FoundPlace {
       return { within: `${EDITOR} [data-link="${CSS.escape(source.tag)}"]`, field: "Role" };
     case "chapter":
       return { within: `[data-stop="${CSS.escape(source.id)}"]` };
+    case "unplacedChapter":
+      return { within: "dialog[open]", field: "Title" };
     case "tag":
       return { within: "dialog[open]", field: where };
     case "otherName":

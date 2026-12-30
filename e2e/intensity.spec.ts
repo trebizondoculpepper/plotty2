@@ -57,12 +57,12 @@ function example(): Story {
   };
 }
 
-async function open(page: Page) {
+async function open(page: Page, story = example()) {
   await knowsAutosave(page);
   await openBlank(page);
   const chooser = page.waitForEvent("filechooser");
   await chooseInMenu(page, "Load story");
-  const buffer = Buffer.from(writeStory(example()));
+  const buffer = Buffer.from(writeStory(story));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
   await expect(page).toHaveTitle("Plotty: Cinderella");
   await page.getByRole("tab", { name: "Intensity" }).click();
@@ -160,6 +160,86 @@ test("a point tells about its scene, and the keys go along the line", async ({ p
   await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Search");
   await button(page, "Close Scene Inspector").click();
   await expect(point(page, "The gun", "Search")).toBeFocused();
+});
+
+for (const width of [1280, 320]) {
+  test(`the arrows of a point stand just above and below it, also at the ends, ${width} wide`, async ({
+    page,
+  }) => {
+    // The narrow one is what 400% zoom gives on a page of 1280.
+    await page.setViewportSize({ width, height: 800 });
+    const story = example();
+    const levels = [5, 5, 0, -5];
+    const scenes = story.scenes.map((scene, i) => ({
+      ...scene,
+      tags: ["tkind", "tlonely"].flatMap((tag) =>
+        i < levels.length ? [{ tag, intensity: levels[i], role: "seen" }] : [],
+      ),
+    }));
+    await open(page, { ...story, scenes });
+    await show(page).selectOption("Theme (2)");
+    const arrows = graph(page).locator('[data-part="arrows"]');
+    for (const [i, { title }] of scenes.slice(0, levels.length).entries()) {
+      for (const by of ["pointer", "keys"]) {
+        await page.mouse.move(0, 0);
+        await expect(arrows).toHaveCount(0);
+        const own = point(page, "Kindness", title);
+        if (by === "keys") await own.focus();
+        else await own.hover();
+        await expect(arrows).toHaveCount(1);
+        const seen = await arrows.evaluate((path) => {
+          const box = path.getBoundingClientRect();
+          // The middle of the point, which is round it by the same distance everywhere.
+          const node = path.parentElement?.querySelector("circle")?.getBoundingClientRect();
+          const words = [...document.querySelectorAll('[aria-label="Graph"] text')];
+          const sheet = path.closest("svg")?.getBoundingClientRect();
+          const covers = (one: Element) => {
+            const { left, right, top, bottom } = one.getBoundingClientRect();
+            return left < box.right && right > box.left && top < box.bottom && bottom > box.top;
+          };
+          return {
+            aside: box.x + box.width / 2 - (node ? node.x + node.width / 2 : 0),
+            above: node ? node.top - box.top : 0,
+            below: node ? box.bottom - node.bottom : 0,
+            isSeen:
+              box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight,
+            isInside: !!sheet && box.top >= sheet.top && box.bottom <= sheet.bottom,
+            covered: words.filter(covers).map((word) => word.textContent),
+          };
+        });
+        expect(seen.aside).toBeCloseTo(0, 1);
+        expect(seen.above).toBeCloseTo(seen.below, 1);
+        expect(seen.above).toBeGreaterThan(6);
+        expect(seen.above).toBeLessThan(16);
+        expect(seen, `${title}, ${levels[i]}`).toMatchObject({
+          isInside: true,
+          isSeen: true,
+          covered: [],
+        });
+        if (by === "keys") await own.blur();
+      }
+    }
+  });
+}
+
+test("a role gives way to the arrows of its point and of the one beside it, and comes back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const story = example();
+  const scenes = story.scenes.map((scene, i) => ({
+    ...scene,
+    tags: i < 2 ? [{ tag: "tkind", intensity: 2, role: i === 0 ? "goes home alone" : "" }] : [],
+  }));
+  await open(page, { ...story, scenes });
+  const role = graph(page).locator("text", { hasText: "goes home alone" });
+  for (const { title } of scenes.slice(0, 2)) {
+    await expect(role).toHaveCount(1);
+    await point(page, "Kindness", title).focus();
+    await expect(role).toHaveCount(0);
+    await point(page, "Kindness", title).blur();
+  }
+  await expect(role).toHaveCount(1);
 });
 
 test("a name has the icon of the tag’s type, unless the author wants none", async ({ page }) => {

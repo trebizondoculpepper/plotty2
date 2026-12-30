@@ -1,3 +1,4 @@
+import { placedIn } from "../../model/placement.ts";
 import { tagWords } from "../../model/tags.ts";
 import {
   useEffect,
@@ -55,8 +56,9 @@ export function Text(props: ViewProps) {
   // Reading starts below it.
   const top = useTopHeight();
   const [tapped, setTapped] = useState<string | null>(null);
+  const isPlaced = placedIn(story);
   const unplaced = story.scenes.filter(
-    (scene) => scene.chapter === null && (followedId === null || hasTag(scene, followedId)),
+    (scene) => !isPlaced(scene) && (followedId === null || hasTag(scene, followedId)),
   ).length;
 
   // The scenes of a tag are read from the first.

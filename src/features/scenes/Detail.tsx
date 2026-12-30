@@ -1,5 +1,6 @@
 // A line of the list holds more than the words of an option.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import { placedIn } from "../../model/placement.ts";
 import {
   useId,
   useLayoutEffect,
@@ -8,7 +9,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { isChapterShown } from "../../model/chapters.ts";
+import { isChapterShown, shownScenes } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { addSceneAt, storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { Scene } from "../../model/story.ts";
@@ -67,8 +68,9 @@ export function Detail(props: DetailProps) {
   const scenes = storyOrder(story);
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
 
-  const isListed = ({ chapter }: Scene) =>
-    chapter === null || (!onlyUnplaced && isChapterShown(chosenChapters, chapter));
+  const isPlaced = placedIn(story);
+  const isChosen = shownScenes(story, chosenChapters);
+  const isListed = (scene: Scene) => isChosen(scene) && !(onlyUnplaced && isPlaced(scene));
   const isShown = (scene: Scene) =>
     isListed(scene) && !(scene.chapter !== null && folded.includes(scene.chapter));
   const selecting = useSelection({
@@ -110,8 +112,7 @@ export function Detail(props: DetailProps) {
     setSaid(addWords(edit.story, edit.thing));
   }
 
-  const cardsOf = (chapter: string | null) => {
-    const own = scenes.filter((scene) => scene.chapter === chapter);
+  const cardsOf = (own: readonly Scene[]) => {
     if (isList) {
       return own.map((scene) => (
         <SceneRow
@@ -147,7 +148,7 @@ export function Detail(props: DetailProps) {
       />
     ));
   };
-  const unplaced = cardsOf(null);
+  const unplaced = cardsOf(scenes.filter((scene) => !isPlaced(scene)));
   const offset: CSSProperties & Record<"--top" | "--above", string> = {
     "--top": `${isWide ? 0 : top}px`,
     "--above": `${above}px`,
@@ -185,7 +186,7 @@ export function Detail(props: DetailProps) {
           {!onlyUnplaced && (
             <div className={styles.chapters}>
               {chapters.map((chapter) => {
-                const own = cardsOf(chapter.id);
+                const own = cardsOf(scenes.filter((scene) => scene.chapter === chapter.id));
                 const isFolded = folded.includes(chapter.id);
                 return (
                   <Group

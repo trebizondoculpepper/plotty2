@@ -1,7 +1,17 @@
 import { expect, test } from "vite-plus/test";
 import type { GraphLine } from "../../model/intensityGraph.ts";
 import type { Tag } from "../../model/story.ts";
-import { BOTTOM, haveRoom, layOut, sideBySide, spreadNames, TOP, yOf, pulledTo } from "./layout.ts";
+import {
+  BOTTOM,
+  haveRoom,
+  isUnderArrows,
+  layOut,
+  sideBySide,
+  spreadNames,
+  TOP,
+  yOf,
+  pulledTo,
+} from "./layout.ts";
 
 const measure = (text: string) => text.length;
 const tag = (name: string): Tag => ({
@@ -85,6 +95,18 @@ test("roles show together only when none covers another", () => {
   expect(haveRoom([role("ab", 0), role("ab", 40)], measure)).toBe(true);
   expect(haveRoom([role("ab", 0), role("abcd", 30)], measure)).toBe(false);
   expect(haveRoom([role("ab", 0), role("abcd", 30, 120)], measure)).toBe(true);
+});
+
+test("a role is under the arrows of its own point, and of one beside it when it is long", () => {
+  const point = { left: 100, top: 200 };
+  const isUnder = (text: string, x: number, y: number) =>
+    isUnderArrows({ tag: "a", text, x, y }, point, measure);
+  expect(isUnder("ab", 100, 188)).toBe(true);
+  expect(isUnder("ab", 56, 188)).toBe(false);
+  expect(isUnder("abcdefghijkl", 56, 188)).toBe(true);
+  // Half a step higher and a whole step lower, it is out of the way.
+  expect(isUnder("ab", 100, 166)).toBe(false);
+  expect(isUnder("ab", 100, 240)).toBe(false);
 });
 
 test("a point that is dragged goes by half steps, and stays in the range", () => {

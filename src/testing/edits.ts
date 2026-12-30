@@ -29,6 +29,7 @@ import {
   type Passage,
   type PassageField,
 } from "../model/passages.ts";
+import { allChapters } from "../model/placement.ts";
 import { recolor } from "../model/recolor.ts";
 import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
@@ -144,7 +145,7 @@ function spotIn(
   return {
     before: { before: target(story.scenes) },
     after: { after: target(story.scenes) },
-    endOf: { endOf: target(story.chapters) },
+    endOf: { endOf: target(allChapters(story)) },
     unplace: { endOf: null },
   }[where];
 }
@@ -170,7 +171,7 @@ function pairIn({ ideas, links }: Story, one: Pick, other: Pick): Pair {
 const adding = [
   edit("add a chapter", "chapters", [words], (story, title) => addChapter(story, { title }).story),
   edit("add a scene", "scenes", [fc.option(pick), words], (story, chapter, title) =>
-    addScene(story, chapter && chapter(story.chapters), { title }),
+    addScene(story, chapter && chapter(allChapters(story)), { title }),
   ),
   edit("add a tag", "tags", [name, fc.option(tagTypeId, { nil: undefined })], addTag),
   edit("link a tag", null, [pick, pick, intensity, words], (story, scene, tag, strength, role) =>
@@ -218,23 +219,29 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     },
   ),
   edit("edit a chapter", null, [pick, words], (story, chapter, title) =>
-    editChapter(story, chapter(story.chapters), { title }),
+    editChapter(story, chapter(allChapters(story)), { title }),
   ),
   edit(
     "move a chapter",
-    null,
-    [pick, fc.constantFrom("before", "after"), pick],
+    // The last one of the book leaves an empty one behind.
+    "chapters",
+    [pick, fc.constantFrom("before", "after", "chapters", "unplacedChapters"), pick],
     (story, chapter, where, target) => {
-      const beside = target(story.chapters);
-      const spot = where === "before" ? { before: beside } : { after: beside };
-      return moveChapter(story, chapter(story.chapters), spot);
+      const beside = target(allChapters(story));
+      const spot =
+        where === "before"
+          ? { before: beside }
+          : where === "after"
+            ? { after: beside }
+            : { endOf: where };
+      return moveChapter(story, chapter(allChapters(story)), spot);
     },
   ),
   edit("split a chapter", "chapters", [pick], (story, scene) =>
     splitChapterAt(story, scene(story.scenes)),
   ),
   edit("delete a chapter", "chapters", [pick], (story, chapter) =>
-    deleteChapter(story, chapter(story.chapters)),
+    deleteChapter(story, chapter(allChapters(story))),
   ),
   edit("edit a scene", null, [pick, words, rich], (story, scene, title, precis) =>
     editScene(story, scene(story.scenes), { title, precis }),
@@ -375,8 +382,10 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     "recolour",
     null,
     [fc.constantFrom("scenes", "chapters", "ideas"), pick, pick, fc.option(anyColor)],
-    (story, part, one, other, color) =>
-      recolor(story, part, [one(story[part]), other(story[part])], color),
+    (story, part, one, other, color) => {
+      const things = part === "chapters" ? allChapters(story) : story[part];
+      return recolor(story, part, [one(things), other(things)], color);
+    },
   ),
   edit("click with a stamp", null, [pick, stamp], (story, scene, mark) =>
     clickStamp(story, scene(story.scenes), mark),

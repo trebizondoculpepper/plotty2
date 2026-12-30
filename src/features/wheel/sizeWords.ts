@@ -5,10 +5,9 @@ import { count } from "../../ui/words.ts";
 
 /**
  * The title of a scene and what its width stands for, which can't be told from a drawing by ear.
- * The slots on the outer track are all the same, so a scene without a chapter has its title alone.
  */
 export function withSize(title: string, scene: Scene, size: SceneSize): string {
-  if (size === "equal" || scene.chapter === null) return title;
+  if (size === "equal") return title;
   return `${title}, ${sizeWords(scene, size)}`;
 }
 

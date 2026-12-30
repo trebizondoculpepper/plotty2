@@ -118,6 +118,7 @@ class Reader {
       "kind",
       "synopsis",
       "chapters",
+      "unplacedChapters",
       "tags",
       ...(this.oldTypes.size > 0 ? ["tagTypes"] : []),
       "scenes",
@@ -136,11 +137,15 @@ class Reader {
       this.note(format?.line ?? line, "The format isn't right.", `It was read as ${FORMAT}.`);
     }
     const kind = this.oneOf(fields.get("kind"), STORY_KINDS) ?? "novel";
+    const placed = this.named("chapter", fields.get("chapters"));
+    const unplaced = this.named("chapter", fields.get("unplacedChapters"), placed);
+    const book = [...placed, ...this.unlisted("chapter", [...placed, ...unplaced])];
     const story: Story = {
       title: this.text(fields, "title", line),
       kind,
       synopsis: this.richText(fields, "synopsis"),
-      chapters: this.chapters(this.listed("chapter", fields.get("chapters")), line, kind),
+      chapters: this.book(book, line, kind),
+      unplacedChapters: this.chapters(unplaced),
       tags: this.tags(this.listed("tag", fields.get("tags"))),
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
       ideas: this.ideas(this.listed("idea", fields.get("ideas"))),
@@ -154,13 +159,17 @@ class Reader {
     return { ok: true, story: apart, mistakes };
   }
 
-  private chapters(things: readonly Thing[], line: number, kind: StoryKind): readonly Chapter[] {
+  private book(things: readonly Thing[], line: number, kind: StoryKind): readonly Chapter[] {
     if (things.length === 0) {
       const { many } = divisionOf({ kind });
       this.note(line, `The story has no ${many}.`, "It has one now.");
       const taken = [...this.things.values()].map(({ id }) => id);
       return [{ id: newId(taken), title: firstTitle(kind), color: null, notes: "" }];
     }
+    return this.chapters(things);
+  }
+
+  private chapters(things: readonly Thing[]): readonly Chapter[] {
     return things.map(({ id, definition }) => {
       const fields = this.fieldsOf(definition.value, definition.name, ["title", "color", "notes"]);
       return {
@@ -510,23 +519,37 @@ class Reader {
     });
   }
 
-  /** The things of one kind, as the story lists them, and then those that it forgot. */
+  /** The things of a kind in a list, and those that it doesn't name. */
   private listed(kind: Kind, field: Field | undefined): readonly Thing[] {
+    const things = this.named(kind, field);
+    return [...things, ...this.unlisted(kind, things)];
+  }
+
+  private unlisted(kind: Kind, listed: readonly Thing[]): readonly Thing[] {
+    const things: Thing[] = [];
+    for (const thing of this.things.values()) {
+      if (thing.kind !== kind || listed.includes(thing)) continue;
+      const { name, line } = thing.definition;
+      this.note(line, `The story doesn't list ${name}.`, "It is at the end of its list.");
+      things.push(thing);
+    }
+    return things;
+  }
+
+  private named(
+    kind: Kind,
+    field: Field | undefined,
+    elsewhere: readonly Thing[] = [],
+  ): readonly Thing[] {
     const things: Thing[] = [];
     for (const entry of this.entries(field)) {
       const thing = this.refer(entry, [kind], "It was left out.");
       if (!thing) continue;
-      if (things.includes(thing)) {
+      if (things.includes(thing) || elsewhere.includes(thing)) {
         this.note(entry.line, `${thing.definition.name} is listed twice.`, "The first one counts.");
       } else {
         things.push(thing);
       }
-    }
-    for (const thing of this.things.values()) {
-      if (thing.kind !== kind || things.includes(thing)) continue;
-      const { name, line } = thing.definition;
-      this.note(line, `The story doesn't list ${name}.`, "It is at the end of its list.");
-      things.push(thing);
     }
     return things;
   }
