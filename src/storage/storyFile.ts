@@ -37,7 +37,8 @@ export interface Story {
     | "three-acts"
     | "freytags-pyramid"
     | "save-the-cat"
-    | "seven-points";
+    | "seven-points"
+    | "kishotenketsu";
 }
 
 export interface Chapter {
