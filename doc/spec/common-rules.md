@@ -163,7 +163,7 @@ From 320 pixels wide, every control can be reached, and the page itself doesn't 
 
 ## Reports
 
-The published page tells its makers when something goes wrong, through [Sentry](https://sentry.io/). A copy at any other address sends nothing. The page doesn't wait for this part, and works the same when it is blocked or there is no connection.
+The published page tells its makers when something goes wrong, through [Sentry](https://sentry.io/). A copy at any other address sends nothing. The page doesn't wait for this part, and works the same when it is blocked or there is no connection. Mistakes from before it has loaded are kept, and reported once it has.
 
 | What                                     | When                                                                | What is in it                                                                                                                                                                                                                               |
 | ---------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
