@@ -33,7 +33,11 @@ export function SceneTags({ story, change, scene, label = "Tags" }: SceneTagsPro
             if (!tag) return null;
             return (
               <li key={tag.id} className={styles.tag} aria-label={tag.name}>
-                <span className={styles.name} style={{ borderColor: tagColor(tag) }}>
+                <span
+                  data-tag-border
+                  className={styles.name}
+                  style={{ borderColor: tagColor(tag) }}
+                >
                   <TagName tag={tag} />
                 </span>
                 <LinkFields

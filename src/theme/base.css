@@ -203,9 +203,14 @@ button:disabled,
   color: var(--text-quiet);
 }
 
+/* The colour of a tag is a style of its own. */
+:is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within) [data-tag-border] {
+  border-color: var(--line) !important;
+}
+
 /* Words that the author coloured are written with a style of their own. */
 :is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within)
-  [data-formatted]
+  :is([contenteditable], [data-formatted])
   [style*="color:"] {
   background: none !important;
   color: inherit !important;

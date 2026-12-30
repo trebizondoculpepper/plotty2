@@ -44,6 +44,9 @@ test.describe("on a wide screen", () => {
     await expect(chapter(page, "Home")).toContainText("0 scenes");
     await expect(wheel(page, "Home")).toContainText("No scenes yet");
     await expect(unplaced(page)).toHaveText(["Fog", "Mist"]);
+    const heading = page.getByRole("heading", { name: /^Unplaced/ });
+    await expect(heading).toHaveCSS("font-size", "18px");
+    await expect(heading).toHaveCSS("margin-top", "0px");
     // Half of the circle each.
     const [ash, snow] = [
       await scene(page, "Ash").boundingBox(),

@@ -48,7 +48,9 @@ export async function expectReadable(page: Page, atLeast = 1): Promise<void> {
         if (ink !== quiet) found.add(`${words}: is ${ink} and not ${quiet}`);
         for (let each: Element | null = parent; each; each = each.parentElement) {
           const { opacity, backgroundColor } = getComputedStyle(each);
-          if (opacity !== "1" && opacity !== "0") found.add(`${words}: has opacity ${opacity}`);
+          // What is hidden inside, such as buttons that come with the pointer, has no words to read.
+          const isHidden = opacity === "0" && each !== thing && !each.contains(thing);
+          if (opacity !== "1" && !isHidden) found.add(`${words}: has opacity ${opacity}`);
           if (thing.contains(each) && !behind.includes(backgroundColor)) {
             found.add(`${words}: is on ${backgroundColor}`);
           }

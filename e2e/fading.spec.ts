@@ -6,6 +6,7 @@ import { LABELS } from "../src/theme/palettes.ts";
 import { button } from "./byName.ts";
 import { expectReadable } from "./fading.ts";
 import { example, openScenes } from "./scenes.ts";
+import { choose } from "./skins.ts";
 
 function label(name: string) {
   const found = LABELS.colors.find((each) => each.name === name);
@@ -43,7 +44,7 @@ function full(): Story {
       color: scene.id === "sash" ? RED : scene.id === "srose" ? BLUE : null,
       precis: "<p>She waits.</p>",
       text: '<p>It <span style="color: #c62828">burns</span> <mark style="background-color: #ffe066">low</mark>.</p>',
-      notes: "<p>Check the hour.</p>",
+      notes: '<p>Check the <span style="color: #c62828">hour</span>.</p>',
       stamps: [
         { kind: "question", words: "" },
         { kind: "words", words: "Again" },
@@ -131,4 +132,77 @@ test("with a filter by colour, faded chapters and ideas can be read", async ({ p
   await view(page, "Ideas").press("Enter");
   await filterBy("ideas", "Red, 1");
   await check(page, 2);
+});
+
+/** The colour that a skin gives a name. */
+const named = (page: Page, name: string) =>
+  page.evaluate((own) => {
+    const probe = document.createElement("i");
+    probe.style.color = `var(${own})`;
+    document.body.append(probe);
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, name);
+
+test("a faded card in Detail loses the colours of its tags and of its Jotter", async ({ page }) => {
+  await button(page, "Detail").press("Enter");
+  const card = page.getByRole("tabpanel").locator('[data-part="card"][aria-label="Rose"]');
+  const jotter = card.getByRole("textbox", { name: "Jotter of Rose" });
+  await card.getByRole("button", { name: "Jotter, has notes" }).press("Enter");
+  const hour = jotter.getByText("hour", { exact: true });
+  const tag = card.getByRole("listitem", { name: "Fay" }).locator("[data-tag-border]");
+  await expect(hour).toHaveCSS("color", "rgb(198, 40, 40)");
+  await expect(tag).toHaveCSS("border-left-color", "rgb(170, 51, 51)");
+  await page
+    .getByRole("region", { name: "Tags", exact: true })
+    .getByRole("button", { name: /^Mara 2/ })
+    .press("Enter");
+  await page.mouse.move(0, 0);
+  await expect(hour).toHaveCSS("color", await named(page, "--text-quiet"));
+  await expect(tag).toHaveCSS("border-left-color", await named(page, "--line"));
+  // The colours are back while it is used.
+  await jotter.focus();
+  await expect(hour).toHaveCSS("color", "rgb(198, 40, 40)");
+  await expect(tag).toHaveCSS("border-left-color", "rgb(170, 51, 51)");
+});
+
+test("nothing joins an unplaced scene to a faded lane", async ({ page }) => {
+  await view(page, "Threads").press("Enter");
+  const list = page.getByRole("region", { name: "Tags to show" });
+  await list.getByRole("button", { name: "Mara", exact: true }).press("Enter");
+  await page.mouse.move(0, 0);
+  const lines = await page
+    .locator('[data-faded="true"] li + li')
+    .evaluateAll((items) =>
+      items.map((item) => [
+        item.querySelector('[data-unplaced="true"]') !== null,
+        getComputedStyle(item, "::before").borderTopColor,
+      ]),
+    );
+  expect(lines).toEqual([
+    [false, await named(page, "--line")],
+    [true, "rgba(0, 0, 0, 0)"],
+  ]);
+});
+
+test("a faded scene that can’t be seen isn’t readable", async ({ page }) => {
+  await page
+    .getByRole("region", { name: "Tags", exact: true })
+    .getByRole("button", { name: /^Mara 2/ })
+    .press("Enter");
+  await page.mouse.move(0, 0);
+  await expectReadable(page, 3);
+  await page.addStyleTag({ content: '[data-dimmed="true"] { opacity: 0 }' });
+  await expect(expectReadable(page, 3)).rejects.toThrow("has opacity 0");
+});
+
+test("in Windows NT 4 a selected scene has dots inside, and its ring", async ({ page }) => {
+  await choose(page, "Windows NT 4");
+  const row = page.getByRole("row", { name: "Snow", exact: true });
+  await expect(row).toHaveCSS("background-image", "none");
+  await row.click({ position: { x: 4, y: 26 } });
+  await expect(row).toHaveAttribute("aria-selected", "true");
+  await expect(row).toHaveCSS("background-image", /repeating-linear-gradient/);
+  await expect(row).toHaveCSS("outline-style", "solid");
 });
