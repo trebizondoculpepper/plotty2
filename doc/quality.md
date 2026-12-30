@@ -63,21 +63,21 @@ Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use th
 
 - It isn't a draft, has no label `hold`, comes from this repository, changes no workflow, and has everything that is in `main`. One that stands on another waits for that one.
 - The check `checks` passed, Claude's verdict on the newest commit is "Approve", and Codex has finished with that commit and has nothing open. A verdict on an older commit doesn't count, and neither does a missing one.
-- No review thread is open, and nobody has requested changes.
+- No review thread of a person or of Claude is open, and nobody has requested changes. The threads of Codex and CodeRabbit count as the other points here say.
 - CodeRabbit has flagged nothing as "Major" or "Critical". It is never waited for, and a small remark of it holds up nothing.
 
 [ci/autoMerge.ts](../ci/autoMerge.ts) has the rules. It reads everything again just before each merge, and never forces, so GitHub refuses when `main` has moved meanwhile. Afterwards it starts the tests and the publishing of `main`, since GitHub starts nothing for what a workflow pushes.
 
 - **Switched off**, as at first, it only says what it would do, and it has no right to change the code. **To switch it on,** set the variable `AUTO_MERGE_FROM` of the repository to the number of the first pull request that it may merge. Older ones stay as they are. **To switch it off,** delete the variable.
 - **To hold a pull request,** give it the label `hold` or make it a draft.
-- **When a review is missing,** such as at the limit of a subscription, start "Claude review" again on the page of its run, or write `@codex review`. After a thread was resolved it can take 15 minutes until this looks again, or start it by hand.
+- **When a review is missing,** such as at the limit of a subscription, start "Claude review" again on the page of its run, or write `@codex review`. After a thread was resolved, a label was taken off or a draft was finished, it can take 15 minutes until this looks again, or start it by hand.
 - **When `main` has moved on,** bring the branch up to date. The tests and the reviews then begin again for the new commit.
 
 ### Reviews of issues
 
 [.github/workflows/issue-review.yml](../.github/workflows/issue-review.yml) looks at an issue when it is opened, and again when its title or text changes. Claude says in one comment what an implementer would have to guess, with words that would settle it, and whether it is a bug or a feature. The next review changes that comment, and what has been settled goes away. It is advice: no label changes and nothing waits for it.
 
-- What it asks and what it leaves out is in [ci/issueReview.md](../ci/issueReview.md). [ci/issueReview.ts](../ci/issueReview.ts) collects what Claude reads and writes the comment. The job in which Claude reads can write nothing.
+- What it asks and what it leaves out is in [the prompt](prompts/2026-12-30_001_issue-review.md). [ci/issueReview.ts](../ci/issueReview.ts) collects what Claude reads and writes the comment. The job in which Claude reads can write nothing.
 - Only issues and edits by people with write access are reviewed, since each review uses the owner's subscription. An edit that changes only spaces starts none.
 - An issue that changes during its review gets no comment from that one, since the next is on its way already.
 - At the limit of the subscription there is only a notice in the run. To review an issue later, start the workflow by hand with its number.
@@ -87,7 +87,7 @@ Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use th
 [.github/workflows/question-replies.yml](../.github/workflows/question-replies.yml) reads the replies to the questions that PDB keeps on an issue, whenever a comment is written, changed or deleted. One comment says for each question whether it is answered, partly answered or not, with a link to the reply. It resolves nothing and changes no label.
 
 - Only what people with write access wrote counts, as in PDB itself. A question without a reply that shows the answer stays open. So does one whose answer was taken back.
-- How Claude judges is in [ci/questionReplies.md](../ci/questionReplies.md). [ci/questionReplies.ts](../ci/questionReplies.ts) finds the questions and the replies, and doesn't ask Claude when there is nothing to judge.
+- How Claude judges is in [the prompt](prompts/2026-12-30_002_question-replies.md). [ci/questionReplies.ts](../ci/questionReplies.ts) finds the questions and the replies, and doesn't ask Claude when there is nothing to judge.
 - A reply that is written during a reading makes that one void, since the next is on its way already.
 
 ## Coverage
