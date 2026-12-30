@@ -54,7 +54,7 @@ There is no button for [Colours](shared-windows.md#colours) at the top. It opens
 
 - The **title** of the story is the main heading, at the top left, or "Untitled plot" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Story](story-page.md#title). The word "Plotty" isn't on the page.
 - **"Clear unused beats (N)"** has a row of its own below the top bar. It removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
-- A small label in the bottom right corner names the version of the app.
+- A small label in the bottom right corner names the version of the app. Beside it "Source code ↗" leads to the public repository on GitHub, in a new tab. Its name for a screen reader says so.
 
 ## Settings
 
@@ -227,7 +227,7 @@ A dialog "Delete “title”?" says what goes with it:
 
 ## The bar of the view
 
-Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, in the row of the chapters, so that the wheel begins close below it, and the buttons for scenes float at the bottom left. In [Threads](threads.md) there are only the scene name and "Scene actions", since the scene menu has the Scene Inspector, the Jotter and the stamps. [Story](story-page.md) isn't about scenes and has no such bar. In both, a window that closes gives the focus to what opened it, or else to the open tab:
+Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, in the row of the chapters where both fit and below it in a narrow page, so that the wheel begins close below it, and the buttons for scenes float at the bottom left. In [Threads](threads.md) there are only the scene name and "Scene actions", since the scene menu has the Scene Inspector, the Jotter and the stamps. [Story](story-page.md) isn't about scenes and has no such bar. In both, a window that closes gives the focus to what opened it, or else to the open tab:
 
 | Tool                    | What it does                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- |

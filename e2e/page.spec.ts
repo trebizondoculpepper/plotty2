@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { expectAccessible } from "./accessible.ts";
 import { openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
+import { expectTitle, rename } from "./storyTitle.ts";
 
 test("the built page opens with every file it needs", async ({ page, baseURL }) => {
   const requests: string[] = [];
@@ -36,8 +38,26 @@ test("the built page opens with every file it needs", async ({ page, baseURL }) 
 test("the page names its version and commit", async ({ page }) => {
   await openBlank(page);
   const label = page.locator("small[data-commit]");
-  await expect(label).toHaveText(/^\d+\.\d+\.(\d+|0-dev)$/);
+  await expect(label.locator("span").last()).toHaveText(/^\d+\.\d+\.(\d+|0-dev)$/);
   await expect(label).toHaveAttribute("data-commit", /.+/);
+});
+
+test("the source code opens in a tab of its own, and the story stays", async ({
+  page,
+  context,
+}) => {
+  await context.route("https://github.com/**", (route) => route.fulfill({ body: "The source" }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openBlank(page);
+  await rename(page, "Not saved yet");
+  const link = page.getByRole("link", { name: "Source code (opens in a new tab)" });
+  await link.focus();
+  await expect(link).toBeInViewport({ ratio: 1 });
+  await expectAccessible(page);
+  const opened = page.waitForEvent("popup");
+  await page.keyboard.press("Enter");
+  await expect(await opened).toHaveURL("https://github.com/trebizondoculpepper/plotty2");
+  await expectTitle(page, "Not saved yet");
 });
 
 test("no view scrolls the page sideways in a very narrow window", async ({ page }) => {
