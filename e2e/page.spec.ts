@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { expectAccessible } from "./accessible.ts";
+import { tabTo } from "./byName.ts";
+import { choose, SKIN_NAMES } from "./skins.ts";
 import { openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
+import { expectTitle, rename } from "./storyTitle.ts";
 
 test("the built page opens with every file it needs", async ({ page, baseURL }) => {
   const requests: string[] = [];
@@ -36,8 +40,51 @@ test("the built page opens with every file it needs", async ({ page, baseURL }) 
 test("the page names its version and commit", async ({ page }) => {
   await openBlank(page);
   const label = page.locator("small[data-commit]");
-  await expect(label).toHaveText(/^\d+\.\d+\.(\d+|0-dev)$/);
+  await expect(label.locator("span").last()).toHaveText(/^\d+\.\d+\.(\d+|0-dev)$/);
   await expect(label).toHaveAttribute("data-commit", /.+/);
+});
+
+test("the source code opens in a tab of its own, and the story stays", async ({
+  page,
+  context,
+}) => {
+  await context.route("https://github.com/**", (route) => route.fulfill({ body: "The source" }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openBlank(page);
+  await rename(page, "Not saved yet");
+  const link = page.getByRole("link", { name: "Source code (opens in a new tab)" });
+  await tabTo(page, link);
+  await expect(link).toBeInViewport({ ratio: 1 });
+  expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(24);
+  const opened = page.waitForEvent("popup");
+  await page.keyboard.press("Enter");
+  await expect(await opened).toHaveURL("https://github.com/trebizondoculpepper/plotty2");
+  await expectTitle(page, "Not saved yet");
+  // It is the last stop on the page.
+  const stops = page.locator("a[href], button, input, select, textarea, [tabindex='0']");
+  expect(
+    await link.evaluate((each, all) => all.at(-1) === each, await stops.elementHandles()),
+  ).toBe(true);
+});
+
+test("the link to the source code can be read and seen with the focus in every skin", async ({
+  page,
+}) => {
+  await openBlank(page);
+  const link = page.getByRole("link", { name: "Source code (opens in a new tab)" });
+  for (const skin of SKIN_NAMES) {
+    // One page has one skin at a time.
+    /* oxlint-disable no-await-in-loop */
+    await choose(page, skin);
+    await tabTo(page, link);
+    const ring = await link.evaluate((each) => {
+      const { outlineStyle, outlineWidth } = getComputedStyle(each);
+      return outlineStyle === "none" ? 0 : Number.parseFloat(outlineWidth);
+    });
+    expect(ring, skin).toBeGreaterThanOrEqual(2);
+    await expectAccessible(page);
+    /* oxlint-enable no-await-in-loop */
+  }
 });
 
 test("no view scrolls the page sideways in a very narrow window", async ({ page }) => {

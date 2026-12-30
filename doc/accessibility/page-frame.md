@@ -331,3 +331,11 @@ The test in [e2e/autosave.spec.ts](../../e2e/autosave.spec.ts) does this with ke
 | "Send them again"        | The same switch, after it was turned off                                        | The same                           | "On", and then "Reports start again when you refresh the page or next open Plotty."                        | The same test                                                              |
 
 The tests are in [e2e/reports.spec.ts](../../e2e/reports.spec.ts), and one of them checks the open window with `expectAccessible`. No screen reader, speech input, touch screen or browser zoom was tried.
+
+## The link to the source code
+
+| Spoken intent     | Target                                                    | Path                                        | Spoken result                                         | How it is shown |
+| ----------------- | --------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- | --------------- |
+| "Show the source" | The link "Source code (opens in a new tab)" in the footer | `Tab` to the end of the page, then `Return` | The other page. The story is as it was in its own tab | Test            |
+
+[The test](../../e2e/page.spec.ts) goes there with `Tab` alone at 320 pixels, where the link is the last stop. It looks at the contrast, the ring of the focus and the size, at least 24 pixels, in every skin. No screen reader, speech input or real touch screen was tried.
