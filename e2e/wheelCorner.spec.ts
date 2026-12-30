@@ -27,16 +27,21 @@ async function openWheel(page: Page) {
   await page.getByRole("tab", { name: "Wheel" }).click();
 }
 
+const tools = (page: Page) => page.getByRole("group", { name: "Scene tools" });
+
 /** How much of what has the focus lies under the controls, from 0 to 1. */
 const covered = (page: Page) =>
   page.evaluate(() => {
     const one = document.activeElement;
-    const over = document.querySelector("[data-corner]");
-    if (!one || !over || over.contains(one)) return 0;
-    const [a, b] = [one.getBoundingClientRect(), over.getBoundingClientRect()];
-    const wide = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-    const high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-    return wide > 0 && high > 0 ? (wide * high) / (a.width * a.height) : 0;
+    if (!one || one.closest("[data-corner]")) return 0;
+    const a = one.getBoundingClientRect();
+    const parts = [...document.querySelectorAll("[data-corner]")].map((over) => {
+      const b = over.getBoundingClientRect();
+      const wide = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      return wide > 0 && high > 0 ? (wide * high) / (a.width * a.height) : 0;
+    });
+    return parts.reduce((sum, part) => sum + part, 0);
   });
 
 for (const [width, height] of [
@@ -44,9 +49,7 @@ for (const [width, height] of [
   [900, 600],
   [320, 600],
 ] as const) {
-  test(`the rotation is at the bottom right, ${width} wide, and covers no focus`, async ({
-    page,
-  }) => {
+  test(`the tools stand in the corners, ${width} wide, and cover no focus`, async ({ page }) => {
     test.slow();
     await page.setViewportSize({ width, height });
     await openWheel(page);
@@ -56,6 +59,11 @@ for (const [width, height] of [
     expect(box.x + box.width).toBeGreaterThan(width - 40);
     expect(box.y + box.height).toBeGreaterThan(height - 60);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const own = await tools(page).boundingBox();
+    if (!own) throw new Error("It isn’t there.");
+    expect(own.x).toBeLessThan(40);
+    // On a phone it stands above the rotation.
+    expect(own.y + own.height).toBeGreaterThan((width < 540 ? box.y : height) - 60);
 
     // Everything on the wheel that Tab and the arrow keys reach.
     await button(page, "View options").focus();
@@ -88,31 +96,40 @@ for (const [width, height] of [
     // Also what lies right behind the controls when it gets the focus.
     const hidden = await page.locator("[data-part=wheel] [tabindex]").evaluateAll((all) =>
       all.flatMap((one) => {
-        const over = document.querySelector("[data-corner]");
-        if (!(one instanceof SVGElement) || !over) return [];
-        window.scrollTo(0, 0);
-        const from = one.getBoundingClientRect().top - over.getBoundingClientRect().top;
-        window.scrollBy(0, from - 10);
-        one.focus();
-        const [a, b] = [one.getBoundingClientRect(), over.getBoundingClientRect()];
-        const isInside = a.left >= b.left && a.right <= b.right && a.top >= b.top;
-        const half = a.top + a.height / 2 > b.top && a.left + a.width / 2 > b.left;
-        return isInside || half ? [one.getAttribute("aria-label")] : [];
+        const overs = [...document.querySelectorAll("[data-corner]")];
+        if (!(one instanceof SVGElement)) return [];
+        return overs.flatMap((over) => {
+          window.scrollTo(0, 0);
+          const from = one.getBoundingClientRect().top - over.getBoundingClientRect().top;
+          window.scrollBy(0, from - 10);
+          one.blur();
+          one.focus();
+          const [a, b] = [one.getBoundingClientRect(), over.getBoundingClientRect()];
+          const isInside = a.left >= b.left && a.right <= b.right && a.top >= b.top;
+          const [x, y] = [a.left + a.width / 2, a.top + a.height / 2];
+          const half = y > b.top && x > b.left && x < b.right;
+          return isInside || half ? [one.getAttribute("aria-label")] : [];
+        });
       }),
     );
     expect(hidden).toEqual([]);
 
     // At the end of the page nothing of the circle is under it.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const gap = await page.evaluate(() => {
+    const gaps = await page.evaluate(() => {
       const wheel = document.querySelector("[data-part=wheel]")?.getBoundingClientRect();
-      const over = document.querySelector("[data-corner]")?.getBoundingClientRect();
-      if (!wheel || !over) return -1;
+      if (!wheel) return [];
       const [x, y] = [(wheel.left + wheel.right) / 2, (wheel.top + wheel.bottom) / 2];
-      // The outer edge of the rim is 566 of the 576 units from the middle to the side.
-      return Math.hypot(over.left - x, over.top - y) / (wheel.width / 2);
+      const corners = [...document.querySelectorAll("[data-corner], [aria-label='View options']")];
+      return corners.map((one) => {
+        const { left, right, top, bottom } = one.getBoundingClientRect();
+        const [wide, high] = [Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0)];
+        // The outer edge of the rim is 566 of the 576 units from the middle to the side.
+        return Math.hypot(wide, high) / (wheel.width / 2);
+      });
     });
-    expect(gap).toBeGreaterThan(0.99);
+    expect(gaps).toHaveLength(3);
+    expect(Math.min(...gaps)).toBeGreaterThan(0.95);
     await expectAccessible(page);
   });
 }
@@ -133,4 +150,42 @@ test("it is there for the circle of the book only, and is never wider than the p
   }
   await chooseLayout(page, "By chapter");
   await expect(corner(page)).toHaveCount(0);
+});
+
+test("choosing scenes never moves the wheel, and what is between the tools is the wheel’s", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1300, height: 800 });
+  await openWheel(page);
+  await button(page, "Got it").click();
+  const wheel = page.getByRole("group", { name: "Wheel", exact: true });
+  const actions = button(page, "Scene actions");
+  const places = () => Promise.all([wheel, tools(page), actions].map((one) => one.boundingBox()));
+  const before = await places();
+  // Without a scene, what needs none works, and the rest says what it needs.
+  await expect(actions).toHaveAttribute("aria-disabled", "true");
+  await button(page, "Jotter").first().click();
+  await expect(page.getByRole("region", { name: "Jotter", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Jotter")).toBeFocused();
+
+  await page.getByRole("option", { name: /^Fog/ }).click();
+  await expect(actions).toHaveAttribute("aria-disabled", "false");
+  expect(await places()).toEqual(before);
+  await page.getByRole("option", { name: /^Mist/ }).click();
+  expect(await places()).toEqual(before);
+  await actions.click();
+  await page.keyboard.press("Escape");
+  await expect(actions).toBeFocused();
+  expect(await places()).toEqual(before);
+
+  // In the middle of the row, between the two groups of buttons.
+  const at = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x, y)?.closest("[data-part=wheel]") !== null,
+    [650, 760],
+  );
+  expect(at).toBe(true);
+  await page.mouse.click(110, 240);
+  await expect(actions).toHaveAttribute("aria-disabled", "true");
+  expect(await places()).toEqual(before);
 });

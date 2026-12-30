@@ -192,9 +192,11 @@ export function BookWheel(props: BookWheelProps) {
   return (
     <>
       {track.length > 0 && (
-        <Tip name="track">
-          Drag an unplaced scene from the outer track onto the wheel to place it
-        </Tip>
+        <div className={styles.beside}>
+          <Tip name="track">
+            Drag an unplaced scene from the outer track onto the wheel to place it
+          </Tip>
+        </div>
       )}
       <SceneActions
         story={story}

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { hasSizes, SCENE_SIZES, type SceneSize } from "../../model/sceneSizes.ts";
 import { useChoice } from "../../state/useChoice.ts";
+import { ToolsContext } from "../../ui/barContext.ts";
 import type { ViewProps } from "../../view.ts";
 import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
@@ -29,6 +30,7 @@ export function Wheel(props: ViewProps) {
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
   const [turn, setTurn] = useState(0);
+  const tools = useContext(ToolsContext);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const byChapter = `By ${divisionOf(story).one}`;
   const layout = isByChapter
@@ -38,7 +40,7 @@ export function Wheel(props: ViewProps) {
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
   return (
     <>
-      <div className={styles.bar} data-alone={isByChapter}>
+      <div className={styles.bar} data-over={!isByChapter}>
         <ViewOptions now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}`}>
           <label className={styles.choice}>
             Layout
@@ -82,23 +84,30 @@ export function Wheel(props: ViewProps) {
         </ViewOptions>
       </div>
       {/* An edit can bring this too, such as when the last target is removed. */}
-      <output>{news !== undefined && <p>{news}</p>}</output>
+      <output className={isByChapter ? undefined : styles.beside}>
+        {news !== undefined && <p>{news}</p>}
+      </output>
       {isByChapter ? (
         <ChapterWheels {...props} size={size} isInLine={isInLine} />
       ) : (
-        <>
-          <BookWheel
-            {...props}
-            size={size}
-            turn={turn}
-            onTurn={(by) => setTurn((now) => onCircle(now + by))}
-            onTurnTo={setTurn}
-          />
+        <BookWheel
+          {...props}
+          size={size}
+          turn={turn}
+          onTurn={(by) => setTurn((now) => onCircle(now + by))}
+          onTurnTo={setTurn}
+        />
+      )}
+      <div data-beside={!isByChapter} className={styles.foot}>
+        <fieldset data-corner aria-label="Scene tools" className={styles.tools}>
+          {tools}
+        </fieldset>
+        {!isByChapter && (
           <div data-corner className={styles.corner}>
             <Turning {...props} size={size} turn={turn} onTurn={setTurn} />
           </div>
-        </>
-      )}
+        )}
+      </div>
     </>
   );
 }

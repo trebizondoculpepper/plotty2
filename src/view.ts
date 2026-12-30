@@ -102,6 +102,8 @@ export interface View {
   readonly isLibrary?: boolean;
   /** Whether it shows the tag filter itself, so that the page needn't say that there is one. */
   readonly hasTagFilter?: boolean;
+  /** Whether it shows the tools for scenes itself, with `ToolsContext`, so that they take no row above it. */
+  readonly placesTools?: boolean;
   readonly Screen: ComponentType<ViewProps>;
 }
 
