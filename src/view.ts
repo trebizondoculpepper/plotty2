@@ -54,6 +54,9 @@ export interface ViewProps {
   /** The colour of the ideas that Ideas doesn't fade. */
   readonly ideaColor: Color | null;
   readonly onIdeaColor: (color: Color | null) => void;
+  /** The words of an idea that isn't added yet. They stay while other views are open. */
+  readonly ideaDraft: string;
+  readonly onIdeaDraft: (text: string) => void;
   /** The tags that stand out in this view, by their ids. They can be gone by now. */
   readonly pickedTags: readonly string[];
   readonly onPickTags: (tags: readonly string[]) => void;

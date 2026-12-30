@@ -116,8 +116,7 @@ export function Ideas(props: ViewProps) {
 
 function IdeasOnBoard(props: ViewProps) {
   const { story, change, wantedIdea, onOpen, onSelected, onSelectedColor, onLibrary } = props;
-  const { ideaColor, onIdeaColor } = props;
-  const [text, setText] = useState("");
+  const { ideaColor, onIdeaColor, ideaDraft: text, onIdeaDraft: setText } = props;
   const [type, setType] = useState<IdeaType>("event");
   const [isGrid, setIsGrid] = useState(false);
   const [columns, setColumns] = useState(4);

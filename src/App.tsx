@@ -107,6 +107,7 @@ export function App({ views, opened }: AppProps) {
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const [filterTag, setFilterTag] = useState(() => tagIn(opened.story, opened.screen));
   const [colors, setColors] = useState(ANY_COLOR);
+  const [ideaDraft, setIdeaDraft] = useState("");
   const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
   const [followedId, setFollowedId] = useState<string | null>(null);
   const followed = story.tags.find(({ id }) => id === followedId) ?? null;
@@ -180,6 +181,7 @@ export function App({ views, opened }: AppProps) {
     replace(other);
     setFollowedId(null);
     setColors(ANY_COLOR);
+    setIdeaDraft("");
     if (screen) {
       if (views.some(({ id }) => id === screen.view)) openView(screen.view, null);
       setFilterTag(tagIn(other, screen));
@@ -194,6 +196,7 @@ export function App({ views, opened }: AppProps) {
     if (beginning === "first" && isBlank) return;
     setFollowedId(null);
     setColors(ANY_COLOR);
+    setIdeaDraft("");
     const story = begun(name, from);
     autosave.begin(story, { isBlank });
     if (beginning === "first") start(story);
@@ -349,6 +352,8 @@ export function App({ views, opened }: AppProps) {
     onClearFilter: clearFilter,
     ideaColor: colors.idea,
     onIdeaColor: (color) => filterColor("idea", color),
+    ideaDraft,
+    onIdeaDraft: setIdeaDraft,
     pickedTags,
     onPickTags: setPickedTags,
     followed,
