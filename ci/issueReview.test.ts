@@ -25,7 +25,7 @@ function project(pages: Record<string, unknown> = {}) {
     "issues/5": issue,
     "issues/3": { number: 3, title: "Scene numbers", body: null, state: "closed" },
     "issues/5/comments?per_page=100&page=1": [],
-    "issues?state=open&per_page=100": [issue, { ...issue, number: 8, title: "Another" }],
+    "issues?state=open&per_page=100&page=1": [issue, { ...issue, number: 8, title: "Another" }],
     "collaborators/owner/permission": { permission: "admin" },
     "collaborators/stranger/permission": { permission: "read" },
     ...pages,
@@ -58,6 +58,24 @@ test("Claude gets the issue, what it names, what the project's people said and t
     comments: [{ author: "owner", body: "Scenes" }],
     named: [{ number: 3, title: "Scene numbers", open: false, body: "" }],
     open: [{ number: 8, title: "Another" }],
+  });
+});
+
+test("the open issues come from every page, without the pull requests among them", async () => {
+  const other = (number: number, more = {}) => ({
+    ...issue,
+    number,
+    title: `No. ${number}`,
+    ...more,
+  });
+  const page = (number: number, all: unknown[]) => ({
+    [`issues?state=open&per_page=100&page=${number}`]: all,
+  });
+  const first = Array.from({ length: 100 }, (_, at) => other(at + 100, { pull_request: {} }));
+  const { ask } = project({ ...page(1, first), ...page(2, [other(900)]) });
+  const ready = await prepare(ask, 5, "owner");
+  expect("about" in ready && JSON.parse(ready.about)).toMatchObject({
+    open: [{ number: 900, title: "No. 900" }],
   });
 });
 
