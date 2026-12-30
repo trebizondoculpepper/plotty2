@@ -87,6 +87,9 @@ test("Encounters says in words where the tags meet", async ({ page }) => {
   const dots = web(page).getByRole("button");
   await expect(dots).toHaveCount(3);
   await dots.first().focus();
+  // The first one selects where the focus is, as in every view.
+  await page.keyboard.press("ArrowRight");
+  await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ArrowRight");
   await expect(dots.nth(1)).toBeFocused();
   await expect(dots.nth(1)).toHaveAccessibleName("The ball");

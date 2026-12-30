@@ -64,11 +64,19 @@ Each chosen tag is a line that runs from left to right through its scenes.
 - A scene with one of the tags is a dot of radius 6 in the tag's colour, at the tag's level. A scene with several is one grey dot of radius 8, halfway between their levels on average. All their lines run through it. If that would put it on the line of a tag that the scene doesn't have, it stands 20 pixels beside that line.
 - A line begins at the scene that introduces the tag, and ends at the one where it is last seen. Between its scenes it runs along its own level. Unplaced scenes stand apart at the right, with dashed dots, and no line runs to them.
 - The role stands in small letters above the dot of a scene with one of the tags. In a scene with several it shows on hovering, after the name of each tag.
-- Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title. Below it stands the précis of the scene, as text without formatting, if there is one. A long one ends after ten lines, and the Scene Inspector has all of it. The pop-up stays inside the window. A screen reader gets the whole précis with the dot. The keyboard does the same: `Tab` reaches the dots, `Left` and `Right` go from one to the next, and `Return` or `Space` opens the scene.
+- Hovering a dot shows "Step 1 — title". For a scene with several of the tags it shows the title. Below it stands the précis of the scene, as text without formatting, if there is one. A long one ends after ten lines, and the Scene Inspector has all of it. The pop-up stays inside the window. A screen reader gets the whole précis with the dot. The keyboard does the same: `Tab` reaches the dots, and the arrow keys go from one to the next.
 - With a tag picked out, other lines and dots [fade](common-rules.md#how-things-fade).
 - The drawing scrolls sideways when it is wide.
 
-Clicking a scene in either layout opens it in the Scene Inspector.
+## Selecting scenes
+
+In both layouts scenes are [selected and opened as in every view](common-rules.md#clicking-and-selecting): a click selects, `Cmd`+click adds or takes out, `Shift`+click takes a range, and a double-click or `Return` opens the [Scene Inspector](shared-windows.md#scene-inspector). `Space` does what a click does. A right-click or a long press opens the [scene menu](shared-windows.md#scene-menu), and the [keys for scenes](common-rules.md#keys) work too.
+
+- **A scene in several lanes is one scene.** Selecting it in one lane selects it in all of them, and it counts once.
+- **In Swimlanes the arrow keys and `Shift` go by the lane** that they are used in. `Shift`+click in another lane, where the first scene isn't, takes the scenes between the two in story order.
+- `Tab` stops once in each lane, and once in Encounters. When a menu or window closes, the focus is back in the same lane.
+- The other layout shows the same scenes, so the selection stays when the layout changes.
+- `Escape` closes the pop-up of a dot first, and then clears the selection.
 
 ## Clearing
 

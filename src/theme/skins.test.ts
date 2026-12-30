@@ -83,6 +83,8 @@ describe.each(skins)("$path", ({ styles, values }) => {
 
   test("the focus and what is dangerous can be seen beside what is behind", () => {
     expect(contrast(color("focus"), color("focus-gap"))).toBeGreaterThanOrEqual(3);
+    expect(contrast(color("focus"), color("page"))).toBeGreaterThanOrEqual(3);
+    expect(contrast(color("focus"), color("surface"))).toBeGreaterThanOrEqual(3);
     expect(contrast(color("danger"), color("surface"))).toBeGreaterThanOrEqual(3);
   });
 

@@ -51,6 +51,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: "threads",
+    name: "Threads",
+    messages: [
+      {
+        id: "thread-scenes",
+        target: "[data-scene-row] [data-scene], [data-dot]",
+        words:
+          "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do.",
+      },
+    ],
+  },
+  {
     view: "intensity",
     name: "Intensity",
     messages: [
