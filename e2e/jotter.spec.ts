@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
@@ -10,10 +11,6 @@ const field = (page: Page) => jotter(page).getByRole("textbox", { name: "Jotter 
 const tab = (page: Page, name: string) => jotter(page).getByRole("button", { name, exact: true });
 const about = (page: Page) => jotter(page).getByRole("heading", { level: 3 });
 const scene = (page: Page, id: string) => page.locator(`[data-scene="${id}"]`).first();
-const chapter = (page: Page, name: string) =>
-  page
-    .getByRole("region", { name: "Chapters", exact: true })
-    .getByRole("button", { name, exact: true });
 
 async function write(page: Page, words: string) {
   await field(page).click();
@@ -39,11 +36,11 @@ test("notes on the book, a chapter and a scene are apart, and come back", async 
   await tab(page, "Scene").click({ force: true });
   await expect(jotter(page).getByText("Click a scene first")).toBeVisible();
   await tab(page, "Chapter").click({ force: true });
-  await expect(jotter(page).getByText("Select a chapter tab or click a scene first")).toBeVisible();
+  await expect(jotter(page).getByText("Choose a chapter or click a scene first")).toBeVisible();
   await expectAccessible(page);
   await write(page, "Slower");
 
-  await chapter(page, "Storm").click();
+  await chooseChapters(page, "Storm");
   await expect(about(page)).toHaveText("Storm");
   await expect(field(page)).toHaveText("");
   await write(page, "Thunder");
@@ -80,10 +77,10 @@ test("it follows each click on another scene, and a tab holds until then", async
   await scene(page, "sash").click();
   await expect(about(page)).toHaveText("Ash");
   await tab(page, "Book").click();
-  await chapter(page, "Arrival").click();
+  await chooseChapters(page, "Arrival");
   await expect(about(page)).toHaveText("Ash");
   // One that is unplaced has no chapter.
-  await chapter(page, "All").click();
+  await chooseChapters(page);
   await scene(page, "sfog").click();
   await expect(tab(page, "Chapter")).toHaveAttribute("aria-disabled", "true");
 });

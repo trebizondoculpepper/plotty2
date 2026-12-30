@@ -1,3 +1,4 @@
+import { chapterBar, chapterChooser, chapterList, closeChapterList } from "./chapterBar.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openAllNotes } from "./search.ts";
 import type { Color, Idea, Story, Tag } from "../src/model/story.ts";
@@ -132,15 +133,19 @@ test("a colour and a tag filter together, and follow what changes", async ({ pag
   await expectCan(page, "Redo", true);
 });
 
-test("chapters fade in their bar, and their scenes don’t", async ({ page }) => {
-  const bar = page.getByRole("region", { name: "Chapters", exact: true });
-  await filterBy(page, bar, "chapters", "Teal, 1");
+test("chapters fade in their list, and their scenes don’t", async ({ page }) => {
+  await filterBy(page, chapterBar(page), "chapters", "Teal, 1");
   await expect(said(page, "1 of 3 chapters coloured Teal, others dimmed")).toBeVisible();
-  await expect(bar.locator('[data-dimmed="true"]')).toHaveText([/Storm/, /Home/]);
+  await chapterChooser(page).click();
+  const faded = chapterList(page).locator('[data-dimmed="true"]');
+  await expect(faded).toHaveText([/Storm/, /Home/]);
+  await expectAccessible(page);
+  await closeChapterList(page);
   await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(0);
   await expectAccessible(page);
   await button(page, "Clear filters").click();
-  await expect(bar.locator('[data-dimmed="true"]')).toHaveCount(0);
+  await chapterChooser(page).click();
+  await expect(faded).toHaveCount(0);
 });
 
 test("ideas fade on the board and beside it", async ({ page }) => {

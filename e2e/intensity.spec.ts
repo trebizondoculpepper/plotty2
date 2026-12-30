@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
@@ -125,15 +126,10 @@ test("the lines follow the ticks, the chapters and the order of the story", asyn
   await show(page).selectOption("Theme (3)");
   await expect(line(page, "Kindness").getByRole("button")).toHaveCount(3);
 
-  const chapter = (name: string) =>
-    page.getByRole("region", { name: "Chapters", exact: true }).getByRole("button", {
-      name,
-      exact: true,
-    });
-  await chapter("The palace").click();
+  await chooseChapters(page, "The palace");
   await expect(line(page, "Kindness").getByRole("button")).toHaveCount(2);
   await button(page, "Move earlier").click();
-  await chapter("All").click();
+  await chooseChapters(page);
   const names = line(page, "Kindness").getByRole("button");
   await expect(names.nth(0)).toHaveAccessibleName("Kindness, intensity 4, in Alone");
   await expect(names.nth(1)).toHaveAccessibleName("Kindness, intensity -3, in Morning");

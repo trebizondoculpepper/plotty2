@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Scene, Story } from "../src/model/story.ts";
@@ -56,8 +57,7 @@ test.describe("on a wide screen", () => {
     await expectAccessible(page);
 
     // With one chapter chosen, only that one shows, and the unplaced scenes stay.
-    const bar = page.getByRole("region", { name: "Chapters", exact: true });
-    await bar.getByRole("button", { name: "Storm", exact: true }).click();
+    await chooseChapters(page, "Storm");
     await expect(group(page, "Arrival")).toHaveCount(0);
     await expectCards(page, "Storm", "Rose");
     await expectCards(page, "Unplaced", "Fog", "Mist");

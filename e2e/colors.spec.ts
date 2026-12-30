@@ -1,3 +1,11 @@
+import {
+  chapterBar,
+  chapterBox,
+  chapterChooser,
+  chapterList,
+  chooseChapters,
+  closeChapterList,
+} from "./chapterBar.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
@@ -136,23 +144,26 @@ test.describe("on a wide screen", () => {
     await expect(sheet(page)).toContainText("Recolouring: Storm");
     await expect(swatch(page, "No colour")).toHaveAttribute("aria-pressed", "true");
     await blue(page).click();
-    await expect(page.locator('[data-chapter][data-paint="own"]')).toHaveCount(1);
+    const colored = chapterList(page).locator('[data-paint="own"]');
+    await chapterChooser(page).click();
+    await expect(colored).toHaveCount(1);
+    await expectAccessible(page);
+    await closeChapterList(page);
     await expect(page.locator('main [data-scene][data-paint="own"]')).toHaveCount(0);
     expect(await own(page, '[data-column="cstorm"] header')).toBe(BLUE);
     await expectAccessible(page);
 
     // The chapter bar chooses too, and then several can change.
-    const bar = page.getByRole("region", { name: "Chapters" });
-    await bar.getByRole("button", { name: "Arrival", exact: true }).click();
+    await chooseChapters(page, "Arrival");
     await expect(sheet(page)).toContainText("Recolouring: Arrival");
-    await bar
-      .getByRole("button", { name: "Home", exact: true })
-      .click({ modifiers: ["ControlOrMeta"] });
+    await chooseChapters(page, "Arrival", "Home");
     await expect(sheet(page)).toContainText("Recolouring: 2 chapters");
     await pink(page).click();
-    await expect(page.locator('[data-chapter][data-paint="own"]')).toHaveCount(3);
-    await bar.getByRole("button", { name: "All", exact: true }).click();
-    await expect(sheet(page)).toContainText("Choose a chapter tab, or press");
+    await chapterChooser(page).click();
+    await expect(colored).toHaveCount(3);
+    await chapterBox(page, "All chapters").check();
+    await closeChapterList(page);
+    await expect(sheet(page)).toContainText("Choose a chapter, or press");
     await button(page, "Detail").click();
     await expect(page.locator('h2[data-paint="own"]')).toHaveCount(3);
     await expectAccessible(page);
@@ -165,12 +176,14 @@ test.describe("on a wide screen", () => {
   test("the chosen chapters get a colour from any view, with the keyboard", async ({ page }) => {
     await openScenes(page);
     await view(page, "Threads").click();
-    const bar = page.getByRole("region", { name: "Chapters" });
+    const bar = chapterBar(page);
     const color = bar.getByRole("button", { name: "Colour", exact: true });
     await expect(color).toHaveCount(0);
-    await bar.getByRole("button", { name: "All", exact: true }).focus();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("Enter");
+    await chapterChooser(page).press("Enter");
+    await expect(chapterBox(page, "All chapters")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Space");
+    await closeChapterList(page);
     await color.focus();
     await page.keyboard.press("Enter");
     await expect(sheet(page)).toContainText("Recolouring: Arrival");
@@ -178,7 +191,10 @@ test.describe("on a wide screen", () => {
     await expectAccessible(page);
     await page.keyboard.press("Escape");
     await expect(color).toBeFocused();
-    await bar.getByRole("button", { name: "Storm", exact: true }).click({ modifiers: ["Shift"] });
+    await chapterChooser(page).press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Shift+Space");
+    await closeChapterList(page);
     await expect(bar.getByRole("group", { name: "The chosen chapters" })).toBeVisible();
     await color.click();
     await expect(sheet(page)).toContainText("Recolouring: 2 chapters");
@@ -296,7 +312,9 @@ test.describe("on a wide screen", () => {
     await expectAutosaved(page);
     await page.reload();
     await expect(sheet(page)).toBeVisible();
+    await chapterChooser(page).click();
     await expect(page.locator('[data-chapter="chome"]')).toHaveAttribute("data-paint", "own");
+    await closeChapterList(page);
     // Nothing on this page opened it, so the focus can't go back there.
     await button(page, "Close Colours").click();
     await expect(view(page, "Scenes")).toBeFocused();

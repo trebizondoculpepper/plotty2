@@ -1,3 +1,4 @@
+import { chapterChooser } from "./chapterBar.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { LABELS } from "../src/theme/palettes.ts";
@@ -104,6 +105,7 @@ test("the menu of several scenes colours all of them", async ({ page }) => {
   expect(await own(row(page, "Rose"))).toBe(colorOf("Deep blue"));
   await button(page, "Colour of Home").click();
   await button(sheet(page), "Deep blue").click();
+  await chapterChooser(page).click();
   expect(await own(page.locator('[data-chapter="chome"]'))).toBe(colorOf("Deep blue"));
 });
 

@@ -1,3 +1,4 @@
+import { chapterBox, chapterChooser } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Color, Idea, Story } from "../src/model/story.ts";
 import { LABELS } from "../src/theme/palettes.ts";
@@ -75,19 +76,13 @@ test("the colour of a scene, a chapter and an idea is also there in words", asyn
   await expect(page.getByRole("option", { name: "Ash", exact: true })).toHaveAccessibleDescription(
     /1 of 2 in Arrival\. Coloured Red/,
   );
-  const storm = button(page, "Storm").first();
+  // The list of the chapters is one stop for Tab, and the arrow keys go on inside it.
+  await tabTo(page, chapterChooser(page), 150);
+  await page.keyboard.press("Enter");
+  const storm = chapterBox(page, "Storm");
   await expect(storm).toHaveAccessibleDescription(/Coloured Teal/);
-  // The bar of the chapters is one stop for Tab, and the arrow keys go on inside it.
-  const bar = page.getByRole("region", { name: "Chapters", exact: true });
-  await tabTo(page, bar.locator("button[tabindex='0']").first(), 150);
-  await page.keyboard.press("Home");
-  for (let i = 0; i < 6; i++) {
-    // Each step needs the one before it.
-    // oxlint-disable-next-line no-await-in-loop
-    if (await storm.evaluate((element) => element === document.activeElement)) break;
-    // oxlint-disable-next-line no-await-in-loop
-    await page.keyboard.press("ArrowRight");
-  }
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
   await expect(storm).toBeFocused();
   await expectAccessible(page);
 });

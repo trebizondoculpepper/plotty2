@@ -88,10 +88,10 @@ It follows each click on another scene. Choosing a tab by hand holds until anoth
 
 A tab that doesn't apply is off and says why:
 
-| Tab     | When it is off                                |
-| ------- | --------------------------------------------- |
-| Scene   | "Click a scene first"                         |
-| Chapter | "Select a chapter tab or click a scene first" |
+| Tab     | When it is off                            |
+| ------- | ----------------------------------------- |
+| Scene   | "Click a scene first"                     |
+| Chapter | "Choose a chapter or click a scene first" |
 
 Clicking a tab that is off says why, for 3 seconds. "Jotter" on a [chapter's wheel](wheel.md) opens the window at that chapter, also when a scene was clicked, and opens it again if it was collapsed.
 

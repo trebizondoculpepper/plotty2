@@ -93,7 +93,7 @@ export function ColorsWindow({ story, change, coloring }: ColorsWindowProps) {
 const hintsOf = ({ a }: ReturnType<typeof divisionOf>): Readonly<Record<Colored, string>> => ({
   scenes: "Click a scene to choose what to recolour",
   ideas: "Click an idea to choose what to recolour",
-  chapters: `Choose ${a} tab, or press ${a}’s colour square in Scenes`,
+  chapters: `Choose ${a}, or press ${a}’s colour square in Scenes`,
 });
 
 interface ThingColorsProps extends Pick<ViewProps, "story" | "change"> {

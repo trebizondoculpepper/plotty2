@@ -97,6 +97,8 @@ export function App({ views, opened }: AppProps) {
     opened.isNew ? "first" : null,
   );
   const [keptChapters, setChapterChoice] = useState(NOTHING);
+  /** The chapter with the focus in the open list of chapters, or null while that is closed. */
+  const [chaptersOpenAt, setChaptersOpenAt] = useState<string | null>(null);
   const chapterChoice = present(
     keptChapters,
     story.chapters.map(({ id }) => id),
@@ -300,6 +302,7 @@ export function App({ views, opened }: AppProps) {
         openView(storyTab?.id ?? openId);
         break;
       case "chapter":
+        setChaptersOpenAt(source.id);
         break;
     }
     showFound(foundPlace(found), words);
@@ -545,6 +548,8 @@ export function App({ views, opened }: AppProps) {
             coloring.chooseChapters();
             setChapterChoice(choice);
           }}
+          openAt={chaptersOpenAt}
+          onOpenAt={setChaptersOpenAt}
           filterColor={colors.chapter}
           onFilterColor={(color) => filterColor("chapter", color)}
           onColor={coloring.openChosenChapters}

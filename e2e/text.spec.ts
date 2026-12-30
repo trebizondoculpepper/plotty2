@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
@@ -6,10 +7,6 @@ import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const book = (page: Page) => page.getByRole("article", { name: "The story" });
-const chapter = (page: Page, name: string) =>
-  page
-    .getByRole("region", { name: "Chapters", exact: true })
-    .getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name });
 const bar = (page: Page) => page.getByText(/^Total /);
 const topOf = async (page: Page, words: string) =>
@@ -74,7 +71,7 @@ test("the scenes read as one text, with only titles of chapters and breaks", asy
   await expect(bar(page)).toHaveText("Total 210 words");
   await expect(page.getByText("1 unplaced scene isn’t part of it")).toBeVisible();
   await expectAccessible(page);
-  await chapter(page, "Storm").click();
+  await chooseChapters(page, "Storm");
   await expect(book(page).getByRole("heading", { level: 2 })).toHaveText(["Storm"]);
   await expect(bar(page)).toHaveText("Total 4 words");
 });

@@ -6,80 +6,70 @@
   padding: 8px 16px 0;
 }
 
-/* Scrolls by itself, since a book can have many chapters. */
-.tabs {
+.chooser {
   display: flex;
-  gap: 4px;
-  max-width: 100%;
-  padding: 4px;
-  margin: -4px;
-  overflow-x: auto;
-}
-
-.tabs > button,
-.tabs > input,
-.tab {
-  flex: none;
-}
-
-.tabs button {
-  max-width: 240px;
-  overflow: hidden;
-  border-color: transparent;
+  gap: 8px;
+  align-items: center;
+  max-width: min(100%, 320px);
+  border-color: var(--chapter-tab-text);
   background: var(--chapter-tab);
   color: var(--chapter-tab-text);
+}
+
+.chooser > span:first-child {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.tabs [aria-pressed="true"] {
-  border-color: var(--chapter-tab-chosen-text);
-  background: var(--chapter-tab-chosen);
-  color: var(--chapter-tab-chosen-text);
-  font-weight: 600;
-  text-decoration: underline 2px;
-  text-underline-offset: 6px;
+.list {
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(calc(100vw - 24px), 360px);
+  padding: 8px;
 }
 
-.tabs [data-paint] [data-stop] {
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.row:has(:checked) {
+  font-weight: 600;
+}
+
+.row[data-paint] {
   background: var(--paint);
   color: var(--paint-text);
 }
 
-.tabs [data-paint] [aria-pressed="true"] {
-  border-color: var(--paint-text);
+.row[data-side="before"] {
+  box-shadow: 0 -4px var(--focus);
 }
 
-.tab {
-  position: relative;
+.row[data-side="after"] {
+  box-shadow: 0 4px var(--focus);
 }
 
-.tab[data-side="before"] {
-  box-shadow: -4px 0 var(--focus);
-}
-
-.tab[data-side="after"] {
-  box-shadow: 4px 0 var(--focus);
-}
-
-.tab .delete {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  display: none;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0;
-}
-
-@media (hover: hover) {
-  /* Leaves room for the button that comes with the pointer. */
-  .tab:not(:only-of-type) > [aria-pressed] {
-    padding-right: 28px;
-  }
-
-  .tab:hover .delete {
-    display: block;
+@media (pointer: coarse) {
+  .row {
+    min-height: 44px;
   }
 }
 

@@ -1,3 +1,11 @@
+import {
+  chapterBar,
+  chapterBox,
+  chapterChooser,
+  chapterList,
+  chooseActs,
+  closeChapterList,
+} from "./chapterBar.ts";
 import type { Idea } from "../src/model/story.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { readFile } from "node:fs/promises";
@@ -13,8 +21,6 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const kind = (page: Page, name: "Novel" | "Play") =>
   page.getByRole("group", { name: "Kind of story" }).getByRole("radio", { name });
-const bar = (page: Page, name: "Chapters" | "Acts") =>
-  page.getByRole("region", { name, exact: true });
 
 /** Every text and name on the page that has the word of a novel. */
 const forgotten = (page: Page) =>
@@ -59,7 +65,7 @@ for (const width of [1280, 320]) {
     await page.clock.install();
     await page.setViewportSize({ width, height: 900 });
     await openBlank(page);
-    await expect(bar(page, "Chapters").getByRole("button", { name: "Chapter 1" })).toBeVisible();
+    await expect(chapterChooser(page, "Chapters")).toBeVisible();
 
     await view(page, "Wheel").focus();
     await page.keyboard.press("Home");
@@ -69,7 +75,7 @@ for (const width of [1280, 320]) {
     await expect(kind(page, "Play")).toBeChecked();
     await expectAccessible(page);
     await expect(kind(page, "Play")).toBeFocused();
-    await expect(bar(page, "Acts").getByRole("button", { name: "Act 1" })).toBeVisible();
+    await expect(chapterChooser(page, "Acts")).toBeVisible();
     await expect(button(page, "Add an act")).toBeVisible();
     // The first copy of the story brings the notice.
     await closeAutosaveNews(page);
@@ -83,14 +89,14 @@ for (const width of [1280, 320]) {
 
     await page.clock.runFor(1000);
     await chooseInMenu(page, "Undo");
-    await expect(bar(page, "Chapters").getByRole("button", { name: "Chapter 1" })).toBeVisible();
+    await expect(chapterChooser(page, "Chapters")).toBeVisible();
     await expectSaid(page, "The settings of the story changed.");
     await chooseInMenu(page, "Redo");
-    await expect(bar(page, "Acts")).toBeVisible();
+    await expect(chapterChooser(page, "Acts")).toBeVisible();
 
     // The copy in this browser is a play too.
     await page.reload();
-    await expect(bar(page, "Acts")).toBeVisible();
+    await expect(chapterChooser(page, "Acts")).toBeVisible();
     await expect(kind(page, "Play")).toBeChecked();
   });
 }
@@ -99,12 +105,18 @@ test("a story from a file changes only its words, and keeps the author’s title
   page,
 }) => {
   await openScenes(page);
-  const titles = () => bar(page, "Acts").locator("[data-chapter] > [aria-pressed]");
   await view(page, "Story").click();
   await expect(kind(page, "Novel")).toBeChecked();
   await kind(page, "Play").check();
   await view(page, "Scenes").click();
-  await expect(titles()).toHaveText(["Arrival", "Storm", "Home"]);
+  await chapterChooser(page, "Acts").click();
+  await expect(chapterList(page, "Acts").locator("label")).toHaveText([
+    "All acts",
+    "Arrival",
+    "Storm",
+    "Home",
+  ]);
+  await closeChapterList(page, "Acts");
   await expect(page.getByRole("region", { name: "Arrival (2)" }).getByRole("row")).toHaveCount(2);
   await view(page, "Story").click();
   await expect(kind(page, "Play")).toBeChecked();
@@ -119,9 +131,11 @@ test("a single act has no heading in Text until the author names it", async ({ p
   const book = page.getByRole("article", { name: "The story" });
   await expect(book.getByRole("region", { name: "Act 1" })).toContainText("It happens.");
   await expect(book.getByRole("heading", { name: "Act 1" })).toHaveCount(0);
-  await bar(page, "Acts").getByRole("button", { name: "Act 1", exact: true }).dblclick();
+  await chapterChooser(page, "Acts").click();
+  await chapterList(page, "Acts").getByText("Act 1", { exact: true }).dblclick();
   await page.keyboard.type("Arrival");
   await page.keyboard.press("Enter");
+  await closeChapterList(page, "Acts");
   await expect(book.getByRole("heading", { level: 2 })).toHaveText("Arrival");
 });
 
@@ -146,9 +160,12 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
   for (const name of ["Wheel", "Tags", "Threads", "Intensity", "Ideas", "Text"]) {
     await view(page, name).click();
     await check(name);
-    await bar(page, "Acts").getByRole("button", { name: "Home", exact: true }).click();
+    await chapterChooser(page, "Acts").click();
+    await chapterBox(page, "Home", "Acts").check();
+    await check(`${name}, with the open list of acts`);
+    await closeChapterList(page, "Acts");
     await check(`${name}, with the empty act chosen`);
-    await bar(page, "Acts").getByRole("button", { name: "All", exact: true }).click();
+    await chooseActs(page);
   }
   await view(page, "Wheel").click();
   await chooseLayout(page, "By act");
@@ -168,10 +185,10 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
   await page.keyboard.press("Escape");
 
   await view(page, "Scenes").click();
-  await bar(page, "Acts").getByRole("button", { name: "Storm", exact: true }).click();
-  await bar(page, "Acts").getByRole("button", { name: "Colour", exact: true }).click();
+  await chooseActs(page, "Storm");
+  await chapterBar(page, "Acts").getByRole("button", { name: "Colour", exact: true }).click();
   await check("Colours");
-  await bar(page, "Acts").getByRole("button", { name: "Delete", exact: true }).click();
+  await chapterBar(page, "Acts").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(button(page, "Delete act")).toBeDisabled();
   await check("Delete an act");
   await expectAccessible(page);

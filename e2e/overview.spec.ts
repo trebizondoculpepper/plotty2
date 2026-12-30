@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { drag, example, openScenes } from "./scenes.ts";
@@ -133,15 +134,14 @@ test.describe("on a wide screen", () => {
     await page.keyboard.press("Escape");
 
     // The new chapter shows also when only the old one is chosen. The last scene can be split off.
-    const bar = page.getByRole("region", { name: "Chapters", exact: true });
-    await bar.getByRole("button", { name: "Arrival", exact: true }).click();
+    await chooseChapters(page, "Arrival");
     await card(page, "Snow").click({ button: "right", position: { x: 4, y: 26 } });
     await item.click();
     await expectCards(page, "Arrival", "Ash");
     await expectCards(page, "New chapter", "Snow");
     await expect(card(page, "Snow")).toBeFocused();
     await expect(page.getByText("New chapter made: chapter 2 of 4.")).toBeAttached();
-    await bar.getByRole("button", { name: "All", exact: true }).click();
+    await chooseChapters(page);
     await expect(page.locator("[data-column] h2")).toHaveText([
       "Arrival (1)",
       "New chapter (1)",
@@ -167,10 +167,7 @@ test.describe("on a wide screen", () => {
   });
 
   test("a chapter that is alone has more room and can't be folded", async ({ page }) => {
-    await page
-      .getByRole("region", { name: "Chapters", exact: true })
-      .getByRole("button", { name: "Storm", exact: true })
-      .click();
+    await chooseChapters(page, "Storm");
     await expect(column(page, "Arrival")).toHaveCount(0);
     await expectCards(page, "Storm", "Rose");
     await expectCards(page, "Unplaced", "Fog", "Mist");

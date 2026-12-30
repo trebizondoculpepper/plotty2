@@ -26,7 +26,7 @@ interface PageTab {
 
 const tabsOf = ({ One, a }: ReturnType<typeof divisionOf>): readonly PageTab[] => [
   { tab: "scene", name: "Scene", why: "Click a scene first" },
-  { tab: "chapter", name: One, why: `Select ${a} tab or click a scene first` },
+  { tab: "chapter", name: One, why: `Choose ${a} or click a scene first` },
   { tab: "book", name: "Book", why: "" },
 ];
 const SIZE = { width: 310, height: 330 };

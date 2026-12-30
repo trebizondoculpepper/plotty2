@@ -203,3 +203,4 @@ Nobody has confirmed these:
 - For the [title at the top](page-frame.md#menu): that it takes at most 240 pixels, and that the word "Plotty" is only in the title of the browser's tab.
 - For the [story file](story-page.md#story-file): the name of that part of Story, and its place just above "Autosave".
 - For [Undo and Redo in the menu](page-frame.md#menu): that they come first, with a line below them, that the menu closes after each step, and that skins have no colour of their own for them.
+- For the [list of chapters](page-frame.md#chapter-bar): that a click adds or removes a chapter, so that going from one chapter to another takes two, that "All chapters" is ticked while nothing else is, that "+" and the buttons for the chosen chapter stay beside the list for now, and that "×" is gone, since "Delete" is there.

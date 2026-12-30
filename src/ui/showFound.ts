@@ -57,7 +57,8 @@ function select(place: HTMLElement, words: string, isText: boolean): void {
   place.focus();
   place.scrollIntoView({ block: "nearest" });
   const pattern = patternOf(words);
-  if (!pattern) return;
+  // A checkbox has no words of its own.
+  if (!pattern || (place instanceof HTMLInputElement && place.type === "checkbox")) return;
   if (place instanceof HTMLInputElement || place instanceof HTMLTextAreaElement) {
     const match = pattern.exec(place.value);
     if (match) place.setSelectionRange(match.index, match.index + match[0].length);

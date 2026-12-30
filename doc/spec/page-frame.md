@@ -170,14 +170,16 @@ The browser asks before the page is closed if there are changes that aren't save
 
 ## Chapter bar
 
-Chooses which chapters the views show. It has "All", a tab for each chapter in its colour, and "+".
+Chooses which chapters the views show. It has a button that says the choice and opens a list, and "+". The button says "Chapters: All", "Chapters: The storm" or "Chapters: 2 of 8", and with several its tooltip and description have their titles. In a play it says "Acts". It is always in sight, and not in the options of a view.
 
-- Clicking a tab shows that chapter only. `Cmd`+click adds or removes one. `Shift`+click takes all from the last one clicked to this one. Removing the last one chosen goes back to All. Unplaced scenes are in no chapter, and show whichever chapters are chosen.
+The list has a checkbox for "All chapters" and one for each chapter, in its colour.
+
+- A click on a chapter adds or removes it. `Shift`+click takes all from the last one clicked to this one. "All chapters" is ticked while nothing else is, and ticking it takes the others away. Unplaced scenes are in no chapter, and show whichever chapters are chosen. The list stays open until `Escape` or a click beside it.
 - **Adding:** "+" becomes a field "Chapter title...". `Return` or leaving the field adds the chapter at the end, without scenes. The chapters that show stay as they were. `Escape` cancels, and so does an empty title.
-- **Renaming:** double-click the tab. `Return` or leaving the field saves, and `Escape` cancels.
-- **Reordering:** drag a tab. A line shows where it would land. It becomes the order of the story everywhere.
-- **Deleting:** "×" shows when the pointer is over a tab. It isn't there when only one chapter is left.
-- **By touch or with the keys:** when one chapter is chosen, "Colour", "Rename", "Move earlier", "Move later" and "Delete" stand after the tabs. With several chosen, only "Colour" does, for all of them. `Tab` reaches one tab, and the arrow keys go to the others. `Return` or `Space` chooses, also with `Cmd` or `Shift`. A finger drags a tab after holding it for a moment, and otherwise scrolls the bar.
+- **Renaming:** double-click a chapter in the list. `Return` or leaving the field saves, and `Escape` cancels.
+- **Reordering:** drag a chapter in the list. A line shows where it would land. It becomes the order of the story everywhere. A finger drags one after holding it for a moment, and otherwise scrolls the list.
+- **With one chapter chosen,** "Colour", "Rename", "Move earlier", "Move later" and "Delete" stand after "+". With several, only "Colour" does, for all of them. "Delete" isn't there when only one chapter is left.
+- **With the keys:** the list opens on the first chosen chapter. The arrow keys, `Home` and `End` go to the others. `Space` or `Return` chooses, and with `Shift` takes all from the last one to this one. A chapter found by the [search](finding.md) opens the list there.
 - The choice isn't saved. A chapter that is deleted leaves the choice.
 
 What Threads and Tags do with the choice: they show the whole story and say so. Wheels By chapter, Overview and the rest follow it.

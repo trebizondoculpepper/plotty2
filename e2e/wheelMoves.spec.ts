@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -197,13 +198,12 @@ test.describe("on a wide screen", () => {
   });
 
   test("with some chapters chosen, scenes land only among theirs", async ({ page }) => {
-    const bar = page.getByRole("region", { name: "Chapters", exact: true });
-    await bar.getByRole("button", { name: "Storm", exact: true }).click();
+    await chooseChapters(page, "Storm");
     await drag(page, [TRACK, 7], [RING, 100]);
     await expect(within(page, "Unplaced scenes")).toHaveCount(2);
     await drag(page, [TRACK, 7], [RING, 250]);
     await expectWheel(page, ["Fog", "Rose"], ["Mist"]);
-    await bar.getByRole("button", { name: "Home", exact: true }).click();
+    await chooseChapters(page, "Home");
     await drag(page, [TRACK, 7], [RING, 100]);
     await expect(within(page, "Unplaced scenes")).toHaveCount(1);
     await drag(page, [TRACK, 7], [RING, 354]);

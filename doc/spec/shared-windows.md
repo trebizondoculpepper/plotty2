@@ -44,12 +44,12 @@ It has four tabs. The heading says what a click will change, and a line below it
 
 Scenes, chapters, ideas and notes share the [32 labels](appearance.md#labels), and so do [tags](tags.md), which have them in their own window. The labels have no meaning of their own. The author decides what each stands for.
 
-| Tab           | What it colours                                                                              | Heading                                                                                                         | To go back         |
-| ------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------ |
-| **Scene**     | The scene whose dot was clicked, or else the selected scenes, or else the scene last clicked | "Recolouring: The storm" or "Recolouring: 3 scenes", or "Click a scene to choose what to recolour"              | "Automatic colour" |
-| **Chapter**   | The chapter whose square was pressed, or else the chosen chapters                            | "Recolouring: Arrival" or "2 chapters", or "Choose a chapter tab, or press a chapter’s colour square in Scenes" | "No colour"        |
-| **Text**      | The selected words                                                                           | "Recolouring: selected text"                                                                                    | "Default"          |
-| **Highlight** | The background of the selected words, in a main text                                         | "Highlighting: selected text"                                                                                   | "No highlight"     |
+| Tab           | What it colours                                                                              | Heading                                                                                                     | To go back         |
+| ------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------ |
+| **Scene**     | The scene whose dot was clicked, or else the selected scenes, or else the scene last clicked | "Recolouring: The storm" or "Recolouring: 3 scenes", or "Click a scene to choose what to recolour"          | "Automatic colour" |
+| **Chapter**   | The chapter whose square was pressed, or else the chosen chapters                            | "Recolouring: Arrival" or "2 chapters", or "Choose a chapter, or press a chapter’s colour square in Scenes" | "No colour"        |
+| **Text**      | The selected words                                                                           | "Recolouring: selected text"                                                                                | "Default"          |
+| **Highlight** | The background of the selected words, in a main text                                         | "Highlighting: selected text"                                                                               | "No highlight"     |
 
 - In Ideas the first tab is "Idea": "Recolouring: 2 ideas", or "Click an idea to choose what to recolour".
 - If the scene whose dot was clicked is one of several that are selected, all of them change.

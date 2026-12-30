@@ -1,3 +1,4 @@
+import { chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -135,11 +136,10 @@ test.describe("on a wide screen", () => {
     await button(page, "+ Add scene to Home").click();
     await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("New Card");
     await expectRows(page, "Ash", "Snow", "Rose", "New Card", "Fog", "Mist");
-    const bar = page.getByRole("region", { name: "Chapters" });
-    await bar.getByRole("button", { name: "Storm" }).click();
+    await chooseChapters(page, "Storm");
     await expectRows(page, "Rose", "Fog", "Mist");
     await button(page, "Move earlier").click();
-    await bar.getByRole("button", { name: "All" }).click();
+    await chooseChapters(page);
     await expectRows(page, "Rose", "Ash", "Snow", "New Card", "Fog", "Mist");
   });
 
