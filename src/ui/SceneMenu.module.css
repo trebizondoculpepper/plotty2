@@ -24,6 +24,15 @@
   cursor: pointer;
 }
 
+/* The arrow at its end says that it opens more. */
+.opener {
+  gap: 8px;
+}
+
+.opener > :first-of-type {
+  margin-inline-start: auto;
+}
+
 .item[data-focused] {
   background: var(--action);
   color: var(--action-text);

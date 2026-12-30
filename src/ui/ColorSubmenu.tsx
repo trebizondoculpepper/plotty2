@@ -7,6 +7,7 @@ import { textOn } from "../theme/colors.ts";
 import { LABELS, nameOfLabel } from "../theme/palettes.ts";
 import styles from "./ColorSubmenu.module.css";
 import menuStyles from "./SceneMenu.module.css";
+import { useIsNarrow } from "./useIsNarrow.ts";
 
 export interface ColorItem {
   readonly label: string;
@@ -24,8 +25,6 @@ interface ColorSubmenuProps {
 }
 
 const NONE = "none";
-/** A window that is narrower, in pixels, has no room for the colours beside the menu. */
-const BESIDE = 560;
 const { colors: ALL, columns: COLUMNS } = LABELS;
 
 /** An item of a menu that opens the 32 labels beside it. A click on one colours at once. */
@@ -33,8 +32,7 @@ export function ColorSubmenu({ item, onClose }: ColorSubmenuProps) {
   const { label, none, color, pick } = item;
   /** The colour under the pointer or with the focus, whose name shows. */
   const [reached, setReached] = useState<string | null>(null);
-  // A resize closes the menu, so this can't get out of date.
-  const [isNarrow] = useState(() => window.innerWidth < BESIDE);
+  const isNarrow = useIsNarrow();
   const now = color === undefined ? "several colours" : color === null ? none : nameOfLabel(color);
 
   /** The library knows only up and down in a list, and takes the left arrow to go back. */
@@ -56,7 +54,7 @@ export function ColorSubmenu({ item, onClose }: ColorSubmenuProps) {
         id={label}
         textValue={label}
         aria-label={`${label}: ${now}`}
-        className={`${menuStyles.item} ${styles.opener}`}
+        className={`${menuStyles.item} ${menuStyles.opener}`}
       >
         {label}
         <span

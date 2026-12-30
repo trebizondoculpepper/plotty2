@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { Menu, MenuItem } from "react-aria-components/Menu";
 import { Popover } from "react-aria-components/Popover";
 import { ColorSubmenu, type ColorItem } from "./ColorSubmenu.tsx";
+import { ItemsSubmenu, type Items } from "./ItemsSubmenu.tsx";
 import styles from "./SceneMenu.module.css";
 import { Said } from "./Said.tsx";
 import { useConfirm } from "./useConfirm.ts";
@@ -13,7 +14,7 @@ export interface Item {
 }
 
 export interface MenuItems {
-  readonly actions: readonly (Item | ColorItem)[];
+  readonly actions: readonly (Item | Items | ColorItem)[];
   /** Needs a second click. */
   readonly remove?: Item;
 }
@@ -78,6 +79,9 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
         {items.actions.map((item) => {
           if ("pick" in item) {
             return <ColorSubmenu key={item.label} item={item} onClose={onClose} />;
+          }
+          if ("items" in item) {
+            return <ItemsSubmenu key={item.label} of={item} onClose={onClose} />;
           }
           const { label, run, isDisabled } = item;
           return (

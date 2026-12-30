@@ -179,6 +179,7 @@ export function Overview(props: ViewProps) {
         change={change}
         undo={undo}
         selecting={selecting}
+        onJotter={props.onSceneJotter}
         moreItems={({ id, chapter }) =>
           chapter === null || inColumn(chapter)[0].id === id
             ? []

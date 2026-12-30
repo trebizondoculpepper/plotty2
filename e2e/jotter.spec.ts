@@ -167,6 +167,39 @@ test("a chapter's wheel opens it at the chapter, and shows that there are notes"
   await expect(about(page)).toHaveText("Storm");
 });
 
+test("the menu of a scene opens it at that scene, and closing it goes back there", async ({
+  page,
+}) => {
+  await openScenes(page);
+  async function noteOn(role: "option" | "row", name: string, words: string) {
+    const one = page.getByRole(role, { name: new RegExp(`^${name}`) }).first();
+    await one.focus();
+    await page.keyboard.press("Shift+F10");
+    await page.getByRole("menuitem", { name: "Jotter", exact: true }).click();
+    await expect(about(page)).toHaveText(name);
+    await expect(jotter(page)).toBeFocused();
+    await expect(field(page)).toHaveText("");
+    await write(page, words);
+    await jotter(page).getByRole("button", { name: "Close Jotter" }).click();
+    await expect(one).toBeFocused();
+    await expect(one).toHaveAttribute("aria-selected", "true");
+  }
+  await noteOn("row", "Ash", "Grey");
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await noteOn("option", "Fog", "Damp");
+  await chooseLayout(page, "By chapter");
+  await noteOn("option", "Rose", "Thorns");
+
+  // Several scenes have no notes together.
+  await page.getByRole("tab", { name: "Scenes" }).click();
+  await scene(page, "sash").click();
+  await scene(page, "srose").focus();
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await page.keyboard.press("Shift+F10");
+  await expect(page.getByRole("menuitem", { name: "Stamp 2 scenes" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Jotter" })).toHaveCount(0);
+});
+
 test("a saved file has the notes on the book", async ({ page }) => {
   await openScenes(page, { ...example(), notes: "<p>Slower</p>" });
   await button(page, "Jotter").click();

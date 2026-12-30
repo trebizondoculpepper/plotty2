@@ -40,6 +40,8 @@ export interface ViewProps {
   readonly onIdea: (id: string) => void;
   /** Opens the Jotter at a chapter. */
   readonly onJotter: (chapter: string) => void;
+  /** Opens the Jotter at a scene. */
+  readonly onSceneJotter: (id: string) => void;
   /** Opens the title, the notes and the colour of a chapter. */
   readonly onOpenChapter: (chapter: string) => void;
   /** Opens the menu of a chapter at a point of the window. A heading with `data-chapter-menu` has it for a right-click and a long press. */
