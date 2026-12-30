@@ -369,7 +369,7 @@ export function SceneActions({
     return {
       actions: [
         ids.length === 1 && {
-          label: "Open",
+          label: "Scene settings",
           run() {
             wanted.current = null;
             afterMenu(() => open(id));

@@ -183,16 +183,16 @@ test("the heading of Edit scene says which scene of which chapter it is", async 
   const placed = page.getByRole("group", { name: "Placed scenes" }).getByRole("option");
   const editor = page.getByRole("region", { name: "Edit scene" });
   await placed.first().press("Enter");
-  await expect(editor).toHaveAccessibleDescription("Scene 1 / Chapter 1");
+  await expect(editor).toHaveAccessibleName(/^Edit scene: Chapter 1, Scene 1 — \S/);
   // Each scene in turn, until the first one of the second chapter.
   let number = 1;
   for (const next of (await placed.all()).slice(1)) {
     await next.click();
     number += 1;
     const heading = editor.getByRole("heading").first();
-    await expect(heading).toHaveText(new RegExp(`^Scene (${number} / Chapter 1|1 / Chapter 2)$`));
+    await expect(heading).toHaveText(new RegExp(`^Chapter (1, Scene ${number}|2, Scene 1) — `));
     if (await heading.getByText("Chapter 2").isVisible()) break;
   }
   expect(number).toBeGreaterThan(2);
-  await expect(editor).toHaveAccessibleDescription("Scene 1 / Chapter 2");
+  await expect(editor).toHaveAccessibleName(/^Edit scene: Chapter 2, Scene 1 — \S/);
 });

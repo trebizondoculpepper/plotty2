@@ -202,8 +202,8 @@ test("the editor of a scene names the act", async ({ page }) => {
   await openScenes(page, play());
   await page.getByRole("row", { name: "Rose", exact: true }).press("Enter");
   const editor = page.getByRole("region", { name: "Edit scene" });
-  await expect(editor).toContainText("Scene 1 / Act 2");
+  await expect(editor).toContainText("Act 2, Scene 1 — Rose");
   await editor.getByRole("combobox", { name: "Act", exact: true }).selectOption({ index: 1 });
-  await expect(editor).toContainText("Scene 3 / Act 1");
+  await expect(editor).toContainText("Act 1, Scene 3 — Rose");
   expect(await forgotten(page)).toEqual([]);
 });

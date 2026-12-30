@@ -204,3 +204,4 @@ Nobody has confirmed these:
 - For the [story file](story-page.md#story-file): the name of that part of Story, and its place just above "Autosave".
 - For [Undo and Redo in the menu](page-frame.md#menu): that they come first, with a line below them, that the menu closes after each step, and that skins have no colour of their own for them.
 - For the [list of chapters](page-frame.md#chapter-bar): that a click adds or removes a chapter, so that going from one chapter to another takes two, that "All chapters" is ticked while nothing else is, that "+" and the buttons for the chosen chapter stay beside the list for now, and that "×" is gone, since "Delete" is there.
+- For [Edit scene](shared-windows.md#edit-scene) and "Scene settings": that the window and the button above the view keep the name "Edit scene", since the ticket names only the item of the menu, and that a scene without a title has only its place in the heading.

@@ -9,7 +9,7 @@ import {
 } from "react";
 import { RichTextEditor, type PassageFinder } from "../editor/RichTextEditor.tsx";
 import { addNote, moveNote, notesOn, type Passage, type PassageField } from "../model/passages.ts";
-import { placeOf } from "../model/scenePlace.ts";
+import { sceneHeading } from "../model/scenePlace.ts";
 import { quarters } from "../model/quarters.ts";
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
@@ -81,14 +81,12 @@ export function EditScene({
 }: EditSceneProps) {
   const scene = story.scenes.find(({ id }) => id === current);
   const paint = scene && scenePaint(scene.color, quarters(story).get(scene.id));
-  const place = scene && placeOf(story, scene);
-  const title = place
-    ? `Scene ${place.number} / ${divisionOf(story).One} ${place.chapterNumber}`
-    : "Unplaced";
+  const heading = scene && sceneHeading(story, scene);
   return (
     <FloatingWindow
       label="Edit scene"
-      title={scene ? title : "Scene"}
+      title={heading ?? "Scene"}
+      about={heading}
       name="edit-scene"
       start={START}
       limits={LIMITS}

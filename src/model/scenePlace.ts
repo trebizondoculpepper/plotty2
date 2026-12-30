@@ -1,5 +1,6 @@
 import { storyOrder } from "./sceneOrder.ts";
 import type { Chapter, Scene, Story } from "./story.ts";
+import { divisionOf } from "./storyKind.ts";
 
 export interface ScenePlace {
   readonly chapter: Chapter;
@@ -22,6 +23,16 @@ export function placesOf(story: Story): ReadonlyMap<string, ScenePlace> {
     places.set(id, { chapter: found.chapter, chapterNumber: found.i + 1, number });
   }
   return places;
+}
+
+/** The place and the title of a scene, such as "Chapter 3, Scene 2 — The ball". */
+export function sceneHeading(story: Story, scene: Scene): string {
+  const place = placeOf(story, scene);
+  const where = place
+    ? `${divisionOf(story).One} ${place.chapterNumber}, Scene ${place.number}`
+    : "Unplaced";
+  const title = scene.title.trim();
+  return title === "" ? where : `${where} — ${title}`;
 }
 
 /** Where a scene is, or null when it is unplaced. */

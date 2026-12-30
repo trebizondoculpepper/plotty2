@@ -330,8 +330,8 @@ test.describe("changing points", () => {
   test("the menu opens the scene, or takes the tag off after a second click", async ({ page }) => {
     const items = page.getByRole("menuitem");
     await point(page, "His loneliness", "Search").click({ button: "right" });
-    await expect(items).toHaveText(["Open", "Untag"]);
-    await items.getByText("Open").click();
+    await expect(items).toHaveText(["Scene settings", "Untag"]);
+    await items.getByText("Scene settings").click();
     const editor = page.getByRole("region", { name: "Edit scene" });
     await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Search");
     await button(page, "Close Edit scene").click();
