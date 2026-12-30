@@ -107,6 +107,74 @@ export function partRoom(
   };
 }
 
+interface PartRing {
+  readonly band: { readonly inner: number; readonly outer: number };
+  /** Where the middle of the words is, unless they need another place. */
+  readonly radius: number;
+  /** How far they can move from there, in and out. */
+  readonly reach: number;
+  readonly margin: number;
+  readonly largest: number;
+  readonly smallest: number;
+  /** The most lines for a name. */
+  readonly lines: number;
+}
+
+export interface PartLabel {
+  readonly lines: readonly string[];
+  readonly radius: number;
+}
+
+/**
+ * Level names in the equal parts of a ring, all in letters of one size: the largest in which every
+ * name is whole. A name moves along its part when it has too little room in the middle.
+ */
+export function partLabels(
+  names: readonly string[],
+  turn: number,
+  ring: PartRing,
+  measure: Measure,
+): { readonly size: number; readonly labels: readonly PartLabel[] } {
+  const width = 360 / names.length;
+  const roomAt = (i: number, radius: number) =>
+    partRoom(ring.band, { radius, middle: (i + 0.5) * width + turn, width }, ring.margin);
+  const places = [ring.radius];
+  for (let by = 2; by <= ring.reach; by += 2) places.push(ring.radius + by, ring.radius - by);
+
+  function whole(name: string, i: number, size: number): PartLabel | null {
+    for (const radius of places) {
+      const room = roomAt(i, radius);
+      for (let count = 1; count <= ring.lines; count++) {
+        const lines = wrap(name.split(" "), room(size, count) / size, measure);
+        if (lines && lines.length <= count) return { lines, radius };
+      }
+    }
+    return null;
+  }
+
+  for (let size = ring.largest; size >= ring.smallest; size--) {
+    const labels: PartLabel[] = [];
+    for (const [i, name] of names.entries()) {
+      const label = whole(name, i, size);
+      if (!label) break;
+      labels.push(label);
+    }
+    if (labels.length === names.length) return { size, labels };
+  }
+  const size = ring.smallest;
+  const labels = names.map(
+    (name, i) =>
+      whole(name, i, size) ?? {
+        lines: fit(name, measure, ring.lines, roomAt(i, ring.radius), {
+          largest: size,
+          smallest: size,
+        }).lines,
+        radius: ring.radius,
+      },
+  );
+  return { size, labels };
+}
+
 /** The largest letters in which a title fits, in as few lines as it needs. Else it is cut short. */
 function fit(
   title: string,

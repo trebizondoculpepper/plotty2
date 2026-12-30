@@ -262,6 +262,33 @@ test("whoever goes on typing keeps the focus, however late a result opens", asyn
   await expect(editor(page).getByRole("textbox", { name: "Main text" })).toBeFocused();
 });
 
+for (const from of ["its scene", "the button"]) {
+  test(`Edit scene, asked for from its own field, closes to ${from}`, async ({ page }) => {
+    await openScenes(page, zebras());
+    const scene = page.locator('main [data-scene="sash"]').first();
+    const opener = from === "its scene" ? scene : button(page, "Edit scene");
+    await scene.click();
+    await opener.press("Enter");
+    const title = editor(page).getByRole("textbox", { name: "Title" });
+    for (let again = 0; again < 2; again++) {
+      // One after the other.
+      /* oxlint-disable no-await-in-loop */
+      await title.click();
+      await search(page).fill("edit scene");
+      await results(page).filter({ hasText: "Edit scene" }).first().click();
+      await expect(search(page)).toHaveAttribute("aria-expanded", "false");
+      /* oxlint-enable no-await-in-loop */
+    }
+    await button(page, "Close Edit scene").press("Enter");
+    await expect(editor(page)).toHaveCount(0);
+    await expect(opener).toBeFocused();
+
+    await opener.press("Enter");
+    await button(page, "Close Edit scene").press("Enter");
+    await expect(opener).toBeFocused();
+  });
+}
+
 test("a note whose passage is gone is found by it all the same", async ({ page }) => {
   const story = zebras();
   const scenes = story.scenes.map((scene) =>
@@ -460,31 +487,36 @@ test("Undo from the search leaves the focus on the view when what had it is gone
   await expect(view(page, "Scenes")).toBeFocused();
 });
 
-test("a setting is found by what it offers, and is opened and not changed", async ({ page }) => {
-  await openBlank(page);
-  await view(page, "Ideas").click();
-  await page.keyboard.press("ControlOrMeta+k");
-  await searchIn(page, "Commands").click();
-  await expectSaid(page, /^\d+ commands\.$/);
-  await expect(results(page).first()).toContainText("View");
-  await expectAccessible(page);
+for (const skin of ["Paper", "Neon"]) {
+  test(`a setting is found by what it offers, and is opened and not changed, in ${skin}`, async ({
+    page,
+  }) => {
+    await openBlank(page);
+    await choose(page, skin);
+    await view(page, "Ideas").click();
+    await page.keyboard.press("ControlOrMeta+k");
+    await searchIn(page, "Commands").click();
+    await expectSaid(page, /^\d+ commands\.$/);
+    await expect(results(page).first()).toContainText("View");
+    await expectAccessible(page);
 
-  const settings = page.getByRole("dialog", { name: "System settings" });
-  const skin = settings.getByRole("radio", { name: "Paper", exact: true });
-  await search(page).fill("neon");
-  await expect(results(page)).toHaveCount(1);
-  await expect(settings).toHaveCount(0);
-  await page.keyboard.press("Enter");
-  await expect(skin).toBeFocused();
-  await expect(skin).toBeChecked();
-  await page.keyboard.press("Escape");
-  await expect(view(page, "Ideas")).toBeFocused();
+    const settings = page.getByRole("dialog", { name: "System settings" });
+    const chosen = settings.getByRole("radio", { name: skin, exact: true });
+    await search(page).fill("neon");
+    await expect(results(page)).toHaveCount(1);
+    await expect(settings).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    await expect(chosen).toBeFocused();
+    await expect(chosen).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(view(page, "Ideas")).toBeFocused();
 
-  await search(page).fill("pointers");
-  await page.keyboard.press("Enter");
-  await expect(settings.getByRole("switch", { name: "Themed pointers" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await search(page).fill("tips");
-  await page.keyboard.press("Enter");
-  await expect(settings.getByRole("button", { name: "Reset tips" })).toBeFocused();
-});
+    await search(page).fill("pointers");
+    await page.keyboard.press("Enter");
+    await expect(settings.getByRole("switch", { name: "Themed pointers" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await search(page).fill("tips");
+    await page.keyboard.press("Enter");
+    await expect(settings.getByRole("button", { name: "Reset tips" })).toBeFocused();
+  });
+}

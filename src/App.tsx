@@ -242,7 +242,9 @@ export function App({ views, opened }: AppProps) {
   }
 
   function openEditor() {
-    openedFrom.current = document.activeElement;
+    // From a field of the window itself, it was opened from somewhere else before.
+    const from = document.activeElement;
+    if (!editing || !from?.closest("[data-window=edit-scene]")) openedFrom.current = from;
     if (!editing) turnEditing();
     setFocusCount((count) => count + 1);
   }

@@ -148,6 +148,16 @@ test("another guide brings its own names, hints and links, all inside the hub", 
   }
 });
 
+/** Every stage of the guide is there, and shows its whole name. */
+async function expectWhole(buttons: Locator, guide: keyof typeof GUIDES): Promise<void> {
+  const shown = await buttons.evaluateAll((all) =>
+    all.map((one) =>
+      [...one.querySelectorAll("text")].map((text) => text.textContent.trim()).join(" "),
+    ),
+  );
+  expect(shown).toEqual(GUIDES[guide].stages.map(({ name }) => name));
+}
+
 /** No word is cut short or reaches beyond its place, and none lies over another. */
 async function expectInside(buttons: Locator): Promise<void> {
   const problems = await buttons.evaluateAll((all) => {
@@ -196,6 +206,25 @@ for (const [what, isNote] of [
   });
 }
 
+for (const guide of ["heros-journey", "save-the-cat", "monomyth"] as const) {
+  test(`the stages of ${guide} are whole however the wheel is turned`, async ({ page }) => {
+    test.slow();
+    await open(page, guide);
+    const buttons = stages(page).getByRole("button");
+    for (const skin of ["Paper", "GeoCities", "Teletext"]) {
+      // One page has one skin and one turn at a time.
+      /* oxlint-disable no-await-in-loop */
+      await choose(page, skin);
+      for (let turn = 0; turn < 360; turn += 15) {
+        await page.getByRole("slider", { name: "Rotate" }).fill(String(turn));
+        await expectWhole(buttons, guide);
+        await expectInside(buttons);
+      }
+      /* oxlint-enable no-await-in-loop */
+    }
+  });
+}
+
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 700 } });
 
@@ -217,6 +246,7 @@ test.describe("on a phone", () => {
     const buttons = stages(page).getByRole("button");
     await expect(buttons).toHaveCount(17);
     await expectInside(buttons);
+    await expectWhole(buttons, "monomyth");
     await stage(page, "The call").locator("text").first().tap();
     for (const { name } of GUIDES.monomyth.stages) {
       // One note after the other.

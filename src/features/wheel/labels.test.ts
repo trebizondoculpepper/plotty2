@@ -1,7 +1,8 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { CHAPTER_RING } from "./geometry.ts";
-import { ringLabel, trackLabel, type Label, LINE, partRoom } from "./labels.ts";
+import { GUIDES } from "../../guides.ts";
+import { ringLabel, trackLabel, type Label, LINE, partLabels, partRoom } from "./labels.ts";
 
 /** Every letter is half as wide as it is high. */
 const measure = (text: string) => text.length / 2;
@@ -94,4 +95,31 @@ test("level lines keep within their part of a ring, wherever it lies", () => {
       },
     ),
   );
+});
+
+const ring = {
+  ...{ band: { inner: 72, outer: 153 }, radius: 120, reach: 20, margin: 1 },
+  ...{ largest: 11, smallest: 8, lines: 3 },
+};
+
+test("the stages of every guide are whole at every angle, also in wide letters", () => {
+  const wide = (text: string) => text.length * 0.605;
+  for (const guide of Object.values(GUIDES)) {
+    const names = guide.stages.map(({ name }) => name);
+    if (names.length <= 8) continue;
+    for (let turn = 0; turn < 360; turn++) {
+      const { size, labels } = partLabels(names, turn, ring, wide);
+      expect(size).toBeGreaterThanOrEqual(8);
+      expect(labels.map(({ lines }) => lines.join(" "))).toEqual(names);
+      for (const { radius } of labels) expect(Math.abs(radius - 120)).toBeLessThanOrEqual(20);
+    }
+  }
+});
+
+test("a name that fits nowhere in its part is cut in the middle of it", () => {
+  const names = Array.from({ length: 12 }, () => "Unpronounceablenesses");
+  const { size, labels } = partLabels(names, 0, ring, measure);
+  expect(size).toBe(8);
+  expect(labels[0].radius).toBe(120);
+  expect(labels[0].lines[0]).toMatch(/^Unpro.*…$/);
 });
