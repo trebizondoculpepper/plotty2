@@ -21,7 +21,7 @@ Each of them is a card with:
 
 - its icon,
 - its name,
-- a short description, and for a template the number of beats,
+- a short description. For an example it is the plot in one or two sentences: who it is about, what they want and what stands in their way. For a template it ends with the number of beats,
 - "Read more", a link to a page elsewhere that explains it, if there is one. It opens in a new tab, without telling the other site where it came from.
 
 Choosing a card shows its beats in order in it, under the description, and for a genre what it depends on, so that the author knows what they will get. The card of an example shows the titles of its scenes under their chapters, the unplaced ones if there are any, and the names of its tags, and nothing below them. Below the beats of a structure or a genre a line says: "This is only a start. You can change all of it." One card can be chosen.
