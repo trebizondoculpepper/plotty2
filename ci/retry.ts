@@ -28,7 +28,9 @@ export async function judge(ask: Ask, id: number): Promise<{ again: boolean; why
   }
   if (get(run, "run_attempt") !== 1) return no("It was started again before.");
   const jobs = await jobsOf(ask, id);
-  if (jobs.some((job) => get(job, "conclusion") === "cancelled")) {
+  if (
+    jobs.some((job) => !["success", "failure", "skipped"].includes(words(get(job, "conclusion"))))
+  ) {
     return no("A job was stopped by somebody, or took too long.");
   }
   const failed = jobs.filter(
