@@ -39,7 +39,7 @@ const numbers = (count: number, name: string) =>
 test("a story opens on the wheel, which draws without any scene", async ({ page }) => {
   await openBlank(page);
   await expect(page.getByRole("tab", { name: "Wheel" })).toHaveAttribute("aria-selected", "true");
-  await expect(wheel(page).getByRole("img", { name: /You, Need, Go, Search/ })).toBeVisible();
+  await expect(wheel(page).getByRole("img", { name: /^The hub. Story: Untitled/ })).toBeVisible();
   await expect(page.getByText("No scenes yet.")).toBeVisible();
   await expect(wheel(page).getByRole("option")).toHaveCount(0);
   await expectAccessible(page);

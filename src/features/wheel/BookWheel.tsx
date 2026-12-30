@@ -32,7 +32,7 @@ import { ChapterBand } from "./ChapterBand.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
 import { withSize } from "./sizeWords.ts";
 import { spotOn } from "./drop.ts";
-import { Hub } from "./Hub.tsx";
+import { GuidanceLink, Hub } from "./Hub.tsx";
 import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
 import { drawThreads } from "./threadLines.ts";
@@ -266,7 +266,7 @@ export function BookWheel(props: BookWheelProps) {
                   <path key={scene} d={path} className={styles.elsewhere} />
                 ))}
                 <ChapterBand story={story} chapters={chapters} measure={measure} />
-                <Hub words={story.hub} measure={measure} turn={turn} hasStages={!hasThreads} />
+                <Hub story={story} measure={measure} turn={turn} hasStages={!hasThreads} />
                 {scenes.length > 0 && (
                   <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
                     {ring.length > 0 && (
@@ -349,6 +349,12 @@ export function BookWheel(props: BookWheelProps) {
                   landing={(spot) => (
                     <LandingAt spot={spot} ring={all} track={track} chapters={chapters} />
                   )}
+                />
+                <GuidanceLink
+                  story={story}
+                  measure={measure}
+                  hasStages={!hasThreads}
+                  onGuidance={props.onGuidance}
                 />
                 <Landing ring={all} track={track} chapters={chapters} />
               </svg>

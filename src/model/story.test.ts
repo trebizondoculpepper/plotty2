@@ -26,6 +26,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     links: [],
     notes: "",
     hub: FIRST_HUB,
+    guide: null,
   });
   expect(firstChapter(story)).toMatch(/^[0-9a-z]{6}$/);
   expect(newStory().title).toBe("");

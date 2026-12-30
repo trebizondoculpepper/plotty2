@@ -1,3 +1,4 @@
+import { GUIDES } from "../guides.ts";
 import type { Chapter, Idea, Scene, Story, Tag } from "../model/story.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "../model/titles.ts";
 import { divisionOf } from "../model/storyKind.ts";
@@ -94,11 +95,16 @@ export function changeWords(before: Story, after: Story): string {
     ...(before.kind === after.kind && before.notes === after.notes && before.hub === after.hub
       ? []
       : ["The settings of the story changed."]),
+    ...(before.guide === after.guide ? [] : [`Story structure guidance is ${guideName(after)}.`]),
     ...movesOf(before, after),
     ...lists.flatMap(({ changed }) => changed),
     ...(before.links === after.links ? [] : ["The links between ideas changed."]),
   ];
   return said.length > 0 ? said.join(" ") : "The story changed.";
+}
+
+function guideName({ guide }: Story): string {
+  return guide === null ? "off" : GUIDES[guide].name;
 }
 
 /** Loading or beginning puts another story in place of the one that was open. */

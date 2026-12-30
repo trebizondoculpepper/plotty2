@@ -4,13 +4,13 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 
 ## What a story holds
 
-| Thing       | What it has                                                                                                                                                                                          |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Story**   | title, [synopsis](story-page.md#synopsis), [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, notes on the whole book, and the words in the hub of the wheel |
-| **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                                                         |
-| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the wheel or on the outer track       |
-| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                        |
-| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, and links to the scenes and tags it became                                                                    |
+| Thing       | What it has                                                                                                                                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Story**   | title, [synopsis](story-page.md#synopsis), [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, notes on the whole book, the words in the hub of the wheel, and the [guide](wheel.md#guidance) that shows there |
+| **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                                                                                                          |
+| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the wheel or on the outer track                                                        |
+| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                                                         |
+| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, and links to the scenes and tags it became                                                                                                                     |
 
 Ids are short, unique and never shown.
 

@@ -29,7 +29,7 @@ type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
 
 /** A story as TypeScript that only defines it. The same story always gives the same text. */
 export function writeStory(story: Story): string {
-  const { title, kind, synopsis, chapters, tags, ideas, links, notes, hub } = story;
+  const { title, kind, synopsis, chapters, tags, ideas, links, notes, hub, guide } = story;
   const scenes = storyOrder(story);
 
   const definitions = [
@@ -116,6 +116,7 @@ export function writeStory(story: Story): string {
     ),
     notes: text(notes),
     hub: sameHub(hub, FIRST_HUB) ? null : circles(hub),
+    guide: guide === null ? null : quote(guide),
   };
 
   // Only the types that the file uses, as an editor marks the others.

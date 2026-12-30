@@ -2,6 +2,7 @@ import * as fc from "fast-check";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { deleteChapter, moveChapter, splitChapterAt } from "../model/chapters.ts";
 import { INKS, SHEET, type Stroke } from "../model/drawing.ts";
+import { chooseGuide, GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, editHub } from "../model/hub.ts";
 import {
   addIdea,
@@ -201,6 +202,7 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ...adding,
   ...adding,
   edit("rename the story", null, [words], renameStory),
+  edit("choose a guide", null, [fc.constantFrom(null, ...GUIDE_IDS)], chooseGuide),
   edit("choose the kind", null, [fc.constantFrom(...STORY_KINDS)], chooseKind),
   edit("write the synopsis", null, [rich], editSynopsis),
   edit("note on the book", null, [rich], editStoryNotes),

@@ -139,6 +139,7 @@ const CINDER: Story = {
   ],
   notes: "",
   hub: FIRST_HUB,
+  guide: null,
 };
 
 test("a story becomes definitions, each before it is used, without what goes without saying", () => {

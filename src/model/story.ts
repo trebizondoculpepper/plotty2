@@ -1,3 +1,4 @@
+import type { GuideId } from "./guide.ts";
 import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
 import { ideaWords } from "./titles.ts";
@@ -134,6 +135,8 @@ export interface Story {
   /** On the whole book. */
   readonly notes: RichText;
   readonly hub: HubWords;
+  /** What the hub shows in place of its inner circle. null when guidance is off. */
+  readonly guide: GuideId | null;
 }
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
@@ -167,6 +170,7 @@ export function newStory(title = ""): Story {
     links: [],
     notes: "",
     hub: FIRST_HUB,
+    guide: null,
   };
 }
 
