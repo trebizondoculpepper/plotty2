@@ -148,6 +148,7 @@ const OPENED = [
   ["Groundhog Day", "Save the Cat beat sheet, by Blake Snyder", 15, 18],
   ["The Silence of the Lambs", "Dan Wells’s Seven-point structure", 7, 17],
   ["My Neighbor Totoro", "Kishōtenketsu", 4, 14],
+  ["Star Wars", "Joseph Campbell’s Monomyth", 17, 18],
 ] as const;
 
 for (const [name, guide, stageCount, sceneCount] of OPENED) {

@@ -65,6 +65,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **My Neighbor Totoro** is the film from 1988 as a plan: four chapters (The House, The Wood, The Telegram and The Catbus) with 14 scenes and 15 tags. It opens with [Kishōtenketsu](wheel.md#guidance). The Turn is Mei's disappearance, and the notes say where else one may see it.
 
+**Star Wars** is the first film, from 1977, as a plan: three chapters (The Farm, The Death Star and The Battle) with 18 scenes and 14 tags. It follows Luke through [Campbell's seventeen stages](wheel.md#guidance), and its notes say where a stage is missing, uncertain or in another place.
+
 What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.

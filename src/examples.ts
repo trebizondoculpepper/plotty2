@@ -83,6 +83,14 @@ const MY_NEIGHBOR_TOTORO: Example = {
   read: () => readExample("my-neighbor-totoro"),
 };
 
+const STAR_WARS: Example = {
+  name: "Star Wars",
+  icon: "🌌",
+  description:
+    "The first film as a journey in seventeen stages, Campbell’s Monomyth, and where it leaves them.",
+  read: () => readExample("star-wars"),
+};
+
 export const EXAMPLES: readonly Example[] = [
   CINDERELLA,
   SHREK,
@@ -93,6 +101,7 @@ export const EXAMPLES: readonly Example[] = [
   GROUNDHOG_DAY,
   SILENCE_OF_THE_LAMBS,
   MY_NEIGHBOR_TOTORO,
+  STAR_WARS,
 ];
 
 function readExample(name: string): Story {

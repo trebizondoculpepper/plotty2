@@ -39,6 +39,7 @@ test("each example begins with the guide that the specification gives it", () =>
     ["Groundhog Day", "save-the-cat"],
     ["The Silence of the Lambs", "seven-points"],
     ["My Neighbor Totoro", "kishotenketsu"],
+    ["Star Wars", "monomyth"],
   ]);
 });
 
