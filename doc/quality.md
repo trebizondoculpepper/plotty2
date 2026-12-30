@@ -1,6 +1,6 @@
 # Quality
 
-The working rules are in [AGENTS.md](../AGENTS.md). This page says which tools check the code and how to run each one.
+The working rules are in [AGENTS.md](../AGENTS.md), and what makes a change ready to merge in the [Definition of Done](definition-of-done.md). This page says which tools check the code and how to run each one.
 
 | What                                   | Command                 |
 | -------------------------------------- | ----------------------- |
@@ -38,7 +38,7 @@ Two reviewers comment on pull requests, each paid for by a subscription of the o
 - **Claude** reviews in [.github/workflows/review.yml](../.github/workflows/review.yml), once the secret `CLAUDE_CODE_OAUTH_TOKEN` is set. It reviews a pull request that isn't a draft, and skips one that it has commented on already.
 - **Codex** reviews through its own connection to GitHub, once the owner has turned that on. It has no workflow here.
 
-Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules). They only comment: neither of them blocks a merge or replaces a check. Pull requests from forks get no review by Claude, because GitHub keeps the secret from them.
+Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use the [Definition of Done](definition-of-done.md). They only comment: neither of them blocks a merge or replaces a check. Pull requests from forks get no review by Claude, because GitHub keeps the secret from them.
 
 ## Coverage
 

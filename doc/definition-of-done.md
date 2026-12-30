@@ -1,0 +1,61 @@
+# Definition of Done
+
+When is a change ready to merge? These eleven points hold for every pull request, also when its ticket doesn't mention them. Publishing comes afterwards and isn't part of it.
+
+The implementer looks at them while planning the work and again before review. A reviewer looks at the same list. A comment on a ticket before the work begins may point at one of them, but is only advice.
+
+**Show each thing once.** The checks on GitHub, the sections of the pull request and the pages in `doc/accessibility/` are the evidence. Link to them instead of repeating them, and don't copy this list into tickets. Where a point has nothing to do with the change, half a sentence says why. One sentence can cover several points: "Only documentation, so 2 to 5, 9 and 11 don't apply."
+
+## What every change meets
+
+1. **The ticket is met.** Each acceptance criterion has the code that meets it, and a test or something else that shows it. A ticket without a list of criteria still says what must be true afterwards, and each of those counts.
+2. **Everyone can use it.** It follows the [accessibility rules](spec/common-rules.md#accessibility), with the [plan and evidence](accessibility/index.md) for low vision, keyboard, screen readers, touch and voice. For a change that an author sees or does, this includes something that an author might say, and how an assistant outside Plotty finds the control by its role and name, uses it, and can tell that it worked.
+3. **It stays clear.** A control is where an author expects it and stays there. Nothing new is on the screen without need, and no action takes more steps than before without a reason. The ways that all views share are in [Rules for every view](spec/common-rules.md).
+4. **The author's work is safe.** Text, changes that aren't saved yet, older files and the history of Undo all survive. [Settings and views](spec/common-rules.md#settings-and-views) never change what an author wrote.
+5. **It can be taken back.** An edit is one step of [Undo](spec/common-rules.md#undo), and [deleting](spec/common-rules.md#deleting) follows its rules.
+6. **Nothing private gets out.** No keys, email addresses or internal addresses are in files, commits or tickets, since the repository is public. A story leaves the device only when the author sends it.
+7. **It fits how Plotty is built.** The [layers](quality.md#linting), the [architecture](spec/how-it-is-built.md) and the usual ways of TypeScript and React are followed. A mistake is handled, and not hidden.
+8. **It is no larger than its ticket.** There are no features that nobody asked for, no provision for a future that may not come, and no new package where a few lines do. Something else worth doing gets its own ticket. Tests, documentation and accessibility work that the change needs belong to it.
+9. **The tests test it.** The checks pass, and a test fails without the change. Mending a bug adds a test for that bug. A test that was changed still checks what it did before, or the pull request says why it needn't.
+10. **The documents agree.** The [specification](spec/index.md) and whatever explains the thing to its users say what it does now. What was assumed is in [Open questions](spec/open-questions.md) and in the pull request.
+11. **It isn't slower.** Turning and drawing the wheel, dragging, filtering, typing and changing the view show no new delay in a [long story](spec/common-rules.md#speed-and-safety). Measure when the change is in one of these, and otherwise say that it isn't.
+
+## What a review can lead to
+
+- **Merging waits** for a criterion that isn't met, an accessibility gap that is new or worse, and anything else above that applies and isn't met. Passing checks don't make up for it.
+- **A small gap in what the change touches** is mended in the same pull request.
+- **A wider accessibility problem that was there before** gets a small ticket of its own with `priority:high`, linked from the pull request and from the page of its area in `doc/accessibility/`. It doesn't hold up the change. It is no excuse for making anything worse.
+- **When evidence is missing,** the reviewer names the point, says what would show it, and doesn't approve until it is there. Missing evidence isn't a failure, and it isn't a pass either. What nobody could try is written down as "unverified", with the reason, as in [the evidence](accessibility/index.md#before-review-the-evidence).
+- **An idea for something better** that no point asks for is a suggestion. It doesn't hold up anything.
+
+These are rules for people and reviewers. Only the check `checks` is enforced by GitHub.
+
+## Two examples
+
+### A change that an author sees
+
+[Pull request 402](https://github.com/trebizondoculpepper/plotty2/pull/402) moves Undo and Redo from the top bar into the menu.
+
+| Point | What shows it                                                                                                                                                                                                                |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | The ticket asks for undoing a scene from another view without selecting it again. A test in `e2e/menu.spec.ts` does that                                                                                                     |
+| 2     | "Undo that": the button "Menu", then the menu item "Undo". Afterwards a status says "Undone. “Ash” is back.", so an assistant can tell that it worked. The plan is on the ticket. Safari and screen readers are "unverified" |
+| 3     | The top bar has two buttons fewer. One click more for the mouse is what the ticket asks for, and the keys are as before                                                                                                      |
+| 4, 5  | The history isn't touched, and its tests are the same                                                                                                                                                                        |
+| 6, 11 | It sends nothing, and isn't in the wheel, dragging, filtering, typing or changing the view                                                                                                                                   |
+| 7     | The keys became a hook of their own, in the same layer                                                                                                                                                                       |
+| 8     | The lines of the bar were changed too, since the menu would otherwise have had a line without need                                                                                                                           |
+| 9     | The checks, the new test, and one that got stricter                                                                                                                                                                          |
+| 10    | Every page that mentioned the two buttons, and the assumptions                                                                                                                                                               |
+
+**If evidence were missing:** suppose that it said nothing about where the focus goes when the menu closes. The reviewer writes: "Point 2: the focus after Undo isn't shown. `doc/accessibility/index.md` asks for it. A test that expects the focus on ‘Menu’ would do." The change waits for that, although every check is green.
+
+### A change of the documentation
+
+[Pull request 373](https://github.com/trebizondoculpepper/plotty2/pull/373) says in AGENTS.md that ready bug fixes come before new features.
+
+- **1:** the ticket asks for the order, and for what happens to a fix that is blocked. A sentence says each. That work which has begun is finished first was assumed, and the pull request says so.
+- **8, 10:** one paragraph, in the place where the next piece of work is chosen.
+- **The rest:** no author action is affected, and no code changed.
+
+**If evidence were missing:** suppose that the sentence about blocked fixes weren't there. Then point 1 isn't met, however short the change is, and the reviewer quotes that part of the ticket.
