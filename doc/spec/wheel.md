@@ -42,7 +42,7 @@ A margin of 1.5° at the top is left free when drawing, so that the start of the
 
 ### Scene size
 
-"Scene size" in the ["View options"](#tools) chooses what the width of a placed scene stands for. **Why:** the author can compare how much each part of the story matters with how much is planned for it, and with how much is written.
+"Scene size" in the ["Wheel settings"](#tools) chooses what the width of a placed scene stands for. **Why:** the author can compare how much each part of the story matters with how much is planned for it, and with how much is written.
 
 | Choice           | A scene is as wide as                                                                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 
 ## Tools
 
-Above the view stands only **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. Below them, **"Story structure guidance…"** closes the window and goes to the choice of a [guide](#guidance) in Story, as the link in the hub does. The window stays open after any other choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
+Above the view stands only **"Wheel settings"**, a gear without words, whose tooltip and description say what is chosen. It opens a [drawer](common-rules.md#inspectors) of that name at the right of the page, with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. Below them, **"Story structure guidance…"** closes the drawer and goes to the choice of a [guide](#guidance) in Story, as the link in the hub does. A choice shows at once behind the drawer, which stays open for the next one. Nothing in it has to be saved and none of it is a step of Undo. "×", `Escape` or a click beside it closes it, and the focus is on the gear again.
 The gear takes no row of its own. It lies in the empty corner at the top left of the circle. By chapter the unplaced scenes stand beside it.
 
 "Scene Inspector", "Jotter", "Stamps" and "Scene actions", which other views have [above them](page-frame.md#the-bar-of-the-view), float at the bottom left of the window, in two rows of two. The colour and the title of the scene that was last clicked stay above the wheel, in the row of the chapters. Where the page is too narrow for both, they have a row between the chapters and the wheel.
@@ -179,12 +179,12 @@ A guide is a way to look at the shape of a story, such as Dan Harmon's Story Cir
 
 ## By chapter
 
-A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the [view options](#tools) switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub and no outer track. An empty chapter has an empty ring and says "No scenes yet".
+A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the [Wheel settings](#tools) switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub and no outer track. An empty chapter has an empty ring and says "No scenes yet".
 
 - Above each wheel: the chapter's title, "⋯" for its [menu](page-frame.md#chapter-menu), a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has a [rim](#turning) too. Turning one doesn't turn the others.
 - Double-clicking the title opens the [Chapter Inspector](page-frame.md#chapter-inspector).
 - "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
-- "Arrangement" in the [view options](#tools) has two choices. "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
+- "Arrangement" in the [Wheel settings](#tools) has two choices. "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
 - **The scenes of a chapter share its whole circle,** equally or by the chosen [size](#scene-size), in story order from the top. So these wheels don't use the places on the big wheel.
 - **Unplaced scenes are in no chapter.** They stand together above the wheels, whichever chapters are chosen, and belong to none of them.
 - Dropping an unplaced scene on a wheel puts it in that chapter, at the nearest boundary between two wedges. In an empty chapter that is anywhere on the wheel. A drag from ring to ring changes nothing here.

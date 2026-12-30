@@ -2,10 +2,11 @@ import { expect, type Page } from "@playwright/test";
 import { button } from "./byName.ts";
 
 /** The gear in the bar above the wheel. */
-export const gear = (page: Page) => button(page, "View options");
+export const gear = (page: Page) => button(page, "Wheel settings");
 
 /** What the gear opens. */
-export const options = (page: Page) => page.getByRole("dialog", { name: "View options" });
+export const options = (page: Page) =>
+  page.getByRole("dialog", { name: "Wheel settings", exact: true });
 
 /** Chooses the circle of the book, or one wheel for each chapter. */
 export const chooseLayout = (page: Page, name: string) => chooseOption(page, "Layout", name);
