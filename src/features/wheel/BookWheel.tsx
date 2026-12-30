@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
-import { FIRST_HUB as HUB } from "../../model/hub.ts";
 import type { Scene } from "../../model/story.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
@@ -32,7 +31,9 @@ import { CurvedLabel } from "./CurvedLabel.tsx";
 import { withSize } from "./sizeWords.ts";
 import { spotOn } from "./drop.ts";
 import { GuidanceLink, Hub } from "./Hub.tsx";
+import { HubPerimeter } from "./HubPerimeter.tsx";
 import { HubStages } from "./HubStages.tsx";
+import { quarterName } from "./guideWords.ts";
 import { StageHint } from "./StageHint.tsx";
 import { StageNote } from "./StageNote.tsx";
 import { useStages } from "./useStages.ts";
@@ -134,8 +135,8 @@ export function BookWheel(props: BookWheelProps) {
     const own = story.chapters.find((one) => one.id === chapter);
     const arc = circle.scenes.find(({ scene }) => scene === id);
     if (!own || !arc) return "Unplaced";
-    const quarter = HUB.middle[Math.floor(middle(drawn(arc)) / 90)];
-    return `${chapterTitle(own, story)} · ${quarter}`;
+    const quarter = quarterName(guide, middle(drawn(arc)));
+    return [chapterTitle(own, story), ...(quarter ? [quarter] : [])].join(" · ");
   }
   const drawing = useRef<SVGSVGElement>(null);
   useTurning(drawing, onTurn);
@@ -244,7 +245,7 @@ export function BookWheel(props: BookWheelProps) {
                 onOpenChapter={props.onOpenChapter}
                 onMenu={props.onChapterMenu}
               />
-              <Hub story={story} measure={measure} turn={turn} />
+              <Hub story={story} measure={measure} />
               {scenes.length > 0 && (
                 <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
                   {ring.length > 0 && (
@@ -307,7 +308,12 @@ export function BookWheel(props: BookWheelProps) {
                   <LandingAt spot={spot} ring={all} track={track} chapters={chapters} />
                 )}
               />
-              {guide && <HubStages guide={guide} stages={stages} measure={measure} turn={turn} />}
+              {guide && (
+                <>
+                  <HubStages guide={guide} stages={stages} measure={measure} turn={turn} />
+                  <HubPerimeter guide={guide} stages={stages} measure={measure} turn={turn} />
+                </>
+              )}
               <GuidanceLink
                 story={story}
                 measure={measure}
@@ -321,7 +327,7 @@ export function BookWheel(props: BookWheelProps) {
         </SceneMoves>
       </SceneActions>
       {guide && stages.open !== null && (
-        <StageNote guide={guide} stage={stages.open} onStage={stages.show} onClose={stages.close} />
+        <StageNote guide={guide} place={stages.open} onPlace={stages.show} onClose={stages.close} />
       )}
     </>
   );

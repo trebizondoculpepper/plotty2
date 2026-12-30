@@ -4,16 +4,21 @@ import { keysAreTaken } from "../../ui/keys.ts";
 /** How long a hint stays after the pointer has left, so that it can go to it, in milliseconds. */
 const LEAVE = 250;
 
-/** The stage whose hint shows. The keyboard is on it, or the pointer. */
-export interface Hinted {
-  readonly stage: number;
+/** A word of the guide in the hub: which of its stages, or of its broader concepts, from 0. */
+export interface Place {
+  readonly layer: "stages" | "concepts";
+  readonly at: number;
+}
+
+/** The word whose hint shows. The keyboard is on it, or the pointer. */
+export interface Hinted extends Place {
   readonly by: "keys" | "pointer";
 }
 
-/** Which stage of the guide in the hub shows its hint, and which one its note. */
+/** Which word of the guide in the hub shows its hint, and which one its note. */
 export function useStages() {
   const [hinted, setHinted] = useState<Hinted | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<Place | null>(null);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   const stay = () => clearTimeout(timer.current);
@@ -44,10 +49,10 @@ export function useStages() {
       );
     },
     blur: () => setHinted((now) => (now?.by === "keys" ? null : now)),
-    show: (stage: number) => {
+    show: (place: Place) => {
       stay();
       setHinted(null);
-      setOpen(stage);
+      setOpen(place);
     },
     close: () => setOpen(null),
   };

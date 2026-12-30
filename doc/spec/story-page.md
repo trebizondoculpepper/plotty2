@@ -24,7 +24,7 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 ## Story structure guidance
 
-A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub of the wheel. "Off" is what a blank story has. With "Off", nothing stands below the list. With a guide chosen, it says there what the guide is for, who thought of it and from what, and lists its stages, each with one sentence. If they belong to parts, such as Campbell's Departure, Initiation and Return, they stand under these.
+A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub of the wheel. "Off" is what a blank story has. With "Off", nothing stands below the list. With a guide chosen, it says there what the guide is for, who thought of it and from what, and lists its stages, each with one sentence, and then its broader concepts in the same way, if it has any. If they belong to parts, such as Campbell's Departure, Initiation and Return, they stand under these.
 
 The choice is saved in the story, and can be undone. The guides:
 

@@ -9,7 +9,12 @@ function noteOf(stage: Stage): string {
   const guide = { ...GUIDES["story-circle"], source: "Elsewhere", stages: [stage] };
   const nothing = () => {};
   return renderToStaticMarkup(
-    createElement(StageNote, { guide, stage: 0, onStage: nothing, onClose: nothing }),
+    createElement(StageNote, {
+      guide,
+      place: { layer: "stages", at: 0 },
+      onPlace: nothing,
+      onClose: nothing,
+    }),
   );
 }
 
