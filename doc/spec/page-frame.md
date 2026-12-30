@@ -239,6 +239,8 @@ Above every view: "This view" and its name, the view's own switches, and these t
 | **The Scene Inspector** | Opens the [scene's window](shared-windows.md#scene-inspector)                                                 |
 | **Word meter**          | See below                                                                                                     |
 
+While more than one scene or idea is selected in the view, all of them stand in the place of the scene name, in the order of the view, each with its whole title and a dot in its own colour. Before them, "Colour 3 scenes" opens [Colours](shared-windows.md#colours) for all of them. The names stay in one row, so that selecting moves nothing on the page. Where they need more space, the row scrolls sideways, also with the arrow keys once it has the focus.
+
 The scene that was last clicked is shared by all views. Changing the view keeps it.
 
 ### Word meter
