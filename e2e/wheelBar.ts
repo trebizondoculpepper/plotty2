@@ -8,10 +8,16 @@ export const gear = (page: Page) => button(page, "View options");
 export const options = (page: Page) => page.getByRole("dialog", { name: "View options" });
 
 /** Chooses the circle of the book, or one wheel for each chapter. */
-export async function chooseLayout(page: Page, name: string): Promise<void> {
+export const chooseLayout = (page: Page, name: string) => chooseOption(page, "Layout", name);
+
+/** Chooses what the widths of the scenes stand for. */
+export const chooseSize = (page: Page, name: string) => chooseOption(page, "Scene size", name);
+
+/** Chooses in one of the lists behind the gear. */
+async function chooseOption(page: Page, list: string, name: string): Promise<void> {
   await gear(page).click();
   await options(page)
-    .getByRole("combobox", { name: "Layout", exact: true })
+    .getByRole("combobox", { name: list, exact: true })
     .selectOption({ label: name });
   await page.keyboard.press("Escape");
   await expect(options(page)).toHaveCount(0);

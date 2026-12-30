@@ -22,10 +22,11 @@ for (const { kind, layout, width } of [
     await expect(list("Show")).toHaveCount(0);
     await expect(page.getByRole("group", { name: /tags/i })).toHaveCount(0);
     await expect(list("Layout")).toHaveCount(0);
-    await expect(gear(page)).toHaveAccessibleDescription("Layout: Book");
+    await expect(gear(page)).toHaveAccessibleDescription("Layout: Book. Scene size: Equal");
     await gear(page).focus();
+    // Nothing of the options is between the gear and the next control.
     await page.keyboard.press("Tab");
-    await expect(list("Scene size")).toBeFocused();
+    await expect(page.getByRole("button", { name: "Hub", exact: true })).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(gear(page)).toHaveAttribute("aria-expanded", "false");
     await page.keyboard.press("Enter");
@@ -45,15 +46,15 @@ for (const { kind, layout, width } of [
     await expect(options(page)).toHaveCount(0);
     await expect(gear(page)).toBeFocused();
     await expect(gear(page)).toHaveAttribute("aria-expanded", "false");
-    await expect(gear(page)).toHaveAccessibleDescription(`Layout: ${layout}`);
-    await expect(list("Scene size")).toBeVisible();
+    await expect(gear(page)).toHaveAccessibleDescription(`Layout: ${layout}. Scene size: Equal`);
+    await expect(list("Scene size")).toHaveCount(0);
     await expect(page.getByRole("group", { name: "Arrangement" })).toBeVisible();
     await expect(book.nth(1)).toBeAttached();
     await expectAccessible(page);
 
     // The story is as it was.
     await chooseLayout(page, "Book");
-    await expect(gear(page)).toHaveAccessibleDescription("Layout: Book");
+    await expect(gear(page)).toHaveAccessibleDescription("Layout: Book. Scene size: Equal");
     await expect(list("Show")).toHaveCount(0);
     await expectInFile(page, true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

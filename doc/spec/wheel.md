@@ -42,7 +42,7 @@ A margin of 1.5° at the top is left free when drawing, so that the start of the
 
 ### Scene size
 
-"Scene size" in the bar chooses what the width of a placed scene stands for. **Why:** the author can compare how much each part of the story matters with how much is planned for it, and with how much is written.
+"Scene size" in the ["View options"](#tools) chooses what the width of a placed scene stands for. **Why:** the author can compare how much each part of the story matters with how much is planned for it, and with how much is written.
 
 | Choice           | A scene is as wide as                                                                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -84,10 +84,10 @@ Unplaced scenes stand on the track one after the other from the top, in story or
 
 The bar above the view is kept small, so that the wheel has more room. It has:
 
-- **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the list **"Layout"**: "Book" for one circle, or ["By chapter"](#by-chapter), which is "By act" in a play. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
-- The list **["Scene size"](#scene-size)**.
+- **"View options"**, a gear without words, whose tooltip and description say what is chosen. It opens a small window with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. The window stays open after a choice. `Escape` or a click elsewhere closes it, and the focus is on the gear again.
+- "Hub", or By chapter "Wrap" and "Continuum".
 
-After them comes "Hub", or By chapter "Wrap" and "Continuum". "Rotate" with "Reset" and "Scene to the top" stand [at the bottom right](#turning). None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
+"Rotate" with "Reset" and "Scene to the top" stand [at the bottom right](#turning). None of these changes the story. Which scenes a tag runs through is the view [Threads](threads.md), and not a layer on the wheel.
 
 ### Turning
 

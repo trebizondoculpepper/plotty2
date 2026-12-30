@@ -37,7 +37,9 @@ export function Wheel(props: ViewProps) {
   return (
     <>
       <div className={styles.bar}>
-        <ViewOptions now={`Layout: ${isByChapter ? byChapter : "Book"}`}>
+        <ViewOptions
+          now={`Layout: ${isByChapter ? byChapter : "Book"}. Scene size: ${SIZE_NAMES[size]}`}
+        >
           <label className={styles.choice}>
             Layout
             <select
@@ -48,22 +50,24 @@ export function Wheel(props: ViewProps) {
               <option value="chapters">{byChapter}</option>
             </select>
           </label>
+          <label className={styles.choice}>
+            Scene size
+            <select
+              value={size}
+              onChange={({ target }) =>
+                setSize(SCENE_SIZES.find((each) => each === target.value) ?? "equal")
+              }
+            >
+              {SCENE_SIZES.map((each) => (
+                <option key={each} value={each}>
+                  {SIZE_NAMES[each]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {/* The status below the bar is hidden from screen readers while the options are open. */}
+          <output className={styles.news}>{news}</output>
         </ViewOptions>
-        <label className={styles.choice}>
-          Scene size
-          <select
-            value={size}
-            onChange={({ target }) =>
-              setSize(SCENE_SIZES.find((each) => each === target.value) ?? "equal")
-            }
-          >
-            {SCENE_SIZES.map((each) => (
-              <option key={each} value={each}>
-                {SIZE_NAMES[each]}
-              </option>
-            ))}
-          </select>
-        </label>
         {isByChapter ? (
           <fieldset aria-label="Arrangement">
             <button type="button" aria-pressed={!isInLine} onClick={() => setIsInLine(false)}>
@@ -77,6 +81,7 @@ export function Wheel(props: ViewProps) {
           <EditHub story={story} change={change} />
         )}
       </div>
+      {/* An edit can bring this too, such as when the last target is removed. */}
       <output>{news !== undefined && <p>{news}</p>}</output>
       {isByChapter ? (
         <ChapterWheels {...props} size={size} isInLine={isInLine} />

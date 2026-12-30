@@ -1,4 +1,4 @@
-import { chooseLayout } from "./wheelBar.ts";
+import { chooseLayout, chooseSize, gear, options } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { SIZE } from "../src/features/wheel/geometry.ts";
 import type { Story } from "../src/model/story.ts";
@@ -46,45 +46,58 @@ test("the keyboard chooses what the widths stand for, and each scene says its ow
 }) => {
   await openScenes(page, weighed());
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await expect(size(page)).toHaveValue("equal");
+  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Equal$/);
   await names(page, ["Ash", "Snow", "Rose"]);
   // Home, without scenes, has 12 degrees in each size.
   expect(await widths(page)).toEqual([116, 116, 116]);
-  await size(page).focus();
+  await gear(page).press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(size(page)).toBeFocused();
+  await expect(size(page).getByRole("option")).toHaveText([
+    "Equal",
+    "Importance",
+    "Target words",
+    "Actual words",
+  ]);
   await page.keyboard.press("i");
+  await expect(size(page)).toHaveValue("importance");
+  await expect(size(page)).toBeFocused();
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(gear(page)).toBeFocused();
   await names(page, [
     "Ash, importance 1 Minor",
     "Snow, importance 4 Pivotal",
     "Rose, importance 3 Major",
   ]);
   expect(await widths(page)).toEqual([43, 173, 130]);
-  await expect(size(page)).toBeFocused();
   // Its width on the outer track says nothing.
   await expect(page.getByRole("option", { name: "Fog", exact: true })).toBeVisible();
   await expectAccessible(page);
 
-  await size(page).selectOption({ label: "Target words" });
+  await chooseSize(page, "Target words");
   await names(page, ["Ash, target 900 words", "Snow, target 2,700 words", "Rose, no target"]);
   // Rose has a quarter of what it would have if all were equal.
   expect(await widths(page)).toEqual([79, 238, 29]);
 
-  await size(page).selectOption({ label: "Actual words" });
+  await chooseSize(page, "Actual words");
   await names(page, ["Ash, 0 words", "Snow, 0 words", "Rose, 3 words"]);
   expect(await widths(page)).toEqual([29, 29, 289]);
 
   // It is a way of looking, and no change of the story.
   await expectInFile(page, true);
   await page.reload();
-  await expect(size(page)).toHaveValue("actual");
+  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Actual words$/);
   await names(page, ["Ash, 0 words", "Snow, 0 words", "Rose, 3 words"]);
 });
 
 test("each wheel by chapter shares its own circle, by the same size", async ({ page }) => {
   await openScenes(page, weighed());
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await size(page).selectOption({ label: "Importance" });
+  await chooseSize(page, "Importance");
   await chooseLayout(page, "By chapter");
-  await expect(size(page)).toHaveValue("importance");
+  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Importance$/);
   const arrival = page.getByRole("listbox", { name: "Scenes of Arrival" }).getByRole("option");
   await expect(arrival.nth(0)).toHaveAccessibleName("Ash, importance 1 Minor");
   await expect(arrival.nth(1)).toHaveAccessibleName("Snow, importance 4 Pivotal");
@@ -97,15 +110,42 @@ test("each wheel by chapter shares its own circle, by the same size", async ({ p
 test("without any targets or text it says why all are equal", async ({ page }) => {
   await openScenes(page);
   await page.getByRole("tab", { name: "Wheel" }).click();
-  const news = page.getByRole("status").filter({ hasText: "so all are equally wide." });
+  const wait = "so all are equally wide.";
+  const said = options(page).getByRole("status");
+  const shown = page.getByRole("tabpanel").getByText(wait);
+  await gear(page).click();
+  await expect(said).toHaveText("");
   await size(page).selectOption({ label: "Target words" });
-  await expect(news).toHaveText("No placed scene has a target yet, so all are equally wide.");
-  expect(await widths(page)).toEqual([116, 116, 116]);
-  await size(page).selectOption({ label: "Actual words" });
-  await expect(news).toHaveText("No placed scene has any text yet, so all are equally wide.");
+  await expect(said).toHaveText(`No placed scene has a target yet, ${wait}`);
   await expectAccessible(page);
-  await size(page).selectOption({ label: "Importance" });
-  await expect(news).toHaveCount(0);
+  await size(page).selectOption({ label: "Actual words" });
+  await expect(said).toHaveText(`No placed scene has any text yet, ${wait}`);
+  // It stays on the page for as long as it is true.
+  await page.keyboard.press("Escape");
+  await expect(shown).toHaveText(`No placed scene has any text yet, ${wait}`);
+  expect(await widths(page)).toEqual([116, 116, 116]);
+  await expectAccessible(page);
+  await chooseSize(page, "Importance");
+  await expect(shown).toHaveCount(0);
+});
+
+test("an edit that takes the last target away says why all are equal", async ({ page }) => {
+  const story = weighed();
+  const only = story.scenes.map((scene) =>
+    scene.id === "ssnow" ? { ...scene, target: null } : scene,
+  );
+  await openScenes(page, { ...story, scenes: only });
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await chooseSize(page, "Target words");
+  const said = page.getByRole("tabpanel").getByRole("status");
+  await expect(said.filter({ hasText: "equally wide" })).toHaveCount(0);
+  await placed(page).filter({ hasText: "Ash" }).press("Enter");
+  const target = page.getByRole("region", { name: "Edit scene" }).getByLabel(/^Target/);
+  await target.fill("");
+  await target.press("Tab");
+  await expect(said.filter({ hasText: "equally wide" })).toHaveText(
+    "No placed scene has a target yet, so all are equally wide.",
+  );
 });
 
 test("a scene that is dragged lands where the line shows, and takes its size along", async ({
@@ -114,7 +154,7 @@ test("a scene that is dragged lands where the line shows, and takes its size alo
   await page.setViewportSize({ width: 1000, height: 1400 });
   await openScenes(page, weighed());
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await size(page).selectOption({ label: "Target words" });
+  await chooseSize(page, "Target words");
   const box = await page.getByRole("group", { name: "Wheel" }).boundingBox();
   if (!box) throw new Error("There is no wheel");
   const on = (radius: number, angle: number) => {
@@ -145,8 +185,12 @@ test.describe("on a phone", () => {
   test("the size is chosen by touch, and nothing is wider than the page", async ({ page }) => {
     await openScenes(page, weighed());
     await page.getByRole("tab", { name: "Wheel" }).tap();
+    await gear(page).tap();
     await size(page).tap();
     await size(page).selectOption({ label: "Importance" });
+    await expectAccessible(page);
+    await page.touchscreen.tap(20, 700);
+    await expect(options(page)).toHaveCount(0);
     await names(page, [
       "Ash, importance 1 Minor",
       "Snow, importance 4 Pivotal",

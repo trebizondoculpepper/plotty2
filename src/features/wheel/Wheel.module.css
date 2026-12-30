@@ -379,6 +379,15 @@
   padding: 12px;
 }
 
+.news {
+  max-width: 260px;
+}
+
+/* It stays there while it is empty, so that a screen reader hears what comes. */
+.news:empty {
+  margin-top: -8px;
+}
+
 .options .choice {
   justify-content: space-between;
 }
