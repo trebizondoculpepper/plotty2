@@ -288,8 +288,8 @@
   position: relative;
   /* Over the area of the wheels, which would take its clicks. */
   z-index: 1;
-  float: inline-start;
-  margin-inline-end: 16px;
+  float: inline-end;
+  margin-inline-start: 16px;
 }
 
 /* In the empty corner beside the circle, which begins at the same height and gets no narrower. */
