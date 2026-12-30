@@ -1,6 +1,7 @@
 import { chooseType, typeOf } from "./tagType.ts";
 import type { TagTypeId } from "../src/model/tagTypes.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { expectSaid } from "./byName.ts";
 import type { Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -58,6 +59,11 @@ test("a tag is found, opened and given another type", async ({ page }) => {
   await expect(button(page, "Kindness 2 scenes")).toHaveAttribute("aria-current", "true");
   await chooseType(page, "Theme");
   await expect(page.getByRole("region", { name: "Theme" }).getByRole("button")).toHaveText(
+    "Kindness2 scenes",
+  );
+  await button(page, "Undo").press("Enter");
+  await expectSaid(page, "Undone.");
+  await expect(page.getByRole("region", { name: "Emotion" }).getByRole("button")).toHaveText(
     "Kindness2 scenes",
   );
   await search.fill("");
