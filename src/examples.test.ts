@@ -32,6 +32,7 @@ test("each example begins with the guide that the specification gives it", () =>
   expect(EXAMPLES.map(({ name, read }) => [name, read().guide])).toEqual([
     ["Cinderella", "story-circle"],
     ["Shrek", "heros-journey"],
+    ["Finding Nemo", "story-spine"],
   ]);
 });
 
@@ -55,12 +56,17 @@ test("each reading is a story of its own", () => {
   expect(one.scenes[0]).not.toBe(two.scenes[0]);
 });
 
-test("Shrek names every stage of its guide, and each scene and tag is worked out", () => {
-  const { scenes, tags, chapters, guide } = SHREK.read();
-  expect(guide).toBe("heros-journey");
+const WORKED = EXAMPLES.filter((example) => example !== CINDERELLA);
+
+test.each(WORKED)("$name names every stage of its guide, and is worked out", ({ read }) => {
+  const { scenes, tags, chapters, guide, synopsis, notes: about } = read();
+  if (!guide) throw new Error("There is no guide.");
+  expect(synopsis).not.toBe("");
+  // It says that it is one way to read the story.
+  expect(about).toContain("one reading");
   const notes = scenes.map((scene) => scene.notes).join(" ");
-  for (const { name } of GUIDES["heros-journey"].stages) expect(notes).toContain(name);
-  expect(chapters).toHaveLength(3);
+  for (const { name } of GUIDES[guide].stages) expect(notes).toContain(name);
+  expect(chapters.length).toBeGreaterThan(1);
   for (const { chapter, precis, tags: links } of scenes) {
     expect(chapter).not.toBeNull();
     expect(precis).not.toBe("");

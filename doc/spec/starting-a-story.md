@@ -51,11 +51,14 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **Shrek** is the film from 2001 as a plan, in words of its own: three chapters (The Swamp, The Rescue and The Wedding) with 19 scenes and 13 tags. Each scene has a short précis, and a note that says which of [Vogler's twelve stages](templates.md#heros-journey) it stands for and why. It shows that a plot needn't have one scene for each stage: some stages are combined or divided, and two scenes belong to none. The story's own notes sum that up. In Intensity, "Wish to be alone" falls while "Trust in others" rises. It opens with Vogler's [guide](wheel.md#guidance) in the hub. It is one reading of the film, and the Hero's Journey template without a story is separate from it.
 
-What is true of both:
+**Finding Nemo** is the film from 2003 as a plan: three chapters (The Reef, The Open Sea and Sydney) with 18 scenes and 12 tags. The notes show how each part of the search is caused by the one before, as in Kenn Adams's Story Spine, its [guide](wheel.md#guidance). In Intensity, "Marlin's fear" falls while "Trust" rises.
+
+What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.
-- **It is a story file,** [examples/cinderella.story.ts](../../examples/cinderella.story.ts) or [examples/shrek.story.ts](../../examples/shrek.story.ts), in the [usual format](story-file.md), which is part of the app and needs no connection. The app reads it as it reads any other, and never runs it.
+- **It is a story file,** such as [examples/cinderella.story.ts](../../examples/cinderella.story.ts), in the [usual format](story-file.md), which is part of the app and needs no connection. The app reads it as it reads any other, and never runs it.
 - **It has a name already.** A name that the author types is used instead.
+- **It is one reading of the story,** if it is somebody else's, in words of our own, and its notes say so. Its guide shows at first, and the guide's own examples come from the same story where it has one.
 - **It isn't a template.** It has no beats, and its scenes are ordinary scenes.
 
 ## A story that was written elsewhere
