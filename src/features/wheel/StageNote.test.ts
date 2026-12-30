@@ -1,7 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vite-plus/test";
-import { GUIDES, type Stage } from "../../guides.ts";
+import { GUIDES } from "../../guides.ts";
+import type { Stage } from "../../guides/guide.ts";
 import { StageNote } from "./StageNote.tsx";
 
 function noteOf(stage: Stage): string {

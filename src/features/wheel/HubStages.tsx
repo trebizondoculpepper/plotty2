@@ -1,7 +1,7 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useId, useState, type KeyboardEvent } from "react";
-import type { Guide } from "../../guides.ts";
+import type { Guide } from "../../guides/guide.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { point, wedgePath } from "./geometry.ts";
 import { centerLabel, LINE } from "./labels.ts";

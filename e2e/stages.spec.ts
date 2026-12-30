@@ -99,7 +99,7 @@ test("another guide brings its own names, hints and links, all inside the hub", 
 }) => {
   await open(page, "story-circle");
   await stages(page).getByRole("button").last().focus();
-  for (const id of [...GUIDE_IDS, ...GUIDE_IDS]) {
+  for (const id of [...GUIDE_IDS, GUIDE_IDS[0]]) {
     const guide = GUIDES[id];
     // One guide after the other.
     /* oxlint-disable no-await-in-loop */
