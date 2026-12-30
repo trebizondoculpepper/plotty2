@@ -5,19 +5,30 @@ name: Claude review
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
+  # For a commit that a workflow made, since GitHub starts nothing for those. See refresh.yml.
+  workflow_dispatch:
+    inputs:
+      pull:
+        description: Number of the pull request
+        required: true
+        type: number
+      commit:
+        description: Its newest commit
+        required: true
 
 permissions: {}
 
 concurrency:
-  group: review-${{ github.event.pull_request.number }}
+  group: review-${{ github.event.pull_request.number || inputs.pull }}
   cancel-in-progress: true
 
 jobs:
   review:
     # GitHub keeps the secrets from forks too. This says it where it can be read.
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository
-      && !github.event.pull_request.draft
+      github.event_name == 'workflow_dispatch'
+      || (github.event.pull_request.head.repo.full_name == github.repository
+      && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -41,7 +52,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The commit itself, and those below it to compare with.
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || inputs.commit }}
           fetch-depth: 0
           persist-credentials: false
       - if: steps.owner.outputs.signed-in == 'true'
@@ -50,11 +61,14 @@ jobs:
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Only refresh.yml starts it in this name.
+          allowed_bots: github-actions
           # Our own words, since the plugin "code-review" skips a pull request that it takes for
           # simple or automated, and one that it has commented on before.
           prompt: |
-            Review pull request ${{ github.event.pull_request.number }} of ${{ github.repository }}.
-            Its newest commit is ${{ github.event.pull_request.head.sha }}, and it is checked out.
+            Review pull request ${{ github.event.pull_request.number || inputs.pull }} of ${{ github.repository }}.
+            Its newest commit is ${{ github.event.pull_request.head.sha || inputs.commit }}, and it
+            is checked out.
 
             Follow "Code Review Rules" in AGENTS.md: what to look at, in which order, and the
             verdict. Read the description with `gh pr view`, and the ticket that it closes with
@@ -68,12 +82,13 @@ jobs:
             Always review it, however small it is, whoever or whatever wrote it, and also when an
             earlier commit of it has been reviewed. Change no files, and run no tests.
 
-            Put a blocker that belongs to a line beside that line, with `confirmed: true`. Then
+            Put a blocker that belongs to a line beside that line, with `confirmed: true`, if you have
+            the tool for it. Otherwise name the line in the comment. Then
             write exactly one comment, also when you found nothing: put its text in the file
-            /tmp/review.md, and send it with `gh pr comment ${{ github.event.pull_request.number }}
-            --body-file /tmp/review.md`. Its first line is
+            /tmp/review.md, and send it with `gh pr comment
+            ${{ github.event.pull_request.number || inputs.pull }} --body-file /tmp/review.md`. Its first line is
 
-            Claude's review of ${{ github.event.pull_request.head.sha }}: **VERDICT**
+            Claude's review of ${{ github.event.pull_request.head.sha || inputs.commit }}: **VERDICT**
 
             with "Approve", "Request changes" or "Can't tell yet" as the verdict. The blockers and
             the suggestions follow, as the rules say.
@@ -96,5 +111,5 @@ jobs:
           echo "$verdict" | tee -a "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ github.event.pull_request.number }}
-          COMMIT: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ github.event.pull_request.number || inputs.pull }}
+          COMMIT: ${{ github.event.pull_request.head.sha || inputs.commit }}
