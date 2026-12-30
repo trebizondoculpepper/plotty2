@@ -149,7 +149,7 @@ export function App({ views, opened }: AppProps) {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.getElementById(FOLLOWED_ID)?.focus({ preventScroll: true });
   }, [followCount]);
-  const stamping = useStamping({ story, change, turns });
+  const stamping = useStamping({ story, change, turns, focusElsewhere: focusTab });
   const coloring = useColoring({
     current: story.scenes.some(({ id }) => id === current) ? current : null,
     chosenChapters: chapterChoice.chosen,
@@ -203,6 +203,12 @@ export function App({ views, opened }: AppProps) {
   /** For when what had the focus is gone. */
   function focusTab() {
     if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
+  }
+
+  /** Some views have no buttons that open the windows. */
+  function focusOr(element: HTMLElement | SVGElement | null) {
+    if (element) element.focus();
+    else focusTab();
   }
 
   function show(other: Story, screen: Screen | null) {
@@ -324,7 +330,7 @@ export function App({ views, opened }: AppProps) {
     // From a scene, back to the scene that the window shows by now.
     const isStillThere = canHaveFocus(from) && from.dataset.scene === undefined;
     const back = isStillThere ? from : (sceneInText(current) ?? sceneOnPage(current));
-    (back ?? editButton.current)?.focus();
+    focusOr(back ?? editButton.current);
     setNote(null);
     setWantedText(null);
     turnEditing();
@@ -342,7 +348,7 @@ export function App({ views, opened }: AppProps) {
 
   function closeJotter() {
     const from = jotterFrom.current;
-    (canHaveFocus(from) ? from : jotterButton.current)?.focus();
+    focusOr(canHaveFocus(from) ? from : jotterButton.current);
     turnJotting();
   }
 
@@ -490,30 +496,34 @@ export function App({ views, opened }: AppProps) {
 
   const tools = (
     <>
-      <button
-        ref={editButton}
-        type="button"
-        aria-expanded={editing}
-        onClick={editing ? closeEditor : openEditor}
-      >
-        Scene Inspector
-      </button>
-      <button
-        ref={jotterButton}
-        type="button"
-        aria-expanded={isJotting}
-        onClick={() => (isJotting ? closeJotter() : openJotter(null))}
-      >
-        Jotter
-      </button>
-      <button
-        ref={stamping.button}
-        type="button"
-        aria-expanded={stamping.isOpen}
-        onClick={stamping.isOpen ? stamping.close : stamping.open}
-      >
-        Stamps
-      </button>
+      {!open?.hasOnlyMenu && (
+        <>
+          <button
+            ref={editButton}
+            type="button"
+            aria-expanded={editing}
+            onClick={editing ? closeEditor : openEditor}
+          >
+            Scene Inspector
+          </button>
+          <button
+            ref={jotterButton}
+            type="button"
+            aria-expanded={isJotting}
+            onClick={() => (isJotting ? closeJotter() : openJotter(null))}
+          >
+            Jotter
+          </button>
+          <button
+            ref={stamping.button}
+            type="button"
+            aria-expanded={stamping.isOpen}
+            onClick={stamping.isOpen ? stamping.close : stamping.open}
+          >
+            Stamps
+          </button>
+        </>
+      )}
       <span ref={setBar} className={styles.bar} />
     </>
   );
@@ -659,7 +669,7 @@ export function App({ views, opened }: AppProps) {
               onDeleted={(name) => {
                 setSaid(`“${name}” deleted. Undo brings it back.`);
                 turnEditing();
-                editButton.current?.focus();
+                focusOr(editButton.current);
               }}
             />
           </ViewGuard>

@@ -189,6 +189,32 @@ test("the scene menu opens in both layouts, and gives the focus back", async ({ 
   await expect(dot(page, "Snow")).toBeFocused();
 });
 
+test("the row above Threads has the scene and its actions, and no other buttons", async ({
+  page,
+}) => {
+  await openScenes(page, tagged());
+  await button(page, "Stamps").click();
+  await page.getByRole("tab", { name: "Threads" }).click();
+  await expect(about(page).getByRole("button")).toHaveText(["Scene actions"]);
+  // A window from another view closes too, and the focus stays on the page.
+  const stamps = page.getByRole("region", { name: "Stamps", exact: true });
+  await stamps.getByRole("button", { name: "Close Stamps", exact: true }).click();
+  await expect(stamps).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Threads" })).toBeFocused();
+
+  await box(page, "Clock", "Rose").click();
+  await expect(about(page)).toContainText("Rose");
+  await expect(about(page).getByRole("button")).toHaveCount(2);
+  await button(page, "Scene actions").press("Enter");
+  await item(page, "Jotter").press("Enter");
+  const note = page.getByRole("region", { name: "Jotter", exact: true }).getByRole("textbox");
+  await note.first().fill("Half a thought");
+  // The words stay, and so do the buttons of other views.
+  await page.getByRole("tab", { name: "Scenes" }).click();
+  await expect(note.first()).toHaveText("Half a thought");
+  await expect(about(page).getByRole("button", { name: "Jotter", exact: true })).toBeVisible();
+});
+
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 

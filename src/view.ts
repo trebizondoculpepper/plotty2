@@ -104,6 +104,8 @@ export interface View {
   readonly hasTagFilter?: boolean;
   /** Whether it shows the tools for scenes itself, with `ToolsContext`, so that they take no row above it. */
   readonly placesTools?: boolean;
+  /** Whether the menu of a scene is enough here, so that of the tools for scenes only "Scene actions" shows. */
+  readonly hasOnlyMenu?: boolean;
   readonly Screen: ComponentType<ViewProps>;
 }
 

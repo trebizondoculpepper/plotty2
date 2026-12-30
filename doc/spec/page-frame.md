@@ -227,7 +227,7 @@ A dialog "Delete “title”?" says what goes with it:
 
 ## The bar of the view
 
-Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, and the buttons for scenes float at the bottom left:
+Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, and the buttons for scenes float at the bottom left. In [Threads](threads.md) there are only the scene name and "Scene actions", since the scene menu has the Scene Inspector, the Jotter and the stamps. A window that closes there gives the focus to what opened it, or else to the tab "Threads":
 
 | Tool                    | What it does                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
