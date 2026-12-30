@@ -13,6 +13,7 @@ const problems = (page: Page, without?: readonly string[]) =>
 
 test("words that can’t be read are found, in the skin that has them", async ({ page }) => {
   await openScenes(page);
+  await choose(page, "Paper");
   await expectAccessible(page);
   await page.addStyleTag({
     content: `@container style(--skin-name: "Neon") {
