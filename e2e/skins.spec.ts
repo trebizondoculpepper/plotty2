@@ -1,4 +1,4 @@
-import { rename } from "./storyTitle.ts";
+import { expectInFile, rename } from "./storyTitle.ts";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
@@ -34,7 +34,7 @@ test("the skin is chosen in System settings, with the keyboard too, and is remem
   await page.keyboard.press("Escape");
   await expect(button(page, "Menu")).toBeFocused();
   // The story is as it was.
-  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+  await expectInFile(page, true);
   await page.reload();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(2, 3, 10)");
   await choose(page, "Paper");

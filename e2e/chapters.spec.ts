@@ -3,6 +3,7 @@ import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 const bar = (page: Page) => page.getByRole("region", { name: "Chapters", exact: true });
 const tab = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
@@ -93,7 +94,7 @@ test("the wheel shows the chosen chapters, and the unplaced scenes always", asyn
 
   await tab(page, "Storm").click();
   // The choice is no part of the story.
-  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+  await expectInFile(page, true);
   for (const view of ["Threads", "Tags"]) {
     await page.getByRole("tab", { name: view }).click();
     await expect(page.getByText("This view shows the whole story")).toBeVisible();

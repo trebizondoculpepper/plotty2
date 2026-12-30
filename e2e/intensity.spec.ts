@@ -4,6 +4,7 @@ import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, knowsAutosave, openBlank } from "./open.ts";
 import { swipe } from "./touch.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const graph = (page: Page) => page.getByRole("group", { name: "Graph", exact: true });
@@ -225,9 +226,11 @@ test.describe("changing points", () => {
     await pull(page, "Kindness", "Morning", STEP * -1.5);
     // The graph follows, and the story doesn't yet.
     await expect(kindness).toHaveAccessibleName(named("Kindness", -1.5, "Morning"));
-    await expect(page.getByText("Not saved to a file")).toHaveCount(0);
+    const waiting = "Changes are waiting to be autosaved.";
+    const story = page.getByRole("tab", { name: "Story", exact: true });
+    await expect(story).not.toHaveAccessibleDescription(waiting);
     await page.mouse.up();
-    await expect(page.getByText("Not saved to a file")).toBeVisible();
+    await expect(story).toHaveAccessibleDescription(waiting);
     await expect(kindness).toHaveAccessibleName(named("Kindness", -1.5, "Morning"));
     await expect(kindness).toHaveAttribute("aria-pressed", "false");
     await expectAccessible(page);
@@ -281,7 +284,7 @@ test.describe("changing points", () => {
     await pull(page, "Kindness", "Alone", 3);
     await page.mouse.up();
     await expect(kindness).toHaveAccessibleName(named("Kindness", 4, "Alone"));
-    await expect(page.getByText("Not saved to a file")).toHaveCount(0);
+    await expectInFile(page, true);
   });
 
   test("the keys change a point by a step", async ({ page }) => {

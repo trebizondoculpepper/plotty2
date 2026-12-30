@@ -4,6 +4,7 @@ import { button } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, settings, SKIN_NAMES, view } from "./skins.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 const cursor = (page: Page, selector: string) =>
   page
@@ -58,7 +59,7 @@ test("the keyboard turns the pointers off, for every skin and after a reload", a
   await page.keyboard.press("Escape");
   await expect(settings(page)).toHaveCount(0);
   // It is no part of the story.
-  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+  await expectInFile(page, true);
   await choose(page, "Neon");
   expect(await cursor(page, "body")).toBe("auto");
   await page.reload();

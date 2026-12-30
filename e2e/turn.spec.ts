@@ -4,6 +4,7 @@ import { RIM, SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
@@ -82,7 +83,7 @@ test.describe("on a wide screen", () => {
     await scene(page, "Fog").click();
     await expect(button(page, "Scene to the top")).toBeDisabled();
     // None of it changed the story.
-    await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+    await expectInFile(page, true);
   });
 
   test("a scene that is dropped lands where it is on the turned wheel", async ({ page }) => {
@@ -181,11 +182,11 @@ test.describe("by its rim", () => {
     // It is only the view that turned, and what was selected still is.
     await expect(scene(page, "Snow")).toHaveAttribute("aria-selected", "true");
     await expect(placed(page)).toHaveText([/Ash/, /Snow/, /Rose/]);
-    await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
     await expectAccessible(page);
     await button(page, "Reset").click();
     await expect(rotate(page)).toHaveValue("0");
     expect(await shape(page, "Ash")).toBe(before);
+    await expectInFile(page, true);
   });
 
   test("a scene that is dragged moves, and doesn’t turn the wheel", async ({ page }) => {

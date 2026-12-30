@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Export Markdown" });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -47,7 +48,7 @@ test("the first outline has the headings and the précis, and changes nothing", 
   await expect(button(page, "Menu")).toBeFocused();
   await expect(exported(page, "Cinder.md")).toHaveCount(1);
   // It is still the story that was loaded.
-  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+  await expectInFile(page, true);
 });
 
 test("the choices of the last file come back, and those of a cancelled one don’t", async ({

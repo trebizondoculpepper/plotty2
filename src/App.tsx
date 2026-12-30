@@ -16,7 +16,7 @@ import { FileMessages } from "./frame/FileMessages.tsx";
 import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
 import { MainMenu } from "./frame/MainMenu.tsx";
 import { appCommands } from "./frame/commands.ts";
-import { FileChooser, FileState } from "./frame/Files.tsx";
+import { FileChooser } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
@@ -530,9 +530,6 @@ export function App({ views, opened }: AppProps) {
           <MainMenu {...menu} />
           <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
         </header>
-        <section aria-label="This story" data-part="bar" className={styles.story}>
-          <FileState inFile={saving.inFile} />
-        </section>
         <CopyProblems problems={problems} />
         <AutosaveTrouble
           autosave={autosave}
