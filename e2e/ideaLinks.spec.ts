@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { openBlank } from "./open.ts";
+import { knowsAutosave, openBlank } from "./open.ts";
 import { swipe } from "./touch.ts";
 
 const board = (page: Page) => page.getByRole("region", { name: "Board" });
@@ -53,6 +53,7 @@ test.describe("on a wide screen", () => {
     });
     await page.clock.install();
     await page.setViewportSize({ width: 1700, height: 1100 });
+    await knowsAutosave(page);
     await openBlank(page);
     await page.getByRole("tab", { name: "Ideas" }).click();
   });
@@ -226,6 +227,7 @@ test.describe("on a phone", () => {
       Math.random = () => 0.1;
     });
     await page.clock.install();
+    await knowsAutosave(page);
     await openBlank(page);
     await page.getByRole("tab", { name: "Ideas" }).tap();
     await add(page, "Godmother");
