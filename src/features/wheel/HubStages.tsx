@@ -9,7 +9,10 @@ import type { Stages } from "./useStages.ts";
 import styles from "./Wheel.module.css";
 
 /** Up to eight stages have a pill each. More of them share a ring, in which each has its part. */
-const PILL = { radius: 105, width: 74, height: 26, largest: 14 };
+const PILL = { height: 26, largest: 14 };
+/** With few of them there is room for wider pills, nearer to the middle so that they stay in the hub. */
+const FEW = { most: 5, radius: 92, width: 104 };
+const MANY = { radius: 105, width: 74 };
 const PART = { radius: 114, largest: 11, lines: 3, band: { inner: 72, outer: 153 } };
 const MOST_PILLS = 8;
 /** A finger can miss the words by this much. */
@@ -28,13 +31,13 @@ export function HubStages({ guide, stages, measure, turn }: HubStagesProps) {
   const id = useId();
   const [last, setLast] = useState(0);
   const hasPills = guide.stages.length <= MOST_PILLS;
-  const { radius } = hasPills ? PILL : PART;
+  const { radius, width } = guide.stages.length <= FEW.most ? FEW : MANY;
   const share = 360 / guide.stages.length;
   const middleOf = (i: number) => (i + 0.5) * share + turn;
   const labelOf = (name: string, i: number, largest: number) => {
     // Beside each other at the top and the bottom, the parts are narrow.
     const isNarrow = Math.abs(Math.cos((middleOf(i) * Math.PI) / 180)) > 0.9;
-    const room = hasPills ? PILL.width - 12 : isNarrow ? 54 : 58;
+    const room = hasPills ? width - 12 : isNarrow ? 54 : 58;
     return centerLabel(name, { largest, room, most: hasPills ? 1 : PART.lines }, measure);
   };
   // In a ring the letters all have the same size, that of the longest word.
@@ -105,13 +108,13 @@ export function HubStages({ guide, stages, measure, turn }: HubStagesProps) {
             ) : (
               <path data-shape d={wedgePath(PART.band, part)} />
             )}
-            <g transform={`translate(${point(radius, middle)})`}>
+            <g transform={`translate(${point(hasPills ? radius : PART.radius, middle)})`}>
               {hasPills && (
                 <rect
                   data-shape
-                  x={-PILL.width / 2}
+                  x={-width / 2}
                   y={-PILL.height / 2}
-                  width={PILL.width}
+                  width={width}
                   height={PILL.height}
                   rx={PILL.height / 2}
                 />

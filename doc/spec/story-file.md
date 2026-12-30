@@ -101,7 +101,7 @@ interface Story {
   notes?: RichText;
   hub?: Hub;
   /** Guidance is off when left out. */
-  guide?: "story-circle" | "heros-journey" | "story-spine" | "heroines-journey";
+  guide?: "story-circle" | "heros-journey" | "story-spine" | "heroines-journey" | "three-acts";
 }
 
 interface Chapter {
