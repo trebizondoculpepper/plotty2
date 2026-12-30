@@ -1,4 +1,5 @@
 import type { Guide } from "./guides/guide.ts";
+import { HEROINES_JOURNEY } from "./guides/heroines-journey.ts";
 import { HEROS_JOURNEY } from "./guides/heros-journey.ts";
 import { STORY_CIRCLE } from "./guides/story-circle.ts";
 import { STORY_SPINE } from "./guides/story-spine.ts";
@@ -9,4 +10,5 @@ export const GUIDES: Readonly<Record<GuideId, Guide>> = {
   "story-circle": STORY_CIRCLE,
   "heros-journey": HEROS_JOURNEY,
   "story-spine": STORY_SPINE,
+  "heroines-journey": HEROINES_JOURNEY,
 };

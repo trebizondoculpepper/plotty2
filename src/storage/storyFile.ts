@@ -29,7 +29,7 @@ export interface Story {
   /** The words of the Story Circle when left out. */
   hub?: Hub;
   /** The guide in the middle of the wheel. It is off when left out. */
-  guide?: "story-circle" | "heros-journey" | "story-spine";
+  guide?: "story-circle" | "heros-journey" | "story-spine" | "heroines-journey";
 }
 
 export interface Chapter {
