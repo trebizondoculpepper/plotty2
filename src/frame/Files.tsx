@@ -1,5 +1,4 @@
 import { useRef, type Ref } from "react";
-import styles from "./Files.module.css";
 
 interface LoadButtonProps {
   readonly onLoad: (file: File) => void;
@@ -37,17 +36,5 @@ export function FileChooser({ ref, onLoad }: FileChooserProps) {
         if (file) onLoad(file);
       }}
     />
-  );
-}
-
-/**
- * Whether the story is as it was in the last file. A page can’t know if a download arrived, and says
- * no more than that.
- */
-export function FileState({ inFile }: { readonly inFile: string | null }) {
-  return (
-    <span className={styles.state}>
-      {inFile === null ? "● Not saved to a file" : "✓ No changes since the last file"}
-    </span>
   );
 }

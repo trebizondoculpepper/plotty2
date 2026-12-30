@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseLayout, gear, options } from "./wheelBar.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 for (const { kind, layout, width } of [
   { kind: "novel", layout: "By chapter", width: 1300 },
@@ -54,7 +55,7 @@ for (const { kind, layout, width } of [
     await chooseLayout(page, "Book");
     await expect(gear(page)).toHaveAccessibleDescription("Layout: Book");
     await expect(list("Show")).toHaveCount(0);
-    await expect(page.getByText("No changes since the last file")).toBeVisible();
+    await expectInFile(page, true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

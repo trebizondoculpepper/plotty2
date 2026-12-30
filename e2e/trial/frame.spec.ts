@@ -1,4 +1,4 @@
-import { expectTitle, storyRow, rename, titleField } from "../storyTitle.ts";
+import { expectTitle, rename, titleField } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { tabTo } from "../byName.ts";
 import { openBlank } from "../open.ts";
@@ -107,7 +107,7 @@ test("the tabs stay at the top while the page scrolls", async ({ page }) => {
   await page.addStyleTag({ content: "main { height: 2000px }" });
   await page.mouse.move(400, 150);
   await page.mouse.wheel(0, 1000);
-  await expect(storyRow(page)).not.toBeInViewport();
+  await expect(page.getByRole("region", { name: "Chapters", exact: true })).not.toBeInViewport();
   await expect(tab(page, "Trial notes")).toBeInViewport({ ratio: 1 });
 });
 

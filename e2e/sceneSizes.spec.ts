@@ -4,6 +4,7 @@ import { SIZE } from "../src/features/wheel/geometry.ts";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 const size = (page: Page) => page.getByRole("combobox", { name: "Scene size" });
 const placed = (page: Page) =>
@@ -72,7 +73,7 @@ test("the keyboard chooses what the widths stand for, and each scene says its ow
   expect(await widths(page)).toEqual([29, 29, 289]);
 
   // It is a way of looking, and no change of the story.
-  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+  await expectInFile(page, true);
   await page.reload();
   await expect(size(page)).toHaveValue("actual");
   await names(page, ["Ash, 0 words", "Snow, 0 words", "Rose, 3 words"]);

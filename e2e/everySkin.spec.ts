@@ -4,6 +4,7 @@ import { button } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, settings, SKIN_NAMES, throughScreens, view } from "./skins.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 /** Those that share the layout of Paper are compared in skins.spec.ts. */
 const OTHERS = SKIN_NAMES.filter((name) => !["Paper", "Neon"].includes(name));
@@ -33,7 +34,7 @@ for (const skin of OTHERS) {
     await openScenes(page, colorful());
     await choose(page, skin);
     await page.reload();
-    await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+    await expectInFile(page, true);
     await chooseInMenu(page, "System settings");
     await expect(page.getByRole("radio", { name: skin, exact: true })).toBeChecked();
     await expectAccessible(page);

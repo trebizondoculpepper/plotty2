@@ -2,7 +2,7 @@
 
 Everything that stays the same while the views change: the tabs, the title of the story, files, autosave, the chapter bar, settings, Set up, help and tips.
 
-From top to bottom: the top bar with the title of the story, tabs and buttons, the row with the tools for the story, the chapter bar, the bar of the view, and the view.
+From top to bottom: the top bar with the title of the story, tabs and buttons, the chapter bar, the bar of the view, and the view.
 
 ## Tabs
 
@@ -53,8 +53,7 @@ When "Clear filters" or "Clear filter" is pressed, it goes away with the filter.
 There is no button for [Colours](shared-windows.md#colours) at the top. It opens from what has the colour.
 
 - The **title** of the story is the main heading, at the top left, or "Untitled plot" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Story](story-page.md#title). The word "Plotty" isn't on the page. The browser's tab says "Title — Plotty", or "Plotty" without a title.
-- The second row has the state of saving, and "Clear unused beats (N)".
-- **"Clear unused beats (N)"** removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
+- **"Clear unused beats (N)"** has a row of its own below the top bar. It removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
 - A small label in the bottom right corner names the version of the app.
 
 ## Settings
@@ -112,7 +111,7 @@ Opens the [New story screen](starting-a-story.md#the-new-story-screen), which as
 
 ### State of saving
 
-In the second row it says "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so. How [autosave](#what-the-tabs-say) is doing isn't here.
+[Story](story-page.md#story-file) says "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so. How [autosave](#what-the-tabs-say) is doing is a question of its own, with its own place on that page. **Why there:** it is seldom needed while writing, and took a row from every view.
 
 ## Autosave
 

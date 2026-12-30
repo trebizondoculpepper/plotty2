@@ -6,7 +6,7 @@ A story still [opens on Wheel](page-frame.md#tabs), or on the view that was open
 
 ## Title
 
-The field "Title" says "Untitled plot" while it is empty. What is typed is there at once in the row above every view, on the browser's tab and in the name of a [saved file](page-frame.md#save).
+The field "Title" says "Untitled plot" while it is empty. What is typed is there at once at the top of every view, on the browser's tab and in the name of a [saved file](page-frame.md#save).
 
 ## Synopsis
 
@@ -40,6 +40,10 @@ The choice is saved in the story, and can be undone. The guides:
 | Joseph Campbell's Monomyth               | 17     | Seventeen myths and folk tales          | Wikipedia                  |
 
 Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
+
+## Story file
+
+Whether the story is as it was in the last file that was [saved or loaded](page-frame.md#state-of-saving): "✓ No changes since the last file" or "● Not saved to a file".
 
 ## Autosave
 

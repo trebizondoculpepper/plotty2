@@ -6,6 +6,7 @@ import { button, tabTo } from "./byName.ts";
 import { guidance, stages } from "./guidance.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const stage = (page: Page, name: string) => stages(page).getByRole("button", { name, exact: true });
@@ -53,7 +54,7 @@ test("with the keys: a hint on focus, a note, and back to the stage", async ({ p
     /* oxlint-enable no-await-in-loop */
   }
   // Reading is no change.
-  await expect(page.getByText("No changes since the last file")).toBeVisible();
+  await expectInFile(page, true);
 });
 
 test("with the pointer: the hint can be reached, and a click opens the note", async ({ page }) => {

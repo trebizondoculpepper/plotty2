@@ -1,5 +1,5 @@
 import { expectAutosaved } from "./autosaved.ts";
-import { expectTitle, rename, storyRow } from "./storyTitle.ts";
+import { expectInFile, expectTitle, rename } from "./storyTitle.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { chooseInMenu, openBlank } from "./open.ts";
@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("a saved story opens again, and saving it once more gives the same file", async ({ page }) => {
-  await expect(storyRow(page)).toContainText("● Not saved to a file");
+  await expectInFile(page, false);
   await rename(page, 'A/B: the _end_ 👠 "`${x}');
   await page.getByRole("tab", { name: "Tags" }).click();
   await button(page, "+ New tag").click();
@@ -35,14 +35,14 @@ test("a saved story opens again, and saving it once more gives the same file", a
   await page.keyboard.press("Enter");
   const first = await save(page);
   expect(first.name).toBe("AB the _end_ 👠 `${x}.story.ts");
-  await expect(storyRow(page)).toContainText("✓ No changes since the last file");
+  await expectInFile(page, true);
   await rename(page, "Something else");
-  await expect(storyRow(page)).toContainText("● Not saved to a file");
+  await expectInFile(page, false);
 
   await load(page, first.name, first.text);
   await expectTitle(page, 'A/B: the _end_ 👠 "`${x}');
   await expect(page.locator("button[data-tag]", { hasText: "Mara" })).toBeVisible();
-  await expect(storyRow(page)).toContainText("✓ No changes since the last file");
+  await expectInFile(page, true);
 
   await chooseInMenu(page, "Save story");
   const question = page.getByRole("dialog", { name: "No changes since you last saved" });
@@ -64,7 +64,7 @@ test("loading is one step of undo, and the same file can be chosen twice", async
   await expectTitle(page, "Snow");
   await button(page, "Undo").click();
   await expectTitle(page, "Mine");
-  await expect(storyRow(page)).toContainText("● Not saved to a file");
+  await expectInFile(page, false);
   await load(page, "Snow.story.ts", text);
   await expectTitle(page, "Snow");
 });
@@ -109,7 +109,7 @@ test("a file with mistakes opens, and a window lists them", async ({ page }) => 
   await expectAccessible(page);
   await list.getByRole("button", { name: "OK" }).click();
   await expectTitle(page, "Ash");
-  await expect(storyRow(page)).toContainText("● Not saved to a file");
+  await expectInFile(page, false);
 });
 
 test("a refresh remembers that the story is in a file", async ({ page }) => {
@@ -118,5 +118,5 @@ test("a refresh remembers that the story is in a file", async ({ page }) => {
   await expectAutosaved(page);
   await page.reload();
   await expectTitle(page, "Cinder");
-  await expect(storyRow(page)).toContainText("✓ No changes since the last file");
+  await expectInFile(page, true);
 });

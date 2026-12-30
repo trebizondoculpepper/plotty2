@@ -1,5 +1,5 @@
 import { autosave } from "./autosaved.ts";
-import { rename, titleField } from "./storyTitle.ts";
+import { expectInFile, rename, titleField } from "./storyTitle.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
@@ -102,7 +102,7 @@ test("a file that can't be made is said, and the story stays unsaved", async ({ 
   await page.keyboard.press("Escape");
   await expect(problem).toHaveCount(0);
   await expect(button(page, "Menu")).toBeFocused();
-  await expect(page.getByText("● Not saved to a file")).toBeVisible();
+  await expectInFile(page, false);
 });
 
 test("undo and redo say what they did, and end what was said before", async ({ page }) => {

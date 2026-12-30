@@ -201,3 +201,4 @@ Nobody has confirmed these:
 - For the [view options](wheel.md#tools): that the gear has no words beside it, and that its window stays open after a choice, so that several can be tried.
 - For [turning the wheel](wheel.md#turning): that the controls are in two rows, so that they fit in the corner beside the circle, and that in a narrow window they float over the wheel until the page is scrolled to its end.
 - For the [title at the top](page-frame.md#menu): that it takes at most 240 pixels, and that the word "Plotty" is only in the title of the browser's tab.
+- For the [story file](story-page.md#story-file): the name of that part of Story, and its place just above "Autosave".

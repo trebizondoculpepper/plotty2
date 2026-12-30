@@ -1,5 +1,5 @@
 import { expectAutosaved } from "./autosaved.ts";
-import { expectTitle, rename, storyRow } from "./storyTitle.ts";
+import { expectInFile, expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openBlank } from "./open.ts";
@@ -85,10 +85,10 @@ test("a new story takes the place of the open one, which can be saved first and 
   await page.keyboard.press("Enter");
   await expectTitle(page, "Other");
   await expect(page.getByRole("tab", { name: "Wheel" })).toHaveAttribute("aria-selected", "true");
-  await expect(storyRow(page)).toContainText("● Not saved to a file");
+  await expectInFile(page, false);
   await button(page, "Undo").click();
   await expectTitle(page, "Mine");
-  await expect(storyRow(page)).toContainText("✓ No changes since the last file");
+  await expectInFile(page, true);
 });
 
 test("the other copies in the browser are listed, and open again", async ({ page }) => {

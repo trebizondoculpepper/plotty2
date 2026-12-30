@@ -5,6 +5,7 @@ import { linkTag } from "../src/model/tagLinks.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu } from "./open.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const view = (page: Page, name: string) =>
@@ -85,7 +86,7 @@ test("Reset tips brings all of them back, and leaves the story alone", async ({ 
   await page.keyboard.press("Escape");
   await expect(tip(page)).toContainText("Drag a point");
   await expect(news(page)).toBeVisible();
-  await expect(page.getByText("✓ No changes since the last file")).toBeVisible();
+  await expectInFile(page, true);
   await view(page, "Wheel").click();
   await expect(tip(page)).toContainText("outer track");
 });
