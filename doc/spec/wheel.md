@@ -75,6 +75,7 @@ Round the ring, a band for each chapter shows which scenes belong to it, with it
 
 **Unplaced scenes stand on the track where the author put them,** so that an idea can wait beside the part of the story where it might fit. Their places are in the story, as an angle clockwise from where the story starts, and turn with it.
 
+- In Move to, choose Unplaced and enter a track angle in degrees clockwise from the start (0 to 359.99). Leave it blank to use the Position list.
 - Each has a slot. Slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less.
 - Where a new one has no room, its neighbours move away on both sides, no further than they must. They stay there when it leaves again, so the gap stays too.
 - Scenes that never got a place stand one after the other from the start of the story, in story order, as all did before places were kept. One that becomes unplaced in another view goes after the last on the track, or into the widest gap if there is no room.

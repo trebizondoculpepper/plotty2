@@ -91,21 +91,20 @@ A test that fails now and then is never repeated by itself. Mend it.
 
 - **Switched off**, as at first, it only says what it would do, and it has no right to change the code. **To switch it on,** set the variable `AUTO_MERGE_FROM` of the repository to the number of the first pull request that it may merge. Older ones stay as they are. **To switch it off,** delete the variable.
 - **To hold a pull request,** give it the label `hold` or make it a draft.
-- **When a review is missing,** such as at the limit of a subscription, start "Claude review" again on the page of its run, or write `@codex review`. After a thread was resolved it can take 15 minutes until this looks again, or start it by hand.
+- **When a review is missing,** such as at the limit of a subscription, start "Claude review" again on the page of its run, or write `@codex review`. After a thread was resolved, a label was taken off or a draft was finished, it can take 15 minutes until this looks again, or start it by hand.
 - **When `main` has moved on,** bring the branch up to date. The tests and the reviews then begin again for the new commit.
 
 ### Keeping a stack up to date
 
-When a pull request says "This stands on #N" and #N is merged, it usually has all of `main` already. When `main` has moved on in another way too, [.github/workflows/refresh.yml](../.github/workflows/refresh.yml) adds `main` to its branch, half an hour after the merge, so that nobody is disturbed who is moving the stack by hand. It then starts the tests, Claude's review and Codex's review of the new commit, since GitHub starts nothing for what a workflow pushes. Verdicts on the commit before don't count any more.
+When a pull request says "This stands on #N" and #N is merged, it usually has all of `main` already. When `main` has moved on in another way too, [.github/workflows/refresh.yml](../.github/workflows/refresh.yml) adds `main` to its branch, half an hour after the merge, so that nobody is disturbed who is moving the stack by hand. It then starts the tests, [Claude’s separate refresh review](../.github/workflows/review-refresh.yml) and Codex’s review of the new commit, since GitHub starts nothing for what a workflow pushes. Each dispatch gets three attempts. When one still fails, the others continue and the pull request names what needs starting by hand. Verdicts on the commit before don't count any more.
 
 - It never forces and settles no conflict. When GitHub can't join the two by itself, a comment asks the implementer to do it, once for each commit.
 - A draft, one with the label `hold`, one from a fork and one that stands on nothing are left alone.
-- It tries each of the three a few times. When one never starts, a comment asks the implementer to start it.
 - The rules are in [ci/refresh.ts](../ci/refresh.ts). It needs no key besides the one that GitHub gives each run.
 
 ### Tickets left open
 
-GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.github/workflows/open-after-merge.yml](../.github/workflows/open-after-merge.yml) looks once an hour at the merges of the last three days, and tells the designer on the ticket when one is still open. It says so once for each pull request, and closes nothing. It also finds a description that forgot to name the ticket, but only when the branch is called after it and it was claimed for that branch in PDB. Write "Part of #N" when something is still missing, and nothing is said. The rules are in [ci/openAfterMerge.ts](../ci/openAfterMerge.ts).
+GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.github/workflows/open-after-merge.yml](../.github/workflows/open-after-merge.yml) looks once a day at the merges of the last three days, and tells the designer on the ticket when one is still open. It says so once for each pull request, and closes nothing. It also finds a description that forgot to name the ticket, but only when the branch is called after it and it was claimed for that branch in PDB. Write "Part of #N" when something is still missing, and nothing is said. The rules are in [ci/openAfterMerge.ts](../ci/openAfterMerge.ts).
 
 ### Reviews of issues
 

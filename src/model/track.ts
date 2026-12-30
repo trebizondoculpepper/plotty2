@@ -27,6 +27,10 @@ export function toAngle(degrees: number): number {
  */
 export function middlesOf(unplaced: readonly Pick<Scene, "id" | "angle">[]): Middles {
   const slot = slotFor(unplaced.length);
+  // Legacy stories have no chosen positions to make room for.
+  if (unplaced.every(({ angle }) => angle === null)) {
+    return new Map(unplaced.map(({ id }, index) => [id, toAngle((index + 0.5) * slot)]));
+  }
   const known: Middles = new Map(
     unplaced.flatMap(({ id, angle }) => (angle === null ? [] : [[id, angle]])),
   );
