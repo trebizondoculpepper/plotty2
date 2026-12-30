@@ -16,10 +16,12 @@ export interface Story {
   kind?: "novel" | "play";
   /** What happens in the story as a whole. */
   synopsis?: RichText;
-  /** At least one, in their order. */
+  /** Those of the book, at least one, in their order. */
   chapters: Chapter[];
+  /** Those that the author keeps outside the book, in their order. */
+  unplacedChapters?: Chapter[];
   tags?: Tag[];
-  /** In story order. Those without a chapter come last. */
+  /** In story order. Those of unplaced chapters come later, and those without a chapter last. */
   scenes?: Scene[];
   ideas?: Idea[];
   /** In the order in which they were made. */
@@ -73,7 +75,7 @@ export interface Tag {
 }
 
 export interface Scene {
-  /** An unplaced scene has none. */
+  /** A scene without one is unplaced too. */
   chapter?: Chapter;
   title: string;
   prompt?: string;

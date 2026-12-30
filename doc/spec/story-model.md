@@ -36,16 +36,17 @@ A move changes only membership and order. The scene keeps its title, prompt, pr√
 ## Scenes and their order
 
 - A scene is **placed** when it has a place in the story, and **unplaced** when it doesn't have one yet. A writer can make a scene first and keep it unplaced for the time being, in the outer track of the wheel.
-- **A placed scene belongs to exactly one chapter, and an unplaced scene to none.** A scene is placed by putting it in a chapter, and unplacing it takes it out of its chapter. Pages that still name the chapter of an unplaced scene are out of date, and change with the views that they describe.
+- **A chapter is placed or unplaced too,** and its scenes are what it is. The placed chapters are the book. The unplaced ones wait outside it, in an order of their own, and an author can keep an empty one there.
+- **Every scene belongs to exactly one chapter, and follows it.** A scene that was unplaced by itself is in the shared unplaced chapter, which the app calls "Unplaced". It has no title, notes or colour of its own, and is there only while it has scenes. A scene is placed by putting it in a placed chapter.
 - The story has one list of all scenes. Views show parts of it.
-- **Story order** is used wherever this specification says so. It is: for each chapter in order, that chapter's placed scenes in the order of the list. After all of those come the remaining scenes, in the order of the list.
-- In lists that group scenes by chapter, the unplaced ones are a group of their own, after the chapters.
+- **Story order** is used wherever this specification says so. It is: for each placed chapter in order, that chapter's scenes in the order of the list. Then come those of the unplaced chapters in the same way, and last those of the shared unplaced chapter.
+- In lists that group scenes by chapter, the unplaced ones are a group of their own, after the placed chapters.
 
 ### Moving a scene
 
 - **Before or after another scene:** it takes that scene's chapter and moves next to it in the list. It also takes that scene's placing. A placed scene dropped next to an unplaced one becomes unplaced, and the other way round.
 - **To a chapter's end:** it takes that chapter and goes after the chapter's last scene.
-- **To the unplaced scenes:** it leaves its chapter and goes after the last of them, with everything that is written in it.
+- **To the unplaced scenes:** it goes into the shared unplaced chapter, after the last scene there, with everything that is written in it.
 - **Several at once:** they land together and follow each other in story order, whatever order they were selected in.
 - **Becoming placed** clears its place on the outer track.
 - Dropping a scene on itself, or on another scene that moves with it, changes nothing.
@@ -100,19 +101,13 @@ Each story is either a **novel** or a **play**. The author chooses it on the pag
 
 **It may also guide how a story is written.** A play is read and written in another way than a novel. The owner sees this as the direction, but what it means in detail isn't decided. There are no tools for a cast, for staging or for the length of a play.
 
-## Planned transition to unplaced chapters
-
-[Whole unplaced chapters](https://github.com/trebizondoculpepper/plotty2/issues/571) extend the current model described above. Until [the migration](https://github.com/trebizondoculpepper/plotty2/issues/572) lands, the [story file](story-file.md) and existing views still treat loose scenes as having no chapter.
-
-After migration, every scene belongs to exactly one chapter and inherits its placement. Older loose scenes move into a shared unplaced chapter in their existing order. Dropping an individual scene on the outer track creates that container on demand. Only this automatic container disappears when emptied. A chapter the author creates or moves there keeps its identity even when empty.
-
-Moving a whole chapter between rings changes its placement and position together. The [minimum of one chapter](#chapters) now applies to placed chapters alone. An unplaced chapter cannot satisfy that minimum. Save both sets of chapters, but use only placed chapters and their scenes for manuscript numbering and Markdown export. Undo restores the previous placement and order.
-
 ## Chapters
 
 A chapter and an act are the same concept: a play has acts, and a book has chapters. The app has one such thing, and this specification calls it a chapter. Which word the app shows follows from the [kind of story](#kind-of-story).
 
-- A story always has at least one chapter. The last one can't be deleted.
+- A story always has at least one placed chapter. The last one can't be deleted. When it is moved out of the book, an empty one takes its place.
+- **A chapter moves with everything in it.** Moving it within the book, outside it, or from one to the other changes only where it is. Its scenes keep their order, and nothing in the chapter or in them changes.
+- **Numbers follow from the order,** and are never saved. Unplaced chapters are counted by themselves: "Unplaced chapter 1". Only the placed ones are in the numbers, the text and the Markdown of the book.
 - A new chapter goes at the end and starts empty. The structure of a story comes from its [template](templates.md).
 - Deleting a chapter deletes its scenes, notes and colour.
 - An empty title shows as "Untitled chapter", or as "Untitled act" in a play.

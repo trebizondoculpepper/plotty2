@@ -1,8 +1,9 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
+import { placedIn } from "../../model/placement.ts";
 import { useDraggable } from "@dnd-kit/react";
 import { useContext, useEffect, useRef, useState, type HTMLAttributes } from "react";
-import { isChapterShown } from "../../model/chapters.ts";
+import { isChapterShown, shownScenes } from "../../model/chapters.ts";
 import { quarters, type Quarter } from "../../model/quarters.ts";
 import { storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
@@ -57,14 +58,14 @@ interface ChapterWheelsProps extends ViewProps {
   readonly isInLine: boolean;
 }
 
-/** A smaller wheel for each chapter. Unplaced scenes are in no chapter, and wait above them. */
+/** A smaller wheel for each chapter. The unplaced scenes wait above them. */
 export function ChapterWheels(props: ChapterWheelsProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, size, isInLine } = props;
   const { onJotter } = props;
   const { faded } = props.filter;
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
-  const scenes = storyOrder(story).filter(({ chapter }) => isChapterShown(chosenChapters, chapter));
-  const unplaced = scenes.filter(({ chapter }) => chapter === null);
+  const scenes = storyOrder(story).filter(shownScenes(story, chosenChapters));
+  const unplaced = scenes.filter((scene) => !placedIn(story)(scene));
   const selecting = useSelection({
     // The wheels one after the other, and then the unplaced scenes.
     order: scenes.map(({ id }) => id),

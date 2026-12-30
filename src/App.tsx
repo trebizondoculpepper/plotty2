@@ -1,3 +1,4 @@
+import { shownScenes } from "./model/chapters.ts";
 import type { Found } from "./model/search.ts";
 import type { JotterChoice } from "./model/jotter.ts";
 import { foundPlace } from "./frame/foundPlace.ts";
@@ -282,8 +283,8 @@ export function App({ views, opened }: AppProps) {
 
   /** Makes it the current scene, and shows its chapter if the views leave that out. */
   function goToScene(id: string) {
-    const chapter = story.scenes.find((each) => each.id === id)?.chapter ?? null;
-    if (chapter !== null && !chapterChoice.chosen.includes(chapter)) setChapterChoice(NOTHING);
+    const scene = story.scenes.find((each) => each.id === id);
+    if (scene && !shownScenes(story, chapterChoice.chosen)(scene)) setChapterChoice(NOTHING);
     setScene(id);
   }
 
@@ -320,6 +321,9 @@ export function App({ views, opened }: AppProps) {
         break;
       case "chapter":
         setChaptersOpenAt(source.id);
+        break;
+      case "unplacedChapter":
+        setChapterTask({ what: "inspector", id: source.id });
         break;
     }
     showFound(foundPlace(found), words);

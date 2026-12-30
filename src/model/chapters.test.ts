@@ -5,11 +5,14 @@ import {
   deleteChapter,
   isChapterShown,
   moveChapter,
+  shownScenes,
   splitChapterAt,
   type ChapterSpot,
 } from "./chapters.ts";
+import { allChapters } from "./placement.ts";
 import { storyOrder } from "./sceneOrder.ts";
-import { newStory, type Scene, type Story } from "./story.ts";
+import { done } from "../testing/done.ts";
+import { newStory, type Chapter, type Scene, type Story } from "./story.ts";
 
 function scene(id: string, chapter: string | null, words: Partial<Scene> = {}): Scene {
   return {
@@ -29,6 +32,7 @@ function scene(id: string, chapter: string | null, words: Partial<Scene> = {}): 
   };
 }
 
+const chapter = (id: string): Chapter => ({ id, title: id, color: null, notes: "" });
 const link = (tag: string) => ({ tag, intensity: 0, role: "" });
 const blank = newStory();
 const tag = {
@@ -41,7 +45,7 @@ const tag = {
 };
 const story: Story = {
   ...blank,
-  chapters: ["one", "two", "three"].map((id) => ({ id, title: id, color: null, notes: "" })),
+  chapters: ["one", "two", "three"].map(chapter),
   scenes: [
     scene("a", "one", {
       precis: "<p>Two words</p>",
@@ -79,6 +83,72 @@ test.each<[string, ChapterSpot]>([
 ])("%s stays when it moves to %o", (id, spot) => {
   const edit = moveChapter(story, id, spot);
   expect(edit.ok && edit.story).toBe(story);
+});
+
+/** Two chapters in the book and two outside it, with everything that they can have. */
+const both: Story = {
+  ...story,
+  chapters: [{ ...chapter("one"), color: "#c9dcf5", notes: "<p>Why?</p>" }, chapter("two")],
+  unplacedChapters: [{ ...chapter("old"), color: "#d8eed8", notes: "<p>Cut</p>" }, chapter("new")],
+  scenes: [
+    ...story.scenes,
+    scene("o1", "old", {
+      precis: "<p>Fog</p>",
+      stamps: [{ kind: "star", words: "" }],
+      importance: 4,
+      target: 300,
+      color: "#f6c9c9",
+      tags: [{ tag: "mara", intensity: 2.5, role: "lost" }],
+    }),
+    scene("o2", "old"),
+  ],
+};
+const parts = (now: Story) =>
+  [now.chapters, now.unplacedChapters].map((all) => all.map(({ id }) => id).join(" "));
+
+test.each<[string, Parameters<typeof moveChapter>[2], string, string, string]>([
+  ["old", { before: "two" }, "one old two", "new", "a b o1 o2 c x"],
+  ["old", { endOf: "chapters" }, "one two old", "new", "a b c o1 o2 x"],
+  ["one", { after: "old" }, "two", "old one new", "c o1 o2 a b x"],
+  ["one", { endOf: "unplacedChapters" }, "two", "old new one", "c o1 o2 a b x"],
+  ["new", { before: "old" }, "one two", "new old", "a b c o1 o2 x"],
+])("%s moves to %o, with everything in it", (id, spot, book, outside, scenes) => {
+  const { story: moved } = done(moveChapter(both, id, spot));
+  expect(parts(moved)).toEqual([book, outside]);
+  expect(order(moved)).toEqual(scenes.split(" "));
+  // Not even the scenes know of it, and the chapters are the same ones in another place.
+  expect(moved.scenes).toBe(both.scenes);
+  expect(new Set(allChapters(moved))).toEqual(new Set(allChapters(both)));
+  expect({ ...moved, chapters: [], unplacedChapters: [] }).toEqual({
+    ...both,
+    chapters: [],
+    unplacedChapters: [],
+  });
+});
+
+test("the book always has a chapter", () => {
+  const alone = { ...both, chapters: [both.chapters[0]] };
+  const out = done(moveChapter(alone, "one", { endOf: "unplacedChapters" })).story;
+  expect(out.unplacedChapters.at(-1)).toBe(both.chapters[0]);
+  expect(out.chapters).toMatchObject([{ title: "Chapter 1", color: null, notes: "" }]);
+  expect(deleteChapter(alone, "one")).toEqual({ ok: false, problem: "last" });
+  // Outside it need be none.
+  const none = ["old", "new"].reduce((now, id) => done(deleteChapter(now, id)).story, both);
+  expect(parts(none)).toEqual(["one two", ""]);
+  expect(order(none)).toEqual(["a", "b", "c", "x"]);
+});
+
+test("a move to where a chapter is already changes nothing", () => {
+  expect(done(moveChapter(both, "new", { endOf: "unplacedChapters" })).story).toBe(both);
+  expect(done(moveChapter(both, "old", { before: "new" })).story).toBe(both);
+});
+
+test("an unplaced chapter is split into two, and has a number of its own", () => {
+  const { story: split, thing } = done(splitChapterAt(both, "o2"));
+  expect(parts(split)).toEqual(["one two", `old ${thing.id} new`]);
+  expect(split.scenes.at(-1)?.chapter).toBe(thing.id);
+  expect(chapterHeading(both, both.unplacedChapters[1])).toBe("Unplaced chapter 2 — new");
+  expect(chapterHeading(both, both.chapters[1])).toBe("Chapter 2 — two");
 });
 
 test("a chapter that is gone can't move, be passed or be deleted", () => {
@@ -123,7 +193,14 @@ test("unplaced scenes show whichever chapters are chosen", () => {
   expect(isChapterShown([], "one")).toBe(true);
   expect(isChapterShown(["two"], "one")).toBe(false);
   expect(isChapterShown(["two"], "two")).toBe(true);
-  expect(isChapterShown(["two"], null)).toBe(true);
+  const story: Story = {
+    ...newStory(),
+    chapters: ["one", "two"].map(chapter),
+    unplacedChapters: [chapter("out")],
+  };
+  const isShown = shownScenes(story, ["two"]);
+  const shown = ["one", "two", "out", null].filter((id) => isShown({ chapter: id }));
+  expect(shown).toEqual(["two", "out", null]);
 });
 
 test("a chapter is split at a scene, and every scene keeps its place", () => {

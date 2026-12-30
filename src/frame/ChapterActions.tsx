@@ -1,3 +1,4 @@
+import { partOf } from "../model/placement.ts";
 import { useLayoutEffect, useRef } from "react";
 import { deleteChapter, moveChapter, type ChapterSpot } from "../model/chapters.ts";
 import { chapterMoveWords } from "../ui/sceneMoves.ts";
@@ -40,7 +41,8 @@ interface ChapterActionsProps {
 export function ChapterActions(props: ChapterActionsProps) {
   const { story, change, task, onTask, choice, onChoose, onSave, onSaid } = props;
   const { focusElsewhere } = props;
-  const { chapters } = story;
+  /** Those of the book, or those outside it: the list that has this one. */
+  const chapters = story[(task && partOf(story, task.id)) ?? "chapters"];
   const at = chapters.findIndex(({ id }) => id === task?.id);
   const chapter = at < 0 ? undefined : chapters[at];
   const afterMenu = useAfterClosing(task?.what === "menu");

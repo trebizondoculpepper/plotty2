@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
+import { allChapters } from "../../model/placement.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { Idea, Scene, Story } from "../../model/story.ts";
-import { chapterTitle, ideaWords } from "../../model/titles.ts";
+import { chapterPlace, ideaWords } from "../../model/titles.ts";
 import { Dialog } from "../../ui/Dialog.tsx";
 import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
 import styles from "./Ideas.module.css";
@@ -63,10 +64,10 @@ export function AddToScene({ story, idea, onAdd, onClose }: AddToSceneProps) {
             {scenes.some(({ chapter }) => chapter === null) && (
               <optgroup label="Unplaced scenes">{options(null)}</optgroup>
             )}
-            {story.chapters
+            {allChapters(story)
               .filter(({ id }) => scenes.some(({ chapter }) => chapter === id))
               .map((chapter) => (
-                <optgroup key={chapter.id} label={chapterTitle(chapter, story)}>
+                <optgroup key={chapter.id} label={chapterPlace(story, chapter.id)}>
                   {options(chapter.id)}
                 </optgroup>
               ))}

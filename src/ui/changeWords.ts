@@ -1,8 +1,9 @@
+import { allChapters, partOf } from "../model/placement.ts";
 import { GUIDES } from "../guides.ts";
 import type { Chapter, Idea, Scene, Story, Tag } from "../model/story.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "../model/titles.ts";
 import { divisionOf } from "../model/storyKind.ts";
-import { moveWords } from "./sceneMoves.ts";
+import { chapterMoveWords, moveWords } from "./sceneMoves.ts";
 import { count, listed } from "./words.ts";
 
 interface Thing {
@@ -27,9 +28,16 @@ export function changeWords(before: Story, after: Story): string {
     const title = after.title.trim();
     return `The story ${title === "" ? "without a title" : `“${title}”`} is open.`;
   }
+  // An empty chapter that comes or goes with the last one of the book explains nothing.
+  const crossed = allChapters(after).filter(
+    ({ id }) => ![null, partOf(after, id)].includes(partOf(before, id)),
+  );
+  if (crossed.length > 0) {
+    return crossed.map((chapter) => chapterMoveWords(after, chapter)).join(" ");
+  }
   const lists = [
     changesOf<Chapter>(before, after, {
-      of: ({ chapters }) => chapters,
+      of: allChapters,
       one: divisionOf(after).one,
       nameOf: chapterTitle,
       parts: [
@@ -109,8 +117,9 @@ function guideName({ guide }: Story): string {
 
 /** Loading or beginning puts another story in place of the one that was open. */
 function isOther(before: Story, after: Story): boolean {
-  const own = new Set(before.chapters.map(({ id }) => id));
-  return own.size > 0 && after.chapters.length > 0 && !after.chapters.some(({ id }) => own.has(id));
+  const own = new Set(allChapters(before).map(({ id }) => id));
+  const now = allChapters(after);
+  return own.size > 0 && now.length > 0 && !now.some(({ id }) => own.has(id));
 }
 
 function changesOf<Each extends Thing>(before: Story, after: Story, kind: Kind<Each>) {
@@ -150,7 +159,7 @@ function changesOf<Each extends Thing>(before: Story, after: Story, kind: Kind<E
 function movesOf(before: Story, after: Story): readonly string[] {
   const said: string[] = [];
   const ids = (things: readonly Thing[]) => things.map(({ id }) => id);
-  if (!isSame(ids(before.chapters), ids(after.chapters))) {
+  if (!isSame(ids(allChapters(before)), ids(allChapters(after)))) {
     said.push(`The order of the ${divisionOf(after).many} changed.`);
   }
   const moved = movedScenes(before.scenes, after.scenes);

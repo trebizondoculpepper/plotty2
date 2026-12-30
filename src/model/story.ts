@@ -1,6 +1,7 @@
 import type { GuideId } from "./guide.ts";
 import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
+import { allChapters, partOf } from "./placement.ts";
 import { ideaWords } from "./titles.ts";
 import { firstTitle, type StoryKind } from "./storyKind.ts";
 import type { Stamp } from "./stamps.ts";
@@ -25,7 +26,10 @@ export interface Chapter {
 export interface Scene {
   /** Stays the same whatever the author changes. */
   readonly id: string;
-  /** The chapter of a placed scene. An unplaced scene has none. */
+  /**
+   * The chapter that it is in, which can be an unplaced one. null stands for the shared unplaced
+   * chapter, which nobody made: it is there while scenes are in it.
+   */
   readonly chapter: string | null;
   readonly title: string;
   readonly prompt: string;
@@ -124,9 +128,11 @@ export interface Story {
   readonly kind: StoryKind;
   /** What happens in the story as a whole. */
   readonly synopsis: RichText;
-  /** In their order. There is always at least one. */
+  /** Those of the book, in their order. There is always at least one. */
   readonly chapters: readonly Chapter[];
-  /** All scenes. Within a chapter, and among the unplaced ones, this is their order. */
+  /** Those that the author keeps outside the book, in their order. See placement.ts. */
+  readonly unplacedChapters: readonly Chapter[];
+  /** All scenes. Within a chapter, and among those without one, this is their order. */
   readonly scenes: readonly Scene[];
   readonly tags: readonly Tag[];
   readonly ideas: readonly Idea[];
@@ -165,6 +171,7 @@ export function newStory(title = ""): Story {
     kind: "novel",
     synopsis: "",
     chapters: [{ id: newId([]), title: firstTitle("novel"), color: null, notes: "" }],
+    unplacedChapters: [],
     scenes: [],
     tags: [],
     ideas: [],
@@ -198,7 +205,7 @@ export function addChapter(
   return { story: { ...story, chapters: [...story.chapters, thing] }, thing };
 }
 
-/** Adds a scene after all others: placed in a chapter, or unplaced when that is null. */
+/** Adds a scene after all others: in a chapter, or in the shared unplaced one when that is null. */
 export function addScene(
   story: Story,
   chapter: string | null,
@@ -210,7 +217,7 @@ export function addScene(
     notes = "",
   }: Partial<SceneWords> = {},
 ): StoryEdit<Scene> {
-  if (chapter !== null && !story.chapters.some(({ id }) => id === chapter)) return MISSING;
+  if (chapter !== null && !allChapters(story).some(({ id }) => id === chapter)) return MISSING;
   const words = { title, prompt, precis, text, notes };
   const thing = {
     id: freshId(story),
@@ -230,11 +237,11 @@ export function editChapter(
   id: string,
   words: Partial<ChapterWords>,
 ): StoryEdit<Chapter> {
-  const old = story.chapters.find((chapter) => chapter.id === id);
+  const old = allChapters(story).find((chapter) => chapter.id === id);
   if (!old) return MISSING;
   const { title = old.title, notes = old.notes } = words;
   const thing = { ...old, title, notes };
-  return { ok: true, story: { ...story, chapters: replace(story.chapters, thing) }, thing };
+  return { ok: true, story: withChapter(story, thing), thing };
 }
 
 export function editScene(story: Story, id: string, words: Partial<SceneWords>): StoryEdit<Scene> {
@@ -299,6 +306,12 @@ export function unlinked(
   });
 }
 
+/** Puts a chapter in the place of the one with its id, in the book or outside it. */
+function withChapter(story: Story, chapter: Chapter): Story {
+  const part = partOf(story, chapter.id);
+  return part ? { ...story, [part]: replace(story[part], chapter) } : story;
+}
+
 export function replace<Thing extends { readonly id: string }>(
   things: readonly Thing[],
   thing: Thing,
@@ -308,6 +321,6 @@ export function replace<Thing extends { readonly id: string }>(
 
 /** An id that nothing in the story has, whatever sort of thing it is. */
 export function freshId(story: Story): string {
-  const { chapters, scenes, tags, ideas } = story;
-  return newId([...chapters, ...scenes, ...tags, ...ideas].map(({ id }) => id));
+  const { scenes, tags, ideas } = story;
+  return newId([...allChapters(story), ...scenes, ...tags, ...ideas].map(({ id }) => id));
 }

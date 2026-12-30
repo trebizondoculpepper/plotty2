@@ -1,3 +1,4 @@
+import { placedIn } from "../../model/placement.ts";
 import { chapterSizes } from "../../model/chapterSizes.ts";
 import type { Story } from "../../model/story.ts";
 import { divisionOf } from "../../model/storyKind.ts";
@@ -10,7 +11,8 @@ export function ChapterSizes({ story }: { readonly story: Story }) {
   const sizes = chapterSizes(story);
   const most = Math.max(1, ...sizes.map(({ scenes }) => scenes));
   const isTied = sizes.filter(({ isLargest }) => isLargest).length > 1;
-  const unplaced = story.scenes.filter(({ chapter }) => chapter === null).length;
+  const isPlaced = placedIn(story);
+  const unplaced = story.scenes.filter((scene) => !isPlaced(scene)).length;
   const name = `Scenes per ${divisionOf(story).one}`;
   return (
     <section aria-label={name} className={styles.sizes}>

@@ -1,3 +1,4 @@
+import { placedIn } from "./placement.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import type { Scene, Story, Tag, TagLink } from "./story.ts";
 
@@ -28,7 +29,7 @@ export interface Thread {
  */
 export function threads(story: Story): readonly Thread[] {
   const order = storyOrder(story);
-  const placed = order.filter(({ chapter }) => chapter !== null).length;
+  const placed = order.filter(placedIn(story)).length;
   const found = new Map<string, { readonly at: number; readonly link: TagLink }[]>();
   order.forEach(({ tags }, at) => {
     for (const link of tags) {

@@ -124,6 +124,19 @@ It sleeps.
 `);
 });
 
+test("an unplaced chapter isn’t part of the book, and its scenes are among the unplaced ones", () => {
+  const cut = { id: "cut", title: "Cut", color: null, notes: "<p>Never</p>" };
+  const [first] = story.scenes;
+  const out = { ...story, unplacedChapters: [cut] };
+  // Whatever is chosen, an empty one changes nothing.
+  expect(outlineOf(out, OUTLINE_PARTS)).toBe(outlineOf(story, OUTLINE_PARTS));
+  const scenes = [...story.scenes, { ...first, id: "s-cut", title: "Pumpkin", chapter: "cut" }];
+  expect(outlineOf({ ...out, scenes }, FIRST_PARTS)).toBe(outlineOf(story, FIRST_PARTS));
+  const all = outlineOf({ ...out, scenes }, ["chapters", "scenes", "unplaced"]);
+  expect(all.split("## Unplaced scenes")[1]).toMatch(/### Pumpkin[^]*### The/);
+  expect(all).not.toMatch(/Cut|Never/);
+});
+
 test("a tag that only an omitted scene has isn’t explained", () => {
   expect(outlineOf(story, ["tags"])).toBe(
     "**Tags**\n\n- Cinderella, intensity 2.5: runs\n- Clock, intensity 0\n\n## Tags\n\n### Cinderella\n\nKind.\n",

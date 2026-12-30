@@ -1,3 +1,4 @@
+import { placedIn } from "../../model/placement.ts";
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { addSceneAt, stepScenes, storyOrder } from "../../model/sceneOrder.ts";
@@ -41,8 +42,9 @@ export function Contents(props: ContentsProps) {
   const { onRead, onClose, width, onWidth } = props;
   const [said, setSaid] = useSaid();
   const [folded, fold] = useFolded("folded-contents");
+  const isPlaced = placedIn(story);
   const scenes = storyOrder(story).filter(
-    (scene) => !followed || (scene.chapter !== null && hasTag(scene, followed.id)),
+    (scene) => !followed || (isPlaced(scene) && hasTag(scene, followed.id)),
   );
   const chapters = story.chapters.filter(
     ({ id: own }) =>
@@ -72,7 +74,9 @@ export function Contents(props: ContentsProps) {
       story={story}
       chapter={chapter}
       title={title}
-      scenes={scenes.filter((scene) => scene.chapter === chapter)}
+      scenes={scenes.filter((scene) =>
+        chapter === null ? !isPlaced(scene) : scene.chapter === chapter,
+      )}
       isFolded={folded.includes(chapter ?? "")}
       read={read}
       onFold={(isFolded) => fold([chapter ?? ""], isFolded)}

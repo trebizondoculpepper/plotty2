@@ -12,17 +12,17 @@ The results show while the author types. Capitals don't matter, and signs are on
 
 The results are in groups, in this order. In a group they are in the order of the story, and commands in that of the page.
 
-| Group    | What it finds                                                                              | Where a result leads                                                  |
-| -------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| Scenes   | Titles, précis, the words of stamps, and prompts that the app didn't write                 | The field in [the Scene Inspector](shared-windows.md#scene-inspector) |
-| Text     | The main texts                                                                             | "Main text" in the Scene Inspector, which opens if it is folded       |
-| Chapters | Titles. In a play the group is "Acts"                                                      | The tab of the chapter, which gets the focus and isn't chosen         |
-| Tags     | Names, each other name, descriptions and notes of tags, and their roles in scenes          | The field in the [library](tags.md#by-tag), or in the Scene Inspector |
-| Ideas    | Ideas, why they were retired, and the words on links                                       | The card in [Ideas](ideas.md), or its place in Retired                |
-| Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in the Scene Inspector  |
-| Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                                   |
-| Story    | The title and the synopsis                                                                 | The page [Story](story-page.md)                                       |
-| Commands | [What Plotty can do](#commands)                                                            | It is done, or what it opens has the focus                            |
+| Group    | What it finds                                                                              | Where a result leads                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Scenes   | Titles, précis, the words of stamps, and prompts that the app didn't write                 | The field in [the Scene Inspector](shared-windows.md#scene-inspector)                                                 |
+| Text     | The main texts                                                                             | "Main text" in the Scene Inspector, which opens if it is folded                                                       |
+| Chapters | Titles. In a play the group is "Acts"                                                      | The tab of the chapter, which gets the focus and isn't chosen. One that is unplaced opens its Inspector, on the title |
+| Tags     | Names, each other name, descriptions and notes of tags, and their roles in scenes          | The field in the [library](tags.md#by-tag), or in the Scene Inspector                                                 |
+| Ideas    | Ideas, why they were retired, and the words on links                                       | The card in [Ideas](ideas.md), or its place in Retired                                                                |
+| Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in the Scene Inspector                                                  |
+| Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                                                                                   |
+| Story    | The title and the synopsis                                                                 | The page [Story](story-page.md)                                                                                       |
+| Commands | [What Plotty can do](#commands)                                                            | It is done, or what it opens has the focus                                                                            |
 
 A prompt is found only while the scene has no précis, since it doesn't show otherwise. The words in the hub of the wheel and in sketches aren't searched.
 
@@ -62,11 +62,11 @@ Once tags of a scene can have a comment or a passage, those are in the list too,
 
 - **"Search notes":** keeps notes where the words typed are in the note, its passage, the scene's title or the tag. Capitals don't matter, nor whether quotes are straight or curly. What was found is marked. The field has the focus when the list opens.
 - **"Filter by colour":** keeps notes with [that colour](common-rules.md#by-colour).
-- **Chapter:** "All chapters", with the unplaced scenes, or one of them. This is separate from the chapter bar.
+- **Chapter:** "All chapters", with the unplaced scenes, or one of them. The unplaced chapters follow those of the book, such as "Unplaced: Cut". This is separate from the chapter bar.
 - **Order:** "Story order" or "By tag". The second sorts by the tag's name, with notes that have none at the end, and keeps story order within a name. A note with several tags goes by the first of their names. The menu shows only when a note has a tag.
 - **Tags:** a button for each tag that has a note. Choosing some shows the notes that have at least one of them.
 
-A row shows the scene's title, its chapter and "· unplaced"; the passage, with "· passage gone" if it is; the note as plain text; and "Tag: name".
+A row shows the scene's title, its chapter, or "Unplaced", or "Unplaced: Cut" in a chapter outside the book; the passage, with "· passage gone" if it is; the note as plain text; and "Tag: name".
 
 Clicking a row closes the list, opens the scene in [the Scene Inspector](shared-windows.md#scene-inspector) with the Notes column, and selects the note. If the scene's chapter isn't showing, every chapter is shown first.
 

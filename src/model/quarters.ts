@@ -7,7 +7,9 @@ const SECTIONS = 8;
 export type Quarter = 1 | 2 | 3 | 4;
 
 /** The colours of all placed scenes. Each chapter goes through the four from the start. */
-export function quarters(story: Pick<Story, "chapters" | "scenes">): ReadonlyMap<string, Quarter> {
+export function quarters(
+  story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
+): ReadonlyMap<string, Quarter> {
   const found = new Map<string, Quarter>();
   const order = storyOrder(story);
   for (const chapter of story.chapters) {

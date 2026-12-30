@@ -1,5 +1,4 @@
 import { expect, test } from "vite-plus/test";
-import { storyOrder } from "../../model/sceneOrder.ts";
 import { addScene, newStory } from "../../model/story.ts";
 import { linkTag } from "../../model/tagLinks.ts";
 import { addTag } from "../../model/tags.ts";
@@ -25,7 +24,7 @@ function web(placed: readonly string[], unplaced: readonly string[] = [], names 
   };
   for (const tags of placed) add(tags, story.chapters[0].id);
   for (const tags of unplaced) add(tags, null);
-  return layOutWeb(threads(story), storyOrder(story));
+  return layOutWeb(threads(story), story);
 }
 
 const spots = ({ dots }: ReturnType<typeof web>) =>

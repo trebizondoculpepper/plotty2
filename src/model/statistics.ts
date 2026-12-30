@@ -1,3 +1,4 @@
+import { placedIn } from "./placement.ts";
 import { isUsed } from "./ideas.ts";
 import { writtenWords } from "./sceneSizes.ts";
 import type { Story } from "./story.ts";
@@ -20,7 +21,7 @@ export interface Statistics {
 const ALWAYS: ReadonlySet<string> = new Set(["character", "location"]);
 
 export function statisticsOf({ chapters, scenes, tags, ideas }: Story): Statistics {
-  const placed = scenes.filter(({ chapter }) => chapter !== null).length;
+  const placed = scenes.filter(placedIn({ chapters })).length;
   const active = ideas.filter(({ where }) => where === "board");
   const usedIdeas = active.filter(isUsed).length;
   return {

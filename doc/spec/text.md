@@ -29,7 +29,7 @@ A tag or stamp filter [fades](common-rules.md#how-things-fade) the other scenes.
 
 ## The contents
 
-A list of chapters and scenes at the left. "Contents" in the bar shows and hides it, and so does its "×". It starts hidden. It is for finding the way and for changing the order. It lists the chosen chapters with their placed scenes, and after them the unplaced scenes under a heading of their own. It stays in sight while the page scrolls. In a window up to 700 pixels wide it lies over the text, and goes when a scene is chosen.
+A list of chapters and scenes at the left. "Contents" in the bar shows and hides it, and so does its "×". It starts hidden. It is for finding the way and for changing the order. It lists the chosen chapters with their placed scenes, and after them all unplaced scenes under a heading of their own. It stays in sight while the page scrolls. In a window up to 700 pixels wide it lies over the text, and goes when a scene is chosen.
 
 - Clicking a scene scrolls the page to it. The scene being read is marked in the list as the page scrolls. Choosing it with `Return` also takes the focus to its title in the text. Clicking a scene that isn't in the reading, because it is unplaced or has nothing to read, opens it in the Scene Inspector.
 - A row shows the title, the number of words in the main text, and stamps.

@@ -52,7 +52,7 @@ export const story: Story = {
 ```
 
 - **Each thing is a definition with a name and a type.** The name is the thing's id. Another thing refers to it by that name, without quotation marks.
-- **A scene without a chapter is unplaced,** like Midnight here.
+- **A scene without a chapter is unplaced,** like Midnight here. So is a scene of a chapter that stands in `unplacedChapters`. The shared unplaced chapter of the scenes without one isn't in the file.
 - **`story` is last.** It lists everything that belongs to the story, and the order of each list is the order in the story.
 - **Why definitions, and not one long list:** a scene that names a tag which doesn't exist is then a mistake that any editor for TypeScript shows, without the app.
 
@@ -88,11 +88,13 @@ interface Story {
   kind?: StoryKind;
   /** What happens in the story as a whole. */
   synopsis?: RichText;
-  /** At least one. */
+  /** Those of the book, at least one, in their order. */
   chapters: Chapter[];
+  /** Those that the author keeps outside the book, in their order. */
+  unplacedChapters?: Chapter[];
   tags?: Tag[];
   references?: Reference[];
-  /** In story order. Those without a chapter come last. */
+  /** In story order. Those of unplaced chapters come later, and those without a chapter last. */
   scenes?: Scene[];
   /** In the order of the grid. */
   ideas?: Idea[];
@@ -154,7 +156,7 @@ interface Reference {
 }
 
 interface Scene {
-  /** An unplaced scene has none. */
+  /** A scene without one is unplaced too. */
   chapter?: Chapter;
   title: string;
   prompt?: string;
@@ -259,6 +261,8 @@ The story that is open stays as it is, and a message says why:
 
 The words of TypeScript that a story file never uses, such as `function`, count as anything else, and a file that breaks off or lacks a sign counts as no story file.
 
+A story that was saved before chapters could be unplaced has no `unplacedChapters`. It opens as it was, without a message, and its scenes without a chapter are in the shared unplaced one.
+
 A story that was saved before tags had [fixed types](story-model.md#types-of-tags), on 29 December 2026 or earlier, still has types of its own, as things of the type `TagType` and a list `tagTypes`. They are read without a message: a tag keeps its type where a fixed one has the same name, and "Object" is Thing now. A tag with any other type is Unknown, which counts as a [mistake](#files-with-mistakes).
 
 Whoever writes a file by hand has some freedom: single quotation marks, any order of the definitions, and any names. The app then saves it in its own form.
@@ -286,6 +290,8 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A guide that the app doesn't know                                      | Guidance is off                                                               |
 | A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out               |
 | No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                         |
+| A chapter in `chapters` and in `unplacedChapters`                      | It is placed                                                                  |
+| No placed chapter, but unplaced ones                                   | There is a new, empty one in the book                                         |
 
 Then a window says "The story opened, but N things in the file weren't right." and lists each one with the chapter, tag, scene or idea that it is in, if it is in one and shares its line with no other, its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
 

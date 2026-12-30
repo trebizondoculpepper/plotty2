@@ -20,6 +20,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     kind: "novel",
     synopsis: "",
     chapters: [{ id: story.chapters[0].id, title: "Chapter 1", color: null, notes: "" }],
+    unplacedChapters: [],
     scenes: [],
     tags: [],
     ideas: [],

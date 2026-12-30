@@ -1,4 +1,5 @@
 import { countWords } from "./richText.ts";
+import { allChapters, partOf, placedIn } from "./placement.ts";
 import {
   deleteScenes,
   freshId,
@@ -7,10 +8,15 @@ import {
   type Story,
   type StoryEdit,
 } from "./story.ts";
-import { divisionOf } from "./storyKind.ts";
+import { divisionOf, firstTitle } from "./storyKind.ts";
 
 /** Where a chapter lands among the others. */
 export type ChapterSpot = { readonly before: string } | { readonly after: string };
+
+/** The end of the book, or of the chapters outside it. */
+export interface ChapterEnd {
+  readonly endOf: "chapters" | "unplacedChapters";
+}
 
 /** What goes when a chapter is deleted. */
 export interface ChapterContents {
@@ -25,25 +31,37 @@ export interface ChapterContents {
   readonly sharedTags: readonly string[];
 }
 
-/** Moves a chapter with all its scenes. */
-export function moveChapter(story: Story, id: string, spot: ChapterSpot): StoryEdit<Chapter> {
-  const { chapters } = story;
-  const thing = chapters.find((chapter) => chapter.id === id);
-  const besideId = "before" in spot ? spot.before : spot.after;
-  if (!thing || !chapters.some((chapter) => chapter.id === besideId)) {
-    return { ok: false, problem: "missing" };
-  }
+/**
+ * Moves a chapter with all its scenes, within the book, outside it, or from one to the other.
+ * Nothing in them changes. When the last chapter leaves the book, an empty one takes its place.
+ */
+export function moveChapter(
+  story: Story,
+  id: string,
+  spot: ChapterSpot | ChapterEnd,
+): StoryEdit<Chapter> {
+  const besideId = "endOf" in spot ? null : "before" in spot ? spot.before : spot.after;
+  const from = partOf(story, id);
+  const to = "endOf" in spot ? spot.endOf : partOf(story, besideId ?? "");
+  const thing = allChapters(story).find((chapter) => chapter.id === id);
+  if (!thing || !from || !to) return { ok: false, problem: "missing" };
   if (besideId === id) return { ok: true, story, thing };
-  const rest = chapters.filter((chapter) => chapter !== thing);
-  const at = rest.findIndex((chapter) => chapter.id === besideId) + ("before" in spot ? 0 : 1);
-  const moved = rest.toSpliced(at, 0, thing);
-  if (moved.every((chapter, i) => chapter === chapters[i])) return { ok: true, story, thing };
-  return { ok: true, story: { ...story, chapters: moved }, thing };
+  const rest = { ...story, [from]: story[from].filter((chapter) => chapter !== thing) };
+  const beside = rest[to].findIndex((chapter) => chapter.id === besideId);
+  const at = beside < 0 ? rest[to].length : beside + ("before" in spot ? 0 : 1);
+  const moved = { ...rest, [to]: rest[to].toSpliced(at, 0, thing) };
+  if (from === to && moved[to].every((chapter, i) => chapter === story[to][i])) {
+    return { ok: true, story, thing };
+  }
+  if (moved.chapters.length > 0) return { ok: true, story: moved, thing };
+  const chapters = [{ id: freshId(story), title: firstTitle(story.kind), color: null, notes: "" }];
+  return { ok: true, story: { ...moved, chapters }, thing };
 }
 
 /**
  * Makes a new chapter, right after that of a scene, of this scene and those that follow it there.
- * Every scene keeps its place in the story. Before a first scene there is nothing to split off.
+ * Every scene keeps its place in the story. Before a first scene there is nothing to split off,
+ * and the shared unplaced chapter can't be split.
  */
 export function splitChapterAt(
   story: Story,
@@ -51,7 +69,8 @@ export function splitChapterAt(
 ): StoryEdit<Chapter, "missing" | "unplaced" | "first"> {
   const scene = story.scenes.find(({ id }) => id === sceneId);
   if (!scene) return { ok: false, problem: "missing" };
-  if (scene.chapter === null) return { ok: false, problem: "unplaced" };
+  const part = scene.chapter === null ? null : partOf(story, scene.chapter);
+  if (scene.chapter === null || !part) return { ok: false, problem: "unplaced" };
   const own = scenesOf(story, scene.chapter);
   const at = own.indexOf(scene);
   if (at === 0) return { ok: false, problem: "first" };
@@ -62,30 +81,31 @@ export function splitChapterAt(
     notes: "",
   };
   const moved = new Set(own.slice(at));
-  const after = story.chapters.findIndex(({ id }) => id === scene.chapter) + 1;
+  const after = story[part].findIndex(({ id }) => id === scene.chapter) + 1;
   return {
     ok: true,
     story: {
       ...story,
-      chapters: story.chapters.toSpliced(after, 0, thing),
+      [part]: story[part].toSpliced(after, 0, thing),
       scenes: story.scenes.map((each) => (moved.has(each) ? { ...each, chapter: thing.id } : each)),
     },
     thing,
   };
 }
 
-/** Deletes a chapter with its scenes. Unplaced scenes are in no chapter, and stay. */
+/** Deletes a chapter with its scenes. The book keeps its last one. */
 export function deleteChapter(story: Story, id: string): StoryEdit<Chapter, "missing" | "last"> {
-  const thing = story.chapters.find((chapter) => chapter.id === id);
-  if (!thing) return { ok: false, problem: "missing" };
-  if (story.chapters.length === 1) return { ok: false, problem: "last" };
+  const part = partOf(story, id);
+  const thing = part && story[part].find((chapter) => chapter.id === id);
+  if (!part || !thing) return { ok: false, problem: "missing" };
+  if (part === "chapters" && story.chapters.length === 1) return { ok: false, problem: "last" };
   const emptied = deleteScenes(
     story,
     scenesOf(story, id).map((scene) => scene.id),
   );
   if (!emptied.ok) return emptied;
-  const chapters = story.chapters.filter((chapter) => chapter !== thing);
-  return { ok: true, story: { ...emptied.story, chapters }, thing };
+  const left = story[part].filter((chapter) => chapter !== thing);
+  return { ok: true, story: { ...emptied.story, [part]: left }, thing };
 }
 
 export function chapterContents(story: Story, chapter: Chapter): ChapterContents {
@@ -105,18 +125,34 @@ export function chapterContents(story: Story, chapter: Chapter): ChapterContents
   };
 }
 
-/** Whether a view shows a chapter. Without a choice it shows all, and it always shows the unplaced scenes. */
-export function isChapterShown(chosen: readonly string[], chapter: string | null): boolean {
-  return chosen.length === 0 || chapter === null || chosen.includes(chapter);
+/** Whether a view shows a chapter of the book. Without a choice it shows all. */
+export function isChapterShown(chosen: readonly string[], chapter: string): boolean {
+  return chosen.length === 0 || chosen.includes(chapter);
+}
+
+/** The same for scenes. The unplaced ones always show. */
+export function shownScenes(
+  story: Pick<Story, "chapters">,
+  chosen: readonly string[],
+): (scene: Pick<Scene, "chapter">) => boolean {
+  const isPlaced = placedIn(story);
+  return (scene) => {
+    return scene.chapter === null || !isPlaced(scene) || isChapterShown(chosen, scene.chapter);
+  };
 }
 
 function scenesOf({ scenes }: Story, id: string): readonly Scene[] {
   return scenes.filter(({ chapter }) => chapter === id);
 }
 
-/** Which chapter it is, and its title where that says more, such as "Chapter 3 — The storm". */
+/**
+ * Which chapter it is, and its title where that says more, such as "Chapter 3 — The storm" or
+ * "Unplaced chapter 1 — The storm".
+ */
 export function chapterHeading(story: Story, { id, title }: Chapter): string {
-  const number = story.chapters.findIndex((chapter) => chapter.id === id) + 1;
-  const where = `${divisionOf(story).One} ${number}`;
+  const part = partOf(story, id) ?? "chapters";
+  const { one, One } = divisionOf(story);
+  const number = story[part].findIndex((chapter) => chapter.id === id) + 1;
+  const where = part === "chapters" ? `${One} ${number}` : `Unplaced ${one} ${number}`;
   return title.trim() === "" || title.trim() === where ? where : `${where} — ${title.trim()}`;
 }

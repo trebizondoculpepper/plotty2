@@ -1,4 +1,5 @@
-import { isChapterShown } from "./chapters.ts";
+import { placedIn } from "./placement.ts";
+import { shownScenes } from "./chapters.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import type { Scene, Story, Tag } from "./story.ts";
 import type { Thread } from "./threads.ts";
@@ -56,11 +57,12 @@ export function intensityGraph(
   chosenChapters: readonly string[],
 ): IntensityGraph {
   const order = storyOrder(story);
-  const placed = order.filter(({ chapter }) => chapter !== null);
+  const placed = order.filter(placedIn(story));
   const unplaced = order.slice(placed.length);
+  const isShown = shownScenes(story, chosenChapters);
   const columns = placed
     .map((scene, i) => ({ scene, number: i + 1 }))
-    .filter(({ scene }) => isChapterShown(chosenChapters, scene.chapter));
+    .filter(({ scene }) => isShown(scene));
   const lines = threads
     .map((thread) => lineOf(thread, placed, columns, unplaced))
     .filter((line) => line.stretches.length + line.unplaced.length > 0);

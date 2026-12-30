@@ -1,7 +1,7 @@
 import { TAG_TYPES } from "../../model/tagTypes.ts";
 import { TagName } from "../../ui/TagName.tsx";
 import { useId, useRef, useState } from "react";
-import { isChapterShown } from "../../model/chapters.ts";
+import { shownScenes } from "../../model/chapters.ts";
 import { STAMP_LOOKS } from "../../model/stamps.ts";
 import type { Tag } from "../../model/story.ts";
 import { hasTag } from "../../model/tagFilter.ts";
@@ -45,7 +45,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
   // The menu goes when there is nothing to choose, and then it chooses nothing.
   const type = types.length > 1 ? types.find(({ id }) => id === typeId) : undefined;
   const tags = story.tags.filter((tag) => type === undefined || tag.type === type.id);
-  const shown = story.scenes.filter(({ chapter }) => isChapterShown(chosenChapters, chapter));
+  const shown = story.scenes.filter(shownScenes(story, chosenChapters));
 
   // The page itself says what only a stamp filters.
   const what =

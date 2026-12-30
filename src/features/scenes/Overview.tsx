@@ -1,3 +1,4 @@
+import { placedIn } from "../../model/placement.ts";
 import { colorWords } from "../../theme/palettes.ts";
 import {
   useEffect,
@@ -10,6 +11,7 @@ import {
 } from "react";
 import {
   isChapterShown,
+  shownScenes,
   moveChapter,
   splitChapterAt,
   type ChapterSpot,
@@ -53,8 +55,11 @@ export function Overview(props: ViewProps) {
   const isFolded = (id: string) => folded.includes(id) && (canFold || id === UNPLACED);
   const scenes = storyOrder(story);
   const colors = quarters(story);
+  const isPlaced = placedIn(story);
+  const isChosen = shownScenes(story, chosenChapters);
   const shown = scenes.filter(
-    ({ chapter }) => isChapterShown(chosenChapters, chapter) && !isFolded(chapter ?? UNPLACED),
+    (scene) =>
+      isChosen(scene) && !isFolded(isPlaced(scene) ? (scene.chapter ?? UNPLACED) : UNPLACED),
   );
   const selecting = useSelection({
     order: shown.map(({ id }) => id),
@@ -177,8 +182,9 @@ export function Overview(props: ViewProps) {
         undo={undo}
         selecting={selecting}
         onJotter={props.onSceneJotter}
+        // The new chapter would have no column if it were outside the book.
         moreItems={({ id, chapter }) =>
-          chapter === null || inColumn(chapter)[0].id === id
+          !isPlaced({ chapter }) || inColumn(chapter)[0].id === id
             ? []
             : [{ label: "Split here", run: () => split(id) }]
         }
@@ -266,7 +272,7 @@ export function Overview(props: ViewProps) {
             </div>
             <UnplacedColumn
               {...column}
-              scenes={inColumn(null)}
+              scenes={scenes.filter((scene) => !isPlaced(scene))}
               isFolded={isFolded(UNPLACED)}
               onFold={() => fold(UNPLACED)}
             />
