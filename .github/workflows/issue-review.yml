@@ -1,0 +1,84 @@
+name: Issue review
+
+# Advice on whether an issue says enough to be built, in one comment. It changes no label and no
+# state, and nothing waits for it. How it works is in doc/quality.md.
+on:
+  issues:
+    types: [opened, edited]
+  # For an issue from before, or one that was skipped at the limit of the subscription.
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Number of the issue
+        required: true
+        type: number
+
+permissions: {}
+
+concurrency:
+  group: issue-review-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: true
+
+env:
+  NUMBER: ${{ github.event.issue.number || inputs.issue }}
+
+jobs:
+  # Claude reads what others wrote, so this job can write nothing.
+  read:
+    # What a program writes starts no review, and neither does an edit of anything else.
+    if: >-
+      github.event.sender.type != 'Bot'
+      && (github.event.action != 'edited' || github.event.changes.title || github.event.changes.body)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      print: ${{ steps.prepare.outputs.print }}
+      review: ${{ steps.review.outputs.structured_output }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - id: prepare
+        run: node ci/issueReview.ts prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SENDER: ${{ github.event.sender.login }}
+      - id: review
+        if: steps.prepare.outputs.print
+        # The next job says so when there is no answer.
+        continue-on-error: true
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Read doc/prompts/2026-12-30_001_issue-review.md and do what it says.
+          claude_args: >-
+            --tools "Read,Grep,Glob"
+            --json-schema '${{ steps.prepare.outputs.shape }}'
+
+  tell:
+    needs: read
+    if: needs.read.outputs.print
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node ci/issueReview.ts tell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRINT: ${{ needs.read.outputs.print }}
+          REVIEW: ${{ needs.read.outputs.review }}
