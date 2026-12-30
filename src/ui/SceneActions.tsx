@@ -58,8 +58,8 @@ interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo">
   readonly hasMenu?: boolean;
   /** Whether the menu of a placed scene has "Split". */
   readonly canSplit?: boolean;
-  /** Whether the menu has the stamps. */
-  readonly hasStamps?: boolean;
+  /** Opens the Jotter at a scene. */
+  readonly onJotter?: (id: string) => void;
   /** What else the menu of a single scene has in this view. */
   readonly moreItems?: (scene: Scene) => readonly Item[];
   readonly className?: string;
@@ -106,7 +106,7 @@ export function SceneActions({
   selecting,
   hasMenu = true,
   canSplit = false,
-  hasStamps = false,
+  onJotter,
   moreItems,
   className,
   children,
@@ -348,15 +348,15 @@ export function SceneActions({
   );
 
   function stampItem(ids: readonly string[], scenes: readonly Scene[], kind: StampKind): Item {
-    const { sign } = STAMP_LOOKS[kind];
+    const { sign, name } = STAMP_LOOKS[kind];
     if (scenes.every((scene) => hasStamp(scene, kind))) {
       return {
-        label: `Remove stamp: ${sign}`,
+        label: `Remove stamp: ${sign} ${name}`,
         run: () => attempt(story, change, (now) => removeStamp(now, ids, kind)),
       };
     }
     return {
-      label: `Stamp: ${sign}`,
+      label: `Stamp: ${sign} ${name}`,
       run() {
         if (kind === "words") afterMenu(() => setWording(ids));
         else attempt(story, change, (now) => addStamp(now, ids, newStamp(kind)));
@@ -379,6 +379,18 @@ export function SceneActions({
             afterMenu(() => open(id));
           },
         },
+        onJotter !== undefined &&
+          ids.length === 1 && {
+            label: "Jotter",
+            run() {
+              wanted.current = null;
+              afterMenu(() => {
+                // The Jotter gives the focus back to the scene.
+                sceneOnPage(id)?.focus();
+                onJotter(id);
+              });
+            },
+          },
         canSplit && ids.length === 1 && placed === 1 && { label: "Split", run: () => split(id) },
         canSplit &&
           ids.length === 1 &&
@@ -390,7 +402,10 @@ export function SceneActions({
             },
           },
         ...(ids.length === 1 ? (moreItems?.(scenes[0]) ?? []) : []),
-        ...(hasStamps ? STAMPS.map((kind) => stampItem(ids, scenes, kind)) : []),
+        {
+          label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,
+          items: STAMPS.map((kind) => stampItem(ids, scenes, kind)),
+        },
         {
           label: several("Colour", ids.length),
           none: "Automatic colour",

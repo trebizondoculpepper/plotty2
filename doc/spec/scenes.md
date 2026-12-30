@@ -89,7 +89,7 @@ Everything is saved as it is typed. Cards aren't selected and have no menu, sinc
 
 The same as Cards, with the same groups, folding and widths, but one line for each scene: a mark in its colour, its title, its stamps, and "Unplaced" or its chapter. "Cards" and "List" beside "Detail" choose between them, and "Detail" comes back to the last one.
 
-- Lines are [selected](common-rules.md#clicking-and-selecting), and have the keys and the [menu](shared-windows.md#scene-menu) with stamps. Scenes in a folded chapter aren't selected, and the arrow keys pass over them.
+- Lines are [selected](common-rules.md#clicking-and-selecting), and have the keys and the [menu](shared-windows.md#scene-menu). Scenes in a folded chapter aren't selected, and the arrow keys pass over them.
 - A line is dragged as a whole. With a finger it is dragged by its grip, since elsewhere a finger scrolls or opens the menu.
 - "+ New Card", and "+" at the end of each group, add a scene and open it in the Scene Inspector, where it gets its title.
 - With nothing to show it says "No scenes to show."

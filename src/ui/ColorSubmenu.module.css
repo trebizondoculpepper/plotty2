@@ -1,12 +1,7 @@
-.opener {
-  gap: 8px;
-}
-
 .now {
   box-sizing: border-box;
   width: 18px;
   height: 18px;
-  margin-inline-start: auto;
   border: 1px solid var(--text-quiet);
   border-radius: 4px;
 }

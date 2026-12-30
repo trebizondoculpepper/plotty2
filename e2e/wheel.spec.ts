@@ -160,9 +160,11 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await scene(page, "Scene 1").click({ button: "right" });
   await expect(items).toHaveText([
     "Scene Inspector",
+    "Jotter",
     "Split",
     "Add before",
     "Show details",
+    /^Stamps/,
     /^Colour/,
     "Move to…",
     "Unplace",
@@ -179,7 +181,9 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await scene(page, "Loose").click({ button: "right" });
   await expect(items).toHaveText([
     "Scene Inspector",
+    "Jotter",
     "Show details",
+    /^Stamps/,
     /^Colour/,
     "Move to…",
     "Delete",

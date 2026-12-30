@@ -235,7 +235,8 @@ test.describe("on a wide screen", () => {
     await mist.click({ modifiers: ["Shift"] });
     await mist.click({ button: "right" });
     await expectAccessible(page);
-    await page.getByRole("menuitem", { name: "Stamp: Aa" }).click();
+    await page.getByRole("menuitem", { name: "Stamp 2 scenes" }).click();
+    await page.getByRole("menuitem", { name: "Stamp: Aa Text", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Stamp text" });
     await expect(dialog.getByRole("textbox")).toBeFocused();
     await expectAccessible(page);
@@ -246,9 +247,41 @@ test.describe("on a wide screen", () => {
     ).toBeVisible();
     await expect(fog.locator('[title="too slow"]')).toBeVisible();
     await mist.click({ button: "right" });
-    await page.getByRole("menuitem", { name: "Remove stamp: Aa" }).click();
+    await page.getByRole("menuitem", { name: "Stamp 2 scenes" }).click();
+    await page.getByRole("menuitem", { name: "Remove stamp: Aa Text" }).click();
     await expect(fog.locator("[data-stamp]")).toHaveCount(0);
     await expect(mist.locator("[data-stamp]")).toHaveCount(0);
+  });
+
+  test("the menu on the wheel and in Overview stamps with the keys, and Undo takes it back", async ({
+    page,
+  }) => {
+    await openScenes(page, stamped());
+    const item = (name: string) => page.getByRole("menuitem", { name, exact: true });
+    /** Puts "Fix" on Fog, and takes it off again. */
+    async function stampFog(role: "option" | "row") {
+      const fog = page.getByRole(role, { name: /^Fog/ }).first();
+      await fog.focus();
+      await page.keyboard.press("Shift+F10");
+      await item("Stamps").focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(item("Stamp: ? Question")).toBeFocused();
+      await expectAccessible(page);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("menu")).toHaveCount(0);
+      await expect(fog).toBeFocused();
+      await expect(fog.locator('[data-stamp="fix"]')).toHaveCount(1);
+      await page.clock.runFor(1000);
+      await undo(page);
+      await expect(fog.locator('[data-stamp="fix"]')).toHaveCount(0);
+      await expect(fog.locator('[data-stamp="words"]')).toHaveCount(1);
+    }
+    await stampFog("row");
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    await stampFog("option");
+    await chooseLayout(page, "By chapter");
+    await stampFog("option");
   });
 
   test("the window and the stamps are there after a reload", async ({ page }) => {

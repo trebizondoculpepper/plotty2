@@ -202,6 +202,7 @@ export function BookWheel(props: BookWheelProps) {
         undo={undo}
         selecting={selecting}
         canSplit
+        onJotter={props.onSceneJotter}
         moreItems={({ id }) => [previews.menuItem(id)]}
         className={styles.wheel}
       >
