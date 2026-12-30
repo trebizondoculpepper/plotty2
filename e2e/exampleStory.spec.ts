@@ -145,6 +145,7 @@ const OPENED = [
   ["Baby Boom", "Maureen Murdock’s Heroine’s Journey", 8, 16],
   ["Back to the Future", "Three-act structure", 3, 17],
   ["Julius Caesar", "Freytag’s Pyramid", 5, 18],
+  ["Groundhog Day", "Save the Cat beat sheet, by Blake Snyder", 15, 18],
 ] as const;
 
 for (const [name, guide, stageCount, sceneCount] of OPENED) {

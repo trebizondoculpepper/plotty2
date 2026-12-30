@@ -62,6 +62,13 @@ const JULIUS_CAESAR: Example = {
   read: () => readExample("julius-caesar"),
 };
 
+const GROUNDHOG_DAY: Example = {
+  name: "Groundhog Day",
+  icon: "⏰",
+  description: "The film in fifteen beats, the Save the Cat beat sheet, from contempt to care.",
+  read: () => readExample("groundhog-day"),
+};
+
 export const EXAMPLES: readonly Example[] = [
   CINDERELLA,
   SHREK,
@@ -69,6 +76,7 @@ export const EXAMPLES: readonly Example[] = [
   BABY_BOOM,
   BACK_TO_THE_FUTURE,
   JULIUS_CAESAR,
+  GROUNDHOG_DAY,
 ];
 
 function readExample(name: string): Story {
