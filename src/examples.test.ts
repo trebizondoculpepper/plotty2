@@ -38,6 +38,7 @@ test("each example begins with the guide that the specification gives it", () =>
     ["Julius Caesar", "freytags-pyramid"],
     ["Groundhog Day", "save-the-cat"],
     ["The Silence of the Lambs", "seven-points"],
+    ["My Neighbor Totoro", "kishotenketsu"],
   ]);
 });
 

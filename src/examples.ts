@@ -76,6 +76,13 @@ const SILENCE_OF_THE_LAMBS: Example = {
   read: () => readExample("silence-of-the-lambs"),
 };
 
+const MY_NEIGHBOR_TOTORO: Example = {
+  name: "My Neighbor Totoro",
+  icon: "🌳",
+  description: "The film in four parts, Kishōtenketsu, with a turn and without an enemy.",
+  read: () => readExample("my-neighbor-totoro"),
+};
+
 export const EXAMPLES: readonly Example[] = [
   CINDERELLA,
   SHREK,
@@ -85,6 +92,7 @@ export const EXAMPLES: readonly Example[] = [
   JULIUS_CAESAR,
   GROUNDHOG_DAY,
   SILENCE_OF_THE_LAMBS,
+  MY_NEIGHBOR_TOTORO,
 ];
 
 function readExample(name: string): Story {

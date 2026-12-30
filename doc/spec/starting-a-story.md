@@ -63,6 +63,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **The Silence of the Lambs** is the film from 1991 as a plan: three chapters (Sent, Something for Something and By Herself) with 17 scenes and 12 tags. It opens with [Dan Wells's Seven-point structure](wheel.md#guidance), whose points follow Clarice and not the hunt. The violence stays at a distance, and the notes name the criticism of how the film shows its murderer.
 
+**My Neighbor Totoro** is the film from 1988 as a plan: four chapters (The House, The Wood, The Telegram and The Catbus) with 14 scenes and 15 tags. It opens with [Kishōtenketsu](wheel.md#guidance). The Turn is Mei's disappearance, and the notes say where else one may see it.
+
 What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.
