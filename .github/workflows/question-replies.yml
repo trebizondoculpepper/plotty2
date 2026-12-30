@@ -1,0 +1,90 @@
+name: Question replies
+
+# Says in one comment which of PDB's questions on an issue have been answered. It resolves no
+# question and changes no label. How it works is in doc/quality.md.
+on:
+  issue_comment:
+    types: [created, edited, deleted]
+  # For replies from before, or that were skipped at the limit of the subscription.
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Number of the issue
+        required: true
+        type: number
+
+permissions: {}
+
+concurrency:
+  # What is skipped below must not stop a run that reads a reply, so it gets a group of its own.
+  group: >-
+    question-replies-${{ github.event.issue.number || inputs.issue }}-${{
+    (github.event.sender.type == 'Bot'
+    || (github.event.comment && !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+    github.event.comment.author_association))) && github.run_id || 'reply' }}
+  cancel-in-progress: true
+
+env:
+  NUMBER: ${{ github.event.issue.number || inputs.issue }}
+
+jobs:
+  # Claude reads what others wrote, so this job can write nothing.
+  read:
+    # Not for pull requests, for what a program wrote, or for what strangers write.
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (!github.event.issue.pull_request && github.event.sender.type != 'Bot'
+      && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+      github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      print: ${{ steps.prepare.outputs.print }}
+      answer: ${{ steps.prepare.outputs.known || steps.judge.outputs.structured_output }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - id: prepare
+        run: node ci/questionReplies.ts prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - id: judge
+        if: steps.prepare.outputs.shape
+        # The next job says so when there is no answer.
+        continue-on-error: true
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Read doc/prompts/2026-12-30_002_question-replies.md and do what it says.
+          claude_args: >-
+            --tools "Read,Grep,Glob"
+            --json-schema '${{ steps.prepare.outputs.shape }}'
+
+  tell:
+    needs: read
+    if: needs.read.outputs.print
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node ci/questionReplies.ts tell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRINT: ${{ needs.read.outputs.print }}
+          ANSWER: ${{ needs.read.outputs.answer }}
