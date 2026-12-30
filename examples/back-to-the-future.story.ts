@@ -102,8 +102,8 @@ const scene_s01: Scene = {
     "<p>Setup. It says what he wants, and what he is afraid of: that nobody in his family has ever become anything.</p>",
   importance: 2,
   tags: [
-    { tag: tag_marty, role: "introduced" },
-    { tag: tag_jennifer },
+    { tag: tag_marty, intensity: 4, role: "introduced" },
+    { tag: tag_jennifer, intensity: 2 },
     { tag: tag_change, role: "setup" },
   ],
 };
@@ -115,7 +115,11 @@ const scene_s02: Scene = {
     "<p>A woman collects money for the clock that lightning stopped thirty years ago. She gives Marty a leaflet, and Jennifer writes a number on it.</p>",
   notes: "<p>Setup. It seems to be a detail, and the whole third act hangs on it.</p>",
   importance: 3,
-  tags: [{ tag: tag_marty }, { tag: tag_jennifer }, { tag: tag_tower, role: "setup" }],
+  tags: [
+    { tag: tag_marty, intensity: 2 },
+    { tag: tag_jennifer, intensity: 2 },
+    { tag: tag_tower, role: "setup" },
+  ],
 };
 
 const scene_s03: Scene = {
@@ -127,10 +131,10 @@ const scene_s03: Scene = {
     "<p>Setup. It shows the family that Marty has, and tells how it began. Both will change.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_george },
-    { tag: tag_lorraine },
-    { tag: tag_biff },
+    { tag: tag_marty, intensity: 2 },
+    { tag: tag_george, intensity: 2 },
+    { tag: tag_lorraine, intensity: 3 },
+    { tag: tag_biff, intensity: 4 },
     { tag: tag_exists, intensity: 5 },
     { tag: tag_courage, intensity: -5, role: "setup" },
     { tag: tag_change },
@@ -145,8 +149,8 @@ const scene_s04: Scene = {
   notes: "<p>Setup. The rules of the machine are shown and not only told.</p>",
   importance: 2,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_doc, role: "introduced" },
+    { tag: tag_marty, intensity: 3 },
+    { tag: tag_doc, intensity: 5, role: "introduced" },
     { tag: tag_car, role: "introduced" },
   ],
 };
@@ -160,8 +164,8 @@ const scene_s05: Scene = {
     "<p>The end of act one. He has no plutonium for the way back. From here there is another question.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_doc, role: "shot" },
+    { tag: tag_marty, intensity: 4 },
+    { tag: tag_doc, intensity: 4, role: "shot" },
     { tag: tag_car },
     { tag: tag_exists, intensity: 5 },
   ],
@@ -175,9 +179,9 @@ const scene_s06: Scene = {
   notes: "<p>Confrontation. The new situation, and the first person he knows in it.</p>",
   importance: 2,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_george },
-    { tag: tag_biff },
+    { tag: tag_marty, intensity: 3 },
+    { tag: tag_george, intensity: 2 },
+    { tag: tag_biff, intensity: 3 },
     { tag: tag_tower, role: "still works" },
     { tag: tag_exists, intensity: 5 },
     { tag: tag_courage, intensity: -5 },
@@ -192,9 +196,9 @@ const scene_s07: Scene = {
   notes: "<p>Confrontation. The obstacle is made by the hero himself, and in the kindest way.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
+    { tag: tag_marty, intensity: 5 },
     { tag: tag_george },
-    { tag: tag_lorraine, role: "in love" },
+    { tag: tag_lorraine, intensity: 4, role: "in love" },
     { tag: tag_exists, intensity: 1 },
     { tag: tag_courage, intensity: -5 },
     { tag: tag_change, role: "turning point" },
@@ -209,8 +213,8 @@ const scene_s08: Scene = {
   notes: "<p>Confrontation. The goal is now clear: this place, this second, on Saturday night.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_doc },
+    { tag: tag_marty, intensity: 3 },
+    { tag: tag_doc, intensity: 4 },
     { tag: tag_car },
     { tag: tag_tower, role: "payoff" },
     { tag: tag_exists, intensity: 1 },
@@ -225,8 +229,8 @@ const scene_s09: Scene = {
   notes: "<p>Confrontation. It raises the stakes. There are two tasks for one evening now.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_doc },
+    { tag: tag_marty, intensity: 3 },
+    { tag: tag_doc, intensity: 3 },
     { tag: tag_photo, role: "setup" },
     { tag: tag_exists, intensity: -1 },
   ],
@@ -240,10 +244,10 @@ const scene_s10: Scene = {
   notes: "<p>The middle. Every attempt makes it worse, since he does what George should do.</p>",
   importance: 2,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_george },
-    { tag: tag_lorraine },
-    { tag: tag_biff, role: "humiliated" },
+    { tag: tag_marty, intensity: 4 },
+    { tag: tag_george, intensity: 3 },
+    { tag: tag_lorraine, intensity: 3 },
+    { tag: tag_biff, intensity: 3, role: "humiliated" },
     { tag: tag_exists, intensity: -2 },
     { tag: tag_courage, intensity: -3 },
   ],
@@ -256,7 +260,11 @@ const scene_s11: Scene = {
     "<p>Marty wants to tell Doc how he will die. Doc doesn’t want to hear it. Marty writes it down, and hides it in his coat.</p>",
   notes:
     "<p>Confrontation. It keeps the question of the first act alive while we look elsewhere.</p>",
-  tags: [{ tag: tag_marty }, { tag: tag_doc }, { tag: tag_letter, role: "setup" }],
+  tags: [
+    { tag: tag_marty, intensity: 4 },
+    { tag: tag_doc, intensity: 2 },
+    { tag: tag_letter, role: "setup" },
+  ],
 };
 
 const scene_s12: Scene = {
@@ -267,9 +275,9 @@ const scene_s12: Scene = {
   notes: "<p>The highest point of act two. The plan fails, and so it becomes real.</p>",
   importance: 3,
   tags: [
-    { tag: tag_george, role: "stands up" },
-    { tag: tag_lorraine },
-    { tag: tag_biff, role: "defeated" },
+    { tag: tag_george, intensity: 5, role: "stands up" },
+    { tag: tag_lorraine, intensity: 3 },
+    { tag: tag_biff, intensity: 4, role: "defeated" },
     { tag: tag_exists, intensity: -3 },
     { tag: tag_courage, intensity: 5, role: "payoff" },
     { tag: tag_change, role: "payoff" },
@@ -285,9 +293,9 @@ const scene_s13: Scene = {
     "<p>The end of act two. The question of whether he will exist is answered. How he gets home isn’t.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_george },
-    { tag: tag_lorraine },
+    { tag: tag_marty, intensity: 5 },
+    { tag: tag_george, intensity: 4 },
+    { tag: tag_lorraine, intensity: 3 },
     { tag: tag_photo, role: "payoff" },
     { tag: tag_exists, intensity: 5, role: "payoff" },
     { tag: tag_courage, intensity: 5 },
@@ -303,8 +311,8 @@ const scene_s14: Scene = {
     "<p>Resolution. One last obstacle after another, against a clock in the plain sense of the word.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_doc },
+    { tag: tag_marty, intensity: 3 },
+    { tag: tag_doc, intensity: 5 },
     { tag: tag_car },
     { tag: tag_tower },
     { tag: tag_letter, role: "torn up" },
@@ -320,8 +328,8 @@ const scene_s15: Scene = {
     "<p>Resolution. It answers what the letter asked. Doc has decided that a rule can be broken too.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_doc, role: "alive" },
+    { tag: tag_marty, intensity: 4 },
+    { tag: tag_doc, intensity: 4, role: "alive" },
     { tag: tag_car },
     { tag: tag_letter, role: "payoff" },
     { tag: tag_change },
@@ -336,9 +344,9 @@ const scene_s16: Scene = {
   notes: "<p>Resolution. It mirrors the dinner of act one, piece by piece.</p>",
   importance: 3,
   tags: [
-    { tag: tag_marty },
-    { tag: tag_george },
-    { tag: tag_lorraine },
+    { tag: tag_marty, intensity: 3 },
+    { tag: tag_george, intensity: 3 },
+    { tag: tag_lorraine, intensity: 2 },
     { tag: tag_biff },
     { tag: tag_exists, intensity: 5 },
     { tag: tag_courage, intensity: 5 },
@@ -353,7 +361,12 @@ const scene_s17: Scene = {
     "<p>Jennifer is there and all is well, for a moment. Doc comes out of the future and needs them both: it is about their children.</p>",
   notes: "<p>After the resolution. The story is over, and a door opens for the next.</p>",
   importance: 1,
-  tags: [{ tag: tag_marty }, { tag: tag_jennifer }, { tag: tag_doc }, { tag: tag_car }],
+  tags: [
+    { tag: tag_marty, intensity: 2 },
+    { tag: tag_jennifer, intensity: 2 },
+    { tag: tag_doc, intensity: 4 },
+    { tag: tag_car },
+  ],
 };
 
 export const story: Story = {
