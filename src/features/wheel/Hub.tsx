@@ -1,106 +1,67 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useId } from "react";
-import { FIRST_HUB, type Circle } from "../../model/hub.ts";
+import { FIRST_HUB as HUB } from "../../model/hub.ts";
 import type { Story } from "../../model/story.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { textPath } from "./geometry.ts";
 import { centerLabel, hubLabel, LINE, type Label } from "./labels.ts";
 import styles from "./Wheel.module.css";
 
-const STAGE_RADIUS = 105;
 const CONTRAST_RADIUS = 168;
-const PILL = { width: 74, height: 26 };
 /** Along the circle, where one of each together has a quarter: 264 units. */
 const ROOM = { axis: 148, diagonal: 108 };
 
-/** The middle, between the stages or without them. */
-const CENTER = {
-  narrow: { room: 108, radius: 62, largest: 14 },
-  wide: { room: 210, radius: 122, largest: 22 },
-  gap: 8,
-};
+/** The middle, while there are no stages around it. */
+const CENTER = { room: 210, radius: 122, largest: 22, gap: 8 };
 
 interface HubProps {
-  readonly story: Pick<Story, "title" | "hub" | "guide">;
+  readonly story: Pick<Story, "title" | "guide">;
   readonly measure: Measure;
   /** How far the wheel is turned, in degrees. The words stay level, or follow the circle. */
   readonly turn: number;
 }
 
-/** What shows in the middle: the author’s stages, and while there is no guide, the title and the link. */
+/** The title and the link, while there is no guide. A guide has its own stages there, which are buttons. */
 function partsOf({ story, measure }: Pick<HubProps, "story" | "measure">) {
-  // The first words are those of a guide, which is off. The author's own stay.
-  const isOwn = story.hub.inner.join() !== FIRST_HUB.inner.join();
-  const own = isOwn && !story.hub.hidden.includes("inner") ? story.hub.inner : [];
-  // A guide has its own stages there, which are buttons.
-  const inner = story.guide ? [] : own;
   const title = story.title.trim() === "" ? "Untitled" : story.title.trim();
-  const center = story.guide ? null : centerOf(title, inner.length > 0, measure);
-  return { inner, title, center };
+  return { title, center: story.guide ? null : centerOf(title, measure) };
 }
 
-/** The words in the middle. They don't depend on the scenes. */
+/** The words in the middle, the same in every story but for its title. They don't depend on the scenes. */
 export function Hub({ story, measure, turn }: HubProps) {
-  const { middle, outer, hidden } = story.hub;
-  const { inner, title, center } = partsOf({ story, measure });
-  const isShown = (circle: Circle) => !hidden.includes(circle);
+  const { title, center } = partsOf({ story, measure });
   const gap = center?.radius ?? 0;
-  const contrasts = [...(isShown("outer") ? outer : []), ...(isShown("middle") ? middle : [])];
   const said = [
     "The hub.",
     ...(center ? [`Story: ${title}.`] : []),
-    ...(inner.length > 0 ? [`Stages: ${inner.join(", ")}.`] : []),
-    ...(contrasts.length > 0 ? [`Contrasts: ${contrasts.join(", ")}.`] : []),
+    `Contrasts: ${[...HUB.outer, ...HUB.middle].join(", ")}.`,
   ];
   // Two places can have the same word.
   /* oxlint-disable react/no-array-index-key */
   return (
     <g role="img" aria-label={said.join(" ")} className={styles.hub}>
-      {isShown("outer") && (
-        <path
-          d={`M 0 -152 V ${-gap} M 0 ${gap} V 152 M -152 0 H ${-gap} M ${gap} 0 H 152`}
-          transform={`rotate(${turn})`}
-          className={styles.axes}
+      <path
+        d={`M 0 -152 V ${-gap} M 0 ${gap} V 152 M -152 0 H ${-gap} M ${gap} 0 H 152`}
+        transform={`rotate(${turn})`}
+        className={styles.axes}
+      />
+      {HUB.outer.map((word, i) => (
+        <Around
+          key={i}
+          // Capitals have a space of 1 between them, and are bold.
+          label={hubLabel(word.toUpperCase(), 13, ROOM.axis, (text) => measure(text) * 1.17)}
+          angle={i * 90 + turn}
+          className={styles.axis}
         />
-      )}
-      {inner.map((word, i) => {
-        // In the middle of its section, of which the first begins at the top.
-        const angle = ((i + 0.5) / 4 + turn / 180) * Math.PI;
-        const x = STAGE_RADIUS * Math.sin(angle);
-        const y = -STAGE_RADIUS * Math.cos(angle);
-        const { size, lines } = hubLabel(word, 14, PILL.width - 12, measure);
-        return (
-          <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
-            <rect
-              x={-PILL.width / 2}
-              y={-PILL.height / 2}
-              {...PILL}
-              rx={PILL.height / 2}
-              className={styles.pill}
-            />
-            <text fontSize={size}>{lines}</text>
-          </g>
-        );
-      })}
-      {isShown("outer") &&
-        outer.map((word, i) => (
-          <Around
-            key={i}
-            // Capitals have a space of 1 between them, and are bold.
-            label={hubLabel(word.toUpperCase(), 13, ROOM.axis, (text) => measure(text) * 1.17)}
-            angle={i * 90 + turn}
-            className={styles.axis}
-          />
-        ))}
-      {isShown("middle") &&
-        middle.map((word, i) => (
-          <Around
-            key={i}
-            label={hubLabel(word, 13, ROOM.diagonal, measure)}
-            angle={i * 90 + 45 + turn}
-          />
-        ))}
+      ))}
+      {HUB.middle.map((word, i) => (
+        <Around
+          key={i}
+          label={hubLabel(word, 13, ROOM.diagonal, measure)}
+          angle={i * 90 + 45 + turn}
+        />
+      ))}
       {center && <Lines {...center.name} className={styles.name} />}
     </g>
   );
@@ -108,8 +69,8 @@ export function Hub({ story, measure, turn }: HubProps) {
 }
 
 /** Where the title and the link stand while guidance is off, one below the other. */
-function centerOf(title: string, isNarrow: boolean, measure: Measure) {
-  const { room, radius, largest } = isNarrow ? CENTER.narrow : CENTER.wide;
+function centerOf(title: string, measure: Measure) {
+  const { room, radius, largest } = CENTER;
   // The title is bold.
   const name = centerLabel(title, { largest, room, most: 3 }, (text) => measure(text) * 1.1);
   const link = centerLabel("Choose story guidance", { largest: 14, room, most: 2 }, measure);

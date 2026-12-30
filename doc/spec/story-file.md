@@ -239,7 +239,7 @@ About some of them:
 - The scenes stand in story order.
 - Text is in double quotation marks, with `\"`, `\\`, `\n` and the other escapes of JSON. So every text comes back exactly as it was.
 - A list with one entry stands on the line of its field. In a longer one, each entry has a line.
-- `hub` is left out while it is as in a new story. Otherwise each of its circles stands on one line.
+- `hub` is only in stories from an older version, whose author changed the words in the [hub](wheel.md#hub). It is kept as it is, and nothing shows it. Each of its circles stands on one line.
 - Names are the kind of thing, `_` and a short id, such as `scene_m1`. A thing keeps its name for good, so that two versions of a file can be compared.
 - The same story always gives the same file.
 

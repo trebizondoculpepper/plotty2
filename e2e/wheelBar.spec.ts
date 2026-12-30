@@ -24,10 +24,6 @@ for (const { kind, layout, width } of [
     await expect(list("Layout")).toHaveCount(0);
     await expect(gear(page)).toHaveAccessibleDescription("Layout: Book. Scene size: Equal");
     await gear(page).focus();
-    // Nothing of the options is between the gear and the next control.
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Hub", exact: true })).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
     await expect(gear(page)).toHaveAttribute("aria-expanded", "false");
     await page.keyboard.press("Enter");
     await expect(options(page)).toBeVisible();
@@ -59,8 +55,6 @@ for (const { kind, layout, width } of [
       `Layout: ${layout}. Arrangement: Continuum. Scene size: Equal`,
     );
     await expect(list("Scene size")).toHaveCount(0);
-    // Only the gear is left in the bar.
-    await expect(page.getByRole("button", { name: "Hub", exact: true })).toHaveCount(0);
     await expect(book.nth(1)).toBeAttached();
     await expectAccessible(page);
 

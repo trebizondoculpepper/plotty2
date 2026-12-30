@@ -211,19 +211,3 @@ test("scenes that aren't side by side are chosen with keys, and have a menu butt
   await page.keyboard.press("ControlOrMeta+Enter");
   await expect(page.getByRole("row", { selected: true })).toHaveCount(1);
 });
-
-test("the words in the hub are saved with a message", async ({ page }) => {
-  await openScenes(page);
-  await page.getByRole("tab", { name: "Wheel" }).press("Enter");
-  await button(page, "Hub").press("Enter");
-  const hub = page.getByRole("dialog", { name: "Words in the hub" });
-  await hub
-    .getByRole("group", { name: "Journey / Inner circle" })
-    .getByLabel("Stage 1")
-    .fill("Cold");
-  await expectAccessible(page);
-  await page.keyboard.press("Enter");
-  await expect(hub).toHaveCount(0);
-  await expectSaid(page, "The words in the hub are saved.");
-  await expect(button(page, "Hub")).toBeFocused();
-});

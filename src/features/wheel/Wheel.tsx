@@ -4,7 +4,6 @@ import { useChoice } from "../../state/useChoice.ts";
 import type { ViewProps } from "../../view.ts";
 import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
-import { EditHub } from "./EditHub.tsx";
 import { onCircle } from "./geometry.ts";
 import { Turning } from "./Turning.tsx";
 import { ViewOptions } from "./ViewOptions.tsx";
@@ -26,7 +25,7 @@ const NOTHING_YET: Partial<Record<SceneSize, string>> = {
 
 /** The story as one circle, or each chapter as one. */
 export function Wheel(props: ViewProps) {
-  const { story, change } = props;
+  const { story } = props;
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
   const [turn, setTurn] = useState(0);
@@ -81,7 +80,6 @@ export function Wheel(props: ViewProps) {
           {/* The status below the bar is hidden from screen readers while the options are open. */}
           <output className={styles.news}>{news}</output>
         </ViewOptions>
-        {!isByChapter && <EditHub story={story} change={change} />}
       </div>
       {/* An edit can bring this too, such as when the last target is removed. */}
       <output>{news !== undefined && <p>{news}</p>}</output>
