@@ -73,6 +73,10 @@ Both read the rules in [AGENTS.md](../AGENTS.md#code-review-rules), which use th
 - **When a review is missing,** such as at the limit of a subscription, start "Claude review" again on the page of its run, or write `@codex review`. After a thread was resolved, a label was taken off or a draft was finished, it can take 15 minutes until this looks again, or start it by hand.
 - **When `main` has moved on,** bring the branch up to date. The tests and the reviews then begin again for the new commit.
 
+### Tickets left open
+
+GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.github/workflows/open-after-merge.yml](../.github/workflows/open-after-merge.yml) looks once a day at the merges of the last three days, and tells the designer on the ticket when one is still open. It says so once for each pull request, and closes nothing. It also finds a description that forgot to name the ticket, but only when the branch is called after it and it was claimed for that branch in PDB. Write "Part of #N" when something is still missing, and nothing is said. The rules are in [ci/openAfterMerge.ts](../ci/openAfterMerge.ts).
+
 ### Reviews of issues
 
 [.github/workflows/issue-review.yml](../.github/workflows/issue-review.yml) looks at an issue when it is opened, and again when its title or text changes. Claude says in one comment what an implementer would have to guess, with words that would settle it, and whether it is a bug or a feature. The next review changes that comment, and what has been settled goes away. It is advice: no label changes and nothing waits for it.
