@@ -159,7 +159,7 @@ test("a tag that is picked out stands out, and searching narrows down what All t
   await list(page).getByRole("button", { name: "None" }).click();
   await list(page).getByRole("searchbox", { name: "Search tags" }).fill("PUMP");
   await expect(tick(page, "Show Slippers")).toHaveCount(0);
-  await list(page).getByRole("button", { name: "All" }).click();
+  await list(page).getByRole("button", { name: "All", exact: true }).click();
   await expect(lanes(page).filter({ hasText: "Pumpkin" })).toBeVisible();
   await expect(lanes(page).filter({ hasText: "Slippers" })).toHaveCount(0);
   await list(page).getByRole("searchbox", { name: "Search tags" }).fill("coach");

@@ -38,12 +38,13 @@ A gun that is shown and never fires does get a [warning](story-model.md#a-gun-th
 On the left is a list of all tags, grouped by type as in the [library](tags.md#the-list), with a field to search them. Each has a tick box "Show", its icon, its colour and its name.
 
 - **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked, and so does one that is linked later, unless the author has unticked it. "All", "None" and the heading of each type tick or untick several at once. While something is searched for, that is only the tags that were found. [Intensity](intensity.md) uses the same choice.
+- **"Tag kind: All"** opens a list of the [types](story-model.md#types-of-tags) with a checkbox each, and the number of their tags. It is there in [Swimlanes](#swimlanes) only. With "Character" ticked, the list and the lanes have characters only, and with "Emotion" too they have both. "All kinds" ends it. What is ticked with "Show" stays as it was, and only what is ticked has a lane. It works together with the search. The button says what is chosen: "Tag kind: Character", or "Tag kind: 2 of 11". It ends when another view is opened, or a new tag is added. Encounters shows every kind, and back in Swimlanes the choice is there again.
 - **Order:** "By introduction", which is chosen at first, "By last seen", or "By name". "By last seen" puts the tags that disappear earliest at the top. The threads follow it as one list, and the list of tags follows it within each type. Tags that are only in unplaced scenes come after the others, and tags without scenes last.
 - Clicking a name **picks out** the tag: the others fade. Clicking it again, or "Clear filters", ends that. Only one can be picked out here. A tag that wasn't ticked is ticked by it. A faded thread is clear again while the pointer or the keyboard is on it.
 - Double-clicking a name in the list or in Encounters, or clicking it in Swimlanes, opens the [window of the tag](#the-window-of-a-tag). So does "✎", which stands beside the name in the list while the tag is picked out.
 - "+ New tag" asks for a name, and works as in the [library](tags.md#the-list). `Return` or "Add" adds it, and `Escape`, Cancel or a click outside closes the dialog.
 
-With no tags the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread."
+With no tags the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread.", and when no tag is of the chosen kinds, "No tag is of this kind."
 
 The choice and the order stay when another view is opened, and start afresh when the page is opened again.
 
