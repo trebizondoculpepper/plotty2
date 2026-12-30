@@ -65,23 +65,23 @@ As of 30 December 2026. This sums up the pages of the areas, which have the deta
 
 **No criterion is known to fail.** That isn't the same as conforming to WCAG, since these are still unverified:
 
-| What                                             | Where                     | What is missing                                                                                                                  |
-| ------------------------------------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Screen readers and speech input                  | Everywhere                | None was tried, so nobody knows yet what it is like to use Plotty by voice alone                                                 |
-| An assistant that works the page for an author   | Everywhere                | None was tried                                                                                                                   |
-| Safari and Firefox                               | Everywhere                | Every test runs in Chromium                                                                                                      |
-| 1.4.4 Resize text                                | Text and the skins        | Windows down to 320 pixels were tried, which is a zoom of 400%. Larger text by itself, as a browser or system can set it, wasn't |
-| 2.5.8 Target size                                | The wheel of a long story | The narrowest wedges are under 24 pixels. The same scenes open in Scenes, but nobody judged if that is enough                    |
-| A real touch screen                              | Everywhere                | Touch was tried only as the browser imitates it                                                                                  |
-| The browser's own lists and its window for files | Everywhere                | The tests reach them with keys and then choose by script, because how they open is up to the browser and the system              |
+| What                                             | Where                     | What is missing                                                                                                                                |
+| ------------------------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen readers and speech input                  | Everywhere                | None was tried, so nobody knows yet what it is like to use Plotty by voice alone                                                               |
+| An assistant that works the page for an author   | Everywhere                | None was tried                                                                                                                                 |
+| Safari and Firefox                               | Everywhere                | Every test runs in Chromium                                                                                                                    |
+| 1.4.4 Resize text                                | Text and the skins        | No page was zoomed, and no larger text was set in a browser or system. Windows 320 pixels wide were tried, which shows only how a page reflows |
+| 2.5.8 Target size                                | The wheel of a long story | The narrowest wedges are under 24 pixels. The same scenes open in Scenes, but nobody judged if that is enough                                  |
+| A real touch screen                              | Everywhere                | Touch was tried only as the browser imitates it                                                                                                |
+| The browser's own lists and its window for files | Everywhere                | The tests reach them with keys and then choose by script, because how they open is up to the browser and the system                            |
 
-| Tool                                             | Tried | For what                                                   |
-| ------------------------------------------------ | ----- | ---------------------------------------------------------- |
-| Chromium with Playwright                         | Yes   | Every journey, by roles, names and keys, and at 320 pixels |
-| axe, through `expectAccessible`                  | Yes   | Names, roles, contrast, structure and the size of targets  |
-| The accessibility tree                           | Yes   | Read as text for the main journeys                         |
-| VoiceOver, NVDA, JAWS, TalkBack                  | No    |                                                            |
-| Voice Control, Dragon, or another app for speech | No    |                                                            |
+| Tool                                             | Tried | For what                                                                                                             |
+| ------------------------------------------------ | ----- | -------------------------------------------------------------------------------------------------------------------- |
+| Chromium with Playwright                         | Yes   | The journeys, by roles, names and keys. Selected actions of most areas also at 320 pixels, but not the whole journey |
+| axe, through `expectAccessible`                  | Yes   | Names, roles, contrast, structure and the size of targets                                                            |
+| The accessibility tree                           | Yes   | Read as text for the main journeys                                                                                   |
+| VoiceOver, NVDA, JAWS, TalkBack                  | No    |                                                                                                                      |
+| Voice Control, Dragon, or another app for speech | No    |                                                                                                                      |
 
 ## Voice
 

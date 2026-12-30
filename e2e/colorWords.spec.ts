@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Color, Idea, Story } from "../src/model/story.ts";
 import { LABELS } from "../src/theme/palettes.ts";
 import { expectAccessible } from "./accessible.ts";
-import { button } from "./byName.ts";
+import { button, tabTo } from "./byName.ts";
 import { example, openScenes } from "./scenes.ts";
 
 test.use({ viewport: { width: 1300, height: 900 } });
@@ -35,6 +35,11 @@ test("the colour of a scene, a chapter and an idea is also there in words", asyn
   await openScenes(page, colored());
   const row = (name: string) => page.getByRole("row", { name, exact: true });
   await expect(row("Ash")).toHaveAccessibleDescription("1 of 2 in Arrival. Coloured Red");
+  await tabTo(page, row("Ash"), 150);
+  // The first press selects the scene that has the focus.
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(row("Snow")).toBeFocused();
   await expect(row("Snow")).toHaveAccessibleDescription("2 of 2 in Arrival");
   await expect(button(page, "2. Storm: go to this chapter")).toHaveAccessibleDescription(
     "2. Storm. Coloured Teal",
@@ -64,12 +69,25 @@ test("the colour of a scene, a chapter and an idea is also there in words", asyn
     /^Not linked\./,
   );
 
+  await tabTo(page, page.getByRole("button", { name: /^A coach/ }).first(), 150);
+
   await view(page, "Wheel");
   await expect(page.getByRole("option", { name: "Ash", exact: true })).toHaveAccessibleDescription(
     /1 of 2 in Arrival\. Coloured Red/,
   );
-  await expect(
-    page.getByRole("button", { name: "Storm", exact: true }).first(),
-  ).toHaveAccessibleDescription(/Coloured Teal/);
+  const storm = button(page, "Storm").first();
+  await expect(storm).toHaveAccessibleDescription(/Coloured Teal/);
+  // The bar of the chapters is one stop for Tab, and the arrow keys go on inside it.
+  const bar = page.getByRole("region", { name: "Chapters", exact: true });
+  await tabTo(page, bar.locator("button[tabindex='0']").first(), 150);
+  await page.keyboard.press("Home");
+  for (let i = 0; i < 6; i++) {
+    // Each step needs the one before it.
+    // oxlint-disable-next-line no-await-in-loop
+    if (await storm.evaluate((element) => element === document.activeElement)) break;
+    // oxlint-disable-next-line no-await-in-loop
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(storm).toBeFocused();
   await expectAccessible(page);
 });
