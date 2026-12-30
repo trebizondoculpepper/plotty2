@@ -81,6 +81,12 @@ export function caught(error: unknown, info: ErrorInfo): void {
   report(error, info);
 }
 
+/** A mistake from before this part was loaded, reported as the SDK does with later ones. */
+export function uncaught(error: unknown, isPromise: boolean): void {
+  const type = `auto.browser.global_handlers.${isPromise ? "onunhandledrejection" : "onerror"}`;
+  Sentry.captureException(error, { mechanism: { type, handled: false } });
+}
+
 export function log(words: Note): void {
   Sentry.logger.warn(words);
 }
