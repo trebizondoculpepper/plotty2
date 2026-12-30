@@ -21,6 +21,7 @@ import {
   drawn,
   middle,
   middleOf,
+  RIM,
   RING,
   SIZE,
   TRACK,
@@ -35,6 +36,7 @@ import { Hub } from "./Hub.tsx";
 import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
 import { drawThreads } from "./threadLines.ts";
+import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { ThreadsPanel } from "./ThreadsPanel.tsx";
 import type { FollowedTags } from "./useFollowedTags.ts";
@@ -58,6 +60,7 @@ interface BookWheelProps extends ViewProps {
   /** How far it is turned, in degrees from 0 up to 360. */
   readonly turn: number;
   readonly onTurn: (by: number) => void;
+  readonly onTurnTo: (turn: number) => void;
   readonly hasThreads: boolean;
   readonly following: FollowedTags;
 }
@@ -65,7 +68,7 @@ interface BookWheelProps extends ViewProps {
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
-  const { size, turn, onTurn, hasThreads, following, onOpenTag } = props;
+  const { size, turn, onTurn, onTurnTo, hasThreads, following, onOpenTag } = props;
   const [said, setSaid] = useSaid();
   const isShown = ({ chapter }: Pick<Scene, "chapter">) => isChapterShown(chosenChapters, chapter);
   const scenes = storyOrder(story).filter(isShown);
@@ -258,6 +261,7 @@ export function BookWheel(props: BookWheelProps) {
               >
                 <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
                 <path d={bandPath(TRACK)} fillRule="evenodd" className={styles.track} />
+                <Rim band={RIM} reach={half * 1.12} turn={turn} onTurn={onTurnTo} />
                 {others.map(({ scene, path }) => (
                   <path key={scene} d={path} className={styles.elsewhere} />
                 ))}

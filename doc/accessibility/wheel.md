@@ -88,14 +88,14 @@ No new gaps.
 
 ### Actions
 
-| Spoken intent           | Target                                         | Path                                                                    | Spoken result                                                                | How it is shown |
-| ----------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
-| "Turn the wheel"        | The slider "Rotate" in the bar                 | The arrow keys, a click or a tap on it. Swiping and twisting are extras | "90°, Snow at the top"                                                       | Test            |
-| "Bring Rose to the top" | "Scene to the top: Rose", after selecting Rose | `Return`, a click or a tap                                              | "Rose is at the top." The focus stays on the button                          | Test            |
-| "Put it back"           | "Reset"                                        | `Return`, a click or a tap                                              | The focus goes to "Rotate", because "Reset" is off now: "0°, Ash at the top" | Test            |
-| "Read the scenes"       | The list "Scenes"                              | The arrow keys                                                          | The same scenes in the same order, whatever the angle                        | Test            |
+| Spoken intent           | Target                                         | Path                                                                                      | Spoken result                                                                | How it is shown |
+| ----------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
+| "Turn the wheel"        | The slider "Rotate" in the bar                 | The arrow keys, a click or a tap on it. Dragging the rim, swiping and twisting are extras | "90°, Snow at the top"                                                       | Test            |
+| "Bring Rose to the top" | "Scene to the top: Rose", after selecting Rose | `Return`, a click or a tap                                                                | "Rose is at the top." The focus stays on the button                          | Test            |
+| "Put it back"           | "Reset"                                        | `Return`, a click or a tap                                                                | The focus goes to "Rotate", because "Reset" is off now: "0°, Ash at the top" | Test            |
+| "Read the scenes"       | The list "Scenes"                              | The arrow keys                                                                            | The same scenes in the same order, whatever the angle                        | Test            |
 
-The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts).
+The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts), and [e2e/chapterWheels.spec.ts](../../e2e/chapterWheels.spec.ts) for the rim of a chapter. The rim is hidden from screen readers, since the slider says the angle and the scene at the top after a drag too.
 
 ### Results
 
@@ -103,9 +103,11 @@ The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts).
 | --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
 | 1.3.2 Meaningful sequence         | Pass       | The order of the scenes in the page doesn't change with the angle                                          |
 | 1.4.10 Reflow                     | Pass       | The test at 320 pixels, and pictures in Paper and Neon                                                     |
+| 1.4.11 Non-text contrast          | Pass       | The marks on the rim have the colour of quiet text, which every skin has at 4.5:1 on its surface           |
 | 2.1.1 Keyboard                    | Pass       | The test brings each scene to the top and resets with keys                                                 |
 | 2.4.3 Focus order                 | Pass       | The focus is never lost, also after "Reset"                                                                |
 | 2.5.1 Pointer gestures            | Pass       | The slider and the buttons do all that swiping and twisting do                                             |
+| 2.5.7 Dragging movements          | Pass       | A click on the slider, and "Scene to the top", do what dragging the rim does                               |
 | 2.5.3 Label in name               | Pass       | "Scene to the top: Rose" begins with the words that show                                                   |
 | 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the values in the test                                                             |
 | 4.1.3 Status messages             | Pass       | "Rose is at the top." is a status                                                                          |

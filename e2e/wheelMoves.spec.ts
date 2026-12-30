@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
@@ -24,7 +25,7 @@ async function expectWheel(page: Page, placed: readonly string[], unplaced: read
 async function on(page: Page, radius: number, angle: number) {
   const box = await page.getByRole("group", { name: "Wheel" }).boundingBox();
   if (!box) throw new Error("There is no wheel");
-  const [unit, radians] = [box.width / 1100, (angle * Math.PI) / 180];
+  const [unit, radians] = [box.width / SIZE, (angle * Math.PI) / 180];
   return [
     box.x + box.width / 2 + radius * unit * Math.sin(radians),
     box.y + box.height / 2 - radius * unit * Math.cos(radians),

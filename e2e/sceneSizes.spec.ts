@@ -1,5 +1,6 @@
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { SIZE } from "../src/features/wheel/geometry.ts";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -116,7 +117,7 @@ test("a scene that is dragged lands where the line shows, and takes its size alo
   const box = await page.getByRole("group", { name: "Wheel" }).boundingBox();
   if (!box) throw new Error("There is no wheel");
   const on = (radius: number, angle: number) => {
-    const [unit, radians] = [box.width / 1100, (angle * Math.PI) / 180];
+    const [unit, radians] = [box.width / SIZE, (angle * Math.PI) / 180];
     return [
       box.x + box.width / 2 + radius * unit * Math.sin(radians),
       box.y + box.height / 2 - radius * unit * Math.cos(radians),

@@ -1,5 +1,5 @@
 /*
- * The wheel is drawn on a square of 1100 units with its centre at 0, 0. Angles are in degrees,
+ * The wheel is drawn on a square of 1140 units with its centre at 0, 0. Angles are in degrees,
  * clockwise from the top.
  */
 /** The size of the letters goes from the largest down to the smallest that can be read. */
@@ -7,9 +7,12 @@ export const RING: Ring = { inner: 190, outer: 440, largest: 12, smallest: 8 };
 /** Shows which scenes belong to which chapter. */
 export const CHAPTERS = { inner: 445, outer: 469 } as const;
 export const TRACK = { inner: 474, outer: 528 } as const;
-export const SIZE = 1100;
+/** Turns the wheel when it is dragged. */
+export const RIM = { inner: 536, outer: 566 } as const;
+export const SIZE = 1140;
 /** The ring of a wheel for a single chapter, which has no track and nothing in its middle. */
 export const CHAPTER_RING: Ring = { inner: 95, outer: 230, largest: 16, smallest: 11 };
+export const CHAPTER_RIM = { inner: 236, outer: 258 } as const;
 
 /** Left free on each side of the top, so that the start of the story can be seen. */
 const MARGIN = 0.75;

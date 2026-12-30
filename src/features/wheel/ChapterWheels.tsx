@@ -26,6 +26,7 @@ import { withSize } from "./sizeWords.ts";
 import { spotInChapter, type Drawn } from "./drop.ts";
 import {
   bandPath,
+  CHAPTER_RIM,
   CHAPTER_RING,
   drawn,
   into,
@@ -38,6 +39,7 @@ import {
 import { AddOnWheel } from "./AddOnWheel.tsx";
 import { placesIn } from "./addPlaces.ts";
 import { ringLabel } from "./labels.ts";
+import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews, type Previews } from "./usePreviews.ts";
@@ -47,7 +49,7 @@ import { WheelStamps } from "./WheelStamps.tsx";
 import styles from "./ChapterWheels.module.css";
 import wheel from "./Wheel.module.css";
 
-const HALF = CHAPTER_RING.outer + 12;
+const HALF = CHAPTER_RIM.outer + 4;
 
 interface ChapterWheelsProps extends ViewProps {
   /** What the width of a placed scene stands for. */
@@ -152,7 +154,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                 measure={measure}
                 previews={previews}
                 turn={turns[chapter.id] ?? 0}
-                onTurn={(turn) => setTurns({ ...turns, [chapter.id]: turn })}
+                onTurn={(turn) => setTurns((now) => ({ ...now, [chapter.id]: turn }))}
                 onJotter={onJotter}
                 onSpots={(spotAt) => {
                   spots.current.set(chapter.id, spotAt);
@@ -219,6 +221,7 @@ function ChapterWheel(props: ChapterWheelProps) {
   const wedges = chapterWedges(story, chapter.id, size);
   const topId = wedges.find((arc) => into(arc, -turn) < arc.width)?.scene;
   const top = scenes.get(topId ?? "");
+  const degrees = Math.round(turn) % 360;
   const ring = wedges.map(({ scene, ...arc }) => {
     const place = turned(drawn(arc), turn);
     const own = scenes.get(scene);
@@ -262,8 +265,8 @@ function ChapterWheel(props: ChapterWheelProps) {
             aria-label={`Rotate ${title}`}
             min={0}
             max={359}
-            value={turn}
-            aria-valuetext={`${turn}°${top ? `, ${sceneTitle(top)} at the top` : ""}`}
+            value={degrees}
+            aria-valuetext={`${degrees}°${top ? `, ${sceneTitle(top)} at the top` : ""}`}
             onChange={({ target }) => onTurn(target.valueAsNumber)}
           />
         </label>
@@ -293,6 +296,7 @@ function ChapterWheel(props: ChapterWheelProps) {
           <path d={bandPath(CHAPTER_RING)} fillRule="evenodd" className={wheel.ring} />
           {/* All of it takes a drop. */}
           <circle r={HALF} fill="transparent" />
+          <Rim band={CHAPTER_RIM} reach={HALF * 1.12} turn={turn} onTurn={onTurn} />
           {ring.length === 0 && <text fontSize={16}>No scenes yet</text>}
           {ring.length > 0 && (
             <g role="listbox" aria-label={`Scenes of ${title}`} aria-multiselectable="true">

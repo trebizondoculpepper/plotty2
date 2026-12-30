@@ -94,6 +94,7 @@ After them come "Rotate" with "Reset" and "Scene to the top", and "Hub", or By c
 
 - The Rotate slider goes from 0° to 359°, clockwise. For a screen reader it also says which scene is at the top. Reset is off at 0°.
 - "Scene to the top" turns the wheel until the middle of the scene that was last clicked is at the top. It is off while that scene isn't in the ring.
+- **The rim can be held and dragged,** with a mouse, a pen or a finger. It is a band with marks round the outer track, apart from all scenes, and the wheel follows the pointer round its centre, as far as the author likes in either direction. It stays where it is let go, and what is selected stays selected. The corners beside the rim turn the wheel too, so that a finger finds it on a small page. A finger on the scenes still scrolls the page, and two fingers zoom it.
 - Swiping sideways with two fingers, or a sideways scroll wheel, turns the wheel by a quarter of a degree for each pixel, so that its top goes where the fingers go. Scrolling up and down scrolls the page as usual.
 - Twisting on a trackpad turns the wheel by the same angle, in a browser that reports it, which is Safari. The first 10° don't count, because fingers that pinch turn a little too. A pinch zooms the page as usual.
 - The ring and the words of the hub turn together. The words stay readable. The scenes on the outer track stay where they are, and so do the dots of [Threads](#threads-mode), whose lines follow their scenes. The order doesn't change, and a scene that is dropped lands at what is under the pointer.
@@ -195,7 +196,7 @@ In Threads mode, a list of tags stands beside the wheel. It has the chosen tags 
 
 A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the bar switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub, no outer track and no Threads mode. An empty chapter has an empty ring and says "No scenes yet".
 
-- Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Turning one doesn't turn the others.
+- Above each wheel: the chapter's title, "✎" to rename it, a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has a [rim](#turning) too. Turning one doesn't turn the others.
 - Double-clicking the title renames the chapter, as "✎" does. `Return` or leaving the field saves, and `Escape` cancels. An empty title is ignored.
 - "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
 - "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
@@ -233,6 +234,7 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 - A story with 2, 0 and 1 scenes in its chapters has three wedges of 116° and an empty part of 12° between the second and the third.
 - Dropping a track scene on the second half of the last scene of chapter 1 puts it at the end of chapter 1.
 - Dragging a scene from the ring onto the track takes it out of its chapter, and it is under "Unplaced" in Scenes.
+- Dragging the rim once round and further turns the wheel all the way and on, without a jump. The story stays the same, and Reset puts the wheel back.
 - Turning the wheel by any angle leaves no label upside down.
 - Pressing `Delete` while typing anywhere removes no scene.
 - Deleting one of eight scenes leaves seven wedges that are equally wide. Undo brings it back to the same place.
