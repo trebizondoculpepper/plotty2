@@ -205,11 +205,11 @@ The items are always in this order. What can't be done now is off: the first cha
 
 ### Chapter Inspector
 
-In a play it is the "Act Inspector". A dialog with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
+In a play it is the "Act Inspector". An [Inspector](common-rules.md#inspectors) with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
 
 - It opens with "Chapter Inspector" in the [menu](#chapter-menu), and with a double click on the heading of a chapter in Scenes, or on its band or heading on the wheel. Over these the pointer shows "The storm. Double-click for the Chapter Inspector".
 - Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3". The name of the dialog begins with "Chapter Inspector:", which a screen reader hears.
-- "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" and `Escape` change nothing. After something was changed, a click beside the dialog doesn't close it.
+- "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" changes nothing.
 - Colours of words in the notes stay, and are changed in the Jotter.
 
 ### Deleting a chapter

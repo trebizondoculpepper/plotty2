@@ -237,6 +237,64 @@ test("a chapter has an inspector, which changes nothing until it is saved", asyn
   await expect(inspector(page)).toContainText("No colour");
 });
 
+test("an inspector stands at the right, and asks before unsaved words go", async ({ page }) => {
+  await view(page, "Scenes").click();
+  const heading = page.getByRole("button", { name: "Storm (1)" });
+  await chooseForChapter(page, "Storm", "Chapter Inspector");
+  const box = await inspector(page).boundingBox();
+  const { width, height } = page.viewportSize()!;
+  expect(box).toEqual({ x: width - 520, y: 0, width: 520, height });
+  // A click beside it closes it, and does nothing on the page.
+  const folded = await heading.getAttribute("aria-expanded");
+  await heading.click({ force: true });
+  await expect(inspector(page)).toHaveCount(0);
+  await expect(heading).toHaveAttribute("aria-expanded", String(folded));
+
+  await chooseForChapter(page, "Storm", "Chapter Inspector");
+  const title = inspector(page).getByRole("textbox", { name: "Title" });
+  await page.keyboard.type("The gale");
+  await page.keyboard.press("Escape");
+  await expect(inspector(page).getByRole("alert")).toHaveText("Some changes aren’t saved.");
+  await expect(button(page, "Keep editing")).toBeFocused();
+  await expectAccessible(page);
+  // Pressing it again and again loses nothing.
+  await page.keyboard.press("Escape");
+  await expect(title).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Enter");
+  await expect(title).toHaveValue(/The gale/);
+  await expect(title).toBeFocused();
+  // A button at the end gets the focus back too.
+  await button(page, "Cancel").focus();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Save")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Cancel")).toBeFocused();
+  await button(page, "Close Chapter Inspector").click();
+  await button(page, "Discard changes").click();
+  await expect(inspector(page)).toHaveCount(0);
+  await expectInFile(page, true);
+});
+
+test.describe("on a narrow page", () => {
+  test.use({ viewport: { width: 320, height: 480 }, hasTouch: true });
+
+  test("an inspector fills it, and scrolls between its heading and its buttons", async ({
+    page,
+  }) => {
+    await view(page, "Scenes").click();
+    await chooseForChapter(page, "Storm", "Chapter Inspector");
+    expect(await inspector(page).boundingBox()).toEqual({ x: 0, y: 0, width: 320, height: 480 });
+    await inspector(page).getByRole("button", { name: "Deep pink" }).focus();
+    await expect(inspector(page).getByRole("button", { name: "Deep pink" })).toBeInViewport();
+    await expect(button(page, "Save")).toBeInViewport({ ratio: 1 });
+    expect(await inspector(page).evaluate((each) => each.scrollWidth - each.clientWidth)).toBe(0);
+    await expectAccessible(page);
+    await button(page, "Close Chapter Inspector").tap();
+    await expect(inspector(page)).toHaveCount(0);
+  });
+});
+
 test("a double click on a chapter opens its inspector in Overview and on the wheel", async ({
   page,
 }) => {
