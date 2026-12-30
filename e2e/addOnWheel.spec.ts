@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -120,7 +121,7 @@ test.describe("on a wide screen", () => {
 
   test("the wheels by chapter have the same", async ({ page }) => {
     await openWheel(page);
-    await button(page, "By chapter").click();
+    await chooseLayout(page, "By chapter");
     await button(page, IN_HOME).click();
     await said(page, "New Card added: 1 of 1 in Home.");
     await scene(page, "Ash").hover();

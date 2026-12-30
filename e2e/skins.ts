@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { addIdea } from "../src/model/ideas.ts";
@@ -84,7 +85,7 @@ const SCREENS: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
   ["Detail", (page) => button(page, "Detail").click()],
   ["List", (page) => button(page, "List").click()],
   ["Wheel", (page) => view(page, "Wheel").click()],
-  ["By chapter", (page) => button(page, "By chapter").click()],
+  ["By chapter", (page) => chooseLayout(page, "By chapter")],
   ["Ideas", (page) => view(page, "Ideas").click()],
   ["Threads", (page) => view(page, "Threads").click()],
   ["Web", (page) => button(page, "Web").click()],
@@ -105,7 +106,7 @@ export async function throughScreens(
     if (name === "By chapter") await view(page, "Wheel").click();
     if (name === "Wheel") {
       await open(page);
-      await button(page, "Book").click();
+      await chooseLayout(page, "Book");
     }
     await open(page);
     await look(name);

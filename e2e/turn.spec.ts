@@ -1,3 +1,4 @@
+import { chooseLayout, chooseShown } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { openScenes } from "./scenes.ts";
@@ -133,10 +134,10 @@ test.describe("on a wide screen", () => {
     page,
   }) => {
     await rotate(page).fill("90");
-    await button(page, "By chapter").click();
-    await button(page, "Book").click();
+    await chooseLayout(page, "By chapter");
+    await chooseLayout(page, "Book");
     await expect(rotate(page)).toHaveValue("90");
-    await button(page, "Threads").click();
+    await chooseShown(page, "Threads");
     await expect(rotate(page)).toHaveValue("90");
     await page.getByRole("tab", { name: "Scenes" }).click();
     await page.getByRole("tab", { name: "Wheel" }).click();

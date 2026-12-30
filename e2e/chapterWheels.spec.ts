@@ -1,3 +1,4 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { drag, openScenes } from "./scenes.ts";
@@ -23,7 +24,7 @@ async function open(page: Page) {
   await page.clock.install();
   await openScenes(page);
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await button(page, "By chapter").click();
+  await chooseLayout(page, "By chapter");
   await page.clock.runFor(1000);
 }
 
@@ -60,7 +61,7 @@ test.describe("on a wide screen", () => {
     await expect(wheel(page, "Arrival")).toHaveCount(0);
     await expectScenes(page, "Storm", "Rose");
 
-    await button(page, "Book").click();
+    await chooseLayout(page, "Book");
     await expect(page.getByRole("group", { name: "Wheel", exact: true })).toBeVisible();
     await expect(wheel(page, "Storm")).toHaveCount(0);
   });

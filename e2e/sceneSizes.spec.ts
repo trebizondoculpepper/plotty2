@@ -1,9 +1,9 @@
+import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const size = (page: Page) => page.getByRole("combobox", { name: "Scene size" });
 const placed = (page: Page) =>
   page.getByRole("group", { name: "Placed scenes", exact: true }).getByRole("option");
@@ -81,7 +81,7 @@ test("each wheel by chapter shares its own circle, by the same size", async ({ p
   await openScenes(page, weighed());
   await page.getByRole("tab", { name: "Wheel" }).click();
   await size(page).selectOption({ label: "Importance" });
-  await button(page, "By chapter").click();
+  await chooseLayout(page, "By chapter");
   await expect(size(page)).toHaveValue("importance");
   const arrival = page.getByRole("listbox", { name: "Scenes of Arrival" }).getByRole("option");
   await expect(arrival.nth(0)).toHaveAccessibleName("Ash, importance 1 Minor");
