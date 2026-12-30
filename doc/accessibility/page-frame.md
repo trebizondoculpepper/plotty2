@@ -317,3 +317,17 @@ The notice about [coming back](../spec/page-frame.md#coming-back) (#533).
 | "Go on with it"              | "Continue with recovered story"                 | The same                   | The focus is on the tab of the view                                                                                                                                                                               |
 
 The test in [e2e/autosave.spec.ts](../../e2e/autosave.spec.ts) does this with keys at 320 pixels, and `expectAccessible` finds nothing. No screen reader or speech input was tried, nor the zoom of a browser.
+
+## Diagnostics in System settings
+
+> Does Plotty send anything about itself? Turn it on, and off again.
+
+### Actions
+
+| Spoken intent            | Target                                                                          | Path                               | Spoken result                                                                                              | How it is shown                                                            |
+| ------------------------ | ------------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| "Does it send anything?" | The switch "Send diagnostics to Sentry" in the region "Privacy and diagnostics" | The menu or the search, then `Tab` | Its name, that it is a switch and off. Its description says what is sent and that the story is never in it | "nothing is sent until the author allows it, whatever is kept"             |
+| "Send them", "Stop"      | The same switch                                                                 | `Space`, a click or a tap          | "On" or "off"                                                                                              | "turned off, it stops at once, and later tells nothing of what was before" |
+| "Send them again"        | The same switch, after it was turned off                                        | The same                           | "On", and then "Reports start again when you refresh the page or next open Plotty."                        | The same test                                                              |
+
+The tests are in [e2e/reports.spec.ts](../../e2e/reports.spec.ts), and one of them checks the open window with `expectAccessible`. No screen reader, speech input, touch screen or browser zoom was tried.

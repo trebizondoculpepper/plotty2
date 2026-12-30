@@ -172,7 +172,7 @@ From 320 pixels wide, every control can be reached, and the page itself doesn't 
 
 ## Reports
 
-The published page tells its makers when something goes wrong, through [Sentry](https://sentry.io/). A copy at any other address sends nothing. The page doesn't wait for this part, and works the same when it is blocked or there is no connection. Mistakes from before it has loaded are kept, and reported once it has.
+The published page can tell its makers when something goes wrong, through [Sentry](https://sentry.io/). It does so only if the author has turned on "Send diagnostics to Sentry" in [System settings](page-frame.md#system-settings). Until then nothing is collected or sent, and what does it isn't even loaded. A choice that can't be read counts as no. If the browser can't keep a yes, it counts until the page is closed. A copy at any other address never sends anything. The page doesn't wait for this part, and works the same when it is blocked or there is no connection. Mistakes that happen while it loads are kept, and reported once it has.
 
 | What                                     | When                                                                | What is in it                                                                                                                                                                                                                               |
 | ---------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -182,6 +182,8 @@ The published page tells its makers when something goes wrong, through [Sentry](
 | **Recordings** of the page, for a replay | One visit in ten, and around each mistake                           | The layout, the pointer and the clicks. Every letter is an asterisk. The wheel and all other drawings, pictures, links and formatted texts are empty boxes. Colours and lengths can be seen                                                 |
 
 **A story is never in a report.** That holds for its text, précis, titles, notes, ideas, sketches and pictures, for the names of tags, chapters and files, for what is searched for, and for every label or attribute that repeats one of them. The report is made from the few things that are known to be safe, so whatever is new is left out until somebody says that it is safe. The address of the device isn't sent, nor the line in which a browser describes itself.
+
+Turned off, it stops at once: the recording ends, what waits to be sent is dropped, and nothing more leaves the page. Other tabs of the same browser stop too. Turned on again, reports start when the page is refreshed or opened next, and tell nothing of the time before. The switch says so then.
 
 ## Requirements for every view
 

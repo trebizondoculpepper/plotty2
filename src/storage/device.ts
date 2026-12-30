@@ -23,6 +23,21 @@ export function keepSwitch(name: string, on: boolean): void {
   }
 }
 
+/** What another tab has just made of a switch, or null if this was about something else. */
+export function switchFrom({ key, newValue }: StorageEvent, name: string): boolean | null {
+  // Without a key everything was forgotten.
+  return key === null || key === PREFIX + name ? newValue === "on" : null;
+}
+
+/** As if nothing had been chosen yet. */
+export function forget(name: string): void {
+  try {
+    localStorage.removeItem(PREFIX + name);
+  } catch {
+    // As with a switch.
+  }
+}
+
 /** One of several choices. */
 export function readChoice<Choice extends string>(
   name: string,

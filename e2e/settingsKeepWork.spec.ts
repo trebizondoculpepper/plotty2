@@ -52,6 +52,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "whether diagnostics are sent",
+    async (page) => {
+      await chooseInMenu(page, "System settings");
+      const diagnostics = page.getByRole("switch", { name: "Send diagnostics to Sentry" });
+      await diagnostics.click();
+      await diagnostics.click();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "where copies are kept",
     async (page) => {
       for (const place of ["Off", "This tab only", "Save in this browser"])

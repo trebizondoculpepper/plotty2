@@ -59,7 +59,7 @@ A line says when the last copy was made and where it is, such as "Last autosaved
 | **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
 | **Off**                  | "Nothing is stored. Save the story to a file to keep your work."                                                             |
 
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says what is [sent to Sentry](common-rules.md#reports), and that the story is never in it. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
+It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent only if they are turned on in System settings, and that the story is never in them. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
 
 ## In numbers
 
