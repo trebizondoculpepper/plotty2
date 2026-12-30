@@ -39,6 +39,15 @@ The version is at the bottom right of the page. Its first two parts are set by h
 - **Accessibility** is checked in the browser tests with [axe](https://github.com/dequelabs/axe-core), through `expectAccessible` in [e2e/accessible.ts](../e2e/accessible.ts). Axe stays in the page between checks, which makes each about nine times faster. [e2e/accessible.spec.ts](../e2e/accessible.spec.ts) shows that the check still catches what is wrong. It finds missing names, wrong roles, text that is hard to read and targets that are too small. The keyboard and touch need tests of their own, and so does what a screen reader hears. [Accessibility: plan and evidence](accessibility/index.md) says what else a change needs.
 - **Trial views** try out the page and the shared parts before a real view uses them. They are the folders `src/features/trial-…`, and the tests in [e2e/trial](../e2e/trial) use them. Only a trial build has them. To see them, run `npx vp dev --mode trial`.
 
+## Reports from the published page
+
+What is reported, and what never is, stands in [Reports](spec/common-rules.md#reports). The code is in [src/reports](../src/reports), and [hide.ts](../src/reports/hide.ts) takes the story out.
+
+- [e2e/reports.spec.ts](../e2e/reports.spec.ts) fills a story with a marked word, uses every view, causes mistakes, unpacks all that would be sent and looks for the word. It must pass after each new version of `@sentry/react`, whose versions are fixed for that reason.
+- A new attribute that a recording should show is added to the list in `hide.ts`, and only if an author can't have written its value. A new line for the log is added to [notes.ts](../src/reports/notes.ts).
+- The address in `sentry.ts` isn't a secret. It only lets reports in, and every visitor's browser sees it.
+- **Readable places in the code** need the secret `SENTRY_AUTH_TOKEN`, an organization token of Sentry. With it, the build of `main` sends its source maps to Sentry and leaves them out of what is published. Without it the build is the same as ever, and the places are those in the packed code.
+
 ## Reviews
 
 Two reviewers comment on pull requests, each paid for by a subscription of the owner:

@@ -1,3 +1,4 @@
+import { sentryVitePlugin } from "@sentry/bundler-plugins/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import packageJson from "./package.json" with { type: "json" };
@@ -5,11 +6,15 @@ import { versionOf } from "./src/build/version.ts";
 
 /** The publish workflow sets both. A build made anywhere else is a development build. */
 const { BUILD_NUMBER = "0-dev", BUILD_COMMIT = "local" } = process.env;
+const VERSION = versionOf(packageJson.version, BUILD_NUMBER);
+
+/** Only the build of `main` has it. It sends the source maps to Sentry, and then deletes them. */
+const { SENTRY_AUTH_TOKEN } = process.env;
 
 // https://vite.dev/config/
 export default defineConfig({
   define: {
-    __BUILD__: { version: versionOf(packageJson.version, BUILD_NUMBER), commit: BUILD_COMMIT },
+    __BUILD__: { version: VERSION, commit: BUILD_COMMIT },
   },
   staged: {
     "*": "vp check --fix",
@@ -189,5 +194,18 @@ export default defineConfig({
       },
     },
   },
-  plugins: lazyPlugins(() => [react()]),
+  plugins: lazyPlugins(() => [
+    react(),
+    SENTRY_AUTH_TOKEN
+      ? sentryVitePlugin({
+          org: "trebizondoculpepper",
+          project: "plotty",
+          authToken: SENTRY_AUTH_TOKEN,
+          release: { name: `plotty@${VERSION}`, inject: false },
+          telemetry: false,
+          // Reports are worth less without the maps, but the page matters more than they do.
+          errorHandler: (error) => console.warn(`No source maps for Sentry: ${error.message}`),
+        })
+      : null,
+  ]),
 });

@@ -94,7 +94,7 @@ test("copies are deleted on the second click, with the keyboard", async ({ page 
   await rename(page, "Cinder");
   await news(page).getByRole("button", { name: "Got it" }).click();
   await storyTab(page).click();
-  await expect(autosave(page)).toContainText("nothing is sent anywhere");
+  await expect(autosave(page)).toContainText("Your story is never in it.");
   await expectAccessible(page);
   await tabTo(page, autosave(page).getByRole("radio", { name: "Save in this browser" }));
   await tabTo(page, button(page, "Delete autosaved copies"));
