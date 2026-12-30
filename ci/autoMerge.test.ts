@@ -254,3 +254,20 @@ test("words of the comment that change make a new one", () => {
   expect(mark(all)).toBe(mark(all));
   expect(mark(all)).not.toBe(mark(conditions(pull({ draft: true }), [])));
 });
+
+test("a later read failure still starts publication for the successful merge", async () => {
+  const { ask, written } = project();
+  let count = 0;
+  await expect(
+    run(
+      ask,
+      () => (++count === 1 ? Promise.resolve([pull()]) : Promise.reject(new Error("read failed"))),
+      1,
+      quiet,
+    ),
+  ).rejects.toThrow("read failed");
+  expect(written.at(-1)).toMatchObject({
+    path: "actions/workflows/ci.yml/dispatches",
+    body: JSON.stringify({ ref: "main", inputs: { before: "main" } }),
+  });
+});

@@ -91,3 +91,31 @@ test("it is said once, however often this runs", async () => {
   await tell(ask, [{ issue: 5, pull: 12, why: "It says so." }]);
   expect(written).toHaveLength(2);
 });
+
+test("an eligible merge on the next page is found", async () => {
+  const result = await leftOpen(
+    project().ask,
+    (_, cursor) =>
+      Promise.resolve({
+        data: {
+          repository: {
+            pullRequests:
+              cursor === "second"
+                ? nodes(merged())
+                : {
+                    nodes: [
+                      merged({
+                        updatedAt: new Date(NOW).toISOString(),
+                        mergedAt: new Date(NOW).toISOString(),
+                      }),
+                    ],
+                    pageInfo: { hasNextPage: true, endCursor: "second" },
+                  },
+          },
+        },
+      }),
+    "owner/app",
+    NOW,
+  );
+  expect(result).toMatchObject([{ issue: 5, pull: 9 }]);
+});

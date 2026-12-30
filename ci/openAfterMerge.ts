@@ -6,6 +6,7 @@ import {
   get,
   github,
   graphql,
+  pullPages,
   nodesOf,
   note,
   ownComment,
@@ -24,11 +25,11 @@ const SETTLING = 10 * 60 * 1000;
 /** Merges from before this are not looked at. Long enough for a weekend without any run. */
 const RECENT = 3 * 24 * 60 * 60 * 1000;
 
-const QUERY = `query($owner: String!, $name: String!) {
+const QUERY = `query($owner: String!, $name: String!, $cursor: String) {
   repository(owner: $owner, name: $name) {
-    pullRequests(states: MERGED, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) {
+    pullRequests(after: $cursor, states: MERGED, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) { pageInfo { hasNextPage endCursor }
       nodes {
-        number mergedAt headRefName baseRefName isCrossRepository body
+        number updatedAt mergedAt headRefName baseRefName isCrossRepository body
         closingIssuesReferences(first: 50) {
           nodes {
             number state repository { nameWithOwner }
@@ -51,16 +52,14 @@ interface Left {
 /** The open tickets whose pull request was merged a while ago, and why each should be closed. */
 export async function leftOpen(
   ask: Ask,
-  query: (text: string) => Promise<unknown>,
+  query: (text: string, cursor?: string) => Promise<unknown>,
   repository: string,
   now: number,
 ): Promise<Left[]> {
-  const pulls = nodesOf(at(await query(QUERY), "data", "repository"), "pullRequests").filter(
-    (pull) => {
-      const age = now - Date.parse(words(get(pull, "mergedAt")));
-      return age >= SETTLING && age <= RECENT && get(pull, "baseRefName") === "main";
-    },
-  );
+  const pulls = (await pullPages(query, QUERY, now - RECENT)).filter((pull) => {
+    const age = now - Date.parse(words(get(pull, "mergedAt")));
+    return age >= SETTLING && age <= RECENT && get(pull, "baseRefName") === "main";
+  });
   const found = await Promise.all(
     pulls.map(async (pull): Promise<Left[]> => {
       const number = Number(get(pull, "number"));
