@@ -63,6 +63,8 @@ interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo">
   readonly onJotter?: (id: string) => void;
   /** What else the menu of a single scene has in this view. */
   readonly moreItems?: (scene: Scene, create: (spot: SceneSpot) => void) => readonly Item[];
+  /** Where scenes go that are unplaced. Without it, that is after the last unplaced one. */
+  readonly unplacedSpot?: (ids: readonly string[]) => SceneSpot;
   readonly className?: string;
   /** What shows the scenes. A click on an empty place in it clears the selection. */
   readonly children: ReactNode;
@@ -112,6 +114,7 @@ export function SceneActions({
   canSplit = false,
   onJotter,
   moreItems,
+  unplacedSpot = () => ({ endOf: null }),
   className,
   children,
 }: SceneActionsProps) {
@@ -169,7 +172,7 @@ export function SceneActions({
   function unplace(ids: readonly string[]) {
     const placed = story.scenes.filter(placedIn(story)).filter(({ id }) => ids.includes(id));
     const own = placed.map(({ id }) => id);
-    move(own, (now) => moveScenes(now, own, { endOf: null }));
+    move(own, (now) => moveScenes(now, own, unplacedSpot(own)));
   }
 
   function remove(ids: readonly string[]) {

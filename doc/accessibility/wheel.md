@@ -1,6 +1,6 @@
 # Wheel: accessibility
 
-The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). It covers reading and placing scenes, the size of scenes, turning, the wheels of the chapters, the details of a scene, and adding one.
+The [plan and evidence](index.md) for the [Wheel](../spec/wheel.md). It covers reading and placing scenes, the grip that they are dragged by, the size of scenes, turning, the wheels of the chapters, the details of a scene, and adding one.
 
 ## Worked example: placing a scene
 
@@ -234,6 +234,38 @@ The test is [e2e/outerRing.spec.ts](../../e2e/outerRing.spec.ts).
 | By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                                   |
 
 **Gap:** the angle of an unplaced scene isn't said. A screen reader hears the order round the track, but not which part of the story a scene is beside.
+
+## The grip of a scene
+
+> Take Rose out of its chapter, and leave it beside the end of the story. Then put it in Arrival. Take that back.
+
+The grip is for pointers alone and hidden from screen readers. Everything that it does has another way.
+
+### Actions
+
+| Spoken intent                | Target                                      | Path                                                                                                       | Spoken result                                                          | How it is shown                                                                                |
+| ---------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| "Take Rose out"              | The option "Rose", or "Unplace" in its menu | `U`, or the menu. With a pointer: hovering, or a tap, shows the grip, which is dragged onto the outer ring | "Rose moved: 4 of 4 of the unplaced scenes." It is beside where it was | Test, with `U` and with a mouse                                                                |
+| "Put it in Arrival"          | "Move to…" in the scene menu                | Two lists and "Move". With a pointer: dragging the grip into the chapter, whose name shows before the drop | "Rose moved: 1 of 3 in Arrival."                                       | [e2e/scenesByName.spec.ts](../../e2e/scenesByName.spec.ts) for the menu, the test for the grip |
+| "Never mind", while dragging | None                                        | `Escape`                                                                                                   | Nothing has moved                                                      | Test                                                                                           |
+| "Take that back"             | "Undo"                                      | `Cmd`+`Z` or the menu                                                                                      | "Undone." The scene is where it was, in one step                       | Test                                                                                           |
+
+The test is [e2e/wheelMoves.spec.ts](../../e2e/wheelMoves.spec.ts), under "by its grip alone".
+
+### Results
+
+| Criterion                                          | Result     | Evidence                                                                                                                                                   |
+| -------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.10 Reflow                                      | Pass       | The test drags at 320 pixels, with touch events                                                                                                            |
+| 2.1.1 Keyboard                                     | Pass       | `U`, `Cmd`+arrow and "Move to…"                                                                                                                            |
+| 2.4.3 Focus order                                  | Pass       | A click on the grip leaves the focus on its scene                                                                                                          |
+| 2.5.2 Pointer cancellation                         | Pass       | The story changes only at the drop, and `Escape` before it cancels                                                                                         |
+| 2.5.7 Dragging movements                           | Pass       | "Move to…" and "Unplace" need no dragging. For a scene that is on the outer ring already, the two after each other put it beside another part of the story |
+| 2.5.8 Target size (minimum)                        | Pass       | Measured: the disc is at least 24 pixels wide at 320, and with 60 scenes the next one covers no part of it. A finger has 44 pixels                         |
+| 4.1.2 Name, role, value                            | Pass       | `expectAccessible` with a grip in sight. It adds no element for a screen reader                                                                            |
+| Speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                                                     |
+
+**Gap:** for a scene that is on the outer ring already, another angle takes these two steps without dragging, and the angle is that of the scenes that it was put beside. Only dragging reaches every angle in one step.
 
 ## Guidance in the hub
 

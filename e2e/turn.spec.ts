@@ -4,6 +4,7 @@ import { RIM, SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
+import { gripAt } from "./wheelGrip.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -90,7 +91,7 @@ test.describe("on a wide screen", () => {
 
   test("a scene that is dropped lands where it is on the turned wheel", async ({ page }) => {
     await rotate(page).fill("180");
-    const [x, y] = await on(page, 500, 187);
+    const [x, y] = await gripAt(page, await on(page, 500, 187));
     // Ash is from 181 to 296 now, and Snow goes on from there.
     const [endX, endY] = await on(page, 400, 285);
     await page.mouse.move(x, y);
@@ -192,7 +193,7 @@ test.describe("by its rim", () => {
   });
 
   test("a scene that is dragged moves, and doesn’t turn the wheel", async ({ page }) => {
-    await page.mouse.move(...(await on(page, 500, 7)));
+    await page.mouse.move(...(await gripAt(page, await on(page, 500, 7))));
     await page.mouse.down();
     await page.mouse.move(...(await on(page, 480, 20)), { steps: 3 });
     // Over the rim, and then onto the ring.

@@ -4,6 +4,7 @@ import { SIZE } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
+import { gripAt } from "./wheelGrip.ts";
 import { chooseInMenu } from "./open.ts";
 
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
@@ -34,7 +35,7 @@ async function on(page: Page, radius: number, angle: number) {
 }
 
 async function hold(page: Page, from: readonly [number, number], to: readonly [number, number]) {
-  const [x, y] = await on(page, ...from);
+  const [x, y] = await gripAt(page, await on(page, ...from));
   const [endX, endY] = await on(page, ...to);
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -242,5 +243,155 @@ test.describe("on a phone", () => {
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
     await swipe(page, await on(page, TRACK, 7), await on(page, RING, 180));
     await expect(page.getByText("Fog moved: 1 of 1 in Storm.")).toBeAttached();
+  });
+});
+
+test.describe("by its grip alone", () => {
+  const GRIPS = { Fog: "sfog", Snow: "ssnow", Rose: "srose" };
+  const grip = (page: Page, name: keyof typeof GRIPS) =>
+    page.locator(`[data-part="grip"][data-scene="${GRIPS[name]}"]`);
+  /** Which scene is drawn on the outer ring at an angle. */
+  const at = async (page: Page, angle: number) => {
+    const [x, y] = await on(page, TRACK, angle);
+    return page.evaluate(
+      ([left, top]) => {
+        // Its grip can lie over it.
+        const part = document.elementFromPoint(left, top)?.closest<SVGElement>("[data-scene]");
+        const option = `[role="option"][data-scene="${part?.dataset.scene}"]`;
+        return document.querySelector(option)?.getAttribute("aria-label") ?? "";
+      },
+      [x, y],
+    );
+  };
+
+  test("a scene goes to any point of the outer ring and into another chapter", async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 1400 });
+    await page.clock.install();
+    await openScenes(page);
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.getByRole("slider", { name: "Rotate" }).fill("90");
+
+    // Elsewhere on the scene nothing begins. Snow goes from 206 to 322 degrees now.
+    await expect(grip(page, "Snow")).toBeHidden();
+    await page.mouse.move(...(await on(page, 300, 264)));
+    await expect(grip(page, "Snow")).toBeVisible();
+    await page.mouse.down();
+    await page.mouse.move(...(await on(page, TRACK, 264)), { steps: 4 });
+    await expect(page.locator("[data-landing]")).toHaveCount(0);
+    await page.mouse.up();
+    await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
+
+    // A click on the grip is one on the scene.
+    await page.mouse.click(...(await gripAt(page, await on(page, 300, 264))));
+    await expect(scene(page, "Snow")).toHaveAttribute("aria-selected", "true");
+    await expect(scene(page, "Snow")).toBeFocused();
+    await page.keyboard.press("Escape");
+
+    await hold(page, [300, 264], [TRACK, 200]);
+    await expect(page.locator('[data-landing="at"]')).toBeVisible();
+    await expect(page.getByText("Unplaced", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expectEnded(page);
+    await expectWheel(page, ["Ash", "Snow", "Rose"], ["Fog", "Mist"]);
+
+    await drag(page, [300, 264], [TRACK, 200]);
+    await expectWheel(page, ["Ash", "Rose"], ["Fog", "Mist", "Snow"]);
+    expect(await at(page, 200)).toBe("Snow");
+    expect(await at(page, 97)).toBe("Fog");
+    await expect(page.getByRole("slider", { name: "Rotate" })).toHaveValue("90");
+    await page.clock.runFor(1000);
+
+    // Between two others, which make room and then stay where they are.
+    await drag(page, [TRACK, 200], [TRACK, 104]);
+    expect(await at(page, 104)).toBe("Snow");
+    expect(await at(page, 90)).toBe("Fog");
+    expect(await at(page, 118)).toBe("Mist");
+    await page.clock.runFor(1000);
+    // Rose has the second half of the ring, which begins at 264.
+    await drag(page, [TRACK, 104], [RING, 280]);
+    await expect(page.getByText("Snow moved: 1 of 2 in Storm.")).toBeAttached();
+    expect(await at(page, 104)).toBe("");
+    expect(await at(page, 90)).toBe("Fog");
+    await chooseInMenu(page, "Undo");
+    expect(await at(page, 104)).toBe("Snow");
+
+    // With the keys, a scene is unplaced beside where it was.
+    await scene(page, "Rose").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    await expect(scene(page, "Rose")).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("u");
+    await expectWheel(page, ["Ash"], ["Fog", "Snow", "Mist", "Rose"]);
+    expect(await at(page, 354)).toBe("Rose");
+    await expectAccessible(page);
+  });
+
+  test.describe("on a narrow phone", () => {
+    test.use({ viewport: { width: 320, height: 800 }, hasTouch: true, isMobile: true });
+
+    test("a tap shows the grip, and a finger drags by it alone", async ({ page }) => {
+      await page.clock.install();
+      await openScenes(page);
+      await page.getByRole("tab", { name: "Wheel" }).tap();
+      await expect(grip(page, "Fog")).toBeHidden();
+      await scene(page, "Fog").tap();
+      await expect(grip(page, "Fog")).toBeVisible();
+      const box = await grip(page, "Fog").locator("circle").first().boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(24);
+      await expectAccessible(page);
+      await swipe(page, await gripAt(page, await on(page, TRACK, 7)), await on(page, TRACK, 90));
+      await expect.poll(() => at(page, 90)).toBe("Fog");
+      await swipe(page, await gripAt(page, await on(page, TRACK, 90)), await on(page, RING, 255));
+      await expect(page.getByText("Fog moved: 1 of 2 in Storm.")).toBeAttached();
+    });
+  });
+
+  test("a click counts, however soon after the pointer has come", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 1000 });
+    await openScenes(page);
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    for (const [name, angle] of [
+      ["Fog", 7],
+      ["Mist", 20],
+    ] as const) {
+      await page.mouse.click(...(await on(page, TRACK, angle)));
+      await expect(scene(page, name)).toHaveAttribute("aria-selected", "true");
+      await expect(scene(page, name)).toBeFocused();
+    }
+  });
+
+  test("on a full wheel, the next scene covers no part of a grip", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const story = example();
+    const many = Array.from({ length: 60 }, (_, i) => ({
+      ...story.scenes[0],
+      id: `s${i}`,
+      title: `Scene ${i}`,
+    }));
+    await openScenes(page, { ...story, scenes: many });
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    await scene(page, "Scene 20").focus();
+    await page.keyboard.press("ArrowRight");
+    const chosen = page.locator('[data-part="grip"][data-shown="true"]').first();
+    const id = await chosen.getAttribute("data-scene");
+    const box = await chosen.locator("circle").nth(1).boundingBox();
+    if (!box) throw new Error("There is no grip");
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    for (const [dx, dy] of [
+      [-10, 0],
+      [10, 0],
+      [0, -10],
+      [0, 10],
+    ] as const) {
+      const part = await page.evaluate(
+        ([left, top]) =>
+          document.elementFromPoint(left, top)?.closest<SVGElement>("[data-part=grip]")?.dataset
+            .scene,
+        [x + dx, y + dy],
+      );
+      expect(part).toBe(id);
+    }
   });
 });

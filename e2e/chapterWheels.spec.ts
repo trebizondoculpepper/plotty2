@@ -12,6 +12,7 @@ const chapter = (page: Page, name: string) =>
   page.getByRole("tabpanel").getByRole("region", { name, exact: true });
 const wheel = (page: Page, name: string) => page.getByRole("group", { name: `Wheel of ${name}` });
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
+const grip = (page: Page, name: string) => scene(page, name).getByTitle("Drag to move");
 const unplaced = (page: Page) =>
   page.getByRole("listbox", { name: "Unplaced scenes" }).getByRole("option");
 
@@ -46,7 +47,7 @@ test.describe("on a wide screen", () => {
     await expect(chapter(page, "Arrival")).toContainText("2 scenes");
     await expect(chapter(page, "Home")).toContainText("0 scenes");
     await expect(wheel(page, "Home")).toContainText("No scenes yet");
-    await expect(unplaced(page)).toHaveText(["Fog", "Mist"]);
+    await expect(unplaced(page)).toHaveText([/Fog/, /Mist/]);
     const heading = page.getByRole("heading", { name: /^Unplaced/ });
     // It is where it was in the book.
     const place = await gear(page).boundingBox();
@@ -94,17 +95,17 @@ test.describe("on a wide screen", () => {
   });
 
   test("an unplaced scene is dropped into a chapter, at the nearest edge", async ({ page }) => {
-    await drag(page, scene(page, "Fog"), wheel(page, "Home"));
+    await drag(page, grip(page, "Fog"), wheel(page, "Home"));
     await expectScenes(page, "Home", "Fog");
     await page.clock.runFor(1000);
     // Ash is the right half of its wheel: a drop low on the right is nearest to where it ends.
-    await drag(page, scene(page, "Mist"), wheel(page, "Arrival"), 0.7, 0.8);
+    await drag(page, grip(page, "Mist"), wheel(page, "Arrival"), 0.7, 0.8);
     await expectScenes(page, "Arrival", "Ash", "Mist", "Snow");
     await expect(unplaced(page)).toHaveCount(0);
     await page.clock.runFor(1000);
     await chooseInMenu(page, "Undo");
     await expectScenes(page, "Arrival", "Ash", "Snow");
-    await expect(unplaced(page)).toHaveText(["Mist"]);
+    await expect(unplaced(page)).toHaveText([/Mist/]);
     // From ring to ring nothing moves.
     await drag(page, scene(page, "Rose"), wheel(page, "Arrival"));
     await expectScenes(page, "Storm", "Rose");
@@ -119,7 +120,7 @@ test.describe("on a wide screen", () => {
     expect(await path("Rose")).toBe(rose);
     await expect(button(page, "Reset Storm")).toBeDisabled();
     // Now Snow is the right half, from the top down.
-    await drag(page, scene(page, "Fog"), wheel(page, "Arrival"), 0.7, 0.2);
+    await drag(page, grip(page, "Fog"), wheel(page, "Arrival"), 0.7, 0.2);
     await expectScenes(page, "Arrival", "Ash", "Fog", "Snow");
     await button(page, "Reset Arrival").click();
     await expect(button(page, "Reset Arrival")).toBeDisabled();
@@ -201,13 +202,12 @@ test.describe("on a wide screen", () => {
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 1000 } });
 
-  test("a finger places a scene once it is selected", async ({ page }) => {
+  test("a finger places a scene by its grip", async ({ page }) => {
     await open(page);
     await expectAccessible(page);
-    await scene(page, "Fog").tap();
     await scene(page, "Fog").evaluate((element) => element.scrollIntoView({ block: "center" }));
     const [from, to] = [
-      await scene(page, "Fog").boundingBox(),
+      await grip(page, "Fog").boundingBox(),
       await wheel(page, "Arrival").boundingBox(),
     ];
     if (!from || !to) throw new Error("Not on the page");

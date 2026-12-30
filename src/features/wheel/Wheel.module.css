@@ -110,9 +110,36 @@
   opacity: 0.4;
 }
 
-/* A finger on it drags it. */
-.scene[data-grip] {
+.grip {
+  visibility: hidden;
+  cursor: grab;
+  /* A finger on it drags, and doesn't scroll. */
   touch-action: none;
+}
+
+.grip[data-shown="true"] {
+  visibility: visible;
+}
+
+.grip circle {
+  fill: var(--surface);
+  stroke: var(--text-quiet);
+}
+
+.grip .gripReach {
+  fill: transparent;
+  stroke: none;
+}
+
+@media (pointer: coarse) {
+  .grip .gripReach {
+    r: 22px;
+  }
+}
+
+.grip .dot {
+  fill: var(--text);
+  stroke: none;
 }
 
 .scene > path {

@@ -1,35 +1,67 @@
 import { useDraggable } from "@dnd-kit/react";
-import { useContext, type ReactNode, type SVGProps } from "react";
+import { useContext, useState, type PointerEvent, type ReactNode, type SVGProps } from "react";
+import { createPortal, flushSync } from "react-dom";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
-import { GRIP } from "../../ui/dragging.ts";
 import { DragContext } from "../../ui/useMovableScene.ts";
 import { bandPath, CHAPTERS, into, point, RING, TRACK, wedgePath, type Arc } from "./geometry.ts";
 import type { DrawnChapter } from "./ChapterBand.tsx";
 import type { Drawn } from "./drop.ts";
+import { WheelGrip } from "./WheelGrip.tsx";
 import styles from "./Wheel.module.css";
 
 interface WheelSceneProps extends SVGProps<SVGGElement> {
   readonly scene: string;
-  readonly isSelected: boolean;
+  readonly arc: Arc;
+  readonly isPlaced: boolean;
+  /** How many units of the drawing its grip needs for each pixel. */
+  readonly unit: number;
+  /** Where the grips are drawn. */
+  readonly gripLayer: SVGGElement | null;
   readonly children: ReactNode;
 }
 
 /**
- * A scene of the wheel, which can be dragged. A finger drags only one that is selected, since on
- * the others it scrolls the page.
+ * A scene of the wheel, which is dragged by its grip. The grips are drawn over all scenes, since the
+ * next wedge would cover half of one on a full wheel. For React each is still inside its scene, so
+ * a click on it is one on the scene, and the pointer doesn't leave the scene on its way there.
  */
-export function WheelScene({ scene, isSelected, children, ...props }: WheelSceneProps) {
-  const { ref } = useDraggable({ id: scene });
+export function WheelScene(props: WheelSceneProps) {
+  const { scene, arc, isPlaced, unit, gripLayer, children, ...rest } = props;
+  const { ref, handleRef } = useDraggable({ id: scene });
   const { moving } = useContext(DragContext);
+  const [isOver, setIsOver] = useState(false);
+  const isMoving = moving.includes(scene);
+
+  function onPointer({ pointerType, buttons }: PointerEvent) {
+    if (isOver || pointerType === "touch" || buttons !== 0) return;
+    // At once. Otherwise a quick click could begin on the scene and end on its grip, and the browser
+    // would take it for one on what is behind both.
+    flushSync(() => setIsOver(true));
+  }
+
+  const grip = (
+    <WheelGrip
+      scene={scene}
+      isShown={isOver || isMoving || rest["aria-selected"] === true}
+      arc={arc}
+      isPlaced={isPlaced}
+      unit={unit}
+      gripRef={handleRef}
+    />
+  );
   return (
     <g
-      {...props}
-      {...(isSelected && GRIP)}
+      {...rest}
       ref={ref}
-      data-moving={moving.includes(scene)}
+      data-moving={isMoving}
       className={styles.scene}
+      onPointerOver={onPointer}
+      // A scene can also come to where the pointer is.
+      onPointerMove={onPointer}
+      onPointerLeave={() => setIsOver(false)}
     >
       {children}
+      {gripLayer && createPortal(grip, gripLayer)}
     </g>
   );
 }
