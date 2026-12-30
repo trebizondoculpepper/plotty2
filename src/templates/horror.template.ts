@@ -8,7 +8,8 @@ export const template: Template = {
   place: 50,
   guide: "three-acts",
   icon: "👻",
-  description: "Something that shouldn’t exist is found, doubted, proved and faced.",
+  description:
+    "Start where life feels safe, and let the reader see the first sign. Dread grows from discovery to doubt to proof that comes too late, and facing the threat costs something and may not end it.",
   dependsOn:
     "The reader often knows before the characters do. Much of the fear lies in finding out, and in not being believed, more than in the threat itself.",
   link: "https://en.wikipedia.org/wiki/Horror_fiction",

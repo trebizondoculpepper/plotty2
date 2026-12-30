@@ -8,7 +8,8 @@ export const template: Template = {
   place: 10,
   guide: "three-acts",
   icon: "🔍",
-  description: "A crime, clues and false leads, and an answer the reader could have found.",
+  description:
+    "Open with a crime in a closed circle where everyone hides something. Each clue narrows the answer while a false lead bends it, until one detail seen in a new way makes everything fit.",
   dependsOn:
     "Fair play. The reader gets every clue that the detective gets, and could work out the answer before it is given. Two stories run at once: the hidden one of the crime, and the open one of finding out. Suspects need secrets of their own, so that false leads have a reason.",
   link: "https://en.wikipedia.org/wiki/Whodunit",

@@ -8,7 +8,8 @@ export const template: Template = {
   place: 60,
   guide: null,
   icon: "🪰",
-  description: "Someone’s own body changes and is no longer theirs.",
+  description:
+    "Begin with a small change that can be hidden, or even enjoyed. It speeds up, drives others away and defeats every cure, until the question is no longer how to stop it but who is left.",
   dependsOn:
     "The threat is one’s own body, so there is nowhere to run. Control is lost a little at a time, and seldom through one act of violence. The change is also about something else, such as illness, desire, ageing or who one is, and those who love the person have to watch.",
   link: "https://en.wikipedia.org/wiki/Body_horror",
