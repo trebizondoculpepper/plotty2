@@ -74,9 +74,7 @@ test("whatever has a pointer of its own keeps it", async ({ page }) => {
   await openScenes(page, colorful());
   expect(await cursor(page, "main")).toContain("url(");
   expect(await cursor(page, "main button:enabled:not([aria-disabled])")).toBe("pointer");
-  expect(await cursor(page, 'input[aria-label="Title of the story"], input[type="text"]')).toBe(
-    "text",
-  );
+  expect(await cursor(page, 'input[type="text"]')).toBe("text");
   await view(page, "Text").click();
   expect(await cursor(page, '[data-part="paper"] p')).toBe("text");
 });

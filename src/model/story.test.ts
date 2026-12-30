@@ -18,6 +18,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
   expect(story).toEqual({
     title: "Cinder",
     kind: "novel",
+    synopsis: "",
     chapters: [{ id: story.chapters[0].id, title: "Chapter 1", color: null, notes: "" }],
     scenes: [],
     tags: [],

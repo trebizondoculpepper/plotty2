@@ -136,6 +136,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
     notes: "",
     hub: FIRST_HUB,
     kind: "novel",
+    synopsis: "",
   } satisfies Story);
 });
 
@@ -164,6 +165,12 @@ test("a play is read as one, and any other kind is a novel", () => {
   expect(writeStory(newStory())).not.toContain("kind");
   const poem = readStory(play.replace('"play"', '"poem"'));
   expect(poem.ok && [poem.story.kind, poem.mistakes.length]).toEqual(["novel", 1]);
+});
+
+test("the synopsis is read, and cleaned", () => {
+  const text = "\"<p onclick='x()'>She loses a <b>shoe</b>.</p>\"";
+  const { story } = read("  // The lists.\n", `  synopsis: ${text},\n`);
+  expect(story.synopsis).toBe("<p>She loses a <b>shoe</b>.</p>");
 });
 
 test("notes on the whole book are read, and cleaned", () => {

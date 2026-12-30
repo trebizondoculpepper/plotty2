@@ -1,3 +1,4 @@
+import { rename } from "./storyTitle.ts";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
@@ -83,7 +84,7 @@ test("the story file is the same in every skin", async ({ page }) => {
   const files: string[] = [];
   for (const skin of ["Paper", "Neon"]) {
     await choose(page, skin);
-    await page.getByRole("textbox", { name: "Title of the story" }).fill(`Skin ${files.length}`);
+    await rename(page, `Skin ${files.length}`);
     const download = page.waitForEvent("download");
     await chooseInMenu(page, "Save story");
     files.push(readFileSync(await (await download).path(), "utf8").replaceAll(/Skin \d/g, "Skin"));

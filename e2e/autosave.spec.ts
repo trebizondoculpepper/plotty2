@@ -1,3 +1,4 @@
+import { expectTitle, rename, storyRow } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -5,9 +6,7 @@ import { expectAccessible } from "./accessible.ts";
 /** The menu, which is there but hidden, has the word "autosaved" too. */
 const SAVED = /autosaved \d\d:\d\d/;
 
-const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
 const menu = (page: Page) => page.getByRole("region", { name: "Autosave", exact: true });
-const story = (page: Page) => page.getByRole("region", { name: "Story", exact: true });
 const news = (page: Page) => page.getByRole("region", { name: "About autosave" });
 
 async function choose(page: Page, place: string) {
@@ -23,74 +22,74 @@ test("a change survives a refresh, and closing the page", async ({ page, context
     if (!request.url().startsWith(baseURL ?? "")) elsewhere.push(request.url());
   });
   await openBlank(page);
-  await expect(story(page)).toContainText("autosave on");
+  await expect(storyRow(page)).toContainText("autosave on");
   await page.getByRole("tab", { name: "Tags" }).click();
   await page.getByRole("button", { name: "+ New tag" }).click();
   await page.keyboard.type("Mara");
   await page.keyboard.press("Enter");
-  await title(page).fill("Cinder");
-  await expect(story(page)).toContainText(SAVED);
+  await rename(page, "Cinder");
+  await expect(storyRow(page)).toContainText(SAVED);
   await page.reload();
-  await expect(title(page)).toHaveValue("Cinder");
-  await expect(story(page)).toContainText(SAVED);
+  await expectTitle(page, "Cinder");
+  await expect(storyRow(page)).toContainText(SAVED);
   await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
   await page.getByRole("tab", { name: "Tags" }).click();
   await expect(page.locator("button[data-tag]", { hasText: "Mara" })).toBeVisible();
 
-  await title(page).fill("Cinder and ash");
+  await rename(page, "Cinder and ash");
   await page.close();
   const again = await context.newPage();
   await again.goto("./");
-  await expect(title(again)).toHaveValue("Cinder and ash");
+  await expectTitle(again, "Cinder and ash");
   expect(elsewhere).toEqual([]);
 });
 
 test("a refresh right after a change loses nothing", async ({ page }) => {
   await openBlank(page);
   for (const words of ["One", "Two", "Three"]) {
-    await title(page).fill(words);
+    await rename(page, words);
     await page.reload();
-    await expect(title(page)).toHaveValue(words);
+    await expectTitle(page, words);
   }
 });
 
 test("each tab comes back to its own story", async ({ page, context }) => {
   await openBlank(page);
-  await title(page).fill("Both");
+  await rename(page, "Both");
   await page.reload();
   const other = await context.newPage();
   await other.goto("./");
-  await expect(title(other)).toHaveValue("Both");
-  await title(other).fill("Other");
+  await expectTitle(other, "Both");
+  await rename(other, "Other");
   await other.reload();
-  await title(page).fill("Own");
+  await rename(page, "Own");
   await page.reload();
-  await expect(title(page)).toHaveValue("Own");
+  await expectTitle(page, "Own");
   await other.reload();
-  await expect(title(other)).toHaveValue("Other");
+  await expectTitle(other, "Other");
 });
 
 test("the notice comes once, and its answers work", async ({ page }) => {
   await openBlank(page);
   await expect(news(page)).toHaveCount(0);
-  await title(page).fill("Cinder");
+  await rename(page, "Cinder");
   await expect(news(page)).toContainText("on this device only");
   await expectAccessible(page);
   await news(page).getByRole("button", { name: "This tab only" }).click();
   await expect(news(page)).toHaveCount(0);
-  await expect(story(page)).toContainText("(this tab only)");
-  await title(page).fill("Ash");
+  await expect(storyRow(page)).toContainText("(this tab only)");
+  await rename(page, "Ash");
   await page.reload();
-  await expect(title(page)).toHaveValue("Ash");
+  await expectTitle(page, "Ash");
   await expect(news(page)).toHaveCount(0);
-  await expect(story(page)).toContainText("(this tab only)");
+  await expect(storyRow(page)).toContainText("(this tab only)");
 });
 
 test("with autosave off, the browser asks before it closes the page", async ({ page }) => {
   await openBlank(page);
   await choose(page, "Off");
-  await expect(story(page)).toContainText("autosave off");
-  await title(page).fill("Cinder");
+  await expect(storyRow(page)).toContainText("autosave off");
+  await rename(page, "Cinder");
   const asked = page.waitForEvent("dialog");
   await page.close({ runBeforeUnload: true });
   const dialog = await asked;
@@ -100,7 +99,7 @@ test("with autosave off, the browser asks before it closes the page", async ({ p
 
 test("the menu works with the keyboard, and deletes on the second click", async ({ page }) => {
   await openBlank(page);
-  await title(page).fill("Cinder");
+  await rename(page, "Cinder");
   await news(page).getByRole("button", { name: "Got it" }).click();
   const button = page.getByRole("button", { name: "Autosave", exact: true });
   await button.focus();
@@ -114,9 +113,9 @@ test("the menu works with the keyboard, and deletes on the second click", async 
   await expect(menu(page)).toContainText("Deleted.");
   await page.keyboard.press("Escape");
   await expect(menu(page)).toBeHidden();
-  await expect(title(page)).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await page.reload();
-  await expect(title(page)).toHaveValue("");
+  await expectTitle(page, "");
 });
 
 test("a browser that keeps nothing says so, and the app works", async ({ page }) => {
@@ -129,16 +128,16 @@ test("a browser that keeps nothing says so, and the app works", async ({ page })
     Storage.prototype.getItem = refuse;
   });
   await openBlank(page);
-  await title(page).fill("Cinder");
-  await expect(story(page)).toContainText("autosave unavailable");
+  await rename(page, "Cinder");
+  await expect(storyRow(page)).toContainText("autosave unavailable");
   await expect(page).toHaveTitle(/^Cinder — /);
   await expectAccessible(page);
 });
 
 test("a damaged copy is named and stays, and a blank story opens", async ({ page }) => {
   await openBlank(page);
-  await title(page).fill("Cinder");
-  await expect(story(page)).toContainText(SAVED);
+  await rename(page, "Cinder");
+  await expect(storyRow(page)).toContainText(SAVED);
   /** Gives the files in the browser, and puts another text in the first one. */
   const change = (file: string | null) =>
     page.evaluate(async (text) => {
@@ -157,11 +156,11 @@ test("a damaged copy is named and stays, and a blank story opens", async ({ page
   await change("alert(1)");
   await page.reload();
   await expect(page.getByRole("alert")).toContainText("The copy of “Cinder”");
-  await expect(title(page)).toHaveValue("");
+  await expectTitle(page, "");
   await expectAccessible(page);
   await page.getByRole("button", { name: "OK", exact: true }).click();
-  await title(page).fill("New");
-  await expect(story(page)).toContainText(SAVED);
+  await rename(page, "New");
+  await expect(storyRow(page)).toContainText(SAVED);
   expect(await change(null)).toContain("alert(1)");
 });
 
@@ -172,7 +171,7 @@ test.describe("on a phone", () => {
     await openBlank(page);
     await page.getByRole("button", { name: "Autosave", exact: true }).tap();
     await menu(page).getByRole("radio", { name: "This tab only" }).tap();
-    await expect(story(page)).toContainText("autosave: this tab only");
+    await expect(storyRow(page)).toContainText("autosave: this tab only");
     const box = await menu(page).boundingBox();
     expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true);
     await menu(page).getByRole("button", { name: "Close" }).tap();

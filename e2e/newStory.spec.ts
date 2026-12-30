@@ -1,3 +1,4 @@
+import { expectTitle, rename, storyRow } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openBlank } from "./open.ts";
@@ -6,8 +7,6 @@ const SAVED = /autosaved \d\d:\d\d/;
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
 const name = (page: Page) => screen(page).getByRole("textbox", { name: "Name of the story" });
-const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
-const story = (page: Page) => page.getByRole("region", { name: "Story", exact: true });
 const button = (page: Page, text: string) => page.getByRole("button", { name: text, exact: true });
 
 async function create(page: Page, text: string) {
@@ -24,15 +23,15 @@ test("a browser without a story asks for a name, and makes one that is blank", a
   await expectAccessible(page);
   await page.keyboard.type("Cinder");
   await page.keyboard.press("Enter");
-  await expect(title(page)).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await expect(page.getByRole("tab", { name: "Wheel" })).toBeFocused();
   await expect(page.getByText("No scenes yet.")).toBeVisible();
   // There was no story before it.
   await expect(button(page, "Undo")).toBeDisabled();
-  await expect(story(page)).toContainText(SAVED);
+  await expect(storyRow(page)).toContainText(SAVED);
 
   await page.reload();
-  await expect(title(page)).toHaveValue("Cinder");
+  await expectTitle(page, "Cinder");
   await expect(screen(page)).toHaveCount(0);
 });
 
@@ -41,7 +40,7 @@ test("without a name the story is blank, and asks again until something is kept"
 }) => {
   await page.goto("./");
   await screen(page).getByRole("button", { name: "Create story" }).click();
-  await expect(title(page)).toHaveValue("");
+  await expectTitle(page, "");
   await expect(button(page, "Undo")).toBeDisabled();
   await page.reload();
   await expect(screen(page)).toBeVisible();
@@ -49,7 +48,7 @@ test("without a name the story is blank, and asks again until something is kept"
 
 test("Cancel, Escape and a click outside leave the open story as it is", async ({ page }) => {
   await openBlank(page);
-  await title(page).fill("Mine");
+  await rename(page, "Mine");
   for (const close of [
     () => screen(page).getByRole("button", { name: "Cancel" }).click(),
     () => page.keyboard.press("Escape"),
@@ -59,7 +58,7 @@ test("Cancel, Escape and a click outside leave the open story as it is", async (
     await page.keyboard.type("Other");
     await close();
     await expect(screen(page)).toHaveCount(0);
-    await expect(title(page)).toHaveValue("Mine");
+    await expectTitle(page, "Mine");
     await expect(button(page, "Menu")).toBeFocused();
   }
 });
@@ -73,7 +72,7 @@ test("a new story takes the place of the open one, which can be saved first and 
   // The story that is open is blank.
   await expect(warning).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await title(page).fill("Mine");
+  await rename(page, "Mine");
   await page.getByRole("tab", { name: "Ideas" }).click();
 
   await chooseInMenu(page, "New story");
@@ -85,35 +84,35 @@ test("a new story takes the place of the open one, which can be saved first and 
   await expect(warning).toHaveCount(0);
   await name(page).fill("Other");
   await page.keyboard.press("Enter");
-  await expect(title(page)).toHaveValue("Other");
+  await expectTitle(page, "Other");
   await expect(page.getByRole("tab", { name: "Wheel" })).toHaveAttribute("aria-selected", "true");
-  await expect(story(page)).toContainText("● Not saved to a file");
+  await expect(storyRow(page)).toContainText("● Not saved to a file");
   await button(page, "Undo").click();
-  await expect(title(page)).toHaveValue("Mine");
-  await expect(story(page)).toContainText("✓ No changes since the last file");
+  await expectTitle(page, "Mine");
+  await expect(storyRow(page)).toContainText("✓ No changes since the last file");
 });
 
 test("the other copies in the browser are listed, and open again", async ({ page }) => {
   await openBlank(page);
-  await title(page).fill("Mine");
+  await rename(page, "Mine");
   await create(page, "Other");
-  await expect(story(page)).toContainText(SAVED);
+  await expect(storyRow(page)).toContainText(SAVED);
   await chooseInMenu(page, "New story");
   const copies = screen(page).getByRole("region", { name: "Autosaved in this browser" });
   await expect(copies.getByRole("listitem")).toHaveText([/^Mine\d+ \w+, \d\d:\d\dOpen$/]);
   await expectAccessible(page);
   await copies.getByRole("button", { name: /^Open Mine/ }).click();
   await expect(screen(page)).toHaveCount(0);
-  await expect(title(page)).toHaveValue("Mine");
+  await expectTitle(page, "Mine");
   await page.reload();
-  await expect(title(page)).toHaveValue("Mine");
+  await expectTitle(page, "Mine");
   await chooseInMenu(page, "New story");
   await expect(copies.getByRole("listitem")).toHaveText([/^Other/]);
 });
 
 test("a file can be loaded from the screen, and a bad one leaves it open", async ({ page }) => {
   await openBlank(page);
-  await title(page).fill("Mine");
+  await rename(page, "Mine");
   const download = page.waitForEvent("download");
   await chooseInMenu(page, "Save story");
   const path = await (await download).path();
@@ -128,7 +127,7 @@ test("a file can be loaded from the screen, and a bad one leaves it open", async
   await expect(screen(page)).toBeVisible();
   await load(path);
   await expect(screen(page)).toHaveCount(0);
-  await expect(title(page)).toHaveValue("Mine");
+  await expectTitle(page, "Mine");
 });
 
 test.describe("on a phone", () => {
@@ -140,6 +139,6 @@ test.describe("on a phone", () => {
     await page.keyboard.type("Cinder");
     await expectAccessible(page);
     await screen(page).getByRole("button", { name: "Create story" }).tap();
-    await expect(title(page)).toHaveValue("Cinder");
+    await expectTitle(page, "Cinder");
   });
 });
