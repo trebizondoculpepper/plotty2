@@ -2,7 +2,7 @@
 
 ## What it does
 
-<!-- Each acceptance criterion of the ticket, and what shows it. What was assumed. -->
+<!-- Each acceptance criterion of the ticket, and what shows it. What was assumed. For a feature: its row in doc/usage.md, or half a sentence why it needs none. -->
 
 ## Accessibility
 
