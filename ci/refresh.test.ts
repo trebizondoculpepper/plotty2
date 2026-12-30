@@ -1,0 +1,118 @@
+import { expect, test } from "vite-plus/test";
+import { type Ask, get, words } from "./issues.ts";
+import { refresh, stale, standsOn } from "./refresh.ts";
+
+const NOW = Date.parse("2026-12-30T12:00:00Z");
+const node = (other: Record<string, unknown> = {}) => ({
+  number: 9,
+  headRefOid: "old",
+  headRefName: "ticket-5-menu",
+  baseRefName: "main",
+  isDraft: false,
+  isCrossRepository: false,
+  body: "This stands on #8.\n\nCloses #5.",
+  labels: { nodes: [] },
+  ...other,
+});
+const look = (pull: unknown, merged: string | null = "2026-12-30T11:00:00Z", status = "diverged") =>
+  stale(
+    (path) => Promise.resolve(path === "compare/main...old" ? { status } : { merged_at: merged }),
+    () => Promise.resolve({ data: { repository: { pullRequests: { nodes: [pull] } } } }),
+    NOW,
+  );
+
+test("what a pull request stands on is read from its description", () => {
+  expect(standsOn("This stands on #8.")).toEqual([8]);
+  expect(standsOn("It stands on #8, #9 and #10. See #11.")).toEqual([8, 9, 10]);
+  expect(standsOn("Closes #5. See #8.")).toEqual([]);
+});
+
+test("one that stood on a merged one and lacks something of main is found", async () => {
+  expect(await look(node())).toEqual([{ number: 9, head: "old", branch: "ticket-5-menu" }]);
+});
+
+test.each<[string, Parameters<typeof look>]>([
+  ["a draft", [node({ isDraft: true })]],
+  ["one that is held", [node({ labels: { nodes: [{ name: "hold" }] } })]],
+  ["one from a fork", [node({ isCrossRepository: true })]],
+  ["one into another branch", [node({ baseRefName: "other" })]],
+  ["one that stands on nothing", [node({ body: "Closes #5." })]],
+  ["one that stands on an open one", [node(), null]],
+  ["one whose stack is just being moved", [node(), "2026-12-30T11:45:00Z"]],
+  ["one that has all of main", [node(), "2026-12-30T11:00:00Z", "ahead"]],
+])("%s is left alone", async (_, given) => {
+  expect(await look(...given)).toEqual([]);
+});
+
+/** Pull request 9 on GitHub, which gets a new commit after a while, or refuses. */
+function project({ refuses = false, head = "old" } = {}) {
+  const sent: { path: string; body: unknown }[] = [];
+  const comments: unknown[] = [];
+  let looks = 0;
+  const ask: Ask = (path, change) => {
+    if (change) {
+      const body: unknown = JSON.parse(change.body);
+      if (path === "pulls/9/update-branch" && refuses) return Promise.reject(new Error("422"));
+      sent.push({ path, body });
+      if (path === "issues/9/comments") {
+        comments.push({ id: 1, user: { login: "github-actions[bot]" }, body: get(body, "body") });
+      }
+      return Promise.resolve({});
+    }
+    if (path !== "pulls/9") return Promise.resolve(comments);
+    looks++;
+    return Promise.resolve({ head: { sha: refuses || looks < 3 ? head : "new" } });
+  };
+  return { ask, sent };
+}
+const pull = { number: 9, head: "old", branch: "ticket-5-menu" };
+const wait = () => Promise.resolve();
+
+test("the branch is updated at the commit that was looked at, then tested and reviewed", async () => {
+  const { ask, sent } = project();
+  await refresh(ask, pull, wait);
+  expect(sent).toMatchObject([
+    { path: "pulls/9/update-branch", body: { expected_head_sha: "old" } },
+    {
+      path: "actions/workflows/ci.yml/dispatches",
+      body: { ref: "ticket-5-menu", inputs: { before: "old" } },
+    },
+    {
+      path: "actions/workflows/review.yml/dispatches",
+      body: { ref: "main", inputs: { pull: "9", commit: "new" } },
+    },
+    { path: "issues/9/comments" },
+  ]);
+  expect(words(get(sent[3]?.body, "body"))).toMatch(/^@codex review/);
+});
+
+test("a conflict is told to the implementer, once for each commit", async () => {
+  const { ask, sent } = project({ refuses: true });
+  await refresh(ask, pull, wait);
+  await refresh(ask, pull, wait);
+  expect(sent).toHaveLength(1);
+  expect(words(get(sent[0]?.body, "body"))).toContain("by hand");
+});
+
+test("when somebody has pushed meanwhile, nothing is done or said", async () => {
+  const { ask, sent } = project({ refuses: true, head: "theirs" });
+  expect(await refresh(ask, pull, wait)).toContain("a newer commit");
+  expect(sent).toEqual([]);
+});
+
+test("without a new commit nothing is tested under an old name", async () => {
+  const { ask, sent } = project();
+  const stuck: Ask = (path, change) =>
+    path === "pulls/9" ? Promise.resolve({ head: { sha: "old" } }) : ask(path, change);
+  await expect(refresh(stuck, pull, wait)).rejects.toThrow("no new commit");
+  expect(sent).toHaveLength(1);
+});
+
+test("a description that names no pull request stops nothing else", async () => {
+  const found = await stale(
+    () => Promise.reject(new Error("404")),
+    () => Promise.resolve({ data: { repository: { pullRequests: { nodes: [node()] } } } }),
+    NOW,
+  );
+  expect(found).toEqual([]);
+});
