@@ -16,9 +16,9 @@ export function github(): Ask {
 }
 
 /** Asks GitHub in GraphQL. `$owner` and `$name` are those of the repository. */
-export async function graphql(query: string): Promise<unknown> {
+export async function graphql(query: string, cursor?: string): Promise<unknown> {
   const [owner, name] = setting("GITHUB_REPOSITORY").split("/");
-  const body = JSON.stringify({ query, variables: { owner, name } });
+  const body = JSON.stringify({ query, variables: { owner, name, cursor } });
   const answer = await send("graphql", { method: "POST", body });
   if (get(answer, "errors") !== undefined) {
     throw new Error(`GitHub answers: ${JSON.stringify(get(answer, "errors"))}`);
@@ -134,4 +134,30 @@ export function setting(name: string): string {
   const value = process.env[name];
   if (value === undefined || value === "") throw new Error(`${name} isn't set`);
   return value;
+}
+
+/** Follow the outer pull request connection before judging dependencies across pages. */
+export async function pullPages(
+  query: (text: string, cursor?: string) => Promise<unknown>,
+  text: string,
+  since?: number,
+): Promise<unknown[]> {
+  const pulls: unknown[] = [];
+  let cursor: string | undefined;
+  const visited = new Set<string>();
+  for (;;) {
+    const page = at(await query(text, cursor), "data", "repository", "pullRequests");
+    const nodes = get(page, "nodes");
+    if (!Array.isArray(nodes)) throw new Error("GitHub gave no pull requests");
+    const items: unknown[] = nodes;
+    pulls.push(...items);
+    const info = get(page, "pageInfo");
+    if (get(info, "hasNextPage") !== true) return pulls;
+    // A merge cannot be newer than its last update. Results run newest first.
+    if (since !== undefined && Date.parse(words(get(nodes.at(-1), "updatedAt"))) < since)
+      return pulls;
+    cursor = words(get(info, "endCursor"));
+    if (!cursor || visited.has(cursor)) throw new Error("Missing or repeated pull request cursor");
+    visited.add(cursor);
+  }
 }
