@@ -25,6 +25,14 @@ A scene has two pieces of writing, and either can be empty.
 
 A scene without a main text isn't unfinished, and no view or message says so. Both are written in [the Scene Inspector](shared-windows.md#scene-inspector).
 
+## Identity and placement
+
+Two scenes called “The Bad Beginning” can even have identical text. Each keeps its own id. The same rule applies to chapters and acts. Renaming, moving, saving and reopening preserve those ids.
+
+The story orders its chapters. Each chapter orders its scenes. “Chapter 3, Scene 2” means the second scene in the third placed chapter. These numbers are read-only and follow the order in the manuscript. Filtering the view leaves them unchanged.
+
+A move changes only membership and order. The scene keeps its title, prompt, précis, text, notes, stamps, tags, intensities, links and all other authored details. An explicit colour stays with it. An automatic colour can change with position. Moving a chapter keeps its own details and every scene in the same internal order. These rules apply equally to dragging, keyboard commands and other ways of moving.
+
 ## Scenes and their order
 
 - A scene is **placed** when it has a place in the story, and **unplaced** when it doesn't have one yet. A writer can make a scene first and keep it unplaced for the time being, in the outer track of the wheel.
@@ -91,6 +99,14 @@ Each story is either a **novel** or a **play**. The author chooses it on the pag
 - **A single chapter that the app made stays in the background.** It is the only one, and still has the title that a blank story gives it. That title is "Chapter 1" in a novel and "Act 1" in a play, and follows the setting. In [Text](writing-text.md) it has no heading, because the author hasn't divided anything yet. It has its tab above the views, so that it can be renamed and another can be added.
 
 **It may also guide how a story is written.** A play is read and written in another way than a novel. The owner sees this as the direction, but what it means in detail isn't decided. There are no tools for a cast, for staging or for the length of a play.
+
+## Planned transition to unplaced chapters
+
+[Whole unplaced chapters](https://github.com/trebizondoculpepper/plotty2/issues/571) extend the current model described above. Until [the migration](https://github.com/trebizondoculpepper/plotty2/issues/572) lands, the [story file](story-file.md) and existing views still treat loose scenes as having no chapter.
+
+After migration, every scene belongs to exactly one chapter and inherits its placement. Older loose scenes move into a shared unplaced chapter in their existing order. Dropping an individual scene on the outer track creates that container on demand. Only this automatic container disappears when emptied. A chapter the author creates or moves there keeps its identity even when empty.
+
+Moving a whole chapter between rings changes its placement and position together. Keep at least one placed chapter. Save both sets of chapters, but use only placed chapters and their scenes for manuscript numbering and Markdown export. Undo restores the previous placement and order.
 
 ## Chapters
 
@@ -265,6 +281,8 @@ The author can give any scene any colour, and colours have no meaning of their o
 - Selection, filters, open windows and settings aren't part of the story and aren't undone.
 
 ## Checks
+
+- Give two scenes the same title and different notes. Move the second to another chapter, then undo and redo. Check both by id. Only placement and derived display values may change.
 
 - With scenes A and B in chapter 1 and C in chapter 2, moving chapter 2 to the front gives the story order C, A, B.
 - A tag at 0 in a scene and a tag that isn't on it are told apart, also after saving and loading.
