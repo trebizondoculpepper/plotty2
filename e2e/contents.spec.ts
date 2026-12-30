@@ -14,7 +14,7 @@ const row = (page: Page, name: string) =>
 const entry = (page: Page, name: string) =>
   row(page, name).getByRole("button", { name: /words?$/ });
 const book = (page: Page) => page.getByRole("article", { name: "The story" });
-const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 
 /** Ash, Snow and Rose are long enough to scroll. Fog is unplaced, and Mist has no words. */
 function written(): Story {

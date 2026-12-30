@@ -10,7 +10,7 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const list = (page: Page) => page.getByRole("dialog", { name: /^All notes/ });
 const rows = (page: Page) => list(page).getByRole("listitem");
 const search = (page: Page) => list(page).getByRole("textbox", { name: "Search notes" });
-const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 
 const LONG = Array.from({ length: 60 }, (_, i) => `<p>Line ${i + 1} of the night.</p>`).join("");
 const mark = (id: string, words: string) => `<p><mark data-n="${id}">${words}</mark></p>`;
@@ -108,7 +108,7 @@ test("a row goes to the note and its passage, also in a chapter that doesn't sho
   await expect(notes.locator('[data-chosen="true"]')).toContainText("the last petal");
   await expect(page.locator('[data-scene="srose"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.activeElement?.closest("dialog"))).toBeNull();
-  await editor(page).getByRole("button", { name: "Close Edit scene" }).click();
+  await editor(page).getByRole("button", { name: "Close Scene Inspector" }).click();
   await expect(chapterChooser(page)).toBeFocused();
 });
 

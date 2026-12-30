@@ -111,7 +111,7 @@ The author can highlight some words in the précis or the main text and add a no
 
 ### The Notes column
 
-"Notes (3)" in Edit scene shows or hides a column with the notes of the scene. Whether it is open is remembered on this device. It starts closed, and opens when a note is added. It stands beside the texts, or below them in a narrow window.
+"Notes (3)" in the Scene Inspector shows or hides a column with the notes of the scene. Whether it is open is remembered on this device. It starts closed, and opens when a note is added. It stands beside the texts, or below them in a narrow window.
 
 A note shows its number, its passage in quotation marks, and a field with its words, which is the same text as on the board. It has "Open in Ideas", which selects the idea there, and "×", which deletes the idea with its highlight. The words of the scene stay. It needs no second click, and Undo brings it back. Web addresses in a note are listed below it, as in the [Jotter](finding.md#links).
 
@@ -129,7 +129,7 @@ When words inside a highlight are edited, the idea keeps the passage as it was w
 
 ### Names in the text
 
-Plotty finds the [names and other names](story-model.md#finding-names) of the story's tags in the précis and the main text, in Edit scene and on the cards of Detail. This is an experiment: the owner wants to see whether tagging while writing works better than tagging by hand.
+Plotty finds the [names and other names](story-model.md#finding-names) of the story's tags in the précis and the main text, in the Scene Inspector and on the cards of Detail. This is an experiment: the owner wants to see whether tagging while writing works better than tagging by hand.
 
 **A whole name tags the scene by itself.** The new link has the intensity 1 and no role. What the author wrote stays as it is.
 

@@ -93,7 +93,7 @@ test("scenes are selected and opened with the pointer and the keyboard", async (
   await title.fill("Found");
   await title.press("Enter");
   await expect(scene(page, "Found")).toBeVisible();
-  await page.getByRole("button", { name: "Close Edit scene" }).click();
+  await page.getByRole("button", { name: "Close Scene Inspector" }).click();
   await expect(scene(page, "Found")).toBeFocused();
   await page.evaluate(() => scrollTo(0, 0));
   await wheel(page).click({ position: { x: 5, y: 5 } });
@@ -159,7 +159,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   const items = page.getByRole("menuitem");
   await scene(page, "Scene 1").click({ button: "right" });
   await expect(items).toHaveText([
-    "Scene settings",
+    "Scene Inspector",
     "Split",
     "Add before",
     "Show details",
@@ -178,7 +178,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
   await expect(scene(page, "Scene 2")).toBeFocused();
   await scene(page, "Loose").click({ button: "right" });
   await expect(items).toHaveText([
-    "Scene settings",
+    "Scene Inspector",
     "Show details",
     /^Colour/,
     "Move to…",

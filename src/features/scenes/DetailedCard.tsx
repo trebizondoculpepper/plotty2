@@ -285,7 +285,7 @@ function PassageNotes({ story, change, scene, onOpen, newNote, ...fold }: Passag
             <li key={id} data-note-of-card={id}>
               <button
                 type="button"
-                title="Show it in Edit scene"
+                title="Show it in the Scene Inspector"
                 onClick={() => onOpen(scene.id, id)}
               >
                 {passage}

@@ -17,7 +17,7 @@ The colours of the types are in [Appearance](appearance.md#ideas). A card can ha
 
 ### From a passage
 
-A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in Edit scene, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. It ends when the idea is [retired](#retired).
+A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in the Scene Inspector, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. It ends when the idea is [retired](#retired).
 
 ## The board
 
@@ -152,8 +152,8 @@ A sketch isn't copied. It stays with the idea, and can be reached through the li
 This is the link between an idea and what it became. It isn't one of the labelled links between ideas.
 
 - An idea is linked to every scene and tag that it was promoted into or added to. It can have several, because it stays on the board and can be promoted again.
-- While its card is selected, [beside the board](#tags-on-ideas) stands what it became, as "Scene: The ball" or "Tag: Glass slippers", with the name that this has now. Clicking the name opens the scene in Edit scene, or the tag in Tags, over the view. "×" ends the link.
-- Edit scene and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected and shown.
+- While its card is selected, [beside the board](#tags-on-ideas) stands what it became, as "Scene: The ball" or "Tag: Glass slippers", with the name that this has now. Clicking the name opens the scene in the Scene Inspector, or the tag in Tags, over the view. "×" ends the link.
+- The Scene Inspector and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected and shown.
 - The words were copied, so changing one side doesn't change the other.
 - Deleting a scene, a tag or an idea ends its links, and leaves the other side as it is.
 

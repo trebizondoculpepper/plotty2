@@ -1,12 +1,12 @@
 # Shared windows
 
-Windows and menus that work the same in several views: Edit scene, Colours, Stamps, the filters and the scene menu.
+Windows and menus that work the same in several views: the Scene Inspector, Colours, Stamps, the filters and the scene menu.
 
-Edit scene, the Jotter, Colours, Stamps and the window of a tag float over the page. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
+The Scene Inspector, the Jotter, Colours, Stamps and the window of a tag float over the page. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
 
-## Edit scene
+## Scene Inspector
 
-Shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." It opens with "Edit scene" above the view, by double-clicking a scene, with `Return`, or with "Scene settings" in its menu.
+Shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." It opens with "Scene Inspector" above the view, by double-clicking a scene, with `Return`, or with "Scene Inspector" in its menu.
 
 Its heading says "Chapter 3, Scene 2 — The ball", or "Act 3, Scene 2 — The ball" in a play, and a screen reader hears it as a part of the name of the window. A scene without a title has only its place. The scenes are counted from 1 in each chapter, as in [Tags](tags.md), and the chapters in the book. An unplaced scene has no number, and the heading says "Unplaced — The ball". Nobody types these numbers: they follow from the order of the scenes. The window has the scene's colour.
 
@@ -32,7 +32,7 @@ It starts at 560 by 480 pixels, 24 from the left and 240 from the top. It can be
 
 One window for every colour in the story. It opens from what it colours:
 
-- a scene's colour dot, which stands above every view for the scene clicked last, in Edit scene and on the cards of Detail,
+- a scene's colour dot, which stands above every view for the scene clicked last, in the Scene Inspector and on the cards of Detail,
 - a chapter's square in [Scenes](scenes.md#overview),
 - "Colour" beside the selected cards in [Ideas](ideas.md), and beside each [note on a passage](writing-text.md#the-notes-column), which is an idea too,
 - "Colour…" in the right-click menu of an idea,
@@ -59,7 +59,7 @@ Scenes, chapters, ideas and notes share the [32 labels](appearance.md#labels), a
 - With no words selected, Text says "Select words to choose what to recolour", and Highlight "Select words in a main text to highlight them". Whenever there is nothing to colour, the colours can't be clicked.
 - The colour that is on has a "✓". With several scenes, chapters or ideas, it shows only when all have the same one.
 - `Tab` reaches one colour of the table, and the arrow keys, `Home` and `End` the others. A with the keyboard goes to the window, and `Escape` closes it and goes back. With the pointer, the text keeps the focus.
-- Edit scene has the scene's colour round its title. A chapter without a colour has a square with a line across.
+- The Scene Inspector has the scene's colour round its title. A chapter without a colour has a square with a line across.
 - The palettes are in [Appearance](appearance.md#palettes). A chapter's colour shows on its tab, its headings and its squares. It doesn't change its scenes.
 
 Each choice is one step of Undo.
@@ -115,7 +115,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 
 | Item                                       | When                                                                                                        |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| "Scene settings"                           | One scene                                                                                                   |
+| "Scene Inspector"                          | One scene                                                                                                   |
 | "Split"                                    | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
 | "Add before"                               | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
 | "Show details" or "Hide details"           | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                |
@@ -131,7 +131,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 - Stamping several scenes adds the stamp to those that lack it, and leaves the others.
 - The menu stays inside the window. It closes with `Escape`, on a click outside, and when the page scrolls. The arrow keys move through it.
 - A long press doesn't also drag. Moving more than 8 pixels before the time is up cancels it.
-- Over a field inside a scene, the menu is the browser's own.
+- Over a field inside a scene, the menu is the browser's own. A title in [Overview](scenes.md) has the menu of its scene, until the author writes in it.
 - After "Delete", a message names what is gone and offers "Undo", as it does [after the key](common-rules.md#deleting).
 - When the menu closes, the focus is on the scene. After deleting, it is on the next scene, which isn't selected.
 
@@ -142,6 +142,6 @@ Overview, List and Wheel have this menu. In [Intensity](intensity.md) it has oth
 - With scenes A and B selected, clicking A's colour dot and a colour changes both. Clicking C's dot instead changes only C.
 - With a stamp picked, clicking a scene in List stamps it and leaves the selection as it was.
 - Filtering by a tag, going to Wheel and pressing "Clear filters" shows every scene in full again.
-- With Edit scene open, clicking another scene shows that one, and what was typed in the first is kept.
+- With the Scene Inspector open, clicking another scene shows that one, and what was typed in the first is kept.
 - A scene without a main text shows it folded, and nothing says that it is unfinished.
 - With three scenes selected, right-clicking one of them opens a menu for all three. Right-clicking another scene opens it for that one only.

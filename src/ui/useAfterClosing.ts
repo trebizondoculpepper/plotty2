@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 
 /**
- * For what takes the focus, such as Edit scene, and so has to wait until a menu is gone. Gives a
+ * For what takes the focus, such as the Scene Inspector, and so has to wait until a menu is gone. Gives a
  * function that takes what to do then.
  */
 export function useAfterClosing(isOpen: boolean): (run: () => void) => void {

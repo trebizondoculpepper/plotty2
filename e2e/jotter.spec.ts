@@ -131,11 +131,11 @@ test("the window moves, changes size, collapses and stays that way", async ({ pa
   await expect(jotter(page)).toHaveCount(0);
   await expect(button(page, "Jotter")).toBeFocused();
 
-  // The same in the texts of Edit scene.
+  // The same in the texts of the Scene Inspector.
   await page.getByRole("tab", { name: "Scenes" }).click();
   await scene(page, "sash").click();
-  await button(page, "Edit scene").click();
-  const editor = page.getByRole("region", { name: "Edit scene" });
+  await button(page, "Scene Inspector").click();
+  const editor = page.getByRole("region", { name: "Scene Inspector" });
   await editor.getByRole("textbox", { name: "Précis" }).click();
   await page.keyboard.press("Escape");
   await expect(editor).toHaveCount(0);

@@ -92,7 +92,7 @@ export function IdeaDetails(props: IdeaDetailsProps) {
           {idea.about && (
             <div className={styles.source}>
               <p>“{idea.about.passage}”</p>
-              <button type="button" title="Show it in Edit scene" onClick={onSource}>
+              <button type="button" title="Show it in the Scene Inspector" onClick={onSource}>
                 ¶ {source}
               </button>
             </div>

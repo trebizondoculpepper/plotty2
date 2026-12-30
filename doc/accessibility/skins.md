@@ -38,11 +38,11 @@ The tests are [e2e/everySkin.spec.ts](../../e2e/everySkin.spec.ts), which goes t
 
 ## Each skin
 
-Pictures of every skin were looked at, all with a story in which scenes, chapters, ideas, tags and words have colours of their own. For the later ones these were only two or three views each, such as the wheel, Scenes, Text or Edit scene, and not all seven. The tests go through all of them.
+Pictures of every skin were looked at, all with a story in which scenes, chapters, ideas, tags and words have colours of their own. For the later ones these were only two or three views each, such as the wheel, Scenes, Text or the Scene Inspector, and not all seven. The tests go through all of them.
 
 | Skin                | What was found                                                                                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows NT 4        | The caption of Edit scene is navy, so the colour of the scene is a line below it                                                                                                    |
+| Windows NT 4        | The caption of the Scene Inspector is navy, so the colour of the scene is a line below it                                                                                           |
 | Aqua                | Reflections end above the words of a button. The hub has a pale blue edge below its outer words, on which they have 11 to 1                                                         |
 | Parchment           | Red headings turn dark on a colour that the author chose. The star in the hub is pale and lies behind no words                                                                      |
 | Frutiger Aero       | Every view stands on a nearly opaque pale layer, so that no words lie on the hills. The version at the bottom of the window can, and is dark enough for it                          |
@@ -55,7 +55,7 @@ Pictures of every skin were looked at, all with a story in which scenes, chapter
 | Swiss International | What is open has a thick red line below it as well as bold letters, so colour isn’t the only sign                                                                                   |
 | Penguin             | Letters on the orange bands are black, which is easier to read there than white                                                                                                     |
 | Psychedelic         | Nothing moves, whatever the device asks for. The pools of colour lie beside the page and behind no words, and go on a phone                                                         |
-| Green Screen        | Only headings glow, never the words one writes. A tag’s colour in Edit scene has a thin line on both sides now, so that a colour like that of the page can still be seen            |
+| Green Screen        | Only headings glow, never the words one writes. A tag’s colour in the Scene Inspector has a thin line on both sides now, so that a colour like that of the page can still be seen   |
 | Teletext            | The open tab is white with a thick black line below its name. The strips are paler than on television, so that black words can be read on them                                      |
 | Macintosh           | The focus is a thick black outline with a white gap, so it shows beside black buttons too. The stripes of a title bar run along its edges, and the dots lie beside the page         |
 | Amiga Workbench     | What is open is orange, underlined and has a second line beside it. The pointer the ticket proposes belongs to #186                                                                 |

@@ -31,8 +31,8 @@ function withTag(): Story {
 async function openNote(page: Page) {
   await view(page, "Scenes").click();
   await page.locator('[data-scene="sash"]').click({ position: { x: 100, y: 4 } });
-  await button(page, "Edit scene").click();
-  const edit = page.getByRole("region", { name: "Edit scene" });
+  await button(page, "Scene Inspector").click();
+  const edit = page.getByRole("region", { name: "Scene Inspector" });
   await edit.getByRole("textbox", { name: "Main text" }).getByText("Slow").dblclick();
   await edit
     .getByRole("toolbar", { name: "Format of Main text" })

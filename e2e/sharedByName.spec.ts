@@ -8,7 +8,7 @@ import { chooseInMenu } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 
 const card = (page: Page, name: string) => page.getByRole("row", { name });
-const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const everySaid = (page: Page) => page.locator("output, [role=status], [role=alert]");
 
 test("from an empty page to a saved story, with keys alone", async ({ page }) => {
@@ -127,7 +127,9 @@ test("undo and redo say what they did, and end what was said before", async ({ p
   await expectSaid(page, "Redone. “Ash” is gone.");
 });
 
-test("Edit scene says where the scene is now, and what happened to its tags", async ({ page }) => {
+test("Scene Inspector says where the scene is now, and what happened to its tags", async ({
+  page,
+}) => {
   await openScenes(page);
   await card(page, "Ash").focus();
   await page.keyboard.press("Enter");
@@ -171,7 +173,7 @@ test("the question before deleting waits as long as the button has the focus", a
   await page.keyboard.press("Enter");
   await expect(card(page, "Ash")).toHaveCount(0);
   await expectSaid(page, "“Ash” deleted. Undo brings it back.");
-  await expect(button(page, "Edit scene")).toBeFocused();
+  await expect(button(page, "Scene Inspector")).toBeFocused();
 });
 
 test("scenes that aren't side by side are chosen with keys, and have a menu button", async ({

@@ -137,7 +137,7 @@ test("it follows the edits, and says when nothing is left", async ({ page }) => 
   await button(page, "Contents").click();
 
   await button(page, "Edit Rose").click();
-  const editor = page.getByRole("region", { name: "Edit scene" });
+  const editor = page.getByRole("region", { name: "Scene Inspector" });
   await editor.getByRole("textbox", { name: "Title" }).fill("Thorn");
   await page.keyboard.press("Enter");
   await expect(steps(page)).toHaveText(["Ash", "Thorn"]);
@@ -151,7 +151,7 @@ test("it follows the edits, and says when nothing is left", async ({ page }) => 
   await page.clock.runFor(1000);
   await chooseInMenu(page, "Undo");
   await expect(steps(page)).toHaveText(["Ash", "Thorn"]);
-  await button(page, "Close Edit scene").click();
+  await button(page, "Close Scene Inspector").click();
 
   await chooseChapters(page, "Home");
   await expect(following(page)).toContainText("No scene of the chosen chapters is tagged 👠 Shoe.");
@@ -227,6 +227,6 @@ test.describe("on a phone", () => {
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await button(page, "Edit Rose").tap();
-    await expect(page.getByRole("region", { name: "Edit scene" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Scene Inspector" })).toBeVisible();
   });
 });

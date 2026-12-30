@@ -119,8 +119,8 @@ The pointer can move onto the details, and they stay while it is there. They go 
 - Click, `Cmd`+click and `Shift`+click select as in every view. For a range, the order is the ring and then the track.
 - `Right` and `Left` select the next or previous scene, first round the ring and then along the track, and stop at the ends. With none selected, `Right` starts at the first and `Left` at the last.
 - `Escape` closes the details that are kept open and clears the selection. So does a click on empty space.
-- Double-click, or `Return` with one scene selected, opens Edit scene.
-- Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Scene settings, Split, Add before, Show details, Colour, Unplace and Delete. Split and Add before are there for one placed scene.
+- Double-click, or `Return` with one scene selected, opens the Scene Inspector.
+- Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Scene Inspector, Split, Add before, Show details, Colour, Unplace and Delete. Split and Add before are there for one placed scene.
 - `Delete` removes the selected scenes, and a message offers Undo.
 - `Cmd`+`Left` or `Right` moves the selected scenes one place in the story. They trade places on the circle with the scenes they pass.
 
@@ -135,7 +135,7 @@ As in [Rules for every view](common-rules.md#dragging), also for several selecte
 - With only some chapters showing, nothing lands on the outlines of others.
 - Dropping in the hub counts as the ring if it is no more than 10 units inside it, and outside the wheel as the track for 20 units. Further away, nothing changes.
 - A finger drags a scene that is selected. On the others it scrolls the page.
-- With the keys, `Cmd`+`Left` or `Right` and `U` do the same, and the list of chapters in [Edit scene](shared-windows.md#edit-scene) places a scene from the track.
+- With the keys, `Cmd`+`Left` or `Right` and `U` do the same, and the list of chapters in [the Scene Inspector](shared-windows.md#scene-inspector) places a scene from the track.
 
 ## Adding a scene
 

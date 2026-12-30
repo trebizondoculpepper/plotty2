@@ -7,7 +7,7 @@ import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
-const editor = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const text = (page: Page, name: "Précis" | "Main text" = "Précis") =>
   editor(page).getByRole("textbox", { name, exact: true });
 const list = (page: Page) => page.getByRole("listbox", { name: "Suggested tags" });

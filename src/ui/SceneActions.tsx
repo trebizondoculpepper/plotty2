@@ -373,7 +373,7 @@ export function SceneActions({
     return {
       actions: [
         ids.length === 1 && {
-          label: "Scene settings",
+          label: "Scene Inspector",
           run() {
             wanted.current = null;
             afterMenu(() => open(id));
@@ -416,9 +416,10 @@ export function SceneActions({
   }
 }
 
-/** The scene under the pointer, unless it is over a field, which has a menu of its own. */
+/** The scene under the pointer, unless it is over a field, which has a menu of its own. The title on a small card has the menu of the scene until the author writes in it. */
 function sceneAt(target: EventTarget): string | null {
-  if (!(target instanceof Element) || keysAreTaken(target)) return null;
+  if (!(target instanceof Element)) return null;
+  if (keysAreTaken(target) && !target.matches("[data-idle]")) return null;
   return target.closest<HTMLElement>("[data-scene]")?.dataset.scene ?? null;
 }
 

@@ -39,7 +39,7 @@ import { useSceneNames } from "../ui/useSceneNames.ts";
 import { useSaid } from "../ui/useSaid.ts";
 import { useHint } from "../ui/useHint.ts";
 import type { NoteChoice, ViewProps } from "../view.ts";
-import styles from "./EditScene.module.css";
+import styles from "./SceneInspector.module.css";
 import { FloatingWindow } from "./FloatingWindow.tsx";
 import { Notes } from "./Notes.tsx";
 import { divisionOf } from "../model/storyKind.ts";
@@ -57,7 +57,7 @@ interface NoteProps {
   readonly wantedText: { readonly id: string } | null;
 }
 
-interface EditSceneProps extends Pick<ViewProps, "story" | "change" | "current">, NoteProps {
+interface SceneInspectorProps extends Pick<ViewProps, "story" | "change" | "current">, NoteProps {
   readonly focusCount: number;
   readonly onClose: () => void;
   /** Takes the title that the scene had. */
@@ -69,7 +69,7 @@ const START = { x: 24, y: 240, width: 560, height: 480 };
 const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1000 } };
 
 /** The window for working on the scene that was last clicked. */
-export function EditScene({
+export function SceneInspector({
   story,
   change,
   current,
@@ -78,13 +78,13 @@ export function EditScene({
   onDeleted,
   onColor,
   ...notes
-}: EditSceneProps) {
+}: SceneInspectorProps) {
   const scene = story.scenes.find(({ id }) => id === current);
   const paint = scene && scenePaint(scene.color, quarters(story).get(scene.id));
   const heading = scene && sceneHeading(story, scene);
   return (
     <FloatingWindow
-      label="Edit scene"
+      label="Scene Inspector"
       title={heading ?? "Scene"}
       about={heading}
       name="edit-scene"

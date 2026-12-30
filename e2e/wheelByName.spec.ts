@@ -27,7 +27,7 @@ test("a scene goes from the track to the end of a chapter, by names and keys alo
 
   const fog = page.getByRole("option", { name: "Fog", exact: true });
   await fog.press("Enter");
-  const window = page.getByRole("region", { name: "Edit scene" });
+  const window = page.getByRole("region", { name: "Scene Inspector" });
   await window.getByRole("combobox", { name: "Chapter" }).selectOption({ label: "1. Arrival" });
   await expectAccessible(page);
   await page.keyboard.press("Escape");

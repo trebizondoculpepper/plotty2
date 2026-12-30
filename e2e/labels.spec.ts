@@ -176,7 +176,7 @@ test("a note and its idea have the same colour, from the note and from the card"
 }) => {
   await openScenes(page, labelled());
   await row(page, "Ash").press("Enter");
-  const editor = page.getByRole("region", { name: "Edit scene" });
+  const editor = page.getByRole("region", { name: "Scene Inspector" });
   const notes = editor.getByRole("region", { name: "Notes" });
   await editor.getByRole("button", { name: "Notes (1)" }).click();
   const color = button(notes, "Colour of the note on “grey”");
@@ -192,7 +192,7 @@ test("a note and its idea have the same colour, from the note and from the card"
   await expectAccessible(page);
   await button(page, "Close Colours").click();
   await expect(color).toBeFocused();
-  await button(page, "Close Edit scene").click();
+  await button(page, "Close Scene Inspector").click();
 
   await view(page, "Ideas").click();
   const card = page.locator(".react-flow__node");

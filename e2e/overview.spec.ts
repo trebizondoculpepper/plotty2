@@ -147,12 +147,12 @@ test.describe("on a wide screen", () => {
   test("a chapter is split at a scene, and one Undo joins it again", async ({ page }) => {
     await grip(card(page, "Ash")).dispatchEvent("contextmenu", { clientX: 200, clientY: 300 });
     const item = page.getByRole("menuitem", { name: "Split here" });
-    await expect(page.getByRole("menuitem", { name: "Scene settings" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Scene Inspector" })).toBeVisible();
     // Nothing would be left of the chapter.
     await expect(item).toHaveCount(0);
     await page.keyboard.press("Escape");
     await card(page, "Fog").click({ button: "right", position: { x: 4, y: 26 } });
-    await expect(page.getByRole("menuitem", { name: "Scene settings" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Scene Inspector" })).toBeVisible();
     await expect(item).toHaveCount(0);
     await page.keyboard.press("Escape");
 
@@ -176,17 +176,41 @@ test.describe("on a wide screen", () => {
     await expect(column(page, "New chapter")).toHaveCount(0);
   });
 
-  test("a double click goes to the scene in Detail, and Return opens it", async ({ page }) => {
-    await card(page, "Rose").press("Enter");
-    const editor = page.getByRole("region", { name: "Edit scene" });
-    await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Rose");
-    await button(page, "Close Edit scene").click();
+  test("a double click, Return and the menu open the same scene, placed or not", async ({
+    page,
+  }) => {
+    const editor = page.getByRole("region", { name: "Scene Inspector" });
+    const title = editor.getByRole("textbox", { name: "Title" });
+    for (const [name, open] of [
+      ["Rose", (scene) => scene.press("Enter")],
+      ["Snow", (scene) => grip(scene).dblclick()],
+      ["Fog", (scene) => scene.getByRole("textbox").dblclick()],
+      [
+        "Mist",
+        async (scene) => {
+          await scene.click({ button: "right" });
+          await page.getByRole("menuitem", { name: "Scene Inspector", exact: true }).click();
+        },
+      ],
+    ] satisfies [string, (scene: Locator) => Promise<void>][]) {
+      // One scene after the other.
+      /* oxlint-disable no-await-in-loop */
+      await open(card(page, name));
+      await expect(title).toHaveValue(name);
+      await expect(title).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(editor).toHaveCount(0);
+      await expect(card(page, name)).toBeFocused();
+      /* oxlint-enable no-await-in-loop */
+    }
+    // Whoever writes in a title already selects a word.
+    const field = card(page, "Ash").getByRole("textbox");
+    await field.click();
+    await field.dblclick();
+    await expect(field).toBeFocused();
     await expect(editor).toHaveCount(0);
-    await grip(card(page, "Snow")).dblclick();
-    await expect(page.getByRole("article", { name: "Snow", exact: true })).toBeFocused();
-    await expect(editor).toHaveCount(0);
-    await button(page, "Overview").click();
-    await expectCards(page, "Arrival", "Ash", "Snow");
+    await field.click({ button: "right" });
+    await expect(page.getByRole("menu")).toHaveCount(0);
   });
 
   test("a chapter that is alone has more room and can't be folded", async ({ page }) => {

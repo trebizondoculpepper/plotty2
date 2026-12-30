@@ -137,7 +137,9 @@ test.describe("on a wide screen", () => {
     await expect(button(page, "Menu of Flood")).toBeFocused();
   });
 
-  test("the keys work on what was selected last", async ({ page }) => {
+  test("the keys work on what was selected last, and each way in opens that scene", async ({
+    page,
+  }) => {
     // It is the whole ring, with nothing in its middle.
     await scene(page, "Rose").click({ position: { x: 30, y: 150 } });
     await expect(scene(page, "Rose")).toHaveAttribute("aria-selected", "true");
@@ -152,9 +154,18 @@ test.describe("on a wide screen", () => {
     await expectScenes(page, "Arrival");
     await expect(unplaced(page).filter({ hasText: "Ash" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(
-      page.getByRole("region", { name: "Edit scene" }).getByRole("textbox", { name: "Title" }),
-    ).toHaveValue("Ash");
+    const inspector = page.getByRole("region", { name: "Scene Inspector" });
+    const title = inspector.getByRole("textbox", { name: "Title" });
+    await expect(title).toHaveValue("Ash");
+    await page.keyboard.press("Escape");
+    await scene(page, "Rose").dblclick({ position: { x: 30, y: 150 } });
+    await expect(title).toHaveValue("Rose");
+    await page.keyboard.press("Escape");
+    await unplaced(page).filter({ hasText: "Ash" }).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Scene Inspector", exact: true }).click();
+    await expect(title).toHaveValue("Ash");
+    await page.keyboard.press("Escape");
+    await expect(unplaced(page).filter({ hasText: "Ash" })).toBeFocused();
   });
 
   test("the gear shares its row with the unplaced scenes", async ({ page }) => {

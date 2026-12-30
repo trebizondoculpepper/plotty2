@@ -116,15 +116,15 @@ test.describe("on a wide screen", () => {
     await expect(page.getByRole("tooltip")).toContainText("Introduced — Snow");
     await page.keyboard.press("Enter");
     const title = page
-      .getByRole("region", { name: "Edit scene" })
+      .getByRole("region", { name: "Scene Inspector" })
       .getByRole("textbox", { name: "Title" });
     await expect(title).toHaveValue("Snow");
-    await button(page, "Close Edit scene").click();
+    await button(page, "Close Scene Inspector").click();
     await expect(dot(page, "Introduced — Snow")).toBeFocused();
     await dot(page, "Rose").click();
     await expect(title).toHaveValue("Rose");
     await expect(dot(page, "Rose")).toHaveAttribute("aria-current", "true");
-    await button(page, "Close Edit scene").click();
+    await button(page, "Close Scene Inspector").click();
     await names(page).getByRole("button", { name: "Shoe" }).dblclick();
     await expect(page.getByRole("region", { name: "Tag window" })).toBeVisible();
   });
@@ -138,7 +138,7 @@ test.describe("on a phone", () => {
     await expectAccessible(page);
     await dot(page, "Unplaced — Fog").tap();
     await expect(
-      page.getByRole("region", { name: "Edit scene" }).getByRole("textbox", { name: "Title" }),
+      page.getByRole("region", { name: "Scene Inspector" }).getByRole("textbox", { name: "Title" }),
     ).toHaveValue("Fog");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });

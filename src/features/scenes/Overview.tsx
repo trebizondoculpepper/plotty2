@@ -38,13 +38,8 @@ const STEP = 60;
 const NARROW = 600;
 const UNPLACED = "";
 
-interface OverviewProps extends ViewProps {
-  /** Goes to a scene in Detail. */
-  readonly onDetail: (id: string) => void;
-}
-
 /** A board with a column for each chapter, and one for the unplaced scenes. */
-export function Overview({ onDetail, ...props }: OverviewProps) {
+export function Overview(props: ViewProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, onSelected } = props;
   const [folded, setFolded] = useState<readonly string[]>(() =>
     window.innerWidth < NARROW ? [UNPLACED] : [],
@@ -67,7 +62,6 @@ export function Overview({ onDetail, ...props }: OverviewProps) {
     onCurrent,
     onOpen,
     onSelected,
-    onDoubleClick: onDetail,
   });
 
   const columnOf = (id: string) =>

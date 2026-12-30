@@ -201,7 +201,7 @@ function Card({
       </div>
       <div role="gridcell" className={styles.title}>
         <SceneGrip gripRef={gripRef} />
-        <TitleField scene={scene} change={change} story={story} />
+        <TitleField scene={scene} change={change} story={story} onOpen={() => selecting.open(id)} />
       </div>
       {scene.stamps.length > 0 && (
         <div role="gridcell" className={styles.stamps}>

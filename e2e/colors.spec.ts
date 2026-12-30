@@ -27,7 +27,7 @@ const blue = (page: Page) => swatch(page, "Pale blue");
 const part = (page: Page, name: string) => sheet(page).getByRole("tab", { name });
 const view = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "Views" }).getByRole("tab", { name });
-const edit = (page: Page) => page.getByRole("region", { name: "Edit scene" });
+const edit = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
 const main = (page: Page) => edit(page).getByRole("textbox", { name: "Main text" });
 const undo = (page: Page) => chooseInMenu(page, "Undo");
 const own = (page: Page, place: string) =>
@@ -114,7 +114,7 @@ test.describe("on a wide screen", () => {
     await row(page, "Rose").click({ position: { x: 100, y: 4 } });
     // Beside the title, since a field would keep the key.
     await row(page, "Ash").click({ position: { x: 3, y: 3 }, modifiers: ["ControlOrMeta"] });
-    await button(page, "Edit scene").click();
+    await button(page, "Scene Inspector").click();
     await edit(page).getByRole("button", { name: "Colour of this scene" }).click();
     await expect(sheet(page)).toContainText("Recolouring: 2 scenes");
     await blue(page).click();
@@ -123,7 +123,7 @@ test.describe("on a wide screen", () => {
     await undo(page);
     await expect(page.locator('main [data-paint="own"]')).toHaveCount(0);
 
-    await button(page, "Close Edit scene").click();
+    await button(page, "Close Scene Inspector").click();
 
     // In Detail the dot of a card is about that card, whatever was clicked before.
     await button(page, "Detail").click();
@@ -175,7 +175,7 @@ test.describe("on a wide screen", () => {
   test("words get a colour and a highlight, and stay selected", async ({ page }) => {
     await openScenes(page, withText());
     await row(page, "Ash").click({ position: { x: 100, y: 4 } });
-    await button(page, "Edit scene").click();
+    await button(page, "Scene Inspector").click();
     await button(page, "Colour of the scene clicked last").click();
     await expect(part(page, "Scene")).toHaveAttribute("aria-selected", "true");
     await main(page)
@@ -208,7 +208,7 @@ test.describe("on a wide screen", () => {
     await page.keyboard.press("ControlOrMeta+a");
     await part(page, "Highlight").click();
     await expect(sheet(page)).toContainText("Select words in a main text to highlight them");
-    await button(page, "Close Edit scene").click();
+    await button(page, "Close Scene Inspector").click();
     await row(page, "Snow").click({ position: { x: 100, y: 4 } });
     await expect(sheet(page)).toContainText("Recolouring: Snow");
   });
@@ -218,7 +218,7 @@ test.describe("on a wide screen", () => {
   }) => {
     await openScenes(page, withText());
     await row(page, "Ash").click({ position: { x: 100, y: 4 } });
-    await button(page, "Edit scene").click();
+    await button(page, "Scene Inspector").click();
     await main(page)
       .getByText("Slow")
       .dblclick({ position: { x: 30, y: 8 } });

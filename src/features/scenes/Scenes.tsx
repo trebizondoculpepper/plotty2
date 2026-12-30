@@ -47,7 +47,7 @@ export function Scenes(props: ViewProps) {
         // Each starts afresh, at the scene that was last clicked.
         <Detail key={detail} {...props} isList={detail === "List"} folded={folded} onFold={fold} />
       ) : (
-        <Overview {...props} onDetail={(id) => goTo(id, "Cards")} />
+        <Overview {...props} />
       )}
     </div>
   );

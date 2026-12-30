@@ -23,7 +23,7 @@ A scene has two pieces of writing, and either can be empty.
 - **The précis** is the one that matters most. Once the author knows roughly what happens in the scene, they write a rough précis of it here. **It is the source of the scene:** the main text usually follows from it, whether it is written here or elsewhere. It is what the views show, what the plan takes along, and where the app looks first for the names of tags.
 - **The main text** is optional, and usually derived from the précis. An author can write the entire scene in the app, and needn't. The two are kept apart: changing one never changes the other. This specification often calls it just the text.
 
-A scene without a main text isn't unfinished, and no view or message says so. Both are written in [Edit scene](shared-windows.md#edit-scene).
+A scene without a main text isn't unfinished, and no view or message says so. Both are written in [the Scene Inspector](shared-windows.md#scene-inspector).
 
 ## Scenes and their order
 
@@ -64,7 +64,7 @@ It has the title "New Card", the prompt "What change turns the plot?", the impor
 
 ### Importance and target
 
-Two numbers say how a scene is meant to weigh in the story. Both are set in [Edit scene](shared-windows.md#edit-scene), and neither changes anything else.
+Two numbers say how a scene is meant to weigh in the story. Both are set in [the Scene Inspector](shared-windows.md#scene-inspector), and neither changes anything else.
 
 - **Importance** is 1 Minor, 2 Standard, 3 Major or 4 Pivotal. A new scene is Standard.
 - **A target** is the number of words that the author means the main text to have. It is optional, and a whole number from 0 to 1,000,000. An empty one is none, which isn't the same as zero.

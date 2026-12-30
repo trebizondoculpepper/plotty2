@@ -1,6 +1,6 @@
 # Names in a text: accessibility
 
-The [plan and evidence](index.md) for the [names of tags](../spec/writing-text.md#names-in-the-text) in the précis and the main text. The other parts of Edit scene are not covered yet: #142.
+The [plan and evidence](index.md) for the [names of tags](../spec/writing-text.md#names-in-the-text) in the précis and the main text. The other parts of the Scene Inspector are not covered yet: #142.
 
 > Cin. Down. Return. Which keeper do you mean? Annabel.
 

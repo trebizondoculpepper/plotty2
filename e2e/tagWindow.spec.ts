@@ -45,7 +45,9 @@ test.beforeEach(async ({ page }) => {
   await page.clock.runFor(1000);
 });
 
-test("the window lists the scenes of a tag, and opens each in Edit scene", async ({ page }) => {
+test("the window lists the scenes of a tag, and opens each in the Scene Inspector", async ({
+  page,
+}) => {
   await button(page, "The shoe").last().click();
   await expect(tagWindow(page)).toBeFocused();
   await expect(linked(page).getByRole("button", { name: / — / })).toHaveText([
@@ -55,7 +57,7 @@ test("the window lists the scenes of a tag, and opens each in Edit scene", async
   ]);
   await expectAccessible(page);
   await inWindow(page, "Last seen — Rose").click();
-  const editor = page.getByRole("region", { name: "Edit scene" });
+  const editor = page.getByRole("region", { name: "Scene Inspector" });
   await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Rose");
   await expect(inWindow(page, "Last seen — Rose")).toHaveAttribute("aria-current", "true");
 

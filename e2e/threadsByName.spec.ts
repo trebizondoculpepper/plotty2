@@ -10,7 +10,7 @@ const said = (page: Page, words: string) =>
   expect(page.getByRole("status").filter({ hasText: words })).toHaveText(words);
 const web = (page: Page) => page.getByRole("group", { name: "Web", exact: true });
 const editTitle = (page: Page) =>
-  page.getByRole("region", { name: "Edit scene" }).getByRole("textbox", { name: "Title" });
+  page.getByRole("region", { name: "Scene Inspector" }).getByRole("textbox", { name: "Title" });
 
 /** Kindness is in Ash, Snow and Fog. Envy is in Snow. Two scenes have the title "The ball". */
 function tagged(): Story {
