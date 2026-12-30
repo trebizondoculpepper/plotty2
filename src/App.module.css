@@ -127,6 +127,11 @@
   .current {
     flex: 0 1 auto;
   }
+
+  /* Several names have what the other tools leave, and scroll in it. */
+  .current:has(> section) {
+    flex: 1 1 0;
+  }
 }
 
 /* The bar stays in sight, so it must not take too much of a small window. */

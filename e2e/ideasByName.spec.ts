@@ -13,6 +13,12 @@ const card = (page: Page, name: string) =>
 const links = (page: Page) => page.getByRole("region", { name: "Links" });
 
 async function open(page: Page) {
+  // Two cards that land on each other by chance would leave too little of the lower one to press.
+  await page.addInitScript(() => {
+    const spots = [0.05, 0.05, 0.5, 0.05, 0.95, 0.05, 0.05, 0.6, 0.5, 0.6, 0.95, 0.6];
+    let at = 0;
+    Math.random = () => spots[at++ % spots.length];
+  });
   await openBlank(page);
   await page.getByRole("tab", { name: "Ideas" }).press("Enter");
 }

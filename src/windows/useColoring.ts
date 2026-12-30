@@ -74,6 +74,8 @@ export function useColoring(options: ColoringOptions) {
     close,
     text,
     field,
+    /** The ids of the scenes or ideas that are selected in the open view. */
+    selected,
     isAboutIdeas,
     /** The ids of the scenes or ideas, and of the chapters, that a click would change. */
     things: note !== null ? [note] : isAboutIdeas ? selected : scenes,

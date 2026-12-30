@@ -4,6 +4,7 @@ import type { JotterChoice } from "./model/jotter.ts";
 import { foundPlace } from "./frame/foundPlace.ts";
 import { Search } from "./frame/Search.tsx";
 import { showFound } from "./ui/showFound.ts";
+import { SelectedNames } from "./frame/SelectedNames.tsx";
 import { StoryTitle } from "./frame/StoryTitle.tsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./App.module.css";
@@ -630,15 +631,26 @@ export function App({ views, opened }: AppProps) {
           {open?.sceneTools !== "none" && (
             <section aria-label="This view" data-part="bar" className={styles.view}>
               <div className={styles.current}>
-                {scene && (
-                  <ColorDot
-                    name="the scene clicked last"
-                    color={scene.color}
-                    paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                    onClick={() => coloring.openScene(scene.id)}
+                {coloring.selected.length > 1 ? (
+                  <SelectedNames
+                    story={story}
+                    ids={coloring.selected}
+                    hasIdeas={open?.hasIdeas ?? false}
+                    onColor={coloring.openSelected}
                   />
+                ) : (
+                  <>
+                    {scene && (
+                      <ColorDot
+                        name="the scene clicked last"
+                        color={scene.color}
+                        paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                        onClick={() => coloring.openScene(scene.id)}
+                      />
+                    )}
+                    <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+                  </>
                 )}
-                <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
               </div>
               {open?.sceneTools !== "inside" && tools}
             </section>
