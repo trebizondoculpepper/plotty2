@@ -49,6 +49,20 @@ What is reported, and what never is, stands in [Reports](spec/common-rules.md#re
 - The address in `sentry.ts` isn't a secret. It only lets reports in, and every visitor's browser sees it.
 - **Readable places in the code** need the secret `SENTRY_AUTH_TOKEN`, an organization token of Sentry. With it, the build of `main` sends its source maps to Sentry and leaves them out of what is published. Without it the build is the same as ever, and the places are those in the packed code.
 
+### Bugs from reports
+
+[.github/workflows/sentry-bugs.yml](../.github/workflows/sentry-bugs.yml) files one bug here for each new group of errors in Sentry, once an hour. Everyone can read it, so it has only the name and the number of the group, a link that needs access to Sentry, and what to do. The title of an error, its place and everything else stay in Sentry. The rules are in [ci/sentryBugs.ts](../ci/sentryBugs.ts).
+
+- A group is filed once. When it happens again, also after it was closed, nothing new comes. A run files five at most, and the rest come with the next.
+- Only the published page counts, only errors, and only groups that are new since it was turned on.
+- Sentry's own connection to GitHub isn't used for this, since it can copy the message and the place of an error into the issue.
+
+**To turn it on,** the owner makes an internal integration in Sentry (Settings, Custom Integrations) whose only right is to read "Issue & Event", and saves its token as the secret `SENTRY_READ_TOKEN` of this repository. Then the variable `SENTRY_BUGS_FROM` gets the time from which on groups count, such as `2027-01-04T09:00:00Z`. Starting the workflow by hand only says what it would file, unless "Only say" is unticked.
+
+**To turn it off,** delete the variable. The token can be revoked in Sentry.
+
+**When it fails,** the run is red, and GitHub tells whoever last changed its times. It fails when Sentry refuses the token, when an answer looks wrong, and when there are a hundred new groups at once. Nothing is lost: the next run looks at the last 14 days again.
+
 ## Reviews
 
 Two reviewers comment on pull requests, each paid for by a subscription of the owner:
