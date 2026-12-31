@@ -67,6 +67,16 @@ test("a picture goes with what it shows, and only with that", () => {
     (now, of) => done(addPicture(now, of, { source: "", image: ONE })).story,
     idea.story,
   );
+  const [mara, storm, ash, lighthouse] = story.pictures;
+  expect(done(deleteTag(story, tagged.thing.id)).story.pictures).toEqual([storm, ash, lighthouse]);
+  expect(done(deleteScenes(story, [scene.thing.id])).story.pictures).toEqual([
+    mara,
+    storm,
+    lighthouse,
+  ]);
+  expect(done(deleteChapter(story, chapter.thing.id)).story.pictures).toEqual([mara, lighthouse]);
+  expect(done(deleteIdea(story, idea.thing.id)).story.pictures).toEqual([mara, storm, ash]);
+
   const names = (now: typeof story) =>
     picturedNames(
       now,

@@ -73,7 +73,7 @@ test("two pictures of a tag survive a refresh and a file", async ({ page }) => {
 test("without room for a picture, the words are kept and the picture is named", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 900 });
+  await page.setViewportSize({ width: 320, height: 640 });
   await openBlank(page);
   const story = await withPictures(page);
   await page.evaluate(() => {
@@ -96,8 +96,9 @@ test("without room for a picture, the words are kept and the picture is named", 
   );
   await expect(storyTab(page)).toHaveAccessibleDescription("Not every picture is autosaved.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await expectAccessible(page);
+  // On the wheel, in so low a window, the tools at the bottom can lie over its gear.
   await storyTab(page).click();
+  await expectAccessible(page);
   await expect(autosave(page)).toContainText("It lacks pictures that there was no room for.");
   await trouble.getByRole("button", { name: "Try again" }).press("Enter");
   await expectSaid(page, "It still can’t be kept.");
