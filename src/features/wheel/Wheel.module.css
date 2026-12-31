@@ -421,6 +421,18 @@
   background: var(--surface);
 }
 
+/* Its words can still be read then, which wheelIdle.spec.ts checks in every skin. */
+.corner[data-idle="true"] {
+  opacity: 0.75;
+  transition: opacity 0.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .corner[data-idle="true"] {
+    transition: none;
+  }
+}
+
 .corner fieldset {
   display: grid;
   grid-template-columns: auto 1fr;

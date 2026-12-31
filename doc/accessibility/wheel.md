@@ -98,6 +98,8 @@ No new gaps.
 
 **2.4.11 Focus not obscured: Pass.** The controls and the tools for scenes float over the wheel while the page scrolls. [e2e/wheelCorner.spec.ts](../../e2e/wheelCorner.spec.ts) gives the focus to everything on a wheel with forty narrow scenes, also to what lay behind the controls, in three sizes of window. None stays behind them, and at the end of the page nothing of the circle does. Browser zoom, a screen reader and voice control were not tried.
 
+**1.4.3 Contrast: Pass, also while the box is translucent.** Left alone it lets the wheel behind it through. [e2e/wheelIdle.spec.ts](../../e2e/wheelIdle.spec.ts) works out the contrast of its words in every skin with the darkest and the lightest that can be behind it, and it is never less than 4.5 to 1. The focus of the keys and any use make it opaque at once, and with less motion it changes without a transition. The slider is drawn by the browser, and nobody measured its contrast in that state.
+
 The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts), and [e2e/chapterWheels.spec.ts](../../e2e/chapterWheels.spec.ts) for the rim of a chapter. The rim is hidden from screen readers, since the slider says the angle and the scene at the top after a drag too.
 
 ### Results

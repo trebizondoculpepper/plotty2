@@ -118,11 +118,7 @@ export function Wheel(props: ViewProps) {
         <fieldset data-corner aria-label="Scene tools" className={styles.tools}>
           {tools}
         </fieldset>
-        {!isByChapter && (
-          <div data-corner className={styles.corner}>
-            <Turning {...props} size={size} turns={turns} onTurn={setTurns} />
-          </div>
-        )}
+        {!isByChapter && <Turning {...props} size={size} turns={turns} onTurn={setTurns} />}
       </div>
     </>
   );
