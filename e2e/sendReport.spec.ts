@@ -211,6 +211,46 @@ test("an error can be reported from History later, with the number that it had",
   expect(JSON.parse(sent[1].text)).toMatchObject({ message: shown, event_id: shown.slice(-32) });
 });
 
+test("a report that is open shows what was sent of the same failure from History", async ({
+  page,
+  baseURL,
+}) => {
+  const sent = await asPublished(page, baseURL ?? "", { isAllowed: false });
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => {
+    const open = indexedDB.open.bind(indexedDB);
+    IDBFactory.prototype.open = (name: string, version?: number) => {
+      if (name === "plotty") throw new DOMException("No", "QuotaExceededError");
+      return open(name, version);
+    };
+  });
+  await rename(page, "Zebrine");
+  const trouble = page.getByRole("region", { name: "Autosave problem" });
+  await named(trouble, "Report this bug").click();
+  const first = await text(trouble).inputValue();
+  // The times in the text are whole seconds.
+  await page.waitForTimeout(1100);
+  await named(trouble, "Try again").click();
+  await expect(text(trouble)).toHaveValue(first);
+
+  await chooseInMenu(page, "History");
+  const history = page.getByRole("dialog", { name: "History" });
+  await history
+    .getByRole("button", { name: /^Report this bug/ })
+    .first()
+    .press("Enter");
+  const later = await history.getByRole("textbox", { name: /^Text of the report/ }).inputValue();
+  expect(later).not.toBe(first);
+  expect(later.slice(-32)).toBe(first.slice(-32));
+  await history.getByRole("button", { name: /^Send report/ }).press("Enter");
+  await expect.poll(() => sent.length).toBe(2);
+  await page.keyboard.press("Escape");
+  await expect(history).toHaveCount(0);
+  await expect(text(trouble)).toHaveValue(later);
+  await expect(trouble).toContainText("You have sent this report.");
+  await expect(named(trouble, "Send report")).toHaveCount(0);
+});
+
 test("with diagnostics on, it says that they stay on", async ({ page, baseURL }) => {
   const sent = await asPublished(page, baseURL ?? "");
   await failed(page);

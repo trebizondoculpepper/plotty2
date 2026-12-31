@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { Details } from "../storage/saves.ts";
 import { canReport } from "../reports/reports.ts";
-import { type Report, reportOf, send, wasSent } from "../reports/send.ts";
+import { onSent, type Report, reportOf, send, sentReport } from "../reports/send.ts";
 import { areDiagnosticsAllowed, onDiagnosticsChange } from "../state/diagnostics.ts";
 import styles from "./TechnicalDetails.module.css";
 
@@ -11,16 +11,23 @@ interface TechnicalDetailsProps {
   readonly about?: string;
 }
 
-/** What is open below the buttons, as it was when it opened, so that it stays what it says. */
+/**
+ * What is open below the buttons, as it was when it opened, so that it stays what it says. Only a
+ * report that was sent from another place shows what went from there.
+ */
 type Open =
   | { readonly part: "details"; readonly text: string }
-  | { readonly part: "report"; readonly text: string; readonly report: Report };
+  | { readonly part: "report"; readonly report: Report };
 
 /** What helps to find a mistake in the app, to copy or to send. Both are closed at first. */
 export function TechnicalDetails({ details, about }: TechnicalDetailsProps) {
   const [open, setOpen] = useState<Open | null>(null);
   const [said, setSaid] = useState({ words: "", times: 0 });
   const [isSending, setIsSending] = useState(false);
+  const sent = useSyncExternalStore(onSent, () =>
+    open?.part === "report" ? sentReport(open.report.number) : null,
+  );
+  const text = open?.part === "report" ? (sent ?? open.report).text : (open?.text ?? "");
   const field = useRef<HTMLTextAreaElement>(null);
   const answer = useRef<HTMLOutputElement>(null);
   const reportButton = useRef<HTMLButtonElement>(null);
@@ -40,7 +47,7 @@ export function TechnicalDetails({ details, about }: TechnicalDetailsProps) {
     setSaid({ words: "", times: 0 });
   }
 
-  async function copy(text: string) {
+  async function copy() {
     const isCopied = await copyText(text);
     if (!isCopied) {
       field.current?.focus();
@@ -98,7 +105,7 @@ export function TechnicalDetails({ details, about }: TechnicalDetailsProps) {
                 return;
               }
               const report = reportOf(details);
-              show({ part: "report", text: report.text, report });
+              show({ part: "report", report });
             }}
           >
             Report this bug
@@ -108,7 +115,7 @@ export function TechnicalDetails({ details, about }: TechnicalDetailsProps) {
       {open && (
         <div id={content} className={styles.content}>
           {open.part === "report" ? (
-            <About isSent={wasSent(open.report)} />
+            <About isSent={sent !== null} />
           ) : (
             <p>
               For whoever looks for the mistake. Nothing of your story is in it, and it isn’t sent.
@@ -118,11 +125,11 @@ export function TechnicalDetails({ details, about }: TechnicalDetailsProps) {
             ref={field}
             readOnly
             aria-label={`${name}${which}`}
-            rows={Math.min(open.text.split("\n").length, 8)}
-            value={open.text}
+            rows={Math.min(text.split("\n").length, 8)}
+            value={text}
           />
           <div className={styles.row}>
-            {open.part === "report" && !wasSent(open.report) && (
+            {open.part === "report" && sent === null && (
               <>
                 <button
                   type="button"
@@ -146,11 +153,7 @@ export function TechnicalDetails({ details, about }: TechnicalDetailsProps) {
                 </button>
               </>
             )}
-            <button
-              type="button"
-              aria-label={`Copy details${which}`}
-              onClick={() => void copy(open.text)}
-            >
+            <button type="button" aria-label={`Copy details${which}`} onClick={() => void copy()}>
               Copy details
             </button>
           </div>

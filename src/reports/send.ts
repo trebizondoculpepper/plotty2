@@ -33,8 +33,16 @@ export function reportOf(details: Details): Report {
   return report;
 }
 
-export function wasSent({ number }: Report): boolean {
-  return sent.has(number);
+const listeners = new Set<() => void>();
+
+export function onSent(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** What was sent of a failure, wherever that was done, or null if nothing was. */
+export function sentReport(number: string): Report | null {
+  return sent.has(number) ? (reports.get(number) ?? null) : null;
 }
 
 /** Whether it got there. The same report is never sent twice, and one that failed isn't kept for later. */
@@ -60,6 +68,7 @@ async function post(report: Report): Promise<boolean> {
       sent.add(report.number);
       // What was sent is shown from now on, and not a later preview of the same failure.
       reports.set(report.number, report);
+      for (const listener of listeners) listener();
     }
     return ok;
   } catch {

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import type { Details } from "../storage/saves.ts";
-import { reportOf, send, wasSent } from "./send.ts";
+import { onSent, reportOf, send, sentReport } from "./send.ts";
 
 vi.mock("./reports.ts", () => ({ canReport: () => true }));
 afterEach(() => vi.unstubAllGlobals());
@@ -18,10 +18,15 @@ const failed = (failure: string, at: number): Details => ({
 test("a failure that is open in two places is sent once, while it is on its way and after that", async () => {
   const post = vi.fn(() => Promise.resolve({ ok: true }));
   vi.stubGlobal("fetch", post);
+  const heard = vi.fn();
+  const stop = onSent(heard);
   const [one, other] = [reportOf(failed("twice", 1)), reportOf(failed("twice", 2))];
   expect(other.number).toBe(one.number);
   expect(await Promise.all([send(one), send(other)])).toEqual([true, true]);
-  expect([wasSent(one), wasSent(other)]).toEqual([true, true]);
+  // The other place hears of it, and shows what was sent and not what it would have sent.
+  expect(heard).toHaveBeenCalledTimes(1);
+  stop();
+  expect(sentReport(other.number)).toBe(one);
   expect(await send(other)).toBe(true);
   expect(post).toHaveBeenCalledTimes(1);
   // From now on it says what was sent.
@@ -33,7 +38,7 @@ test("one that failed is sent again when it is asked for, and another failure ha
   vi.stubGlobal("fetch", post);
   const one = reportOf(failed("again", 1));
   expect(await send(one)).toBe(false);
-  expect(wasSent(one)).toBe(false);
+  expect(sentReport(one.number)).toBeNull();
   post.mockResolvedValue({ ok: true });
   expect(await send(reportOf(failed("again", 2)))).toBe(true);
   expect(await send(reportOf(failed("another", 3)))).toBe(true);
