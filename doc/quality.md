@@ -107,6 +107,10 @@ When a pull request says "This stands on #N" and #N is merged, it usually has al
 
 GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.github/workflows/open-after-merge.yml](../.github/workflows/open-after-merge.yml) looks once a day at the merges of the last three days, and tells the designer on the ticket when one is still open. It says so once for each pull request, and closes nothing. It also finds a description that forgot to name the ticket, but only when the branch is called after it and it was claimed for that branch in PDB. Write "Part of #N" when something is still missing, and nothing is said. The rules are in [ci/openAfterMerge.ts](../ci/openAfterMerge.ts).
 
+### Forms for new issues
+
+"New issue" on GitHub offers three short forms, each in a file in `.github/ISSUE_TEMPLATE/`: [Give feedback](https://github.com/trebizondoculpepper/plotty2/issues/new?template=feedback.yml), [Request a feature](https://github.com/trebizondoculpepper/plotty2/issues/new?template=feature-request.yml) and [Report a bug](https://github.com/trebizondoculpepper/plotty2/issues/new?template=bug-report.yml). A blank issue stays possible, and `pdb issue create` works as before. A form sets no label: what comes in is sorted like any other issue. Each says that everything in it is public. Keep the names of the files, since the app will link to them (#550).
+
 ### Reviews of issues
 
 [.github/workflows/issue-review.yml](../.github/workflows/issue-review.yml) looks at an issue when it is opened, again when its title or text changes, and once more when it gets the label `status:ready`. Claude says in one comment what an implementer would have to guess, with words that would settle it, and whether it is a bug or a feature. The next review changes that comment, and what has been settled goes away. It is advice: no label changes and nothing waits for it.

@@ -1,0 +1,25 @@
+name: Give feedback
+description: Say how it went, also when nothing has to change.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Praise is welcome too.
+
+        **What you write here is public.** Please leave out personal details, passwords, the text of your story and raw logs.
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try to do?
+      placeholder: I wanted to see where the subplot goes quiet.
+    validations:
+      required: true
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked well?
+  - type: textarea
+    id: better
+    attributes:
+      label: What could be better?
+      description: Leave this empty if nothing has to change.

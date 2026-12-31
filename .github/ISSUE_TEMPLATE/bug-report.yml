@@ -1,0 +1,42 @@
+name: Report a bug
+description: Say what went wrong, so that somebody else can see it too.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **What you write here is public.** Please leave out personal details, passwords, the text of your story and raw logs.
+
+        **Does it put people's work or data at risk?** Then don't describe it here. Write only that you found a security problem, without saying how it is done.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Step by step, from opening Plotty.
+      placeholder: |
+        1. I opened the example Cinderella.
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Which browser, and which version?
+      description: If you know it.
+      placeholder: Firefox 146
+  - type: input
+    id: version
+    attributes:
+      label: Which version of Plotty?
+      description: If you know it. It is at the bottom right of the page.

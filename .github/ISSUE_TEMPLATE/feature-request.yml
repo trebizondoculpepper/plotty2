@@ -1,0 +1,26 @@
+name: Request a feature
+description: Say what you would like to do with Plotty and can't yet.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **What you write here is public.** Please leave out personal details, passwords, the text of your story and raw logs.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to accomplish?
+      description: What you are after says more than how it should look.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: When would you use it?
+      description: One real example is enough. You can make up the names.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How would you know that it works?
+      placeholder: I can find every scene without a target in one look.
