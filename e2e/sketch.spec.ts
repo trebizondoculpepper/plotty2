@@ -236,7 +236,12 @@ test.describe("on a phone", () => {
     await button(page, "Idea Inspector").tap();
     await expectAccessible(page);
     const touch = await page.context().newCDPSession(page);
-    const scrolled = () => page.evaluate(() => window.scrollY);
+    // Of the page, or of the Inspector below it.
+    const scrolled = () =>
+      sheet(page).evaluate((element) => {
+        const content = element.closest("[data-part=content]");
+        return window.scrollY + (content?.scrollTop ?? 0);
+      });
     const swipe = async (start: number, end: number) => {
       // The bar at the top stays in sight, and would cover a sheet that is just below the edge.
       // The page can still glide from the last swipe, so this waits until it stays there.

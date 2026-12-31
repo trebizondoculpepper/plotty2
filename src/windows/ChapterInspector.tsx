@@ -75,6 +75,8 @@ export function ChapterInspector(props: ChapterInspectorProps) {
       back.current = document.activeElement;
     }
     setAsked(chapter.id);
+    // The question stands below what is collapsed.
+    if (place.isCollapsed) place.onCollapse();
   }
 
   const about = chapterHeading(story, chapter);
@@ -91,7 +93,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
       inspector={place}
       focusCount={focusCount}
       onClose={askOrClose}
-      onEscape={isAsking ? keepEditing : askOrClose}
+      onEscape={isAsking && !place.isCollapsed ? keepEditing : askOrClose}
       footer={
         <>
           {isAsking && (

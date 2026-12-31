@@ -1,7 +1,7 @@
 .version {
   position: fixed;
   right: 4px;
-  bottom: 0;
+  bottom: var(--below, 0px);
   /* Under the floating windows, whose corner can lie here. */
   z-index: 19;
   /* Clicks go to whatever is underneath. */
@@ -15,6 +15,10 @@
 /* Beside a dock, whose buttons at its end lie there. It is as wide as in Docks.module.css. */
 :root:has([data-inspector][data-dock="right"]) .version {
   right: calc(clamp(320px, 30vw, 440px) + 4px);
+}
+
+:root:has([data-inspector][data-dock="right"][data-collapsed]:not([hidden])) .version {
+  right: 56px;
 }
 
 .version a {

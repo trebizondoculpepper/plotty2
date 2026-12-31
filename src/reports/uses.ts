@@ -22,6 +22,7 @@ export const USES = [
   "note.unlink",
   "inspector.keep",
   "inspector.follow",
+  "inspector.collapse",
   "settings.inspectors",
   "export.markdown",
 ] as const;

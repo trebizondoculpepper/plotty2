@@ -97,6 +97,7 @@ import { TagInspector } from "./windows/TagInspector.tsx";
 import { TagMenu, type TagTask } from "./frame/TagMenu.tsx";
 import { tagAt } from "./ui/tagAt.ts";
 import { ChapterInspector } from "./windows/ChapterInspector.tsx";
+import { isBeside } from "./windows/inspectorPlaces.ts";
 import { useInspectors } from "./windows/useInspectors.ts";
 import { allChapters } from "./model/placement.ts";
 import { useColoring } from "./windows/useColoring.ts";
@@ -761,8 +762,8 @@ export function App({ views, opened }: AppProps) {
               onNoteColor={coloring.openNote}
               onGoTo={(other) => {
                 showIdea(other);
-                // Over the page it could hide the card.
-                if (own.place.dock) inspectors.turnTo(key, other);
+                // Over the page or below it, it could hide the card.
+                if (isBeside(own.place)) inspectors.turnTo(key, other);
                 else inspectors.close(each);
               }}
               onClose={onClose}
@@ -801,8 +802,8 @@ export function App({ views, opened }: AppProps) {
             onOpen={viewProps.onOpen}
             onIdea={(idea) => {
               showIdea(idea);
-              // Over the page it could hide the idea.
-              if (!own.place.dock) inspectors.close(each);
+              // Over the page or below it, it could hide the idea.
+              if (!isBeside(own.place)) inspectors.close(each);
             }}
             onClose={onClose}
             onDeleted={(words) => {
@@ -827,9 +828,11 @@ export function App({ views, opened }: AppProps) {
           <button
             ref={editButton}
             type="button"
-            aria-expanded={inspectors.follower !== null}
+            aria-expanded={inspectors.follower?.isCollapsed === false}
             onClick={() =>
-              inspectors.follower ? closeInspector(inspectors.follower) : openEditor()
+              inspectors.follower?.isCollapsed === false
+                ? closeInspector(inspectors.follower)
+                : openEditor()
             }
           >
             Scene Inspector

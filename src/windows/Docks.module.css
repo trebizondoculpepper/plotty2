@@ -8,12 +8,38 @@
   grid-template: auto 1fr / var(--dock-left) minmax(0, 1fr) var(--dock-right);
 }
 
-.docks[data-left="true"] {
+.docks[data-left="open"] {
   --dock-left: var(--dock-width);
 }
 
-.docks[data-right="true"] {
+.docks[data-right="open"] {
   --dock-right: var(--dock-width);
+}
+
+/* Of one that is collapsed, a strip with its title is left. */
+.docks[data-left="collapsed"] {
+  --dock-left: 52px;
+}
+
+.docks[data-right="collapsed"] {
+  --dock-right: 52px;
+}
+
+/* In a narrow window there is one below the page, and what stands at the bottom goes above it. */
+:root:has([data-bottom="open"]) {
+  --below: min(100dvh, max(60dvh, 360px));
+}
+
+:root:has([data-bottom="collapsed"]) {
+  --below: 46px;
+}
+
+:root:has([data-bottom]) {
+  scroll-padding-bottom: calc(var(--messages, 0px) + var(--below));
+}
+
+.docks[data-bottom] > .page {
+  padding-bottom: calc(var(--messages, 0px) + var(--below));
 }
 
 /* What is in it follows its width, and not that of the window. */
@@ -25,11 +51,11 @@
 
 /* So that the end of the page can be scrolled out from under a message. */
 .docks:has(> [data-messages]) > .page {
-  padding-bottom: var(--messages, 0);
+  padding-bottom: calc(var(--messages, 0px) + var(--below, 0px));
 }
 
 :root:has([data-messages]) {
-  scroll-padding-bottom: var(--messages, 0);
+  scroll-padding-bottom: calc(var(--messages, 0px) + var(--below, 0px));
 }
 
 /* Its parts stand in the grid themselves. */
@@ -65,6 +91,16 @@
 
 .tabs[data-dock="right"] {
   grid-column: 3;
+}
+
+.tabs[data-dock="bottom"] {
+  position: fixed;
+  inset: auto 0 calc(var(--below) - 44px);
+  z-index: 18;
+}
+
+.tabs[data-dock="bottom"]:focus-within {
+  z-index: 21;
 }
 
 .tabs > [role="tablist"] {

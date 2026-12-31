@@ -137,9 +137,7 @@ test("on the other side it is scrolled to where it was", async ({ page }) => {
   expect(await scrolled()).toBe(120);
 });
 
-test("with room for one dock both sides share it, and in a small window they float", async ({
-  page,
-}) => {
+test("with room for one dock both sides share it, and the one in use shows", async ({ page }) => {
   await openScene(page, "Ash");
   await openScene(page, "Snow");
   await button(page, /^Move Scene Inspector.* to the left$/).press("Enter");
@@ -150,9 +148,8 @@ test("with room for one dock both sides share it, and in a small window they flo
   await expect(snow(page)).toHaveCount(0);
   await titleIn(ash(page)).focus();
   await page.setViewportSize({ width: 700, height: 800 });
-  await expect(snow(page)).toBeVisible();
   await expect(titleIn(ash(page))).toBeFocused();
-  await expect(button(page, "Size of Scene Inspector: Chapter 1, Scene 1 — Ash")).toBeVisible();
+  await expect(snow(page)).toHaveCount(0);
 });
 
 test("a scene that is open already is shown, not opened again", async ({ page }) => {
@@ -326,18 +323,16 @@ test("closing one gives the focus back into the one that it came from, also behi
   await expect(row).toBeFocused();
 });
 
-test("in a narrow window each stays within the page", async ({ page }) => {
+test("in a narrow window they take turns below the page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openScene(page, "Ash");
   await openScene(page, "Snow");
   await chooseForChapter(page, "Storm", "Chapter Inspector");
-  await expect(all(page)).toHaveCount(3);
-  for (const each of await all(page).all()) {
-    // oxlint-disable-next-line no-await-in-loop -- one after the other
-    const { x, width } = await box(each);
-    expect(x).toBeLessThan(280);
-    expect(x + width).toBeGreaterThan(40);
-  }
+  await expect(page.getByRole("tablist", { name: "Inspectors at the bottom" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /^(Ash|Snow|Storm)/ })).toHaveCount(3);
+  const shown = page.locator("[data-inspector]:not([hidden])");
+  await expect(shown).toHaveCount(1);
+  expect(await box(shown)).toMatchObject({ x: 0, y: 640 - 384 + 44, width: 320 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 

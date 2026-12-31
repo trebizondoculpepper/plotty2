@@ -51,6 +51,24 @@
   border-inline-end-width: 0;
 }
 
+/* Below the page, as wide as the window, and over what scrolls under it. */
+.window[data-dock="bottom"] {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 18;
+  height: var(--below);
+  border-width: 1px 0 0;
+}
+
+.window[data-dock="bottom"][role="tabpanel"] {
+  top: auto;
+  height: calc(var(--below) - 44px);
+}
+
+.window[data-dock="bottom"]:focus-within {
+  z-index: 21;
+}
+
 .window[hidden] {
   display: none;
 }
@@ -86,7 +104,51 @@
   touch-action: none;
 }
 
+/* The buttons leave too little for it in a narrow dock. */
+@media (width < 1440px) {
+  .window:is([data-dock="left"], [data-dock="right"]):not([data-collapsed]) .bar {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    justify-content: end;
+  }
+
+  .window:is([data-dock="left"], [data-dock="right"]):not([data-collapsed]) h2 {
+    flex-basis: 100%;
+  }
+}
+
+/* A strip, with the title from top to bottom. */
+.window:is([data-dock="left"], [data-dock="right"])[data-collapsed] .bar {
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border-bottom: 0;
+}
+
+.window:is([data-dock="left"], [data-dock="right"])[data-collapsed] h2 {
+  flex: 0 1 auto;
+  overflow: hidden;
+  min-height: 0;
+  writing-mode: vertical-rl;
+}
+
+/* How many more are there stays, however long the title is. */
+.bar > small {
+  flex: none;
+}
+
+.window:is([data-dock="left"], [data-dock="right"])[data-collapsed] .bar > small {
+  writing-mode: vertical-rl;
+}
+
+.window:is([data-dock="left"], [data-dock="right"])[data-collapsed] span.title {
+  width: auto;
+  height: 100%;
+  padding: 8px 0 0;
+}
+
 span.title {
+  box-sizing: border-box;
   display: block;
   padding: 0 8px;
   user-select: none;

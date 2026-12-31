@@ -70,22 +70,29 @@ export interface InspectorPlace {
   readonly onFollow: () => void;
   /** Null for one that floats. */
   readonly dock: Dock | null;
+  /** Only its title shows. */
+  readonly isCollapsed: boolean;
+  readonly onCollapse: () => void;
   /** How many others lie over it where it floats. */
   readonly above: number;
-  /** It got the focus, so it goes over them. */
+  /** None of those that show was used after it. */
+  readonly isLastUsed: boolean;
+  /** It got the focus, so it goes over the others, and shows when two docks become one. */
   readonly onUse: () => void;
-  /** Puts one that floats into a dock. Null in a window without room for any. */
-  readonly onDock: ((side: Side) => void) | null;
+  /** Puts one that floats into a dock. */
+  readonly onDock: (side: Side) => void;
 }
 
 /** Where in a dock an Inspector is. */
 interface Dock extends Docked {
   /** It shares the dock with others, and is the panel of a tab. */
   readonly isTab: boolean;
-  /** Moves it to the other side. */
-  readonly onMove: () => void;
-  /** Takes it out, so that it lies over the page. */
-  readonly onFloat: () => void;
+  /** How many more are in it. */
+  readonly others: number;
+  /** Moves it to the other side. Null in the dock at the bottom, which is the only one. */
+  readonly onMove: (() => void) | null;
+  /** Takes it out, so that it lies over the page. Null where the page has no room for that. */
+  readonly onFloat: (() => void) | null;
 }
 
 /** Beside the first of its kind if there is room, and else a little below and to the right. */
@@ -141,12 +148,15 @@ export function FloatingWindow({
   onEscape: escape = onClose,
   children,
   paint,
-  collapsing,
+  collapsing: ownCollapsing,
   inspector,
   footer,
 }: FloatingWindowProps) {
   const area = useRef<HTMLElement>(null);
   const heading = useId();
+  const collapsing = inspector
+    ? { isCollapsed: inspector.isCollapsed, turn: inspector.onCollapse }
+    : ownCollapsing;
   const isCollapsed = collapsing?.isCollapsed ?? false;
   const slot = inspector?.slot ?? 0;
   const stand = inspector?.stand ?? { name, start };
@@ -173,8 +183,11 @@ export function FloatingWindow({
     if (!within && event.target instanceof Element && event.target.closest("[data-window]")) return;
     // A field elsewhere on the page has its own use for the key.
     if (!within && keysAreTaken(event.target)) return;
+    // What was put aside stays there.
+    if (!within && inspector?.isCollapsed) return;
     // From the page, the Inspector that was opened last goes first, and then the other windows.
-    const last = [...document.querySelectorAll("[data-inspector]:not([hidden])")].at(-1);
+    const open = "[data-inspector]:not([hidden], [data-collapsed])";
+    const last = [...document.querySelectorAll(open)].at(-1);
     if (!within && last && last !== area.current) return;
     event.preventDefault();
     escape();
@@ -203,13 +216,14 @@ export function FloatingWindow({
   /** The title takes an Inspector out of its dock, and from there on it goes with the pointer. */
   function dragOut(event: PointerEvent) {
     const from = area.current?.getBoundingClientRect();
-    if (!dock || !from) return;
+    const float = dock?.onFloat;
+    if (!float || isCollapsed || !from) return;
     // The window can be narrower than the dock, and stays below the pointer.
     const left = Math.max(from.left, event.clientX - width / 2);
     let isOut = false;
     followPointer(event, (right, down) => {
       if (!isOut && Math.hypot(right, down) < OUT) return;
-      if (!isOut) dock.onFloat();
+      if (!isOut) float();
       isOut = true;
       move(left + right, from.top + down);
     });
@@ -228,9 +242,10 @@ export function FloatingWindow({
       data-inspector={inspector?.key}
       data-object={inspector?.id ?? undefined}
       data-dock={dock?.side}
+      data-collapsed={(inspector && isCollapsed) || undefined}
       tabIndex={-1}
       onFocus={() => {
-        if (!dock && inspector && inspector.above > 0) inspector.onUse();
+        if (inspector?.isLastUsed === false) inspector.onUse();
       }}
       className={styles.window}
       {...paint}
@@ -251,7 +266,14 @@ export function FloatingWindow({
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- "Float" does it with a click or a key */}
         <h2 id={heading} onPointerDown={dock ? dragOut : undefined}>
           {dock ? (
-            <span className={styles.title} title="Drag this out to let it float over the page">
+            <span
+              className={styles.title}
+              title={
+                dock.onFloat && !isCollapsed
+                  ? "Drag this out to let it float over the page"
+                  : undefined
+              }
+            >
               {title}
             </span>
           ) : (
@@ -265,8 +287,11 @@ export function FloatingWindow({
             </button>
           )}
         </h2>
-        {inspector && <DockButtons place={inspector} own={own} />}
-        {inspector?.canFollow && (
+        {dock && isCollapsed && dock.others > 0 && (
+          <small title="More in this dock">and {dock.others} more</small>
+        )}
+        {inspector && !isCollapsed && <DockButtons place={inspector} own={own} />}
+        {inspector?.canFollow && !isCollapsed && (
           <button
             type="button"
             data-follows
@@ -281,7 +306,7 @@ export function FloatingWindow({
             </svg>
           </button>
         )}
-        {inspector && (
+        {inspector && !isCollapsed && (
           <button
             type="button"
             data-keeps
@@ -299,8 +324,10 @@ export function FloatingWindow({
         {collapsing && (
           <button
             type="button"
+            data-collapses={inspector && ""}
             aria-label={isCollapsed ? `Open ${own} again` : `Collapse ${own}`}
             aria-expanded={!isCollapsed}
+            title={isCollapsed ? "Open again" : "Collapse"}
             onClick={collapsing.turn}
           >
             {isCollapsed ? "+" : "–"}
@@ -346,6 +373,7 @@ interface DockButtonsProps {
  */
 function DockButtons({ place: { dock, onDock }, own }: DockButtonsProps) {
   if (dock) {
+    if (!dock.onMove || !dock.onFloat) return null;
     const other = dock.side === "left" ? "right" : "left";
     return (
       <>
@@ -370,7 +398,6 @@ function DockButtons({ place: { dock, onDock }, own }: DockButtonsProps) {
       </>
     );
   }
-  if (!onDock) return null;
   return (
     <>
       <button

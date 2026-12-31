@@ -131,7 +131,7 @@
 
   .contents {
     position: fixed;
-    inset: var(--top) calc(48px + var(--dock-right)) 0 var(--dock-left);
+    inset: var(--top) calc(48px + var(--dock-right)) var(--below, 0px) var(--dock-left);
     z-index: 4;
     height: auto;
     border-radius: 0 8px 0 0;

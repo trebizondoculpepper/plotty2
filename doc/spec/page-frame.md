@@ -392,6 +392,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 | Inspectors, floating  | "“↗” takes an Inspector out of its place at the side, and so does dragging its title. It then lies over the page, and “⇤” and “⇥” put it back."                                                  | The button "↗" of the first Inspector in a dock               |
 | Inspectors, tabs      | "An Inspector stays with the tab where you opened it, and is there again when you come back. The pin in its title keeps it across tabs."                                                         | The pin of the first Inspector that shows                     |
 | Inspectors, following | "With “Follow selection” in its title, an Inspector goes along with what you select: scenes, chapters, tags or ideas. Without it, it stays, so that you can look at one thing beside another."   | "Follow selection" of the first Inspector that shows          |
+| Inspectors, collapsed | "“–” in the title of an Inspector puts it aside and gives the page its room. “+” brings it back as it was, with what you haven’t saved. In a narrow window Inspectors open below the page."      | "–" of the first Inspector                                    |
 
 [System settings](#system-settings) turns the tours off, and starts them again.
 

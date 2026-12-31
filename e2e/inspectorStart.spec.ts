@@ -96,7 +96,9 @@ test("the choices can be read in every skin", async ({ page }) => {
 test.describe("with a finger, in a window of 320 pixels", () => {
   test.use({ hasTouch: true });
 
-  test("the choices fit, and Inspectors float whatever is chosen", async ({ page }) => {
+  test("the choices fit, and Inspectors open below the page whatever is chosen", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await chooseInMenu(page, "System settings");
     await docks(page).tap();
@@ -111,6 +113,6 @@ test.describe("with a finger, in a window of 320 pixels", () => {
     await expect(button(page, "Restore defaults for Inspectors")).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     await openScene(page, "Ash");
-    await expect(scene(page, "Ash")).not.toHaveAttribute("data-dock");
+    await expect(scene(page, "Ash")).toHaveAttribute("data-dock", "bottom");
   });
 });

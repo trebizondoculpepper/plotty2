@@ -298,7 +298,7 @@ test("the places to drop a card stay where they are while it is dragged", async 
   await page.mouse.up();
 });
 
-test("where it floats, it closes when it leads to a card", async ({ page }) => {
+test("in the dock at the bottom it closes when it leads to a card", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 1000 });
   await open(page);
   await inspectIdea(page, card(page, "Fog"));

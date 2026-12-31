@@ -8,6 +8,7 @@ import {
   arrived,
   awaitedBy,
   bringForward,
+  onTop,
   countAbove,
   closeInspector,
   dockedIn,
@@ -415,12 +416,34 @@ test("each opens at the right in front of the others, and moves to the other sid
   expect(places(2)).toEqual(["right*", "left*", "right"]);
   // With room for one, they share the side of the one used last.
   expect(places(1)).toEqual(["left", "left*", "left"]);
-  expect(places(0)).toEqual([]);
+  // Without room at the sides they share the one at the bottom.
+  expect(places(0)).toEqual(["bottom", "bottom*", "bottom"]);
   // Opening it again shows it, on its side.
   all = inspect(all, story, "scene", ids[2], { from });
   expect(places(2)).toEqual(["right", "left*", "right*"]);
   all = closeInspector(all, all[2].key);
   expect(places(2)).toEqual(["right*", "left*"]);
+});
+
+test("a collapsed one opens with whatever shows it, and not with the focus alone", () => {
+  const { story, ids } = begin();
+  const [first, second] = ids;
+  const both = inspect(inspect([], story, "scene", first, { from }), story, "scene", second, {
+    from,
+  });
+  const { key } = both[0];
+  const all = setInspector(both, key, { isCollapsed: true });
+  const isCollapsed = (now: Inspectors) => now.map((each) => each.isCollapsed);
+  expect(isCollapsed(all)).toEqual([true, false]);
+  expect(isCollapsed(onTop(all, key))).toEqual([true, false]);
+  expect(isCollapsed(bringForward(all, key))).toEqual([false, false]);
+  expect(isCollapsed(bringForward(all, key, "left"))).toEqual([false, false]);
+  expect(isCollapsed(inspect(all, story, "scene", first, { from }))).toEqual([false, false]);
+  // One that follows goes on while it is collapsed.
+  const following = turnFollowing(all, key);
+  const third = followClick(following, story, "scene", ids[2]);
+  expect(third[0]).toMatchObject({ id: ids[2], isCollapsed: true });
+  expect(inspectClicked(following, story, null, from)[0].isCollapsed).toBe(false);
 });
 
 test("one that floats is in no dock, and goes back to either with all it has", () => {
@@ -440,8 +463,9 @@ test("one that floats is in no dock, and goes back to either with all it has", (
   all = bringForward(all, third);
   expect(above()).toEqual([2, 1, 0]);
   expect(all[2].floats).toBe(true);
-  // In a small window all of them float, and a wider one puts back only those that were in a dock.
-  expect(dockedIn(all, 0).size).toBe(0);
+  // In a small window all are in one dock, and in a wider one those that floated do again.
+  expect(dockedIn(all, 0).size).toBe(3);
+  expect(dockedIn(all, 0).get(third)).toEqual({ side: "bottom", isFront: true });
   expect(dockedIn(all, 1).size).toBe(1);
   // Opening its scene again leaves it where it is.
   all = inspect(all, story, "scene", ids[1], { from });

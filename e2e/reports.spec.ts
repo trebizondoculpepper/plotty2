@@ -579,6 +579,22 @@ test("letting an Inspector follow is a use, and what it goes to isn’t", async 
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("collapsing an Inspector is a use, and opening it again isn’t", async ({ page, baseURL }) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Ideas", exact: true }).click();
+  await page.locator(".react-flow__node").last().dblclick();
+  await page.getByRole("button", { name: "Collapse Idea Inspector" }).press("Enter");
+  const collapsed = () => uses(sent).filter((use) => use.startsWith("inspector."));
+  await expect.poll(collapsed, { timeout: 30_000 }).toEqual(["inspector.collapse"]);
+  await page.getByRole("button", { name: "Open Idea Inspector again" }).press("Enter");
+  await waitForAll(page);
+  expect(collapsed()).toHaveLength(1);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("each change of where Inspectors open is a use, and restoring isn’t", async ({
   page,
   baseURL,

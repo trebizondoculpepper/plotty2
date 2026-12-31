@@ -443,7 +443,7 @@ What was done and what came of saving can be looked up at any time, so nobody ha
 | "Which notes are these?"        | The regions "Notes", "Tags of this scene" and the like. With several Inspectors open each ends with what it is about | –                                          | "Notes: Chapter 2 — The storm"                                                         | Test            |
 | "Take the newer notes"          | "Use the newer notes" in the alert that the notes changed somewhere else                                             | `Tab`, then `Return`                       | The alert goes, and the focus is on "Title"                                            | Test            |
 
-[The tests](../../e2e/inspectors.spec.ts) open and close them with keys, and look at three open windows with `expectAccessible` in every skin. At 320 pixels a part of each window stays on the page, and nothing makes the page wider. Windows can cover each other there. The one with the focus lies on top, so the focus is never covered by another window.
+[The tests](../../e2e/inspectors.spec.ts) open and close them with keys, and look at three open windows with `expectAccessible` in every skin. At 320 pixels they take turns [below the page](#inspectors-in-a-narrow-window), and nothing makes the page wider. In a wide window those that float can cover each other. The one with the focus lies on top, so the focus is never covered by another window.
 
 | Criterion                 | Result     | Evidence                                                                                                                                            |
 | ------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -472,15 +472,39 @@ No screen reader, speech input, real touch screen or browser zoom was tried.
 
 Docks are the landmark "Inspectors". One that is alone in its dock is a region, and one that shares it is the panel of its tab. [The tests](../../e2e/inspectors.spec.ts) check this with `expectAccessible`, on both sides and in every skin. Moving to the other side needs no dragging, and nothing about it moves on the screen but the page making room.
 
-| Criterion                | Result     | Evidence                                                                                                                 |
-| ------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 1.4.10 Reflow            | Pass       | At 320 pixels they float, and nothing makes the page wider. Between the docks the page is never narrower than 440 pixels |
-| 2.1.1 Keyboard           | Pass       | Opening, choosing a tab, moving and closing are done with keys in the tests                                              |
-| 2.4.3 Focus order        | Unverified | The docks come after the page in the order of `Tab`, also the one at the left. Nobody judged this with a screen reader   |
-| 2.5.7 Dragging movements | Pass       | Changing sides, floating and docking are buttons, and the arrow keys move and size one that floats                       |
-| 4.1.2 Name, role, value  | Pass       | `expectAccessible` with one, with several, and on both sides                                                             |
+| Criterion                | Result     | Evidence                                                                                                                                                                |
+| ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.10 Reflow            | Pass       | At 320 pixels they are [below the page](#inspectors-in-a-narrow-window), and nothing makes the page wider. Between the docks the page is never narrower than 440 pixels |
+| 2.1.1 Keyboard           | Pass       | Opening, choosing a tab, moving and closing are done with keys in the tests                                                                                             |
+| 2.4.3 Focus order        | Unverified | The docks come after the page in the order of `Tab`, also the one at the left. Nobody judged this with a screen reader                                                  |
+| 2.5.7 Dragging movements | Pass       | Changing sides, floating and docking are buttons, and the arrow keys move and size one that floats                                                                      |
+| 4.1.2 Name, role, value  | Pass       | `expectAccessible` with one, with several, and on both sides                                                                                                            |
 
 No screen reader, speech input, real touch screen or browser zoom was tried.
+
+## Inspectors in a narrow window
+
+> On a small screen, open two scenes, put them aside to see the page, and go on where you were.
+
+| Spoken intent        | Target                                                   | Path                             | Spoken result                                                             | How it is shown |
+| -------------------- | -------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------- | --------------- |
+| "Show Ash"           | The tab "Ash" in the tab list "Inspectors at the bottom" | The arrow keys, a click or a tap | The tab is selected                                                       | Test            |
+| "Put it aside"       | "Collapse Scene Inspector"                               | `Return`, a click or a tap       | The focus stays on the button, "Open Scene Inspector again", not expanded | Test            |
+| "What is put aside?" | The same region, whose name says what it is about        | Reading                          | "Scene Inspector: Chapter 1, Scene 1 — Ash", "and 1 more"                 | Test            |
+| "Go on with it"      | "Open Scene Inspector again", or its scene               | `Return`, a click or a tap       | The button is expanded. After opening the scene the focus is on "Title"   | Test            |
+
+[The tests](../../e2e/narrowInspectors.spec.ts) do this at 320 × 640 pixels, at 320 × 256, which is what a window of 1280 × 1024 has at a zoom of 400%, at 768 × 1024 and at 1100 × 600. They change the width with a draft and the focus inside, as turning a tablet does, and look at both states in every skin.
+
+| Criterion                 | Result     | Evidence                                                                                                                                                                                                             |
+| ------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.4 Orientation         | Pass       | The same Inspectors, drafts and focus after 1100 × 768, 768 × 1024 and back                                                                                                                                          |
+| 1.4.3 Contrast            | Pass       | `expectAccessible`, below the page and collapsed, in every skin                                                                                                                                                      |
+| 1.4.10 Reflow             | Pass       | At 320 pixels every button in the title is in the window and under no other, and the page is no wider                                                                                                                |
+| 2.4.11 Focus not obscured | Unverified | What gets the focus in the page scrolls clear of the dock, by a test. In a window lower than about 400 pixels the open dock covers the page, until "Collapse" or `Escape`. The bar at the top can cover a part there |
+| 2.5.8 Target size         | Pass       | `expectAccessible` checks it                                                                                                                                                                                         |
+| 4.1.2 Name, role, value   | Pass       | "Collapse" and "Open again" have the state expanded or not                                                                                                                                                           |
+
+No screen reader, speech input, real tablet or phone, on-screen keyboard or browser zoom was tried.
 
 ## The preview of an illustration
 

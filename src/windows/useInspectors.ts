@@ -26,7 +26,8 @@ import {
   type Inspected,
   type Inspector,
   type Inspectors,
-  type Side,
+  onTop,
+  type Docked,
 } from "../state/inspectors.ts";
 import {
   inspectAlone,
@@ -98,11 +99,13 @@ export function useInspectors(story: Story, view: string | undefined) {
 
   const room = useDockRoom();
   const docks = dockedIn(here, room);
-  const inDock = (side: Side) => here.filter(({ key }) => docks.get(key)?.side === side);
+  const inDock = (side: Docked["side"]) => here.filter(({ key }) => docks.get(key)?.side === side);
 
   const placeOf = (one: Inspector): InspectorPlace => {
     const { key, kind, id, slot, standsAs } = one;
     const docked = docks.get(key);
+    const side = docked?.side;
+    const isWide = room > 0;
     return {
       key,
       id,
@@ -111,10 +114,12 @@ export function useInspectors(story: Story, view: string | undefined) {
       dock: docked
         ? {
             ...docked,
-            isTab: inDock(docked.side).length > 1,
-            onMove: () =>
-              setKept((now) => bringForward(now, key, docked.side === "left" ? "right" : "left")),
-            onFloat: () => setKept((now) => float(now, key)),
+            isTab: inDock(docked.side).length > 1 && !one.isCollapsed,
+            others: inDock(docked.side).length - 1,
+            onMove: isWide
+              ? () => setKept((now) => bringForward(now, key, side === "left" ? "right" : "left"))
+              : null,
+            onFloat: isWide ? () => setKept((now) => float(now, key)) : null,
           }
         : null,
       isElsewhere: !here.includes(one),
@@ -130,9 +135,15 @@ export function useInspectors(story: Story, view: string | undefined) {
         if (kind === "scene" && opensAgain === one.follows) turnOpensAgain();
         setKept((now) => turnFollowing(now, key));
       },
+      isCollapsed: one.isCollapsed,
+      onCollapse() {
+        if (!one.isCollapsed) count("inspector.collapse");
+        setKept((now) => setInspector(now, key, { isCollapsed: !one.isCollapsed }));
+      },
       above: countAbove(here, docks, one),
-      onUse: () => setKept((now) => bringForward(now, key)),
-      onDock: room === 0 ? null : (side) => setKept((now) => bringForward(now, key, side)),
+      isLastUsed: here.every(({ used }) => used <= one.used),
+      onUse: () => setKept((now) => onTop(now, key)),
+      onDock: (to) => setKept((now) => bringForward(now, key, to)),
       isAlone: here.length === 1,
       isOneOfSeveral: here.filter((each) => each.kind === kind).length > 1,
     };
@@ -185,7 +196,8 @@ export function useInspectors(story: Story, view: string | undefined) {
     /** Those in one dock, in the order in which they were opened. */
     inDock,
     /** Which of them shows there. */
-    frontOf: (side: Side) => inDock(side).find(({ key }) => docks.get(key)?.isFront) ?? null,
+    frontOf: (side: Docked["side"]) =>
+      inDock(side).find(({ key }) => docks.get(key)?.isFront) ?? null,
     /** Whether opening this would only bring forward an Inspector that is in this view for it. */
     isOpen: (kind: Inspected, id: string) => isInspected(here, story, kind, id),
     show: (key: number) => setKept((now) => bringForward(now, key)),

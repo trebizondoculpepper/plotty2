@@ -178,15 +178,15 @@ test("they stay within reach when the window shrinks, and only those that floate
     // oxlint-disable-next-line no-await-in-loop -- one step after the other
     await title.press("ArrowRight");
   }
+  await page.setViewportSize({ width: 800, height: 500 });
+  const near = await box(snow(page));
+  expect(near.x).toBeLessThanOrEqual(800 - 80);
+  expect(near.y).toBeLessThanOrEqual(500 - 40);
+  // Without room at the sides all are in the one dock below the page.
   await page.setViewportSize({ width: 600, height: 500 });
-  // There is no room for a dock, so there is no button for one.
   await expect(page.getByRole("button", { name: /^(Dock|Float|Move) .*Inspector/ })).toHaveCount(0);
-  for (const each of [ash(page), snow(page)]) {
-    // oxlint-disable-next-line no-await-in-loop -- one after the other
-    const { x, y } = await box(each);
-    expect(x).toBeLessThanOrEqual(600 - 80);
-    expect(y).toBeLessThanOrEqual(500 - 40);
-  }
+  expect(await box(snow(page))).toMatchObject({ x: 0, width: 600 });
+  await expect(ash(page)).toHaveCount(0);
   await page.setViewportSize({ width: 1400, height: 900 });
   await expect(button(page, `Float ${ofAsh}`)).toBeVisible();
   await expect(button(page, `Dock ${ofSnow} at the right`)).toBeVisible();

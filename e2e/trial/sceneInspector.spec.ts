@@ -322,11 +322,12 @@ test("the focus goes back to the scene, and Escape first gives up what was typed
   await expect(row(page, "Scene 3")).toHaveAttribute("aria-selected", "false");
 });
 
-test("without room for a dock it floats within reach, and its place is remembered", async ({
+test("taken out of its dock it floats within reach, and its place is remembered", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 750, height: 720 });
+  await page.setViewportSize({ width: 900, height: 720 });
   await openButton(page).click();
+  await button(page, "Float Scene Inspector").click();
   await expect.poll(() => placeOf(page)).toEqual({ x: 24, y: 240, width: 560, height: 480 });
   await drag(page, { x: 100, y: 260 }, 100, -100);
   await expect.poll(() => placeOf(page)).toEqual({ x: 124, y: 140, width: 560, height: 480 });
@@ -338,6 +339,7 @@ test("without room for a dock it floats within reach, and its place is remembere
   await page.reload();
   await expect(panel(page)).toBeVisible();
   await expect(page.locator("body")).toBeFocused();
+  await button(page, "Float Scene Inspector").click();
   await expect.poll(() => placeOf(page)).toEqual({ x: -380, y: 0, width: 460, height: 520 });
 
   // With the keys alone.
@@ -350,11 +352,11 @@ test("without room for a dock it floats within reach, and its place is remembere
   await expect.poll(() => placeOf(page)).toEqual({ x: 20, y: 20, width: 440, height: 500 });
 
   // A smaller screen moves it for as long as it is small.
-  await drag(page, { x: 100, y: 40 }, 500, 0);
-  await page.setViewportSize({ width: 500, height: 400 });
-  await expect.poll(() => placeOf(page)).toEqual({ x: 60, y: 0, width: 440, height: 400 });
-  await page.setViewportSize({ width: 750, height: 720 });
-  await expect.poll(() => placeOf(page)).toEqual({ x: 520, y: 20, width: 440, height: 500 });
+  await drag(page, { x: 100, y: 40 }, 690, 0);
+  await page.setViewportSize({ width: 780, height: 400 });
+  await expect.poll(() => placeOf(page)).toEqual({ x: 340, y: 0, width: 440, height: 400 });
+  await page.setViewportSize({ width: 900, height: 720 });
+  await expect.poll(() => placeOf(page)).toEqual({ x: 710, y: 20, width: 440, height: 500 });
 });
 
 test.describe("on a phone", () => {
@@ -363,7 +365,7 @@ test.describe("on a phone", () => {
   test("a scene can be edited by touch, and the window fits", async ({ page }) => {
     await row(page, "Scene 1").tap({ position: { x: 5, y: 5 } });
     await openButton(page).tap();
-    await expect.poll(() => placeOf(page)).toEqual({ x: 0, y: 240, width: 390, height: 480 });
+    await expect.poll(() => placeOf(page)).toEqual({ x: 0, y: 320, width: 390, height: 480 });
     await addTag(page, "A tag with a very long name that needs more than one line");
     await combo(page, "Importance").selectOption("1 Minor");
     await field(page, "Target words").tap();

@@ -3,11 +3,13 @@ import { inspectorId } from "../frame/tabIds.ts";
 import { Tabs } from "../frame/Tabs.tsx";
 import type { Story } from "../model/story.ts";
 import { tabNames, type TabName } from "../model/tabNames.ts";
-import type { Inspector, Side } from "../state/inspectors.ts";
+import type { Docked, Inspector } from "../state/inspectors.ts";
 import { useTopHeight } from "../ui/useTopHeight.ts";
 import styles from "./Docks.module.css";
 
-const SIDES = ["left", "right"] as const;
+type Side = Docked["side"];
+
+const SIDES = ["left", "right", "bottom"] as const;
 
 interface DocksProps {
   readonly inDock: (side: Side) => readonly Inspector[];
@@ -58,12 +60,18 @@ export function Docks({
   const keys = here.map(({ key }) => key).join();
   useLayoutEffect(() => keepFocus(), [keys]);
   const style: CSSProperties & Record<"--top", string> = { "--top": `${top}px` };
+  const stateOf = (side: Side) => {
+    const front = frontOf(side);
+    if (!front) return undefined;
+    return front.isCollapsed ? "collapsed" : "open";
+  };
   return (
     <div
       className={styles.docks}
       style={style}
-      data-left={inDock("left").length > 0}
-      data-right={inDock("right").length > 0}
+      data-left={stateOf("left")}
+      data-right={stateOf("right")}
+      data-bottom={stateOf("bottom")}
     >
       <div className={styles.page}>{children}</div>
       {hasAny && (
@@ -85,7 +93,8 @@ export function Docks({
             const [all, front] = [inDock(side), frontOf(side)];
             return (
               all.length > 1 &&
-              front && (
+              front &&
+              !front.isCollapsed && (
                 <DockTabs
                   key={side}
                   side={side}
@@ -144,7 +153,7 @@ function DockTabs({ side, all, front, names, onShow }: DockTabsProps) {
   return (
     <div ref={strip} data-dock={side} className={styles.tabs}>
       <Tabs
-        label={`Inspectors on the ${side}`}
+        label={side === "bottom" ? "Inspectors at the bottom" : `Inspectors on the ${side}`}
         tabs={all.map(({ key }, i) => ({ id: inspectorId(key), ...names[i] }))}
         open={open}
         panel={open}

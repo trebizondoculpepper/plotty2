@@ -1,10 +1,15 @@
-import type { Inspected } from "../state/inspectors.ts";
+import type { Docked, Inspected } from "../state/inspectors.ts";
 import type { Place } from "../storage/device.ts";
 
 /** A place that this device remembers under a name, and where a window stands before it is moved. */
 export interface Stand {
   readonly name: string;
   readonly start: Place;
+}
+
+/** Whether an Inspector stands beside the page, where it hides nothing of it. */
+export function isBeside({ dock }: { readonly dock: Pick<Docked, "side"> | null }): boolean {
+  return dock !== null && dock.side !== "bottom";
 }
 
 const inTheMiddle = (): Place => ({

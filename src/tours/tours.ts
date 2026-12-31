@@ -65,6 +65,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "With “Follow selection” in its title, an Inspector goes along with what you select: scenes, chapters, tags or ideas. Without it, it stays, so that you can look at one thing beside another.",
       },
+      {
+        id: "inspector-collapse",
+        target: "[data-inspector]:not([hidden]) [data-collapses]",
+        words:
+          "“–” in the title of an Inspector puts it aside and gives the page its room. “+” brings it back as it was, with what you haven’t saved. In a narrow window Inspectors open below the page.",
+      },
     ],
   },
   {

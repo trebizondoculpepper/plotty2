@@ -378,7 +378,7 @@
  */
 .foot {
   position: sticky;
-  bottom: 20px;
+  bottom: calc(var(--below, 0px) + 20px);
   /* Below the details of a scene, which can be opened there. */
   z-index: 1;
   display: flex;
