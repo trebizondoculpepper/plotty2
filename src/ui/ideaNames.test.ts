@@ -1,8 +1,8 @@
 import { expect, test } from "vite-plus/test";
-import type { Idea } from "../../model/story.ts";
-import { addIdea } from "../../model/ideas.ts";
-import { newStory } from "../../model/story.ts";
-import { done } from "../../testing/done.ts";
+import type { Idea } from "../model/story.ts";
+import { addIdea } from "../model/ideas.ts";
+import { newStory } from "../model/story.ts";
+import { done } from "../testing/done.ts";
 import { ideaNames, placeAmong, placeInOrder } from "./ideaNames.ts";
 
 /** Ideas with these words, whose ids are their places. */

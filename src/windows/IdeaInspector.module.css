@@ -1,0 +1,109 @@
+.parts {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.parts p {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.row > label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.row select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+}
+
+.words {
+  display: grid;
+  gap: 8px;
+}
+
+.words textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  resize: vertical;
+}
+
+.links {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links li {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  max-width: 100%;
+}
+
+.links li > small {
+  flex: 1 1 100%;
+}
+
+.links li button {
+  display: grid;
+  height: auto;
+  padding: 6px 12px;
+  line-height: 18px;
+  max-width: min(300px, 100%);
+  text-align: start;
+}
+
+.links li button > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.links small {
+  color: var(--text-quiet);
+}
+
+.news:empty {
+  position: absolute;
+}
+
+.source {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.source p,
+.source button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.source button {
+  text-align: start;
+}

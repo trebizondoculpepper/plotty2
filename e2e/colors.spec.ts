@@ -12,6 +12,7 @@ import type { Story } from "../src/model/story.ts";
 import { addIdea } from "../src/model/ideas.ts";
 import { hsl } from "../src/theme/colors.ts";
 import { expectAccessible } from "./accessible.ts";
+import { inspectIdea } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu } from "./open.ts";
 
@@ -263,11 +264,12 @@ test.describe("on a wide screen", () => {
     const idea = (name: string) => page.locator(".react-flow__node").filter({ hasText: name });
     const selected = page.getByRole("region", { name: "Selected ideas" });
     await idea("Moth").click();
-    await selected.getByRole("button", { name: "Colour", exact: true }).click();
+    await inspectIdea(page, idea("Moth"));
+    await button(page, "Colour").click();
     await expect(part(page, "Idea")).toHaveAttribute("aria-selected", "true");
     await expect(sheet(page)).toContainText("Recolouring: 1 idea");
     await button(page, "Close Colours").click();
-    await expect(selected.getByRole("button", { name: "Colour", exact: true })).toBeFocused();
+    await expect(button(page, "Colour")).toBeFocused();
     await idea("Lamp").click({ modifiers: ["Shift"] });
     await selected.getByRole("button", { name: "Colour", exact: true }).click();
     await expect(sheet(page)).toContainText("Recolouring: 2 ideas");

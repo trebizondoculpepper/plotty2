@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
+import { inspectIdea } from "./inspector.ts";
 import { knowsAutosave, openBlank, chooseInMenu } from "./open.ts";
 import { swipe } from "./touch.ts";
 
@@ -22,11 +23,14 @@ async function add(page: Page, ...ideas: string[]) {
 
 /** Makes an idea from the selected one. */
 async function addLinked(page: Page, words: string, on = "") {
-  await button(page, "New linked idea…").click();
+  await board(page).locator('[aria-pressed="true"]').press("Shift+F10");
+  await page.getByRole("menuitem", { name: "New linked idea…" }).click();
   await page.getByRole("textbox", { name: "New idea", exact: true }).last().fill(words);
   await label(page).fill(on);
   await label(page).press("Enter");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  // The focus comes a moment after the card.
+  await expect(card(page, words)).toBeFocused();
 }
 
 async function middle(page: Page, words: string) {
@@ -63,7 +67,6 @@ test.describe("on a wide screen", () => {
     await card(page, "Godmother").click();
     await page.clock.runFor(1000);
     await addLinked(page, "Slippers", "creates");
-    await expect(card(page, "Slippers")).toBeFocused();
     await expect(card(page, "Slippers")).toHaveAttribute("aria-pressed", "true");
     await expect(lines(page)).toHaveAccessibleName("Link: Godmother – Slippers, creates");
     await expect(board(page).getByText("creates", { exact: true })).toBeVisible();
@@ -169,7 +172,7 @@ test.describe("on a wide screen", () => {
     await expect(lines(page)).toHaveAccessibleName("Link: Godmother – Slippers");
     await expect(card(page, "Godmother")).toBeFocused();
 
-    await page.keyboard.press("Enter");
+    await inspectIdea(page, card(page, "Godmother"));
     await expect(button(page, "Link to…")).toHaveCount(0);
     const link = links(page).getByRole("button", { name: "Slippers", exact: true });
     await link.focus();
@@ -186,7 +189,7 @@ test.describe("on a wide screen", () => {
     await button(page, "Delete link").press("Enter");
     await button(page, "Sure?").press("Enter");
     await expect(lines(page)).toHaveCount(0);
-    await expect(card(page, "Godmother")).toBeFocused();
+    await expect(button(page, "New linked idea…")).toBeFocused();
   });
 
   test("retiring a card ends its links, also after saving, and Undo brings them back", async ({
@@ -195,6 +198,7 @@ test.describe("on a wide screen", () => {
     await add(page, "Godmother");
     await card(page, "Godmother").click();
     await addLinked(page, "Slippers", "creates");
+    await inspectIdea(page, card(page, "Slippers"));
     await button(page, "Promote to scene").click();
     await expect(button(page, "Scene: Slippers")).toBeVisible();
     await page.clock.runFor(1000);
@@ -210,7 +214,9 @@ test.describe("on a wide screen", () => {
     const retired = page.getByRole("region", { name: "Retired" });
     await expect(retired.getByRole("listitem")).toHaveText(/^Slippers/);
     await retired.getByRole("button", { name: "Unretire Slippers" }).click();
-    await card(page, "Slippers").click();
+    // The focus comes a moment after the card.
+    await expect(card(page, "Slippers")).toBeFocused();
+    await inspectIdea(page, card(page, "Slippers"));
     await expect(links(page)).toHaveCount(0);
     await expect(button(page, "Scene: Slippers")).toHaveCount(0);
     await expect(lines(page)).toHaveCount(0);

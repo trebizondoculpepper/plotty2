@@ -3,15 +3,15 @@ import { expect, test, type Page } from "@playwright/test";
 import { FULL, writeDrawing, type Stroke } from "../src/model/drawing.ts";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
+import { inspectIdea } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const card = (page: Page, words: string) =>
   page.getByRole("region", { name: "Board" }).getByRole("button", { name: words });
-const tab = (page: Page) => button(page, "SKETCH");
 const sheet = (page: Page) =>
-  page.getByRole("region", { name: "Selected ideas" }).getByRole("img", { name: /^Sketch of/ });
+  page.getByRole("region", { name: /^Sketch/ }).getByRole("img", { name: /^Sketch of/ });
 const strokes = (page: Page) => sheet(page).locator("path");
 
 const stroke = (more: Partial<Stroke> = {}): Stroke => ({
@@ -103,41 +103,9 @@ test.describe("on a wide screen", () => {
     await page.setViewportSize({ width: 1500, height: 1300 });
   });
 
-  test("the panel opens with its tab or a card, and its width changes", async ({ page }) => {
-    await open(page, withIdeas({ text: "Fog" }));
-    await expect(tab(page)).toHaveAttribute("aria-expanded", "false");
-    await tab(page).click();
-    await expect(page.getByText("Tap a card to write or sketch on it.")).toBeVisible();
-    await expectAccessible(page);
-    await tab(page).click();
-    await expect(tab(page)).toHaveAttribute("aria-expanded", "false");
-    await card(page, "Fog").click();
-    await expect(sheet(page)).toBeVisible();
-    await expectAccessible(page);
-
-    const panel = page.getByRole("region", { name: "Selected ideas" });
-    const width = async () => Math.round((await panel.boundingBox())!.width + 26);
-    expect(await width()).toBe(380);
-    await tab(page).focus();
-    await page.keyboard.press("ArrowLeft");
-    expect(await width()).toBe(400);
-    const box = (await tab(page).boundingBox())!;
-    await page.mouse.move(box.x + 10, box.y + 20);
-    await page.mouse.down();
-    await page.mouse.move(box.x - 50, box.y + 20, { steps: 4 });
-    await page.mouse.up();
-    expect(Math.abs((await width()) - 460)).toBeLessThanOrEqual(15);
-    await expect(tab(page)).toHaveAttribute("aria-expanded", "true");
-    await page.mouse.move(box.x - 45, box.y + 20);
-    await page.mouse.down();
-    await page.mouse.move(100, box.y + 20, { steps: 4 });
-    await page.mouse.up();
-    expect(await width()).toBe(620);
-  });
-
   test("the pen, the marker and the eraser draw, and a tap makes a dot", async ({ page }) => {
     await open(page, withIdeas({ text: "Fog" }));
-    await card(page, "Fog").click();
+    await inspectIdea(page, card(page, "Fog"));
     await draw(page, [100, 100], [300, 100]);
     await expect(strokes(page)).toHaveCount(1);
     await expect(card(page, "Fog, Event, with a sketch")).toBeVisible();
@@ -165,7 +133,7 @@ test.describe("on a wide screen", () => {
 
   test("a stroke can be taken back here and with the app's Undo", async ({ page }) => {
     await open(page, withIdeas({ text: "Fog" }));
-    await card(page, "Fog").click();
+    await inspectIdea(page, card(page, "Fog"));
     await draw(page, [100, 100], [300, 100]);
     await draw(page, [100, 200], [300, 200]);
     await button(page, "Undo the last stroke").click();
@@ -185,16 +153,20 @@ test.describe("on a wide screen", () => {
 
   test("a sketch comes back from a file, and the tools don't go into it", async ({ page }) => {
     const drawing = writeDrawing([stroke(), stroke({ tool: "marker", ink: 2, width: 14 })]);
-    await open(page, withIdeas({ text: "Fog", drawing }, { text: "Rain" }));
-    await card(page, "Fog").click();
+    const story = withIdeas({ text: "Fog", drawing }, { text: "Rain" });
+    await open(page, { ...story, links: [{ between: ["i0", "i1"], label: "" }] });
+    await inspectIdea(page, card(page, "Fog"));
     await expect(strokes(page)).toHaveCount(2);
     const before = await savedDrawing(page);
     expect(before).toContain(`drawing: "${drawing}"`);
     await button(page, "Marker").click();
     await page.getByRole("radio", { name: "Ink 4" }).check();
     await page.getByRole("checkbox", { name: "Finger draws" }).check();
-    // The tools stay for the next card.
-    await card(page, "Rain").click();
+    // The tools stay for the next idea in the same Inspector.
+    await page
+      .getByRole("region", { name: "Links" })
+      .getByRole("button", { name: "Go to Rain" })
+      .click();
     await expect(strokes(page)).toHaveCount(0);
     await expect(button(page, "Marker")).toHaveAttribute("aria-pressed", "true");
     expect(await savedDrawing(page)).toBe(before);
@@ -202,8 +174,7 @@ test.describe("on a wide screen", () => {
     await page.clock.runFor(1000);
     await page.reload();
     await page.getByRole("tab", { name: "Ideas" }).click();
-    await expect(tab(page)).toHaveAttribute("aria-expanded", "false");
-    await card(page, "Fog").click();
+    await inspectIdea(page, card(page, "Fog"));
     await expect(strokes(page)).toHaveCount(2);
     await expect(button(page, "Pen")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("radio", { name: "Ink 1" })).toBeChecked();
@@ -218,7 +189,7 @@ test.describe("on a wide screen", () => {
     expect(drawing.length).toBeLessThan(FULL);
     expect(drawing.length).toBeGreaterThan(FULL - 1000);
     await open(page, withIdeas({ text: "Fog", drawing }));
-    await card(page, "Fog").click();
+    await inspectIdea(page, card(page, "Fog"));
     await expect(page.getByText("Nearly full.")).toBeVisible();
     const zigzag = Array.from({ length: 40 }, (_, i) => [60 + i * 12, i % 2 ? 100 : 300] as const);
     await draw(page, ...zigzag);
@@ -234,7 +205,7 @@ test.describe("on a wide screen", () => {
       page,
       withIdeas({ text: "Fog", drawing: writeDrawing([stroke()]) }, { text: "Rain" }),
     );
-    await card(page, "Rain").click();
+    await inspectIdea(page, card(page, "Rain"));
     const at = await on(page, 100, 100);
     await sheet(page).evaluate((element, { x, y }) => {
       element.setPointerCapture = () => {};
@@ -251,6 +222,7 @@ test.describe("on a wide screen", () => {
     await expect(strokes(page)).toHaveAttribute("stroke-width", "4.5");
     await card(page, "Fog").click({ modifiers: ["Shift"] });
     await button(page, "Merge 2 cards").click();
+    await inspectIdea(page, card(page, "Rain Fog"));
     await expect(strokes(page)).toHaveCount(2);
   });
 });
@@ -261,6 +233,7 @@ test.describe("on a phone", () => {
   test("a finger scrolls, and draws when it is told to", async ({ page }) => {
     await open(page, withIdeas({ text: "Fog" }));
     await card(page, "Fog").tap();
+    await button(page, "Idea Inspector").tap();
     await expectAccessible(page);
     const touch = await page.context().newCDPSession(page);
     const scrolled = () => page.evaluate(() => window.scrollY);

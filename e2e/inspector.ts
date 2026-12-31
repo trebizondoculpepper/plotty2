@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** An Inspector that shows. One that shares its dock with others is the panel of a tab. */
 export const inspectorNamed = (page: Page, name: string | RegExp): Locator =>
@@ -10,3 +10,13 @@ export const inspectorTab = (page: Page, side: "left" | "right", name: string): 
     name,
     exact: true,
   });
+
+/** Selects the card of an idea with the keys, and opens its Inspector. */
+export async function inspectIdea(page: Page, card: Locator): Promise<Locator> {
+  await card.press("Enter");
+  await expect(card).toHaveAttribute("aria-pressed", "true");
+  await card.press("Enter");
+  const inspector = inspectorNamed(page, /^Idea Inspector/).last();
+  await expect(inspector.getByRole("textbox", { name: "Words" })).toBeFocused();
+  return inspector;
+}

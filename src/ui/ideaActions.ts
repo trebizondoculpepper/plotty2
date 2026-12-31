@@ -1,0 +1,41 @@
+import { addIdeaToScene, eachIdea, promoteToScene, promoteToTag } from "../model/ideas.ts";
+import type { Story } from "../model/story.ts";
+import { tagType } from "../model/tagTypes.ts";
+import { sceneTitle } from "../model/titles.ts";
+import { attempt } from "../state/attempt.ts";
+import type { ViewProps } from "../view.ts";
+
+type Change = ViewProps["change"];
+
+/** Makes an unplaced scene of each idea. Like the others, it gives the words that say it. */
+export function toScenes(story: Story, change: Change, ids: readonly string[]): string | null {
+  const edit = attempt(story, change, (now) => eachIdea(now, ids, promoteToScene));
+  if (!edit.ok) return null;
+  return ids.length === 1
+    ? `New unplaced scene made: ${sceneTitle(edit.thing[0])}`
+    : `${ids.length} new unplaced scenes made.`;
+}
+
+/** Makes a tag of an idea, or links it to the one that has its name. */
+export function toTag(story: Story, change: Change, id: string): string | null {
+  const edit = attempt(story, change, (now) => promoteToTag(now, id));
+  if (!edit.ok) return null;
+  const isNew = edit.story.tags.length > story.tags.length;
+  const { name, type } = edit.thing;
+  return `${isNew ? "New tag made" : "Linked to the tag"}: ${name}. Its type is ${tagType(type).name}.`;
+}
+
+/** Adds the words of ideas to a scene. */
+export function addToScene(
+  story: Story,
+  change: Change,
+  scene: string,
+  ids: readonly string[],
+): string | null {
+  const edit = attempt(story, change, (now) =>
+    eachIdea(now, ids, (each, id) => addIdeaToScene(each, id, scene)),
+  );
+  if (!edit.ok) return null;
+  const title = sceneTitle(edit.thing[0]);
+  return ids.length === 1 ? `Added to ${title}` : `${ids.length} ideas added to ${title}`;
+}

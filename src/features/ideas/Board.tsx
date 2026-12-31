@@ -33,10 +33,10 @@ import type { HiddenPath } from "../../model/ideaPaths.ts";
 import type { Color, Idea, IdeaLink } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
 import { ideaPaint } from "../../ui/paint.ts";
-import { Drawing } from "./Drawing.tsx";
+import { Drawing } from "../../ui/Drawing.tsx";
 import styles from "./Ideas.module.css";
 import { HiddenLine, LineEnds, LinkLine, type HiddenEdge, type LinkEdge } from "./LinkLine.tsx";
-import { TYPE_WORDS } from "./types.ts";
+import { TYPE_WORDS } from "../../ui/ideaTypes.ts";
 
 type CardNode = Node<
   { readonly idea: Idea; readonly source: string | null; readonly isFaded: boolean },
@@ -70,6 +70,10 @@ interface BoardProps {
   readonly view: Size;
   readonly selected: readonly string[];
   readonly onSelect: (id: string, toggle: boolean) => void;
+  /** Also while several can be selected. */
+  readonly onSelectOnly: (id: string) => void;
+  /** A double click, or Return on the only card that is selected. */
+  readonly onOpen: (id: string) => void;
   /** Called for a card that wasn't selected when it is dragged. */
   readonly onLift: (id: string) => void;
   readonly onClear: () => void;
@@ -98,7 +102,7 @@ const STEPS: Readonly<Partial<Record<string, Spot>>> = {
   ArrowDown: { x: 0, y: 1 },
 };
 const HOW =
-  "Enter selects the card, and Space adds it to the selection or takes it out. The arrow keys move it.";
+  "Enter selects the card, and Enter again opens its Idea Inspector. Space adds it to the selection or takes it out. The arrow keys move it.";
 const LABELS = {
   "controls.ariaLabel": "Zoom",
   "controls.zoomIn.ariaLabel": "Zoom in",
@@ -165,6 +169,8 @@ export function Board(props: BoardProps) {
     view,
     selected,
     onSelect,
+    onSelectOnly,
+    onOpen,
     onLift,
     onClear,
     onHold,
@@ -217,7 +223,7 @@ export function Board(props: BoardProps) {
     return () => cancelAnimationFrame(frame);
   }, [wanted]);
 
-  // The panel that opens beside the board can cover the card that was clicked.
+  // The dock that opens beside the board can cover the card that was clicked.
   const uncover = useEffectEvent(() => {
     const [id, ...others] = selected;
     const spot = spots[ideas.findIndex((idea) => idea.id === id)];
@@ -308,7 +314,10 @@ export function Board(props: BoardProps) {
     }
     const by = STEPS[key];
     if (by) onStep(id, by, shiftKey);
-    else if (key === "Enter" || key === " ") onSelect(id, key === " " || shiftKey);
+    else if (key === "Enter" && !shiftKey && selected.length === 1 && selected[0] === id)
+      onOpen(id);
+    else if (key === "Enter" && !shiftKey) onSelectOnly(id);
+    else if (key === "Enter" || key === " ") onSelect(id, true);
     else return;
     event.preventDefault();
     event.stopPropagation();
@@ -362,8 +371,14 @@ export function Board(props: BoardProps) {
         onNodesChange={onNodesChange}
         onNodeClick={({ target, metaKey, ctrlKey, shiftKey }, { id, data }) => {
           onSelect(id, metaKey || ctrlKey || shiftKey);
-          // The keyboard finds the same beside the board, because a card is a button itself.
+          // The keyboard finds the same in the Inspector, because a card is a button itself.
           if (target instanceof Element && target.closest("[data-source]")) onSource(data.idea);
+        }}
+        onNodeDoubleClick={({ target, metaKey, ctrlKey, shiftKey }, { id }) => {
+          // With these keys, and on the name of the scene, a click does something else.
+          if (metaKey || ctrlKey || shiftKey) return;
+          if (target instanceof Element && target.closest("[data-source]")) return;
+          onOpen(id);
         }}
         onPaneClick={onClear}
         onNodeDragStart={(_, { id }) => {

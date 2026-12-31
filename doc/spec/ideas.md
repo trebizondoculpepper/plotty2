@@ -4,7 +4,7 @@ A labelled mind map: a place to associate freely, come up with ideas, and join t
 
 An idea can be of any size. It may be as major as a character or the main thrust of the story. It may be as small as a detail of a costume, or of a setting, such as the particular winter in which some historical event happened. So nothing has to be decided when an idea is written down, and the app never asks how important it is or where it belongs.
 
-The view has four areas: the tools at the top, the board, the Sketch panel that slides in from the right, and a column named "Turn into scenes".
+The view has four areas: the tools at the top, the board, a row below it with what can be done with the selected cards, and a column named "Turn into scenes". Everything about one idea, with its sketch, is in the [Idea Inspector](#the-idea-inspector).
 
 ## Capturing
 
@@ -17,7 +17,7 @@ The colours of the types are in [Appearance](appearance.md#ideas). A card can ha
 
 ### From a passage
 
-A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in the Scene Inspector, at the passage. While the card is selected, a button beside the board does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. It ends when the idea is [retired](#retired).
+A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in the Scene Inspector, at the passage. A button in the [Idea Inspector](#the-idea-inspector) does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. It ends when the idea is [retired](#retired).
 
 ## The board
 
@@ -31,7 +31,7 @@ Cards lie where they are put.
 - A small map, 140 pixels wide, shows all cards and the part in view. It stands beside the board, or below it in a narrow window, so that it covers no card. Clicking it centres the board there.
 - "Zoom in" and "Zoom out" beside the map, and pinching, show the board from a quarter of its size to twice as large. "Show all cards" fits all of them in view. Scrolling up and down scrolls the page, unless the board is higher than its area.
 - The arrow keys move a card that has the focus, and with it the others when it is selected: 10 pixels, 50 with `Shift`, or one place of the grid while snapping.
-- "Move to…" in the [menu](#promoting-an-idea) of a card, and beside the board while it is selected, moves it without dragging. It asks for "Left of", "Right of", "Above" or "Below", or in Grid "Before" or "After", and for another idea. The card goes to the first place on that side that covers no other.
+- "Move to…" in the [menu](#promoting-an-idea) of a card, and below the board while it is selected, moves it without dragging. It asks for "Left of", "Right of", "Above" or "Below", or in Grid "Before" or "After", and for another idea. The card goes to the first place on that side that covers no other.
 - A card dropped partly outside the board is moved inside.
 - "Snap while dragging" puts a dropped card at the nearest place on a grid. Places are 146 pixels apart across and 98 down, and start 14 pixels from the corner.
 - Every card can always be reached. If a card was placed outside the board, for example in a wider window, the board grows to include it.
@@ -50,23 +50,24 @@ Tidy up and Shuffle are each one step of Undo.
 
 ### Selecting and merging
 
-- Click selects a card and opens the Sketch panel if it is closed. `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board, or `Escape`, clears the selection.
-- From the keyboard, `Return` selects the card that has the focus, and `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
+- Click selects a card, and opens nothing. A double click opens its [Idea Inspector](#the-idea-inspector). `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board, or `Escape`, clears the selection.
+- From the keyboard, `Return` selects the card that has the focus, also while "Select several" is ticked, and again opens its Inspector. `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
 - With two cards selected that aren't linked, "Link 2 cards" [links](#linking-ideas) them.
 - With two or more cards selected, "Retire N cards" [retires](#retired) them all.
-- "Colour" opens the [Colours window](shared-windows.md#colours) for the selected cards.
+- With two or more cards selected, "Colour" opens the [Colours window](shared-windows.md#colours) for them. For one, "Colour" is in its menu and its Inspector.
+- What can be done with the selected cards stands in a row below the board, so that nothing moves under the pointer when a card is selected. It keeps its height while a card is dragged, so that the places to drop it stay where they are. For one card it has "Idea Inspector" and "Move to…". With none it says "Click or tap a card to select it. A double click opens it, to write or sketch on it."
 - With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. It also gets their tags, and the scenes and tags that they became. The originals are [retired](#retired), with "Merged" as the reason. An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged, and retired. Undo brings them back."
 
 ### Linking ideas
 
 Any two ideas can be linked. A link shows as a plain line between their cards on the board. It has no direction.
 
-- **A new idea from a card:** "New linked idea…" in the [menu](#promoting-an-idea) of an idea, or beside the board while its card is selected, asks for the words of a new idea and, if the author likes, a few words on the line. The new idea has the type that is chosen for the next one. Its card lies near the first, clear of the others and where it can be seen if there is room, and is selected, so that the next one can follow from it.
-- **Two cards that are there:** "Link 2 cards" while two are selected, or "Link to…" in the menu or beside the board, and then the other idea.
+- **A new idea from a card:** "New linked idea…" in the [menu](#promoting-an-idea) of an idea, or in its [Inspector](#the-idea-inspector), asks for the words of a new idea and, if the author likes, a few words on the line. The new idea has the type that is chosen for the next one. Its card lies near the first, clear of the others and where it can be seen if there is room, and is selected, so that the next one can follow from it. When it was made in the Inspector, the author stays there, and the new idea is in its links.
+- **Two cards that are there:** "Link 2 cards" while two are selected, or "Link to…" in the menu or the Inspector, and then the other idea.
 - **A link can have a label,** a few words on the line. "The fairy godmother" and "Glass slippers" could be joined by "creates".
-- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". While a card is selected, its links are listed beside the board, and do the same. That is also the way for the keyboard. Under each stands the type of the other idea, whether the [filter](#used-and-unused) hides it now, and its scenes and tags, with the type of each tag. "Go to" beside it selects the other card, and shows all ideas again if that one was hidden. Deleting a link leaves both ideas as they are.
+- **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". The Inspector of an idea lists its links, and they do the same. That is also the way for the keyboard. Under each stands the type of the other idea, and its scenes and tags, with the type of each tag. "Go to" beside it opens Ideas if another view is open, selects the other card, and shows all ideas again if the [filter](#used-and-unused) hid that one. The Inspector then shows that idea. One that floats closes instead, because it could lie over the card. Deleting a link leaves both ideas as they are.
 - An idea can have any number of links. It can't be linked to itself, and two ideas have one link at most.
-- Moving a card moves the ends of its links, also while it is dragged and in Grid. Cards lie over the lines. The line to a card that isn't on the board doesn't show, and is there again when the card comes back. The list beside the board has the link all the time.
+- Moving a card moves the ends of its links, also while it is dragged and in Grid. Cards lie over the lines. The line to a card that isn't on the board doesn't show, and is there again when the card comes back. The list in the Inspector has the link all the time.
 - When ideas are merged, the new card gets their links to other ideas. If two of them were linked to the same one, the first label counts. Deleting an idea deletes its links, and the highlight of its passage if it has one.
 - Making, changing or deleting a link is one step of Undo, and so is a new idea with its link. Links and labels are saved in the story.
 
@@ -88,7 +89,7 @@ This is the first version, to find out what authors do with it. These wait until
 - It follows from the links as they are now. An idea whose last such link ends, for example because the tag is deleted, is unused again. Undo brings the link back, and with it "Used".
 - The filter only changes what shows. The other cards leave the board, and nothing moves, changes or is saved. "All" shows everything as it was, with the links and places.
 - [Retired](#retired) ideas are never counted or shown by it.
-- A line says "3 of 5 ideas shown." If a change makes the filter hide a card, a line says "The filter hides it now." and the focus goes to the box for the next idea. A new idea, and one that a link or "Go to" leads to, is always shown: if the filter would hide it, "Show" goes back to All.
+- A line says "3 of 5 ideas shown." If a change makes the filter hide a card, a line says "The filter hides it now." below the board. What has the focus keeps it. A new idea, and one that a link or "Go to" leads to, is always shown: if the filter would hide it, "Show" goes back to All.
 - "Tidy up" and "Shuffle" still arrange all cards, so that none lies on a hidden one. "Pair" picks from those that show.
 
 ### Links through hidden ideas
@@ -98,11 +99,11 @@ Where hidden ideas lie between two that show, a dashed line joins those two, so 
 - If A is linked to B, and B to C, hiding B gives a dashed line between A and C. A hidden idea with three visible ones around it gives a line between each two of them. Several hidden ideas in a row join the visible ones at their ends.
 - A line stops at the first idea that shows. Two ideas have one dashed line at most, also when several ways lead from one to the other. Links between visible ideas stay, with their labels.
 - A dashed line has no label, can't be clicked, and is never saved.
-- In words it is "Through hidden ideas: Clock, via 1 hidden idea.", in the description of the card for a screen reader, and under the links beside the board. The number is that of the shortest way.
+- In words it is "Through hidden ideas: Clock, via 1 hidden idea.", in the description of the card for a screen reader, and below the board while it is selected. There also stands "Linked to hidden ideas: Mist." for the direct ones. The number is that of the shortest way.
 
 ## Tags on ideas
 
-While one card is selected, "In the story" beside the board lists its scenes and tags. An idea can have any of the story's tags without being promoted.
+"In the story" in the [Inspector](#the-idea-inspector) of an idea lists its scenes and tags. An idea can have any of the story's tags without being promoted.
 
 - **"Tag" and "Add tag"** give it a tag from a list of those that it hasn't. New tags aren't made here, but in [Tags](tags.md) or with [Promote to tag](#promoting-an-idea).
 - **"Tag: Kindness"** opens the tag, and **"Scene: The ball"** opens the scene.
@@ -125,7 +126,7 @@ An idea can be linked directly to any number of scenes and chapters, and each of
 
 "Retired", below the board, holds the ideas that the author has done with, and the originals of merged ones.
 
-Any idea on the board can be retired: with "Retire" in its menu or beside the board, or by dragging its card to "Retired". Merging retires the originals. Nothing else does.
+Any idea on the board can be retired: with "Retire" in its menu or its Inspector, with "Retire N cards" for several, or by dragging its card to "Retired". Merging retires the originals. Nothing else does.
 
 - **What it keeps:** its words, type, colour and sketch, all of which can be read there, the scenes and chapters that it [belongs to](#belonging-to-a-scene-or-chapter), and the reason "Merged" if there was one. A note on a passage also keeps the words of the passage, on a line of their own.
 - **What it loses:** its links to other ideas, to its tags, to what it became, and to its passage, whose highlight goes too. Those scenes, tags and ideas stay as they are, and no longer name it.
@@ -139,6 +140,7 @@ Right-clicking an idea opens its menu. A long press does the same by touch, and 
 
 | Item                   | What it does                                                           |
 | ---------------------- | ---------------------------------------------------------------------- |
+| **"Idea Inspector"**   | Opens [everything about the idea](#the-idea-inspector)                 |
 | **"Promote to scene"** | Makes a new unplaced scene from the idea                               |
 | **"Promote to tag"**   | Makes a new tag from the idea                                          |
 | **"Add to scene…"**    | Offers the story's scenes, and adds the idea's words to the chosen one |
@@ -150,7 +152,7 @@ Right-clicking an idea opens its menu. A long press does the same by touch, and 
 Ideas may be promoted into other things later, so the menu, the links and the story file must have room for more kinds of target. There are none besides scenes and tags now.
 
 - **To a scene:** the scene is unplaced, and goes after the other unplaced ones. Its title is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the précis. A line says "New unplaced scene made: title".
-- **To a tag:** the tag's [type](story-model.md#types-of-tags) follows from that of the idea: a Place becomes a Location, a Person a Character, an Object a Thing and a Theme a Theme. An Event becomes Unknown, since that is also what an idea is when nobody chose its type. Promoting never makes a new type. The tag's name is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the description. The tag isn't linked to any scene yet. The idea keeps the tags that it had, and gets this one besides. A line says "New tag made: name". If a tag with that name exists, no new one is made: the idea is linked to that tag, whose description stays as it is, and the line says "Linked to the tag: name".
+- **To a tag:** the tag's [type](story-model.md#types-of-tags) follows from that of the idea: a Place becomes a Location, a Person a Character, an Object a Thing and a Theme a Theme. An Event becomes Unknown, since that is also what an idea is when nobody chose its type. Promoting never makes a new type. The tag's name is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the description. The tag isn't linked to any scene yet. The idea keeps the tags that it had, and gets this one besides. A line says "New tag made: name. Its type is Location." If a tag with that name exists, no new one is made: the idea is linked to that tag, whose description stays as it is, and the line says "Linked to the tag: name", with its type.
 - **Added to a scene:** the words become a new paragraph at the end of the précis, whose formatting stays. A line says "Added to title".
 
 "Add to scene…" opens a small window with a list of the scenes, and isn't in the menu while the story has none. After each of these the idea stays on the board where it was, with its links and labels, and the focus stays on it or on the button.
@@ -162,8 +164,8 @@ A sketch isn't copied. It stays with the idea, and can be reached through the li
 This is the link between an idea and what it became. It isn't one of the labelled links between ideas.
 
 - An idea is linked to every scene and tag that it was promoted into or added to. It can have several, because it stays on the board and can be promoted again.
-- While its card is selected, [beside the board](#tags-on-ideas) stands what it became, as "Scene: The ball" or "Tag: Glass slippers", with the name that this has now. Clicking the name opens the scene in the Scene Inspector, or the tag in Tags, over the view. "×" ends the link.
-- The Scene Inspector and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected and shown.
+- In its [Inspector](#tags-on-ideas) stands what it became, as "Scene: The ball" or "Tag: Glass slippers", with the name that this has now. Clicking the name opens the scene in the Scene Inspector, or the tag in the [Tag Inspector](tags.md#the-tag-inspector). "×" ends the link.
+- The Scene Inspector and the page of a tag show "From idea:" with the first words of each linked idea. Clicking it opens Ideas with that idea selected and shown. Its own Inspector doesn’t open by itself, so that the one that led there stays in sight.
 - The words were copied, so changing one side doesn't change the other.
 - Deleting a scene, a tag or an idea ends its links, and leaves the other side as it is.
 
@@ -171,22 +173,23 @@ This is the link between an idea and what it became. It isn't one of the labelle
 
 The column "Turn into scenes" has "+ New unplaced scene, drop an idea here", and below it the story's scenes: "Unplaced scenes" and then "Placed scenes". Dropping an idea there does the same as "Promote to scene" or "Add to scene…". The place under a dragged card is marked. Near the top or bottom of the list, a held card scrolls it. Several selected cards that are dropped together each become a scene, or are added one after another in the order they were selected, in one step of Undo. In a window up to 1,100 pixels wide the column is below the board.
 
-## Sketch panel
+## The Idea Inspector
 
-A panel at the right with an upright tab named "SKETCH". Clicking the tab opens the panel at 380 pixels or closes it. Dragging the tab resizes it, up to 620 pixels, or less if the window leaves no room. With the focus on the tab, the left and right arrow keys change the width by 20. It is at least 280 wide, and the board keeps some room. In a window up to 800 pixels wide the panel is below the board and as wide as the window, and its tab lies flat. It starts closed. Dragging a card doesn't open it, because the board would change under the pointer. When it opens and would cover the card that was clicked, the board scrolls. With one card selected that has [pictures](story-model.md#looking-at-pictures), they show above the sketch. With no card selected it says "Tap a card to write or sketch on it."
+An [Inspector](common-rules.md#inspectors) with everything about one idea on the board, which stands beside the page, or floats over it. The board and every other view can be used meanwhile, and several ideas can be open at once. It opens with a double click on a card, with `Return` on the card that is selected, with "Idea Inspector" in the [menu](#promoting-an-idea), and with the button of that name below the board, for touch and voice. The focus goes to its words. When it closes, the focus goes back to the button that opened it, or else to the card. Selecting another card leaves it as it is.
 
-For the selected card, it has:
+It has, from top to bottom:
 
 - The dots for its type.
-- "Retire".
-- "Move to…", "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).
-- "Delete", which asks "Sure?" and deletes on the second click. Undo brings the idea back.
-- A field with its words.
+- "Words". They are kept with each key, and show on the card at once. An idea can't be left without words: then "An idea needs words." shows, and the last ones come back. A note on a passage can, because it has the passage.
+- For a note on a passage, the passage and the [button to its scene](#from-a-passage).
+- "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).
 - Its [links](#linking-ideas), and its [scenes and tags](#tags-on-ideas).
-- "Pen", "Marker" and "Eraser", four ink colours, "Undo" and "Clear".
-- The drawing area, and "Finger draws".
-- The size, as "12.4 KB of 100 KB."
-- "Narrower" and "Wider", which change the width of the panel by 40 pixels.
+- "Pen", "Marker" and "Eraser", four ink colours, "Undo" and "Clear", then the drawing area, "Finger draws", and the size, as "12.4 KB of 100 KB."
+- Its [pictures](story-model.md#looking-at-pictures), if it has any.
+- "Colour" and "Retire".
+- "Delete", which asks "Sure?" and deletes on the second click. Undo brings the idea back.
+
+It closes when the idea is retired, merged or deleted, here or on the board. The focus then goes to the box for the next idea, or in another view to its tab. An idea under [Retired](#retired) has no Inspector.
 
 ### Drawing
 
@@ -222,7 +225,7 @@ Ideas may have the same words. Their cards, and all lists and messages, then cal
 
 ## Not saved
 
-Free or Grid, the filter, the number of columns, snapping, the open panel and its width, the tool, the ink, "Finger draws" and the selection start again each time the view opens.
+Free or Grid, the filter, the number of columns, snapping and the selection start again each time the view opens. The tool, the ink and "Finger draws" stay as long as an Idea Inspector is open, also when it goes to another idea.
 
 ## Checks
 

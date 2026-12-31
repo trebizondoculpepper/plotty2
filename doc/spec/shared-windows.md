@@ -35,7 +35,7 @@ One window for every colour in the story. It opens from what it colours:
 
 - a scene's colour dot, which stands above every view for the scene clicked last, in the Scene Inspector and on the cards of Detail,
 - a chapter's square in [Scenes](scenes.md#overview),
-- "Colour" beside the selected cards in [Ideas](ideas.md), and beside each [note on a passage](writing-text.md#the-notes-column), which is an idea too,
+- "Colour" below the board for several selected cards in [Ideas](ideas.md), in the Idea Inspector, and beside each [note on a passage](writing-text.md#the-notes-column), which is an idea too,
 - "Colour…" in the right-click menu of an idea,
 - A in the text tools.
 

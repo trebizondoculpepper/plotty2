@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { readDrawing, SHEET, type Stroke } from "../../model/drawing.ts";
+import { readDrawing, SHEET, type Stroke } from "../model/drawing.ts";
 import styles from "./Drawing.module.css";
 
 const { width, height } = SHEET;

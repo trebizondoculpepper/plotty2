@@ -124,17 +124,18 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Ideas
 
-| What an author can do                | What is one use                                                            | Counter                             | State |
-| ------------------------------------ | -------------------------------------------------------------------------- | ----------------------------------- | ----- |
-| Adding an idea                       | An idea was added, also as a linked one                                    | `idea.add`                          | gap   |
-| Writing many ideas against the clock | A round was started                                                        | `idea.burst`                        | gap   |
-| Free board and grid                  | The other layout was chosen                                                | `idea.layout`, with the layout      | gap   |
-| Tidy, shuffle and pair               | The cards were arranged                                                    | `idea.arrange`                      | gap   |
-| Linking ideas                        | A link was made. Never its words                                           | `idea.link`                         | gap   |
-| Merging ideas                        | They were merged                                                           | `idea.merge`                        | gap   |
-| Promoting an idea                    | It became a tag, a scene, or part of a scene, which are three fixed words  | `idea.promote`, with what it became | gap   |
-| Retiring an idea                     | It was retired                                                             | `idea.retire`                       | gap   |
-| Drawing a sketch                     | The first stroke since the panel was opened. Never the drawing or its size | `idea.sketch`                       | gap   |
+| What an author can do                | What is one use                                                                        | Counter                             | State |
+| ------------------------------------ | -------------------------------------------------------------------------------------- | ----------------------------------- | ----- |
+| Adding an idea                       | An idea was added, also as a linked one                                                | `idea.add`                          | gap   |
+| Writing many ideas against the clock | A round was started                                                                    | `idea.burst`                        | gap   |
+| Free board and grid                  | The other layout was chosen                                                            | `idea.layout`, with the layout      | gap   |
+| Tidy, shuffle and pair               | The cards were arranged                                                                | `idea.arrange`                      | gap   |
+| Opening the Idea Inspector           | It opened, or came to another idea that the author chose. Not when it was open already | `idea.open`                         | gap   |
+| Linking ideas                        | A link was made. Never its words                                                       | `idea.link`                         | gap   |
+| Merging ideas                        | They were merged                                                                       | `idea.merge`                        | gap   |
+| Promoting an idea                    | It became a tag, a scene, or part of a scene, which are three fixed words              | `idea.promote`, with what it became | gap   |
+| Retiring an idea                     | It was retired                                                                         | `idea.retire`                       | gap   |
+| Drawing a sketch                     | The first stroke since the Inspector was opened. Never the drawing or its size         | `idea.sketch`                       | gap   |
 
 ### Threads and Intensity
 

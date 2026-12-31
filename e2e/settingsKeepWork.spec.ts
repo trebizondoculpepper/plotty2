@@ -91,6 +91,15 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "looking at an idea in its Inspector",
+    async (page) => {
+      await view(page, "Ideas").click();
+      await page.locator(".react-flow__node").first().dblclick();
+      await button(page, "Marker").click();
+      await button(page, "Close Idea Inspector").click();
+    },
+  ],
+  [
     "another layout of the wheel",
     async (page) => {
       await view(page, "Wheel").click();

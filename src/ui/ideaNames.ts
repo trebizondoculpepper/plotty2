@@ -1,6 +1,6 @@
-import { APART, type Side, type Spot } from "../../model/ideaBoard.ts";
-import type { Idea } from "../../model/story.ts";
-import { ideaWords } from "../../model/titles.ts";
+import { APART, type Side, type Spot } from "../model/ideaBoard.ts";
+import type { Idea } from "../model/story.ts";
+import { ideaWords } from "../model/titles.ts";
 
 const LONGEST = 80;
 

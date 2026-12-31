@@ -31,11 +31,12 @@ import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
 import { useUndoKeys } from "./frame/useUndoKeys.ts";
 import { chapterAt, chapterOnPage } from "./ui/chapterOnPage.ts";
+import { ideaOnPage } from "./ui/ideaOnPage.ts";
 import { useMenuPress } from "./ui/useMenuPress.ts";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
 import { quarters } from "./model/quarters.ts";
-import { newStory, renameStory, type Color, type Story } from "./model/story.ts";
+import { newStory, renameStory, type Color, type IdeaType, type Story } from "./model/story.ts";
 import { storyFrom } from "./model/template.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
@@ -71,6 +72,7 @@ import { ColorsWindow } from "./windows/ColorsWindow.tsx";
 import { SceneInspector } from "./windows/SceneInspector.tsx";
 import { Jotter } from "./windows/Jotter.tsx";
 import { StampsWindow } from "./windows/StampsWindow.tsx";
+import { IdeaInspector } from "./windows/IdeaInspector.tsx";
 import { TagInspector } from "./windows/TagInspector.tsx";
 import { TagMenu, type TagTask } from "./frame/TagMenu.tsx";
 import { tagAt } from "./ui/tagAt.ts";
@@ -168,6 +170,7 @@ export function App({ views, opened }: AppProps) {
   const [filterTag, setFilterTag] = useState(() => tagIn(opened.story, opened.screen));
   const [colors, setColors] = useState(ANY_COLOR);
   const [ideaDraft, setIdeaDraft] = useState("");
+  const [ideaType, setIdeaType] = useState<IdeaType>("event");
   const [pickedTags, setPickedTags] = useState<readonly string[]>([]);
   const [followedId, setFollowedId] = useState<string | null>(null);
   const followed = story.tags.find(({ id }) => id === followedId) ?? null;
@@ -403,13 +406,18 @@ export function App({ views, opened }: AppProps) {
     const { kind, id, from } = inspector;
     // At once, since what gets the focus can be in the one that shows after this.
     flushSync(() => inspectors.close(inspector));
-    // From a scene, back to the scene that the window shows by now.
-    const isScene = canHaveFocus(from) && from.dataset.scene !== undefined;
-    if (!(kind === "scene" && isScene) && focusAgain(from)) return;
+    // From a scene or a card, back to the one that the window shows by now.
+    const isSame =
+      canHaveFocus(from) &&
+      ((kind === "scene" && from.dataset.scene !== undefined) ||
+        (kind === "idea" && from.matches(".react-flow__node")));
+    if (!isSame && focusAgain(from)) return;
     if (kind === "scene") {
       focusOr(sceneInText(id) ?? sceneOnPage(id) ?? editButton.current);
     } else if (kind === "chapter") {
       focusOr((id === null ? null : chapterOnPage(id)) ?? chapterChooser.current);
+    } else if (kind === "idea") {
+      focusOr(ideaOnPage(id));
     } else focusTab();
   }
 
@@ -549,6 +557,9 @@ export function App({ views, opened }: AppProps) {
     onAutosave: () => setSetting("autosave"),
     saving,
     onIdeaDraft: setIdeaDraft,
+    ideaType,
+    onIdeaType: setIdeaType,
+    onInspectIdea: (id) => inspectors.inspect("idea", id, {}),
     pickedTags,
     onPickTags: setPickedTags,
     followed,
@@ -604,6 +615,36 @@ export function App({ views, opened }: AppProps) {
               draft={each.draft}
               onDraft={(draft) => inspectors.set(key, { draft })}
               onClose={onClose}
+            />
+          </ViewGuard>
+        )
+      );
+    }
+    if (kind === "idea") {
+      const idea = story.ideas.find((one) => one.id === id);
+      return (
+        idea && (
+          <ViewGuard key={key} name="Idea Inspector">
+            <IdeaInspector
+              {...own}
+              idea={idea}
+              nextType={ideaType}
+              onOpen={viewProps.onOpen}
+              onOpenTag={openTag}
+              onNoteColor={coloring.openNote}
+              onGoTo={(other) => {
+                showIdea(other);
+                // Over the page it could hide the card.
+                if (own.place.dock) inspectors.turnTo(key, other);
+                else inspectors.close(each);
+              }}
+              onClose={onClose}
+              onGone={(words) => {
+                setSaid(words);
+                // The button that opened it can be about another idea by now.
+                flushSync(() => inspectors.close(each));
+                focusOr(ideaOnPage(null));
+              }}
             />
           </ViewGuard>
         )

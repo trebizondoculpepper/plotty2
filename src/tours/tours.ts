@@ -111,6 +111,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: "ideas",
+    name: "Ideas",
+    messages: [
+      {
+        id: "idea-inspector",
+        target: ".react-flow__node",
+        words:
+          "Click a card to select it; double-click it for its Idea Inspector, to write, sketch and link. It stands beside the page, so you can go on with the board or in any other view meanwhile.",
+      },
+    ],
+  },
+  {
     view: "tags",
     name: "Tags",
     messages: [

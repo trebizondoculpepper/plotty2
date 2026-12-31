@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { tagsOfIdea } from "../../model/ideas.ts";
-import type { Became, Idea, Story } from "../../model/story.ts";
-import { tagWords } from "../../model/tags.ts";
-import { tagType } from "../../model/tagTypes.ts";
-import { sceneTitle } from "../../model/titles.ts";
-import { focusBeside } from "../../ui/focusBeside.ts";
-import type { ViewProps } from "../../view.ts";
-import styles from "./Ideas.module.css";
+import { tagsOfIdea } from "../model/ideas.ts";
+import type { Became, Idea, Story } from "../model/story.ts";
+import { tagWords } from "../model/tags.ts";
+import { tagType } from "../model/tagTypes.ts";
+import { sceneTitle } from "../model/titles.ts";
+import { focusBeside } from "../ui/focusBeside.ts";
+import { usePartName } from "../ui/partName.ts";
+import type { ViewProps } from "../view.ts";
+import styles from "./IdeaInspector.module.css";
 
 interface StoryLinksProps extends Pick<ViewProps, "onOpen" | "onOpenTag"> {
   readonly story: Story;
@@ -19,16 +20,18 @@ interface StoryLinksProps extends Pick<ViewProps, "onOpen" | "onOpenTag"> {
 /** The scenes and tags that an idea is linked to, under the names that they have now. */
 export function StoryLinks({ story, idea, onOpen, onOpenTag, onTag, onUnlink }: StoryLinksProps) {
   const [chosen, setChosen] = useState("");
-  const own = tagsOfIdea(idea);
+  const part = usePartName("In the story");
+  const tags = tagsOfIdea(idea);
   const others = story.tags
-    .filter(({ id }) => !own.includes(id))
+    .filter(({ id }) => !tags.includes(id))
     .toSorted((a, b) => a.name.localeCompare(b.name));
   const links: readonly Became[] = [
     ...idea.tags.map((id): Became => ({ kind: "tag", id })),
     ...idea.became,
   ];
+  if (links.length === 0 && story.tags.length === 0) return null;
   return (
-    <section aria-label="In the story" className={styles.links}>
+    <section aria-label={part} className={styles.links}>
       {links.length > 0 && (
         <ul>
           {links.map((link, at) => {

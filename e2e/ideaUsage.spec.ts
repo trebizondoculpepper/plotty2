@@ -2,6 +2,7 @@ import { openTag } from "./tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
+import { inspectIdea } from "./inspector.ts";
 import { button, expectSaid } from "./byName.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu } from "./open.ts";
@@ -68,10 +69,12 @@ test("hiding used ideas joins those around them with dashed lines, until all sho
   );
   expect(await card(page, "Mist, Event").boundingBox()).toEqual(before);
   await expectAccessible(page);
-  await card(page, "Fog, Event").press("Enter");
+  await inspectIdea(page, card(page, "Fog, Event"));
+  const selected = page.getByRole("region", { name: "Selected ideas" });
+  await expect(selected).toContainText("Linked to hidden ideas: Rain.");
+  await expect(selected).toContainText("Through hidden ideas: Mist, via 1 hidden idea; Wind");
   const links = page.getByRole("region", { name: "Links" });
-  await expect(links).toContainText("Through hidden ideas: Mist, via 1 hidden idea; Wind");
-  await expect(links).toContainText("Event, hidden now. Tag: Love, Theme.");
+  await expect(links).toContainText("Event. Tag: Love, Theme.");
 
   // Going to a hidden idea shows it, and with it all others.
   await links.getByRole("button", { name: "Go to Rain" }).press("Enter");
@@ -95,7 +98,7 @@ test("the keys tag an idea and take the tag away again, and the scenes stay as t
   page,
 }) => {
   await open(page);
-  await card(page, "Fog, Event").press("Enter");
+  await inspectIdea(page, card(page, "Fog, Event"));
   const tag = inStory(page).getByRole("combobox", { name: "Tag" });
   await expect(tag.getByRole("option")).toHaveText(["Choose a tag…", /Loss$/, /Love$/]);
   await tag.selectOption("tlove");
@@ -111,7 +114,7 @@ test("the keys tag an idea and take the tag away again, and the scenes stay as t
   await page.clock.runFor(2000);
   await page.reload();
   await page.getByRole("tab", { name: "Ideas" }).press("Enter");
-  await card(page, "Fog, Event").press("Enter");
+  await inspectIdea(page, card(page, "Fog, Event"));
   await button(page, "Remove the tag Love").press("Enter");
   await expectSaid(page, "Fog is no longer linked to the tag Love.");
   await expect(button(page, "Tag: Loss")).toBeFocused();
@@ -120,9 +123,11 @@ test("the keys tag an idea and take the tag away again, and the scenes stay as t
   // Without the last one it is unused, so the filter hides it.
   await show(page).selectOption("used");
   await button(page, "Remove the tag Loss").press("Enter");
-  await expectSaid(page, "Fog is no longer linked to the tag Loss. The filter hides it now.");
+  await expectSaid(page, "Fog is no longer linked to the tag Loss.");
+  await expectSaid(page, "The filter hides it now.");
   await expect(card(page, "Fog, Event")).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
+  // Its Inspector stays, and the focus in it.
+  await expect(inStory(page).getByRole("combobox", { name: "Tag" })).toBeFocused();
   await page.clock.runFor(1000);
   await chooseInMenu(page, "Undo");
   await expect(card(page, "Fog, Event")).toBeVisible();
@@ -140,7 +145,7 @@ test("a promoted idea keeps its place and links, and can be unlinked", async ({ 
   const place = () =>
     page.locator('.react-flow__node[data-id="imist"]').evaluate(({ style }) => style.transform);
   const before = await place();
-  await card(page, "Mist, Event").press("Enter");
+  await inspectIdea(page, card(page, "Mist, Event"));
   await button(page, "Promote to scene").press("Enter");
   await expect(button(page, "Promote to scene")).toBeFocused();
   await expect(lines(page)).toHaveCount(3);
@@ -162,6 +167,7 @@ test.describe("on a phone", () => {
     await show(page).selectOption("unused");
     await expect(cards(page)).toHaveCount(3);
     await card(page, "Fog, Event").tap();
+    await button(page, "Idea Inspector").tap();
     await inStory(page).getByRole("combobox", { name: "Tag" }).selectOption("tlove");
     await button(page, "Add tag").tap();
     await expect(cards(page)).toHaveCount(2);
