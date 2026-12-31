@@ -191,7 +191,7 @@ test("Swimlanes shows tags of some kinds, and all as before after that", async (
   await expect(box("All kinds")).not.toBeChecked();
   await box("Emotion, 1 tag").check();
   await page.keyboard.press("Escape");
-  const chooser = button(page, "Tag kind: 2 of 11");
+  const chooser = button(page, "Tag kind: 2 of 12");
   await expect(chooser).toBeFocused();
   await expect(chooser).toHaveAccessibleDescription("Character, Emotion");
   await expect(lanes()).toHaveCount(2);
@@ -239,7 +239,7 @@ test("every kind of tag can be reached in a narrow, low window", async ({ page }
   await page.keyboard.press("Space");
   await expectAccessible(page);
   await page.keyboard.press("Escape");
-  const chooser = button(page, "Tag kind: 2 of 11");
+  const chooser = button(page, "Tag kind: 2 of 12");
   await expect(chooser).toBeFocused();
   await expect(chooser).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);

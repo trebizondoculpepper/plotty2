@@ -129,7 +129,7 @@ const describe = ({ description }: Tag) => toPlainText(description).trim();
 
 /** Such as: a character called “Mara”. */
 function called({ name, type }: Tag): string {
-  if (type === "unknown") return `“${name}”`;
+  if (type === "unknown" || type === "utility") return `“${name}”`;
   const kind = tagType(type).name.toLowerCase();
   return `${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind} called “${name}”`;
 }

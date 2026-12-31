@@ -209,9 +209,24 @@ const adding = [
     addScene(story, chapter && chapter(allChapters(story)), { title }),
   ),
   edit("add a tag", "tags", [name, fc.option(tagTypeId, { nil: undefined })], addTag),
-  edit("link a tag", null, [pick, pick, intensity, words], (story, scene, tag, strength, role) =>
-    linkTag(story, scene(story.scenes), tag(story.tags), { intensity: strength, role }),
+  edit(
+    "link a tag",
+    null,
+    [pick, pick, intensity, words, words],
+    (story, scene, tag, strength, role, own) =>
+      linkTag(story, scene(story.scenes), tag(story.tags), {
+        ...{ intensity: strength, role, words: own },
+      }),
   ),
+  // Only a file has one so far.
+  edit("a tag is the stamp with words", null, [pick], (story, tag) => {
+    const id = tag(story.tags);
+    if (story.tags.some(({ stamp: kind }) => kind === "words")) return story;
+    const tags = story.tags.map((each) =>
+      each.id === id ? { ...each, stamp: "words" as const } : each,
+    );
+    return { ...story, tags };
+  }),
   edit(
     "add an idea",
     "ideas",
@@ -366,8 +381,14 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("link a tag by its name", "tags", [pick, name], (story, scene, tag) =>
     linkTagNamed(story, scene(story.scenes), tag),
   ),
-  edit("edit a link", null, [pick, pick, intensity, words], (story, scene, tag, strength, role) =>
-    editTagLink(story, scene(story.scenes), tag(story.tags), { intensity: strength, role }),
+  edit(
+    "edit a link",
+    null,
+    [pick, pick, intensity, words, fc.option(words, { nil: undefined })],
+    (story, scene, tag, strength, role, own) =>
+      editTagLink(story, scene(story.scenes), tag(story.tags), {
+        ...{ intensity: strength, role, words: own },
+      }),
   ),
   edit("unlink a tag", null, [pick, pick], (story, scene, tag) =>
     unlinkTag(story, scene(story.scenes), tag(story.tags)),

@@ -51,7 +51,7 @@ export function brokenContracts(story: Story): string[] {
       new Set(links.map(({ tag }) => tag)).size === links.length,
       `scene ${id} has a tag once`,
     );
-    for (const { tag, intensity, role } of links) {
+    for (const { tag, intensity, role, words } of links) {
       expect(tagIds.has(tag), `scene ${id} has tags of the story`);
       const { min, max, step } = INTENSITY;
       expect(
@@ -59,13 +59,22 @@ export function brokenContracts(story: Story): string[] {
         `scene ${id} has an intensity that exists`,
       );
       expect(role === cleanName(role), `scene ${id} has a clean role`);
+      const isText = tags.find((each) => each.id === tag)?.stamp === "words";
+      expect(
+        words === undefined || (isText && words !== "" && words === cleanName(words)),
+        `scene ${id} has clean words, and only on the stamp Text`,
+      );
     }
   }
 
-  tags.forEach(({ id, name, type, icon, color }, i) => {
+  tags.forEach(({ id, name, type, stamp, icon, color }, i) => {
     expect(name !== "" && name === cleanName(name), `${id} has a clean name`);
     expect(!tags.slice(0, i).some((other) => sameName(other.name, name)), `${id} has its own name`);
     expect(TAG_TYPE_IDS.includes(type), `tag ${id} has a type that exists`);
+    expect(
+      stamp === undefined || !tags.slice(0, i).some((other) => other.stamp === stamp),
+      `tag ${id} is a stamp that no other tag is`,
+    );
     expect(icon === null || icon === firstSymbol(icon), `tag ${id} has one symbol as an icon`);
     expect(color === null || isColor(color), `tag ${id} has a colour, or that of its type`);
   });

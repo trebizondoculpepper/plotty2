@@ -2,6 +2,7 @@ import { chooseType, openTag, typeOf } from "./tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank, undoAll } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
+import { expectAutosaved } from "./autosaved.ts";
 
 const field = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true });
 const inList = (page: Page, name: string) => page.locator("button[data-tag]", { hasText: name });
@@ -147,7 +148,7 @@ test("the keys choose a type, and each says what it means", async ({ page }) => 
   );
   await page.keyboard.press("Enter");
   const options = page.getByRole("listbox").getByRole("option");
-  await expect(options).toHaveCount(11);
+  await expect(options).toHaveCount(12);
   const here = page.getByRole("option", { name: "Unknown", exact: true });
   await expect(here).toBeFocused();
   await expect(here).toHaveAttribute("aria-selected", "true");
@@ -191,6 +192,16 @@ test("a tag has the icon and colour of its type, until it has its own", async ({
   await expect(icon).toHaveValue("🧭");
   await expect(icon).toBeFocused();
   await expect(reset).toHaveCount(0);
+
+  await chooseType(page, "Utility");
+  await expect(typeOf(page)).toHaveAccessibleDescription(/no part of what happens in it/);
+  await expect(icon).toHaveValue("📌");
+  await expect(page.getByRole("button", { name: "Colour: Pale grey, as its type" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Utility" })).toContainText("The pier");
+  await expectAccessible(page);
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Utility" })).toContainText("The pier");
 });
 
 test.describe("on a phone", () => {

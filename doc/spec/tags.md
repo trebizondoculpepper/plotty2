@@ -26,7 +26,7 @@ What is typed is kept when the author leaves the field, also by choosing another
 - **"Name":** `Return` or leaving the field saves, and `Escape` cancels. The other fields work the same. The name of another tag is refused: "Another tag is already called “Mara”."
 - **"Icon":** a single Unicode symbol, or none. It shows before the tag's name wherever the name shows.
 - **"Description":** what the tag is or means, as formatted text. It is [optional](story-model.md#what-a-tag-has), and the field is simply empty without one.
-- **"Type":** a button with the icon and name of the tag's [type](story-model.md#types-of-tags), and below it what that type means. It opens a list of all eleven, each with its icon, what it means and an example. The arrow keys and the first letters move in it, `Return` or a click chooses, and `Escape` leaves the type as it was. A tag always has one.
+- **"Type":** a button with the icon and name of the tag's [type](story-model.md#types-of-tags), and below it what that type means. It opens a list of all twelve, each with its icon, what it means and an example. The arrow keys and the first letters move in it, `Return` or a click chooses, and `Escape` leaves the type as it was. A tag always has one.
 - **"Colour: Teal":** a button with the name of its colour, or "automatic". It opens the [labels](appearance.md#labels) below it, and closes them.
 - **"Notes":** commentary and quotations, as plain text that is saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
 - **"Pictures",** for a tag that has [some](story-model.md#looking-at-pictures), and "Preview an illustration…".

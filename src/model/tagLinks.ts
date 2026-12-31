@@ -1,5 +1,5 @@
 import { cleanName } from "./names.ts";
-import { addTag } from "./tags.ts";
+import { addTag, isTextStamp } from "./tags.ts";
 import {
   addScene,
   editScene,
@@ -8,6 +8,7 @@ import {
   type SceneWords,
   type Story,
   type StoryEdit,
+  type Tag,
   type TagLink,
 } from "./story.ts";
 
@@ -18,6 +19,8 @@ interface LinkDetails {
   /** null is an emptied field, and gives the initial intensity. */
   readonly intensity: number | null;
   readonly role: string;
+  /** Left out for every tag but the stamp "Text". */
+  readonly words: string;
 }
 
 type LinkProblem =
@@ -31,13 +34,12 @@ export function linkTag(
   story: Story,
   sceneId: string,
   tagId: string,
-  { intensity = null, role = "" }: Partial<LinkDetails> = {},
+  { intensity = null, role = "", words = "" }: Partial<LinkDetails> = {},
 ): StoryEdit<TagLink, LinkProblem> {
-  const { scene, link } = find(story, sceneId, tagId);
-  if (!scene || !story.tags.some(({ id }) => id === tagId))
-    return { ok: false, problem: "missing" };
+  const { scene, tag, link } = find(story, sceneId, tagId);
+  if (!scene || !tag) return { ok: false, problem: "missing" };
   if (link) return { ok: true, story, thing: link };
-  const thing = linkOf(tagId, intensity, role);
+  const thing = linkOf(tag, { intensity, role, words });
   if (!thing) return { ok: false, problem: "intensity" };
   return { ok: true, story: withLinks(story, scene, [...scene.tags, thing]), thing };
 }
@@ -94,10 +96,10 @@ export function editTagLink(
   tagId: string,
   details: Partial<LinkDetails>,
 ): StoryEdit<TagLink, LinkProblem> {
-  const { scene, link } = find(story, sceneId, tagId);
-  if (!scene || !link) return { ok: false, problem: "missing" };
-  const { intensity = link.intensity, role = link.role } = details;
-  const thing = linkOf(tagId, intensity, role);
+  const { scene, tag, link } = find(story, sceneId, tagId);
+  if (!scene || !tag || !link) return { ok: false, problem: "missing" };
+  const { intensity = link.intensity, role = link.role, words = link.words ?? "" } = details;
+  const thing = linkOf(tag, { intensity, role, words });
   if (!thing) return { ok: false, problem: "intensity" };
   const links = scene.tags.map((other) => (other === link ? thing : other));
   return { ok: true, story: withLinks(story, scene, links), thing };
@@ -135,7 +137,8 @@ export function nearestIntensity(number: number | null): number {
 
 function find(story: Story, sceneId: string, tagId: string) {
   const scene = story.scenes.find(({ id }) => id === sceneId);
-  return { scene, link: scene?.tags.find(({ tag }) => tag === tagId) };
+  const tag = story.tags.find(({ id }) => id === tagId);
+  return { scene, tag, link: scene?.tags.find((link) => link.tag === tagId) };
 }
 
 function withLinks(story: Story, scene: Scene, tags: readonly TagLink[]): Story {
@@ -143,10 +146,12 @@ function withLinks(story: Story, scene: Scene, tags: readonly TagLink[]): Story 
 }
 
 /** Nothing when a link can't have the intensity. */
-function linkOf(tag: string, intensity: number | null, role: string): TagLink | undefined {
-  const value = intensity ?? INTENSITY.initial;
+function linkOf(tag: Tag, details: LinkDetails): TagLink | undefined {
+  const value = details.intensity ?? INTENSITY.initial;
   const { min, max, step } = INTENSITY;
   if (!(value >= min && value <= max && Number.isInteger((value - min) / step))) return undefined;
   // Adding 0 turns -0 into 0.
-  return { tag, intensity: value + 0, role: cleanName(role) };
+  const link = { tag: tag.id, intensity: value + 0, role: cleanName(details.role) };
+  const words = isTextStamp(tag) ? cleanName(details.words) : "";
+  return words === "" ? link : { ...link, words };
 }

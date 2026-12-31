@@ -68,7 +68,10 @@ export interface Tag {
     | "theme"
     | "emotion"
     | "event"
+    | "utility"
     | "unknown";
+  /** Which of the six stamps it is, whatever its name. At most one tag each. "words" is the one with words. */
+  stamp?: "question" | "fix" | "keep" | "star" | "rewrite" | "words";
   /** One symbol, or "" for none. That of its type when left out. */
   icon?: string;
   description?: RichText;
@@ -111,6 +114,8 @@ export interface TagLink {
   intensity?: number;
   /** What the tag does in the scene, such as "fired". */
   role?: string;
+  /** What the stamp "words" says on this scene. No other tag has any. */
+  words?: string;
 }
 
 export interface Idea {

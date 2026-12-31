@@ -65,6 +65,7 @@ export function writeStory(story: Story, isApart = false): string {
       define("tag", tag.id, {
         name: quote(tag.name),
         type: quote(tag.type),
+        stamp: text(tag.stamp ?? ""),
         icon: tag.icon === null ? null : quote(tag.icon),
         description: text(tag.description),
         color: text(tag.color ?? ""),
@@ -82,11 +83,12 @@ export function writeStory(story: Story, isApart = false): string {
         text: text(withNames(scene.text)),
         notes: text(scene.notes),
         tags: list(
-          scene.tags.map(({ tag, intensity, role }) => {
+          scene.tags.map(({ tag, intensity, role, words = "" }) => {
             const fields: Fields<File.TagLink> = {
               tag: nameOf("tag", tag),
               intensity: intensity === INTENSITY.initial ? null : String(intensity),
               role: text(role),
+              words: text(words),
             };
             return `{ ${present(fields).join(", ")} }`;
           }),

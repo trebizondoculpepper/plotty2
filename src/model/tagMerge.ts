@@ -1,7 +1,7 @@
 import { sameName } from "./names.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import type { Idea, Picture, Scene, Story, StoryEdit, Tag, TagLink } from "./story.ts";
-import { differentNames, tagColor, tagIcon } from "./tags.ts";
+import { differentNames, isTextStamp, tagColor, tagIcon } from "./tags.ts";
 
 /** What a merged tag loses, since the first one keeps its own. */
 export type DiscardedPart = "type" | "icon" | "color" | "notes";
@@ -54,7 +54,7 @@ export function previewTagMerge(story: Story, ids: readonly string[]): TagMergeP
   };
   const scenes = storyOrder(story).flatMap((scene) => {
     const before = tags.flatMap(({ id }) => scene.tags.find((link) => link.tag === id) ?? []);
-    return before.length === 0 ? [] : [{ scene, before, link: mergedLink(first.id, before) }];
+    return before.length === 0 ? [] : [{ scene, before, link: mergedLink(first, before) }];
   });
   const ideas = story.ideas
     .filter(({ tags: own, became }) => own.some(isOther) || became.some(({ id }) => isOther(id)))
@@ -103,15 +103,20 @@ export function mergeTags(story: Story, ids: readonly string[]): StoryEdit<Tag, 
 }
 
 /** The strongest one counts, for or against, and of two that are as strong the one for. */
-function mergedLink(tag: string, links: readonly TagLink[]): TagLink {
+function mergedLink(tag: Tag, links: readonly TagLink[]): TagLink {
   const intensity = links
     .map((link) => link.intensity)
     .reduce((most, each) => {
       const [size, other] = [Math.abs(most), Math.abs(each)];
       return other > size || (other === size && each > most) ? each : most;
     });
-  const roles = links.map(({ role }) => role.trim()).filter((role) => role !== "");
-  return { tag, intensity, role: roles.join("; ") };
+  const words = links.map((link) => link.words ?? "").filter((each) => each !== "");
+  const hasWords = isTextStamp(tag);
+  // Words that the tag can't have are kept beside what it does in the scene.
+  const roles = [...links.map(({ role }) => role.trim()), ...(hasWords ? [] : words)];
+  const role = roles.filter((each) => each !== "").join("; ");
+  const link = { tag: tag.id, intensity, role };
+  return hasWords && words.length > 0 ? { ...link, words: words.join("; ") } : link;
 }
 
 /** An idea with the first tag in place of the others, and each tag once. */

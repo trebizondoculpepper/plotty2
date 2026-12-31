@@ -12,6 +12,7 @@ export const TAG_TYPE_IDS = [
   "theme",
   "emotion",
   "event",
+  "utility",
   "unknown",
 ] as const;
 
@@ -28,7 +29,7 @@ export interface TagType {
   readonly color: Color;
 }
 
-/** The colours are labels of the middle row, so that each has a name. */
+/** The colours are labels, so that each has a name. */
 const TYPES: Readonly<Record<TagTypeId, Omit<TagType, "id">>> = {
   location: {
     name: "Location",
@@ -103,6 +104,13 @@ const TYPES: Readonly<Record<TagTypeId, Omit<TagType, "id">>> = {
     example: "The monster paralyses the traveller.",
     icon: "⚡",
     color: "#f4bdbd",
+  },
+  utility: {
+    name: "Utility",
+    description: "A mark for working on the story, and no part of what happens in it.",
+    example: "Fix, on a scene that has to change.",
+    icon: "📌",
+    color: "#ededed",
   },
   unknown: {
     name: "Unknown",

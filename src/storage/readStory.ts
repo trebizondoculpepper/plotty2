@@ -22,7 +22,7 @@ import {
 } from "../model/story.ts";
 import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
 import { CRUMB, toAngle } from "../model/track.ts";
-import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
+import { newStamp, STAMPS, withStamp, type Stamp, type StampKind } from "../model/stamps.ts";
 import { isImage } from "../model/pictures.ts";
 import { isColor } from "../model/recolor.ts";
 import { divisionOf, firstTitle, STORY_KINDS, type StoryKind } from "../model/storyKind.ts";
@@ -97,6 +97,9 @@ class Reader {
   private readonly angles: number[] = [];
   /** What a story from an older version calls its types, by the names of their definitions. */
   private readonly oldTypes = new Map<string, string>();
+
+  /** The id of the tag that is the stamp with words. Tags are read before scenes. */
+  private textStamp: string | undefined;
 
   private readonly images: readonly StoredImage[];
 
@@ -214,11 +217,13 @@ class Reader {
 
   private tags(things: readonly Thing[]): readonly Tag[] {
     const names: string[] = [];
+    const stamps: StampKind[] = [];
     return things.map(({ id, definition }) => {
       const { line } = definition;
       const fields = this.fieldsOf(definition.value, definition.name, [
         "name",
         "type",
+        "stamp",
         "icon",
         "description",
         "color",
@@ -229,10 +234,19 @@ class Reader {
       if (!fields.has("type")) {
         this.note(line, `${definition.name} has no type.`, "It is Unknown.");
       }
+      const stamp = this.oneOf(fields.get("stamp"), STAMPS);
+      const isFirst = stamp !== undefined && !stamps.includes(stamp);
+      if (isFirst) {
+        stamps.push(stamp);
+        if (stamp === "words") this.textStamp = id;
+      } else if (stamp) {
+        this.note(line, "Another tag is this stamp already.", "The first one counts.");
+      }
       return {
         id,
         name: this.ownName(this.name(fields, "Tag", line), names, line),
         type: type ?? FIRST_TAG_TYPE,
+        ...(isFirst && { stamp }),
         icon: fields.has("icon") ? firstSymbol(this.optional(fields, "icon")) : null,
         description: this.richText(fields, "description"),
         color: this.color(fields, "It has the one of its type."),
@@ -363,7 +377,7 @@ class Reader {
   }
 
   private link(entry: Value): TagLink | null {
-    const fields = this.fieldsOf(entry, "The link", ["tag", "intensity", "role"]);
+    const fields = this.fieldsOf(entry, "The link", ["tag", "intensity", "role", "words"]);
     const tag = fields.get("tag");
     if (!tag) {
       this.note(entry.line, "A link to a tag names no tag.", "The link was left out.");
@@ -372,7 +386,12 @@ class Reader {
     const thing = this.refer(tag.value, ["tag"], "The link was left out.");
     if (!thing) return null;
     const role = cleanName(this.optional(fields, "role"));
-    return { tag: thing.id, intensity: this.intensity(fields.get("intensity")), role };
+    const intensity = this.intensity(fields.get("intensity"));
+    const words = cleanName(this.optional(fields, "words"));
+    if (words === "") return { tag: thing.id, intensity, role };
+    if (this.textStamp === thing.id) return { tag: thing.id, intensity, role, words };
+    this.note(entry.line, "Only the stamp “words” has words.", "They are added to the role.");
+    return { tag: thing.id, intensity, role: role === "" ? words : `${role}; ${words}` };
   }
 
   private intensity(field: Field | undefined): number {

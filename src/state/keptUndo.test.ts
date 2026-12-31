@@ -1138,7 +1138,8 @@ test("the steps are of the shape that a story has now", async () => {
   }
   const shape = [...names].map(([where, fields]) => `${where}: ${[...fields].sort().join(" ")}`);
   // When this changes, raise SHAPE in src/storage/undo.ts. Old steps would bring back stories
-  // without the new field, or with one that means something else.
+  // without the new field, or with one that means something else. A field that a story may lack, such
+  // as "stamp" and "words", needs no new number: the old steps are right as they are.
   expect(shape.sort()).toMatchInlineSnapshot(`
     [
       "story.chapters: color id notes title",
@@ -1150,9 +1151,9 @@ test("the steps are of the shape that a story has now", async () => {
       "story.links: between label",
       "story.pictures: id image name of shows source standsForScene",
       "story.scenes.stamps: kind words",
-      "story.scenes.tags: intensity role tag",
+      "story.scenes.tags: intensity role tag words",
       "story.scenes: angle chapter color id importance notes precis prompt stamps tags target text title",
-      "story.tags: color description icon id name notes otherNames type",
+      "story.tags: color description icon id name notes otherNames stamp type",
       "story.unplacedChapters: color id notes title",
       "story: chapters guide hub ideas kind links notes pictures scenes synopsis tags title unplacedChapters",
     ]

@@ -189,6 +189,27 @@ test("merging gives what the preview says, and nothing names the others any more
   expect(mergeTags(story, [mara, "gone"])).toEqual({ ok: false, problem: "missing" });
 });
 
+test("the words of the stamp Text stay on it, and otherwise join the role", () => {
+  const { story: old, mara, stranger, ball } = example();
+  const link = (tag: string, role: string, words?: string) => ({
+    ...{ tag, intensity: 1, role },
+    ...(words !== undefined && { words }),
+  });
+  const story: Story = {
+    ...old,
+    tags: old.tags.map((tag) => (tag.id === mara ? { ...tag, stamp: "words" as const } : tag)),
+    scenes: old.scenes.map((scene) =>
+      scene.id === ball
+        ? { ...scene, tags: [link(mara, "says", "too slow"), link(stranger, "hides")] }
+        : scene,
+    ),
+  };
+  const linksOf = (ids: readonly string[]) =>
+    done(mergeTags(story, ids)).story.scenes.find(({ id }) => id === ball)?.tags;
+  expect(linksOf([mara, stranger])).toEqual([link(mara, "says; hides", "too slow")]);
+  expect(linksOf([stranger, mara])).toEqual([link(stranger, "hides; says; too slow")]);
+});
+
 test("it takes two different tags of this story", () => {
   const { story, mara } = example();
   const tooFew = { ok: false, problem: "too few" };

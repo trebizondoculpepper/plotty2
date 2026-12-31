@@ -140,7 +140,10 @@ interface Tag {
     | "theme"
     | "emotion"
     | "event"
+    | "utility"
     | "unknown";
+  /** Which of the six stamps it is, whatever its name. At most one tag each. "words" is the one with words. */
+  stamp?: "question" | "fix" | "keep" | "star" | "rewrite" | "words";
   /** One symbol, or "" for none. That of its type when left out. */
   icon?: string;
   description?: RichText;
@@ -187,6 +190,8 @@ interface TagLink {
   intensity?: number;
   /** An optional label: what happens to the tag in the scene, such as "fired". */
   role?: string;
+  /** What the stamp "words" says on this scene. No other tag has any. */
+  words?: string;
   passage?: string;
   comment?: RichText;
 }
@@ -258,6 +263,7 @@ About some of them:
 - **`scenePictures`** has the pictures that the author [chose for their scene](story-model.md#the-picture-of-a-scene). A scene without one there has words alone.
 - **A turning point** is a tag, and has no field.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
+- **`stamp` of a tag** says which of the six [stamps](story-model.md#utility-tags-are-stamps) it is. A tag without it can be a stamp too, since only its type decides that. An older version of the app leaves `stamp` and `words` out and says so.
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
 
 ## Saving
@@ -316,6 +322,8 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A link that doesn't join two different ideas                  | It is left out                                                                |
 | Two ideas that are linked twice                               | The first link counts                                                         |
 | A tag without a type, or with one that doesn't exist          | It is Unknown                                                                 |
+| Two tags with the same `stamp`                                | The first one counts. The other stays as a tag                                |
+| `words` on a link to a tag that isn't the stamp "words"       | They are added to the role                                                    |
 | A guide that the app doesn't know                             | Guidance is off                                                               |
 | A circle of the hub with too few or too many words            | The missing ones are those of a new story. The rest is left out               |
 | A picture of nothing, or without an image that the app knows  | It is left out. What it shows stays                                           |

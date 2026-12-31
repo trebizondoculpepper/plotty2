@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { firstSymbol } from "./tags.ts";
 import { FIRST_TAG_TYPE, TAG_TYPES, tagType } from "./tagTypes.ts";
 
-test("there are eleven types, and Unknown is the last and the first choice", () => {
+test("there are twelve types, and Unknown is the last and the first choice", () => {
   expect(TAG_TYPES.map(({ name }) => name)).toEqual([
     "Location",
     "Character",
@@ -14,6 +14,7 @@ test("there are eleven types, and Unknown is the last and the first choice", () 
     "Theme",
     "Emotion",
     "Event",
+    "Utility",
     "Unknown",
   ]);
   expect(TAG_TYPES.at(-1)?.id).toBe(FIRST_TAG_TYPE);

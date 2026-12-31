@@ -1,6 +1,6 @@
 # Tags: accessibility
 
-The [plan and evidence](index.md) for [Tags](../spec/tags.md): the library as a view and as a window, the type of a tag, and the row of tags above Scenes. The Tag Inspector is here too, since #525, and its scenes are in [Threads](threads.md). The tags in the Scene Inspector belong to the shared controls (#148). "By reference", "Unassigned" and the scan aren't built yet.
+The [plan and evidence](index.md) for [Tags](../spec/tags.md): the library as a view and as a window, the type of a tag, and the row of tags above Scenes. The Tag Inspector is here too, since #525, and its scenes are in [Threads](threads.md). The type Utility is in the lists that were there, with its name and a pin beside its grey (#747). The tags in the Scene Inspector belong to the shared controls (#148). "By reference", "Unassigned" and the scan aren't built yet.
 
 ## Main journey
 

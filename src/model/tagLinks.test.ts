@@ -51,6 +51,25 @@ test("linking twice keeps the link that is there", () => {
   expect(again.story).toBe(linked);
 });
 
+test("only the stamp Text has words on a link, whatever its name and its type", () => {
+  const tags = story.tags.map((each) =>
+    each.id === tag ? { ...each, type: "utility" as const, stamp: "words" as const } : each,
+  );
+  const link = { tag, intensity: 0, role: "spoken", words: "too slow" };
+  const on = done(linkTag({ ...story, tags }, scene, tag, { ...link, words: " too slow " }));
+  expect(on.thing).toEqual(link);
+  const both = done(linkTag(on.story, home.thing.id, tag, { words: "too long" })).story;
+  const renamed = done(editTag(both, tag, { name: "Remark", type: "theme" })).story;
+  expect(renamed.tags[0]).toMatchObject({ name: "Remark", type: "theme", stamp: "words" });
+  expect(renamed.scenes.map(({ tags: links }) => links[0].words)).toEqual(["too slow", "too long"]);
+  const stronger = done(editTagLink(renamed, scene, tag, { intensity: 2 })).thing;
+  expect(stronger).toEqual({ ...link, intensity: 2 });
+  const emptied = done(editTagLink(renamed, scene, tag, { words: " " })).thing;
+  expect(emptied).toEqual({ tag, intensity: 0, role: "spoken" });
+  const other = done(linkTag(story, scene, mara.thing.id, { words: "too slow" })).thing;
+  expect(other).toEqual({ tag: mara.thing.id, intensity: 1, role: "" });
+});
+
 test("a role is one text in any words, without spaces at the ends", () => {
   const edited = done(editTagLink(linked, scene, tag, { role: " drawn and fired " }));
   expect(edited.thing).toEqual({ tag, intensity: 3, role: "drawn and fired" });

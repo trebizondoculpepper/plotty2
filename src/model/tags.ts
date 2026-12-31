@@ -11,7 +11,7 @@ import {
 } from "./story.ts";
 import { FIRST_TAG_TYPE, tagType, type TagTypeId } from "./tagTypes.ts";
 
-type TagDetails = Omit<Tag, "id">;
+type TagDetails = Omit<Tag, "id" | "stamp">;
 
 type TagProblem =
   /** The name is empty. */
@@ -65,9 +65,12 @@ export function editTag(
   }
   const icon = symbol === null ? null : firstSymbol(symbol);
   const otherNames = differentNames(details.otherNames ?? old.otherNames);
-  const thing = { id, name, type, icon, description, color, otherNames, notes };
+  const thing = { ...old, name, type, icon, description, color, otherNames, notes };
   return { ok: true, story: { ...story, tags: replace(story.tags, thing) }, thing };
 }
+
+/** Whether its links can have words, each its own. That stays when its name or its type changes. */
+export const isTextStamp = ({ stamp }: Pick<Tag, "stamp">) => stamp === "words";
 
 /** The colour that a tag has: that of its type, unless the author gave it another. */
 export function tagColor({ type, color }: Pick<Tag, "type" | "color">): Color {

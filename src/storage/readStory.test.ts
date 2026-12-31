@@ -200,6 +200,47 @@ test("a mistake has the name of its tag, unless another one shares the line", ()
   expect(shared).not.toContain("Tag “Ash”");
 });
 
+test("a stamp keeps what it is and its words, and what doesn't fit is told", () => {
+  const more = (tag: string, link: string) => {
+    const file = FILE.replace('type: "thing",', `type: "utility", ${tag}`).replace(
+      'role: "made" }',
+      `role: "made", ${link} }`,
+    );
+    const result = readStory(file);
+    if (!result.ok) throw new Error(result.message);
+    expect(brokenContracts(result.story)).toEqual([]);
+    const { mistakes, story } = result;
+    return { told: mistakes.map(({ problem }) => problem), story };
+  };
+  const good = more('stamp: "words",', 'words: " too slow"');
+  expect(good.told).toEqual([]);
+  expect(good.story.tags[0]).toMatchObject({ type: "utility", stamp: "words" });
+  const link = { tag: "k1", intensity: -2.5, role: "made" };
+  expect(good.story.scenes[0].tags).toEqual([{ ...link, words: "too slow" }]);
+  expect(readStory(writeStory(good.story))).toEqual({ ok: true, story: good.story, mistakes: [] });
+  // Words are never lost.
+  const other = more('stamp: "fix",', 'words: "too slow"');
+  expect(other.told).toEqual(["Only the stamp “words” has words."]);
+  expect(other.story.scenes[0].tags).toEqual([{ ...link, role: "made; too slow" }]);
+  const strange = more('stamp: "tick",', 'words: ""');
+  expect(strange.told).toHaveLength(1);
+  expect(strange.story.tags[0].stamp).toBeUndefined();
+});
+
+test("two tags can't be the same stamp", () => {
+  const [one, two] = ["Fix", "Mend"].map(
+    (name, i) => `const tag_t${i}: Tag = { name: "${name}", type: "utility", stamp: "fix" };`,
+  );
+  const result = readStory(
+    `${one}\n${two}\nexport const story: Story = { format: 1, title: "S", tags: [tag_t0, tag_t1] };`,
+  );
+  if (!result.ok) throw new Error(result.message);
+  expect(result.story.tags.map(({ stamp }) => stamp)).toEqual(["fix", undefined]);
+  expect(result.mistakes.map(({ problem }) => problem)).toContain(
+    "Another tag is this stamp already.",
+  );
+});
+
 test("a guide is read, and one that isn't known is off", () => {
   const file = writeStory({ ...newStory(), guide: "story-circle" });
   expect(file).toContain('guide: "story-circle"');

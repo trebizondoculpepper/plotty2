@@ -40,6 +40,8 @@ test("a character and a location are asked for by name, kind and description, wi
   });
   const it = described(newStory(), "It", "unknown", "<p>Grey.</p>");
   expect(illustrationRequest(it.story, it.id)?.prompt).toBe("An illustration of “It”.\n\nGrey.");
+  const pin = described(newStory(), "Fix", "utility", "");
+  expect(illustrationRequest(pin.story, pin.id)?.prompt).toBe("An illustration of “Fix”.");
 });
 
 test("a scene takes its précis and what can be seen in it, and not its text", () => {

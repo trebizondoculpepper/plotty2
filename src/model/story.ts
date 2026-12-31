@@ -4,7 +4,7 @@ import { newId } from "./id.ts";
 import { allChapters, partOf } from "./placement.ts";
 import { ideaWords } from "./titles.ts";
 import { firstTitle, type StoryKind } from "./storyKind.ts";
-import type { Stamp } from "./stamps.ts";
+import type { Stamp, StampKind } from "./stamps.ts";
 import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
 import type { TagTypeId } from "./tagTypes.ts";
 
@@ -63,6 +63,8 @@ export interface TagLink {
   readonly intensity: number;
   /** What the tag does in the scene, in any words, such as "drawn and fired". Empty without one. */
   readonly role: string;
+  /** What the stamp "Text" says on this scene. Only its links have words, and only when there are any. */
+  readonly words?: string;
 }
 
 /** One general idea that the author follows through the story, such as a person or a theme. */
@@ -72,6 +74,11 @@ export interface Tag {
   /** No two tags have the same name. */
   readonly name: string;
   readonly type: TagTypeId;
+  /**
+   * Which of the six stamps this is, whatever the author calls it now. Only those have it, at most
+   * one tag each. Its type says whether it is a stamp.
+   */
+  readonly stamp?: StampKind;
   /** One symbol, or empty for none. Null while it is that of the type. */
   readonly icon: string | null;
   readonly description: RichText;

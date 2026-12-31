@@ -192,7 +192,7 @@ Tags are the main way to describe a scene. A tag is one general idea: a thing wi
 
 ### Types of tags
 
-A type says why a tag matters to the plot. There are eleven, the same in every story. The author can't add, rename or remove any, and Unknown is always the last.
+A type says why a tag matters to the plot. There are twelve, the same in every story. The author can't add, rename or remove any, and Unknown is always the last.
 
 | Type          | What it means                                                                                    | Example                                                                                          | Icon and colour |
 | ------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | --------------- |
@@ -206,14 +206,27 @@ A type says why a tag matters to the plot. There are eleven, the same in every s
 | **Theme**     | An idea or a question that the whole story explores.                                             | Learning to value ordinary days.                                                                 | 🧭 Purple       |
 | **Emotion**   | A feeling worth following as the story goes on.                                                  | Hopefulness at a first meeting.                                                                  | 💗 Pink         |
 | **Event**     | Something that happens and changes the situation.                                                | The monster paralyses the traveller.                                                             | ⚡ Red          |
+| **Utility**   | A mark for working on the story, and no part of what happens in it.                              | Fix, on a scene that has to change.                                                              | 📌 Pale grey    |
 | **Unknown**   | No type has been chosen yet, or none fits.                                                       | A new tag that waits to be sorted.                                                               | 🏷️ Grey         |
 
 - **Thing or MacGuffin:** both can drive the plot, so choose by the main part that the object plays. A thing matters for what it does or shows. A MacGuffin matters because people are after it, and what it is could almost be anything. It needn't be secret.
 - **Scenario or Premise:** a scenario sets up one scene or a sequence, and leaves open how it ends. Three assassins meet in a bar, and slowly see that they have been sent to kill one another. A premise is the broader idea that can bring forth many such scenes. What if a spy agency retired its assassins by setting them on one another?
 - **Who, where and what:** Character tags say who is in a scene, and the [role](#the-role) of each link what they do there. Location tags say where it happens. A scene needs none of them.
+- **A tag is a [stamp](#utility-tags-are-stamps) exactly when its type is Utility.**
 - **The author chooses which feelings matter.** Nobody has to note every feeling in every scene.
 
 **A tag has the icon and the colour of its type** until the author gives it one of its own. Each of the two goes its own way: a tag can have a colour of its own and the icon of its type. When the type changes, only what comes from the type changes. What the author chose stays, also when it is the same as what the type had, or no icon at all.
+
+#### Utility tags are stamps
+
+A stamp is how a tag of the type Utility shows. There is one kind of tag, with one kind of link, and no list of stamps beside it.
+
+- **Any tag becomes a stamp when its type becomes Utility,** and stops being one with any other type. Its links, their intensities, roles and words all stay.
+- **A link says that the scene is stamped,** also when its intensity is 0. Only unlinking takes the stamp off. A new link has the intensity 1, as for any tag.
+- **Six tags stand for the six [stamps](shared-windows.md#stamps):** Question, Fix, Keep, Star, Rewrite and Text. Each keeps a mark of which one it is, whatever the author calls it or makes of it. So nothing in the app goes by a name. No two tags of a story have the same mark.
+- **The one for Text can have words on each link,** such as "too slow" on one scene and "check the date" on another. They aren't the [role](#the-role), and neither changes the other. When it is [merged](#what-merging-tags-gives) into another tag, its words are added to the role there, so that they aren't lost.
+
+Until the stamps have moved to tags, the [Stamps window](shared-windows.md#stamps) and the marks on scenes still have a list of their own. A Utility tag then shows like any other tag, and nothing has words on a link yet but a story file that was written so.
 
 #### An example
 
