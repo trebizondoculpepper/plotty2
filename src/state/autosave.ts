@@ -18,7 +18,15 @@ import {
   setTabCopyAside,
   type Copy,
 } from "../storage/copies.ts";
-import { keepChoice, keepSwitch, readChoice, readSwitch } from "../storage/device.ts";
+import {
+  keepChoice,
+  keepList,
+  keepSwitch,
+  readChoice,
+  readList,
+  readSwitch,
+} from "../storage/device.ts";
+import { bringIn, type Skipped } from "../storage/olderCopies.ts";
 import {
   dropScreens,
   keepScreen,
@@ -95,8 +103,11 @@ export interface CopyProblem {
   readonly name: string;
   /** Where the copy still is, as it was, or null if the next change takes its place. */
   readonly stays: "browser" | "tab" | null;
-  /** Why nothing of it opened, or else what isn't as it was. */
-  readonly why: string | readonly Mistake[];
+  /**
+   * Why nothing of it opened, or else what isn't as it was. Null when nothing is wrong with it, but
+   * the browser has no room for it beside the others.
+   */
+  readonly why: string | readonly Mistake[] | null;
 }
 
 /** What can be undone and redone in a story that opens. The story in it is the one to go on with. */
@@ -142,6 +153,16 @@ function staysIn(copy: Copy, ofTab: Copy | null): CopyProblem["stays"] {
   return setTabCopyAside(copy) ? "tab" : null;
 }
 
+const nameOf = ({ title }: Copy) => (title.trim() === "" ? "Untitled" : title);
+
+/** Those that the author hasn't been told about. Each is told once. */
+function newlySkipped(skipped: readonly Skipped[]): readonly Skipped[] {
+  const told = readList("skipped-copies");
+  const left = skipped.filter(({ copy }) => !told.includes(copy.mark));
+  if (left.length > 0) keepList("skipped-copies", [...told, ...left.map(({ copy }) => copy.mark)]);
+  return left;
+}
+
 /** How long after the last change a copy is kept, in milliseconds. */
 const PAUSE = 1200;
 
@@ -151,7 +172,9 @@ export async function openStory(): Promise<OpenedStory> {
   let failed: Refusal | null = null;
   // Before the copies are read, or another tab could have written both in between.
   const marks = await undoMarks().catch(() => null);
+  let skipped: readonly Skipped[] = [];
   try {
+    skipped = await bringIn();
     copies = await readCopies();
   } catch (error) {
     failed = refusal(error);
@@ -165,16 +188,22 @@ export async function openStory(): Promise<OpenedStory> {
     void log.tidy(known);
     if (marks) void tidyUndo(marks, known).catch(() => undefined);
   }
+  const left = newlySkipped(skipped);
   const candidates = [ofTab, first, ...copies.filter((copy) => copy !== first)];
-  const problems: CopyProblem[] = [];
+  const problems: CopyProblem[] = left.map(({ copy, why }) => ({
+    name: nameOf(copy),
+    stays: "browser",
+    why,
+  }));
   for (const copy of candidates) {
     if (!copy) continue;
-    const name = copy.title.trim() === "" ? "Untitled" : copy.title;
+    const name = nameOf(copy);
     const isOfTab = copy === ofTab || copy === first;
     const screen = (isOfTab ? readTabScreen() : null) ?? readScreen(copy.id);
     const read = readStory(copy.file, copy.images);
     if (!read.ok) {
-      problems.push({ name, stays: staysIn(copy, ofTab), why: read.message });
+      const isSaid = skipped.some(({ copy: { mark } }) => mark === copy.mark);
+      if (!isSaid) problems.push({ name, stays: staysIn(copy, ofTab), why: read.message });
       continue;
     }
     if (read.mistakes.length === 0) {
@@ -207,7 +236,14 @@ export async function openStory(): Promise<OpenedStory> {
   const story = newStory();
   const autosave = new Autosave(story, null, { failed, isBlank: true, log });
   const steps = noSteps(story);
-  return { story, steps, autosave, problems, screen: null, isNew: problems.length === 0 };
+  return {
+    story,
+    steps,
+    autosave,
+    problems,
+    screen: null,
+    isNew: problems.length === 0 && skipped.length === 0,
+  };
 }
 
 const noSteps = (story: Story): OpenedSteps => ({
@@ -246,6 +282,8 @@ interface Own {
   id: string;
   /** The mark of the copy that the next one takes the place of. */
   base: string | null;
+  /** The copy of an older version that it came from. */
+  readonly from: Copy["from"];
   /** What the author last saved as a file or loaded from one. */
   filed: { readonly story: Story; readonly name: string } | null;
   /** The page that left the copy waiting, until the database has it. */
@@ -860,7 +898,7 @@ export class Autosave {
   }
 
   private copy(story: Story, own: Own, history: Past, savedAt: number): Copy {
-    const { id, filed, base, steps } = own;
+    const { id, filed, base, from, steps } = own;
     this.written += 1;
     const { stories, at } = ofThisBook(history);
     return {
@@ -873,6 +911,7 @@ export class Autosave {
       images: story.pictures.map((picture) => ({ id: picture.id, image: picture.image })),
       ...(filed?.story === story && { inFile: filed.name }),
       ...(base !== null && { before: base }),
+      ...(from && { from }),
       steps: stories.length - 1,
       at,
       ...(steps && { follows: followsFrom({ stories, at }, steps) }),
@@ -954,6 +993,7 @@ function ownFrom(story: Story, copy: Copy | null): Own {
   return {
     id: copy?.id ?? newId([]),
     base: (copy?.waiting ? copy.waiting.base : copy?.mark) ?? null,
+    from: copy?.from,
     waitsFor: copy?.waiting ? copy.writer : null,
     filed: copy?.inFile === undefined ? null : { story, name: copy.inFile },
     steps: null,

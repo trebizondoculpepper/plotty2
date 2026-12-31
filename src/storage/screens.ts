@@ -30,8 +30,6 @@ export interface Screen {
 const SCREENS = "plotty.screens";
 /** In the store of this tab: the screen of the story that it has open. */
 const TAB_SCREEN = "plotty.tab-screen";
-/** As many as there are copies. */
-const MOST_SCREENS = 8;
 
 /** The screen of a copy, whichever tab it was open in, or null if there is none. */
 export function readScreen(copy: string): Screen | null {
@@ -40,7 +38,7 @@ export function readScreen(copy: string): Screen | null {
 
 export function keepScreen(copy: string, screen: Screen): void {
   const others = readAll().filter(([id]) => id !== copy);
-  const all = [...others, [copy, screen] as const].slice(-MOST_SCREENS);
+  const all = [...others, [copy, screen] as const];
   tryTo(() => localStorage.setItem(SCREENS, JSON.stringify(all)));
 }
 

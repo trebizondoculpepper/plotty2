@@ -220,7 +220,7 @@ test("a report that is open shows what was sent of the same failure from History
   await page.evaluate(() => {
     const open = indexedDB.open.bind(indexedDB);
     IDBFactory.prototype.open = (name: string, version?: number) => {
-      if (name === "plotty") throw new DOMException("No", "QuotaExceededError");
+      if (name === "plotty-library") throw new DOMException("No", "QuotaExceededError");
       return open(name, version);
     };
   });

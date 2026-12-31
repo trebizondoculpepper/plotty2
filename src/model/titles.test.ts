@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { newStory } from "./story.ts";
 import {
+  freeTitle,
   chapterPlace,
   chapterTitle,
   distinctTitles,
@@ -51,4 +52,18 @@ test("only a title that several chapters have gets its place", () => {
   expect(titled(["Cut", "Cut", "Cut (1)", "Cut (1) (3)"])).toEqual([
     ...["Cut (1)", "Cut (2)", "Cut (1) (3)", "Cut (1) (3) (4)"],
   ]);
+});
+
+test("a title that another has gets the first number that is free", () => {
+  expect(freeTitle("Cinder", [])).toBe("Cinder");
+  expect(freeTitle("Cinder", ["Ash", "cinder "])).toBe("Cinder (2)");
+  expect(freeTitle("Cinder", ["Cinder", "Cinder (2)", "Cinder (4)"])).toBe("Cinder (3)");
+  expect(freeTitle("Cinder", ["Ash"], ["Cinder"])).toBe("Cinder");
+  expect(freeTitle("Cinder", ["Cinder"], ["Cinder", "Cinder (2)"])).toBe("Cinder (3)");
+  // It goes on from a number of its own, unless that is a year.
+  expect(freeTitle("Cinder (2)", ["Cinder", "Cinder (2)"])).toBe("Cinder (3)");
+  expect(freeTitle("Cinder (100)", ["Cinder (100)"])).toBe("Cinder (101)");
+  expect(freeTitle("Emma (1815)", ["Emma (1815)"])).toBe("Emma (1815) (2)");
+  expect(freeTitle("(2)", ["(2)"])).toBe("(2) (2)");
+  expect(freeTitle(" ", [" ", ""])).toBe(" ");
 });

@@ -54,6 +54,26 @@ export function ideaWords({ text, passages }: Pick<Idea, "text" | "passages">): 
   return text.trim() === "" && passages.length > 0 ? `“${passages[0].words}”` : text;
 }
 
+/**
+ * The title itself, or with the first number that makes it one that none of the others has, such as
+ * "Cinderella (2)". One that ends with such a number goes on from it. A blank one stays blank. No
+ * number makes it one of `coming`, which will get their titles later.
+ */
+export function freeTitle(
+  title: string,
+  others: readonly string[],
+  coming: readonly string[] = [],
+): string {
+  const isIn = (titles: readonly string[], one: string) =>
+    titles.some((other) => sameName(other, one));
+  if (title.trim() === "" || !isIn(others, title)) return title;
+  const [, name = title, last = "1"] = /^(.+) \((\d{1,3})\)$/s.exec(title.trim()) ?? [];
+  for (let number = Number(last) + 1; ; number += 1) {
+    const next = `${name.trim()} (${number})`;
+    if (!isIn(others, next) && !isIn(coming, next)) return next;
+  }
+}
+
 /** What a story is called where it has no title yet. */
 export function storyTitle({ title }: Pick<Story, "title">): string {
   return title.trim() === "" ? "Untitled plot" : title;

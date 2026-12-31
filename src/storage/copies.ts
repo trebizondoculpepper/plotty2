@@ -3,55 +3,25 @@
  * it is checked like any other file when it comes back. Nothing here leaves the device.
  */
 import { newId } from "../model/id.ts";
-import { answer, inStore, type StoreName } from "./database.ts";
-import type { StoredImage } from "./readStory.ts";
+import {
+  COPIES,
+  isCopy,
+  isRecord,
+  isStored,
+  LEFT_OUT,
+  newestFirst,
+  tryTo,
+  usable,
+  type Copy,
+  type StoredImage,
+} from "./copy.ts";
+import { answer, inStore } from "./database.ts";
+import { deleteOlder, readOlder } from "./olderCopies.ts";
 import { keepSaves, sharedSaves } from "./saves.ts";
 import { moveLastUndo } from "./undo.ts";
 
-export interface Copy {
-  readonly id: string;
-  readonly title: string;
-  readonly savedAt: number;
-  /** The page that wrote it. Every time that a page opens it is another one. */
-  readonly writer: string;
-  /** Different after each writing. */
-  readonly mark: string;
-  /** Without the images of its pictures. */
-  readonly file: string;
-  /**
-   * Those images, unless there was no room for some. A copy without this field was kept in a hurry,
-   * and goes with the images of the one before it.
-   */
-  readonly images?: readonly StoredImage[];
-  /** The name of the file that the author saved or loaded, if the story is still the same. */
-  readonly inFile?: string;
-  /** The mark of the copy whose place it takes, by which its undo finds it. See undo.ts. */
-  readonly before?: string;
-  /** How many steps could be undone or redone. With fewer when it opens, some were lost. */
-  readonly steps?: number;
-  /** How many of them could be undone. The others could be redone. */
-  readonly at?: number;
-  /** How that goes on from what was kept of it when this copy was made. */
-  readonly follows?: Follows;
-  /** Only when the database refused it, and a page that closed left it: whose place it takes. */
-  readonly waiting?: { readonly base: string | null };
-}
+export type { Copy } from "./copy.ts";
 
-/** How the versions of a story go on from those that are kept in undo.ts. */
-export interface Follows {
-  /** The mark of the copy that the kept ones belong to. */
-  readonly mark: string;
-  /** The last kept version that this one comes from, or is. Below 0 if it comes from none. */
-  readonly from: number;
-  /** How many versions came after that one, up to this. */
-  readonly more: number;
-  /** The last kept version that can still be undone or redone. */
-  readonly last: number;
-}
-
-const MOST_COPIES = 8;
-
-const COPIES: StoreName = { database: "plotty", store: "copies", key: "id" };
 /** In the store of this tab: the id of its copy, and the copy itself if only the tab keeps it. */
 const TAB = "plotty.tab";
 const TAB_COPY = "plotty.tab-copy";
@@ -59,21 +29,25 @@ const TAB_COPY = "plotty.tab-copy";
 const TAB_ORIGINALS = "plotty.tab-originals";
 /** In the store of all tabs: what a page still had to save when it closed. */
 const LAST_MOMENT = "plotty.last-moment.";
-/** There too, for a copy: images that came with its last moment and that the database had no room for. */
-const LEFT_OUT = "plotty.left-out.";
 
-/** Every copy in this browser, the newest first. Something that isn't one is left alone. */
+/**
+ * Every copy in this browser, the newest first, also those that couldn't be brought in from where
+ * older versions of Plotty kept them. Something that isn't one is left alone.
+ */
 export async function readCopies(): Promise<readonly Copy[]> {
   const waiting = await saveLastMoments();
-  const kept = await inStore(COPIES, "readonly", async (store) =>
-    newestFirst(await answer(store.getAll())),
-  );
+  const older = await readOlder();
+  const brought = await readBrought();
+  const kept = [...older, ...brought.filter(({ id }) => !older.some((copy) => copy.id === id))];
   const others = kept
     .filter(({ id }) => !waiting.some((copy) => copy.id === id))
     .map((copy): Copy => ({ ...copy, images: allImages(copy) }));
   tryTo(() => {
     for (const key of keysWith(LEFT_OUT)) {
-      if (!kept.some(({ id }) => key === LEFT_OUT + id)) localStorage.removeItem(key);
+      const isWanted = kept.some(({ id, from }) =>
+        [id, from?.id].includes(key.slice(LEFT_OUT.length)),
+      );
+      if (!isWanted) localStorage.removeItem(key);
     }
   });
   // One without images goes with those of the copy whose place it would have taken.
@@ -84,6 +58,9 @@ export async function readCopies(): Promise<readonly Copy[]> {
   });
   return newestFirst([...whole, ...others]);
 }
+
+const readBrought = () =>
+  inStore(COPIES, "readonly", async (store) => newestFirst(await answer(store.getAll())));
 
 /**
  * Keeps a copy in place of the one it came from, whose mark is `base`. If another tab has written
@@ -99,10 +76,10 @@ export function keepCopy(copy: Copy, base: string | null): Promise<Copy> {
     // What was kept in a hurry has the words only.
     const images = copy.images ?? (isCopy(old) ? old.images : undefined);
     const whole = images ? { ...copy, images } : copy;
-    const kept = free ? whole : { ...whole, id: newId([copy.id]) };
+    // A page with an older version doesn't say where its copy came from.
+    const from = copy.from ?? (free && isCopy(old) ? old.from : undefined);
+    const kept = free ? { ...whole, ...(from && { from }) } : { ...whole, id: newId([copy.id]) };
     await answer(store.put(kept));
-    const tooMany = newestFirst(await answer(store.getAll())).slice(MOST_COPIES);
-    await Promise.all(tooMany.map(({ id }) => answer(store.delete(id))));
     return kept;
   });
 }
@@ -132,12 +109,14 @@ export function isFull(error: unknown): boolean {
   return error instanceof DOMException && error.name === "QuotaExceededError";
 }
 
-/** Deletes all copies, whichever tab they come from. */
+/** Deletes all copies, whichever tab or version of Plotty they come from. */
 export async function deleteCopies(): Promise<void> {
   sessionStorage.removeItem(TAB_COPY);
   sessionStorage.removeItem(TAB_ORIGINALS);
   sessionStorage.removeItem(TAB);
   for (const key of [...keysWith(LAST_MOMENT), ...keysWith(LEFT_OUT)]) localStorage.removeItem(key);
+  // These first, or they would come back when the others are gone and these aren't.
+  await deleteOlder();
   await inStore(COPIES, "readwrite", (store) => answer(store.clear()));
 }
 
@@ -232,8 +211,10 @@ export function keepLeftOut(
 }
 
 /** With those that the database had no room for, but that the copy came with. */
-function allImages({ id, images = [] }: Copy): readonly StoredImage[] {
-  const others = leftOutOf(id).filter((each) => !images.some((image) => image.id === each.id));
+function allImages({ id, images = [], from }: Copy): readonly StoredImage[] {
+  // One that wasn't brought in yet has them under the id that it had.
+  const waiting = leftOutOf(id).length > 0 || !from ? leftOutOf(id) : leftOutOf(from.id);
+  const others = waiting.filter((each) => !images.some((image) => image.id === each.id));
   return [...images, ...others];
 }
 
@@ -245,31 +226,51 @@ function leftOutOf(id: string): readonly StoredImage[] {
 /** Gives those that the database still refuses. They wait where they are, and hide no other copy. */
 async function saveLastMoments(): Promise<readonly Copy[]> {
   const waiting: Copy[] = [];
-  for (const key of tryTo(() => keysWith(LAST_MOMENT)) ?? []) {
+  const keys = tryTo(() => keysWith(LAST_MOMENT)) ?? [];
+  const older = keys.length === 0 ? [] : await readOlder().catch(() => []);
+  const brought = keys.length === 0 ? [] : await readBrought().catch(() => []);
+  for (const key of keys) {
     const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(key) ?? "null"));
     if (!isRecord(kept) || !isCopy(kept.copy)) continue;
-    const copy = usable(kept.copy);
+    const left = usable(kept.copy);
     const base = typeof kept.base === "string" ? kept.base : null;
+    // The copy that it goes on from can still be where it was, and have the images.
+    const before = older.find(
+      ({ id, mark, from }) => mark === base && (id === left.id || from.id === left.id),
+    );
+    // Or it was brought in, perhaps under another id. Unless that has changed since, this is its
+    // next version. Otherwise only the images are of use.
+    const next = brought.find(({ from }) => from?.id === left.id && from.mark === base);
+    const isNext = next?.mark === base;
+    const images = left.images ?? before?.images ?? (isNext ? undefined : next?.images);
+    const from = left.from ?? before?.from ?? next?.from;
+    const copy = {
+      ...left,
+      // While it waits it must hide no other story either.
+      ...(isNext ? { id: next.id } : before && { id: before.id }),
+      ...(images && { images }),
+      ...(from && { from }),
+    };
     const keep = (each: Copy) => keepCopy(each, base);
     try {
       // Without images it gets those of the copy before, which have room already.
       const { kept: there, leftOut } = copy.images
         ? await keepWhatFits(copy, keep)
         : { kept: await keep(copy), leftOut: [] };
-      if (there.id !== copy.id) {
-        if (readTab() === copy.id) keepTab(there.id);
+      if (there.id !== left.id) {
+        if (readTab() === left.id) keepTab(there.id);
         moveLastUndo(copy.writer, there.id);
-        await sharedSaves(copy.id, there.id, base)
+        await sharedSaves(left.id, there.id, base)
           .then(({ past }) => keepSaves(past))
           .catch(() => undefined);
       }
       localStorage.removeItem(key);
       // There is room for them where the whole copy was.
-      const images = copy.images
+      const without = copy.images
         ? copy.images.filter(({ id }) => leftOut.includes(id))
-        : leftOutOf(copy.id);
-      if (images.length > 0) {
-        tryTo(() => localStorage.setItem(LEFT_OUT + there.id, JSON.stringify(images)));
+        : leftOutOf(left.id);
+      if (without.length > 0) {
+        tryTo(() => localStorage.setItem(LEFT_OUT + there.id, JSON.stringify(without)));
       }
     } catch {
       waiting.push({ ...copy, waiting: { base } });
@@ -282,56 +283,7 @@ function keysWith(start: string): readonly string[] {
   return Object.keys(localStorage).filter((key) => key.startsWith(start));
 }
 
-function newestFirst(found: readonly unknown[]): readonly Copy[] {
-  return found
-    .filter(isCopy)
-    .map(usable)
-    .sort((a, b) => b.savedAt - a.savedAt);
-}
-
 function parseCopy(text: string | null): Copy | null {
   const kept: unknown = JSON.parse(text ?? "null");
   return isCopy(kept) ? usable(kept) : null;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null;
-}
-
-function isCopy(value: unknown): value is Copy {
-  return (
-    isRecord(value) &&
-    Number.isFinite(value.savedAt) &&
-    ["id", "title", "writer", "mark", "file"].every((name) => typeof value[name] === "string") &&
-    ["string", "undefined"].includes(typeof value.inFile) &&
-    (value.images === undefined || (Array.isArray(value.images) && value.images.every(isStored)))
-  );
-}
-
-/** Without its place among the kept steps when that is damaged, which must not cost the story. */
-function usable({ follows, ...copy }: Copy): Copy {
-  return isFollows(follows) ? { ...copy, follows } : copy;
-}
-
-function isFollows(value: unknown): value is Follows {
-  return (
-    isRecord(value) &&
-    typeof value.mark === "string" &&
-    [value.from, value.more, value.last].every(Number.isInteger) &&
-    Number(value.from) >= -1 &&
-    Number(value.more) >= 0 &&
-    Number(value.last) >= Number(value.from)
-  );
-}
-
-function isStored(value: unknown): value is StoredImage {
-  return isRecord(value) && typeof value.id === "string" && typeof value.image === "string";
-}
-
-function tryTo<Result>(run: () => Result): Result | null {
-  try {
-    return run();
-  } catch {
-    return null;
-  }
 }

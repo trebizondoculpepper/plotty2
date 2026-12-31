@@ -270,8 +270,8 @@ export function CopyProblems({ problems, story, autosave, onGone }: CopyProblems
   const [isOpen, setIsOpen] = useState(false);
   const details = useId();
   if (seen || problems.length === 0) return null;
-  const recovered = problems.find(({ why }) => typeof why !== "string");
-  const mistakes = recovered && typeof recovered.why !== "string" ? recovered.why : [];
+  const mistakes = problems.flatMap(({ why }) => (typeof why === "string" ? [] : (why ?? [])));
+  const recovered = mistakes.length > 0;
   return (
     <section aria-label="Autosaved copies" className={styles.notice}>
       <div role="alert">
@@ -280,11 +280,17 @@ export function CopyProblems({ problems, story, autosave, onGone }: CopyProblems
           // oxlint-disable-next-line react/no-array-index-key
           <p key={i}>
             <strong>
-              {typeof why === "string"
-                ? `The copy of “${name}” in this browser can’t be opened.`
-                : `“${name}” was recovered, but not all of it.`}
+              {why === null
+                ? `“${name}” is still where older versions of Plotty kept it.`
+                : typeof why === "string"
+                  ? `The copy of “${name}” in this browser can’t be opened.`
+                  : `“${name}” was recovered, but not all of it.`}
             </strong>{" "}
-            {typeof why === "string" ? why : recoveredWords(story, why.length)}{" "}
+            {why === null
+              ? "This browser refuses to keep it beside your other stories, for example because it is full. Plotty tries again each time it opens."
+              : typeof why === "string"
+                ? why
+                : recoveredWords(story, why.length)}{" "}
             {STAYS[stays ?? "no"]}
           </p>
         ))}

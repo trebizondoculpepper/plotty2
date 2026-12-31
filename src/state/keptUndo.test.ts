@@ -6,6 +6,7 @@ import { addIdea } from "../model/ideas.ts";
 import { addPicture } from "../model/pictures.ts";
 import { addScene, editScene, newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
+import { COPIES } from "../storage/copy.ts";
 import { keepCopy, readCopies } from "../storage/copies.ts";
 import { answer, inStore, type StoreName } from "../storage/database.ts";
 import { diff } from "../storage/patch.ts";
@@ -1070,9 +1071,7 @@ test("a copy whose place among the steps is damaged still opens", async () => {
   for (const follows of [null, { mark, from: 0, more: 0, last: -1 }, { mark, from: "0" }]) {
     const damaged = { ...copy, mark: "other", before: mark, follows };
     // oxlint-disable-next-line no-await-in-loop -- one after the other
-    await inStore({ database: "plotty", store: "copies", key: "id" }, "readwrite", (store) =>
-      answer(store.put(damaged)),
-    );
+    await inStore(COPIES, "readwrite", (store) => answer(store.put(damaged)));
     // oxlint-disable-next-line no-await-in-loop -- as above
     const again = await open();
     expect([again.title, again.lost]).toEqual(["B", 0]);

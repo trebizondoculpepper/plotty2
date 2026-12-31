@@ -346,6 +346,20 @@ The notice about [coming back](../spec/page-frame.md#coming-back) (#533).
 
 The test in [e2e/autosave.spec.ts](../../e2e/autosave.spec.ts) does this with keys at 320 pixels, and `expectAccessible` finds nothing. No screen reader or speech input was tried, nor the zoom of a browser.
 
+## Stories from an older version
+
+What comes in from [an older version of Plotty](../spec/page-frame.md#stories-from-an-older-version) (#803). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/803#issuecomment-8264754903) is on the ticket.
+
+> Is everything still there? Open the one that I haven't seen for long.
+
+| Spoken intent                                | Target                                                                       | Path                                   | Spoken result                                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
+| "Is everything still there?"                 | An alert in the region "Autosaved copies", only when something stayed behind | None. The focus stays                  | Which story stayed where it was, why, and that "New story" lists it                     |
+| "I know"                                     | "OK" there                                                                   | `Return`, a click or a tap             | The focus is on the tab of the view                                                     |
+| "Open the oldest one, whatever it is called" | Its "Open" button in the list "Autosaved in this browser"                    | `Tab`, then `Return`, a click or a tap | "Open Snow, 31 Dec, 16:15". Stories without a title have numbers, and all have the time |
+
+The first test in [e2e/olderCopies.spec.ts](../../e2e/olderCopies.spec.ts) does this with keys at 320 pixels, with a list of seven. The last button scrolls into sight as it gets the focus. The second shows the words for a browser without room. `expectAccessible` finds nothing in the notice and the list. No screen reader or speech input was tried, nor the zoom of a browser.
+
 ## The welcome
 
 > See Plotty for the first time. Take the tour, or go straight to work.

@@ -145,8 +145,20 @@ The browser remembers the story. Every change is kept in it by itself, so that r
 - Each story has one copy, which stays the same one when its title changes. Two stories can have the same title, and neither replaces the other.
 - If the same story is open in two tabs, the first change in the second one starts a copy of its own, so that neither tab writes over the other.
 - When the page closes before the browser's database is ready, the last change waits in the simpler store and goes to the database when the app opens next.
-- The newest 8 copies are kept.
+- **Every story stays,** however many there are. When the browser is full, no other story goes to make room for one.
+- **Stories that an older version of Plotty kept** are [brought in](#stories-from-an-older-version) when the app opens.
 - If storing fails, for example because the browser is full, [that is said](#what-the-tabs-say). The app keeps working. A copy that is kept says nothing by itself, however often, and its time can be read in [Setup](story-page.md#autosave).
+
+### Stories from an older version
+
+Versions of Plotty from before [#803](https://github.com/trebizondoculpepper/plotty2/issues/803) kept the newest 8 stories in another place of the same browser. The app brings them in when it opens, with what can be undone in them, their History and the view that they were left on.
+
+- **Each comes in once,** and what is there stays as it was. A tab with an older version can still be open and go on writing there. What it wrote comes in at the next opening, and takes the place of that story only if it hasn't changed here in the meantime. Otherwise both are kept.
+- **Stories with the same title are told apart.** Of those that come in together, the one that changed last keeps it, and one that is here already keeps its title in any case. The others get the first number that is free: "Cinderella (2)", "Cinderella (3)". That is a step which Undo takes back. As after any other change, what could be redone before it can’t be any more. Capitals and spaces at the ends make no difference. This happens only here. Later two stories can have the same title, and so can one that an older version was still saving when its tab closed.
+- One without a title stays without, and so does one of which not everything can be read. Its title stays as it is.
+- **What doesn't come in stays where it was, and is named once,** in the notice for [copies that can't be opened](#coming-back): one that can't be read, with the reason, and one that the browser refuses, with "“Cinderella” is still where older versions of Plotty kept it. This browser refuses to keep it beside your other stories, for example because it is full. Plotty tries again each time it opens." The second opens all the same. Both are in the list of the New story screen. When everything came in, nothing is said.
+- When the other place can’t be read at all, the stories that are here open as always, and the next opening looks there again.
+- "Delete autosaved copies" deletes these too.
 
 ### What Undo keeps
 
@@ -250,7 +262,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 - where the copy itself still is. It stays as it was, and is listed in the [New story screen](starting-a-story.md#the-new-story-screen). Those that only this tab keeps are set aside until the tab closes, one beside the other. If the browser has no room for that, the notice says that the next change replaces it;
 - "Continue with recovered story" closes the notice, and keeps the story in a new copy, which then comes back without a notice. A change does the same. Until then a refresh recovers the first copy again.
 
-The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Opening one puts it in place of the story that is open, and can be undone.
+The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Those without a title are "Untitled", "Untitled (2)" and so on. Opening one puts it in place of the story that is open, and can be undone.
 
 **A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#save) is what an author keeps, and moves to another computer. With autosave [off](#where-copies-are-kept), nothing is remembered. "● Not saved to a file" stays in sight as a reminder.
 
@@ -420,6 +432,7 @@ If the browser gives nothing back, or something that makes no sense, use the sta
 - Change something and refresh at once: the change is there too.
 - Open Ideas and refresh: Ideas is open. With a tag filter, that is there again too. After the tag is deleted it isn't.
 - With nonsense in place of the remembered view, the story opens on Wheel, and its copy is as it was.
+- Create nine stories, one after the other: the New story screen lists the first of them too.
 - With no copies in the browser, the app opens on the New story screen.
 - `Return` on "☰ Menu", `End` and `Return` open System settings, and after `Escape` the focus is on "☰ Menu" again.
 - With autosave off, changing something and closing the page makes the browser ask.

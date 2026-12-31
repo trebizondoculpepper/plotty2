@@ -4,7 +4,7 @@
  * file has it. Whatever is wrong with it, the copy of the story is somewhere else and stays whole.
  */
 import type { Story } from "../model/story.ts";
-import type { Copy, Follows } from "./copies.ts";
+import type { Copy, Follows } from "./copy.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
 import { fromFirstShape, type OldStory } from "./oldSteps.ts";
 import { diff, patched, type Patch } from "./patch.ts";
@@ -118,16 +118,38 @@ export function keepLastUndo(to: Belongs, steps: Steps, kept: KeptSteps | null):
   if (kept === null || !keep(changesTo(to, steps, kept))) dropLastUndo(to.writer);
 }
 
+/**
+ * A copy goes on under another id beside the one it had, so what can be undone goes there too. Does
+ * nothing when what is there belongs to another copy, or when another tab has gone on under the new id
+ * already. `replaced` is the mark of the copy that was there before.
+ */
+export async function shareUndo(
+  from: string,
+  to: string,
+  mark: string,
+  replaced: string | null = null,
+): Promise<void> {
+  await saveLastUndo();
+  const found = await inStore(UNDO, "readonly", (store) =>
+    answer<unknown[]>(store.index("story").getAll(from)),
+  );
+  const rows = found.filter(isRow);
+  if (headIn(rows.find(({ id }) => id === headOf(from)))?.mark !== mark) return;
+  const put = forStory(to, from, rows);
+  await make({ story: to, from: null, isWhole: true, drop: [], put }, (there) =>
+    [undefined, mark, replaced].includes(there?.mark),
+  );
+}
+
+const forStory = (to: string, from: string, rows: readonly Row[]): readonly Row[] =>
+  rows.map((each) => ({ ...each, id: to + each.id.slice(from.length), story: to }));
+
 /** The copy that this page left when it closed got another id, so what can be undone goes along. */
 export function moveLastUndo(writer: string, story: string): void {
   const changes = lastChanges(LAST_UNDO + writer);
   // What only adds to the steps of the other copy is of no use without them.
   if (!changes?.isWhole) return;
-  const put = changes.put.map((each) => ({
-    ...each,
-    id: story + each.id.slice(changes.story.length),
-    story,
-  }));
+  const put = forStory(story, changes.story, changes.put);
   const moved: Changes = { ...changes, story, from: null, put };
   try {
     localStorage.setItem(LAST_UNDO + writer, JSON.stringify(moved));

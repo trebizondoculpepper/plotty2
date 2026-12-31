@@ -35,12 +35,12 @@ test("each copy has a screen of its own, and the tab has one too", () => {
   expect([readScreen("one"), readScreen("two"), readTabScreen()]).toEqual([null, null, null]);
 });
 
-test("only the eight that changed last stay", () => {
+test("none goes because there are many", () => {
   for (let i = 1; i <= 8; i += 1) keepScreen(`c${i}`, WHEEL);
   keepScreen("c1", TEXT);
   keepScreen("c9", WHEEL);
   expect(readScreen("c1")).toEqual(TEXT);
-  expect(readScreen("c2")).toBeNull();
+  expect(readScreen("c2")).toEqual(WHEEL);
   expect(readScreen("c3")).toEqual(WHEEL);
 });
 

@@ -135,7 +135,7 @@ test("a story can get the title of another one, and both are kept", async () => 
   expect(await readCopies()).toContainEqual(other);
 });
 
-test("only the newest copies stay", async () => {
+test("no copy goes because there are many", async () => {
   const { story, autosave } = await openStory();
   autosave.follow(renameStory(story, "Own"));
   await pass();
@@ -143,7 +143,9 @@ test("only the newest copies stay", async () => {
   for (let i = 1; i <= 9; i++) {
     await keepCopy({ ...own, id: `n${i}`, title: `N${i}`, savedAt: own.savedAt + i }, null);
   }
-  expect(await titles()).toEqual(["N9", "N8", "N7", "N6", "N5", "N4", "N3", "N2"]);
+  expect(await titles()).toEqual([
+    ...["N9", "N8", "N7", "N6", "N5", "N4", "N3", "N2", "N1", "Own"],
+  ]);
 });
 
 test("a copy that can't be read is named, stays, and the next one opens", async () => {

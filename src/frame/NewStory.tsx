@@ -5,6 +5,7 @@ import { Dialog } from "../ui/Dialog.tsx";
 import { LoadButton } from "./Files.tsx";
 import type { Example } from "../examples.ts";
 import type { Template } from "../model/template.ts";
+import { freeTitle } from "../model/titles.ts";
 import styles from "./NewStory.module.css";
 import { TemplateChoice, type Start } from "./TemplateChoice.tsx";
 
@@ -53,6 +54,7 @@ export function NewStory({
       isOpen = false;
     };
   }, [autosave]);
+  const names = namesOf(copies);
   return (
     <Dialog
       title="New story"
@@ -108,8 +110,8 @@ export function NewStory({
         <section aria-label="Autosaved in this browser">
           <h4>Autosaved in this browser</h4>
           <ul className={styles.copies}>
-            {copies.map((copy) => {
-              const title = copy.title.trim() === "" ? "Untitled" : copy.title;
+            {copies.map((copy, i) => {
+              const title = names[i];
               return (
                 <li key={copy.id}>
                   <span>
@@ -132,6 +134,15 @@ export function NewStory({
       )}
     </Dialog>
   );
+}
+
+/** Their titles, with numbers for those that have none. */
+function namesOf(copies: readonly Copy[]): readonly string[] {
+  const names = copies.map(({ title }) => title);
+  for (const [i, { title }] of copies.entries()) {
+    if (title.trim() === "") names[i] = freeTitle("Untitled", names);
+  }
+  return names;
 }
 
 /** As in "28 Dec, 16:15". */

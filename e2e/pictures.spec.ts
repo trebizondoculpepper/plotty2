@@ -121,7 +121,7 @@ test("without room for a picture, the words are kept and the picture is named", 
             request.addEventListener("success", () => resolve(request.result));
             request.addEventListener("error", () => reject(new Error("No answer")));
           });
-        const database = await answer(indexedDB.open("plotty"));
+        const database = await answer(indexedDB.open("plotty-library"));
         const copies = database.transaction("copies").objectStore("copies");
         const found: unknown = await answer(copies.getAll());
         database.close();

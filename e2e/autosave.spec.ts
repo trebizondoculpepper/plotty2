@@ -331,7 +331,7 @@ const change = (page: Page, file: string | null) =>
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error ?? new Error("No answer")));
       });
-    const database = await done(indexedDB.open("plotty"));
+    const database = await done(indexedDB.open("plotty-library"));
     const store = database.transaction("copies", "readwrite").objectStore("copies");
     const copies: unknown[] = await done(store.getAll());
     if (text !== null) await done(store.put(Object.assign({}, copies[0], { file: text })));
