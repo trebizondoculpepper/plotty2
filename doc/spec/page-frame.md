@@ -174,7 +174,7 @@ The tab [Story](story-page.md#autosave) says in every view when there is somethi
 - The dot goes without a word, and only when the latest change is kept. A copy that is older than that leaves it there.
 - The sign lies over the corner of the tab, so nothing moves when it comes or goes.
 
-**A failure is also said at once, above every view:** "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work." It has "Try again", "Save story" and "OK". It goes when a copy is kept again, which is said for a screen reader as "Autosave works again.", or after "OK". The sign on the tab stays until then. A failure after that shows it again.
+**A failure is also said at once, above every view,** as a [warning of a loss](common-rules.md#telling-what-happened): "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work." It has "Try again", "Save story" and "OK". It goes when a copy is kept again, which is said for a screen reader as "Autosave works again.", or after "OK". The sign on the tab stays until then. A failure after that shows it again.
 
 ### Pictures without room
 

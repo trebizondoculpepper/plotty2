@@ -107,6 +107,32 @@ What can't easily be seen to be gone asks first:
 
 No message may say that something can't be undone when Undo brings it back.
 
+## Telling what happened
+
+Whatever Plotty tells the author by itself is one of these kinds. The question is what the author has to do, and not how bad it was for the app. The kind that asks the least is the right one.
+
+| Kind                     | When                                                            | Example                                                                                                                                     | Where                                                                              | Focus                                       | It goes                                                                        |
+| ------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Nothing**              | It worked, and what changed can be seen, or it was routine      | An autosave, a scene that was dragged                                                                                                       | Only a screen reader is told what it can't see, such as the new place of the scene | Stays                                       | –                                                                              |
+| **Notice**               | It worked, and what came of it is somewhere else                | "New unplaced scene made: The ball"                                                                                                         | Near the bottom of the window, over the page                                       | Stays                                       | By itself, or with its "×"                                                     |
+| **Problem at a field**   | What was typed can't be kept as it is                           | "Another tag is already called “Mara”."                                                                                                     | Below the field, which is marked as wrong                                          | Stays where the author went                 | When the field is changed, or has its last value again                         |
+| **Error to acknowledge** | Something that was asked for didn't happen, and nothing is lost | "The story wasn’t saved to a file. The browser couldn’t make the file. Your story is still open, as it was."                                | Where notices are, above them                                                      | Stays                                       | With "OK", or when the same thing works. Never by itself                       |
+| **Warning of a loss**    | Work is lost if nothing is done, or has been lost               | "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work." | Above every view, in the page and not over it                                      | Stays                                       | When the danger is over. The author can make it smaller, and then a sign stays |
+| **Question**             | Plotty can't go on without an answer                            | "Delete “Storm”?"                                                                                                                           | A dialog                                                                           | Goes to the dialog, and back when it closes | With an answer. `Escape` is always the answer that changes nothing             |
+
+- **A dialog is only for a question.** One with nothing but "OK" is an error to acknowledge, a notice or a warning instead. A window that the author opened, such as History, isn't a message.
+- **A failure says four things,** in this order and in plain words: what happened, what it affected, what is known about the work, and what to do next. "Your story is as it was." is only said when that is certain, and otherwise what isn't known. Technical words are at most in details that the author can open.
+- **The way out stands beside it,** as a button such as "Try again" or "Save story". It works without a connection.
+- **Autosaves are silent.** Only a failure is told, and that it works again.
+- **Each is said once.** The same thing again renews the message that is there and doesn't add another, and a screen reader hears it again only if something in it is new. Drawing the page again or going to another view says nothing.
+- **For a screen reader,** a notice waits until the author pauses. A problem, an error and a warning are said at once. None of them takes the focus. The names of the buttons say what they are about where several messages show.
+- **When a message goes that had the focus,** the focus goes to the next message, or otherwise to the view. It is never lost.
+- **A notice has time.** It stays for at least 8 seconds, and as long as the pointer or the focus is on it. Nothing that the author needs is only in a notice: what it tells can also be found on the page or in [History](page-frame.md#history).
+- **Messages cover no control that is needed,** also at 320 pixels wide. More than fit wait for their turn, errors before notices.
+- No message changes the story, and closing one doesn't either. Undo stays as it was.
+
+Not everything is like that yet. There are no notices or errors to acknowledge near the bottom: a file that can't be saved or opened, or that opens with mistakes, is told in a dialog, and several results are only said to a screen reader or stand beside what was pressed. "OK" closes the warning about autosave while the danger lasts, and only the [sign on the tab](page-frame.md#what-the-tabs-say) stays.
+
 ## Inspectors
 
 An Inspector shows everything about one thing, and changes it. The [Scene Inspector](shared-windows.md#scene-inspector), the [Chapter Inspector](page-frame.md#chapter-inspector) and the [Tag Inspector](tags.md#the-tag-inspector) are Inspectors. They stand in a dock beside the page, and the page stays usable.
