@@ -60,7 +60,8 @@ test("each tab comes back to its own story", async ({ page, context }) => {
 });
 
 test("the notice comes once, and says where to turn autosave off", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
+  // High enough that the tools at the bottom of the wheel don't lie over its gear.
+  await page.setViewportSize({ width: 320, height: 900 });
   await openBlank(page);
   await expect(news(page)).toHaveCount(0);
   await rename(page, "Cinder");
