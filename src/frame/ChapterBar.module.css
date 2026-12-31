@@ -65,22 +65,7 @@
   }
 }
 
-.confirm {
-  display: grid;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.confirm input {
-  min-height: 36px;
-  padding: 6px 8px;
-}
-
-.danger:disabled {
-  opacity: 0.5;
-}
-
-.danger:enabled {
+.danger {
   background: var(--danger-text);
   color: var(--action-text);
 }

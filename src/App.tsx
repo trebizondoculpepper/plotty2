@@ -987,7 +987,6 @@ export function App({ views, opened }: AppProps) {
             }}
             choice={chapterChoice}
             onChoose={setChapterChoice}
-            onSave={files.save}
             onSaid={setSaid}
             focusElsewhere={() => chapterChooser.current?.focus()}
           />

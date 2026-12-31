@@ -1,6 +1,5 @@
 import { expect, test } from "vite-plus/test";
 import {
-  chapterContents,
   chapterHeading,
   deleteChapter,
   isChapterShown,
@@ -161,7 +160,7 @@ test("the book always has a chapter", () => {
   // Outside it need be none.
   const none = ["old", "new"].reduce((now, id) => done(deleteChapter(now, id)).story, both);
   expect(parts(none)).toEqual(["one two", ""]);
-  expect(order(none)).toEqual(["a", "b", "c", "x"]);
+  expect(order(none)).toEqual(["a", "b", "c", "x", "o1", "o2"]);
 });
 
 test("a move to where a chapter is already changes nothing", () => {
@@ -197,35 +196,46 @@ test("a chapter that is gone can't move, be passed or be deleted", () => {
   expect(deleteChapter(story, "gone")).toEqual(missing);
 });
 
-test("a deleted chapter takes its scenes, and leaves the unplaced ones", () => {
-  const edit = deleteChapter(story, "one");
-  if (!edit.ok) throw new Error(edit.problem);
-  expect(edit.story.chapters.map(({ id }) => id)).toEqual(["two", "three"]);
-  expect(order(edit.story)).toEqual(["c", "x"]);
-  expect(edit.story.tags).toBe(story.tags);
+test("a deleted chapter leaves its scenes at the end of the unplaced ones", () => {
+  const { story: after, thing } = done(deleteChapter(story, "one"));
+  expect(thing.id).toBe("one");
+  expect(after.chapters.map(({ id }) => id)).toEqual(["two", "three"]);
+  expect(order(after)).toEqual(["c", "x", "a", "b"]);
+  // Only where they are has changed.
+  const plain = (from: Story) =>
+    new Map(from.scenes.map((each) => [each.id, { ...each, chapter: null, angle: null }]));
+  expect(plain(after)).toEqual(plain(story));
+  expect(after.scenes.find(({ id }) => id === "c")?.chapter).toBe("two");
+  expect(after.tags).toBe(story.tags);
+});
+
+test("the scenes of a deleted unplaced chapter stay where they stand on the track", () => {
+  const outside: Story = {
+    ...story,
+    unplacedChapters: [chapter("out"), chapter("other")],
+    scenes: [
+      scene("o1", "out", { angle: 40 }),
+      scene("o2", "out", { angle: 200 }),
+      scene("p", "other", { angle: 300 }),
+      scene("x", null, { angle: 90 }),
+    ],
+  };
+  const { story: after } = done(deleteChapter(outside, "out"));
+  expect(after.unplacedChapters.map(({ id }) => id)).toEqual(["other"]);
+  expect(order(after)).toEqual(["p", "x", "o1", "o2"]);
+  const angles = after.scenes.map(({ id, angle, chapter: of }) => [id, of, angle]);
+  expect(new Set(angles)).toEqual(
+    new Set([
+      ["o1", null, 40],
+      ["o2", null, 200],
+      ["p", "other", 300],
+      ["x", null, 90],
+    ]),
+  );
 });
 
 test("the last chapter can't be deleted", () => {
   expect(deleteChapter(blank, blank.chapters[0].id)).toEqual({ ok: false, problem: "last" });
-});
-
-test("what goes with a chapter is counted", () => {
-  const [one, , three] = story.chapters;
-  // Fog is only in an unplaced scene besides this one, and the empty paragraph is no note.
-  expect(chapterContents(story, one)).toEqual({
-    scenes: 2,
-    words: 5,
-    notes: 1,
-    passageNotes: 0,
-    sharedTags: ["The mara"],
-  });
-  expect(chapterContents(story, { ...three, notes: "<p>Later</p>" })).toEqual({
-    scenes: 0,
-    words: 0,
-    notes: 1,
-    passageNotes: 0,
-    sharedTags: [],
-  });
 });
 
 test("unplaced scenes show whichever chapters are chosen", () => {

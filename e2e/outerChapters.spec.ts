@@ -212,7 +212,6 @@ test.describe("on a wide screen", () => {
     await band(page, "Cut, 1 scene").click({ button: "right" });
     await item(page, "Delete…").click();
     const dialog = page.getByRole("dialog", { name: "Delete “Cut”?" });
-    await dialog.getByRole("textbox").fill("Cut");
     await dialog.getByRole("button", { name: "Delete chapter" }).click();
     await expect(outside(page)).toHaveCount(0);
     await expect(page.locator("[data-band]")).toHaveCount(0);

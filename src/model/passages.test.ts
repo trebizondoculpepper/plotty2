@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
-import { chapterContents } from "./chapters.ts";
 import { cleanRichText } from "./cleanRichText.ts";
 import { deleteIdea, editIdea, mergeIdeas, promoteToTag } from "./ideas.ts";
 import { addNote, markChecked, moveNote, notesOn, setSource, type Passage } from "./passages.ts";
@@ -117,7 +116,6 @@ test("a note outlives its scene, with the words of its passage if it has none", 
     { text: "“ball”", about: null },
     { text: "“clock”", about: null },
   ]);
-  expect(chapterContents(named, named.chapters[0]).passageNotes).toBe(3);
 });
 
 test("a note without words is merged and promoted by its passage", () => {

@@ -111,7 +111,11 @@ test("a picture goes with what it shows, and only with that", () => {
     storm,
     lighthouse,
   ]);
-  expect(done(deleteChapter(story, chapter.thing.id)).story.pictures).toEqual([mara, lighthouse]);
+  expect(done(deleteChapter(story, chapter.thing.id)).story.pictures).toEqual([
+    mara,
+    ash,
+    lighthouse,
+  ]);
   expect(done(deleteIdea(story, idea.thing.id)).story.pictures).toEqual([mara, storm, ash]);
 
   const names = (now: typeof story) =>
@@ -130,9 +134,10 @@ test("a picture goes with what it shows, and only with that", () => {
     "The storm",
     "A lighthouse",
   ]);
-  // Its scene goes too.
+  // Its scene stays.
   expect(names(done(deleteChapter(story, chapter.thing.id)).story)).toEqual([
     "Mara",
+    "Ash",
     "A lighthouse",
   ]);
   expect(names(done(deleteIdea(story, idea.thing.id)).story)).toEqual(["Mara", "The storm", "Ash"]);

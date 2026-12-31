@@ -160,7 +160,7 @@ A chapter and an act are the same concept: a play has acts, and a book has chapt
 - **A chapter moves with everything in it.** Moving it within the book, outside it, or from one to the other changes only where it is. Its scenes keep their order, and nothing in the chapter or in them changes.
 - **Numbers follow from the order,** and are never saved. Unplaced chapters are counted by themselves: "Unplaced chapter 1". Only the placed ones are in the numbers, the text and the Markdown of the book.
 - A new chapter goes at the end and starts empty. It is placed, or made [unplaced on the wheel](wheel.md#unplaced-chapters-on-the-wheel). The structure of a story comes from its [template](templates.md).
-- Deleting a chapter deletes its scenes, notes and colour. Ideas that belong to it stay, without that link.
+- **Deleting a chapter leaves its scenes.** They become unplaced scenes without a chapter, behind those that are there already, and keep their order and everything in them. The title, notes, colour and pictures of the chapter itself go. Ideas that belong to it stay, without that link.
 - An empty title shows as "Untitled chapter", or as "Untitled act" in a play.
 
 ## Beats of a template

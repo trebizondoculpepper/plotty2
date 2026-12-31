@@ -295,13 +295,16 @@ In a play it is the "Act Inspector". An [Inspector](common-rules.md#inspectors) 
 
 ### Deleting a chapter
 
-A dialog "Delete “title”?" says what goes with it:
+**A chapter goes without its scenes.** They stay with everything in them, in their order, and go to the end of "Unplaced", behind those that are there already. On the [wheel](wheel.md#unplaced-chapters-on-the-wheel) the scenes of an unplaced chapter stay at their angles. This is the same for an act, in the book or outside it.
 
-- "This chapter has no scenes.", or "This will permanently remove 5 scenes, 3,200 words of text and 4 notes from the Jotter.", without what there is none of. The words are those of the précis and the main texts. Every scene with something in its Jotter counts as one note, and so does the chapter. Notes on passages are ideas: when there are any, the dialog adds that they stay in Ideas.
-- "Tags that are also in other chapters: Mara, The storm. Their threads may break.", if there are any.
+A dialog "Delete “title”?" says so. One without a title is named by where it is: "Delete the untitled chapter 2?", or "Delete the untitled unplaced chapter 1?".
+
+- "Its 5 scenes stay, with everything in them, and go to the end of “Unplaced”.", or "This chapter has no scenes."
+- "This removes its title and its colour.", with "its notes in the Jotter" and "its pictures" if the chapter itself has any.
 - "Undo brings the chapter back. Once this page is closed or reloaded, it can only do that if autosave is on."
-- "Download a copy of the story first", which saves it and then says what [saving](#save) says.
-- For a chapter with scenes, "Type the chapter name to confirm" and a field. "Delete chapter" works only once the name is there. Capitals and spaces at the ends don't matter. An empty chapter needs neither the name nor the download.
+- "Cancel" and "Delete chapter". No name has to be typed. **Why:** nothing that was written in a scene is lost.
+
+One Undo brings back the chapter with its title, colour and notes, in its place and with its scenes. The last chapter of the book can't be deleted, and neither can "Unplaced", which is no chapter.
 
 "Cancel" has the focus at first. Afterwards the focus is on the next chapter, or on "Chapters" when none is left in its list.
 
@@ -416,5 +419,5 @@ If the browser gives nothing back, or something that makes no sense, use the sta
 - Delete the browser's database "plotty-undo" and refresh: the story opens whole, and a message says how many steps are gone.
 - Creating a new story and then Undo brings everything back.
 - Adding a chapter gives an empty one at the end, and the chapters that show stay as they were.
-- Deleting a chapter needs its name typed, and Undo brings it back with its scenes.
+- Deleting a chapter leaves its scenes in "Unplaced", and Undo brings it back with them.
 - A tab that is unticked in Set up is in the More menu, also after a refresh.

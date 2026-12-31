@@ -10,8 +10,10 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
+import { expectAutosaved } from "./autosaved.ts";
 import { chooseForChapter, openChapterMenu } from "./chapterMenu.ts";
-import { chooseInMenu, loadFile, openKept } from "./open.ts";
+import { DOT } from "./dot.ts";
+import { chooseInMenu, expectCan, loadFile, openKept } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -409,63 +411,91 @@ test("the keys reach and choose chapters", async ({ page }) => {
   await expectChosen(page, "3 of 3");
 });
 
-test("deleting a chapter with scenes asks for its name, and undo brings it back", async ({
+test("a chapter is deleted without its scenes, and undo brings it back as it was", async ({
   page,
 }) => {
   await chooseChapters(page, "Arrival");
   await view(page, "Scenes").click();
   await chooseForChapter(page, "Arrival", "Delete…");
   await expect(dialog(page)).toHaveAccessibleName("Delete “Arrival”?");
-  await expect(dialog(page)).toContainText(
-    "remove 2 scenes, 3 words of text and 1 note from the Jotter.",
-  );
-  await expect(dialog(page)).toContainText("Tags that are also in other chapters: Mara.");
   const cancel = dialog(page).getByRole("button", { name: "Cancel" });
   await expect(cancel).toBeFocused();
+  await expect(cancel).toHaveAccessibleDescription(
+    /^Its 2 scenes stay, with everything in them, and go to the end of “Unplaced”\. This removes its title and its colour\./,
+  );
+  await expect(dialog(page).getByRole("textbox")).toHaveCount(0);
   await expectAccessible(page);
   await cancel.click();
   await expect(button(page, "Menu of Arrival")).toBeFocused();
   await expectChapters(page, "Arrival", "Storm", "Home");
+  await expectCan(page, "Undo", false);
 
   await chooseForChapter(page, "Arrival", "Delete…");
-  const sure = dialog(page).getByRole("button", { name: "Delete chapter" });
-  await expect(sure).toBeDisabled();
-  const download = page.waitForEvent("download");
-  await dialog(page).getByRole("button", { name: "Download a copy" }).click();
-  expect((await download).suggestedFilename()).toBe("Cinder.story.ts");
-  await expect(dialog(page).getByRole("status")).toHaveText(
-    "Cinder.story.ts was handed to the browser to download.",
-  );
-  await dialog(page).getByRole("textbox").fill("Arrive");
-  await expect(sure).toBeDisabled();
-  await dialog(page).getByRole("textbox").fill(" arrival ");
-  await sure.click();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Storm (1)" })).toBeFocused();
   await expectChosen(page, "All");
-  await view(page, "Wheel").click();
-  await expectChapters(page, "Storm", "Home");
-  await expectScenes(page, "Rose", "Fog");
+  const unplaced = page.getByRole("region", { name: /^Unplaced \(/ }).getByRole("row");
+  const expectUnplaced = async (...names: string[]) => {
+    await expect(unplaced).toHaveCount(names.length);
+    for (const [at, name] of names.entries()) {
+      await expect(unplaced.nth(at)).toHaveAccessibleName(name);
+    }
+  };
+  await expectUnplaced("Fog", "Ash", "Snow");
+
   await chooseInMenu(page, "Undo");
   await expectChapters(page, "Arrival", "Storm", "Home");
-  await expectChosen(page, "All");
-  await expectScenes(page, "Ash", "Snow", "Rose", "Fog");
+  await expectUnplaced("Fog");
+  await expect(page.getByRole("region", { name: /^Arrival \(/ }).getByRole("row")).toHaveCount(2);
+  await chooseInMenu(page, "Redo");
+  await expectChapters(page, "Storm", "Home");
+  await expectUnplaced("Fog", "Ash", "Snow");
+  await expectAutosaved(page);
+  await page.reload();
+  await expectUnplaced("Fog", "Ash", "Snow");
 });
 
-test("an empty chapter goes without its name, and the last one stays", async ({ page }) => {
+test("a chapter without scenes goes the same way, and the last one stays", async ({ page }) => {
   await view(page, "Scenes").click();
-  for (const [name, rest] of [
-    ["Home", ["Arrival", "Storm"]],
-    ["Storm", ["Arrival"]],
-  ] as const) {
-    await chooseForChapter(page, name, "Delete…");
-    if (name === "Home") await expect(dialog(page)).toContainText("This chapter has no scenes.");
-    else await expect(dialog(page)).toContainText("remove 1 scene.");
-    if (name === "Storm") await dialog(page).getByRole("textbox").fill(name);
-    await dialog(page).getByRole("button", { name: "Delete chapter" }).click();
-    await expectChapters(page, ...rest);
-  }
+  await chooseForChapter(page, "Home", "Delete…");
+  await expect(dialog(page)).toContainText("This chapter has no scenes.");
+  await dialog(page).getByRole("button", { name: "Delete chapter" }).click();
+  await expectChapters(page, "Arrival", "Storm");
+  await chooseForChapter(page, "Storm", "Delete…");
+  await expect(dialog(page)).toContainText("Its only scene stays, with everything in it");
+  await dialog(page).getByRole("button", { name: "Delete chapter" }).click();
+  await expectChapters(page, "Arrival");
   await openChapterMenu(page, "Arrival");
   await expect(page.getByRole("menuitem", { name: "Delete…" })).toBeDisabled();
+});
+
+test("one without a title is named by where it is", async ({ page }) => {
+  const story = example();
+  const [arrival, storm] = story.chapters;
+  await load(page, {
+    ...story,
+    chapters: [arrival, { ...storm, title: "", notes: "<p>Louder</p>" }],
+    unplacedChapters: [{ ...storm, id: "cout", title: " " }],
+    pictures: [
+      {
+        ...{ id: "pstorm", of: storm.id, name: "", source: "", shows: "", standsForScene: false },
+        image: DOT,
+      },
+    ],
+    scenes: story.scenes.filter(({ chapter }) => chapter !== "chome"),
+  });
+  await view(page, "Scenes").click();
+  await button(page, "Menu of Untitled chapter").first().click();
+  await page.getByRole("menuitem", { name: "Delete…" }).click();
+  await expect(dialog(page)).toHaveAccessibleName("Delete the untitled chapter 2?");
+  await expect(dialog(page)).toContainText(
+    "This removes its title, its colour, its notes in the Jotter and its pictures.",
+  );
+  await page.keyboard.press("Escape");
+  await button(page, "Menu of Untitled chapter").last().click();
+  await page.getByRole("menuitem", { name: "Delete…" }).click();
+  await expect(dialog(page)).toHaveAccessibleName("Delete the untitled unplaced chapter 1?");
 });
 
 test.describe("on a phone", () => {

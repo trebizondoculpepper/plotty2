@@ -259,6 +259,30 @@ These are outside Plotty, and weren't tested:
 - Plotty hands a file to the browser, and can't know whether it arrived, or where. So it never says that a file was saved.
 - Some browsers ask before a download, or before a page closes. Those questions are theirs.
 
+## Deleting a chapter
+
+It leaves the scenes, so it asks once and nothing is typed (#582).
+
+> Delete Storm. What happens to its scenes? Yes, delete it. Undo that.
+
+| Spoken intent             | Target                       | Path                                                                    | Spoken result                                                                   | How it is shown                |
+| ------------------------- | ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------ |
+| "Delete Storm"            | "Delete…" in "Menu of Storm" | `Shift`+`F10` on its heading, a right-click, a long press or the button | "Delete “Storm”?", then "Cancel" with the text of the window as its description | Test                           |
+| "The one without a title" | The same                     | The same                                                                | "Delete the untitled chapter 2?"                                                | Test                           |
+| "Delete it"               | "Delete chapter"             | `Tab`, `Return`                                                         | The focus is on the next chapter                                                | Test, with keys and with a tap |
+| "No"                      | "Cancel"                     | `Return` or `Escape`                                                    | The focus is back on the menu of the chapter                                    | Test                           |
+| "Undo that"               | "Undo"                       | `Cmd`+`Z`                                                               | The chapter is back with its scenes                                             | Test, with the menu            |
+
+| Criterion                                          | Result     | Evidence                                                              |
+| -------------------------------------------------- | ---------- | --------------------------------------------------------------------- |
+| 1.4.10 Reflow                                      | Pass       | At 320 pixels the whole window shows, seen in a picture               |
+| 2.1.1 Keyboard                                     | Pass       | A test deletes a chapter with keys                                    |
+| 2.4.3 Focus order                                  | Pass       | "Cancel" has the focus first, and tests look where it goes afterwards |
+| 3.3.4 Error prevention                             | Pass       | It asks first, says what goes, and can be undone                      |
+| By voice, on a real phone, or with a screen reader | Unverified | None of them was tried                                                |
+
+The test is [e2e/chapters.spec.ts](../../e2e/chapters.spec.ts).
+
 ## The rows of the top bar
 
 "Clear filters" takes no room while there is nothing to clear (#353). Its name, its place in the order of `Tab` and what it says are as before.

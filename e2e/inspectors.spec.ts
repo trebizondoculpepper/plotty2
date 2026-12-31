@@ -211,7 +211,6 @@ test("changes to a chapter wait while other things are done, also for Undo", asy
 
   await chooseForChapter(page, "Storm", "Delete…");
   const question = page.getByRole("dialog");
-  await question.getByRole("textbox").fill("Storm");
   await question.getByRole("button", { name: "Delete chapter" }).click();
   await expect(storm(page)).toHaveCount(0);
   await expect(

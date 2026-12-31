@@ -102,7 +102,7 @@ Whatever the thing is, the ways to its details are the same. Anything new follow
 What can't easily be seen to be gone asks first:
 
 - A button that deletes needs a second click. The first changes its label to a question, which is also said for a screen reader. It stays as long as the button has the focus, so that nobody has to hurry, and otherwise for 3 seconds. `Escape` ends it.
-- Deleting a chapter needs its name typed.
+- Deleting a chapter asks in a [dialog](page-frame.md#deleting-a-chapter), which says that its scenes stay.
 - Deleting with a key happens at once, with the message above. The message stays until the story changes again, since "Undo" would then take back something else. The focus goes to the next scene, which isn't selected, so that pressing the key again deletes nothing more.
 
 No message may say that something can't be undone when Undo brings it back.

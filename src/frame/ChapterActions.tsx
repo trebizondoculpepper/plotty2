@@ -35,7 +35,6 @@ interface ChapterActionsProps {
   /** The chapters that the views show. */
   readonly choice: Selection;
   readonly onChoose: (choice: Selection) => void;
-  readonly onSave: () => string | null;
   /** Says what came of it. */
   readonly onSaid: (words: string) => void;
   /** Takes the focus when no chapter is there for it. */
@@ -44,7 +43,7 @@ interface ChapterActionsProps {
 
 /** The menu of a chapter, which any view opens, and what it leads to. */
 export function ChapterActions(props: ChapterActionsProps) {
-  const { story, change, task, onTask, onInspect, choice, onChoose, onSave, onSaid } = props;
+  const { story, change, task, onTask, onInspect, choice, onChoose, onSaid } = props;
   const { focusElsewhere } = props;
   /** Those of the book, or those outside it: the list that has this one. */
   const chapters = story[(task && partOf(story, task.id)) ?? "chapters"];
@@ -122,7 +121,6 @@ export function ChapterActions(props: ChapterActionsProps) {
       <DeleteChapter
         story={story}
         chapter={chapter}
-        onSave={onSave}
         onClose={close}
         onDelete={() => {
           close();

@@ -196,7 +196,7 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
   await button(page, "Colour of Storm").click();
   await check("Colours");
   await chooseForChapter(page, "Storm", "Delete…");
-  await expect(button(page, "Delete act")).toBeDisabled();
+  await expect(button(page, "Delete act")).toBeVisible();
   await check("Delete an act");
   await expectAccessible(page);
   await button(page, "Cancel").click();

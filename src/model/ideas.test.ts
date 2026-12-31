@@ -505,8 +505,8 @@ describe("the scenes and chapters that an idea belongs to", () => {
     const renamed = done(editScene(moved, scene.id, { title: "The dance" })).story;
     expect(linksOf(renamed, id)).toEqual(links);
     expect(linksOf(done(deleteScenes(renamed, [scene.id])).story, id)).toEqual([first, second]);
-    // The scene goes with its chapter.
-    expect(linksOf(done(deleteChapter(renamed, first.id)).story, id)).toEqual([second]);
+    // The scene stays without its chapter.
+    expect(linksOf(done(deleteChapter(renamed, first.id)).story, id)).toEqual([scene, second]);
   });
 
   test("a retired idea keeps them, and those of merged ones are the new one’s", () => {

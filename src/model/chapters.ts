@@ -1,8 +1,6 @@
-import { countWords } from "./richText.ts";
 import { allChapters, partOf, placedIn } from "./placement.ts";
 import {
   picturesWithout,
-  deleteScenes,
   withoutBelonging,
   freshId,
   type Chapter,
@@ -10,7 +8,7 @@ import {
   type Story,
   type StoryEdit,
 } from "./story.ts";
-import { unplacedMiddles, withAngles } from "./sceneOrder.ts";
+import { moveScenes, unplacedMiddles, withAngles } from "./sceneOrder.ts";
 import { divisionOf, firstTitle } from "./storyKind.ts";
 import { putAt } from "./track.ts";
 
@@ -34,19 +32,6 @@ export interface ChapterOnTrack {
 
 /** Any place that a chapter can be moved to. */
 export type ChapterPlace = ChapterSpot | ChapterEnd | ChapterOnTrack;
-
-/** What goes when a chapter is deleted. */
-export interface ChapterContents {
-  readonly scenes: number;
-  /** In the précis and the main texts. */
-  readonly words: number;
-  /** The scenes with something in their Jotter, and the chapter itself if it has notes. */
-  readonly notes: number;
-  /** The notes on passages of its scenes. They are ideas, and stay. */
-  readonly passageNotes: number;
-  /** The names of tags that other chapters have too. */
-  readonly sharedTags: readonly string[];
-}
 
 /**
  * Moves a chapter with all its scenes, within the book, outside it, or from one to the other.
@@ -131,38 +116,28 @@ export function splitChapterAt(
   };
 }
 
-/** Deletes a chapter with its scenes. The book keeps its last one. */
+/**
+ * Deletes a chapter with its title, colour and notes. Its scenes stay, behind those that are in no
+ * chapter already. The book keeps its last chapter.
+ */
 export function deleteChapter(story: Story, id: string): StoryEdit<Chapter, "missing" | "last"> {
   const part = partOf(story, id);
   const thing = part && story[part].find((chapter) => chapter.id === id);
   if (!part || !thing) return { ok: false, problem: "missing" };
   if (part === "chapters" && story.chapters.length === 1) return { ok: false, problem: "last" };
-  const emptied = deleteScenes(
+  const freed = moveScenes(
     story,
     scenesOf(story, id).map((scene) => scene.id),
+    { endOf: null },
   );
-  if (!emptied.ok) return emptied;
+  if (!freed.ok) return freed;
+  // Those that were outside the book stay where they stand on the track.
+  const { scenes } =
+    part === "chapters" ? freed.story : withAngles(freed.story, unplacedMiddles(story));
   const left = story[part].filter((chapter) => chapter !== thing);
-  const pictures = picturesWithout(emptied.story, [id]);
-  const ideas = withoutBelonging(emptied.story.ideas, [id]);
-  return { ok: true, story: { ...emptied.story, [part]: left, ideas, pictures }, thing };
-}
-
-export function chapterContents(story: Story, chapter: Chapter): ChapterContents {
-  const scenes = scenesOf(story, chapter.id);
-  const others = story.scenes.filter((scene) => scene.chapter !== null && !scenes.includes(scene));
-  const has = (group: readonly Scene[], tag: string) =>
-    group.some(({ tags }) => tags.some((link) => link.tag === tag));
-  return {
-    scenes: scenes.length,
-    words: scenes.reduce((sum, { precis, text }) => sum + countWords(precis) + countWords(text), 0),
-    notes: [chapter, ...scenes].filter(({ notes }) => countWords(notes) > 0).length,
-    passageNotes: story.ideas.filter(({ about }) => scenes.some(({ id }) => id === about?.scene))
-      .length,
-    sharedTags: story.tags
-      .filter(({ id }) => has(scenes, id) && has(others, id))
-      .map(({ name }) => name),
-  };
+  const pictures = picturesWithout(story, [id]);
+  const ideas = withoutBelonging(story.ideas, [id]);
+  return { ok: true, story: { ...story, scenes, [part]: left, ideas, pictures }, thing };
 }
 
 /** Whether a view shows a chapter of the book. Without a choice it shows all. */
