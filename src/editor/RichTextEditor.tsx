@@ -79,6 +79,8 @@ interface RichTextEditorProps {
    * the top of the window.
    */
   readonly size: "page" | "note" | "paper";
+  /** Whether quotes and dashes can be turned as they are typed. Without it, all but notes have that. */
+  readonly hasSmartQuotes?: boolean;
   /** The id of what else a screen reader says about it. */
   readonly describedBy?: string;
   /** How much of the window is covered above the text, in pixels. The caret stays clear of it. */
@@ -97,6 +99,7 @@ export function RichTextEditor({
   value,
   onChange,
   size,
+  hasSmartQuotes = size !== "note",
   describedBy,
   covered,
   startsWriting = false,
@@ -183,7 +186,7 @@ export function RichTextEditor({
         passages?.onSelect(id, true);
         return true;
       },
-      handleTextInput: size !== "note" && smart ? typeSmartly : undefined,
+      handleTextInput: hasSmartQuotes && smart ? typeSmartly : undefined,
       // The editor would keep this key to itself, for nothing, and then no window closes with it.
       handleDOMEvents: {
         keydown(view, event) {
@@ -326,7 +329,7 @@ export function RichTextEditor({
               </button>
             )
           }
-          smartQuotes={size !== "note" ? { on: smart, turn: turnSmart } : null}
+          smartQuotes={hasSmartQuotes ? { on: smart, turn: turnSmart } : null}
         />
         {showsAll && phrases.length > 0 && (
           <fieldset aria-label={`Names in ${label}`} className={styles.all}>

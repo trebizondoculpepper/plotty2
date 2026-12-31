@@ -40,6 +40,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: null,
+    name: "Inspectors",
+    messages: [
+      {
+        id: "inspectors",
+        target: "[data-inspector]",
+        words:
+          "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it opens beside this one.",
+      },
+    ],
+  },
+  {
     view: "wheel",
     name: "Wheel",
     messages: [
@@ -83,6 +95,12 @@ export const TOURS: readonly Tour[] = [
         target: "[data-reads] [role='textbox']",
         words:
           "Click below a scene’s title and write its text right here. The tools for bold, lists and notes show while you write.",
+      },
+      {
+        id: "notes-in-text",
+        target: "[data-margin-notes] > :first-child",
+        words:
+          "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too.",
       },
     ],
   },

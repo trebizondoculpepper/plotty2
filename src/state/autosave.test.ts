@@ -940,6 +940,22 @@ describe("pictures", () => {
     await vi.waitFor(() => expect(autosave.wouldLose()).toBe(true));
   });
 
+  test("closing no longer asks once this tab has a whole copy of its own again", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    autosave.follow(full);
+    await pass();
+    const other = await openStory();
+    other.autosave.follow(renameStory(full, "Rose"));
+    void other.autosave.retry();
+    autosave.follow(renameStory(full, "Ash"));
+    await vi.waitFor(() => expect(autosave.wouldLose()).toBe(true));
+    await autosave.deleteAll();
+    await autosave.retry();
+    autosave.follow(renameStory(full, "Snow"));
+    expect(autosave.wouldLose()).toBe(false);
+  });
+
   test("pictures that only a last moment has aren't safe until the database has them", async () => {
     const { story, autosave } = await openStory();
     const full = withPictures(story);

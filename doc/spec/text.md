@@ -19,7 +19,7 @@ A tag or stamp filter [fades](common-rules.md#how-things-fade) the other scenes.
 
 ## Writing
 
-It is the [editor of the Scene Inspector](writing-text.md) without its paper, so formatting, pasting, names of tags and smart quotes work the same.
+It is the [editor of the Scene Inspector](writing-text.md) without its paper, so formatting, pasting, names of tags and smart quotes work the same. As there, the précis has no smart quotes.
 
 - **A scene ends where its text ends.** Each précis and each main text is a field of its own. Typing, pasting, `Cmd`+`A`, `Backspace` and `Delete` never reach a heading, a précis or another scene. Marking words across several scenes is for copying only.
 - **The format tools** show while a text has the focus, below the bar or, when it is away, at the top of the window. In the order of `Tab` they come right before their text. A line beside the text shows which one has the focus.

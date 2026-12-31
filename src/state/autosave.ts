@@ -403,6 +403,7 @@ export class Autosave {
         const images = copy.images?.filter(({ id }) => leftOut.includes(id)) ?? [];
         keepLeftOut(own.id, images, waiting);
         dropTabCopy();
+        this.replaced.delete(own.id);
         this.pages?.postMessage(own.id);
       }
       // Another story has taken its place in the meantime.

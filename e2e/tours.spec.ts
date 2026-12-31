@@ -116,7 +116,32 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await view(page, "Wheel").click();
   await expect(message(page)).toContainText("Each note is an idea too");
   await inTour(page, "Skip all for Notes").click();
+  await expect(message(page)).toContainText("Several Inspectors can be open at once.");
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 1");
+  await inTour(page, "Skip all for Inspectors").click();
   await expect(message(page)).toContainText("outer track");
+});
+
+test("whoever knows Text already hears of the notes in its margin once", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 950 });
+  await openScenes(page, withTag());
+  await view(page, "Text").click();
+  await skipWelcome(page);
+  await inTour(page, "Dismiss").click();
+  await expect(tour(page)).toHaveCount(0);
+  const text = page.getByRole("textbox", { name: "Main text of Ash", exact: true });
+  await text.fill("The clock");
+  await text.press("ControlOrMeta+a");
+  await page.getByRole("button", { name: "+ Add note" }).press("Enter");
+  await expect(message(page)).toContainText("This is a note on the words with the same number.");
+  await expectAccessible(page);
+  await inTour(page, "Dismiss").click();
+  await page.reload();
+  await view(page, "Text").click();
+  await expect(
+    page.getByRole("list", { name: "Notes on Ash" }).getByRole("listitem"),
+  ).toBeVisible();
+  await expect(tour(page)).toHaveCount(0);
 });
 
 test("with the keys, the message is read again, dismissed, and gives the focus back", async ({

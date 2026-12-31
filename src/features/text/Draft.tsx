@@ -104,6 +104,8 @@ function Editor({ story, change, scene, field, onWritten, ...rest }: EditorProps
       label={label}
       describedBy={placeId(id)}
       size="paper"
+      // The précis is notes for the author, here as in the Scene Inspector.
+      hasSmartQuotes={field === "text"}
       covered={covered}
       startsWriting={startsWriting}
       placeholder={PLACEHOLDER}

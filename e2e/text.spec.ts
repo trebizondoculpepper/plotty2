@@ -397,6 +397,23 @@ test("smart quotes are on or off in every text at once", async ({ page }) => {
   await expect(draft(page, "Two")).toContainText('"');
 });
 
+test("a précis keeps the quotes and dashes that are typed, as in the Scene Inspector", async ({
+  page,
+}) => {
+  const scenes = [scene("One", "carrival", { precis: "<p>Snow</p>", text: "<p>Ice</p>" })];
+  await open(page, { ...example(), scenes });
+  await tab(page, "Text").click();
+  const precis = page.getByRole("textbox", { name: "Précis of One", exact: true });
+  await precis.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type('"No" -- wait...');
+  await expect(precis).toHaveText('"No" -- wait...');
+  await draft(page, "One").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type('"No"');
+  await expect(draft(page, "One")).toHaveText("“No”");
+});
+
 test("without scenes it offers one to write", async ({ page }) => {
   await openBlank(page);
   await tab(page, "Text").click();
