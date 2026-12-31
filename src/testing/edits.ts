@@ -489,7 +489,7 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     },
   ),
   edit("click with a stamp", null, [pick, stamp], (story, scene, mark) =>
-    clickStamp(story, scene(story.scenes), mark),
+    clickStamp(story, [scene(story.scenes)], mark),
   ),
   edit("stamp scenes", null, [pick, pick, stamp, fc.boolean()], (story, one, other, mark, isNew) =>
     (isNew ? putStamp : addStamp)(story, [one(story.scenes), other(story.scenes)], mark),

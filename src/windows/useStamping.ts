@@ -13,6 +13,7 @@ import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import type { ViewProps } from "../view.ts";
 import { useSaid } from "../ui/useSaid.ts";
+import { count } from "../ui/words.ts";
 
 const SCENE = "[data-scene], [data-reads]";
 /** What has a use of its own on a scene. */
@@ -47,14 +48,14 @@ export function useStamping({
   // Only with its window, which says what a click does.
   const picked = isOpen ? kind : null;
 
-  function stamp(id: string) {
-    if (picked === null) return;
-    const mark = newStamp(picked, words);
-    const edit = attempt(story, change, (now) => clickStamp(now, id, mark));
-    const scene = story.scenes.find((each) => each.id === id);
+  function stamp(which: StampKind, ids: readonly string[]) {
+    const mark = newStamp(which, words);
+    const edit = attempt(story, change, (now) => clickStamp(now, ids, mark));
+    const scene = story.scenes.find(({ id }) => id === ids[0]);
     if (!edit.ok || !scene) return;
-    const name = picked === "words" ? stampName(mark) : STAMP_LOOKS[picked].name;
-    setSaid(`“${name}” ${edit.thing === "put" ? "put on" : "taken off"} ${sceneTitle(scene)}.`);
+    const name = which === "words" ? stampName(mark) : STAMP_LOOKS[which].name;
+    const what = ids.length === 1 ? sceneTitle(scene) : count(ids.length, "scene");
+    setSaid(`“${name}” ${edit.thing === "put" ? "put on" : "taken off"} ${what}.`);
   }
 
   const onEvent = useEffectEvent((event: Event) => {
@@ -76,7 +77,7 @@ export function useStamping({
       if (target !== scene || (event.key !== "Enter" && event.key !== " ")) return;
       stop(event);
       // A key that is held down doesn't stamp again and again.
-      if (!event.repeat) stamp(id);
+      if (!event.repeat) stamp(picked, [id]);
       return;
     }
     const control = target.closest(CONTROLS);
@@ -91,7 +92,7 @@ export function useStamping({
       if (detail > 0 && isDrag) return;
     }
     stop(event);
-    if (type === "click") stamp(id);
+    if (type === "click") stamp(picked, [id]);
   });
   useEffect(() => {
     const listen = (event: Event) => onEvent(event);
@@ -122,6 +123,11 @@ export function useStamping({
     focusCount,
     /** Of the button that opens the window. */
     button,
+    /** Puts a stamp on several scenes at once, or takes it off. None is picked afterwards. */
+    stampAll: (which: StampKind, ids: readonly string[]) => {
+      setKind(null);
+      stamp(which, ids);
+    },
     pick: (next: StampKind | null) => {
       setKind(next);
       setSaid("");

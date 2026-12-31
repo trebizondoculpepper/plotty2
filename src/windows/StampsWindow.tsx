@@ -1,5 +1,13 @@
-import { useEffect, useState } from "react";
-import { clearStamps, countStamps, STAMP_LOOKS, STAMPS } from "../model/stamps.ts";
+import { useEffect, useId, useState } from "react";
+import {
+  allHaveStamp,
+  clearStamps,
+  countStamps,
+  newStamp,
+  STAMP_LOOKS,
+  STAMPS,
+  type StampKind,
+} from "../model/stamps.ts";
 import look from "../ui/Stamps.module.css";
 import { count } from "../ui/words.ts";
 import type { ViewProps } from "../view.ts";
@@ -9,14 +17,20 @@ import type { Stamping } from "./useStamping.ts";
 
 interface StampsWindowProps extends Pick<ViewProps, "story" | "change"> {
   readonly stamping: Stamping;
+  /** The ids of the scenes that are selected in the open view. */
+  readonly selected: readonly string[];
 }
 
 const START = { x: 24, y: 120, width: 260, height: 520 };
 const LIMITS = { min: { width: 220, height: 200 }, max: { width: 480, height: 800 } };
 
 /** A sheet of stamps to put on scenes, in any view. */
-export function StampsWindow({ story, change, stamping }: StampsWindowProps) {
+export function StampsWindow({ story, change, stamping, selected }: StampsWindowProps) {
+  const hintId = useId();
   const { picked, pick, words, setWords, dimmedBy, setDimmedBy, said, focusCount } = stamping;
+  const scenes = story.scenes.filter(({ id }) => selected.includes(id));
+  // Then a stamp goes on all of them at once. One that was picked before can still be put down.
+  const isForAll = picked === null && scenes.length > 1;
   return (
     <FloatingWindow
       label="Stamps"
@@ -32,7 +46,7 @@ export function StampsWindow({ story, change, stamping }: StampsWindowProps) {
         <p aria-hidden="true" className={styles.postage}>
           ★ POSTAGE ★
         </p>
-        <fieldset aria-label="Stamps to pick" className={styles.kinds}>
+        <fieldset aria-label="Stamps to pick" aria-describedby={hintId} className={styles.kinds}>
           {STAMPS.map((kind, i) => (
             <button
               key={kind}
@@ -41,19 +55,20 @@ export function StampsWindow({ story, change, stamping }: StampsWindowProps) {
               data-stamp={kind}
               aria-label={STAMP_LOOKS[kind].name}
               title={STAMP_LOOKS[kind].name}
-              aria-pressed={kind === picked}
+              aria-pressed={
+                isForAll ? allHaveStamp(scenes, newStamp(kind, words)) : kind === picked
+              }
               className={look.stamp}
-              onClick={() => pick(kind === picked ? null : kind)}
+              onClick={() => {
+                if (isForAll) stamping.stampAll(kind, selected);
+                else pick(kind === picked ? null : kind);
+              }}
             >
               {STAMP_LOOKS[kind].sign}
             </button>
           ))}
         </fieldset>
-        <p>
-          {picked === null
-            ? "Pick a stamp, then click scenes. With none picked, double-click a stamp to remove it."
-            : "Click a scene to place this stamp. Click it again to remove it."}
-        </p>
+        <p id={hintId}>{hint(picked, isForAll ? scenes.length : 0)}</p>
         <output className={styles.said}>{said}</output>
         <label>
           Stamp text (for Aa)
@@ -84,6 +99,13 @@ export function StampsWindow({ story, change, stamping }: StampsWindowProps) {
       </div>
     </FloatingWindow>
   );
+}
+
+function hint(picked: StampKind | null, selected: number): string {
+  if (picked !== null) return "Click a scene to place this stamp. Click it again to remove it.";
+  return selected > 1
+    ? `${count(selected, "scene")} are selected. Choose a stamp to put it on all of them. If all have it, it is removed.`
+    : "Pick a stamp, then click scenes. With none picked, double-click a stamp to remove it.";
 }
 
 /** How long the question waits for an answer, in milliseconds. */

@@ -79,17 +79,27 @@ export function removeStamp(
   );
 }
 
-/**
- * What a click with a stamp does: it puts it on, or takes it off if it is there. A stamp with
- * other words takes the place of the old one.
- */
-export function clickStamp(story: Story, id: string, stamp: Stamp): StoryEdit<"put" | "removed"> {
+/** Whether all of the scenes have the stamp. Without words, one with any words is the same. */
+export function allHaveStamp(scenes: readonly Scene[], stamp: Stamp): boolean {
   const { kind, words } = newStamp(stamp.kind, stamp.words);
-  const old = story.scenes
-    .find((scene) => scene.id === id)
-    ?.stamps.find((each) => each.kind === kind);
-  const isOff = old !== undefined && (words === "" || words === old.words);
-  const edit = isOff ? removeStamp(story, [id], kind) : putStamp(story, [id], { kind, words });
+  return scenes.every(({ stamps }) =>
+    stamps.some((each) => each.kind === kind && (words === "" || words === each.words)),
+  );
+}
+
+/**
+ * What choosing a stamp for scenes does: it puts it on, or takes it off if all of them have it.
+ * A stamp with other words takes the place of the old one. One without words leaves these.
+ */
+export function clickStamp(
+  story: Story,
+  ids: readonly string[],
+  stamp: Stamp,
+): StoryEdit<"put" | "removed"> {
+  const scenes = story.scenes.filter(({ id }) => ids.includes(id));
+  const isOff = allHaveStamp(scenes, stamp);
+  const put = newStamp(stamp.kind, stamp.words).words === "" ? addStamp : putStamp;
+  const edit = isOff ? removeStamp(story, ids, stamp.kind) : put(story, ids, stamp);
   return edit.ok ? { ...edit, thing: isOff ? "removed" : "put" } : edit;
 }
 

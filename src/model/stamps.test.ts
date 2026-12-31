@@ -46,23 +46,23 @@ test("adding a stamp to several scenes leaves those that have one of its kind", 
 });
 
 test("a click puts a stamp on, takes it off again, and changes its words", () => {
-  const on = done(clickStamp(start, first, newStamp("star")));
+  const on = done(clickStamp(start, [first], newStamp("star")));
   expect([on.thing, look(on.story)[0]]).toEqual(["put", ["star"]]);
-  const off = done(clickStamp(on.story, first, newStamp("star")));
+  const off = done(clickStamp(on.story, [first], newStamp("star")));
   expect([off.thing, look(off.story)[0]]).toEqual(["removed", []]);
 
-  const slow = done(clickStamp(start, first, newStamp("words", "slow"))).story;
-  const fast = done(clickStamp(slow, first, newStamp("words", "fast")));
+  const slow = done(clickStamp(start, [first], newStamp("words", "slow"))).story;
+  const fast = done(clickStamp(slow, [first], newStamp("words", "fast")));
   expect([fast.thing, look(fast.story)[0]]).toEqual(["put", ["words:fast"]]);
-  expect(done(clickStamp(fast.story, first, newStamp("words", "fast"))).thing).toBe("removed");
+  expect(done(clickStamp(fast.story, [first], newStamp("words", "fast"))).thing).toBe("removed");
   // Without words it can only mean the one that is there.
-  expect(done(clickStamp(fast.story, first, newStamp("words"))).thing).toBe("removed");
+  expect(done(clickStamp(fast.story, [first], newStamp("words"))).thing).toBe("removed");
 });
 
 test("a scene that is gone gets no stamp", () => {
   const missing = { ok: false, problem: "missing" };
   expect(putStamp(start, [first, "gone"], newStamp("star"))).toEqual(missing);
-  expect(clickStamp(start, "gone", newStamp("star"))).toEqual(missing);
+  expect(clickStamp(start, ["gone"], newStamp("star"))).toEqual(missing);
 });
 
 test("a stamp is called by its words, or else by its kind", () => {
@@ -74,4 +74,19 @@ test("a stamp is called by its words, or else by its kind", () => {
   );
   // Only that kind has words.
   expect(newStamp("star", "slow")).toEqual({ kind: "star", words: "" });
+});
+
+test("a stamp for several scenes goes on those that lack it, and off when all have it", () => {
+  const one = done(clickStamp(start, [first], newStamp("words", "slow"))).story;
+  const both = [first, second];
+  // Without words, the author's own on the first stay.
+  const all = done(clickStamp(one, both, newStamp("words")));
+  expect(all.thing).toBe("put");
+  expect(look(all.story)).toEqual([["words:slow"], ["words"]]);
+  const fast = done(clickStamp(all.story, both, newStamp("words", "fast"))).story;
+  expect(look(fast)).toEqual([["words:fast"], ["words:fast"]]);
+  expect(done(clickStamp(fast, both, newStamp("words"))).thing).toBe("removed");
+  const none = done(clickStamp(fast, both, newStamp("words", "fast")));
+  expect(none.thing).toBe("removed");
+  expect(look(none.story)).toEqual([[], []]);
 });

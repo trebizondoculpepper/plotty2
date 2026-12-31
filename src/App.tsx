@@ -1077,7 +1077,12 @@ export function App({ views, opened }: AppProps) {
           )}
           {stamping.isOpen && (
             <ViewGuard name="Stamps">
-              <StampsWindow story={story} change={change} stamping={stamping} />
+              <StampsWindow
+                story={story}
+                change={change}
+                stamping={stamping}
+                selected={open?.hasIdeas ? [] : coloring.selected}
+              />
             </ViewGuard>
           )}
           {isLibraryOpen && library && (

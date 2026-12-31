@@ -223,6 +223,55 @@ test.describe("on a wide screen", () => {
     await expect(fog.getByRole("img")).toHaveCount(1);
   });
 
+  test("a stamp that is chosen goes on all selected scenes, and Undo takes it off all", async ({
+    page,
+  }) => {
+    await openScenes(page, stamped());
+    const names = (number: number) =>
+      page.getByRole("region", { name: `${number} scenes selected`, exact: true });
+    const stars = page.locator('main [data-stamp="star"]');
+    for (const name of ["Snow", "Rose", "Mist"])
+      await card(page, name).click({ modifiers: ["ControlOrMeta"] });
+    await expect(names(3)).toHaveText("SnowRoseMist");
+    await card(page, "Rose").click({ modifiers: ["ControlOrMeta"] });
+    await expect(names(2)).toHaveText("SnowMist");
+    await openSheet(page);
+    await expect(sheet(page)).toContainText("2 scenes are selected. Choose a stamp");
+    // Ash has one and isn't selected.
+    await expect(stars).toHaveCount(1);
+    await kind(page, "Star").press("Enter");
+    await expect(stars).toHaveCount(3);
+    for (const name of ["Snow", "Mist"])
+      await expect(card(page, name).locator('[data-stamp="star"]')).toHaveCount(1);
+    await expect(sheet(page)).toContainText("“Star” put on 2 scenes.");
+    await expect(kind(page, "Star")).toBeFocused();
+    await expect(kind(page, "Star")).toHaveAttribute("aria-pressed", "true");
+    await expect(names(2)).toHaveText("SnowMist");
+    await expectAccessible(page);
+    await page.clock.runFor(1000);
+    await undo(page);
+    await expect(stars).toHaveCount(1);
+    await expect(names(2)).toHaveText("SnowMist");
+
+    await kind(page, "Star").press("Space");
+    await expect(stars).toHaveCount(3);
+    await kind(page, "Star").press("Space");
+    await expect(sheet(page)).toContainText("“Star” taken off 2 scenes.");
+    await expect(stars).toHaveCount(1);
+    await sheet(page).getByRole("textbox", { name: "Stamp text (for Aa)" }).fill("longer");
+    await kind(page, "Text").click();
+    await expect(page.getByRole("img", { name: "Stamp: longer" })).toHaveCount(2);
+
+    // No stamp is in hand, so a click selects. With one selected the window is as it was.
+    await card(page, "Rose").click();
+    await expect(sheet(page)).toContainText("Pick a stamp, then click scenes.");
+    await expect(page.getByRole("img", { name: "Stamp: longer" })).toHaveCount(2);
+    await page.clock.runFor(3000);
+    await expectAutosaved(page);
+    await page.reload();
+    await expect(page.getByRole("img", { name: "Stamp: longer" })).toHaveCount(2);
+  });
+
   test("the menu in List stamps those that lack it, and all of them can lose it", async ({
     page,
   }) => {
@@ -294,6 +343,24 @@ test.describe("on a wide screen", () => {
     await page.reload();
     await expect(sheet(page)).toContainText("7 PLACED");
     await expect(kind(page, "Star")).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+test.describe("in a window of 320 pixels", () => {
+  test.use({ hasTouch: true });
+
+  test("a tap stamps all selected scenes", async ({ page }) => {
+    await openScenes(page);
+    await card(page, "Snow").click();
+    await card(page, "Rose").click({ modifiers: ["ControlOrMeta"] });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await button(page, "Stamps").tap();
+    await expect(sheet(page)).toContainText("2 scenes are selected.");
+    await kind(page, "Rewrite").scrollIntoViewIfNeeded();
+    await expect(kind(page, "Rewrite")).toBeInViewport({ ratio: 1 });
+    await kind(page, "Rewrite").tap();
+    await expect(sheet(page)).toContainText("“Rewrite” put on 2 scenes.");
+    await expect(stamps(page)).toHaveCount(2);
   });
 });
 

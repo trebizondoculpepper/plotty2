@@ -86,6 +86,7 @@ They show on the wheel, in Overview, on cards, in List and in the contents of Te
 "Stamps" above the view opens a small sheet, "STAMPS", with "★ POSTAGE ★" and the six stamps. It starts near the top left, and its place is remembered on this device.
 
 - **Picking** a stamp says "Click a scene to place this stamp. Click it again to remove it." Then a click on a scene, in any view, or `Return` on it, adds or takes off the stamp and does nothing else: it doesn't select or open. A button on a scene still does its own work, and a scene can still be dragged. A line in the window says what was put on or taken off. Clicking the stamp again, `Escape` or closing the window puts it down. While a stamp is picked, the first `Escape` puts it down and the next one closes the window.
+- **With several scenes selected,** choosing a stamp puts it at once on all whose names stand [above the view](page-frame.md#the-bar-of-the-view), and on no other. The window says so: "3 scenes are selected. Choose a stamp to put it on all of them. If all have it, it is removed." The button is pressed while all have it. The stamp isn't picked up, and the selection stays. Undo takes one step for all of them. With Aa, the words in the field take the place of older ones, and without words those that have an Aa keep theirs. A stamp that was picked before still goes where the author clicks.
 - With none picked it says "Pick a stamp, then click scenes. With none picked, double-click a stamp to remove it."
 - **"Stamp text (for Aa)"** holds the words for the stamp Aa, which can also have none. Clicking a scene whose Aa has other words gives it the new ones. Without words in the field, the click takes the old one off.
 - **"Dim scenes without"** [fades](common-rules.md#how-things-fade) every scene without the chosen stamp, in every view that shows scenes. It starts on "No dimming". It goes on when the window is closed, and then every view says "Stamps: scenes with the stamp “Star” (4 of 20); others dimmed", with "Clear filter".
@@ -147,6 +148,7 @@ Overview, List, Storyboard and Wheel have this menu. In [Intensity](intensity.md
 
 - With scenes A and B selected, clicking A's colour dot and a colour changes both. Clicking C's dot instead changes only C.
 - With a stamp picked, clicking a scene in List stamps it and leaves the selection as it was.
+- With A, B and C selected and B taken out again, choosing Star stamps A and C, and one Undo takes both off.
 - Filtering by a tag, going to Wheel and pressing "Clear filters" shows every scene in full again.
 - With the Scene Inspector open that follows the clicks, clicking another scene shows that one, and what was typed in the first is kept.
 - With scenes A and B open from their menus, clicking C changes neither. Typing a title for A leaves the Inspector of B as it is, and closing B leaves A open.

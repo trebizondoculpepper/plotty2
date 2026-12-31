@@ -47,7 +47,7 @@ export function StampMenu({ story, change, scene }: StampMenuProps) {
                 type="button"
                 aria-pressed={isOn}
                 onClick={() => {
-                  attempt(story, change, (now) => clickStamp(now, id, newStamp(kind)));
+                  attempt(story, change, (now) => clickStamp(now, [id], newStamp(kind)));
                   setIsOpen(false);
                 }}
               >
