@@ -204,7 +204,9 @@ function Panel(props: PanelProps) {
   const isBrowsing = isEmpty && kind !== "notes" && kind !== "commands";
   const groups = isBrowsing ? [] : groupsOf(all, { kind, limit, names, hasNotes });
   const lines = groups.flatMap((group) => group.lines);
-  const reached = active < lines.length ? active : -1;
+  // Right after a letter the list is still that of the words before it.
+  const isBehind = wanted !== words;
+  const reached = !isBehind && active < lines.length ? active : -1;
   const news = isBrowsing ? "" : newsOf({ all, counts, kind, names, isEmpty });
   const said = useSettled(isOpen ? news : "");
 
@@ -238,21 +240,30 @@ function Panel(props: PanelProps) {
   function onKeyDown(event: KeyboardEvent) {
     // Return also ends a word that is being composed, such as one in Japanese.
     if (event.nativeEvent.isComposing) return;
+    const isMove =
+      (["ArrowDown", "ArrowUp"].includes(event.key) ||
+        (event.altKey && ["Home", "End"].includes(event.key))) &&
+      !(event.metaKey || event.ctrlKey || event.shiftKey);
+    // Each letter comes here too, and searching a long story for it would hold up the typing.
+    if (!isMove && event.key !== "Enter") return;
+    // The keys go by what is typed, also while the list on the page is that of older words.
+    const now = isBehind ? linesFor(words) : lines;
+    const at = active < now.length ? active : -1;
     if (event.key === "Enter") {
       event.preventDefault();
-      // The words can be newer than the list, of which none can have been chosen then.
-      const line = wanted === words ? lines[Math.max(reached, 0)] : linesFor(words)[0];
+      const line = now[Math.max(at, 0)];
       if (isOpen && line) run(line, words);
       else onStart();
       return;
     }
-    const last = lines.length - 1;
+    const last = now.length - 1;
     const next = {
-      ArrowDown: reached === last ? 0 : reached + 1,
-      ArrowUp: reached <= 0 ? last : reached - 1,
-      ...(event.altKey && { Home: 0, End: last }),
+      ArrowDown: at === last ? 0 : at + 1,
+      ArrowUp: at <= 0 ? last : at - 1,
+      Home: 0,
+      End: last,
     }[event.key];
-    if (next === undefined || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (next === undefined) return;
     event.preventDefault();
     onStart();
     setActive(next);

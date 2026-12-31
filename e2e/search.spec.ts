@@ -90,6 +90,48 @@ test("by name and by what is said: find Cinders, keep to Scenes, and open one", 
   await expect(view(page, "Tags")).toHaveAttribute("aria-selected", "true");
 });
 
+/** Types all of it and presses keys at once, before the page can show the new results. */
+async function typeAtOnce(page: Page, words: string, ...keys: string[]) {
+  await search(page).evaluate(
+    async (field, [text, pressed]) => {
+      if (!(field instanceof HTMLInputElement)) throw new Error("No field");
+      field.focus();
+      field.select();
+      document.execCommand("insertText", false, text);
+      for (const key of pressed) {
+        field.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        // The page knows of each key before the next, but hasn't drawn the results yet.
+        // oxlint-disable-next-line no-await-in-loop -- one key after the other
+        await Promise.resolve();
+      }
+    },
+    [words, keys] as const,
+  );
+}
+
+test("keys right after a letter go by the results of all that was typed", async ({ page }) => {
+  await openScenes(page, zebras());
+  await search(page).fill("zebra");
+  const all = await results(page).count();
+  const second = (await results(page).nth(1).textContent()) ?? "";
+  await search(page).fill("e");
+  await expect.poll(() => results(page).count()).toBeGreaterThan(all);
+
+  await typeAtOnce(page, "zebra", "ArrowUp");
+  await expect(results(page)).toHaveCount(all);
+  await expect(results(page).last()).toHaveAttribute("aria-selected", "true");
+  await search(page).fill("e");
+  await expect.poll(() => results(page).count()).toBeGreaterThan(all);
+  await typeAtOnce(page, "zebra", "ArrowDown", "ArrowDown");
+  await expect(active(page)).toHaveText(second);
+
+  await search(page).fill("e");
+  await typeAtOnce(page, "xyzzy", "ArrowDown", "Enter");
+  await expect(search(page)).toHaveAttribute("aria-expanded", "true");
+  await typeAtOnce(page, "snow", "ArrowUp", "ArrowDown", "Enter");
+  await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("Snow");
+});
+
 test("with keys alone: the shortcut, the list, the kinds and the way back", async ({ page }) => {
   await openCinderella(page);
   await view(page, "Scenes").click();

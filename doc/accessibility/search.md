@@ -22,7 +22,7 @@ The [plan and evidence](index.md) for [Search](../spec/finding.md#search), which
 
 When nothing fits, "Nothing found." or "Nothing in Ideas. 7 elsewhere." is said and shown. Undo has nothing to do with it, since searching changes nothing. A command that changes the story is undone like its button. When Undo takes away what had the focus, the focus goes to the tab of the view.
 
-The tests are in [e2e/search.spec.ts](../../e2e/search.spec.ts).
+The tests are in [e2e/search.spec.ts](../../e2e/search.spec.ts). One of them presses the arrow keys and `Return` right after the last letter, before the new results show. They go by what was typed (#717).
 
 ## Results
 

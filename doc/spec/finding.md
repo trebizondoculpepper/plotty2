@@ -48,7 +48,7 @@ With nothing typed, "Notes" lists every note. "Filter and sort notes…" below t
 
 ### Keys
 
-- `↓` and `↑` go through the results and round, and `Option`+`Home` and `End` to the first and the last. The focus stays in the field. `Return` opens the active result, or the first one if none is.
+- `↓` and `↑` go through the results and round, and `Option`+`Home` and `End` to the first and the last. The focus stays in the field. `Return` opens the active result, or the first one if none is. Right after a letter all of them go by what is typed, also when the results on the page are a moment behind.
 - `Tab` goes on to "Clear search" and the groups.
 - What a result opens takes the focus, unless the author has gone on with something else by then, such as typing the next search.
 - `Escape` closes the results, makes the field small again, and gives the focus back to what had it. The words stay for the next time. Clicking elsewhere closes the results too.
