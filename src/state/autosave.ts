@@ -241,7 +241,8 @@ export class Autosave {
   /** Whether closing the page would lose something. */
   readonly wouldLose = () => {
     const { story, state } = this;
-    if (state.place === "browser" && !state.failed && state.leftOut.length === 0) return false;
+    const isKept = state.place === "browser" && !state.failed && state.leftOut.length === 0;
+    if (isKept && !this.hasNewPictures()) return false;
     return story !== this.safe && !this.isUntouched() && state.inFile === null;
   };
 
@@ -393,6 +394,12 @@ export class Autosave {
   private lookAtFile(): void {
     const inFile = this.own.filed?.story === this.story ? this.own.filed.name : null;
     if (inFile !== this.state.inFile) this.set({ inFile });
+  }
+
+  /** Whether the story has pictures that no copy has yet. What is kept in a hurry may lack them. */
+  private hasNewPictures(): boolean {
+    const there = new Set(this.safe?.pictures);
+    return this.isBehind() && this.story.pictures.some((picture) => !there.has(picture));
   }
 
   private isBehind(): boolean {
