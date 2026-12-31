@@ -470,9 +470,15 @@ export class Autosave {
     this.own.steps = null;
     this.own.oldest = null;
     this.own.unkept = 0;
-    this.set({ place, savedAt: null, failed: false, leftOut: [], unkept: 0 });
+    const saves = place !== "off" && !this.isUntouched();
+    // What failed before is over only when there is a copy in the new place.
+    this.set({
+      place,
+      savedAt: null,
+      ...(!saves && { failed: false, leftOut: [], unkept: 0 }),
+    });
     this.tell();
-    if (place !== "off" && !this.isUntouched()) void this.save();
+    if (saves) void this.save();
   };
 
   /** Tries again after a failure, and says whether all of it is kept now. */
@@ -530,7 +536,8 @@ export class Autosave {
       this.own.waitsFor = null;
       this.safe = null;
       this.lacksPictures = false;
-      this.set({ savedAt: null, failed: false, leftOut: [], unkept: 0 });
+      // Whether the browser keeps the next one isn't known yet.
+      this.set({ savedAt: null, leftOut: [], unkept: 0 });
     });
     return isGone;
   };

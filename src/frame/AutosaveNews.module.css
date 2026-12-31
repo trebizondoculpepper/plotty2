@@ -25,6 +25,19 @@
   margin: 0 0 8px;
 }
 
+/* Without its details it is one line, where there is room. */
+.notice[data-small="true"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 4px 12px;
+}
+
+.notice[data-small="true"] p {
+  margin: 0;
+}
+
 /* It opens a window, so it is a button, but it stands in a sentence. */
 .notice .link {
   display: inline;

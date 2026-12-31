@@ -254,6 +254,27 @@ test("a failure is said in any view, until a copy can be kept again", async ({ p
   await expect(storyTab(page)).toHaveAccessibleDescription("Autosave is unavailable.");
   await expectAccessible(page);
 
+  // One line stays, in every view and through more changes, and says nothing again.
+  await trouble.getByRole("button", { name: "Hide details" }).press("Enter");
+  const details = trouble.getByRole("button", { name: "Show details" });
+  await expect(details).toBeFocused();
+  await expect(details).toHaveAttribute("aria-expanded", "false");
+  await expect(trouble).toContainText("Autosave is unavailable.");
+  await expect(trouble).not.toContainText("Save the story to a file");
+  await button(page, "+ New tag").click();
+  await page.keyboard.type("Ash");
+  await page.keyboard.press("Enter");
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await expect(details).toBeVisible();
+  await expect(trouble.getByRole("alert")).toHaveCount(0);
+  await page.setViewportSize({ width: 320, height: 1000 });
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await details.click();
+  await expect(trouble).toContainText("Save the story to a file");
+  await expect(trouble.getByRole("alert")).toHaveCount(0);
+
   await trouble.getByRole("button", { name: "Try again" }).press("Enter");
   await expectSaid(page, "It still can’t be kept.");
   await expect(trouble.getByRole("button", { name: "Try again" })).toBeFocused();
@@ -265,6 +286,35 @@ test("a failure is said in any view, until a copy can be kept again", async ({ p
   await expectAutosaved(page);
   await page.reload();
   await expect(page.locator("button[data-tag]", { hasText: "Mara" }).first()).toBeVisible();
+  await expect(page.locator("button[data-tag]", { hasText: "Ash" }).first()).toBeVisible();
+});
+
+test("a failure isn’t over before there is a copy, wherever copies are kept", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await expectAutosaved(page);
+  await page.evaluate(() => {
+    const refuse = () => {
+      throw new DOMException("No", "QuotaExceededError");
+    };
+    const setItem: unknown = Reflect.get(Storage.prototype, "setItem");
+    IDBFactory.prototype.open = refuse;
+    Storage.prototype.setItem = refuse;
+    Object.assign(globalThis, { makeRoom: () => Object.assign(Storage.prototype, { setItem }) });
+  });
+  await rename(page, "Cinders");
+  const trouble = page.getByRole("region", { name: "Autosave problem" });
+  await trouble.getByRole("button", { name: "Hide details" }).click();
+  await choosePlace(page, "This tab only");
+  await expect(trouble).toBeVisible();
+  await expect(page.getByText("Autosave works again.")).toHaveCount(0);
+
+  // Handing over a file keeps a copy too, and the warning goes with the button that had the focus.
+  await page.evaluate("makeRoom()");
+  await trouble.getByRole("button", { name: "Save story" }).press("Enter");
+  await expectSaid(page, "Autosave works again.");
+  await expect(trouble).toHaveCount(0);
+  await expect(page.getByRole("tab", { selected: true }).first()).toBeFocused();
 });
 
 /** Gives the files in the browser, and puts another text in the first one. */
