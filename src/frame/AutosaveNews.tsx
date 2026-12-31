@@ -1,9 +1,18 @@
-import { useEffect, useId, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Story } from "../model/story.ts";
 import { picturedNames } from "../model/pictures.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { note } from "../reports/reports.ts";
 import type { Autosave, AutosaveState, CopyProblem } from "../state/autosave.ts";
+import { originOf } from "../state/history.ts";
 import { count, listed } from "../ui/words.ts";
 import { Mistakes } from "./Mistakes.tsx";
 import styles from "./AutosaveNews.module.css";
@@ -13,7 +22,7 @@ interface AutosaveTroubleProps {
   readonly state: AutosaveState;
   readonly story: Story;
   readonly onSaveFile: () => void;
-  /** Called when the message goes, and with it what may have had the focus. */
+  /** Called when the message goes, and with it what had the focus. */
   readonly onGone: () => void;
 }
 
@@ -25,72 +34,100 @@ export function AutosaveTrouble({
   onSaveFile,
   onGone,
 }: AutosaveTroubleProps) {
-  // Another picture without room is news again.
   // One that was deleted since then is missed by nobody.
   const leftOut = state.leftOut.filter((id) => story.pictures.some((each) => each.id === id));
   const { unkept } = state;
-  const trouble =
+  const troubles =
     state.place === "off"
-      ? ""
+      ? []
       : state.failed
-        ? "failed"
-        : [...leftOut, ...(unkept > 0 ? [`undo ${state.trims}`] : [])].join(" ");
-  const isTrouble = trouble !== "";
+        ? ["failed"]
+        : [...leftOut, ...(unkept > 0 ? [`undo ${state.trims}`] : [])];
+  const isTrouble = troubles.length > 0;
+  /** Changes with the words. */
+  const trouble = isTrouble ? [...troubles, unkept].join(" ") : "";
   const pictures = listed(picturedNames(story, leftOut).map((name) => `“${name}”`));
-  const [was, setWas] = useState("");
-  const [isSeen, setIsSeen] = useState(false);
+  const [was, setWas] = useState<{ trouble: string; all: readonly string[] }>({
+    trouble: "",
+    all: [],
+  });
+  /** How often there was something new, such as another picture without room. */
+  const [news, setNews] = useState(0);
+  const [isOpen, setIsOpen] = useState(true);
+  /** Only news is an alert. Otherwise showing the details would be said as one again. */
+  const [isAlert, setIsAlert] = useState(true);
   const [tries, setTries] = useState(0);
-  if (trouble !== was) {
-    setWas(trouble);
-    setIsSeen(false);
-    setTries(0);
+  /** The story that had the trouble last. */
+  const [troubled, setTroubled] = useState<Story | null>(null);
+  if (trouble !== was.trouble) {
+    const isNew = troubles.some((each) => !was.all.includes(each));
+    setWas({ trouble, all: troubles });
+    setIsAlert(isNew);
+    if (isNew) {
+      setNews(news + 1);
+      setIsOpen(true);
+      setTries(0);
+    }
+    if (isTrouble) setTroubled(originOf(story));
   }
-  const [hadTrouble, setHadTrouble] = useState(false);
-  if (isTrouble && !hadTrouble) setHadTrouble(true);
+  const details = useId();
 
   useEffect(() => {
     if (state.failed) note("Autosave can’t keep a copy");
   }, [state.failed]);
 
   async function retry() {
-    if (await autosave.retry()) onGone();
-    else setTries((before) => before + 1);
+    if (!(await autosave.retry())) setTries((before) => before + 1);
   }
 
   return (
     <>
       <output className={styles.unseen}>
-        {hadTrouble && !isTrouble && state.place !== "off" && "Autosave works again."}
+        {troubled === originOf(story) &&
+          !isTrouble &&
+          state.savedAt !== null &&
+          "Autosave works again."}
       </output>
-      {isTrouble && !isSeen && (
-        <section aria-label="Autosave problem" className={styles.notice}>
-          {state.failed ? (
-            <p role="alert">
-              <strong>Autosave is unavailable.</strong> This browser refuses to keep a copy, for
-              example because it is full. Save the story to a file to keep your work.
-            </p>
-          ) : (
-            <div role="alert">
-              {leftOut.length > 0 && (
-                <p>
-                  <strong>Not every picture is autosaved.</strong> This browser has no room for{" "}
-                  {leftOut.length === 1
-                    ? "a picture"
-                    : `${leftOut.length.toLocaleString("en")} pictures`}{" "}
-                  of {pictures}. {unkept > 0 ? "The rest of the story" : "Everything else"} is kept.
-                  Save the story to a file to keep all of it.
-                </p>
-              )}
-              {unkept > 0 && (
-                <p>
-                  <strong>Not every step of Undo is kept.</strong> This browser is full, or refuses
-                  to keep them. Once Plotty closes, the oldest{" "}
-                  {unkept === 1 ? "step" : count(unkept, "step")} can’t be undone any more.
-                  {leftOut.length === 0 && " Your story itself is kept."}
-                </p>
-              )}
-            </div>
-          )}
+      {isTrouble && (
+        <Trouble isSmall={!isOpen} onGone={onGone}>
+          <div key={news} id={details} role={isAlert ? "alert" : undefined}>
+            {state.failed && (
+              <p>
+                <strong>Autosave is unavailable.</strong>
+                {isOpen &&
+                  " This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work."}
+              </p>
+            )}
+            {!state.failed && leftOut.length > 0 && (
+              <p>
+                <strong>Not every picture is autosaved.</strong>
+                {isOpen && (
+                  <>
+                    {" "}
+                    This browser has no room for{" "}
+                    {leftOut.length === 1
+                      ? "a picture"
+                      : `${leftOut.length.toLocaleString("en")} pictures`}{" "}
+                    of {pictures}. {unkept > 0 ? "The rest of the story" : "Everything else"} is
+                    kept. Save the story to a file to keep all of it.
+                  </>
+                )}
+              </p>
+            )}
+            {!state.failed && unkept > 0 && (
+              <p>
+                <strong>Not every step of Undo is kept.</strong>
+                {isOpen && (
+                  <>
+                    {" "}
+                    This browser is full, or refuses to keep them. Once Plotty closes, the oldest{" "}
+                    {unkept === 1 ? "step" : count(unkept, "step")} can’t be undone any more.
+                    {leftOut.length === 0 && " Your story itself is kept."}
+                  </>
+                )}
+              </p>
+            )}
+          </div>
           <div className={styles.row}>
             <button type="button" onClick={() => void retry()}>
               Try again
@@ -100,18 +137,48 @@ export function AutosaveTrouble({
             </button>
             <button
               type="button"
+              aria-expanded={isOpen}
+              aria-controls={details}
               onClick={() => {
-                setIsSeen(true);
-                onGone();
+                setIsOpen(!isOpen);
+                setIsAlert(false);
               }}
             >
-              OK
+              {isOpen ? "Hide details" : "Show details"}
             </button>
             <output>{tries > 0 && <span key={tries}>It still can’t be kept.</span>}</output>
           </div>
-        </section>
+        </Trouble>
       )}
     </>
+  );
+}
+
+interface TroubleProps {
+  readonly isSmall: boolean;
+  readonly onGone: () => void;
+  readonly children: ReactNode;
+}
+
+/** It can go by itself while one of its buttons has the focus. */
+function Trouble({ isSmall, onGone, children }: TroubleProps) {
+  const section = useRef<HTMLElement>(null);
+  const leave = useEffectEvent(onGone);
+  useLayoutEffect(() => {
+    const here = section.current;
+    return () => {
+      if (here?.contains(document.activeElement)) leave();
+    };
+  }, []);
+  return (
+    <section
+      ref={section}
+      aria-label="Autosave problem"
+      data-small={isSmall}
+      className={styles.notice}
+    >
+      {children}
+    </section>
   );
 }
 

@@ -369,6 +369,23 @@ test("no notice says that a copy is kept when none is", async () => {
   expect(autosave.getState().isNews).toBe(false);
 });
 
+test("a failure is over only when there is a copy again", async () => {
+  const working = indexedDB;
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Fog"));
+  await pass();
+  vi.stubGlobal("indexedDB", undefined);
+  autosave.follow(renameStory(story, "Rain"));
+  await vi.advanceTimersByTimeAsync(1200);
+  vi.stubGlobal("indexedDB", working);
+  await autosave.deleteAll();
+  expect(autosave.getState()).toMatchObject({ failed: true, savedAt: null });
+  autosave.choosePlace("tab");
+  expect(autosave.getState().failed).toBe(true);
+  await autosave.retry();
+  expect(autosave.getState().failed).toBe(false);
+});
+
 test("nonsense in the browser's stores does no harm", async () => {
   localStorage.setItem("plotty.last-moment.a", "{");
   localStorage.setItem("plotty.last-moment.b", '{"copy":{"id":1}}');
