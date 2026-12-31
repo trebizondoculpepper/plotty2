@@ -25,6 +25,8 @@ import {
 
 /** What Claude answers. The same shape stands in `SHAPE`. */
 export interface Review {
+  /** Whether it finds anything else than the review before it. */
+  changed: boolean;
   kind: "bug" | "feature" | "other" | "unclear";
   /** Why it is that kind, in a sentence. */
   why: string;
@@ -44,8 +46,9 @@ const text = { type: "string" };
 export const SHAPE = {
   type: "object",
   additionalProperties: false,
-  required: ["kind", "why", "parts", "questions"],
+  required: ["changed", "kind", "why", "parts", "questions"],
   properties: {
+    changed: { type: "boolean" },
     kind: { type: "string", enum: ["bug", "feature", "other", "unclear"] },
     why: text,
     parts: { type: "array", items: text },
@@ -75,8 +78,11 @@ interface Issue {
 
 /** The same for two texts that differ only in their spaces and line breaks. */
 export function fingerprint({ title, body }: Pick<Issue, "title" | "body">): string {
-  const words = JSON.stringify([title, body].map((part) => part.trim().split(/\s+/)));
-  return createHash("sha256").update(words).digest("hex").slice(0, 16);
+  return short(JSON.stringify([title, body].map((part) => part.trim().split(/\s+/))));
+}
+
+function short(text: string): string {
+  return createHash("sha256").update(text).digest("hex").slice(0, 16);
 }
 
 /** The issues of this repository that a text names, such as "#12", without the issue itself. */
@@ -87,12 +93,15 @@ export function linked(body: string, own: number): number[] {
 
 /**
  * All that Claude reads about an issue, or why there is no review. `sender` is who opened or
- * edited it: a review uses the owner's subscription, so strangers can't start one.
+ * edited it, or marked it as ready: a review uses the owner's subscription, so strangers can't
+ * start one. `revision` is that of the code, for an issue that became ready. Then what it says can
+ * be out of date although its text is the same, so all that it is compared with counts as well.
  */
 export async function prepare(
   ask: Ask,
   number: number,
   sender: string,
+  revision?: string,
 ): Promise<{ print: string; about: string } | { skipped: string }> {
   const issue = readIssue(await ask(`issues/${number}`));
   if (issue.isPullRequest) return { skipped: "It is a pull request." };
@@ -101,8 +110,9 @@ export async function prepare(
     return { skipped: "Only issues and edits by people with write access are reviewed." };
   }
   const comments = await commentsOf(ask, number);
-  const print = fingerprint(issue);
-  if (ownComment(comments, NAME)?.note === print) {
+  const text = fingerprint(issue);
+  const before = ownComment(comments, NAME);
+  if (revision === undefined && before && textOf(before.note) === text) {
     return { skipped: "Its title and text are as they were at the last review." };
   }
   const others = await Promise.all(
@@ -115,17 +125,33 @@ export async function prepare(
       }
     }),
   );
-  const open = await openIssues(ask);
-  const about = {
+  const compared = {
     issue: { number, title: issue.title, body: issue.body },
     comments: comments
       .filter(({ author, trusted }) => trusted && author !== WRITER)
       .map(({ author, body }) => ({ author, body })),
     named: others,
-    open: open
+    waitsFor: list(await ask(`issues/${number}/dependencies/blocked_by?per_page=${PAGE}`))
+      .map(readIssue)
+      .map((other) => ({
+        number: other.number,
+        title: other.title,
+        open: other.open,
+        body: other.body,
+      })),
+    // One that is new, renamed or closed can change what is covered already.
+    open: (await openIssues(ask))
       .filter((other) => other.number !== number)
       .map((other) => ({ number: other.number, title: other.title })),
   };
+  const print =
+    revision === undefined ? text : `${text}-${short(JSON.stringify([compared, revision]))}`;
+  if (before?.note === print) {
+    return {
+      skipped: "Nothing has changed since it was last looked at, and neither has the code.",
+    };
+  }
+  const about = { ...compared, before: before?.text ?? null };
   return { print, about: JSON.stringify(about, null, 2) };
 }
 
@@ -136,7 +162,13 @@ async function openIssues(ask: Ask, page = 1): Promise<Issue[]> {
   return found.length < PAGE ? issues : [...issues, ...(await openIssues(ask, page + 1))];
 }
 
-/** Puts a review into the comment of the issue, unless the issue has changed since. */
+/** The part of a note that is about the title and the text. */
+const textOf = (print: string) => print.split("-")[0];
+
+/**
+ * Puts a review into the comment of the issue, unless the issue has changed since. One that finds
+ * the same as before leaves the words, and only notes unseen what was looked at.
+ */
 export async function tell(
   ask: Ask,
   number: number,
@@ -144,8 +176,14 @@ export async function tell(
   review: Review,
 ): Promise<string> {
   const issue = readIssue(await ask(`issues/${number}`));
-  if (fingerprint(issue) !== print || !issue.open) {
+  if (fingerprint(issue) !== textOf(print) || !issue.open) {
     return "The issue has changed since, so this review isn't shown.";
+  }
+  const before = ownComment(await commentsOf(ask, number), NAME);
+  if (before && !review.changed) {
+    const body = JSON.stringify({ body: `${note(NAME, print)}\n\n${before.text}` });
+    await ask(`issues/comments/${before.id}`, { method: "PATCH", body });
+    return "The review finds the same as before, so the comment says the same.";
   }
   return writeComment(ask, number, NAME, comment(review, print));
 }
@@ -178,7 +216,7 @@ export function comment({ kind, why, parts, questions }: Review, print: string):
     ...(parts.length > 1
       ? [`**Better apart:**\n\n${parts.map((part) => `- ${plain(part)}`).join("\n")}`]
       : []),
-    "_Advice from an automatic review of the title and the text. It holds up nothing, and it changes with the next edit._",
+    "_Advice from an automatic review. It holds up nothing. It is looked at again after an edit, and when the issue becomes ready._",
   ].join("\n\n");
 }
 
@@ -190,6 +228,7 @@ export function readReview(answer: string): Review | undefined {
   } catch {
     return undefined;
   }
+  const changed = get(value, "changed");
   const kind = get(value, "kind");
   const why = get(value, "why");
   const parts = get(value, "parts");
@@ -197,10 +236,16 @@ export function readReview(answer: string): Review | undefined {
   if (kind !== "bug" && kind !== "feature" && kind !== "other" && kind !== "unclear") {
     return undefined;
   }
-  if (typeof why !== "string" || !Array.isArray(parts) || !Array.isArray(questions)) {
+  if (
+    typeof changed !== "boolean" ||
+    typeof why !== "string" ||
+    !Array.isArray(parts) ||
+    !Array.isArray(questions)
+  ) {
     return undefined;
   }
   return {
+    changed,
     kind,
     why,
     parts: parts.map(String),
@@ -239,7 +284,13 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
   const ask = github();
   const number = Number(setting("NUMBER"));
   if (process.argv[2] === "prepare") {
-    const ready = await prepare(ask, number, setting("SENDER"));
+    const ready = await prepare(
+      ask,
+      number,
+      setting("SENDER"),
+      // Only set when the issue became ready.
+      process.env.REVISION === "" ? undefined : process.env.REVISION,
+    );
     if ("skipped" in ready) {
       console.log(`::notice::No review of #${number}. ${ready.skipped}`);
     } else {

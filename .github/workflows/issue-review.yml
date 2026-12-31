@@ -4,7 +4,7 @@ name: Issue review
 # state, and nothing waits for it. How it works is in doc/quality.md.
 on:
   issues:
-    types: [opened, edited]
+    types: [opened, edited, labeled]
   # For an issue from before, or one that was skipped at the limit of the subscription.
   workflow_dispatch:
     inputs:
@@ -15,8 +15,12 @@ on:
 
 permissions: {}
 
+# Any other label has a group of its own, or it would end a review that is under way.
 concurrency:
-  group: issue-review-${{ github.event.issue.number || inputs.issue }}
+  group: >-
+    issue-review-${{ github.event.issue.number || inputs.issue }}${{
+    github.event.action == 'labeled' && github.event.label.name != 'status:ready'
+    && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 env:
@@ -29,6 +33,7 @@ jobs:
     if: >-
       github.event.sender.type != 'Bot'
       && (github.event.action != 'edited' || github.event.changes.title || github.event.changes.body)
+      && (github.event.action != 'labeled' || github.event.label.name == 'status:ready')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -49,6 +54,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SENDER: ${{ github.event.sender.login }}
+          # An issue that becomes ready is compared with the code as it is now.
+          REVISION: ${{ github.event.action == 'labeled' && github.sha || '' }}
       - id: review
         if: steps.prepare.outputs.print
         # The next job says so when there is no answer.

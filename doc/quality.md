@@ -109,10 +109,11 @@ GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.gi
 
 ### Reviews of issues
 
-[.github/workflows/issue-review.yml](../.github/workflows/issue-review.yml) looks at an issue when it is opened, and again when its title or text changes. Claude says in one comment what an implementer would have to guess, with words that would settle it, and whether it is a bug or a feature. The next review changes that comment, and what has been settled goes away. It is advice: no label changes and nothing waits for it.
+[.github/workflows/issue-review.yml](../.github/workflows/issue-review.yml) looks at an issue when it is opened, again when its title or text changes, and once more when it gets the label `status:ready`. Claude says in one comment what an implementer would have to guess, with words that would settle it, and whether it is a bug or a feature. The next review changes that comment, and what has been settled goes away. It is advice: no label changes and nothing waits for it.
 
 - What it asks and what it leaves out is in [the prompt](prompts/2026-12-30_001_issue-review.md). [ci/issueReview.ts](../ci/issueReview.ts) collects what Claude reads and writes the comment. The job in which Claude reads can write nothing.
 - Only issues and edits by people with write access are reviewed, since each review uses the owner's subscription. An edit that changes only spaces starts none.
+- An issue that becomes ready can be older than the code, so it is compared with the code, its comments, the issues it names and those it waits for as they are then. When none of these has changed since it last became ready, there is no other review. When Claude finds the same as before, the comment keeps its words. The issue stays ready and can be claimed meanwhile, whatever comes of it.
 - An issue that changes during its review gets no comment from that one, since the next is on its way already.
 - At the limit of the subscription there is only a notice in the run. To review an issue later, start the workflow by hand with its number.
 

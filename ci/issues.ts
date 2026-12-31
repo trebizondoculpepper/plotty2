@@ -69,7 +69,12 @@ export async function commentsOf(ask: Ask, issue: number, page = 1): Promise<Com
 export function ownComment(comments: readonly Comment[], name: string) {
   for (const { id, author, body } of comments) {
     if (author !== WRITER || !body.startsWith(`<!-- ${name}:`)) continue;
-    return { id, note: body.slice(`<!-- ${name}:`.length, body.indexOf(" -->")) };
+    const end = body.indexOf(" -->");
+    return {
+      id,
+      note: body.slice(`<!-- ${name}:`.length, end),
+      text: body.slice(end + " -->".length).trim(),
+    };
   }
   return undefined;
 }
