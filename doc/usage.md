@@ -165,6 +165,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | Opening a tag                              | Its window or its page in the library opened                   | `tag.open`               | gap   |
 | Putting a tag on a scene, or taking it off | It was put on or taken off. Several scenes at once count once  | `tag.link`               | gap   |
 | Changing a tag                             | The first change since it was opened. Never what               | `tag.edit`               | gap   |
+| Merging tags                               | They were merged. Never which or how many                      | `tag.merge`              | gap   |
 | Deleting a tag                             | It was deleted                                                 | `tag.delete`             | gap   |
 
 ### Notes and other windows

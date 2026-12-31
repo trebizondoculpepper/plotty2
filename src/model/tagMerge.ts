@@ -1,10 +1,10 @@
 import { sameName } from "./names.ts";
 import { storyOrder } from "./sceneOrder.ts";
-import type { Idea, Picture, Scene, Story, Tag, TagLink } from "./story.ts";
+import type { Idea, Picture, Scene, Story, StoryEdit, Tag, TagLink } from "./story.ts";
 import { differentNames, tagColor, tagIcon } from "./tags.ts";
 
 /** What a merged tag loses, since the first one keeps its own. */
-type DiscardedPart = "type" | "icon" | "color" | "notes";
+export type DiscardedPart = "type" | "icon" | "color" | "notes";
 
 interface MergedScene {
   readonly scene: Scene;
@@ -14,7 +14,7 @@ interface MergedScene {
 }
 
 /** What merging some tags would give. Nothing has changed yet. */
-interface TagMerge {
+export interface TagMerge {
   /** The tags as they are, in the order in which they were chosen. The first one stays. */
   readonly tags: readonly Tag[];
   readonly merged: Tag;
@@ -28,13 +28,12 @@ interface TagMerge {
   readonly discarded: readonly { readonly tag: Tag; readonly parts: readonly DiscardedPart[] }[];
 }
 
+/** The story lacks one of the tags, or they are fewer than two different ones. */
+type MergeProblem = "missing" | "too few";
+
 type TagMergePlan =
   | { readonly ok: true; readonly merge: TagMerge }
-  | {
-      readonly ok: false;
-      /** The story lacks one of the tags, or they are fewer than two different ones. */
-      readonly problem: "missing" | "too few";
-    };
+  | { readonly ok: false; readonly problem: MergeProblem };
 
 /** Works out what merging tags would give, in the order in which they were chosen. It changes nothing. */
 export function previewTagMerge(story: Story, ids: readonly string[]): TagMergePlan {
@@ -65,6 +64,42 @@ export function previewTagMerge(story: Story, ids: readonly string[]): TagMergeP
     .map((tag) => ({ tag, parts: discardedParts(first, tag) }))
     .filter(({ parts }) => parts.length > 0);
   return { ok: true, merge: { tags, merged, scenes, ideas, pictures, discarded } };
+}
+
+/** Makes several tags one, exactly as the preview says. The first one chosen stays. */
+export function mergeTags(story: Story, ids: readonly string[]): StoryEdit<Tag, MergeProblem> {
+  const plan = previewTagMerge(story, ids);
+  if (!plan.ok) return plan;
+  const { merged, scenes, ideas, pictures, tags } = plan.merge;
+  const isMerged = (id: string) => tags.some((tag) => tag.id === id);
+  const links = new Map(scenes.map(({ scene, link }) => [scene.id, link]));
+  const byId = new Map(ideas.map((idea) => [idea.id, idea]));
+  const thing = merged;
+  const now: Story = {
+    ...story,
+    tags: story.tags.flatMap((tag) => {
+      if (tag.id === merged.id) return [merged];
+      return isMerged(tag.id) ? [] : [tag];
+    }),
+    scenes: story.scenes.map((scene) => {
+      const link = links.get(scene.id);
+      if (!link) return scene;
+      // It stands where the first of them stood.
+      const at = scene.tags.findIndex(({ tag }) => isMerged(tag));
+      return {
+        ...scene,
+        tags: scene.tags.flatMap((each, i) => {
+          if (i === at) return [link];
+          return isMerged(each.tag) ? [] : [each];
+        }),
+      };
+    }),
+    ideas: story.ideas.map((idea) => byId.get(idea.id) ?? idea),
+    pictures: story.pictures.map((picture) =>
+      pictures.includes(picture) ? { ...picture, of: merged.id } : picture,
+    ),
+  };
+  return { ok: true, story: now, thing };
 }
 
 /** The strongest one counts, for or against, and of two that are as strong the one for. */

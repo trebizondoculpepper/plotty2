@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Story, Tag } from "../../model/story.ts";
+import { mergeTags } from "../../model/tagMerge.ts";
 import { deleteTag } from "../../model/tags.ts";
 import { tagType } from "../../model/tagTypes.ts";
 import { scenesWithTag } from "../../model/tagScenes.ts";
+import { attempt } from "../../state/attempt.ts";
 import { count } from "../../ui/words.ts";
 import { Said } from "../../ui/Said.tsx";
 import { WholeStory } from "../../ui/WholeStory.tsx";
@@ -24,9 +26,10 @@ export function TagLibrary(props: ViewProps) {
   // The button of a new tag is there only after the story has changed.
   useEffect(() => {
     if (focusOn.current === null) return;
-    area.current
-      ?.querySelector<HTMLElement>(`[data-tag="${CSS.escape(focusOn.current)}"]`)
-      ?.focus();
+    const find = (tag: string) =>
+      area.current?.querySelector<HTMLElement>(`[data-tag="${CSS.escape(tag)}"]`);
+    // A search can leave it out.
+    (find(focusOn.current) ?? find("new"))?.focus();
     focusOn.current = null;
   });
 
@@ -66,6 +69,15 @@ export function TagLibrary(props: ViewProps) {
             onIdea={onIdea}
             onFollow={onFollow}
             onSay={setSaid}
+            onMerge={(ids) => {
+              const edit = attempt(story, change, (now) => mergeTags(now, ids));
+              if (!edit.ok) return;
+              const { thing } = edit;
+              setChosenId(thing.id);
+              focusOn.current = thing.id;
+              const scenes = count(scenesWithTag(edit.story, thing.id).length, "scene");
+              setSaid(`${ids.length} tags are now ${thing.name}, in ${scenes}.`);
+            }}
             onDelete={() => {
               const at = story.tags.indexOf(chosen);
               const next = story.tags[at + 1] ?? story.tags[at - 1];
