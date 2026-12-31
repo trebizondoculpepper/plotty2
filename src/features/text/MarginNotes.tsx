@@ -1,13 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { passageAnchor } from "../../editor/passages.ts";
 import type { PassageNote } from "../../model/passages.ts";
 import { NoteFields, type NoteActions } from "../../ui/NoteFields.tsx";
 import { ideaPaint } from "../../ui/paint.ts";
+import { useAfterClosing } from "../../ui/useAfterClosing.ts";
 import { useHeight } from "../../ui/useHeight.ts";
+import { keepRoom } from "../../ui/useStillPage.ts";
 import { WebLinks } from "../../ui/WebLinks.tsx";
 import type { ViewProps } from "../../view.ts";
 import type { NoteChoice } from "../../state/inspectors.ts";
 import styles from "./MarginNotes.module.css";
+import { useInReach } from "./useInReach.ts";
 
 interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {
   readonly notes: readonly PassageNote[];
@@ -20,6 +23,10 @@ interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActi
   readonly onPassage: (note: PassageNote) => void;
   /** Whether they stand beside the text. Otherwise only the one that is open shows, below it. */
   readonly isBeside: boolean;
+  /** Whether those that are closed show, as a button each. */
+  readonly hasButtons: boolean;
+  /** How much of the window is covered at its top, in pixels. */
+  readonly covered: number;
   /** Gets how much room the open note needs below its passage, in pixels. */
   readonly onRoom: (height: number) => void;
   readonly hint: string;
@@ -41,18 +48,28 @@ export function MarginNotes(props: MarginNotesProps) {
     onChoose,
     onPassage,
     isBeside,
+    hasButtons,
+    covered,
     onRoom,
     hint,
     where,
   } = props;
   const list = useRef<HTMLOListElement>(null);
 
-  useEffect(() => {
-    if (!chosen) return;
-    const note = list.current?.querySelector<HTMLElement>("[data-chosen='true']");
-    if (chosen.why === "highlight") note?.scrollIntoView({ block: "nearest" });
-    else note?.querySelector("textarea")?.focus();
-  }, [chosen]);
+  const opensAt = useInReach(list, chosen, isBeside, covered);
+  const afterClosing = useAfterClosing(chosen !== null);
+
+  function close(note: PassageNote) {
+    keepRoom();
+    // Without a button of its own the note is gone from the page.
+    if (hasButtons) {
+      afterClosing(() => {
+        const button = list.current?.querySelector<HTMLElement>(`[data-opens="${note.idea.id}"]`);
+        button?.focus({ preventScroll: true });
+      });
+    } else onPassage(note);
+    onChoose(null);
+  }
 
   return (
     <ol
@@ -75,18 +92,24 @@ export function MarginNotes(props: MarginNotesProps) {
         const isOpen = chosen?.id === id;
         const flag = changed === null ? null : <b className={styles.flag}>Check the source</b>;
         return (
-          <li key={id} style={at} data-chosen={isOpen} data-lost={note.place === null}>
+          <li
+            key={id}
+            style={at}
+            data-chosen={isOpen}
+            data-in-text={isOpen && note.place !== null && chosen.why !== "margin"}
+          >
             {isOpen ? (
               <OpenNote
                 {...{ story, change, onOpenInIdeas: props.onOpenInIdeas, onColor: props.onColor }}
                 {...{ onReattach: props.onReattach, onGone: props.onGone, onRoom, hint }}
+                isAtPassage={chosen.why !== "margin"}
                 note={note}
                 passage={passage}
-                onPassage={() => onPassage(note)}
-                onClose={() => {
-                  onChoose(null);
+                onPassage={() => {
                   onPassage(note);
+                  onChoose({ id, why: "passage" });
                 }}
+                onClose={() => close(note)}
               />
             ) : (
               <div {...ideaPaint(idea)} className={styles.closed}>
@@ -94,7 +117,12 @@ export function MarginNotes(props: MarginNotesProps) {
                   type="button"
                   aria-expanded={false}
                   className={styles.words}
-                  onClick={() => onChoose({ id, why: "note" })}
+                  data-opens={id}
+                  onClick={({ currentTarget }) => {
+                    keepRoom();
+                    opensAt(currentTarget);
+                    onChoose({ id, why: "margin" });
+                  }}
                 >
                   <span className={styles.unseen}>Note </span>
                   <b>{place?.number ?? "–"}</b>
@@ -123,17 +151,21 @@ interface OpenNoteProps extends Pick<
 > {
   readonly note: PassageNote;
   readonly passage: string;
+  /** It stands at its passage, and so needs room there. */
+  readonly isAtPassage: boolean;
   readonly onPassage: () => void;
   readonly onClose: () => void;
 }
 
-function OpenNote({ note, passage, onPassage, onClose, onRoom, hint, ...rest }: OpenNoteProps) {
+function OpenNote(props: OpenNoteProps) {
+  const { note, passage, isAtPassage, onPassage, onClose, onRoom, hint, ...rest } = props;
   const card = useRef<HTMLDivElement>(null);
   const height = useHeight(card);
   useLayoutEffect(() => {
+    if (!isAtPassage) return undefined;
     onRoom(height);
     return () => onRoom(0);
-  }, [onRoom, height]);
+  }, [onRoom, isAtPassage, height]);
 
   function onKeyDown(event: KeyboardEvent) {
     // The field takes the first one, to bring back what it had.
@@ -150,9 +182,10 @@ function OpenNote({ note, passage, onPassage, onClose, onRoom, hint, ...rest }: 
           <button
             type="button"
             className={styles.passage}
-            title="Show it in the text"
+            title="Go to passage"
             onClick={onPassage}
           >
+            <span className={styles.unseen}>Go to passage, note </span>
             <b>{note.place.number}</b> {passage}
           </button>
         ) : (

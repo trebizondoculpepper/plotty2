@@ -1,6 +1,14 @@
 import { useLayoutEffect, useRef } from "react";
 
 /**
+ * Lets a page that is about to get shorter keep where it is scrolled to, also at its very end. The
+ * room goes when another view opens.
+ */
+export function keepRoom(): void {
+  document.body.style.minHeight = `${window.scrollY + window.innerHeight}px`;
+}
+
+/**
  * Keeps the page where it is while a change makes the bar at the top higher or lower. Otherwise the
  * second click of a double click would meet something else than the first. The room that a short page
  * gets for that goes when another view opens.

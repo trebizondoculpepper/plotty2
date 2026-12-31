@@ -106,16 +106,22 @@
   clip-path: inset(50%);
 }
 
-/* Below the text only the numbers show, and the open note below the paragraph of its passage. */
+/*
+ * Below the text only the numbers show. A note that opens from there takes the place of its number,
+ * and one that opens from its passage lies below that paragraph.
+ */
 .notes[data-beside="false"] .start {
   display: none;
 }
 
-.notes[data-beside="false"] > li[data-chosen="true"][data-lost="true"] {
+.notes[data-beside="false"] > li[data-chosen="true"] {
+  position: relative;
+  top: var(--held, 0);
+  z-index: 1;
   flex: 1 0 100%;
 }
 
-.notes[data-beside="false"] > li[data-chosen="true"][data-lost="false"] {
+.notes[data-beside="false"] > li[data-chosen="true"][data-in-text="true"] {
   position: absolute;
   top: calc(anchor(--noted bottom, anchor(var(--scene) bottom)) + 8px);
   right: calc(anchor(var(--scene) right) + 16px);
@@ -133,6 +139,12 @@
   left: calc(anchor(var(--scene) right) + 8px);
   width: 252px;
   anchor-name: var(--own-place);
+}
+
+/* The open one stays where it was opened, over those before it if it has to. See `useInReach`. */
+.notes[data-beside="true"] > li[data-held] {
+  top: calc(anchor(var(--passage) top, anchor(var(--scene) top)) + var(--held));
+  z-index: 1;
 }
 
 .notes[data-beside="true"] .start {

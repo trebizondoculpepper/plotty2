@@ -7,8 +7,11 @@ import { originOf } from "./history.ts";
 export interface NoteChoice {
   /** The id of its idea. */
   readonly id: string;
-  /** What was clicked, which "list" is a list of all notes for, or that the note was just added. */
-  readonly why: "highlight" | "note" | "list" | "new";
+  /**
+   * What was clicked, which "list" is a list of all notes for and "margin" its button in Text, that
+   * the author went from the note to its "passage", or that it was just added.
+   */
+  readonly why: "highlight" | "note" | "list" | "margin" | "passage" | "new";
 }
 
 /** What was typed or chosen and isn't saved yet, and what it began from. */

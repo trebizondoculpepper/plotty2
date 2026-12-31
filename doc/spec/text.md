@@ -48,10 +48,11 @@ A place where the words can't go is off and says why, such as "This is the first
 "+ Add note" makes a [note on the selected words](writing-text.md#a-note-on-a-passage-becomes-an-idea), in the précis or the main text, and opens it beside them with the focus in its field. It is the same note as in the Scene Inspector and the same idea as on the Ideas board, so a change in one place shows in all of them.
 
 - **Each note stands beside its passage.** Where two passages are close, the later note moves down below the one before, so none covers another. A note shows its number and its first words. The one that is open shows its field and all that can be done with it, as in [the Notes column](writing-text.md#the-notes-column).
-- **From one to the other:** a click on a highlight opens its note and leaves the caret in the text, and `Option`+`Return` takes the focus there. The passage at the top of an open note leads back to the words, and so do "Close" and `Escape`.
+- **From one to the other:** a click on a highlight opens its note and leaves the caret in the text, and `Option`+`Return` takes the focus there. The passage at the top of an open note is "Go to passage", and only that leads to the words. "Close" and `Escape` give the focus to the note’s own button.
+- **Opening, writing in and closing a note never scroll the page.** An open note stands where its button was, also when its passage is far away. Only when it wouldn't fit in the window there is it higher, over what is before it. "Go to passage" puts it beside its passage again, or below that paragraph in a narrow window. There the numbers move up when the note before them closes, and a note that opens goes with its number, while the text stays. A note that closes above what is read, such as in the scene before, moves nothing there. One that closes at the very end leaves its room blank until another view opens.
 - One note is open at a time. The others are one stop each for `Tab`, after the text of their scene.
 - The numbers start at 1 in each scene, first in the précis and then in the main text. A new note changes only those after it in its scene. They stand small before each highlight.
-- **Where the page is too narrow for a margin,** the numbers of the notes are a row of buttons below the text of their scene, and the open note lies directly below the paragraph of its passage. The page has a margin from 880 pixels.
+- **Where the page is too narrow for a margin,** the numbers of the notes are a row of buttons below the text of their scene, and a note that is opened there takes the place of its number. One that is opened from its highlight, or was just made, lies directly below the paragraph of its passage. The page has a margin from 880 pixels.
 - A note whose passage is gone comes after the others.
 
 ## The bar
@@ -65,7 +66,7 @@ It stands above the page, with "Contents" and "Total N words", which counts the 
 ["View options"](common-rules.md#settings-and-views), the gear in the bar, opens a drawer with three switches. The device remembers them, and they change nothing in the story.
 
 - **"Show précis"** is on at first. Off, no scene shows its précis, nor the notes on words in it, which would stand beside nothing. `Cmd`+`Z` in a précis still takes back what was written there before it was hidden.
-- **"Show margin notes"** is on at first. Off, there is no margin, and the text has no highlights and no numbers. "+ Add note" still works: the new note shows below its paragraph with its highlight, until it is closed.
+- **"Show margin notes"** is on at first. Off, there is no margin, and the text has no highlights and no numbers. "+ Add note" still works: the new note shows below its paragraph with its highlight, until it is closed. As it has no button, the focus then goes to its words.
 - **"Prose only"** is off at first, and stays on until it is switched off. It hides the précis, the notes, and the row above each scene with its title, its intensity and "Scene Inspector". The titles of the chapters stay, and between two scenes of a chapter is a small "* * *". For a screen reader the title of each scene is still a heading there, and the contents lead to it. The two other switches can't be changed meanwhile, and count again afterwards as they were.
 
 The text is written as before with every choice, and **the line being read stays where it is** on the screen. If it was in a précis that goes, the text of its scene comes there.

@@ -96,7 +96,6 @@ export function Text(props: ViewProps) {
 
   const choices = useLook();
   const { look } = choices;
-  useSamePlace(page, story, followedId, JSON.stringify(look), top);
   const isAway = useAway();
   // With chapters of the author’s own, each has a button for its first scene.
   const isEmpty =
@@ -106,6 +105,12 @@ export function Text(props: ViewProps) {
   const column = useRef<HTMLDivElement>(null);
   const isBeside = useIsWide(column, BESIDE_FROM);
   const [note, setNote] = useState<NoteChoice | null>(null);
+  // A note that closes can have had room above the line that is read.
+  const settle = useSamePlace(page, story, followedId, JSON.stringify([look, note === null]), top);
+  const chooseNote = (choice: NoteChoice | null) => {
+    settle();
+    setNote(choice);
+  };
   const [said, setSaid] = useSaid();
   const [moving, setMoving] = useState<{
     readonly id: string;
@@ -276,7 +281,7 @@ export function Text(props: ViewProps) {
                       hasNotes={noted.has(each.scene.id)}
                       noteAbove={notesAbove.get(each.scene.id) ?? null}
                       note={note}
-                      onNote={setNote}
+                      onNote={chooseNote}
                       isBeside={isBeside && look.hasNotes}
                       onSaid={setSaid}
                       onMove={(id, chosen) => setMoving({ id, chosen })}
@@ -508,6 +513,8 @@ function SceneText(props: SceneTextProps) {
             if (!place || !finderOf(place.field)?.goTo(idea.id)) focusText();
           }}
           isBeside={isBeside}
+          hasButtons={look.hasNotes}
+          covered={covered}
           onRoom={setRoom}
           onOpenInIdeas={props.onIdea}
           onColor={props.onNoteColor}
