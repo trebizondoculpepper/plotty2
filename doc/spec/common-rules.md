@@ -35,13 +35,13 @@ Whatever the thing is, the ways to its details are the same. Anything new follow
 - **The heading follows.** It changes with the title, the order and the selection. A number comes from the order and can't be typed.
 - **Opening changes nothing.** The story, Undo and Redo, and what isn't saved yet stay as they are. Neither the menu nor the details move the chapter bar out of sight.
 
-| Thing            | Double click                                                                           | In its menu                                                 |
-| ---------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Scene            | [Scene Inspector](shared-windows.md#scene-inspector)                                   | "Scene Inspector"                                           |
-| Chapter or act   | [Chapter Inspector](page-frame.md#chapter-inspector)                                   | "Chapter Inspector", or "Act Inspector"                     |
-| Title of a story | The page [Story](story-page.md)                                                        | "Story settings"                                            |
-| Tag              | [Tag Inspector](tags.md#the-tag-inspector)                                             | "Tag Inspector"                                             |
-| Idea             | Nothing more. A click opens what it has beside the [board](ideas.md#the-board) already | Its [menu](ideas.md#promoting-an-idea) has no such item yet |
+| Thing            | Double click                                         | In its menu                             |
+| ---------------- | ---------------------------------------------------- | --------------------------------------- |
+| Scene            | [Scene Inspector](shared-windows.md#scene-inspector) | "Scene Inspector"                       |
+| Chapter or act   | [Chapter Inspector](page-frame.md#chapter-inspector) | "Chapter Inspector", or "Act Inspector" |
+| Title of a story | The page [Story](story-page.md)                      | "Story settings"                        |
+| Tag              | [Tag Inspector](tags.md#the-tag-inspector)           | "Tag Inspector"                         |
+| Idea             | [Idea Inspector](ideas.md#the-idea-inspector)        | "Idea Inspector"                        |
 
 ## Choosing from a list
 
@@ -135,7 +135,7 @@ Not everything is like that yet. There are no notices or errors to acknowledge n
 
 ## Inspectors
 
-An Inspector shows everything about one thing, and changes it. The [Scene Inspector](shared-windows.md#scene-inspector), the [Chapter Inspector](page-frame.md#chapter-inspector) and the [Tag Inspector](tags.md#the-tag-inspector) are Inspectors. They stand in a dock beside the page, and the page stays usable.
+An Inspector shows everything about one thing, and changes it. The [Scene Inspector](shared-windows.md#scene-inspector), the [Chapter Inspector](page-frame.md#chapter-inspector), the [Tag Inspector](tags.md#the-tag-inspector) and the [Idea Inspector](ideas.md#the-idea-inspector) are Inspectors. They stand in a dock beside the page, and the page stays usable.
 
 - **Several can be open at once,** also of the same kind, so that two scenes can be compared or worked on together. Each keeps its own fields, its own open note and its own place. Opening, changing or closing one leaves the others as they are, and so does another view.
 - **One thing is never open twice.** Opening it again shows the Inspector that it has, and gives that the focus. One change shows at once wherever else the thing is seen.

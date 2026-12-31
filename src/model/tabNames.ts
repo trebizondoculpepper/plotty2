@@ -2,11 +2,11 @@ import { chapterWhere } from "./chapters.ts";
 import { allChapters } from "./placement.ts";
 import { sceneWhere } from "./scenePlace.ts";
 import type { Story } from "./story.ts";
-import { chapterTitle, sceneTitle } from "./titles.ts";
+import { chapterTitle, ideaWords, sceneTitle } from "./titles.ts";
 
-/** A scene, a chapter or a tag. */
+/** A scene, a chapter, a tag or an idea. */
 export interface Thing {
-  readonly kind: "scene" | "chapter" | "tag";
+  readonly kind: "scene" | "chapter" | "tag" | "idea";
   /** null for the place of a scene that isn't chosen yet. */
   readonly id: string | null;
 }
@@ -40,6 +40,10 @@ const isSame = (one: string, other: string) =>
 
 function nameOf(story: Story, { kind, id }: Thing): string {
   if (kind === "tag") return story.tags.find((tag) => tag.id === id)?.name ?? "";
+  if (kind === "idea") {
+    const idea = story.ideas.find((each) => each.id === id);
+    return idea ? ideaWords(idea).trim().split("\n")[0] : "";
+  }
   if (kind === "chapter") {
     const chapter = allChapters(story).find((each) => each.id === id);
     return chapter ? chapterTitle(chapter, story) : "";
@@ -50,6 +54,7 @@ function nameOf(story: Story, { kind, id }: Thing): string {
 
 function whereIs(story: Story, { kind, id }: Thing): string {
   if (kind === "tag") return "Tag";
+  if (kind === "idea") return "Idea";
   if (kind === "chapter" && id !== null) return chapterWhere(story, id);
   const scene = story.scenes.find((each) => each.id === id);
   return scene ? sceneWhere(story, scene) : "Not chosen yet";

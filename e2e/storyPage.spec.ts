@@ -153,7 +153,7 @@ test("the numbers of the story follow every change, and undo", async ({ page }) 
   await page.getByRole("textbox", { name: "New idea" }).fill("Mara");
   await page.keyboard.press("Enter");
   await page.clock.runFor(1000);
-  await page.locator(".react-flow__node").filter({ hasText: "Mara" }).click();
+  await page.locator(".react-flow__node").filter({ hasText: "Mara" }).dblclick();
   await button(page, "Promote to tag").click();
   await tab(page, "Story").click();
   await expectNumbers(page, { "Used ideas": "1", "Unused ideas": "0", Tags: "1", Unknown: "1" });

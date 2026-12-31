@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { knowsAutosave, openBlank, chooseInMenu } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
+import { inspectIdea } from "./inspector.ts";
 
 const card = (page: Page, words: string) => board(page).getByRole("button", { name: words });
 const board = (page: Page) => page.getByRole("region", { name: "Board" });
@@ -124,7 +125,7 @@ test("cards that are selected move together, by dragging and with the keys", asy
   await expect(card(page, "Fog")).toHaveAttribute("aria-pressed", "true");
   await expect(card(page, "Rain")).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("Escape");
-  await expect(details(page)).toContainText("Tap a card to write or sketch on it.");
+  await expect(details(page)).toContainText("Click or tap a card to select it.");
   await card(page, "Fog").click();
   await board(page).click({ position: { x: 700, y: 500 } });
   await expect(card(page, "Fog")).toHaveAttribute("aria-pressed", "false");
@@ -235,7 +236,7 @@ test("an idea can be retired by dragging or with a button, and comes back to its
   expect(await at(page, "Fog")).toEqual({ x: 300, y: 200 });
   // The focus comes a moment after the card.
   await expect(card(page, "Fog")).toBeFocused();
-  await page.keyboard.press("Enter");
+  await inspectIdea(page, card(page, "Fog"));
   await button(page, "Retire").press("Enter");
   await expect(retired(page).getByRole("button", { name: "Unretire Fog" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
@@ -243,8 +244,6 @@ test("an idea can be retired by dragging or with a button, and comes back to its
 });
 
 test("merging retires the originals, and one undo brings them back", async ({ page }) => {
-  // The board gets smaller with the panel, and the cards then land where they can be seen.
-  await button(page, "SKETCH").click();
   await addApart(page, "Fog", "Rain", "Wind");
   await page.clock.runFor(1000);
   await card(page, "Wind").click();
@@ -252,7 +251,8 @@ test("merging retires the originals, and one undo brings them back", async ({ pa
   await card(page, "Rain").click({ modifiers: ["ControlOrMeta"] });
   await button(page, "Merge 3 cards").click();
   await expect(page.getByText("3 ideas merged, and retired. Undo brings them back.")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Wind\nFog\nRain");
+  await expect(details(page).getByRole("button", { name: "Idea Inspector" })).toBeVisible();
+  await expect(card(page, "Wind Fog Rain")).toHaveAttribute("aria-pressed", "true");
   await expect(retired(page).getByRole("listitem")).toHaveText([/Fog.*Merged/, /Rain/, /Wind/]);
   await expectAccessible(page);
   await page.clock.runFor(1000);
@@ -267,13 +267,17 @@ test("merging retires the originals, and one undo brings them back", async ({ pa
 
 test("the words and the type of an idea can be changed, and an idea deleted", async ({ page }) => {
   await addApart(page, "Fog", "Rain");
-  await card(page, "Fog").click();
+  const fog = await inspectIdea(page, card(page, "Fog"));
   await page.getByRole("textbox", { name: "Words" }).fill("Thick fog");
-  // Going to another card keeps what was typed.
-  await card(page, "Rain").click();
   await expect(card(page, "Thick fog")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Rain");
-  await details(page).getByRole("radio", { name: "Theme" }).check();
+  // Another card is selected, and the Inspector stays with its own.
+  await card(page, "Rain").click();
+  await expect(card(page, "Rain")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Thick fog");
+  await fog.getByRole("button", { name: "Close Idea Inspector" }).click();
+  await expect(card(page, "Thick fog")).toBeFocused();
+  const rain = await inspectIdea(page, card(page, "Rain"));
+  await rain.getByRole("radio", { name: "Theme" }).check();
   await expect(card(page, "Rain, Theme")).toBeVisible();
   await page.getByRole("textbox", { name: "Words" }).fill(" ");
   await page.keyboard.press("Tab");
@@ -319,7 +323,10 @@ test.describe("on a phone", () => {
     await card(page, "Fog").tap();
     await card(page, "Rain").tap();
     await button(page, "Merge 2 cards").tap();
+    await expect(card(page, "Fog Rain")).toHaveAttribute("aria-pressed", "true");
+    await button(page, "Idea Inspector").tap();
     await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Fog\nRain");
+    await expectAccessible(page);
     await button(page, "Retire").tap();
     await expect(retired(page).getByRole("button")).toHaveCount(3);
     const extra = await page.evaluate(

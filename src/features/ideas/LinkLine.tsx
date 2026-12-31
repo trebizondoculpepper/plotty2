@@ -38,7 +38,7 @@ export function LinkLine({ sourceX, sourceY, targetX, targetY, data }: EdgeProps
         <EdgeLabelRenderer>
           <button
             type="button"
-            // The keyboard finds the links of a card beside the board.
+            // The keyboard finds the links of a card in its Inspector.
             tabIndex={-1}
             title={data.label}
             className={styles.lineLabel}

@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { Color, Story, Tag } from "./model/story.ts";
+import type { Color, IdeaType, Story, Tag } from "./model/story.ts";
 import type { TagChoice } from "./model/tagChoice.ts";
 import type { TagFilter } from "./model/tagFilter.ts";
 import type { AutosaveState } from "./state/autosave.ts";
@@ -33,6 +33,8 @@ export interface ViewProps {
   readonly onNoteColor: (id: string) => void;
   /** Shows an idea in Ideas. */
   readonly onIdea: (id: string) => void;
+  /** Opens the Idea Inspector, which stays when another view is opened. */
+  readonly onInspectIdea: (id: string) => void;
   /** Opens the Jotter at a chapter. */
   readonly onJotter: (chapter: string) => void;
   /** Opens the Jotter at a scene. */
@@ -64,6 +66,9 @@ export interface ViewProps {
   /** The words of an idea that isn't added yet. They stay while other views are open. */
   readonly ideaDraft: string;
   readonly onIdeaDraft: (text: string) => void;
+  /** The type of the next idea, also of one that is made in the Inspector of another. */
+  readonly ideaType: IdeaType;
+  readonly onIdeaType: (type: IdeaType) => void;
   /** The tags that stand out in this view, by their ids. They can be gone by now. */
   readonly pickedTags: readonly string[];
   readonly onPickTags: (tags: readonly string[]) => void;

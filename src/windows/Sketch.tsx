@@ -1,14 +1,15 @@
 import { useId, useRef, useState } from "react";
-import { FULL, INKS, readDrawing, SHEET, type Stroke, type Tool } from "../../model/drawing.ts";
-import type { Idea } from "../../model/story.ts";
-import { ideaWords } from "../../model/titles.ts";
-import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
-import { Said } from "../../ui/Said.tsx";
-import { count } from "../../ui/words.ts";
-import { Drawing } from "./Drawing.tsx";
+import { FULL, INKS, readDrawing, SHEET, type Stroke, type Tool } from "../model/drawing.ts";
+import type { Idea } from "../model/story.ts";
+import { ideaWords } from "../model/titles.ts";
+import { ConfirmButton } from "../ui/ConfirmButton.tsx";
+import { Said } from "../ui/Said.tsx";
+import { usePartName } from "../ui/partName.ts";
+import { count } from "../ui/words.ts";
+import { Drawing } from "../ui/Drawing.tsx";
 import styles from "./Sketch.module.css";
 import { useDrawing, type Pen } from "./useDrawing.ts";
-import { useSaid } from "../../ui/useSaid.ts";
+import { useSaid } from "../ui/useSaid.ts";
 
 const TOOLS: readonly (readonly [Tool, string])[] = [
   ["pen", "Pen"],
@@ -31,6 +32,7 @@ interface SketchProps {
 export function Sketch({ idea, pen, onPen, onStroke, onErase }: SketchProps) {
   const { drawing } = idea;
   const inks = useId();
+  const name = usePartName("Sketch");
   const sheet = useRef<SVGSVGElement>(null);
   /** The drawing that had no room for a stroke. The message goes as soon as it changes. */
   const [refused, setRefused] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function Sketch({ idea, pen, onPen, onStroke, onErase }: SketchProps) {
   const strokes = readDrawing(drawing).length;
   const [said, setSaid] = useSaid();
   return (
-    <section aria-label="Sketch" className={styles.sketch}>
+    <section aria-label={name} className={styles.sketch}>
       <div className={styles.tools}>
         {TOOLS.map(([tool, name]) => (
           <button

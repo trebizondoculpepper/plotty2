@@ -3,10 +3,10 @@ import { colorWords } from "../../theme/palettes.ts";
 import { SHEET } from "../../model/drawing.ts";
 import { focusBeside } from "../../ui/focusBeside.ts";
 import { ideaPaint } from "../../ui/paint.ts";
-import { Drawing } from "./Drawing.tsx";
+import { Drawing } from "../../ui/Drawing.tsx";
 import type { dropProps } from "./dropPlaces.ts";
 import styles from "./Ideas.module.css";
-import { TYPE_WORDS } from "./types.ts";
+import { TYPE_WORDS } from "../../ui/ideaTypes.ts";
 
 interface RetiredProps {
   readonly ideas: readonly Idea[];

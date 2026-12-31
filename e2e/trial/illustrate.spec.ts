@@ -104,10 +104,11 @@ test("a scene and an idea have it too, at 320 pixels and in every skin", async (
   await page.getByRole("tab", { name: "Ideas" }).click();
   await page.getByRole("textbox", { name: "New idea" }).fill("A glass shoe");
   await page.keyboard.press("Enter");
-  await page.getByRole("region", { name: "Board" }).getByText("A glass shoe").first().click();
+  await page.getByRole("region", { name: "Board" }).getByText("A glass shoe").first().dblclick();
   await button(page, "Preview an illustration…").click();
   await expect(words(page)).toHaveValue("An illustration of this idea:\n\nA glass shoe");
   await page.keyboard.press("Escape");
+  await button(page, "Close Idea Inspector").click();
 
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
   await page.getByRole("row", { name: "Ash", exact: true }).focus();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { inspectorNamed } from "./inspector.ts";
+import { inspectIdea, inspectorNamed } from "./inspector.ts";
 import { newStory, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openKept } from "./open.ts";
@@ -245,6 +245,7 @@ test("the note is an idea on the board, with a way to the passage and back", asy
   await expect(named).toHaveAttribute("aria-pressed", "true");
   await expect(named).toBeFocused();
   // Retired, it is no longer a note, and keeps the words of its passage.
+  await inspectIdea(page, named);
   await button(page, "Retire").click();
   await expect(notes(page)).not.toContainText("twelve");
   await expect(page.getByRole("region", { name: "Retired" }).getByRole("listitem")).toContainText(
@@ -253,7 +254,7 @@ test("the note is an idea on the board, with a way to the passage and back", asy
   );
 });
 
-test("the button beside the board opens the scene too, and unfolds its text", async ({ page }) => {
+test("the Idea Inspector opens the scene too, and unfolds its text", async ({ page }) => {
   await note(page, "Main text", "twelve", "Count them");
   await panel(page)
     .getByRole("button", { name: /^▾ Main text|Main text —/ })
@@ -261,11 +262,8 @@ test("the button beside the board opens the scene too, and unfolds its text", as
   await expect(text(page, "Main text")).toHaveCount(0);
   await button(page, "Close Scene Inspector").click();
   await tab(page, "Ideas").click();
-  await board(page).getByRole("button", { name: "Count them" }).click();
-  await page
-    .getByRole("region", { name: "Selected ideas" })
-    .getByRole("button", { name: "¶ The flight" })
-    .click();
+  const idea = await inspectIdea(page, board(page).getByRole("button", { name: "Count them" }));
+  await idea.getByRole("button", { name: "¶ The flight" }).click();
   await page.clock.runFor(100);
   await expect(highlights(page)).toHaveText(["twelve"]);
   await expect(highlights(page)).toBeInViewport();

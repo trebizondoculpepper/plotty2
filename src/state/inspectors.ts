@@ -25,7 +25,7 @@ export interface ChapterDraft {
 
 export type Side = "left" | "right";
 
-export type Inspected = "scene" | "chapter" | "tag";
+export type Inspected = "scene" | "chapter" | "tag" | "idea";
 
 /** One open Inspector. Whatever happens in another leaves it as it is. */
 export interface Inspector {
@@ -249,7 +249,13 @@ export function closeInspector(all: Inspectors, key: number): Inspectors {
 /** Whether it is about something in the story that is open. The one that follows clicks can wait. */
 export function isShown({ kind, id, follows, origin }: Inspector, story: Story): boolean {
   if (follows) return true;
-  const things = { scene: story.scenes, chapter: allChapters(story), tag: story.tags }[kind];
+  const things = {
+    scene: story.scenes,
+    chapter: allChapters(story),
+    tag: story.tags,
+    // A retired one can only be read.
+    idea: story.ideas.filter(({ where }) => where === "board"),
+  }[kind];
   return origin === originOf(story) && things.some((each) => each.id === id);
 }
 

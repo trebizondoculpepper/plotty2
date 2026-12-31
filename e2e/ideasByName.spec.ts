@@ -1,6 +1,7 @@
 import { chooseType } from "./tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
+import { inspectIdea } from "./inspector.ts";
 import { openBlank } from "./open.ts";
 
 // Everything here goes by roles, names and keys, as a screen reader or an app for speech does it.
@@ -49,10 +50,9 @@ test("an idea is made, linked with a label, and its connections are read and fol
   await open(page);
   await add(page, "Midnight", "Slipper");
   await expect(card(page, "Midnight, Event")).toHaveAccessibleDescription(/^Not linked\. Enter/);
-  await card(page, "Midnight, Event").press("Enter");
+  await inspectIdea(page, card(page, "Midnight, Event"));
   await link(page, "Slipper", "deadline");
   await said(page, "Linked: Midnight and Slipper");
-  await expect(card(page, "Midnight, Event")).toBeFocused();
   await expect(card(page, "Midnight, Event")).toHaveAccessibleDescription(
     /^Linked to 1 idea: Slipper, deadline\. Enter/,
   );
@@ -75,15 +75,12 @@ test("an idea is made, linked with a label, and its connections are read and fol
 test("an idea becomes a tag of a type, and keeps its links", async ({ page }) => {
   await open(page);
   await add(page, "Cinderella", "Kindness repaid");
-  await card(page, "Cinderella, Event").press("Enter");
+  await inspectIdea(page, card(page, "Cinderella, Event"));
   await link(page, "Kindness repaid", "hopes for");
-  // The focus comes a moment after the window has gone.
-  await expect(card(page, "Cinderella, Event")).toBeFocused();
   await links(page).getByRole("button", { name: "Go to Kindness repaid" }).press("Enter");
   await expect(card(page, "Kindness repaid, Event")).toBeFocused();
   await button(page, "Promote to tag").press("Enter");
-  await said(page, "New tag made: Kindness repaid");
-  await said(page, "Its type is Unknown.");
+  await said(page, "New tag made: Kindness repaid. Its type is Unknown.");
   await expect(button(page, "Promote to tag")).toBeFocused();
   await expect(card(page, "Kindness repaid, Event")).toHaveAttribute("aria-pressed", "true");
 
@@ -95,7 +92,7 @@ test("an idea becomes a tag of a type, and keeps its links", async ({ page }) =>
   await expect(became).toHaveAccessibleDescription("Type: Emotion");
 
   // The link is still there, and says what the idea became.
-  await card(page, "Cinderella, Event").press("Enter");
+  await inspectIdea(page, card(page, "Cinderella, Event"));
   const goTo = links(page).getByRole("button", { name: "Go to Kindness repaid" });
   await expect(goTo).toHaveAccessibleDescription("Event. Tag: Kindness repaid, Emotion.");
   await goTo.press("Enter");
@@ -137,16 +134,17 @@ test("retiring and deleting are said, and the focus stays near", async ({ page }
   await open(page);
   await add(page, "Fog", "Shoe", "Clock");
   for (const name of ["Fog", "Shoe"]) {
-    await card(page, `${name}, Event`).press("Enter");
+    await inspectIdea(page, card(page, `${name}, Event`));
     await button(page, "Retire").press("Enter");
     await said(page, `${name} retired.`);
+    await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
   }
   const retired = page.getByRole("region", { name: "Retired" });
   await retired.getByRole("button", { name: "Unretire Fog" }).press("Enter");
   await said(page, "Fog is back on the board, without links.");
   await expect(retired.getByRole("button", { name: "Unretire Shoe" })).toBeFocused();
 
-  await card(page, "Clock, Event").press("Enter");
+  await inspectIdea(page, card(page, "Clock, Event"));
   await button(page, "Delete").press("Enter");
   await said(page, "Delete this idea? Press again to confirm.");
   await page.keyboard.press("Escape");
@@ -154,13 +152,14 @@ test("retiring and deleting are said, and the focus stays near", async ({ page }
   await button(page, "Delete").press("Enter");
   await button(page, "Sure?").press("Enter");
   await said(page, "Clock deleted. Undo brings it back.");
+  await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
 });
 
-test("the sketch says how much is drawn, and the panel changes its width", async ({ page }) => {
+test("the sketch says how much is drawn", async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 });
   await open(page);
   await add(page, "Slipper");
-  await card(page, "Slipper, Event").press("Enter");
+  await inspectIdea(page, card(page, "Slipper, Event"));
   await expect(page.getByRole("img", { name: "Sketch of Slipper, empty" })).toBeVisible();
   // Drawing itself needs a pointer.
   const sheet = page.getByRole("img", { name: /^Sketch of/ });
@@ -169,11 +168,6 @@ test("the sketch says how much is drawn, and the panel changes its width", async
   await expect(sheet).toHaveAccessibleName("Sketch of Slipper, 2 strokes");
   await button(page, "Undo the last stroke").press("Enter");
   await said(page, "Last stroke undone. 1 stroke left.");
-
-  const width = async () => (await sheet.boundingBox())?.width ?? 0;
-  const before = await width();
-  await button(page, "Wider").press("Enter");
-  expect(await width()).toBeGreaterThan(before);
   await expectAccessible(page);
 });
 
@@ -188,6 +182,7 @@ test.describe("on a phone", () => {
     await page.getByRole("combobox", { name: "Idea", exact: true }).selectOption("Midnight");
     await button(page, "Move").tap();
     await said(page, "Slipper moved: right of Midnight.");
+    await button(page, "Idea Inspector").tap();
     await link(page, "Midnight", "lost at");
     await expectAccessible(page);
     const extra = await page.evaluate(

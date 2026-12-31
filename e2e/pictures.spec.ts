@@ -8,7 +8,7 @@ import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { autosave, expectAutosaved, storyTab } from "./autosaved.ts";
 import { expectSaid } from "./byName.ts";
-import { inspectorNamed } from "./inspector.ts";
+import { inspectIdea, inspectorNamed } from "./inspector.ts";
 import { chooseInMenu, closeAutosaveNews, loadFile, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -287,7 +287,7 @@ test("a removed picture of a scene comes back with the choice of it", async ({ p
   await expect(first).toBeChecked();
 });
 
-test("a selected idea shows its pictures beside its card", async ({ page }) => {
+test("the Idea Inspector shows the pictures of an idea", async ({ page }) => {
   await openBlank(page);
   const idea = addIdea({ ...example(), title: "A lighthouse" }, "A lighthouse");
   if (!idea.ok) throw new Error(idea.problem);
@@ -299,11 +299,10 @@ test("a selected idea shows its pictures beside its card", async ({ page }) => {
   if (!drawn.ok) throw new Error(drawn.problem);
   await loadFile(page, drawn.story, "A lighthouse");
   await page.getByRole("tab", { name: "Ideas" }).click();
-  await page.getByRole("button", { name: "SKETCH", exact: true }).click();
-  await page
-    .getByRole("region", { name: "Board" })
-    .getByRole("button", { name: "A lighthouse" })
-    .click();
+  await inspectIdea(
+    page,
+    page.getByRole("region", { name: "Board" }).getByRole("button", { name: "A lighthouse" }),
+  );
   const pictures = page.getByRole("region", { name: "Pictures" });
   await expect(pictures.getByRole("listitem")).toContainText("A white tower in fog.");
   await expectAccessible(page);

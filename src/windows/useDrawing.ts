@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
-import {
-  SHEET,
-  widthOf,
-  withPoint,
-  type Point,
-  type Stroke,
-  type Tool,
-} from "../../model/drawing.ts";
+import { SHEET, widthOf, withPoint, type Point, type Stroke, type Tool } from "../model/drawing.ts";
 
 /** What the author draws with. It isn't a part of the story. */
 export interface Pen {

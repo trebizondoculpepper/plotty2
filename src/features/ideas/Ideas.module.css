@@ -35,40 +35,6 @@
   color: var(--action-text);
 }
 
-.types {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  margin: 0;
-  padding: 0 8px 4px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.types legend {
-  color: var(--text-quiet);
-  font-size: 12px;
-}
-
-.types label {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--card-line);
-  border-radius: 50%;
-  background: var(--card);
-}
-
-.types input {
-  margin: 0;
-}
-
-.types span {
-  min-width: 56px;
-  padding-inline-start: 4px;
-}
-
 .burst {
   display: flex;
   flex-wrap: wrap;
@@ -88,13 +54,13 @@
 
 .middle {
   display: grid;
-  grid-template: "board map panel" auto "board column panel" 1fr / minmax(0, 1fr) 220px auto;
+  grid-template: "board map" auto "board column" 1fr "selected selected" auto / minmax(0, 1fr) 220px;
   gap: 16px;
 }
 
 @container page (max-width: 1100px) {
   .middle {
-    grid-template: "board panel" auto "map panel" 1fr "column column" auto / minmax(0, 1fr) auto;
+    grid-template: "board" "map" "selected" "column" / minmax(0, 1fr);
   }
 }
 
@@ -214,53 +180,6 @@
   pointer-events: all;
 }
 
-.links {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-.links ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.links li {
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  align-items: center;
-  max-width: 100%;
-}
-
-.links li > small {
-  flex: 1 1 100%;
-}
-
-.links li button {
-  display: grid;
-  height: auto;
-  padding: 6px 12px;
-  line-height: 18px;
-  max-width: min(300px, 100%);
-  text-align: start;
-}
-
-.links li button > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.links small {
-  color: var(--text-quiet);
-}
-
 .map {
   --xy-minimap-background-color: var(--surface);
   --xy-minimap-mask-background-color: var(--backdrop);
@@ -342,9 +261,17 @@
 
 .details {
   display: grid;
+  grid-area: selected;
   gap: 12px;
   align-content: start;
   min-width: 0;
+  /* One row of buttons, so that nothing moves when a card is dragged to what is below. */
+  min-height: 36px;
+}
+
+/* Takes no room, and stays on the page, since a screen reader only hears what is there already. */
+.details output:empty {
+  position: absolute;
 }
 
 .details p,
@@ -361,23 +288,6 @@
 .details li {
   overflow-wrap: anywhere;
   white-space: pre-line;
-}
-
-.source {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-  min-width: 0;
-}
-
-.source p,
-.source button {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.source button {
-  text-align: start;
 }
 
 .aside {
@@ -500,53 +410,6 @@
   outline-offset: -3px;
 }
 
-.adding {
-  display: grid;
-  gap: 12px;
-}
-
-.adding ul {
-  display: grid;
-  gap: 4px;
-  max-height: 160px;
-  overflow: auto;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.adding li {
-  padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.adding input {
-  box-sizing: border-box;
-  min-height: 36px;
-  padding: 6px 8px;
-}
-
-.adding p {
-  max-height: 120px;
-  overflow: auto;
-  margin: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.adding label {
-  display: grid;
-  gap: 8px;
-}
-
-.adding select {
-  min-height: 36px;
-  max-width: 100%;
-}
-
 /* Without room beside the board, it goes below. */
 @container page (max-width: 1100px) {
   .column {
@@ -555,11 +418,5 @@
 
   .column > div {
     max-height: 240px;
-  }
-}
-
-@container page (max-width: 800px) {
-  .middle {
-    grid-template: "board" "map" "panel" "column" / minmax(0, 1fr);
   }
 }

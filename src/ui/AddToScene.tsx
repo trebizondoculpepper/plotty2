@@ -1,11 +1,11 @@
 import { useId, useState } from "react";
-import { allChapters } from "../../model/placement.ts";
-import { storyOrder } from "../../model/sceneOrder.ts";
-import type { Idea, Scene, Story } from "../../model/story.ts";
-import { chapterPlace, ideaWords } from "../../model/titles.ts";
-import { Dialog } from "../../ui/Dialog.tsx";
-import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
-import styles from "./Ideas.module.css";
+import { allChapters } from "../model/placement.ts";
+import { storyOrder } from "../model/sceneOrder.ts";
+import type { Idea, Scene, Story } from "../model/story.ts";
+import { chapterPlace, ideaWords } from "../model/titles.ts";
+import { Dialog } from "./Dialog.tsx";
+import { distinctTitles, scenePlaces } from "./sceneMoves.ts";
+import styles from "./IdeaForm.module.css";
 
 interface AddToSceneProps {
   readonly story: Story;
@@ -45,7 +45,7 @@ export function AddToScene({ story, idea, onAdd, onClose }: AddToSceneProps) {
     >
       <form
         id={form}
-        className={styles.adding}
+        className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
           onAdd(scene);

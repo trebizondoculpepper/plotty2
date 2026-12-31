@@ -1,12 +1,9 @@
-import { tagType } from "../../model/tagTypes.ts";
 import { useId, useState } from "react";
-import { linkable, linkBetween, linksOf, type Pair } from "../../model/ideaLinks.ts";
-import type { Idea, Story } from "../../model/story.ts";
-import { sceneTitle } from "../../model/titles.ts";
-import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
-import { Dialog } from "../../ui/Dialog.tsx";
-import { TYPE_WORDS } from "./types.ts";
-import styles from "./Ideas.module.css";
+import { linkable, linkBetween, type Pair } from "../model/ideaLinks.ts";
+import type { Story } from "../model/story.ts";
+import { ConfirmButton } from "./ConfirmButton.tsx";
+import { Dialog } from "./Dialog.tsx";
+import styles from "./IdeaForm.module.css";
 
 /** What the window for links is open for. */
 export type Linking =
@@ -14,79 +11,6 @@ export type Linking =
   | { readonly kind: "new" | "to"; readonly id: string }
   /** The link between two ideas. */
   | { readonly kind: "link"; readonly between: Pair };
-
-interface IdeaLinksProps {
-  readonly story: Story;
-  readonly idea: Idea;
-  readonly names: ReadonlyMap<string, string>;
-  readonly onLink: (linking: Linking) => void;
-  /** Goes to a linked idea, wherever it is. */
-  readonly onGoTo: (idea: Idea) => void;
-  /** Those of the filter. */
-  readonly isShown: (idea: Idea) => boolean;
-  /** What the idea is joined to through hidden ones, in words. */
-  readonly through: readonly string[];
-}
-
-/** The links of the selected idea, and the buttons that make new ones. */
-export function IdeaLinks(props: IdeaLinksProps) {
-  const { story, idea, names, onLink, onGoTo, isShown, through } = props;
-  const about = useId();
-  const links = linksOf(story, idea.id);
-  return (
-    <section aria-label="Links" className={styles.links}>
-      <div className={styles.row}>
-        <button type="button" onClick={() => onLink({ kind: "new", id: idea.id })}>
-          New linked idea…
-        </button>
-        {linkable(story, idea.id).length > 0 && (
-          <button type="button" onClick={() => onLink({ kind: "to", id: idea.id })}>
-            Link to…
-          </button>
-        )}
-      </div>
-      {links.length > 0 && (
-        <ul>
-          {links.map(({ idea: other, label }) => (
-            <li key={other.id}>
-              <button
-                type="button"
-                title="Edit the link"
-                aria-describedby={`${about}-${other.id}`}
-                onClick={() => onLink({ kind: "link", between: [idea.id, other.id] })}
-              >
-                {label !== "" && <small>{label}</small>}
-                <span>{names.get(other.id)}</span>
-              </button>
-              <button
-                type="button"
-                aria-label={`Go to ${names.get(other.id)}`}
-                aria-describedby={`${about}-${other.id}`}
-                onClick={() => onGoTo(other)}
-              >
-                Go to
-              </button>
-              <small id={`${about}-${other.id}`}>{kindOf(story, other, isShown(other))}</small>
-            </li>
-          ))}
-        </ul>
-      )}
-      {through.length > 0 && <p>Through hidden ideas: {through.join("; ")}.</p>}
-    </section>
-  );
-}
-
-/** "Theme, hidden now. Tag: Kindness repaid, Emotion." */
-function kindOf(story: Story, idea: Idea, isShown: boolean): string {
-  const type = TYPE_WORDS.find(([each]) => each === idea.type)?.[1];
-  const things = [...idea.tags, ...idea.became.map(({ id }) => id)].flatMap((id) => {
-    const scene = story.scenes.find((each) => each.id === id);
-    const tag = story.tags.find((each) => each.id === id);
-    if (scene) return ` Scene: ${sceneTitle(scene)}.`;
-    return tag ? ` Tag: ${tag.name}, ${tagType(tag.type).name}.` : [];
-  });
-  return `${type}${isShown ? "" : ", hidden now"}.${things.join("")}`;
-}
 
 interface LinkWindowProps {
   readonly names: ReadonlyMap<string, string>;
@@ -145,7 +69,7 @@ export function LinkWindow(props: LinkWindowProps) {
     >
       <form
         id={form}
-        className={styles.adding}
+        className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
           submit();

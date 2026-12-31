@@ -1,10 +1,11 @@
 import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
 import { addChapter, addScene, newStory, type Story } from "./story.ts";
+import { addIdea } from "./ideas.ts";
 import { addTag } from "./tags.ts";
 import { tabNames, type Thing } from "./tabNames.ts";
 
-/** Arrival with Ash and ash, a chapter called Ash, two unplaced ones called Fog, and a tag called Ash. */
+/** Arrival with Ash and ash, a chapter called Ash, two unplaced ones called Fog, and a tag and an idea called Ash. */
 function example() {
   const chapter = addChapter(newStory(), { title: "Ash" });
   let { story }: { story: Story } = chapter;
@@ -23,9 +24,11 @@ function example() {
   }
   const tag = done(addTag(story, "Ash"));
   things.tag = { kind: "tag", id: tag.thing.id };
+  const idea = done(addIdea(tag.story, "Ash\nIt falls all night."));
+  things.idea = { kind: "idea", id: idea.thing.id };
   const names = (...keys: readonly string[]) =>
     tabNames(
-      tag.story,
+      idea.story,
       keys.map((key) => things[key] ?? { kind: "scene", id: null }),
     ).map(({ name, where }) => [name, where]);
   return names;
@@ -41,12 +44,13 @@ test("a name that is there once needs nothing else", () => {
 });
 
 test("equal names say where each is, whatever kind of thing it is", () => {
-  expect(example()("first", "third", "second", "chapter", "tag")).toEqual([
+  expect(example()("first", "third", "second", "chapter", "tag", "idea")).toEqual([
     ["Ash", "Chapter 1, Scene 1"],
     ["Snow", null],
     ["ash ", "Chapter 1, Scene 2"],
     ["Ash", "Chapter 2"],
     ["Ash", "Tag"],
+    ["Ash", "Idea"],
   ]);
 });
 

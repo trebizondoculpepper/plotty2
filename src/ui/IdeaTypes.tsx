@@ -1,7 +1,7 @@
 import { useId } from "react";
-import type { IdeaType } from "../../model/story.ts";
-import styles from "./Ideas.module.css";
-import { TYPE_WORDS } from "./types.ts";
+import type { IdeaType } from "../model/story.ts";
+import styles from "./IdeaTypes.module.css";
+import { TYPE_WORDS } from "./ideaTypes.ts";
 
 interface IdeaTypesProps {
   readonly label: string;

@@ -2,8 +2,8 @@ import { useId, useState } from "react";
 import { SIDES } from "../../model/ideaBoard.ts";
 import type { Idea } from "../../model/story.ts";
 import { Dialog } from "../../ui/Dialog.tsx";
-import { PLACE_WORDS, type Place } from "./ideaNames.ts";
-import styles from "./Ideas.module.css";
+import { PLACE_WORDS, type Place } from "../../ui/ideaNames.ts";
+import styles from "../../ui/IdeaForm.module.css";
 
 interface MoveIdeaProps {
   readonly idea: Idea;
@@ -38,7 +38,7 @@ export function MoveIdea({ idea, others, names, isGrid, onMove, onClose }: MoveI
     >
       <form
         id={form}
-        className={styles.adding}
+        className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
           onMove(place, other);
