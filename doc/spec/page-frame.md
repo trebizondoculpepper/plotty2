@@ -4,6 +4,21 @@ Everything that stays the same while the views change: the tabs, the title of th
 
 From top to bottom: the top bar with the title of the story, tabs and buttons, the chapter bar, the bar of the view, and the view.
 
+## What goes where
+
+The further down the page, the more a control is about one thing. A new control goes to the lowest place that covers all it acts on.
+
+| Place                                                  | What belongs there                                                                                                         | What doesn't                                            |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **Top bar**                                            | Which story this is, [Search](finding.md#search), the [tabs](#tabs) that lead to the views, and "☰ Menu"                  | A tool or setting of one view, or of something selected |
+| **Warnings**, below it                                 | What needs the author now, whichever view is open, such as [autosave](#what-the-tabs-say) that failed. Only while it lasts | News that can wait, and hints                           |
+| **[Chapter bar](#chapter-bar)**                        | Which chapters show. It is always in sight, in every view that has it, and never among the options of a view               | Changing, moving or opening a chapter                   |
+| **[Bar of the view](#the-bar-of-the-view)**            | The view's own switches and options, and what is selected in it                                                            | A setting of the whole app, which is in System settings |
+| **The view**                                           | The work itself, and next to each thing what is only about that thing                                                      |                                                         |
+| **Menus and [Inspectors](common-rules.md#inspectors)** | What can be done with one thing or with those that are selected, and everything about it                                   | Anything that acts on more than what it was opened from |
+
+"Clear filters" is in the top bar although it isn't navigation, because it ends filters of every view at once and shows only while there are some.
+
 ## Tabs
 
 One tab for each view. At first they are in this order: [Story](story-page.md), Scenes, Wheel, Ideas, Threads, Intensity, Text, Tags. A story opens on Wheel. Which tabs show, their order and the one that opens first can be changed in [Set up](#set-up).

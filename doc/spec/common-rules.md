@@ -20,7 +20,39 @@ What works the same everywhere, and what every part of the app must meet. A page
 
 Of the scenes in a view, `Tab` reaches only the one that was last clicked, or else the first, and the arrow keys go on from there. Fields and buttons inside scenes are reached as well. In a field or a button inside a scene, keys belong to that field or button.
 
+`Cmd` stands for `Ctrl` on Windows and Linux, here and everywhere in this specification. On a Mac, `Ctrl`+click is a right-click, so it opens the menu.
+
 Each view has a selection of its own, which goes when the view changes. The scene that was last clicked stays. `Escape` closes one thing at a time: a menu, dialog or window first, then a picked stamp, then the selection.
+
+## Opening what a thing has
+
+Whatever the thing is, the ways to its details are the same. Anything new follows this too.
+
+- **A click selects. A double click opens** the place with everything about it: an Inspector, a window or a tab.
+- **A right-click or a long press opens its menu,** with what can be done quickly. The first item leads to the same place as the double click, never to another one or a second copy. It is named after the place: "Scene Inspector", "Chapter Inspector", "Act Inspector", and "… settings" for something without an Inspector.
+- **Neither is the only way.** The menu key or `Shift`+`F10` opens the menu, and a button or command with a name does what the double click does. So it can be done with the keyboard, by touch, with a screen reader and [by voice](#using-plotty-by-voice).
+- **The heading says what it is and which one:** the kind of thing, and its title or number, such as "Chapter 3 — The storm" or "Chapter 3, Scene 2 — The invitation". The name for a screen reader has both too. Without a title it is the number alone, or "Untitled". An unplaced scene is called unplaced, and gets no number.
+- **The heading follows.** It changes with the title, the order and the selection. A number comes from the order and can't be typed.
+- **Opening changes nothing.** The story, Undo and Redo, and what isn't saved yet stay as they are. Neither the menu nor the details move the chapter bar out of sight.
+
+| Thing            | Double click                                                                           | In its menu                                                 |
+| ---------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Scene            | [Scene Inspector](shared-windows.md#scene-inspector)                                   | "Scene Inspector"                                           |
+| Chapter or act   | [Chapter Inspector](page-frame.md#chapter-inspector)                                   | "Chapter Inspector", or "Act Inspector"                     |
+| Title of a story | The page [Story](story-page.md)                                                        | "Story settings"                                            |
+| Tag              | In Threads, the [window of the tag](threads.md#the-window-of-a-tag)                    | It has no menu yet                                          |
+| Idea             | Nothing more. A click opens what it has beside the [board](ideas.md#the-board) already | Its [menu](ideas.md#promoting-an-idea) has no such item yet |
+
+## Choosing from a list
+
+- **One of several:** a plain dropdown, the `<select>` of the browser. It has a visible label, and shows what is chosen. When the choices need more than a word each, such as the [type of a tag](tags.md#one-tag) with what it means, a list that works with the same keys takes its place. Two or three short choices that should all be in sight can be a row of buttons, of which one is pressed.
+- **Any number of them:** a button that opens a list with a checkbox each. The [chapter bar](page-frame.md#chapter-bar) is the example.
+  - The button says what is chosen, as shortly as it can: "Chapters: All", "Chapters: The storm", "Chapters: 2 of 8". Its description names them, for a screen reader and as a tip.
+  - The list stays open while the author ticks, until `Escape` or a click beside it. The focus is then on the button.
+  - "All …" stands first. It is ticked while nothing else is, and ticking it takes the others away.
+  - The arrow keys, `Home` and `End` go through the list, and `Space` ticks. Each checkbox has the name of its thing, so that it can be ticked by voice.
+- **Choosing only chooses.** Such a list doesn't move, rename or delete what is in it.
+- **When the order counts,** or the result needs a look before it is done, as in [merging tags](tags.md#merging-tags), a window has the checkboxes in sight and no dropdown.
 
 ## Keys
 
