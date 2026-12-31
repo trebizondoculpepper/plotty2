@@ -5,6 +5,7 @@
 import { newId } from "../model/id.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
 import type { StoredImage } from "./readStory.ts";
+import { keepSaves, sharedSaves } from "./saves.ts";
 
 export interface Copy {
   readonly id: string;
@@ -48,13 +49,16 @@ export async function readCopies(): Promise<readonly Copy[]> {
   );
   const others = kept
     .filter(({ id }) => !waiting.some((copy) => copy.id === id))
-    .map((copy): Copy => ({ ...copy, images: [...(copy.images ?? []), ...leftOutOf(copy)] }));
-  for (const key of keysWith(LEFT_OUT)) {
-    if (!kept.some(({ id }) => key === LEFT_OUT + id)) localStorage.removeItem(key);
-  }
+    .map((copy): Copy => ({ ...copy, images: allImages(copy) }));
+  tryTo(() => {
+    for (const key of keysWith(LEFT_OUT)) {
+      if (!kept.some(({ id }) => key === LEFT_OUT + id)) localStorage.removeItem(key);
+    }
+  });
   // One without images goes with those of the copy whose place it would have taken.
   const whole = waiting.map((copy): Copy => {
-    const images = copy.images ?? kept.find(({ id }) => id === copy.id)?.images;
+    const before = kept.find(({ id }) => id === copy.id);
+    const images = copy.images ?? (before && allImages(before));
     return images ? { ...copy, images } : copy;
   });
   return newestFirst([...whole, ...others]);
@@ -190,11 +194,15 @@ export function dropLeftOut(id: string): void {
   tryTo(() => localStorage.removeItem(LEFT_OUT + id));
 }
 
-/** The images that the database had no room for, but that the copy came with. */
-function leftOutOf({ id, images = [] }: Copy): readonly StoredImage[] {
+/** With those that the database had no room for, but that the copy came with. */
+function allImages({ id, images = [] }: Copy): readonly StoredImage[] {
+  const others = leftOutOf(id).filter((each) => !images.some((image) => image.id === each.id));
+  return [...images, ...others];
+}
+
+function leftOutOf(id: string): readonly StoredImage[] {
   const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(LEFT_OUT + id) ?? "[]"));
-  if (!Array.isArray(kept)) return [];
-  return kept.filter(isStored).filter((each) => !images.some((image) => image.id === each.id));
+  return Array.isArray(kept) ? kept.filter(isStored) : [];
 }
 
 /** Gives those that the database still refuses. They wait where they are, and hide no other copy. */
@@ -211,11 +219,20 @@ async function saveLastMoments(): Promise<readonly Copy[]> {
       const { kept: there, leftOut } = copy.images
         ? await keepWhatFits(copy, keep)
         : { kept: await keep(copy), leftOut: [] };
-      if (there.id !== copy.id && readTab() === copy.id) keepTab(there.id);
+      if (there.id !== copy.id) {
+        if (readTab() === copy.id) keepTab(there.id);
+        await sharedSaves(copy.id, there.id, base)
+          .then(keepSaves)
+          .catch(() => undefined);
+      }
       localStorage.removeItem(key);
       // There is room for them where the whole copy was.
-      const images = copy.images?.filter(({ id }) => leftOut.includes(id)) ?? [];
-      if (images.length > 0) localStorage.setItem(LEFT_OUT + there.id, JSON.stringify(images));
+      const images = copy.images
+        ? copy.images.filter(({ id }) => leftOut.includes(id))
+        : leftOutOf(copy.id);
+      if (images.length > 0) {
+        tryTo(() => localStorage.setItem(LEFT_OUT + there.id, JSON.stringify(images)));
+      }
     } catch {
       waiting.push({ ...copy, waiting: { base } });
     }
