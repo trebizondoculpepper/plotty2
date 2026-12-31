@@ -73,6 +73,16 @@ interface DockTabsProps extends Pick<DocksProps, "onShow"> {
 /** How much of the next tab stays in sight, in pixels, so that a click on it goes on. */
 const PEEK = 32;
 
+/** Scrolls the row, and not the page. */
+function showOpen(box: HTMLElement) {
+  const tab = box.querySelector('[aria-selected="true"]');
+  if (!tab) return;
+  const [inside, outside] = [tab.getBoundingClientRect(), box.getBoundingClientRect()];
+  const [before, after] = [inside.left - PEEK - outside.left, inside.right + PEEK - outside.right];
+  if (before < 0) box.scrollLeft += before;
+  else if (after > 0) box.scrollLeft += after;
+}
+
 /** A row that scrolls when there are more than fit, and always has the open one in sight. */
 function DockTabs({ side, all, front, names, onShow }: DockTabsProps) {
   const strip = useRef<HTMLDivElement>(null);
@@ -81,16 +91,14 @@ function DockTabs({ side, all, front, names, onShow }: DockTabsProps) {
 
   useLayoutEffect(() => {
     const box = strip.current;
-    const tab = box?.querySelector('[aria-selected="true"]');
-    if (!box || !tab) return;
-    // Only the row scrolls, and not the page.
-    const [inside, outside] = [tab.getBoundingClientRect(), box.getBoundingClientRect()];
-    const [before, after] = [
-      inside.left - PEEK - outside.left,
-      inside.right + PEEK - outside.right,
-    ];
-    if (before < 0) box.scrollLeft += before;
-    else if (after > 0) box.scrollLeft += after;
+    if (!box) return undefined;
+    // Also when the dock gets narrower or wider with the window. It calls once at the start.
+    const observer = new ResizeObserver(() => showOpen(box));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    if (strip.current) showOpen(strip.current);
   }, [open, words]);
 
   return (

@@ -116,6 +116,15 @@ test("the open one is in sight among many, by keys and by clicks at the edge", a
     await expectInRow(page, next);
   }
   expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+
+  // The dock gets narrower with the window, and the open one doesn’t slip out.
+  await tabs(page).last().press("Home");
+  await tabs(page).nth(0).press("ArrowRight");
+  await tabs(page).nth(1).press("ArrowRight");
+  await tabs(page).nth(2).press("ArrowRight");
+  await page.setViewportSize({ width: 1090, height: 900 });
+  await expect(async () => expectInRow(page, tabs(page).nth(3))).toPass({ timeout: 5000 });
+  await page.setViewportSize({ width: 1400, height: 900 });
   await expectAccessible(page);
 });
 
