@@ -358,7 +358,15 @@ function SceneText(props: SceneTextProps) {
   const doing = useId();
   const open = () => onOpen(scene.id);
   return (
-    <div data-reads={scene.id} data-dimmed={isDimmed} className={styles.scene} style={anchor}>
+    // A click anywhere in it is about this scene, and the fields do the same for the keys.
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- everything in it can be reached with keys
+    <div
+      data-reads={scene.id}
+      data-dimmed={isDimmed}
+      className={styles.scene}
+      style={anchor}
+      onClick={() => onCurrent(scene.id)}
+    >
       <div className={styles.head}>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the button beside it does the same */}
         <h3 tabIndex={-1} aria-describedby={placeId(scene.id)} onDoubleClick={open}>

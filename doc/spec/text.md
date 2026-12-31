@@ -44,6 +44,10 @@ It stands above the page, with "Contents" and "Total N words", which counts the 
 
 `Delete`, `U` and the arrow keys never act on scenes here. Outside a text, the arrow keys, `Space` and `Page Down` scroll the page. There is no menu for scenes.
 
+## The scene that was clicked
+
+A click or a tap anywhere in a scene makes it the scene that was last clicked, which the [Jotter](finding.md#jotter) and the Scene Inspector follow: its title, its texts, its notes in the margin, or the space between them. So does the caret in one of its texts, however it got there, and choosing it in the contents. Scrolling doesn't, nor does the scene that the contents mark as being read. So a page of the Jotter that was chosen by hand stays while the author reads on.
+
 ## The contents
 
 A list of chapters and scenes at the left. "Contents" in the bar shows and hides it, and so does its "×". It starts hidden. It is for finding the way and for changing the order. It lists the chosen chapters with their placed scenes, and after them all unplaced scenes under a heading of their own. It stays in sight while the page scrolls. In a window up to 700 pixels wide it lies over the text, and goes when a scene is chosen.
