@@ -141,6 +141,7 @@ class Reader {
       "ideas",
       "links",
       "pictures",
+      "scenePictures",
       "notes",
       "hub",
       "guide",
@@ -167,7 +168,10 @@ class Reader {
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
       ideas: this.ideas(this.listed("idea", fields.get("ideas"))),
       links: this.links(fields.get("links")),
-      pictures: this.pictures(this.listed("picture", fields.get("pictures"))),
+      pictures: this.withChosen(
+        this.pictures(this.listed("picture", fields.get("pictures"))),
+        fields.get("scenePictures"),
+      ),
       notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
       guide: this.oneOf(fields.get("guide"), GUIDE_IDS, "Guidance is off.") ?? null,
@@ -529,11 +533,36 @@ class Reader {
         field?.value.kind === "text"
           ? field.value.text
           : this.images.find((stored) => !field && stored.id === id)?.image;
-      if (image !== undefined && isImage(image)) return [{ id, of: thing.id, source, image }];
+      if (image !== undefined && isImage(image)) {
+        return [{ id, of: thing.id, source, image, standsForScene: false }];
+      }
       const problem = field || image !== undefined ? "isn't one that the app knows" : "isn't here";
       this.note(field?.line ?? line, `The image of ${name} ${problem}.`, result);
       return [];
     });
+  }
+
+  /** Marks those that stand for their scene. One that was left out has been told of already. */
+  private withChosen(pictures: readonly Picture[], field: Field | undefined): readonly Picture[] {
+    const scenes = new Set(
+      [...this.things.values()].filter(({ kind }) => kind === "scene").map(({ id }) => id),
+    );
+    const chosen = new Map<string, string>();
+    for (const entry of this.entries(field)) {
+      const thing = this.refer(entry, ["picture"], "It stands for no scene.");
+      const picture = pictures.find(({ id }) => id === thing?.id);
+      if (!picture) continue;
+      if (!scenes.has(picture.of)) {
+        this.note(entry.line, "This isn’t a picture of a scene.", "It stands for no scene.");
+      } else if (chosen.has(picture.of)) {
+        this.note(entry.line, "The scene has a picture already.", "The first one counts.");
+      } else {
+        chosen.set(picture.of, picture.id);
+      }
+    }
+    return pictures.map((picture) =>
+      chosen.get(picture.of) === picture.id ? { ...picture, standsForScene: true } : picture,
+    );
   }
 
   private drawing(fields: ReadonlyMap<string, Field>): string {

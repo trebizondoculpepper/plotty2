@@ -815,6 +815,38 @@ export const story: Story = {
     expect(mistakes[0].problem).toContain(problem);
   });
 
+  test("one picture stands for a scene, and a mistake in that costs no picture", () => {
+    const picture = (id: string, of: string) =>
+      `const picture_${id}: Picture = { of: ${of}, image: "${image}" };\n`;
+    const read = readStory(`
+const chapter_c1: Chapter = { title: "One" };
+const tag_k1: Tag = { name: "Mara", type: "character" };
+const scene_s1: Scene = { chapter: chapter_c1, title: "Ash" };
+${picture("b1", "scene_s1")}${picture("b2", "scene_s1")}${picture("b3", "tag_k1")}
+export const story: Story = {
+  format: 1,
+  title: "Cinder",
+  chapters: [chapter_c1],
+  tags: [tag_k1],
+  scenes: [scene_s1],
+  pictures: [picture_b1, picture_b2, picture_b3],
+  scenePictures: [picture_b3, picture_b2, picture_b1, picture_b9],
+};`);
+    if (!read.ok) throw new Error(read.message);
+    expect(read.story.pictures.map(({ id, standsForScene }) => [id, standsForScene])).toEqual([
+      ["b1", false],
+      ["b2", true],
+      ["b3", false],
+    ]);
+    expect(read.mistakes.map(({ problem }) => problem)).toEqual([
+      "This isn’t a picture of a scene.",
+      "The scene has a picture already.",
+      "picture_b9 isn't defined.",
+    ]);
+    const again = readStory(writeStory(read.story));
+    expect(again).toMatchObject({ ok: true, story: read.story, mistakes: [] });
+  });
+
   test("an image of many megabytes is read, and a text without its end is refused", () => {
     const large = `data:image/png;base64,${"A".repeat(12_000_000)}`;
     expect(readPicture(` of: tag_k1, image: "${large}" `).pictures[0].image).toBe(large);

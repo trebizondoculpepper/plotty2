@@ -28,6 +28,8 @@ export interface Story {
   links?: Link[];
   /** In the order in which they were added. */
   pictures?: Picture[];
+  /** Those that stand for their scene, at most one for each scene. */
+  scenePictures?: Picture[];
   /** On the whole book. */
   notes?: RichText;
   /** The words of the Story Circle when left out. */

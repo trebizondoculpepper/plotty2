@@ -115,9 +115,21 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
     ...(before.guide === after.guide ? [] : [`Story structure guidance is ${guideName(after)}.`]),
     ...movesOf(before, after),
     ...lists.flatMap(({ changed }) => changed),
+    ...picturesFor(before, after),
     ...(before.links === after.links ? [] : ["The links between ideas changed."]),
   ];
   return said.length > 0 ? said.join(" ") : "The story changed.";
+}
+
+/** Which scenes have another picture that stands for them. */
+function picturesFor(before: Story, after: Story): readonly string[] {
+  if (before.pictures === after.pictures) return [];
+  const chosen = ({ pictures }: Story) =>
+    new Map(pictures.filter((each) => each.standsForScene).map(({ of, id }) => [of, id]));
+  const [was, is] = [chosen(before), chosen(after)];
+  return after.scenes
+    .filter(({ id }) => was.get(id) !== is.get(id))
+    .map((scene) => `The picture for “${sceneTitle(scene)}” changed.`);
 }
 
 function guideName({ guide }: Story): string {

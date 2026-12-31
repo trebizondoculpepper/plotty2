@@ -45,6 +45,7 @@ import type { NoteChoice } from "../state/inspectors.ts";
 import styles from "./SceneInspector.module.css";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import { Notes } from "./Notes.tsx";
+import { ScenePicture } from "./ScenePicture.tsx";
 import { usePartName } from "../ui/partName.ts";
 import { divisionOf } from "../model/storyKind.ts";
 
@@ -321,6 +322,8 @@ function SceneFields(props: SceneFieldsProps) {
           </div>
         )}
       </div>
+
+      <ScenePicture story={story} change={change} scene={scene} onSay={setSaid} />
 
       {ideas.length > 0 && (
         <section aria-label={fromIdea} className={styles.part}>

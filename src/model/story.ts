@@ -155,6 +155,8 @@ export interface Picture {
   readonly source: string;
   /** The image itself, as a data address such as "data:image/webp;base64,UklGR…". */
   readonly image: string;
+  /** The author chose it to stand for its scene. One picture of a scene at most, and of nothing else. */
+  readonly standsForScene: boolean;
 }
 
 export interface Story {

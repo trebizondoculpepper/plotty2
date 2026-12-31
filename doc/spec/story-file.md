@@ -102,6 +102,8 @@ interface Story {
   links?: Link[];
   /** In the order in which they were added. */
   pictures?: Picture[];
+  /** Those that stand for their scene, at most one for each scene. */
+  scenePictures?: Picture[];
   notes?: RichText;
   hub?: Hub;
   /** Guidance is off when left out. */
@@ -249,6 +251,7 @@ About some of them:
 - **`links`** holds the [links between ideas](ideas.md#linking-ideas), also those that don't show because an idea isn't on the board.
 - **The `icon` and `color` of a tag** are in the file only when the author chose them. So a tag without them takes on the look of another type when its type changes.
 - **`image`** is the whole image as text, on one line. So the [picture](story-model.md#pictures) travels with the story, and the file grows by a third more than the image. [Story](story-page.md#story-file) says by how much.
+- **`scenePictures`** has the pictures that the author [chose for their scene](story-model.md#the-picture-of-a-scene). A scene without one there has words alone.
 - **A turning point** is a tag, and has no field.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
@@ -313,6 +316,8 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A guide that the app doesn't know                                      | Guidance is off                                                                         |
 | A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out                         |
 | A picture of nothing, or without an image that the app knows           | It is left out. What it shows stays                                                     |
+| A picture in `scenePictures` that isn't one of a scene                 | It stands for nothing. The picture stays                                                |
+| Two pictures in `scenePictures` for one scene                          | The first one counts. Both pictures stay                                                |
 | No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                                   |
 | A chapter in `chapters` and in `unplacedChapters`                      | It is placed                                                                            |
 | An `angle` below 0, or 360 or more                                     | It is treated as missing                                                                |

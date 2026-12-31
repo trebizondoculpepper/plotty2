@@ -23,6 +23,7 @@ It holds, from top to bottom:
 - Its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag", as on [a card](scenes.md#a-card). A tag the scene already has isn't added twice.
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
 - "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything, and it never folds by itself while the author writes. Whether it is folded is remembered on this device for scenes that have a text.
+- For a scene with pictures, "Picture for this scene", where [one of them or none](story-model.md#the-picture-of-a-scene) is chosen.
 - "From idea:" with the ideas it [came from](ideas.md#the-link-back), if any.
 - "Notes" and "Tag", for [notes on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) of the précis or the main text, which become ideas, and for tags with a passage.
 

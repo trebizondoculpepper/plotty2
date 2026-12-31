@@ -1,0 +1,44 @@
+.pictures {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.pictures > legend {
+  font-family: var(--font-typewriter);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 8px;
+  align-items: center;
+  min-height: 36px;
+}
+
+.choice > input[type="radio"] {
+  min-height: 0;
+  margin: 0;
+}
+
+.choice > img,
+.choice > .source {
+  grid-column: 2;
+}
+
+.choice > img {
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: 4px;
+}
+
+.source {
+  overflow-wrap: anywhere;
+  color: var(--text-quiet);
+}

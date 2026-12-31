@@ -421,3 +421,15 @@ Only a trial build shows it until a service is connected.
 | "Cancel"               | "Cancel"                                            | `Escape`             | The focus is back on the button, and the window of the tag stays open | Test            |
 
 [The test](../../e2e/trial/illustrate.spec.ts) does this with keys, at 320 pixels and in every skin. No screen reader, speech input or real touch screen was tried.
+
+## The picture of a scene
+
+> Let the second picture stand for Ash, and later none.
+
+| Spoken intent         | Target                                            | Path          | Spoken result                                           | How it is shown |
+| --------------------- | ------------------------------------------------- | ------------- | ------------------------------------------------------- | --------------- |
+| "Take the second one" | "Picture 2" in the group "Picture for this scene" | Arrow keys    | "Picture 2 stands for this scene.", and the focus stays | Test            |
+| "What is it?"         | The description of "Picture 2"                    | With its name | What it was made from, or "Without a description"       | Test            |
+| "No picture"          | "Words only"                                      | Arrow keys    | "Words only. The pictures stay."                        | Not checked     |
+
+The images themselves have no text of their own, since the description stands beside them. [The test](../../e2e/pictures.spec.ts) uses keys, and looks at the group at 320 pixels in every skin. No screen reader, speech input or real touch screen was tried.

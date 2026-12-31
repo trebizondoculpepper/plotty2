@@ -152,6 +152,10 @@ export function writeStory(story: Story, isApart = false): string {
       }),
     ),
     pictures: namesOf("picture", pictures),
+    scenePictures: namesOf(
+      "picture",
+      pictures.filter(({ standsForScene }) => standsForScene),
+    ),
     notes: text(notes),
     hub: sameHub(hub, FIRST_HUB) ? null : circles(hub),
     guide: guide === null ? null : quote(guide),

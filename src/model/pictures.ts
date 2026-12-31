@@ -18,8 +18,38 @@ export function addPicture(
 ): StoryEdit<Picture, "missing" | "image"> {
   if (nameOf(story, of) === null) return { ok: false, problem: "missing" };
   if (!isImage(image)) return { ok: false, problem: "image" };
-  const thing = { id: freshId(story), of, source, image };
+  const thing = { id: freshId(story), of, source, image, standsForScene: false };
   return { ok: true, story: { ...story, pictures: [...story.pictures, thing] }, thing };
+}
+
+/** The pictures of one scene, chapter, tag or idea, in the order in which they were added. */
+export function picturesOf({ pictures }: Story, id: string): readonly Picture[] {
+  return pictures.filter(({ of }) => of === id);
+}
+
+/**
+ * Lets one of its own pictures stand for a scene, or none, so that words alone do. It changes no
+ * picture itself, and the others stay.
+ */
+export function chooseScenePicture(
+  story: Story,
+  scene: string,
+  picture: string | null,
+): StoryEdit<Picture | null> {
+  const own = picturesOf(story, scene);
+  const thing = own.find(({ id }) => id === picture) ?? null;
+  if (!story.scenes.some(({ id }) => id === scene) || (picture !== null && !thing)) {
+    return { ok: false, problem: "missing" };
+  }
+  if ((own.find(({ standsForScene }) => standsForScene) ?? null) === thing) {
+    return { ok: true, story, thing };
+  }
+  const pictures = story.pictures.map((each) =>
+    each.of === scene && each.standsForScene !== (each === thing)
+      ? { ...each, standsForScene: each === thing }
+      : each,
+  );
+  return { ok: true, story: { ...story, pictures }, thing };
 }
 
 /** The names of what some pictures are of, each once. */

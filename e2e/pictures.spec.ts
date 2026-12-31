@@ -8,7 +8,8 @@ import { expectAccessible } from "./accessible.ts";
 import { autosave, expectAutosaved, storyTab } from "./autosaved.ts";
 import { expectSaid } from "./byName.ts";
 import { chooseInMenu, closeAutosaveNews, loadFile, openBlank } from "./open.ts";
-import { example } from "./scenes.ts";
+import { example, openScenes } from "./scenes.ts";
+import { choose, SKIN_NAMES } from "./skins.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 
 /** An image as a browser makes it, so that it is a real one. */
@@ -133,4 +134,79 @@ test("without room for a picture, the words are kept and the picture is named", 
   await page.reload();
   await expectTitle(page, "Mara twice");
   await expect(page.getByRole("region", { name: "Autosaved copies" })).toHaveCount(0);
+});
+
+test("one picture stands for a scene, by keys, until the author takes words only", async ({
+  page,
+}) => {
+  await openBlank(page);
+  let story: Story = { ...example(), title: "Ash twice" };
+  for (const [source, color] of [
+    ["She sweeps.", "teal"],
+    ["", "maroon"],
+  ] as const) {
+    const edit = addPicture(story, "sash", {
+      source,
+      image: await image(page, color, "image/png"),
+    });
+    if (!edit.ok) throw new Error(edit.problem);
+    ({ story } = edit);
+  }
+  await openScenes(page, story);
+  const openInspector = async (scene: string) => {
+    await page.locator(`[data-scene="${scene}"]`).click({ position: { x: 100, y: 4 } });
+    const inspector = page.getByRole("region", { name: "Scene Inspector" });
+    if (!(await inspector.isVisible())) {
+      await page.getByRole("button", { name: "Scene Inspector", exact: true }).click();
+    }
+    return inspector;
+  };
+  const inspector = await openInspector("sash");
+  const choice = inspector.getByRole("group", { name: "Picture for this scene" });
+  const radio = (name: string) => choice.getByRole("radio", { name, exact: true });
+  await expect(radio("Words only")).toBeChecked();
+  await expect(radio("Picture 1")).toHaveAccessibleDescription("She sweeps.");
+  await expect(radio("Picture 2")).toHaveAccessibleDescription("Without a description");
+
+  await radio("Words only").focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(radio("Picture 2")).toBeChecked();
+  await expect(radio("Picture 2")).toBeFocused();
+  await expect(inspector.getByText("Picture 2 stands for this scene.")).toBeAttached();
+  await expectAccessible(page);
+  await expectAutosaved(page);
+
+  await page.reload();
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  await openInspector("sash");
+  await expect(radio("Picture 2")).toBeChecked();
+  await expect(choice.locator("img")).toHaveCount(2);
+
+  await radio("Words only").check();
+  await expect(radio("Picture 2")).not.toBeChecked();
+  await expect(choice.locator("img")).toHaveCount(2);
+  await expectAutosaved(page);
+  await page.reload();
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  await openInspector("sash");
+  await expect(radio("Words only")).toBeChecked();
+  await expect(choice.locator("img")).toHaveCount(2);
+
+  // A scene without pictures has nothing to choose.
+  await openInspector("ssnow");
+  await expect(choice).toHaveCount(0);
+
+  await openInspector("sash");
+  for (const skin of SKIN_NAMES) {
+    await test.step(skin, async () => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await choose(page, skin);
+      await page.setViewportSize({ width: 320, height: 640 });
+      await radio("Picture 2").scrollIntoViewIfNeeded();
+      const [box, frame] = [await choice.boundingBox(), await inspector.boundingBox()];
+      expect(box && frame && box.x + box.width <= frame.x + frame.width).toBe(true);
+      await expectAccessible(page);
+    });
+  }
 });

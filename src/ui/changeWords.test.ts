@@ -1,5 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { addIdea, editIdea } from "../model/ideas.ts";
+import { addPicture, chooseScenePicture } from "../model/pictures.ts";
 import { moveScenes } from "../model/sceneOrder.ts";
 import {
   addChapter,
@@ -91,4 +92,12 @@ test("another story is said by its title", () => {
   expect(changeWords(story, { ...example().story, title: " " })).toBe(
     "The story without a title is open.",
   );
+});
+
+test("the picture that stands for a scene is said by the scene", () => {
+  const image = "data:image/png;base64,iVBORw0KGgo=";
+  const drawn = done(addPicture(story, ash, { source: "", image }));
+  const chosen = done(chooseScenePicture(drawn.story, ash, drawn.thing.id)).story;
+  expect(changeWords(drawn.story, chosen)).toBe("The picture for “Ash” changed.");
+  expect(changeWords(chosen, drawn.story)).toBe("The picture for “Ash” changed.");
 });

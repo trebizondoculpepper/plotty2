@@ -19,7 +19,7 @@ Ids are short, unique and never shown.
 
 ## Pictures
 
-A picture illustrates one thing in the story: a scene, a chapter, a tag or an idea. So far nothing in the app makes or shows one. The story, its file and its copies keep those that are there.
+A picture illustrates one thing in the story: a scene, a chapter, a tag or an idea. So far nothing in the app makes one, and only a scene shows [those that it has](#the-picture-of-a-scene). The story, its file and its copies keep those that are there.
 
 - **It is no sketch.** The strokes that an author draws on an idea are kept apart from it, and a picture changes none of them.
 - **It keeps the description that it was made from.** Rewriting the thing's description later changes neither that nor the picture, and adding a picture never changes the thing.
@@ -27,6 +27,12 @@ A picture illustrates one thing in the story: a scene, a chapter, a tag or an id
 - **It goes with what it shows.** Undo brings both back. An idea that is retired, or becomes a scene or a tag, keeps its pictures.
 - The image is an AVIF, JPEG, PNG or WebP. One that can hold a program, such as SVG, isn't allowed, nor is an address on the web, since a story has to be whole without one.
 - What adds a picture first makes a copy of at most 1024 pixels on the longer side.
+
+### The picture of a scene
+
+The author can choose one of a scene's own pictures to stand for it, such as in a storyboard later on. Until they do, and after they choose "Words only", the scene has words alone. The others stay as they are, and Undo takes the choice back.
+
+The choice is in the [Scene Inspector](shared-windows.md#scene-inspector), below the texts, as soon as the scene has a picture: "Picture for this scene", with "Words only" and "Picture 1", "Picture 2" and so on. Each shows the image and the description that it was made from.
 
 ### Asking for a picture
 

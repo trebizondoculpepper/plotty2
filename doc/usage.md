@@ -4,7 +4,7 @@ This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issu
 
 ## In short
 
-- Of 81 things that an author can do, #564 plans to count 5, 4 are covered by the counter of something else, and 11 should never be counted. The other 61 are gaps.
+- Of 82 things that an author can do, #564 plans to count 5, 4 are covered by the counter of something else, and 11 should never be counted. The other 62 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With #564 alone it would be known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -75,6 +75,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | Adding a scene                                     | A scene was added, wherever it was put                                                                                                                                                                                    | `scene.add`                                                                      | gap         |
 | Moving a scene                                     | Its place or its chapter changed, by dragging, “Move to…”, a key or the list “Chapter”. Several at once count once                                                                                                        | `scene.move`                                                                     | gap         |
 | Writing in a scene                                 | The first change of its text since it was opened. Never how much, or what                                                                                                                                                 | `scene.write`                                                                    | gap         |
+| Choosing the picture of a scene, or words only     | Another choice was made. Never which one, nor what it shows                                                                                                                                                               | `scene.picture`                                                                  | gap         |
 | Deleting a scene                                   | It was deleted. Several at once count once                                                                                                                                                                                | `scene.delete`                                                                   | gap         |
 | Stamps                                             | A stamp was put on or taken off. Several scenes at once count once. Which stamp is a fixed name                                                                                                                           | `stamp.use`, with the name of the stamp                                          | gap         |
 | Colours of scenes, chapters, ideas, notes and tags | A colour was chosen, or taken away. What was coloured is one of five fixed words. Never which colour                                                                                                                      | `color.use`, with the kind of thing                                              | gap         |
@@ -197,7 +198,7 @@ These would be counted twice if each place had a counter of its own:
 
 Each can be built by itself once #564 is there. The first one tells the most.
 
-1. **Count what authors make:** `scene.add`, `scene.move`, `scene.write`, `scene.delete`, the five of chapters, `idea.add`, `tag.add`, `tag.link`, `note.add`, `note.source`, `jotter.write`, `story.write`, `edit.undo` and `edit.redo`.
+1. **Count what authors make:** `scene.add`, `scene.move`, `scene.write`, `scene.picture`, `scene.delete`, the five of chapters, `idea.add`, `tag.add`, `tag.link`, `note.add`, `note.source`, `jotter.write`, `story.write`, `edit.undo` and `edit.redo`.
 2. **Count how stories begin and are kept:** all under [Stories and files](#stories-and-files) that is a gap.
 3. **Count the choices of each view:** the layouts and options of the Wheel, Scenes, Ideas, Threads and Intensity, `wheel.turn`, `wheel.details`, reading a stage, the contents of Text, `text.follow`, filters, chosen chapters and guidance.
 4. **Count tools and settings:** search, Stamps, Colours, the Jotter, all notes, the rest of Ideas and Tags, skins, pointers and tours.
