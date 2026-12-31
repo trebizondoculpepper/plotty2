@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -28,6 +28,19 @@ const PAGE = 100;
 
 /** Gives GitHub's answer to a path below that of the repository. */
 export type Ask = (path: string) => Promise<unknown>;
+
+/**
+ * What the checkout itself knows, which costs no question to GitHub. All workflows together have
+ * 1,000 an hour. A commit of a branch that is gone can be missing.
+ */
+export interface History {
+  /** The id of a file as a commit has it, or null if that isn't known here. */
+  readonly fileAt: (commit: string, path: string) => string | null;
+  /** Whether a commit is surely no part of what a run with this newest commit tests. */
+  readonly lacks: (head: string, commit: string) => boolean;
+}
+
+const UNKNOWN: History = { fileAt: () => null, lacks: () => false };
 
 interface Push {
   /** Such as "owner/name". */
@@ -63,12 +76,13 @@ export interface Tested {
 export async function sortCommits(
   push: Push,
   ask: Ask,
+  history = UNKNOWN,
 ): Promise<{ toTest: ToTest[]; passed: Tested[] }> {
   const { commits, head, branch, now, made, run } = push;
   const alone = (commit: string) => ({ commit, group: `tests ${commit} ${run}`, since: "" });
   try {
     const since = new Date(Math.max(now - FRESH, made - CLOCKS)).toISOString();
-    const { passed, failed, configuration, runs } = await proofsFor(push, since, ask);
+    const { passed, failed, configuration, runs } = await proofsFor(push, since, ask, history);
     // The build of the newest commit of main is what gets published.
     if (branch === "main") passed.delete(head);
     const begun = runs
@@ -107,9 +121,15 @@ export async function passedMeanwhile(
     since: string;
   },
   ask: Ask,
+  history = UNKNOWN,
 ): Promise<string | null> {
   try {
-    const { passed } = await proofsFor({ repository, commits: [commit], head }, since, ask);
+    const { passed } = await proofsFor(
+      { repository, commits: [commit], head },
+      since,
+      ask,
+      history,
+    );
     return passed.get(commit) ?? null;
   } catch (error) {
     console.error("It is tested, since it isn't known whether it has passed:", error);
@@ -131,10 +151,14 @@ async function proofsFor(
   { repository, commits, head }: Pick<Push, "repository" | "commits" | "head">,
   since: string,
   ask: Ask,
+  history: History,
 ): Promise<Proofs> {
   const configurationAt = async (commit: string) => {
-    const files = WORKFLOWS.map((path) => ask(`contents/${path}?ref=${commit}`));
-    return (await Promise.all(files)).map((file) => text(file, "sha")).join("-");
+    const files = WORKFLOWS.map(
+      async (path) =>
+        history.fileAt(commit, path) ?? text(await ask(`contents/${path}?ref=${commit}`), "sha"),
+    );
+    return (await Promise.all(files)).join("-");
   };
   const created = encodeURIComponent(`>=${since}`);
   const runs = await everything(
@@ -189,8 +213,12 @@ async function proofsFor(
   // One that passed at the first try has no failure in it.
   const isClean = (run: unknown) =>
     outcomeOf(run) === "success" && number(run, "run_attempt") === 1;
-  const clean = runs.filter(isClean).slice(0, LOOKED_AT);
-  const all = [...clean, ...runs.filter((run) => !isClean(run))];
+  const possible = runs.filter((run) => {
+    const newest = text(run, "head_sha");
+    return !commits.every((commit) => history.lacks(newest, commit));
+  });
+  const clean = possible.filter(isClean).slice(0, LOOKED_AT);
+  const all = [...clean, ...possible.filter((run) => !isClean(run))];
   for (let at = 0; at < all.length; at += AT_ONCE) {
     // oxlint-disable-next-line no-await-in-loop -- a few at a time
     await Promise.all(all.slice(at, at + AT_ONCE).map(look));
@@ -226,6 +254,20 @@ function number(answer: unknown, name: string): number {
   return found;
 }
 
+/** What git says in this folder. */
+const checkout: History = {
+  fileAt: (commit, path) => {
+    const { status, stdout } = git("rev-parse", "--verify", "--quiet", `${commit}:${path}`);
+    return status === 0 ? stdout.trim() : null;
+  },
+  // With 1 it is known not to be there. Any other number means that git doesn't know.
+  lacks: (head, commit) => git("merge-base", "--is-ancestor", commit, head).status === 1,
+};
+
+function git(...words: string[]) {
+  return spawnSync("git", words, { encoding: "utf8" });
+}
+
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { GITHUB_SHA: head = "", GH_TOKEN = "", GITHUB_REPOSITORY: repository = "" } = process.env;
   const { GITHUB_STEP_SUMMARY, GITHUB_OUTPUT } = process.env;
@@ -244,7 +286,7 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
   };
   if (process.argv[2] === "meanwhile") {
     const { COMMIT: commit = "", SINCE: since = "" } = process.env;
-    const link = await passedMeanwhile({ repository, commit, head, since }, ask);
+    const link = await passedMeanwhile({ repository, commit, head, since }, ask, checkout);
     sum(`- ${commit}: ${link === null ? "tested in this run" : `[passed here](${link})`}`);
     console.log(link ?? "Tested in this run.");
     if (link !== null && GITHUB_OUTPUT !== undefined) {
@@ -259,7 +301,7 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
     const made = Math.min(...times.trim().split("\n").map(Number)) * 1000;
     const run = Number(GITHUB_RUN_ID);
     const push = { repository, commits, head, branch, now: Date.now(), made, run };
-    const { toTest, passed } = await sortCommits(push, ask);
+    const { toTest, passed } = await sortCommits(push, ask, checkout);
     const lines = passed.map(({ commit, link }) => `- ${commit}: [passed here](${link})`);
     sum(`Not tested yet: ${toTest.length} of ${commits.length} commits.`, "", ...lines, "");
     for (const { commit, link } of passed) console.error(`${commit} has passed: ${link}`);
