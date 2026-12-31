@@ -8,7 +8,7 @@ The implementer looks at them while planning the work and again before review. A
 
 ## What every change meets
 
-1. **The ticket is met.** Each acceptance criterion has the code that meets it, and a test or something else that shows it. A ticket without a list of criteria still says what must be true afterwards, and each of those counts.
+1. **The agreed scope is met.** For a designer’s documentation-only change without a ticket, the pull request states the scope and criteria. Each acceptance criterion has the code that meets it, and a test or something else that shows it. A ticket without a list of criteria still says what must be true afterwards, and each of those counts.
 2. **Everyone can use it.** It follows the [accessibility rules](spec/common-rules.md#accessibility), with the [plan and evidence](accessibility/index.md) for low vision, keyboard, screen readers, touch and voice. For a change that an author sees or does, this includes something that an author might say, and how an assistant outside Plotty finds the control by its role and name, uses it, and can tell that it worked.
 3. **It stays clear.** A control is where an author expects it and stays there. Nothing new is on the screen without need, and no action takes more steps than before without a reason. The ways that all views share are in [Rules for every view](spec/common-rules.md).
 4. **The author's work is safe.** Text, changes that aren't saved yet, older files and the history of Undo all survive. [Settings and views](spec/common-rules.md#settings-and-views) never change what an author wrote.
