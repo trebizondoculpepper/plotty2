@@ -3,7 +3,7 @@ import { count } from "../reports/reports.ts";
 import type { Side } from "../state/inspectors.ts";
 import { useInspectorStart } from "../state/useInspectorStart.ts";
 import { Switch } from "../ui/Switch.tsx";
-import { SeveralInspectors, type SeveralInspectorsProps } from "./SeveralInspectors.tsx";
+import { SeveralInspectors, type OpenInspectors } from "./SeveralInspectors.tsx";
 import type { Setting } from "./SystemSettings.tsx";
 import styles from "./SystemSettings.module.css";
 
@@ -12,7 +12,7 @@ const SIDES: readonly (readonly [Side, string])[] = [
   ["right", "Right"],
 ];
 
-interface InspectorStartProps extends Omit<SeveralInspectorsProps, "isWanted"> {
+interface InspectorStartProps extends OpenInspectors {
   /** What has the focus first. */
   readonly wanted: Setting;
 }
@@ -61,7 +61,11 @@ export function InspectorStart({ wanted, ...several }: InspectorStartProps) {
       {!start.docks && (
         <p className={styles.about}>The side counts again once new Inspectors are docked.</p>
       )}
-      <SeveralInspectors {...several} isWanted={wanted === "severalInspectors"} />
+      <SeveralInspectors
+        {...several}
+        isWanted={wanted === "severalInspectors"}
+        onTurned={changed}
+      />
       <div className={styles.reset}>
         <button
           type="button"

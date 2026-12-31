@@ -169,7 +169,11 @@ export function useInspectors(story: Story, view: string | undefined) {
       asked.open();
     },
     /** Closes all others, whatever they hold. */
-    keepOnly: (key: number) => setKept((now) => keepOnly(now, story, key)),
+    keepOnly(key: number) {
+      if (opensAgain && !all.some((each) => each.key === key && followsScenes(each)))
+        turnOpensAgain();
+      setKept((now) => keepOnly(now, story, key));
+    },
     /** All of them, also those that are out of sight in another view. */
     open,
     here,
@@ -196,6 +200,8 @@ export function useInspectors(story: Story, view: string | undefined) {
       const run = isSingle ? inspectAlone : inspect;
       openOrAsk({ kind, id }, () => {
         onOpen?.();
+        // The one that followed the scenes shows this now.
+        if (isSingle && kind !== "scene" && opensAgain) turnOpensAgain();
         setKept((now) => run(now, story, kind, id, { ...details, ...start, from }));
       });
     },
@@ -222,9 +228,13 @@ export function useInspectors(story: Story, view: string | undefined) {
       if (one.showsNotes === showsNotes) turnNotes();
       setKept((now) => setInspector(now, key, { showsNotes: !one.showsNotes }));
     },
-    close({ key, kind, follows }: Inspector) {
-      if (kind === "scene" && follows && opensAgain) turnOpensAgain();
-      setKept((now) => closeInspector(now, key));
+    close(one: Inspector) {
+      if (followsScenes(one) && opensAgain) turnOpensAgain();
+      setKept((now) => closeInspector(now, one.key));
     },
   };
+}
+
+function followsScenes({ kind, follows }: Inspector): boolean {
+  return kind === "scene" && follows;
 }

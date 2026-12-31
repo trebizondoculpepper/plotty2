@@ -1,5 +1,4 @@
 import { useId, useRef, useState } from "react";
-import { count } from "../reports/reports.ts";
 import { useSingleInspector } from "../state/useInspectorStart.ts";
 import { Switch } from "../ui/Switch.tsx";
 import styles from "./SystemSettings.module.css";
@@ -13,17 +12,23 @@ interface OpenInspector {
   readonly isOvertaken: boolean;
 }
 
-export interface SeveralInspectorsProps {
+interface SeveralInspectorsProps {
   /** Whether it has the focus first. */
   readonly isWanted: boolean;
   /** Those that are open in any view, the one that was used last first. */
   readonly open: readonly OpenInspector[];
   /** Closes the others, and says whether it could: it can't when saving their changes fails. */
   readonly onKeepOnly: (key: number, saves: boolean) => boolean;
+  /** The author changed whether there can be several. */
+  readonly onTurned: () => void;
 }
 
+/** What the page knows about them. */
+export type OpenInspectors = Pick<SeveralInspectorsProps, "open" | "onKeepOnly">;
+
 /** Whether several Inspectors can be open. Which one stays is asked before any of them closes. */
-export function SeveralInspectors({ isWanted, open, onKeepOnly }: SeveralInspectorsProps) {
+export function SeveralInspectors(props: SeveralInspectorsProps) {
+  const { isWanted, open, onKeepOnly, onTurned } = props;
   const { isSingle, turnSingle } = useSingleInspector();
   const area = useRef<HTMLDivElement>(null);
   const name = useId();
@@ -36,7 +41,7 @@ export function SeveralInspectors({ isWanted, open, onKeepOnly }: SeveralInspect
   const overtaken = unsaved.filter((each) => each.isOvertaken);
 
   function turn() {
-    count("settings.inspectors");
+    onTurned();
     turnSingle();
   }
 

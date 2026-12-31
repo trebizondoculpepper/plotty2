@@ -8,7 +8,7 @@ import { AutosaveChoice } from "./AutosaveChoice.tsx";
 import { InspectorStart } from "./InspectorStart.tsx";
 import { Diagnostics } from "./Diagnostics.tsx";
 import { Switch } from "../ui/Switch.tsx";
-import type { SeveralInspectorsProps } from "./SeveralInspectors.tsx";
+import type { OpenInspectors } from "./SeveralInspectors.tsx";
 import styles from "./SystemSettings.module.css";
 
 /** What can be changed here. */
@@ -23,7 +23,7 @@ export type Setting =
   | "diagnostics";
 
 interface SystemSettingsProps {
-  readonly inspectors: Omit<SeveralInspectorsProps, "isWanted">;
+  readonly inspectors: OpenInspectors;
   /** Which of them has the focus first. */
   readonly wanted: Setting;
   readonly onClose: () => void;

@@ -560,11 +560,12 @@ test("each change of where Inspectors open is a use, and restoring isn’t", asy
   await page.getByRole("switch", { name: "Dock new Inspectors" }).press("Space");
   await page.getByRole("radio", { name: "Right", exact: true }).press("ArrowLeft");
   await page.getByRole("switch", { name: "Allow several Inspectors" }).press("Space");
+  const settings = () => uses(sent).filter((use) => use.startsWith("settings."));
+  const three = ["settings.inspectors", "settings.inspectors", "settings.inspectors"];
+  await expect.poll(settings, { timeout: 30_000 }).toEqual(three);
   await page.getByRole("button", { name: "Restore defaults for Inspectors" }).press("Enter");
   await waitForAll(page);
-  await expect
-    .poll(() => uses(sent).filter((use) => use.startsWith("settings.")), { timeout: 30_000 })
-    .toEqual(["settings.inspectors", "settings.inspectors", "settings.inspectors"]);
+  expect(settings()).toEqual(three);
 });
 
 test("many uses at once all arrive", async ({ page, baseURL }) => {

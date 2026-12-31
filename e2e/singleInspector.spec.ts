@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
+import { expectAutosaved } from "./autosaved.ts";
 import { button } from "./byName.ts";
 import { bands } from "./chaptersOnWheel.ts";
 import { inspectorNamed } from "./inspector.ts";
@@ -269,12 +270,47 @@ test("changes can be discarded when the others close", async ({ page }) => {
   await expect(button(page, "Menu of Storm")).toBeVisible();
 });
 
+test("one that no longer follows the scenes doesn’t open again with the page", async ({ page }) => {
+  const follows = () => page.getByRole("button", { name: "Scene Inspector", exact: true }).click();
+  await onlyOne(page);
+  await follows();
+  await openChapter(page, "Storm");
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(button(page, "Menu of Storm")).toBeVisible();
+  await expect(any(page)).toHaveCount(0);
+
+  // The same when the author keeps a chapter instead.
+  await chooseInMenu(page, "System settings");
+  await several(page).press("Space");
+  await page.keyboard.press("Escape");
+  await follows();
+  await openChapter(page, "Storm");
+  await chooseInMenu(page, "System settings");
+  await several(page).press("Space");
+  await button(page, "Close the others").press("Enter");
+  await page.reload();
+  await expect(button(page, "Menu of Storm")).toBeVisible();
+  await expect(any(page)).toHaveCount(0);
+});
+
+test("the switch takes away what was said about the defaults", async ({ page }) => {
+  await chooseInMenu(page, "System settings");
+  await button(page, "Restore defaults for Inspectors").press("Enter");
+  const restored = settings(page).getByText(/several can be open\.$/);
+  await expect(restored).toBeVisible();
+  await several(page).press("Space");
+  await expect(restored).toHaveCount(0);
+});
+
 test.describe("with a finger, in a window of 320 pixels", () => {
   test.use({ hasTouch: true });
 
   test("the question and the choices fit", async ({ page }) => {
     await openChapter(page, "Storm");
     await title(page).fill("Thunder");
+    await openScene(page, "Snow");
+    await title(page).fill("Donaudampfschifffahrt".repeat(4));
     await openScene(page, "Ash");
     await chooseInMenu(page, "System settings");
     await page.setViewportSize({ width: 320, height: 640 });
@@ -284,6 +320,8 @@ test.describe("with a finger, in a window of 320 pixels", () => {
       button(page, "Save their changes and close the others"),
       button(page, "Discard their changes and close the others"),
     ];
+    const beside = await settings(page).evaluate((box) => box.scrollWidth - box.clientWidth);
+    expect(beside).toBe(0);
     for (const part of parts) {
       await part.scrollIntoViewIfNeeded();
       await expect(part).toBeInViewport({ ratio: 1 });
