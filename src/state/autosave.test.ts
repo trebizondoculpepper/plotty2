@@ -54,6 +54,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     leftOut: [],
     unkept: 0,
     trims: 0,
+    saves: 0,
     failed: false,
     isPending: false,
     isNews: false,

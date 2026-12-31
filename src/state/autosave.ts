@@ -66,6 +66,8 @@ export interface AutosaveState {
   readonly unkept: number;
   /** How often steps went that were kept until then. Each time is news. */
   readonly trims: number;
+  /** How often this page has saved the story in full. */
+  readonly saves: number;
   /** The story has changed since the last copy. */
   readonly isPending: boolean;
   /** A copy is in the browser, and the author hasn't been told yet that copies are kept. */
@@ -302,6 +304,7 @@ export class Autosave {
       leftOut: [],
       unkept: 0,
       trims: 0,
+      saves: 0,
       isPending: false,
       inFile: origin?.inFile ?? null,
     };
@@ -566,7 +569,8 @@ export class Autosave {
         keepTab(own.id);
         this.keepScreen();
         this.kept = story;
-        this.set({ savedAt: copy.savedAt, failed: false, leftOut });
+        const saves = this.state.saves + (leftOut.length === 0 ? 1 : 0);
+        this.set({ savedAt: copy.savedAt, failed: false, leftOut, saves });
         // Only now is it safe to let go of what was written in a hurry.
         if (!this.hasNews(history)) dropLastMoment(this.writer);
       }

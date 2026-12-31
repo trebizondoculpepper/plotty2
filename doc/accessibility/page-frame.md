@@ -475,3 +475,20 @@ The images themselves have no text of their own, since the words stand below the
 | "No picture"          | "Words only"                                      | Arrow keys    | "Words only. The pictures stay."                        | Not checked     |
 
 The images themselves have no text of their own, since the description stands beside them. [The test](../../e2e/pictures.spec.ts) uses keys, and looks at the group at 320 pixels in every skin. No screen reader, speech input or real touch screen was tried.
+
+## The pencil after a save
+
+For [#516](https://github.com/trebizondoculpepper/plotty2/issues/516): the icon on the browser's own tab writes its stroke once after an autosave.
+
+| An author wants to … | Finds it by                                          | Does it with | Gets back                                                | Evidence                                     |
+| -------------------- | ---------------------------------------------------- | ------------ | -------------------------------------------------------- | -------------------------------------------- |
+| "Was that saved?"    | The tab "Story" and its region "Autosave", as before | Reading      | The words there. The pencil says nothing that they don't | The tests of autosave are unchanged and pass |
+
+| Rule                              | Result | Evidence                                                                      |
+| --------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| 1.1.1 Non-text content            | Pass   | Nothing depends on the icon. A failure still has its message above every view |
+| 2.2.2 Pause, stop, hide           | Pass   | One stroke of less than a second, never in a loop. A test counts the pictures |
+| 2.3.1 Three flashes               | Pass   | Nothing flashes: the pencil moves and the line gets longer                    |
+| 2.3.3 Animation from interactions | Pass   | With "reduce motion" the icon stays still, in a test                          |
+
+It was tried in Chromium only. Whether the tabs of Safari and Firefox show the movement is unverified. A browser that ignores a new icon keeps the one at rest.
