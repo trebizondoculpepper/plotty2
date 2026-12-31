@@ -1,6 +1,6 @@
 # What would tell which features are used
 
-This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Five of them are counted since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). The report about them is [#565](https://github.com/trebizondoculpepper/plotty2/issues/565).
+This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Five of them are counted since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
 
 ## In short
 
@@ -19,6 +19,22 @@ This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issu
 | not counted | It is left out on purpose, and the table says why                                  | Nothing                                                                                        |
 
 A pull request that adds or changes something that an author can do adds or changes its row here, as the [Definition of Done](definition-of-done.md#say-what-one-use-is) asks. When a counter is built, its row changes to "counted" in the same pull request, with the first version that has it. So a report can tell a nought from a time before the counter was there.
+
+## The report
+
+[ci/usageReport.ts](../ci/usageReport.ts) prints how often each feature was used between two days, both of them included, in UTC. A version can stand behind them, and then only that one counts:
+
+```bash
+node ci/usageReport.ts 2027-01-04 2027-01-10 2.0.231
+```
+
+It runs on the computer of someone who is signed in to the project with [Sentry's command line tool](https://cli.sentry.dev/) (`sentry auth login`), and asks Sentry one question that only reads. The right `org:read` is enough for it. The tool keeps what it signs in with, so there is no token here, in the report or on GitHub. The answer has only sums. It holds no single report and nothing of an author or a story.
+
+- **It lists everything on this page,** also what isn't measured, so that a gap is never taken for a feature that nobody uses.
+- **Nought is said only when it is known:** the feature was counted for the whole time, Sentry looked at all that it has, and something else did arrive in the same days. Otherwise it says "Unknown", and why.
+- **When nothing at all arrived,** nobody who had agreed may have used Plotty, or the counting may have failed. That can't be told apart, so everything is unknown.
+- **Starts and uses are no people.** One author can have made all of them. Whoever didn't agree to diagnostics is in none, so the numbers compare features and don't say how many authors there are.
+- **A new counter** needs the day on which it begins in `COUNTED_FROM`, or the types don't fit.
 
 ## What a use is
 
