@@ -21,10 +21,10 @@ export function foundPlace({ source, where }: Found): FoundPlace {
     case "unplacedChapter":
       return { within: inspector("chapter", source.id), field: "Title" };
     case "tag":
-      return { within: "dialog[open]", field: where };
+      return { within: inspector("tag", source.id), field: where };
     case "otherName":
       return {
-        within: `dialog[open] [data-other-name="${CSS.escape(source.name)}"]`,
+        within: `${inspector("tag", source.id)} [data-other-name="${CSS.escape(source.name)}"]`,
         isText: true,
       };
     case "jotter":

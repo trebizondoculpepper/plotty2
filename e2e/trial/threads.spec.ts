@@ -1,4 +1,4 @@
-import { chooseType } from "../tagType.ts";
+import { chooseType, openTag } from "../tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank, chooseInMenu } from "../open.ts";
 import { isFaded } from "../fading.ts";
@@ -78,7 +78,7 @@ test("a role shows in its box as soon as it changes, and no role leaves nothing"
 
 test("without a tag in a scene, the view says what to do", async ({ page }) => {
   await open(page, "Tags");
-  await page.getByRole("button", { name: "Slippers" }).first().click();
+  await openTag(page, "Slippers");
   await page.getByRole("button", { name: "Delete the tag Slippers" }).click();
   await page.getByRole("button", { name: "Delete tag from 3 scenes?" }).click();
   await open(page, "Threads");
@@ -124,13 +124,13 @@ test("the choice of tags is the same in every view, and follows what happens to 
   await expect(tick(page, "Show Slippers")).toBeChecked();
 
   await open(page, "Tags");
-  await page.getByRole("button", { name: "Pumpkin" }).first().click();
+  await openTag(page, "Pumpkin");
   await chooseType(page, "Thing");
   await open(page, "Threads");
   await tick(page, "Show all of Thing").uncheck();
   await expect(lane(page, "Pumpkin")).toHaveCount(0);
   await open(page, "Tags");
-  await page.getByRole("button", { name: "Slippers" }).first().click();
+  await openTag(page, "Slippers");
   // Far enough from the change before to be a step of undo of its own.
   await page.clock.runFor(1000);
   await page.getByRole("button", { name: "Delete the tag Slippers" }).click();

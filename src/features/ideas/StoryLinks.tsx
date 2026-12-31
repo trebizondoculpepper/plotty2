@@ -8,7 +8,7 @@ import { focusBeside } from "../../ui/focusBeside.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./Ideas.module.css";
 
-interface StoryLinksProps extends Pick<ViewProps, "onOpen" | "onLibrary"> {
+interface StoryLinksProps extends Pick<ViewProps, "onOpen" | "onOpenTag"> {
   readonly story: Story;
   readonly idea: Idea;
   readonly onTag: (tag: string) => void;
@@ -17,7 +17,7 @@ interface StoryLinksProps extends Pick<ViewProps, "onOpen" | "onLibrary"> {
 }
 
 /** The scenes and tags that an idea is linked to, under the names that they have now. */
-export function StoryLinks({ story, idea, onOpen, onLibrary, onTag, onUnlink }: StoryLinksProps) {
+export function StoryLinks({ story, idea, onOpen, onOpenTag, onTag, onUnlink }: StoryLinksProps) {
   const [chosen, setChosen] = useState("");
   const own = tagsOfIdea(idea);
   const others = story.tags
@@ -41,7 +41,7 @@ export function StoryLinks({ story, idea, onOpen, onLibrary, onTag, onUnlink }: 
                 <button
                   type="button"
                   title={tag && `Type: ${tagType(tag.type).name}`}
-                  onClick={() => (kind === "scene" ? onOpen(id) : onLibrary(id))}
+                  onClick={() => (kind === "scene" ? onOpen(id) : onOpenTag(id))}
                 >
                   {kind === "scene" ? "Scene" : "Tag"}: {name}
                 </button>

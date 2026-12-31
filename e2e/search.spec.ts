@@ -175,18 +175,16 @@ test("each kind of result leads to its own place", async ({ page }) => {
   await expect(view(page, "Scenes")).toBeFocused();
 
   await open(/Zoo.*Notes/);
-  const library = page.getByRole("dialog", { name: "Tag library" });
-  await expect(library.getByRole("textbox", { name: "Notes", exact: true })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
-  await expect(library).toHaveCount(0);
+  const tag = page.getByRole("region", { name: /^Tag Inspector/ });
+  await expect(tag.getByRole("textbox", { name: "Notes", exact: true })).toBeFocused();
+  await tag.getByRole("button", { name: /^Close Tag Inspector/ }).click();
+  await expect(tag).toHaveCount(0);
 
   await open(/Zoo.*Other name/);
-  await expect(library.getByText("Zebra house", { exact: true })).toBeFocused();
+  await expect(tag.getByText("Zebra house", { exact: true })).toBeFocused();
   await expect.poll(() => selected(page)).toBe("Zebra");
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
-  await expect(library).toHaveCount(0);
+  await tag.getByRole("button", { name: /^Close Tag Inspector/ }).click();
+  await expect(tag).toHaveCount(0);
 
   await open(/Zebra note/);
   await expect(editor(page).locator('[data-chosen="true"]')).toContainText("stripes");

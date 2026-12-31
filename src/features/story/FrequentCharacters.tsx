@@ -20,7 +20,12 @@ export function FrequentCharacters({ story, onOpenTag }: Pick<ViewProps, "story"
           {characters.map(({ tag, scenes, rank }) => (
             <li key={tag.id}>
               <span>{rank}.</span>
-              <button type="button" title="Open this tag" onClick={() => onOpenTag(tag.id)}>
+              <button
+                type="button"
+                title="Open this tag"
+                data-tag-menu={tag.id}
+                onClick={() => onOpenTag(tag.id)}
+              >
                 <TagName tag={tag} />
               </button>
               <span>{count(scenes, "scene")}</span>

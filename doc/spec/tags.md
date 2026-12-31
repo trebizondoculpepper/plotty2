@@ -10,21 +10,29 @@ It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", whi
 
 ### The list
 
-Tags grouped by [type](story-model.md#types-of-tags), in the order of the types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too. If nothing fits it says "No tag matches." Screen readers hear how many match, and what a tag is when it opens. "+ New tag" opens a field "Tag name, then Enter".
+Tags grouped by [type](story-model.md#types-of-tags), in the order of the types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too. If nothing fits it says "No tag matches." Screen readers hear how many match. "+ New tag" opens a field "Tag name, then Enter". The new tag is then selected and has the focus, and so is the one that has the name already.
+
+A click selects a tag. A double click opens it in the [Tag Inspector](#the-tag-inspector), and so do its [menu](common-rules.md#opening-what-a-thing-has) and "✎", which stands beside the tag that is selected. A line above the list says so. Where the library lies over another view, it closes when a tag opens, so that the page and the Inspector can be used together. The focus comes back to what opened the library once the Inspector closes.
 
 With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in the Scene Inspector."
 
-### One tag
+### The Tag Inspector
 
+Everything about one tag, wherever it is opened from: the library, the lists of tags in Threads and Intensity, a name in Swimlanes, Encounters or [Story](story-page.md), a tag of an idea, or a search. It is an [Inspector](common-rules.md#inspectors), so it stands in the dock beside the page, several can be open at once, and any view stays usable and shows each change at once. Where it floats it is 480 pixels wide and starts near the top in the middle.
+
+What is typed is kept when the author leaves the field, also by choosing another tag or scene, or by closing the Inspector. There is no "Save".
+
+- **A menu of tags** at the top, when there is more than one. Choosing another shows it in the same Inspector, or gives the focus to the one that it has already.
 - **"Name":** `Return` or leaving the field saves, and `Escape` cancels. The other fields work the same. The name of another tag is refused: "Another tag is already called “Mara”."
 - **"Icon":** a single Unicode symbol, or none. It shows before the tag's name wherever the name shows.
 - **"Description":** what the tag is or means, as formatted text. It is [optional](story-model.md#what-a-tag-has), and the field is simply empty without one.
 - **"Type":** a button with the icon and name of the tag's [type](story-model.md#types-of-tags), and below it what that type means. It opens a list of all eleven, each with its icon, what it means and an example. The arrow keys and the first letters move in it, `Return` or a click chooses, and `Escape` leaves the type as it was. A tag always has one.
 - **"Colour: Teal":** a button with the name of its colour, or "automatic". It opens the [labels](appearance.md#labels) below it, and closes them.
-- **"Notes":** commentary and quotations.
-- **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any.
+- **"Notes":** commentary and quotations, as plain text that is saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
+- **"Pictures",** for a tag that has [some](story-model.md#looking-at-pictures), and "Preview an illustration…".
+- **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any, and **"On ideas:"** those that have the tag. A click shows the idea in Ideas. The Inspector stays in its dock, and closes where it would lie over the board.
 - **"Merge with other tags…":** opens a [window](#merging-tags) that makes this tag and others one. It is there when the story has another tag.
-- **"Delete":** becomes "Delete tag from 4 scenes?", and deletes on the second click.
+- **"Delete":** becomes "Delete tag from 4 scenes?", and deletes on the second click. The scenes stay.
 - **"Names & aliases":** the name and the other names, each with how often it is found in all scenes. "+ alias" adds one and "×" removes one. If another tag has the same name, a line says that it is also a name of that tag, so that scans list it under By reference and don't tag with it.
 
 ### Icon and colour of the type
@@ -35,11 +43,13 @@ The icon stands before the name wherever the tag shows. A screen reader says onl
 
 ### Its scenes
 
-Below that, "Scenes — 4 tagged, 2 found but not tagged".
+"Scenes — 4 tagged, 2 found but not tagged".
 
-- Each row shows the chapter with the scene's number in it, its title, and the form found most often with its count, such as "Miss Quill ×3". Clicking a row opens the scene in the Scene Inspector.
+- Each row shows Introduced, Step N, Last seen or Unplaced, the chapter with the scene's number in it, its title, and the form found most often with its count, such as "Miss Quill ×3". Clicking a row opens the scene in the Scene Inspector.
 - **Tagged** scenes come first. Each shows its intensity, its [role](story-model.md#the-role) and the passage of its tag, which can all be edited, and "×" to untag it. An empty passage means the whole scene.
 - **Found but not tagged** scenes stand out and have "Tag scene". "Tag all 2" does them all. The passage is the form found most often, in the précis if it is there.
+- **"Choose a scene…" and "+ Add scene"** tag a scene. The menu offers only scenes that don't have the tag.
+- **"+ New unplaced card"** asks for a title. `Return` or "Create" makes an unplaced scene with that title, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
 - With none it says "No scene has this tag yet."
 
 ### Merging tags
@@ -48,7 +58,7 @@ For tags that mean the same, such as "Mara" and "The stranger" once the author k
 
 - **Every tag has a box to tick,** with a search above them. The order of ticking counts, not that of the list. Each chosen tag shows its number, and the first one "1, stays". The tag that was open is the first. To let another one stay, untick those before it. A tag that is ticked again comes last.
 - **"What you get"** follows every tick: "3 tags become The stranger, in 4 scenes.", then what the others lose, such as "Mara: its type and notes.", the other names, the description, and each scene with more than one of them with its new intensity, those it comes from, and its role. Scenes with only one of them are counted.
-- **"Merge 3 tags"** does it, as one step of Undo. It is off until two are chosen. The tag that stays is then open and has the focus, and "3 tags are now The stranger, in 4 scenes." is said.
+- **"Merge 3 tags"** does it, as one step of Undo. It is off until two are chosen. The tag that stays is then in the Inspector, which has the focus, and "3 tags are now The stranger, in 4 scenes." is said.
 - "Cancel" and `Escape` change nothing. Once a second tag is chosen, a click beside the window doesn't close it.
 
 ### Following a tag through the story
@@ -62,7 +72,7 @@ The second is there to check continuity. Every object needs it. The glass slippe
 
 This is more than the [tag filter](shared-windows.md#tag-filter), which only fades the other scenes.
 
-"Read only its scenes" is in the library and in the [window of a tag](threads.md#the-window-of-a-tag). It opens [Text](text.md), and works like this:
+"Read only its scenes" is in the [Tag Inspector](#the-tag-inspector), which closes then. It opens [Text](text.md), and works like this:
 
 - A line above the text says "Only 3 scenes tagged Slipper, in story order", with "Show the whole story". It gets the focus.
 - Each scene has its title, and beside it its intensity, its role and "Scene Inspector", such as "Intensity 0 · hangs on the wall". An intensity of 0 counts like any other. A scene without a main text stands there too, so that no step is missing.

@@ -71,7 +71,7 @@ test("the page stays where it is when “Clear filters” comes and goes", async
   }
   expect(grown).toBeGreaterThan(20);
   await name.dblclick();
-  await expect(page.getByRole("region", { name: "Tag window" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Tag Inspector" })).toBeVisible();
 });
 
 test("the room that a page gets for “Clear filters” goes with the view", async ({ page }) => {

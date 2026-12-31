@@ -126,7 +126,7 @@ test.describe("on a wide screen", () => {
     await expect(dot(page, "Rose")).toHaveAttribute("aria-current", "true");
     await button(page, "Close Scene Inspector").click();
     await names(page).getByRole("button", { name: "Shoe" }).dblclick();
-    await expect(page.getByRole("region", { name: "Tag window" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Tag Inspector" })).toBeVisible();
   });
 });
 

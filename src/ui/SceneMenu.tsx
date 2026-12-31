@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Menu, MenuItem } from "react-aria-components/Menu";
 import { Popover } from "react-aria-components/Popover";
 import { ColorSubmenu, type ColorItem } from "./ColorSubmenu.tsx";
@@ -35,6 +35,8 @@ interface SceneMenuProps {
 export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: SceneMenuProps) {
   // The library wants an element, although the menu stands beside a point.
   const page = useRef(document.body);
+  // Nothing outside an open dialog can be used.
+  const [dialog] = useState(() => document.querySelector("dialog[open]") ?? undefined);
   const { asking, press, leave } = useConfirm(() => {
     items.remove?.run();
     onClose();
@@ -65,6 +67,7 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
       // Otherwise letting go of the button would already choose the first item.
       offset={4}
       restoreFocus={focusAfter}
+      UNSTABLE_portalContainer={dialog}
       className={styles.popover}
     >
       {/* A menu that opens takes the focus, and gives it back. */}

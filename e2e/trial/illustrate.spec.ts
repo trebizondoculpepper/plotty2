@@ -13,7 +13,7 @@ import { choose, SKIN_NAMES } from "../skins.ts";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const preview = (page: Page) => page.getByRole("dialog", { name: /^Illustration of / });
 const words = (page: Page) => preview(page).getByRole("textbox", { name: "Text to send" });
-const tagWindow = (page: Page) => inspectorNamed(page, "Tag window");
+const tagInspector = (page: Page) => inspectorNamed(page, "Tag Inspector");
 
 function described() {
   const story = example();
@@ -44,7 +44,7 @@ function described() {
 async function openTag(page: Page, name: string) {
   await page.getByRole("tab", { name: "Threads" }).click();
   await button(page, name).last().click();
-  await expect(tagWindow(page)).toBeFocused();
+  await expect(tagInspector(page)).toBeFocused();
 }
 
 test("a character and a location are previewed, and changing or cancelling reaches nothing", async ({
@@ -81,7 +81,9 @@ test("a character and a location are previewed, and changing or cancelling reach
   await expect(words(page)).toHaveValue(/one glove/);
   await button(page, "Cancel").press("Enter");
 
-  await tagWindow(page).getByRole("combobox", { name: "Tag" }).selectOption({ label: "The hall" });
+  await tagInspector(page)
+    .getByRole("combobox", { name: "Tag" })
+    .selectOption({ label: "The hall" });
   await open.press("Enter");
   await expect(words(page)).toHaveValue(
     "An illustration of a location called “The hall”.\n\nMirrors on every wall.",

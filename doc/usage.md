@@ -162,7 +162,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | What an author can do                      | What is one use                                                | Counter                  | State |
 | ------------------------------------------ | -------------------------------------------------------------- | ------------------------ | ----- |
 | Making a tag                               | It was made, in any view. Which type is one of the fixed types | `tag.add`, with the type | gap   |
-| Opening a tag                              | Its window or its page in the library opened                   | `tag.open`               | gap   |
+| Opening a tag                              | Its Inspector opened, or came forward                          | `tag.open`               | gap   |
 | Putting a tag on a scene, or taking it off | It was put on or taken off. Several scenes at once count once  | `tag.link`               | gap   |
 | Changing a tag                             | The first change since it was opened. Never what               | `tag.edit`               | gap   |
 | Merging tags                               | They were merged. Never which or how many                      | `tag.merge`              | gap   |
@@ -195,7 +195,7 @@ These would be counted twice if each place had a counter of its own:
 - A command in the search is also in the menu or on a tab. Only the command counts.
 - A scene opens from seven views and from a note, and `scene.open` counts all of them. Opening one from the search is one act too. It counts as `search.open` alone.
 - Moving a scene is in the Wheel, Scenes, Text and the Scene Inspector, and setting an intensity in four places. They have one counter each, where the story is changed.
-- The tag library opens as the view Tags and as a window over other views. `view.tags` counts the view, and `tag.open` a tag in either.
+- The tag library opens as the view Tags and as a window over other views. `view.tags` counts the view. Selecting a tag there is no use, and `tag.open` counts its Inspector wherever it is opened from.
 
 ## Tickets for the gaps
 

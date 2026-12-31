@@ -185,7 +185,13 @@ function Lane(props: LaneProps) {
   return (
     <section aria-labelledby={id} data-part="panel" className={styles.lane} data-faded={isFaded}>
       <h3>
-        <button type="button" id={id} title="Open this tag" onClick={() => onOpenTag(tag.id)}>
+        <button
+          type="button"
+          id={id}
+          title="Open this tag"
+          data-tag-menu={tag.id}
+          onClick={() => onOpenTag(tag.id)}
+        >
           <TagName tag={tag} />
         </button>
       </h3>

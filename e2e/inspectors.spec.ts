@@ -290,19 +290,19 @@ test("two tags stay open, and the menu of one changes only that one", async ({ p
   await tab(page, "Threads").click();
   await button(page, "The shoe").last().click();
   await button(page, "The clock").last().click();
-  const shoe = window(page, /^Tag window: .*The shoe/);
-  const clock = window(page, /^Tag window: .*The clock/);
+  const shoe = window(page, /^Tag Inspector: .*The shoe/);
+  const clock = window(page, /^Tag Inspector: .*The clock/);
   await expect(clock).toBeFocused();
   await expect(shoe).toHaveCount(0);
   await clock.getByRole("combobox", { name: "Tag" }).selectOption({ label: "The coach" });
   await expect(clock).toHaveCount(0);
-  const coach = window(page, /^Tag window: .*The coach/);
+  const coach = window(page, /^Tag Inspector: .*The coach/);
   await expect(coach).toBeVisible();
   // It closes with this. The other one stays.
   await coach.getByRole("button", { name: "Read only its scenes" }).press("Enter");
   await expect(all(page)).toHaveCount(1);
   // On its own it has the short name.
-  await expect(window(page, "Tag window")).toContainText("The shoe");
+  await expect(window(page, "Tag Inspector")).toContainText("The shoe");
 });
 
 test("closing one gives the focus back into the one that it came from, also behind another", async ({
@@ -312,7 +312,7 @@ test("closing one gives the focus back into the one that it came from, also behi
   await tab(page, "Threads").click();
   await button(page, "The clock").last().click();
   await button(page, "The shoe").last().click();
-  const shoe = window(page, /^Tag window: .*The shoe/);
+  const shoe = window(page, /^Tag Inspector: .*The shoe/);
   const row = shoe.getByRole("button", { name: /Ash/ }).first();
   await row.press("Enter");
   await button(page, "Move Scene Inspector to the left").press("Enter");

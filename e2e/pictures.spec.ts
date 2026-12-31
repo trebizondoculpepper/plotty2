@@ -226,7 +226,7 @@ test("two looks of one tag are told apart, named and removed by keys, without a 
   await page.getByRole("tab", { name: "Threads" }).click();
   await page.getByRole("button", { name: "Mara", exact: true }).click();
   await page.getByRole("button", { name: "Open the tag Mara" }).click();
-  const tag = inspectorNamed(page, "Tag window");
+  const tag = inspectorNamed(page, "Tag Inspector");
   const pictures = tag.getByRole("region", { name: "Pictures" });
   const items = pictures.getByRole("listitem");
   await expect(items).toHaveCount(2);

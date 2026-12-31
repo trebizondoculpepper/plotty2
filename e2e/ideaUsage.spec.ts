@@ -1,3 +1,4 @@
+import { openTag } from "./tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -128,7 +129,7 @@ test("the keys tag an idea and take the tag away again, and the scenes stay as t
 
   // The tag is still there, says where it is, and no scene has it.
   await page.getByRole("tab", { name: "Tags" }).press("Enter");
-  await button(page, "Loss 0 scenes").press("Enter");
+  await openTag(page, "Loss");
   await expect(page.getByRole("region", { name: "On ideas" })).toContainText("Fog");
   await expect(page.getByRole("region", { name: "From idea" })).toHaveCount(0);
 });

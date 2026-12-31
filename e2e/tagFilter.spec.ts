@@ -198,11 +198,20 @@ test("the library opens over the view, and closes again", async ({ page }) => {
   await expect(library).toBeVisible();
   await library.getByRole("button", { name: /Mara/ }).click();
   await expectAccessible(page);
-  const name = library.getByRole("textbox", { name: "Name", exact: true });
-  await name.fill("Marta");
-  await name.press("Enter");
-  await library.getByRole("button", { name: "Close", exact: true }).click();
+  await page.keyboard.press("Escape");
   await expect(library).toHaveCount(0);
+  await expect(button(page, "Library…")).toBeFocused();
+
+  // A tag that is opened from it stands beside the view, with the library out of the way.
+  await page.keyboard.press("Enter");
+  await library.getByRole("button", { name: /Mara/ }).press("Shift+F10");
+  await page.getByRole("menuitem", { name: "Tag Inspector" }).press("Enter");
+  const tag = page.getByRole("region", { name: "Tag Inspector" });
+  await expect(tag).toBeFocused();
+  await expect(library).toHaveCount(0);
+  const name = tag.getByRole("textbox", { name: "Name", exact: true });
+  await name.fill("Marta");
+  await button(page, "Close Tag Inspector").click();
   await expect(button(page, "Library…")).toBeFocused();
   await expect(chip(page, /^Marta 2/)).toBeVisible();
 });

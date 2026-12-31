@@ -67,6 +67,18 @@
   font-weight: 700;
 }
 
+.name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.name > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

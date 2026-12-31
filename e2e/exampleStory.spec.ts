@@ -1,3 +1,5 @@
+import { openTag } from "./tagType.ts";
+import { inspectorNamed } from "./inspector.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -190,7 +192,8 @@ for (const [name, character, title] of [
       const inPreview = page.getByRole("tooltip").getByRole("listitem");
       await expect(inPreview.filter({ hasText: character })).toHaveCSS("border-color", background);
       await scene.press("Enter");
-      const inspector = page.getByRole("region", { name: "Scene Inspector" });
+      // Later that of the tag is open beside it.
+      const inspector = inspectorNamed(page, /^Scene Inspector/);
       const inScene = inspector.getByRole("listitem", { name: character, exact: true });
       await expect(inScene.locator("[data-tag-border]")).toHaveCSS("border-color", background);
       await button(page, "Close Scene Inspector").click();
@@ -208,7 +211,7 @@ for (const [name, character, title] of [
     };
     await views("rgb(154, 189, 239)", "#7a95bd");
     await view(page, "Tags").click();
-    await page.getByRole("button", { name: new RegExp(`^${character}`) }).click();
+    await openTag(page, character);
     await button(page, "Colour: Deep blue").click();
     await button(page, "Deep pink").click();
     await views("rgb(239, 154, 203)", "#c47ea6");

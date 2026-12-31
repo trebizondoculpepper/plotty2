@@ -1,3 +1,4 @@
+import { OpenTagButton } from "./OpenTagButton.tsx";
 import { TagName } from "./TagName.tsx";
 import { useId, useState, type ReactNode } from "react";
 import { TAG_TYPES, type TagType } from "../model/tagTypes.ts";
@@ -179,6 +180,7 @@ function Group({ type, threads, chosen, onShow, picked, onPick, onOpenTag }: Gro
               <button
                 type="button"
                 className={styles.tag}
+                data-tag-menu={tag.id}
                 aria-pressed={tag.id === picked}
                 onClick={() => onPick(tag.id)}
                 onDoubleClick={() => onOpenTag(tag.id)}
@@ -188,16 +190,7 @@ function Group({ type, threads, chosen, onShow, picked, onPick, onOpenTag }: Gro
                   <TagName tag={tag} />
                 </span>
               </button>
-              {tag.id === picked && (
-                <button
-                  type="button"
-                  aria-label={`Open the tag ${tag.name}`}
-                  title="Open this tag"
-                  onClick={() => onOpenTag(tag.id)}
-                >
-                  ✎
-                </button>
-              )}
+              {tag.id === picked && <OpenTagButton tag={tag} onOpenTag={onOpenTag} />}
             </li>
           );
         })}

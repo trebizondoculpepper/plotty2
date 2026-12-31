@@ -111,6 +111,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: "tags",
+    name: "Tags",
+    messages: [
+      {
+        id: "tag-inspector",
+        target: "[data-tag-menu]",
+        words:
+          "Double-click a tag, or right-click it, for its Tag Inspector: its type, description, names, scenes and notes. It stands beside the page, so you can go on in any view meanwhile.",
+      },
+    ],
+  },
+  {
     view: "intensity",
     name: "Intensity",
     messages: [

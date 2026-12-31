@@ -145,7 +145,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
             ))}
           </select>
         )}
-        <button type="button" onClick={() => onLibrary()}>
+        <button type="button" onClick={onLibrary}>
           Library…
         </button>
         <ColorFilter

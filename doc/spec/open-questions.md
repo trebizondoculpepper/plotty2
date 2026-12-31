@@ -125,7 +125,7 @@ Nobody has confirmed these:
 - That a tag which falls to zero after it has mattered gets no warning.
 - On the [wheel](wheel.md#parts-of-the-wheel): that the stages stand in the middle of their sections, that unplaced scenes always stand in story order from the top, and that the arrow keys go on from the ring to the track.
 - In [Encounters](threads.md#encounters): that titles of chapters and scenes stand above the columns, that lines keep to their own level between scenes, and that a dot moves aside from the line of a tag that its scene doesn't have.
-- That clicking a scene in the [window of a tag](threads.md#the-window-of-a-tag) opens the Scene Inspector.
+- That clicking a scene in the [Tag Inspector](tags.md#the-tag-inspector) opens the Scene Inspector.
 - That a finger drags a point of [Intensity](intensity.md#changing-points) only once it is selected.
 - For [turning](wheel.md#turning) the wheel: the button "Scene to the top", that a sideways swipe takes the top of the wheel along with the fingers, and that the first 10° of a twist don't count.
 - On the wheels [by chapter](wheel.md#by-chapter): that the unplaced scenes stand above the wheels, that all wheels have one selection, and the "✎" beside the title.
@@ -253,3 +253,4 @@ Nobody has confirmed these:
 - For [what Undo keeps](page-frame.md#what-undo-keeps): that a story opened from the list has its own steps before the way back to the story before it, that the steps of other stories go before a picture of this one does, and that steps from a Plotty whose stories had other fields are given up rather than converted.
 - For [merging tags](tags.md#merging-tags): that it starts from an open tag, that the order can only be changed by ticking again, and that scenes with only one of the tags are counted and not listed.
 - For the [icon of the page](page-frame.md): that the pencil doesn’t write after a save that had to leave out a picture, nor while the page is hidden, where browsers slow the timers down.
+- For the [Tag Inspector](tags.md#the-tag-inspector): that a click in the library only selects, that the library over another view closes when a tag opens, that a name in Swimlanes and in Story opens with one click, and that an Inspector which floats closes when it leads to an idea.

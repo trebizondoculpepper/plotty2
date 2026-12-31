@@ -1,4 +1,4 @@
-import { chooseType, typeOf } from "./tagType.ts";
+import { chooseType, openTag, typeOf } from "./tagType.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank, undoAll } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -13,6 +13,11 @@ async function add(page: Page, name: string) {
   await expect(inList(page, name)).toBeFocused();
 }
 
+async function addAndOpen(page: Page, name: string) {
+  await add(page, name);
+  await openTag(page, name);
+}
+
 const OPEN_LIST = [
   // Only the open list can be used, so the rest of the page is hidden.
   ...["landmark-one-main", "page-has-heading-one", "region"],
@@ -25,23 +30,27 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("tab", { name: "Tags" }).click();
 });
 
-test("a new tag is Unknown and opens, and a name that exists opens the tag that has it", async ({
+test("a new tag is Unknown and picked out, and so is the tag that has the name already", async ({
   page,
 }) => {
   await expect(page.getByText("No tags yet.")).toBeVisible();
   await expectAccessible(page);
   await add(page, "Mara");
   await expect(page.getByRole("region", { name: "Unknown" }).getByText("Mara")).toBeVisible();
-  await expect(typeOf(page)).toHaveAccessibleName("Unknown Type");
   await add(page, "Fog");
-  await add(page, "mara");
-  await expect(page.locator("button[data-tag][aria-current]")).toHaveCount(2);
-  await expect(page.getByRole("heading", { level: 3, name: "Mara" })).toBeVisible();
+  await page.getByRole("button", { name: "+ New tag" }).click();
+  await page.keyboard.type("mara");
+  await page.keyboard.press("Enter");
+  await expect(inList(page, "Mara")).toBeFocused();
+  await expect(inList(page, "Mara")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("button[data-tag][aria-pressed]")).toHaveCount(2);
+  await page.getByRole("button", { name: "Open the tag Mara" }).click();
+  await expect(typeOf(page)).toHaveAccessibleName("Unknown Type");
   await expectAccessible(page);
 });
 
 test("everything about a tag can be changed, and undone", async ({ page }) => {
-  await add(page, "Mara");
+  await addAndOpen(page, "Mara");
   await field(page, "Name").fill("Mara Quill");
   await field(page, "Name").press("Enter");
   await field(page, "Icon (one symbol, or none)").fill("🗝️ key");
@@ -61,7 +70,6 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
 
   // Everything is still there after another view was open.
   await page.getByRole("tab", { name: "Tags" }).focus();
-  await inList(page, "Mara Quill").click();
   await expect(page.getByRole("region", { name: "Character", exact: true })).toContainText(
     "🗝️ Mara Quill",
   );
@@ -76,7 +84,7 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
 
 test("a name that another tag has, or no name, is refused", async ({ page }) => {
   await add(page, "Mara");
-  await add(page, "Fog");
+  await addAndOpen(page, "Fog");
   await field(page, "Name").fill(" mara ");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("alert")).toHaveText("Another tag is already called “mara”.");
@@ -91,11 +99,11 @@ test("a name that another tag has, or no name, is refused", async ({ page }) => 
 });
 
 test("searching looks in names and other names", async ({ page }) => {
-  await add(page, "Mara");
+  await addAndOpen(page, "Mara");
   await field(page, "Add another name").fill("Miss Quill");
   await page.keyboard.press("Enter");
   await expect(field(page, "Add another name")).toHaveValue("");
-  await add(page, "Fog");
+  await addAndOpen(page, "Fog");
   const search = page.getByRole("searchbox", { name: "Search tags" });
   await search.fill("QUILL");
   await expect(page.locator("li button[data-tag]")).toHaveText([/Mara/]);
@@ -107,7 +115,7 @@ test("searching looks in names and other names", async ({ page }) => {
 
 test("a name that two tags share says so, and can be removed", async ({ page }) => {
   await add(page, "Ann");
-  await add(page, "Mara");
+  await addAndOpen(page, "Mara");
   await field(page, "Add another name").fill("ann");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Also a name of Ann.")).toBeVisible();
@@ -118,7 +126,7 @@ test("a name that two tags share says so, and can be removed", async ({ page }) 
 test("deleting needs a second click before the focus goes elsewhere", async ({ page }) => {
   await page.clock.install();
   await add(page, "Mara");
-  await add(page, "Fog");
+  await addAndOpen(page, "Fog");
   await page.getByRole("button", { name: "Delete the tag Fog" }).click();
   await expect(page.getByRole("button", { name: "Delete tag?" })).toBeVisible();
   await page.clock.runFor(60_000);
@@ -127,14 +135,12 @@ test("deleting needs a second click before the focus goes elsewhere", async ({ p
   await page.getByRole("button", { name: "Delete the tag Fog" }).click();
   await page.getByRole("button", { name: "Delete tag?" }).click();
   await expect(inList(page, "Fog")).toHaveCount(0);
-  await expect(inList(page, "Mara")).toBeFocused();
-  await page.getByRole("button", { name: "Delete the tag Mara" }).press("Enter");
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "+ New tag" })).toBeFocused();
+  await expect(page.getByRole("region", { name: "Tag Inspector" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Tags" })).toBeFocused();
 });
 
 test("the keys choose a type, and each says what it means", async ({ page }) => {
-  await add(page, "The pier");
+  await addAndOpen(page, "The pier");
   await typeOf(page).focus();
   await expect(typeOf(page)).toHaveAccessibleDescription(
     "No type has been chosen yet, or none fits.",
@@ -168,7 +174,7 @@ test("the keys choose a type, and each says what it means", async ({ page }) => 
 });
 
 test("a tag has the icon and colour of its type, until it has its own", async ({ page }) => {
-  await add(page, "The pier");
+  await addAndOpen(page, "The pier");
   const icon = field(page, "Icon (one symbol, or none)");
   const reset = page.getByRole("button", { name: "Reset to defaults" });
   await chooseType(page, "Location");
@@ -196,6 +202,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "+ New tag" }).tap();
     await page.keyboard.type("A tag with a very long name that needs more than one line");
     await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: /^Open the tag A tag/ }).tap();
     await page.getByRole("button", { name: "Colour: Grey, as its type" }).tap();
     await page.getByRole("button", { name: "Deep pink", exact: true }).tap();
     await expect(page.getByRole("button", { name: "Colour: Deep pink" })).toBeVisible();

@@ -117,7 +117,7 @@ export function Ideas(props: ViewProps) {
 }
 
 function IdeasOnBoard(props: ViewProps) {
-  const { story, change, wantedIdea, onOpen, onSelected, onSelectedColor, onLibrary } = props;
+  const { story, change, wantedIdea, onOpen, onSelected, onSelectedColor, onOpenTag } = props;
   const { ideaColor, onIdeaColor, ideaDraft: text, onIdeaDraft: setText } = props;
   const [type, setType] = useState<IdeaType>("event");
   const [isGrid, setIsGrid] = useState(false);
@@ -737,7 +737,7 @@ function IdeasOnBoard(props: ViewProps) {
                   story={story}
                   idea={selected[0]}
                   onOpen={onOpen}
-                  onLibrary={onLibrary}
+                  onOpenTag={onOpenTag}
                   onTag={(tagId) => stayNear(tag(chosen[0], tagId))}
                   onUnlink={(link, name) => stayNear(unlink(chosen[0], link, name))}
                 />

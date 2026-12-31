@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openBlank, chooseInMenu } from "../open.ts";
+import { openTag } from "../tagType.ts";
 import { expectAccessible } from "../accessible.ts";
 
 const scene = (page: Page, title: string) =>
@@ -16,6 +17,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("button", { name: "+ New tag" }).click();
   await page.keyboard.type("Slippers");
   await page.keyboard.press("Enter");
+  await openTag(page, "Slippers");
   await expect(page.getByText("No scene has this tag yet.")).toBeVisible();
   await page.getByRole("tab", { name: "Trial scenes" }).click();
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Add a scene" }).click();
@@ -25,7 +27,7 @@ test.beforeEach(async ({ page }) => {
     .click({ modifiers: ["ControlOrMeta"] });
   await page.getByRole("button", { name: "Give the first tag" }).click();
   await page.getByRole("tab", { name: "Tags" }).click();
-  await page.locator("button[data-tag]", { hasText: "Slippers" }).click();
+  await openTag(page, "Slippers");
 });
 
 test("a tag lists its scenes, with an intensity and a role that can be changed", async ({
@@ -73,7 +75,7 @@ test("untagging and deleting leave the scenes, and undo brings the tag back", as
   await page.getByRole("button", { name: "Delete tag from 1 scene?" }).click();
   await expect(page.getByText("No tags yet.")).toBeVisible();
   await chooseInMenu(page, "Undo");
-  await page.getByRole("button", { name: "Slippers 1 scene" }).click();
+  await openTag(page, "Slippers");
   await expect(scene(page, "Scene 3")).toBeVisible();
   await page.getByRole("tab", { name: "Trial scenes" }).click();
   await expect(page.getByText("Scenes: 3")).toBeVisible();

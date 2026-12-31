@@ -40,12 +40,12 @@ Whatever the thing is, the ways to its details are the same. Anything new follow
 | Scene            | [Scene Inspector](shared-windows.md#scene-inspector)                                   | "Scene Inspector"                                           |
 | Chapter or act   | [Chapter Inspector](page-frame.md#chapter-inspector)                                   | "Chapter Inspector", or "Act Inspector"                     |
 | Title of a story | The page [Story](story-page.md)                                                        | "Story settings"                                            |
-| Tag              | In Threads, the [window of the tag](threads.md#the-window-of-a-tag)                    | It has no menu yet                                          |
+| Tag              | [Tag Inspector](tags.md#the-tag-inspector)                                             | "Tag Inspector"                                             |
 | Idea             | Nothing more. A click opens what it has beside the [board](ideas.md#the-board) already | Its [menu](ideas.md#promoting-an-idea) has no such item yet |
 
 ## Choosing from a list
 
-- **One of several:** a plain dropdown, the `<select>` of the browser. It has a visible label, and shows what is chosen. When the choices need more than a word each, such as the [type of a tag](tags.md#one-tag) with what it means, a list that works with the same keys takes its place. Two or three short choices that should all be in sight can be a row of buttons, of which one is pressed.
+- **One of several:** a plain dropdown, the `<select>` of the browser. It has a visible label, and shows what is chosen. When the choices need more than a word each, such as the [type of a tag](tags.md#the-tag-inspector) with what it means, a list that works with the same keys takes its place. Two or three short choices that should all be in sight can be a row of buttons, of which one is pressed.
 - **Any number of them:** a button that opens a list with a checkbox each. The [chapter bar](page-frame.md#chapter-bar) is the example.
   - The button says what is chosen, as shortly as it can: "Chapters: All", "Chapters: The storm", "Chapters: 2 of 8". Its description names them, for a screen reader and as a tip.
   - The list stays open while the author ticks, until `Escape` or a click beside it. The focus is then on the button.
@@ -109,7 +109,7 @@ No message may say that something can't be undone when Undo brings it back.
 
 ## Inspectors
 
-An Inspector shows everything about one thing, and changes it. The [Scene Inspector](shared-windows.md#scene-inspector), the [Chapter Inspector](page-frame.md#chapter-inspector) and the [window of a tag](threads.md#the-window-of-a-tag) are Inspectors. They stand in a dock beside the page, and the page stays usable.
+An Inspector shows everything about one thing, and changes it. The [Scene Inspector](shared-windows.md#scene-inspector), the [Chapter Inspector](page-frame.md#chapter-inspector) and the [Tag Inspector](tags.md#the-tag-inspector) are Inspectors. They stand in a dock beside the page, and the page stays usable.
 
 - **Several can be open at once,** also of the same kind, so that two scenes can be compared or worked on together. Each keeps its own fields, its own open note and its own place. Opening, changing or closing one leaves the others as they are, and so does another view.
 - **One thing is never open twice.** Opening it again shows the Inspector that it has, and gives that the focus. One change shows at once wherever else the thing is seen.

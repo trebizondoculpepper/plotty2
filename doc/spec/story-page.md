@@ -79,5 +79,5 @@ The [Character](story-model.md#types-of-tags) tags in most placed scenes, each w
 
 - Those with most scenes come first. **Those in as many scenes share a rank,** in the order of their names, and the next has the number after all of them: 1, 2, 2, 4.
 - The first five ranks show, with everyone who shares the last of them. A character in no placed scene isn't there.
-- A click on a name opens the window of the tag.
+- A click on a name opens the Tag Inspector.
 - With none it says "No character is in a placed scene yet."

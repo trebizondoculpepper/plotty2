@@ -104,10 +104,11 @@ test.describe("on a wide screen", () => {
     await item(page, "Promote to tag").click();
     await expect(page.getByText("New tag made: Glass slippers")).toBeVisible();
     await button(page, "Tag: Glass slippers").click();
-    const library = page.getByRole("dialog", { name: "Tag library" });
-    await expect(typeOf(library)).toHaveAccessibleName("Thing Type");
-    await library.getByRole("region", { name: "From idea" }).getByRole("button").click();
-    await expect(library).toHaveCount(0);
+    const tag = page.getByRole("region", { name: "Tag Inspector" });
+    await expect(typeOf(tag)).toHaveAccessibleName("Thing Type");
+    await tag.getByRole("region", { name: "From idea" }).getByRole("button").click();
+    // Beside the board it stays.
+    await expect(tag).toBeVisible();
     await expect(card(page, "Glass slippers")).toBeFocused();
     await page.clock.runFor(1000);
     await card(page, "Glass slippers").click({ button: "right" });
@@ -130,10 +131,8 @@ test.describe("on a wide screen", () => {
     await item(page, "Promote to tag").click();
     await expect(page.getByText("Linked to the tag: Mara", { exact: true }).first()).toBeVisible();
     await button(page, "Tag: Mara").click();
-    const library = page.getByRole("dialog", { name: "Tag library" });
-    await expect(
-      library.getByRole("region", { name: "From idea" }).getByRole("button"),
-    ).toHaveCount(2);
+    const tag = page.getByRole("region", { name: "Tag Inspector" });
+    await expect(tag.getByRole("region", { name: "From idea" }).getByRole("button")).toHaveCount(2);
   });
 
   test("the keys open the menu, and a dialog asks for the scene", async ({ page }) => {

@@ -1,15 +1,15 @@
 import { useId, useState } from "react";
-import type { Story, Tag } from "../../model/story.ts";
-import { previewTagMerge, type DiscardedPart, type TagMerge } from "../../model/tagMerge.ts";
-import { isFoundBy } from "../../model/tags.ts";
-import { Dialog } from "../../ui/Dialog.tsx";
-import { FormattedText } from "../../ui/FormattedText.tsx";
-import { Said } from "../../ui/Said.tsx";
-import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
-import { TagName } from "../../ui/TagName.tsx";
-import { useSaid } from "../../ui/useSaid.ts";
-import { count, listed, matchWords } from "../../ui/words.ts";
-import styles from "./TagLibrary.module.css";
+import type { Story, Tag } from "../model/story.ts";
+import { previewTagMerge, type DiscardedPart, type TagMerge } from "../model/tagMerge.ts";
+import { isFoundBy } from "../model/tags.ts";
+import { Dialog } from "../ui/Dialog.tsx";
+import { FormattedText } from "../ui/FormattedText.tsx";
+import { Said } from "../ui/Said.tsx";
+import { distinctTitles, scenePlaces } from "../ui/sceneMoves.ts";
+import { TagName } from "../ui/TagName.tsx";
+import { useSaid } from "../ui/useSaid.ts";
+import { count, listed, matchWords } from "../ui/words.ts";
+import styles from "./MergeTags.module.css";
 
 const PARTS: Readonly<Record<DiscardedPart, string>> = {
   type: "type",

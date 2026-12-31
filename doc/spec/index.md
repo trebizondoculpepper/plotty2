@@ -51,7 +51,7 @@ It is a single web page that works without a server or an account. The story sta
 | [Scenes](scenes.md)                         | Overview, Cards, List and Storyboard                                                    |
 | [Text](text.md)                             | The story as one long page, to write on and to read                                     |
 | [Wheel](wheel.md)                           | The story as a circle, wheels by chapter                                                |
-| [Threads](threads.md)                       | Each tag over time, as rows and as lines that meet, and the window of a tag             |
+| [Threads](threads.md)                       | Each tag over time, as rows and as lines that meet, and the Tag Inspector               |
 | [Tags](tags.md)                             | The tag library                                                                         |
 | [Intensity](intensity.md)                   | One graph of how the intensity of tags changes over time                                |
 | [Ideas](ideas.md)                           | Free association: notes and sketches, and promoting them to scenes and tags             |

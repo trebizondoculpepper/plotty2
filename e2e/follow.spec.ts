@@ -7,7 +7,7 @@ import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
-const tagWindow = (page: Page) => page.getByRole("region", { name: "Tag window" });
+const tagInspector = (page: Page) => page.getByRole("region", { name: "Tag Inspector" });
 const following = (page: Page) => page.getByRole("region", { name: "Following a tag" });
 const book = (page: Page) => page.getByRole("article", { name: "The story" });
 const steps = (page: Page) => book(page).getByRole("heading", { level: 3 });
@@ -47,7 +47,7 @@ async function openTag(page: Page, name: string) {
   await tab(page, "Threads").click();
   await button(page, "Shoe").last().click();
   if (name !== "👠 Shoe") {
-    await tagWindow(page).getByRole("combobox", { name: "Tag" }).selectOption({ label: name });
+    await tagInspector(page).getByRole("combobox", { name: "Tag" }).selectOption({ label: name });
   }
 }
 
@@ -65,10 +65,10 @@ test("the keyboard goes from a tag to its scenes, and back to the whole story", 
   await expect(tab(page, "Threads")).toHaveAttribute("aria-selected", "true");
   await tabTo(page, button(page, "Shoe").last());
   await page.keyboard.press("Enter");
-  await expect(tagWindow(page)).toBeFocused();
-  await tabTo(page, tagWindow(page).getByRole("button", { name: "Read only its scenes" }));
+  await expect(tagInspector(page)).toBeFocused();
+  await tabTo(page, tagInspector(page).getByRole("button", { name: "Read only its scenes" }));
   await page.keyboard.press("Enter");
-  await expect(tagWindow(page)).toHaveCount(0);
+  await expect(tagInspector(page)).toHaveCount(0);
   await expect(tab(page, "Text")).toHaveAttribute("aria-selected", "true");
   await expect(following(page)).toBeFocused();
   await expect(following(page)).toContainText("Only 2 scenes tagged 👠 Shoe, in story order");
@@ -100,7 +100,7 @@ test("the tag stays picked out in Threads and Intensity until the filters are cl
 }) => {
   await openScenes(page, tagged());
   await openTag(page, "👠 Shoe");
-  await tagWindow(page).getByRole("button", { name: "Read only its scenes" }).click();
+  await tagInspector(page).getByRole("button", { name: "Read only its scenes" }).click();
   await tab(page, "Threads").click();
   await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "true");
   // Characters come first there, and the shoe is an object.
@@ -124,7 +124,7 @@ test("it follows the edits, and says when nothing is left", async ({ page }) => 
   await page.clock.install();
   await openScenes(page, tagged());
   await openTag(page, "👠 Shoe");
-  await tagWindow(page).getByRole("button", { name: "Read only its scenes" }).click();
+  await tagInspector(page).getByRole("button", { name: "Read only its scenes" }).click();
   await button(page, "Contents").click();
   const contents = page.getByRole("navigation", { name: "Contents" });
   await expect(contents.getByRole("listitem")).toHaveCount(2);
@@ -162,13 +162,13 @@ test("deleting the tag ends it, also after Undo", async ({ page }) => {
   await page.clock.install();
   await openScenes(page, tagged());
   await openTag(page, "👠 Shoe");
-  await tagWindow(page).getByRole("button", { name: "Read only its scenes" }).click();
+  await tagInspector(page).getByRole("button", { name: "Read only its scenes" }).click();
   await tab(page, "Threads").click();
   await button(page, "Shoe").last().click();
-  for (const name of ["Delete this tag", "Click again to confirm"]) {
-    await tagWindow(page).getByRole("button", { name, exact: true }).click();
+  for (const name of ["Delete the tag Shoe", /^Delete tag from/]) {
+    await tagInspector(page).getByRole("button", { name }).click();
   }
-  await expect(tagWindow(page)).toHaveCount(0);
+  await expect(tagInspector(page)).toHaveCount(0);
   await page.clock.runFor(1000);
   await chooseInMenu(page, "Undo");
   await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "false");
@@ -194,7 +194,7 @@ test("the contents mark a scene that is there when the tag changes what is read"
     .locator('[aria-current="true"]');
   await expect(marked).toContainText("Snow");
   await openTag(page, "👠 Shoe");
-  await tagWindow(page).getByRole("button", { name: "Read only its scenes" }).click();
+  await tagInspector(page).getByRole("button", { name: "Read only its scenes" }).click();
   await expect(marked).toContainText("Ash");
   await button(page, "Show the whole story").click();
   await expect(marked).toHaveCount(1);
@@ -203,7 +203,7 @@ test("the contents mark a scene that is there when the tag changes what is read"
 test("a tag without a scene says so, also from the library", async ({ page }) => {
   await openScenes(page, tagged());
   await tab(page, "Tags").click();
-  await page.getByRole("button", { name: /^Clock/ }).click();
+  await page.getByRole("button", { name: /^Clock/ }).dblclick();
   await button(page, "Read only its scenes").click();
   await expect(following(page)).toBeFocused();
   await expect(following(page)).toContainText("No placed scene is tagged Clock yet.");
@@ -221,7 +221,7 @@ test.describe("on a phone", () => {
     await openScenes(page, tagged());
     await tab(page, "Threads").tap();
     await button(page, "Shoe").last().tap();
-    await tagWindow(page).getByRole("button", { name: "Read only its scenes" }).tap();
+    await tagInspector(page).getByRole("button", { name: "Read only its scenes" }).tap();
     await expect(steps(page)).toHaveText(["Ash", "Rose"]);
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);

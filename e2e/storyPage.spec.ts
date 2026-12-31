@@ -224,7 +224,7 @@ test("the characters in most placed scenes come first, and open their tag", asyn
 
   await tabTo(page, ranks.getByRole("button", { name: "Mara" }));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("region", { name: "Tag window" })).toContainText("Mara");
+  await expect(page.getByRole("region", { name: "Tag Inspector" })).toContainText("Mara");
 });
 
 test("each chapter has its number of scenes, and the largest says so", async ({ page }) => {

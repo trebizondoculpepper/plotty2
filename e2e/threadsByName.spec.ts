@@ -120,7 +120,7 @@ test("tags are shown and hidden, and the one that is picked out opens", async ({
   await button(page, "Kindness").press("Enter");
   await button(page, "Open the tag Kindness").press("Enter");
 
-  const tag = page.getByRole("region", { name: "Tag window" });
+  const tag = page.getByRole("region", { name: "Tag Inspector" });
   const second = "The ball, 2 of 2 in Arrival";
   await expect(tag.getByRole("button", { name: `Last seen — ${second}` })).toBeVisible();
   await tag.getByLabel(`Role in this scene, ${second}`).fill("tested");
@@ -131,10 +131,10 @@ test("tags are shown and hidden, and the one that is picked out opens", async ({
   await tag.getByRole("combobox", { name: "Scene to add" }).selectOption({ label: "Rose" });
   await tag.getByRole("button", { name: "+ Add scene" }).press("Enter");
   await said(page, "Rose now has Kindness.");
-  await tag.getByRole("button", { name: "Delete this tag" }).press("Enter");
+  await tag.getByRole("button", { name: "Delete the tag Kindness" }).press("Enter");
   await said(page, "Delete Kindness? The scenes stay. Press again to confirm.");
   await page.keyboard.press("Escape");
-  await expect(tag.getByRole("button", { name: "Delete this tag" })).toBeFocused();
+  await expect(tag.getByRole("button", { name: "Delete the tag Kindness" })).toBeFocused();
   await expectAccessible(page);
   await page.keyboard.press("Escape");
   await expect(tag).toHaveCount(0);
@@ -151,7 +151,7 @@ test.describe("on a phone", () => {
     await page.getByRole("tab", { name: "Threads" }).or(button(page, "Threads")).first().tap();
     await button(page, "Kindness").first().tap();
     await button(page, "Open the tag Kindness").tap();
-    await expect(page.getByRole("region", { name: "Tag window" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Tag Inspector" })).toBeVisible();
     await expectAccessible(page);
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

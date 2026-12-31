@@ -82,11 +82,12 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     "looking at what merging tags would give",
     async (page) => {
       await view(page, "Tags").click();
-      await page.locator("button[data-tag]:not([data-tag='new'])").first().click();
+      await page.locator("button[data-tag]:not([data-tag='new'])").first().dblclick();
       await button(page, "Merge with other tags…").click();
       const merging = page.getByRole("dialog", { name: "Merge tags" });
       await merging.getByRole("checkbox", { checked: false }).first().check();
       await merging.getByRole("button", { name: "Cancel" }).click();
+      await button(page, "Close Tag Inspector").click();
     },
   ],
   [

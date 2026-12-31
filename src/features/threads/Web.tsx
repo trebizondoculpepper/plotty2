@@ -85,6 +85,7 @@ export function Web(props: WebProps) {
             <li key={tag.id} data-faded={isFaded([tag.id])} style={{ height: LEVEL }}>
               <button
                 type="button"
+                data-tag-menu={tag.id}
                 aria-pressed={tag.id === picked}
                 aria-describedby={`${words}-${tag.id}`}
                 onClick={() => onPick(tag.id)}

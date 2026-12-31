@@ -71,7 +71,9 @@ import { ColorsWindow } from "./windows/ColorsWindow.tsx";
 import { SceneInspector } from "./windows/SceneInspector.tsx";
 import { Jotter } from "./windows/Jotter.tsx";
 import { StampsWindow } from "./windows/StampsWindow.tsx";
-import { TagWindow } from "./windows/TagWindow.tsx";
+import { TagInspector } from "./windows/TagInspector.tsx";
+import { TagMenu, type TagTask } from "./frame/TagMenu.tsx";
+import { tagAt } from "./ui/tagAt.ts";
 import { ChapterInspector } from "./windows/ChapterInspector.tsx";
 import { useInspectors } from "./windows/useInspectors.ts";
 import { allChapters } from "./model/placement.ts";
@@ -150,6 +152,8 @@ export function App({ views, opened }: AppProps) {
   const openChapterMenu = (id: string, x: number, y: number) =>
     setChapterTask({ what: "menu", id, x, y });
   const chapterPress = useMenuPress(chapterAt, openChapterMenu);
+  const [tagTask, setTagTask] = useState<TagTask | null>(null);
+  const tagPress = useMenuPress(tagAt, (id, x, y) => setTagTask({ id, x, y }));
   const jotterFrom = useRef<Element | null>(null);
   const jotterButton = useRef<HTMLButtonElement>(null);
   const [isListingNotes, setIsListingNotes] = useState(false);
@@ -205,7 +209,7 @@ export function App({ views, opened }: AppProps) {
   // "Clear filters" can take a line of its own.
   useStillPage(isNarrowed, openId);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
-  const [libraryTag, setLibraryTag] = useState<string | null>(null);
+  const afterLibrary = useAfterClosing(isLibraryOpen);
   const library = views.find(({ isLibrary }) => isLibrary);
   const open = views.find(({ id }) => id === openId);
   const scene = story.scenes.find(({ id }) => id === current);
@@ -307,7 +311,6 @@ export function App({ views, opened }: AppProps) {
   }
 
   function showIdea(id: string) {
-    setIsLibraryOpen(false);
     goToView(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
     setWantedIdea({ id });
   }
@@ -361,7 +364,7 @@ export function App({ views, opened }: AppProps) {
         break;
       case "tag":
       case "otherName":
-        openLibrary(source.id);
+        inspectors.inspect("tag", source.id, {});
         break;
       case "idea":
         if (story.ideas.some(({ id, where }) => id === source.id && where === "retired")) {
@@ -434,7 +437,6 @@ export function App({ views, opened }: AppProps) {
       return;
     }
     setTagChoice((choice) => chooseTags(choice, [id], true));
-    setIsLibraryOpen(false);
     setWantedIdea(null);
     const reading = views.find(({ isReading }) => isReading)?.id ?? openId;
     countView(reading);
@@ -458,9 +460,12 @@ export function App({ views, opened }: AppProps) {
     filterColor("scene", null);
   }
 
-  function openLibrary(tag: string | null) {
-    setLibraryTag(tag);
-    setIsLibraryOpen(true);
+  function openTag(id: string) {
+    const open = () => inspectors.inspect("tag", id, {});
+    if (!isLibraryOpen) return open();
+    // The library would lie over it. The focus goes back to what opened that, and later there again.
+    afterLibrary(open);
+    setIsLibraryOpen(false);
   }
 
   const menu = {
@@ -491,7 +496,7 @@ export function App({ views, opened }: AppProps) {
         Jotter: () => openJotter(null),
         Stamps: () => stamping.open(),
         "All notes": () => setIsListingNotes(true),
-        "Tag library": () => openLibrary(null),
+        "Tag library": () => setIsLibraryOpen(true),
       },
       menu: {
         "New story": menu.onNew,
@@ -548,9 +553,8 @@ export function App({ views, opened }: AppProps) {
     onPickTags: setPickedTags,
     followed,
     onFollow: follow,
-    onLibrary: (tag) => openLibrary(tag ?? null),
-    wantedTag: null,
-    onOpenTag: (id) => inspectors.inspect("tag", id, {}),
+    onLibrary: () => setIsLibraryOpen(true),
+    onOpenTag: openTag,
     onOpen: (id, about) => {
       setCurrent(id);
       inspectors.follow(id);
@@ -608,23 +612,32 @@ export function App({ views, opened }: AppProps) {
     const tag = story.tags.find((one) => one.id === id);
     return (
       tag && (
-        <ViewGuard key={key} name="Tag window">
-          <TagWindow
+        <ViewGuard key={key} name="Tag Inspector">
+          <TagInspector
             {...own}
             tag={tag}
             current={current}
-            onOpenTag={(other) => inspectors.turnTo(key, other)}
+            onTurnTo={(other) => inspectors.turnTo(key, other)}
             onFollow={(tagId) => {
               follow(tagId);
               // What it leads to is what counts from here.
               inspectors.close(each);
             }}
             onOpen={viewProps.onOpen}
-            onLibrary={openLibrary}
+            onIdea={(idea) => {
+              showIdea(idea);
+              // Over the page it could hide the idea.
+              if (!own.place.dock) inspectors.close(each);
+            }}
             onClose={onClose}
-            onDeleted={() => {
-              focusTab();
-              inspectors.close(each);
+            onDeleted={(words) => {
+              setSaid(words);
+              onClose();
+            }}
+            onMerged={(other, words) => {
+              setSaid(words);
+              inspectors.turnTo(key, other);
+              inspectors.inspect("tag", other, {});
             }}
           />
         </ViewGuard>
@@ -824,23 +837,26 @@ export function App({ views, opened }: AppProps) {
           </div>
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
           <main {...chapterPress}>
-            {open && (
-              <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
-                <p id={VIEW_START_ID} tabIndex={-1} className={styles.skip}>
-                  {open.name}
-                </p>
-                {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
-                  <FilterNews story={story} filter={filter} onClear={clearFilter} />
-                )}
-                <ViewGuard key={open.id} name={open.name}>
-                  <BarContext value={bar}>
-                    <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
-                      <open.Screen {...viewProps} />
-                    </ToolsContext>
-                  </BarContext>
-                </ViewGuard>
-              </div>
-            )}
+            {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the names of the tags take the keys */}
+            <div {...tagPress}>
+              {open && (
+                <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
+                  <p id={VIEW_START_ID} tabIndex={-1} className={styles.skip}>
+                    {open.name}
+                  </p>
+                  {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
+                    <FilterNews story={story} filter={filter} onClear={clearFilter} />
+                  )}
+                  <ViewGuard key={open.id} name={open.name}>
+                    <BarContext value={bar}>
+                      <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
+                        <open.Screen {...viewProps} />
+                      </ToolsContext>
+                    </BarContext>
+                  </ViewGuard>
+                </div>
+              )}
+            </div>
           </main>
         </Docks>
         <ChapterActions
@@ -855,6 +871,7 @@ export function App({ views, opened }: AppProps) {
           onSaid={setSaid}
           focusElsewhere={() => chapterChooser.current?.focus()}
         />
+        <TagMenu task={tagTask} onClose={() => setTagTask(null)} onInspect={openTag} />
         {isJotting && (
           <ViewGuard name="Jotter">
             <Jotter
@@ -891,7 +908,10 @@ export function App({ views, opened }: AppProps) {
             }
           >
             <ViewGuard name={library.name}>
-              <library.Screen {...viewProps} wantedTag={libraryTag} />
+              {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the names of the tags take the keys */}
+              <div {...tagPress}>
+                <library.Screen {...viewProps} />
+              </div>
             </ViewGuard>
           </Dialog>
         )}

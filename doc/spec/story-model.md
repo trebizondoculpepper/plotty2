@@ -31,7 +31,7 @@ A picture illustrates one thing in the story: a scene, a chapter, a tag or an id
 
 ### Looking at pictures
 
-A thing shows its pictures with its details, as soon as it has one: a tag in [its window](threads.md#the-window-of-a-tag), an idea beside its [selected card](ideas.md), and a scene in the [Scene Inspector](shared-windows.md#scene-inspector), where one of them [can stand for it](#the-picture-of-a-scene). They come from the story, so no service and no network is needed.
+A thing shows its pictures with its details, as soon as it has one: a tag in [its Inspector](tags.md#the-tag-inspector), an idea beside its [selected card](ideas.md), and a scene in the [Scene Inspector](shared-windows.md#scene-inspector), where one of them [can stand for it](#the-picture-of-a-scene). They come from the story, so no service and no network is needed.
 
 - Each shows the image, what can be seen in it, and its name in a field, such as "old, one leg missing". So two designs, or an earlier and a later look of one character, stand side by side. Without a name it is "Picture 2", and an empty name goes back to that.
 - "Remove" takes one picture out of the story, and leaves the thing and its other pictures as they are. It needs no second click. Undo brings it back, and for a scene also that it stood for the scene.
@@ -47,7 +47,7 @@ The choice is in the [Scene Inspector](shared-windows.md#scene-inspector), below
 
 **This isn't in the app yet.** No service is connected, so no button for it shows. Only a [trial build](../quality.md) has it, with made-up services that have no address.
 
-"Preview an illustration…" is in the [Scene Inspector](shared-windows.md#scene-inspector), in the [window of a tag](threads.md#the-window-of-a-tag) and with a selected idea. It opens "Illustration of Mara", which shows all that would leave the device before anything does.
+"Preview an illustration…" is in the [Scene Inspector](shared-windows.md#scene-inspector), in the [Tag Inspector](tags.md#the-tag-inspector) and with a selected idea. It opens "Illustration of Mara", which shows all that would leave the device before anything does.
 
 - **"Text to send"** is made from the author's own description: for a tag its kind, name and description, for an idea its words, and for a scene its title and précis. Notes and the main text are never in it. Without a description it says so, and has only the name. A chapter has no description, and so no preview.
 - **"Who and what is in it"** is there for a scene. It lists the characters, places and things that are tagged in it, and the author ticks which go along. Those with a description are ticked at first. A ticked one shows the words about it, which can be changed, and its pictures by name, none of which is ticked at first. What isn't ticked isn't sent, and nothing of other scenes is offered. Plotty doesn't guess which look of a character belongs to a scene, so the author picks the picture. A line below says how many pictures would go along.

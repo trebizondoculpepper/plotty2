@@ -1,3 +1,4 @@
+import { openTag } from "./tagType.ts";
 import { chapterChooser, chooseChapters } from "./chapterBar.ts";
 import { openChapterMenu } from "./chapterMenu.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -209,8 +210,8 @@ test("a note and its idea have the same colour, from the note and from the card"
 test("a tag takes the same labels, and keeps its own colour until then", async ({ page }) => {
   await openScenes(page, labelled());
   await view(page, "Tags").click();
-  await page.locator("button[data-tag]", { hasText: "Mara" }).click();
-  const details = page.getByRole("region", { name: "The tag Mara" });
+  await openTag(page, "Mara");
+  const details = page.getByRole("region", { name: "Tag Inspector" });
   await button(details, "Colour: Blue, as its type").focus();
   await page.keyboard.press("Enter");
   await expect(button(details, "Colour: Blue, as its type")).toHaveAttribute(
@@ -257,7 +258,8 @@ test.describe("on a phone", () => {
     await openScenes(page, labelled());
     await view(page, "Tags").tap();
     await page.locator("button[data-tag]", { hasText: "Mara" }).tap();
-    const details = page.getByRole("region", { name: "The tag Mara" });
+    await button(page, "Open the tag Mara").tap();
+    const details = page.getByRole("region", { name: "Tag Inspector" });
     await button(details, "Colour: Blue, as its type").tap();
     await button(details, "Deep purple").tap();
     await expect(button(details, "Colour: Deep purple")).toBeVisible();

@@ -41,7 +41,7 @@ On the left is a list of all tags, grouped by type as in the [library](tags.md#t
 - **"Tag kind: All"** opens a list of the [types](story-model.md#types-of-tags) with a checkbox each, and the number of their tags. It is there in [Swimlanes](#swimlanes) only. With "Character" ticked, the list and the lanes have characters only, and with "Emotion" too they have both. "All kinds" ends it. What is ticked with "Show" stays as it was, and only what is ticked has a lane. It works together with the search. The button says what is chosen: "Tag kind: Character", or "Tag kind: 2 of 11". It ends when another view is opened, or a new tag is added. Encounters shows every kind, and back in Swimlanes the choice is there again.
 - **Order:** "By introduction", which is chosen at first, "By last seen", or "By name". "By last seen" puts the tags that disappear earliest at the top. The threads follow it as one list, and the list of tags follows it within each type. Tags that are only in unplaced scenes come after the others, and tags without scenes last.
 - Clicking a name **picks out** the tag: the others fade. Clicking it again, or "Clear filters", ends that. Only one can be picked out here. A tag that wasn't ticked is ticked by it. A faded thread is clear again while the pointer or the keyboard is on it.
-- Double-clicking a name in the list or in Encounters, or clicking it in Swimlanes, opens the [window of the tag](#the-window-of-a-tag). So does "✎", which stands beside the name in the list while the tag is picked out.
+- Double-clicking a name in the list or in Encounters, or clicking it in Swimlanes, opens the [Tag Inspector](tags.md#the-tag-inspector). So do its menu and "✎", which stands beside the name in the list while the tag is picked out.
 - "+ New tag" asks for a name, and works as in the [library](tags.md#the-list). `Return` or "Add" adds it, and `Escape`, Cancel or a click outside closes the dialog.
 
 With no tags the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread.", and when no tag is of the chosen kinds, "No tag is of this kind."
@@ -87,25 +87,6 @@ In both layouts scenes are [selected and opened as in every view](common-rules.m
 - **"Clear links & tags":** "Removes the links above and deletes the chosen tags from the library." Their notes and colours go too.
 
 It names the tags that are chosen in the list, and works on those only. It starts on "Clear links only". The dialog says that Undo brings them back.
-
-## The window of a tag
-
-Everything about one tag. It is an [Inspector](common-rules.md#inspectors), so it opens in the dock at the right and the windows of several tags can be open at once. Where it floats it is 480 pixels wide and starts near the top in the middle. Any view stays usable behind it, and shows each change at once. It stays open when another view is opened. The wheel opens it too.
-
-It opens from the name at the left of a row in Swimlanes, and with a double-click on a name in the list of tags.
-
-From top to bottom:
-
-1. **A menu of tags** at the top, when there is more than one. Choosing another shows it in the same window, or gives the focus to the window that it has already.
-2. **The icon and the name,** in fields. `Return` or leaving the field renames the tag everywhere. An empty name goes back to the one before. The name of another tag is refused, as in the [library](tags.md#one-tag).
-3. **"Colour",** as in the library.
-4. **"Scenes with this tag":** each with Introduced, Step N, Last seen or Unplaced, its title, its intensity and its role, which can be changed, and "×" to take the tag off. Clicking one opens it in [the Scene Inspector](shared-windows.md#scene-inspector). With none it says "None yet."
-5. **"Choose a scene…" and "+ Add scene":** tags a scene. The menu offers only scenes that don't have the tag.
-6. **"+ New unplaced card":** asks for a title. `Return` or "Create" makes an unplaced scene with that title, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
-7. **"Notes / commentary":** plain text, saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
-8. **"Pictures",** for a tag that has [some](story-model.md#looking-at-pictures).
-9. **"Open in the library"** shows its description, kind and other names.
-10. **"Delete this tag":** needs a [second click](common-rules.md#deleting). The scenes stay.
 
 ## Checks
 

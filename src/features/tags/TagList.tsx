@@ -1,3 +1,4 @@
+import { OpenTagButton } from "../../ui/OpenTagButton.tsx";
 import { TagName } from "../../ui/TagName.tsx";
 import { useId, useState } from "react";
 import type { Color, Story, Tag } from "../../model/story.ts";
@@ -10,9 +11,9 @@ import { ColorFilter } from "../../ui/ColorFilter.tsx";
 import { Said } from "../../ui/Said.tsx";
 import { count, matchWords } from "../../ui/words.ts";
 
-interface TagListProps extends Pick<ViewProps, "story" | "change"> {
-  readonly chosen: string | null;
-  readonly onChoose: (tag: Tag) => void;
+interface TagListProps extends Pick<ViewProps, "story" | "change" | "onOpenTag"> {
+  readonly picked: string | null;
+  readonly onPick: (id: string) => void;
   /** Also for a name that a tag has already. That one isn't new. */
   readonly onAdded: (tag: Tag, isNew: boolean) => void;
   /** Escape ended the new name. */
@@ -22,7 +23,7 @@ interface TagListProps extends Pick<ViewProps, "story" | "change"> {
 
 /** The tags by type, with a field that finds them and one that adds them. */
 export function TagList(props: TagListProps) {
-  const { story, change, chosen, onChoose, onAdded, onStopped, onSay } = props;
+  const { story, change, picked, onPick, onOpenTag, onAdded, onStopped, onSay } = props;
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [color, setColor] = useState<Color | null>(null);
@@ -89,6 +90,7 @@ export function TagList(props: TagListProps) {
           + New tag
         </button>
       )}
+      {story.tags.length > 0 && <p>Double-click a tag to open it, or select it and choose ✎.</p>}
       {story.tags.length === 0 && <p>No tags yet. Add one with + New tag.</p>}
       {story.tags.length > 0 && found.length === 0 && <p>No tag matches.</p>}
       <div className={styles.groups}>
@@ -100,9 +102,7 @@ export function TagList(props: TagListProps) {
                 key={type.id}
                 name={type.name}
                 tags={tags}
-                story={story}
-                chosen={chosen}
-                onChoose={onChoose}
+                {...{ story, picked, onPick, onOpenTag }}
               />
             )
           );
@@ -112,12 +112,12 @@ export function TagList(props: TagListProps) {
   );
 }
 
-interface TagGroupProps extends Pick<TagListProps, "story" | "chosen" | "onChoose"> {
+interface TagGroupProps extends Pick<TagListProps, "story" | "picked" | "onPick" | "onOpenTag"> {
   readonly name: string;
   readonly tags: readonly Tag[];
 }
 
-function TagGroup({ name, tags, story, chosen, onChoose }: TagGroupProps) {
+function TagGroup({ name, tags, story, picked, onPick, onOpenTag }: TagGroupProps) {
   const id = useId();
   return (
     <section aria-labelledby={id}>
@@ -129,8 +129,10 @@ function TagGroup({ name, tags, story, chosen, onChoose }: TagGroupProps) {
               type="button"
               className={styles.tag}
               data-tag={tag.id}
-              aria-current={tag.id === chosen}
-              onClick={() => onChoose(tag)}
+              data-tag-menu={tag.id}
+              aria-pressed={tag.id === picked}
+              onClick={() => onPick(tag.id)}
+              onDoubleClick={() => onOpenTag(tag.id)}
             >
               <span className={styles.swatch} style={{ background: tagColor(tag) }} />
               <span className={styles.name}>
@@ -138,6 +140,7 @@ function TagGroup({ name, tags, story, chosen, onChoose }: TagGroupProps) {
               </span>
               <span className={styles.quiet}>{count(scenesOf(story, tag), "scene")}</span>
             </button>
+            {tag.id === picked && <OpenTagButton tag={tag} onOpenTag={onOpenTag} />}
           </li>
         ))}
       </ul>
