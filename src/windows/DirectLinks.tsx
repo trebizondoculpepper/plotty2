@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from "react";
 import { storyOrder } from "../model/sceneOrder.ts";
-import type { Belonging, Idea, Story } from "../model/story.ts";
+import { WHOLE_BOOK, type Belonging, type Idea, type Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { distinctTitles as distinctChapters } from "../model/titles.ts";
 import { ChooseLink } from "../ui/ChooseLink.tsx";
@@ -17,18 +17,18 @@ interface DirectLinksProps {
   readonly name: string;
   readonly onOpenScene: (id: string) => void;
   readonly onOpenChapter: (id: string) => void;
-  /** Also gets what to call the scene or chapter. Says whether it was done. */
+  /** Also gets what to call the other side. Says whether it was done. */
   readonly onLink: (link: Belonging, name: string) => boolean;
   readonly onUnlink: (link: Belonging, name: string) => void;
 }
 
-/** The scenes and chapters that an idea belongs to. What it became is in `StoryLinks`. */
+/** The scenes and chapters that an idea belongs to, and the book. What it became is in `StoryLinks`. */
 export function DirectLinks(props: DirectLinksProps) {
   const { story, idea, name, onOpenScene, onOpenChapter, onLink, onUnlink } = props;
   const [isChoosing, setIsChoosing] = useState(false);
   const heading = useId();
   const { many, one } = divisionOf(story);
-  const part = usePartName(`Linked scenes and ${many}`);
+  const part = usePartName(`Linked scenes, ${many} and book`);
   const { kind, chapters, unplacedChapters, scenes } = story;
   // Naming them all takes a while in a long story, and they don't change while an idea is written.
   const things = useMemo(
@@ -40,19 +40,24 @@ export function DirectLinks(props: DirectLinksProps) {
     <section aria-label={part} className={styles.links}>
       {/* It gets the focus when the Inspector closes that a link opened, and the link is gone. */}
       <h3 id={heading} tabIndex={-1}>
-        Linked scenes and {many}
+        Linked scenes, {many} and book
       </h3>
       {links.length > 0 && (
         <ul>
           {links.map((link, at) => (
             <li key={link.id}>
-              <button
-                type="button"
-                data-or-focus={heading}
-                onClick={() => (link.kind === "scene" ? onOpenScene : onOpenChapter)(link.id)}
-              >
-                {link.name}
-              </button>
+              {link.kind === "book" ? (
+                // The book has no Inspector to open.
+                <span>{link.name}</span>
+              ) : (
+                <button
+                  type="button"
+                  data-or-focus={heading}
+                  onClick={() => (link.kind === "scene" ? onOpenScene : onOpenChapter)(link.id)}
+                >
+                  {link.name}
+                </button>
+              )}
               <button
                 type="button"
                 aria-label={`Unlink ${link.name}`}
@@ -72,13 +77,13 @@ export function DirectLinks(props: DirectLinksProps) {
       )}
       <div className={styles.row}>
         <button type="button" data-link-more onClick={() => setIsChoosing(true)}>
-          Link to scene or {one}…
+          Link to scene, {one} or book…
         </button>
       </div>
       {isChoosing && (
         <ChooseLink
-          title={`Link “${name}” to a scene or ${one}`}
-          what={`Scene or ${one}`}
+          title={`Link “${name}” to a scene, ${one} or the book`}
+          what={`Scene, ${one} or book`}
           find={`Find a scene or ${one}`}
           choices={things.map((thing) => ({
             ...thing,
@@ -97,7 +102,7 @@ export function DirectLinks(props: DirectLinksProps) {
   );
 }
 
-/** Everything that an idea can belong to, in the order of the story. No two have the same name. */
+/** Everything that an idea can belong to, the book first, and then in the order of the story. No two have the same name. */
 function thingsOf(
   story: Pick<Story, "kind" | "chapters" | "unplacedChapters" | "scenes">,
 ): readonly (Belonging & { readonly name: string })[] {
@@ -113,6 +118,7 @@ function thingsOf(
     }));
   };
   const things = [
+    { ...WHOLE_BOOK, name: "Whole book" },
     ...chapters("chapters", ""),
     ...chapters("unplacedChapters", "Unplaced: "),
     ...scenes.map(({ id }) => ({ kind: "scene" as const, id, name: `Scene: ${titles.get(id)}` })),

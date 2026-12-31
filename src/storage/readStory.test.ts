@@ -821,6 +821,34 @@ test("what an idea belongs to is in the file, each once", () => {
   });
 });
 
+test("an idea can belong to the whole book, in its order among the others", () => {
+  const { story, mistakes } = read(
+    "became: [tag_k1, scene_m1]",
+    'belongsTo: [chapter_a1, "book", scene_m1, "book"]',
+  );
+  expect(story.ideas[0].belongsTo).toEqual([
+    { kind: "chapter", id: "a1" },
+    { kind: "book", id: "" },
+    { kind: "scene", id: "m1" },
+  ]);
+  expect(mistakes).toEqual(["22: The idea belongs to this already. The first link counts."]);
+  const again = readStory(writeStory(story));
+  expect(again).toMatchObject({ ok: true, story, mistakes: [] });
+});
+
+test("an idea has no place only when the file says so", () => {
+  const spot = (fields: string) => {
+    const { story, mistakes } = read("became: [tag_k1, scene_m1]", fields);
+    const [{ x, y }] = story.ideas;
+    return { x, y, again: readStory(writeStory(story)), story, mistakes };
+  };
+  const unplaced = spot("unplaced: true");
+  expect(unplaced).toMatchObject({ x: null, y: null, mistakes: [] });
+  expect(unplaced.again).toMatchObject({ ok: true, story: unplaced.story });
+  expect(spot("unplaced: 3").mistakes).toHaveLength(1);
+  expect(spot("unplaced: 3").x).not.toBeNull();
+});
+
 test("a resolved idea keeps what it belongs to", () => {
   const { story, mistakes } = read(
     "became: [tag_k1, scene_m1]",

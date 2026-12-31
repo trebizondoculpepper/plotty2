@@ -124,6 +124,8 @@ export interface Idea {
   /** Where its card lies on the board, in whole pixels. The next free place when left out. */
   x?: number;
   y?: number;
+  /** Only for one that the author hasn't put on the board yet. It has no x and y. */
+  unplaced?: true;
   /** Only for one that is resolved. On the board when left out. */
   where?: "retired";
   /** Why it is resolved, such as "Merged". */
@@ -136,7 +138,7 @@ export interface Idea {
   tags?: Tag[];
   became?: (Scene | Tag)[];
   /** What the author linked it to. A link to a scene is none to its chapter. */
-  belongsTo?: (Scene | Chapter)[];
+  belongsTo?: (Scene | Chapter | "book")[];
   /** For a note on a passage, or on several. */
   about?: About | About[];
 }

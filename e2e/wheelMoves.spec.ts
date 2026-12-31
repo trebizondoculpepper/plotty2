@@ -270,7 +270,8 @@ test.describe("by its grip alone", () => {
     await openScenes(page);
     await page.getByRole("tab", { name: "Wheel" }).click();
     await page.evaluate(() => scrollTo(0, 0));
-    await page.getByRole("slider", { name: "Rotate" }).fill("90");
+    await page.getByRole("slider", { name: "Rotate Story" }).fill("90");
+    await page.getByRole("slider", { name: "Rotate Unplaced" }).fill("90");
 
     // Elsewhere on the scene nothing begins. Snow goes from 206 to 322 degrees now.
     await expect(grip(page, "Snow")).toBeHidden();
@@ -290,7 +291,8 @@ test.describe("by its grip alone", () => {
 
     await hold(page, [300, 264], [TRACK, 200]);
     await expect(page.locator('[data-landing="at"]')).toBeVisible();
-    await expect(page.getByText("Unplaced", { exact: true })).toBeVisible();
+    const landing = page.getByText("Unplaced", { exact: true }).and(page.locator(":not(label)"));
+    await expect(landing).toBeVisible();
     await page.keyboard.press("Escape");
     await page.mouse.up();
     await expectEnded(page);
@@ -300,7 +302,7 @@ test.describe("by its grip alone", () => {
     await expectWheel(page, ["Ash", "Rose"], ["Fog", "Mist", "Snow"]);
     expect(await at(page, 200)).toBe("Snow");
     expect(await at(page, 97)).toBe("Fog");
-    await expect(page.getByRole("slider", { name: "Rotate" })).toHaveValue("90");
+    await expect(page.getByRole("slider", { name: "Rotate Story" })).toHaveValue("90");
     await page.clock.runFor(1000);
 
     // Between two others, which make room and then stay where they are.

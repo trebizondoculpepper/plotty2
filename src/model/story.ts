@@ -99,12 +99,14 @@ export interface Became {
   readonly id: string;
 }
 
-/** A scene or a chapter that an idea belongs to. */
+/** A scene, a chapter or the whole book, which an idea belongs to. */
 export interface Belonging {
-  readonly kind: "scene" | "chapter";
-  /** The id of a scene or chapter that the story has. */
+  readonly kind: "scene" | "chapter" | "book";
+  /** The id of a scene or chapter that the story has. That of the book is empty, as no other is. */
   readonly id: string;
 }
+
+export const WHOLE_BOOK: Belonging = { kind: "book", id: "" };
 
 /** A passage that an idea is a note on. */
 export interface NotedPassage {
@@ -125,9 +127,9 @@ export interface Idea {
   /** Plain text, of one or more lines. */
   readonly text: string;
   readonly type: IdeaType;
-  /** Where its card lies on the board, in whole pixels. */
-  readonly x: number;
-  readonly y: number;
+  /** Where its card lies on the board, in whole pixels. Both are null while it has no place there. */
+  readonly x: number | null;
+  readonly y: number | null;
   /** On the board or resolved, which files and kept steps of Undo have always called retired. */
   readonly where: "board" | "retired";
   /** Why it is resolved, such as "Merged". Empty when the author did it. */

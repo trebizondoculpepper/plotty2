@@ -96,7 +96,10 @@ export function brokenContracts(story: Story): string[] {
       passages.every(({ scene }) => sceneIds.has(scene)),
       `idea ${id} is about scenes of the story`,
     );
-    expect(Number.isInteger(x) && Number.isInteger(y), `idea ${id} lies on whole pixels`);
+    expect(
+      (x === null && y === null) || (Number.isInteger(x) && Number.isInteger(y)),
+      `idea ${id} lies on whole pixels or nowhere`,
+    );
     const links = became.map((link) => `${link.kind} ${link.id}`);
     expect(new Set(links).size === links.length, `idea ${id} became each thing once`);
     for (const link of became) {
@@ -106,7 +109,7 @@ export function brokenContracts(story: Story): string[] {
     const owners = belongsTo.map((link) => link.id);
     expect(new Set(owners).size === owners.length, `idea ${id} belongs to each thing once`);
     for (const link of belongsTo) {
-      const there = link.kind === "scene" ? sceneIds : chapterIds;
+      const there = { scene: sceneIds, chapter: chapterIds, book: new Set([""]) }[link.kind];
       expect(there.has(link.id), `idea ${id} belongs to things of the story`);
     }
   }

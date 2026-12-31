@@ -155,7 +155,7 @@ test("the contracts notice what is wrong", () => {
     "scene s has highlights only of its own notes",
     "idea s has a clean sketch that isn't too large",
     "idea s is about scenes of the story",
-    "idea s lies on whole pixels",
+    "idea s lies on whole pixels or nowhere",
     "idea s became each thing once",
     "idea s became things of the story",
     "idea s belongs to each thing once",

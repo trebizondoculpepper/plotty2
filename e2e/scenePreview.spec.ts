@@ -81,11 +81,12 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     await openWheel(page);
-    const turn = page.getByRole("slider", { name: "Rotate" });
+    const turn = page.getByRole("slider", { name: "Rotate Story" });
     // One page has one angle and one scene under the pointer at a time.
     /* oxlint-disable no-await-in-loop */
     for (const angle of ["0", "130"]) {
       await turn.fill(angle);
+      await page.getByRole("slider", { name: "Rotate Unplaced" }).fill(angle);
       for (const id of ["sash", "ssnow", "srose", "sfog", "smist"]) {
         const [x, y] = await middleOf(page.locator(`[role="option"][data-scene="${id}"] > path`));
         const isOn = await page.evaluate(
@@ -144,7 +145,8 @@ test("details that stay open cover no grip of the selected scenes, and follow wh
   // One page has one angle at a time.
   /* oxlint-disable no-await-in-loop */
   for (const angle of ["45", "120", "270"]) {
-    await page.getByRole("slider", { name: "Rotate" }).fill(angle);
+    await page.getByRole("slider", { name: "Rotate Story" }).fill(angle);
+    await page.getByRole("slider", { name: "Rotate Unplaced" }).fill(angle);
     expect(await covered(page), angle).toEqual([]);
   }
   /* oxlint-enable no-await-in-loop */
@@ -155,7 +157,8 @@ test("details that stay open cover no grip of the selected scenes, and follow wh
 test("in a very low window the details are cut to the title, and still described in full", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1000, height: 140 });
+  // Wide enough for the ring to show beside the tools.
+  await page.setViewportSize({ width: 1300, height: 140 });
   await openWheel(page);
   const ash = page.locator('[role="option"][data-scene="sash"] > path');
   await ash.scrollIntoViewIfNeeded();

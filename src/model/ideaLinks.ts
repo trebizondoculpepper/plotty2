@@ -1,4 +1,4 @@
-import { spotBeside, type Board } from "./ideaBoard.ts";
+import { freeSpot, isPlaced, spotBeside, type Board } from "./ideaBoard.ts";
 import { activeIdea, activeIdeas, addIdea } from "./ideas.ts";
 import { cleanName } from "./names.ts";
 import type { Idea, IdeaLink, IdeaType, Story, StoryEdit } from "./story.ts";
@@ -88,8 +88,9 @@ export function addLinkedIdea(
 ): StoryEdit<Idea, "missing" | "blank"> {
   const from = activeIdea(story, id);
   if (!from) return { ok: false, problem: "missing" };
-  const others = activeIdeas(story);
-  const made = addIdea(story, words.text, words.type, spotBeside(from, others, seen));
+  const others = activeIdeas(story).filter(isPlaced);
+  const spot = isPlaced(from) ? spotBeside(from, others, seen) : freeSpot(others);
+  const made = addIdea(story, words.text, words.type, spot);
   if (!made.ok) return made;
   const linked = linkIdeas(made.story, [id, made.thing.id], words.label);
   return linked.ok ? { ...made, story: linked.story } : { ok: false, problem: "missing" };

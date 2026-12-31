@@ -60,9 +60,12 @@ async function name(page: Page, title: string) {
 test("a scene is made at any point of the outer ring, and stays there", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 1400 });
   await openWheel(page);
+  const unplacedTo = (angle: string) =>
+    page.getByRole("slider", { name: "Rotate Unplaced" }).fill(angle);
   // Snow is in the middle of its part at 174 degrees, so everything turns by 186.
   await scene(page, "Snow").click();
   await page.getByRole("button", { name: "Scene to the top: Snow" }).click();
+  await unplacedTo("186");
   await expectAt(page, 193, "Fog");
   await expectAt(page, 207, "Mist");
 
@@ -84,9 +87,10 @@ test("a scene is made at any point of the outer ring, and stays there", async ({
   };
   await places();
 
-  // They turn with the story, and stay with one chapter chosen.
+  // They turn, and stay with one chapter chosen.
   await scene(page, "Ash").click();
   await page.getByRole("button", { name: "Scene to the top: Ash" }).click();
+  await unplacedTo("302");
   await expectAt(page, 236, "Four");
   await expectAt(page, 26, "Nine");
   await chooseChapters(page, "Storm");
@@ -101,7 +105,9 @@ test("a scene is made at any point of the outer ring, and stays there", async ({
   await page.evaluate(() => scrollTo(0, 0));
   await expectAt(page, 236, "Four");
   await expectAt(page, 26, "Nine");
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await page.getByRole("button", { name: "Reset Story", exact: true }).click();
+  await expectAt(page, 236, "Four");
+  await page.getByRole("button", { name: "Reset Unplaced", exact: true }).click();
   await expectAt(page, 294, "Four");
   await expectAt(page, 84, "Nine");
   await expectAt(page, 7, "Fog");

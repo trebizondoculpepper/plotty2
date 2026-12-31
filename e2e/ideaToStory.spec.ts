@@ -6,12 +6,12 @@ import { button, expectSaid } from "./byName.ts";
 import { inspectIdea, inspectorNamed } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 
-const LINK = "Link to scene or chapter…";
+const LINK = "Link to scene, chapter or book…";
 const dialog = (page: Page) => page.getByRole("dialog");
 const thing = (page: Page, name: string) => dialog(page).getByRole("radio", { name, exact: true });
 const ideaInspector = (page: Page) => inspectorNamed(page, /^Idea Inspector/);
 const linked = (page: Page) =>
-  ideaInspector(page).getByRole("region", { name: /^Linked scenes and chapters/ });
+  ideaInspector(page).getByRole("region", { name: /^Linked scenes, chapters and book/ });
 const links = (page: Page) => linked(page).getByRole("listitem");
 const heading = (page: Page) => linked(page).getByRole("heading");
 
@@ -79,7 +79,7 @@ test.describe("on a wide screen", () => {
     await expectAccessible(page);
 
     await button(page, LINK).click();
-    await expect(dialog(page)).toHaveAccessibleName("Link “Glass” to a scene or chapter");
+    await expect(dialog(page)).toHaveAccessibleName("Link “Glass” to a scene, chapter or the book");
     await expect(thing(page, "Chapter: Storm · Linked already")).toBeDisabled();
     await expectAccessible(page);
     await page.keyboard.type("nothing like it");
@@ -119,7 +119,7 @@ test.describe("on a wide screen", () => {
     await open(page, alike());
     await button(page, LINK).click();
     const choices = dialog(page).getByRole("radio");
-    await expect(choices).toHaveCount(10);
+    await expect(choices).toHaveCount(11);
     const names = await dialog(page).locator("label:has([type=radio])").allTextContents();
     expect(new Set(names).size).toBe(names.length);
     for (const number of [1, 2]) {

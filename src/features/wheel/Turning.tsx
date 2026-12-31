@@ -2,11 +2,10 @@ import { useRef, useState } from "react";
 import { shownScenes } from "../../model/chapters.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
 import { sceneTitle } from "../../model/titles.ts";
-import { bookCircle } from "../../model/wheelPlaces.ts";
+import { bookCircle, outerRing } from "../../model/wheelPlaces.ts";
 import type { ViewProps } from "../../view.ts";
-import { drawn, into, middle, onCircle } from "./geometry.ts";
-import { UNTURNED, type Turns } from "../../storage/screens.ts";
-import { turnStoryTo } from "./turns.ts";
+import { drawn, into, middle, onCircle, type Arc } from "./geometry.ts";
+import type { Turns } from "../../storage/screens.ts";
 import { useIdle } from "./useIdle.ts";
 import styles from "./Wheel.module.css";
 
@@ -16,72 +15,116 @@ interface TurningProps extends Pick<ViewProps, "story" | "chosenChapters" | "cur
   readonly onTurn: (turns: Turns) => void;
 }
 
+/** A scene of one of the two parts, while that isn't turned. */
+interface Place {
+  readonly id: string;
+  readonly title: string;
+  readonly part: keyof Turns;
+  /** Its share of the circle. In the story, these have no gap at the top. */
+  readonly arc: Arc;
+  /** The middle of it as it is drawn. */
+  readonly at: number;
+}
+
 /**
- * Turns the wheel of the whole story, which changes nothing in the story. The slider, and what is at
- * the top, go by the ring. What waits outside it turns by as much. Left alone, it lets the wheel behind
- * it through.
+ * Turns the two parts of the wheel of the whole story, each on its own, which changes nothing in the
+ * story. Left alone, it lets the wheel behind it through.
  */
 export function Turning(props: TurningProps) {
   const { story, chosenChapters, current, size, turns, onTurn } = props;
-  const turn = turns.story;
   const box = useRef<HTMLDivElement>(null);
   const isIdle = useIdle(box, turns);
-  const slider = useRef<HTMLInputElement>(null);
-  const [brought, setBrought] = useState<{ readonly title: string; readonly to: number } | null>(
-    null,
-  );
+  const [brought, setBrought] = useState<string | null>(null);
   const isShown = shownScenes(story, chosenChapters);
-  const placed = bookCircle(story, size).scenes.flatMap(({ scene: id, ...arc }) => {
+  const placeOf = (part: keyof Turns, id: string, arc: Arc, at: number): readonly Place[] => {
     const scene = story.scenes.find((one) => one.id === id);
-    return scene && isShown(scene) ? [{ id, title: sceneTitle(scene), arc }] : [];
-  });
-  const degrees = Math.round(turn) % 360;
-  const top = placed.find(({ arc }) => into(arc, -turn) < arc.width);
-  const chosen = placed.find(({ id }) => id === current);
+    return scene && isShown(scene) ? [{ id, title: sceneTitle(scene), part, arc, at }] : [];
+  };
+  const places = [
+    ...bookCircle(story, size).scenes.flatMap(({ scene, ...arc }) =>
+      placeOf("story", scene, arc, middle(drawn(arc))),
+    ),
+    ...outerRing(story).scenes.flatMap(({ scene, ...arc }) =>
+      placeOf("unplaced", scene, arc, middle(arc)),
+    ),
+  ];
+  const topOf = (part: keyof Turns) =>
+    places.find((one) => one.part === part && into(one.arc, -turns[part]) < one.arc.width)?.title;
+  const chosen = places.find(({ id }) => id === current);
+  // The scene can have moved since, also to the other part.
+  const atTop = places.find(({ id, part, at }) => id === brought && turns[part] === onCircle(-at));
   return (
     <div ref={box} data-corner data-idle={isIdle} className={styles.corner}>
       <fieldset aria-label="Turning">
-        <label className={styles.rotate}>
-          Rotate
-          <input
-            ref={slider}
-            type="range"
-            min={0}
-            max={359}
-            value={degrees}
-            aria-valuetext={`${degrees}°${top ? `, ${top.title} at the top` : ""}`}
-            onChange={({ target }) => onTurn(turnStoryTo(turns, target.valueAsNumber))}
-          />
-        </label>
-        <button
-          type="button"
-          disabled={turn === 0 && turns.unplaced === 0}
-          onClick={() => {
-            onTurn(UNTURNED);
-            // This button can't keep the focus.
-            slider.current?.focus();
-          }}
-        >
-          Reset
-        </button>
+        <Part
+          name="Story"
+          turn={turns.story}
+          top={topOf("story")}
+          onTurn={(to) => onTurn({ ...turns, story: to })}
+        />
+        <Part
+          name="Unplaced"
+          turn={turns.unplaced}
+          top={topOf("unplaced")}
+          onTurn={(to) => onTurn({ ...turns, unplaced: to })}
+        />
         <button
           type="button"
           aria-label={chosen && `Scene to the top: ${chosen.title}`}
-          title={chosen ? undefined : "Select a scene of the ring first"}
+          title={chosen ? undefined : "Select a scene first"}
           disabled={!chosen}
           onClick={() => {
             if (!chosen) return;
-            const to = onCircle(-middle(drawn(chosen.arc)));
-            onTurn(turnStoryTo(turns, to));
-            setBrought({ title: chosen.title, to });
+            onTurn({ ...turns, [chosen.part]: onCircle(-chosen.at) });
+            setBrought(chosen.id);
           }}
         >
           Scene to the top
         </button>
-        <output className={styles.said}>
-          {brought?.to === turn && `${brought.title} is at the top.`}
-        </output>
+        <output className={styles.said}>{atTop && `${atTop.title} is at the top.`}</output>
       </fieldset>
     </div>
+  );
+}
+
+interface PartProps {
+  readonly name: string;
+  readonly turn: number;
+  /** The title of the scene that is at the top of it. */
+  readonly top: string | undefined;
+  readonly onTurn: (to: number) => void;
+}
+
+function Part({ name, turn, top, onTurn }: PartProps) {
+  const slider = useRef<HTMLInputElement>(null);
+  const degrees = Math.round(turn) % 360;
+  return (
+    <>
+      <label className={styles.rotate}>
+        {name}
+        <input
+          ref={slider}
+          type="range"
+          aria-label={`Rotate ${name}`}
+          min={0}
+          max={359}
+          value={degrees}
+          aria-valuetext={`${degrees}°${top === undefined ? "" : `, ${top} at the top`}`}
+          onChange={({ target }) => onTurn(target.valueAsNumber)}
+        />
+      </label>
+      <button
+        type="button"
+        aria-label={`Reset ${name}`}
+        disabled={turn === 0}
+        onClick={() => {
+          onTurn(0);
+          // This button can't keep the focus.
+          slider.current?.focus();
+        }}
+      >
+        Reset
+      </button>
+    </>
   );
 }

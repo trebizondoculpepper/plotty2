@@ -1,5 +1,5 @@
 import { cleanRichText } from "./cleanRichText.ts";
-import { freeSpot } from "./ideaBoard.ts";
+import { freeSpot, isPlaced } from "./ideaBoard.ts";
 import { toPlainText } from "./richText.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import {
@@ -53,7 +53,7 @@ export function addNote(
     id,
     text: "",
     type: "event",
-    ...freeSpot(story.ideas),
+    ...freeSpot(story.ideas.filter(isPlaced)),
     where: "board",
     reason: "",
     color: null,
