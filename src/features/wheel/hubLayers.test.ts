@@ -50,6 +50,14 @@ test("a guide with one layer has nothing where the other would be", () => {
   expect(hubOf(BARE)).not.toMatch(/button|toolbar|text/);
 });
 
+test("a line shows where each concept begins, and one alone has none", () => {
+  const lines = (guide: Guide) => /<path aria-hidden="true" d="([^"]*)"/.exec(hubOf(guide))?.[1];
+  expect(lines({ ...BARE, stages: inner, perimeter: { concepts } })?.split("L")).toHaveLength(3);
+  expect(
+    lines({ ...BARE, stages: inner, perimeter: { concepts: [explained("All")] } }),
+  ).toBeUndefined();
+});
+
 test("concepts share the circle by the stages that they go with", () => {
   expect(perimeterArcs({ concepts })).toEqual([
     { start: 0, width: 240 },

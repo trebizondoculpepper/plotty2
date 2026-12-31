@@ -181,4 +181,37 @@ export const MONOMYTH: Guide = {
       link: `${STAGES}#Freedom_to_Live`,
     },
   ],
+  perimeter: {
+    concepts: [
+      {
+        name: "Departure",
+        over: 5,
+        hint: "The hero is drawn out of the known world.",
+        purpose:
+          "Campbell: Departure, also called Separation. It holds the first five stages. Each of them loosens what tied the hero to home.",
+        example: "In Star Wars, Luke leaves the farm where he grew up and flies away with Obi-Wan.",
+        link: `${STAGES}#Departure`,
+      },
+      {
+        name: "Initiation",
+        over: 6,
+        hint: "Trials and meetings change who the hero is.",
+        purpose:
+          "Campbell: Initiation. It holds the six stages in the middle, from the road of trials to the prize. The hero goes through them in the unknown world.",
+        example:
+          "In Star Wars, Luke gets Leia out of the Death Star and sees Obi-Wan fall. From then on he has to find his own way.",
+        link: `${STAGES}#Initiation`,
+      },
+      {
+        name: "Return",
+        over: 6,
+        hint: "The hero comes back with something for others.",
+        purpose:
+          "Campbell: Return. It holds the last six stages. Coming back can be as hard as leaving, and without it nobody else would gain anything.",
+        example:
+          "In Star Wars, Luke joins the rebels with what he has learned. He trusts in the Force, and it saves them all.",
+        link: `${STAGES}#Return`,
+      },
+    ],
+  },
 };

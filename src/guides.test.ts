@@ -29,3 +29,37 @@ test("the stages are in the order of their guides", () => {
     "The call, Refusal, Strange help, The border, Swallowed, Trials, Deep love, Lure, Power, Insight, The prize, Staying, The escape, Rescue, Coming home, Both worlds, Freedom",
   ]);
 });
+
+test("the broader parts are those that a guide itself has, beside the stages they go with", () => {
+  const parts = GUIDE_IDS.flatMap((id) => {
+    const { stages, perimeter } = GUIDES[id];
+    if (!perimeter || perimeter.isCross) return [];
+    for (const { name, hint, purpose, example, link } of perimeter.concepts) {
+      // The note of a stage of the same name would look like this one.
+      expect(stages.map((stage) => stage.name)).not.toContain(name);
+      expect(hint).toMatch(/^\p{Lu}.{10,70}\.$/u);
+      expect(purpose.length).toBeGreaterThan(40);
+      expect(example?.trim()).toBeTruthy();
+      expect(link).toMatch(/^https:\/\/.+#.+/);
+    }
+    const total = perimeter.concepts.reduce((sum, { over = 1 }) => sum + over, 0);
+    expect(total).toBe(stages.length);
+    return [`${id}: ${perimeter.concepts.map(({ name, over }) => `${name} ${over}`).join(", ")}`];
+  });
+  expect(parts).toEqual([
+    "heros-journey: Departure 5, Initiation 4, Return 3",
+    "heroines-journey: Mind 3, Heart 5",
+    "freytags-pyramid: Play 2.5, Counterplay 2.5",
+    "save-the-cat: Thesis 5, Antithesis 7, Synthesis 3",
+    "seven-points: Reaction 3.5, Action 3.5",
+    "monomyth: Departure 5, Initiation 6, Return 6",
+  ]);
+});
+
+test("the parts of the monomyth are those that its stages name", () => {
+  const { stages, perimeter } = GUIDES.monomyth;
+  const named = perimeter?.concepts.flatMap(({ name, over = 1 }) =>
+    Array.from({ length: over }, () => name),
+  );
+  expect(stages.map(({ part }) => part)).toEqual(named);
+});

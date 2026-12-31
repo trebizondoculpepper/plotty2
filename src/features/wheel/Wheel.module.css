@@ -307,6 +307,10 @@
   stroke-width: 1.5;
 }
 
+.ends {
+  stroke: var(--text-quiet);
+}
+
 .axis {
   font-weight: 600;
   letter-spacing: 1px;

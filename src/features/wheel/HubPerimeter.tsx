@@ -1,5 +1,5 @@
 import { CurvedLabel } from "./CurvedLabel.tsx";
-import { middleOf, wedgePath } from "./geometry.ts";
+import { middleOf, point, wedgePath } from "./geometry.ts";
 import { isOnLine, perimeterArcs } from "./guideWords.ts";
 import { HubLayer } from "./HubLayer.tsx";
 import type { HubLayerOf } from "./HubStages.tsx";
@@ -45,14 +45,21 @@ export function HubPerimeter({ guide, stages, measure, turn }: HubLayerOf) {
     );
   }
 
+  // The two lines of a cross, or one where each part begins, so that its stages can be told.
+  const lines = perimeter.isCross
+    ? `M 0 -${band.inner} V ${band.inner} M -${band.inner} 0 H ${band.inner}`
+    : arcs
+        .map(({ start }) => `M ${point(band.inner, start)} L ${point(band.outer, start)}`)
+        .join(" ");
+
   return (
     <g className={styles.perimeter}>
-      {perimeter.isCross && (
+      {perimeter.concepts.length > 1 && (
         <path
           aria-hidden="true"
-          d={`M 0 -${band.inner} V ${band.inner} M -${band.inner} 0 H ${band.inner}`}
-          transform={`rotate(${turn})`}
-          className={styles.axes}
+          d={lines}
+          transform={perimeter.isCross ? `rotate(${turn})` : undefined}
+          className={perimeter.isCross ? styles.axes : styles.ends}
         />
       )}
       <HubLayer guide={guide} layer="concepts" stages={stages} draw={draw} />

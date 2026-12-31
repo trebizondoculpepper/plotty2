@@ -312,6 +312,8 @@ The tests are in [e2e/guidance.spec.ts](../../e2e/guidance.spec.ts).
 | "Read about Need"            | The link "Read about “Need” at Reedsy (opens in a new tab)"               | The same                                                                  | A new tab. The story stays open                                                                                                                            | Test            |
 | "Close"                      | The button "Close"                                                        | `Escape`, the button, or a click outside                                  | The focus is back on the stage                                                                                                                             | Test            |
 
+Seven guides have such concepts. Those of the other six, such as "Departure", each say in their note which stages they go with, since only the drawing shows that otherwise. The thin line where one begins is hidden from a screen reader.
+
 The tests are in [e2e/stages.spec.ts](../../e2e/stages.spec.ts), all but one without a connection to other sites. One of them goes through every guide, and checks its names, hints and links, and that no word in the hub is cut or lies over another. So a new guide is tested as soon as it is in the list.
 
 ### Results

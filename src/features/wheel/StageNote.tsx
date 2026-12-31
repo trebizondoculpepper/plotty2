@@ -14,7 +14,7 @@ interface StageNoteProps {
 export function StageNote({ guide, place, onPlace, onClose }: StageNoteProps) {
   const { layer, at } = place;
   const words = wordsOf(guide, layer);
-  const { name, hint, purpose, example, link } = words[at];
+  const { name, hint, purpose, example, link, source = guide.source } = words[at];
   const part = layer === "stages" ? guide.stages[at].part : undefined;
   const { length } = words;
   const [one, One] = layer === "stages" ? ["stage", "Stage"] : ["concept", "Concept"];
@@ -60,7 +60,7 @@ export function StageNote({ guide, place, onPlace, onClose }: StageNoteProps) {
       {link && (
         <p>
           <a href={link} target="_blank" rel="noopener noreferrer">
-            Read about “{name}” at {guide.source} (opens in a new tab)
+            Read about “{name}” at {source} (opens in a new tab)
           </a>
         </p>
       )}

@@ -114,12 +114,37 @@ test("the concepts round the stages are explained in the same way, and are a sto
   await view(page, "Story").click();
   const list = page.getByRole("list", { name: /^Concepts of/ });
   await expect(list.getByRole("listitem")).toHaveCount(8);
-  await guidance(page).selectOption(GUIDES["seven-points"].name);
+  await guidance(page).selectOption(GUIDES["story-spine"].name);
   await expect(list).toHaveCount(0);
   await view(page, "Wheel").click();
-  await expect(stages(page).getByRole("button")).toHaveCount(7);
+  await expect(stages(page).getByRole("button")).toHaveCount(8);
   await expect(concepts(page)).toHaveCount(0);
 });
+
+for (const guide of GUIDE_IDS) {
+  const words = GUIDES[guide].perimeter;
+  if (!words || words.isCross) continue;
+  test(`the broader parts of ${guide} stand beside their stages, also turned`, async ({ page }) => {
+    await open(page, guide);
+    const parts = concepts(page).getByRole("button");
+    await expect(parts).toHaveCount(words.concepts.length);
+    for (const turn of ["0", "100", "250"]) {
+      // oxlint-disable-next-line no-await-in-loop -- one turn after the other
+      await page.getByRole("slider", { name: "Rotate" }).fill(turn);
+      // oxlint-disable-next-line no-await-in-loop
+      await expectInside(page.locator("[data-stages], [data-concepts]"));
+    }
+    const [{ name, hint: first }] = words.concepts;
+    await tabTo(page, parts.first());
+    await expect(hint(page)).toContainText(first);
+    await page.keyboard.press("Enter");
+    await expect(note(page, name)).toContainText(`Concept 1 of ${words.concepts.length}`);
+    await expect(note(page, name).getByRole("link")).toHaveAccessibleName(/opens in a new tab/);
+    await expectAccessible(page);
+    await page.keyboard.press("Escape");
+    await expect(parts.first()).toBeFocused();
+  });
+}
 
 test("the page elsewhere is named, and opens in a tab of its own", async ({ page, context }) => {
   await context.route(/^https:/, (route) =>

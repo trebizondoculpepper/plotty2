@@ -9,6 +9,8 @@ interface Explained {
   readonly example?: string;
   /** A page elsewhere about just this, at the right place. */
   readonly link?: string;
+  /** Whose page it is, if it isn't one of those that the guide names. */
+  readonly source?: string;
 }
 
 /** One stage of a guide. */

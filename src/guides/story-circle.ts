@@ -7,7 +7,7 @@ export const STORY_CIRCLE: Guide = {
   purpose:
     "Follows someone who wants something, leaves what they know to get it, pays for it, and comes home changed.",
   background:
-    "Dan Harmon, who writes for television, drew it from Joseph Campbell’s hero’s journey. The top half is the familiar world and the bottom half the unfamiliar one.",
+    "Dan Harmon, who writes for television, drew it from Joseph Campbell’s hero’s journey. The top half is the familiar world and the bottom half the unfamiliar one. Order and Chaos, and Life and Death, are contrasts that he names himself. Familiar and Unfamiliar are the worlds of his third and seventh step. Ignorance and Enlightenment are Plotty’s own words.",
   source: "Reedsy",
   stages: [
     {
@@ -101,7 +101,7 @@ export const STORY_CIRCLE: Guide = {
         name: "Ignorance",
         hint: "They don’t know yet what they need, or what it will cost.",
         purpose:
-          "It lies opposite Enlightenment. On this side the story goes down, and each step takes them further from what they were sure of.",
+          "It lies opposite Enlightenment, and both words are Plotty’s. On this side the story goes down, and each step takes them further from what they were sure of.",
       },
       {
         name: "Unfamiliar",
@@ -124,7 +124,7 @@ export const STORY_CIRCLE: Guide = {
         name: "Enlightenment",
         hint: "They have understood something, and take it with them.",
         purpose:
-          "It lies opposite Ignorance. On this side the story goes up again, and they know what they do.",
+          "It lies opposite Ignorance, and both words are Plotty’s. On this side the story goes up again, and they know what they do.",
       },
       {
         name: "Life",

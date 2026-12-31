@@ -145,4 +145,41 @@ export const SAVE_THE_CAT: Guide = {
       link: `${BEATS}#15__final_image__99_100__`,
     },
   ],
+  perimeter: {
+    concepts: [
+      {
+        name: "Thesis",
+        over: 5,
+        hint: "The world as it is, with what is wrong in it.",
+        purpose:
+          "Snyder’s word for the first act, here the first five beats. The more clearly it shows what is missing, the more the end can mend.",
+        example:
+          "In Groundhog Day, Phil looks down on the whole town and only wants to get away from it.",
+        source: "Save the Cat",
+        link: "https://savethecat.com/get-started#:~:text=ACT%201%3A%20The%20Ordinary%20World",
+      },
+      {
+        name: "Antithesis",
+        over: 7,
+        hint: "The same world, turned upside down.",
+        purpose:
+          "Snyder’s word for the second act, here the seven beats from Break into Two to Dark Night of the Soul. Everything is the opposite of what the hero is used to, so their old ways fail.",
+        example:
+          "In Groundhog Day, the one day that Phil can’t stand is the only one he has. Whatever he does, it is gone in the morning.",
+        source: "Save the Cat",
+        link: "https://savethecat.com/get-started#:~:text=ACT%202%3A%20The%20Upside-Down%20World",
+      },
+      {
+        name: "Synthesis",
+        over: 3,
+        hint: "What both worlds taught comes together.",
+        purpose:
+          "Snyder’s word for the third act, here the last three beats. The hero joins what they were with what they have learned, and makes something new of it.",
+        example:
+          "In Groundhog Day, Phil lives the same day once more and spends it on other people. The next morning is a new one.",
+        source: "Save the Cat",
+        link: "https://savethecat.com/get-started#:~:text=ACT%203%3A%20Merged%20World",
+      },
+    ],
+  },
 };

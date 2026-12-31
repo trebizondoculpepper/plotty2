@@ -84,4 +84,28 @@ export const HEROINES_JOURNEY: Guide = {
       link: `${JOURNEY}the%20Sacred%20Marriage%20of%20the`,
     },
   ],
+  perimeter: {
+    concepts: [
+      {
+        name: "Mind",
+        over: 3,
+        hint: "She learns what the world rewards, and wins it.",
+        purpose:
+          "Murdock says that the mind drives the first part of the journey. The first three stages are about what can be planned, proved and achieved. That the part ends there is Plotty’s reading.",
+        example:
+          "In Baby Boom, J.C. works day and night, and is about to become a partner in her firm.",
+        link: "https://maureenmurdock.com/articles-the-heroines-journey/#:~:text=is%20propelled%20by%20the%20mind",
+      },
+      {
+        name: "Heart",
+        over: 5,
+        hint: "She asks what it is all for, and listens.",
+        purpose:
+          "Murdock says that the second part answers to the heart. From the emptiness on, success no longer helps, and she has to find what she had left behind.",
+        example:
+          "In Baby Boom, J.C. leaves New York for an old house in Vermont with Elizabeth. There she finds out what she wants.",
+        link: "https://maureenmurdock.com/articles-the-heroines-journey/#:~:text=in%20response%20to%20the%20heart",
+      },
+    ],
+  },
 };

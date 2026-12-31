@@ -113,4 +113,41 @@ export const HEROS_JOURNEY: Guide = {
       link: `${JOURNEY}#12__return_with_the_elixir`,
     },
   ],
+  perimeter: {
+    concepts: [
+      {
+        name: "Departure",
+        over: 5,
+        hint: "The hero leaves the world that they know.",
+        purpose:
+          "It holds the first five stages. Campbell named three such parts for his hero’s journey, and Vogler’s stages fall into the same ones. It ends when the hero can no longer turn back.",
+        example:
+          "In Shrek, the ogre gives up the quiet of his swamp and sets out, because that is the only way to get it back.",
+        source: "Wikipedia",
+        link: "https://en.wikipedia.org/wiki/Hero%27s_journey#Departure",
+      },
+      {
+        name: "Initiation",
+        over: 4,
+        hint: "In a strange world, trials make them someone else.",
+        purpose:
+          "It holds the four stages from the first tests to the reward. What helped at home helps no longer, and the hero has to change to go on.",
+        example:
+          "In Shrek, the ogre frees Fiona from a dragon. On the way home he finds that he likes to have company.",
+        source: "Wikipedia",
+        link: "https://en.wikipedia.org/wiki/Hero%27s_journey#Initiation",
+      },
+      {
+        name: "Return",
+        over: 3,
+        hint: "They go home, and bring something with them.",
+        purpose:
+          "It holds the last three stages. The way back shows whether the change will last, and what the journey was worth to others.",
+        example:
+          "In Shrek, the ogre has his swamp to himself again and is lonely there. He goes after Fiona, and they come back together.",
+        source: "Wikipedia",
+        link: "https://en.wikipedia.org/wiki/Hero%27s_journey#Return",
+      },
+    ],
+  },
 };

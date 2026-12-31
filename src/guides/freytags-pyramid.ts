@@ -56,4 +56,29 @@ export const FREYTAGS_PYRAMID: Guide = {
       link: `${PYRAMID}#5__catastrophe`,
     },
   ],
+  perimeter: {
+    concepts: [
+      {
+        name: "Play",
+        over: 2.5,
+        hint: "The hero acts, and the others have to answer.",
+        purpose:
+          "Freytag divides a drama into two halves that meet at the climax. In this one the hero’s will drives the action upwards. He also knows plays where the opponents drive the first half.",
+        example: "In Julius Caesar, Brutus and the others plan the murder and carry it out.",
+        source: "the blog asotirica, in Freytag’s own words",
+        link: "https://asotirica.blogspot.com/2009/02/freytag-dramatic-technique-chapter-2.html#:~:text=one-sided%20or%20full%20of%20consequence",
+      },
+      {
+        name: "Counterplay",
+        over: 2.5,
+        hint: "What the hero has done comes back at them.",
+        purpose:
+          "Freytag’s word for the opposing forces. In this half they drive the action, and grow stronger until the end. In the plays where the opponents drive the first half, the hero drives this one.",
+        example:
+          "In Julius Caesar, Antony turns the crowd against the murderers. They have to flee, and are defeated.",
+        source: "the blog asotirica, in Freytag’s own words",
+        link: "https://asotirica.blogspot.com/2009/02/freytag-dramatic-technique-chapter-2.html#:~:text=what%20he%20has%20done%20reacts%20upon",
+      },
+    ],
+  },
 };

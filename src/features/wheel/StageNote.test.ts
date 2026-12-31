@@ -35,3 +35,8 @@ test("a page elsewhere is named, and opens in a tab of its own", () => {
   expect(note).toContain("Read about “Leap” at Elsewhere (opens in a new tab)");
   expect(note).toContain("A frog.");
 });
+
+test("a page of another site than the guide’s is named by its own", () => {
+  const note = noteOf({ ...PLAIN, link: "https://example.org/#leap", source: "Example" });
+  expect(note).toContain("at Example (opens in a new tab)");
+});

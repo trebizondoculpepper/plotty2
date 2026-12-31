@@ -73,4 +73,30 @@ export const SEVEN_POINTS: Guide = {
       link: `${POINTS}#step_1__decide_on_your_resolution_first`,
     },
   ],
+  perimeter: {
+    concepts: [
+      {
+        name: "Reaction",
+        over: 3.5,
+        hint: "Things happen to them, and they respond.",
+        purpose:
+          "It goes from the beginning to the middle of the Midpoint. Others decide what happens, and the first pinch shows how little that will do.",
+        example:
+          "In The Silence of the Lambs, Clarice goes where she is sent and follows the hints that Lecter gives her.",
+        source: "Writing Excuses",
+        link: "https://writingexcuses.com/writing-excuses-7-41-seven-point-story-structure/#:~:text=from%20reaction%20to%20action",
+      },
+      {
+        name: "Action",
+        over: 3.5,
+        hint: "They decide for themselves what happens next.",
+        purpose:
+          "It goes from the middle of the Midpoint to the end. The second pinch takes away what they relied on, so what they do now is their own.",
+        example:
+          "In The Silence of the Lambs, Clarice follows a lead of her own, and it takes her to the killer’s door.",
+        source: "Writing Excuses",
+        link: "https://writingexcuses.com/writing-excuses-7-41-seven-point-story-structure/#:~:text=Characters%20take%20control",
+      },
+    ],
+  },
 };
