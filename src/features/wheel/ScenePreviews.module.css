@@ -60,6 +60,17 @@
   color: var(--text-quiet);
 }
 
+/* Without room for all of it. A screen reader still hears the rest. Only what the pointer brings is
+   ever cut, and that has no button. */
+.card[data-by="pointer"][data-short] > :not(strong) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .card button {
   float: inline-end;
   min-width: 28px;

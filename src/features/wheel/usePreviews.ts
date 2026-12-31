@@ -102,7 +102,12 @@ export function usePreviews(story: Story, selected: readonly string[]) {
         pointer.current.over = over;
         if (over === null) leave();
         else if (buttons === 0) {
-          later(REST, () => setShown({ scene: over, at: pointer.current.at }));
+          // Back from its details, or from its grip, they stay where they are.
+          later(REST, () =>
+            setShown((now) =>
+              now?.at && now.scene === over ? now : { scene: over, at: pointer.current.at },
+            ),
+          );
         }
       },
       onPointerMove({ clientX: x, clientY: y }: PointerEvent) {

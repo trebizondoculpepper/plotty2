@@ -130,7 +130,7 @@ The gear takes no row of its own. It lies at the top right of the view, in the e
 
 ## Reading a scene
 
-Resting the pointer on a scene shows its details beside the pointer. Reaching a scene with the keyboard shows them outside the wheel, beside the scene. They have:
+Resting the pointer on a scene shows its details beside its [grip](#dragging-scenes), away from the middle of the wheel, or beside the pointer when no grip shows. They stay there while the pointer moves within the scene. Reaching a scene with the keyboard shows them outside the wheel, beside the scene. They have:
 
 1. Its title, in full.
 2. Its précis, in at most two lines, with "…" if there is more.
@@ -138,9 +138,11 @@ Resting the pointer on a scene shows its details beside the pointer. Reaching a 
 4. Its tags.
 5. "Chapter title · name of the quarter", or "Unplaced". The quarter's name is the word on that diagonal of the hub. It is left out while the guide has no such words or is off, and on the wheels by chapter.
 
+**No details cover a grip that shows,** of the scene that is pointed at or of one that is selected. They stay 12 pixels away from all that takes the pointer there, and leave the way from the pointer to the grip free. At the edge of the window they go to the nearest free place in it. Without one they are cut to the title, and a screen reader still hears all of them.
+
 The pointer can move onto the details, and they stay while it is there. They go when it leaves, when a button is pressed, and with `Escape`. For a screen reader they are the description of the scene.
 
-`Space` keeps the details of the selected scenes open, or those of the scene with the focus when none is selected. "Show details" in the scene menu does the same for one scene, also with a finger. They stand outside the ring beside their scenes and are moved apart so that they don't cover each other. On a narrow page they stand below the wheel if there is room. `Space` again, "Hide details", a click on them, or `Escape` closes them.
+`Space` keeps the details of the selected scenes open, or those of the scene with the focus when none is selected. "Show details" in the scene menu does the same for one scene, also with a finger. They stand outside the ring beside their scenes. One that would cover another, or a grip, goes to the nearest free place above or below it. On a narrow page they stand below the wheel if there is room. `Space` again, "Hide details", a click on them, or `Escape` closes them.
 
 ## Selecting and opening
 

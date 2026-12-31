@@ -9,7 +9,15 @@ import { Said } from "../../ui/Said.tsx";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
-import { besidePointer, besideScenes, type Card, type Point } from "./previewPlaces.ts";
+import {
+  beside,
+  besideScenes,
+  nearestFree,
+  wayTo,
+  type Box,
+  type Card,
+  type Point,
+} from "./previewPlaces.ts";
 import styles from "./ScenePreviews.module.css";
 import { previewId, type Previews } from "./usePreviews.ts";
 
@@ -48,20 +56,34 @@ export function ScenePreviews(props: ScenePreviewsProps) {
       card.style.left = `${x - box.left}px`;
       card.style.top = `${y - box.top}px`;
     };
+    const grips = gripsOnPage();
     const cards: { card: HTMLElement; place: Card }[] = [];
+    let pointed: { card: HTMLElement; at: Point; out: Point } | null = null;
     for (const card of area.current?.querySelectorAll<HTMLElement>("[data-details]") ?? []) {
       const id = card.dataset.details ?? "";
+      // The same element can show another scene now, or have more room.
+      delete card.dataset.short;
       const size = { width: card.offsetWidth, height: card.offsetHeight };
       const { at, out, below } = edgeOnPage(id, edgeOf(id), size.height + 24, view.height);
       if (shown?.at && shown.scene === id) {
-        put(card, besidePointer(shown.at, out, size, view));
+        pointed = { card, at: shown.at, out };
       } else cards.push({ card, place: { ...size, at, out, below } });
     }
     const places = besideScenes(
       cards.map(({ place }) => place),
       view.width,
+      grips.map(({ box: taken }) => taken),
+      box.top,
     );
     cards.forEach(({ card }, i) => put(card, places[i]));
+    if (pointed) {
+      const others = cards.map(({ place: { width, height } }, i) => ({
+        ...places[i],
+        width,
+        height,
+      }));
+      put(pointed.card, placeOfPointed(pointed, grips, others, view));
+    }
   });
   // Every time, since the wheel can have been turned or changed.
   useLayoutEffect(() => arrange());
@@ -143,6 +165,55 @@ function Details(props: { readonly story: Story; readonly scene: Scene; readonly
       <p className={styles.place}>{place}</p>
     </>
   );
+}
+
+interface Grip {
+  /** Undefined for one that is inside its scene on the page. */
+  readonly scene: string | undefined;
+  readonly element: Element;
+  readonly box: Box;
+}
+
+/** What scenes can be dragged by now, with all of the part that takes the pointer. */
+function gripsOnPage(): readonly Grip[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-grip]:not([data-shown="false"])')].map(
+    (element) => ({ scene: element.dataset.scene, element, box: boxOf(element) }),
+  );
+}
+
+function boxOf(element: Element): Box {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return { x, y, width, height };
+}
+
+/**
+ * Where the details of the scene under the pointer stand: beside its grip, or beside the pointer
+ * without one. They cover no grip, and don't come between the pointer and the grip.
+ */
+function placeOfPointed(
+  { card, at, out }: { readonly card: HTMLElement; readonly at: Point; readonly out: Point },
+  grips: readonly Grip[],
+  others: readonly Box[],
+  view: { readonly width: number; readonly height: number },
+): Point {
+  const id = card.dataset.details ?? "";
+  const own = grips.find(
+    ({ scene, element }) => scene === id || sceneOnPage(id)?.contains(element) === true,
+  );
+  const around = own?.box ?? { ...at, width: 0, height: 0 };
+  const to = { x: around.x + around.width / 2, y: around.y + around.height / 2 };
+  // The bar at the top of the page would cover them.
+  const top = [...document.querySelectorAll('[data-part="top"]')].map(boxOf);
+  const taken = [...grips.map(({ box }) => box), ...others, ...top, ...wayTo(at, to)];
+  const find = (height: number) => {
+    const size = { width: card.offsetWidth, height: card.offsetHeight };
+    return nearestFree(beside(around, out, size, view), size, taken, { ...view, height });
+  };
+  const whole = find(view.height);
+  if (whole) return whole;
+  card.dataset.short = "";
+  // As a last resort where the page can be scrolled to.
+  return find(view.height) ?? find(Infinity) ?? at;
 }
 
 /** Where a scene touches the edge of its wheel, in pixels of the window. */

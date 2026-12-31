@@ -434,3 +434,19 @@ The band "Unplaced" is only drawn, and hidden from screen readers. The descripti
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                                          |
 
 The test is [e2e/outerChapters.spec.ts](../../e2e/outerChapters.spec.ts).
+
+## Details beside the grip
+
+The plan is on [#710](https://github.com/trebizondoculpepper/plotty2/issues/710). No action, name or place in the order of the focus changes.
+
+> Rest the pointer on Ash. Read its details. Take its grip, and drag Ash.
+
+| Criterion                                                        | Result     | Evidence                                                                                                                                                                       |
+| ---------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.4.13 Content on hover or focus                                 | Pass       | Tests: the details stay while the pointer goes to them or to the grip, `Escape` closes them, and they cover no grip in three sizes of the window, with the wheel at two angles |
+| 1.3.1 Info and relationships                                     | Pass       | Where the window is so low that they are cut to the title, a test reads the whole description of the scene                                                                     |
+| 2.1.1 Keyboard                                                   | Pass       | The tests for `Space`, the arrow keys and `Escape` are as before. Details of five selected scenes leave all five grips free                                                    |
+| 2.5.7 Dragging movements                                         | Pass       | "Move to…" and the keys do the same, as before                                                                                                                                 |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried. A window 560 pixels wide stands for a zoom of 230%                                                                                                     |
+
+The tests are in [e2e/scenePreview.spec.ts](../../e2e/scenePreview.spec.ts), and [previewPlaces.test.ts](../../src/features/wheel/previewPlaces.test.ts) tries grips and pointers anywhere in the window.
