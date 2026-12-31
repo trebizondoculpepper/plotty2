@@ -7,6 +7,7 @@ import { showFound } from "./ui/showFound.ts";
 import { SelectedNames } from "./frame/SelectedNames.tsx";
 import { StoryTitle } from "./frame/StoryTitle.tsx";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import styles from "./App.module.css";
 import { useStillPage } from "./ui/useStillPage.ts";
 import { AutosaveNews, AutosaveTrouble, CopyProblems } from "./frame/AutosaveNews.tsx";
@@ -37,7 +38,7 @@ import { newStory, renameStory, type Color, type Story } from "./model/story.ts"
 import { storyFrom } from "./model/template.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
-import { sceneTitle, storyTitle } from "./model/titles.ts";
+import { chapterTitle, sceneTitle, storyTitle } from "./model/titles.ts";
 import { SKINS } from "./theme/skins.ts";
 import type { OpenedStory } from "./state/autosave.ts";
 import { NOTHING, present } from "./state/selection.ts";
@@ -62,6 +63,7 @@ import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type ViewProps } from "./view.ts";
 import type { Inspector } from "./state/inspectors.ts";
+import { Docks } from "./windows/Docks.tsx";
 import { AllNotes } from "./windows/AllNotes.tsx";
 import { ColorsWindow } from "./windows/ColorsWindow.tsx";
 import { SceneInspector } from "./windows/SceneInspector.tsx";
@@ -342,6 +344,8 @@ export function App({ views, opened }: AppProps) {
 
   function closeInspector(inspector: Inspector) {
     const { kind, id, from } = inspector;
+    // At once, since what gets the focus can be in the one that shows after this.
+    flushSync(() => inspectors.close(inspector));
     // From a scene, back to the scene that the window shows by now.
     const isStillThere =
       canHaveFocus(from) && (kind !== "scene" || from.dataset.scene === undefined);
@@ -351,7 +355,6 @@ export function App({ views, opened }: AppProps) {
     } else if (kind === "chapter") {
       focusOr((id === null ? null : chapterOnPage(id)) ?? chapterChooser.current);
     } else focusTab();
-    inspectors.close(inspector);
   }
 
   function openJotter(page: JotterChoice | null) {
@@ -503,6 +506,16 @@ export function App({ views, opened }: AppProps) {
     onNoteColor: coloring.openNote,
   };
 
+  function nameOfInspected({ kind, id }: Inspector): string {
+    if (kind === "tag") return story.tags.find((tag) => tag.id === id)?.name ?? "";
+    if (kind === "chapter") {
+      const chapter = allChapters(story).find((one) => one.id === id);
+      return chapter ? chapterTitle(chapter, story) : "";
+    }
+    const one = story.scenes.find((each) => each.id === id);
+    return one ? sceneTitle(one) : "Scene";
+  }
+
   function inspectorWindow(each: Inspector) {
     const { key, kind, id, focusCount } = each;
     const own = { story, change, focusCount, place: inspectors.placeOf(each) };
@@ -558,7 +571,7 @@ export function App({ views, opened }: AppProps) {
             onOpenTag={(other) => inspectors.turnTo(key, other)}
             onFollow={(tagId) => {
               follow(tagId);
-              // It would lie over what it leads to.
+              // What it leads to is what counts from here.
               inspectors.close(each);
             }}
             onOpen={viewProps.onOpen}
@@ -671,90 +684,102 @@ export function App({ views, opened }: AppProps) {
           <MainMenu {...history} {...menu} />
           <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
         </header>
-        <CopyProblems
-          problems={problems}
-          story={opened.story}
-          autosave={autosave}
-          onGone={focusTab}
-        />
-        <AutosaveTrouble
-          autosave={autosave}
-          state={saving}
-          story={story}
-          onSaveFile={files.save}
-          onGone={focusTab}
-        />
-        {saving.isNews && (
-          <AutosaveNews
+        <Docks
+          inDock={inspectors.inDock}
+          frontOf={inspectors.frontOf}
+          nameOf={nameOfInspected}
+          onShow={inspectors.show}
+          hasAny={inspectors.open.length > 0}
+          inspectors={inspectors.open.map(inspectorWindow)}
+        >
+          <CopyProblems
+            problems={problems}
+            story={opened.story}
             autosave={autosave}
-            onSettings={() => setSetting("autosave")}
             onGone={focusTab}
           />
-        )}
-        <div data-part="bars" className={styles.bars} data-one-row={open?.sceneTools === "inside"}>
-          <ChapterBar
+          <AutosaveTrouble
+            autosave={autosave}
+            state={saving}
             story={story}
-            change={change}
-            choice={chapterChoice}
-            onChoose={(choice) => {
-              coloring.chooseChapters();
-              setChapterChoice(choice);
-            }}
-            openAt={chaptersOpenAt}
-            onOpenAt={setChaptersOpenAt}
-            filterColor={colors.chapter}
-            onFilterColor={(color) => filterColor("chapter", color)}
-            chooser={chapterChooser}
+            onSaveFile={files.save}
+            onGone={focusTab}
           />
-          {open?.sceneTools !== "none" && (
-            <section aria-label="This view" data-part="bar" className={styles.view}>
-              <div className={styles.current}>
-                {coloring.selected.length > 1 ? (
-                  <SelectedNames
-                    story={story}
-                    ids={coloring.selected}
-                    hasIdeas={open?.hasIdeas ?? false}
-                    onColor={coloring.openSelected}
-                  />
-                ) : (
-                  <>
-                    {scene && (
-                      <ColorDot
-                        name="the scene clicked last"
-                        color={scene.color}
-                        paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                        onClick={() => coloring.openScene(scene.id)}
-                      />
-                    )}
-                    <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-                  </>
+          {saving.isNews && (
+            <AutosaveNews
+              autosave={autosave}
+              onSettings={() => setSetting("autosave")}
+              onGone={focusTab}
+            />
+          )}
+          <div
+            data-part="bars"
+            className={styles.bars}
+            data-one-row={open?.sceneTools === "inside"}
+          >
+            <ChapterBar
+              story={story}
+              change={change}
+              choice={chapterChoice}
+              onChoose={(choice) => {
+                coloring.chooseChapters();
+                setChapterChoice(choice);
+              }}
+              openAt={chaptersOpenAt}
+              onOpenAt={setChaptersOpenAt}
+              filterColor={colors.chapter}
+              onFilterColor={(color) => filterColor("chapter", color)}
+              chooser={chapterChooser}
+            />
+            {open?.sceneTools !== "none" && (
+              <section aria-label="This view" data-part="bar" className={styles.view}>
+                <div className={styles.current}>
+                  {coloring.selected.length > 1 ? (
+                    <SelectedNames
+                      story={story}
+                      ids={coloring.selected}
+                      hasIdeas={open?.hasIdeas ?? false}
+                      onColor={coloring.openSelected}
+                    />
+                  ) : (
+                    <>
+                      {scene && (
+                        <ColorDot
+                          name="the scene clicked last"
+                          color={scene.color}
+                          paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                          onClick={() => coloring.openScene(scene.id)}
+                        />
+                      )}
+                      <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+                    </>
+                  )}
+                </div>
+                {open?.sceneTools !== "inside" && tools}
+              </section>
+            )}
+          </div>
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
+          <main {...chapterPress}>
+            {open && (
+              <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
+                <p id={VIEW_START_ID} tabIndex={-1} className={styles.skip}>
+                  {open.name}
+                </p>
+                {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
+                  <FilterNews story={story} filter={filter} onClear={clearFilter} />
                 )}
+                <ViewGuard key={open.id} name={open.name}>
+                  <BarContext value={bar}>
+                    <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
+                      <open.Screen {...viewProps} />
+                    </ToolsContext>
+                  </BarContext>
+                </ViewGuard>
               </div>
-              {open?.sceneTools !== "inside" && tools}
-            </section>
-          )}
-        </div>
-        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
-        <main {...chapterPress}>
-          {open && (
-            <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
-              <p id={VIEW_START_ID} tabIndex={-1} className={styles.skip}>
-                {open.name}
-              </p>
-              {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
-                <FilterNews story={story} filter={filter} onClear={clearFilter} />
-              )}
-              <ViewGuard key={open.id} name={open.name}>
-                <BarContext value={bar}>
-                  <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
-                    <open.Screen {...viewProps} />
-                  </ToolsContext>
-                </BarContext>
-              </ViewGuard>
-            </div>
-          )}
-        </main>
-        {inspectors.open.map(inspectorWindow)}
+            )}
+          </main>
+        </Docks>
         <ChapterActions
           story={story}
           change={change}

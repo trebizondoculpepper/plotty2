@@ -1,0 +1,63 @@
+/* The page in the middle, and a dock at each side that has something. */
+.docks {
+  --dock-width: clamp(320px, 30vw, 440px);
+  --dock-left: 0px;
+  --dock-right: 0px;
+
+  display: grid;
+  grid-template: auto 1fr / var(--dock-left) minmax(0, 1fr) var(--dock-right);
+}
+
+.docks[data-left="true"] {
+  --dock-left: var(--dock-width);
+}
+
+.docks[data-right="true"] {
+  --dock-right: var(--dock-width);
+}
+
+/* What is in it follows its width, and not that of the window. */
+.page {
+  container: page / inline-size;
+  grid-area: 1 / 2 / 3;
+  min-width: 0;
+}
+
+/* Its parts stand in the grid themselves. */
+.inspectors {
+  display: contents;
+}
+
+.tabs {
+  position: sticky;
+  top: var(--top);
+  z-index: 5;
+  grid-row: 1;
+  align-self: start;
+  box-sizing: border-box;
+  overflow: auto;
+  height: 44px;
+  min-width: 0;
+  padding: 4px;
+  background: var(--bar);
+}
+
+.tabs[data-dock="left"] {
+  grid-column: 1;
+}
+
+.tabs[data-dock="right"] {
+  grid-column: 3;
+}
+
+.tabs > [role="tablist"] {
+  flex-wrap: nowrap;
+}
+
+.tabs [role="tab"] {
+  flex: 0 1 auto;
+  overflow: hidden;
+  min-width: 64px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

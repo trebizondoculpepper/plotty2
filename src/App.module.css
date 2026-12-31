@@ -119,7 +119,7 @@
   flex: none;
 }
 
-@media (min-width: 640px) {
+@container page (min-width: 640px) {
   .view {
     flex-wrap: nowrap;
   }

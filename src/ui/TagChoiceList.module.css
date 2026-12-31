@@ -100,7 +100,7 @@
 }
 
 /* Above the threads, where a long list must leave room for them. */
-@media (max-width: 700px) {
+@container page (max-width: 700px) {
   .groups {
     overflow: auto;
     max-height: 40vh;

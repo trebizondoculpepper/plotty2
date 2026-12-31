@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Story } from "../model/story.ts";
 import {
+  bringForward,
   closeInspector,
+  dockedIn,
   followClick,
   inspect,
   inspectClicked,
@@ -13,9 +15,11 @@ import {
   type Inspected,
   type Inspector,
   type Inspectors,
+  type Side,
 } from "../state/inspectors.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import type { InspectorPlace } from "./FloatingWindow.tsx";
+import { useDockRoom } from "./useDockRoom.ts";
 
 /** The Inspectors that are open over the page. Which they are belongs to the page, not to the story. */
 export function useInspectors(story: Story) {
@@ -39,13 +43,27 @@ export function useInspectors(story: Story) {
     return () => window.removeEventListener("beforeunload", ask);
   }, [holdsWork]);
 
-  const placeOf = ({ key, kind, id, slot }: Inspector): InspectorPlace => ({
-    key,
-    id,
-    slot,
-    isAlone: open.length === 1,
-    isOneOfSeveral: open.filter((each) => each.kind === kind).length > 1,
-  });
+  const docks = dockedIn(open, useDockRoom());
+  const inDock = (side: Side) => open.filter(({ key }) => docks.get(key)?.side === side);
+
+  const placeOf = ({ key, kind, id, slot }: Inspector): InspectorPlace => {
+    const docked = docks.get(key);
+    return {
+      key,
+      id,
+      slot,
+      dock: docked
+        ? {
+            ...docked,
+            isTab: inDock(docked.side).length > 1,
+            onMove: () =>
+              setKept((now) => bringForward(now, key, docked.side === "left" ? "right" : "left")),
+          }
+        : null,
+      isAlone: open.length === 1,
+      isOneOfSeveral: open.filter((each) => each.kind === kind).length > 1,
+    };
+  };
 
   return {
     open,
@@ -54,6 +72,11 @@ export function useInspectors(story: Story) {
     /** How many wait for Undo, with changes that aren't saved. */
     waiting: all.length - open.length,
     placeOf,
+    /** Those in one dock, in the order in which they were opened. */
+    inDock,
+    /** Which of them shows there. */
+    frontOf: (side: Side) => inDock(side).find(({ key }) => docks.get(key)?.isFront) ?? null,
+    show: (key: number) => setKept((now) => bringForward(now, key)),
     inspect(kind: Inspected, id: string, details: Partial<Pick<Inspector, "note" | "wantedText">>) {
       const from = document.activeElement;
       setKept((now) => inspect(now, story, kind, id, { ...details, from, showsNotes }));

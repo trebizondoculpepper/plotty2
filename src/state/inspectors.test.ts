@@ -3,7 +3,9 @@ import { addChapter, addScene, editChapter, newStory, renameStory } from "../mod
 import type { Chapter, Story } from "../model/story.ts";
 import { changeStory, newHistory } from "./history.ts";
 import {
+  bringForward,
   closeInspector,
+  dockedIn,
   drafted,
   followClick,
   inspect,
@@ -200,4 +202,25 @@ test("words that were put back are unsaved work when the chapter has others by n
   expect(isUnsaved(all[0], later)).toBe(true);
   const less = changed(later, (now) => ({ ...now, chapters: [] }));
   expect(stillThere(all, less)).toHaveLength(1);
+});
+
+test("each opens at the right in front of the others, and moves to the other side", () => {
+  const { story, ids } = begin();
+  let all: Inspectors = [];
+  for (const id of ids) all = inspect(all, story, "scene", id, { from });
+  const places = (room: 0 | 1 | 2) =>
+    [...dockedIn(all, room).values()].map(({ side, isFront }) => `${side}${isFront ? "*" : ""}`);
+  expect(places(2)).toEqual(["right", "right", "right*"]);
+  all = bringForward(all, all[0].key);
+  expect(places(2)).toEqual(["right*", "right", "right"]);
+  all = bringForward(all, all[1].key, "left");
+  expect(places(2)).toEqual(["right*", "left*", "right"]);
+  // With room for one, they share the side of the one used last.
+  expect(places(1)).toEqual(["left", "left*", "left"]);
+  expect(places(0)).toEqual([]);
+  // Opening it again shows it, on its side.
+  all = inspect(all, story, "scene", ids[2], { from });
+  expect(places(2)).toEqual(["right", "left*", "right*"]);
+  all = closeInspector(all, all[2].key);
+  expect(places(2)).toEqual(["right*", "left*"]);
 });

@@ -23,6 +23,8 @@ export interface ChapterDraft {
   readonly color?: Drafted<Color | null>;
 }
 
+export type Side = "left" | "right";
+
 export type Inspected = "scene" | "chapter" | "tag";
 
 /** One open Inspector. Whatever happens in another leaves it as it is. */
@@ -39,6 +41,10 @@ export interface Inspector {
   readonly origin: Story;
   /** Its place among those of its kind, from 0, which is free again once it closes. */
   readonly slot: number;
+  /** Where it is docked, when there is room. */
+  readonly side: Side;
+  /** Grows when it is opened, moved or chosen. Of those on one side, the highest shows. */
+  readonly used: number;
   /** Each time this grows, it takes the focus. */
   readonly focusCount: number;
   /** What had the focus before, and gets it back. */
@@ -59,6 +65,8 @@ type Details = Partial<Pick<Inspector, "note" | "wantedText" | "showsNotes">> & 
 
 const EMPTY: ChapterDraft = {};
 
+const nextUse = (all: Inspectors) => Math.max(0, ...all.map(({ used }) => used)) + 1;
+
 function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" | "follows">) {
   const taken = all.filter(({ kind }) => kind === one.kind).map(({ slot }) => slot);
   let slot = 0;
@@ -68,6 +76,8 @@ function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" |
     key: Math.max(0, ...all.map(({ key }) => key)) + 1,
     origin: originOf(story),
     slot,
+    side: "right",
+    used: nextUse(all),
     focusCount: 0,
     from: null,
     note: null,
@@ -119,6 +129,7 @@ export function inspect(
           // A note from a list is to be seen.
           showsNotes: (known ? each.showsNotes : showsNotes) || note?.why === "list",
           focusCount: each.focusCount + 1,
+          used: nextUse(now),
           // From one of its own fields, it was opened from somewhere else before.
           from: from?.closest(`[data-inspector="${key}"]`) ? each.from : from,
         }
@@ -177,6 +188,36 @@ export function setInspector(
   changes: Partial<Pick<Inspector, "note" | "draft" | "showsNotes">>,
 ): Inspectors {
   return all.map((each) => (each.key === key ? { ...each, ...changes } : each));
+}
+
+/** Shows one that is behind another in its dock, or moves it to the other side. */
+export function bringForward(all: Inspectors, key: number, side?: Side): Inspectors {
+  const used = nextUse(all);
+  return all.map((each) => (each.key === key ? { ...each, used, side: side ?? each.side } : each));
+}
+
+/** How many docks the window has room for. Without any, the Inspectors float. */
+export type DockRoom = 0 | 1 | 2;
+
+/** Where one of them is, and whether it is the one that shows there. */
+export interface Docked {
+  readonly side: Side;
+  readonly isFront: boolean;
+}
+
+/** Where each is. With room for one dock, all are in it, on the side of the one used last. */
+export function dockedIn(all: Inspectors, room: DockRoom): ReadonlyMap<number, Docked> {
+  if (room === 0) return new Map();
+  const byUse = all.toSorted((a, b) => b.used - a.used);
+  const sideOf = (each: Inspector) => (room === 2 ? each.side : byUse[0].side);
+  const front = new Map<Side, number>();
+  for (const each of byUse) if (!front.has(sideOf(each))) front.set(sideOf(each), each.key);
+  return new Map(
+    all.map((each) => {
+      const side = sideOf(each);
+      return [each.key, { side, isFront: front.get(side) === each.key }];
+    }),
+  );
 }
 
 export function closeInspector(all: Inspectors, key: number): Inspectors {

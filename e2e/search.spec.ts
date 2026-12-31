@@ -1,4 +1,5 @@
 import { expectTitle, rename } from "./storyTitle.ts";
+import { inspectorNamed } from "./inspector.ts";
 import { chapterBox, chapterChooser, chapterList, chooseChapters } from "./chapterBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
@@ -9,7 +10,7 @@ import { chooseInMenu, openBlank, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { results, search, searchIn, searching } from "./search.ts";
 
-const editor = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
+const editor = (page: Page) => inspectorNamed(page, "Scene Inspector");
 const jotter = (page: Page) => page.getByRole("region", { name: "Jotter", exact: true });
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const active = (page: Page) => results(page).and(page.locator('[aria-selected="true"]'));

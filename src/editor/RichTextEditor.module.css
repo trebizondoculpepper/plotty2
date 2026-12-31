@@ -145,11 +145,11 @@
 .paper .head {
   position: fixed;
   position-anchor: --above-tools;
-  inset: var(--tools-top) 0 auto;
+  inset: var(--tools-top) var(--dock-right) auto var(--dock-left);
   z-index: 2;
   box-sizing: border-box;
   width: fit-content;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 32px - var(--dock-left) - var(--dock-right));
   margin-inline: auto;
   padding: 6px;
   border: 1px solid var(--text-quiet);

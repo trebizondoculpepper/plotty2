@@ -20,7 +20,7 @@
   background: var(--action);
 }
 
-@media (max-width: 700px) {
+@container page (max-width: 700px) {
   .edge {
     display: none;
   }

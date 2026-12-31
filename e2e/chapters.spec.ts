@@ -245,7 +245,7 @@ test("an inspector stands at the right, and asks before unsaved words go", async
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   const box = await inspector(page).boundingBox();
   const width = page.viewportSize()?.width ?? 0;
-  expect((box?.x ?? 0) + (box?.width ?? 0)).toBe(width - 24);
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBe(width);
   // The page beside it can be used meanwhile.
   const folded = await heading.getAttribute("aria-expanded");
   await heading.click();

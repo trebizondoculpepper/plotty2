@@ -90,7 +90,7 @@ It names the tags that are chosen in the list, and works on those only. It start
 
 ## The window of a tag
 
-A floating window for one tag, 480 pixels wide, that starts near the top in the middle. It is dragged by its title and at least 80 pixels of it stay in reach. Its place is remembered on this device. It is an [Inspector](common-rules.md#inspectors), so the windows of several tags can be open at once. Any view stays usable behind it, and shows each change at once. It stays open when another view is opened. The wheel opens it too.
+Everything about one tag. It is an [Inspector](common-rules.md#inspectors), so it opens in the dock at the right and the windows of several tags can be open at once. Where it floats it is 480 pixels wide and starts near the top in the middle. Any view stays usable behind it, and shows each change at once. It stays open when another view is opened. The wheel opens it too.
 
 It opens from the name at the left of a row in Swimlanes, and with a double-click on a name in the list of tags.
 

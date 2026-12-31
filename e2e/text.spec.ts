@@ -288,6 +288,30 @@ test("a scene opens from its title, and the keys of other views do nothing", asy
   await expect(title).toHaveValue("Snow");
 });
 
+test("the line that is read stays where it is when a dock opens and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await open(page);
+  await tab(page, "Text").click();
+  await page.mouse.move(400, 500);
+  await page.mouse.wheel(0, 1200);
+  await expect(book(page).getByText("Night line 20 ")).toBeInViewport();
+  const line = await book(page)
+    .locator("p")
+    .evaluateAll((all) => all.find((each) => each.getBoundingClientRect().top > 120)?.textContent);
+  const before = await topOf(page, line ?? "");
+  const stays = () =>
+    expect
+      .poll(async () => Math.abs((await topOf(page, line ?? "")) - before))
+      .toBeLessThanOrEqual(30);
+  // The button is above what shows, and a real click would scroll there.
+  await button(page, "Scene Inspector").dispatchEvent("click");
+  await expect(page.getByRole("complementary", { name: "Inspectors" })).toBeVisible();
+  await stays();
+  await button(page, "Close Scene Inspector").click();
+  await expect(page.getByRole("complementary", { name: "Inspectors" })).toHaveCount(0);
+  await stays();
+});
+
 test("what is written in the Scene Inspector is in the text at once, and the reader keeps the place", async ({
   page,
 }) => {
@@ -296,7 +320,7 @@ test("what is written in the Scene Inspector is in the text at once, and the rea
   await tab(page, "Text").click();
   await inspector(page, "Ash").focus();
   await page.keyboard.press("Enter");
-  await page.mouse.move(1300, 500);
+  await page.mouse.move(600, 500);
   await page.mouse.wheel(0, 1200);
   await expect(book(page).getByText("Night line 20 ")).toBeInViewport();
   const before = await topOf(page, "Night line 20 ");

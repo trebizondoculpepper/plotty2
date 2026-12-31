@@ -416,7 +416,7 @@
   min-width: 0;
 }
 
-@media (min-width: 1180px) {
+@container page (min-width: 1180px) {
   .foot[data-beside="true"] {
     margin-top: -104px;
   }

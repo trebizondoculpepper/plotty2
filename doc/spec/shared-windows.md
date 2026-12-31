@@ -2,11 +2,11 @@
 
 Windows and menus that work the same in several views: the Scene Inspector, Colours, Stamps, the filters and the scene menu.
 
-The Scene Inspector, the Jotter, Colours, Stamps and the window of a tag float over the page. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
+The Jotter, Colours and Stamps float over the page, and the [Inspectors](common-rules.md#inspectors) do in a window without room for a dock. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
 
 ## Scene Inspector
 
-The [Inspector](common-rules.md#inspectors) of one scene. Double-clicking a scene, `Return`, or "Scene Inspector" in its menu open one that stays with that scene, so several can be open side by side. "Scene Inspector" above the view opens one that shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." If that scene has an Inspector already, the button shows that one.
+The [Inspector](common-rules.md#inspectors) of one scene. Double-clicking a scene, `Return`, or "Scene Inspector" in its menu open one that stays with that scene, so several can be open. "Scene Inspector" above the view opens one that shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." If that scene has an Inspector already, the button shows that one.
 
 Its heading says "Chapter 3, Scene 2 — The ball", or "Act 3, Scene 2 — The ball" in a play, and a screen reader hears it as a part of the name of the window. A scene without a title has only its place. The scenes are counted from 1 in each chapter, as in [Tags](tags.md), and the chapters in the book. An unplaced scene has no number, and the heading says "Unplaced — The ball". Nobody types these numbers: they follow from the order of the scenes. The window has the scene's colour.
 

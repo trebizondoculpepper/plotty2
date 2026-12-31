@@ -14,6 +14,8 @@
 }
 
 .dialog[data-wide="true"] {
+  /* A view in it follows its width, as it does on the page. */
+  container: page / inline-size;
   width: min(1200px, 100vw - 32px);
 }
 

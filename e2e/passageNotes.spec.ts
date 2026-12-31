@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { inspectorNamed } from "./inspector.ts";
 import { newStory, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openKept } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const panel = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
+const panel = (page: Page) => inspectorNamed(page, "Scene Inspector");
 const text = (page: Page, name: "Précis" | "Main text") =>
   panel(page).getByRole("textbox", { name, exact: true });
 const addNote = (page: Page, name: "Précis" | "Main text") =>
@@ -175,6 +176,8 @@ test("notes are numbered by place, and one inside another goes without the other
 });
 
 test("a highlight selects its note, and a note goes to its passage", async ({ page }) => {
+  // Where it floats it is wide enough for the notes to stand beside the text.
+  await page.setViewportSize({ width: 750, height: 1000 });
   await note(page, "Précis", "ball");
   await note(page, "Main text", "twelve");
   const twelve = highlights(page).getByText("twelve");

@@ -92,7 +92,7 @@
   gap: 16px;
 }
 
-@media (max-width: 1100px) {
+@container page (max-width: 1100px) {
   .middle {
     grid-template: "board panel" auto "map panel" 1fr "column column" auto / minmax(0, 1fr) auto;
   }
@@ -548,7 +548,7 @@
 }
 
 /* Without room beside the board, it goes below. */
-@media (max-width: 1100px) {
+@container page (max-width: 1100px) {
   .column {
     height: auto;
   }
@@ -558,7 +558,7 @@
   }
 }
 
-@media (max-width: 800px) {
+@container page (max-width: 800px) {
   .middle {
     grid-template: "board" "map" "panel" "column" / minmax(0, 1fr);
   }

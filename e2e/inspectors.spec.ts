@@ -1,14 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
+import { inspectorNamed, inspectorTab } from "./inspector.ts";
 import { chooseInMenu, loadFile } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const all = (page: Page) => page.locator("[data-inspector]");
-const window = (page: Page, name: string | RegExp) => page.getByRole("region", { name });
+const window = inspectorNamed;
 const ash = (page: Page) => window(page, "Scene Inspector: Chapter 1, Scene 1 — Ash");
 const snow = (page: Page) => window(page, "Scene Inspector: Chapter 1, Scene 2 — Snow");
 const storm = (page: Page) => window(page, /^Chapter Inspector: Chapter 2/);
@@ -41,37 +43,85 @@ test.beforeEach(async ({ page }) => {
   await openScenes(page, example());
 });
 
-test("two scenes and a chapter stay open side by side, each with its own text", async ({
+/** Shows one that is behind another at the right. */
+const show = (page: Page, name: string) => inspectorTab(page, "right", name).click();
+
+test("they open at the right, one in front, and move to the left with all they have", async ({
   page,
 }) => {
+  const main = page.getByRole("main");
+  const free = await box(main);
   await openScene(page, "Ash");
+  const first = await box(ash(page));
+  expect(first.x + first.width).toBe(1400);
+  // The page makes room for it.
+  expect((await box(main)).width).toBe(free.width - first.width);
   await openScene(page, "Snow");
   await expect(titleIn(snow(page))).toBeFocused();
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   await expect(titleIn(storm(page))).toBeFocused();
   await expect(all(page)).toHaveCount(3);
-  // The second stands beside the first.
-  const [first, second] = [await box(ash(page)), await box(snow(page))];
-  expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
+  await expect(ash(page)).toHaveCount(0);
+  await expectAccessible(page);
+
+  // The arrow keys go through the tabs.
+  await inspectorTab(page, "right", "Storm").press("Home");
+  await expect(inspectorTab(page, "right", "Ash")).toBeFocused();
+  await expect(titleIn(ash(page))).toHaveValue("Ash");
+  await expect(storm(page)).toHaveCount(0);
+
+  const words = ash(page).getByRole("textbox", { name: "Précis", exact: true });
+  await words.fill("Cold ashes.");
+  const move = button(page, "Move Scene Inspector: Chapter 1, Scene 1 — Ash to the left");
+  await move.press("Enter");
+  await expect(
+    button(page, "Move Scene Inspector: Chapter 1, Scene 1 — Ash to the right"),
+  ).toBeFocused();
+  await expect(words).toHaveText("Cold ashes.");
+  const left = await box(ash(page));
+  const right = await box(storm(page));
+  const middle = await box(main);
+  expect(left.x).toBe(0);
+  expect(left.x + left.width).toBeLessThanOrEqual(middle.x);
+  expect(middle.x + middle.width).toBeLessThanOrEqual(right.x);
+  expect(middle.width).toBeGreaterThan(400);
   await expectAccessible(page);
 
   await titleIn(ash(page)).fill("Cinders");
-  await page.keyboard.press("Enter");
   await expect(window(page, "Scene Inspector: Chapter 1, Scene 1 — Cinders")).toBeVisible();
-  await expect(titleIn(snow(page))).toHaveValue("Snow");
   // Another view leaves them, and a click on a scene too.
   await tab(page, "Wheel").click();
   await expect(all(page)).toHaveCount(3);
   await tab(page, "Scenes").click();
   await clickScene(page, "Rose");
-  await expect(titleIn(snow(page))).toHaveValue("Snow");
   await expect(all(page)).toHaveCount(3);
 
   // The names of their buttons tell them apart, and closing one leaves the others.
+  await show(page, "Snow");
   await button(page, "Close Scene Inspector: Chapter 1, Scene 2 — Snow").press("Enter");
   await expect(row(page, "Snow")).toBeFocused();
-  await expect(all(page)).toHaveCount(2);
-  await expect(button(page, "Close Scene Inspector")).toBeVisible();
+  await expect(titleIn(storm(page))).toBeVisible();
+  await button(page, "Close Chapter Inspector").press("Enter");
+  await button(page, "Close Scene Inspector").press("Enter");
+  expect((await box(main)).width).toBe(free.width);
+});
+
+test("with room for one dock both sides share it, and in a small window they float", async ({
+  page,
+}) => {
+  await openScene(page, "Ash");
+  await openScene(page, "Snow");
+  await button(page, /^Move Scene Inspector.* to the left$/).press("Enter");
+  await expect(ash(page)).toBeVisible();
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect(inspectorTab(page, "left", "Snow")).toHaveAttribute("aria-selected", "true");
+  await inspectorTab(page, "left", "Ash").click();
+  await expect(snow(page)).toHaveCount(0);
+  await titleIn(ash(page)).focus();
+  await page.setViewportSize({ width: 700, height: 800 });
+  await expect(snow(page)).toBeVisible();
+  await expect(titleIn(ash(page))).toBeFocused();
+  await expect(button(page, "Size of Scene Inspector: Chapter 1, Scene 1 — Ash")).toBeVisible();
 });
 
 test("a scene that is open already is shown, not opened again", async ({ page }) => {
@@ -98,7 +148,6 @@ test("the button above the view opens one that follows the clicks beside those t
   const rose = window(page, /^Scene Inspector: Chapter 2, Scene 1/);
   await clickScene(page, "Rose");
   await expect(titleIn(rose)).toHaveValue("Rose");
-  await expect(titleIn(ash(page))).toHaveValue("Ash");
   // Ash has one, so this one stays at Rose.
   await clickScene(page, "Ash");
   await expect(titleIn(rose)).toHaveValue("Rose");
@@ -126,6 +175,7 @@ test("changes to a chapter wait while other things are done, also for Undo", asy
   await openScene(page, "Ash");
   await tab(page, "Text").click();
   await tab(page, "Scenes").click();
+  await show(page, "Storm");
   await expect(titleIn(storm(page))).toHaveValue("The gale");
 
   await chooseForChapter(page, "Storm", "Delete…");
@@ -137,6 +187,7 @@ test("changes to a chapter wait while other things are done, also for Undo", asy
     page.getByRole("status").filter({ hasText: "Changes in an Inspector weren’t saved." }),
   ).toHaveCount(1);
   await chooseInMenu(page, "Undo");
+  await show(page, "Storm");
   await expect(titleIn(storm(page))).toHaveValue("The gale");
   await titleIn(storm(page)).press("Enter");
   await expect(page.getByRole("button", { name: /^The gale \(/ })).toBeVisible();
@@ -204,14 +255,13 @@ test("two tags stay open, and the menu of one changes only that one", async ({ p
   await button(page, "The clock").last().click();
   const shoe = window(page, /^Tag window: .*The shoe/);
   const clock = window(page, /^Tag window: .*The clock/);
-  await expect(shoe).toBeVisible();
   await expect(clock).toBeFocused();
+  await expect(shoe).toHaveCount(0);
   await clock.getByRole("combobox", { name: "Tag" }).selectOption({ label: "The coach" });
-  await expect(shoe).toBeVisible();
   await expect(clock).toHaveCount(0);
   const coach = window(page, /^Tag window: .*The coach/);
   await expect(coach).toBeVisible();
-  // It closes with this, since it would lie over the text. The other one stays.
+  // It closes with this. The other one stays.
   await coach.getByRole("button", { name: "Read only its scenes" }).press("Enter");
   await expect(all(page)).toHaveCount(1);
   // On its own it has the short name.
@@ -254,9 +304,10 @@ test("a scene that is double-clicked stays open while the other one follows", as
   await clickScene(page, "Snow");
   await row(page, "Snow").dispatchEvent("dblclick");
   await expect(titleIn(snow(page))).toBeFocused();
-  await expect(ash(page)).toBeVisible();
+  await expect(inspectorTab(page, "right", "Ash")).toBeVisible();
   await clickScene(page, "Rose");
-  await expect(ash(page)).toHaveCount(0);
+  await expect(inspectorTab(page, "right", "Ash")).toHaveCount(0);
+  await expect(inspectorTab(page, "right", "Rose")).toBeVisible();
   await expect(snow(page)).toBeVisible();
   await expect(all(page)).toHaveCount(2);
 });
@@ -266,8 +317,10 @@ test("each shows its notes or not, whatever the other does", async ({ page }) =>
   await openScene(page, "Snow");
   const notes = (inspector: ReturnType<typeof window>) =>
     inspector.getByRole("button", { name: "Notes", exact: true });
+  await show(page, "Ash");
   await notes(ash(page)).press("Enter");
   await expect(notes(ash(page))).toHaveAttribute("aria-expanded", "true");
+  await show(page, "Snow");
   await expect(notes(snow(page))).toHaveAttribute("aria-expanded", "false");
   // A new one is as was chosen last.
   await openScene(page, "Rose");

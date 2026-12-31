@@ -7,6 +7,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { inspectorId } from "../frame/tabIds.ts";
+import type { Docked } from "../state/inspectors.ts";
 import type { Place } from "../storage/device.ts";
 import { useWindowPlace } from "../state/useWindowPlace.ts";
 import type { WindowLimits } from "../state/windowPlace.ts";
@@ -52,6 +54,16 @@ export interface InspectorPlace {
   readonly isOneOfSeveral: boolean;
   /** No other is open, of any kind. */
   readonly isAlone: boolean;
+  /** Null for one that floats. */
+  readonly dock: Dock | null;
+}
+
+/** Where in a dock an Inspector is. */
+interface Dock extends Docked {
+  /** It shares the dock with others, and is the panel of a tab. */
+  readonly isTab: boolean;
+  /** Moves it to the other side. */
+  readonly onMove: () => void;
 }
 
 /** Beside the first of its kind if there is room, and else a little below and to the right. */
@@ -97,6 +109,8 @@ export function FloatingWindow({
     besideFirst(start, slot),
     limits,
   );
+  const dock = inspector?.dock ?? null;
+  const isBehind = dock?.isFront === false;
   const own = inspector?.isOneOfSeveral && about !== undefined ? `${label}: ${about}` : label;
 
   useEffect(() => {
@@ -105,14 +119,14 @@ export function FloatingWindow({
   }, [focusCount]);
 
   const onEscape = useEffectEvent((event: globalThis.KeyboardEvent) => {
-    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || isBehind) return;
     const within = event.target instanceof Node && area.current?.contains(event.target);
     // Of several windows, the one with the focus closes.
     if (!within && event.target instanceof Element && event.target.closest("[data-window]")) return;
     // A field elsewhere on the page has its own use for the key.
     if (!within && keysAreTaken(event.target)) return;
     // Of several Inspectors, the one that was opened last.
-    const inspectors = document.querySelectorAll("[data-inspector]");
+    const inspectors = document.querySelectorAll("[data-inspector]:not([hidden])");
     if (!within && inspector && [...inspectors].at(-1) !== area.current) return;
     event.preventDefault();
     escape();
@@ -149,27 +163,49 @@ export function FloatingWindow({
   return (
     <section
       ref={area}
+      id={inspector && inspectorId(inspector.key)}
+      role={dock?.isTab ? "tabpanel" : undefined}
+      hidden={isBehind}
       aria-label={about === undefined ? label : `${label}: ${about}`}
       aria-describedby={about === undefined ? heading : undefined}
       data-window={name}
       data-inspector={inspector?.key}
       data-object={inspector?.id ?? undefined}
+      data-dock={dock?.side}
       tabIndex={-1}
       className={styles.window}
       {...paint}
-      style={{ ...paint?.style, left: x, top: y, width, height: isCollapsed ? undefined : height }}
+      style={
+        dock
+          ? paint?.style
+          : { ...paint?.style, left: x, top: y, width, height: isCollapsed ? undefined : height }
+      }
     >
-      <header data-part="caption" className={styles.bar}>
+      <div data-part="caption" className={styles.bar}>
         <h2 id={heading}>
+          {dock ? (
+            <span className={styles.title}>{title}</span>
+          ) : (
+            <button
+              type="button"
+              className={styles.title}
+              title="Drag this, or press the arrow keys, to move the window"
+              {...handle((right, down) => move(x + right, y + down))}
+            >
+              {title}
+            </button>
+          )}
+        </h2>
+        {dock && (
           <button
             type="button"
-            className={styles.title}
-            title="Drag this, or press the arrow keys, to move the window"
-            {...handle((right, down) => move(x + right, y + down))}
+            aria-label={`Move ${own} to the ${dock.side === "left" ? "right" : "left"}`}
+            title={`Move to the ${dock.side === "left" ? "right" : "left"}`}
+            onClick={dock.onMove}
           >
-            {title}
+            <span aria-hidden="true">{dock.side === "left" ? "→" : "←"}</span>
           </button>
-        </h2>
+        )}
         {collapsing && (
           <button
             type="button"
@@ -183,7 +219,7 @@ export function FloatingWindow({
         <button type="button" aria-label={`Close ${own}`} onClick={onClose}>
           ×
         </button>
-      </header>
+      </div>
       {/* It stays, so that opening it again shows what was there. */}
       <div data-part="content" className={styles.content} hidden={isCollapsed}>
         <PartOfContext value={inspector?.isAlone === false ? (about ?? null) : null}>
@@ -195,7 +231,7 @@ export function FloatingWindow({
           {footer}
         </div>
       )}
-      {!isCollapsed && (
+      {!isCollapsed && !dock && (
         <button
           type="button"
           className={styles.corner}

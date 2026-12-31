@@ -322,13 +322,16 @@ test("the focus goes back to the scene, and Escape first gives up what was typed
   await expect(row(page, "Scene 3")).toHaveAttribute("aria-selected", "false");
 });
 
-test("the window stays within reach, and its place is remembered", async ({ page }) => {
+test("without room for a dock it floats within reach, and its place is remembered", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 750, height: 720 });
   await openButton(page).click();
   await expect.poll(() => placeOf(page)).toEqual({ x: 24, y: 240, width: 560, height: 480 });
-  await drag(page, { x: 100, y: 260 }, 200, -100);
-  await expect.poll(() => placeOf(page)).toEqual({ x: 224, y: 140, width: 560, height: 480 });
-  await drag(page, { x: 772, y: 608 }, -100, 40);
-  await expect.poll(() => placeOf(page)).toEqual({ x: 224, y: 140, width: 460, height: 520 });
+  await drag(page, { x: 100, y: 260 }, 100, -100);
+  await expect.poll(() => placeOf(page)).toEqual({ x: 124, y: 140, width: 560, height: 480 });
+  await drag(page, { x: 672, y: 608 }, -100, 40);
+  await expect.poll(() => placeOf(page)).toEqual({ x: 124, y: 140, width: 460, height: 520 });
   await drag(page, { x: 300, y: 160 }, -2000, -2000);
   await expect.poll(() => placeOf(page)).toMatchObject({ x: -380, y: 0 });
 
@@ -347,11 +350,11 @@ test("the window stays within reach, and its place is remembered", async ({ page
   await expect.poll(() => placeOf(page)).toEqual({ x: 20, y: 20, width: 440, height: 500 });
 
   // A smaller screen moves it for as long as it is small.
-  await drag(page, { x: 100, y: 40 }, 700, 0);
-  await page.setViewportSize({ width: 700, height: 400 });
-  await expect.poll(() => placeOf(page)).toEqual({ x: 260, y: 0, width: 440, height: 400 });
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await expect.poll(() => placeOf(page)).toEqual({ x: 720, y: 20, width: 440, height: 500 });
+  await drag(page, { x: 100, y: 40 }, 500, 0);
+  await page.setViewportSize({ width: 500, height: 400 });
+  await expect.poll(() => placeOf(page)).toEqual({ x: 60, y: 0, width: 440, height: 400 });
+  await page.setViewportSize({ width: 750, height: 720 });
+  await expect.poll(() => placeOf(page)).toEqual({ x: 520, y: 20, width: 440, height: 500 });
 });
 
 test.describe("on a phone", () => {

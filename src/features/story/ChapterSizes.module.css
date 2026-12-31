@@ -46,7 +46,7 @@
 }
 
 /* A small page has no room for a third column. */
-@media (width < 600px) {
+@container page (width < 600px) {
   .sizes li {
     grid-template-columns: minmax(0, 1fr) auto;
   }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import type { Story } from "../../model/story.ts";
 
 interface Place {
@@ -39,14 +39,9 @@ export function useSamePlace(
     return () => window.removeEventListener("scroll", look);
   }, [page, top]);
 
-  useLayoutEffect(() => {
+  const goBack = useCallback(() => {
     const before = place.current;
     if (!before || window.scrollY === 0) return;
-    // Where the author writes, the editor keeps the caret in sight.
-    if (document.activeElement?.closest('[data-reads] [role="textbox"]')) {
-      place.current = placeIn(page.current, before.line);
-      return;
-    }
     const block = blockAt(page.current, before);
     const by = block ? block.getBoundingClientRect().top - before.top : 0;
     if (Math.abs(by) < 1) return;
@@ -62,7 +57,30 @@ export function useSamePlace(
     // The browser rounds where it scrolls to. What was meant is kept, or it would add up.
     const now = placeIn(page.current, before.line);
     place.current = now && now.words === before.words ? { ...now, top: before.top } : now;
-  }, [page, story, followed]);
+  }, [page]);
+
+  useLayoutEffect(() => {
+    // Where the author writes, the editor keeps the caret in sight.
+    if (place.current && document.activeElement?.closest('[data-reads] [role="textbox"]')) {
+      place.current = placeIn(page.current, place.current.line);
+      return;
+    }
+    goBack();
+  }, [page, story, followed, goBack]);
+
+  // A dock that opens or closes makes the lines longer or shorter.
+  useEffect(() => {
+    const element = page.current;
+    if (!element) return undefined;
+    let width = element.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (element.offsetWidth === width) return;
+      width = element.offsetWidth;
+      goBack();
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [page, goBack]);
 }
 
 function placeIn(page: HTMLElement | null, top: number): Place | null {

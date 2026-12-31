@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { inspectorNamed } from "./inspector.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import type { Story } from "../src/model/story.ts";
@@ -6,7 +7,7 @@ import { chooseInMenu } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
-const tagWindow = (page: Page) => page.getByRole("region", { name: "Tag window" });
+const tagWindow = (page: Page) => inspectorNamed(page, "Tag window");
 const inWindow = (page: Page, name: string) =>
   tagWindow(page).getByRole("button", { name, exact: true });
 const linked = (page: Page) =>
@@ -56,8 +57,10 @@ test("the window lists the scenes of a tag, and opens each in the Scene Inspecto
     "Unplaced — Fog",
   ]);
   await expectAccessible(page);
+  // On the two sides, both show.
+  await button(page, "Move Tag window to the left").click();
   await inWindow(page, "Last seen — Rose").click();
-  const editor = page.getByRole("region", { name: "Scene Inspector" });
+  const editor = inspectorNamed(page, "Scene Inspector");
   await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Rose");
   await expect(inWindow(page, "Last seen — Rose")).toHaveAttribute("aria-current", "true");
 

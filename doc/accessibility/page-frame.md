@@ -385,3 +385,25 @@ What was done and what came of saving can be looked up at any time, so nobody ha
 | 4.1.2 Name, role, value   | Pass       | Each window is a region with a name of its own, and the tests find every button by its name                                                         |
 
 No screen reader, speech input, real touch screen or browser zoom was tried.
+
+## Docks for Inspectors
+
+> Open two scenes, look at the one behind, move it to the left, and close both.
+
+| Spoken intent         | Target                                                                                        | Path                                                     | Spoken result                                                | How it is shown |
+| --------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ | --------------- |
+| "Show Ash"            | The tab "Ash" in the tab list "Inspectors on the right"                                       | `Tab` to the list, then the arrow keys, a click or a tap | The tab is selected, and "Scene Inspector: …" is its panel   | Test            |
+| "Move it to the left" | "Move Scene Inspector: Chapter 1, Scene 1 — Ash to the left". Alone of its kind it is shorter | `Return`, a click or a tap                               | The focus stays on the button, which now says "to the right" | Test            |
+| "Close it"            | "Close Scene Inspector"                                                                       | `Escape` inside it, or `Return` on "×"                   | The page has its whole width again                           | Test            |
+
+Docks are the landmark "Inspectors". One that is alone in its dock is a region, and one that shares it is the panel of its tab. [The tests](../../e2e/inspectors.spec.ts) check this with `expectAccessible`, on both sides and in every skin. Moving to the other side needs no dragging, and nothing about it moves on the screen but the page making room.
+
+| Criterion                | Result     | Evidence                                                                                                                 |
+| ------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1.4.10 Reflow            | Pass       | At 320 pixels they float, and nothing makes the page wider. Between the docks the page is never narrower than 440 pixels |
+| 2.1.1 Keyboard           | Pass       | Opening, choosing a tab, moving and closing are done with keys in the tests                                              |
+| 2.4.3 Focus order        | Unverified | The docks come after the page in the order of `Tab`, also the one at the left. Nobody judged this with a screen reader   |
+| 2.5.7 Dragging movements | Pass       | Changing sides is a button                                                                                               |
+| 4.1.2 Name, role, value  | Pass       | `expectAccessible` with one, with several, and on both sides                                                             |
+
+No screen reader, speech input, real touch screen or browser zoom was tried.

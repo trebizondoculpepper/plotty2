@@ -1,6 +1,6 @@
 /* One row whatever is selected, since the names change while a scene is pressed. */
 .names {
-  flex: 1 1 0;
+  flex: 1 1 140px;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
