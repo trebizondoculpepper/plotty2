@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { addNote } from "../src/model/passages.ts";
 import { newStory, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openKept, undoAll } from "./open.ts";
@@ -170,6 +171,22 @@ test("notes stand beside their passages without lying over each other", async ({
   await expect(words(page, "ball")).toHaveValue("Two");
   const [second, third] = [await box(page, 1), await box(page, 2)];
   expect(third.y).toBeGreaterThanOrEqual(second.y + second.height);
+});
+
+test("a tall note doesn't cover the notes of the next scene", async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 900 });
+  const noted = addNote(example(), "ssearch", "text", {
+    words: "looks",
+    highlighted: (idea) => `<p>He <mark data-n="${idea}">looks</mark>.</p>`,
+  });
+  if (!noted.ok) throw new Error(String(noted.problem));
+  await open(page, noted.story);
+  await add(page, "Main text", "stairs", "https://example.com/a\n".repeat(20));
+  const next = page.getByRole("list", { name: "Notes on The search" }).locator(":scope > li");
+  const above = await box(page, 0);
+  await expect
+    .poll(async () => ((await next.boundingBox())?.y ?? 0) >= above.y + above.height)
+    .toBe(true);
 });
 
 test("in a narrow window the number is a button, and the note opens below its paragraph", async ({

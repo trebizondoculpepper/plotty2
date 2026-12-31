@@ -93,6 +93,16 @@ export function Text(props: ViewProps) {
   const [said, setSaid] = useSaid();
   /** The scenes with notes. */
   const noted = useMemo(() => new Set(story.ideas.map(({ about }) => about?.scene)), [story.ideas]);
+  /** For each scene, the last note above its own on the page. */
+  const notesAbove = useMemo(() => {
+    const above = new Map<string, string | null>();
+    let last: string | null = null;
+    for (const { scene } of chapters.flatMap(({ scenes }) => scenes)) {
+      above.set(scene.id, last);
+      if (noted.has(scene.id)) last = notesOn(story, scene).at(-1)?.idea.id ?? last;
+    }
+    return above;
+  }, [chapters, noted, story]);
   const hasMargin =
     isBeside && chapters.some(({ scenes }) => scenes.some(({ scene }) => noted.has(scene.id)));
 
@@ -207,6 +217,7 @@ export function Text(props: ViewProps) {
                       onIdea={props.onIdea}
                       onNoteColor={props.onNoteColor}
                       hasNotes={noted.has(each.scene.id)}
+                      noteAbove={notesAbove.get(each.scene.id) ?? null}
                       note={note}
                       onNote={setNote}
                       isBeside={isBeside}
@@ -278,6 +289,8 @@ interface SceneTextProps
     ReadScene,
     Pick<ViewProps, "story" | "change" | "onOpen" | "onIdea" | "onNoteColor" | "onCurrent"> {
   readonly hasNotes: boolean;
+  /** The last note above those of this scene. */
+  readonly noteAbove: string | null;
   /** The note that is open on the page, in whichever scene. */
   readonly note: NoteChoice | null;
   readonly onNote: (choice: NoteChoice | null) => void;
@@ -386,6 +399,7 @@ function SceneText(props: SceneTextProps) {
           story={story}
           change={change}
           notes={notes}
+          after={props.noteAbove}
           chosen={chosen}
           onChoose={onNote}
           onPassage={({ idea, place }) => {

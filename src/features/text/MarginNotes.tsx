@@ -10,6 +10,8 @@ import styles from "./MarginNotes.module.css";
 
 interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {
   readonly notes: readonly PassageNote[];
+  /** The last note above them on the page, which is on another scene. */
+  readonly after: string | null;
   /** The note that is open. */
   readonly chosen: NoteChoice | null;
   readonly onChoose: (choice: NoteChoice | null) => void;
@@ -29,8 +31,19 @@ interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActi
  * and below the note before it where the two would overlap.
  */
 export function MarginNotes(props: MarginNotesProps) {
-  const { story, change, notes, chosen, onChoose, onPassage, isBeside, onRoom, hint, where } =
-    props;
+  const {
+    story,
+    change,
+    notes,
+    after,
+    chosen,
+    onChoose,
+    onPassage,
+    isBeside,
+    onRoom,
+    hint,
+    where,
+  } = props;
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -52,10 +65,11 @@ export function MarginNotes(props: MarginNotesProps) {
         const { idea, place, changed } = note;
         const { id, text, about } = idea;
         const passage = `“${about?.passage ?? ""}”`;
+        const before = i === 0 ? after : notes[i - 1].idea.id;
         const at: CSSProperties & Record<"--passage" | "--own-place" | "--before", string> = {
           "--passage": passageAnchor(id),
           "--own-place": noteAnchor(id),
-          "--before": i === 0 ? "--none" : noteAnchor(notes[i - 1].idea.id),
+          "--before": before === null ? "--none" : noteAnchor(before),
         };
         const isOpen = chosen?.id === id;
         const flag = changed === null ? null : <b className={styles.flag}>Check the source</b>;
