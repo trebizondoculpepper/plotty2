@@ -34,7 +34,8 @@ export function brokenContracts(story: Story): string[] {
     expect(color === null || isColor(color), `${id} has a colour, or none`);
   }
 
-  for (const { id, chapter, tags: links, stamps, importance, target } of scenes) {
+  const isPlaced = placedIn(story);
+  for (const { id, chapter, tags: links, stamps, importance, target, angle } of scenes) {
     expect(importanceOf(importance) !== null, `scene ${id} has an importance that exists`);
     expect(target === null || isTarget(target), `scene ${id} has a target in whole words, or none`);
     const clean = stamps.reduce<readonly Stamp[]>(
@@ -46,6 +47,7 @@ export function brokenContracts(story: Story): string[] {
       `scene ${id} has clean stamps, one of each kind`,
     );
     expect(chapter === null || chapterIds.has(chapter), `scene ${id} is in a chapter of the story`);
+    expect(angle === null || !isPlaced({ chapter }), `scene ${id} has an angle only when unplaced`);
     expect(
       new Set(links.map(({ tag }) => tag)).size === links.length,
       `scene ${id} has a tag once`,

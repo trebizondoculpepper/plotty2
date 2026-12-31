@@ -50,7 +50,18 @@ export function moveChapter(
   const rest = { ...story, [from]: story[from].filter((chapter) => chapter !== thing) };
   const beside = rest[to].findIndex((chapter) => chapter.id === besideId);
   const at = beside < 0 ? rest[to].length : beside + ("before" in spot ? 0 : 1);
-  const moved = { ...rest, [to]: rest[to].toSpliced(at, 0, thing) };
+  // Only scenes outside the book have a place of their own on the outer track.
+  const scenes = story.scenes.map((scene) =>
+    to === "chapters" && scene.chapter === id && scene.angle !== null
+      ? { ...scene, angle: null }
+      : scene,
+  );
+  const isPlacing = scenes.some((scene, i) => scene !== story.scenes[i]);
+  const moved = {
+    ...rest,
+    [to]: rest[to].toSpliced(at, 0, thing),
+    ...(isPlacing && { scenes }),
+  };
   if (from === to && moved[to].every((chapter, i) => chapter === story[to][i])) {
     return { ok: true, story, thing };
   }

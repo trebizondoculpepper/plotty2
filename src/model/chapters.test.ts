@@ -153,6 +153,19 @@ test("an unplaced chapter is split into two, and has a number of its own", () =>
   expect(chapterHeading(both, both.chapters[1])).toBe("Chapter 2 — two");
 });
 
+test("a scene that comes into the book with its chapter has no place outside it any more", () => {
+  const outside: Story = {
+    ...story,
+    chapters: [chapter("one")],
+    unplacedChapters: [chapter("two"), chapter("three")],
+    scenes: [scene("c", "two", { angle: 7 }), scene("x", null, { angle: 90 })],
+  };
+  const angles = (after: ReturnType<typeof moveChapter>) =>
+    done(after).story.scenes.map(({ angle }) => angle);
+  expect(angles(moveChapter(outside, "two", { after: "one" }))).toEqual([null, 90]);
+  expect(angles(moveChapter(outside, "two", { after: "three" }))).toEqual([7, 90]);
+});
+
 test("a chapter that is gone can't move, be passed or be deleted", () => {
   const missing = { ok: false, problem: "missing" };
   expect(moveChapter(story, "gone", { before: "one" })).toEqual(missing);
