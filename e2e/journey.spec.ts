@@ -129,9 +129,10 @@ test("a whole story, from opening to saving, by names and keys alone", async ({ 
     await expect(balls.last()).toHaveAccessibleDescription("1 of 1 in Home");
 
     await chooseInSceneMenu(page, "Move to…");
-    await tabTo(page, dialog.getByLabel("Chapter"));
+    await expect(dialog.getByRole("option", { selected: true }).first()).toBeFocused();
+    await page.keyboard.type("arr");
+    await page.keyboard.press("Enter");
     // How a list opens is up to the browser and the system, so only the choice is made here.
-    await dialog.getByLabel("Chapter").selectOption({ label: "1. Arrival" });
     await tabTo(page, dialog.getByLabel("Position"));
     await dialog.getByLabel("Position").selectOption({ label: "At the start" });
     await press(page, dialog.getByRole("button", { name: "Move", exact: true }));

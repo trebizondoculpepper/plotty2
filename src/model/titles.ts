@@ -1,3 +1,4 @@
+import { cleanName, sameName } from "./names.ts";
 import { allChapters } from "./placement.ts";
 import type { Chapter, Idea, Scene, Story } from "./story.ts";
 import { divisionOf } from "./storyKind.ts";
@@ -24,6 +25,28 @@ export function chapterPlace(story: Story, id: string | null): string {
   if (!chapter) return "Unplaced";
   const title = chapterTitle(chapter, story);
   return story.chapters.includes(chapter) ? title : `Unplaced: ${title}`;
+}
+
+/**
+ * The titles of the chapters of the book, or of those outside it. One that several of them have gets
+ * their places, such as "Cut (2)" and "Cut (5)". So does one that reads like such a title itself.
+ */
+export function distinctTitles(
+  chapters: readonly Chapter[],
+  story: Pick<Story, "kind">,
+): readonly string[] {
+  const titles = chapters.map((chapter) => chapterTitle(chapter, story));
+  return withPlaces(titles, titles);
+}
+
+/** Goes on until no two are the same. Two with places never are, since those differ. */
+function withPlaces(titles: readonly string[], shown: readonly string[]): readonly string[] {
+  const next = titles.map((title, i) =>
+    shown[i] !== title || shown.some((other, j) => j !== i && sameName(other, title))
+      ? `${cleanName(title)} (${i + 1})`
+      : title,
+  );
+  return next.every((title, i) => title === shown[i]) ? next : withPlaces(titles, next);
 }
 
 /** The words of an idea as they show. A note without any shows its passage. */

@@ -1,5 +1,6 @@
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { chooseDestination } from "./destinations.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 
@@ -103,7 +104,7 @@ test("a scene goes to places on both sides of a border, and out and back", async
   const dialog = page.getByRole("dialog", { name: /^Move / });
   async function moveTo(chapter: string, position: string) {
     await chooseInSceneMenu(page, "Move to…");
-    await dialog.getByLabel("Chapter").selectOption({ label: chapter });
+    await chooseDestination(dialog, chapter);
     await dialog.getByLabel("Position").selectOption({ label: position });
     await dialog.getByRole("button", { name: "Move" }).press("Enter");
     await expect(dialog).toHaveCount(0);
@@ -120,12 +121,12 @@ test("a scene goes to places on both sides of a border, and out and back", async
   await expectFocus(page, "Fog", /of the unplaced scenes/);
   await page.keyboard.press("ControlOrMeta+z");
   await expectFocus(page, "Fog", /^1 of 2 of the unplaced scenes/);
-  await moveTo("1. Arrival", "At the end, after 2. Midnight");
+  await moveTo("Arrival", "At the end, after 2. Midnight");
   await said(page, "Fog moved: 3 of 3 in Arrival. After Midnight.");
-  await moveTo("2. Storm", "At the start");
+  await moveTo("Storm", "At the start");
   await said(page, "Fog moved: 1 of 2 in Storm. Before Midnight.");
   await expectFocus(page, "Fog", /^1 of 2 in Storm/);
-  await moveTo("3. Home", "The only one");
+  await moveTo("Home", "The only one");
   await said(page, "Fog moved: 1 of 1 in Home.");
   await chooseInSceneMenu(page, "Unplace");
   await expectFocus(page, "Fog", /of the unplaced scenes/);

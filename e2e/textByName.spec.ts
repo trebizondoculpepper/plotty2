@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
+import { chooseDestination } from "./destinations.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid, tabTo } from "./byName.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -99,7 +100,7 @@ test("a scene is moved to a place without dragging, and is read there", async ({
   await page.keyboard.press("Escape");
   await expect(row(page, /^Move Ash to/)).toBeFocused();
   await row(page, /^Move Ash to/).click();
-  await dialog.getByLabel("Chapter").selectOption({ label: "2. Storm" });
+  await chooseDestination(dialog, "Storm");
   await dialog.getByLabel("Position").selectOption({ label: "At the start" });
   await dialog.getByRole("button", { name: "Move", exact: true }).press("Enter");
   await expectSaid(page, "Ash moved: 1 of 2 in Storm");

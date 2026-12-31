@@ -1,0 +1,38 @@
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+/* Many chapters scroll in it, so that what stands below stays near. */
+.list {
+  box-sizing: border-box;
+  max-height: 260px;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+}
+
+.group {
+  padding: 8px 12px 4px;
+  color: var(--text-quiet);
+  font-size: 14px;
+}
+
+.item {
+  gap: 8px;
+}
+
+.item[data-selected] {
+  font-weight: 700;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item [data-square] {
+  flex: none;
+}

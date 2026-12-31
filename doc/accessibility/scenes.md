@@ -97,6 +97,31 @@ The board has a group for the book and one for what is outside it (#578).
 
 The test is [e2e/columnGroups.spec.ts](../../e2e/columnGroups.spec.ts).
 
+### Where scenes can go
+
+The window of "Move to…" lists every chapter with its colour (#580). It is the same in every view.
+
+> Put Fog in the second Cut. Move these three to Later. Take it out of every chapter.
+
+| Spoken intent                  | Target                                                           | Path                                                                        | Spoken result                                                       | How it is shown |
+| ------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------- |
+| "Where can it go?"             | The list "Chapter", with the groups "In the book" and "Unplaced" | It has the focus when the window opens, on the chapter that the scene is in | The chapter and its group                                           | Test            |
+| "The second Cut"               | "Cut (2)", and outside the book "Unplaced: Cut (2)"              | The arrow keys, the first letters and `Return`, a click or a tap            | It is selected                                                      | Test            |
+| "Take it out of every chapter" | "Unplaced"                                                       | The same                                                                    | It is selected                                                      | Test            |
+| "Move"                         | "Move"                                                           | `Tab`, then `Return`                                                        | "Rose moved: 1 of 1 in the unplaced Cut." The focus is on the scene | Test            |
+
+| Criterion                                          | Result     | Evidence                                                                                    |
+| -------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of color                                 | Pass       | The title stands beside each dot. The chosen one has a tick                                 |
+| 1.4.3 Contrast (minimum)                           | Pass       | A test runs axe on the window in every skin                                                 |
+| 1.4.10 Reflow                                      | Pass       | At 320 pixels a test scrolls to the last chapter and chooses it with a tap                  |
+| 2.1.1 Keyboard                                     | Pass       | A test moves two scenes with keys alone                                                     |
+| 2.4.3 Focus order                                  | Pass       | A test finds the focus on the chosen chapter, also when it had to be scrolled to            |
+| 2.5.3 Label in name                                | Pass       | The name of a chapter outside the book begins with its group, and has its title as it shows |
+| By voice, on a real phone, or with a screen reader | Unverified | None of them was tried                                                                      |
+
+The test is [e2e/moveTo.spec.ts](../../e2e/moveTo.spec.ts).
+
 ## Storyboard
 
 The story one scene at a time, for [#229](https://github.com/trebizondoculpepper/plotty2/issues/229).

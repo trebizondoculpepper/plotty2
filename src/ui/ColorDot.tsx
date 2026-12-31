@@ -12,6 +12,11 @@ interface ColorDotProps {
   readonly onClick: () => void;
 }
 
+/** Only shows the colour. What has it stands beside it in words. */
+export function Dot({ paint, isSquare = false }: Pick<ColorDotProps, "paint" | "isSquare">) {
+  return <span {...paint} data-square={isSquare} className={styles.dot} />;
+}
+
 /** Shows the colour of something, and opens Colours to change it. */
 export function ColorDot({ name, color, paint, isSquare = false, onClick }: ColorDotProps) {
   const words = `Colour of ${name}`;
@@ -23,7 +28,7 @@ export function ColorDot({ name, color, paint, isSquare = false, onClick }: Colo
       className={styles.button}
       onClick={onClick}
     >
-      <span {...paint} data-square={isSquare} className={styles.dot} />
+      <Dot paint={paint} isSquare={isSquare} />
     </button>
   );
 }

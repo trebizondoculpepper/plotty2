@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseDestination } from "./destinations.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 
@@ -51,7 +52,7 @@ test.describe("on a wide screen", () => {
     await expect(cards(page, "Arrival")).toHaveCount(2);
 
     await chooseInSceneMenu(page, "Move to…");
-    await dialog.getByLabel("Chapter").selectOption({ label: "2. Storm" });
+    await chooseDestination(dialog, "Storm");
     await expect(dialog.getByLabel("Position").getByRole("option")).toHaveText([
       "At the start",
       "At the end, after 1. The invitation",
@@ -145,7 +146,7 @@ test.describe("on a wide screen", () => {
     await page.keyboard.press("Shift+ArrowRight");
     await chooseInSceneMenu(page, "Move 2 scenes to…");
     const dialog = page.getByRole("dialog", { name: "Move 2 scenes" });
-    await dialog.getByLabel("Chapter").selectOption({ label: "3. Home" });
+    await chooseDestination(dialog, "Home");
     await expect(dialog.getByLabel("Position").getByRole("option")).toHaveText(["The only one"]);
     await dialog.getByRole("button", { name: "Move" }).press("Enter");
     await said(page, "2 scenes moved.");

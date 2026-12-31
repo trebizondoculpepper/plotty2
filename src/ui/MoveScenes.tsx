@@ -2,8 +2,7 @@ import { useId, useState } from "react";
 import { storyOrder, type SceneSpot } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
-import { divisionOf } from "../model/storyKind.ts";
-import { ChapterSelect } from "./ChapterSelect.tsx";
+import { DestinationChoice } from "./DestinationChoice.tsx";
 import { Dialog } from "./Dialog.tsx";
 import styles from "./MoveScenes.module.css";
 import { TrackAngle } from "./TrackAngle.tsx";
@@ -66,18 +65,15 @@ export function MoveScenes({ story, ids, onMove, onClose }: MoveScenesProps) {
           onMove(spot());
         }}
       >
-        <label>
-          {divisionOf(story).One}
-          <ChapterSelect
-            story={story}
-            value={chapter}
-            onChange={(next) => {
-              setAngle("");
-              setChapter(next);
-              setAfter(othersIn(next).at(-1)?.id ?? START);
-            }}
-          />
-        </label>
+        <DestinationChoice
+          story={story}
+          chapter={chapter}
+          onChoose={(next) => {
+            setAngle("");
+            setChapter(next);
+            setAfter(othersIn(next).at(-1)?.id ?? START);
+          }}
+        />
         <label>
           Position
           <select
