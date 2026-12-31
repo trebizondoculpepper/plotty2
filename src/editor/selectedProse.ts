@@ -22,7 +22,7 @@ export type SelectedProse =
 
 /** Cuts the selected words out of a text, which stays as it is. null without any. */
 export function selectedProse(
-  { state, schema }: Editor,
+  { state, schema }: Pick<Editor, "state" | "schema">,
   isNote: (id: string) => boolean,
 ): SelectedProse | null {
   const { doc } = state;

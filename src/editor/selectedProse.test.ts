@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { Editor } from "@tiptap/core";
+import { createDocument, Editor, getSchema } from "@tiptap/core";
+import { EditorState, TextSelection } from "@tiptap/pm/state";
 import * as fc from "fast-check";
 import { afterEach, expect, test } from "vite-plus/test";
 import { cleanRichText } from "../model/cleanRichText.ts";
@@ -174,26 +175,24 @@ test("every letter is moved or stays, once and in its order", async () => {
     .array(item, { minLength: 1, maxLength: 3 })
     .map((all) => `<ol>${all.join("")}</ol>`);
   const letters = (text: string) => toPlainText(text).replace(/\s/g, "");
+  // Without an editor for each text, since most of the time went into making those.
+  const schema = getSchema(extensions(""));
   await fc.assert(
     fc.property(
       fc.array(fc.oneof(paragraph, list), { minLength: 1, maxLength: 4 }),
       fc.nat(),
       fc.nat(),
       (blocks, a, b) => {
-        editor?.destroy();
-        const made = new Editor({
-          extensions: extensions(""),
-          content: cleanRichText(blocks.join("")),
-          parseOptions: { preserveWhitespace: "full" },
+        const doc = createDocument(cleanRichText(blocks.join("")), schema, {
+          preserveWhitespace: "full",
         });
-        editor = made;
-        const { size } = made.state.doc.content;
+        const { size } = doc.content;
         const [from, to] = [a % (size + 1), b % (size + 1)].sort((one, other) => one - other);
-        made.commands.setTextSelection({ from, to });
-        const range = made.state.selection;
+        const range = TextSelection.between(doc.resolve(from), doc.resolve(to));
+        const state = EditorState.create({ doc, selection: range });
         const all = (one: number, other: number) =>
-          made.state.doc.textBetween(one, other, " ", " ").replace(/\s/g, "");
-        const found = selectedProse(made, () => false);
+          doc.textBetween(one, other, " ", " ").replace(/\s/g, "");
+        const found = selectedProse({ state, schema }, () => false);
         if (!found) {
           expect(all(range.from, range.to)).toBe("");
           return;
@@ -207,7 +206,6 @@ test("every letter is moved or stays, once and in its order", async () => {
         expect(cleanRichText(prose.rest)).toBe(prose.rest);
       },
     ),
-    // Each makes an editor, which takes a busy machine long.
-    { numRuns: 200 },
+    { numRuns: 500 },
   );
 });
