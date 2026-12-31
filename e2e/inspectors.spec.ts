@@ -213,8 +213,9 @@ test("two tags stay open, and the menu of one changes only that one", async ({ p
   await expect(coach).toBeVisible();
   // It closes with this, since it would lie over the text. The other one stays.
   await coach.getByRole("button", { name: "Read only its scenes" }).press("Enter");
-  await expect(coach).toHaveCount(0);
-  await expect(shoe).toBeVisible();
+  await expect(all(page)).toHaveCount(1);
+  // On its own it has the short name.
+  await expect(window(page, "Tag window")).toContainText("The shoe");
 });
 
 test("in a narrow window each stays within the page", async ({ page }) => {
