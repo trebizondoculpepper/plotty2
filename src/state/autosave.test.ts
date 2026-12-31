@@ -849,6 +849,53 @@ describe("pictures", () => {
     expect(again.autosave.getState().inFile).toBeNull();
   });
 
+  test("what is kept in a hurry without images also gets those that wait for room", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    await closeWith(full, autosave);
+    const makeRoom = limit(1);
+    const again = await openStory();
+    expect(again.story).toEqual(full);
+    makeRoom();
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { setItem } = Storage.prototype;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
+      this: Storage,
+      key: string,
+      words: string,
+    ) {
+      if (words.includes("base64")) throw new DOMException("Full", "QuotaExceededError");
+      setItem.call(this, key, words);
+    });
+    const ash = renameStory(full, "Ash");
+    await closeWith(ash, again.autosave);
+    const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("No", "UnknownError");
+    });
+    expect((await openStory()).story).toEqual(ash);
+    put.mockRestore();
+    expect((await openStory()).story).toEqual(ash);
+  });
+
+  test("copies in the database open although the browser refuses the other store", async () => {
+    const { story, autosave } = await openStory();
+    autosave.follow(renameStory(story, "Cinder"));
+    await pass();
+    vi.stubGlobal(
+      "localStorage",
+      new Proxy(localStorage, {
+        get() {
+          throw new DOMException("No", "SecurityError");
+        },
+        ownKeys() {
+          throw new DOMException("No", "SecurityError");
+        },
+      }),
+    );
+    expect(await titles()).toEqual(["Cinder"]);
+    vi.unstubAllGlobals();
+  });
+
   test("pictures that only a last moment has aren't safe until the database has them", async () => {
     const { story, autosave } = await openStory();
     const full = withPictures(story);
