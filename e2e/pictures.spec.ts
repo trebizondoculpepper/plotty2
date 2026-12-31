@@ -109,6 +109,23 @@ test("without room for a picture, the words are kept and the picture is named", 
   const file = await readFile(await (await download).path(), "utf8");
   expect(file).toBe(writeStory({ ...story, title: "Mara twice" }));
 
+  // Handing over a file keeps a copy too. That is done before there is room, or it would be whole.
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const answer = <Result>(request: IDBRequest<Result>) =>
+          new Promise<Result>((resolve, reject) => {
+            request.addEventListener("success", () => resolve(request.result));
+            request.addEventListener("error", () => reject(new Error("No answer")));
+          });
+        const database = await answer(indexedDB.open("plotty"));
+        const copies = database.transaction("copies").objectStore("copies");
+        const found: unknown = await answer(copies.getAll());
+        database.close();
+        return JSON.stringify(found).includes('"inFile"');
+      }),
+    )
+    .toBe(true);
   await page.evaluate("makeRoom()");
   await trouble.getByRole("button", { name: "Try again" }).press("Enter");
   await expect(trouble).toHaveCount(0);
