@@ -49,6 +49,15 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "the skin that follows the device",
+    async (page) => {
+      await chooseInMenu(page, "System settings");
+      for (const name of ["System", "Paper"])
+        await page.getByRole("radio", { name, exact: true }).check();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "whether diagnostics are sent",
     async (page) => {
       await chooseInMenu(page, "System settings");

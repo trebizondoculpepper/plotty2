@@ -84,10 +84,10 @@ What is about this story is on its own page, [Setup](story-page.md), which is th
 
 About the app. They are remembered on this device, apply to every story and aren't undone.
 
-- The [skin](appearance.md#skins), such as Paper or Neon.
+- The [skin](appearance.md#skins), such as Paper or Neon, or "System", which is Paper on a light device and Neon on a dark one, also when the device changes.
 - **"Themed pointers"**, a switch: whether each skin has a [mouse pointer of its own](appearance.md#pointers).
 - **"Enable guided tours"**, a switch, on at first. Off, no message of the [guided tours](#guided-tours) shows. Which ones the author has seen stays known, so on again they go on where they were.
-- **"Reset guided tours"** shows all their messages again, also the welcome, and the notice about the [first copy](#autosave). It neither turns the tours on nor changes the story.
+- **"Reset guided tours"** shows all their messages again, and the notice about the [first copy](#autosave). It neither turns the tours on, nor changes the story, nor brings back the [welcome](#the-welcome).
 - **"Autosave"**: [where copies of the stories are kept](#where-copies-are-kept), or that none is.
 - **"Send diagnostics to Sentry"**, a switch under "Privacy and diagnostics", off at first: whether the published page sends [reports](common-rules.md#reports) about itself. Below it stands what they are, and that the story is never in them. Another copy of Plotty says that it never sends any. Then follows, always in sight, why Plotty uses Sentry, a list of [everything that is sent](common-rules.md#reports), what stays private, how a [report of one bug](common-rules.md#reporting-a-bug) and a public one on GitHub differ from it, and what turning it off does. "Privacy" in the search leads here.
 
@@ -333,13 +333,26 @@ A bar for arranging the app. Everything in it is remembered on this device. Whil
 - **"Reset layout"** puts the wheel, the Jotter, the Scene Inspector, Colours, Stamps, the Tag Inspector, the Idea Inspector and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
 - **"Done"** closes it.
 
+## The welcome
+
+The first thing that an author sees, once in each browser, is the dialog "Welcome to Plotty". It lies over the story that the browser kept, which stays as it is, or comes before the screen for a [new story](starting-a-story.md#the-new-story-screen). It has three ways on:
+
+- **"Start guided tour"** turns the [tours](#guided-tours) on. Without a story it opens the example Cinderella, since a blank one has nothing to explain. Otherwise the story that is open stays, and a notice says that each view explains itself.
+- **"Open an example"** opens the screen for a new story with the first example chosen. The others stand beside it, and nothing happens before "Create story".
+- **"Skip"**, `Escape` or a click beside it goes on without a tour, and turns the tours off. System settings turns them on.
+
+Above them stand two choices that can be left alone, and that close nothing:
+
+- **"Appearance":** Light, which is Paper, Dark, which is Neon, or System. It is the [skin](appearance.md#skins), as in System settings, and shows at once.
+- **"Help improve Plotty?"** asks whether [reports](common-rules.md#reports) may be sent. It says what they are and where to change the answer. "Enable telemetry" and "No thanks" look the same, and neither is chosen at first. It is there only on the published page and while nothing is decided. Going on with "Skip" without an answer is a no. The other two ways decide nothing, and then nothing is sent either. The question doesn't come again.
+
 ## Guided tours
 
 Messages that explain the parts of the page, one at a time and each once. Every view can have a tour of its own, and so can a window. The messages are in [src/tours/tours.ts](../../src/tours/tours.ts).
 
 - **A message floats beside what it is about,** with an arrow. It has "Dismiss". It lies over the page, so nothing moves, fades or is blocked, and it stays in sight while the page scrolls.
 - **At the bottom of the window** a bar says "Guided tour · Wheel · 1 of 9". It has "Show message", which brings the message and what it is about into sight and gives it the focus, "Previous", "Next", which is "Finish" on the last one, and **"Skip all for this tab"**. For a window that is "Skip all for Notes". Where the bar would cover the end of the page, the page is longer until another view opens.
-- **The first message of all is a welcome.** It comes once, before the first message of whichever tour is first, and stands above the bar. It says how to dismiss one, how to skip the rest, and where the tours can be turned off or started again.
+- **They come after the [welcome](#the-welcome),** where the author can start them or leave them off.
 - **A message comes back until it is dismissed,** or left with "Next". Showing it, or going to another tab, is not enough. The device remembers each by its own name, whichever story is open.
 - **"Skip all for this tab"** ends the messages that this tour has now, also those about things that don't show yet. The other tabs keep theirs, and a new feature still introduces itself.
 - **A message waits until what it is about is on the page.** Those that wait aren't counted. While a dialog is open, all of them wait. The tour of an open window goes before that of the view.

@@ -1,0 +1,125 @@
+import { useId, useState, useSyncExternalStore } from "react";
+import { canReport } from "../reports/reports.ts";
+import {
+  allowDiagnostics,
+  areDiagnosticsAllowed,
+  isDiagnosticsDecided,
+  onDiagnosticsChange,
+} from "../state/diagnostics.ts";
+import { chooseSkin, DARK, LIGHT, SYSTEM, useSkinChoice } from "../theme/skins.ts";
+import { Dialog } from "../ui/Dialog.tsx";
+import settings from "./SystemSettings.module.css";
+import styles from "./Welcome.module.css";
+
+/** The way on that the author chose. */
+export type WayOn = "tour" | "example" | "skip";
+
+interface WelcomeProps {
+  readonly onGoOn: (way: WayOn) => void;
+}
+
+const APPEARANCES = [
+  { id: LIGHT, name: "Light" },
+  { id: DARK, name: "Dark" },
+  { id: SYSTEM, name: "System" },
+];
+
+/** The first thing that an author sees in this browser, once. Everything in it can be chosen later too. */
+export function Welcome({ onGoOn }: WelcomeProps) {
+  // An answer given here doesn't take the question away.
+  const [isAsking] = useState(() => canReport() && !isDiagnosticsDecided());
+  const skin = useSkinChoice();
+
+  function goOn(way: WayOn) {
+    // Leaving without an answer is a no. The other two ways are about something else.
+    if (way === "skip" && isAsking && !isDiagnosticsDecided()) allowDiagnostics(false);
+    onGoOn(way);
+  }
+  return (
+    <Dialog
+      title="Welcome to Plotty"
+      onClose={() => goOn("skip")}
+      buttons={
+        <>
+          <button type="button" onClick={() => goOn("skip")}>
+            Skip
+          </button>
+          <button type="button" onClick={() => goOn("example")}>
+            Open an example
+          </button>
+          <button type="button" className={styles.start} onClick={() => goOn("tour")}>
+            Start guided tour
+          </button>
+        </>
+      }
+    >
+      <p>
+        Plan a story here, scene by scene. In the guided tour, short messages explain each view when
+        you open it. “Skip” leaves them off. You can start them later in System settings, in the
+        menu.
+      </p>
+      <fieldset className={settings.choice}>
+        <legend>Appearance</legend>
+        {APPEARANCES.map(({ id, name }) => (
+          <label key={id}>
+            <input
+              type="radio"
+              name="appearance"
+              checked={id === skin}
+              onChange={() => chooseSkin(id)}
+            />
+            {name}
+          </label>
+        ))}
+      </fieldset>
+      <p className={settings.about}>
+        System follows your device. There are more in System settings.
+      </p>
+      {isAsking && <Question />}
+    </Dialog>
+  );
+}
+
+/** Whether Plotty may send reports. Nothing is chosen until the author does. */
+function Question() {
+  const id = useId();
+  const answer = useSyncExternalStore(onDiagnosticsChange, () =>
+    isDiagnosticsDecided() ? areDiagnosticsAllowed() : null,
+  );
+  return (
+    <section aria-labelledby={`${id}-title`} className={styles.question}>
+      <h3 id={`${id}-title`}>Help improve Plotty?</h3>
+      <p id={`${id}-about`}>
+        With your permission, Plotty sends Sentry error reports, diagnostic logs, performance
+        timings, notes of visits, feature usage counts and occasional masked session replays, to
+        help us fix bugs and improve features. Story content stays private.
+      </p>
+      <div>
+        <button
+          type="button"
+          aria-pressed={answer === true}
+          aria-describedby={`${id}-about`}
+          onClick={() => allowDiagnostics(true)}
+        >
+          Enable telemetry
+        </button>
+        <button
+          type="button"
+          aria-pressed={answer === false}
+          aria-describedby={`${id}-about`}
+          onClick={() => allowDiagnostics(false)}
+        >
+          No thanks
+        </button>
+      </div>
+      <output>
+        {answer === true && "Telemetry is on."}
+        {answer === false && "Telemetry is off."}
+      </output>
+      <p>
+        You can read all about it and change it at any time in Menu → System settings → Privacy and
+        diagnostics.
+      </p>
+    </section>
+  );
+}

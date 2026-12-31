@@ -16,6 +16,8 @@ interface NewStoryProps {
   readonly isFirst: boolean;
   /** The story that is open would be lost with the browser's copies. */
   readonly isUnsaved: boolean;
+  /** What is chosen at first. */
+  readonly initial: Start;
   readonly onCreate: (title: string, start: Start) => void;
   readonly onOpenCopy: (copy: Copy) => void;
   readonly onLoad: (file: File) => void;
@@ -31,6 +33,7 @@ export function NewStory({
   examples,
   isFirst,
   isUnsaved,
+  initial,
   onCreate,
   onOpenCopy,
   onLoad,
@@ -39,7 +42,7 @@ export function NewStory({
 }: NewStoryProps) {
   const form = useId();
   const [saved, setSaved] = useState<string | null>(null);
-  const [start, setStart] = useState<Start>(null);
+  const [start, setStart] = useState<Start>(initial);
   const [copies, setCopies] = useState<readonly Copy[]>([]);
   useEffect(() => {
     let isOpen = true;
@@ -86,6 +89,7 @@ export function NewStory({
           examples={examples}
           chosen={start}
           onChoose={setStart}
+          isWanted={initial !== null}
         />
       </form>
       {/* The button stays, since it has the focus. */}

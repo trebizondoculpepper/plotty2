@@ -13,17 +13,19 @@ export interface Sent {
 interface Options {
   readonly ready?: Promise<void>;
   readonly isAllowed?: boolean;
+  readonly isWelcomed?: boolean;
 }
 
 /**
  * Shows the built page as if it were the published one, and catches what it sends to Sentry, so that
  * nothing gets there. Samples nothing out: every visit is measured and recorded. The part that
- * reports arrives when `ready` does. The author has allowed it, unless `isAllowed` is false.
+ * reports arrives when `ready` does. The author has allowed it, unless `isAllowed` is false, and has
+ * had the welcome and no tours, unless `isWelcomed` is false.
  */
 export async function asPublished(
   page: Page,
   baseURL: string,
-  { ready = Promise.resolve(), isAllowed = true }: Options = {},
+  { ready = Promise.resolve(), isAllowed = true, isWelcomed = true }: Options = {},
 ): Promise<readonly Sent[]> {
   const sent: Sent[] = [];
   await page.addInitScript(() => {
@@ -37,6 +39,14 @@ export async function asPublished(
       if (localStorage.getItem(key) === null) localStorage.setItem(key, "on");
     });
   }
+  if (isWelcomed) {
+    await page.addInitScript(() => {
+      const key = "plotty.device.tips-closed";
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, '["welcome"]');
+      // Their messages would lie over what a test clicks.
+      localStorage.setItem("plotty.device.tours", "off");
+    });
+  }
   await page.route(`${LIVE}**`, async (route) => {
     const { pathname } = new URL(route.request().url());
     if (pathname.startsWith("/assets/sentry-")) await ready;
@@ -48,7 +58,8 @@ export async function asPublished(
   });
   await page.goto(LIVE);
   // On a slow machine a key would otherwise come before the window that it closes.
-  await expect(page.getByRole("dialog", { name: "New story" })).toBeVisible();
+  const first = isWelcomed ? "New story" : "Welcome to Plotty";
+  await expect(page.getByRole("dialog", { name: first })).toBeVisible();
   return sent;
 }
 

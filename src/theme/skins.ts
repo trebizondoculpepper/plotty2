@@ -13,6 +13,10 @@ interface Skin {
 }
 
 const FIRST = "paper";
+export const LIGHT = FIRST;
+export const DARK = "neon";
+/** A choice instead of a skin: the light or the dark one, as the device is. */
+export const SYSTEM = "system";
 const CHOICE = "skin";
 
 const files = import.meta.glob<string>("./skins/*.css", {
@@ -32,7 +36,8 @@ export const SKINS: readonly Skin[] = Object.entries(files)
   );
 
 const listeners = new Set<() => void>();
-let worn = FIRST;
+let chosen = FIRST;
+let device: MediaQueryList | null = null;
 
 /** Puts a skin under the page, in place of the one before. */
 function wear(id: string) {
@@ -42,24 +47,29 @@ function wear(id: string) {
   sheet.textContent = skin.styles;
   // Last, so that a skin can change every other style.
   document.head.append(sheet);
-  worn = skin.id;
   for (const tell of listeners) tell();
+}
+
+/** Puts on what was chosen. */
+function dress(choice: string) {
+  chosen = choice;
+  if (choice === SYSTEM && !device) {
+    device = window.matchMedia("(prefers-color-scheme: dark)");
+    device.addEventListener("change", () => {
+      if (chosen === SYSTEM) dress(SYSTEM);
+    });
+  }
+  wear(choice === SYSTEM ? (device?.matches ? DARK : LIGHT) : choice);
 }
 
 /** Puts on the skin that this device remembers. */
 export function wearChosenSkin(): void {
-  wear(
-    readChoice(
-      CHOICE,
-      SKINS.map(({ id }) => id),
-      FIRST,
-    ),
-  );
+  dress(readChoice(CHOICE, [SYSTEM, ...SKINS.map(({ id }) => id)], FIRST));
 }
 
 export function chooseSkin(id: string): void {
   keepChoice(CHOICE, id);
-  wear(id);
+  dress(id);
 }
 
 export function onSkinChange(listener: () => void): () => void {
@@ -67,7 +77,7 @@ export function onSkinChange(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** The id of the skin that is on. */
-export function useSkin(): string {
-  return useSyncExternalStore(onSkinChange, () => worn);
+/** What was chosen: the id of a skin, or `SYSTEM`. */
+export function useSkinChoice(): string {
+  return useSyncExternalStore(onSkinChange, () => chosen);
 }

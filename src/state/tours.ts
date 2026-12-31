@@ -6,6 +6,8 @@ import { keepList, keepSwitch, readList, readSwitch } from "../storage/device.ts
 
 /** From before the tours, when each message was a tip. Whoever closed one then doesn't get it again. */
 const HAD = "tips-closed";
+/** Was the first message of the tours. Whoever had that one doesn't get the dialog either. */
+export const WELCOME = "welcome";
 
 const listeners = new Set<() => void>();
 /** Kept here too, for a browser that keeps nothing. */
@@ -39,9 +41,18 @@ export function endMessages(ids: readonly string[]): void {
   keep([...new Set([...readList(HAD), ...messagesHad(), ...ids])]);
 }
 
-/** All of them come again. */
+/** All of them come again. The welcome doesn't, since a browser has it once. */
 export function resetTours(): void {
-  keep([]);
+  keep(messagesHad().filter((id) => id === WELCOME));
+}
+
+/** Whether this browser has had the welcome. */
+export function isWelcomed(): boolean {
+  return messagesHad().includes(WELCOME);
+}
+
+export function endWelcome(): void {
+  endMessages([WELCOME]);
 }
 
 export function onToursChange(listener: () => void): () => void {

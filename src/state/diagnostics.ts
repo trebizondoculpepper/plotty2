@@ -3,7 +3,7 @@
  * can't be read counts as no. It is for this browser, whichever story is open, and never goes into
  * a story file.
  */
-import { forget, keepSwitch, readSwitch, switchFrom } from "../storage/device.ts";
+import { forget, hasChoice, keepSwitch, readSwitch, switchFrom } from "../storage/device.ts";
 
 /**
  * What an author has said yes to is what the switch told then. When that grows, this gets a new name,
@@ -13,10 +13,16 @@ const SWITCH = "diagnostics-and-uses";
 const listeners = new Set<() => void>();
 /** Kept here too, for a browser that keeps nothing. */
 let isAllowed: boolean | null = null;
+let isChosen = false;
 
 export function areDiagnosticsAllowed(): boolean {
   isAllowed ??= readSwitch(SWITCH, false);
   return isAllowed;
+}
+
+/** Whether the author has said yes or no. What is kept but can't be read isn't asked about again. */
+export function isDiagnosticsDecided(): boolean {
+  return isChosen || hasChoice(SWITCH);
 }
 
 export function allowDiagnostics(allowed: boolean): void {
@@ -43,6 +49,7 @@ function onStorage(event: StorageEvent) {
 }
 
 function set(allowed: boolean) {
+  isChosen = true;
   isAllowed = allowed;
   for (const listener of listeners) listener();
 }

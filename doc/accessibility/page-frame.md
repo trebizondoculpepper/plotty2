@@ -322,6 +322,23 @@ The notice about [coming back](../spec/page-frame.md#coming-back) (#533).
 
 The test in [e2e/autosave.spec.ts](../../e2e/autosave.spec.ts) does this with keys at 320 pixels, and `expectAccessible` finds nothing. No screen reader or speech input was tried, nor the zoom of a browser.
 
+## The welcome
+
+> See Plotty for the first time. Take the tour, or go straight to work.
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/563#issuecomment-8251313983) is on the ticket, and [The welcome](../spec/page-frame.md#the-welcome) says what it does.
+
+| Spoken intent     | Target                                               | Path                                                 | Spoken result                                                        | How it is shown                                                     |
+| ----------------- | ---------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| "What is this?"   | The dialog "Welcome to Plotty"                       | It opens by itself, with the focus on the appearance | Its name, that it is a dialog, and "Light"                           | "the guided tour starts on an example, once, by keys alone"         |
+| "Make it dark"    | The group "Appearance"                               | Arrow keys, a click or a tap                         | "Dark", chosen                                                       | "its appearance is that of System settings, and follows the device" |
+| "No thanks"       | The two buttons in the region "Help improve Plotty?" | `Tab`, then `Return`, a click or a tap               | That the button is pressed, and "Telemetry is off." The focus stays  | "nothing is sent before a yes, and the yes closes nothing"          |
+| "Start the tour"  | The button "Start guided tour"                       | `Tab`, then `Return`, a click or a tap               | The first message of the tour. The focus is on the tab of the view   | The first test                                                      |
+| "Open an example" | The button of that name                              | The same                                             | The dialog "New story", with the focus on the example that is chosen | "an example is chosen on the screen for a new story"                |
+| "Skip"            | The button of that name                              | The same, or `Escape`                                | The dialog "New story", or the page                                  | "“Skip” goes on without a tour, and it can be started later"        |
+
+The tests are in [e2e/welcome.spec.ts](../../e2e/welcome.spec.ts). They check the dialog with `expectAccessible` in Paper and in Neon, at 320 pixels wide, before and after an answer. A chosen button also differs by the words below it. No screen reader, speech input, touch screen or browser zoom was tried.
+
 ## Diagnostics in System settings
 
 > Does Plotty send anything about itself? Turn it on, and off again.

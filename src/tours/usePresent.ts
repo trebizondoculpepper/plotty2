@@ -23,9 +23,7 @@ export function usePresent(tours: readonly Tour[]): readonly string[] {
       const now = isWaiting
         ? []
         : tours.flatMap(({ messages }) =>
-            messages
-              .filter(({ target }) => target !== null && targetOf(target))
-              .map(({ id }) => id),
+            messages.filter(({ target }) => targetOf(target)).map(({ id }) => id),
           );
       setPresent((last) => (last.join(" ") === now.join(" ") ? last : now));
     };

@@ -12,10 +12,18 @@ interface TemplateChoiceProps {
   readonly examples: readonly Example[];
   readonly chosen: Start;
   readonly onChoose: (start: Start) => void;
+  /** The focus goes to the chosen one first. */
+  readonly isWanted: boolean;
 }
 
 /** Cards for the ways that a new story can begin. The arrow keys move between them. */
-export function TemplateChoice({ templates, examples, chosen, onChoose }: TemplateChoiceProps) {
+export function TemplateChoice({
+  templates,
+  examples,
+  chosen,
+  onChoose,
+  isWanted,
+}: TemplateChoiceProps) {
   const radio = useId();
   const groups = [
     ["Structures", templatesOf(templates, "structure")],
@@ -41,6 +49,7 @@ export function TemplateChoice({ templates, examples, chosen, onChoose }: Templa
             name={example.name}
             description={example.description}
             isChosen={example === chosen}
+            isWanted={isWanted && example === chosen}
             onChoose={() => onChoose(example)}
           >
             <Contents example={example} />
@@ -81,13 +90,24 @@ interface CardProps {
   /** A page elsewhere that explains it. */
   readonly link?: string;
   readonly isChosen: boolean;
+  readonly isWanted?: boolean;
   readonly onChoose: () => void;
   /** What shows once it is chosen. */
   readonly children?: ReactNode;
 }
 
 function Card(props: CardProps) {
-  const { radio, icon, name, description, link, isChosen, onChoose, children } = props;
+  const {
+    radio,
+    icon,
+    name,
+    description,
+    link,
+    isChosen,
+    isWanted = false,
+    onChoose,
+    children,
+  } = props;
   const id = useId();
   return (
     <div className={styles.card} data-chosen={isChosen}>
@@ -96,6 +116,7 @@ function Card(props: CardProps) {
           type="radio"
           name={radio}
           checked={isChosen}
+          data-focus-first={isWanted || undefined}
           aria-labelledby={`${id}-name`}
           aria-describedby={`${id}-about`}
           onChange={onChoose}

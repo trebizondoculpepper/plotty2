@@ -24,7 +24,8 @@ test("the skin is chosen in System settings, with the keyboard too, and is remem
   await loadFile(page, example());
   await chooseInMenu(page, "System settings");
   await expect(page.getByRole("group", { name: "Skin" }).getByRole("radio")).toHaveCount(
-    SKIN_NAMES.length,
+    // And "System", which is one of two by the device.
+    SKIN_NAMES.length + 1,
   );
   await expect(page.getByRole("radio", { name: "Paper" })).toBeFocused();
   await expect(page.getByRole("radio", { name: "Paper" })).toBeChecked();
@@ -102,7 +103,7 @@ test.describe("on a phone", () => {
   test("a finger changes the skin", async ({ page }) => {
     await openScenes(page, colorful());
     await chooseInMenu(page, "System settings");
-    await page.getByText("Neon").tap();
+    await page.getByText("Neon", { exact: true }).tap();
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(2, 3, 10)");
     await button(page, "Close").tap();
     await expectAccessible(page);

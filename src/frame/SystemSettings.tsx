@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { areToursOn, onToursChange, resetTours, turnTours } from "../state/tours.ts";
 import { turnPointers, useThemedPointers } from "../theme/pointers.ts";
-import { chooseSkin, SKINS, useSkin } from "../theme/skins.ts";
+import { chooseSkin, SKINS, SYSTEM, useSkinChoice } from "../theme/skins.ts";
 import type { Autosave, AutosaveState } from "../state/autosave.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { AutosaveChoice } from "./AutosaveChoice.tsx";
@@ -21,7 +21,7 @@ interface SystemSettingsProps {
 
 /** Choices about the app. This device remembers them, and they never go into a story. */
 export function SystemSettings({ wanted, onClose, autosave, saving }: SystemSettingsProps) {
-  const skin = useSkin();
+  const skin = useSkinChoice();
   const hasPointers = useThemedPointers();
   const hasTours = useSyncExternalStore(onToursChange, areToursOn);
   const [isReset, setIsReset] = useState(false);
@@ -37,7 +37,7 @@ export function SystemSettings({ wanted, onClose, autosave, saving }: SystemSett
     >
       <fieldset className={styles.choice}>
         <legend>Skin</legend>
-        {SKINS.map(({ id, name }) => (
+        {[...SKINS, { id: SYSTEM, name: "System" }].map(({ id, name }) => (
           <label key={id}>
             <input
               type="radio"
@@ -51,7 +51,8 @@ export function SystemSettings({ wanted, onClose, autosave, saving }: SystemSett
         ))}
       </fieldset>
       <p className={styles.about}>
-        What the app looks like. It is remembered on this device, and changes no story.
+        What the app looks like. System is Paper on a light device and Neon on a dark one. It is
+        remembered on this device, and changes no story.
       </p>
       <label className={styles.switch}>
         <input

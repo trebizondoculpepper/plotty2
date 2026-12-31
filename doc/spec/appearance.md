@@ -6,7 +6,7 @@ The skins, and the palettes of colours that writers can choose from.
 
 A **skin** is what the app looks like. The author chooses one in [System settings](page-frame.md#system-settings), and can change it at any time. A skin isn't a theme: in this app a theme belongs to a story, and is a kind of [tag](story-model.md#tags), like an emotion or a character.
 
-The app starts in Paper. The others are listed below it by name. Each has its own part under [Each skin](#each-skin).
+The app starts in Paper. The others are listed below it by name, and last "System", which takes Paper or Neon as the device is light or dark. The first dialog offers these [three](page-frame.md#the-welcome). Each has its own part under [Each skin](#each-skin).
 
 **A skin is a style sheet, and nothing else.** Changing the skin changes the style sheet under the app, and the app itself stays the same. The style sheet holds everything that belongs to the skin: its colours for each part in the tables below, its fonts, sizes and shapes, how it arranges things, and its effects. So adding a skin means adding a style sheet. It changes no view, and no view asks which skin is on.
 

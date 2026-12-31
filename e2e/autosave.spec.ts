@@ -223,7 +223,13 @@ test("a browser that keeps nothing says so, and the app works", async ({ page })
     Storage.prototype.setItem = refuse;
     Storage.prototype.getItem = refuse;
   });
-  await openBlank(page);
+  await page.goto("./");
+  // It can't know that the author has had the welcome.
+  await expect(page.getByRole("dialog", { name: "Welcome to Plotty" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "New story" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await rename(page, "Cinder");
   await expect(page.getByRole("alert")).toContainText("Autosave is unavailable.");
   await expect(storyTab(page)).toHaveAccessibleDescription("Autosave is unavailable.");

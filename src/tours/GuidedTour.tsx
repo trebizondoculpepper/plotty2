@@ -15,7 +15,7 @@ import { Said } from "../ui/Said.tsx";
 import { useSizeOf } from "../ui/useSizeOf.ts";
 import styles from "./GuidedTour.module.css";
 import { tourNow } from "./tourNow.ts";
-import { TOURS, WELCOME, type Message, type Tour } from "./tours.ts";
+import { TOURS, type Message, type Tour } from "./tours.ts";
 import { useBeside } from "./useBeside.ts";
 import { targetOf, usePresent } from "./usePresent.ts";
 import { useRoomBelow } from "./useRoomBelow.ts";
@@ -122,7 +122,7 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
   useRoomBelow(isOn ? height : 0, view);
   const message = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
-  const place = now?.message === WELCOME ? "Welcome" : `${now?.place} of ${now?.count}`;
+  const place = `${now?.place} of ${now?.count}`;
   const said = now
     ? `Guided tour, ${now.tour.name}, ${place}. ${now.message.words}${now.tour.view === null ? "" : " Escape dismisses it."} The region “Guided tour” has more.`
     : "";
@@ -159,7 +159,7 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
               type="button"
               onClick={() => {
                 const { target } = now.message;
-                if (target !== null) targetOf(target)?.scrollIntoView({ block: "center" });
+                targetOf(target)?.scrollIntoView({ block: "center" });
                 message.current?.focus({ preventScroll: true });
               }}
             >
@@ -183,7 +183,7 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
               type="button"
               onClick={() =>
                 goOn(
-                  [WELCOME, ...now.tour.messages].map(({ id }) => id),
+                  now.tour.messages.map(({ id }) => id),
                   null,
                 )
               }

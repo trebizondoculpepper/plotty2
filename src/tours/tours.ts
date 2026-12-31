@@ -5,8 +5,8 @@ export interface Message {
    * has changed a good deal gets a new one, and then everyone sees its message once more.
    */
   readonly id: string;
-  /** What it is about, as a selector. The message applies while that is on the page. Null for the page itself. */
-  readonly target: string | null;
+  /** What it is about, as a selector. The message applies while that is on the page. */
+  readonly target: string;
   readonly words: string;
 }
 
@@ -17,14 +17,6 @@ export interface Tour {
   /** In the order in which they show. */
   readonly messages: readonly Message[];
 }
-
-/** Comes once, before the first message of any tour. */
-export const WELCOME: Message = {
-  id: "welcome",
-  target: null,
-  words:
-    "Welcome. Short messages like this one explain Plotty as you go. “Dismiss” or Escape ends one of them, and “Skip all” ends the rest of them here. System settings, in the menu, turns the guided tours off or starts them again.",
-};
 
 export const TOURS: readonly Tour[] = [
   {

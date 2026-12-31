@@ -29,6 +29,15 @@ export function switchFrom({ key, newValue }: StorageEvent, name: string): boole
   return key === null || key === PREFIX + name ? newValue === "on" : null;
 }
 
+/** Whether anything was chosen, readable or not. */
+export function hasChoice(name: string): boolean {
+  try {
+    return localStorage.getItem(PREFIX + name) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** As if nothing had been chosen yet. */
 export function forget(name: string): void {
   try {

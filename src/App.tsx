@@ -28,6 +28,8 @@ import { MainMenu } from "./frame/MainMenu.tsx";
 import { appCommands } from "./frame/commands.ts";
 import { FileChooser } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
+import { Welcome, type WayOn } from "./frame/Welcome.tsx";
+import { endWelcome, isWelcomed, turnTours } from "./state/tours.ts";
 import { writeOnce } from "./frame/pencil.ts";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
@@ -139,6 +141,9 @@ export function App({ views, opened }: AppProps) {
   const [beginning, setBeginning] = useState<"first" | "asked" | null>(
     opened.isNew ? "first" : null,
   );
+  // Before anything else, over the story that the browser kept or before the screen for a new one.
+  const [isWelcoming, setIsWelcoming] = useState(() => !isWelcomed());
+  const [wantsExample, setWantsExample] = useState(false);
   /** How many steps were gone when each story opened, until the author has seen it. */
   const [lostSteps, setLostSteps] = useState<ReadonlyMap<Story, number>>(
     () => new Map([[originOf(story), opened.steps.lost]]),
@@ -245,12 +250,12 @@ export function App({ views, opened }: AppProps) {
   }
 
   // The screen came by itself, so there is no button that the focus could go back to.
-  const cameByItself = useRef(opened.isNew);
+  const cameByItself = useRef(opened.isNew || isWelcoming);
   useEffect(() => {
-    if (beginning !== null || !cameByItself.current) return;
+    if (isWelcoming || beginning !== null || !cameByItself.current) return;
     cameByItself.current = false;
     if (openId !== undefined) document.getElementById(tabId(openId))?.focus();
-  }, [beginning, openId]);
+  }, [isWelcoming, beginning, openId]);
 
   /** For when what had the focus is gone. */
   function focusTab() {
@@ -292,6 +297,27 @@ export function App({ views, opened }: AppProps) {
     if (beginning === "first") start(story);
     else replace(story);
     openView(openingView(views)?.id, null);
+  }
+
+  function leaveWelcome(way: WayOn) {
+    endWelcome();
+    setIsWelcoming(false);
+    if (way === "skip") turnTours(false);
+    if (way === "example") {
+      setWantsExample(true);
+      if (beginning === null) setBeginning("asked");
+    }
+    if (way === "tour") {
+      turnTours(true);
+      // A blank story has nothing that a tour could explain.
+      if (beginning === "first") create("", EXAMPLES[0]);
+      else
+        tell({
+          kind: "notice",
+          about: "tour",
+          title: "The guided tour is on. Each view explains itself once.",
+        });
+    }
   }
 
   function setScene(id: string) {
@@ -499,7 +525,10 @@ export function App({ views, opened }: AppProps) {
   }
 
   const menu = {
-    onNew: () => setBeginning("asked"),
+    onNew: () => {
+      setWantsExample(false);
+      setBeginning("asked");
+    },
     onLoad: () => chooser.current?.click(),
     onSave: files.askToSave,
     onExport: () => setIsExporting(true),
@@ -515,7 +544,7 @@ export function App({ views, opened }: AppProps) {
     return appCommands({
       ...history,
       views,
-      skins: SKINS.map(({ name }) => name),
+      skins: [...SKINS.map(({ name }) => name), "System"],
       onView: (id) => {
         goToView(id);
         document.getElementById(tabId(id))?.focus();
@@ -1025,8 +1054,10 @@ export function App({ views, opened }: AppProps) {
           {isListingNotes && (
             <AllNotes story={story} onOpen={showListed} onClose={() => setIsListingNotes(false)} />
           )}
-          {beginning && (
+          {isWelcoming && <Welcome onGoOn={leaveWelcome} />}
+          {beginning && !isWelcoming && (
             <NewStory
+              initial={wantsExample ? EXAMPLES[0] : null}
               autosave={autosave}
               templates={TEMPLATES}
               examples={EXAMPLES}

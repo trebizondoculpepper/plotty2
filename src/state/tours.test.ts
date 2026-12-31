@@ -24,6 +24,20 @@ test("a message that was read stays away on this device, and the others don't", 
   expect(later.messagesHad()).toEqual([]);
 });
 
+test("the welcome comes once, also when the tours start again", async () => {
+  const tours = await open();
+  expect(tours.isWelcomed()).toBe(false);
+  tours.resetTours();
+  expect(tours.isWelcomed()).toBe(false);
+  tours.endWelcome();
+  tours.endMessages(["track"]);
+  tours.resetTours();
+  vi.resetModules();
+  const later = await open();
+  expect(later.isWelcomed()).toBe(true);
+  expect(later.messagesHad()).toEqual(["welcome"]);
+});
+
 test("a tip that was closed before there were tours stays away", async () => {
   localStorage.setItem("plotty.device.tips-closed", '["points"]');
   expect((await open()).messagesHad()).toEqual(["points"]);
