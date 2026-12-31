@@ -187,6 +187,7 @@ function Group(props: GroupProps) {
             <span aria-hidden="true">{isFolded ? "▸" : "▾"}</span> {title} ({scenes.length})
           </button>
         </h3>
+        {chapter !== null && <IdeaBulb link={{ kind: "chapter", id: chapter }} name={title} />}
         {onAdd && (
           <button type="button" aria-label={`+ Add scene to ${title}`} onClick={onAdd}>
             + Add scene
@@ -230,7 +231,7 @@ function Row({ scene, onMove, children }: RowProps) {
       <MoveButton title={sceneTitle(scene)} onMove={onMove} />
       {children}
       <Stamps scene={scene} />
-      <IdeaBulb scene={scene} />
+      <IdeaBulb link={{ kind: "scene", id: scene.id }} name={sceneTitle(scene)} />
     </li>
   );
 }

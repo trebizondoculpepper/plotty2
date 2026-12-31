@@ -172,7 +172,7 @@ export function DetailedCard(props: DetailedCardProps) {
           />
           <span>{count(countWords(text), "word")}</span>
           <Stamps scene={scene} />
-          <IdeaBulb scene={scene} />
+          <IdeaBulb link={{ kind: "scene", id: scene.id }} name={sceneTitle(scene)} />
           <StampMenu story={story} change={change} scene={scene} />
           <button type="button" aria-label={`Open ${name}`} onClick={() => onOpen(id)}>
             Open

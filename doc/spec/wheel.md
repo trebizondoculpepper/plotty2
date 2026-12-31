@@ -110,7 +110,7 @@ The outer track shows the [chapters outside the book](story-model.md#chapters) a
 - A scene on the track shows its title in at most two lines along the curve.
 - Labels are always readable from below. None is upside down, however the wheel is turned.
 - Up to three stamps show on a scene, and then "+N" for the rest.
-- The [lightbulb](ideas.md#the-lightbulb) of a scene with linked ideas comes after its stamps, and on the track at the end that has no grip. In a narrow scene it stands farther out, where there is room for it, and with more than about a hundred scenes it gets smaller. The title has what is left.
+- The [lightbulb](ideas.md#the-lightbulb) of a scene with linked ideas comes after its stamps, and on the track at the end that has no grip. In a narrow scene it stands farther out, where there is room for it, and where that is still too narrow it gets smaller, so that it covers no other. The title has what is left, on the track too.
 
 ## Tools
 

@@ -42,7 +42,14 @@ import { useMenuPress } from "./ui/useMenuPress.ts";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
 import { quarters } from "./model/quarters.ts";
-import { newStory, renameStory, type Color, type IdeaType, type Story } from "./model/story.ts";
+import {
+  newStory,
+  renameStory,
+  type Belonging,
+  type Color,
+  type IdeaType,
+  type Story,
+} from "./model/story.ts";
 import { storyFrom } from "./model/template.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
@@ -595,7 +602,11 @@ export function App({ views, opened }: AppProps) {
 
   const lights = {
     counts: linkCounts,
-    onOpen: (id: string) => openScene(id, { wantedIdeas: { id } }),
+    onOpen({ kind, id }: Belonging) {
+      const wantedIdeas = { id };
+      if (kind === "scene") openScene(id, { wantedIdeas });
+      else inspectors.inspect("chapter", id, { wantedIdeas });
+    },
   };
 
   const viewProps: ViewProps = {
@@ -725,6 +736,7 @@ export function App({ views, opened }: AppProps) {
               draft={each.draft}
               onInspectIdea={viewProps.onInspectIdea}
               onDraft={(draft) => inspectors.set(key, { draft })}
+              wantedIdeas={each.wantedIdeas}
               awaited={chapters.find((one) => one.id === awaited) ?? null}
               onDone={() => (awaited === null ? onClose() : inspectors.goOn(key))}
               onClose={onClose}

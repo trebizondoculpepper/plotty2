@@ -1,4 +1,4 @@
-.bulb {
+.bulb[data-bulb] {
   display: inline-grid;
   flex: none;
   place-items: center;

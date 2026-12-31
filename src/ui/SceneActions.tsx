@@ -437,7 +437,7 @@ export function SceneActions({
               afterMenu(() => {
                 // The Inspector gives the focus back to the scene.
                 sceneOnPage(id)?.focus();
-                lights.onOpen(id);
+                lights.onOpen({ kind: "scene", id });
               });
             },
           },

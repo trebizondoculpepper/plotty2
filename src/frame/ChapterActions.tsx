@@ -1,5 +1,5 @@
 import { partOf } from "../model/placement.ts";
-import { useLayoutEffect, useRef } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
 import { deleteChapter, moveChapter, type ChapterPlace } from "../model/chapters.ts";
 import { addSceneAt } from "../model/sceneOrder.ts";
 import { chapterMoveWords } from "../ui/sceneMoves.ts";
@@ -11,6 +11,7 @@ import type { Selection } from "../state/selection.ts";
 import { chapterAt, chapterOnPage } from "../ui/chapterOnPage.ts";
 import { SceneMenu } from "../ui/SceneMenu.tsx";
 import { count } from "../ui/words.ts";
+import { IdeaLightsContext } from "../ui/ideaLights.ts";
 import { LinkIdea } from "../ui/LinkIdea.tsx";
 import { NewIdea } from "../ui/NewIdea.tsx";
 import { chapterTitle } from "../model/titles.ts";
@@ -53,6 +54,7 @@ export function ChapterActions(props: ChapterActionsProps) {
   const chapters = story[(task && partOf(story, task.id)) ?? "chapters"];
   const at = chapters.findIndex(({ id }) => id === task?.id);
   const chapter = at < 0 ? undefined : chapters[at];
+  const lights = useContext(IdeaLightsContext);
   const afterMenu = useAfterClosing(task?.what === "menu");
   /** What had the focus when the menu opened. */
   const from = useRef<Element | null>(null);
@@ -151,6 +153,7 @@ export function ChapterActions(props: ChapterActionsProps) {
       />
     );
   }
+  const ideas = lights.counts.get(id) ?? 0;
   const isPlaced = story.chapters.includes(chapter);
   const isOneOfSeveral = choice.chosen.length > 1 && choice.chosen.includes(id);
   const colored = isOneOfSeveral
@@ -167,6 +170,14 @@ export function ChapterActions(props: ChapterActionsProps) {
             label: `${division.One} Inspector`,
             run: () => open(() => onInspect(id)),
           },
+          ...(ideas > 0
+            ? [
+                {
+                  label: `Linked ideas (${ideas})`,
+                  run: () => open(() => lights.onOpen({ kind: "chapter", id })),
+                },
+              ]
+            : []),
           // In the book each view has a "+" for it.
           ...(isPlaced ? [] : [{ label: "Add scene", run: () => afterMenu(addScene) }]),
           {

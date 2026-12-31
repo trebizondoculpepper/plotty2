@@ -1,6 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useState, type KeyboardEvent, type ReactNode, type SVGProps } from "react";
+import { useContext, useState, type KeyboardEvent, type ReactNode, type SVGProps } from "react";
 import type { ChapterPart } from "../../model/wheelPlaces.ts";
 import type { Color, Story } from "../../model/story.ts";
 import { chapterOnPage } from "../../ui/chapterOnPage.ts";
@@ -8,6 +8,9 @@ import { useMovableChapter } from "../../ui/useMovableScene.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { count, inspectorHint } from "../../ui/words.ts";
+import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
+import { besideBulb, bulbOnBand, type BulbPlace } from "./stampPlaces.ts";
+import { WheelBulb } from "./WheelBulb.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
 import { wedgePath, type Arc, type Band } from "./geometry.ts";
 import { chapterLabel } from "./labels.ts";
@@ -59,7 +62,10 @@ function MovableChapter({
 export function ChapterBand(props: ChapterBandProps) {
   const { story, name, chapters, prefix = "", band, scenesBand } = props;
   const { measure, onOpenChapter, onMenu, onStep } = props;
+  const { counts } = useContext(IdeaLightsContext);
   const [reached, setReached] = useState<string | null>(null);
+  const linksOf = (id: string) => counts.get(id) ?? 0;
+  const bulbOf = (id: string, arc: Arc) => (linksOf(id) > 0 ? bulbOnBand(band, arc) : null);
   const shown = chapters.filter(({ isShown }) => isShown).map(({ chapter }) => chapter);
   const stop = shown.find((id) => id === reached) ?? shown.at(0);
 
@@ -117,7 +123,10 @@ export function ChapterBand(props: ChapterBandProps) {
               {...ownPaint(color)}
               role="button"
               aria-haspopup="menu"
-              aria-label={`${prefix}${title}, ${count(scenes, "scene")}`}
+              aria-label={withIdeas(
+                `${prefix}${title}, ${count(scenes, "scene")}`,
+                linksOf(chapter),
+              )}
               tabIndex={chapter === stop ? 0 : -1}
               data-band={chapter}
               data-chapter-menu={chapter}
@@ -132,8 +141,16 @@ export function ChapterBand(props: ChapterBandProps) {
             >
               <title>{inspectorHint(title, story)}</title>
               {[arc, ...otherArcs].map((part) => (
-                <BandPart key={part.start} title={title} arc={part} band={band} measure={measure} />
+                <BandPart
+                  key={part.start}
+                  title={title}
+                  arc={part}
+                  band={band}
+                  measure={measure}
+                  bulb={part === arc ? bulbOf(chapter, arc) : null}
+                />
               ))}
+              <WheelBulb link={{ kind: "chapter", id: chapter }} place={bulbOf(chapter, arc)} />
             </MovableChapter>
           ) : (
             <path key={chapter} d={wedgePath(band, arc)} className={styles.elsewhere} />
@@ -147,14 +164,17 @@ export function ChapterBand(props: ChapterBandProps) {
 interface BandPartProps extends Pick<ChapterBandProps, "band" | "measure"> {
   readonly title: string;
   readonly arc: Arc;
+  /** What the title leaves room for. */
+  readonly bulb?: BulbPlace | null;
 }
 
 /** A part of the band with the title in it. */
-export function BandPart({ title, arc, band, measure }: BandPartProps) {
+export function BandPart({ title, arc, band, measure, bulb = null }: BandPartProps) {
+  const room = bulb ? besideBulb(arc, bulb) : arc;
   return (
     <>
       <path d={wedgePath(band, arc)} />
-      <CurvedLabel label={chapterLabel(title, arc, measure, band)} arc={arc} band={band} />
+      <CurvedLabel label={chapterLabel(title, room, measure, band)} arc={room} band={band} />
     </>
   );
 }

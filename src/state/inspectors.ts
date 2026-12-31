@@ -73,7 +73,7 @@ export interface Inspector {
   readonly note: NoteChoice | null;
   /** A scene whose main text is to be open. Each time it is a new object. */
   readonly wantedText: { readonly id: string } | null;
-  /** A scene whose linked ideas are to be open. Each time it is a new object. */
+  /** A scene or chapter whose linked ideas are to be open. Each time it is a new object. */
   readonly wantedIdeas: { readonly id: string } | null;
   readonly draft: ChapterDraft;
   /** Whether the notes of its scene show. */

@@ -45,7 +45,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       <span {...scenePaint(scene.color, quarter)} className={`${look.card} ${styles.mark}`} />
       <span className={styles.title}>{sceneTitle(scene)}</span>
       <Stamps scene={scene} />
-      <IdeaBulb scene={scene} isInOption />
+      <IdeaBulb link={{ kind: "scene", id: scene.id }} name={sceneTitle(scene)} isInOption />
       {/* The heading of its list says it to a screen reader. */}
       <span aria-hidden="true" className={styles.where}>
         {chapterPlace(story, scene.chapter)}

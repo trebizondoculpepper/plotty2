@@ -27,6 +27,8 @@ interface ChapterInspectorProps {
   readonly onDraft: (draft: ChapterDraft) => void;
   /** The chapter that was selected meanwhile, which this goes to once nothing here is unsaved. */
   readonly awaited: Chapter | null;
+  /** What asks for its linked ideas to be open and in sight. */
+  readonly wantedIdeas: { readonly id: string } | null;
   readonly onInspectIdea: (id: string) => void;
   /** The changes were saved, or given up with "Cancel". */
   readonly onDone: () => void;
@@ -179,6 +181,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
           change={change}
           link={{ kind: "chapter", id: chapter.id }}
           name={chapterTitle(chapter, story)}
+          wanted={props.wantedIdeas}
           onInspect={props.onInspectIdea}
         />
         <Part name="Colour">

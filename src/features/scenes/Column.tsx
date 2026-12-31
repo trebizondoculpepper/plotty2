@@ -108,6 +108,7 @@ export function ChapterColumn(props: ChapterColumnProps) {
                 name
               )}
             </h2>
+            <IdeaBulb link={{ kind: "chapter", id: chapter.id }} name={title} />
             <ChapterMenuButton id={chapter.id} title={title} onChapterMenu={onChapterMenu} />
             {!rest.isFolded && (
               <ColorDot
@@ -231,7 +232,7 @@ function Card({
       {(scene.stamps.length > 0 || counts.has(id)) && (
         <div role="gridcell" className={styles.stamps}>
           <Stamps scene={scene} />
-          <IdeaBulb scene={scene} />
+          <IdeaBulb link={{ kind: "scene", id: scene.id }} name={sceneTitle(scene)} />
         </div>
       )}
     </div>

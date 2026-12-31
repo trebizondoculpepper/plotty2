@@ -16,6 +16,7 @@ import type { Scene } from "../../model/story.ts";
 import { chapterTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { ownPaint, type Paint } from "../../ui/paint.ts";
+import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
 import { ChapterMenuButton } from "../../ui/ChapterMenuButton.tsx";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { addWords } from "../../ui/sceneMoves.ts";
@@ -197,11 +198,17 @@ export function Detail(props: DetailProps) {
                     hint={inspectorHint(chapterTitle(chapter, story), story)}
                     onOpenChapter={() => props.onOpenChapter(chapter.id)}
                     menu={
-                      <ChapterMenuButton
-                        id={chapter.id}
-                        title={chapterTitle(chapter, story)}
-                        onChapterMenu={props.onChapterMenu}
-                      />
+                      <>
+                        <IdeaBulb
+                          link={{ kind: "chapter", id: chapter.id }}
+                          name={chapterTitle(chapter, story)}
+                        />
+                        <ChapterMenuButton
+                          id={chapter.id}
+                          title={chapterTitle(chapter, story)}
+                          onChapterMenu={props.onChapterMenu}
+                        />
+                      </>
                     }
                     heading={
                       <button

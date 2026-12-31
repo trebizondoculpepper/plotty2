@@ -152,6 +152,8 @@ A scene with an idea on the board that is linked directly to it has a small ligh
 - **Only for the scene itself.** An idea of its chapter doesn't light it.
 - On a card and in the contents of Text it is a button, "Linked ideas of Ash (2)". On the wheel and in List a scene is one thing to choose, which can't hold a button. There the bulb is for the pointer, a screen reader says "2 linked ideas" with the scene, and "Linked ideas (2)" in the [menu of the scene](shared-windows.md#scene-menu) does the same for everyone.
 
+**A chapter or an act has one too,** for the ideas that are linked directly to it, and never for those of its scenes. It stands beside the title in Overview, Detail, List and the contents of Text, over the [wheel of a chapter](wheel.md#a-wheel-for-each-chapter), and at the end of the chapter's [band](wheel.md#chapters-on-the-wheel) on the wheel of the book. It opens the [Chapter Inspector](page-frame.md#chapter-inspector) in the same way. A band is a button already, so there the bulb is for the pointer, its name says "Arrival, 2 scenes, 1 linked idea", and the [menu of the chapter](page-frame.md#chapter-menu) has "Linked ideas (1)". "Unplaced" is no chapter and has none.
+
 ## Resolved
 
 "Resolved", below the board, holds the ideas that the author has dealt with, and the originals of merged ones.

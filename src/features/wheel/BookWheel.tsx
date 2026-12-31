@@ -65,7 +65,7 @@ import styles from "./Wheel.module.css";
 import { useUnit } from "./useUnit.ts";
 import { ChapterLanding, Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
 import { withStamps } from "../../model/stamps.ts";
-import { bulbOnRing, bulbOnTrack, onRing, onTrack, roomFor } from "./stampPlaces.ts";
+import { besideBulb, bulbOnRing, bulbOnTrack, onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelBulb } from "./WheelBulb.tsx";
 import { WheelStamps } from "./WheelStamps.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
@@ -451,40 +451,44 @@ export function BookWheel(props: BookWheelProps) {
                             stamps={stampsOf(scene)}
                             placeOf={onRing(RING, arc)}
                           />
-                          <WheelBulb scene={scene} place={bulbOf(scene, arc)} />
+                          <WheelBulb
+                            link={{ kind: "scene", id: scene }}
+                            place={bulbOf(scene, arc)}
+                          />
                         </WheelScene>
                       ))}
                     </g>
                   )}
                   {track.length > 0 && (
                     <g role="group" aria-label="Unplaced scenes" data-tour="track">
-                      {track.map(({ scene, title, arc, path }) => (
-                        <WheelScene
-                          key={scene}
-                          {...optionProps(scene, title)}
-                          arc={arc}
-                          isPlaced={false}
-                          trackBand={trackBand}
-                          unit={unit}
-                          gripLayer={gripLayer}
-                        >
-                          <path d={path} />
-                          <CurvedLabel
-                            label={trackLabel(title, arc, measure, trackBand)}
+                      {track.map(({ scene, title, arc, path }) => {
+                        const bulb = linksOf(scene) > 0 ? bulbOnTrack(stampsOf(scene), arc) : null;
+                        const room = bulb ? besideBulb(arc, bulb) : arc;
+                        return (
+                          <WheelScene
+                            key={scene}
+                            {...optionProps(scene, title)}
                             arc={arc}
-                            band={trackBand}
-                          />
-                          <WheelStamps
-                            scene={scene}
-                            stamps={stampsOf(scene)}
-                            placeOf={onTrack(stampsOf(scene), arc)}
-                          />
-                          <WheelBulb
-                            scene={scene}
-                            place={linksOf(scene) > 0 ? bulbOnTrack(stampsOf(scene), arc) : null}
-                          />
-                        </WheelScene>
-                      ))}
+                            isPlaced={false}
+                            trackBand={trackBand}
+                            unit={unit}
+                            gripLayer={gripLayer}
+                          >
+                            <path d={path} />
+                            <CurvedLabel
+                              label={trackLabel(title, room, measure, trackBand)}
+                              arc={room}
+                              band={trackBand}
+                            />
+                            <WheelStamps
+                              scene={scene}
+                              stamps={stampsOf(scene)}
+                              placeOf={onTrack(stampsOf(scene), arc)}
+                            />
+                            <WheelBulb link={{ kind: "scene", id: scene }} place={bulb} />
+                          </WheelScene>
+                        );
+                      })}
                     </g>
                   )}
                 </g>

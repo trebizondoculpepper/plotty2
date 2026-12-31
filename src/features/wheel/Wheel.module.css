@@ -69,7 +69,7 @@
   stroke: var(--line);
 }
 
-.chapter path {
+.chapter > path {
   fill: var(--paint, var(--surface));
   stroke: var(--paint-line, var(--text-quiet));
 }

@@ -133,6 +133,10 @@
   color: var(--paint-text);
 }
 
+.heading > [data-bulb] {
+  margin: 0 4px;
+}
+
 .heading h2 {
   flex: 1;
   min-width: 0;

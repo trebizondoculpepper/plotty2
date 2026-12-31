@@ -25,7 +25,8 @@ const story = (): Story => ({
 });
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
-const bulbs = (page: Page) => page.locator("[data-bulb]");
+/** Those of scenes. A chapter has one of its own. */
+const bulbs = (page: Page) => page.locator("[data-bulb^=s], [data-bulb^=m]");
 const inspector = (page: Page) => inspectorNamed(page, /^Scene Inspector/);
 const heading = (page: Page) =>
   inspector(page).getByRole("button", { name: /^Linked ideas( \(\d+\))?$/ });

@@ -1,5 +1,14 @@
 import type { Stamp } from "../../model/stamps.ts";
-import { isBelow, middle, TRACK, TRACK_SCENES, type Arc, type Ring } from "./geometry.ts";
+import {
+  isBelow,
+  middle,
+  middleOf,
+  TRACK,
+  TRACK_SCENES,
+  type Arc,
+  type Band,
+  type Ring,
+} from "./geometry.ts";
 
 /** More than these are only counted. */
 export const MOST_STAMPS = 3;
@@ -19,8 +28,8 @@ export interface BulbPlace extends StampPlace {
   readonly size: number;
 }
 
-/** No smaller than this, half as wide, so that it can still be told what it is. */
-const SMALLEST = 4;
+/** How much of the room between its sides a bulb takes, so that it never covers the next one. */
+const SHARE = 0.88;
 /** How far out a bulb goes at most, as a share of the ring. The rest is for the title. */
 const FARTHEST = 0.6;
 const DEGREE = Math.PI / 180;
@@ -62,12 +71,26 @@ export function bulbOnRing(stamps: readonly Stamp[], { inner, outer }: Ring, arc
   const first = inner + STAMP + 4 + marks(stamps) * STEP;
   const half = Math.tan(Math.min(arc.width / 2, 45) * DEGREE);
   const farthest = Math.max(first, inner + (outer - inner) * FARTHEST);
-  const radius = Math.min(Math.max(first, (STAMP + 1) / half), farthest);
+  const radius = Math.min(Math.max(first, STAMP / SHARE / half), farthest);
   return {
     radius,
     angle: middle(arc),
-    size: Math.max(SMALLEST, Math.min(STAMP, radius * half - 1)),
+    size: Math.min(STAMP, radius * half * SHARE),
   };
+}
+
+/** At the end of a chapter in its band. Where it is very short, the bulb is smaller. */
+export function bulbOnBand(band: Band, { start, width }: Arc): BulbPlace {
+  const radius = middleOf(band);
+  const half = (width / 2) * DEGREE * radius;
+  const most = Math.min(STAMP, (band.outer - band.inner) / 2 - 1);
+  const size = Math.min(most, half * SHARE);
+  return { radius, angle: start + width - Math.min(size + 3, half) / radius / DEGREE, size };
+}
+
+/** The part of a chapter in its band, or of a scene on the track, that is left for the title. */
+export function besideBulb({ start, width }: Arc, { radius, size }: BulbPlace): Arc {
+  return { start, width: Math.max(0, width - (2 * size + 3) / radius / DEGREE) };
 }
 
 /**
@@ -79,6 +102,7 @@ export function bulbOnTrack(stamps: readonly Stamp[], arc: Arc): BulbPlace {
   const half = (arc.width / 2) * DEGREE * beside;
   const isBeside = stamps.length === 0 || half >= (marks(stamps) * STEP) / 2 + 2 * STAMP + 3;
   const radius = isBeside ? beside : TRACK_SCENES.outer - STAMP - 1;
-  const aside = Math.min((STAMP + 3) / radius / DEGREE, arc.width / 2);
-  return { radius, angle: arc.start + arc.width - aside, size: STAMP };
+  const size = Math.min(STAMP, half * SHARE);
+  const aside = Math.min((size + 3) / radius / DEGREE, arc.width / 2);
+  return { radius, angle: arc.start + arc.width - aside, size };
 }

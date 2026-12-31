@@ -137,7 +137,11 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                     data-dimmed={faded.has(scene.id)}
                   >
                     {sceneTitle(scene)} <Stamps scene={scene} />{" "}
-                    <IdeaBulb scene={scene} isInOption />
+                    <IdeaBulb
+                      link={{ kind: "scene", id: scene.id }}
+                      name={sceneTitle(scene)}
+                      isInOption
+                    />
                   </Unplaced>
                 ))}
               </div>
@@ -268,6 +272,7 @@ function ChapterWheel(props: ChapterWheelProps) {
         >
           {title}
         </h2>
+        <IdeaBulb link={{ kind: "chapter", id: chapter.id }} name={title} />
         <ChapterMenuButton id={chapter.id} title={title} onChapterMenu={props.onChapterMenu} />
         <button
           type="button"
@@ -340,7 +345,7 @@ function ChapterWheel(props: ChapterWheelProps) {
                     ring={CHAPTER_RING}
                   />
                   <WheelStamps scene={scene} stamps={stamps} placeOf={onRing(CHAPTER_RING, arc)} />
-                  <WheelBulb scene={scene} place={bulb} />
+                  <WheelBulb link={{ kind: "scene", id: scene }} place={bulb} />
                 </g>
               ))}
             </g>
