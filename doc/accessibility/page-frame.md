@@ -358,7 +358,7 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/534#issuecommen
 | "Copy them"                       | "Copy details"                                                                               | The same                                    | "Copied." If the browser refuses, the focus is in the field with everything selected, and it says how to copy it  | The same                                                                               |
 
 - **2.2.1 Timing adjustable:** an error has no time. A notice stays for 8 seconds, and as long as the pointer or the focus is on it. What it says can be found elsewhere.
-- **2.4.11 Focus not obscured:** the end of the page can be scrolled out from under the messages, and what gets the focus scrolls clear of them. In a dialog they stand below its buttons.
+- **2.4.11 Focus not obscured:** the end of the page can be scrolled out from under the messages, and what gets the focus scrolls clear of them. The room at the end is as high as the messages are, and the test looks at the last thing on the page with two errors at 320 pixels. In a dialog they stand below its buttons.
 - **1.4.10 Reflow and 1.4.3 Contrast:** two messages at 320 pixels, in every skin.
 - **Unverified:** no screen reader was tried, so whether each one reads a notice without fail isn't known.
 

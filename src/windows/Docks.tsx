@@ -67,8 +67,7 @@ export function Docks({
           className={styles.inspectors}
           onFocus={({ target }) => {
             const key = Number(target.closest<HTMLElement>("[data-inspector]")?.dataset.inspector);
-            // Some parts of an Inspector are elsewhere on the page, such as the list of a choice.
-            focused.current = open.find((each) => each.key === key) ?? focused.current;
+            focused.current = open.find((each) => each.key === key) ?? null;
           }}
           onBlur={() => {
             focused.current = null;

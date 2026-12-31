@@ -224,6 +224,24 @@ test("a linked idea that is made in the Inspector is shown, whatever the filter"
   await expect(inspector(page)).toHaveAccessibleName("Idea Inspector: Fog");
 });
 
+test("Undo and Redo leave the filter as the author set it", async ({ page }) => {
+  await open(page);
+  const words = page.getByRole("textbox", { name: "New idea" });
+  await words.fill("Lantern");
+  await words.press("Enter");
+  await expect(card(page, "Lantern")).toBeVisible();
+  const show = page.getByRole("combobox", { name: "Show" });
+  await show.selectOption("used");
+  await expect(card(page, "Lantern")).toHaveCount(0);
+  for (const name of ["Undo", "Redo"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await chooseInMenu(page, name);
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await expect(show).toHaveValue("used");
+  }
+  await expect(card(page, "Lantern")).toHaveCount(0);
+});
+
 test("Undo that takes the Inspector away leaves the focus on the page", async ({ page }) => {
   await open(page);
   const words = page.getByRole("textbox", { name: "New idea" });

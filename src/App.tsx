@@ -179,6 +179,7 @@ export function App({ views, opened }: AppProps) {
   const chooser = useRef<HTMLInputElement>(null);
   const afterList = useAfterClosing(isListingNotes);
   const afterSettings = useAfterClosing(setting !== null);
+  const [madeIdea, setMadeIdea] = useState<{ readonly id: string } | null>(null);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const [filterTag, setFilterTag] = useState(() => tagIn(opened.story, opened.screen));
@@ -556,6 +557,7 @@ export function App({ views, opened }: AppProps) {
       showFound({ within: "[data-guidance]" }, "");
     },
     wantedIdea,
+    madeIdea,
     onIdea: showIdea,
     onJotter: (chapter) => openJotter({ tab: "chapter", chapter }),
     onSceneJotter(id) {
@@ -648,6 +650,7 @@ export function App({ views, opened }: AppProps) {
               {...own}
               idea={idea}
               nextType={ideaType}
+              onMade={(made) => setMadeIdea({ id: made })}
               onOpen={viewProps.onOpen}
               onOpenTag={openTag}
               onNoteColor={coloring.openNote}

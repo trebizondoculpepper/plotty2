@@ -100,7 +100,7 @@ export function Ideas(props: ViewProps) {
 }
 
 function IdeasOnBoard(props: ViewProps) {
-  const { story, change, wantedIdea, onOpen, onSelected, onSelectedColor } = props;
+  const { story, change, wantedIdea, madeIdea, onOpen, onSelected, onSelectedColor } = props;
   const { ideaColor, onIdeaColor, ideaDraft: text, onIdeaDraft: setText } = props;
   const { ideaType: type, onIdeaType: setType, onInspectIdea } = props;
   const [isGrid, setIsGrid] = useState(false);
@@ -153,20 +153,18 @@ function IdeasOnBoard(props: ViewProps) {
   const shownIdeas = all.filter((idea) => isOf(usage, idea));
   const shownIds = new Set(shownIdeas.map(({ id }) => id));
   // Whatever changed the story, also an Inspector. Another filter is the author's own choice.
-  const [madeHere, setMade] = useState<{ readonly id: string } | null>(null);
+  const [made, setMade] = useState(madeIdea);
+  const [firstMade] = useState(madeIdea);
   const [before, setBefore] = useState({ story, usage, ids: shownIds, hides: 0 });
   if (before.story !== story || before.usage !== usage) {
     const gone = all.filter(({ id }) => before.ids.has(id) && !shownIds.has(id));
     const hides = before.usage === usage ? gone.length : 0;
     setBefore({ story, usage, ids: shownIds, hides });
-    // One that was made elsewhere, such as in an Inspector, is shown as one that was made here is.
-    const [made, ...others] = all.filter(
-      ({ id }) => !before.story.ideas.some((one) => one.id === id),
-    );
-    if (made && others.length === 0) {
-      setMade({ id: made.id });
-      if (!shownIds.has(made.id)) setUsage("all");
-    }
+  }
+  // One that is made in an Inspector is shown as one that is made here is. An older one stays as it is.
+  if (madeIdea !== made) {
+    setMade(madeIdea);
+    if (madeIdea && !shownIds.has(madeIdea.id)) setUsage("all");
   }
   useEffect(() => {
     if (before.hides === 0) return undefined;
@@ -622,7 +620,7 @@ function IdeasOnBoard(props: ViewProps) {
               onlyColor={ideaColor}
               onSource={openSource}
               wanted={going}
-              made={madeHere}
+              made={made === firstMade ? null : made}
               board={board}
               view={view}
               selected={chosen}

@@ -75,7 +75,8 @@ function List(props: ListProps) {
   useLayoutEffect(() => {
     const element = region.current;
     if (!element || isInDialog) return undefined;
-    // The page leaves room for them at its end, whatever they need.
+    // The page leaves room for them at its end, whatever they need. Only this list stands on the page,
+    // so nothing else sets it.
     const { style } = document.documentElement;
     const observer = new ResizeObserver(() => {
       style.setProperty("--messages", `${element.offsetHeight + BELOW + GAP}px`);

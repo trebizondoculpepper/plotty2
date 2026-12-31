@@ -29,6 +29,8 @@ export interface ViewProps {
   readonly onOpen: (id: string, note?: string) => void;
   /** An idea to show, which was asked for elsewhere. Each time it is a new object. */
   readonly wantedIdea: { readonly id: string } | null;
+  /** A linked idea that was made in an Inspector, to bring into sight. Each time it is a new object. */
+  readonly madeIdea: { readonly id: string } | null;
   /** Opens Colours for a note on a passage, by the id of its idea. */
   readonly onNoteColor: (id: string) => void;
   /** Shows an idea in Ideas. */
