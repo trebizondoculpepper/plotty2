@@ -24,6 +24,10 @@ export function typeSmartly(view: EditorView, from: number, to: number, typed: s
   // A line break counts as space.
   const change = smarten(parent.textBetween(0, parentOffset, null, "\n"), typed);
   if (!change) return false;
-  view.dispatch(state.tr.insertText(change.insert, from - change.remove, to).scrollIntoView());
+  // With everything selected the place isn't in a paragraph, and the character would go missing.
+  const next = parent.isTextblock
+    ? state.tr.insertText(change.insert, from - change.remove, to)
+    : state.tr.deleteSelection().insertText(change.insert);
+  view.dispatch(next.scrollIntoView());
   return true;
 }
