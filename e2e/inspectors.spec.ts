@@ -106,6 +106,19 @@ test("they open at the right, one in front, and move to the left with all they h
   expect((await box(main)).width).toBe(free.width);
 });
 
+test("on the other side it is scrolled to where it was", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 400 });
+  await openScene(page, "Ash");
+  const scrolled = () =>
+    ash(page).evaluate((each) => Math.max(...Array.from(each.children, (part) => part.scrollTop)));
+  await titleIn(ash(page)).hover();
+  await page.mouse.wheel(0, 120);
+  await expect.poll(scrolled).toBe(120);
+  await button(page, "Move Scene Inspector to the left").press("Enter");
+  await expect(button(page, "Move Scene Inspector to the right")).toBeFocused();
+  expect(await scrolled()).toBe(120);
+});
+
 test("with room for one dock both sides share it, and in a small window they float", async ({
   page,
 }) => {
@@ -193,6 +206,25 @@ test("changes to a chapter wait while other things are done, also for Undo", asy
   await expect(page.getByRole("button", { name: /^The gale \(/ })).toBeVisible();
 });
 
+test("two chapters have buttons that say which one they are of, and close before the Jotter", async ({
+  page,
+}) => {
+  await button(page, "Jotter").click();
+  await chooseForChapter(page, "Arrival", "Chapter Inspector");
+  await button(page, "Move Chapter Inspector to the left").click();
+  await chooseForChapter(page, "Storm", "Chapter Inspector");
+  await expect(button(page, "Save: Chapter 1 — Arrival")).toBeVisible();
+  await expect(button(page, "Cancel: Chapter 2 — Storm")).toBeVisible();
+  await tab(page, "Scenes").focus();
+  await page.keyboard.press("Escape");
+  await expect(storm(page)).toHaveCount(0);
+  await expect(button(page, "Save")).toBeVisible();
+  await tab(page, "Scenes").focus();
+  await page.keyboard.press("Escape");
+  await expect(all(page)).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Jotter", exact: true })).toBeVisible();
+});
+
 test("the page asks before it closes with changes to a chapter", async ({ page }) => {
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   await titleIn(storm(page)).fill("The gale");
@@ -273,6 +305,7 @@ test("in a narrow window each stays within the page", async ({ page }) => {
   await openScene(page, "Ash");
   await openScene(page, "Snow");
   await chooseForChapter(page, "Storm", "Chapter Inspector");
+  await expect(all(page)).toHaveCount(3);
   for (const each of await all(page).all()) {
     // oxlint-disable-next-line no-await-in-loop -- one after the other
     const { x, width } = await box(each);

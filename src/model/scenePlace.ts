@@ -25,8 +25,20 @@ export function placesOf(story: Story): ReadonlyMap<string, ScenePlace> {
   return places;
 }
 
-/** The place and the title of a scene, such as "Chapter 3, Scene 2 — The ball". */
+/**
+ * The place and the title of a scene, such as "Chapter 3, Scene 2 — The ball". Unplaced scenes that
+ * would have the same one are counted, as in "Unplaced (2)", so that they can be told apart.
+ */
 export function sceneHeading(story: Story, scene: Scene): string {
+  const heading = plainHeading(story, scene);
+  if (placeOf(story, scene)) return heading;
+  const places = placesOf(story);
+  const title = scene.title.trim();
+  const same = story.scenes.filter((each) => !places.has(each.id) && each.title.trim() === title);
+  return same.length > 1 ? `${heading} (${same.indexOf(scene) + 1})` : heading;
+}
+
+function plainHeading(story: Story, scene: Scene): string {
   const place = placeOf(story, scene);
   const where = place
     ? `${divisionOf(story).One} ${place.chapterNumber}, Scene ${place.number}`

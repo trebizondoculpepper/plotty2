@@ -238,7 +238,7 @@ async function saveLastMoments(): Promise<readonly Copy[]> {
       if (there.id !== copy.id) {
         if (readTab() === copy.id) keepTab(there.id);
         await sharedSaves(copy.id, there.id, base)
-          .then(keepSaves)
+          .then(({ past }) => keepSaves(past))
           .catch(() => undefined);
       }
       localStorage.removeItem(key);

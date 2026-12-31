@@ -25,6 +25,8 @@
 
 .list span {
   flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .about {
