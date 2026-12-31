@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import type { Details } from "../reports/details.ts";
+import type { Details } from "../storage/saves.ts";
 import { canReport } from "../reports/reports.ts";
 import { type Report, reportOf, send, wasSent } from "../reports/send.ts";
 import { areDiagnosticsAllowed, onDiagnosticsChange } from "../state/diagnostics.ts";

@@ -9,6 +9,7 @@ const PRIVATE = ["Mara", "Lantern", "holiday", "sesame", "Pixel", "SECRET", "C:\
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   document.body.innerHTML = "";
 });
 
@@ -86,4 +87,18 @@ test("a copy on a computer is for development, and a published one for productio
     expect(at(local), local).toBe("development");
   expect(at("http://192.168.1.4:5173/")).toBe("development");
   expect(at("https://[::1]:5173/")).toBe("development");
+});
+
+test("the same failure keeps its number, also on a page without https", () => {
+  const real = crypto;
+  // `randomUUID` is missing there.
+  vi.stubGlobal("crypto", {
+    getRandomValues: (bytes: Uint8Array<ArrayBuffer>) => real.getRandomValues(bytes),
+  });
+  const { number } = detailsOf({ operation: "autosave", reason: "browser-refused", at: 1 });
+  expect(number).toMatch(/^[\da-f]{32}$/);
+  expect(detailsOf({ operation: "autosave", reason: "browser-refused", at: 2 }).number).toBe(
+    number,
+  );
+  expect(detailsOf({ operation: "autosave", reason: "browser-full" }).number).not.toBe(number);
 });

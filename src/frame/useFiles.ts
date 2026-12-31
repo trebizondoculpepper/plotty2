@@ -65,14 +65,15 @@ export function useFiles(options: FilesOptions) {
       download(name, writeStory(story));
     } catch (error) {
       note("A story couldn’t be saved to a file");
-      autosave.notInFile();
+      const details = detailsOf({ operation: "save to a file", error });
+      autosave.notInFile(details);
       setSameAs(null);
       onTell({
         kind: "error",
         about: "save",
         title: "The story wasn’t saved to a file.",
         more: ["The browser couldn’t make the file. Your story is still open, as it was."],
-        details: detailsOf({ operation: "save to a file", error }),
+        details,
       });
       return null;
     }
@@ -86,13 +87,14 @@ export function useFiles(options: FilesOptions) {
   function notOpened(from: Source, why: string, reason: Failure["reason"]) {
     note("A story couldn’t be opened");
     edits.settle();
-    autosave.did(`A story couldn’t be opened from ${SOURCES[from]}.`, { isDone: false });
+    const details = detailsOf({ operation: OPERATIONS[from], reason });
+    autosave.did(`A story couldn’t be opened from ${SOURCES[from]}.`, { isDone: false, details });
     onTell({
       kind: "error",
       about: "open",
       title: `The ${from} wasn’t opened.`,
       more: [why, "Your story is as it was."],
-      details: detailsOf({ operation: OPERATIONS[from], reason }),
+      details,
     });
   }
 

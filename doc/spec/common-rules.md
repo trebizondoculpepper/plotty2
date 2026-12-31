@@ -139,7 +139,7 @@ Not everything is like that yet. Several results are only said to a screen reade
 
 Where Plotty or the browser failed, "Technical details" shows what helps to find the mistake. It is closed at first, and nothing of it is sent unless the author [reports the bug](#reporting-a-bug). "Copy details" copies exactly the text that is shown. When the browser refuses, the text is selected, and it says how to copy it by hand.
 
-- **Where:** a story that wasn't saved to a file, a file or a copy that wasn't opened, autosave that can't keep everything, and a view or an Inspector that can't be shown. A file with mistakes has its list of them instead.
+- **Where:** a story that wasn't saved to a file, a file or a copy that wasn't opened, autosave that can't keep everything, a view or an Inspector that can't be shown, and the entry of each of these in [History](page-frame.md#history). A file with mistakes has its list of them instead.
 - **What is in it:** a code such as "browser-full" or "newer-format", what Plotty was doing, the view or the part that failed, the time, the version with its commit, development or production, the browser with its version, the kind of system, for how many minutes the page has been open, and the places in Plotty's own files where an error came from. A copy on a computer is development, however it was built. What isn't known is left out.
 - **What never is:** anything of the story, the name of a file, an address, what the browser says about itself in full, and the message of an error, since it can quote any of these. Only parts from this list get in, so nothing has to be found and taken out.
 
@@ -150,7 +150,7 @@ On the published page, "Report this bug" stands beside "Technical details". It o
 - **The preview** says that one report goes to Sentry, whether the [reports that go by themselves](#reports) are on or off and that they stay so, and that it isn't a public issue on GitHub. Below that stands the text that is sent: the technical details as they were when the preview opened, and a random number for this report.
 - **What is sent** is that text and nothing else. A few parts of it are repeated for Sentry to sort by: the number, the time, the version, "production", the code and what Plotty was doing. A mark says that the author sent it. As with every request, Sentry can see from which network address and browser it comes, and is told not to keep the address.
 - **It goes by itself.** Sending it loads nothing and starts nothing: no recording, no log, no count, and nothing that waits. It never changes the switch in System settings.
-- **Once:** the same failure is sent once for as long as the page is open. After that the preview shows what was sent. While a report is on its way, pressing again does nothing.
+- **Once:** the same failure is sent once for as long as the page is open, wherever its report is opened, and then the preview shows what was sent. While a report is on its way, pressing again does nothing. Once the page was closed, it can be sent again from History, with the number that it had. When the failure comes back then, that is another one, with a number of its own.
 - **When it doesn't get there,** for example without a connection, it says so. The author can try again, or copy the text. The report isn't kept for later. A new try has the same number, so that Sentry takes it once even if the first one did arrive.
 
 ## Inspectors

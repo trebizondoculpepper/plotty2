@@ -5,6 +5,7 @@ import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { deleteCopies, readCopies } from "../storage/copies.ts";
 import { isSave, keepSaves, readSaves, type Save } from "../storage/saves.ts";
+import { detailsOf } from "../reports/details.ts";
 import { openStory, type Autosave } from "./autosave.ts";
 import { SaveLog } from "./saveLog.ts";
 
@@ -80,13 +81,23 @@ test("nothing of the story or of a raw error is in it", async () => {
   const saves = await savesOf(autosave);
   expect(await words(autosave)).toContain("browser refused");
   expect(JSON.stringify(saves)).not.toMatch(/cinder|secret/i);
-  expect(Object.keys(saves[0]).toSorted()).toEqual(["at", "id", "outcome", "story", "to"]);
+  const [filed, refused] = ["saved", "refused"].map((outcome) => {
+    const save = saves.find((each) => each.outcome === outcome);
+    if (!save) throw new Error(`Nothing was ${outcome}`);
+    return save;
+  });
+  const keys = ["at", "id", "outcome", "story", "to"];
+  expect(Object.keys(filed).toSorted()).toEqual(keys);
+  // What failed has what helps to find out why, also after a refresh.
+  expect(Object.keys(refused).toSorted()).toEqual(["at", "details", ...keys.slice(1)]);
+  expect(refused.details?.text).toMatch(/^Code: browser-refused\nOperation: autosave\n/);
+  expect(await readSaves(refused.story)).toContainEqual(refused);
 });
 
 test("saving to a file is in it, whether the browser could make one or not", async () => {
   const { story, autosave } = await openStory();
   autosave.choosePlace("off");
-  autosave.notInFile();
+  autosave.notInFile(detailsOf({ operation: "save to a file" }));
   vi.advanceTimersByTime(1000);
   autosave.inFile(story, "a.story.ts");
   expect(await words(autosave)).toEqual(["file saved", "file refused"]);
@@ -111,6 +122,7 @@ test("a copy without room for a picture is listed as that, and stays so", async 
   await change(autosave, full.story);
   expect(await words(autosave)).toEqual(["browser partly"]);
   const [save] = await savesOf(autosave);
+  expect(save.details?.text).toMatch(/^Code: browser-full\nOperation: autosave pictures\n/);
   // That the copy is there, as it is when it opens again, doesn't change what is known of it.
   await keepSaves([{ ...save, outcome: "saved" }]);
   expect(await readSaves(save.story)).toEqual([save]);
@@ -310,4 +322,14 @@ test("what was done stands between the saves, also after a refresh", async () =>
     "saved",
   ]);
   expect(await (await openStory()).autosave.entries()).toEqual(entries);
+});
+
+test("an entry whose details aren’t what they should be is left out", async () => {
+  const save: Save = { id: "a", story: "one", at: 1, to: "browser", outcome: "full" };
+  const details = detailsOf({ operation: "autosave", reason: "browser-full" });
+  await keepSaves([
+    { ...save, details },
+    Object.assign({ ...save, id: "b" }, { details: { ...details, text: 3 } }),
+  ]);
+  expect(await readSaves("one")).toEqual([{ ...save, details }]);
 });

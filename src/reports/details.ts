@@ -1,4 +1,5 @@
 import type { NotAStory } from "../storage/readStory.ts";
+import type { Details } from "../storage/saves.ts";
 import { deviceOf } from "./device.ts";
 import { codeOf, safeAddress, safeView } from "./hide.ts";
 
@@ -30,18 +31,6 @@ export interface Failure {
   readonly at?: number | null;
   /** The view or window that failed, by the name that it has for everyone. */
   readonly part?: string;
-}
-
-/** Made only here, so that it has nothing private in it. */
-export interface Details {
-  /** What is shown, copied and sent. */
-  readonly text: string;
-  readonly code: string;
-  readonly operation: string;
-  /** In seconds. */
-  readonly at: number;
-  /** The same for the same failure, whenever it comes again. */
-  readonly failure: string;
 }
 
 const MINUTE = 60_000;
@@ -77,13 +66,31 @@ export function detailsOf({ operation, reason, error, at: time, part }: Failure)
   );
   const places = placesOf(error);
   const all = [...known, ...(places.length > 0 ? ["Places in the code:", ...places] : [])];
+  const failure = [code, operation, part, ...places].join("\n");
   return {
     text: all.join("\n"),
     code,
     operation,
+    version: __BUILD__.version,
     at: at / 1000,
-    failure: [code, operation, part, ...places].join("\n"),
+    number: numberOf(failure),
+    failure,
   };
+}
+
+const numbers = new Map<string, string>();
+
+/**
+ * The same failure keeps its number as long as the page is open, so that the message about it and
+ * History agree. `randomUUID` isn't there on a page without https.
+ */
+function numberOf(failure: string): string {
+  const known = numbers.get(failure);
+  if (known !== undefined) return known;
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const number = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  numbers.set(failure, number);
+  return number;
 }
 
 /** A copy on a computer is for development, however it was built. A published one is for authors. */

@@ -47,6 +47,8 @@ import {
   type Steps,
 } from "../storage/undo.ts";
 import { newHistory, ofThisBook, restoredHistory, type History } from "./history.ts";
+import { detailsOf } from "../reports/details.ts";
+import type { Details } from "../storage/saves.ts";
 import { SaveLog } from "./saveLog.ts";
 import { entriesOf, keepEntries } from "./stepEntries.ts";
 
@@ -102,6 +104,13 @@ export interface OpenedSteps {
   readonly kept: KeptSteps | null;
   /** How many steps were there when its copy was kept, and are gone. */
   readonly lost: number;
+}
+
+interface DidOptions {
+  readonly at?: number;
+  readonly isDone?: boolean;
+  /** For what failed. */
+  readonly details?: Details;
 }
 
 type Past = Pick<History, "past" | "story" | "future">;
@@ -398,16 +407,19 @@ export class Autosave {
   };
 
   /** The browser couldn't make a file of the story. */
-  readonly notInFile = () => this.note("file", "refused");
+  readonly notInFile = (details: Details) => this.note("file", "refused", details);
 
   /**
    * Something was done to this story, or failed. The words name things by their titles alone. Gives
    * the id of what was written down.
    */
-  readonly did = (words: string, { at = Date.now(), isDone = true } = {}) => {
+  readonly did = (words: string, { at = Date.now(), isDone = true, details }: DidOptions = {}) => {
     this.deeds += 1;
     const id = `${this.writer}-did-${this.deeds}`;
-    this.log.add({ id, story: this.own.id, at, words, isDone }, this.state.place);
+    this.log.add(
+      { id, story: this.own.id, at, words, isDone, ...(details && { details }) },
+      this.state.place,
+    );
     return id;
   };
 
@@ -566,7 +578,11 @@ export class Autosave {
       const keep = (each: Copy) => (isOfTab ? keepTabCopy(each) : keepCopy(each, own.base));
       const { kept, leftOut } = await keepWhatFits(copy, this.beforeUndo(keep, own)).catch(
         (error: unknown) => {
-          this.log.add(asSave(copy, place, isFull(error) ? "full" : "refused"), place);
+          const [outcome, reason] = isFull(error)
+            ? (["full", "browser-full"] as const)
+            : (["refused", "browser-refused"] as const);
+          const details = detailsOf({ operation: "autosave", reason, at });
+          this.log.add({ ...asSave(copy, place, outcome), details }, place);
           throw error;
         },
       );
@@ -577,7 +593,10 @@ export class Autosave {
       }
       own.id = kept.id;
       const outcome = leftOut.length === 0 ? "saved" : "partly";
-      this.log.add(asSave({ ...copy, id: own.id }, place, outcome), place);
+      const lack = outcome === "partly" && {
+        details: detailsOf({ operation: "autosave pictures", reason: "browser-full", at }),
+      };
+      this.log.add({ ...asSave({ ...copy, id: own.id }, place, outcome), ...lack }, place);
       own.base = kept.mark;
       if (!isOfTab) {
         if (own === this.own) {
@@ -627,6 +646,7 @@ export class Autosave {
           `The oldest ${unkept === 1 ? "step" : count(unkept)} can’t be undone once Plotty closes. ${NO_ROOM}`,
           {
             isDone: false,
+            details: undoNotKept(),
           },
         );
       }
@@ -744,7 +764,11 @@ export class Autosave {
         for (const story of stories) {
           const id = `${this.writer}-undo-${story}`;
           const words = `What was done before can’t be undone any more. ${NO_ROOM}`;
-          this.log.add({ id, story, at: Date.now(), words, isDone: false }, this.state.place);
+          const details = undoNotKept();
+          this.log.add(
+            { id, story, at: Date.now(), words, isDone: false, details },
+            this.state.place,
+          );
         }
         return stories.length > 0;
       },
@@ -774,7 +798,7 @@ export class Autosave {
     const words = `${count(lost)} from before can’t be undone or redone any more.`;
     const id = `${mark}-undo`;
     this.log.add(
-      { id, story: this.own.id, at: Date.now(), words, isDone: false },
+      { id, story: this.own.id, at: Date.now(), words, isDone: false, details: undoNotKept() },
       this.state.place,
     );
   }
@@ -784,11 +808,11 @@ export class Autosave {
     this.log.add(asSave(copy, to, "saved"), this.state.place);
   }
 
-  private note(to: Save["to"], outcome: Save["outcome"]): void {
+  private note(to: Save["to"], outcome: Save["outcome"], details?: Details): void {
     this.written += 1;
     const mark = `${this.writer}-${this.written}`;
     const save = asSave({ id: this.own.id, mark, savedAt: Date.now() }, to, outcome);
-    this.log.add(save, this.state.place);
+    this.log.add({ ...save, ...(details && { details }) }, this.state.place);
   }
 
   private next(run: () => Promise<void>): Promise<void> {
@@ -879,6 +903,9 @@ function isNews(
   const isKept = place === "browser" && savedAt !== null && !failed && leftOut.length === 0;
   return isKept && !(isTold ?? readSwitch("autosave-told", false));
 }
+
+const undoNotKept = () =>
+  detailsOf({ operation: "autosave steps of Undo", reason: "undo-not-kept" });
 
 function asSave(
   { id, mark, savedAt }: Pick<Copy, "id" | "mark" | "savedAt">,

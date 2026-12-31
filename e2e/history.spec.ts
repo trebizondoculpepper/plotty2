@@ -1,4 +1,4 @@
-import { message } from "./byName.ts";
+import { message, tabTo } from "./byName.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { autosaveChoice, choosePlace, expectAutosaved } from "./autosaved.ts";
@@ -70,7 +70,10 @@ test("the last autosave that worked is told apart from a later one that failed",
   await expect(first).toBeFocused();
   await expect(rows(page).filter({ hasText: "The title of the story changed." })).toHaveCount(1);
   await expect(rows(page).first()).toHaveText(
-    new RegExp(`^${TIME}Autosave, in this browser: Not saved. The browser had no room left.$`),
+    // It tries again by itself, and then says how often.
+    new RegExp(
+      `^${TIME}Autosave, in this browser: Not saved. The browser had no room left.( \\d+ times since ${TIME}.)?Technical details$`,
+    ),
   );
   await expect(rows(page).filter({ hasText: "Save story, to a file" })).toHaveText(
     new RegExp(`^${TIME}Save story, to a file: Handed to the browser to download.$`),
@@ -80,6 +83,53 @@ test("the last autosave that worked is told apart from a later one that failed",
   await page.keyboard.press("Escape");
   await expect(log(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeFocused();
+});
+
+test("an error that was closed is still there, with its details", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await closeAutosaveNews(page);
+  await expectAutosaved(page);
+  await fill(page);
+  for (const name of ["Ash", "Snow"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await rename(page, name);
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await expect(page.getByRole("region", { name: "Autosave problem" })).toBeVisible();
+    // oxlint-disable-next-line no-await-in-loop -- until it was tried
+    await page.waitForTimeout(1200);
+  }
+  const chooser = page.waitForEvent("filechooser");
+  await chooseInMenu(page, "Load story");
+  const buffer = Buffer.from("Cinder is no story");
+  await (await chooser).setFiles({ name: "cinder.txt", mimeType: "text/plain", buffer });
+  await message(page, "The file wasn’t opened").getByRole("button", { name: "OK" }).press("Enter");
+  await expect(message(page, "The file wasn’t opened")).toHaveCount(0);
+
+  await chooseInMenu(page, "History");
+  const failed = rows(page).filter({ hasText: "Not saved. The browser had no room left." });
+  await expect(failed).toHaveCount(1);
+  await expect(failed).toContainText(new RegExp(`left\\. 2 times since ${TIME}\\.`));
+  await expect(log(page).getByRole("paragraph").first()).toContainText("2 later ones failed");
+  await expect(failed.getByRole("button", { name: /^Technical details: Autosave/ })).toBeVisible();
+
+  const row = rows(page).filter({ hasText: "A story couldn’t be opened from a file." });
+  const details = row.getByRole("button", { name: /^Technical details: A story couldn’t.*:\d\d$/ });
+  await tabTo(page, details);
+  await page.keyboard.press("Enter");
+  await expect(details).toHaveAttribute("aria-expanded", "true");
+  const text = row.getByRole("textbox", { name: /^Text of the technical details/ });
+  await expect(text).toHaveValue(/^Code: not-a-story\nOperation: open a file\n/);
+  await expect(text).not.toHaveValue(/cinder|ash|snow/i);
+  await expectAccessible(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  // It is no step of Undo.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Undo", exact: true }),
+  ).toHaveAccessibleDescription(/title/);
 });
 
 test("edits, Undo and loading are listed with titles, and each story has its own", async ({

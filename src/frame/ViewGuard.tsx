@@ -1,5 +1,6 @@
-import { Component, useState, type ReactNode } from "react";
+import { Component, use, useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { detailsOf } from "../reports/details.ts";
+import { FailureContext } from "./failures.ts";
 import { TechnicalDetails } from "./TechnicalDetails.tsx";
 
 interface ViewGuardProps {
@@ -43,6 +44,9 @@ function Failed({ name, error, onRetry }: FailedProps) {
   const [details] = useState(() =>
     detailsOf({ operation: "show a part of the page", part: name, error }),
   );
+  const onFailed = use(FailureContext);
+  const tell = useEffectEvent(() => onFailed(name, details));
+  useEffect(() => tell(), [details]);
   return (
     <div>
       <p role="alert">

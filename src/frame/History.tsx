@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Autosave, AutosaveState } from "../state/autosave.ts";
+import { rowsOf, type HistoryRow } from "../state/historyRows.ts";
 import { isSave, type Entry, type Save } from "../storage/saves.ts";
 import { Dialog } from "../ui/Dialog.tsx";
+import { TechnicalDetails } from "./TechnicalDetails.tsx";
 import styles from "./History.module.css";
 
 /** How many show at first, and how many more each time. */
@@ -42,8 +44,11 @@ function timeOf({ at }: Entry): string {
   return new Date(at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "medium" });
 }
 
-const entriesWords = ({ length }: readonly Entry[]) =>
+const entriesWords = ({ length }: readonly HistoryRow[]) =>
   `${length.toLocaleString("en")} ${length === 1 ? "entry" : "entries"}`;
+
+const timesWords = (times: number, first: Entry) =>
+  times === 1 ? "" : ` ${times.toLocaleString("en")} times since ${timeOf(first)}.`;
 
 /** The first thing that somebody who looks here wants to know. */
 function summaryOf(entries: readonly Entry[]): string {
@@ -94,7 +99,8 @@ export function History({ autosave, saving, onClose }: HistoryProps) {
   }, [shown]);
 
   if (!entries) return null;
-  const older = entries.length - shown;
+  const rows = rowsOf(entries);
+  const older = rows.length - shown;
   return (
     <Dialog
       title="History"
@@ -119,22 +125,33 @@ export function History({ autosave, saving, onClose }: HistoryProps) {
         <>
           <h3 className={styles.heading}>
             {older > 0
-              ? `The newest ${shown.toLocaleString("en")} of ${entriesWords(entries)}`
-              : entriesWords(entries)}
+              ? `The newest ${shown.toLocaleString("en")} of ${entriesWords(rows)}`
+              : entriesWords(rows)}
           </h3>
           <ol ref={list} className={styles.list}>
-            {entries.slice(0, shown).map((entry) => (
-              <li key={entry.id} tabIndex={-1}>
+            {rows.slice(0, shown).map(({ entry, times, first }) => (
+              // The first stays the same when the failure goes on.
+              <li key={first.id} tabIndex={-1}>
                 <time dateTime={new Date(entry.at).toISOString()}>{timeOf(entry)}</time>
                 {isSave(entry) ? (
                   <span>
                     {PLACES[entry.to]}: <b>{outcomeOf(entry)}</b>
+                    {timesWords(times, first)}
                   </span>
                 ) : (
                   <span>
                     {entry.isDone ? entry.words : <b>{entry.words}</b>}
                     {entry.isUndone === true && <b> Undone.</b>}
+                    {timesWords(times, first)}
                   </span>
+                )}
+                {entry.details && (
+                  <div className={styles.details}>
+                    <TechnicalDetails
+                      details={entry.details}
+                      about={`${isSave(entry) ? PLACES[entry.to] : entry.words.replace(/\.$/, "")}, ${timeOf(entry)}`}
+                    />
+                  </div>
                 )}
               </li>
             ))}

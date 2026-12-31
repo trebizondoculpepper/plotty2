@@ -1,7 +1,7 @@
 /*
  * What happened to each story, beside the copies in this browser: what came of saving it, and what
  * was changed or opened. It has titles and names, and never the texts or notes of the story, or the
- * name of a file. It never leaves the device.
+ * name of a file. It never leaves the device, apart from the details of an error that an author sends.
  */
 import { answer, inStore, type StoreName } from "./database.ts";
 
@@ -16,6 +16,22 @@ const OUTCOMES = [
   "refused",
 ] as const;
 
+/** What helps to find out why something failed. `detailsOf` makes it, so that nothing private is in it. */
+export interface Details {
+  /** What is shown, copied and sent. */
+  readonly text: string;
+  readonly code: string;
+  readonly operation: string;
+  /** Of the Plotty that failed. An entry of History can be older than the page. */
+  readonly version: string;
+  /** In seconds. */
+  readonly at: number;
+  /** The same for the same failure, whenever it comes again. */
+  readonly failure: string;
+  /** Of a report about it, by which Sentry knows it again. Nothing else has it. */
+  readonly number: string;
+}
+
 export interface Save {
   /** For a copy, its mark. */
   readonly id: string;
@@ -24,6 +40,7 @@ export interface Save {
   readonly at: number;
   readonly to: (typeof DESTINATIONS)[number];
   readonly outcome: (typeof OUTCOMES)[number];
+  readonly details?: Details;
 }
 
 /** Something else that was done to a story, or that failed. */
@@ -36,6 +53,8 @@ interface Deed {
   readonly isDone: boolean;
   /** It was undone, and not done again. */
   readonly isUndone?: boolean;
+  /** For an error: what helps to find out why, as it was then. */
+  readonly details?: Details;
 }
 
 export type Entry = Save | Deed;
@@ -165,5 +184,23 @@ function fieldsOf(value: unknown): ((name: string) => unknown) | null {
     typeof field("id") === "string" &&
     typeof field("story") === "string" &&
     Number.isFinite(field("at"));
-  return isOne ? field : null;
+  return isOne && (field("details") === undefined || areDetails(field("details"))) ? field : null;
+}
+
+const WORDS: readonly (keyof Details)[] = [
+  "text",
+  "code",
+  "operation",
+  "failure",
+  "number",
+  "version",
+];
+
+function areDetails(value: unknown): value is Details {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    WORDS.every((name) => typeof Reflect.get(value, name) === "string") &&
+    Number.isFinite(Reflect.get(value, "at"))
+  );
 }

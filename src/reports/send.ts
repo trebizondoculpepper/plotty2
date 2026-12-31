@@ -1,5 +1,5 @@
 import { DSN } from "./address.ts";
-import type { Details } from "./details.ts";
+import type { Details } from "../storage/saves.ts";
 import { canReport } from "./reports.ts";
 
 /*
@@ -11,7 +11,6 @@ import { canReport } from "./reports.ts";
 /** One failure, with a number that nothing else has. */
 export interface Report {
   readonly details: Details;
-  /** By which Sentry knows it again, also when it comes twice. */
   readonly number: string;
   /** Exactly what is shown and sent. */
   readonly text: string;
@@ -19,19 +18,18 @@ export interface Report {
 
 const WAIT = 15_000;
 
-/** The report of each failure since the page opened, so that it keeps its number. */
+/** By the number, since the same failure can be open in several places. */
 const reports = new Map<string, Report>();
-/** By the number, since the same failure can be open in two places. */
 const sent = new Set<string>();
 const underway = new Map<string, Promise<boolean>>();
 
 /** What a report of it would say, or what it said if it was sent already. */
 export function reportOf(details: Details): Report {
-  const before = reports.get(details.failure);
-  if (before && (sent.has(before.number) || underway.has(before.number))) return before;
-  const number = before?.number ?? crypto.randomUUID().replaceAll("-", "");
+  const { number } = details;
+  const before = reports.get(number);
+  if (before && (sent.has(number) || underway.has(number))) return before;
   const report = { details, number, text: `${details.text}\nReport number: ${number}` };
-  reports.set(details.failure, report);
+  reports.set(number, report);
   return report;
 }
 
@@ -61,7 +59,7 @@ async function post(report: Report): Promise<boolean> {
     if (ok) {
       sent.add(report.number);
       // What was sent is shown from now on, and not a later preview of the same failure.
-      reports.set(report.details.failure, report);
+      reports.set(report.number, report);
     }
     return ok;
   } catch {
@@ -78,13 +76,13 @@ function addressOf(dsn: string): string {
 
 /** As Sentry takes it: a line about all of it, one about its only part, and that part. */
 function envelopeOf({ details, number, text }: Report): string {
-  const { code, operation, at } = details;
+  const { code, operation, version, at } = details;
   const event = {
     event_id: number,
     timestamp: at,
     platform: "javascript",
     level: "error",
-    release: `plotty@${__BUILD__.version}`,
+    release: `plotty@${version}`,
     environment: "production",
     message: text,
     // To find these among the others. `ci/sentryBugs.ts` leaves them out by the first one.

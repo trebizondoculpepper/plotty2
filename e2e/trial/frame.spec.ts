@@ -1,7 +1,7 @@
 import { expectTitle, rename, titleField } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { tabTo } from "../byName.ts";
-import { openBlank } from "../open.ts";
+import { chooseInMenu, openBlank } from "../open.ts";
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 
@@ -85,11 +85,23 @@ test("a view that fails says so, and the rest of the page still works", async ({
   const details = page.getByRole("textbox", { name: "Text of the technical details" });
   await expect(details).toHaveValue(/^Code: \S+\nOperation: show a part.*\nPart: Trial broken\n/);
   await expect(details).not.toHaveValue(/Ball/);
+  const technical = await details.inputValue();
 
   await tab(page, "Trial scenes").click();
   await page.getByRole("button", { name: "Add a scene" }).click();
   await tab(page, "Trial broken").click();
   await expect(page.getByRole("tabpanel")).toContainText("Repaired");
+
+  // It can still be looked up, once for all the tries.
+  await chooseInMenu(page, "History");
+  const row = page
+    .getByRole("dialog", { name: "History" })
+    .getByRole("listitem")
+    .filter({ hasText: "Trial broken couldn’t be shown. 2 times since" });
+  await row.getByRole("button", { name: /^Technical details: Trial broken/ }).click();
+  const [kept, places] = [await row.getByRole("textbox").inputValue(), /Places[^]*$/];
+  expect(kept).toContain("\nPart: Trial broken\n");
+  expect(places.exec(kept)?.[0]).toBe(places.exec(technical)?.[0]);
 });
 
 test("a story that comes back to a view that fails still opens", async ({ page }) => {

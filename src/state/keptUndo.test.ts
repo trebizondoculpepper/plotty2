@@ -588,6 +588,8 @@ test("without room, the oldest steps go, which is said and written down, and roo
     (await page.autosave.entries()).flatMap((entry) =>
       "words" in entry && !entry.isDone ? [entry.words] : [],
     );
+  const [lost] = (await page.autosave.entries()).filter((entry) => "words" in entry);
+  expect(lost.details?.text).toMatch(/^Code: undo-not-kept\nOperation: autosave steps of Undo\n/);
   const words = `The oldest ${unkept} steps can’t be undone once Plotty closes. This browser is full, or refuses to keep it.`;
   expect(await told()).toEqual([words]);
   // On this page all of them can still be undone.

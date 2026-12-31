@@ -186,6 +186,31 @@ test("a report that didn’t get there says so, and goes again only when it is a
   expect(sent).toEqual([]);
 });
 
+test("an error can be reported from History later, with the number that it had", async ({
+  page,
+  baseURL,
+}) => {
+  const sent = await asPublished(page, baseURL ?? "", { isAllowed: false });
+  await failed(page);
+  await named(error(page), "Report this bug").click();
+  const shown = await text(error(page)).inputValue();
+  await error(page).getByRole("button", { name: "OK" }).click();
+  await page.reload();
+  await expect(page).toHaveTitle("Plotty: Zebrine");
+  await chooseInMenu(page, "History");
+  const row = page
+    .getByRole("dialog", { name: "History" })
+    .getByRole("listitem")
+    .filter({ hasText: "A story couldn’t be opened from a file." });
+  await row.getByRole("button", { name: /^Report this bug: A story/ }).press("Enter");
+  await expect(row.getByRole("textbox", { name: /^Text of the report/ })).toHaveValue(shown);
+  await expectAccessible(page);
+  await row.getByRole("button", { name: /^Send report/ }).press("Enter");
+  await expectSaid(page, "The report was sent.");
+  expect(sent.map(({ kind }) => kind)).toEqual(["envelope", "event"]);
+  expect(JSON.parse(sent[1].text)).toMatchObject({ message: shown, event_id: shown.slice(-32) });
+});
+
 test("with diagnostics on, it says that they stay on", async ({ page, baseURL }) => {
   const sent = await asPublished(page, baseURL ?? "");
   await failed(page);

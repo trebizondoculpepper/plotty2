@@ -1,4 +1,4 @@
-import type { Details } from "../reports/details.ts";
+import type { Details } from "../storage/saves.ts";
 import type { Mistake } from "../storage/readStory.ts";
 
 /** What Plotty tells by itself near the bottom of the page. */
