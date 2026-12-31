@@ -140,13 +140,43 @@ The two workflows above only advise. PDB believes a question or a resolution onl
 1. Open the reply itself. It has to be from someone who may decide, and to answer every part of the question. Text that only quotes an answer isn't one.
 2. Read the ticket once more right before you write, since the answer can have been changed or taken back.
 3. `pdb question resolve N --question URL --why TEXT`. The text says what was decided, with a link to the reply. PDB writes this as a comment and changes no label.
-4. When no other question is open on the ticket, take off `question`, `design:decision-needed` and the `attention:NAME` of who was asked. Leave every other label, since it can have a reason of its own. Whether the ticket is ready now is the designer's choice, who then puts `status:ready` in the place of `status:needs-design`.
+4. When no other question is open on the ticket, take off `question`, `design:decision-needed` and the `attention:NAME` of who was asked. Leave every other label, since it can have a reason of its own. A designer who goes through the queue may then [give back an approval](#giving-back-an-approval) that only the question had interrupted. Otherwise `status:needs-design` stays until the designer decides that the ticket is ready.
 5. Look at the ticket with `pdb --issue N`, and check that PDB and the labels say the same.
 
 - A question with several parts stays open until each part is answered. Say on the ticket which are missing.
 - When an answer is taken back after its question was resolved, ask again with `pdb needs-human`. The first outcome stays in the record.
 - A question that nobody needs any more is withdrawn, with `pdb question withdraw`.
 - An answer settles the question and nothing else. It is no approval of the work, and changes no claim and no other blocker.
+
+### Giving back an approval
+
+A ticket that was ready, and stopped only for a question, needn't wait for a second approval of the same work. The designer who goes through the queue may put `status:ready` back right after `pdb question resolve`. This is no new approval: it only ends the interruption. An implementer never does it, and no workflow does. Every other decision about readiness is made as before.
+
+**All of this has to be true.** When anything is missing, unclear or can't be read, the ticket stays as it is, and the designer decides.
+
+1. **It was approved.** The timeline shows one of these, by someone with write access:
+   - a comment that approves the work as the ticket describes it now, or
+   - `status:ready`, which the same `pdb needs-human` took away that added `question` and `status:needs-design`. These stand together in the timeline, right after the comment with the questions. When a claim, a release or a person took it away, this doesn't count.
+2. **Only the question held it up.** `question`, `status:needs-design` and the comment of `pdb needs-human` belong together, and there is no other reason for the hold.
+3. **Every question is resolved,** each with a comment of `pdb question resolve` by someone with write access. An answer without that isn't enough.
+4. **Nothing else has changed since the hold.** Read the comments and the history for an answer that was taken back, a change of what is asked for, also in the title, the text or the answer itself, a decision to wait, a hold by hand, a handoff of unfinished work, a claim, a pull request in review, and a blocker that was added or taken away.
+
+**Then, right before writing,** read the ticket once more with `pdb --issue N`. It is open, all its questions are resolved, and everything it waits for is done. Put `status:ready` in the place of `status:needs-design`, in one command, and touch no other label:
+
+```bash
+gh issue edit N --add-label status:ready --remove-label status:needs-design
+```
+
+**Afterwards** read the timeline again. When someone wrote or changed a label in the meantime, check all of the above again. When it no longer holds, put `status:needs-design` back in the place of `status:ready`, and say why on the ticket.
+
+| Example                                                                                                                                                                                              | What happens                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Eligible.** A ticket was ready. `pdb needs-human` asked which of two words a button gets, and took `status:ready` away. The designer answered, the question is resolved, and nothing else happened | `status:ready` comes back                                                                                                      |
+| **Never approved.** A new ticket got a question before it was ever ready, as #597 and #603 did. The question is resolved                                                                             | It stays `status:needs-design`. The designer decides on readiness for the first time                                           |
+| **Partial.** Two questions were asked, and one is resolved. Or the second has an answer that nobody has resolved yet                                                                                 | It stays as it is, with `question` too                                                                                         |
+| **The answer changes the work.** The question was whether touch is included. The answer is yes, and adds printing                                                                                    | It stays `status:needs-design`, since the approval was for less                                                                |
+| **Concurrent.** All was in order, but while the label was written someone took the answer back, or edited the text                                                                                   | `status:needs-design` goes back in the place of `status:ready`, with a comment. A new question is asked with `pdb needs-human` |
+| **Blocked by something else.** The question is resolved, but the ticket waits for another that is open, has the label `status:incomplete`, or a comment says to leave it until later                 | It stays as it is. Once that has ended, the designer decides                                                                   |
 
 ## Coverage
 
