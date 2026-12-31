@@ -76,6 +76,7 @@ import {
   unlinkTags,
   writeScene,
 } from "../model/tagLinks.ts";
+import { mergeTags } from "../model/tagMerge.ts";
 import { addTag, deleteTag, editTag, recolorTag } from "../model/tags.ts";
 import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
 
@@ -313,6 +314,9 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     (story, tag, color) => recolorTag(story, tag(story.tags), color),
   ),
   edit("delete a tag", "tags", [pick], (story, tag) => deleteTag(story, tag(story.tags))),
+  edit("merge two tags", "tags", [pick, pick], (story, one, other) =>
+    mergeTags(story, [one(story.tags), other(story.tags)]),
+  ),
   edit("link a tag by its name", "tags", [pick, name], (story, scene, tag) =>
     linkTagNamed(story, scene(story.scenes), tag),
   ),

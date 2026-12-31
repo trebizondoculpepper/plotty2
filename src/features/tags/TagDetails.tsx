@@ -1,5 +1,5 @@
 import { TagName } from "../../ui/TagName.tsx";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
 import { sameName } from "../../model/names.ts";
 import type { Tag } from "../../model/story.ts";
@@ -14,19 +14,23 @@ import { TagTypeChoice } from "../../ui/TagTypeChoice.tsx";
 import { TagNameField } from "../../ui/TagNameField.tsx";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
+import { MergeTags } from "./MergeTags.tsx";
 import { TagScenes } from "./TagScenes.tsx";
 import { focusBeside } from "../../ui/focusBeside.ts";
 import { count } from "../../ui/words.ts";
 
 interface TagDetailsProps extends Pick<ViewProps, "story" | "change" | "onIdea" | "onFollow"> {
   readonly tag: Tag;
+  /** The tags that become one, in the order in which they were chosen. */
+  readonly onMerge: (ids: readonly string[]) => void;
   readonly onDelete: () => void;
   readonly onSay: (words: string) => void;
 }
 
 /** Everything that one tag has. */
 export function TagDetails(props: TagDetailsProps) {
-  const { story, change, tag, onIdea, onFollow, onDelete, onSay } = props;
+  const { story, change, tag, onIdea, onFollow, onMerge, onDelete, onSay } = props;
+  const [isMerging, setIsMerging] = useState(false);
   const icon = useRef<HTMLDivElement>(null);
   const names = useRef<HTMLUListElement>(null);
   const newName = useRef<HTMLDivElement>(null);
@@ -146,7 +150,12 @@ export function TagDetails(props: TagDetailsProps) {
 
       <TagScenes story={story} change={change} tag={tag} onFollow={onFollow} onSay={onSay} />
 
-      <div>
+      <div className={styles.buttons}>
+        {story.tags.length > 1 && (
+          <button type="button" onClick={() => setIsMerging(true)}>
+            Merge with other tags…
+          </button>
+        )}
         <ConfirmButton
           label="Delete"
           name={`Delete the tag ${tag.name}`}
@@ -154,6 +163,17 @@ export function TagDetails(props: TagDetailsProps) {
           onConfirm={onDelete}
         />
       </div>
+      {isMerging && (
+        <MergeTags
+          story={story}
+          first={tag.id}
+          onMerge={(ids) => {
+            setIsMerging(false);
+            onMerge(ids);
+          }}
+          onClose={() => setIsMerging(false)}
+        />
+      )}
     </section>
   );
 }

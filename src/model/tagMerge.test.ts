@@ -6,7 +6,7 @@ import { moveChapter } from "./chapters.ts";
 import { addPicture } from "./pictures.ts";
 import { addChapter, addScene, newStory, type Story } from "./story.ts";
 import { linkTag } from "./tagLinks.ts";
-import { previewTagMerge } from "./tagMerge.ts";
+import { mergeTags, previewTagMerge } from "./tagMerge.ts";
 import { addTag, editTag } from "./tags.ts";
 
 /** Everything in it is frozen, so that a change to it would throw. */
@@ -157,6 +157,36 @@ test("a name that a tag outside the merge has too still means either", () => {
   const [shared] = find("Cinders");
   expect(new Set(shared.tags)).toEqual(new Set([mara, stranger]));
   expect(find("The stranger")).toMatchObject([{ tags: [stranger] }]);
+});
+
+test("merging gives what the preview says, and nothing names the others any more", () => {
+  const { story: old, mara, stranger, guest, ball } = example();
+  const idea = done(addIdea(old, "A shoe"));
+  const image = "data:image/png;base64,iVBORw0KGgo=";
+  const drawn = done(addPicture(idea.story, guest, { source: "In grey.", image }));
+  const fog = done(addTag(drawn.story, "Fog"));
+  let { story } = done(linkTag(fog.story, ball, fog.thing.id, { intensity: 1, role: "" }));
+  const ideas = story.ideas.map((each) => ({ ...each, tags: [guest, fog.thing.id] }));
+  story = frozen({ ...story, ideas });
+  const ids = [stranger, guest, mara];
+  const { merged, scenes } = preview(story, ids);
+  const after = done(mergeTags(story, ids));
+  expect(after.thing).toEqual(merged);
+  expect(after.story.tags).toEqual([merged, fog.thing]);
+  for (const { scene, link } of scenes) {
+    const now = after.story.scenes.find(({ id }) => id === scene.id);
+    expect(now?.tags.filter(({ tag }) => ids.includes(tag))).toEqual([link]);
+  }
+  // It stands where the first of them stood, before the fog.
+  const tagsOfBall = after.story.scenes.find(({ id }) => id === ball)?.tags;
+  expect(tagsOfBall?.map(({ tag }) => tag)).toEqual([stranger, fog.thing.id]);
+  expect(after.story.ideas[0].tags).toEqual([stranger, fog.thing.id]);
+  expect(after.story.pictures).toEqual([{ ...drawn.thing, of: stranger }]);
+  const text = JSON.stringify(after.story);
+  expect(text).not.toContain(`"${mara}"`);
+  expect(text).not.toContain(`"${guest}"`);
+  expect(mergeTags(story, [mara])).toEqual({ ok: false, problem: "too few" });
+  expect(mergeTags(story, [mara, "gone"])).toEqual({ ok: false, problem: "missing" });
 });
 
 test("it takes two different tags of this story", () => {

@@ -23,7 +23,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 - **"Colour: Teal":** a button with the name of its colour, or "automatic". It opens the [labels](appearance.md#labels) below it, and closes them.
 - **"Notes":** commentary and quotations.
 - **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any.
-- **"Merge into…":** a menu of the other tags. Choosing one asks for a second click, and then gives all of this tag's scenes and names to that one. It says "Merged “A” into “B”. Its names are now aliases of “B”."
+- **"Merge with other tags…":** opens a [window](#merging-tags) that makes this tag and others one. It is there when the story has another tag.
 - **"Delete":** becomes "Delete tag from 4 scenes?", and deletes on the second click.
 - **"Names & aliases":** the name and the other names, each with how often it is found in all scenes. "+ alias" adds one and "×" removes one. If another tag has the same name, a line says that it is also a name of that tag, so that scans list it under By reference and don't tag with it.
 
@@ -41,6 +41,15 @@ Below that, "Scenes — 4 tagged, 2 found but not tagged".
 - **Tagged** scenes come first. Each shows its intensity, its [role](story-model.md#the-role) and the passage of its tag, which can all be edited, and "×" to untag it. An empty passage means the whole scene.
 - **Found but not tagged** scenes stand out and have "Tag scene". "Tag all 2" does them all. The passage is the form found most often, in the précis if it is there.
 - With none it says "No scene has this tag yet."
+
+### Merging tags
+
+For tags that mean the same, such as "Mara" and "The stranger" once the author knows that they are one person. The window "Merge tags" shows [what merging gives](story-model.md#what-merging-tags-gives) before anything changes.
+
+- **Every tag has a box to tick,** with a search above them. The order of ticking counts, not that of the list. Each chosen tag shows its number, and the first one "1, stays". The tag that was open is the first. To let another one stay, untick those before it. A tag that is ticked again comes last.
+- **"What you get"** follows every tick: "3 tags become The stranger, in 4 scenes.", then what the others lose, such as "Mara: its type and notes.", the other names, the description, and each scene with more than one of them with its new intensity, those it comes from, and its role. Scenes with only one of them are counted.
+- **"Merge 3 tags"** does it, as one step of Undo. It is off until two are chosen. The tag that stays is then open and has the focus, and "3 tags are now The stranger, in 4 scenes." is said.
+- "Cancel" and `Escape` change nothing. Once a second tag is chosen, a click beside the window doesn't close it.
 
 ### Following a tag through the story
 

@@ -45,7 +45,7 @@ test("whatever is done to a story, its contracts hold, and undo and redo are exa
 
 test("the edits that are generated reach every part of a story", async () => {
   const seen = new Set<string>();
-  for (const all of await fc.sample(edits, { numRuns: 200, seed: 1 })) {
+  for (const all of await fc.sample(edits, { numRuns: 300, seed: 1 })) {
     const story = all.reduce((now, { run }) => run(now), newStory());
     const isPlaced = placedIn(story);
     if (story.scenes.some(({ chapter }) => chapter === null)) seen.add("unplaced");

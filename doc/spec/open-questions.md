@@ -251,3 +251,4 @@ Nobody has confirmed these:
 - For [looking at pictures](story-model.md#looking-at-pictures): that "Remove" needs no second click, that a card on the board shows no picture itself, and that what a picture shows can't be rewritten once it is kept.
 - For [Undo and Redo](common-rules.md#undo): the words "Takes back:" and "Does again:", and that an entry in History for several steps is marked only once all of them are undone.
 - For [what Undo keeps](page-frame.md#what-undo-keeps): that a story opened from the list has its own steps before the way back to the story before it, that the steps of other stories go before a picture of this one does, and that steps from a Plotty whose stories had other fields are given up rather than converted.
+- For [merging tags](tags.md#merging-tags): that it starts from an open tag, that the order can only be changed by ticking again, and that scenes with only one of the tags are counted and not listed.

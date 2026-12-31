@@ -6,6 +6,7 @@ import type { Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu } from "./open.ts";
+import { expectAutosaved } from "./autosaved.ts";
 
 // Everything here goes by roles, names and keys, as a screen reader or an app for speech does it.
 
@@ -39,6 +40,36 @@ function tagged(): Story {
       ...scene,
       title: scene.id === "sash" || scene.id === "ssnow" ? "The invitation" : scene.title,
       tags: scene.id in has ? [{ tag: has[scene.id], intensity: 1, role: "", passage: "" }] : [],
+    })),
+  };
+}
+
+/** Mara is in Ash with +2, the stranger with −4 and the guest with +4. The guest is in Rose too. */
+function alike(): Story {
+  const story = tagged();
+  const names = ["Mara", "The stranger", "The guest"];
+  const [one, ...rest] = story.tags;
+  const tags = names.map((name, i): Tag => ({
+    ...one,
+    id: `tag${i}`,
+    name,
+    type: i === 1 ? "thing" : "character",
+    otherNames: [],
+    description: i === 2 ? "" : `<p>About ${name}.</p>`,
+    notes: i === 0 ? "Ask Jo." : "",
+  }));
+  const links = [2, -4, 4].map((intensity, i) => ({
+    tag: `tag${i}`,
+    intensity,
+    role: ["dances", "", "is asked for"][i],
+    passage: "",
+  }));
+  return {
+    ...story,
+    tags: [...tags, ...rest],
+    scenes: story.scenes.map((scene) => ({
+      ...scene,
+      tags: scene.id === "sash" ? links : scene.id === "srose" ? [links[2]] : [],
     })),
   };
 }
@@ -89,4 +120,73 @@ test.describe("on a phone", () => {
     );
     expect(extra).toBeLessThanOrEqual(0);
   });
+});
+
+test("tags are merged with the keys after a look at the result, which cancelling and Undo leave alone", async ({
+  page,
+}) => {
+  await openScenes(page, alike());
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await button(page, "Mara 1 scene").press("Enter");
+  const merging = page.getByRole("dialog", { name: "Merge tags" });
+  const choice = (name: string) => merging.getByRole("checkbox", { name, exact: true });
+  const result = merging.getByRole("region", { name: "What you get" });
+  await button(page, "Merge with other tags…").press("Enter");
+  await expect(choice("Mara")).toBeChecked();
+  await expect(choice("Mara")).toHaveAccessibleDescription("1, stays");
+  await expect(merging.getByRole("button", { name: "Merge", exact: true })).toBeDisabled();
+  await expect(result).toContainText("Choose at least two tags.");
+
+  // Another order than that of the list.
+  await choice("The stranger").press("Space");
+  await said(page, "The stranger is number 2. 2 tags become Mara, in 1 scene.");
+  await expect(result).toContainText("intensity −4, the strongest of +2 and −4. Role: dances.");
+  await choice("Mara").press("Space");
+  await said(page, "Mara left out. Choose at least two tags.");
+  await merging.getByRole("searchbox").fill("guest");
+  await merging.getByRole("searchbox").press("Enter");
+  await choice("The guest").press("Space");
+  await merging.getByRole("searchbox").fill("");
+  await choice("Mara").press("Space");
+  await said(page, "Mara is number 3. 3 tags become The stranger, in 2 scenes.");
+  await expect(choice("The stranger")).toHaveAccessibleDescription("1, stays");
+  await expect(result).toContainText("Other names: The guest, Mara.");
+  await expect(result).toContainText("About The stranger.");
+  await expect(result).toContainText(
+    "intensity +4, the strongest of −4, +4 and +2. Role: is asked for; dances.",
+  );
+  await expect(result).toContainText("1 other scene has only one of them");
+  await expect(result).toContainText("Mara: its type and notes.");
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  await page.keyboard.press("Escape");
+  await expect(merging).toHaveCount(0);
+  await expect(button(page, "Merge with other tags…")).toBeFocused();
+  await expect(button(page, "The guest 2 scenes")).toBeVisible();
+  await button(page, "Merge with other tags…").press("Enter");
+  await choice("The guest").press("Space");
+  await choice("Mara").press("Space");
+  await choice("The stranger").press("Space");
+  await choice("Mara").press("Space");
+  await merging.getByRole("button", { name: "Merge 3 tags" }).press("Enter");
+  await said(page, "3 tags are now The guest, in 2 scenes.");
+  const kept = button(page, "The guest 2 scenes");
+  await expect(kept).toBeFocused();
+  await expect(page.locator("button[data-tag]")).toHaveCount(4);
+  const names = page.getByRole("region", { name: "Other names" });
+  await expect(names.getByRole("listitem")).toHaveText([/The stranger/, /Mara/]);
+  await expect(page.getByRole("textbox", { name: "Intensity, The invitation" })).toHaveValue("4");
+
+  await expectAutosaved(page);
+  await page.reload();
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await expect(kept).toBeVisible();
+  await expect(page.locator("button[data-tag]")).toHaveCount(4);
+  await chooseInMenu(page, "Undo");
+  await expect(page.locator("button[data-tag]")).toHaveCount(6);
+  await button(page, "Mara 1 scene").press("Enter");
+  await expect(page.getByRole("textbox", { name: "Notes" })).toHaveValue("Ask Jo.");
 });

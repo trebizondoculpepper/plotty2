@@ -79,6 +79,17 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
   ],
   ["the contents beside the text", twice("Contents", "Text")],
   [
+    "looking at what merging tags would give",
+    async (page) => {
+      await view(page, "Tags").click();
+      await page.locator("button[data-tag]:not([data-tag='new'])").first().click();
+      await button(page, "Merge with other tags…").click();
+      const merging = page.getByRole("dialog", { name: "Merge tags" });
+      await merging.getByRole("checkbox", { checked: false }).first().check();
+      await merging.getByRole("button", { name: "Cancel" }).click();
+    },
+  ],
+  [
     "another layout of the wheel",
     async (page) => {
       await view(page, "Wheel").click();
