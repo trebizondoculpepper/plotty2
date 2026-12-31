@@ -11,7 +11,12 @@ import { ownPaint, scenePaint, type Paint } from "../../ui/paint.ts";
 import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
-import { useDropEnd, useMovableChapter, useMovableScene } from "../../ui/useMovableScene.ts";
+import {
+  useDropEnd,
+  useDropLast,
+  useMovableChapter,
+  useMovableScene,
+} from "../../ui/useMovableScene.ts";
 import type { Selecting } from "../../ui/useSelection.ts";
 import { inspectorHint } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
@@ -43,7 +48,24 @@ interface ChapterColumnProps extends ColumnProps {
   readonly onChapterMenu: ViewProps["onChapterMenu"];
 }
 
-/** A chapter with its placed scenes, which can be moved as a whole. */
+interface GroupProps {
+  readonly name: string;
+  readonly isOutside?: boolean;
+  readonly children: ReactNode;
+}
+
+/** The columns of the book, or those outside it. */
+export function Group({ name, isOutside = false, children }: GroupProps) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} data-outside={isOutside} className={styles.group}>
+      <p id={id}>{name}</p>
+      <div className={styles.columns}>{children}</div>
+    </section>
+  );
+}
+
+/** A chapter with its scenes, which can be moved as a whole. */
 export function ChapterColumn(props: ChapterColumnProps) {
   const { chapter, onFold, onStep, onColor, onChapterMenu, ...rest } = props;
   const { moveProps, side, handleRef } = useMovableChapter(chapter.id);
@@ -65,10 +87,10 @@ export function ChapterColumn(props: ChapterColumnProps) {
         name={title}
         spotAtEnd={{ endOf: chapter.id }}
         paint={ownPaint(chapter.color)}
-        headingRef={onFold ? handleRef : undefined}
+        headingRef={handleRef}
         heading={
           <>
-            {onFold && <SceneGrip />}
+            <SceneGrip />
             <h2 data-chapter-menu={chapter.id} title={inspectorHint(title, rest.story)}>
               {onFold ? (
                 <button
@@ -104,7 +126,7 @@ export function ChapterColumn(props: ChapterColumnProps) {
 /** The scenes that are in no chapter. */
 export function UnplacedColumn({ onFold, ...rest }: ColumnProps & { readonly onFold: () => void }) {
   return (
-    <div className={`${styles.place} ${styles.unplaced}`}>
+    <div {...useDropLast()} className={`${styles.place} ${styles.unplaced}`}>
       <Column
         {...rest}
         name="Unplaced"

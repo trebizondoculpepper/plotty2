@@ -1,6 +1,6 @@
 import { useDraggable } from "@dnd-kit/react";
 import { createContext, useContext } from "react";
-import type { ChapterOnTrack, ChapterSpot } from "../model/chapters.ts";
+import type { ChapterPlace } from "../model/chapters.ts";
 import type { SceneSpot } from "../model/sceneOrder.ts";
 import { dropEnd, dropScene } from "./sceneMoves.ts";
 import styles from "./SceneMoves.module.css";
@@ -13,7 +13,7 @@ interface Drag {
   readonly movingChapter: string | null;
   readonly spot: SceneSpot | null;
   /** Where a chapter that is being dragged would land. */
-  readonly chapterSpot: ChapterSpot | ChapterOnTrack | null;
+  readonly chapterSpot: ChapterPlace | null;
 }
 
 export const NO_DRAG: Drag = { moving: [], movingChapter: null, spot: null, chapterSpot: null };
@@ -48,6 +48,13 @@ export function useDropEnd(chapter: string | null) {
   const { spot } = useContext(DragContext);
   const isOver = spot !== null && "endOf" in spot && spot.endOf === chapter;
   return { ...dropEnd(chapter), className: isOver ? styles.end : "" };
+}
+
+/** Lets chapters be dropped on what stands after all that are outside the book, to land last there. */
+export function useDropLast() {
+  const { chapterSpot: spot } = useContext(DragContext);
+  const isOver = spot !== null && "endOf" in spot;
+  return { "data-drop-chapter": "", "data-side": isOver ? "before" : undefined } as const;
 }
 
 /**

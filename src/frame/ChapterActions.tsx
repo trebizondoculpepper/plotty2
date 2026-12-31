@@ -1,12 +1,6 @@
 import { partOf } from "../model/placement.ts";
 import { useLayoutEffect, useRef } from "react";
-import {
-  deleteChapter,
-  moveChapter,
-  type ChapterEnd,
-  type ChapterOnTrack,
-  type ChapterSpot,
-} from "../model/chapters.ts";
+import { deleteChapter, moveChapter, type ChapterPlace } from "../model/chapters.ts";
 import { addSceneAt } from "../model/sceneOrder.ts";
 import { chapterMoveWords } from "../ui/sceneMoves.ts";
 import { recolor, sharedColor } from "../model/recolor.ts";
@@ -79,7 +73,7 @@ export function ChapterActions(props: ChapterActionsProps) {
   const division = divisionOf(story);
   const close = () => onTask(null);
 
-  function move(to: ChapterSpot | ChapterEnd | ChapterOnTrack) {
+  function move(to: ChapterPlace) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, to));
     if (!edit.ok) return;
     onSaid(chapterMoveWords(edit.story, edit.thing));

@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import type { ChapterEnd, ChapterOnTrack, ChapterSpot } from "../model/chapters.ts";
+import type { ChapterPlace } from "../model/chapters.ts";
 import { partOf } from "../model/placement.ts";
 import type { Chapter, Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
@@ -11,7 +11,7 @@ import styles from "../ui/MoveScenes.module.css";
 interface MoveChapterProps {
   readonly story: Story;
   readonly chapter: Chapter;
-  readonly onMove: (spot: ChapterSpot | ChapterEnd | ChapterOnTrack) => void;
+  readonly onMove: (spot: ChapterPlace) => void;
   readonly onClose: () => void;
 }
 
@@ -38,7 +38,7 @@ export function MoveChapter({ story, chapter, onMove, onClose }: MoveChapterProp
   const hasAngle =
     part === "unplacedChapters" && story.scenes.some((scene) => scene.chapter === chapter.id);
 
-  function spot(): ChapterSpot | ChapterEnd | ChapterOnTrack {
+  function spot(): ChapterPlace {
     const first = others.length > 0 ? { before: others[0].id } : null;
     const beside = after === START ? first : { after };
     if (hasAngle && angle !== "") return { at: Number(angle), beside };

@@ -57,7 +57,7 @@ The test is [e2e/scenesByName.spec.ts](../../e2e/scenesByName.spec.ts), where no
 
 ## Chapters outside the book
 
-A chapter can wait outside the book with its scenes (#572). Making one and dragging one come with later tickets of #571. Every list of chapters has them by name.
+A chapter can wait outside the book with its scenes (#572). Every list of chapters has them by name.
 
 | Spoken intent                               | Target                                                                 | Path                              | Spoken result                                            | How it is shown |
 | ------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------- | --------------- |
@@ -66,6 +66,36 @@ A chapter can wait outside the book with its scenes (#572). Making one and dragg
 | "Undo that"                                 | "Undo"                                                                 | `Cmd`+`Z`                         | The scene is back in its chapter                         | Test            |
 
 [The test](../../e2e/unplacedChapters.spec.ts) reads the places and the list, and runs axe. A screen reader, speech input, touch and browser zoom weren't tried.
+
+### Their columns in Overview
+
+The board has a group for the book and one for what is outside it (#578).
+
+> What is outside the book? Take Storm out. Put Cut after Arrival. Undo that.
+
+| Spoken intent                | Target                                                      | Path                                                        | Spoken result                                                       | How it is shown |
+| ---------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------- | --------------- |
+| "What is outside the book?"  | The region "Unplaced", with a region for each chapter in it | By region or heading, or `Tab`                              | "Unplaced", then "Cut (2)"                                          | Test            |
+| "Go to Cut"                  | "Jump to..." and in it "Unplaced: Cut"                      | The arrow keys, a click or a tap                            | The column is unfolded and in sight                                 | Test            |
+| "Take Storm out of the book" | "Menu of Storm"                                             | "Move to…" and "Unplaced". With a pointer: drag its heading | "Storm moved: unplaced chapter 2 of 3." The focus is on its heading | Test            |
+| "Put Cut after Arrival"      | "Menu of Cut", or its heading with `Shift`+`F10`            | The same, with "In the book"                                | "Cut moved: chapter 2 of 4." The focus is on its heading            | Test            |
+| "Cut later"                  | The heading of Cut                                          | `Cmd`+`→`, or "Move later" in its menu                      | "Cut moved: unplaced chapter 2 of 2."                               | Test            |
+| "Split it here"              | "Split here" in the menu of the scene                       | `Shift`+`F10`, a right-click or a long press                | "New chapter made: unplaced chapter 2 of 3."                        | Test            |
+| "Undo that"                  | "Undo"                                                      | `Cmd`+`Z`                                                   | It is back in its group                                             | Test            |
+
+| Criterion                                   | Result     | Evidence                                                                                                      |
+| ------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships                | Pass       | A test finds each group by its name, and its columns in it                                                    |
+| 1.3.2 Meaningful sequence                   | Pass       | The columns are on the page in the order in which they show                                                   |
+| 1.4.1 Use of color                          | Pass       | Each group has its name above it, and stands apart                                                            |
+| 1.4.3 Contrast (minimum)                    | Pass       | A test runs axe in every skin, with both labels on their tints                                                |
+| 1.4.10 Reflow                               | Pass       | At 320 pixels a test reaches the heading and the menu of an unplaced chapter. Only the board scrolls sideways |
+| 2.1.1 Keyboard                              | Pass       | A test moves a chapter within its group and to the other one, folds it and splits it with keys                |
+| 2.4.3 Focus order                           | Pass       | Tests look where the focus is after a move to the other group, and after Undo and Redo of it                  |
+| 2.5.7 Dragging movements                    | Pass       | "Move to…" does what dragging does                                                                            |
+| By voice, by touch, or with a screen reader | Unverified | None of them was tried                                                                                        |
+
+The test is [e2e/columnGroups.spec.ts](../../e2e/columnGroups.spec.ts).
 
 ## Storyboard
 

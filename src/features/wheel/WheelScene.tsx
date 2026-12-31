@@ -166,7 +166,7 @@ function acrossTrack(angle: number): string {
  */
 export function ChapterLanding({ chapters, turn }: Pick<LandingProps, "chapters" | "turn">) {
   const { chapterSpot: spot } = useContext(DragContext);
-  if (!spot) return null;
+  if (!spot || "endOf" in spot) return null;
   if ("at" in spot) {
     return (
       <path

@@ -32,7 +32,7 @@ test("a chapter outside the book is kept, and its scenes are unplaced in every v
   page,
 }) => {
   await openScenes(page, story());
-  const unplaced = page.getByRole("region", { name: /^Unplaced \(/ }).getByRole("row");
+  const unplaced = page.getByRole("region", { name: "Unplaced", exact: true }).getByRole("row");
   await expect(unplaced).toHaveCount(3);
   await expect(unplaced.first()).toHaveAccessibleName("Pumpkin");
   await tab(page, "Wheel");

@@ -1,4 +1,4 @@
-import { placedIn } from "../../model/placement.ts";
+import { allChapters, partOf } from "../../model/placement.ts";
 import { colorWords } from "../../theme/palettes.ts";
 import {
   useEffect,
@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type MouseEvent,
 } from "react";
 import {
@@ -14,9 +15,9 @@ import {
   shownScenes,
   moveChapter,
   splitChapterAt,
-  type ChapterOnTrack,
-  type ChapterSpot,
+  type ChapterPlace,
 } from "../../model/chapters.ts";
+import type { Chapter } from "../../model/story.ts";
 import { quarters } from "../../model/quarters.ts";
 import { addSceneAt, storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
 import { chapterTitle } from "../../model/titles.ts";
@@ -24,44 +25,44 @@ import { attempt } from "../../state/attempt.ts";
 import { keysAreTaken, scrollsSideways } from "../../ui/keys.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
-import { addWords, chapterMoveWords } from "../../ui/sceneMoves.ts";
+import { addWords, chapterMoveWords, chapterSplitWords } from "../../ui/sceneMoves.ts";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
+import { chapterOnPage } from "../../ui/chapterOnPage.ts";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { useAbove } from "../../ui/useAbove.ts";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
-import { ChapterColumn, UnplacedColumn } from "./Column.tsx";
+import { ChapterColumn, Group, UnplacedColumn } from "./Column.tsx";
 import styles from "./Overview.module.css";
 import { divisionOf } from "../../model/storyKind.ts";
 import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key scrolls the board, in pixels. */
 const STEP = 60;
-/** Below this width, the unplaced scenes start folded, to leave room for a chapter. */
-const NARROW = 600;
+/** The column of the scenes without a chapter. */
 const UNPLACED = "";
+/** The same in a list, where nothing is chosen while its value is empty. */
+const SHARED = "shared";
 
-/** A board with a column for each chapter, and one for the unplaced scenes. */
+/**
+ * A board with a column for each chapter. Those of the book stand at the left. At the right are those
+ * outside it, and then one for the scenes without a chapter.
+ */
 export function Overview(props: ViewProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, onSelected } = props;
-  const [folded, setFolded] = useState<readonly string[]>(() =>
-    window.innerWidth < NARROW ? [UNPLACED] : [],
-  );
+  const [folded, setFolded] = useState<readonly string[]>([]);
   const [said, setSaid] = useSaid();
   const board = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const above: CSSProperties & Record<"--above", string> = { "--above": `${useAbove(frame)}px` };
   const chapters = story.chapters.filter(({ id }) => isChapterShown(chosenChapters, id));
-  const canFold = chapters.length > 1;
+  const outside = story.unplacedChapters;
+  const canFold = chapters.length + outside.length > 1;
   const isFolded = (id: string) => folded.includes(id) && (canFold || id === UNPLACED);
   const scenes = storyOrder(story);
   const colors = quarters(story);
-  const isPlaced = placedIn(story);
   const isChosen = shownScenes(story, chosenChapters);
-  const shown = scenes.filter(
-    (scene) =>
-      isChosen(scene) && !isFolded(isPlaced(scene) ? (scene.chapter ?? UNPLACED) : UNPLACED),
-  );
+  const shown = scenes.filter((scene) => isChosen(scene) && !isFolded(scene.chapter ?? UNPLACED));
   const selecting = useSelection({
     order: shown.map(({ id }) => id),
     current,
@@ -71,7 +72,9 @@ export function Overview(props: ViewProps) {
   });
 
   const columnOf = (id: string) =>
-    board.current?.querySelector<HTMLElement>(`[data-column="${CSS.escape(id)}"]`);
+    board.current?.querySelector<HTMLElement>(
+      id === UNPLACED ? '[data-drop-end=""]' : `[data-column="${CSS.escape(id)}"]`,
+    );
 
   // Only once the page has the column at its full width, or the new scene.
   const [goal, setGoal] = useState<{
@@ -94,13 +97,20 @@ export function Overview(props: ViewProps) {
     }
   }, [goal]);
 
-  // A heading that moves can lose the focus.
+  // A heading that moves can lose the focus, also when Undo or Redo takes it to the other group.
   const moved = useRef<string | null>(null);
+  /** The chapter whose heading has the focus. Nothing tells when it is taken off the page. */
+  const focused = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (moved.current === null) return;
-    columnOf(moved.current)?.querySelector<HTMLElement>("h2 button")?.focus();
+    const isLost = document.activeElement === document.body;
+    const id = moved.current ?? (isLost ? focused.current : null);
     moved.current = null;
+    if (id !== null) chapterOnPage(id)?.focus();
   }, [story]);
+  function onFocus({ target }: FocusEvent) {
+    const heading = target.closest('[data-part="heading"]');
+    focused.current = heading?.closest<HTMLElement>("[data-column]")?.dataset.column ?? null;
+  }
 
   const onArrow = useEffectEvent((event: KeyboardEvent) => {
     const by = { ArrowLeft: -STEP, ArrowRight: STEP }[event.key];
@@ -149,33 +159,48 @@ export function Overview(props: ViewProps) {
     setSaid(addWords(edit.story, edit.thing));
   }
 
-  function move(id: string, spot: ChapterSpot | ChapterOnTrack) {
+  function move(id: string, spot: ChapterPlace) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, spot));
     if (!edit.ok || edit.story === story) return;
+    moved.current = id;
     setSaid(chapterMoveWords(edit.story, edit.thing));
+    // Among chosen chapters, one that comes into the book shows too.
+    if (partOf(story, id) !== "chapters" && partOf(edit.story, id) === "chapters") {
+      props.onShowChapter(id);
+    }
   }
 
   function split(id: string) {
     const edit = attempt(story, change, (now) => splitChapterAt(now, id));
     if (!edit.ok) return;
-    props.onShowChapter(edit.thing.id);
+    if (partOf(edit.story, edit.thing.id) === "chapters") props.onShowChapter(edit.thing.id);
     setGoal({ column: edit.thing.id });
-    const place = edit.story.chapters.indexOf(edit.thing) + 1;
-    setSaid(
-      `${chapterTitle(edit.thing, story)} made: ${division.one} ${place} of ${edit.story.chapters.length}.`,
-    );
+    setSaid(chapterSplitWords(edit.story, edit.thing));
   }
 
   function step(id: string, by: 1 | -1) {
-    const next = chapters[chapters.findIndex((chapter) => chapter.id === id) + by];
+    const group = partOf(story, id) === "chapters" ? chapters : outside;
+    const next = group[group.findIndex((chapter) => chapter.id === id) + by];
     if (!next) return;
-    moved.current = id;
     move(id, by > 0 ? { after: next.id } : { before: next.id });
   }
 
   const { faded } = props.filter;
   const column = { story, change, selecting, colors, current, faded, onAdd: add };
   const inColumn = (id: string | null) => scenes.filter(({ chapter }) => chapter === id);
+  const columnFor = (chapter: Chapter) => (
+    <ChapterColumn
+      key={chapter.id}
+      {...column}
+      chapter={chapter}
+      scenes={inColumn(chapter.id)}
+      isFolded={isFolded(chapter.id)}
+      onColor={() => props.onChapterColor(chapter.id)}
+      onChapterMenu={props.onChapterMenu}
+      onFold={canFold ? () => fold(chapter.id) : null}
+      onStep={(by) => step(chapter.id, by)}
+    />
+  );
   return (
     <>
       <SceneActions
@@ -184,9 +209,8 @@ export function Overview(props: ViewProps) {
         undo={undo}
         selecting={selecting}
         onJotter={props.onSceneJotter}
-        // The new chapter would have no column if it were outside the book.
         moreItems={({ id, chapter }) =>
-          !isPlaced({ chapter }) || inColumn(chapter)[0].id === id
+          chapter === null || inColumn(chapter)[0].id === id
             ? []
             : [{ label: "Split here", run: () => split(id) }]
         }
@@ -208,7 +232,7 @@ export function Overview(props: ViewProps) {
               onClick={() => {
                 setFolded([
                   ...folded.filter((id) => id === UNPLACED),
-                  ...story.chapters.map(({ id }) => id),
+                  ...allChapters(story).map(({ id }) => id),
                 ]);
                 setSaid(`All ${division.many} are folded.`);
               }}
@@ -218,7 +242,9 @@ export function Overview(props: ViewProps) {
             <select
               aria-label="Jump to..."
               value=""
-              onChange={({ target }) => jumpTo(target.value, false)}
+              onChange={({ target }) =>
+                jumpTo(target.value === SHARED ? UNPLACED : target.value, false)
+              }
             >
               <option value="" disabled>
                 Jump to...
@@ -228,6 +254,12 @@ export function Overview(props: ViewProps) {
                   {chapterTitle(chapter, story)}
                 </option>
               ))}
+              {outside.map((chapter) => (
+                <option key={chapter.id} value={chapter.id}>
+                  Unplaced: {chapterTitle(chapter, story)}
+                </option>
+              ))}
+              <option value={SHARED}>Unplaced</option>
             </select>
             <div className={styles.squares}>
               {chapters.map((chapter) => {
@@ -257,27 +289,22 @@ export function Overview(props: ViewProps) {
               className={styles.board}
               data-only={!canFold}
               onClickCapture={onClicks}
+              onFocus={onFocus}
+              onBlur={() => {
+                focused.current = null;
+              }}
             >
-              {chapters.map((chapter) => (
-                <ChapterColumn
-                  key={chapter.id}
+              <Group name="In the book">{chapters.map(columnFor)}</Group>
+              <Group name="Unplaced" isOutside>
+                {outside.map(columnFor)}
+                <UnplacedColumn
                   {...column}
-                  chapter={chapter}
-                  scenes={inColumn(chapter.id)}
-                  isFolded={isFolded(chapter.id)}
-                  onColor={() => props.onChapterColor(chapter.id)}
-                  onChapterMenu={props.onChapterMenu}
-                  onFold={canFold ? () => fold(chapter.id) : null}
-                  onStep={(by) => step(chapter.id, by)}
+                  scenes={inColumn(null)}
+                  isFolded={isFolded(UNPLACED)}
+                  onFold={() => fold(UNPLACED)}
                 />
-              ))}
+              </Group>
             </div>
-            <UnplacedColumn
-              {...column}
-              scenes={scenes.filter((scene) => !isPlaced(scene))}
-              isFolded={isFolded(UNPLACED)}
-              onFold={() => fold(UNPLACED)}
-            />
           </div>
         </SceneMoves>
         <ScenePlaces story={story} faded={faded} />

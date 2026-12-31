@@ -1,7 +1,7 @@
 import { allChapters } from "../model/placement.ts";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import type { ChapterOnTrack, ChapterSpot } from "../model/chapters.ts";
+import type { ChapterPlace } from "../model/chapters.ts";
 import { moveScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
@@ -15,18 +15,14 @@ interface SceneMovesProps {
   readonly story: Story;
   readonly selected: readonly string[];
   /** For a view where chapters can be dragged too. */
-  readonly onMoveChapter?: (id: string, spot: ChapterSpot | ChapterOnTrack) => void;
+  readonly onMoveChapter?: (id: string, spot: ChapterPlace) => void;
   /** Where scenes land that are dropped at a point of the window, for a view that isn't a list. */
   readonly spotAt?: (x: number, y: number) => SceneSpot | null;
   /** Names the place where scenes would land, for a view where that isn't plain to see. */
   readonly spotWords?: (spot: SceneSpot) => string;
   /** The same two for chapters. */
-  readonly chapterSpotAt?: (
-    x: number,
-    y: number,
-    moving: string,
-  ) => ChapterSpot | ChapterOnTrack | null;
-  readonly chapterSpotWords?: (spot: ChapterSpot | ChapterOnTrack) => string;
+  readonly chapterSpotAt?: (x: number, y: number, moving: string) => ChapterPlace | null;
+  readonly chapterSpotWords?: (spot: ChapterPlace) => string;
   readonly children: ReactNode;
 }
 
@@ -125,8 +121,8 @@ export function SceneMoves({
 }
 
 function isSame(
-  one: SceneSpot | ChapterSpot | ChapterOnTrack | null,
-  other: SceneSpot | ChapterSpot | ChapterOnTrack | null,
+  one: SceneSpot | ChapterPlace | null,
+  other: SceneSpot | ChapterPlace | null,
 ): boolean {
   return JSON.stringify(one) === JSON.stringify(other);
 }

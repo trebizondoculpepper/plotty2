@@ -114,19 +114,19 @@ The filter isn't saved.
 
 Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So does the menu key or `Shift`+`F10` while the scene has the focus. If the scene is one of several that are selected, the menu is for all of them. Otherwise the scene becomes the selection.
 
-| Item                               | When                                                                                                        |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| "Scene Inspector"                  | One scene                                                                                                   |
-| "Jotter"                           | One scene. It opens the [Jotter](finding.md#jotter) at the notes of that scene                              |
-| "Split"                            | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
-| "Add before"                       | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                          |
-| "Show details" or "Hide details"   | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                |
-| "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one placed scene that isn't the first of its chapter |
-| "Stamps", or "Stamp 3 scenes"      | Always. It opens the six [stamps](#stamps) beside the menu                                                  |
-| "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                          |
-| "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                  |
-| "Unplace", or "Unplace 3 scenes"   | At least one of them is placed                                                                              |
-| "Delete", or "Delete 3 scenes"     | Always. It becomes "Click again to confirm" and deletes on the second click                                 |
+| Item                               | When                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| "Scene Inspector"                  | One scene                                                                                                     |
+| "Jotter"                           | One scene. It opens the [Jotter](finding.md#jotter) at the notes of that scene                                |
+| "Split"                            | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |
+| "Add before"                       | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |
+| "Show details" or "Hide details"   | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                  |
+| "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one scene that has a chapter and isn't the first in it |
+| "Stamps", or "Stamp 3 scenes"      | Always. It opens the six [stamps](#stamps) beside the menu                                                    |
+| "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                            |
+| "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                    |
+| "Unplace", or "Unplace 3 scenes"   | At least one of them is placed                                                                                |
+| "Delete", or "Delete 3 scenes"     | Always. It becomes "Click again to confirm" and deletes on the second click                                   |
 
 - **"Move to…"** does with two lists what dragging does. "Chapter" has every chapter with its number, and "Unplaced". "Position" has "At the start", and "After 2. Snow" for each scene there. It begins with where the scene is now. After choosing another chapter it is at the end. "Cancel", `Escape` and a click outside change nothing.
 - Each stamp stands there with its sign and its name, such as "Stamp: ? Question". It is "Remove stamp: ? Question" when all of the scenes have it. The window "Stamps" isn't needed for this, and stays as it is.

@@ -6,8 +6,7 @@ import {
   isChapterShown,
   moveChapter,
   shownScenes,
-  type ChapterOnTrack,
-  type ChapterSpot,
+  type ChapterPlace,
 } from "../../model/chapters.ts";
 import { attempt } from "../../state/attempt.ts";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
@@ -239,7 +238,7 @@ export function BookWheel(props: BookWheelProps) {
     const first = story.scenes.find(({ chapter }) => chapter === id)?.id;
     (chapterOnPage(id) ?? (first === undefined ? null : sceneOnPage(first)))?.focus();
   });
-  function move(id: string, spot: ChapterSpot | ChapterOnTrack) {
+  function move(id: string, spot: ChapterPlace) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, spot));
     if (!edit.ok || edit.story === story) return;
     setSaid(chapterMoveWords(edit.story, edit.thing));
@@ -280,9 +279,9 @@ export function BookWheel(props: BookWheelProps) {
     const onTrack = { chapters: outside, turn: turns.unplaced };
     return place && chapterSpotOn(place.x, place.y, chapters, onTrack, moving);
   }
-  function chapterSpotWords(spot: ChapterSpot | ChapterOnTrack): string {
-    if ("at" in spot) {
-      const beside = spot.beside && chapterSpotWords(spot.beside);
+  function chapterSpotWords(spot: ChapterPlace): string {
+    if (!("before" in spot || "after" in spot)) {
+      const beside = "at" in spot && spot.beside && chapterSpotWords(spot.beside);
       return beside ? `Unplaced, ${beside[0].toLowerCase()}${beside.slice(1)}` : "Unplaced";
     }
     const isBefore = "before" in spot;

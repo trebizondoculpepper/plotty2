@@ -1,6 +1,6 @@
 # Scenes
 
-Every scene of the story under its chapter, to plan and arrange. It has three forms: **Overview**, a board with a column for each chapter and one for unplaced scenes, **Detail**, a page of scenes in full, and **Storyboard**, which goes through the story one scene at a time. Detail shows either **Cards** or a **List**. It opens on Overview.
+Every scene of the story under its chapter, to plan and arrange. It has three forms: **Overview**, a board with a column for each chapter, in the book and outside it, **Detail**, a page of scenes in full, and **Storyboard**, which goes through the story one scene at a time. Detail shows either **Cards** or a **List**. It opens on Overview.
 
 The [tag filter](shared-windows.md#tag-filter) is above both. The view follows the chapter bar. Clicking, selecting, keys and the menu are as in [Rules for every view](common-rules.md).
 
@@ -8,9 +8,12 @@ The [tag filter](shared-windows.md#tag-filter) is above both. The view follows t
 
 The board reads down one column and then on to the next at its right. Chapters run from left to right, and time runs from top to bottom in each.
 
-Each chapter is a column, 280 pixels wide, in the order of the story. When only one chapter shows, its column may be up to 640 wide. The heading has a "⋮⋮" grip, the chapter's title, a square button for its colour, which opens [Colours](shared-windows.md#colours) on that chapter, and the number of placed scenes. The column holds the chapter's placed scenes in story order.
+Each chapter is a column, 280 pixels wide, in the order of the story. When only one chapter shows, its column may be up to 640 wide. The heading has a "⋮⋮" grip, the chapter's title, a square button for its colour, which opens [Colours](shared-windows.md#colours) on that chapter, and the number of scenes. The column holds the chapter's scenes in story order.
 
-**Unplaced scenes have a column of their own,** "Unplaced", with their number. They are the scenes in the outer ring of the [wheel](wheel.md). They are in no chapter, so they show whichever chapters are chosen. It is the last column, and stays in sight at the right edge while the chapters scroll sideways, so that a scene can always be dragged from it or to it. It shows even when it is empty.
+**The columns stand in two groups.** "In the book" begins at the left edge. "Unplaced" ends at the right edge, and grows leftward. Each has its name in small letters above it and a tint of its own, made from the colours of the skin, and the colour that an author gives a chapter stays as it is. Between them is what is left of the width. When there isn't enough, both groups scroll sideways together. A screen reader finds each as a region with that name.
+
+- **"Unplaced" has a column for each [unplaced chapter](story-model.md#chapters),** in their order from left to right, and at the right edge one that is called "Unplaced" itself, for the scenes without a chapter. These are what is in the outer ring of the [wheel](wheel.md). They show whichever chapters are chosen.
+- The column "Unplaced" shows even when it is empty, so that a scene or a chapter can be dropped there. No chapter is made for that. The book always has a chapter, so its group is never empty either.
 
 An empty column says "No cards". A long column scrolls by itself.
 
@@ -22,11 +25,11 @@ An empty column says "No cards". A long column scrolls by itself.
 
 With more than one chapter showing:
 
-- Clicking a heading, also that of "Unplaced", folds the column into an upright strip 40 pixels wide, with its title and number of scenes. Clicking the strip unfolds it. At first every chapter is unfolded. "Unplaced" can also be folded when only one chapter shows. In a window narrower than 600 pixels it starts folded, to leave room for a chapter.
-- "Expand all" and "Collapse all" do it for every chapter, and leave "Unplaced" as it is.
+- Clicking a heading, also that of "Unplaced", folds the column into an upright strip 40 pixels wide, with its title and number of scenes. Clicking the strip unfolds it. At first every column is unfolded. "Unplaced" can also be folded when there is only one chapter.
+- "Expand all" and "Collapse all" do it for every chapter, in the book or not, and leave the column "Unplaced" as it is.
 - Scenes in a folded column aren't selected, and the arrow keys pass over them.
 - Double-clicking the heading of a chapter opens the [Chapter Inspector](page-frame.md#chapter-inspector), and leaves it folded or unfolded as it was.
-- "Jump to..." and a row of small squares, one for each chapter with its number, unfold a chapter and scroll to it. A square also gives the focus to its heading.
+- "Jump to..." and a row of small squares, one for each chapter with its number, unfold a chapter and scroll to it. A square also gives the focus to its heading. The list has the unplaced chapters too, such as "Unplaced: Cut", and "Unplaced". The squares are only for the book.
 
 The board scrolls sideways. `←` and `→` scroll it by 60 pixels, unless a scene has the focus, where they [select](common-rules.md#clicking-and-selecting) the next one, or something else that uses them.
 
@@ -35,7 +38,7 @@ The board scrolls sideways. `←` and `→` scroll it by 60 pixels, unless a sce
 A scene is dragged by its grip.
 
 - Onto the top or bottom half of a scene: before or after it, in that chapter, or unplaced like it. A line shows where.
-- Onto the rest of a chapter's column: placed, at the end of that chapter.
+- Onto the rest of a chapter's column: at the end of that chapter, placed or unplaced like it.
 - Onto the rest of "Unplaced": unplaced, at the end, and in no chapter any more.
 - Onto a folded strip: the same, and the column stays folded.
 - Near an edge of the board or a column, it scrolls: within 56 pixels of the sides, or 48 of the top and bottom.
@@ -44,13 +47,15 @@ A scene is dragged by its grip.
 
 ### Moving chapters
 
-A chapter is moved by dragging its heading, or its folded strip. A finger drags it by the grip, since elsewhere it scrolls and opens the menu. A line between the columns shows where it would land. All its scenes go with it, and it becomes the order of the story in every view. With a heading focused, `Cmd`+`←` and `Cmd`+`→` do the same. Each move is one step of Undo. With only some chapters showing, it goes next to the one it is dropped beside. "Unplaced" can't be moved.
+A chapter is moved by dragging its heading, or its folded strip. A finger drags it by the grip, since elsewhere it scrolls and opens the menu. A line between the columns shows where it would land. All its scenes go with it, and it becomes the order of the story in every view. With a heading focused, `Cmd`+`←` and `Cmd`+`→` do the same. Each move is one step of Undo. With only some chapters showing, it goes next to the one it is dropped beside.
+
+**Dropped in the other group, the whole chapter leaves the book or comes into it.** On the column "Unplaced" it becomes the last unplaced chapter. This works for a chapter that is alone as well, and an [empty one](story-model.md#chapters) then takes its place in the book. Dragging its only scene moves just that scene. Where only some chapters show, one that comes into the book shows too. "Move to…" in the [menu](page-frame.md#chapter-menu) does the same without dragging, and the keys stay within a group. The column "Unplaced" itself can't be moved.
 
 Folding every chapter with "Collapse all" makes a long story easy to rearrange. Chapters can also be moved with their [menu](page-frame.md#chapter-menu).
 
 ### Splitting a chapter
 
-"Split here" in the menu of a placed scene makes a new chapter of this scene and those below it in its column. The new chapter is named "New chapter", stands right after the old one, and shows also when only some chapters are chosen. No scene changes its place in the story. The old chapter keeps its title and its notes. One Undo joins them again. The first scene of a chapter doesn't have it, because nothing would be left in the old chapter, and neither do unplaced scenes.
+"Split here" in the menu of a scene makes a new chapter of this scene and those below it in its column. The new chapter is named "New chapter", stands right after the old one, and shows also when only some chapters are chosen. No scene changes its place in the story. The old chapter keeps its title and its notes. One Undo joins them again. The first scene of a chapter doesn't have it, because nothing would be left in the old chapter, and neither do scenes without a chapter. Outside the book the new chapter is unplaced too.
 
 ## Cards
 

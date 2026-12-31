@@ -255,18 +255,26 @@ test.describe("on a wide screen", () => {
   });
 });
 
-test("the board scrolls to a chapter, and the unplaced scenes stay in sight", async ({ page }) => {
+test("the board scrolls to any column, and all end at the bottom of the window", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1000, height: 1000 });
   await openScenes(page, example("Night", "Dawn", "Noon"));
   await expect(column(page, "Noon")).not.toBeInViewport();
+  // What is outside the book scrolls with the chapters, and is as quick to reach.
+  const jump = page.getByRole("combobox", { name: "Jump to..." });
+  await expect(column(page, "Unplaced")).not.toBeInViewport();
+  await jump.selectOption("Unplaced");
   await expect(column(page, "Unplaced")).toBeInViewport({ ratio: 0.99 });
+  await expect(jump).toHaveValue("");
   // Columns end at the bottom of the window, however many lines the rows above them take.
   await page.addStyleTag({ content: '[aria-label="This view"] { padding-top: 60px !important }' });
   await expect(column(page, "Unplaced")).toBeInViewport({ ratio: 0.99 });
   // On the tab, the arrow keys go to the next one.
   await page.getByRole("heading", { level: 1 }).click();
-  await page.keyboard.press("ArrowRight");
   const board = page.locator("[data-only]");
+  await board.evaluate((element) => element.scrollTo(0, 0));
+  await page.keyboard.press("ArrowRight");
   expect(await board.evaluate((element) => element.scrollLeft)).toBe(60);
   await button(page, "Collapse all").click();
   await button(page, "Expand all").click();
@@ -276,7 +284,6 @@ test("the board scrolls to a chapter, and the unplaced scenes stay in sight", as
   await expectCards(page, "Dawn");
   await button(page, "1. Arrival: go to this chapter").click();
   await expect(card(page, "Ash")).toBeInViewport();
-  await expect(column(page, "Unplaced")).toBeInViewport({ ratio: 0.9 });
 });
 
 test.describe("on a phone", () => {
@@ -285,7 +292,6 @@ test.describe("on a phone", () => {
   test("everything can be reached, and the page doesn't scroll sideways", async ({ page }) => {
     await openScenes(page);
     await expect(heading(page, "Unplaced")).toHaveText("Unplaced (2)");
-    await expect(card(page, "Fog")).toHaveCount(0);
     await expect(card(page, "Ash")).toBeInViewport({ ratio: 0.9 });
     const isWide = () =>
       page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -293,7 +299,8 @@ test.describe("on a phone", () => {
     await expectAccessible(page);
     await button(page, "Add a scene before Ash").tap();
     await expect(title(page, "New Card")).toBeFocused();
-    await heading(page, "Unplaced").getByRole("button").tap();
+    await page.getByRole("combobox", { name: "Jump to..." }).selectOption("Unplaced");
+    await expect(card(page, "Fog")).toBeInViewport({ ratio: 0.9 });
     await expectCards(page, "Unplaced", "Fog", "Mist");
     expect(await isWide()).toBe(false);
   });

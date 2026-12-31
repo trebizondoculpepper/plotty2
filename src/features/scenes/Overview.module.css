@@ -28,7 +28,6 @@
 
 .frame {
   display: flex;
-  gap: 12px;
   /* To the bottom of the window, with room for the version. */
   height: max(360px, 100dvh - var(--above) - 48px);
 }
@@ -42,6 +41,36 @@
   padding: 4px;
   margin: -4px;
   overflow: auto hidden;
+}
+
+/* Each as wide as its columns, with what is left of the width between the two. */
+.group {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  padding: 4px 6px 6px;
+  background: color-mix(in srgb, var(--action) 8%, transparent);
+}
+
+.group[data-outside="true"] {
+  margin-inline-start: auto;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.group > p {
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
 }
 
 .place {
@@ -58,8 +87,14 @@
   box-shadow: 4px 0 var(--focus);
 }
 
-.board[data-only="true"] > .place {
-  flex: 0 1 640px;
+/* A chapter that is alone takes more room, as far as there is some. */
+.board[data-only="true"] > .group:first-child {
+  flex: 0 1 652px;
+  min-width: 292px;
+}
+
+.board[data-only="true"] > .group:first-child .place {
+  flex: 1;
 }
 
 .column {
@@ -74,7 +109,7 @@
   background: var(--page);
 }
 
-.board[data-only="true"] .column {
+.board[data-only="true"] > .group:first-child .column {
   width: 100%;
 }
 

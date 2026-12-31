@@ -1,5 +1,5 @@
 import { allChapters, partOf } from "../model/placement.ts";
-import type { ChapterSpot } from "../model/chapters.ts";
+import type { ChapterEnd, ChapterSpot } from "../model/chapters.ts";
 import type { SceneSpot } from "../model/sceneOrder.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import type { Chapter, Scene, Story } from "../model/story.ts";
@@ -24,11 +24,15 @@ export function spotUnder(x: number, y: number): SceneSpot | null {
   return y < top + height / 2 ? { before: id } : { after: id };
 }
 
-/** Where a chapter lands that is dropped at a point. On the left half of another it comes before it. */
-export function chapterSpotUnder(x: number, y: number): ChapterSpot | null {
+/**
+ * Where a chapter lands that is dropped at a point. On the left half of another it comes before it.
+ * On the scenes without a chapter it leaves the book, as the last one there.
+ */
+export function chapterSpotUnder(x: number, y: number): ChapterSpot | ChapterEnd | null {
   const place = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop-chapter]");
   const id = place?.dataset.dropChapter;
   if (!place || id === undefined) return null;
+  if (id === "") return { endOf: "unplacedChapters" };
   const { left, width } = place.getBoundingClientRect();
   return x < left + width / 2 ? { before: id } : { after: id };
 }
@@ -54,6 +58,11 @@ export function chapterMoveWords(after: Story, moved: Chapter): string {
 /** The same after adding one. */
 export function chapterAddWords(after: Story, added: Chapter): string {
   return `${chapterTitle(added, after)} added: ${chapterPlaceWords(after, added)}.`;
+}
+
+/** The same after splitting one. */
+export function chapterSplitWords(after: Story, made: Chapter): string {
+  return `${chapterTitle(made, after)} made: ${chapterPlaceWords(after, made)}.`;
 }
 
 /** "chapter 2 of 5" or "unplaced chapter 1 of 1". */

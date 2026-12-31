@@ -32,6 +32,9 @@ export interface ChapterOnTrack {
   readonly beside: ChapterSpot | null;
 }
 
+/** Any place that a chapter can be moved to. */
+export type ChapterPlace = ChapterSpot | ChapterEnd | ChapterOnTrack;
+
 /** What goes when a chapter is deleted. */
 export interface ChapterContents {
   readonly scenes: number;
@@ -49,11 +52,7 @@ export interface ChapterContents {
  * Moves a chapter with all its scenes, within the book, outside it, or from one to the other.
  * Nothing in them changes. When the last chapter leaves the book, an empty one takes its place.
  */
-export function moveChapter(
-  story: Story,
-  id: string,
-  spot: ChapterSpot | ChapterEnd | ChapterOnTrack,
-): StoryEdit<Chapter> {
+export function moveChapter(story: Story, id: string, spot: ChapterPlace): StoryEdit<Chapter> {
   if ("at" in spot) return moveOnTrack(story, id, spot);
   const besideId = "endOf" in spot ? null : "before" in spot ? spot.before : spot.after;
   const from = partOf(story, id);
