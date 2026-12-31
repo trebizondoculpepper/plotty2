@@ -1,7 +1,17 @@
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { EditLog } from "./editLog.ts";
-import { changeStory, newHistory, redo, replaceStory, undo, type History } from "./history.ts";
+import {
+  changeStory,
+  newHistory,
+  ofThisBook,
+  redo,
+  replaceStory,
+  restoredHistory,
+  undo,
+  type History,
+} from "./history.ts";
+import { entriesOf, keepEntries } from "./stepEntries.ts";
 import type { Turn } from "./useStory.ts";
 
 beforeEach(() => void vi.useFakeTimers({ now: 1_000_000 }));
@@ -36,6 +46,15 @@ function edited() {
     rename: (title: string) =>
       go(changeStory(history, (story) => renameStory(story, title), Date.now())),
     replace: (story: Story) => go(replaceStory(history, story)),
+    /** Opens the first story again, as its copy gives it: equal, and not the same. */
+    reopen: () => {
+      const { stories } = ofThisBook(undo(history));
+      const again = stories.map((story) => ({ ...story }));
+      stories.forEach((story, i) => keepEntries(again[i], entriesOf(story)));
+      const own = restoredHistory(again, again.length - 1);
+      go(replaceStory(history, own.story, own));
+      return own;
+    },
     undo: () => {
       const before = history.story;
       const next = undo(history);
@@ -161,6 +180,25 @@ test("an entry for several steps is marked once all of them are undone", () => {
   expect(marked()).toEqual([back, out]);
   goOn();
   expect(marked()).toEqual([back]);
+});
+
+test("steps from before are marked too, also when their story was open on this page already", () => {
+  const { log, rename, replace, undo: undoOne, redo: redoOne, marked, reopen } = edited();
+  rename("Snow");
+  vi.advanceTimersByTime(1000);
+  rename("Rose");
+  vi.advanceTimersByTime(1000);
+  undoOne();
+  expect(marked()).toEqual(["Snow to Rose, logged"]);
+  redoOne();
+  replace(newStory("Other"));
+  log.know(reopen());
+  undoOne();
+  expect(marked()).toEqual(["Snow to Rose, logged"]);
+  undoOne();
+  expect(marked()).toEqual(["Snow to Rose, logged", "Ash to Snow, logged"]);
+  redoOne();
+  expect(marked()).toEqual(["Snow to Rose, logged"]);
 });
 
 test("a step that was written down in two parts has both marked", () => {

@@ -64,6 +64,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: null,
+    name: "Undo",
+    messages: [
+      {
+        id: "kept-undo",
+        target: "[data-tour='undo']",
+        words:
+          "Every step can still be undone, also those from before you closed Plotty. “Undo” is in this menu, or press Ctrl+Z, on a Mac ⌘Z. “History” lists what you did.",
+      },
+    ],
+  },
+  {
     view: "wheel",
     name: "Wheel",
     messages: [

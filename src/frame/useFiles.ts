@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FIRST_PARTS, OUTLINE_PARTS, outlineOf, type OutlinePart } from "../model/outline.ts";
 import { renameStory, type Story } from "../model/story.ts";
 import { storyTitle } from "../model/titles.ts";
-import type { Autosave } from "../state/autosave.ts";
+import type { Autosave, OpenedSteps } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
 import { count, note } from "../reports/reports.ts";
 import type { EditLog } from "../state/editLog.ts";
@@ -36,7 +36,7 @@ interface FilesOptions {
   /** The name of the file that holds the story as it is now. */
   readonly inFile: string | null;
   /** Puts another story in place of this one, with what the author last looked at in it, if known. */
-  readonly onOpen: (story: Story, screen: Screen | null) => void;
+  readonly onOpen: (story: Story, screen: Screen | null, steps: OpenedSteps | null) => void;
   /** Takes what a screen reader is told. */
   readonly onSay: (words: string) => void;
 }
@@ -57,6 +57,8 @@ const MOST_BYTES = 100_000_000;
 /** Saving the story as a file, and opening another one from a file or a copy. */
 export function useFiles({ story, autosave, edits, inFile, onOpen, onSay }: FilesOptions) {
   const [message, setMessage] = useState<FileMessage | null>(null);
+  /** The opening that was begun last. One before it, or one that was given up, opens nothing. */
+  const opening = useRef(0);
 
   /** Gives what a page can know of it: the browser has the file, or that it couldn’t be made. */
   function save(): string | null {
@@ -83,12 +85,16 @@ export function useFiles({ story, autosave, edits, inFile, onOpen, onSay }: File
   }
 
   /** Only once the whole text is read and checked does the story change. */
-  function open(
+  async function open(
     { file, images }: Pick<Copy, "file" | "images">,
     from: Source,
     screen: Screen | null,
-    begin: (story: Story, isWhole: boolean) => Story,
+    begin: (story: Story, steps: OpenedSteps | null, isWhole: boolean) => Story,
+    /** What could be undone in it before, which a file never says. */
+    stepsBefore: (story: Story) => Promise<OpenedSteps | null> = () => Promise.resolve(null),
   ) {
+    opening.current += 1;
+    const own = opening.current;
     const read = readStory(file, images);
     if (!read.ok) {
       notOpened(from);
@@ -97,12 +103,14 @@ export function useFiles({ story, autosave, edits, inFile, onOpen, onSay }: File
     }
     const { mistakes } = read;
     if (mistakes.length > 0) note("A story opened with mistakes");
+    const steps = mistakes.length === 0 ? await stepsBefore(read.story) : null;
+    if (own !== opening.current) return;
     // What was done to the story before belongs in its own list.
     edits.settle();
-    const story = begin(read.story, mistakes.length === 0);
+    const story = begin(read.story, steps, mistakes.length === 0);
     const lost = mistakes.length === 0 ? "" : " Parts of it couldn’t be read.";
     autosave.did(`“${storyTitle(story)}” was opened from ${SOURCES[from]}.${lost}`);
-    onOpen(story, screen);
+    onOpen(story, screen, steps);
     setMessage(mistakes.length === 0 ? null : { kind: "mistakes", from, mistakes });
   }
 
@@ -124,6 +132,10 @@ export function useFiles({ story, autosave, edits, inFile, onOpen, onSay }: File
       return null;
     },
     closeMessage: () => setMessage(null),
+    /** The author did something else before a story had opened. */
+    giveUpOpening: () => {
+      opening.current += 1;
+    },
     save,
     /** Asks first when the file would be the same as the last one. */
     askToSave: () => {
@@ -131,25 +143,34 @@ export function useFiles({ story, autosave, edits, inFile, onOpen, onSay }: File
       else setMessage({ kind: "same", name: inFile });
     },
     load: async (file: File) => {
+      opening.current += 1;
+      const own = opening.current;
       const text = file.size > MOST_BYTES ? "" : await file.text().catch(() => null);
+      if (own !== opening.current) return;
       if (text === null) {
         const reason = "The browser can’t read this file.";
         notOpened("file");
         setMessage({ kind: "refused", from: "file", reason });
         return;
       }
-      open({ file: text }, "file", null, (found, isWhole) => {
+      await open({ file: text }, "file", null, (found, _, isWhole) => {
         const titled = found.title.trim() === "" ? renameStory(found, titleFrom(file.name)) : found;
         autosave.begin(titled, isWhole ? { file: file.name } : {});
         return titled;
       });
     },
     openCopy: (copy: Copy) => {
-      open(copy, "copy", autosave.screenOf(copy), (found, isWhole) => {
+      const begin = (found: Story, steps: OpenedSteps | null, isWhole: boolean) => {
+        // The same story, which shares what didn't change with what it was before.
+        const story = steps?.history.story ?? found;
         // A damaged copy stays as it is, and the story gets a new one.
-        autosave.begin(found, isWhole ? { copy } : {});
-        return found;
-      });
+        autosave.begin(story, isWhole ? { copy, ...(steps && { steps }) } : {});
+        if (steps) edits.know(steps.history);
+        return story;
+      };
+      void open(copy, "copy", autosave.screenOf(copy), begin, (found) =>
+        autosave.stepsBefore(copy, found),
+      );
     },
   };
 }

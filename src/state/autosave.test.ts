@@ -24,8 +24,11 @@ afterEach(() => {
 /** Lets the time pass that a copy waits, and the database do its work. */
 async function pass(time = 1200) {
   await vi.advanceTimersByTimeAsync(time);
-  await readCopies();
-  await readCopies();
+  // Each of these takes the database a turn, and what can be undone comes after the copy.
+  for (let turns = 0; turns < 12; turns++) {
+    // oxlint-disable-next-line no-await-in-loop -- one turn after another
+    await readCopies();
+  }
 }
 
 const titles = async () => (await readCopies()).map(({ title }) => title);
@@ -49,6 +52,8 @@ test("a change is kept after a pause, and is there when the page opens again", a
     place: "browser",
     savedAt: null,
     leftOut: [],
+    unkept: 0,
+    trims: 0,
     failed: false,
     isPending: false,
     isNews: false,
@@ -619,8 +624,9 @@ test("what is newer than the copy that was just kept still waits", async () => {
   // The copy of the first change isn't written yet.
   autosave.follow(renameStory(story, "Cinder and Ash"));
   await pass(0);
-  expect(await titles()).toEqual(["Cinder"]);
   expect(isPending()).toBe(true);
+  // The page may still be closing, so another one finds it already.
+  expect(await titles()).toEqual(["Cinder and Ash"]);
   await pass();
   expect(await titles()).toEqual(["Cinder and Ash"]);
   expect(isPending()).toBe(false);

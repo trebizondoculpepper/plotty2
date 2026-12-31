@@ -334,7 +334,7 @@ The author can give any scene any colour, and colours have no meaning of their o
 - Every change to the story can be undone and redone, whichever view made it. Opening a story and starting over can be undone too.
 - Changes made less than 0.7 seconds apart are undone together.
 - A change right after Undo or Redo is a step of its own, and clears what could be redone.
-- The last 100 steps can be undone.
+- There is no limit to the steps. They are [kept with the autosaved copy](page-frame.md#what-undo-keeps), so they are still there after the page was closed.
 - Selection, filters, open windows and settings aren't part of the story and aren't undone.
 
 ## Checks
@@ -347,7 +347,7 @@ The author can give any scene any colour, and colours have no meaning of their o
 - Deleting a tag leaves every scene, and Undo brings back the tag with all its links.
 - "Mara" is found in a précis with "Mara's", and not in "Marathon".
 - Two changes 0.3 seconds apart are undone together, and two that are 2 seconds apart one by one.
-- After 101 changes, 100 can be undone.
+- After 150 changes with autosaves between them, closing the page and opening it again, all 150 can be undone, and then all done again.
 - Changing the kind of a tag changes nothing else about it, and shows no other fields.
 - A tag without a description works like any other, and nothing in the app remarks on it.
 - A chapter that is added has no scenes. A story always has at least one chapter.

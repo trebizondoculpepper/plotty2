@@ -129,6 +129,21 @@ The browser remembers the story. Every change is kept in it by itself, so that r
 - The newest 8 copies are kept.
 - If storing fails, for example because the browser is full, [that is said](#what-the-tabs-say). The app keeps working. A copy that is kept says nothing by itself, however often, and its time can be read in [Story](story-page.md#autosave).
 
+### What Undo keeps
+
+Every step that can be undone or redone is kept in the same place as the copy, with what History says about it. After a refresh, or after the browser was closed, Undo goes on where it was.
+
+- **Each story has its own steps.** They belong to one copy, as it was saved last. A tab that gets a copy of its own gets its own steps with it. That holds too when it closes before the browser's database has answered.
+- **A story that is opened from the list comes with its steps.** Undo goes through those first, and after the first of them back to the story that was open before.
+- **What is kept is small:** the first version of the story, and for each step only what it changed. A thousand sentences added to a novel of 100,000 words take about a fifth of the room of the novel itself.
+- **The story comes first.** The copy is saved before its steps. When the browser has no room for the copy, the steps go: those of this story, then those of the others, and only after that a [picture](#pictures-without-room). When there is no room for all the steps, the oldest go, a quarter of them at a time, until the others fit. On the open page all of them can still be undone.
+- **A loss is always said,** above every view, for a screen reader, and in [History](#history). While it can still be helped: "Not every step of Undo is kept. This browser is full, or refuses to keep them. Once Plotty closes, the oldest 12 steps can’t be undone any more. Your story itself is kept." with "Try again", "Save story" and "OK". When steps are gone or damaged as a story opens: "12 steps from before can’t be undone or redone any more. This browser doesn’t have them any more, or can’t read them. Your story opened from its copy." with "OK". That message is there only while its story is. When pictures are missing as well, both are said. After "OK" it is said again once more steps go that were kept until then.
+- **Nothing about the steps can keep a story from opening.** If they don't fit the copy, they are left out.
+- A story file never has any of this. Saving a file leaves the steps as they are, and a file that is opened starts without any.
+- **The place among the steps** is in the copy as well. When a page is gone right after Undo or Redo, the story opens at that step, and the later ones can still be redone. When it is gone after another change, before the steps were saved, what came after the last saved one is a single step, and Undo goes from there to the version before it. Then nothing can be redone that the author had left behind.
+- "Delete all copies" deletes the steps too, and says so when the browser refuses. The words on privacy say that deleted words can be among them.
+- A new version of Plotty in which a story has other fields can't read older steps, and says so in the same way.
+
 ### What the tabs say
 
 The tab [Story](story-page.md#autosave) says in every view when there is something to know about autosave. Its name stays the same, so that it can always be opened by its name. The words below are its description for a screen reader.
@@ -190,7 +205,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 
 ### Coming back
 
-**When the page is refreshed, or closed and opened again, the story is simply there.** The app opens the copy that this tab last had, or else the newest one, with nothing to ask or press. The state of saving is as it was before. Undo starts afresh.
+**When the page is refreshed, or closed and opened again, the story is simply there.** The app opens the copy that this tab last had, or else the newest one, with nothing to ask or press. The state of saving is as it was before, and so is [what can be undone](#what-undo-keeps).
 
 **The story opens on the view that the author had open last in it,** and filtered by the same [tag](shared-windows.md#tag-filter), which the line about the filter says. The same goes for opening one of the other copies below.
 
@@ -258,7 +273,7 @@ A dialog "Delete “title”?" says what goes with it:
 
 - "This chapter has no scenes.", or "This will permanently remove 5 scenes, 3,200 words of text and 4 notes from the Jotter.", without what there is none of. The words are those of the précis and the main texts. Every scene with something in its Jotter counts as one note, and so does the chapter. Notes on passages are ideas: when there are any, the dialog adds that they stay in Ideas.
 - "Tags that are also in other chapters: Mara, The storm. Their threads may break.", if there are any.
-- "Undo brings the chapter back straight afterwards, but not once you close or reload this page."
+- "Undo brings the chapter back. Once this page is closed or reloaded, it can only do that if autosave is on."
 - "Download a copy of the story first", which saves it and then says what [saving](#save) says.
 - For a chapter with scenes, "Type the chapter name to confirm" and a field. "Delete chapter" works only once the name is there. Capitals and spaces at the ends don't matter. An empty chapter needs neither the name nor the download.
 
@@ -310,25 +325,26 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 - A screen reader hears each message once when it comes, and the focus stays where it is. When a tour ends, the focus goes back to where it was before.
 - No message changes the story.
 
-| Tour                 | Message                                                                                                                                                                                                                        | Beside                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Wheel                | "Point at or tap a scene on the outer track, then drag its dots onto the wheel."                                                                                                                                               | The first scene on the track                                |
-| Threads              | "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do."                                                                                                                | The first scene of the first lane, or the first dot         |
-| Scenes, Storyboard   | "The storyboard shows one scene at a time, in the order of the story. “Next scene” goes on, and a click on a small panel goes straight to its scene."                                                                          | The row with "Previous scene" and "Next scene"              |
-| Intensity            | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                                                                                                                       | The first point in the graph                                |
-| Text                 | "Click below a scene’s title and write its text right here. The tools for bold, lists and notes show while you write."                                                                                                         | The first main text on the page                             |
-| Text                 | "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too."                                                                                 | The first [note in the margin](text.md#notes-in-the-margin) |
-| Notes                | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage."                                                                                           | The first note of a scene                                   |
-| Inspectors           | "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays. Only the one from the button above the view goes along with your clicks." | The first [Inspector](common-rules.md#inspectors)           |
-| Inspectors, docked   | "The arrow in the title of an Inspector moves it to the other side of the page, so that two show at once."                                                                                                                     | The arrow of the first Inspector in a dock                  |
-| Inspectors, floating | "“↗” takes an Inspector out of its place at the side, and so does dragging its title. It then lies over the page, and “⇤” and “⇥” put it back."                                                                                | The button "↗" of the first Inspector in a dock             |
+| Tour                 | Message                                                                                                                                                                                                                        | Beside                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Wheel                | "Point at or tap a scene on the outer track, then drag its dots onto the wheel."                                                                                                                                               | The first scene on the track                                  |
+| Threads              | "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do."                                                                                                                | The first scene of the first lane, or the first dot           |
+| Scenes, Storyboard   | "The storyboard shows one scene at a time, in the order of the story. “Next scene” goes on, and a click on a small panel goes straight to its scene."                                                                          | The row with "Previous scene" and "Next scene"                |
+| Intensity            | "Drag a point up or down to set its intensity; double-click it for the Scene Inspector."                                                                                                                                       | The first point in the graph                                  |
+| Text                 | "Click below a scene’s title and write its text right here. The tools for bold, lists and notes show while you write."                                                                                                         | The first main text on the page                               |
+| Text                 | "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too."                                                                                 | The first [note in the margin](text.md#notes-in-the-margin)   |
+| Notes                | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage."                                                                                           | The first note of a scene                                     |
+| Inspectors           | "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays. Only the one from the button above the view goes along with your clicks." | The first [Inspector](common-rules.md#inspectors)             |
+| Undo                 | "Every step can still be undone, also those from before you closed Plotty. “Undo” is in this menu, or press Ctrl+Z, on a Mac ⌘Z. “History” lists what you did."                                                                | "Menu", in a story that opened with steps of an earlier visit |
+| Inspectors, docked   | "The arrow in the title of an Inspector moves it to the other side of the page, so that two show at once."                                                                                                                     | The arrow of the first Inspector in a dock                    |
+| Inspectors, floating | "“↗” takes an Inspector out of its place at the side, and so does dragging its title. It then lies over the page, and “⇤” and “⇥” put it back."                                                                                | The button "↗" of the first Inspector in a dock               |
 
 [System settings](#system-settings) turns the tours off, and starts them again.
 
 ## Remembered on this device
 
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, how autosave works, and the copies.
-- **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back), and what came of [saving it](#history).
+- **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
 - **Windows and panels:** place and size of the Jotter, Colours, Stamps and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. On which side an Inspector is docked, or whether it floats, isn't kept: each opens at the right. Of the Inspectors only the one that follows the clicks opens again with the page. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **The Scene Inspector:** whether the main text is folded.
@@ -354,6 +370,8 @@ If the browser gives nothing back, or something that makes no sense, use the sta
 - In Tags, change something: a dot is on the tab Story, and goes about a second later. With autosave off, it is a square with "!".
 - Make the browser refuse copies while Tags is open: the warning is there at once, and goes after "Try again" once there is room.
 - Loading a file and pressing Undo brings back the story from before.
+- Change something, close the page and open it again: Undo takes it back, and Redo after another refresh does it again.
+- Delete the browser's database "plotty-undo" and refresh: the story opens whole, and a message says how many steps are gone.
 - Creating a new story and then Undo brings everything back.
 - Adding a chapter gives an empty one at the end, and the chapters that show stay as they were.
 - Deleting a chapter needs its name typed, and Undo brings it back with its scenes.

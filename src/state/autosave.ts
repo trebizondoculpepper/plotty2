@@ -30,7 +30,25 @@ import {
 import type { Entry, Save } from "../storage/saves.ts";
 import { readStory, type Mistake } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
+import {
+  deleteUndo,
+  followsFrom,
+  tidyUndo,
+  undoMarks,
+  dropLastUndo,
+  dropLastUndos,
+  dropTabUndo,
+  dropUndo,
+  keepLastUndo,
+  keepTabUndo,
+  keepUndo,
+  readUndo,
+  type KeptSteps,
+  type Steps,
+} from "../storage/undo.ts";
+import { newHistory, ofThisBook, restoredHistory, type History } from "./history.ts";
 import { SaveLog } from "./saveLog.ts";
+import { entriesOf, keepEntries } from "./stepEntries.ts";
 
 /** Where copies are kept: in this browser, only as long as this tab is open, or nowhere. */
 export const PLACES = ["browser", "tab", "off"] as const;
@@ -44,6 +62,10 @@ export interface AutosaveState {
   readonly failed: boolean;
   /** The ids of the pictures that the last copy lacks, because the browser has no room for them. */
   readonly leftOut: readonly string[];
+  /** How many of the oldest steps can't be undone any more once the page closes. */
+  readonly unkept: number;
+  /** How often steps went that were kept until then. Each time is news. */
+  readonly trims: number;
   /** The story has changed since the last copy. */
   readonly isPending: boolean;
   /** A copy is in the browser, and the author hasn't been told yet that copies are kept. */
@@ -62,8 +84,20 @@ export interface CopyProblem {
   readonly why: string | readonly Mistake[];
 }
 
+/** What can be undone and redone in a story that opens. The story in it is the one to go on with. */
+export interface OpenedSteps {
+  readonly history: History;
+  /** What the browser has of it. */
+  readonly kept: KeptSteps | null;
+  /** How many steps were there when its copy was kept, and are gone. */
+  readonly lost: number;
+}
+
+type Past = Pick<History, "past" | "story" | "future">;
+
 export interface OpenedStory {
   readonly story: Story;
+  readonly steps: OpenedSteps;
   readonly autosave: Autosave;
   /** What is wrong with copies that couldn't be opened as they were. */
   readonly problems: readonly CopyProblem[];
@@ -86,6 +120,8 @@ const PAUSE = 1200;
 export async function openStory(): Promise<OpenedStory> {
   let copies: readonly Copy[] = [];
   let failed = false;
+  // Before the copies are read, or another tab could have written both in between.
+  const marks = await undoMarks().catch(() => null);
   try {
     copies = await readCopies();
   } catch {
@@ -95,7 +131,11 @@ export async function openStory(): Promise<OpenedStory> {
   const log = new SaveLog();
   const [first] = copies.filter(({ id }) => id === own);
   const ofTab = readTabCopy();
-  if (!failed) void log.tidy([...copies, ...(ofTab ? [ofTab] : [])].map(({ id }) => id));
+  if (!failed) {
+    const known = [...copies, ...(ofTab ? [ofTab] : [])].map(({ id }) => id);
+    void log.tidy(known);
+    if (marks) void tidyUndo(marks, known).catch(() => undefined);
+  }
   const candidates = [ofTab, first, ...copies.filter((copy) => copy !== first)];
   const problems: CopyProblem[] = [];
   for (const copy of candidates) {
@@ -111,18 +151,25 @@ export async function openStory(): Promise<OpenedStory> {
     if (read.mistakes.length === 0) {
       // One that waits is in the browser too, but in a place where pictures have no future.
       const isSafe = copy !== ofTab && !copy.waiting;
+      // oxlint-disable-next-line eslint/no-await-in-loop -- only for the one that opens
+      const steps = await stepsOf(copy, read.story, copy === ofTab);
+      const { story } = steps.history;
       return {
-        story: read.story,
-        autosave: new Autosave(read.story, copy, { failed, isSafe, log }),
+        story,
+        steps,
+        autosave: new Autosave(story, copy, { failed, isSafe, log, steps }),
         problems,
         screen,
         isNew: false,
       };
     }
     problems.push({ name, stays: staysIn(copy, ofTab), why: read.mistakes });
+    // What was done before belongs to the whole story, and this isn't all of it.
+    const steps = { ...noSteps(read.story), lost: copy.steps ?? 0 };
     return {
       story: read.story,
-      autosave: new Autosave(read.story, null, { failed, log }),
+      steps,
+      autosave: new Autosave(read.story, null, { failed, log, steps }),
       problems,
       screen,
       isNew: false,
@@ -130,7 +177,25 @@ export async function openStory(): Promise<OpenedStory> {
   }
   const story = newStory();
   const autosave = new Autosave(story, null, { failed, isBlank: true, log });
-  return { story, autosave, problems, screen: null, isNew: problems.length === 0 };
+  const steps = noSteps(story);
+  return { story, steps, autosave, problems, screen: null, isNew: problems.length === 0 };
+}
+
+const noSteps = (story: Story): OpenedSteps => ({
+  history: newHistory(story),
+  kept: null,
+  lost: 0,
+});
+
+/** Finds what could be undone in a story that was read from this copy. */
+async function stepsOf(copy: Copy, story: Story, isOfTab: boolean): Promise<OpenedSteps> {
+  const found = await readUndo(copy, story, isOfTab);
+  const expected = copy.steps ?? 0;
+  if (!found) return { ...noSteps(story), lost: expected };
+  const { stories, at, entries } = found.steps;
+  entries.forEach((ids, i) => keepEntries(stories[i], ids));
+  const lost = Math.max(0, expected - (stories.length - 1));
+  return { history: restoredHistory(stories, at), kept: found.kept, lost };
 }
 
 interface Beginning {
@@ -139,7 +204,11 @@ interface Beginning {
   readonly isBlank?: boolean;
   /** The browser itself keeps the story, and not only this tab. */
   readonly isSafe?: boolean;
+  readonly steps?: OpenedSteps;
 }
+
+/** All versions are kept, or those from this one on, or none. */
+type KeptFrom = Story | "all" | "none";
 
 /** What belongs to one story, from when it opens until another takes its place. */
 interface Own {
@@ -151,6 +220,17 @@ interface Own {
   filed: { readonly story: Story; readonly name: string } | null;
   /** The page that left the copy waiting, until the database has it. */
   waitsFor: string | null;
+  /** What the browser or the tab has of its undo. */
+  steps: KeptSteps | null;
+  /** The browser refused to add to that, so all of it is written again. */
+  isRefused: boolean;
+  /** The oldest version that there was room for, or null as long as there is room for all. */
+  oldest: Story | null;
+  /** The oldest version that is kept now, and the one that was when the author was told last. */
+  keptFrom: KeptFrom;
+  toldFrom: KeptFrom;
+  /** How many of the oldest steps aren't kept. */
+  unkept: number;
 }
 
 /** Where a story comes from that takes the place of another. */
@@ -159,6 +239,8 @@ interface Origin {
   readonly file?: string;
   /** The copy that it was opened from, and that goes on being its own. */
   readonly copy?: Copy;
+  /** What `stepsBefore` found for that copy. */
+  readonly steps?: OpenedSteps;
   /** It has nothing in it yet, not even a name. */
   readonly isBlank?: boolean;
 }
@@ -177,6 +259,10 @@ export class Autosave {
   /** Blank stories to which nothing has happened, which aren't worth a copy. */
   private readonly blanks = new WeakSet<Story>();
   private story: Story;
+  /** The story with what can be undone and redone. */
+  private history: Past;
+  /** What that was when it was kept last. */
+  private keptHistory: Past;
   private screen: Screen | null = null;
   /** The story as it was kept last, or as it was opened. */
   private kept: Story;
@@ -187,23 +273,29 @@ export class Autosave {
   /** What this page last said about the notice. The browser may have refused to keep that. */
   private isTold: boolean | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** The page may be closing, and what wasn't kept by then waits in the simpler store. */
+  private isLeft = false;
   /** Each page tells the others which copy it has just written. */
   private readonly pages =
     typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("plotty-copies");
   /** The copies that another page has written since, by their ids. They can lack any picture. */
   private readonly replaced = new Set<string>();
+  /** Has the step that could still go on written down. */
+  private settle: () => void = () => {};
   /** One copy is written after another. */
   private queue: Promise<void> = Promise.resolve();
 
   constructor(
     story: Story,
     origin: Copy | null,
-    { failed, log, isBlank = false, isSafe = isBlank }: Beginning,
+    { failed, log, isBlank = false, isSafe = isBlank, steps = noSteps(story) }: Beginning,
   ) {
     this.log = log;
     this.story = story;
     this.kept = story;
-    this.own = ownFrom(story, origin);
+    this.history = steps.history;
+    this.keptHistory = steps.history;
+    this.own = { ...ownFrom(story, origin), steps: steps.kept };
     this.pages?.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
       if (typeof data === "string") this.replaced.add(data);
     });
@@ -214,6 +306,8 @@ export class Autosave {
       savedAt: origin?.savedAt ?? null,
       failed,
       leftOut: [],
+      unkept: 0,
+      trims: 0,
       isPending: false,
       inFile: origin?.inFile ?? null,
     };
@@ -221,6 +315,10 @@ export class Autosave {
     if (origin) {
       keepTab(origin.id);
       this.remember(origin, isSafe ? "browser" : "tab");
+      this.noteLost(origin.mark, steps);
+    } else {
+      // Recovered from a damaged copy, which isn't its own.
+      this.noteLost(this.own.id, steps);
     }
   }
 
@@ -231,16 +329,22 @@ export class Autosave {
 
   readonly getState = () => this.state;
 
+  /** `settle` is called before each copy, so that its steps go with what History says about them. */
+  readonly settleFirst = (settle: () => void) => {
+    this.settle = settle;
+  };
+
   /** Tells it how the story is now. */
-  readonly follow = (story: Story) => {
+  readonly follow = (story: Story, history: Past = newHistory(story)) => {
+    this.history = history;
     if (story === this.story) return;
     this.story = story;
     this.own = this.openedAs.get(story) ?? this.own;
     this.keepScreen();
     this.lookAtFile();
-    this.set({});
+    this.set({ unkept: this.own.unkept });
     clearTimeout(this.timer);
-    if (this.isBehind() && this.state.place !== "off") {
+    if (this.hasNews() && this.state.place !== "off") {
       this.timer = setTimeout(() => void this.save(), PAUSE);
     }
   };
@@ -256,11 +360,8 @@ export class Autosave {
 
   /** Keeps what there is at once, because the page may be about to close. */
   readonly hurry = () => {
-    if (!this.isBehind() || this.state.place === "off") return;
-    if (this.state.place === "browser") {
-      keepLastMoment(this.copy(this.story, this.own), this.own.base);
-      this.keepScreen(true);
-    }
+    if (this.state.place === "off" || !(this.hasNews() || this.own.isRefused)) return;
+    if (this.state.place === "browser") this.leave();
     void this.save();
   };
 
@@ -311,20 +412,37 @@ export class Autosave {
     return copies.filter(({ id }) => id !== this.own.id);
   };
 
+  /** What could be undone in a story that is about to open from one of those. */
+  readonly stepsBefore = async (copy: Copy, story: Story): Promise<OpenedSteps> => {
+    // What this page still has to keep can be the same story.
+    await this.queue;
+    return stepsOf(copy, story, false);
+  };
+
   /** Another story is about to take the place of this one, whose last copy stays. */
-  readonly begin = (story: Story, { file, copy, isBlank = false }: Origin = {}) => {
-    if (this.isBehind() && this.state.place !== "off") void this.save();
+  readonly begin = (
+    story: Story,
+    { file, copy, isBlank = false, steps = noSteps(story) }: Origin = {},
+  ) => {
+    if (this.hasNews() && this.state.place !== "off") void this.save();
     clearTimeout(this.timer);
-    const own = ownFrom(story, copy ?? null);
+    const own = { ...ownFrom(story, copy ?? null), steps: steps.kept };
     if (file !== undefined) own.filed = { story, name: file };
     this.openedAs.set(this.story, this.own);
     this.openedAs.set(story, own);
+    // Redo comes back to this one after Undo went all the way to the other story.
+    this.openedAs.set(steps.history.past.at(0) ?? story, own);
     this.own = own;
     this.story = story;
+    this.history = steps.history;
+    this.keptHistory = steps.history;
     this.lacksPictures = false;
     if (isBlank) this.blanks.add(story);
-    if (copy) this.remember(copy, "browser");
-    this.set({ savedAt: copy?.savedAt ?? null, leftOut: [] });
+    if (copy) {
+      this.remember(copy, "browser");
+      this.noteLost(copy.mark, steps);
+    }
+    this.set({ savedAt: copy?.savedAt ?? null, leftOut: [], unkept: 0 });
     this.lookAtFile();
     const { place } = this.state;
     if (copy && place !== "tab") {
@@ -342,15 +460,25 @@ export class Autosave {
   readonly choosePlace = (place: AutosavePlace) => {
     keepChoice("autosave", place);
     clearTimeout(this.timer);
-    this.set({ place, savedAt: null, failed: false, leftOut: [] });
+    // The new place has nothing of it yet.
+    this.own.steps = null;
+    this.own.oldest = null;
+    this.own.unkept = 0;
+    this.set({ place, savedAt: null, failed: false, leftOut: [], unkept: 0 });
     this.tell();
     if (place !== "off" && !this.isUntouched()) void this.save();
   };
 
-  /** Tries again after a failure, and says whether there is a whole copy now. */
+  /** Tries again after a failure, and says whether all of it is kept now. */
   readonly retry = async (): Promise<boolean> => {
+    this.own.oldest = null;
     await this.save();
-    return !this.state.failed && this.state.leftOut.length === 0;
+    return !this.state.failed && this.state.leftOut.length === 0 && this.state.unkept === 0;
+  };
+
+  /** The author knows that steps were lost. A new copy goes with those that are left. */
+  readonly acceptLoss = () => {
+    if (this.state.place !== "off" && !this.isUntouched()) void this.save();
   };
 
   /** Keeps a story that was recovered from a copy, so that it comes back and the copy doesn't. */
@@ -373,35 +501,57 @@ export class Autosave {
     this.set({ isNews: true });
   };
 
-  /** Deletes every copy. The story stays open, and is kept again after its next change. */
-  readonly deleteAll = (): Promise<void> => {
+  /**
+   * Deletes every copy. The story stays open, and is kept again after its next change. Gives whether
+   * all of it is gone, with what could be undone.
+   */
+  readonly deleteAll = async (): Promise<boolean> => {
     clearTimeout(this.timer);
-    return this.next(async () => {
+    let isGone = false;
+    await this.next(async () => {
       dropScreens();
+      dropTabUndo();
+      dropLastUndos();
+      const undo = deleteUndo().then(
+        () => true,
+        () => false,
+      );
       await Promise.all([deleteCopies(), this.log.clear()]);
+      isGone = await undo;
+      this.own.steps = null;
+      this.own.unkept = 0;
       this.own.base = null;
       this.own.waitsFor = null;
       this.safe = null;
       this.lacksPictures = false;
-      this.set({ savedAt: null, failed: false, leftOut: [] });
+      this.set({ savedAt: null, failed: false, leftOut: [], unkept: 0 });
     });
+    return isGone;
   };
 
   private save(): Promise<void> {
     clearTimeout(this.timer);
-    const { story, own } = this;
+    this.settle();
+    const { story, own, history } = this;
+    // Not when its turn comes, or it would seem later than what was kept in a hurry meanwhile.
+    const at = Date.now();
     return this.next(async () => {
       const { place } = this.state;
       if (place === "off") return;
-      const copy = this.copy(story, own);
+      const copy = this.copy(story, own, history, at);
       const isOfTab = place === "tab";
-      const { kept, leftOut } = await keepWhatFits(copy, (each) =>
-        isOfTab ? keepTabCopy(each) : keepCopy(each, own.base),
-      ).catch((error: unknown) => {
-        this.log.add(asSave(copy, place, isFull(error) ? "full" : "refused"), place);
-        throw error;
-      });
-      if (kept.id !== own.id) this.log.part(own.id, kept.id, own.base, place);
+      const keep = (each: Copy) => (isOfTab ? keepTabCopy(each) : keepCopy(each, own.base));
+      const { kept, leftOut } = await keepWhatFits(copy, this.beforeUndo(keep, own)).catch(
+        (error: unknown) => {
+          this.log.add(asSave(copy, place, isFull(error) ? "full" : "refused"), place);
+          throw error;
+        },
+      );
+      if (kept.id !== own.id) {
+        this.log.part(own.id, kept.id, own.base, place);
+        // What is there belongs to the other tab now.
+        own.steps = null;
+      }
       own.id = kept.id;
       const outcome = leftOut.length === 0 ? "saved" : "partly";
       this.log.add(asSave({ ...copy, id: own.id }, place, outcome), place);
@@ -421,15 +571,175 @@ export class Autosave {
         this.replaced.delete(own.id);
         this.pages?.postMessage(own.id);
       }
-      // Another story has taken its place in the meantime.
+      if (own === this.own) {
+        keepTab(own.id);
+        this.keepScreen();
+        this.kept = story;
+        this.set({ savedAt: copy.savedAt, failed: false, leftOut });
+        // Only now is it safe to let go of what was written in a hurry.
+        if (!this.hasNews(history)) dropLastMoment(this.writer);
+      }
+      // The story itself is safe by now, whatever comes of this.
+      const unkept = await this.keepSteps(own, history, kept, place);
+      own.unkept = unkept;
+      // Another story can have taken its place in the meantime.
       if (own !== this.own) return;
-      keepTab(own.id);
-      this.keepScreen();
-      this.kept = story;
-      this.set({ savedAt: copy.savedAt, failed: false, leftOut });
-      // Only now is it safe to let go of what was written in a hurry.
-      if (!this.isBehind()) dropLastMoment(this.writer);
+      this.keptHistory = history;
+      if (this.isLeft && place === "browser" && (this.hasNews() || own.isRefused)) {
+        // What was written in a hurry followed the copy before this one, or isn't there otherwise.
+        this.leave();
+      } else if (!this.hasNews()) {
+        dropLastUndo(this.writer);
+        this.isLeft = false;
+      }
+      const { stories } = ofThisBook(history);
+      const isLoss = placeIn(stories, own.keptFrom) > placeIn(stories, own.toldFrom);
+      own.toldFrom = own.keptFrom;
+      if (isLoss) {
+        this.set({ trims: this.state.trims + 1 });
+        this.did(
+          `The oldest ${unkept === 1 ? "step" : count(unkept)} can’t be undone once Plotty closes. ${NO_ROOM}`,
+          {
+            isDone: false,
+          },
+        );
+      }
+      if (unkept !== this.state.unkept) this.set({ unkept });
     });
+  }
+
+  /** Keeps what there is where it needs no waiting. */
+  private leave(): void {
+    const copy = this.copy(this.story, this.own, this.history, Date.now());
+    keepLastMoment(copy, this.own.base);
+    keepLastUndo(copy, this.stepsNow(this.own, this.history), this.own.steps);
+    this.keepScreen(true);
+    this.isLeft = true;
+  }
+
+  /**
+   * Whether something isn't kept yet. After another change and Undo, the story is the same, and what
+   * can be redone isn't.
+   */
+  private hasNews(kept: Past = this.keptHistory): boolean {
+    if (this.isBehind()) return true;
+    // A blank story gets no copy, whatever was done to it and undone.
+    if (this.history === kept || (this.own.steps === null && this.isUntouched())) return false;
+    const [now, before] = [this.history, kept].map(ofThisBook);
+    return (
+      now.at !== before.at ||
+      now.stories.length !== before.stories.length ||
+      now.stories.some((story, i) => story !== before.stories[i])
+    );
+  }
+
+  /** The versions of the book that is open, as far back as there was room for. */
+  private stepsNow(own: Own, history: Past): Steps {
+    const { stories, at } = ofThisBook(history);
+    const all = { stories, at, entries: stories.slice(0, -1).map(entriesOf) };
+    const oldest = own.oldest ? stories.indexOf(own.oldest) : 0;
+    // The author can have gone back further than that.
+    return oldest > 0 && oldest <= at ? without(all, oldest) : all;
+  }
+
+  /**
+   * Keeps what can be undone beside a copy that is there. When there is no room, the oldest steps
+   * go. Gives how many couldn't be kept.
+   */
+  private async keepSteps(own: Own, history: Past, to: Copy, place: "browser" | "tab") {
+    const all = ofThisBook(history).stories.length;
+    const belongs = { ...to, writer: this.writer };
+    const keep = async (steps: Steps, kept: KeptSteps | null) => {
+      own.steps =
+        place === "tab" ? keepTabUndo(belongs, steps) : await keepUndo(belongs, steps, kept);
+      own.isRefused = false;
+      // Another page has gone on from this copy. With its next change this one gets a copy of its own.
+      if (!own.steps) {
+        own.keptFrom = "all";
+        return 0;
+      }
+      own.oldest = steps.stories.length < all ? steps.stories[0] : null;
+      own.keptFrom = own.oldest ?? "all";
+      if (place === "browser") dropTabUndo();
+      return all - steps.stories.length;
+    };
+    const now = this.stepsNow(own, history);
+    // As long as nothing of it is there.
+    own.keptFrom = all > 1 ? "none" : "all";
+    try {
+      return await keep(now, own.isRefused ? null : own.steps);
+    } catch (error) {
+      own.isRefused = true;
+      if (!isFull(error)) return all - 1;
+    }
+    let rest: Steps | null = now;
+    // Only once the old ones are gone is there room for them again.
+    await this.dropSteps(own, place).catch(() => false);
+    while (rest) {
+      try {
+        // Each try shows whether fewer are needed.
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        return await keep(rest, null);
+      } catch {
+        rest = rest.at === 0 ? null : without(rest, Math.ceil(rest.at / 4));
+      }
+    }
+    return all - 1;
+  }
+
+  private async dropSteps(own: Own, place: "browser" | "tab"): Promise<boolean> {
+    own.steps = null;
+    if (place === "browser") return dropUndo(own.id);
+    dropTabUndo();
+    return true;
+  }
+
+  /**
+   * Keeps a copy, and when there is no room, lets go of what can be undone first: in this story, and
+   * then in the others. This page still has its own, and keeps them again if there is room after all.
+   */
+  private beforeUndo(keep: (copy: Copy) => Copy | Promise<Copy>, own: Own) {
+    const { place } = this.state;
+    const ways = [
+      () => this.dropSteps(own, place === "tab" ? "tab" : "browser"),
+      async () => {
+        const stories = place === "tab" ? [] : await deleteUndo();
+        for (const story of stories) {
+          const id = `${this.writer}-undo-${story}`;
+          const words = `What was done before can’t be undone any more. ${NO_ROOM}`;
+          this.log.add({ id, story, at: Date.now(), words, isDone: false }, this.state.place);
+        }
+        return stories.length > 0;
+      },
+    ];
+    return async (copy: Copy): Promise<Copy> => {
+      for (;;) {
+        try {
+          // oxlint-disable-next-line eslint/no-await-in-loop -- each try makes more room
+          return await keep(copy);
+        } catch (error) {
+          if (!isFull(error)) throw error;
+          let hasMore = false;
+          while (!hasMore) {
+            const next = ways.shift();
+            if (!next) throw error;
+            // oxlint-disable-next-line eslint/no-await-in-loop -- as above
+            hasMore = await next().catch(() => false);
+          }
+        }
+      }
+    };
+  }
+
+  /** Writes down once that steps were gone when the story opened. */
+  private noteLost(mark: string, { lost }: OpenedSteps): void {
+    if (lost === 0) return;
+    const words = `${count(lost)} from before can’t be undone or redone any more.`;
+    const id = `${mark}-undo`;
+    this.log.add(
+      { id, story: this.own.id, at: Date.now(), words, isDone: false },
+      this.state.place,
+    );
   }
 
   /** A copy that is there was saved once, even if nobody wrote that down. */
@@ -449,17 +759,23 @@ export class Autosave {
     return this.queue;
   }
 
-  private copy(story: Story, { id, filed }: Own): Copy {
+  private copy(story: Story, own: Own, history: Past, savedAt: number): Copy {
+    const { id, filed, base, steps } = own;
     this.written += 1;
+    const { stories, at } = ofThisBook(history);
     return {
       id,
       title: story.title,
-      savedAt: Date.now(),
+      savedAt,
       writer: this.writer,
       mark: `${this.writer}-${this.written}`,
       file: writeStory(story, true),
       images: story.pictures.map((picture) => ({ id: picture.id, image: picture.image })),
       ...(filed?.story === story && { inFile: filed.name }),
+      ...(base !== null && { before: base }),
+      steps: stories.length - 1,
+      at,
+      ...(steps && { follows: followsFrom({ stories, at }, steps) }),
     };
   }
 
@@ -497,6 +813,23 @@ export class Autosave {
   }
 }
 
+const NO_ROOM = "This browser is full, or refuses to keep it.";
+
+/** The place of the oldest version that is kept. */
+function placeIn(stories: readonly Story[], from: KeptFrom): number {
+  if (from === "all") return 0;
+  return from === "none" ? stories.length : stories.indexOf(from);
+}
+
+const count = (steps: number) => (steps === 1 ? "1 step" : `${steps.toLocaleString("en")} steps`);
+
+/** Without this many of the oldest. */
+const without = ({ stories, at, entries }: Steps, many: number): Steps => ({
+  stories: stories.slice(many),
+  at: at - many,
+  entries: entries.slice(many),
+});
+
 function isNews(
   { place, savedAt, failed, leftOut }: Omit<AutosaveState, "isNews">,
   isTold: boolean | null = null,
@@ -519,5 +852,11 @@ function ownFrom(story: Story, copy: Copy | null): Own {
     base: (copy?.waiting ? copy.waiting.base : copy?.mark) ?? null,
     waitsFor: copy?.waiting ? copy.writer : null,
     filed: copy?.inFile === undefined ? null : { story, name: copy.inFile },
+    steps: null,
+    isRefused: false,
+    oldest: null,
+    keptFrom: "all",
+    toldFrom: "all",
+    unkept: 0,
   };
 }

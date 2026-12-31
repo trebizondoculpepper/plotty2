@@ -28,7 +28,13 @@ export function AutosaveTrouble({
   // Another picture without room is news again.
   // One that was deleted since then is missed by nobody.
   const leftOut = state.leftOut.filter((id) => story.pictures.some((each) => each.id === id));
-  const trouble = state.place === "off" ? "" : state.failed ? "failed" : leftOut.join(" ");
+  const { unkept } = state;
+  const trouble =
+    state.place === "off"
+      ? ""
+      : state.failed
+        ? "failed"
+        : [...leftOut, ...(unkept > 0 ? [`undo ${state.trims}`] : [])].join(" ");
   const isTrouble = trouble !== "";
   const pictures = listed(picturedNames(story, leftOut).map((name) => `“${name}”`));
   const [was, setWas] = useState("");
@@ -64,13 +70,26 @@ export function AutosaveTrouble({
               example because it is full. Save the story to a file to keep your work.
             </p>
           ) : (
-            <p role="alert">
-              <strong>Not every picture is autosaved.</strong> This browser has no room for{" "}
-              {leftOut.length === 1
-                ? "a picture"
-                : `${leftOut.length.toLocaleString("en")} pictures`}{" "}
-              of {pictures}. Everything else is kept. Save the story to a file to keep all of it.
-            </p>
+            <div role="alert">
+              {leftOut.length > 0 && (
+                <p>
+                  <strong>Not every picture is autosaved.</strong> This browser has no room for{" "}
+                  {leftOut.length === 1
+                    ? "a picture"
+                    : `${leftOut.length.toLocaleString("en")} pictures`}{" "}
+                  of {pictures}. {unkept > 0 ? "The rest of the story" : "Everything else"} is kept.
+                  Save the story to a file to keep all of it.
+                </p>
+              )}
+              {unkept > 0 && (
+                <p>
+                  <strong>Not every step of Undo is kept.</strong> This browser is full, or refuses
+                  to keep them. Once Plotty closes, the oldest{" "}
+                  {unkept === 1 ? "step" : count(unkept, "step")} can’t be undone any more.
+                  {leftOut.length === 0 && " Your story itself is kept."}
+                </p>
+              )}
+            </div>
           )}
           <div className={styles.row}>
             <button type="button" onClick={() => void retry()}>
@@ -93,6 +112,29 @@ export function AutosaveTrouble({
         </section>
       )}
     </>
+  );
+}
+
+interface LostStepsProps {
+  readonly steps: number;
+  readonly onSeen: () => void;
+}
+
+/** Says that steps were gone when the story opened. */
+export function LostSteps({ steps, onSeen }: LostStepsProps) {
+  return (
+    <section aria-label="Undo" className={styles.notice}>
+      <p role="alert">
+        <strong>{count(steps, "step")} from before can’t be undone or redone any more.</strong> This
+        browser doesn’t have {steps === 1 ? "it" : "them"} any more, or can’t read{" "}
+        {steps === 1 ? "it" : "them"}. Your story opened from its copy.
+      </p>
+      <div className={styles.row}>
+        <button type="button" onClick={onSeen}>
+          OK
+        </button>
+      </div>
+    </section>
   );
 }
 

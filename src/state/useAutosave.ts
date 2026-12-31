@@ -1,10 +1,13 @@
 import { useEffect, useSyncExternalStore } from "react";
-import type { Story } from "../model/story.ts";
 import type { Autosave } from "./autosave.ts";
+import type { History } from "./history.ts";
 
 /** Has copies of the story kept, also when the page closes, and says how that goes. */
-export function useAutosave(autosave: Autosave, story: Story) {
-  useEffect(() => autosave.follow(story), [autosave, story]);
+export function useAutosave(
+  autosave: Autosave,
+  { past, story, future }: Pick<History, "past" | "story" | "future">,
+) {
+  useEffect(() => autosave.follow(story, { past, story, future }), [autosave, past, story, future]);
   useEffect(() => {
     const onHidden = () => {
       if (document.visibilityState === "hidden") autosave.hurry();

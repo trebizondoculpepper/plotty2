@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import styles from "./App.module.css";
 import { useStillPage } from "./ui/useStillPage.ts";
-import { AutosaveNews, AutosaveTrouble, CopyProblems } from "./frame/AutosaveNews.tsx";
+import { AutosaveNews, AutosaveTrouble, CopyProblems, LostSteps } from "./frame/AutosaveNews.tsx";
 import { autosaveMark } from "./frame/autosaveMark.ts";
 import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
@@ -40,7 +40,8 @@ import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle, storyTitle } from "./model/titles.ts";
 import { SKINS } from "./theme/skins.ts";
-import type { OpenedStory } from "./state/autosave.ts";
+import type { OpenedSteps, OpenedStory } from "./state/autosave.ts";
+import { originOf } from "./state/history.ts";
 import { NOTHING, present } from "./state/selection.ts";
 import type { Screen } from "./storage/screens.ts";
 import { useAutosave } from "./state/useAutosave.ts";
@@ -99,15 +100,14 @@ function begun(name: string, from: Start): Story {
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
-  const { story, change, replace, start, turn, turns, before, after, ...history } = useStory(
-    opened.story,
-  );
+  const { story, past, future, change, replace, start, turn, turns, before, after, ...history } =
+    useStory(opened.steps.history);
   useUndoKeys(history);
   const [said, setSaid] = useSaid(turns);
   const [bar, setBar] = useState<HTMLElement | null>(null);
   const { autosave, problems } = opened;
-  const saving = useAutosave(autosave, story);
-  const edits = useEditLog({ story, before, turn }, autosave);
+  const saving = useAutosave(autosave, { past, story, future });
+  const edits = useEditLog({ past, story, future, before, turn }, autosave);
   const mark = autosaveMark(saving);
   const storyTab = views.find(({ hasAutosave }) => hasAutosave);
   const [openId, setOpenId] = useState(
@@ -117,6 +117,11 @@ export function App({ views, opened }: AppProps) {
   const [beginning, setBeginning] = useState<"first" | "asked" | null>(
     opened.isNew ? "first" : null,
   );
+  /** How many steps were gone when each story opened, until the author has seen it. */
+  const [lostSteps, setLostSteps] = useState<ReadonlyMap<Story, number>>(
+    () => new Map([[originOf(story), opened.steps.lost]]),
+  );
+  const lost = lostSteps.get(originOf(story)) ?? 0;
   const [keptChapters, setChapterChoice] = useState(NOTHING);
   /** The chapter with the focus in the open list of chapters, or null while that is closed. */
   const [chaptersOpenAt, setChaptersOpenAt] = useState<string | null>(null);
@@ -231,8 +236,9 @@ export function App({ views, opened }: AppProps) {
     else focusTab();
   }
 
-  function show(other: Story, screen: Screen | null) {
-    replace(other);
+  function show(other: Story, screen: Screen | null, steps: OpenedSteps | null) {
+    replace(other, steps?.history);
+    setLostSteps((all) => new Map(all).set(originOf(other), steps?.lost ?? 0));
     setFollowedId(null);
     setColors(ANY_COLOR);
     setIdeaDraft("");
@@ -245,6 +251,7 @@ export function App({ views, opened }: AppProps) {
 
   function create(name: string, from: Start) {
     const isBlank = name === "" && from === null;
+    files.giveUpOpening();
     setBeginning(null);
     // It is there already.
     if (beginning === "first" && isBlank) return;
@@ -718,6 +725,9 @@ export function App({ views, opened }: AppProps) {
           </output>
           <MainMenu
             {...{ story, before, after }}
+            cameBack={
+              originOf(story) === originOf(opened.story) && opened.steps.history.past.length > 0
+            }
             undo={history.undo}
             redo={history.redo}
             {...menu}
@@ -738,6 +748,16 @@ export function App({ views, opened }: AppProps) {
             autosave={autosave}
             onGone={focusTab}
           />
+          {lost > 0 && (
+            <LostSteps
+              steps={lost}
+              onSeen={() => {
+                autosave.acceptLoss();
+                setLostSteps((all) => new Map(all).set(originOf(story), 0));
+                focusTab();
+              }}
+            />
+          )}
           <AutosaveTrouble
             autosave={autosave}
             state={saving}
@@ -911,7 +931,10 @@ export function App({ views, opened }: AppProps) {
             onOpenCopy={files.openCopy}
             onLoad={(file) => void files.load(file)}
             onSave={files.save}
-            onClose={() => setBeginning(null)}
+            onClose={() => {
+              files.giveUpOpening();
+              setBeginning(null);
+            }}
           />
         )}
         <FileMessages message={files.message} onClose={files.closeMessage} onSave={files.save} />
