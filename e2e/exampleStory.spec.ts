@@ -4,7 +4,7 @@ import { expectAutosaved } from "./autosaved.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { guidance, guidanceLink, stages } from "./guidance.ts";
+import { closeGuidance, guidance, guidanceLink, openGuidance, stages } from "./guidance.ts";
 import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
@@ -145,10 +145,10 @@ test("Shrek opens with its guide, which can go without touching the plot", async
   await expect(page.getByRole("dialog", { name: "Ordinary World" })).toContainText("his swamp");
   await page.keyboard.press("Escape");
 
-  await view(page, "Story").click();
+  await openGuidance(page);
   await expect(guidance(page)).toHaveValue("heros-journey");
   await guidance(page).selectOption("Off");
-  await view(page, "Wheel").click();
+  await closeGuidance(page);
   await expect(guidanceLink(page)).toBeVisible();
   expect(await shapes()).toEqual(before);
   await expectAutosaved(page);

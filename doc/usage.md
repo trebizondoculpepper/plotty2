@@ -97,12 +97,11 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Story
 
-| What an author can do                                  | What is one use                                          | Counter                                                                                                                                | State       |
-| ------------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Writing the title or the synopsis                      | The first change since the view was opened. Never what   | `story.write`                                                                                                                          | gap         |
-| Changing between a novel and a play                    | The other one was chosen                                 | `story.kind`, with the kind                                                                                                            | gap         |
-| Choosing story structure guidance                      | A guide was chosen. Which one is a fixed name of the app | `guidance.choose`, with the name of the guide                                                                                          | gap         |
-| Reading numbers, long chapters and frequent characters | –                                                        | None. They are there without being asked for, so that they are used can’t be seen. Opening a character from there counts as `tag.open` | not counted |
+| What an author can do                                  | What is one use                                        | Counter                                                                                                                                | State       |
+| ------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Writing the title or the synopsis                      | The first change since the view was opened. Never what | `story.write`                                                                                                                          | gap         |
+| Changing between a novel and a play                    | The other one was chosen                               | `story.kind`, with the kind                                                                                                            | gap         |
+| Reading numbers, long chapters and frequent characters | –                                                      | None. They are there without being asked for, so that they are used can’t be seen. Opening a character from there counts as `tag.open` | not counted |
 
 ### Wheel
 
@@ -112,6 +111,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | Scene size, and chapters in lines or rings    | Another choice was made                                                             | `wheel.options`                                              | gap         |
 | Turning the wheel                             | A turn ended, by dragging, the slider or “Scene to the top”. Not each step of it    | `wheel.turn`                                                 | gap         |
 | Reading the details of a scene                | They were pinned. What shows while the pointer is over a scene is no deliberate use | `wheel.details`                                              | gap         |
+| Choosing story structure guidance             | A guide was chosen. Which one is a fixed name of the app                            | `guidance.choose`, with the name of the guide                | gap         |
 | Reading about a stage or a concept of a guide | Its note opened                                                                     | `guidance.read`, with the name of the guide                  | gap         |
 | Following a link to an article                | –                                                                                   | None. The site that opens sees the visit, and Plotty needn’t | not counted |
 

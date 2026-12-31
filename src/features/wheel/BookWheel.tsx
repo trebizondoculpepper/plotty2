@@ -75,6 +75,8 @@ interface BookWheelProps extends ViewProps {
   readonly turn: number;
   readonly onTurn: (by: number) => void;
   readonly onTurnTo: (turn: number) => void;
+  /** Opens where a guide to the structure is chosen, and chooses none. */
+  readonly onGuidance: () => void;
 }
 
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */

@@ -3,7 +3,16 @@ import { GUIDES } from "../src/guides.ts";
 import { FIRST_HUB } from "../src/model/hub.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid, tabTo } from "./byName.ts";
-import { concepts, guidance, guidanceLink, hub, stages } from "./guidance.ts";
+import {
+  chooseGuidance,
+  closeGuidance,
+  concepts,
+  guidance,
+  guidanceLink,
+  hub,
+  openGuidance,
+  stages,
+} from "./guidance.ts";
 import { chooseInMenu, expectCan, loadFile, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -30,7 +39,7 @@ test("a blank story has its title and the way to a guide in the hub, by keys alo
   await expectAccessible(page);
   await tabTo(page, guidanceLink(page));
   await page.keyboard.press("Enter");
-  await expect(view(page, "Story")).toHaveAttribute("aria-selected", "true");
+  await expect(options(page)).toBeVisible();
   await expect(guidance(page)).toBeFocused();
   // Going there chooses nothing, and nothing but the list is there.
   await expect(guidance(page)).toHaveValue("");
@@ -38,9 +47,16 @@ test("a blank story has its title and the way to a guide in the hub, by keys alo
   await expect(
     page.getByRole("region", { name: "Story structure guidance" }).getByRole("paragraph"),
   ).toHaveCount(0);
-  await expectCan(page, "Undo", false);
   await expectAccessible(page);
+  await closeGuidance(page);
+  await expect(guidanceLink(page)).toBeFocused();
+  await expectCan(page, "Undo", false);
 
+  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await expect(guidance(page)).toHaveCount(0);
+  await view(page, "Wheel").click();
+  await tabTo(page, guidanceLink(page));
+  await page.keyboard.press("Enter");
   await guidance(page).selectOption("Dan Harmon’s Story Circle");
   await expect(
     page.getByRole("region", { name: "Story structure guidance" }).getByRole("paragraph"),
@@ -49,7 +65,10 @@ test("a blank story has its title and the way to a guide in the hub, by keys alo
     page.getByRole("list", { name: /^Stages of Dan/ }).getByRole("listitem"),
   ).toHaveCount(8);
   await expectAccessible(page);
-  await view(page, "Wheel").click();
+  await closeGuidance(page);
+  // The link that opened the settings is gone.
+  await expect(gear(page)).toBeFocused();
+  await expect(gear(page)).toHaveAccessibleDescription(/guidance: Dan Harmon’s Story Circle$/);
   await expect(guidanceLink(page)).toHaveCount(0);
   await expect(hub(page)).toHaveCount(0);
   await expect(concepts(page).getByRole("button")).toHaveCount(8);
@@ -96,14 +115,12 @@ test("a guide on and off changes only the hub, which never shows the words of an
   await guidanceLink(page).click();
   await guidance(page).selectOption({ index: 1 });
   await page.clock.runFor(1000);
-  await view(page, "Wheel").click();
+  await closeGuidance(page);
   await expect(stages(page)).toHaveAccessibleName("Stages of Dan Harmon’s Story Circle");
   expect(await around(page)).toEqual(before);
 
-  await view(page, "Story").click();
-  await guidance(page).selectOption("Off");
+  await chooseGuidance(page, "Off");
   await page.clock.runFor(1000);
-  await view(page, "Wheel").click();
   await expect(hub(page)).toHaveAccessibleName(own);
   expect(await around(page)).toEqual(before);
   await chooseInMenu(page, "Undo");
@@ -116,7 +133,7 @@ test("a guide on and off changes only the hub, which never shows the words of an
   await expect(stages(page)).toHaveAccessibleName("Stages of Dan Harmon’s Story Circle");
 });
 
-test("the options of the wheel lead to the guides too, with the keys, and change nothing", async ({
+test("the settings of the wheel have the guides in both layouts, by keys, and the wheel stays", async ({
   page,
 }) => {
   await openScenes(page);
@@ -127,30 +144,27 @@ test("the options of the wheel lead to the guides too, with the keys, and change
     /* oxlint-disable no-await-in-loop */
     await chooseLayout(page, layout);
     await gear(page).press("Enter");
-    const shortcut = options(page).getByRole("button", { name: "Story structure guidance…" });
-    await tabTo(page, shortcut);
-    await expectAccessible(page);
-    await page.keyboard.press("Enter");
-    await expect(guidance(page)).toBeFocused();
-    await expect(options(page)).toHaveCount(0);
+    await expect(options(page).getByRole("combobox", { name: "Layout" })).toBeFocused();
+    await tabTo(page, guidance(page));
     await expect(guidance(page)).toHaveValue("");
+    await expectAccessible(page);
+    await closeGuidance(page);
+    await expect(gear(page)).toBeFocused();
     await expectInFile(page, true);
-    await view(page, "Wheel").click();
     /* oxlint-enable no-await-in-loop */
   }
 
-  // A guide chosen there shows on the wheel, and can be switched off in the same way.
-  await gear(page).click();
-  await options(page).getByRole("button", { name: "Story structure guidance…" }).click();
+  // The wheel shows each choice at once, behind the settings, which stay open.
+  await chooseLayout(page, "Book");
+  await openGuidance(page);
+  const names = page.locator('[aria-label^="Stages of"] [role="button"]');
   await guidance(page).selectOption("Dan Harmon’s Story Circle");
-  await view(page, "Wheel").click();
-  await expect(stages(page).getByRole("button")).toHaveCount(8);
-  await gear(page).click();
-  await options(page).getByRole("button", { name: "Story structure guidance…" }).click();
-  await expect(guidance(page)).toHaveValue("story-circle");
+  await expect(names).toHaveCount(8);
+  await guidance(page).selectOption("Christopher Vogler’s Hero’s Journey");
+  await expect(names).toHaveCount(12);
   await guidance(page).selectOption("Off");
-  await view(page, "Wheel").click();
-  await expect(stages(page)).toHaveCount(0);
+  await expect(names).toHaveCount(0);
+  await expect(guidance(page)).toBeVisible();
 });
 
 test("the wheels by chapter have no such link", async ({ page }) => {
@@ -177,7 +191,7 @@ test("the hub can be read in every skin", async ({ page }) => {
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 700 } });
 
-  test("a tap anywhere in the middle goes to the guide", async ({ page }) => {
+  test("a tap anywhere in the middle opens the guides, also in a low window", async ({ page }) => {
     await openScenes(page);
     await view(page, "Wheel").tap();
     const box = await guidanceLink(page).locator("circle").boundingBox();
@@ -185,6 +199,18 @@ test.describe("on a phone", () => {
     await guidanceLink(page).tap();
     await expect(guidance(page)).toBeFocused();
     await expect(guidance(page)).toBeInViewport();
+    // As low as with a zoom of 400%.
+    await page.setViewportSize({ width: 320, height: 256 });
+    await guidance(page).selectOption("Joseph Campbell’s Monomyth");
+    const last = page
+      .getByRole("region", { name: "Story structure guidance" })
+      .getByRole("listitem");
+    await last.last().scrollIntoViewIfNeeded();
+    await expect(last.last()).toBeInViewport();
+    expect(await options(page).evaluate((drawer) => drawer.scrollWidth <= drawer.clientWidth)).toBe(
+      true,
+    );
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await expectAccessible(page);
   });
 });

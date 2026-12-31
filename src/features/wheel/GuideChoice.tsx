@@ -3,10 +3,15 @@ import { GUIDES } from "../../guides.ts";
 import type { Guide, Stage } from "../../guides/guide.ts";
 import { chooseGuide, GUIDE_IDS } from "../../model/guide.ts";
 import type { ViewProps } from "../../view.ts";
-import styles from "./StoryPage.module.css";
+import styles from "./GuideChoice.module.css";
 
-/** Which guide the hub of the wheel shows, if any, and what it says. */
-export function GuideChoice({ story, change }: Pick<ViewProps, "story" | "change">) {
+interface GuideChoiceProps extends Pick<ViewProps, "story" | "change"> {
+  /** Whether the drawer opens with the focus here. */
+  readonly isFirst: boolean;
+}
+
+/** Which guide the hub of the wheel shows, if any, and what it says. It belongs to the story. */
+export function GuideChoice({ story, change, isFirst }: GuideChoiceProps) {
   const field = useId();
   const guide = story.guide && GUIDES[story.guide];
   return (
@@ -14,7 +19,7 @@ export function GuideChoice({ story, change }: Pick<ViewProps, "story" | "change
       <label htmlFor={field}>Story structure guidance</label>
       <select
         id={field}
-        data-guidance
+        data-focus-first={isFirst || undefined}
         className={styles.guides}
         value={story.guide ?? ""}
         onChange={({ target }) => {

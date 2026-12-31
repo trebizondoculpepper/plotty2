@@ -55,7 +55,9 @@ for (const { kind, layout, width } of [
     await expect(list("Show")).toHaveCount(0);
     await expect(page.getByRole("group", { name: /tags/i })).toHaveCount(0);
     await expect(list("Layout")).toHaveCount(0);
-    await expect(gear(page)).toHaveAccessibleDescription("Layout: Book. Scene size: Equal");
+    await expect(gear(page)).toHaveAccessibleDescription(
+      "Layout: Book. Scene size: Equal. Story structure guidance: Off",
+    );
     await gear(page).focus();
     await expect(gear(page)).toHaveAttribute("aria-expanded", "false");
     await page.keyboard.press("Enter");
@@ -95,7 +97,7 @@ for (const { kind, layout, width } of [
     await expect(gear(page)).toBeFocused();
     await expect(gear(page)).toHaveAttribute("aria-expanded", "false");
     await expect(gear(page)).toHaveAccessibleDescription(
-      `Layout: ${layout}. Arrangement: Continuum. Scene size: Equal`,
+      `Layout: ${layout}. Arrangement: Continuum. Scene size: Equal. Story structure guidance: Off`,
     );
     await expect(list("Scene size")).toHaveCount(0);
     await expect(book.nth(1)).toBeAttached();
@@ -103,7 +105,9 @@ for (const { kind, layout, width } of [
 
     // The story is as it was.
     await chooseLayout(page, "Book");
-    await expect(gear(page)).toHaveAccessibleDescription("Layout: Book. Scene size: Equal");
+    await expect(gear(page)).toHaveAccessibleDescription(
+      "Layout: Book. Scene size: Equal. Story structure guidance: Off",
+    );
     await expect(list("Show")).toHaveCount(0);
     await expectInFile(page, true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

@@ -6,7 +6,6 @@ import type { ViewProps } from "../../view.ts";
 import { AutosaveStatus } from "./AutosaveStatus.tsx";
 import { ChapterSizes } from "./ChapterSizes.tsx";
 import { FrequentCharacters } from "./FrequentCharacters.tsx";
-import { GuideChoice } from "./GuideChoice.tsx";
 import { Numbers } from "./Numbers.tsx";
 import { StoryFile } from "./StoryFile.tsx";
 import { StoryKindChoice } from "./StoryKindChoice.tsx";
@@ -42,7 +41,6 @@ export function StoryPage({ story, change, saving, onAutosave, onOpenTag }: View
         />
       </section>
       <StoryKindChoice story={story} change={change} />
-      <GuideChoice story={story} change={change} />
       <StoryFile story={story} inFile={saving.inFile} />
       <AutosaveStatus saving={saving} onSettings={onAutosave} />
       <Numbers story={story} />

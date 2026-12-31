@@ -60,6 +60,8 @@ export function GuidanceLink({ onGuidance, ...hub }: GuidanceLinkProps) {
       className={styles.guidance}
       onClick={(event) => {
         event.preventDefault();
+        // Safari doesn't focus a link that is clicked, and the drawer gives the focus back.
+        event.currentTarget.focus();
         onGuidance();
       }}
     >

@@ -90,7 +90,7 @@ Round the ring, a band for each chapter shows which scenes belong to it, with it
 
 ## Tools
 
-Above the view stands only **["View options"](common-rules.md#settings-and-views)**, a gear without words, whose tooltip and description say what is chosen. It opens the [drawer](common-rules.md#settings-and-views) "Wheel settings" at the right of the page, with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. Below them, **"Story structure guidance…"** closes the drawer and goes to the choice of a [guide](#guidance) in Story, as the link in the hub does. A choice shows at once behind the drawer, which stays open for the next one. Nothing in it has to be saved and none of it is a step of Undo. "×", `Escape` or a click beside it closes it, and the focus is on the gear again.
+Above the view stands only **["View options"](common-rules.md#settings-and-views)**, a gear without words, whose tooltip and description say what is chosen. It opens the [drawer](common-rules.md#settings-and-views) "Wheel settings" at the right of the page, with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. Below them stands **["Story structure guidance"](#the-choice)**, with what the chosen guide says. A choice shows at once behind the drawer, which stays open for the next one. Nothing in it has to be saved and only the guidance, which belongs to the story, is a step of Undo. "×", `Escape` or a click beside it closes it, and the focus is on the gear again.
 The gear takes no row of its own. It lies at the top right of the view, in the empty corner beside the circle, and never moves when a scene is chosen. By chapter the unplaced scenes stand at its left.
 
 "Scene Inspector", "Jotter", "Stamps" and "Scene actions", which other views have [above them](page-frame.md#the-bar-of-the-view), float at the bottom left of the window, in two rows of two. The colour and the title of the scene that was last clicked stay above the wheel, in the row of the chapters. Where the page is too narrow for both, they have a row between the chapters and the wheel.
@@ -177,7 +177,7 @@ In an older version the author could change the words in the hub and hide them. 
 
 ### Guidance
 
-A guide is a way to look at the shape of a story, such as Dan Harmon's Story Circle. It is chosen in [Story](story-page.md#story-structure-guidance), one for each story, or none. It is only a reminder: it never moves or changes a scene, a chapter or the size of the wheel, and doesn't warn about anything.
+A guide is a way to look at the shape of a story, such as Dan Harmon's Story Circle. It is [chosen](#the-choice) in the settings of the Wheel, one for each story, or none. It is only a reminder: it never moves or changes a scene, a chapter or the size of the wheel, and doesn't warn about anything.
 
 - **A guide has one or two layers.** Its **stages** stand inside, in level words. Its broader **concepts** follow the edge of the hub around them, such as Order and Chaos in the Story Circle. There can be more or fewer of them than stages, and one can have a longer part, for instance beside several stages. A layer that a guide doesn't have leaves nothing behind: no words, no line and no stop for the keys, and the other layer takes its room.
 - **One choice shows or hides both.** No layer can be switched off by itself.
@@ -188,12 +188,35 @@ A guide is a way to look at the shape of a story, such as Dan Harmon's Story Cir
 - `Tab` goes to the stages as one stop, after the places to add a scene, and then to the concepts as another. The arrow keys go round.
 - Up to eight stages stand in rounded boxes, which are wider if there are five or fewer. More of them share a ring round the middle, each with its words level on up to three lines, in letters of one size. The words keep clear of the lines round their part, wherever it lies. A name that is too wide there moves in or out along its part, so that it is whole however the wheel is turned. The hub and all around it keep their sizes.
 - **While it is off,** as in every blank story, the middle of the hub has the title of the story, or "Untitled", and the link "Choose story guidance". A long title gets smaller letters and up to three lines, and is cut short with "…" if that isn't enough. A screen reader gets all of it.
-- The link opens Story, with the focus on the choice of a guide. It chooses none by itself. All of the middle can be clicked or tapped. With `Tab` it comes after the scenes and the places to add one.
+- The link opens the [Wheel settings](#tools) with the focus on the choice of a guide. It chooses none by itself. Closing them gives the focus back to the link, or to the gear if a guide was chosen, since the link is gone then. All of the middle can be clicked or tapped. With `Tab` it comes after the scenes and the places to add one.
 - The wheels by chapter have no hub.
+
+#### The choice
+
+**"Story structure guidance"** in the [Wheel settings](#tools) has "Off" and all guides. "Off" is what a blank story has, and then nothing stands below the list. With a guide chosen, it says there what the guide is for, who thought of it and from what, and lists its stages, each with one sentence, and then its broader concepts in the same way, if it has any. If they belong to parts, such as Campbell's Departure, Initiation and Return, they stand under these.
+
+The choice shows at once in the hub, beside the settings. It is saved in the story and can be undone, unlike the other choices there. It is offered by chapter too, although the wheels by chapter show no guide.
+
+#### The guides
+
+| Guide                                    | Stages | Examples in its notes                   | Links to                   |
+| ---------------------------------------- | ------ | --------------------------------------- | -------------------------- |
+| Dan Harmon's Story Circle                | 8      | None                                    | Reedsy                     |
+| Christopher Vogler's Hero's Journey      | 12     | The film Shrek                          | Reedsy                     |
+| Kenn Adams's Story Spine                 | 8      | Finding Nemo                            | Aerogramme Writers' Studio |
+| Maureen Murdock's Heroine's Journey      | 8      | One reading of Baby Boom                | Murdock's own account      |
+| Three-act structure                      | 3      | One reading of Back to the Future       | Reedsy                     |
+| Freytag's Pyramid                        | 5      | One reading of Julius Caesar            | Reedsy                     |
+| Save the Cat beat sheet, by Blake Snyder | 15     | One reading of Groundhog Day            | Reedsy                     |
+| Dan Wells's Seven-point structure        | 7      | One reading of The Silence of the Lambs | Reedsy                     |
+| Kishōtenketsu                            | 4      | One reading of My Neighbor Totoro       | Wikipedia                  |
+| Joseph Campbell's Monomyth               | 17     | Seventeen myths and folk tales          | Wikipedia                  |
+
+Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
 
 #### Where the broader parts come from
 
-A guide has only those parts that its author gave it, or that a source describes. None is made up to fill the ring. Plotty's own reading is marked as such in the note, or in what the guide says about itself on the page Story.
+A guide has only those parts that its author gave it, or that a source describes. None is made up to fill the ring. Plotty's own reading is marked as such in the note, or in what the guide says about itself in the settings.
 
 | Guide                   | Broader parts, with the stages they go with               | Source                                                                                                                                                                                                                                   | What is Plotty's reading                                                                                                      |
 | ----------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

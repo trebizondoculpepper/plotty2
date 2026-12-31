@@ -4,7 +4,14 @@ import { GUIDES } from "../src/guides.ts";
 import { chooseGuide, GUIDE_IDS } from "../src/model/guide.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, tabTo } from "./byName.ts";
-import { concepts, guidance, stages } from "./guidance.ts";
+import {
+  chooseGuidance,
+  closeGuidance,
+  concepts,
+  guidance,
+  openGuidance,
+  stages,
+} from "./guidance.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 import { expectInFile } from "./storyTitle.ts";
@@ -110,13 +117,13 @@ test("the concepts round the stages are explained in the same way, and are a sto
   await expectInside(page.locator("[data-stages], [data-concepts]"));
   await expectInFile(page, true);
 
-  // Another guide has no such words, and the page Story reads those that there are.
-  await view(page, "Story").click();
+  // Another guide has no such words, and the settings read those that there are.
+  await openGuidance(page);
   const list = page.getByRole("list", { name: /^Concepts of/ });
   await expect(list.getByRole("listitem")).toHaveCount(8);
   await guidance(page).selectOption(GUIDES["story-spine"].name);
   await expect(list).toHaveCount(0);
-  await view(page, "Wheel").click();
+  await closeGuidance(page);
   await expect(stages(page).getByRole("button")).toHaveCount(8);
   await expect(concepts(page)).toHaveCount(0);
 });
@@ -172,7 +179,7 @@ test("Campbell’s stages stand under their parts, and his guide changes only th
       .evaluateAll((all) => all.map((one) => JSON.stringify(one.getBoundingClientRect())));
   const before = await around();
   expect(before.length).toBeGreaterThan(0);
-  await view(page, "Story").click();
+  await openGuidance(page);
   await guidance(page).selectOption(GUIDES.monomyth.name);
   const lists = page.getByRole("list", { name: /stages of Joseph Campbell/ });
   await expect(lists).toHaveCount(3);
@@ -180,7 +187,7 @@ test("Campbell’s stages stand under their parts, and his guide changes only th
   await expect(lists.nth(1)).toHaveAttribute("start", "6");
   await expect(lists.getByRole("listitem")).toHaveCount(17);
   await expectAccessible(page);
-  await view(page, "Wheel").click();
+  await closeGuidance(page);
   await expect(stages(page).getByRole("button")).toHaveCount(17);
   expect(await around()).toEqual(before);
   await tabTo(page, stage(page, "The call"));
@@ -201,9 +208,7 @@ test("another guide brings its own names, hints and links, all inside the hub", 
     const guide = GUIDES[id];
     // One guide after the other.
     /* oxlint-disable no-await-in-loop */
-    await view(page, "Story").click();
-    await guidance(page).selectOption(guide.name);
-    await view(page, "Wheel").click();
+    await chooseGuidance(page, guide.name);
     const buttons = stages(page).getByRole("button");
     await expect(buttons).toHaveCount(guide.stages.length);
     await expectInside(buttons);

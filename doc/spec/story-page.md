@@ -22,27 +22,6 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 "Novel, with chapters and scenes" or "Play, with acts and scenes". It is the [kind of story](story-model.md#kind-of-story), and changes the words of the app at once. Later settings of the story as a whole get their place here too.
 
-## Story structure guidance
-
-A list with "Off" and the [guides](wheel.md#guidance) that can show in the hub of the wheel. "Off" is what a blank story has. With "Off", nothing stands below the list. With a guide chosen, it says there what the guide is for, who thought of it and from what, and lists its stages, each with one sentence, and then its broader concepts in the same way, if it has any. If they belong to parts, such as Campbell's Departure, Initiation and Return, they stand under these.
-
-The choice is saved in the story, and can be undone. The guides:
-
-| Guide                                    | Stages | Examples in its notes                   | Links to                   |
-| ---------------------------------------- | ------ | --------------------------------------- | -------------------------- |
-| Dan Harmon's Story Circle                | 8      | None                                    | Reedsy                     |
-| Christopher Vogler's Hero's Journey      | 12     | The film Shrek                          | Reedsy                     |
-| Kenn Adams's Story Spine                 | 8      | Finding Nemo                            | Aerogramme Writers' Studio |
-| Maureen Murdock's Heroine's Journey      | 8      | One reading of Baby Boom                | Murdock's own account      |
-| Three-act structure                      | 3      | One reading of Back to the Future       | Reedsy                     |
-| Freytag's Pyramid                        | 5      | One reading of Julius Caesar            | Reedsy                     |
-| Save the Cat beat sheet, by Blake Snyder | 15     | One reading of Groundhog Day            | Reedsy                     |
-| Dan Wells's Seven-point structure        | 7      | One reading of The Silence of the Lambs | Reedsy                     |
-| Kishōtenketsu                            | 4      | One reading of My Neighbor Totoro       | Wikipedia                  |
-| Joseph Campbell's Monomyth               | 17     | Seventeen myths and folk tales          | Wikipedia                  |
-
-Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
-
 ## Story file
 
 Whether the story is as it was in the last file that was [saved or loaded](page-frame.md#state-of-saving): "✓ No changes since the last file" or "● Not saved to a file". If the story has [pictures](story-model.md#pictures), a second line says how many a file of it holds and what they take up, such as "A file of it holds 2 pictures, which take up 312 kB."

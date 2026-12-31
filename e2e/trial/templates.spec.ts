@@ -2,7 +2,14 @@ import { expectAutosaved } from "../autosaved.ts";
 import { expectTitle, rename } from "../storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "../accessible.ts";
-import { guidance, guidanceLink, stages } from "../guidance.ts";
+import {
+  chooseGuidance,
+  closeGuidance,
+  guidance,
+  guidanceLink,
+  openGuidance,
+  stages,
+} from "../guidance.ts";
 import { chooseInMenu, openBlank } from "../open.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
@@ -67,16 +74,14 @@ test("a template chooses the first guide, and what the author chooses after that
   const before = await shapes();
   expect(before.length).toBeGreaterThan(3);
 
-  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await openGuidance(page);
   await expect(guidance(page)).toHaveValue("heros-journey");
   await guidance(page).selectOption("story-circle");
-  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await closeGuidance(page);
   await expect(stages(page).getByRole("button")).toHaveCount(8);
   expect(await shapes()).toEqual(before);
 
-  await page.getByRole("tab", { name: "Story", exact: true }).click();
-  await guidance(page).selectOption("Off");
-  await page.getByRole("tab", { name: "Wheel", exact: true }).click();
+  await chooseGuidance(page, "Off");
   await expect(guidanceLink(page)).toBeVisible();
   expect(await shapes()).toEqual(before);
   await expectAutosaved(page);

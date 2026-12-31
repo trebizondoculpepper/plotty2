@@ -554,10 +554,6 @@ export function App({ views, opened }: AppProps) {
     onSceneColor: coloring.openScene,
     onChapterColor: coloring.openChapter,
     onSelectedColor: coloring.openSelected,
-    onGuidance() {
-      goToView(storyTab?.id ?? openId);
-      showFound({ within: "[data-guidance]" }, "");
-    },
     wantedIdea,
     madeIdea,
     onIdea: showIdea,

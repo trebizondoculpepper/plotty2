@@ -50,7 +50,7 @@ test("the keyboard chooses what the widths stand for, and each scene says its ow
   await openScenes(page, weighed());
   await loadFile(page, weighed());
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Equal$/);
+  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Equal\. /);
   await names(page, ["Ash", "Snow", "Rose"]);
   // Home, without scenes, has 12 degrees in each size.
   expect(await widths(page)).toEqual([116, 116, 116]);
@@ -91,7 +91,7 @@ test("the keyboard chooses what the widths stand for, and each scene says its ow
   // It is a way of looking, and no change of the story.
   await expectInFile(page, true);
   await page.reload();
-  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Actual words$/);
+  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Actual words\. /);
   await names(page, ["Ash, 0 words", "Snow, 0 words", "Rose, 3 words"]);
 });
 
@@ -100,7 +100,7 @@ test("each wheel by chapter shares its own circle, by the same size", async ({ p
   await page.getByRole("tab", { name: "Wheel" }).click();
   await chooseSize(page, "Importance");
   await chooseLayout(page, "By chapter");
-  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Importance$/);
+  await expect(gear(page)).toHaveAccessibleDescription(/Scene size: Importance\. /);
   const arrival = page.getByRole("listbox", { name: "Scenes of Arrival" }).getByRole("option");
   await expect(arrival.nth(0)).toHaveAccessibleName("Ash, importance 1 Minor");
   await expect(arrival.nth(1)).toHaveAccessibleName("Snow, importance 4 Pivotal");

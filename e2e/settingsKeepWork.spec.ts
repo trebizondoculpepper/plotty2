@@ -6,7 +6,7 @@ import { GUIDES } from "../src/guides.ts";
 import { GUIDE_IDS } from "../src/model/guide.ts";
 import { choosePlace } from "./autosaved.ts";
 import { button } from "./byName.ts";
-import { guidance } from "./guidance.ts";
+import { chooseGuidance, closeGuidance, guidance, openGuidance } from "./guidance.ts";
 import { chooseInMenu, expectCan } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
@@ -26,10 +26,7 @@ const twice =
   };
 
 /** Its own step for Undo, since the choice is saved in the story. */
-const chooseGuideNow = async (page: Page, name: string) => {
-  await view(page, "Story").click();
-  await guidance(page).selectOption(name);
-};
+const chooseGuideNow = chooseGuidance;
 
 /** Every setting. A new one gets a line here. */
 const SETTINGS: readonly (readonly [string, Try])[] = [
@@ -222,14 +219,15 @@ test("a guide changes nothing in the story but itself, and Undo goes on to earli
 
   await page.clock.runFor(5000);
   await page.reload();
-  await view(page, "Story").click();
+  await openGuidance(page);
   await expect(guidance(page)).toHaveValue("heros-journey");
+  await closeGuidance(page);
   await chooseGuideNow(page, "Off");
   await page.clock.runFor(1000);
   expect(plain(await savedFile(page))).toBe(before);
   await page.clock.runFor(5000);
   await page.reload();
-  await view(page, "Story").click();
+  await openGuidance(page);
   await expect(guidance(page)).toHaveValue("");
 });
 

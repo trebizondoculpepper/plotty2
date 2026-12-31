@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type Ref } from "react";
 import styles from "./ViewOptionsButton.module.css";
 
 const TEETH = 8;
@@ -26,14 +26,16 @@ interface ViewOptionsButtonProps {
   readonly now: string;
   readonly isOpen: boolean;
   readonly onOpen: () => void;
+  readonly ref?: Ref<HTMLButtonElement>;
 }
 
 /** The gear at the top right of a view that opens how the view is shown. Every view uses this one. */
-export function ViewOptionsButton({ now, isOpen, onOpen }: ViewOptionsButtonProps) {
+export function ViewOptionsButton({ now, isOpen, onOpen, ref }: ViewOptionsButtonProps) {
   const id = useId();
   return (
     <>
       <button
+        ref={ref}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
