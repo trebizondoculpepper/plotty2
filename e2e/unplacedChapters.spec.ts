@@ -84,7 +84,7 @@ test("what is in a chapter outside the book can be found and used without draggi
   await results(page)
     .filter({ hasText: /Unplaced/ })
     .click();
-  const inspector = page.getByRole("dialog", { name: "Chapter Inspector" });
+  const inspector = page.getByRole("region", { name: "Chapter Inspector" });
   await expect(inspector.getByRole("heading").first()).toHaveText("Unplaced chapter 2 — Later");
   await expect(inspector.getByRole("textbox", { name: "Title" })).toBeFocused();
   await page.keyboard.press("Escape");

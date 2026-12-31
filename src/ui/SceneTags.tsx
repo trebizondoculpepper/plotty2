@@ -8,6 +8,7 @@ import { LinkFields } from "./LinkFields.tsx";
 import { Said } from "./Said.tsx";
 import { useSaid } from "./useSaid.ts";
 import type { ViewProps } from "../view.ts";
+import { usePartName } from "./partName.ts";
 import styles from "./SceneTags.module.css";
 
 interface SceneTagsProps extends Pick<ViewProps, "story" | "change"> {
@@ -18,13 +19,14 @@ interface SceneTagsProps extends Pick<ViewProps, "story" | "change"> {
 
 /** The tags of a scene, each with what it does there, and a field for one more. */
 export function SceneTags({ story, change, scene, label = "Tags" }: SceneTagsProps) {
+  const own = usePartName(label);
   const id = useId();
   const [name, setName] = useState("");
   const [said, setSaid] = useSaid();
   const field = useRef<HTMLInputElement>(null);
   const has = (tagId: string) => scene.tags.some(({ tag }) => tag === tagId);
   return (
-    <section aria-label={label} className={styles.tags}>
+    <section aria-label={own} className={styles.tags}>
       <h3>Tags</h3>
       {scene.tags.length > 0 && (
         <ul>

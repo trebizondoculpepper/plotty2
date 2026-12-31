@@ -135,7 +135,7 @@ test("a single act has no heading in Text until the author names it", async ({ p
   await chooseForChapter(page, "Act 1", "Act Inspector");
   // Its title says no more than its place.
   await expect(
-    page.getByRole("dialog", { name: "Act Inspector: Act 1", exact: true }),
+    page.getByRole("region", { name: "Act Inspector: Act 1", exact: true }),
   ).toBeVisible();
   await page.getByRole("textbox", { name: "Title", exact: true }).fill("Arrival");
   await page.keyboard.press("Enter");

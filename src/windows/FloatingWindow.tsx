@@ -12,6 +12,7 @@ import { useWindowPlace } from "../state/useWindowPlace.ts";
 import type { WindowLimits } from "../state/windowPlace.ts";
 import { keysAreTaken } from "../ui/keys.ts";
 import type { Paint } from "../ui/paint.ts";
+import { PartOfContext } from "../ui/partName.ts";
 import styles from "./FloatingWindow.module.css";
 
 interface FloatingWindowProps {
@@ -34,6 +35,30 @@ interface FloatingWindowProps {
   readonly paint?: Paint;
   /** For a window that can be reduced to its title. */
   readonly collapsing?: { readonly isCollapsed: boolean; readonly turn: () => void };
+  /** What an Inspector has, since several can be open. */
+  readonly inspector?: InspectorPlace;
+  /** What stays in sight at its end. */
+  readonly footer?: ReactNode;
+}
+
+/** Which of the open Inspectors a window is. */
+export interface InspectorPlace {
+  readonly key: number;
+  /** The id of what it is about. */
+  readonly id: string | null;
+  /** Its place among those of its kind, from 0. */
+  readonly slot: number;
+  /** Others of its kind are open too, so its buttons have to say which one they are of. */
+  readonly isOneOfSeveral: boolean;
+  /** No other is open, of any kind. */
+  readonly isAlone: boolean;
+}
+
+/** Beside the first of its kind if there is room, and else a little below and to the right. */
+function besideFirst(start: Place, slot: number): Place {
+  const x = start.x + slot * (start.width + 16);
+  if (x >= 0 && x + start.width <= window.innerWidth) return { ...start, x };
+  return { ...start, x: start.x + slot * 32, y: start.y + slot * 32 };
 }
 
 /** How far an arrow key moves or stretches a window, in pixels. */
@@ -60,11 +85,19 @@ export function FloatingWindow({
   children,
   paint,
   collapsing,
+  inspector,
+  footer,
 }: FloatingWindowProps) {
   const area = useRef<HTMLElement>(null);
   const heading = useId();
   const isCollapsed = collapsing?.isCollapsed ?? false;
-  const { place, move, resize } = useWindowPlace(name, start, limits);
+  const slot = inspector?.slot ?? 0;
+  const { place, move, resize } = useWindowPlace(
+    slot === 0 ? name : `${name}-${slot + 1}`,
+    besideFirst(start, slot),
+    limits,
+  );
+  const own = inspector?.isOneOfSeveral && about !== undefined ? `${label}: ${about}` : label;
 
   useEffect(() => {
     if (focusCount === 0) return;
@@ -78,6 +111,9 @@ export function FloatingWindow({
     if (!within && event.target instanceof Element && event.target.closest("[data-window]")) return;
     // A field elsewhere on the page has its own use for the key.
     if (!within && keysAreTaken(event.target)) return;
+    // Of several Inspectors, the one that was opened last.
+    const inspectors = document.querySelectorAll("[data-inspector]");
+    if (!within && inspector && [...inspectors].at(-1) !== area.current) return;
     event.preventDefault();
     escape();
   });
@@ -116,6 +152,8 @@ export function FloatingWindow({
       aria-label={about === undefined ? label : `${label}: ${about}`}
       aria-describedby={about === undefined ? heading : undefined}
       data-window={name}
+      data-inspector={inspector?.key}
+      data-object={inspector?.id ?? undefined}
       tabIndex={-1}
       className={styles.window}
       {...paint}
@@ -135,26 +173,33 @@ export function FloatingWindow({
         {collapsing && (
           <button
             type="button"
-            aria-label={isCollapsed ? `Open ${label} again` : `Collapse ${label}`}
+            aria-label={isCollapsed ? `Open ${own} again` : `Collapse ${own}`}
             aria-expanded={!isCollapsed}
             onClick={collapsing.turn}
           >
             {isCollapsed ? "+" : "–"}
           </button>
         )}
-        <button type="button" aria-label={`Close ${label}`} onClick={onClose}>
+        <button type="button" aria-label={`Close ${own}`} onClick={onClose}>
           ×
         </button>
       </header>
       {/* It stays, so that opening it again shows what was there. */}
       <div data-part="content" className={styles.content} hidden={isCollapsed}>
-        {children}
+        <PartOfContext value={inspector?.isAlone === false ? (about ?? null) : null}>
+          {children}
+        </PartOfContext>
       </div>
+      {footer !== undefined && !isCollapsed && (
+        <div data-part="buttons" className={styles.footer}>
+          {footer}
+        </div>
+      )}
       {!isCollapsed && (
         <button
           type="button"
           className={styles.corner}
-          aria-label={`Size of ${label}`}
+          aria-label={`Size of ${own}`}
           title="Drag this, or press the arrow keys, to change the size"
           {...handle((right, down) => resize(width + right, height + down))}
         />

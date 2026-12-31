@@ -18,3 +18,11 @@
   margin: 0 0 6px;
   font-size: inherit;
 }
+
+.overtaken:empty {
+  display: none;
+}
+
+.overtaken p {
+  margin: 0 0 8px;
+}

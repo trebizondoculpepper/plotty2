@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import { ideaPaint } from "../ui/paint.ts";
 import type { PassageNote } from "../model/passages.ts";
 import { NoteFields, type NoteActions } from "../ui/NoteFields.tsx";
-import type { NoteChoice, ViewProps } from "../view.ts";
+import type { ViewProps } from "../view.ts";
+import type { NoteChoice } from "../state/inspectors.ts";
+import { usePartName } from "../ui/partName.ts";
 import styles from "./Notes.module.css";
 
 interface NotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {
@@ -14,6 +16,7 @@ interface NotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {
 
 /** The notes on the passages of a scene. Each is an idea. */
 export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions }: NotesProps) {
+  const own = usePartName("Notes");
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -33,7 +36,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
   }, [chosen]);
 
   return (
-    <section aria-label="Notes" className={styles.notes}>
+    <section aria-label={own} className={styles.notes}>
       {notes.length === 0 && (
         <p>Highlight a passage and press Add note. The note becomes an idea.</p>
       )}

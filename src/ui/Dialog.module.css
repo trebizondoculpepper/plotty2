@@ -65,20 +65,6 @@
   flex-direction: column;
 }
 
-.drawer .buttons {
-  margin-top: auto;
-}
-
-.drawer .buttons[hidden] {
-  display: none;
-}
-
-.drawer .buttons p {
-  flex: 1 1 auto;
-  align-self: center;
-  margin: 0;
-}
-
 /* A skin can give it a look of its own. */
 :where(.drawer) > .caption {
   display: flex;

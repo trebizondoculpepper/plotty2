@@ -14,6 +14,14 @@ export interface History {
   readonly changedAt: number | null;
 }
 
+/** For each story that came of changes to another, that other one. */
+const origins = new WeakMap<Story, Story>();
+
+/** The story that this one began as: a new one, or one that was opened. It tells two books apart. */
+export function originOf(story: Story): Story {
+  return origins.get(story) ?? story;
+}
+
 export function newHistory(story: Story): History {
   return { past: [], story, future: [], changedAt: null };
 }
@@ -24,6 +32,7 @@ export function changeStory(history: History, edit: (story: Story) => Story, at:
   const edited = edit(before);
   if (edited === before) return history;
   const story = keepAngles(before, edited);
+  if (story !== originOf(before)) origins.set(story, originOf(before));
   const together = changedAt !== null && at - changedAt < TOGETHER;
   return {
     past: together ? past : [...past, before].slice(-MOST_STEPS),

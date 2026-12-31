@@ -6,7 +6,7 @@ The Scene Inspector, the Jotter, Colours, Stamps and the window of a tag float o
 
 ## Scene Inspector
 
-Shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." It opens with "Scene Inspector" above the view, by double-clicking a scene, with `Return`, or with "Scene Inspector" in its menu.
+The [Inspector](common-rules.md#inspectors) of one scene. Double-clicking a scene, `Return`, or "Scene Inspector" in its menu open one that stays with that scene, so several can be open side by side. "Scene Inspector" above the view opens one that shows the scene that was last clicked and follows each click on another. With none it says "Click a scene to edit it here. The panel follows the scene you click." If that scene has an Inspector already, the button shows that one.
 
 Its heading says "Chapter 3, Scene 2 — The ball", or "Act 3, Scene 2 — The ball" in a play, and a screen reader hears it as a part of the name of the window. A scene without a title has only its place. The scenes are counted from 1 in each chapter, as in [Tags](tags.md), and the chapters in the book. An unplaced scene has no number, and the heading says "Unplaced — The ball". Nobody types these numbers: they follow from the order of the scenes. The window has the scene's colour.
 
@@ -144,6 +144,7 @@ Overview, List and Wheel have this menu. In [Intensity](intensity.md) it has oth
 - With scenes A and B selected, clicking A's colour dot and a colour changes both. Clicking C's dot instead changes only C.
 - With a stamp picked, clicking a scene in List stamps it and leaves the selection as it was.
 - Filtering by a tag, going to Wheel and pressing "Clear filters" shows every scene in full again.
-- With the Scene Inspector open, clicking another scene shows that one, and what was typed in the first is kept.
+- With the Scene Inspector open that follows the clicks, clicking another scene shows that one, and what was typed in the first is kept.
+- With scenes A and B open from their menus, clicking C changes neither. Typing a title for A leaves the Inspector of B as it is, and closing B leaves A open.
 - A scene without a main text shows it folded, and nothing says that it is unfinished.
 - With three scenes selected, right-clicking one of them opens a menu for all three. Right-clicking another scene opens it for that one only.

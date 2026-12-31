@@ -64,7 +64,8 @@ test.describe("on a wide screen", () => {
     await drag(page, grip(card(page, "Snow")), column(page, "Home"), 0.5, 0.8);
     await expectCards(page, "Home", "Snow");
     // An unplaced scene is in no chapter.
-    await card(page, "Rose").press("Enter");
+    await card(page, "Rose").click({ position: { x: 4, y: 4 } });
+    await page.getByRole("button", { name: "Scene Inspector", exact: true }).click();
     const place = page.getByRole("combobox", { name: "Chapter", exact: true });
     await expect(place).toHaveValue("");
     // The window covers it.

@@ -90,13 +90,13 @@ It names the tags that are chosen in the list, and works on those only. It start
 
 ## The window of a tag
 
-A floating window for one tag, 480 pixels wide, that starts near the top in the middle. It is dragged by its title and at least 80 pixels of it stay in reach. Its place is remembered on this device. Any view stays usable behind it, and shows each change at once. It stays open when another view is opened. The wheel opens it too.
+A floating window for one tag, 480 pixels wide, that starts near the top in the middle. It is dragged by its title and at least 80 pixels of it stay in reach. Its place is remembered on this device. It is an [Inspector](common-rules.md#inspectors), so the windows of several tags can be open at once. Any view stays usable behind it, and shows each change at once. It stays open when another view is opened. The wheel opens it too.
 
 It opens from the name at the left of a row in Swimlanes, and with a double-click on a name in the list of tags.
 
 From top to bottom:
 
-1. **A menu of tags** at the top, when there is more than one. Choosing another shows it in the same window.
+1. **A menu of tags** at the top, when there is more than one. Choosing another shows it in the same window, or gives the focus to the window that it has already.
 2. **The icon and the name,** in fields. `Return` or leaving the field renames the tag everywhere. An empty name goes back to the one before. The name of another tag is refused, as in the [library](tags.md#one-tag).
 3. **"Colour",** as in the library.
 4. **"Scenes with this tag":** each with Introduced, Step N, Last seen or Unplaced, its title, its intensity and its role, which can be changed, and "×" to take the tag off. Clicking one opens it in [the Scene Inspector](shared-windows.md#scene-inspector). With none it says "None yet."

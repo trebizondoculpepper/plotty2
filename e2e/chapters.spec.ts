@@ -182,7 +182,7 @@ test("a chapter is added at the end, and nothing else changes", async ({ page })
 
 /** A double click or the command opens it. The first click may fold what the heading stands over. */
 const inspector = (page: Page) =>
-  page.getByRole("dialog", { name: /^Chapter Inspector: Chapter \d/ });
+  page.getByRole("region", { name: /^Chapter Inspector: Chapter \d/ });
 
 test("a chapter has an inspector, which changes nothing until it is saved", async ({ page }) => {
   await loadFile(page, example());
@@ -193,7 +193,7 @@ test("a chapter has an inspector, which changes nothing until it is saved", asyn
   await expect(title).toBeFocused();
   await expectAccessible(page);
   await title.fill("Nothing");
-  // A click beside it would lose the words.
+  // A click beside it loses nothing.
   await page.mouse.click(5, 5);
   await expect(title).toHaveValue("Nothing");
   await button(page, "Cancel").click();
@@ -244,13 +244,13 @@ test("an inspector stands at the right, and asks before unsaved words go", async
   const heading = page.getByRole("button", { name: "Storm (1)" });
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   const box = await inspector(page).boundingBox();
-  const { width, height } = page.viewportSize()!;
-  expect(box).toEqual({ x: width - 520, y: 0, width: 520, height });
-  // A click beside it closes it, and does nothing on the page.
+  const width = page.viewportSize()?.width ?? 0;
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBe(width - 24);
+  // The page beside it can be used meanwhile.
   const folded = await heading.getAttribute("aria-expanded");
-  await heading.click({ force: true });
-  await expect(inspector(page)).toHaveCount(0);
-  await expect(heading).toHaveAttribute("aria-expanded", String(folded));
+  await heading.click();
+  await expect(heading).not.toHaveAttribute("aria-expanded", String(folded));
+  await expect(inspector(page)).toBeVisible();
 
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   const title = inspector(page).getByRole("textbox", { name: "Title" });
@@ -281,12 +281,14 @@ test("an inspector stands at the right, and asks before unsaved words go", async
 test.describe("on a narrow page", () => {
   test.use({ viewport: { width: 320, height: 480 }, hasTouch: true });
 
-  test("an inspector fills it, and scrolls between its heading and its buttons", async ({
+  test("an inspector fits it, and scrolls between its heading and its buttons", async ({
     page,
   }) => {
     await view(page, "Scenes").click();
     await chooseForChapter(page, "Storm", "Chapter Inspector");
-    expect(await inspector(page).boundingBox()).toEqual({ x: 0, y: 0, width: 320, height: 480 });
+    const box = await inspector(page).boundingBox();
+    expect(box).toMatchObject({ x: 0, width: 320 });
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(480);
     await inspector(page).getByRole("button", { name: "Deep pink" }).focus();
     await expect(inspector(page).getByRole("button", { name: "Deep pink" })).toBeInViewport();
     await expect(button(page, "Save")).toBeInViewport({ ratio: 1 });

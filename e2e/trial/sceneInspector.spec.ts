@@ -30,6 +30,17 @@ async function placeOf(page: Page) {
 async function open(page: Page, name: string) {
   await row(page, name).focus();
   await page.keyboard.press("Enter");
+  await toTheRight(page);
+}
+
+/** The same with the window that goes to each scene that is clicked. */
+async function openFollowing(page: Page, name: string) {
+  await row(page, name).click({ position: { x: 5, y: 5 } });
+  await openButton(page).click();
+  await toTheRight(page);
+}
+
+async function toTheRight(page: Page) {
   await expect(field(page, "Title")).toBeFocused();
   const { x, y } = await placeOf(page);
   if (x < 600) await drag(page, { x: x + 100, y: y + 20 }, 660 - x, 0);
@@ -60,7 +71,7 @@ test("without a scene it says what to do, and it follows each click", async ({ p
   await button(page, "Close Scene Inspector").click();
   await expect(openButton(page)).toBeFocused();
 
-  await open(page, "Scene 1");
+  await openFollowing(page, "Scene 1");
   await field(page, "Title").fill("The storm");
   await field(page, "Précis").click();
   await page.keyboard.type("Fog comes in.");
@@ -74,7 +85,7 @@ test("without a scene it says what to do, and it follows each click", async ({ p
 });
 
 test("tags can be added, changed and taken off", async ({ page }) => {
-  await open(page, "Scene 1");
+  await openFollowing(page, "Scene 1");
   await addTag(page, "Mara");
   await addTag(page, "Fog");
   await combo(page, "+ tag").fill(" mara ");
@@ -121,7 +132,7 @@ test("tags can be added, changed and taken off", async ({ page }) => {
 });
 
 test("the main text is folded while it is empty, and never folds by itself", async ({ page }) => {
-  await open(page, "Scene 1");
+  await openFollowing(page, "Scene 1");
   await expect(panel(page)).toContainText("Write the main text, if you like");
   await expect(field(page, "Main text")).toHaveCount(0);
   await button(page, "Main text").click();
@@ -145,7 +156,7 @@ test("the main text is folded while it is empty, and never folds by itself", asy
 });
 
 test("a scene can be placed, moved and unplaced", async ({ page }) => {
-  await open(page, "Scene 1");
+  await openFollowing(page, "Scene 1");
   await expect(heading(page)).toHaveText("Unplaced — Scene 1");
   await expect(button(page, "Move one place later")).toHaveCount(0);
   await combo(page, "Chapter").selectOption({ index: 1 });
@@ -167,7 +178,7 @@ test("a scene can be placed, moved and unplaced", async ({ page }) => {
 });
 
 test("a scene has an importance and a target, whatever its tags and its text", async ({ page }) => {
-  await open(page, "Scene 1");
+  await openFollowing(page, "Scene 1");
   const importance = combo(page, "Importance");
   const target = field(page, "Target words");
   await expect(importance.getByRole("option")).toHaveText([
@@ -238,7 +249,7 @@ test("a target that is no number of words is refused, and an empty one is none",
 });
 
 test("importance and target are there after a refresh", async ({ page }) => {
-  await open(page, "Scene 1");
+  await openFollowing(page, "Scene 1");
   await combo(page, "Importance").selectOption("3 Major");
   await field(page, "Target words").fill("800");
   await page.keyboard.press("Enter");
@@ -266,7 +277,7 @@ test("deleting needs a second click, closes the window and can be undone", async
 });
 
 test("changes can be undone, also while the window shows them", async ({ page }) => {
-  await open(page, "Scene 1");
+  await openFollowing(page, "Scene 1");
   await field(page, "Title").fill("The storm");
   await pause(page);
   await field(page, "Précis").click();
@@ -298,12 +309,15 @@ test("the focus goes back to the scene, and Escape first gives up what was typed
   await expect(row(page, "Scene 2")).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
   await expect(field(page, "Title")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await openButton(page).click();
   await row(page, "Scene 3").click({ position: { x: 5, y: 5 } });
   // From outside, Escape closes the window first, and then clears the selection.
   await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
-  await expect(row(page, "Scene 3")).toBeFocused();
+  await expect(openButton(page)).toBeFocused();
   await expect(row(page, "Scene 3")).toHaveAttribute("aria-selected", "true");
+  await row(page, "Scene 3").focus();
   await page.keyboard.press("Escape");
   await expect(row(page, "Scene 3")).toHaveAttribute("aria-selected", "false");
 });

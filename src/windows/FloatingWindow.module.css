@@ -63,6 +63,27 @@
   padding: 12px 12px 40px;
 }
 
+.footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: end;
+  border-top: 1px solid var(--line);
+  /* The corner lies at the right. */
+  padding: 8px 36px 8px 12px;
+}
+
+.footer p {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.content:has(+ .footer) {
+  padding-bottom: 12px;
+}
+
 .corner {
   position: absolute;
   right: 2px;

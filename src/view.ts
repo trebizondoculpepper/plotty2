@@ -4,14 +4,6 @@ import type { TagChoice } from "./model/tagChoice.ts";
 import type { TagFilter } from "./model/tagFilter.ts";
 import type { AutosaveState } from "./state/autosave.ts";
 
-/** A note on a passage, chosen in the Scene Inspector or from elsewhere. Each choice is a new object. */
-export interface NoteChoice {
-  /** The id of its idea. */
-  readonly id: string;
-  /** What was clicked, which "list" is a list of all notes for, or that the note was just added. */
-  readonly why: "highlight" | "note" | "list" | "new";
-}
-
 export interface ViewProps {
   readonly story: Story;
   /** Changes the story. The function gets the story as it is by then. */
@@ -35,8 +27,6 @@ export interface ViewProps {
   readonly onSelectedColor: () => void;
   /** Opens a scene in the Scene Inspector, at the passage of a note if there is one, and makes it the one that was last clicked. */
   readonly onOpen: (id: string, note?: string) => void;
-  /** Opens a scene in the Scene Inspector, to write in one of its notes. */
-  readonly onOpenNote: (id: string, note: string) => void;
   /** An idea to show, which was asked for elsewhere. Each time it is a new object. */
   readonly wantedIdea: { readonly id: string } | null;
   /** Opens Colours for a note on a passage, by the id of its idea. */

@@ -27,7 +27,7 @@ import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
 import { useUndoKeys } from "./frame/useUndoKeys.ts";
-import { chapterAt } from "./ui/chapterOnPage.ts";
+import { chapterAt, chapterOnPage } from "./ui/chapterOnPage.ts";
 import { useMenuPress } from "./ui/useMenuPress.ts";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
@@ -59,13 +59,17 @@ import { VersionLabel } from "./ui/VersionLabel.tsx";
 import { EXAMPLES } from "./examples.ts";
 import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
-import { openingView, type FoundView, type NoteChoice, type ViewProps } from "./view.ts";
+import { openingView, type FoundView, type ViewProps } from "./view.ts";
+import type { Inspector } from "./state/inspectors.ts";
 import { AllNotes } from "./windows/AllNotes.tsx";
 import { ColorsWindow } from "./windows/ColorsWindow.tsx";
 import { SceneInspector } from "./windows/SceneInspector.tsx";
 import { Jotter } from "./windows/Jotter.tsx";
 import { StampsWindow } from "./windows/StampsWindow.tsx";
 import { TagWindow } from "./windows/TagWindow.tsx";
+import { ChapterInspector } from "./windows/ChapterInspector.tsx";
+import { useInspectors } from "./windows/useInspectors.ts";
+import { allChapters } from "./model/placement.ts";
 import { useColoring } from "./windows/useColoring.ts";
 import { useStamping } from "./windows/useStamping.ts";
 import { canHaveFocus } from "./ui/canHaveFocus.ts";
@@ -123,10 +127,8 @@ export function App({ views, opened }: AppProps) {
   const openChapterMenu = (id: string, x: number, y: number) =>
     setChapterTask({ what: "menu", id, x, y });
   const chapterPress = useMenuPress(chapterAt, openChapterMenu);
-  const [wantedText, setWantedText] = useState<{ readonly id: string } | null>(null);
   const jotterFrom = useRef<Element | null>(null);
   const jotterButton = useRef<HTMLButtonElement>(null);
-  const [note, setNote] = useState<NoteChoice | null>(null);
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [isListingNotes, setIsListingNotes] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -182,20 +184,19 @@ export function App({ views, opened }: AppProps) {
   useStillPage(isNarrowed, openId);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [libraryTag, setLibraryTag] = useState<string | null>(null);
-  const [openTag, setOpenTag] = useState<{ id: string; focusCount: number } | null>(null);
-  const tagFrom = useRef<Element | null>(null);
-  const tagInWindow = story.tags.find(({ id }) => id === openTag?.id);
-  // It was deleted, or belongs to another story. Undo doesn't open the window again.
-  if (openTag && !tagInWindow) setOpenTag(null);
   const library = views.find(({ isLibrary }) => isLibrary);
   const open = views.find(({ id }) => id === openId);
   const scene = story.scenes.find(({ id }) => id === current);
 
-  const [editing, turnEditing] = useSwitch("edit-scene-open", false);
-  // A window that was open when the page closed opens again, and then doesn't take the focus.
-  const [focusCount, setFocusCount] = useState(0);
+  const inspectors = useInspectors(story);
   const editButton = useRef<HTMLButtonElement>(null);
-  const openedFrom = useRef<Element | null>(null);
+  const [wereWaiting, setWereWaiting] = useState(0);
+  if (inspectors.waiting !== wereWaiting) {
+    setWereWaiting(inspectors.waiting);
+    if (inspectors.waiting > wereWaiting) {
+      setSaid("Changes in an Inspector weren’t saved. Undo brings them back.");
+    }
+  }
 
   // The screen came by itself, so there is no button that the focus could go back to.
   const cameByItself = useRef(opened.isNew);
@@ -244,9 +245,8 @@ export function App({ views, opened }: AppProps) {
   }
 
   function setScene(id: string) {
-    if (id !== current) setNote(null);
-    setWantedText(null);
     setCurrent(id);
+    inspectors.follow(id);
     coloring.follow(id);
   }
 
@@ -265,12 +265,11 @@ export function App({ views, opened }: AppProps) {
     setWantedIdea({ id });
   }
 
+  /** Shows the scene that was clicked last, and from then on each one that is clicked. */
   function openEditor() {
-    // From a field of the window itself, it was opened from somewhere else before.
-    const from = document.activeElement;
-    if (!editing || !from?.closest("[data-window=edit-scene]")) openedFrom.current = from;
-    if (!editing) turnEditing();
-    setFocusCount((count) => count + 1);
+    const isOpen = inspectors.open.some(({ kind, id }) => kind === "scene" && id === current);
+    if (current !== null && isOpen) inspectors.inspect("scene", current, {});
+    else inspectors.inspectClicked(current);
   }
 
   function showListed({ idea, scene: { id } }: FoundNote) {
@@ -280,9 +279,8 @@ export function App({ views, opened }: AppProps) {
 
   function showNote(idea: string, scene: string) {
     goToScene(scene);
-    setNote({ id: idea, why: "list" });
     if (!showsNotes) turnNotes();
-    openEditor();
+    inspectors.inspect("scene", scene, { note: { id: idea, why: "list" } });
   }
 
   /** Makes it the current scene, and shows its chapter if the views leave that out. */
@@ -298,9 +296,9 @@ export function App({ views, opened }: AppProps) {
       case "scene":
       case "role":
         setScene(source.id);
-        setNote(null);
-        if (source.what === "scene" && source.field === "text") setWantedText({ id: source.id });
-        openEditor();
+        inspectors.inspect("scene", source.id, {
+          wantedText: source.what === "scene" && source.field === "text" ? { id: source.id } : null,
+        });
         break;
       case "note":
         showNote(source.id, source.scene);
@@ -327,21 +325,24 @@ export function App({ views, opened }: AppProps) {
         setChaptersOpenAt(source.id);
         break;
       case "unplacedChapter":
-        setChapterTask({ what: "inspector", id: source.id });
+        inspectors.inspect("chapter", source.id, {});
         break;
     }
     showFound(foundPlace(found), words);
   }
 
-  function closeEditor() {
-    const from = openedFrom.current;
+  function closeInspector(inspector: Inspector) {
+    const { kind, id, from } = inspector;
     // From a scene, back to the scene that the window shows by now.
-    const isStillThere = canHaveFocus(from) && from.dataset.scene === undefined;
-    const back = isStillThere ? from : (sceneInText(current) ?? sceneOnPage(current));
-    focusOr(back ?? editButton.current);
-    setNote(null);
-    setWantedText(null);
-    turnEditing();
+    const isStillThere =
+      canHaveFocus(from) && (kind !== "scene" || from.dataset.scene === undefined);
+    if (isStillThere) from.focus();
+    else if (kind === "scene") {
+      focusOr(sceneInText(id) ?? sceneOnPage(id) ?? editButton.current);
+    } else if (kind === "chapter") {
+      focusOr((id === null ? null : chapterOnPage(id)) ?? chapterChooser.current);
+    } else focusTab();
+    inspectors.close(inspector);
   }
 
   function openJotter(page: JotterChoice | null) {
@@ -360,22 +361,6 @@ export function App({ views, opened }: AppProps) {
     turnJotting();
   }
 
-  function showTag(id: string) {
-    if (!openTag) tagFrom.current = document.activeElement;
-    // Choosing another tag in the window leaves the focus there.
-    const isInWindow = document.activeElement?.closest('[data-window="tag"]');
-    const focusCount = (openTag?.focusCount ?? 0) + (isInWindow ? 0 : 1);
-    setOpenTag({ id, focusCount });
-  }
-
-  /** What opened the window can go together with the tag. */
-  function closeTag(isDeleted = false) {
-    const from = isDeleted ? null : tagFrom.current;
-    if (canHaveFocus(from)) from.focus();
-    else focusTab();
-    setOpenTag(null);
-  }
-
   function follow(id: string | null) {
     setFollowedId(id);
     setPickedTags(id === null ? [] : [id]);
@@ -384,7 +369,7 @@ export function App({ views, opened }: AppProps) {
       return;
     }
     setTagChoice((choice) => chooseTags(choice, [id], true));
-    setOpenTag(null);
+    for (const each of inspectors.open) if (each.kind === "tag") inspectors.close(each);
     setIsLibraryOpen(false);
     setWantedIdea(null);
     setOpenId(views.find(({ isReading }) => isReading)?.id ?? openId);
@@ -476,7 +461,7 @@ export function App({ views, opened }: AppProps) {
       setScene(id);
       openJotter({ tab: "scene" });
     },
-    onOpenChapter: (id) => setChapterTask({ what: "inspector", id }),
+    onOpenChapter: (id) => inspectors.inspect("chapter", id, {}),
     onChapterMenu: openChapterMenu,
     tagChoice,
     onTagChoice: setTagChoice,
@@ -496,20 +481,83 @@ export function App({ views, opened }: AppProps) {
     onFollow: follow,
     onLibrary: (tag) => openLibrary(tag ?? null),
     wantedTag: null,
-    onOpenTag: showTag,
+    onOpenTag: (id) => inspectors.inspect("tag", id, {}),
     onOpen: (id, about) => {
       setCurrent(id);
-      setNote(about === undefined ? null : { id: about, why: "note" });
-      openEditor();
+      inspectors.follow(id);
+      inspectors.inspect("scene", id, {
+        note: about === undefined ? null : { id: about, why: "note" },
+      });
     },
     onNoteColor: coloring.openNote,
-    onOpenNote: (id, idea) => {
-      setCurrent(id);
-      setNote({ id: idea, why: "new" });
-      if (!showsNotes) turnNotes();
-      openEditor();
-    },
   };
+
+  function inspectorWindow(each: Inspector) {
+    const { key, kind, id, focusCount } = each;
+    const own = { story, change, focusCount, place: inspectors.placeOf(each) };
+    const onClose = () => closeInspector(each);
+    if (kind === "scene") {
+      return (
+        <ViewGuard key={key} name="Scene Inspector">
+          <SceneInspector
+            {...own}
+            current={id}
+            note={each.note}
+            wantedText={each.wantedText}
+            onNote={(note) => inspectors.set(key, { note })}
+            showsNotes={showsNotes}
+            turnNotes={turnNotes}
+            onOpenInIdeas={showIdea}
+            onClose={onClose}
+            onColor={coloring.openScene}
+            onNoteColor={coloring.openNote}
+            onDeleted={(name) => {
+              setSaid(`“${name}” deleted. Undo brings it back.`);
+              inspectors.close(each);
+              focusOr(editButton.current);
+            }}
+          />
+        </ViewGuard>
+      );
+    }
+    if (kind === "chapter") {
+      const chapter = allChapters(story).find((one) => one.id === id);
+      return (
+        chapter && (
+          <ViewGuard key={key} name="Chapter Inspector">
+            <ChapterInspector
+              {...own}
+              chapter={chapter}
+              draft={each.draft}
+              onDraft={(draft) => inspectors.set(key, { draft })}
+              onClose={onClose}
+            />
+          </ViewGuard>
+        )
+      );
+    }
+    const tag = story.tags.find((one) => one.id === id);
+    return (
+      tag && (
+        <ViewGuard key={key} name="Tag window">
+          <TagWindow
+            {...own}
+            tag={tag}
+            current={current}
+            onOpenTag={(other) => inspectors.turnTo(key, other)}
+            onFollow={follow}
+            onOpen={viewProps.onOpen}
+            onLibrary={openLibrary}
+            onClose={onClose}
+            onDeleted={() => {
+              focusTab();
+              inspectors.close(each);
+            }}
+          />
+        </ViewGuard>
+      )
+    );
+  }
 
   const tools = (
     <>
@@ -518,8 +566,10 @@ export function App({ views, opened }: AppProps) {
           <button
             ref={editButton}
             type="button"
-            aria-expanded={editing}
-            onClick={editing ? closeEditor : openEditor}
+            aria-expanded={inspectors.follower !== null}
+            onClick={() =>
+              inspectors.follower ? closeInspector(inspectors.follower) : openEditor()
+            }
           >
             Scene Inspector
           </button>
@@ -689,35 +739,13 @@ export function App({ views, opened }: AppProps) {
             </div>
           )}
         </main>
-        {editing && (
-          <ViewGuard name="Scene Inspector">
-            <SceneInspector
-              story={story}
-              change={change}
-              current={current}
-              focusCount={focusCount}
-              note={note}
-              wantedText={wantedText}
-              onNote={setNote}
-              showsNotes={showsNotes}
-              turnNotes={turnNotes}
-              onOpenInIdeas={showIdea}
-              onClose={closeEditor}
-              onColor={coloring.openScene}
-              onNoteColor={coloring.openNote}
-              onDeleted={(name) => {
-                setSaid(`“${name}” deleted. Undo brings it back.`);
-                turnEditing();
-                focusOr(editButton.current);
-              }}
-            />
-          </ViewGuard>
-        )}
+        {inspectors.open.map(inspectorWindow)}
         <ChapterActions
           story={story}
           change={change}
           task={chapterTask}
           onTask={setChapterTask}
+          onInspect={(id) => inspectors.inspect("chapter", id, {})}
           choice={chapterChoice}
           onChoose={setChapterChoice}
           onSave={files.save}
@@ -746,23 +774,6 @@ export function App({ views, opened }: AppProps) {
         {stamping.isOpen && (
           <ViewGuard name="Stamps">
             <StampsWindow story={story} change={change} stamping={stamping} />
-          </ViewGuard>
-        )}
-        {openTag && tagInWindow && (
-          <ViewGuard name="Tag window">
-            <TagWindow
-              story={story}
-              change={change}
-              tag={tagInWindow}
-              current={current}
-              focusCount={openTag.focusCount}
-              onOpenTag={showTag}
-              onFollow={follow}
-              onOpen={viewProps.onOpen}
-              onLibrary={openLibrary}
-              onClose={() => closeTag()}
-              onDeleted={() => closeTag(true)}
-            />
           </ViewGuard>
         )}
         {isLibraryOpen && library && (

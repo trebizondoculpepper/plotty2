@@ -246,8 +246,8 @@ The items are always in this order. What can't be done now is off: the first cha
 In a play it is the "Act Inspector". An [Inspector](common-rules.md#inspectors) with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
 
 - It opens with "Chapter Inspector" in the [menu](#chapter-menu), and with a double click on the heading of a chapter in Scenes, or on its band or heading on the wheel. Over these the pointer shows "The storm. Double-click for the Chapter Inspector".
-- Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3". The name of the dialog begins with "Chapter Inspector:", which a screen reader hears.
-- "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" changes nothing.
+- Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3". The name of the window begins with "Chapter Inspector:", which a screen reader hears.
+- It opens at the right of the page. Nothing changes until it is saved: "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" changes nothing. Until then the changes [wait](common-rules.md#inspectors), also while something else is done.
 - Colours of words in the notes stay, and are changed in the Jotter.
 
 ### Deleting a chapter
@@ -273,7 +273,7 @@ Above every view: "This view" and its name, the view's own switches, and these t
 | **Jotter**              | Opens the [Jotter](finding.md#jotter)                                                                         |
 | **Stamps**              | Opens the [Stamps window](shared-windows.md#stamps)                                                           |
 | **Scene actions**       | Opens the [scene menu](shared-windows.md#scene-menu) for the selected scenes, in views where scenes have one  |
-| **The Scene Inspector** | Opens the [scene's window](shared-windows.md#scene-inspector)                                                 |
+| **The Scene Inspector** | Opens the one that [follows the clicks](shared-windows.md#scene-inspector), or closes it                      |
 | **Word meter**          | See below                                                                                                     |
 
 While more than one scene or idea is selected in the view, all of them stand in the place of the scene name, scenes in the order of the view and ideas in the order in which they were made, each with its whole title and a dot in its own colour. Before them, "Colour 3 scenes" opens [Colours](shared-windows.md#colours) for all of them. The names stay in one row, so that selecting moves nothing on the page. Where they need more space, the row scrolls sideways, also with the arrow keys once it has the focus.
@@ -322,7 +322,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back), and what came of [saving it](#history).
-- **Windows and panels:** place and size of the Jotter, the Scene Inspector, Colours, Stamps and the window of a tag, and which of them are open. All notes and dialogs always start closed.
+- **Windows and panels:** place and size of the Jotter, the [Inspectors](common-rules.md#inspectors), Colours and Stamps, and which of them are open. Of the Inspectors only the one that follows the clicks opens again with the page. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **The Scene Inspector:** whether the main text is folded.
 - **Text:** folded chapters in the contents, their width and whether they show.

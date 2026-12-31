@@ -15,8 +15,9 @@ import { distinctTitles, scenePlaces } from "../ui/sceneMoves.ts";
 import { focusBeside } from "../ui/focusBeside.ts";
 import { Said } from "../ui/Said.tsx";
 import type { ViewProps } from "../view.ts";
-import { FloatingWindow } from "./FloatingWindow.tsx";
+import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./TagWindow.module.css";
+import { usePartName } from "../ui/partName.ts";
 import { useSaid } from "../ui/useSaid.ts";
 
 interface TagWindowProps extends Pick<
@@ -24,6 +25,7 @@ interface TagWindowProps extends Pick<
   "story" | "change" | "current" | "onOpenTag" | "onFollow"
 > {
   readonly tag: Tag;
+  readonly place: InspectorPlace;
   readonly focusCount: number;
   readonly onOpen: (scene: string) => void;
   readonly onLibrary: (tag: string) => void;
@@ -35,12 +37,14 @@ const WIDTH = 480;
 const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1000 } };
 
 /** The window of one tag, over any view: what it is, and what it does in each scene. */
-export function TagWindow({ focusCount, onClose, ...props }: TagWindowProps) {
+export function TagWindow({ place, focusCount, onClose, ...props }: TagWindowProps) {
   const { story, tag, onOpenTag } = props;
   return (
     <FloatingWindow
       label="Tag window"
       title={tagWords(tag)}
+      about={place.isOneOfSeveral ? tagWords(tag) : undefined}
+      inspector={place}
       name="tag"
       start={{ x: (window.innerWidth - WIDTH) / 2, y: 80, width: WIDTH, height: 640 }}
       limits={LIMITS}
@@ -67,11 +71,12 @@ export function TagWindow({ focusCount, onClose, ...props }: TagWindowProps) {
   );
 }
 
-function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
+function TagParts(props: Omit<TagWindowProps, "place" | "focusCount" | "onClose">) {
   const { story, change, tag, current, onOpen, onFollow, onLibrary, onDeleted } = props;
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
   const [said, setSaid] = useSaid();
+  const own = usePartName("Scenes with this tag");
   const list = useRef<HTMLUListElement>(null);
   const reading = useRef<HTMLButtonElement>(null);
   const scenes = threads(story).find((thread) => thread.tag.id === tag.id)?.scenes ?? [];
@@ -92,7 +97,7 @@ function TagParts(props: Omit<TagWindowProps, "focusCount" | "onClose">) {
       <TagNameField story={story} change={change} tag={tag} />
       <TagColor key={tag.id} story={story} change={change} tag={tag} />
 
-      <section aria-label="Scenes with this tag" className={styles.part}>
+      <section aria-label={own} className={styles.part}>
         <h3>Scenes with this tag</h3>
         {scenes.length === 0 && <p>None yet.</p>}
         <div>

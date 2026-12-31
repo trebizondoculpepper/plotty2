@@ -5,7 +5,8 @@ import { NoteFields, type NoteActions } from "../../ui/NoteFields.tsx";
 import { ideaPaint } from "../../ui/paint.ts";
 import { useHeight } from "../../ui/useHeight.ts";
 import { WebLinks } from "../../ui/WebLinks.tsx";
-import type { NoteChoice, ViewProps } from "../../view.ts";
+import type { ViewProps } from "../../view.ts";
+import type { NoteChoice } from "../../state/inspectors.ts";
 import styles from "./MarginNotes.module.css";
 
 interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {

@@ -1,0 +1,74 @@
+import { useEffect, useState } from "react";
+import type { Story } from "../model/story.ts";
+import {
+  closeInspector,
+  followClick,
+  inspect,
+  inspectClicked,
+  isShown,
+  isUnsaved,
+  setInspector,
+  stillThere,
+  turnTo,
+  type Inspected,
+  type Inspector,
+  type Inspectors,
+} from "../state/inspectors.ts";
+import { useSwitch } from "../state/useSwitch.ts";
+import type { InspectorPlace } from "./FloatingWindow.tsx";
+
+/** The Inspectors that are open over the page. Which they are belongs to the page, not to the story. */
+export function useInspectors(story: Story) {
+  const [isFollowing, turnFollowing] = useSwitch("edit-scene-open", false);
+  const [kept, setKept] = useState<Inspectors>(() =>
+    isFollowing ? inspectClicked([], story, null, null) : [],
+  );
+  const all = stillThere(kept, story);
+  if (all !== kept) setKept(all);
+  const open = all.filter((each) => isShown(each, story));
+  const follower = open.find(({ follows }) => follows) ?? null;
+
+  // Changes that aren't saved are in no copy of the story.
+  const holdsWork = all.some(isUnsaved);
+  useEffect(() => {
+    if (!holdsWork) return undefined;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [holdsWork]);
+
+  const placeOf = ({ key, kind, id, slot }: Inspector): InspectorPlace => ({
+    key,
+    id,
+    slot,
+    isAlone: open.length === 1,
+    isOneOfSeveral: open.filter((each) => each.kind === kind).length > 1,
+  });
+
+  return {
+    open,
+    /** The one that goes to each scene that is clicked. */
+    follower,
+    /** How many wait for Undo, with changes that aren't saved. */
+    waiting: all.length - open.length,
+    placeOf,
+    inspect(kind: Inspected, id: string, details: Partial<Pick<Inspector, "note" | "wantedText">>) {
+      const from = document.activeElement;
+      setKept((now) => inspect(now, story, kind, id, { ...details, from }));
+    },
+    /** Opens the one that follows, at the scene that was clicked last. */
+    inspectClicked(id: string | null) {
+      const from = document.activeElement;
+      if (!isFollowing) turnFollowing();
+      setKept((now) => inspectClicked(now, story, id, from));
+    },
+    follow: (id: string) => setKept((now) => followClick(now, story, id)),
+    turnTo: (key: number, id: string) => setKept((now) => turnTo(now, story, key, id)),
+    set: (key: number, changes: Parameters<typeof setInspector>[2]) =>
+      setKept((now) => setInspector(now, key, changes)),
+    close({ key, follows }: Inspector) {
+      if (follows && isFollowing) turnFollowing();
+      setKept((now) => closeInspector(now, key));
+    },
+  };
+}

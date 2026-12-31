@@ -127,7 +127,9 @@ test.describe("on a wide screen", () => {
   });
 
   test("the inspector of a chapter opens on its wheel", async ({ page }) => {
-    const title = page.getByRole("dialog").getByRole("textbox", { name: "Title" });
+    const title = page
+      .getByRole("region", { name: /^Chapter Inspector/ })
+      .getByRole("textbox", { name: "Title" });
     await chapter(page, "Storm").getByRole("heading").dblclick();
     await title.fill("Flood");
     await page.keyboard.press("Enter");

@@ -239,7 +239,8 @@ test("the heading of the Scene Inspector says which scene of which chapter it is
   await page.getByRole("tab", { name: "Wheel", exact: true }).click();
   const placed = page.getByRole("group", { name: "Placed scenes" }).getByRole("option");
   const editor = page.getByRole("region", { name: "Scene Inspector" });
-  await placed.first().press("Enter");
+  await placed.first().click();
+  await page.getByRole("button", { name: "Scene Inspector", exact: true }).click();
   await expect(editor).toHaveAccessibleName(/^Scene Inspector: Chapter 1, Scene 1 — \S/);
   // Each scene in turn, until the first one of the second chapter.
   let number = 1;

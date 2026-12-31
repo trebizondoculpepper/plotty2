@@ -312,6 +312,7 @@ test("what is written in the Scene Inspector is in the text at once, and the rea
   await expect
     .poll(async () => Math.abs((await topOf(page, "Night line 20 ")) - before))
     .toBeLessThanOrEqual(1);
+  await page.getByRole("button", { name: "Close Scene Inspector" }).click();
   // Also when the scene that is being read changes above the line.
   await inspector(page, "Rose").focus();
   await page.keyboard.press("Enter");

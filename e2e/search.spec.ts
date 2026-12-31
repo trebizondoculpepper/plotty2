@@ -149,6 +149,7 @@ test("each kind of result leads to its own place", async ({ page }) => {
 
   await open(/Zebra crossing.*Title · Arrival/);
   await expect(field("Title")).toBeFocused();
+  await editor(page).getByRole("button", { name: "Close Scene Inspector" }).click();
   await open(/Précis/);
   await expect(field("Précis")).toBeFocused();
   await expect.poll(() => selected(page)).toBe("zebra");
@@ -231,6 +232,7 @@ test("a result keeps the chosen chapters, and asks for the main text only once",
   await results(page).first().click();
   await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("Zebra crossing");
   await expect(chosen).toHaveAccessibleName("Chapters: Zebra act");
+  await button(page, "Close Scene Inspector").click();
 
   await search(page).fill("runs");
   await results(page).filter({ hasText: "Main text" }).click();

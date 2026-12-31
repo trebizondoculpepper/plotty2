@@ -39,10 +39,12 @@ import { SceneTags } from "../ui/SceneTags.tsx";
 import { useSceneNames } from "../ui/useSceneNames.ts";
 import { useSaid } from "../ui/useSaid.ts";
 import { useHint } from "../ui/useHint.ts";
-import type { NoteChoice, ViewProps } from "../view.ts";
+import type { ViewProps } from "../view.ts";
+import type { NoteChoice } from "../state/inspectors.ts";
 import styles from "./SceneInspector.module.css";
-import { FloatingWindow } from "./FloatingWindow.tsx";
+import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import { Notes } from "./Notes.tsx";
+import { usePartName } from "../ui/partName.ts";
 import { divisionOf } from "../model/storyKind.ts";
 
 interface NoteProps {
@@ -58,7 +60,10 @@ interface NoteProps {
   readonly wantedText: { readonly id: string } | null;
 }
 
-interface SceneInspectorProps extends Pick<ViewProps, "story" | "change" | "current">, NoteProps {
+interface SceneInspectorProps extends Pick<ViewProps, "story" | "change">, NoteProps {
+  /** The id of the scene. Null until one is clicked. */
+  readonly current: string | null;
+  readonly place: InspectorPlace;
   readonly focusCount: number;
   readonly onClose: () => void;
   /** Takes the title that the scene had. */
@@ -69,11 +74,12 @@ interface SceneInspectorProps extends Pick<ViewProps, "story" | "change" | "curr
 const START = { x: 24, y: 240, width: 560, height: 480 };
 const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1000 } };
 
-/** The window for working on the scene that was last clicked. */
+/** The window for working on a scene. */
 export function SceneInspector({
   story,
   change,
   current,
+  place,
   focusCount,
   onClose,
   onDeleted,
@@ -94,6 +100,7 @@ export function SceneInspector({
       focusCount={focusCount}
       onClose={onClose}
       paint={paint}
+      inspector={place}
     >
       {scene ? (
         <SceneFields
@@ -143,6 +150,7 @@ function SceneFields(props: SceneFieldsProps) {
   };
   const ideas = story.ideas.filter(({ became }) => became.some((link) => link.id === id));
 
+  const fromIdea = usePartName("From idea");
   const area = useRef<HTMLDivElement>(null);
   const notesButton = useRef<HTMLButtonElement>(null);
   const finders = { precis: useRef<PassageFinder>(null), text: useRef<PassageFinder>(null) };
@@ -313,7 +321,7 @@ function SceneFields(props: SceneFieldsProps) {
       </div>
 
       {ideas.length > 0 && (
-        <section aria-label="From idea" className={styles.part}>
+        <section aria-label={fromIdea} className={styles.part}>
           <h3>From idea:</h3>
           <IdeaList ideas={ideas} onIdea={onOpenInIdeas} />
         </section>

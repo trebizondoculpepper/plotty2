@@ -1,0 +1,184 @@
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { TextColoringContext } from "../editor/coloring.ts";
+import { RichTextEditor } from "../editor/RichTextEditor.tsx";
+import { chapterHeading } from "../model/chapters.ts";
+import { recolor } from "../model/recolor.ts";
+import { editChapter, type Chapter, type Story } from "../model/story.ts";
+import { divisionOf } from "../model/storyKind.ts";
+import { attempt } from "../state/attempt.ts";
+import { drafted, isOvertaken, type ChapterDraft } from "../state/inspectors.ts";
+import { LABELS } from "../theme/palettes.ts";
+import { usePartName } from "../ui/partName.ts";
+import { Palette } from "../ui/Palette.tsx";
+import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
+import styles from "./ChapterInspector.module.css";
+
+interface ChapterInspectorProps {
+  readonly story: Story;
+  readonly change: (edit: (story: Story) => Story) => void;
+  readonly chapter: Chapter;
+  readonly place: InspectorPlace;
+  readonly focusCount: number;
+  /** What was changed here and isn't saved yet. */
+  readonly draft: ChapterDraft;
+  readonly onDraft: (draft: ChapterDraft) => void;
+  readonly onClose: () => void;
+}
+
+const WIDTH = 480;
+const LIMITS = { min: { width: 320, height: 240 }, max: { width: 1000, height: 1000 } };
+const FIELDS = ["title", "notes", "color"] as const;
+const WORDS = { title: "title", notes: "notes", color: "colour" };
+
+/** The title, the notes and the colour of a chapter. Nothing changes until they are saved. */
+export function ChapterInspector(props: ChapterInspectorProps) {
+  const { story, change, chapter, place, focusCount, draft, onDraft, onClose } = props;
+  const form = useId();
+  const area = useRef<HTMLDivElement>(null);
+  const [isAsking, setIsAsking] = useState(false);
+  const back = useRef<HTMLElement>(null);
+  const isChanged = FIELDS.some((field) => draft[field] && draft[field].to !== chapter[field]);
+  const overtaken = FIELDS.filter((field) => isOvertaken(draft, chapter, field));
+  const { one, One } = divisionOf(story);
+
+  useLayoutEffect(() => {
+    if (!isAsking) back.current?.focus();
+  }, [isAsking]);
+
+  function edit<Field extends keyof ChapterDraft>(field: Field, to: Chapter[Field]) {
+    onDraft(drafted(draft, chapter, field, to));
+  }
+
+  function save() {
+    // Only what was changed here, since the rest can have changed elsewhere.
+    const { title, notes, color } = draft;
+    if (isChanged) {
+      attempt(story, change, (now) => {
+        const done = editChapter(now, chapter.id, {
+          ...(title && { title: title.to.trim() }),
+          ...(notes && { notes: notes.to }),
+        });
+        return done.ok && color ? recolor(done.story, "chapters", [chapter.id], color.to) : done;
+      });
+    }
+    onClose();
+  }
+
+  function askOrClose() {
+    if (!isChanged) return onClose();
+    if (!isAsking && document.activeElement instanceof HTMLElement) {
+      back.current = document.activeElement;
+    }
+    setIsAsking(true);
+  }
+
+  return (
+    <FloatingWindow
+      label={`${One} Inspector`}
+      title={chapterHeading(story, chapter)}
+      about={chapterHeading(story, chapter)}
+      name="chapter"
+      start={{ x: window.innerWidth - WIDTH - 24, y: 120, width: WIDTH, height: 600 }}
+      limits={LIMITS}
+      inspector={place}
+      focusCount={focusCount}
+      onClose={askOrClose}
+      onEscape={isAsking ? () => setIsAsking(false) : askOrClose}
+      footer={
+        <>
+          {isAsking && (
+            <>
+              <p role="alert">Some changes aren’t saved.</p>
+              <button ref={focusOn} type="button" onClick={() => setIsAsking(false)}>
+                Keep editing
+              </button>
+              <button type="button" onClick={onClose}>
+                Discard changes
+              </button>
+            </>
+          )}
+          {/* They stay, so that one of them can have the focus back. */}
+          <button type="button" hidden={isAsking} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" form={form} hidden={isAsking}>
+            Save
+          </button>
+        </>
+      }
+    >
+      <div ref={area} className={styles.fields}>
+        <form
+          id={form}
+          onSubmit={(event) => {
+            event.preventDefault();
+            save();
+          }}
+        >
+          <label>
+            Title
+            <input
+              data-first
+              type="text"
+              autoComplete="off"
+              value={draft.title?.to ?? chapter.title}
+              onChange={({ target }) => edit("title", target.value)}
+            />
+          </label>
+        </form>
+        <div role="alert" className={styles.overtaken}>
+          {overtaken.map((field) => (
+            <p key={field}>
+              The {WORDS[field]} of this {one} changed somewhere else meanwhile. Saving puts yours
+              in {field === "notes" ? "their" : "its"} place.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  edit(field, chapter[field]);
+                  area.current?.querySelector("input")?.focus();
+                }}
+              >
+                Use the newer {WORDS[field]}
+              </button>
+            </p>
+          ))}
+        </div>
+        <Part name="Notes">
+          {/* Words get their colours in the Jotter. */}
+          <TextColoringContext value={null}>
+            <RichTextEditor
+              label={`Notes on this ${one}`}
+              size="note"
+              placeholder="Jot something down..."
+              value={draft.notes?.to ?? chapter.notes}
+              onChange={(notes) => edit("notes", notes)}
+            />
+          </TextColoringContext>
+        </Part>
+        <Part name="Colour">
+          <Palette
+            none="No colour"
+            table={LABELS}
+            label="Labels"
+            color={draft.color ? draft.color.to : chapter.color}
+            isOff={false}
+            onPick={(color) => edit("color", color)}
+          />
+        </Part>
+      </div>
+    </FloatingWindow>
+  );
+}
+
+function Part({ name, children }: { readonly name: string; readonly children: ReactNode }) {
+  return (
+    <section aria-label={usePartName(name)}>
+      <h3>{name}</h3>
+      {children}
+    </section>
+  );
+}
+
+function focusOn(button: HTMLButtonElement | null) {
+  button?.focus();
+}

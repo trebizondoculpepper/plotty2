@@ -359,3 +359,29 @@ What came of saving can be looked up at any time, so nobody has to catch a messa
 | "Close"        | The button "Close"           | `Tab`, then `Return`, or `Escape`                 | The focus is on "Menu" again                                | Test            |
 
 [The test](../../e2e/history.spec.ts) does this with keys at 320 pixels, where nothing is wider than the page, and looks at names, contrast and sizes in every skin. Each outcome is in words, and none in colour alone. New entries aren't announced. No screen reader, speech input or real touch screen was tried.
+
+## Several Inspectors
+
+> Open two scenes and a chapter, change one of them, and close them one after another.
+
+| Spoken intent                   | Target                                                                                                               | Path                                       | Spoken result                                                                          | How it is shown |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- | --------------- |
+| "Open The ball beside this one" | The scene, wherever it shows                                                                                         | `Return`, or "Scene Inspector" in its menu | The focus is on "Title" in the region "Scene Inspector: Chapter 1, Scene 2 — The ball" | Test            |
+| "Open The storm", a chapter     | "Chapter Inspector" in its menu                                                                                      | `Return`, a click or a tap                 | The focus is on "Title" in the region "Chapter Inspector: Chapter 2 — The storm"       | Test            |
+| "Go back to the first"          | The same scene again                                                                                                 | `Return` on it, or `Tab` through the page  | The focus is on "Title" of the one that is open already                                | Test            |
+| "Close The ball"                | "Close Scene Inspector: Chapter 1, Scene 2 — The ball". With one of its kind it is only "Close Scene Inspector"      | `Escape` inside it, or `Return` on "×"     | The focus is where it was opened from. The others stay                                 | Test            |
+| "Close them all"                | –                                                                                                                    | `Escape` in the page, once for each        | The one that was opened last closes first                                              | Test            |
+| "Which notes are these?"        | The regions "Notes", "Tags of this scene" and the like. With several Inspectors open each ends with what it is about | –                                          | "Notes: Chapter 2 — The storm"                                                         | Test            |
+| "Take the newer notes"          | "Use the newer notes" in the alert that the notes changed somewhere else                                             | `Tab`, then `Return`                       | The alert goes, and the focus is on "Title"                                            | Test            |
+
+[The tests](../../e2e/inspectors.spec.ts) open and close them with keys, and look at three open windows with `expectAccessible` in every skin. At 320 pixels a part of each window stays on the page, and nothing makes the page wider. Windows can cover each other there. The one with the focus lies on top, so the focus is never covered by another window.
+
+| Criterion                 | Result     | Evidence                                                                                                                                            |
+| ------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.3 Contrast            | Pass       | `expectAccessible` with two scenes and a chapter open, and with the question about unsaved changes, in every skin                                   |
+| 2.1.2 No keyboard trap    | Pass       | The Chapter Inspector no longer keeps the focus. A test goes from it to a scene, another view and back                                              |
+| 2.4.3 Focus order         | Unverified | Where the focus goes after opening and closing is tested. The windows come after the view in the order of `Tab`, which nobody judged with many open |
+| 2.4.11 Focus not obscured | Pass       | The window with the focus lies over the others, by a rule in its styles                                                                             |
+| 4.1.2 Name, role, value   | Pass       | Each window is a region with a name of its own, and the tests find every button by its name                                                         |
+
+No screen reader, speech input, real touch screen or browser zoom was tried.

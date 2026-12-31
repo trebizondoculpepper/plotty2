@@ -59,6 +59,7 @@ Each view has a selection of its own, which goes when the view changes. The scen
 - What a template sets, it sets once, when the story is made. Opening a story never applies it again.
 - An action that would replace something the author wrote says so before it runs.
 - Choices about how a view looks that needn't stay in sight lie behind **"View options"**, a gear at the top right of the view. It is the same button in every view that has one: a drawn gear without words, with that name, what is chosen now as its description and tooltip, and the ring of the focus around it. It is 44 pixels large, or 40 in the narrowest window. What it opens says whose settings they are, such as "Wheel settings". The settings of the app are in [System settings](page-frame.md#system-settings) and never behind it.
+- They open in a **drawer** at the right of the page, as high as the page and up to 520 pixels wide, so that it fills a phone. A choice counts at once, so there is nothing to save. The page behind it waits until the drawer is closed with "×", `Escape` or a click beside it, which does nothing else.
 - A view without such choices has no gear. For now only the [Wheel](wheel.md#tools) has them. Switches that an author goes back and forth between while working stay in sight, beside what they change: Overview and Detail in Scenes, Free and Grid in Ideas, Swimlanes and Encounters in Threads, and Graph and Table in Intensity. What belongs to one of them, such as "Columns" of the grid, stands beside it. Filters stay in sight too, since they say why something is missing.
 
 [e2e/settingsKeepWork.spec.ts](../../e2e/settingsKeepWork.spec.ts) holds every setting and every view to this. A new setting gets a line there.
@@ -75,11 +76,17 @@ No message may say that something can't be undone when Undo brings it back.
 
 ## Inspectors
 
-An Inspector shows everything about one thing, and changes it. It opens as a drawer at the right of the page, as high as the page and up to 520 pixels wide, so that it fills a phone. The [Chapter Inspector](page-frame.md#chapter-inspector) is one. The owner wants the others in the same drawer, one after another. The settings of a view are in such a drawer too, as those of the [Wheel](wheel.md#tools). There a choice counts at once, so that there is nothing to save and no button for it.
+An Inspector shows everything about one thing, and changes it. The [Scene Inspector](shared-windows.md#scene-inspector), the [Chapter Inspector](page-frame.md#chapter-inspector) and the [window of a tag](threads.md#the-window-of-a-tag) are Inspectors. They float over the page, and the page behind them stays usable.
 
-- **The page behind it waits.** Nothing there can be used until the drawer is closed. A click beside it closes it when nothing in it is unsaved, and does nothing else: it selects nothing.
-- Its heading, with "×", and its buttons stay in sight while the rest scrolls.
-- **`Escape` and "×" never lose words.** If something isn't saved, they ask first: "Some changes aren’t saved." with "Keep editing" and "Discard changes". `Escape` then goes back to editing. "Cancel" gives the changes up at once.
+- **Several can be open at once,** also of the same kind, so that two scenes can be compared or worked on together. Each keeps its own fields, its own open note and its own place. Opening, changing or closing one leaves the others as they are, and so does another view.
+- **One thing is never open twice.** Opening it again shows the Inspector that it has, and gives that the focus. One change shows at once wherever else the thing is seen.
+- **The Scene Inspector above the view follows the clicks.** Opened with that button, it goes to each scene that is clicked. An Inspector that was opened from a scene, a search or a note stays with its scene. A scene that has an Inspector already isn't shown in the one that follows. There is never more than one that follows.
+- **The second of a kind opens beside the first** where there is room, and else a little lower and further to the right. The place and the size of each are remembered on this device by its number.
+- With several of a kind open, the names of their buttons say which one they are of, such as "Close Scene Inspector: Chapter 1, Scene 2 — The ball". The one that has the focus lies over the others.
+- **An Inspector closes when its thing is deleted,** and only that one. Another story closes all of them, apart from the Scene Inspector that follows the clicks, which waits for one.
+- **`Escape`** closes the one that has the focus. With the focus in the page, it closes the one that was opened last, one for each press.
+- **`Escape` and "×" never lose words.** Where changes have to be saved, they ask first: "Some changes aren’t saved." with "Keep editing" and "Discard changes". `Escape` then goes back to editing. "Cancel" gives the changes up at once. These buttons stay in sight while the rest scrolls.
+- **Changes that aren't saved wait.** They stay while other things are done. When the thing is deleted they go with it, a message says so, and Undo brings both back. Closing the page asks first. If the same field changed somewhere else meanwhile, a line in the Inspector says so and offers the newer words, so that saving never replaces them without a warning. Saving changes only the fields that were changed there.
 - It gives the focus back to where it was opened from.
 
 ## Filters
@@ -134,7 +141,7 @@ These rules are the one place that says what Plotty must meet. How to plan for t
 
 - Everything works with the keyboard alone: every control can be reached with `Tab`, in an order that makes sense, and the focus can be seen.
 - Every control has a name for screen readers, also when it shows only a symbol. Switches, tabs and folded parts say their state.
-- Dialogs and [Inspectors](#inspectors) take the focus, keep it, close with `Escape`, and give it back.
+- Dialogs take the focus, keep it, close with `Escape`, and give it back. [Inspectors](#inspectors) do the same, but let the focus go to the page and back.
 - Whatever can be dragged can also be done with the keyboard, and with clicks or taps alone.
 - Whatever shows when the pointer is over it also shows with the keyboard focus, and by touch.
 - What is only drawn, such as the wheel or a graph, has the same information as words, and the same ways to change it.

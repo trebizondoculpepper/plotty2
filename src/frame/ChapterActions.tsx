@@ -11,14 +11,12 @@ import { chapterAt, chapterOnPage } from "../ui/chapterOnPage.ts";
 import { SceneMenu } from "../ui/SceneMenu.tsx";
 import { count } from "../ui/words.ts";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
-import { ChapterInspector } from "./ChapterInspector.tsx";
 import { DeleteChapter } from "./DeleteChapter.tsx";
 import { canHaveFocus } from "../ui/canHaveFocus.ts";
 
-/** What is open for a chapter: its menu at a point of the window, its inspector, or the question before it is deleted. */
+/** What is open for a chapter: its menu at a point of the window, or the question before it is deleted. */
 export type ChapterTask = { readonly id: string } & (
   | { readonly what: "menu"; readonly x: number; readonly y: number }
-  | { readonly what: "inspector" }
   | { readonly what: "delete" }
 );
 
@@ -27,6 +25,8 @@ interface ChapterActionsProps {
   readonly change: (edit: (story: Story) => Story) => void;
   readonly task: ChapterTask | null;
   readonly onTask: (task: ChapterTask | null) => void;
+  /** Opens its Inspector. */
+  readonly onInspect: (id: string) => void;
   /** The chapters that the views show. */
   readonly choice: Selection;
   readonly onChoose: (choice: Selection) => void;
@@ -39,7 +39,7 @@ interface ChapterActionsProps {
 
 /** The menu of a chapter, which any view opens, and what it leads to. */
 export function ChapterActions(props: ChapterActionsProps) {
-  const { story, change, task, onTask, choice, onChoose, onSave, onSaid } = props;
+  const { story, change, task, onTask, onInspect, choice, onChoose, onSave, onSaid } = props;
   const { focusElsewhere } = props;
   /** Those of the book, or those outside it: the list that has this one. */
   const chapters = story[(task && partOf(story, task.id)) ?? "chapters"];
@@ -88,9 +88,6 @@ export function ChapterActions(props: ChapterActionsProps) {
     });
   }
 
-  if (task.what === "inspector") {
-    return <ChapterInspector story={story} change={change} chapter={chapter} onClose={close} />;
-  }
   if (task.what === "delete") {
     return (
       <DeleteChapter
@@ -122,7 +119,7 @@ export function ChapterActions(props: ChapterActionsProps) {
         actions: [
           {
             label: `${division.One} Inspector`,
-            run: () => open(() => onTask({ what: "inspector", id })),
+            run: () => open(() => onInspect(id)),
           },
           {
             label: isOneOfSeveral ? `Colour ${count(colored.length, division.one)}` : "Colour",
