@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
-import { turnBoth, turnStoryTo, UNTURNED } from "./turns.ts";
+import { UNTURNED } from "../../storage/screens.ts";
+import { turnBoth, turnStoryTo } from "./turns.ts";
 
 test("both turn by as much, also over the top in either direction", () => {
   expect(turnBoth({ story: 350, unplaced: 20 }, 30)).toEqual({ story: 20, unplaced: 50 });

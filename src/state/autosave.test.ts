@@ -561,16 +561,16 @@ test("a story opens with what its author last looked at", async () => {
   expect([localStorage.length, sessionStorage.length]).toEqual([0, 0]);
   autosave.follow(renameStory(story, "Cinder"));
   await pass();
-  expect((await openStory()).screen).toEqual(wheel);
+  expect((await openStory()).screen).toMatchObject(wheel);
   autosave.look(text);
-  expect((await openStory()).screen).toEqual(text);
+  expect((await openStory()).screen).toMatchObject(text);
 
   // A second tab starts with the same, and then each has its own.
   const other = await openAsNewTab();
-  expect(other.screen).toEqual(text);
+  expect(other.screen).toMatchObject(text);
   other.autosave.look(wheel);
   other.back();
-  expect((await openStory()).screen).toEqual(text);
+  expect((await openStory()).screen).toMatchObject(text);
 });
 
 test("another story has a screen of its own, and undo goes back to that of the one before", async () => {
@@ -594,6 +594,62 @@ test("another story has a screen of its own, and undo goes back to that of the o
   autosave.look({ view: "ideas", tag: null });
   await pass();
   expect(await views()).toEqual({ Ash: "wheel", Cinder: "ideas" });
+});
+
+test("each story has its own angles of the wheel, whatever it is called", async () => {
+  const { story, autosave } = await openStory();
+  const { turns } = autosave;
+  autosave.look({ view: "wheel", tag: null });
+  const first = renameStory(story, "Cinder");
+  autosave.follow(first);
+  turns.set({ story: 30, unplaced: 40 });
+  await pass();
+  const second = renameStory(newStory(), "Cinder");
+  autosave.begin(second);
+  autosave.follow(second);
+  // Nothing of the story before.
+  expect(turns.get()).toEqual({ story: 0, unplaced: 0 });
+  let told = 0;
+  const stop = turns.subscribe(() => (told += 1));
+  turns.set({ story: 200, unplaced: 0 });
+  stop();
+  expect(told).toBe(1);
+  await pass();
+  const before = autosave.getState();
+  turns.set({ story: 210, unplaced: 0 });
+  // It is no change that has to be saved.
+  expect(autosave.getState()).toBe(before);
+  const again = await openStory();
+  expect(again.autosave.turns.get()).toEqual({ story: 210, unplaced: 0 });
+
+  // Undo goes back to the first one, and its angles are back too, also under another name.
+  autosave.follow(first);
+  expect(turns.get()).toEqual({ story: 30, unplaced: 40 });
+  autosave.follow(renameStory(first, "Snow"));
+  await pass();
+  expect(turns.get()).toEqual({ story: 30, unplaced: 40 });
+
+  // And when it is opened from its copy.
+  const [copy] = (await again.autosave.otherCopies()).filter(({ title }) => title === "Snow");
+  const read = readStory(copy.file);
+  if (!read.ok) throw new Error(read.message);
+  again.autosave.look({ view: "wheel", tag: null });
+  again.autosave.begin(read.story, { copy });
+  expect(again.autosave.turns.get()).toEqual({ story: 30, unplaced: 40 });
+  // A refresh finds them too, although the view is the same as before.
+  const refreshed = await openStory();
+  expect(refreshed.story.title).toBe("Snow");
+  expect(refreshed.autosave.turns.get()).toEqual({ story: 30, unplaced: 40 });
+});
+
+test("where no copies are kept, the angles last as long as the page", async () => {
+  const { story, autosave } = await openStory();
+  autosave.choosePlace("off");
+  autosave.look({ view: "wheel", tag: null });
+  autosave.follow(renameStory(story, "Cinder"));
+  autosave.turns.set({ story: 30, unplaced: 40 });
+  expect(autosave.turns.get()).toEqual({ story: 30, unplaced: 40 });
+  expect((await openStory()).autosave.turns.get()).toEqual({ story: 0, unplaced: 0 });
 });
 
 test("a page that closes before the first copy still comes back to its view", async () => {

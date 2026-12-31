@@ -1,17 +1,5 @@
+import type { Turns } from "../../storage/screens.ts";
 import { onCircle } from "./geometry.ts";
-
-/**
- * How far the two parts of the wheel of the whole story are turned, each clockwise in degrees from 0
- * up to 360. They are views of the story, and never change it.
- */
-export interface Turns {
-  /** The hub with its guidance, the ring, and the bands of the chapters in it. */
-  readonly story: number;
-  /** What waits on the outer track. */
-  readonly unplaced: number;
-}
-
-export const UNTURNED: Turns = { story: 0, unplaced: 0 };
 
 /** Turns both by as much, so that each scene stays beside what it was beside. */
 export function turnBoth({ story, unplaced }: Turns, by: number): Turns {

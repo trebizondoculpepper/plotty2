@@ -7,7 +7,7 @@ import { NEW_CHOICE } from "../../model/tagChoice.ts";
 import { filterBy } from "../../model/tagFilter.ts";
 import type { ViewProps } from "../../view.ts";
 import { BookWheel } from "./BookWheel.tsx";
-import type { Turns } from "./turns.ts";
+import { UNTURNED, type Turns } from "../../storage/screens.ts";
 
 vi.mock("../../ui/useMeasure.ts", () => ({
   useMeasure: () => (text: string) => text.length * 0.5,
@@ -49,6 +49,7 @@ const PROPS: ViewProps = {
   pickedTags: [],
   followed: null,
   change: nothing,
+  wheelTurns: { subscribe: () => nothing, get: () => UNTURNED, set: nothing },
   onAutosave: nothing,
   undo: nothing,
   onCurrent: nothing,

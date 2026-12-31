@@ -1,14 +1,29 @@
 /*
- * What an author last looked at in each story: the view, and the tag that they filtered by. It is
+ * What an author last looked at in each story: the view, the tag that they filtered by, and how far
+ * they turned the wheel. It is
  * kept apart from the copies of the stories, so that nothing that goes wrong here can harm those.
  * It holds ids only, and no words of the story.
  */
+
+/**
+ * How far the two parts of the wheel of the whole story are turned, each clockwise in degrees from 0
+ * up to 360. They are views of the story, and never change it.
+ */
+export interface Turns {
+  /** The hub with its guidance, the ring, and the bands of the chapters in it. */
+  readonly story: number;
+  /** What waits on the outer track. */
+  readonly unplaced: number;
+}
+
+export const UNTURNED: Turns = { story: 0, unplaced: 0 };
 
 export interface Screen {
   /** The id of the view, which this version of the app may not have. */
   readonly view: string;
   /** The id of the tag, which may have been deleted since. */
   readonly tag: string | null;
+  readonly turns: Turns;
 }
 
 /** In the store of all tabs: a screen for each copy, the one that changed last at the end. */
@@ -59,7 +74,20 @@ function toScreen(value: unknown): Screen | null {
   if (typeof value !== "object" || value === null || !("view" in value)) return null;
   const { view } = value;
   const tag = "tag" in value && typeof value.tag === "string" ? value.tag : null;
-  return typeof view === "string" ? { view, tag } : null;
+  const turns = "turns" in value ? toTurns(value.turns) : UNTURNED;
+  return typeof view === "string" ? { view, tag, turns } : null;
+}
+
+/** An angle that makes no sense counts as none, and leaves the other one alone. */
+function toTurns(value: unknown): Turns {
+  if (typeof value !== "object" || value === null) return UNTURNED;
+  const story = "story" in value ? toAngle(value.story) : 0;
+  const unplaced = "unplaced" in value ? toAngle(value.unplaced) : 0;
+  return { story, unplaced };
+}
+
+function toAngle(value: unknown): number {
+  return typeof value === "number" && value >= 0 && value < 360 ? value : 0;
 }
 
 function tryTo<Result>(run: () => Result): Result | null {

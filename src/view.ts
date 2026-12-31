@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import type { Color, IdeaType, Story, Tag } from "./model/story.ts";
 import type { TagChoice } from "./model/tagChoice.ts";
 import type { TagFilter } from "./model/tagFilter.ts";
-import type { AutosaveState } from "./state/autosave.ts";
+import type { AutosaveState, TurnsStore } from "./state/autosave.ts";
 
 export interface ViewProps {
   readonly story: Story;
@@ -10,6 +10,8 @@ export interface ViewProps {
   readonly change: (edit: (story: Story) => Story) => void;
   /** How the copies of the story are doing. */
   readonly saving: AutosaveState;
+  /** How far the wheel of this story is turned. */
+  readonly wheelTurns: TurnsStore;
   /** Opens the choice of where copies are kept, in System settings. */
   readonly onAutosave: () => void;
   /** Takes back the last change, for a message that offers it. */

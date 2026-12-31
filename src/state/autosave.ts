@@ -25,7 +25,9 @@ import {
   keepTabScreen,
   readScreen,
   readTabScreen,
+  UNTURNED,
   type Screen,
+  type Turns,
 } from "../storage/screens.ts";
 import type { Entry, Save } from "../storage/saves.ts";
 import { readStory, type Mistake } from "../storage/readStory.ts";
@@ -113,6 +115,13 @@ interface DidOptions {
   readonly details?: Details;
 }
 
+/** How far the author has turned the wheel of the story that is open. Each story has its own. */
+export interface TurnsStore {
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly get: () => Turns;
+  readonly set: (turns: Turns) => void;
+}
+
 type Past = Pick<History, "past" | "story" | "future">;
 
 export interface OpenedStory {
@@ -177,7 +186,7 @@ export async function openStory(): Promise<OpenedStory> {
       return {
         story,
         steps,
-        autosave: new Autosave(story, copy, { failed, isSafe, log, steps }),
+        autosave: new Autosave(story, copy, { failed, isSafe, log, steps, turns: screen?.turns }),
         problems,
         screen,
         isNew: false,
@@ -189,7 +198,7 @@ export async function openStory(): Promise<OpenedStory> {
     return {
       story: read.story,
       steps,
-      autosave: new Autosave(read.story, null, { failed, log, steps }),
+      autosave: new Autosave(read.story, null, { failed, log, steps, turns: screen?.turns }),
       problems,
       screen,
       isNew: false,
@@ -225,6 +234,7 @@ interface Beginning {
   /** The browser itself keeps the story, and not only this tab. */
   readonly isSafe?: boolean;
   readonly steps?: OpenedSteps;
+  readonly turns?: Turns;
 }
 
 /** All versions are kept, or those from this one on, or none. */
@@ -253,6 +263,7 @@ interface Own {
   unkept: number;
   /** What the last copy that was asked for has, whether it is made yet or not. */
   asked: Past | null;
+  turns: Turns;
 }
 
 /** Where a story comes from that takes the place of another. */
@@ -285,7 +296,7 @@ export class Autosave {
   private history: Past;
   /** What that was when it was kept last. */
   private keptHistory: Past;
-  private screen: Screen | null = null;
+  private screen: Omit<Screen, "turns"> | null = null;
   /** The story as it was kept last, or as it was opened. */
   private kept: Story;
   /** The story as the browser itself keeps it, which closing this tab leaves alone. */
@@ -310,14 +321,21 @@ export class Autosave {
   constructor(
     story: Story,
     origin: Copy | null,
-    { failed, log, isBlank = false, isSafe = isBlank, steps = noSteps(story) }: Beginning,
+    {
+      failed,
+      log,
+      isBlank = false,
+      isSafe = isBlank,
+      steps = noSteps(story),
+      turns = UNTURNED,
+    }: Beginning,
   ) {
     this.log = log;
     this.story = story;
     this.kept = story;
     this.history = steps.history;
     this.keptHistory = steps.history;
-    this.own = { ...ownFrom(story, origin), steps: steps.kept };
+    this.own = { ...ownFrom(story, origin), steps: steps.kept, turns };
     this.pages?.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
       if (typeof data === "string") this.replaced.add(data);
     });
@@ -374,9 +392,20 @@ export class Autosave {
   };
 
   /** Tells it what the author looks at now, for when the story opens again. */
-  readonly look = (screen: Screen) => {
+  readonly look = (screen: Omit<Screen, "turns">) => {
     this.screen = screen;
     this.keepScreen();
+  };
+
+  /** They go with the screen, and are no change of the story. */
+  readonly turns: TurnsStore = {
+    subscribe: this.subscribe,
+    get: () => this.own.turns,
+    set: (turns) => {
+      this.own.turns = turns;
+      this.keepScreen();
+      for (const listener of this.listeners) listener();
+    },
   };
 
   /** What the author last looked at in a story that has a copy. */
@@ -453,7 +482,9 @@ export class Autosave {
   ) => {
     if (this.hasNews() && this.state.place !== "off") void this.save();
     this.stopWaiting();
-    const own = { ...ownFrom(story, copy ?? null), steps: steps.kept };
+    const looked = copy ? this.screenOf(copy) : null;
+    const turns = looked?.turns ?? UNTURNED;
+    const own = { ...ownFrom(story, copy ?? null), steps: steps.kept, turns };
     if (file !== undefined) own.filed = { story, name: file };
     this.openedAs.set(this.story, this.own);
     this.openedAs.set(story, own);
@@ -476,6 +507,9 @@ export class Autosave {
       this.kept = story;
       this.safe = story;
       keepTab(copy.id);
+      // The view can be the same one, and then nobody says so again.
+      if (looked) this.screen = { view: looked.view, tag: looked.tag };
+      this.keepScreen();
     } else if (isBlank) {
       this.kept = story;
     } else if (place !== "off") {
@@ -849,8 +883,9 @@ export class Autosave {
   private keepScreen(hasCopy = this.own.base !== null): void {
     const { screen, own, state } = this;
     if (!screen || !hasCopy || state.place === "off") return;
-    keepTabScreen(screen);
-    if (state.place === "browser") keepScreen(own.id, screen);
+    const whole = { ...screen, turns: own.turns };
+    keepTabScreen(whole);
+    if (state.place === "browser") keepScreen(own.id, whole);
   }
 
   private lookAtFile(): void {
@@ -928,5 +963,6 @@ function ownFrom(story: Story, copy: Copy | null): Own {
     toldFrom: "all",
     unkept: 0,
     asked: null,
+    turns: UNTURNED,
   };
 }

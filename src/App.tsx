@@ -618,6 +618,7 @@ export function App({ views, opened }: AppProps) {
         choice.chosen.length === 0 ? choice : { ...choice, chosen: [...choice.chosen, id] },
       ),
     change,
+    wheelTurns: autosave.turns,
     undo: history.undo,
     current,
     onCurrent: setScene,

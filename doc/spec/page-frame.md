@@ -234,7 +234,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 
 **When the page is refreshed, or closed and opened again, the story is simply there.** The app opens the copy that this tab last had, or else the newest one, with nothing to ask or press. The state of saving is as it was before, and so is [what can be undone](#what-undo-keeps).
 
-**The story opens on the view that the author had open last in it,** and filtered by the same [tag](shared-windows.md#tag-filter), which the line about the filter says. The same goes for opening one of the other copies below.
+**The story opens on the view that the author had open last in it,** filtered by the same [tag](shared-windows.md#tag-filter), which the line about the filter says, and with the [Wheel turned](wheel.md#turning) as it was. The same goes for opening one of the other copies below.
 
 - Each story has its own, for as long as it has a copy. A tab that is refreshed comes back to its own view, also when another tab shows the same story.
 - A view that is gone, or a tag that was deleted, is left out: the story then opens on the view that opens first, or without a filter. A new story always opens on that view, and a story that is loaded from a file on the view that is open.
@@ -399,7 +399,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 ## Remembered on this device
 
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, how autosave works, and the copies.
-- **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
+- **Each story that has a copy:** the view that was open last, the tag it was filtered by, and the two angles of the [Wheel](wheel.md#turning), as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
 - **Windows and panels:** place and size of the Jotter, Colours, Stamps and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. Where one of them is docked, or whether it floats, isn’t kept: each opens where [System settings](#system-settings) say. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. None is kept across tabs then. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **The Scene Inspector:** whether the main text is folded.

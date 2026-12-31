@@ -1,4 +1,5 @@
-import { loadFile } from "./open.ts";
+import { chooseInMenu, loadFile } from "./open.ts";
+import { expectAutosaved } from "./autosaved.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { RIM, SIZE } from "../src/features/wheel/geometry.ts";
@@ -34,6 +35,32 @@ async function expectTop(page: Page, name: string) {
 }
 
 // Ash, Snow and Rose are 116 degrees wide each, and the empty chapter Home has the last 12.
+test("each story keeps its angle, also through a refresh and Undo", async ({ page }) => {
+  await openScenes(page);
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await rotate(page).fill("90");
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(rotate(page)).toHaveValue("90");
+
+  // Another one with the same title begins unturned, and keeps its own.
+  await loadFile(page, example());
+  await expect(rotate(page)).toHaveValue("0");
+  await rotate(page).fill("200");
+  await chooseInMenu(page, "Undo");
+  await expect(rotate(page)).toHaveValue("90");
+  await button(page, "Reset").click();
+  await chooseInMenu(page, "Redo");
+  await expect(rotate(page)).toHaveValue("200");
+  await chooseInMenu(page, "Undo");
+  await expect(rotate(page)).toHaveValue("0");
+  await expect(button(page, "Reset")).toBeDisabled();
+  await chooseInMenu(page, "Redo");
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(rotate(page)).toHaveValue("200");
+});
+
 test.describe("on a wide screen", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 1400 });
@@ -138,7 +165,7 @@ test.describe("on a wide screen", () => {
     await expect(rotate(page)).toHaveValue("20");
   });
 
-  test("the angle stays while the author looks at the chapters, and isn’t remembered", async ({
+  test("the angle stays while the author looks at the chapters or at another view", async ({
     page,
   }) => {
     await rotate(page).fill("90");
@@ -147,7 +174,7 @@ test.describe("on a wide screen", () => {
     await expect(rotate(page)).toHaveValue("90");
     await page.getByRole("tab", { name: "Scenes" }).click();
     await page.getByRole("tab", { name: "Wheel" }).click();
-    await expect(rotate(page)).toHaveValue("0");
+    await expect(rotate(page)).toHaveValue("90");
   });
 });
 

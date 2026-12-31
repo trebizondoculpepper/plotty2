@@ -5,7 +5,8 @@ import { sceneTitle } from "../../model/titles.ts";
 import { bookCircle } from "../../model/wheelPlaces.ts";
 import type { ViewProps } from "../../view.ts";
 import { drawn, into, middle, onCircle } from "./geometry.ts";
-import { turnStoryTo, UNTURNED, type Turns } from "./turns.ts";
+import { UNTURNED, type Turns } from "../../storage/screens.ts";
+import { turnStoryTo } from "./turns.ts";
 import { useIdle } from "./useIdle.ts";
 import styles from "./Wheel.module.css";
 

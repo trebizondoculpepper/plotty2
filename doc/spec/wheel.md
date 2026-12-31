@@ -138,7 +138,8 @@ The gear takes no row of its own. It lies at the top right of the view, in the e
 - **The wheel has two angles,** each clockwise from 0° up to 360°. One is of the story: the hub with its guidance, the ring, and the chapters in it. The other is of what waits on the outer track: its scenes and their chapters. The words of both stay readable at any angle.
 - Everything here turns both by as much, so that the scenes on the outer track stay beside the part of the story that they are at. The slider, the scene at the top and the marks on the rim go by the angle of the story. Reset puts both at 0°.
 - The order doesn't change, and a scene that is dropped lands at what is under the pointer.
-- No angle is saved, and turning can't be undone with "Undo". Both stay while the author looks at the wheels by chapter. The wheel opens unturned.
+- **Each story keeps its own two angles on this device,** as it does its [view](page-frame.md#coming-back), for as long as it has a copy there. They are there again after looking at another view, after a refresh, and when the story is opened from its copy. The title doesn't matter for that. A new story, and one that is loaded from a file, begins unturned. One that is missing or makes no sense counts as 0°, and the other one stays.
+- An angle is never in the story, its file or an export. Turning makes no story unsaved, and can't be undone with "Undo". When Undo leads back to the story that was open before, its angles are there again.
 
 ## Reading a scene
 

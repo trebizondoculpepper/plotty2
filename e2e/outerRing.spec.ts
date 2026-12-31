@@ -94,11 +94,14 @@ test("a scene is made at any point of the outer ring, and stays there", async ({
   await expect(unplaced(page)).toHaveCount(4);
   await chooseChapters(page, "Storm");
 
-  // They come back from the browser, where the wheel isn’t turned any more.
+  // They come back from the browser, turned as they were.
   await expectAutosaved(page);
   await page.reload();
   await expect(unplaced(page)).toHaveCount(4);
   await page.evaluate(() => scrollTo(0, 0));
+  await expectAt(page, 236, "Four");
+  await expectAt(page, 26, "Nine");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expectAt(page, 294, "Four");
   await expectAt(page, 84, "Nine");
   await expectAt(page, 7, "Fog");

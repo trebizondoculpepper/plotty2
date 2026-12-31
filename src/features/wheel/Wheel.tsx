@@ -1,6 +1,6 @@
 import { GUIDES } from "../../guides.ts";
 import { placedIn } from "../../model/placement.ts";
-import { useContext, useState } from "react";
+import { useContext, useState, useSyncExternalStore } from "react";
 import { hasSizes, SCENE_SIZES, type SceneSize } from "../../model/sceneSizes.ts";
 import { useChoice } from "../../state/useChoice.ts";
 import { ToolsContext } from "../../ui/barContext.ts";
@@ -9,7 +9,7 @@ import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
 import { GuideChoice } from "./GuideChoice.tsx";
 import { Turning } from "./Turning.tsx";
-import { turnBoth, UNTURNED } from "./turns.ts";
+import { turnBoth } from "./turns.ts";
 import { ViewOptions } from "../../ui/ViewOptions.tsx";
 import styles from "./Wheel.module.css";
 import { divisionOf } from "../../model/storyKind.ts";
@@ -29,12 +29,12 @@ const NOTHING_YET: Partial<Record<SceneSize, string>> = {
 
 /** The story as one circle, or each chapter as one. */
 export function Wheel(props: ViewProps) {
-  const { story, change } = props;
+  const { story, change, wheelTurns } = props;
   // Whether the settings are open, and which list has the focus first.
   const [settings, setSettings] = useState<"layout" | "guidance" | null>(null);
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
-  const [turns, setTurns] = useState(UNTURNED);
+  const turns = useSyncExternalStore(wheelTurns.subscribe, wheelTurns.get);
   const tools = useContext(ToolsContext);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const byChapter = `By ${divisionOf(story).one}`;
@@ -109,8 +109,8 @@ export function Wheel(props: ViewProps) {
           {...props}
           size={size}
           turns={turns}
-          onTurn={(by) => setTurns((now) => turnBoth(now, by))}
-          onTurnTo={setTurns}
+          onTurn={(by) => wheelTurns.set(turnBoth(wheelTurns.get(), by))}
+          onTurnTo={wheelTurns.set}
           onGuidance={() => setSettings("guidance")}
         />
       )}
@@ -118,7 +118,7 @@ export function Wheel(props: ViewProps) {
         <fieldset data-corner aria-label="Scene tools" className={styles.tools}>
           {tools}
         </fieldset>
-        {!isByChapter && <Turning {...props} size={size} turns={turns} onTurn={setTurns} />}
+        {!isByChapter && <Turning {...props} size={size} turns={turns} onTurn={wheelTurns.set} />}
       </div>
     </>
   );
