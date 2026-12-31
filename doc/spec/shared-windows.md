@@ -27,7 +27,7 @@ It holds, from top to bottom:
 - "From idea:" with the ideas it [came from](ideas.md#the-link-back), if any.
 - "Notes" and "Tag", for [notes on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) of the précis or the main text, which become ideas, and for tags with a passage.
 
-It starts at 560 by 480 pixels, 24 from the left and 240 from the top. It can be 320 to 1000 wide and 160 to 1000 high. At least 80 pixels of its width and 40 of its height stay on the screen. Place and size are remembered on this device.
+It stands in the [dock](common-rules.md#inspectors) at the right. Where it floats, it starts at 560 by 480 pixels, 24 from the left and 240 from the top. It can then be 320 to 1000 wide and 160 to 1000 high. At least 80 pixels of its width and 40 of its height stay on the screen. Place and size are remembered on this device.
 
 ## Colours
 

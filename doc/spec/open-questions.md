@@ -254,3 +254,4 @@ Nobody has confirmed these:
 - For [merging tags](tags.md#merging-tags): that it starts from an open tag, that the order can only be changed by ticking again, and that scenes with only one of the tags are counted and not listed.
 - For the [icon of the page](page-frame.md): that the pencil doesn’t write after a save that had to leave out a picture, nor while the page is hidden, where browsers slow the timers down.
 - For the [Tag Inspector](tags.md#the-tag-inspector): that a click in the library only selects, that the library over another view closes when a tag opens, that a name in Swimlanes and in Story opens with one click, and that an Inspector which floats closes when it leads to an idea.
+- For the [Scene Inspector](shared-windows.md#scene-inspector): that Colours, Stamps and the Jotter stay floating windows beside the docks, and that a title in Text and a card in Scenes open it without a menu.

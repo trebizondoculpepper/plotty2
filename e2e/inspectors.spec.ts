@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { inspectorNamed, inspectorTab } from "./inspector.ts";
@@ -383,4 +383,50 @@ test("each shows its notes or not, whatever the other does", async ({ page }) =>
   // A new one is as was chosen last.
   await openScene(page, "Rose");
   await expect(notes(window(page, /— Rose$/))).toHaveAttribute("aria-expanded", "true");
+});
+
+test("a scene opens in the same Inspector from every view, and the focus comes back to it", async ({
+  page,
+}) => {
+  await openTags(page);
+  const inspector = window(page, "Scene Inspector: Chapter 1, Scene 1 — Ash");
+  const back = async (from: Locator) => {
+    await expect(all(page)).toHaveCount(1);
+    await expect(titleIn(inspector)).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(all(page)).toHaveCount(0);
+    await expect(from).toBeFocused();
+  };
+  const twice = async (scene: Locator, position?: { x: number; y: number }) => {
+    await scene.dblclick({ position });
+    await back(scene);
+  };
+  const bothWays = async (scene: Locator, position?: { x: number; y: number }) => {
+    await twice(scene, position);
+    await page.keyboard.press("Shift+F10");
+    await page.getByRole("menuitem", { name: "Scene Inspector", exact: true }).press("Enter");
+    await back(scene);
+  };
+  const shown = page.locator('[data-scene="sash"]').first();
+  // The rest of it is a field for the title.
+  await bothWays(shown, { x: 100, y: 4 });
+  await button(page, "Storyboard").click();
+  await bothWays(shown);
+  await button(page, "Detail").click();
+  await button(page, "Open Ash").press("Enter");
+  await back(button(page, "Open Ash"));
+  await button(page, "List").click();
+  await bothWays(shown);
+  await tab(page, "Wheel").click();
+  await bothWays(page.getByRole("option", { name: "Ash", exact: true }));
+  await tab(page, "Threads").click();
+  await bothWays(shown);
+  await button(page, "Encounters").click();
+  await bothWays(shown);
+  await tab(page, "Intensity").click();
+  // The three tags are equally strong there, and the last one lies on top.
+  await bothWays(page.locator('[data-key="sash tcoach"]'));
+  await tab(page, "Text").click();
+  await twice(page.getByRole("heading", { name: "Ash", exact: true }).last());
+  await expectAccessible(page);
 });

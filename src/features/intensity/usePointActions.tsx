@@ -154,8 +154,13 @@ export function usePointActions(options: PointActionsOptions) {
                   {
                     label: "Scene Inspector",
                     run() {
+                      const [key] = menu.keys;
                       wanted.current = null;
-                      afterMenu(() => onOpen(menu.keys[0].split(" ")[0]));
+                      afterMenu(() => {
+                        // The Inspector gives the focus back to what has it when it opens.
+                        elementOf(key)?.focus();
+                        onOpen(key.split(" ")[0]);
+                      });
                     },
                   },
                 ],
