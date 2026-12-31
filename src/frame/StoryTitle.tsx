@@ -23,7 +23,7 @@ export function StoryTitle({ story, onSettings }: StoryTitleProps) {
   const afterMenu = useAfterClosing(menu !== null);
   return (
     <>
-      {/* The tab "Story" does the same for keys, screen readers and voice. */}
+      {/* The tab "Setup" does the same for keys, screen readers and voice. */}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <h1 ref={heading} title={title} tabIndex={-1} {...press} onDoubleClick={onSettings}>
         {title}

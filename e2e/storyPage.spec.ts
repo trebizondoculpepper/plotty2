@@ -12,10 +12,12 @@ const synopsis = (page: Page) => page.getByRole("textbox", { name: "Synopsis", e
 test("the keys reach the page of the story, and write its title and synopsis", async ({ page }) => {
   await page.clock.install();
   await openScenes(page);
-  await expect(page.getByRole("tab").first()).toHaveText("Story");
+  await expect(page.getByRole("tab").first()).toHaveText("Setup");
+  // By this one a tab that was open or moved before is found again, whatever it is called.
+  await expect(tab(page, "Setup")).toHaveId("tab-story");
   await page.keyboard.press("Home");
-  await expect(tab(page, "Story")).toBeFocused();
-  await expect(tab(page, "Story")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Setup")).toBeFocused();
+  await expect(tab(page, "Setup")).toHaveAttribute("aria-selected", "true");
   await expect(page).toHaveTitle("Plotty: Cinder");
   await expect(titleField(page)).toHaveValue("Cinder");
   await expectAccessible(page);
@@ -45,7 +47,7 @@ test("the keys reach the page of the story, and write its title and synopsis", a
   expect(file).toMatch(/ {2}synopsis: "<p>She loses a <(b|strong)>shoe<\/\1><\/p>",\n/);
   await page.clock.runFor(2000);
   await page.reload();
-  await expect(tab(page, "Story")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Setup")).toHaveAttribute("aria-selected", "true");
   await expect(titleField(page)).toHaveValue("The Ball");
   await expect(synopsis(page)).toHaveText("She loses a shoe");
   await tab(page, "Wheel").press("Enter");
@@ -60,7 +62,7 @@ test("the page of the story has no row for a scene, and the scene stays chosen",
   const row = page.getByRole("region", { name: "This view", exact: true });
   await tab(page, "Scenes").click();
   await expect(row).toContainText("click a scene");
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await expect(row).toHaveCount(0);
   await expectAccessible(page);
   await tab(page, "Scenes").click();
@@ -107,7 +109,7 @@ test("the title at the top leads to the settings of the story", async ({ page })
 test("a very long title fits on a small page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await openScenes(page);
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await titleField(page).fill("A very long title that goes on and on, ".repeat(6));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expectAccessible(page);
@@ -135,7 +137,7 @@ test("the numbers of the story follow every change, and undo", async ({ page }) 
     scene.id === "sfog" ? { ...scene, text, precis: "<p>Not counted.</p>" } : scene,
   );
   await openScenes(page, { ...story, scenes, kind: "play" });
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await expectNumbers(page, {
     Acts: "3",
     "Placed scenes": "3",
@@ -155,7 +157,7 @@ test("the numbers of the story follow every change, and undo", async ({ page }) 
   await page.clock.runFor(1000);
   await page.locator(".react-flow__node").filter({ hasText: "Mara" }).dblclick();
   await button(page, "Promote to tag").click();
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await expectNumbers(page, { "Used ideas": "1", "Unused ideas": "0", Tags: "1", Unknown: "1" });
   await page.clock.runFor(1000);
   await chooseInMenu(page, "Undo");
@@ -165,7 +167,7 @@ test("the numbers of the story follow every change, and undo", async ({ page }) 
 test("a blank story has numbers too, on a small page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await openBlank(page);
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await expect(page.getByText("No character is in a placed scene yet.")).toBeVisible();
   await expectNumbers(page, { Chapters: "1", "Placed scenes": "0", "Words in the scenes": "0" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
@@ -205,7 +207,7 @@ test("the characters in most placed scenes come first, and open their tag", asyn
       tags: inScenes[scene.title].map((id) => ({ tag: id, intensity: 0, role: "" })),
     })),
   });
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   const ranks = page.getByRole("region", { name: "Most frequent characters" });
   const entries = ranks.getByRole("listitem");
   await expect(entries).toHaveText([/^1\..*Mara2 scenes$/, /^2\..*Ben1 scene$/]);
@@ -216,7 +218,7 @@ test("the characters in most placed scenes come first, and open their tag", asyn
     .getByRole("row", { name: "Snow", exact: true })
     .click({ button: "right", position: { x: 4, y: 26 } });
   await page.getByRole("menuitem", { name: "Unplace", exact: true }).click();
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await expect(entries).toHaveText([/^1\..*Ben1 scene$/, /^1\..*Mara1 scene$/]);
   await page.clock.runFor(1000);
   await chooseInMenu(page, "Undo");
@@ -230,7 +232,7 @@ test("the characters in most placed scenes come first, and open their tag", asyn
 test("each chapter has its number of scenes, and the largest says so", async ({ page }) => {
   await page.clock.install();
   await openScenes(page);
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   const sizes = page.getByRole("region", { name: "Scenes per chapter" });
   const entries = sizes.getByRole("listitem");
   const before = ["Arrival2 scenes, the most", "Storm1 scene", "Home0 scenes"];
@@ -243,7 +245,7 @@ test("each chapter has its number of scenes, and the largest says so", async ({ 
     .getByRole("row", { name: "Snow", exact: true })
     .click({ button: "right", position: { x: 4, y: 26 } });
   await page.getByRole("menuitem", { name: "Unplace", exact: true }).click();
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await expect(entries).toHaveText([
     "Arrival1 scene, tied for most",
     "Storm1 scene, tied for most",

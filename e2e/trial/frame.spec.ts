@@ -55,7 +55,7 @@ test("the keyboard alone reaches every view and the title", async ({ page }) => 
     ["ArrowRight", "Trial scenes"],
     ["ArrowRight", "Trial broken"],
     ["ArrowRight", "Trial text"],
-    ["ArrowRight", "Story"],
+    ["ArrowRight", "Setup"],
   ]) {
     await page.keyboard.press(key);
     await expect(tab(page, name)).toBeFocused();
@@ -71,7 +71,7 @@ test("the keyboard alone reaches every view and the title", async ({ page }) => 
   await page.keyboard.press("Home");
   await page.keyboard.type("The ");
   await expectTitle(page, "The Bal");
-  await expect(tab(page, "Story")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Setup")).toHaveAttribute("aria-selected", "true");
 });
 
 test("a view that fails says so, and the rest of the page still works", async ({ page }) => {

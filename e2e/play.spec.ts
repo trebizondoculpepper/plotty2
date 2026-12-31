@@ -105,7 +105,7 @@ test("a story from a file changes only its words, and keeps the author’s title
   page,
 }) => {
   await openScenes(page);
-  await view(page, "Story").click();
+  await view(page, "Setup").click();
   await expect(kind(page, "Novel")).toBeChecked();
   await kind(page, "Play").check();
   await view(page, "Scenes").click();
@@ -118,7 +118,7 @@ test("a story from a file changes only its words, and keeps the author’s title
   ]);
   await closeChapterList(page, "Acts");
   await expect(page.getByRole("region", { name: "Arrival (2)" }).getByRole("row")).toHaveCount(2);
-  await view(page, "Story").click();
+  await view(page, "Setup").click();
   await expect(kind(page, "Play")).toBeChecked();
 });
 

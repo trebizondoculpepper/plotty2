@@ -89,7 +89,7 @@ test("nothing of a story is in what the published page reports", async ({ page, 
     /* oxlint-enable no-await-in-loop */
   }
   // What is typed, looked for and changed.
-  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await page.getByRole("tab", { name: "Setup", exact: true }).click();
   await page.getByRole("textbox", { name: "Title of the story" }).fill(`${SECRET} again`);
   await page.getByRole("textbox", { name: "Synopsis" }).click();
   await page.keyboard.type(`${SECRET} typed`);

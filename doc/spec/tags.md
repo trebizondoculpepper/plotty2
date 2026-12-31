@@ -18,7 +18,7 @@ With no tags it says "No tags yet. Add one with + New tag, or tag a scene from t
 
 ### The Tag Inspector
 
-Everything about one tag, wherever it is opened from: the library, the lists of tags in Threads and Intensity, a name in Swimlanes, Encounters or [Story](story-page.md), a tag of an idea, or a search. It is an [Inspector](common-rules.md#inspectors), so it stands in the dock beside the page, several can be open at once, and any view stays usable and shows each change at once. Where it floats it is 480 pixels wide and starts near the top in the middle.
+Everything about one tag, wherever it is opened from: the library, the lists of tags in Threads and Intensity, a name in Swimlanes, Encounters or [Setup](story-page.md), a tag of an idea, or a search. It is an [Inspector](common-rules.md#inspectors), so it stands in the dock beside the page, several can be open at once, and any view stays usable and shows each change at once. Where it floats it is 480 pixels wide and starts near the top in the middle.
 
 What is typed is kept when the author leaves the field, also by choosing another tag or scene, or by closing the Inspector. There is no "Save".
 

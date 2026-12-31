@@ -254,7 +254,7 @@ About some of them:
 - **What the app works out** isn't saved, such as the places on the wheel, automatic colours and [threads](story-model.md#threads). It follows from the rest.
 - **`links`** holds the [links between ideas](ideas.md#linking-ideas), also those that don't show because an idea isn't on the board.
 - **The `icon` and `color` of a tag** are in the file only when the author chose them. So a tag without them takes on the look of another type when its type changes.
-- **`image`** is the whole image as text, on one line. So the [picture](story-model.md#pictures) travels with the story, and the file grows by a third more than the image. [Story](story-page.md#story-file) says by how much.
+- **`image`** is the whole image as text, on one line. So the [picture](story-model.md#pictures) travels with the story, and the file grows by a third more than the image. [Setup](story-page.md#story-file) says by how much.
 - **`scenePictures`** has the pictures that the author [chose for their scene](story-model.md#the-picture-of-a-scene). A scene without one there has words alone.
 - **A turning point** is a tag, and has no field.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).

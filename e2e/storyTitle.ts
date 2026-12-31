@@ -17,7 +17,7 @@ const openView = async (page: Page) =>
 /** Gives the story another title, and goes back to the view that was open. */
 export async function rename(page: Page, title: string): Promise<void> {
   const before = await openView(page);
-  await view(page, "Story").click();
+  await view(page, "Setup").click();
   await titleField(page).fill(title);
   await view(page, before).click();
 }
@@ -32,7 +32,7 @@ export async function expectTitle(page: Page, title: string): Promise<void> {
 /** Looks in Story whether the story is as in the last file, and goes back to the open view. */
 export async function expectInFile(page: Page, isInFile: boolean): Promise<void> {
   const before = await openView(page);
-  await view(page, "Story").click();
+  await view(page, "Setup").click();
   await expect(page.getByRole("region", { name: "Story file", exact: true })).toContainText(
     isInFile ? "✓ No changes since the last file" : "● Not saved to a file",
   );

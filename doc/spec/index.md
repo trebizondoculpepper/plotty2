@@ -47,7 +47,7 @@ It is a single web page that works without a server or an account. The story sta
 | [Shared windows](shared-windows.md)         | The Scene Inspector, Colours, Stamps, filters, the scene menu                           |
 | [Writing text](writing-text.md)             | The rich text editor, notes on passages, tags in the editor                             |
 | [Finding things](finding.md)                | Search, All notes and the Jotter                                                        |
-| [Story](story-page.md)                      | The title, the synopsis, and what is about the whole story                              |
+| [Setup](story-page.md)                      | The title, the synopsis, and what is about the whole story                              |
 | [Scenes](scenes.md)                         | Overview, Cards, List and Storyboard                                                    |
 | [Text](text.md)                             | The story as one long page, to write on and to read                                     |
 | [Wheel](wheel.md)                           | The story as a circle, wheels by chapter                                                |

@@ -111,7 +111,7 @@ test("no view scrolls the page sideways in a very narrow window", async ({ page 
 
 test("the trial views aren't in the published page", async ({ page }) => {
   await openBlank(page);
-  await expect(page.getByRole("tab", { name: "Story", exact: true })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Setup", exact: true })).toBeVisible();
   await expect(page.getByText("Trial")).toHaveCount(0);
 });
 

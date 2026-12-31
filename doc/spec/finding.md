@@ -21,7 +21,7 @@ The results are in groups, in this order. In a group they are in the order of th
 | Ideas    | Ideas, why they were retired, and the words on links                                       | The card in [Ideas](ideas.md), or its place in Retired                                                                |
 | Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in the Scene Inspector                                                  |
 | Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                                                                                   |
-| Story    | The title and the synopsis                                                                 | The page [Story](story-page.md)                                                                                       |
+| Story    | The title and the synopsis                                                                 | The page [Setup](story-page.md)                                                                                       |
 | Commands | [What Plotty can do](#commands)                                                            | It is done, or what it opens has the focus                                                                            |
 
 A prompt is found only while the scene has no précis, since it doesn't show otherwise. The words in the hub of the wheel and in sketches aren't searched.

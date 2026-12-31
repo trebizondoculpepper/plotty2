@@ -45,7 +45,7 @@ Each area of the app has a page in this folder with its actions, results and gap
 | ------------------------- | ----------------------------------------------------- |
 | Wheel                     | [Wheel](wheel.md), which is also the worked example   |
 | The page around the views | [The page around the views](page-frame.md)            |
-| Story                     | [Story](story.md)                                     |
+| Setup                     | [Setup](story.md)                                     |
 | Scenes                    | [Scenes](scenes.md)                                   |
 | Tags                      | [Tags](tags.md)                                       |
 | Threads                   | [Threads](threads.md)                                 |
@@ -62,7 +62,7 @@ Each area of the app has a page in this folder with its actions, results and gap
 
 As of 30 December 2026. This sums up the pages of the areas, which have the details and the evidence.
 
-**Every view has its actions listed and tested by names and keys:** Story, Scenes, Tags, Wheel, Threads, Intensity, Ideas and Text, and also the menu, the windows and the messages they share. [e2e/journey.spec.ts](../../e2e/journey.spec.ts) goes through one whole story: it opens a file, finds a chapter, writes a scene, cancels a move, moves the scene, follows a tag, reads a point of the graph, corrects a mistake, undoes a change and saves. It uses `Tab`, the arrow keys, `Return` and `Escape`, with three scenes of the same title, and checks what is said on the way.
+**Every view has its actions listed and tested by names and keys:** Setup, Scenes, Tags, Wheel, Threads, Intensity, Ideas and Text, and also the menu, the windows and the messages they share. [e2e/journey.spec.ts](../../e2e/journey.spec.ts) goes through one whole story: it opens a file, finds a chapter, writes a scene, cancels a move, moves the scene, follows a tag, reads a point of the graph, corrects a mistake, undoes a change and saves. It uses `Tab`, the arrow keys, `Return` and `Escape`, with three scenes of the same title, and checks what is said on the way.
 
 **No criterion is known to fail.** That isn't the same as conforming to WCAG, since these are still unverified:
 

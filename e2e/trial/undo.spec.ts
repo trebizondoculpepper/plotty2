@@ -57,7 +57,7 @@ test("the keys undo and redo, whichever view is open, and the view stays", async
 test("in a field, the keys act on the typing and leave the rest of the story", async ({ page }) => {
   await addTwoScenes(page);
   await page.clock.runFor(1000);
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await titleField(page).pressSequentially("Ball");
   await page.keyboard.press("ControlOrMeta+z");
   await expect(titleField(page)).not.toHaveValue("Ball");
@@ -68,7 +68,7 @@ test("in a field, the keys act on the typing and leave the rest of the story", a
 });
 
 test("a word typed without a pause is undone at once", async ({ page }) => {
-  await tab(page, "Story").click();
+  await tab(page, "Setup").click();
   await titleField(page).pressSequentially("The Ball", { delay: 20 });
   await chooseInMenu(page, "Undo");
   await expectTitle(page, "");

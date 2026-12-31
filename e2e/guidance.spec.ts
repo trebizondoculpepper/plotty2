@@ -52,7 +52,7 @@ test("a blank story has its title and the way to a guide in the hub, by keys alo
   await expect(guidanceLink(page)).toBeFocused();
   await expectCan(page, "Undo", false);
 
-  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await page.getByRole("tab", { name: "Setup", exact: true }).click();
   await expect(guidance(page)).toHaveCount(0);
   await view(page, "Wheel").click();
   await tabTo(page, guidanceLink(page));

@@ -1,4 +1,4 @@
-# Story
+# Setup
 
 The page about the story as a whole. It is the first tab. What belongs to one scene, chapter, tag or idea is on the other pages.
 

@@ -75,7 +75,7 @@ test("from an empty page to a saved story, with keys alone", async ({ page }) =>
 
 test("copies are kept without a word, and the last time can be asked for", async ({ page }) => {
   await openScenes(page);
-  await page.getByRole("tab", { name: "Story", exact: true }).click();
+  await page.getByRole("tab", { name: "Setup", exact: true }).click();
   const title = titleField(page);
   await title.focus();
   const before = await everySaid(page).allTextContents();

@@ -21,7 +21,7 @@ The further down the page, the more a control is about one thing. A new control 
 
 ## Tabs
 
-One tab for each view. At first they are in this order: [Story](story-page.md), Scenes, Wheel, Ideas, Threads, Intensity, Text, Tags. A story opens on Wheel. Which tabs show, their order and the one that opens first can be changed in [Set up](#set-up).
+One tab for each view. At first they are in this order: [Setup](story-page.md), Scenes, Wheel, Ideas, Threads, Intensity, Text, Tags. A story opens on Wheel. Which tabs show, their order and the one that opens first can be changed in [Set up](#set-up).
 
 A hidden view is in the menu "More ▾". While it is open, it shows as a tab too. On a device whose main input is touch, only Wheel and Ideas show at first.
 
@@ -31,7 +31,7 @@ With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Ho
 
 The top bar stays at the top of the window while the page scrolls.
 
-The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Untitled plot" while the story has no title. It is the same in every view. Its icon is a pencil with a face that leans over a short stroke of its own, clear at 16 pixels on a pale and on a dark tab. It is the same in every skin. After each autosave that kept the whole story it writes its stroke once, in less than a second, and rests again. It stays still when the page opens, when nothing was saved or not all of it, while the page is hidden, and when the device asks for less motion. What it shows is said in words on the page [Story](story-page.md#autosave) too. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
+The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Untitled plot" while the story has no title. It is the same in every view. Its icon is a pencil with a face that leans over a short stroke of its own, clear at 16 pixels on a pale and on a dark tab. It is the same in every skin. After each autosave that kept the whole story it writes its stroke once, in less than a second, and rests again. It stays still when the page opens, when nothing was saved or not all of it, while the page is hidden, and when the device asks for less motion. What it shows is said in words on the page [Setup](story-page.md#autosave) too. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
 
 ## Buttons
 
@@ -68,7 +68,7 @@ When "Clear filters" or "Clear filter" is pressed, it goes away with the filter.
 
 There is no button for [Colours](shared-windows.md#colours) at the top. It opens from what has the colour.
 
-- The **title** of the story is the main heading, at the top left, or "Untitled plot" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Story](story-page.md#title). The word "Plotty" isn't on the page.
+- The **title** of the story is the main heading, at the top left, or "Untitled plot" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Setup](story-page.md#title). The word "Plotty" isn't on the page.
 - **"Clear unused beats (N)"** has a row of its own below the top bar. It removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
 - A small label in the bottom right corner names the version of the app. With Inspectors docked at the right it is beside them. Beside it "Source code ↗" leads to the public repository on GitHub, in a new tab. Its name for a screen reader says so.
 
@@ -78,7 +78,7 @@ Choices that are made once in a while. **Why:** too many buttons stood at the to
 
 ### Story settings
 
-What is about this story is on its own page, [Story](story-page.md), which is the first tab. It is saved in the story, and changing it is one step of Undo. "☰ Menu" has no item for it. Double-clicking the title at the top opens the page with the focus in "Title". Right-clicking the title, or pressing and holding it, opens a menu with "Story settings", which does the same.
+What is about this story is on its own page, [Setup](story-page.md), which is the first tab. It is saved in the story, and changing it is one step of Undo. "☰ Menu" has no item for it. Double-clicking the title at the top opens the page with the focus in "Title". Right-clicking the title, or pressing and holding it, opens a menu with "Story settings", which does the same.
 
 ### System settings
 
@@ -131,7 +131,7 @@ Opens the [New story screen](starting-a-story.md#the-new-story-screen), which as
 
 ### State of saving
 
-[Story](story-page.md#story-file) says "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so. How [autosave](#what-the-tabs-say) is doing is a question of its own, with its own place on that page. **Why there:** it is seldom needed while writing, and took a row from every view.
+[Setup](story-page.md#story-file) says "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so. How [autosave](#what-the-tabs-say) is doing is a question of its own, with its own place on that page. **Why there:** it is seldom needed while writing, and took a row from every view.
 
 ## Autosave
 
@@ -142,7 +142,7 @@ The browser remembers the story. Every change is kept in it by itself, so that r
 - If the same story is open in two tabs, the first change in the second one starts a copy of its own, so that neither tab writes over the other.
 - When the page closes before the browser's database is ready, the last change waits in the simpler store and goes to the database when the app opens next.
 - The newest 8 copies are kept.
-- If storing fails, for example because the browser is full, [that is said](#what-the-tabs-say). The app keeps working. A copy that is kept says nothing by itself, however often, and its time can be read in [Story](story-page.md#autosave).
+- If storing fails, for example because the browser is full, [that is said](#what-the-tabs-say). The app keeps working. A copy that is kept says nothing by itself, however often, and its time can be read in [Setup](story-page.md#autosave).
 
 ### What Undo keeps
 
@@ -161,7 +161,7 @@ Every step that can be undone or redone is kept in the same place as the copy, w
 
 ### What the tabs say
 
-The tab [Story](story-page.md#autosave) says in every view when there is something to know about autosave. Its name stays the same, so that it can always be opened by its name. The words below are its description for a screen reader.
+The tab [Setup](story-page.md#autosave) says in every view when there is something to know about autosave. Its name stays the same, so that it can always be opened by its name. The words below are its description for a screen reader.
 
 | State                               | Sign on the tab            | Description                            |
 | ----------------------------------- | -------------------------- | -------------------------------------- |
@@ -191,7 +191,7 @@ The words of a story come first. When the browser has no room for a copy with al
 
 ### Where copies are kept
 
-"Autosave" in [System settings](#system-settings) has the choice, "Keep copies of your stories". It is one for every story, and is no change to any of them. "Autosave settings…" in [Story](story-page.md#autosave), beside the state of the copy, and "Autosave" in the search lead to it.
+"Autosave" in [System settings](#system-settings) has the choice, "Keep copies of your stories". It is one for every story, and is no change to any of them. "Autosave settings…" in [Setup](story-page.md#autosave), beside the state of the copy, and "Autosave" in the search lead to it.
 
 | Choice                   | Description shown                                                                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -303,7 +303,7 @@ A dialog "Delete “title”?" says what goes with it:
 
 ## The bar of the view
 
-Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, in the row of the chapters, or in a row between them and the wheel where the page is too narrow for both, so that the wheel begins close below it, and the buttons for scenes float at the bottom left. In [Threads](threads.md) there are only the scene name and "Scene actions", since the scene menu has the Scene Inspector, the Jotter and the stamps. [Story](story-page.md) isn't about scenes and has no such bar. In both, a window that closes gives the focus to what opened it, or else to the open tab:
+Above every view: "This view" and its name, the view's own switches, and these tools. On the [Wheel](wheel.md#tools) only the scene name is there, in the row of the chapters, or in a row between them and the wheel where the page is too narrow for both, so that the wheel begins close below it, and the buttons for scenes float at the bottom left. In [Threads](threads.md) there are only the scene name and "Scene actions", since the scene menu has the Scene Inspector, the Jotter and the stamps. [Setup](story-page.md) isn't about scenes and has no such bar. In both, a window that closes gives the focus to what opened it, or else to the open tab:
 
 | Tool                    | What it does                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -391,7 +391,7 @@ If the browser gives nothing back, or something that makes no sense, use the sta
 - With no copies in the browser, the app opens on the New story screen.
 - `Return` on "☰ Menu", `End` and `Return` open System settings, and after `Escape` the focus is on "☰ Menu" again.
 - With autosave off, changing something and closing the page makes the browser ask.
-- In Tags, change something: a dot is on the tab Story, and goes about a second later. With autosave off, it is a square with "!".
+- In Tags, change something: a dot is on the tab Setup, and goes about a second later. With autosave off, it is a square with "!".
 - Make the browser refuse copies while Tags is open: the warning is there at once, and goes after "Try again" once there is room.
 - Loading a file and pressing Undo brings back the story from before.
 - Change something, close the page and open it again: Undo takes it back, and Redo after another refresh does it again.

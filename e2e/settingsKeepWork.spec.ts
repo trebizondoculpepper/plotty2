@@ -149,7 +149,7 @@ test("every setting and view leaves the story, its undo and what is unsaved as t
   test.slow();
   await openScenes(page, full());
   const before = await savedFile(page, true);
-  await view(page, "Story").click();
+  await view(page, "Setup").click();
   await title(page).fill("Cinder and Ash");
   await title(page).blur();
   await chooseInMenu(page, "Undo");
@@ -196,7 +196,7 @@ test("a guide changes nothing in the story but itself, and Undo goes on to earli
   await page.clock.install();
   await openScenes(page, full());
   const before = await savedFile(page, true);
-  await view(page, "Story").click();
+  await view(page, "Setup").click();
   await title(page).fill("Cinder and Ash");
   await title(page).blur();
   await page.clock.runFor(1000);
@@ -234,7 +234,7 @@ test("a guide changes nothing in the story but itself, and Undo goes on to earli
 test("Undo takes back a guide, and then the work before it", async ({ page }) => {
   await page.clock.install();
   await openScenes(page, full());
-  await view(page, "Story").click();
+  await view(page, "Setup").click();
   await title(page).fill("Cinder and Ash");
   await title(page).blur();
   await page.clock.runFor(1000);

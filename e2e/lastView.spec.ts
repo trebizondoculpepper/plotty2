@@ -49,7 +49,7 @@ test("a refresh comes back to the same view, by the keyboard too, and so does an
   // `Tab` reaches the tab of the view that is open, and not that of the first one.
   await tab(page, last).focus();
   await page.keyboard.press("Home");
-  await expectOpen(page, "Story");
+  await expectOpen(page, "Setup");
   await expectAccessible(page);
 
   await tab(page, "Ideas").click();
@@ -143,7 +143,7 @@ test("with autosave off, nothing about the view is kept", async ({ page }) => {
   await tab(page, "Ideas").click();
   await page.reload();
   // It is the copy from before that opens, with the view from then.
-  await expectOpen(page, "Story");
+  await expectOpen(page, "Setup");
 });
 
 test.describe("on a phone", () => {

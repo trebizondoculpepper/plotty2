@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 /** The tab that says in every view whether there is something to know about autosave. */
-export const storyTab = (page: Page) => page.getByRole("tab", { name: "Story", exact: true });
+export const storyTab = (page: Page) => page.getByRole("tab", { name: "Setup", exact: true });
 
 /** The part of Story that says how the copy is doing. */
 export const autosave = (page: Page) =>

@@ -215,7 +215,7 @@ test("each kind of result leads to its own place", async ({ page }) => {
   await expect(page.locator('[data-retired="zr"]')).toBeFocused();
 
   await open(/Synopsis/);
-  await expect(view(page, "Story")).toHaveAttribute("aria-selected", "true");
+  await expect(view(page, "Setup")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("textbox", { name: "Synopsis" })).toBeFocused();
   await expect.poll(() => selected(page)).toBe("zebra");
 });

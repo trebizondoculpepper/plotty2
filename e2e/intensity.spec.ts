@@ -300,7 +300,7 @@ test.describe("changing points", () => {
     // The graph follows, and the story doesn't yet.
     await expect(kindness).toHaveAccessibleName(named("Kindness", -1.5, "Morning"));
     const waiting = "Changes are waiting to be autosaved.";
-    const story = page.getByRole("tab", { name: "Story", exact: true });
+    const story = page.getByRole("tab", { name: "Setup", exact: true });
     await expect(story).not.toHaveAccessibleDescription(waiting);
     await page.mouse.up();
     await expect(story).toHaveAccessibleDescription(waiting);

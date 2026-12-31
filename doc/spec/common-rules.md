@@ -39,7 +39,7 @@ Whatever the thing is, the ways to its details are the same. Anything new follow
 | ---------------- | ---------------------------------------------------- | --------------------------------------- |
 | Scene            | [Scene Inspector](shared-windows.md#scene-inspector) | "Scene Inspector"                       |
 | Chapter or act   | [Chapter Inspector](page-frame.md#chapter-inspector) | "Chapter Inspector", or "Act Inspector" |
-| Title of a story | The page [Story](story-page.md)                      | "Story settings"                        |
+| Title of a story | The page [Setup](story-page.md)                      | "Story settings"                        |
 | Tag              | [Tag Inspector](tags.md#the-tag-inspector)           | "Tag Inspector"                         |
 | Idea             | [Idea Inspector](ideas.md#the-idea-inspector)        | "Idea Inspector"                        |
 

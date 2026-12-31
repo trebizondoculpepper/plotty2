@@ -91,7 +91,7 @@ test("the room that a page gets for “Clear filters” goes with the view", asy
   }
   await page.keyboard.press("Escape");
   expect(await room()).not.toBe("");
-  await view(page, "Story").click();
+  await view(page, "Setup").click();
   await expect(button(page, "Clear filters")).toBeVisible();
   expect(await room()).toBe("");
 });
