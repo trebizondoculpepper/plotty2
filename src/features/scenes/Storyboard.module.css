@@ -73,7 +73,8 @@
   cursor: var(--arrow, default);
 }
 
-.small[aria-current="true"] {
+/* The focus has an outline of its own, which this would hide. */
+.small[aria-current="true"]:not(:focus-visible) {
   outline: 3px solid var(--action);
   outline-offset: 1px;
 }

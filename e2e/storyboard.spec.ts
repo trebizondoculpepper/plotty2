@@ -3,13 +3,10 @@ import { addPicture, chooseScenePicture } from "../src/model/pictures.ts";
 import { editScene, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid } from "./byName.ts";
+import { DOT } from "./dot.ts";
 import { inspectorNamed } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
-
-/** One teal dot, so that the test needs no service and no file. */
-const DOT =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAEAQGAkwqfDwAAAABJRU5ErkJggg==";
 
 /** The example, in which a picture stands for Ash, and Snow has one that wasn't chosen. */
 function pictured(): Story {
@@ -42,7 +39,10 @@ test("the story is stepped through with the keys, with pictures and with words",
   await expect(panel(page).getByRole("heading")).toHaveText("Ash");
   await expect(panel(page)).toContainText("Chapter 1, Scene 1");
   await expect(panel(page)).toContainText("Cinder sweeps the hearth.");
-  await expect(panel(page).getByRole("img", { name: "A sketch of sash" })).toBeVisible();
+  const sketch = panel(page).getByRole("img", { name: "A sketch of sash" });
+  await expect(sketch).toBeVisible();
+  // A broken image would show its words only.
+  await expect.poll(() => sketch.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
   await expect(button(page, "Previous scene")).toHaveAttribute("aria-disabled", "true");
   await expect(page.getByText("2 unplaced scenes aren’t in the storyboard.")).toBeVisible();
 
@@ -53,6 +53,7 @@ test("the story is stepped through with the keys, with pictures and with words",
   // It has a picture, which wasn't chosen to stand for it.
   await expect(panel(page).getByRole("img")).toHaveCount(0);
   await expect(panel(page)).toContainText("No précis yet.");
+  await expectAccessible(page);
   await next.press("Enter");
   await expect(panel(page).getByRole("heading")).toHaveText("Rose");
   await expect(next).toHaveAttribute("aria-disabled", "true");
@@ -88,6 +89,26 @@ test("a scene that moves keeps its picture, and one that goes leaves its place t
   await expect(panel(page).getByRole("img", { name: "A sketch of sash" })).toBeVisible();
 });
 
+test("when several scenes go, the one after them shows and has the focus", async ({ page }) => {
+  const story = example();
+  const chapter = story.scenes.find(({ id }) => id === "sash")?.chapter ?? null;
+  // Ash, Snow, Rose, Fog and Mist, all of them placed.
+  await openScenes(page, {
+    ...story,
+    scenes: story.scenes.map((scene) => (scene.chapter ? scene : { ...scene, chapter })),
+  });
+  await button(page, "Storyboard").click();
+  const titles = await strip(page).getByRole("option").allTextContents();
+  expect(titles).toHaveLength(5);
+  const option = (name: string) => strip(page).getByRole("option", { name, exact: true });
+  await option(titles[0]).click();
+  await option(titles[2]).click({ modifiers: ["ControlOrMeta"] });
+  await page.keyboard.press("Delete");
+  await expect(strip(page).getByRole("option")).toHaveText([titles[1], titles[3], titles[4]]);
+  await expect(panel(page).getByRole("heading")).toHaveText(titles[3]);
+  await expect(option(titles[3])).toBeFocused();
+});
+
 test("the storyboard is accessible in every skin, and fits a narrow window", async ({ page }) => {
   await openScenes(page, pictured());
   await button(page, "Storyboard").click();
@@ -113,4 +134,5 @@ test("without placed scenes the storyboard says so", async ({ page }) => {
   await button(page, "Storyboard").click();
   await expect(page.getByText("No scenes to show.")).toBeVisible();
   await expect(page.getByText("5 unplaced scenes aren’t in the storyboard.")).toBeVisible();
+  await expectAccessible(page);
 });

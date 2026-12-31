@@ -21,6 +21,26 @@ import type { ViewProps } from "../../view.ts";
 import look from "./SceneCard.module.css";
 import styles from "./Storyboard.module.css";
 
+/** The scenes of the storyboard, and which of them the large panel shows. */
+interface Shown {
+  readonly ids: readonly string[];
+  readonly at: number;
+}
+
+/**
+ * Where the scene is that shows once the shown one isn't chosen any more. If it went, that is the
+ * one after the last that went with it, or else the one before, which also gets the focus.
+ */
+function inPlaceOf({ ids, at }: Shown, now: readonly string[]): number {
+  // None was chosen yet.
+  if (ids.length === 0) return 0;
+  const same = now.indexOf(ids[at]);
+  if (same >= 0) return same;
+  const gone = ids.findLastIndex((id) => !now.includes(id));
+  const next = ids.slice(gone + 1).find((id) => now.includes(id));
+  return next === undefined ? Math.max(0, now.length - 1) : now.indexOf(next);
+}
+
 /**
  * The story as it unfolds, one scene at a time, each with the picture that stands for it or else
  * its words. It only shows what is there: nothing is made, sent or charged.
@@ -46,9 +66,12 @@ export function Storyboard(props: ViewProps) {
 
   // When the scene goes, such as with "Delete", the one that comes in its place shows.
   const found = scenes.findIndex(({ id }) => id === current);
-  const [last, setLast] = useState(0);
-  if (found >= 0 && found !== last) setLast(found);
-  const at = found >= 0 ? found : Math.max(0, Math.min(last, scenes.length - 1));
+  const [last, setLast] = useState<Shown>({ ids: [], at: 0 });
+  const ids = scenes.map(({ id }) => id);
+  if (found >= 0 && (found !== last.at || ids.join() !== last.ids.join())) {
+    setLast({ ids, at: found });
+  }
+  const at = found >= 0 ? found : inPlaceOf(last, ids);
   const scene = scenes.at(at);
   const picture = scene && pictures.get(scene.id);
 

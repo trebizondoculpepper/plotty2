@@ -5,6 +5,7 @@ import type { TagTypeId } from "../../src/model/tagTypes.ts";
 import { expectAccessible } from "../accessible.ts";
 import { expectSaid } from "../byName.ts";
 import { inspectorNamed } from "../inspector.ts";
+import { DOT } from "../dot.ts";
 import { chooseInMenu, openKept } from "../open.ts";
 import { example } from "../scenes.ts";
 import { choose, SKIN_NAMES } from "../skins.ts";
@@ -125,10 +126,6 @@ test("a scene and an idea have it too, at 320 pixels and in every skin", async (
     });
   }
 });
-
-/** One dot, so that the test needs no service and no file. */
-const DOT =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAEAQGAkwqfDwAAAABJRU5ErkJggg==";
 
 test("the author chooses who goes along with a scene, in which words and with which pictures", async ({
   page,

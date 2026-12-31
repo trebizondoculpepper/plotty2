@@ -77,7 +77,7 @@ The story one scene at a time, for [#229](https://github.com/trebizondoculpepper
 | "Next scene"                  | The button "Next scene"                       | The same. The focus stays on it | "Scene 2 of 3: Snow. Words only."     | Test                 |
 | "What does the picture show?" | The image                                     | Reading on                      | The description that it was made from | Test                 |
 | "Go to Rose"                  | "Rose" in the list "Scenes of the storyboard" | The arrow keys                  | Its title and place                   | Test                 |
-| "Move it to the start"        | "Move to…", or `Cmd`+`←`                      | As in Overview                  | Where it is now                       | Test, with `Cmd`+`←` |
+| "Move it one place on"        | "Move to…", or `Cmd`+`→`                      | As in Overview                  | Where it is now                       | Test, with `Cmd`+`→` |
 | "Open it"                     | "Open"                                        | `Return`, a click or a tap      | The Scene Inspector                   | Test                 |
 
 [The test](../../e2e/storyboard.spec.ts) goes by names and keys, runs axe in every skin, and looks at 320 pixels. A screen reader, speech input, touch and browser zoom weren't tried.

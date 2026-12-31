@@ -68,6 +68,15 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
         await choosePlace(page, place);
     },
   ],
+  [
+    "the scenes as a storyboard",
+    async (page) => {
+      await view(page, "Scenes").click();
+      await button(page, "Storyboard").click();
+      await button(page, "Next scene").click();
+      await button(page, "Overview").click();
+    },
+  ],
   ["the contents beside the text", twice("Contents", "Text")],
   [
     "another layout of the wheel",
