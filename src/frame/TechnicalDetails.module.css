@@ -1,0 +1,21 @@
+.details {
+  margin-top: 8px;
+}
+
+.content {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 8px;
+}
+
+.content p {
+  margin: 0;
+}
+
+.content textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  overflow-wrap: anywhere;
+}

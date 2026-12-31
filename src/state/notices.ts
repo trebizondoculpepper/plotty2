@@ -9,6 +9,8 @@ export interface News {
   readonly title: string;
   readonly more?: readonly string[];
   readonly mistakes?: readonly Mistake[];
+  /** What helps to find a mistake in the app, with nothing of the story in it. */
+  readonly details?: string;
   /** Where in the story and its history it is true, or nothing when it stays so. */
   readonly at?: Moment;
   /** The dialog that was open when it came, outside of which nothing can be used. */

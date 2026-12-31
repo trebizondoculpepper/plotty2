@@ -4,6 +4,7 @@ import { renameStory, type Story } from "../model/story.ts";
 import { storyTitle } from "../model/titles.ts";
 import type { Autosave, OpenedSteps } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
+import { detailsOf, type Failure } from "../reports/details.ts";
 import { count, note } from "../reports/reports.ts";
 import type { EditLog } from "../state/editLog.ts";
 import type { News } from "../state/notices.ts";
@@ -19,6 +20,8 @@ const SOURCES: Readonly<Record<Source, string>> = {
   file: "a file",
   copy: "its autosaved copy",
 };
+
+const OPERATIONS = { file: "open a file", copy: "open an autosaved copy" } as const;
 
 interface FilesOptions {
   readonly story: Story;
@@ -60,7 +63,7 @@ export function useFiles(options: FilesOptions) {
     const name = fileNameFor(story.title);
     try {
       download(name, writeStory(story));
-    } catch {
+    } catch (error) {
       note("A story couldn’t be saved to a file");
       autosave.notInFile();
       setSameAs(null);
@@ -69,6 +72,7 @@ export function useFiles(options: FilesOptions) {
         about: "save",
         title: "The story wasn’t saved to a file.",
         more: ["The browser couldn’t make the file. Your story is still open, as it was."],
+        details: detailsOf({ operation: "save to a file", error }),
       });
       return null;
     }
@@ -79,7 +83,7 @@ export function useFiles(options: FilesOptions) {
     return words;
   }
 
-  function notOpened(from: Source, reason: string) {
+  function notOpened(from: Source, why: string, reason: Failure["reason"]) {
     note("A story couldn’t be opened");
     edits.settle();
     autosave.did(`A story couldn’t be opened from ${SOURCES[from]}.`, { isDone: false });
@@ -87,7 +91,8 @@ export function useFiles(options: FilesOptions) {
       kind: "error",
       about: "open",
       title: `The ${from} wasn’t opened.`,
-      more: [reason, "Your story is as it was."],
+      more: [why, "Your story is as it was."],
+      details: detailsOf({ operation: OPERATIONS[from], reason }),
     });
   }
 
@@ -104,7 +109,7 @@ export function useFiles(options: FilesOptions) {
     const own = opening.current;
     const read = readStory(file, images);
     if (!read.ok) {
-      notOpened(from, read.message);
+      notOpened(from, read.message, read.reason);
       return;
     }
     const { mistakes } = read;
@@ -166,7 +171,7 @@ export function useFiles(options: FilesOptions) {
       const text = file.size > MOST_BYTES ? "" : await file.text().catch(() => null);
       if (own !== opening.current) return;
       if (text === null) {
-        notOpened("file", "The browser can’t read this file.");
+        notOpened("file", "The browser can’t read this file.", "file-unreadable");
         return;
       }
       await open({ file: text }, "file", null, (found, _, isWhole) => {

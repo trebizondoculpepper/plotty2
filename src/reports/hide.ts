@@ -133,14 +133,14 @@ function safeCrumbAgain({ category = "", timestamp, level, type, message = "" }:
 }
 
 /** The view that is open, by the name of its folder. A view of another kind of name is left out. */
-function safeView() {
+export function safeView(): { readonly view?: string } {
   const tab = document.querySelector(`[role="tab"][aria-selected="true"][id^="tab-"]`);
   const view = /^tab-([a-z][a-z-]{0,30})$/.exec(tab?.id ?? "")?.[1];
   return view === undefined ? {} : { view };
 }
 
 /** A name for the kind of mistake, to search for: "react-185", "null-access", or "other". */
-function codeOf(message = ""): string {
+export function codeOf(message = ""): string {
   const [, react] = /^Minified React error #(\d+)/.exec(message) ?? [];
   if (react !== undefined) return `react-${react}`;
   if (/^(Cannot (read|set) properties of|undefined is not|null is not)/.test(message))

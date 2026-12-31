@@ -81,6 +81,10 @@ test("a view that fails says so, and the rest of the page still works", async ({
   await expectTitle(page, "The Ball");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByRole("button", { name: "Technical details: Trial broken" }).click();
+  const details = page.getByRole("textbox", { name: "Text of the technical details" });
+  await expect(details).toHaveValue(/^Code: \S+\nOperation: show a part.*\nPart: Trial broken\n/);
+  await expect(details).not.toHaveValue(/Ball/);
 
   await tab(page, "Trial scenes").click();
   await page.getByRole("button", { name: "Add a scene" }).click();

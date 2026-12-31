@@ -54,12 +54,21 @@ import { entriesOf, keepEntries } from "./stepEntries.ts";
 export const PLACES = ["browser", "tab", "off"] as const;
 export type AutosavePlace = (typeof PLACES)[number];
 
+interface Refusal {
+  readonly isFull: boolean;
+  readonly at: number;
+}
+
+function refusal(error: unknown): Refusal {
+  return { isFull: isFull(error), at: Date.now() };
+}
+
 export interface AutosaveState {
   readonly place: AutosavePlace;
   /** When the last copy was kept, or null before the first. */
   readonly savedAt: number | null;
-  /** The browser refused the last copy. */
-  readonly failed: boolean;
+  /** The browser refused the last copy: why, and since when. */
+  readonly failed: Refusal | null;
   /** The ids of the pictures that the last copy lacks, because the browser has no room for them. */
   readonly leftOut: readonly string[];
   /** How many of the oldest steps can't be undone any more once the page closes. */
@@ -121,13 +130,13 @@ const PAUSE = 1200;
 /** Opens the story that this tab had last, or else the newest one, or else a blank one. */
 export async function openStory(): Promise<OpenedStory> {
   let copies: readonly Copy[] = [];
-  let failed = false;
+  let failed: Refusal | null = null;
   // Before the copies are read, or another tab could have written both in between.
   const marks = await undoMarks().catch(() => null);
   try {
     copies = await readCopies();
-  } catch {
-    failed = true;
+  } catch (error) {
+    failed = refusal(error);
   }
   const own = readTab();
   const log = new SaveLog();
@@ -202,7 +211,7 @@ async function stepsOf(copy: Copy, story: Story, isOfTab: boolean): Promise<Open
 
 interface Beginning {
   readonly log: SaveLog;
-  readonly failed: boolean;
+  readonly failed: Refusal | null;
   readonly isBlank?: boolean;
   /** The browser itself keeps the story, and not only this tab. */
   readonly isSafe?: boolean;
@@ -475,7 +484,7 @@ export class Autosave {
     this.set({
       place,
       savedAt: null,
-      ...(!saves && { failed: false, leftOut: [], unkept: 0 }),
+      ...(!saves && { failed: null, leftOut: [], unkept: 0 }),
     });
     this.tell();
     if (saves) void this.save();
@@ -590,7 +599,7 @@ export class Autosave {
         this.keepScreen();
         this.kept = story;
         const saves = this.state.saves + (leftOut.length === 0 ? 1 : 0);
-        this.set({ savedAt: copy.savedAt, failed: false, leftOut, saves });
+        this.set({ savedAt: copy.savedAt, failed: null, leftOut, saves });
         // Only now is it safe to let go of what was written in a hurry.
         if (!this.hasNews(history)) dropLastMoment(this.writer);
       }
@@ -783,7 +792,12 @@ export class Autosave {
   }
 
   private next(run: () => Promise<void>): Promise<void> {
-    this.queue = this.queue.then(run).catch(() => this.set({ failed: true }));
+    this.queue = this.queue.then(run).catch((error: unknown) => {
+      const { failed } = this.state;
+      const now = refusal(error);
+      // It says since when, however often it is tried. Each failure is told, since History lists it.
+      this.set({ failed: failed?.isFull === now.isFull ? failed : now });
+    });
     return this.queue;
   }
 
