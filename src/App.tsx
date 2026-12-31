@@ -25,6 +25,7 @@ import { MainMenu } from "./frame/MainMenu.tsx";
 import { appCommands } from "./frame/commands.ts";
 import { FileChooser } from "./frame/Files.tsx";
 import { NewStory } from "./frame/NewStory.tsx";
+import { writeOnce } from "./frame/pencil.ts";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
@@ -108,6 +109,8 @@ export function App({ views, opened }: AppProps) {
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, { past, story, future });
   const edits = useEditLog({ past, story, future, before, turn }, autosave);
+  // Not when the page opens, since nothing was saved yet.
+  useEffect(() => (saving.saves > 0 ? writeOnce() : undefined), [saving.saves]);
   const mark = autosaveMark(saving);
   const storyTab = views.find(({ hasAutosave }) => hasAutosave);
   const [openId, setOpenId] = useState(
