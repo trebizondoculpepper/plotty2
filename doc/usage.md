@@ -196,13 +196,13 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Notes and other windows
 
-| What an author can do                         | What is one use                                                                  | Counter                        | State       |
-| --------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------ | ----------- |
-| Jotter                                        | It was opened, or went to other notes. Not when it opens by itself with the page | `jotter.open`                  | gap         |
-| Writing in the Jotter                         | The first change since other notes were opened, as for a scene. Never what       | `jotter.write`                 | gap         |
-| Reading all notes                             | The list was opened from the search                                              | `notes.list`                   | gap         |
-| Windows of Stamps and Colours                 | What was done in them counts                                                     | `stamp.use` and `color.use`    | joined      |
-| Moving, docking, folding and resizing windows | –                                                                                | None. It is arranging the page | not counted |
+| What an author can do                                                          | What is one use                                                                  | Counter                        | State       |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------ | ----------- |
+| Jotter                                                                         | It was opened, or went to other notes. Not when it opens by itself with the page | `jotter.open`                  | gap         |
+| Writing in the Jotter                                                          | The first change since other notes were opened, as for a scene. Never what       | `jotter.write`                 | gap         |
+| Reading all notes                                                              | The list was opened from the search                                              | `notes.list`                   | gap         |
+| Windows of Stamps and Colours                                                  | What was done in them counts                                                     | `stamp.use` and `color.use`    | joined      |
+| Moving, docking and resizing windows, and folding those that aren’t Inspectors | –                                                                                | None. It is arranging the page | not counted |
 
 ### Settings and help
 

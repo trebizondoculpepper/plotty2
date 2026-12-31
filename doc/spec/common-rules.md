@@ -184,11 +184,11 @@ An Inspector shows everything about one thing, and changes it. The [Scene Inspec
 
 ### Inspectors, dialogs and tools
 
-| What it is                                        | Such as                                                     | How it behaves                                                                                                      |
-| ------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **An Inspector:** everything about one thing      | The Scene, Chapter, Tag and Idea Inspector                  | In a dock or floating. The page and the others stay usable. It can be collapsed, and keeps what isn't saved         |
-| **A [dialog](#messages):** a question or a choice | "Delete “Storm”?", "Some changes aren’t saved", "New story" | Over everything, and keeps the focus until it is answered or closed. Nothing behind it can be used                  |
-| **A tool:** used beside the work                  | The [Jotter, Colours and Stamps](shared-windows.md)         | Always floats, at every width, and the page stays usable. It has no "Keep across tabs", since it belongs to no view |
+| What it is                                                     | Such as                                                     | How it behaves                                                                                                      |
+| -------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **An Inspector:** everything about one thing                   | The Scene, Chapter, Tag and Idea Inspector                  | In a dock or floating. The page and the others stay usable. It can be collapsed, and keeps what isn't saved         |
+| **A [dialog](#telling-what-happened):** a question or a choice | "Delete “Storm”?", "Some changes aren’t saved", "New story" | Over everything, and keeps the focus until it is answered or closed. Nothing behind it can be used                  |
+| **A tool:** used beside the work                               | The [Jotter, Colours and Stamps](shared-windows.md)         | Always floats, at every width, and the page stays usable. It has no "Keep across tabs", since it belongs to no view |
 
 What belongs to one thing goes into its Inspector, and never into a dialog of its own.
 

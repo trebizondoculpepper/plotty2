@@ -179,8 +179,8 @@ test("they stay within reach when the window shrinks, and only those that floate
     await title.press("ArrowRight");
   }
   await page.setViewportSize({ width: 800, height: 500 });
+  await expect.poll(async () => (await box(snow(page))).x).toBeLessThanOrEqual(800 - 80);
   const near = await box(snow(page));
-  expect(near.x).toBeLessThanOrEqual(800 - 80);
   expect(near.y).toBeLessThanOrEqual(500 - 40);
   // Without room at the sides all are in the one dock below the page.
   await page.setViewportSize({ width: 600, height: 500 });

@@ -2,6 +2,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   type CSSProperties,
   type KeyboardEvent,
@@ -174,6 +175,17 @@ export function FloatingWindow({
     (area.current?.querySelector<HTMLElement>("[data-first]") ?? area.current)?.focus();
   }, [focusCount]);
 
+  // Some buttons are only there where it floats, or only in a dock. The focus stays in this window.
+  const focused = useRef<EventTarget | null>(null);
+  const side = dock?.side;
+  useLayoutEffect(() => {
+    const had = focused.current;
+    if (!(had instanceof Element) || had.isConnected) return;
+    focused.current = null;
+    if (document.activeElement !== document.body) return;
+    (area.current?.querySelector<HTMLElement>("[data-collapses]") ?? area.current)?.focus();
+  }, [side]);
+
   const onEscape = useEffectEvent((event: globalThis.KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || isBehind) return;
     // A dialog has the key for itself, also one that was opened from this window.
@@ -244,7 +256,11 @@ export function FloatingWindow({
       data-dock={dock?.side}
       data-collapsed={(inspector && isCollapsed) || undefined}
       tabIndex={-1}
-      onFocus={() => {
+      onBlur={() => {
+        focused.current = null;
+      }}
+      onFocus={({ target }) => {
+        focused.current = target;
         if (inspector?.isLastUsed === false) inspector.onUse();
       }}
       className={styles.window}

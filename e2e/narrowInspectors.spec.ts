@@ -2,7 +2,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
 import { chooseForChapter } from "./chapterMenu.ts";
-import { inspectorNamed, inspectorTab } from "./inspector.ts";
+import { inspectorNamed, inspectorTab, keepAcross } from "./inspector.ts";
+import { loadFile } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 
@@ -164,6 +165,51 @@ test("turning a tablet keeps the draft, the focus and what is kept", async ({ pa
   // Each is on its side again.
   await expect(storm(page)).toHaveAttribute("data-dock", "left");
   await expect(ash(page)).toHaveAttribute("data-dock", "right");
+});
+
+test("the focus stays in one that goes from floating to the bottom", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await openScene(page, "Ash");
+  for (const [i, wanted] of ["Scene Inspector", "Size of Scene Inspector"].entries()) {
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await test.step(wanted, async () => {
+      if (i === 0) await button(page, "Float Scene Inspector").click();
+      await expect(ash(page)).not.toHaveAttribute("data-dock");
+      const one = ash(page).getByRole("button", { name: wanted });
+      await (i === 0 ? ash(page).locator("h2 button") : one).focus();
+      await page.setViewportSize({ width: 700, height: 900 });
+      await expect(ash(page)).toHaveAttribute("data-dock", "bottom");
+      await expect(collapse(page)).toBeFocused();
+      await page.setViewportSize({ width: 900, height: 900 });
+      await expect(ash(page)).not.toHaveAttribute("data-dock");
+      await expect(collapse(page)).toBeFocused();
+    });
+  }
+});
+
+test("a long message above the dock can be read from its start", async ({ page }) => {
+  const story = example();
+  const title = "A very long title of a scene ".repeat(40).trim();
+  await loadFile(page, {
+    ...story,
+    scenes: story.scenes.map((scene) => (scene.id === "ssnow" ? { ...scene, title } : scene)),
+  });
+  const long = page.getByRole("row", { name: /^A very long title/ });
+  await expect(long).toBeVisible();
+  await openScene(page, "Ash");
+  await keepAcross(ash(page));
+  await long.focus();
+  await page.keyboard.press("Enter");
+  const other = inspectorNamed(page, /^Scene Inspector: .*A very long title/);
+  await other.getByRole("button", { name: "Delete this scene" }).click();
+  await other.getByRole("button", { name: "Delete scene?" }).click();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const message = page.locator("[data-messages] > *").filter({ hasText: "A very long title" });
+  await expect(ash(page)).toHaveAttribute("data-dock", "bottom");
+  const { y, height } = await box(message);
+  // The top of the window is free for all of it, and its own words scroll.
+  expect(y).toBeGreaterThanOrEqual(0);
+  expect(y + height).toBeLessThanOrEqual((await box(ash(page))).y);
 });
 
 for (const [width, height] of [

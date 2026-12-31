@@ -590,8 +590,11 @@ test("collapsing an Inspector is a use, and opening it again isn’t", async ({ 
   const collapsed = () => uses(sent).filter((use) => use.startsWith("inspector."));
   await expect.poll(collapsed, { timeout: 30_000 }).toEqual(["inspector.collapse"]);
   await page.getByRole("button", { name: "Open Idea Inspector again" }).press("Enter");
+  await page.getByRole("button", { name: "Collapse Idea Inspector" }).click();
+  await expect.poll(() => collapsed().length, { timeout: 30_000 }).toBe(2);
+  await page.getByRole("button", { name: "Open Idea Inspector again" }).click();
   await waitForAll(page);
-  expect(collapsed()).toHaveLength(1);
+  expect(collapsed()).toHaveLength(2);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 

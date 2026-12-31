@@ -2,20 +2,30 @@
 .messages {
   position: fixed;
   /* Above the line with the version. */
-  bottom: min(var(--below, 0px) + 32px, 100dvh - 120px);
-  left: calc(var(--dock-left, 0px) + 16px);
-  right: calc(var(--dock-right, 0px) + 16px);
+  --from-below: min(var(--below, 0px) + 24px, 100dvh - 120px);
+  bottom: var(--from-below);
+  left: calc(var(--dock-left, 0px) + 8px);
+  right: calc(var(--dock-right, 0px) + 8px);
   z-index: 22;
   display: grid;
   gap: 8px;
   justify-items: center;
+  /* More than there is room for scrolls. The shadows need some of it. */
+  overflow: auto;
+  box-sizing: border-box;
+  max-height: calc(100dvh - var(--from-below));
+  padding: 8px;
   pointer-events: none;
 }
 
 /* In a dialog they stand below its buttons, so that they cover none. */
 dialog > .messages {
+  --from-below: 0px;
   position: static;
+  overflow: visible;
+  max-height: none;
   margin-top: 28px;
+  padding: 0;
 }
 
 .message {
@@ -27,7 +37,7 @@ dialog > .messages {
   box-sizing: border-box;
   overflow: auto;
   max-width: min(560px, 100%);
-  max-height: 45vh;
+  max-height: min(45vh, 100dvh - var(--from-below) - 16px);
   padding: 8px 8px 8px 16px;
   border: 1px solid var(--text-quiet);
   border-radius: 6px;

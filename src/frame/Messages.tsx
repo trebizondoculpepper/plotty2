@@ -9,9 +9,8 @@ import { TechnicalDetails } from "./TechnicalDetails.tsx";
 
 /** How long a notice stays, in milliseconds. */
 const STAY = 8000;
-/** How far they are from the bottom of the window, as in the style sheet, and from the page above. */
-const BELOW = 32;
-const GAP = 8;
+/** How far they are from the bottom of the window, as in the style sheet. */
+const BELOW = 24;
 
 interface MessagesProps {
   readonly all: Notices;
@@ -79,7 +78,7 @@ function List(props: ListProps) {
     // so nothing else sets it.
     const { style } = document.documentElement;
     const observer = new ResizeObserver(() => {
-      style.setProperty("--messages", `${element.offsetHeight + BELOW + GAP}px`);
+      style.setProperty("--messages", `${element.offsetHeight + BELOW}px`);
     });
     observer.observe(element);
     return () => {
