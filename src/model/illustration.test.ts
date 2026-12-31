@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
 import { addIdea } from "./ideas.ts";
 import { illustrationRequest } from "./illustration.ts";
+import { addNote } from "./passages.ts";
 import { addScene, newStory, type Story } from "./story.ts";
 import { linkTag } from "./tagLinks.ts";
 import { addTag, editTag } from "./tags.ts";
@@ -76,4 +77,17 @@ test("an idea is asked for in its own words, and nothing is asked for what is go
     prompt: "An illustration of a scene.",
     isDescribed: false,
   });
+});
+
+test("the main text that a note is on is never asked for", () => {
+  const { story, thing } = done(addScene(newStory(), null, { title: "The ball" }));
+  const passage = {
+    words: "She hid the key.",
+    highlighted: () => "<p><mark>She hid the key.</mark></p>",
+  };
+  const noted = done(addNote(story, thing.id, "text", passage));
+  expect(noted.thing.about?.passage).toBe("She hid the key.");
+  const asked = illustrationRequest(noted.story, noted.thing.id);
+  expect(asked?.prompt).toBe("An illustration of this idea:");
+  expect(asked?.isDescribed).toBe(false);
 });

@@ -342,15 +342,23 @@ export function App({ views, opened }: AppProps) {
     showFound(foundPlace(found), words);
   }
 
+  /** Gives the focus back to what had it, also when that is in an Inspector behind another one. */
+  function focusAgain(from: Element | null): boolean {
+    if (!canHaveFocus(from)) return false;
+    const behind = from.closest<HTMLElement>("[data-inspector][hidden]");
+    if (behind) flushSync(() => inspectors.show(Number(behind.dataset.inspector)));
+    from.focus();
+    return document.activeElement === from;
+  }
+
   function closeInspector(inspector: Inspector) {
     const { kind, id, from } = inspector;
     // At once, since what gets the focus can be in the one that shows after this.
     flushSync(() => inspectors.close(inspector));
     // From a scene, back to the scene that the window shows by now.
-    const isStillThere =
-      canHaveFocus(from) && (kind !== "scene" || from.dataset.scene === undefined);
-    if (isStillThere) from.focus();
-    else if (kind === "scene") {
+    const isScene = canHaveFocus(from) && from.dataset.scene !== undefined;
+    if (!(kind === "scene" && isScene) && focusAgain(from)) return;
+    if (kind === "scene") {
       focusOr(sceneInText(id) ?? sceneOnPage(id) ?? editButton.current);
     } else if (kind === "chapter") {
       focusOr((id === null ? null : chapterOnPage(id)) ?? chapterChooser.current);
@@ -369,7 +377,7 @@ export function App({ views, opened }: AppProps) {
 
   function closeJotter() {
     const from = jotterFrom.current;
-    focusOr(canHaveFocus(from) ? from : jotterButton.current);
+    if (!focusAgain(from)) focusOr(jotterButton.current);
     turnJotting();
   }
 

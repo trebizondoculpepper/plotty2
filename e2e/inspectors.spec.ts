@@ -43,6 +43,24 @@ test.beforeEach(async ({ page }) => {
   await openScenes(page, example());
 });
 
+/** Opens a story in which every scene has three tags. */
+async function openTags(page: Page) {
+  const story = example();
+  const look = { type: "thing" as const, icon: "", description: "", otherNames: [], notes: "" };
+  await loadFile(page, {
+    ...story,
+    tags: [
+      { ...look, id: "tshoe", name: "The shoe", color: "#1565c0" },
+      { ...look, id: "tclock", name: "The clock", color: "#aa3333" },
+      { ...look, id: "tcoach", name: "The coach", color: "#338833" },
+    ],
+    scenes: story.scenes.map((scene) => ({
+      ...scene,
+      tags: ["tshoe", "tclock", "tcoach"].map((tag) => ({ tag, intensity: 2, role: "" })),
+    })),
+  });
+}
+
 /** Shows one that is behind another at the right. */
 const show = (page: Page, name: string) => inspectorTab(page, "right", name).click();
 
@@ -268,20 +286,7 @@ test("another story closes them all", async ({ page }) => {
 });
 
 test("two tags stay open, and the menu of one changes only that one", async ({ page }) => {
-  const story = example();
-  const look = { type: "thing" as const, icon: "", description: "", otherNames: [], notes: "" };
-  await loadFile(page, {
-    ...story,
-    tags: [
-      { ...look, id: "tshoe", name: "The shoe", color: "#1565c0" },
-      { ...look, id: "tclock", name: "The clock", color: "#aa3333" },
-      { ...look, id: "tcoach", name: "The coach", color: "#338833" },
-    ],
-    scenes: story.scenes.map((scene) => ({
-      ...scene,
-      tags: ["tshoe", "tclock", "tcoach"].map((tag) => ({ tag, intensity: 2, role: "" })),
-    })),
-  });
+  await openTags(page);
   await tab(page, "Threads").click();
   await button(page, "The shoe").last().click();
   await button(page, "The clock").last().click();
@@ -298,6 +303,26 @@ test("two tags stay open, and the menu of one changes only that one", async ({ p
   await expect(all(page)).toHaveCount(1);
   // On its own it has the short name.
   await expect(window(page, "Tag window")).toContainText("The shoe");
+});
+
+test("closing one gives the focus back into the one that it came from, also behind another", async ({
+  page,
+}) => {
+  await openTags(page);
+  await tab(page, "Threads").click();
+  await button(page, "The clock").last().click();
+  await button(page, "The shoe").last().click();
+  const shoe = window(page, /^Tag window: .*The shoe/);
+  const row = shoe.getByRole("button", { name: /Ash/ }).first();
+  await row.press("Enter");
+  await button(page, "Move Scene Inspector to the left").press("Enter");
+  await page
+    .getByRole("tablist", { name: "Inspectors on the right" })
+    .getByRole("tab", { name: /The clock/ })
+    .click();
+  await expect(shoe).toHaveCount(0);
+  await button(page, "Close Scene Inspector").press("Enter");
+  await expect(row).toBeFocused();
 });
 
 test("in a narrow window each stays within the page", async ({ page }) => {

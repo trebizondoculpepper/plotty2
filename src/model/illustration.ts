@@ -49,11 +49,11 @@ export function illustrationRequest(story: Story, id: string): IllustrationReque
 
   const idea = story.ideas.find(isIt);
   if (!idea) return null;
-  const words = ideaWords(idea).trim();
+  // A note without words of its own is known by its passage, which is main text and stays here.
   return request(
-    words.split("\n", 1)[0] || "Untitled idea",
+    ideaWords(idea).trim().split("\n", 1)[0] || "Untitled idea",
     ["An illustration of this idea:"],
-    words,
+    idea.text.trim(),
   );
 }
 
