@@ -188,6 +188,8 @@ The tests are in [e2e/exportMarkdown.spec.ts](../../e2e/exportMarkdown.spec.ts).
 | "Never mind"            | "Cancel"                                                               | A click or a tap, or `Return`                                          | The story from before is unchanged, and the focus is on "Menu"                         | Test            |
 | "Start with a new copy" | "New story" in the menu                                                | The same as the first time. The warning about unsaved changes is there | Nothing of the last copy is in the new one. "Undo" brings the replaced story back      | Test            |
 
+Romantic Comedy got other words in #787. In the accessibility tree its region has what it depends on and then a list of eight, each with its title and its question. At 320 pixels all of it wraps and can be read, but the description beside "Read more" becomes a column of one or two words. That is so for each genre with a link. A screen reader was not tried.
+
 Shrek is chosen and read in the same way, one `↓` further on. The stages of its guide are in [the wheel](wheel.md).
 
 The tests are in [e2e/exampleStory.spec.ts](../../e2e/exampleStory.spec.ts).

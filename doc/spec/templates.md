@@ -34,14 +34,14 @@ A structure gives the shape of a story, whatever it is about. The owner chose th
 
 A genre template goes into the **anatomy of a story:** what makes that kind of story work. Its description tells how it works: the mechanism, how the tension grows and how the end pays it off. The owner chose these six:
 
-| Template            | Icon | Chapters | Beats | Description                                                                                                                                                                                         | Link                                                                  |
-| ------------------- | ---- | -------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Murder mystery**  | 🔍   | 1        | 8     | Open with a crime in a closed circle where everyone hides something. Each clue narrows the answer while a false lead bends it, until one detail seen in a new way makes everything fit.             | [Wikipedia](https://en.wikipedia.org/wiki/Whodunit)                   |
-| **Romantic Comedy** | ❤️   | 1        | 8     | Bring two people together, and give them a reason to stay when they would rather leave. Closeness raises what they can lose, so that an old fear parts them, and coming back has to cost something. | [Wikipedia](https://en.wikipedia.org/wiki/Romance_novel)              |
-| **Tragedy**         | 🥀   | 1        | 6     | Give someone much to lose and one thing they fail to see. The mistake seems to pay at first, so the reader waits for the turn, and understanding arrives together with the fall.                    | [Wikipedia](https://en.wikipedia.org/wiki/Tragedy)                    |
-| **Heist**           | 💎   | 1        | 7     | Establish the target, crew and plan so the audience understands the risks. Build suspense by disrupting the plan or withholding a key step until the payoff.                                        | [No Film School](https://nofilmschool.com/heist-movie-beats-template) |
-| **Horror**          | 👻   | 1        | 6     | Start where life feels safe, and let the reader see the first sign. Dread grows from discovery to doubt to proof that comes too late, and facing the threat costs something and may not end it.     | [Wikipedia](https://en.wikipedia.org/wiki/Horror_fiction)             |
-| **Body horror**     | 🪰   | 1        | 9     | Begin with a small change that can be hidden, or even enjoyed. It speeds up, drives others away and defeats every cure, until the question is no longer how to stop it but who is left.             | [Wikipedia](https://en.wikipedia.org/wiki/Body_horror)                |
+| Template            | Icon | Chapters | Beats | Description                                                                                                                                                                                                          | Link                                                                  |
+| ------------------- | ---- | -------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Murder mystery**  | 🔍   | 1        | 8     | Open with a crime in a closed circle where everyone hides something. Each clue narrows the answer while a false lead bends it, until one detail seen in a new way makes everything fit.                              | [Wikipedia](https://en.wikipedia.org/wiki/Whodunit)                   |
+| **Romantic Comedy** | ❤️   | 1        | 8     | Put two people who clash among friends who see more than they do. What is funny between them turns into closeness, until fear or bad timing keeps them quiet. Then an honest choice gives an early joke its meaning. | [Wikipedia](https://en.wikipedia.org/wiki/Romantic_comedy)            |
+| **Tragedy**         | 🥀   | 1        | 6     | Give someone much to lose and one thing they fail to see. The mistake seems to pay at first, so the reader waits for the turn, and understanding arrives together with the fall.                                     | [Wikipedia](https://en.wikipedia.org/wiki/Tragedy)                    |
+| **Heist**           | 💎   | 1        | 7     | Establish the target, crew and plan so the audience understands the risks. Build suspense by disrupting the plan or withholding a key step until the payoff.                                                         | [No Film School](https://nofilmschool.com/heist-movie-beats-template) |
+| **Horror**          | 👻   | 1        | 6     | Start where life feels safe, and let the reader see the first sign. Dread grows from discovery to doubt to proof that comes too late, and facing the threat costs something and may not end it.                      | [Wikipedia](https://en.wikipedia.org/wiki/Horror_fiction)             |
+| **Body horror**     | 🪰   | 1        | 9     | Begin with a small change that can be hidden, or even enjoyed. It speeds up, drives others away and defeats every cure, until the question is no longer how to stop it but who is left.                              | [Wikipedia](https://en.wikipedia.org/wiki/Body_horror)                |
 
 ### Icons and links
 
@@ -235,20 +235,20 @@ Sources: [Whodunit](https://en.wikipedia.org/wiki/Whodunit), [Writer's Digest](h
 
 ### Romantic Comedy
 
-**What it depends on:** the love story is the main story, and what keeps the two apart comes from inside them as much as from outside. The reader expects them to earn a hopeful ending.
+**What it depends on:** the comedy comes from how the two differ, and from the people around them, more than from jokes beside the story. The reader hopes for them until the end, which needn't be a wedding.
 
-The shape follows Gwen Hayes's Romancing the Beat, in four phases: setup, falling in love, retreating from love and fighting for it. Source: [a summary by Megan Beth Davies](https://meganbethdavies.substack.com/p/writer-cliff-notes-romancing-the).
+The shape is Plotty's own. It was checked against three films, When Harry Met Sally…, Four Weddings and a Funeral and Notting Hill, and [the ticket](https://github.com/trebizondoculpepper/plotty2/issues/787) says where one of them fits badly. The comic device and the ending are the author's choice.
 
-| Beat            | Prompt                                                         |
-| --------------- | -------------------------------------------------------------- |
-| Two Lives       | Who are they, and what is each missing or afraid of?           |
-| They Meet       | What happens between them at once?                             |
-| Thrown Together | Why can't they simply walk away?                               |
-| Growing Closer  | What does each see in the other that nobody else does?         |
-| It Could Work   | When do they first believe in it, and what haven't they faced? |
-| Doubt           | Which old fear comes back?                                     |
-| They Part       | How does fear win?                                             |
-| Love Is Chosen  | What does it cost to come back, and what is their life now?    |
+| Beat            | Prompt                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------- |
+| Two Lives       | Who are they, who surrounds them, and what does each get wrong about love?              |
+| They Meet       | What goes awkwardly between them, and which difference does it show?                    |
+| Thrown Together | What keeps bringing them back to each other?                                            |
+| Growing Closer  | Which habit or running joke becomes theirs alone?                                       |
+| Crossed Wires   | What do their friends see, or muddle, that the two of them miss?                        |
+| Bad Timing      | When could one of them be honest, and what gets in the way?                             |
+| They Part       | What does each day apart make plain?                                                    |
+| Love Is Chosen  | What truth does one of them risk, and which small thing from before does it bring back? |
 
 ### Tragedy
 
