@@ -104,7 +104,7 @@ export async function readOlder(): Promise<readonly (Copy & { readonly from: Fro
     .filter((copy) => !isThere(copy, there))
     .map((copy) => ({
       ...copy,
-      id: idFor(copy, there),
+      id: isInTheWay(copy, there) ? `${copy.id}-${copy.mark}` : idFor(copy, there),
       from: { id: copy.id, mark: copy.mark },
     }));
 }
@@ -115,6 +115,10 @@ export async function deleteOlder(): Promise<void> {
 
 const isThere = ({ id, mark }: From, there: readonly Copy[]) =>
   there.some(({ from }) => from?.id === id && from.mark === mark);
+
+/** One that can't be read never takes the place of one that was brought in. */
+const isInTheWay = (copy: Copy, there: readonly Copy[]) =>
+  there.some(({ id }) => id === idFor(copy, there)) && !readStory(copy.file, copy.images).ok;
 
 /**
  * It takes the place of what was brought in from it before, unless that has changed since. Then both

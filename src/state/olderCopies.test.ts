@@ -377,3 +377,13 @@ test("the half that gets another id brings the view along", async () => {
   const { story, screen } = await openStory();
   expect([story.title, screen?.view]).toEqual(["There", "text"]);
 });
+
+test("a later one that can't be read doesn't hide the one that came in", async () => {
+  await put(OLDER, older("a", "Fog", 1));
+  await openStory();
+  await put(OLDER, { ...older("a", "Fog", 2), file: "alert(1)" });
+  sessionStorage.clear();
+  const { story, problems, autosave } = await openStory();
+  expect([story.title, problems.length]).toEqual(["Fog", 1]);
+  expect(await autosave.otherCopies()).toMatchObject([{ file: "alert(1)" }]);
+});

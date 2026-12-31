@@ -24,13 +24,27 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 ## Story file
 
-Whether the story is as it was in the last file that was [saved or loaded](page-frame.md#state-of-saving): "✓ No changes since the last file" or "● Not saved to a file". If the story has [pictures](story-model.md#pictures), a second line says how many a file of it holds and what they take up, such as "A file of it holds 2 pictures, which take up 312 kB."
+When a download of the story was last requested, and whether the story has changed since. [What counts as saved](page-frame.md#state-of-saving) is told with the rest of saving.
+
+- "✓ Download requested at 14:07. No changes since." or "● Download requested at 14:07. The story has changed since." On another day it says which, as in "on 31 Dec 2026 at 14:07". Undo back to what was in the file counts as no change.
+- "● No download requested yet." for a story that was begun here.
+- "It isn’t known whether a download was requested before." for a story that came from a file, or that an earlier version of Plotty kept. Before it stands "✓ As in its last file." or "● Not in a file as it is now." Opening a file isn't a download.
+- After a request, "Plotty can’t see whether a download arrived. Look for it where your browser puts them." A download that was cancelled looks the same to a page as one that arrived, so Plotty never says "downloaded" or "backed up".
+- When the browser couldn't make the file, "The last try, at 14:10, failed. The browser couldn’t make the file." comes below, until a request succeeds or the page is left. What stands above stays.
+
+"Download story" does what "Save story" in the menu does, with the same [question](page-frame.md#save) when nothing has changed. The time belongs to the story, so it is there again after another story was open and after a refresh. With autosave off it is forgotten when the page closes.
+
+If the story has [pictures](story-model.md#pictures), a line says how many a file of it holds and what they take up, such as "A file of it holds 2 pictures, which take up 312 kB."
 
 ## Autosave
 
 How the copy of this story in the browser is doing. What autosave does is in [The page around the views](page-frame.md#autosave).
 
-A line says when the last copy was made and where it is, such as "Last autosaved at 14:05. In this browser, on this device." While a later change waits, "A newer change is waiting." comes between. Before the first copy it says "Not autosaved yet." With "This tab only" the place is "Only in this tab. The copy is gone when the tab closes." Otherwise it says "Autosave is off. Nothing is kept." or "Autosave is unavailable. This browser refuses to keep a copy." If the copy [lacks pictures](page-frame.md#pictures-without-room), "It lacks pictures that there was no room for." follows.
+A line says when the last copy was made and where it is, such as "Last autosaved at 14:05. In this browser, on this device." On another day it says which. While a later change waits, "A newer change is waiting." comes between. Before the first copy it says "Not autosaved yet." With "This tab only" the place is "Only in this tab. The copy is gone when the tab closes." If the copy [lacks pictures](page-frame.md#pictures-without-room), "It lacks pictures that there was no room for." follows.
+
+Otherwise it says "Autosave is off. Nothing is kept." or "Autosave is unavailable. This browser refuses to keep a copy.", with the time of the last copy if there is one. If there are changes that are in no file either, "Your latest changes are only in this page, and are lost when it closes." follows.
+
+While copies are kept in the browser, a second line says what takes them all away at once: "Clearing this site’s data in your browser removes every story that Plotty keeps there, with its history and what Undo can bring back. Files that you downloaded stay."
 
 "Autosave settings…" opens the [choice of where copies are kept](page-frame.md#where-copies-are-kept), which is the same for every story. Closing it gives the focus back.
 

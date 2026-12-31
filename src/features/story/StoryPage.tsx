@@ -12,7 +12,7 @@ import { StoryKindChoice } from "./StoryKindChoice.tsx";
 import styles from "./StoryPage.module.css";
 
 /** What is about the whole story, and not about one part of it. */
-export function StoryPage({ story, change, saving, onAutosave, onOpenTag }: ViewProps) {
+export function StoryPage({ story, change, saving, onAutosave, onDownload, onOpenTag }: ViewProps) {
   const title = useId();
   return (
     <div className={styles.page}>
@@ -41,7 +41,7 @@ export function StoryPage({ story, change, saving, onAutosave, onOpenTag }: View
         />
       </section>
       <StoryKindChoice story={story} change={change} />
-      <StoryFile story={story} inFile={saving.inFile} />
+      <StoryFile story={story} saving={saving} onDownload={onDownload} />
       <AutosaveStatus saving={saving} onSettings={onAutosave} />
       <Numbers story={story} />
       <ChapterSizes story={story} />

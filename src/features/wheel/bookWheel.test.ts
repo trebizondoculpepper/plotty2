@@ -35,6 +35,7 @@ const PROPS: ViewProps = {
   story: STORY,
   saving: {
     ...{ place: "off", savedAt: null, failed: null, leftOut: [], unkept: 0, trims: 0, saves: 0 },
+    downloads: { at: null, failedAt: null },
     ...{ isPending: false, isNews: false, inFile: null },
   },
   current: null,
@@ -51,6 +52,7 @@ const PROPS: ViewProps = {
   change: nothing,
   wheelTurns: { subscribe: () => nothing, get: () => UNTURNED, set: nothing },
   onAutosave: nothing,
+  onDownload: nothing,
   undo: nothing,
   onCurrent: nothing,
   onSelected: nothing,
