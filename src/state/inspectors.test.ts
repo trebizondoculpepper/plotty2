@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { addChapter, addScene, editChapter, newStory, renameStory } from "../model/story.ts";
 import type { Chapter, Story } from "../model/story.ts";
-import { addIdea, resolveIdeas } from "../model/ideas.ts";
+import { addIdea, reopenIdea, resolveIdeas } from "../model/ideas.ts";
 import { done } from "../testing/done.ts";
 import { changeStory, newHistory } from "./history.ts";
 import {
@@ -198,6 +198,20 @@ describe("when the story changes", () => {
     expect(stillThere(all, more)).toBe(all);
     const retired = changed(more, (now) => done(resolveIdeas(now, [idea.id])).story);
     expect(about(stillThere(all, retired))).toEqual([ids[0]]);
+  });
+
+  test("a resolved idea can be read in one, which is like the others once it is reopened", () => {
+    const { story } = begin();
+    const { story: more, thing: idea } = done(addIdea(story, "Fog"));
+    const resolved = changed(more, (now) => done(resolveIdeas(now, [idea.id])).story);
+    const all = inspect([], resolved, "idea", idea.id, { from });
+    expect(stillThere(all, resolved)).toBe(all);
+    const reopened = changed(resolved, (now) => done(reopenIdea(now, idea.id)).story);
+    const now = stillThere(all, reopened);
+    expect(about(now)).toEqual([idea.id]);
+    expect(stillThere(now, reopened)).toBe(now);
+    const again = changed(reopened, (each) => done(resolveIdeas(each, [idea.id])).story);
+    expect(stillThere(now, again)).toEqual([]);
   });
 
   test("the one that follows waits for a click in another story, even with the same ids", () => {

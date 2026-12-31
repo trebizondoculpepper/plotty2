@@ -294,6 +294,7 @@ In a play it is the "Act Inspector". An [Inspector](common-rules.md#inspectors) 
 - Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3". The name of the window begins with "Chapter Inspector:", which a screen reader hears.
 - It opens [in a dock at the right](common-rules.md#inspectors). Nothing changes until it is saved: "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" changes nothing. Until then the changes [wait](common-rules.md#inspectors), also while something else is done.
 - Colours of words in the notes stay, and are changed in the Jotter.
+- "[Linked ideas](ideas.md#linked-ideas)" has those that are linked directly to the chapter, and not those of its scenes. Linking and unlinking doesn't wait for "Save".
 
 ### Deleting a chapter
 
@@ -396,6 +397,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 - **Windows and panels:** place and size of the Jotter, Colours, Stamps and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. On which side an Inspector is docked, or whether it floats, isn't kept: each opens at the right. Of the Inspectors only the one that follows the clicks opens again with the page, and none is kept across tabs then. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **The Scene Inspector:** whether the main text is folded.
+- **The Scene and Chapter Inspectors:** whether the [linked ideas](ideas.md#linked-ideas) are folded.
 - **Text:** folded chapters in the contents, their width and whether they show, and the three [Text settings](text.md#text-settings).
 - **Export Markdown:** what the last outline showed.
 - **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.

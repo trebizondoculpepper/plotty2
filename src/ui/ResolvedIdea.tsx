@@ -1,0 +1,34 @@
+import { SHEET } from "../model/drawing.ts";
+import { wordsWithPassage } from "../model/ideas.ts";
+import type { Idea } from "../model/story.ts";
+import { Drawing } from "./Drawing.tsx";
+import { TYPE_WORDS } from "./ideaTypes.ts";
+import styles from "./ResolvedIdea.module.css";
+
+interface ResolvedIdeaProps {
+  readonly idea: Idea;
+  readonly name: string;
+}
+
+/** What can be read of an idea that is dealt with. */
+export function ResolvedIdea({ idea, name }: ResolvedIdeaProps) {
+  return (
+    <>
+      <p className={styles.words}>{wordsWithPassage(idea)}</p>
+      {idea.drawing !== "" && (
+        <svg
+          className={styles.sketch}
+          viewBox={`0 0 ${SHEET.width} ${SHEET.height}`}
+          role="img"
+          aria-label={`Sketch of ${name}`}
+        >
+          <Drawing drawing={idea.drawing} isSmall />
+        </svg>
+      )}
+      <small>
+        {TYPE_WORDS.find(([type]) => type === idea.type)?.[1]}
+        {idea.reason !== "" && ` · ${idea.reason}`}
+      </small>
+    </>
+  );
+}

@@ -454,7 +454,10 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   expect(uses(sent.slice(last))).toEqual([]);
 });
 
-test("linking an idea to the story is one use, from either side", async ({ page, baseURL }) => {
+test("linking an idea to the story is one use, and so is ending that, from either side", async ({
+  page,
+  baseURL,
+}) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1500, height: 1000 });
   const sent = await asPublished(page, baseURL ?? "");
@@ -479,7 +482,16 @@ test("linking an idea to the story is one use, from either side", async ({ page,
   await dialog.getByRole("button", { name: "Link", exact: true }).click();
   await expect(dialog).toHaveCount(0);
 
-  const once = ["idea.belong.chapter", "idea.belong.scene"];
+  await page.getByRole("button", { name: /^Unlink Scene: .* Snow/ }).click();
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  await page.getByRole("button", { name: /^Menu of .* Storm$/ }).press("Enter");
+  await page.getByRole("menuitem", { name: "Chapter Inspector" }).press("Enter");
+  await page
+    .getByRole("region", { name: "Linked ideas" })
+    .getByRole("button", { name: /^Unlink/ })
+    .press("Enter");
+
+  const once = ["idea.belong.chapter", "idea.belong.scene", "idea.unlink", "idea.unlink"];
   const ideas = () => uses(sent).filter((use) => use.startsWith("idea."));
   await expect.poll(ideas, { timeout: 30_000 }).toEqual(once);
   await waitForAll(page);

@@ -117,6 +117,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "folding the linked ideas of a scene",
+    async (page) => {
+      await view(page, "Scenes").click();
+      await page.locator("[data-scene]").first().dblclick();
+      await page.getByRole("button", { name: /^Linked ideas/ }).click();
+      await page.getByRole("button", { name: /^Linked ideas/ }).click();
+      await button(page, "Close Scene Inspector").click();
+    },
+  ],
+  [
     "keeping an Inspector across tabs",
     async (page) => {
       await view(page, "Tags").click();

@@ -52,6 +52,7 @@ import type { ViewProps } from "../view.ts";
 import type { NoteChoice } from "../state/inspectors.ts";
 import styles from "./SceneInspector.module.css";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
+import { LinkedIdeas } from "./LinkedIdeas.tsx";
 import { Notes } from "./Notes.tsx";
 import { ScenePicture } from "./ScenePicture.tsx";
 import { usePartName } from "../ui/partName.ts";
@@ -75,6 +76,7 @@ interface SceneInspectorProps extends Pick<ViewProps, "story" | "change">, NoteP
   readonly current: string | null;
   readonly place: InspectorPlace;
   readonly focusCount: number;
+  readonly onInspectIdea: (id: string) => void;
   readonly onClose: () => void;
   /** Takes the title that the scene had. */
   readonly onDeleted: (title: string) => void;
@@ -94,6 +96,7 @@ export function SceneInspector({
   onClose,
   onDeleted,
   onColor,
+  onInspectIdea,
   ...notes
 }: SceneInspectorProps) {
   const scene = story.scenes.find(({ id }) => id === current);
@@ -119,6 +122,7 @@ export function SceneInspector({
           change={change}
           scene={scene}
           onDeleted={onDeleted}
+          onInspectIdea={onInspectIdea}
           dot={
             paint && (
               <ColorDot
@@ -142,6 +146,7 @@ interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProp
   readonly scene: Scene;
   /** Takes the title that the scene had. */
   readonly onDeleted: (title: string) => void;
+  readonly onInspectIdea: (id: string) => void;
   /** Its colour. */
   readonly dot: ReactNode;
 }
@@ -338,6 +343,14 @@ function SceneFields(props: SceneFieldsProps) {
         change={change}
         scene={scene}
         onSay={setSaid}
+      />
+
+      <LinkedIdeas
+        story={story}
+        change={change}
+        link={{ kind: "scene", id }}
+        name={sceneTitle(scene)}
+        onInspect={props.onInspectIdea}
       />
 
       {ideas.length > 0 && (

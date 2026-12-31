@@ -1,13 +1,10 @@
 import type { Color, Idea } from "../../model/story.ts";
-import { wordsWithPassage } from "../../model/ideas.ts";
 import { colorWords } from "../../theme/palettes.ts";
-import { SHEET } from "../../model/drawing.ts";
 import { focusBeside } from "../../ui/focusBeside.ts";
+import { ResolvedIdea } from "../../ui/ResolvedIdea.tsx";
 import { ideaPaint } from "../../ui/paint.ts";
-import { Drawing } from "../../ui/Drawing.tsx";
 import type { dropProps } from "./dropPlaces.ts";
 import styles from "./Ideas.module.css";
-import { TYPE_WORDS } from "../../ui/ideaTypes.ts";
 
 interface ResolvedProps {
   readonly ideas: readonly Idea[];
@@ -35,20 +32,7 @@ export function Resolved({ ideas, names, onlyColor, drop, onReopen }: ResolvedPr
             data-dimmed={onlyColor !== null && idea.color !== onlyColor}
             {...ideaPaint(idea)}
           >
-            <p>{wordsWithPassage(idea)}</p>
-            {idea.drawing !== "" && (
-              <svg
-                viewBox={`0 0 ${SHEET.width} ${SHEET.height}`}
-                role="img"
-                aria-label={`Sketch of ${names.get(idea.id)}`}
-              >
-                <Drawing drawing={idea.drawing} isSmall />
-              </svg>
-            )}
-            <small>
-              {TYPE_WORDS.find(([type]) => type === idea.type)?.[1]}
-              {idea.reason !== "" && ` · ${idea.reason}`}
-            </small>
+            <ResolvedIdea idea={idea} name={names.get(idea.id) ?? ""} />
             <button
               type="button"
               aria-label={`Reopen ${names.get(idea.id)}`}

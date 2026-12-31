@@ -647,6 +647,7 @@ export function App({ views, opened }: AppProps) {
             showsNotes={each.showsNotes}
             turnNotes={() => inspectors.turnNotes(each)}
             onOpenInIdeas={showIdea}
+            onInspectIdea={viewProps.onInspectIdea}
             onClose={onClose}
             onColor={coloring.openScene}
             onNoteColor={coloring.openNote}
@@ -668,6 +669,7 @@ export function App({ views, opened }: AppProps) {
               {...own}
               chapter={chapter}
               draft={each.draft}
+              onInspectIdea={viewProps.onInspectIdea}
               onDraft={(draft) => inspectors.set(key, { draft })}
               onClose={onClose}
             />
@@ -696,10 +698,17 @@ export function App({ views, opened }: AppProps) {
                 else inspectors.close(each);
               }}
               onClose={onClose}
+              onReopened={(words) => {
+                tellDone(words);
+                // Its words can be changed now, and get the focus.
+                inspectors.inspect("idea", idea.id, {});
+              }}
               onGone={(words) => {
                 tellDone(words);
-                // The button that opened it can be about another idea by now.
                 flushSync(() => inspectors.close(each));
+                // The button that opened it can be about another idea by now. Then what is near it counts.
+                const { orFocus } = each.from instanceof HTMLElement ? each.from.dataset : {};
+                if (orFocus !== undefined && focusAgain(document.getElementById(orFocus))) return;
                 focusOr(ideaOnPage(null));
               }}
             />

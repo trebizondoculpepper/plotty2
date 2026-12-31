@@ -48,6 +48,12 @@ export function distinctIdeaNames(ideas: readonly Idea[]): ReadonlyMap<string, s
   return new Map(ideas.map(({ id }, i) => [id, unique[i]]));
 }
 
+/** What the first line of an idea leaves out, or all of it when that line is too long to show. */
+export function notesOf(words: string): string {
+  const [line] = words.trim().split("\n");
+  return line.length > LONGEST ? words.trim() : words.trim().slice(line.length).trim();
+}
+
 /** Numbers what is there several times, also where another reads like that with its number. */
 export function numbered(words: readonly string[]): readonly string[] {
   if (new Set(words).size === words.length) return words;

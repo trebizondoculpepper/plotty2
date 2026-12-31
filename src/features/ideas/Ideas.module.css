@@ -343,17 +343,7 @@
 }
 
 .resolved li p {
-  margin: 0;
   color: inherit;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.resolved li svg {
-  width: 132px;
-  max-width: 100%;
-  border-radius: 3px;
-  background: var(--surface);
 }
 
 .column {

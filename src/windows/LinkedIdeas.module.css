@@ -1,0 +1,63 @@
+.part {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.part :is(h3, h4, p) {
+  margin: 0;
+}
+
+.part h4 {
+  font-size: inherit;
+}
+
+.cards {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--card-text);
+}
+
+.cards li > * {
+  max-width: 100%;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.fold {
+  height: auto;
+  padding: 0 4px;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+}
+
+.notes {
+  white-space: pre-line;
+}
+
+.kind {
+  font-size: 0.875em;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

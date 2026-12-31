@@ -4,8 +4,8 @@ import {
   addStroke,
   deleteIdea,
   editIdea,
-  endBelonging,
   eraseStrokes,
+  reopenIdea,
   resolveIdeas,
   tagIdea,
   unlinkFromStory,
@@ -15,11 +15,12 @@ import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { AddToScene } from "../ui/AddToScene.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
-import { addToScene, linkDirectly, toScenes, toTag } from "../ui/ideaActions.ts";
+import { addToScene, linkDirectly, toScenes, toTag, unlinkDirectly } from "../ui/ideaActions.ts";
 import { ideaNames } from "../ui/ideaNames.ts";
 import { IdeaTypes } from "../ui/IdeaTypes.tsx";
 import { Illustrate } from "../ui/Illustrate.tsx";
 import { LinkWindow, type Linking } from "../ui/LinkWindow.tsx";
+import { ResolvedIdea } from "../ui/ResolvedIdea.tsx";
 import { ownPaint } from "../ui/paint.ts";
 import { Pictures } from "../ui/Pictures.tsx";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
@@ -48,6 +49,8 @@ interface IdeaInspectorProps extends Pick<
   readonly onClose: () => void;
   /** The idea has left the board. Gets the words that say it. */
   readonly onGone: (words: string) => void;
+  /** A resolved idea is back on the board. Gets the words that say it. */
+  readonly onReopened: (words: string) => void;
 }
 
 const WIDTH = 480;
@@ -55,8 +58,9 @@ const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1
 const FIRST_PEN: Pen = { tool: "pen", ink: 0, fingerDraws: false };
 
 /** Everything about one idea, over any view: its words, its sketch, and what it is linked to. */
-export function IdeaInspector({ place, focusCount, onClose, ...props }: IdeaInspectorProps) {
-  const { story, idea } = props;
+export function IdeaInspector(all: IdeaInspectorProps) {
+  const { place, focusCount, onClose, onReopened, ...props } = all;
+  const { story, change, idea } = props;
   const [pen, setPen] = useState(FIRST_PEN);
   const name = ideaNames(story.ideas).get(idea.id) ?? "";
   return (
@@ -73,12 +77,31 @@ export function IdeaInspector({ place, focusCount, onClose, ...props }: IdeaInsp
       paint={ownPaint(idea.color)}
     >
       {/* Another idea begins afresh, and the pen stays the same. */}
-      <IdeaParts key={idea.id} {...props} pen={pen} onPen={setPen} />
+      {idea.where === "retired" ? (
+        <div className={styles.resolved}>
+          <p>This idea is resolved. Reopen it to change it.</p>
+          <ResolvedIdea idea={idea} name={name} />
+          <button
+            type="button"
+            onClick={() => {
+              const done = attempt(story, change, (now) => reopenIdea(now, idea.id));
+              if (done.ok) onReopened(`${name} reopened.`);
+            }}
+          >
+            Reopen
+          </button>
+        </div>
+      ) : (
+        <IdeaParts key={idea.id} {...props} pen={pen} onPen={setPen} />
+      )}
     </FloatingWindow>
   );
 }
 
-interface IdeaPartsProps extends Omit<IdeaInspectorProps, "place" | "focusCount" | "onClose"> {
+interface IdeaPartsProps extends Omit<
+  IdeaInspectorProps,
+  "place" | "focusCount" | "onClose" | "onReopened"
+> {
   readonly pen: Pen;
   readonly onPen: (pen: Pen) => void;
 }
@@ -161,7 +184,7 @@ function IdeaParts(props: IdeaPartsProps) {
           return isDone;
         }}
         onUnlink={({ id: thing }, words) => {
-          if (!attempt(story, change, (now) => endBelonging(now, id, thing)).ok) return;
+          if (!unlinkDirectly(story, change, id, thing)) return;
           setNews(`${nameOf(id)} is no longer linked directly to ${words}.`);
         }}
       />

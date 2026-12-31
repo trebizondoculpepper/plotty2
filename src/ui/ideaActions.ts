@@ -1,6 +1,7 @@
 import {
   addIdeaToScene,
   eachIdea,
+  endBelonging,
   linkToStory,
   promoteToScene,
   promoteToTag,
@@ -45,6 +46,13 @@ export function addToScene(
   if (!edit.ok) return null;
   const title = sceneTitle(edit.thing[0]);
   return ids.length === 1 ? `Added to ${title}` : `${ids.length} ideas added to ${title}`;
+}
+
+/** Ends a direct link, from either side. The idea and the scene or chapter stay. Says whether it was done. */
+export function unlinkDirectly(story: Story, change: Change, id: string, thing: string): boolean {
+  const { ok } = attempt(story, change, (now) => endBelonging(now, id, thing));
+  if (ok) count("idea.unlink");
+  return ok;
 }
 
 /** Links an idea that is there to a scene or chapter, from either side. Says whether it was done. */

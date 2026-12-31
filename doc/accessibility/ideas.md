@@ -79,6 +79,21 @@ No screen reader, speech input or real phone was tried.
 
 No screen reader, speech input or real phone was tried.
 
+### The linked ideas of a scene or chapter
+
+| Spoken intent              | Target                                                           | Path                                 | Spoken result                                                                                                                    | How it is shown                                                                          |
+| -------------------------- | ---------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| "Fold the linked ideas"    | The heading "Linked ideas (2)" in the Scene or Chapter Inspector | `Tab` and `Return`, a click or a tap | "Collapsed" or "expanded"                                                                                                        | [e2e/linkedIdeas.spec.ts](../../e2e/linkedIdeas.spec.ts), with a click and with the keys |
+| "Show the notes of Fog"    | The title of its card                                            | The same                             | "Expanded", and the notes come after it                                                                                          | The same, with the keys and with a tap                                                   |
+| "Open Fog"                 | "Open", with the name "Open Fog…"                                | The same                             | The Idea Inspector, with the focus on the words. When it closes, that is on "Open" again, or on the heading if the card has gone | The same, with the keys                                                                  |
+| "Unlink Fog"               | "Unlink", with the name "Unlink Fog…"                            | The same                             | "Fog… is no longer linked directly to “Ash”." The focus is on the next card, or on "New linked idea…"                            | The same, with the keys, a click and a tap                                               |
+| "Bring the link back"      | "Undo"                                                           | The menu or the keys                 | "Undone.", with what it was                                                                                                      | The same, from the menu                                                                  |
+| "New idea", "link an idea" | "New linked idea…" and "Link existing idea…"                     | `Tab` and `Return`, a click or a tap | As from the menu. The focus is on the button again                                                                               | The same, with a click and with the keys                                                 |
+| "What is resolved?"        | "Resolved (1)" at the end of the part                            | The same                             | "Expanded", with the same kind of cards                                                                                          | The same, with the keys                                                                  |
+| "Reopen it"                | "Reopen" in its Inspector                                        | The same                             | "Frost reopened." The focus is on the words, which can be changed now                                                            | The same, with the keys                                                                  |
+
+The cards are checked by axe in every skin, and at 320 pixels everything fits and can be tapped. No screen reader, speech input or real phone was tried.
+
 ## What needs sight or a pointer
 
 - **Drawing.** A line follows the pointer, and there is no other way to draw one. [WCAG 2.2, 2.1.1](https://www.w3.org/TR/WCAG22/#keyboard) leaves out what depends on the path of a movement.

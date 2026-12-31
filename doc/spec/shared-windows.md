@@ -24,6 +24,7 @@ It holds, from top to bottom:
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
 - "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything, and it never folds by itself while the author writes. Whether it is folded is remembered on this device for scenes that have a text.
 - For a scene with pictures, "Picture for this scene", where [one of them or none](story-model.md#the-picture-of-a-scene) is chosen, and each can be [named and removed](story-model.md#looking-at-pictures).
+- "[Linked ideas](ideas.md#linked-ideas)", those that are linked directly to the scene, with "New linked idea…" and "Link existing idea…".
 - "From idea:" with the ideas it [came from](ideas.md#the-link-back), if any.
 - "Notes" and "Tag", for [notes on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) of the précis or the main text, which become ideas, and for tags with a passage.
 

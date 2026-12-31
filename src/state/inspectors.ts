@@ -37,6 +37,8 @@ export interface Inspector {
   readonly kind: Inspected;
   /** What it is about. Null for one that waits for a scene to be clicked. */
   readonly id: string | null;
+  /** It is about an idea that was resolved when this opened, which can be read, and reopened. */
+  readonly isOfResolved: boolean;
   /** It goes to each scene that is clicked. There is never more than one of these. */
   readonly follows: boolean;
   /** What the one that follows showed before the last click, if anything. */
@@ -88,6 +90,9 @@ function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" |
   while (taken.includes(slot)) slot += 1;
   const added: Inspector = {
     ...one,
+    isOfResolved:
+      one.kind === "idea" &&
+      story.ideas.some(({ id, where }) => id === one.id && where === "retired"),
     key: Math.max(0, ...all.map(({ key }) => key)) + 1,
     origin: originOf(story),
     slot,
@@ -317,14 +322,17 @@ export function closeInspector(all: Inspectors, key: number): Inspectors {
 }
 
 /** Whether it is about something in the story that is open. The one that follows clicks can wait. */
-export function isShown({ kind, id, follows, origin }: Inspector, story: Story): boolean {
+export function isShown(
+  { kind, id, follows, origin, isOfResolved }: Inspector,
+  story: Story,
+): boolean {
   if (follows) return true;
   const things = {
     scene: story.scenes,
     chapter: allChapters(story),
     tag: story.tags,
-    // A resolved one can only be read.
-    idea: activeIdeas(story),
+    // One that is resolved on the board takes its Inspector along.
+    idea: isOfResolved ? story.ideas : activeIdeas(story),
   }[kind];
   return origin === originOf(story) && things.some((each) => each.id === id);
 }
@@ -348,7 +356,10 @@ export function isUnsaved({ id, draft, origin }: Inspector, story: Story): boole
  */
 export function stillThere(all: Inspectors, story: Story): Inspectors {
   const origin = originOf(story);
+  const isBack = ({ id, isOfResolved }: Inspector) =>
+    isOfResolved && activeIdeas(story).some((idea) => idea.id === id);
   const isRight = (each: Inspector) =>
+    !isBack(each) &&
     (!each.follows || each.origin === origin) &&
     (isShown(each, story) || (isUnsaved(each, story) && each.focusCount === 0));
   if (all.every(isRight)) return all;
@@ -359,6 +370,8 @@ export function stillThere(all: Inspectors, story: Story): Inspectors {
         const waiting = { id: null, was: null, note: null, wantedText: null };
         return { ...each, ...waiting, origin, views: [], isComing: true, isKept: false };
       }
+      // Reopened, it is one like the others.
+      if (isBack(each)) return { ...each, isOfResolved: false };
       return isShown(each, story) ? each : { ...each, focusCount: 0, from: null };
     });
 }

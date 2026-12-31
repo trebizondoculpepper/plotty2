@@ -114,7 +114,7 @@ Where hidden ideas lie between two that show, a dashed line joins those two, so 
 
 ## Belonging to a scene or chapter
 
-An idea can be linked directly to any number of scenes and chapters, and each of these can have any number of ideas. "New linked idea…" in the [menu of a scene](shared-windows.md#scene-menu) or of a [chapter](page-frame.md#chapter-menu) writes down a new one that is linked to it, and "Link existing idea…" links one that is there. The idea [shows the link](#the-idea-inspector) in its Inspector, and a scene or chapter doesn’t yet. The story, its file and its copies keep it.
+An idea can be linked directly to any number of scenes and chapters, and each of these can have any number of ideas. "New linked idea…" in the [menu of a scene](shared-windows.md#scene-menu) or of a [chapter](page-frame.md#chapter-menu) writes down a new one that is linked to it, and "Link existing idea…" links one that is there. The idea [shows the link](#the-idea-inspector) in its Inspector, and the scene or chapter [has it among its “Linked ideas”](#linked-ideas). The story, its file and its copies keep it.
 
 The window "New idea for “The flight”" asks for a title, and for notes if there are any. The title becomes the first line of the text of the idea, and the notes are the lines below it. "Save", or `Return` in the title, adds the card at the next free place of the board, as an Event, and links it. Both are one step for Undo. The view stays as it is, with its selection, and so do the turn of the wheel and the place on the page. "Cancel" and `Escape` change nothing. A click outside doesn't close the window, since what was typed would be lost. The focus is on the scene or chapter again afterwards.
 
@@ -132,6 +132,17 @@ From the idea it goes the other way. Its [Inspector](#the-idea-inspector) has th
 - Deleting the scene or chapter ends the link. The idea stays, with its other links, and Undo brings the link back.
 - **A link is never done by itself.** A [resolved](#resolved) idea keeps its direct links, as all its others. When ideas are merged, the new one gets those of all, and the originals have none.
 
+### Linked ideas
+
+The [Scene Inspector](shared-windows.md#scene-inspector) and the [Chapter Inspector](page-frame.md#chapter-inspector) have the part "Linked ideas (2)", with a small card for each idea on the board that is linked directly to this scene or chapter. A chapter doesn't list those of its scenes, and what a scene [came from](#the-link-back) stands apart from them. The heading folds the part, which is remembered on this device for all scenes and chapters together.
+
+- **The title** of a card is the first line of the idea, or its passage. Where several begin alike, what comes next is there too. Pressing it shows the notes, which are the lines below it. An idea without notes has only its title.
+- **Its type and its colour** stand below that in words, such as "Event. Coloured Blue", since the colour of the card alone wouldn’t tell everyone.
+- **"Open"** opens the [Idea Inspector](#the-idea-inspector). When that closes, the focus is on "Open" again, or on the heading of the part if the card isn't there any more.
+- **"Unlink"** ends this one link, as one step for Undo. It resolves and deletes nothing. The focus goes to the next card, or to "New linked idea…" when none is left.
+- **"New linked idea…"** and **"Link existing idea…"** open the windows of the menu. In the Chapter Inspector these links are made and ended at once, and don't wait for "Save".
+- **"Resolved (1)"** at the end is folded each time the Inspector opens, and is there only when a [resolved](#resolved) idea is linked. Its cards are the same.
+
 ## Resolved
 
 "Resolved", below the board, holds the ideas that the author has dealt with, and the originals of merged ones.
@@ -139,7 +150,7 @@ From the idea it goes the other way. Its [Inspector](#the-idea-inspector) has th
 Any idea on the board can be resolved: with "Resolve" in its menu or its Inspector, with "Resolve N cards" for several, or by dragging its card to "Resolved". An idea that is a [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) can also be resolved beside its passage. It is one idea in all these places, so it leaves the board and the margin together.
 
 - **It keeps everything:** its words, passage, type, colour, sketch, pictures and tags, its links to other ideas, what it became, and what it [belongs to](#belonging-to-a-scene-or-chapter). Its words, its passage and its sketch can be read under "Resolved".
-- **None of that shows elsewhere meanwhile.** The board has no line to it and no path through it, and the Inspectors of other ideas, scenes and tags don't name it. The highlight of its passage stays in the text without being seen, so the passage is still right when the words around it have changed. The other notes of the scene are numbered without it.
+- **None of that shows elsewhere meanwhile.** The board has no line to it and no path through it, and the Inspectors of other ideas, scenes and tags don't name it, apart from "Resolved" in the [linked ideas](#linked-ideas) of a scene or chapter. The highlight of its passage stays in the text without being seen, so the passage is still right when the words around it have changed. The other notes of the scene are numbered without it.
 - **"Reopen"** brings it back, from here or from [All notes](finding.md#all-notes), to the board and to its passage, with all its links. Its card lies where it was, or beside that if another card is there now.
 - **Undo** and Redo do the same as one step.
 - A resolved idea is never on the board, whatever is filtered or reloaded, and takes no part in "Pair".
@@ -203,7 +214,9 @@ It has, from top to bottom:
 - "Colour" and "Resolve".
 - "Delete", which asks "Sure?" and deletes on the second click. Undo brings the idea back.
 
-It closes when the idea is resolved, merged or deleted, here or on the board. The focus then goes to the box for the next idea, or in another view to its tab. An idea under [Resolved](#resolved) has no Inspector.
+It closes when the idea is resolved, merged or deleted, here or on the board. The focus then goes to the box for the next idea, or in another view to its tab.
+
+**An idea that is [resolved](#resolved)** opens in the same Inspector from the [linked ideas](#linked-ideas) of a scene or chapter. It says "This idea is resolved. Reopen it to change it." There its words, its sketch and its type can be read, as under "Resolved" on the board, and nothing can be changed. "Reopen" brings it back, and the Inspector then has everything, with the focus on the words.
 
 ### Drawing
 

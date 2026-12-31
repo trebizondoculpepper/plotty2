@@ -4,7 +4,8 @@
   min-width: 0;
 }
 
-.parts p {
+.parts p,
+.resolved p {
   margin: 0;
 }
 
@@ -110,4 +111,11 @@
 
 .source button {
   text-align: start;
+}
+
+.resolved {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  min-width: 0;
 }

@@ -9,6 +9,8 @@ import { attempt } from "../state/attempt.ts";
 import { drafted, isOvertaken, type ChapterDraft } from "../state/inspectors.ts";
 import { LABELS } from "../theme/palettes.ts";
 import { usePartName } from "../ui/partName.ts";
+import { LinkedIdeas } from "./LinkedIdeas.tsx";
+import { chapterTitle } from "../model/titles.ts";
 import { Palette } from "../ui/Palette.tsx";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./ChapterInspector.module.css";
@@ -22,6 +24,7 @@ interface ChapterInspectorProps {
   /** What was changed here and isn't saved yet. */
   readonly draft: ChapterDraft;
   readonly onDraft: (draft: ChapterDraft) => void;
+  readonly onInspectIdea: (id: string) => void;
   readonly onClose: () => void;
 }
 
@@ -164,6 +167,13 @@ export function ChapterInspector(props: ChapterInspectorProps) {
             />
           </TextColoringContext>
         </Part>
+        <LinkedIdeas
+          story={story}
+          change={change}
+          link={{ kind: "chapter", id: chapter.id }}
+          name={chapterTitle(chapter, story)}
+          onInspect={props.onInspectIdea}
+        />
         <Part name="Colour">
           <Palette
             none="No colour"
