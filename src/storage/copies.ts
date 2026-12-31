@@ -45,7 +45,12 @@ export async function readCopies(): Promise<readonly Copy[]> {
     newestFirst(await answer(store.getAll())),
   );
   const others = kept.filter(({ id }) => !waiting.some((copy) => copy.id === id));
-  return newestFirst([...waiting, ...others]);
+  // One without images goes with those of the copy whose place it would have taken.
+  const whole = waiting.map((copy): Copy => {
+    const images = copy.images ?? kept.find(({ id }) => id === copy.id)?.images;
+    return images ? { ...copy, images } : copy;
+  });
+  return newestFirst([...whole, ...others]);
 }
 
 /**
@@ -243,8 +248,8 @@ async function inDatabase<Result>(
     const finished = new Promise<void>((resolve, reject) => {
       const fail = () => reject(transaction.error ?? new Error("The browser kept nothing"));
       transaction.addEventListener("complete", () => resolve());
+      // A request that fails ends in this too, and only then is its reason known here.
       transaction.addEventListener("abort", fail);
-      transaction.addEventListener("error", fail);
     });
     const [result] = await Promise.all([run(transaction.objectStore(COPIES)), finished]);
     return result;
