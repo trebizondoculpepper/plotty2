@@ -1,4 +1,5 @@
 import { expect, test } from "vite-plus/test";
+import { addIdea, editIdea } from "../model/ideas.ts";
 import { moveScenes } from "../model/sceneOrder.ts";
 import {
   addChapter,
@@ -67,6 +68,20 @@ test("other changes say what they are of", () => {
   expect(changeWords(story, { ...story, synopsis: "<p>A ball.</p>" })).toBe(
     "The synopsis of the story changed.",
   );
+});
+
+test("the list of what was done says it as it happened, and has no words of an idea", () => {
+  const less = done(deleteScenes(story, [ash])).story;
+  expect(changeWords(story, less, "logged")).toBe("The scene “Ash” was deleted.");
+  expect(changeWords(less, story, "logged")).toBe("The scene “Ash” was added.");
+  expect(changeWords(less, story, "turned")).toBe("“Ash” is back.");
+  const none = done(deleteScenes(story, [ash, snow])).story;
+  expect(changeWords(none, story, "logged")).toBe("2 scenes were added.");
+  const idea = done(addIdea(story, "A secret"));
+  const other = done(editIdea(idea.story, idea.thing.id, { text: "Another secret" })).story;
+  expect(changeWords(story, idea.story, "logged")).toBe("An idea was added.");
+  expect(changeWords(idea.story, other, "logged")).toBe("The words of an idea changed.");
+  expect(changeWords(idea.story, story, "turned")).toBe("An idea is gone.");
 });
 
 test("another story is said by its title", () => {

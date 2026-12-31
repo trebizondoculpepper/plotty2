@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Autosave, AutosaveState } from "../state/autosave.ts";
-import type { Save } from "../storage/saves.ts";
+import { isSave, type Entry, type Save } from "../storage/saves.ts";
 import { Dialog } from "../ui/Dialog.tsx";
-import { count } from "../ui/words.ts";
-import styles from "./SaveHistory.module.css";
+import styles from "./History.module.css";
 
 /** How many show at first, and how many more each time. */
 const PAGE = 50;
@@ -39,13 +38,16 @@ function outcomeOf({ to, outcome }: Save): string {
 
 const isKept = ({ outcome }: Save) => outcome === "saved" || outcome === "partly";
 
-function timeOf({ at }: Save): string {
+function timeOf({ at }: Entry): string {
   return new Date(at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "medium" });
 }
 
+const entriesWords = ({ length }: readonly Entry[]) =>
+  `${length.toLocaleString("en")} ${length === 1 ? "entry" : "entries"}`;
+
 /** The first thing that somebody who looks here wants to know. */
-function summaryOf(saves: readonly Save[]): string {
-  const copies = saves.filter(({ to }) => to !== "file");
+function summaryOf(entries: readonly Entry[]): string {
+  const copies = entries.filter(isSave).filter(({ to }) => to !== "file");
   const last = copies.findIndex(isKept);
   const later = last < 0 ? copies : copies.slice(0, last);
   const tries = later.length.toLocaleString("en");
@@ -63,22 +65,22 @@ function summaryOf(saves: readonly Save[]): string {
   return `The last autosave that worked was at ${timeOf(copies[last])}.${failed}`;
 }
 
-interface SaveHistoryProps {
+interface HistoryProps {
   readonly autosave: Autosave;
   readonly saving: AutosaveState;
   readonly onClose: () => void;
 }
 
-/** What came of saving this story. What is added while it is open comes in without a word. */
-export function SaveHistory({ autosave, saving, onClose }: SaveHistoryProps) {
-  const [saves, setSaves] = useState<readonly Save[] | null>(null);
+/** What was done to this story, and what came of saving it. What is added while it is open comes in without a word. */
+export function History({ autosave, saving, onClose }: HistoryProps) {
+  const [entries, setEntries] = useState<readonly Entry[] | null>(null);
   const [shown, setShown] = useState(PAGE);
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     let isOver = false;
-    void autosave.saves().then((found) => {
-      if (!isOver) setSaves(found);
+    void autosave.entries().then((found) => {
+      if (!isOver) setEntries(found);
     });
     return () => {
       isOver = true;
@@ -91,8 +93,8 @@ export function SaveHistory({ autosave, saving, onClose }: SaveHistoryProps) {
       list.current?.querySelector<HTMLElement>(`li:nth-child(${shown - PAGE + 1})`)?.focus();
   }, [shown]);
 
-  if (!saves) return null;
-  const older = saves.length - shown;
+  if (!entries) return null;
+  const older = entries.length - shown;
   return (
     <Dialog
       title="History"
@@ -111,28 +113,35 @@ export function SaveHistory({ autosave, saving, onClose }: SaveHistoryProps) {
       }
     >
       <p tabIndex={-1} data-focus-first>
-        {summaryOf(saves)}
+        {summaryOf(entries)}
       </p>
-      {saves.length > 0 && (
+      {entries.length > 0 && (
         <>
           <h3 className={styles.heading}>
             {older > 0
-              ? `The newest ${shown.toLocaleString("en")} of ${count(saves.length, "save")}`
-              : count(saves.length, "save")}
+              ? `The newest ${shown.toLocaleString("en")} of ${entriesWords(entries)}`
+              : entriesWords(entries)}
           </h3>
           <ol ref={list} className={styles.list}>
-            {saves.slice(0, shown).map((save) => (
-              <li key={save.id} tabIndex={-1}>
-                <time dateTime={new Date(save.at).toISOString()}>{timeOf(save)}</time>
-                <span>
-                  {PLACES[save.to]}: <b>{outcomeOf(save)}</b>
-                </span>
+            {entries.slice(0, shown).map((entry) => (
+              <li key={entry.id} tabIndex={-1}>
+                <time dateTime={new Date(entry.at).toISOString()}>{timeOf(entry)}</time>
+                {isSave(entry) ? (
+                  <span>
+                    {PLACES[entry.to]}: <b>{outcomeOf(entry)}</b>
+                  </span>
+                ) : (
+                  <span>{entry.isDone ? entry.words : <b>{entry.words}</b>}</span>
+                )}
               </li>
             ))}
           </ol>
         </>
       )}
-      <p className={styles.about}>{KEEPING[saving.place]} It holds no words of the story.</p>
+      <p className={styles.about}>
+        {KEEPING[saving.place]} It has titles and names as they were at the time, and none of your
+        texts or notes.
+      </p>
     </Dialog>
   );
 }

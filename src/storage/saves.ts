@@ -1,6 +1,7 @@
 /*
- * What came of each time that a story was saved, beside the copies in this browser. It says when,
- * where to and with what result, and nothing of the story or its name. It never leaves the device.
+ * What happened to each story, beside the copies in this browser: what came of saving it, and what
+ * was changed or opened. It has titles and names, and never the texts or notes of the story, or the
+ * name of a file. It never leaves the device.
  */
 import { answer, inStore, type StoreName } from "./database.ts";
 
@@ -25,17 +26,29 @@ export interface Save {
   readonly outcome: (typeof OUTCOMES)[number];
 }
 
+/** Something else that was done to a story, or that failed. */
+interface Deed {
+  readonly id: string;
+  readonly story: string;
+  readonly at: number;
+  /** A sentence with the titles as they were then. */
+  readonly words: string;
+  readonly isDone: boolean;
+}
+
+export type Entry = Save | Deed;
+
 const SAVES: StoreName = { database: "plotty-saves", store: "saves", key: "id", group: "story" };
 /** In the store of this tab, for a story that only the tab keeps. */
 const TAB_SAVES = "plotty.tab-saves";
 
 /** Those of one story, in no order. */
-export async function readSaves(story: string): Promise<readonly Save[]> {
+export async function readSaves(story: string): Promise<readonly Entry[]> {
   const ofTab = readTabSaves().filter((save) => save.story === story);
   const found: unknown[] = await inStore(SAVES, "readonly", (store) =>
     answer<unknown[]>(store.index("story").getAll(story)),
   ).catch(() => []);
-  return [...found.filter(isSave), ...ofTab];
+  return [...found.filter(isEntry), ...ofTab];
 }
 
 /**
@@ -46,8 +59,8 @@ export async function sharedSaves(
   from: string,
   to: string,
   base: string | null,
-  ofPage: readonly Save[] = [],
-): Promise<readonly Save[]> {
+  ofPage: readonly Entry[] = [],
+): Promise<readonly Entry[]> {
   const kept = await readSaves(from);
   const last = kept.find(({ id }) => id === base);
   const before = last ? kept.filter(({ at }) => at <= last.at) : [];
@@ -56,13 +69,13 @@ export async function sharedSaves(
 }
 
 /** Keeps them in this browser, with those that only this tab had. What is known already stays. */
-export async function keepSaves(saves: readonly Save[]): Promise<void> {
+export async function keepSaves(saves: readonly Entry[]): Promise<void> {
   const all = [...readTabSaves(), ...saves];
   await inStore(SAVES, "readwrite", (store) =>
     Promise.all(
       all.map(async (save) => {
         const old: unknown = await answer(store.get(save.id));
-        if (!isSave(old)) await answer(store.put(save));
+        if (!isEntry(old)) await answer(store.put(save));
       }),
     ),
   );
@@ -70,7 +83,7 @@ export async function keepSaves(saves: readonly Save[]): Promise<void> {
 }
 
 /** Keeps them only as long as this tab is open. What is known already stays. */
-export function keepTabSaves(saves: readonly Save[]): void {
+export function keepTabSaves(saves: readonly Entry[]): void {
   const all = new Map([...saves, ...readTabSaves()].map((save) => [save.id, save]));
   sessionStorage.setItem(TAB_SAVES, JSON.stringify([...all.values()]));
 }
@@ -82,28 +95,45 @@ export async function deleteSaves(except: readonly string[] = []): Promise<void>
   else sessionStorage.setItem(TAB_SAVES, JSON.stringify(left));
   await inStore(SAVES, "readwrite", async (store) => {
     const all = await answer<unknown[]>(store.getAll());
-    const gone = all.filter(isSave).filter(({ story }) => !except.includes(story));
+    const gone = all.filter(isEntry).filter(({ story }) => !except.includes(story));
     await Promise.all(gone.map(({ id }) => answer(store.delete(id))));
   });
 }
 
-function readTabSaves(): readonly Save[] {
+function readTabSaves(): readonly Entry[] {
   try {
     const kept: unknown = JSON.parse(sessionStorage.getItem(TAB_SAVES) ?? "[]");
-    return Array.isArray(kept) ? kept.filter(isSave) : [];
+    return Array.isArray(kept) ? kept.filter(isEntry) : [];
   } catch {
     return [];
   }
 }
 
-function isSave(value: unknown): value is Save {
-  if (typeof value !== "object" || value === null) return false;
-  const field = (name: string): unknown => Reflect.get(value, name);
+const isEntry = (value: unknown): value is Entry => isSave(value) || isDeed(value);
+
+export function isSave(value: unknown): value is Save {
+  const field = fieldsOf(value);
   return (
-    typeof field("id") === "string" &&
-    typeof field("story") === "string" &&
-    Number.isFinite(field("at")) &&
+    field !== null &&
     DESTINATIONS.some((each) => each === field("to")) &&
     OUTCOMES.some((each) => each === field("outcome"))
   );
+}
+
+function isDeed(value: unknown): value is Deed {
+  const field = fieldsOf(value);
+  return (
+    field !== null && typeof field("words") === "string" && typeof field("isDone") === "boolean"
+  );
+}
+
+/** Reads the fields of something that has at least what every entry has. */
+function fieldsOf(value: unknown): ((name: string) => unknown) | null {
+  if (typeof value !== "object" || value === null) return null;
+  const field = (name: string): unknown => Reflect.get(value, name);
+  const isOne =
+    typeof field("id") === "string" &&
+    typeof field("story") === "string" &&
+    Number.isFinite(field("at"));
+  return isOne ? field : null;
 }

@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { autosaveChoice, choosePlace, expectAutosaved } from "./autosaved.ts";
-import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
+import { chooseInMenu, closeAutosaveNews, loadFile, openBlank } from "./open.ts";
+import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 
@@ -66,18 +67,55 @@ test("the last autosave that worked is told apart from a later one that failed",
     ),
   );
   await expect(first).toBeFocused();
+  await expect(rows(page).filter({ hasText: "The title of the story changed." })).toHaveCount(1);
   await expect(rows(page).first()).toHaveText(
     new RegExp(`^${TIME}Autosave, in this browser: Not saved. The browser had no room left.$`),
   );
   await expect(rows(page).filter({ hasText: "Save story, to a file" })).toHaveText(
     new RegExp(`^${TIME}Save story, to a file: Handed to the browser to download.$`),
   );
-  await expect(log(page)).not.toContainText(/cinder|ash\b/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await expectAccessible(page);
   await page.keyboard.press("Escape");
   await expect(log(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeFocused();
+});
+
+test("edits, Undo and loading are listed with titles, and each story has its own", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const words = rows(page).filter({ hasNotText: "Autosave" }).locator("span");
+  const story = example();
+  const text = "<p>Nobody may read this.</p>";
+  await openScenes(page, { ...story, scenes: story.scenes.map((each) => ({ ...each, text })) });
+  const card = page.locator("[data-scene]").filter({ hasText: "Ash" });
+  await card.click();
+  await card.press("Enter");
+  await page.getByRole("button", { name: "Delete this scene" }).press("Enter");
+  await page.getByRole("button", { name: "Delete scene?" }).press("Enter");
+  await expect(card).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(card).toHaveCount(1);
+  const chooser = page.waitForEvent("filechooser");
+  await chooseInMenu(page, "Load story");
+  const buffer = Buffer.from("no story");
+  await (await chooser).setFiles({ name: "private-name.story.ts", mimeType: "text/plain", buffer });
+  await page.getByRole("dialog", { name: "The file wasn’t opened" }).getByText("OK").click();
+  await chooseInMenu(page, "History");
+  await expect(words).toHaveText([
+    "A story couldn’t be opened from a file.",
+    "Undone. “Ash” is back.",
+    "The scene “Ash” was deleted.",
+  ]);
+  await expect(log(page)).not.toContainText(/nobody|private-name|no story/i);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+
+  await loadFile(page, { ...example(), title: "Ball" }, "Ball");
+  await chooseInMenu(page, "History");
+  await expect(words).toHaveText(["“Ball” was opened from a file."]);
 });
 
 test("a long list comes in parts, and is there after a refresh", async ({ page }) => {
@@ -89,7 +127,7 @@ test("a long list comes in parts, and is there after a refresh", async ({ page }
   await expectTitle(page, "Cinder");
   await chooseInMenu(page, "History");
   await expect(log(page).getByRole("heading", { level: 3 })).toHaveText(
-    "The newest 50 of 121 saves",
+    "The newest 50 of 122 entries",
   );
   await expect(rows(page)).toHaveCount(50);
   const older = log(page).getByRole("button", { name: "Show older" });
@@ -98,10 +136,10 @@ test("a long list comes in parts, and is there after a refresh", async ({ page }
   await expect(rows(page)).toHaveCount(100);
   await expect(rows(page).nth(50)).toBeFocused();
   await older.click();
-  await expect(rows(page)).toHaveCount(121);
+  await expect(rows(page)).toHaveCount(122);
   await expect(rows(page).nth(100)).toBeFocused();
   await expect(older).toHaveCount(0);
-  await expect(log(page).getByRole("heading", { level: 3 })).toHaveText("121 saves");
+  await expect(log(page).getByRole("heading", { level: 3 })).toHaveText("122 entries");
 });
 
 test("the search leads to it, and deleting the copies empties it", async ({ page }) => {
@@ -121,7 +159,7 @@ test("the search leads to it, and deleting the copies empties it", async ({ page
     .click();
   await expect(log(page).getByRole("paragraph")).toHaveText([
     "No autosave of this story has worked yet.",
-    "Autosave is off, so what is added to this list now is gone when the page closes. It holds no words of the story.",
+    "Autosave is off, so what is added to this list now is gone when the page closes. It has titles and names as they were at the time, and none of your texts or notes.",
   ]);
   await expect(rows(page)).toHaveCount(0);
   await expectAccessible(page);
@@ -136,7 +174,7 @@ test("it can be read in every skin", async ({ page }) => {
     await test.step(skin, async () => {
       await choose(page, skin);
       await chooseInMenu(page, "History");
-      await expect(rows(page)).toHaveCount(1);
+      await expect(rows(page)).toHaveCount(2);
       await expectAccessible(page);
       await page.keyboard.press("Escape");
     });

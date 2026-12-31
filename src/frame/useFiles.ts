@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { FIRST_PARTS, OUTLINE_PARTS, outlineOf, type OutlinePart } from "../model/outline.ts";
 import { renameStory, type Story } from "../model/story.ts";
+import { storyTitle } from "../model/titles.ts";
 import type { Autosave } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
 import { note } from "../reports/reports.ts";
+import type { EditLog } from "../state/editLog.ts";
 import type { Screen } from "../storage/screens.ts";
 import { keepList, readList } from "../storage/device.ts";
 import { fileNameFor, titleFrom } from "../storage/fileNames.ts";
@@ -22,9 +24,15 @@ export type FileMessage =
 
 type Source = "file" | "copy";
 
+const SOURCES: Readonly<Record<Source, string>> = {
+  file: "a file",
+  copy: "its autosaved copy",
+};
+
 interface FilesOptions {
   readonly story: Story;
   readonly autosave: Autosave;
+  readonly edits: EditLog;
   /** The name of the file that holds the story as it is now. */
   readonly inFile: string | null;
   /** Puts another story in place of this one, with what the author last looked at in it, if known. */
@@ -47,7 +55,7 @@ export function lastParts(): readonly OutlinePart[] {
 const MOST_BYTES = 100_000_000;
 
 /** Saving the story as a file, and opening another one from a file or a copy. */
-export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOptions) {
+export function useFiles({ story, autosave, edits, inFile, onOpen, onSay }: FilesOptions) {
   const [message, setMessage] = useState<FileMessage | null>(null);
 
   /** Gives what a page can know of it: the browser has the file, or that it couldn’t be made. */
@@ -68,6 +76,12 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
     return words;
   }
 
+  function notOpened(from: Source) {
+    note("A story couldn’t be opened");
+    edits.settle();
+    autosave.did(`A story couldn’t be opened from ${SOURCES[from]}.`, { isDone: false });
+  }
+
   /** Only once the whole text is read and checked does the story change. */
   function open(
     { file, images }: Pick<Copy, "file" | "images">,
@@ -77,13 +91,18 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
   ) {
     const read = readStory(file, images);
     if (!read.ok) {
-      note("A story couldn’t be opened");
+      notOpened(from);
       setMessage({ kind: "refused", from, reason: read.message });
       return;
     }
     const { mistakes } = read;
     if (mistakes.length > 0) note("A story opened with mistakes");
-    onOpen(begin(read.story, mistakes.length === 0), screen);
+    // What was done to the story before belongs in its own list.
+    edits.settle();
+    const story = begin(read.story, mistakes.length === 0);
+    const lost = mistakes.length === 0 ? "" : " Parts of it couldn’t be read.";
+    autosave.did(`“${storyTitle(story)}” was opened from ${SOURCES[from]}.${lost}`);
+    onOpen(story, screen);
     setMessage(mistakes.length === 0 ? null : { kind: "mistakes", from, mistakes });
   }
 
@@ -114,7 +133,7 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
       const text = file.size > MOST_BYTES ? "" : await file.text().catch(() => null);
       if (text === null) {
         const reason = "The browser can’t read this file.";
-        note("A story couldn’t be opened");
+        notOpened("file");
         setMessage({ kind: "refused", from: "file", reason });
         return;
       }

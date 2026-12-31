@@ -15,15 +15,20 @@ interface Kind<Each extends Thing> {
   readonly of: (story: Story) => readonly Each[];
   /** "scene". */
   readonly one: string;
-  readonly nameOf: (thing: Each, story: Story) => string;
+  /** Null for one without a name. */
+  readonly nameOf: (thing: Each, story: Story) => string | null;
   readonly parts: readonly (readonly [keyof Each, string])[];
 }
 
 /**
- * What is different after a change, for a screen reader: "“Ash” is back.", "The précis of “Ash”
- * changed.". Others see it.
+ * What the words are for. "said" is for a screen reader after Undo or Redo, where others see it.
+ * The list of what was done has "logged" for a change and "turned" for Undo and Redo. It keeps
+ * titles and no texts, and so an idea has no name there.
  */
-export function changeWords(before: Story, after: Story): string {
+type Manner = "said" | "logged" | "turned";
+
+/** What is different after a change: "“Ash” is back.", "The précis of “Ash” changed.". */
+export function changeWords(before: Story, after: Story, manner: Manner = "said"): string {
   if (isOther(before, after)) {
     const title = after.title.trim();
     return `The story ${title === "" ? "without a title" : `“${title}”`} is open.`;
@@ -36,7 +41,7 @@ export function changeWords(before: Story, after: Story): string {
     return crossed.map((chapter) => chapterMoveWords(after, chapter)).join(" ");
   }
   const lists = [
-    changesOf<Chapter>(before, after, {
+    changesOf<Chapter>(before, after, manner, {
       of: allChapters,
       one: divisionOf(after).one,
       nameOf: chapterTitle,
@@ -46,7 +51,7 @@ export function changeWords(before: Story, after: Story): string {
         ["notes", "notes"],
       ],
     }),
-    changesOf<Scene>(before, after, {
+    changesOf<Scene>(before, after, manner, {
       of: ({ scenes }) => scenes,
       one: "scene",
       nameOf: sceneTitle,
@@ -62,7 +67,7 @@ export function changeWords(before: Story, after: Story): string {
         ["target", "target"],
       ],
     }),
-    changesOf<Tag>(before, after, {
+    changesOf<Tag>(before, after, manner, {
       of: ({ tags }) => tags,
       one: "tag",
       nameOf: ({ name }) => name,
@@ -76,10 +81,13 @@ export function changeWords(before: Story, after: Story): string {
         ["notes", "notes"],
       ],
     }),
-    changesOf<Idea>(before, after, {
+    changesOf<Idea>(before, after, manner, {
       of: ({ ideas }) => ideas,
       one: "idea",
-      nameOf: (idea) => (ideaWords(idea).trim() === "" ? "Sketch" : ideaWords(idea)),
+      nameOf: (idea) => {
+        if (manner !== "said") return null;
+        return ideaWords(idea).trim() === "" ? "Sketch" : ideaWords(idea);
+      },
       parts: [
         ["text", "words"],
         ["type", "type"],
@@ -123,7 +131,12 @@ function isOther(before: Story, after: Story): boolean {
   return own.size > 0 && now.length > 0 && !now.some(({ id }) => own.has(id));
 }
 
-function changesOf<Each extends Thing>(before: Story, after: Story, kind: Kind<Each>) {
+function changesOf<Each extends Thing>(
+  before: Story,
+  after: Story,
+  manner: Manner,
+  kind: Kind<Each>,
+) {
   const [old, now] = [kind.of(before), kind.of(after)];
   if (old === now) return { cameOrWent: [], changed: [] };
   const was = new Map(old.map((thing) => [thing.id, thing]));
@@ -139,19 +152,26 @@ function changesOf<Each extends Thing>(before: Story, after: Story, kind: Kind<E
     if (words.length === 0) return [];
     return [{ name: kind.nameOf(thing, after), words: listed([...new Set(words)]) }];
   });
-  const what = (names: readonly string[]) =>
-    names.length === 1 ? `“${names[0]}” is` : `${count(names.length, kind.one)} are`;
+  const isLogged = manner === "logged";
+  const what = (names: readonly (string | null)[]) => {
+    const [name] = names;
+    if (names.length > 1) return `${count(names.length, kind.one)} ${isLogged ? "were" : "are"}`;
+    if (name === null) return `An ${kind.one} ${isLogged ? "was" : "is"}`;
+    return isLogged ? `The ${kind.one} “${name}” was` : `“${name}” is`;
+  };
   const [first] = changed;
   return {
     cameOrWent: [
-      ...(come.length > 0 ? [`${what(come)} back.`] : []),
-      ...(gone.length > 0 ? [`${what(gone)} gone.`] : []),
+      ...(come.length > 0 ? [`${what(come)} ${isLogged ? "added" : "back"}.`] : []),
+      ...(gone.length > 0 ? [`${what(gone)} ${isLogged ? "deleted" : "gone"}.`] : []),
     ],
     changed:
       changed.length === 0
         ? []
         : changed.length === 1
-          ? [`The ${first.words} of “${first.name}” changed.`]
+          ? [
+              `The ${first.words} of ${first.name === null ? `an ${kind.one}` : `“${first.name}”`} changed.`,
+            ]
           : [`${count(changed.length, kind.one)} changed.`],
   };
 }

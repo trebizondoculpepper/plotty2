@@ -18,7 +18,8 @@ import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
 import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
-import { SaveHistory } from "./frame/SaveHistory.tsx";
+import { History } from "./frame/History.tsx";
+import { useEditLog } from "./frame/useEditLog.ts";
 import { MainMenu } from "./frame/MainMenu.tsx";
 import { appCommands } from "./frame/commands.ts";
 import { FileChooser } from "./frame/Files.tsx";
@@ -94,12 +95,13 @@ function begun(name: string, from: Start): Story {
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
-  const { story, change, replace, start, turn, turns, ...history } = useStory(opened.story);
+  const { story, change, replace, start, turn, turns, before, ...history } = useStory(opened.story);
   useUndoKeys(history);
   const [said, setSaid] = useSaid(turns);
   const [bar, setBar] = useState<HTMLElement | null>(null);
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, story);
+  const edits = useEditLog({ story, before, turn }, autosave);
   const mark = autosaveMark(saving);
   const storyTab = views.find(({ hasAutosave }) => hasAutosave);
   const [openId, setOpenId] = useState(
@@ -116,7 +118,14 @@ export function App({ views, opened }: AppProps) {
     keptChapters,
     story.chapters.map(({ id }) => id),
   );
-  const files = useFiles({ story, autosave, inFile: saving.inFile, onOpen: show, onSay: setSaid });
+  const files = useFiles({
+    story,
+    autosave,
+    edits,
+    inFile: saving.inFile,
+    onOpen: show,
+    onSay: setSaid,
+  });
   const [current, setCurrent] = useState<string | null>(null);
   const [isJotting, turnJotting] = useSwitch("jotter-open", false);
   const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
@@ -238,7 +247,9 @@ export function App({ views, opened }: AppProps) {
     setColors(ANY_COLOR);
     setIdeaDraft("");
     const story = begun(name, from);
+    edits.settle();
     autosave.begin(story, { isBlank });
+    autosave.did(`“${storyTitle(story)}” was begun.`);
     if (beginning === "first") start(story);
     else replace(story);
     openView(openingView(views)?.id, null);
@@ -403,7 +414,10 @@ export function App({ views, opened }: AppProps) {
     onSave: files.askToSave,
     onExport: () => setIsExporting(true),
     onSettings: () => setSetting("skin"),
-    onHistory: () => setIsLookingBack(true),
+    onHistory: () => {
+      edits.settle();
+      setIsLookingBack(true);
+    },
   };
 
   /** Asked for only when the search needs them. */
@@ -801,11 +815,7 @@ export function App({ views, opened }: AppProps) {
           />
         )}
         {isLookingBack && (
-          <SaveHistory
-            autosave={autosave}
-            saving={saving}
-            onClose={() => setIsLookingBack(false)}
-          />
+          <History autosave={autosave} saving={saving} onClose={() => setIsLookingBack(false)} />
         )}
         {setting && (
           <SystemSettings

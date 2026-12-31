@@ -1,22 +1,23 @@
 import {
   deleteSaves,
+  isSave,
   keepSaves,
   keepTabSaves,
   readSaves,
   sharedSaves,
-  type Save,
+  type Entry,
 } from "../storage/saves.ts";
 import type { AutosavePlace } from "./autosave.ts";
 
 /**
- * Remembers what came of saving, where the copies are kept. Only this page knows of what the
+ * Remembers what happened to each story, where the copies are kept. Only this page knows of what the
  * browser refuses to keep. Nothing here ever holds up the saving itself.
  */
 export class SaveLog {
-  private ofPage: readonly Save[] = [];
+  private ofPage: readonly Entry[] = [];
   private queue: Promise<void> = Promise.resolve();
 
-  readonly add = (save: Save, place: AutosavePlace) => {
+  readonly add = (save: Entry, place: AutosavePlace) => {
     this.ofPage = [...this.ofPage, save];
     this.keep([save], place);
   };
@@ -44,18 +45,20 @@ export class SaveLog {
   };
 
   /** All that is known of one story, the newest first. */
-  readonly of = async (story: string): Promise<readonly Save[]> => {
+  readonly of = async (story: string): Promise<readonly Entry[]> => {
     await this.queue;
-    return this.withPage(story, await readSaves(story)).sort((a, b) => b.at - a.at);
+    const all = this.withPage(story, await readSaves(story));
+    // At the same moment, the save is of what was done.
+    return all.sort((a, b) => b.at - a.at || Number(isSave(b)) - Number(isSave(a)));
   };
 
   /** What was written down first counts, since a copy that opens again only says that it is there. */
-  private withPage(story: string, kept: readonly Save[]): Save[] {
+  private withPage(story: string, kept: readonly Entry[]): Entry[] {
     const all = [...this.ofPage.filter((save) => save.story === story), ...kept];
     return [...new Map(all.map((save) => [save.id, save])).values()];
   }
 
-  private keep(saves: readonly Save[], place: AutosavePlace) {
+  private keep(saves: readonly Entry[], place: AutosavePlace) {
     if (place === "browser") void this.next(() => keepSaves(saves));
     if (place === "tab") void this.next(() => keepTabSaves(saves));
   }

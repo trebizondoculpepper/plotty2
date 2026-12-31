@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { deleteCopies, readCopies } from "../storage/copies.ts";
-import { keepSaves, readSaves, type Save } from "../storage/saves.ts";
+import { isSave, keepSaves, readSaves, type Save } from "../storage/saves.ts";
 import { openStory, type Autosave } from "./autosave.ts";
 import { SaveLog } from "./saveLog.ts";
 
@@ -21,6 +21,9 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+/** What came of saving, without anything else that was done. */
+const savesOf = async (autosave: Autosave) => (await autosave.entries()).filter(isSave);
+
 /** Changes the story, and waits until it is saved or refused. */
 async function change(autosave: Autosave, story: Story) {
   autosave.follow(story);
@@ -30,12 +33,12 @@ async function change(autosave: Autosave, story: Story) {
     await readCopies();
     ({ isPending, failed } = autosave.getState());
   }
-  await autosave.saves();
+  await savesOf(autosave);
 }
 
 /** Each as "browser saved", the newest first. */
 const words = async (autosave: Autosave) =>
-  (await autosave.saves()).map(({ to, outcome }) => `${to} ${outcome}`);
+  (await savesOf(autosave)).map(({ to, outcome }) => `${to} ${outcome}`);
 
 /** From now on the copies are refused, and nothing else. Gives a way back. */
 function refuse(reason: string) {
@@ -58,12 +61,12 @@ test("each save is listed with its time and outcome, also after a refresh", asyn
   const accept = refuse("QuotaExceededError");
   await change(autosave, renameStory(story, "Ash"));
   accept();
-  const saves = await autosave.saves();
+  const saves = await savesOf(autosave);
   expect(saves.map(({ at }) => at)).toEqual([1_002_400, 1_001_200]);
   expect(await words(autosave)).toEqual(["browser full", "browser saved"]);
 
   const again = await openStory();
-  expect(await again.autosave.saves()).toEqual(saves);
+  expect(await savesOf(again.autosave)).toEqual(saves);
   expect(again.autosave.getState().savedAt).toBe(saves[1].at);
 });
 
@@ -74,7 +77,7 @@ test("nothing of the story or of a raw error is in it", async () => {
   await change(autosave, cinder);
   autosave.inFile(cinder, "cinder.story.ts");
   await vi.advanceTimersByTimeAsync(0);
-  const saves = await autosave.saves();
+  const saves = await savesOf(autosave);
   expect(await words(autosave)).toContain("browser refused");
   expect(JSON.stringify(saves)).not.toMatch(/cinder|secret/i);
   expect(Object.keys(saves[0]).toSorted()).toEqual(["at", "id", "outcome", "story", "to"]);
@@ -107,7 +110,7 @@ test("a copy without room for a picture is listed as that, and stays so", async 
   });
   await change(autosave, full.story);
   expect(await words(autosave)).toEqual(["browser partly"]);
-  const [save] = await autosave.saves();
+  const [save] = await savesOf(autosave);
   // That the copy is there, as it is when it opens again, doesn't change what is known of it.
   await keepSaves([{ ...save, outcome: "saved" }]);
   expect(await readSaves(save.story)).toEqual([save]);
@@ -117,7 +120,7 @@ test("with this tab only, no other tab knows, until the browser keeps the story"
   const { story, autosave } = await openStory();
   autosave.choosePlace("tab");
   await change(autosave, renameStory(story, "Cinder"));
-  const [{ story: id }] = await autosave.saves();
+  const [{ story: id }] = await savesOf(autosave);
   expect(await words((await openStory()).autosave)).toEqual(["tab saved"]);
   const own = Object.entries(sessionStorage);
   sessionStorage.clear();
@@ -128,36 +131,36 @@ test("with this tab only, no other tab knows, until the browser keeps the story"
   autosave.choosePlace("browser");
   await change(autosave, renameStory(story, "Ash"));
   sessionStorage.clear();
-  expect((await readSaves(id)).map(({ to }) => to)).toContain("tab");
+  expect((await readSaves(id)).filter(isSave).map(({ to }) => to)).toContain("tab");
 });
 
 test("a copy from before there was a list is its first entry", async () => {
   const { story, autosave } = await openStory();
   await change(autosave, renameStory(story, "Cinder"));
-  const saves = await autosave.saves();
+  const saves = await savesOf(autosave);
   await new SaveLog().clear();
-  expect(await (await openStory()).autosave.saves()).toEqual(saves);
+  expect(await savesOf((await openStory()).autosave)).toEqual(saves);
 });
 
 test("each story has its own, and goes with its copy", async () => {
   const { story, autosave } = await openStory();
   await change(autosave, renameStory(story, "Cinder"));
-  const [first] = await autosave.saves();
+  const [first] = await savesOf(autosave);
   vi.advanceTimersByTime(1000);
   autosave.begin(renameStory(newStory(), "Rain"));
   await change(autosave, renameStory(newStory(), "Fog"));
-  const others = await autosave.saves();
+  const others = await savesOf(autosave);
   expect(others.map((save) => save.story)).not.toContain(first.story);
 
   expect(await readSaves(first.story)).toEqual([first]);
   await autosave.deleteAll();
-  expect(await autosave.saves()).toEqual([]);
+  expect(await savesOf(autosave)).toEqual([]);
   expect(await readSaves(first.story)).toEqual([]);
 
   // A copy that is gone in another way takes its own along when the page opens next.
   await keepSaves([first]);
   await deleteCopies();
-  await openStory().then((opened) => opened.autosave.saves());
+  await openStory().then((opened) => savesOf(opened.autosave));
   expect(await readSaves(first.story)).toEqual([]);
 });
 
@@ -168,7 +171,7 @@ test("two tabs with one story go on apart, and both keep what they had in common
   const second = await openStory();
   await change(second.autosave, renameStory(second.story, "Second"));
   await change(first.autosave, renameStory(first.story, "First"));
-  const [mine, others] = [await first.autosave.saves(), await second.autosave.saves()];
+  const [mine, others] = [await savesOf(first.autosave), await savesOf(second.autosave)];
   expect(mine[0].story).not.toBe(others[0].story);
   expect(mine).toHaveLength(2);
   expect(others).toHaveLength(2);
@@ -180,7 +183,7 @@ test("two tabs that opened a story later both keep all that came before", async 
   const before = await openStory();
   await change(before.autosave, renameStory(before.story, "One"));
   await change(before.autosave, renameStory(before.story, "Two"));
-  const past = (await before.autosave.saves()).map(({ at }) => at);
+  const past = (await savesOf(before.autosave)).map(({ at }) => at);
   sessionStorage.clear();
   const first = await openStory();
   sessionStorage.clear();
@@ -188,7 +191,7 @@ test("two tabs that opened a story later both keep all that came before", async 
   await change(first.autosave, renameStory(first.story, "First"));
   await change(first.autosave, renameStory(first.story, "First again"));
   await change(second.autosave, renameStory(second.story, "Second"));
-  const [mine, others] = [await first.autosave.saves(), await second.autosave.saves()];
+  const [mine, others] = [await savesOf(first.autosave), await savesOf(second.autosave)];
   expect(mine.slice(2).map(({ at }) => at)).toEqual(past);
   expect(others.slice(1).map(({ at }) => at)).toEqual(past);
   expect(await readSaves(others[0].story)).toHaveLength(3);
@@ -198,7 +201,7 @@ test("a last moment that goes on apart keeps what the two had in common", async 
   const before = await openStory();
   await change(before.autosave, renameStory(before.story, "One"));
   await change(before.autosave, renameStory(before.story, "Two"));
-  const past = (await before.autosave.saves()).map(({ at }) => at);
+  const past = (await savesOf(before.autosave)).map(({ at }) => at);
   sessionStorage.clear();
   const first = await openStory();
   sessionStorage.clear();
@@ -213,7 +216,7 @@ test("a last moment that goes on apart keeps what the two had in common", async 
   vi.stubGlobal("indexedDB", working);
   const again = await openStory();
   expect(again.story.title).toBe("Second");
-  expect((await again.autosave.saves()).slice(1).map(({ at }) => at)).toEqual(past);
+  expect((await savesOf(again.autosave)).slice(1).map(({ at }) => at)).toEqual(past);
 });
 
 test("nonsense and a browser without a database do no harm", async () => {
@@ -229,4 +232,22 @@ test("nonsense and a browser without a database do no harm", async () => {
   const log = new SaveLog();
   log.add(save, "browser");
   expect(await log.of("s")).toEqual([save]);
+});
+
+test("what was done stands between the saves, also after a refresh", async () => {
+  const { story, autosave } = await openStory();
+  await change(autosave, renameStory(story, "Cinder"));
+  await vi.advanceTimersByTimeAsync(10);
+  autosave.did("The scene “Ash” was added.");
+  await vi.advanceTimersByTimeAsync(10);
+  autosave.did("A story couldn’t be opened from a file.", { isDone: false });
+  await change(autosave, renameStory(story, "Snow"));
+  const entries = await autosave.entries();
+  expect(entries.map((entry) => (isSave(entry) ? entry.outcome : entry.words))).toEqual([
+    "saved",
+    "A story couldn’t be opened from a file.",
+    "The scene “Ash” was added.",
+    "saved",
+  ]);
+  expect(await (await openStory()).autosave.entries()).toEqual(entries);
 });

@@ -27,7 +27,7 @@ import {
   readTabScreen,
   type Screen,
 } from "../storage/screens.ts";
-import type { Save } from "../storage/saves.ts";
+import type { Entry, Save } from "../storage/saves.ts";
 import { readStory, type Mistake } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 import { SaveLog } from "./saveLog.ts";
@@ -168,6 +168,7 @@ export class Autosave {
   private state: AutosaveState;
   private readonly listeners = new Set<() => void>();
   private readonly log: SaveLog;
+  private deeds = 0;
   private readonly writer = newId([]);
   private written = 0;
   private own: Own;
@@ -283,8 +284,15 @@ export class Autosave {
   /** The browser couldn't make a file of the story. */
   readonly notInFile = () => this.note("file", "refused");
 
-  /** What came of saving this story, the newest first. */
-  readonly saves = (): Promise<readonly Save[]> => this.log.of(this.own.id);
+  /** Something was done to this story, or failed. The words name things by their titles alone. */
+  readonly did = (words: string, { at = Date.now(), isDone = true } = {}) => {
+    this.deeds += 1;
+    const id = `${this.writer}-did-${this.deeds}`;
+    this.log.add({ id, story: this.own.id, at, words, isDone }, this.state.place);
+  };
+
+  /** What happened to this story, the newest first. */
+  readonly entries = (): Promise<readonly Entry[]> => this.log.of(this.own.id);
 
   /** Whether the story is blank, and nothing has happened to it. */
   readonly isUntouched = () => this.blanks.has(this.story);

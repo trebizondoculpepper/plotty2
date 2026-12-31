@@ -3,7 +3,7 @@ import type { Story } from "../model/story.ts";
 import { changeStory, newHistory, redo, replaceStory, undo, type History } from "./history.ts";
 
 /** The last thing that was undone or redone. */
-interface Turn {
+export interface Turn {
   readonly how: "Undone" | "Redone";
   readonly before: Story;
   readonly after: Story;
@@ -55,6 +55,8 @@ export function useStory(opened: Story) {
     /** What was undone or redone last, until the story changes again. */
     turn: turn?.after === story ? turn : null,
     turns,
+    /** The story before the last step, which goes on while changes follow each other fast. */
+    before: past.at(-1) ?? null,
     canUndo: past.length > 0,
     canRedo: future.length > 0,
     undo: useCallback(() => step(turning("Undone", undo)), []),
