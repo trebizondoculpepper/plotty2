@@ -29,6 +29,20 @@ test("the scenes are counted from 1 in each chapter, and follow each move", () =
   expect(places()).toEqual({ Ash: [1, 1], Snow: [1, 2], Rose: [2, 2], Fog: null });
 });
 
+test("unplaced scenes with the same title are counted", () => {
+  let story = newStory();
+  for (const title of ["Fog", "", "Fog ", "Mist", ""]) {
+    story = done(addScene(story, null, { title })).story;
+  }
+  expect(story.scenes.map((scene) => sceneHeading(story, scene))).toEqual([
+    "Unplaced — Fog (1)",
+    "Unplaced (1)",
+    "Unplaced — Fog (2)",
+    "Unplaced — Mist",
+    "Unplaced (2)",
+  ]);
+});
+
 test("the heading of a scene has its place and its title, as far as it has them", () => {
   const start = newStory();
   const [chapter] = start.chapters;

@@ -191,8 +191,10 @@ export function isShown({ kind, id, follows, origin }: Inspector, story: Story):
 }
 
 /** Whether it holds changes that the chapter hasn't. Without the chapter all that it holds are. */
-export function isUnsaved({ id, draft }: Inspector, story: Story): boolean {
-  const chapter = allChapters(story).find((each) => each.id === id);
+export function isUnsaved({ id, draft, origin }: Inspector, story: Story): boolean {
+  // Another version of a story can have a chapter with the same id.
+  const isOwn = origin === originOf(story);
+  const chapter = isOwn ? allChapters(story).find((each) => each.id === id) : undefined;
   const fields = ["title", "notes", "color"] as const;
   return fields.some((field) => {
     const own = draft[field];
@@ -203,14 +205,22 @@ export function isUnsaved({ id, draft }: Inspector, story: Story): boolean {
 /**
  * Those that are left once the story has changed. One whose thing is gone goes too, unless it holds
  * changes that aren't saved: it waits for Undo to bring the thing back, and then takes no focus.
+ * The one that follows waits for a click in another story, which can have a scene with the same id.
  */
 export function stillThere(all: Inspectors, story: Story): Inspectors {
+  const origin = originOf(story);
   const isRight = (each: Inspector) =>
-    isShown(each, story) || (isUnsaved(each, story) && each.focusCount === 0);
+    (!each.follows || each.origin === origin) &&
+    (isShown(each, story) || (isUnsaved(each, story) && each.focusCount === 0));
   if (all.every(isRight)) return all;
   return all
     .filter((each) => isShown(each, story) || isUnsaved(each, story))
-    .map((each) => (isShown(each, story) ? each : { ...each, focusCount: 0, from: null }));
+    .map((each) => {
+      if (each.follows && each.origin !== origin) {
+        return { ...each, origin, id: null, was: null, note: null, wantedText: null };
+      }
+      return isShown(each, story) ? each : { ...each, focusCount: 0, from: null };
+    });
 }
 
 /** Keeps a change to a chapter in its draft. Without a change nothing is left of it. */

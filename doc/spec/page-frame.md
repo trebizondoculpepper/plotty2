@@ -181,11 +181,11 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 - **A save** says whether it was an autosave or "Save story", where it went, and what came of it. An autosave was saved, saved without some pictures, or not saved because the browser had no room or refused. A file was handed to the browser, or couldn't be made.
 - 50 show at first. "Show older" adds 50 more, and the focus goes to the first of those.
 - What is saved while the window is open comes into the list without being announced. [Autosave](#what-the-tabs-say) itself says when something is wrong.
-- **A change** is one entry for each step of Undo: "The scene “Ash” was added.", "The précis of “Ash” changed.", "Ash moved: 1 of 2 in Arrival. Before Snow." Undo and Redo are entries too: "Undone. “Ash” is back." The same words again within five minutes aren't listed again, so that writing in one scene isn't an entry for every pause.
+- **A change** is one entry for each step of Undo: "The scene “Ash” was added.", "The précis of “Ash” changed.", "Ash moved: 1 of 2 in Arrival. Before Snow." Undo and Redo are entries too: "Undone. “Ash” is back." The same words again within five minutes aren't listed again, so that writing in one scene isn't an entry for every pause. Undo and Redo begin that anew. When the page is hidden in the middle of a step, what was done is written down at once, and the rest of the step is one more entry.
 - **Opening and beginning a story:** "“Cinder” was opened from a file.", "“Cinder” was opened from its autosaved copy.", "“Cinder” was begun." Each story has its own list. One from a file starts a new list, and one from its copy goes on with its own. When a story couldn't be opened, the list of the one that stays open says so. Refreshing the page is no entry.
 - **It has titles and names, as they were at that time, and none of the author's texts:** no main text, précis, notes or description, and an idea is only "an idea". It has no name of a file, and no error in the browser's own words. It is never in the story file, and never leaves the device.
 - **It is kept where the copy is:** in the browser, or only in this tab. With autosave off it is gone when the page closes, and the window says so. It has no limit of its own, and goes when the copy of its story goes. "Delete autosaved copies" deletes it too.
-- When a story opens twice and the two [go on apart](#autosave), both have what they had in common.
+- When a story opens twice and the two [go on apart](#autosave), both have what they had in common, and each only its own changes after that.
 
 ### Coming back
 

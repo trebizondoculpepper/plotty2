@@ -165,6 +165,28 @@ test("the search leads to it, and deleting the copies empties it", async ({ page
   await expectAccessible(page);
 });
 
+test("a long word in a title breaks, so that the window doesn’t scroll sideways", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const story = example();
+  const title = "Ash".repeat(30);
+  await openScenes(page, {
+    ...story,
+    scenes: story.scenes.map((each) => (each.title === "Ash" ? { ...each, title } : each)),
+  });
+  const card = page.locator("[data-scene]").filter({ hasText: title });
+  await card.click();
+  await card.press("Enter");
+  await page.getByRole("button", { name: "Delete this scene" }).press("Enter");
+  await page.getByRole("button", { name: "Delete scene?" }).press("Enter");
+  await expect(card).toHaveCount(0);
+  await chooseInMenu(page, "History");
+  await expect(rows(page).filter({ hasText: title })).toHaveCount(1);
+  const extra = await log(page).evaluate((each) => each.scrollWidth - each.clientWidth);
+  expect(extra).toBeLessThanOrEqual(0);
+});
+
 test("it can be read in every skin", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Cinder");

@@ -179,6 +179,25 @@ test("two tabs with one story go on apart, and both keep what they had in common
   expect(mine[1].at).toBe(others[1].at);
 });
 
+test("what one of two tabs did after they went apart is only in its own list", async () => {
+  const first = await openStory();
+  first.autosave.did("Both.");
+  await change(first.autosave, renameStory(first.story, "Both"));
+  sessionStorage.clear();
+  const second = await openStory();
+  vi.advanceTimersByTime(1000);
+  first.autosave.did("Mine.");
+  second.autosave.did("Theirs.");
+  await change(first.autosave, renameStory(first.story, "First"));
+  await change(second.autosave, renameStory(second.story, "Second"));
+  const deeds = async ({ autosave }: { autosave: Autosave }) =>
+    (await autosave.entries()).flatMap((entry) => (isSave(entry) ? [] : [entry.words]));
+  expect(await deeds(first)).toEqual(["Mine.", "Both."]);
+  expect(await deeds(second)).toEqual(["Theirs.", "Both."]);
+  const [{ story }] = await savesOf(first.autosave);
+  expect(JSON.stringify(await readSaves(story))).not.toContain("Theirs.");
+});
+
 test("two tabs that opened a story later both keep all that came before", async () => {
   const before = await openStory();
   await change(before.autosave, renameStory(before.story, "One"));

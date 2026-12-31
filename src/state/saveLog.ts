@@ -1,5 +1,6 @@
 import {
   deleteSaves,
+  dropEntries,
   isSave,
   keepSaves,
   keepTabSaves,
@@ -24,13 +25,16 @@ export class SaveLog {
 
   /**
    * The story goes on with a copy of its own. What this page knows of the one before is true of both,
-   * and so is what came before the last copy that they share, whose mark is `base`.
+   * and so is what came before the last copy that they share, whose mark is `base`. What was done
+   * here after that copy was only done to the story that goes on from here.
    */
   readonly part = (from: string, to: string, base: string | null, place: AutosavePlace) => {
     void this.next(async () => {
       const own = this.ofPage.filter(({ story }) => story === from);
-      const past = await sharedSaves(from, to, base, own);
-      this.ofPage = [...this.ofPage, ...past];
+      const { past, since } = await sharedSaves(from, to, base, own);
+      const done = own.filter((each) => !isSave(each) && each.at > since).map(({ id }) => id);
+      this.ofPage = [...this.ofPage.filter(({ id }) => !done.includes(id)), ...past];
+      await dropEntries(done);
       if (place === "browser") await keepSaves(past);
       if (place === "tab") keepTabSaves(past);
     });

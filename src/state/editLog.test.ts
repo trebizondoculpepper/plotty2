@@ -64,10 +64,37 @@ test("the same again soon isn't written down, and later it is", () => {
   vi.advanceTimersByTime(1000);
   again();
   again();
-  expect(entries).toHaveLength(2);
+  const first = ["0: Ash to Snow, logged", "1000: Snow to Snow, logged"];
+  expect(entries).toEqual(first);
   vi.advanceTimersByTime(5 * 60_000);
   again();
-  expect(entries).toHaveLength(3);
+  expect(entries).toEqual([...first, "303000: Snow to Snow, logged"]);
+});
+
+test("something else in between doesn't make the same again an entry, and undoing it does", () => {
+  const { entries, rename, undo: goBack } = edited();
+  for (const title of ["Snow", "Ash", "Snow"]) {
+    rename(title);
+    vi.advanceTimersByTime(1000);
+  }
+  expect(entries).toEqual(["0: Ash to Snow, logged", "1000: Snow to Ash, logged"]);
+  goBack();
+  rename("Snow");
+  vi.advanceTimersByTime(1000);
+  expect(entries.slice(2)).toEqual([
+    "3000: Undone. Snow to Ash, turned",
+    "3000: Ash to Snow, logged",
+  ]);
+});
+
+test("a step that goes on after it was written down adds only what is new", () => {
+  const { entries, log, rename } = edited();
+  rename("Snow");
+  vi.advanceTimersByTime(100);
+  log.settle();
+  rename("Rose");
+  vi.advanceTimersByTime(1000);
+  expect(entries).toEqual(["0: Ash to Snow, logged", "100: Snow to Rose, logged"]);
 });
 
 test("another story in its place is no change, and what came before it is settled", () => {

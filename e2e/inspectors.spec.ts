@@ -142,6 +142,24 @@ test("changes to a chapter wait while other things are done, also for Undo", asy
   await expect(page.getByRole("button", { name: /^The gale \(/ })).toBeVisible();
 });
 
+test("two chapters have buttons that say which one they are of, and close before the Jotter", async ({
+  page,
+}) => {
+  await button(page, "Jotter").click();
+  await chooseForChapter(page, "Arrival", "Chapter Inspector");
+  await chooseForChapter(page, "Storm", "Chapter Inspector");
+  await expect(button(page, "Save: Chapter 1 — Arrival")).toBeVisible();
+  await expect(button(page, "Cancel: Chapter 2 — Storm")).toBeVisible();
+  await tab(page, "Scenes").focus();
+  await page.keyboard.press("Escape");
+  await expect(storm(page)).toHaveCount(0);
+  await expect(button(page, "Save")).toBeVisible();
+  await tab(page, "Scenes").focus();
+  await page.keyboard.press("Escape");
+  await expect(all(page)).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Jotter", exact: true })).toBeVisible();
+});
+
 test("the page asks before it closes with changes to a chapter", async ({ page }) => {
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   await titleIn(storm(page)).fill("The gale");
@@ -223,6 +241,7 @@ test("in a narrow window each stays within the page", async ({ page }) => {
   await openScene(page, "Ash");
   await openScene(page, "Snow");
   await chooseForChapter(page, "Storm", "Chapter Inspector");
+  await expect(all(page)).toHaveCount(3);
   for (const each of await all(page).all()) {
     // oxlint-disable-next-line no-await-in-loop -- one after the other
     const { x, width } = await box(each);

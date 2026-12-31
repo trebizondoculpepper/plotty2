@@ -72,11 +72,15 @@ export function ChapterInspector(props: ChapterInspectorProps) {
     setIsAsking(true);
   }
 
+  const about = chapterHeading(story, chapter);
+  /** With another chapter open, its buttons say which one they are of. */
+  const named = (words: string) => (place.isOneOfSeveral ? `${words}: ${about}` : undefined);
+
   return (
     <FloatingWindow
       label={`${One} Inspector`}
-      title={chapterHeading(story, chapter)}
-      about={chapterHeading(story, chapter)}
+      title={about}
+      about={about}
       name="chapter"
       start={{ x: window.innerWidth - WIDTH - 24, y: 120, width: WIDTH, height: 600 }}
       limits={LIMITS}
@@ -89,19 +93,24 @@ export function ChapterInspector(props: ChapterInspectorProps) {
           {isAsking && (
             <>
               <p role="alert">Some changes aren’t saved.</p>
-              <button ref={focusOn} type="button" onClick={() => setIsAsking(false)}>
+              <button
+                ref={focusOn}
+                type="button"
+                aria-label={named("Keep editing")}
+                onClick={() => setIsAsking(false)}
+              >
                 Keep editing
               </button>
-              <button type="button" onClick={onClose}>
+              <button type="button" aria-label={named("Discard changes")} onClick={onClose}>
                 Discard changes
               </button>
             </>
           )}
           {/* They stay, so that one of them can have the focus back. */}
-          <button type="button" hidden={isAsking} onClick={onClose}>
+          <button type="button" aria-label={named("Cancel")} hidden={isAsking} onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" form={form} hidden={isAsking}>
+          <button type="submit" aria-label={named("Save")} form={form} hidden={isAsking}>
             Save
           </button>
         </>

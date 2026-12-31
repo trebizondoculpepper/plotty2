@@ -26,7 +26,11 @@ export class EditLog {
   private seen: Story | null = null;
   private step: { readonly before: Story; readonly after: Story; readonly at: number } | null =
     null;
-  private last: { readonly words: string; readonly at: number } | null = null;
+  /** The step that was written down last. When it goes on after all, only what is new counts. */
+  private written: { readonly before: Story; readonly after: Story } | null = null;
+  /** When each change was written down last, by its words. */
+  private readonly recent = new Map<string, number>();
+  private lastTurn: { readonly words: string; readonly at: number } | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(options: EditLogOptions) {
@@ -42,7 +46,13 @@ export class EditLog {
     const at = Date.now();
     if (turn) {
       this.settle();
-      this.write(`${turn.how}. ${this.options.wordsFor(turn.before, turn.after, "turned")}`, at);
+      this.written = null;
+      // What was undone and is done again is news.
+      this.recent.clear();
+      const words = `${turn.how}. ${this.options.wordsFor(turn.before, turn.after, "turned")}`;
+      const { lastTurn } = this;
+      this.lastTurn = { words, at };
+      if (lastTurn?.words !== words || at - lastTurn.at >= AGAIN) this.options.add(words, { at });
     } else if (before && originOf(before) === originOf(story)) {
       if (this.step?.before !== before) this.settle();
       this.step = { before, after: story, at };
@@ -50,7 +60,9 @@ export class EditLog {
       this.timer = setTimeout(this.settle, TOGETHER);
     } else {
       this.settle();
-      this.last = null;
+      this.written = null;
+      this.recent.clear();
+      this.lastTurn = null;
     }
   };
 
@@ -59,12 +71,15 @@ export class EditLog {
     clearTimeout(this.timer);
     const { step } = this;
     this.step = null;
-    if (step) this.write(this.options.wordsFor(step.before, step.after, "logged"), step.at);
-  };
-
-  private write(words: string, at: number) {
-    if (this.last?.words === words && at - this.last.at < AGAIN) return;
-    this.last = { words, at };
+    if (!step) return;
+    const { before, after, at } = step;
+    const from = this.written?.before === before ? this.written.after : before;
+    this.written = { before, after };
+    const words = this.options.wordsFor(from, after, "logged");
+    const last = this.recent.get(words);
+    if (last !== undefined && at - last < AGAIN) return;
+    this.recent.set(words, at);
+    this.lastTurn = null;
     this.options.add(words, { at });
-  }
+  };
 }

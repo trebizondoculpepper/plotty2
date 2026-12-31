@@ -119,6 +119,24 @@ describe("when the story changes", () => {
     expect(stillThere(all, copy)).toEqual([]);
   });
 
+  test("the one that follows waits for a click in another story, even with the same ids", () => {
+    const { story, ids } = begin();
+    const copy: Story = { ...story };
+    const all = stillThere(inspectClicked([], story, ids[0], from), copy);
+    expect(about(all)).toEqual([null]);
+    expect(stillThere(all, copy)).toBe(all);
+    expect(about(inspect(all, copy, "scene", ids[0], { from }))).toEqual([null, ids[0]]);
+  });
+
+  test("changes wait while another version of the story is open that has them already", () => {
+    const { story, chapter } = begin();
+    let all = inspect([], story, "chapter", chapter.id, { from });
+    all = setInspector(all, 1, { draft: drafted({}, chapter, "title", "Gale") });
+    const other: Story = { ...story, chapters: [{ ...chapter, title: "Gale" }] };
+    expect(stillThere(all, other)).toHaveLength(1);
+    expect(isUnsaved(stillThere(stillThere(all, other), story)[0], story)).toBe(true);
+  });
+
   test("changes that aren't saved wait for their chapter to come back", () => {
     const { story, chapter } = begin();
     let all = inspect([], story, "chapter", chapter.id, { from });

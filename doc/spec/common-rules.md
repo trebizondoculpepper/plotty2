@@ -84,7 +84,7 @@ An Inspector shows everything about one thing, and changes it. The [Scene Inspec
 - **The second of a kind opens beside the first** where there is room, and else a little lower and further to the right. The place and the size of each are remembered on this device by its number.
 - With several of a kind open, the names of their buttons say which one they are of, such as "Close Scene Inspector: Chapter 1, Scene 2 — The ball". The one that has the focus lies over the others.
 - **An Inspector closes when its thing is deleted,** and only that one. Another story closes all of them, apart from the Scene Inspector that follows the clicks, which waits for one.
-- **`Escape`** closes the one that has the focus. With the focus in the page, it closes the one that was opened last, one for each press.
+- **`Escape`** closes the one that has the focus. With the focus in the page, it closes the one that was opened last, one for each press, before any other window.
 - **`Escape` and "×" never lose words.** Where changes have to be saved, they ask first: "Some changes aren’t saved." with "Keep editing" and "Discard changes". `Escape` then goes back to editing. "Cancel" gives the changes up at once. These buttons stay in sight while the rest scrolls.
 - **Changes that aren't saved wait.** They stay while other things are done. When the thing is deleted they go with it, a message says so, and Undo brings both back. Closing the page asks first. If the same field changed somewhere else meanwhile, a line in the Inspector says so and offers the newer words, so that saving never replaces them without a warning. Saving changes only the fields that were changed there.
 - It gives the focus back to where it was opened from.

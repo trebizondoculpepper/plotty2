@@ -111,9 +111,9 @@ export function FloatingWindow({
     if (!within && event.target instanceof Element && event.target.closest("[data-window]")) return;
     // A field elsewhere on the page has its own use for the key.
     if (!within && keysAreTaken(event.target)) return;
-    // Of several Inspectors, the one that was opened last.
-    const inspectors = document.querySelectorAll("[data-inspector]");
-    if (!within && inspector && [...inspectors].at(-1) !== area.current) return;
+    // From the page, the Inspector that was opened last goes first, and then the other windows.
+    const last = [...document.querySelectorAll("[data-inspector]")].at(-1);
+    if (!within && last && last !== area.current) return;
     event.preventDefault();
     escape();
   });
