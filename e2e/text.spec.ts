@@ -206,7 +206,7 @@ test("the format tools come right before the field, and cover neither the caret 
   await expect.poll(edges).toBeGreaterThan(0);
   await expectAccessible(page);
   await page.keyboard.press("Shift+Tab");
-  await expect(tools(page, "Rose").getByRole("button", { name: "+ Add note" })).toBeFocused();
+  await expect(tools(page, "Rose").getByRole("button", { name: "Move to…" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(draft(page, "Rose")).toBeFocused();
   await page.keyboard.press("Tab");

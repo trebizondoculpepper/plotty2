@@ -15,6 +15,8 @@ interface ToolsProps {
   readonly label: string;
   /** Adds a note on the selected words, or gives a hint. Not every field has notes. */
   readonly onAddNote?: () => string;
+  /** Asks where the selected words should go, or gives a hint. Only for the text of a scene. */
+  readonly onMove?: () => string;
   /** Opens the Colours window, and says whether the keyboard asked for it. */
   readonly onColor: ((withKeys: boolean) => void) | null;
   /** The button for the names of tags, in a field where they are found. */
@@ -24,7 +26,15 @@ interface ToolsProps {
 }
 
 /** The buttons above a field for formatted text. They act on the selected words and keep them. */
-export function Tools({ editor, label, onAddNote, onColor, names, smartQuotes }: ToolsProps) {
+export function Tools({
+  editor,
+  label,
+  onAddNote,
+  onMove,
+  onColor,
+  names,
+  smartQuotes,
+}: ToolsProps) {
   const [colors, turnColors] = useSwitch("quick-colours", false);
   const [hint, showHint] = useHint();
   const now = useEditorState({
@@ -114,6 +124,11 @@ export function Tools({ editor, label, onAddNote, onColor, names, smartQuotes }:
       {onAddNote && (
         <button type="button" onClick={() => showHint(onAddNote())}>
           + Add note
+        </button>
+      )}
+      {onMove && (
+        <button type="button" aria-haspopup="dialog" onClick={() => showHint(onMove())}>
+          Move to…
         </button>
       )}
       {names}

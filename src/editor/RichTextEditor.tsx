@@ -31,6 +31,7 @@ import {
   namesOf,
   showNames,
 } from "./names.ts";
+import { selectedProse, type SelectedProse } from "./selectedProse.ts";
 import { typeSmartly } from "./smartQuotes.ts";
 import { goToPassage, noteAt, selectedPassage, showNotes } from "./passages.ts";
 import styles from "./RichTextEditor.module.css";
@@ -55,6 +56,8 @@ interface PassageProps {
   /** With the keyboard, the author wants to go to the note. */
   readonly onSelect: (id: string, withKeys: boolean) => void;
   readonly onAdd: (passage: Passage) => void;
+  /** Moves the selected words somewhere else. */
+  readonly onMove?: (chosen: SelectedProse) => void;
   readonly finder: Ref<PassageFinder>;
 }
 
@@ -320,6 +323,15 @@ export function RichTextEditor({
               const passage = find();
               if (typeof passage === "string") return passage;
               passages.onAdd(passage);
+              return "";
+            })
+          }
+          onMove={
+            passages?.onMove &&
+            (() => {
+              const chosen = selectedProse(editor, isNote);
+              if (!chosen) return "Highlight some text first";
+              passages.onMove?.(chosen);
               return "";
             })
           }

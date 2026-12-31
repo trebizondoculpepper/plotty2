@@ -1,3 +1,7 @@
+import type { SelectedProse } from "../../editor/selectedProse.ts";
+import { moveProse } from "../../model/moveProse.ts";
+import { useAfterClosing } from "../../ui/useAfterClosing.ts";
+import { MoveProse } from "./MoveProse.tsx";
 import { activeIdeas } from "../../model/ideas.ts";
 import { placedIn } from "../../model/placement.ts";
 import { tagWords } from "../../model/tags.ts";
@@ -103,6 +107,12 @@ export function Text(props: ViewProps) {
   const isBeside = useIsWide(column, BESIDE_FROM);
   const [note, setNote] = useState<NoteChoice | null>(null);
   const [said, setSaid] = useSaid();
+  const [moving, setMoving] = useState<{
+    readonly id: string;
+    readonly chosen: SelectedProse;
+  } | null>(null);
+  const losing = story.scenes.find(({ id }) => id === moving?.id);
+  const afterMoving = useAfterClosing(moving !== null);
   /** The scenes with notes that aren’t resolved. */
   const noted = useMemo(
     () => new Set(activeIdeas(story).map(({ about }) => about?.scene)),
@@ -179,6 +189,25 @@ export function Text(props: ViewProps) {
         </div>
       </div>
       <ScenePlaces story={story} faded={filter.faded} />
+      {moving && losing && (
+        <MoveProse
+          story={story}
+          scene={losing}
+          chosen={moving.chosen}
+          onMove={(prose, to, words) => {
+            if (!attempt(story, change, (now) => moveProse(now, losing.id, prose, to)).ok) return;
+            setNote(null);
+            setSaid(words);
+            // Not in the text, whose own Undo knows nothing of this.
+            afterMoving(() => sceneInText(losing.id)?.focus({ preventScroll: true }));
+            setMoving(null);
+          }}
+          onClose={() => {
+            afterMoving(() => focusMainText(losing.id));
+            setMoving(null);
+          }}
+        />
+      )}
       <div className={styles.columns} data-contents={hasContents}>
         {hasContents && (
           <>
@@ -250,6 +279,7 @@ export function Text(props: ViewProps) {
                       onNote={setNote}
                       isBeside={isBeside && look.hasNotes}
                       onSaid={setSaid}
+                      onMove={(id, chosen) => setMoving({ id, chosen })}
                       onCurrent={onCurrent}
                       covered={top + barHeight}
                       isDimmed={filter.faded.has(each.scene.id)}
@@ -327,8 +357,17 @@ interface SceneTextProps
   readonly onNote: (choice: NoteChoice | null) => void;
   readonly isBeside: boolean;
   readonly onSaid: (words: string) => void;
+  /** Asks where words of its main text should go. */
+  readonly onMove: (scene: string, chosen: SelectedProse) => void;
   readonly covered: number;
   readonly isDimmed: boolean;
+}
+
+function focusMainText(scene: string) {
+  sceneInText(scene)
+    ?.closest("[data-reads]")
+    ?.querySelector<HTMLElement>("[data-draft] [role=textbox]")
+    ?.focus();
 }
 
 type Notes = ReturnType<typeof notesOn>;
@@ -384,11 +423,7 @@ function SceneText(props: SceneTextProps) {
       onSaid("Note attached.");
   }
 
-  const focusText = () =>
-    sceneInText(scene.id)
-      ?.closest("[data-reads]")
-      ?.querySelector<HTMLElement>("[data-draft] [role=textbox]")
-      ?.focus();
+  const focusText = () => focusMainText(scene.id);
   const passages: NotesInText = {
     notes: shown,
     known,
@@ -399,6 +434,7 @@ function SceneText(props: SceneTextProps) {
       const edit = attempt(story, change, (now) => addNote(now, scene.id, field, passage));
       if (edit.ok) onNote({ id: edit.thing.id, why: "new" });
     },
+    onMove: (words) => props.onMove(scene.id, words),
   };
   const draft = { story, change, scene, covered, passages };
   const anchor: CSSProperties & Record<"--scene", string> = { "--scene": `--scene-${scene.id}` };

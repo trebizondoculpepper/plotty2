@@ -1,5 +1,6 @@
 import { useRef, useState, type FocusEvent, type RefObject } from "react";
 import { RichTextEditor, type PassageFinder } from "../../editor/RichTextEditor.tsx";
+import type { SelectedProse } from "../../editor/selectedProse.ts";
 import { WaitingText } from "../../editor/WaitingText.tsx";
 import type { Passage, PassageField, PassageNote } from "../../model/passages.ts";
 import type { Scene } from "../../model/story.ts";
@@ -26,6 +27,8 @@ export interface NotesInText {
   readonly room: number;
   readonly onSelect: (id: string, withKeys: boolean) => void;
   readonly onAdd: (field: PassageField, passage: Passage) => void;
+  /** Moves words out of the main text. */
+  readonly onMove: (chosen: SelectedProse) => void;
 }
 
 interface DraftProps extends Pick<ViewProps, "story" | "change"> {
@@ -125,6 +128,7 @@ function Editor({ story, change, scene, field, onWritten, ...rest }: EditorProps
         room: passages.room,
         onSelect: passages.onSelect,
         onAdd: (passage) => passages.onAdd(field, passage),
+        ...(field === "text" && { onMove: passages.onMove }),
         finder,
       }}
     />

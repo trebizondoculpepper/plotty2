@@ -25,6 +25,7 @@ import {
 } from "../model/ideas.ts";
 import { addLinkedIdea, labelLink, linkIdeas, unlinkIdeas, type Pair } from "../model/ideaLinks.ts";
 import {
+  highlightsIn,
   addNote,
   moveNote,
   PASSAGE_FIELDS,
@@ -76,6 +77,7 @@ import {
   unlinkTags,
   writeScene,
 } from "../model/tagLinks.ts";
+import { moveProse, type ProsePlace } from "../model/moveProse.ts";
 import { mergeTags } from "../model/tagMerge.ts";
 import { addTag, deleteTag, editTag, recolorTag } from "../model/tags.ts";
 import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
@@ -145,6 +147,20 @@ function edit<Values extends unknown[]>(
     },
     toString: () => `${what} ${fc.stringify(given)}`,
   }));
+}
+
+const scenePart = fc.constantFrom("start", "end");
+const newScene = fc.constantFrom("after", "unplaced");
+
+/** Moves the whole text of a scene. Cutting out a part of one is the work of the editor. */
+function moveAll(story: Story, id: string, to: ProsePlace) {
+  const from = story.scenes.find((scene) => scene.id === id)?.text ?? "";
+  return moveProse(
+    story,
+    id,
+    { from, moved: from, rest: "", hasBefore: false, hasAfter: false, notes: highlightsIn(from) },
+    to,
+  );
 }
 
 const spotKind = fc.constantFrom("before", "after", "endOf", "unplace");
@@ -282,6 +298,15 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("write a scene that names a tag", null, [pick, rich, pick], (story, scene, text, tag) =>
     writeScene(story, scene(story.scenes), { text }, [tag(story.tags)]),
+  ),
+  edit("move a text to a scene", null, [pick, pick, scenePart], (story, scene, other, at) =>
+    moveAll(story, scene(story.scenes), { scene: other(story.scenes), at }),
+  ),
+  edit("move a text to a new scene", "scenes", [pick, newScene], (story, scene, place) =>
+    moveAll(story, scene(story.scenes), { newScene: place }),
+  ),
+  edit("move a text to the Jotter", null, [pick], (story, scene) =>
+    moveAll(story, scene(story.scenes), "jotter"),
   ),
   edit(
     "weigh a scene",

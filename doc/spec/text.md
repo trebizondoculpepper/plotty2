@@ -27,6 +27,22 @@ It is the [editor of the Scene Inspector](writing-text.md) without its paper, so
 - **Titles and tags** are changed in [the Scene Inspector](shared-windows.md#scene-inspector). "Scene Inspector" beside the title opens it, and so does a double-click on the title. After closing it, the focus is there again. Both can be written in side by side, and each shows at once what the other changes.
 - The scene that is written in becomes the one that was last clicked.
 
+## Moving words
+
+"Move to…" among the tools of a main text moves the selected words to another place. It opens a window that says how many words there are, and has these places:
+
+- the start or the end of this scene, the end of the previous scene, or the start of the next one. Those are the placed scenes in story order, also across chapters;
+- a new scene right after this one, or a new unplaced scene, which has the words as its main text;
+- the [Jotter](finding.md#jotter) notes on this scene, for what is cut. They come below what is there;
+- another scene, chosen by chapter and scene, at the start or the end of its text.
+
+A place where the words can't go is off and says why, such as "This is the first scene" or "They are there already".
+
+- **Nothing is lost or doubled.** Paragraphs, lists and formats stay. Words from the middle of a paragraph become a paragraph of their own, and what was on both sides of them stays one paragraph. Whole paragraphs leave no empty one behind. They take the line breaks at their ends along, and a line inside a paragraph leaves no empty line. When the selection begins in one paragraph and ends in another, what is left of the two stays apart.
+- **A [note](writing-text.md#a-note-on-a-passage-becomes-an-idea) goes along** when all of its passage is selected, also a [resolved](ideas.md#resolved) one. It stays the same idea with the same links, and belongs to the new scene. The Jotter can't hold a passage, so it is off then, and the window names a new unplaced scene instead. When the selection cuts through a passage, the window says which, and nothing can be moved.
+- **One Undo** takes all of it back, also the new scene. After a move the focus is on the title of the scene that the words left, so that `Cmd`+`Z` does that too, and not what was typed before.
+- The tags of both scenes stay as they are. "Cancel" and `Escape` change nothing, and go back to the text with the words still selected.
+
 ## Notes in the margin
 
 "+ Add note" makes a [note on the selected words](writing-text.md#a-note-on-a-passage-becomes-an-idea), in the précis or the main text, and opens it beside them with the focus in its field. It is the same note as in the Scene Inspector and the same idea as on the Ideas board, so a change in one place shows in all of them.
@@ -74,6 +90,8 @@ A list of chapters and scenes at the left. "Contents" in the bar shows and hides
 
 ## Checks
 
+- Moving the second of two equal sentences to the scene before takes that one, and one Undo puts it back in its place.
+- Moving two paragraphs with a note to a new unplaced scene leaves one card for the note on the Ideas board, which leads to the new scene.
 - With notes on two words of one line, both can be read in the margin, and neither covers the other.
 - With "clock" twice in a scene and a note on the second, writing before it leaves the highlight on the second.
 - With three scenes of which the second has only a précis, the author clicks below that précis and types. The précis stays, and the story has a main text for the second scene.

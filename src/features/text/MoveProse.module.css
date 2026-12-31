@@ -1,0 +1,50 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.places {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.places label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+}
+
+.places input {
+  flex: none;
+}
+
+.places label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.places small,
+.places label:has(:disabled) {
+  color: var(--text-quiet);
+}
+
+.other {
+  display: grid;
+  gap: 12px;
+}
+
+.other label {
+  display: grid;
+  gap: 4px;
+}
+
+.other select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}

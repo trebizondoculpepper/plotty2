@@ -112,7 +112,7 @@ export function selectedPassage(
   };
 }
 
-function rangesIn(doc: Node): readonly Range[] {
+export function rangesIn(doc: Node): readonly Range[] {
   const ranges: Range[] = [];
   doc.descendants((node, from) => {
     if (!node.isInline) return;
