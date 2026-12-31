@@ -5,6 +5,7 @@ import { canHaveFocus } from "../ui/canHaveFocus.ts";
 import { useTopDialog } from "../ui/openDialog.ts";
 import styles from "./Messages.module.css";
 import { Mistakes } from "./Mistakes.tsx";
+import { TechnicalDetails } from "./TechnicalDetails.tsx";
 
 /** How long a notice stays, in milliseconds. */
 const STAY = 8000;
@@ -156,7 +157,7 @@ interface MessageProps {
 
 function Message(props: MessageProps) {
   const { notice, isAlone, isWaiting, onHeard, onEnd, onClose, onSave } = props;
-  const { kind, about, title, more = [], mistakes = [], times } = notice;
+  const { kind, about, title, more = [], mistakes = [], details: technical, times } = notice;
   const isError = kind === "error";
   const [isOpen, setIsOpen] = useState(false);
   const details = useId();
@@ -209,6 +210,11 @@ function Message(props: MessageProps) {
           </button>
         )}
       </div>
+      {technical !== undefined && (
+        <div className={styles.technical}>
+          <TechnicalDetails details={technical} {...(!isAlone && { about: title })} />
+        </div>
+      )}
     </div>
   );
 }

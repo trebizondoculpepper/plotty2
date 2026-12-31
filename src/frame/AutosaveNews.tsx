@@ -10,11 +10,13 @@ import {
 import type { Story } from "../model/story.ts";
 import { picturedNames } from "../model/pictures.ts";
 import { divisionOf } from "../model/storyKind.ts";
+import { detailsOf } from "../reports/details.ts";
 import { note } from "../reports/reports.ts";
 import type { Autosave, AutosaveState, CopyProblem } from "../state/autosave.ts";
 import { originOf } from "../state/history.ts";
 import { count, listed } from "../ui/words.ts";
 import { Mistakes } from "./Mistakes.tsx";
+import { TechnicalDetails } from "./TechnicalDetails.tsx";
 import styles from "./AutosaveNews.module.css";
 
 interface AutosaveTroubleProps {
@@ -72,9 +74,10 @@ export function AutosaveTrouble({
   }
   const details = useId();
 
+  const hasFailed = state.failed !== null;
   useEffect(() => {
-    if (state.failed) note("Autosave can’t keep a copy");
-  }, [state.failed]);
+    if (hasFailed) note("Autosave can’t keep a copy");
+  }, [hasFailed]);
 
   async function retry() {
     if (!(await autosave.retry())) setTries((before) => before + 1);
@@ -148,10 +151,21 @@ export function AutosaveTrouble({
             </button>
             <output>{tries > 0 && <span key={tries}>It still can’t be kept.</span>}</output>
           </div>
+          {isOpen && <TechnicalDetails details={technicalOf(state, leftOut.length > 0)} />}
         </Trouble>
       )}
     </>
   );
+}
+
+function technicalOf({ failed, savedAt }: AutosaveState, lacksPictures: boolean): string {
+  if (failed) {
+    const reason = failed.isFull ? "browser-full" : "browser-refused";
+    return detailsOf({ operation: "autosave", reason, at: failed.at });
+  }
+  return lacksPictures
+    ? detailsOf({ operation: "autosave pictures", reason: "browser-full", at: savedAt })
+    : detailsOf({ operation: "autosave steps of Undo", reason: "undo-not-kept", at: savedAt });
 }
 
 interface TroubleProps {

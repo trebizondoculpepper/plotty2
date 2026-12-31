@@ -1,30 +1,58 @@
-import { Component, type ReactNode } from "react";
+import { Component, useState, type ReactNode } from "react";
+import { detailsOf } from "../reports/details.ts";
+import { TechnicalDetails } from "./TechnicalDetails.tsx";
 
 interface ViewGuardProps {
   readonly name: string;
   readonly children: ReactNode;
 }
 
-/** Says so when a view fails, and keeps the rest of the page working. */
-export class ViewGuard extends Component<ViewGuardProps, { readonly failed: boolean }> {
-  override state = { failed: false };
+interface ViewGuardState {
+  /** What was thrown, which can be anything. */
+  readonly failure: { readonly error: unknown } | null;
+}
 
-  static getDerivedStateFromError() {
-    return { failed: true };
+/** Says so when a view fails, and keeps the rest of the page working. */
+export class ViewGuard extends Component<ViewGuardProps, ViewGuardState> {
+  override state: ViewGuardState = { failure: null };
+
+  static getDerivedStateFromError(error: unknown): ViewGuardState {
+    return { failure: { error } };
   }
 
   override render() {
-    if (!this.state.failed) return this.props.children;
+    const { failure } = this.state;
+    if (!failure) return this.props.children;
     return (
-      <div role="alert">
-        <p>
-          {this.props.name} can’t be shown because of a mistake in the app. Your story is still
-          open, and the rest of the page works.
-        </p>
-        <button type="button" onClick={() => this.setState({ failed: false })}>
-          Try again
-        </button>
-      </div>
+      <Failed
+        name={this.props.name}
+        error={failure.error}
+        onRetry={() => this.setState({ failure: null })}
+      />
     );
   }
+}
+
+interface FailedProps {
+  readonly name: string;
+  readonly error: unknown;
+  readonly onRetry: () => void;
+}
+
+function Failed({ name, error, onRetry }: FailedProps) {
+  const [details] = useState(() =>
+    detailsOf({ operation: "show a part of the page", part: name, error }),
+  );
+  return (
+    <div>
+      <p role="alert">
+        {name} can’t be shown because of a mistake in the app. Your story is still open, and the
+        rest of the page works.
+      </p>
+      <button type="button" onClick={onRetry}>
+        Try again
+      </button>
+      <TechnicalDetails details={details} about={name} />
+    </div>
+  );
 }

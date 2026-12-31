@@ -570,7 +570,7 @@ test("a database of steps that doesn't open never keeps the story from being kep
   vi.stubGlobal("indexedDB", broken);
   page.name("B");
   await pass();
-  expect(page.autosave.getState()).toMatchObject({ failed: false, isPending: false, unkept: 2 });
+  expect(page.autosave.getState()).toMatchObject({ failed: null, isPending: false, unkept: 2 });
   const again = await open();
   expect([again.title, again.lost]).toEqual(["B", 2]);
 });
@@ -581,7 +581,7 @@ test("without room, the oldest steps go, which is said and written down, and roo
   const makeRoom = limitSteps(20);
   await pass();
   const { unkept, failed } = page.autosave.getState();
-  expect(failed).toBe(false);
+  expect(failed).toBeNull();
   expect(unkept).toBeGreaterThan(5);
   expect(unkept).toBeLessThan(39);
   const told = async () =>
@@ -647,7 +647,7 @@ test("the story and its pictures come before what can be undone, here and in oth
     return done(addPicture(mara.story, mara.thing.id, picture)).story;
   });
   await pass();
-  expect(page.autosave.getState()).toMatchObject({ failed: false, leftOut: [], unkept: 0 });
+  expect(page.autosave.getState()).toMatchObject({ failed: null, leftOut: [], unkept: 0 });
   expect(page.autosave.wouldLose()).toBe(false);
   expect((await open()).history.past).toHaveLength(2);
   const other = (await readCopies()).find(({ title }) => title === "Other");
@@ -1033,7 +1033,7 @@ test("it is written down when the steps that were left go as well, and only then
   // From now on there is no room for even one.
   limitSteps(-1);
   await page.autosave.retry();
-  expect(page.autosave.getState()).toMatchObject({ failed: false, unkept: 40, trims: 2 });
+  expect(page.autosave.getState()).toMatchObject({ failed: null, unkept: 40, trims: 2 });
   expect(await rows()).toEqual([]);
   expect(await failures(page)).toHaveLength(2);
   page.name("Day");

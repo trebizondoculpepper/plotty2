@@ -50,7 +50,9 @@ export interface Mistake {
 export type ReadStory =
   | { readonly ok: true; readonly story: Story; readonly mistakes: readonly Mistake[] }
   /** The message says why the file doesn't open. */
-  | { readonly ok: false; readonly message: string };
+  | { readonly ok: false; readonly reason: NotAStory; readonly message: string };
+
+export type NotAStory = "not-a-story" | "more-than-definitions" | "newer-format";
 
 /**
  * Reads a story file as data. A mistake costs as little of the story as possible. `images` are those
@@ -64,11 +66,12 @@ export function readStory(file: string, images: readonly StoredImage[] = []): Re
     if (problem === "more") {
       return {
         ok: false,
+        reason: "more-than-definitions",
         message: `This file has more than definitions in it, on line ${line}. A story file only describes a story, so it wasn't opened.`,
       };
     }
     const where = line === null ? "" : ` The problem is on line ${line}.`;
-    return { ok: false, message: `This isn't a story file.${where}` };
+    return { ok: false, reason: "not-a-story", message: `This isn't a story file.${where}` };
   }
   return new Reader(read.definitions, images).read();
 }
@@ -127,7 +130,8 @@ class Reader {
   }
 
   read(): ReadStory {
-    if (!this.story) return { ok: false, message: "This isn't a story file." };
+    if (!this.story)
+      return { ok: false, reason: "not-a-story", message: "This isn't a story file." };
     const fields = this.fieldsOf(this.story.value, "story", [
       "format",
       "title",
@@ -149,7 +153,11 @@ class Reader {
     const { line } = this.story;
     const format = fields.get("format")?.value;
     if (format?.kind === "number" && format.number > FORMAT) {
-      return { ok: false, message: "This story was saved by a newer version of the app." };
+      return {
+        ok: false,
+        reason: "newer-format",
+        message: "This story was saved by a newer version of the app.",
+      };
     }
     if (format?.kind !== "number" || format.number !== FORMAT) {
       this.note(format?.line ?? line, "The format isn't right.", `It was read as ${FORMAT}.`);

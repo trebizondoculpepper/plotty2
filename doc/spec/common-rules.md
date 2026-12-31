@@ -121,7 +121,7 @@ Whatever Plotty tells the author by itself is one of these kinds. The question i
 | **Question**             | Plotty can't go on without an answer                            | "Delete “Storm”?"                                                                                                                           | A dialog                                                                           | Goes to the dialog, and back when it closes | With an answer. `Escape` is always the answer that changes nothing               |
 
 - **A dialog is only for a question.** One with nothing but "OK" is an error to acknowledge, a notice or a warning instead. A window that the author opened, such as History, isn't a message.
-- **A failure says four things,** in this order and in plain words: what happened, what it affected, what is known about the work, and what to do next. "Your story is as it was." is only said when that is certain, and otherwise what isn't known. Technical words are at most in details that the author can open.
+- **A failure says four things,** in this order and in plain words: what happened, what it affected, what is known about the work, and what to do next. "Your story is as it was." is only said when that is certain, and otherwise what isn't known. Technical words are at most in [details that the author can open](#technical-details).
 - **The way out stands beside it,** as a button such as "Try again" or "Save story". It works without a connection.
 - **Autosaves are silent.** Only a failure is told, and that it works again.
 - **Each is said once.** The same thing again renews the message that is there and doesn't add another. A screen reader hears it again only as the answer to something that the author did again, such as "Try again". What works by now takes the error away. Drawing the page again or going to another view says nothing.
@@ -134,6 +134,14 @@ Whatever Plotty tells the author by itself is one of these kinds. The question i
 - No message changes the story, and closing one doesn't either. Undo stays as it was.
 
 Not everything is like that yet. Several results are only said to a screen reader or stand beside what was pressed, such as those in Ideas.
+
+### Technical details
+
+Where Plotty or the browser failed, "Technical details" shows what helps to find the mistake. It is closed at first, and nothing of it is sent. "Copy details" copies exactly the text that is shown. When the browser refuses, the text is selected, and it says how to copy it by hand.
+
+- **Where:** a story that wasn't saved to a file, a file or a copy that wasn't opened, autosave that can't keep everything, and a view or an Inspector that can't be shown. A file with mistakes has its list of them instead.
+- **What is in it:** a code such as "browser-full" or "newer-format", what Plotty was doing, the view or the part that failed, the time, the version with its commit, development or production, the browser with its version, the kind of system, for how many minutes the page has been open, and the places in Plotty's own files where an error came from. A copy on a computer is development, however it was built. What isn't known is left out.
+- **What never is:** anything of the story, the name of a file, an address, what the browser says about itself in full, and the message of an error, since it can quote any of these. Only parts from this list get in, so nothing has to be found and taken out.
 
 ## Inspectors
 

@@ -52,6 +52,12 @@ dialog > .messages {
   margin: 0;
 }
 
+/* On a line of its own. */
+.technical {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

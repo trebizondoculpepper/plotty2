@@ -55,7 +55,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     unkept: 0,
     trims: 0,
     saves: 0,
-    failed: false,
+    failed: null,
     isPending: false,
     isNews: false,
     inFile: null,
@@ -276,7 +276,7 @@ test("a browser that refuses says so, and the next change tries again", async ()
   const working = indexedDB;
   vi.stubGlobal("indexedDB", undefined);
   const { story, autosave } = await openStory();
-  expect(autosave.getState().failed).toBe(true);
+  expect(autosave.getState().failed).toMatchObject({ isFull: false });
   const seen = vi.fn<() => void>();
   const stop = autosave.subscribe(seen);
   const change = async (title: string): Promise<Story> => {
@@ -286,7 +286,10 @@ test("a browser that refuses says so, and the next change tries again", async ()
     return changed;
   };
   await change("Fog");
-  expect(autosave.getState()).toMatchObject({ failed: true, savedAt: null });
+  expect(autosave.getState()).toMatchObject({
+    failed: { isFull: false },
+    savedAt: null,
+  });
   expect(autosave.wouldLose()).toBe(true);
   expect(seen).toHaveBeenCalled();
   stop();
@@ -294,7 +297,7 @@ test("a browser that refuses says so, and the next change tries again", async ()
   await change("Fog and rain");
   await pass(0);
   expect(await titles()).toEqual(["Fog and rain"]);
-  expect(autosave.getState().failed).toBe(false);
+  expect(autosave.getState().failed).toBeNull();
   expect(autosave.wouldLose()).toBe(false);
 });
 
@@ -339,7 +342,7 @@ test("the notice goes when it is answered, even if the browser can't remember th
   expect(autosave.getState().isNews).toBe(false);
   autosave.follow(renameStory(story, "Ash"));
   await pass();
-  expect(autosave.getState()).toMatchObject({ failed: false, isPending: false, isNews: false });
+  expect(autosave.getState()).toMatchObject({ failed: null, isPending: false, isNews: false });
   // The same goes for asking for it again.
   vi.restoreAllMocks();
   autosave.tell();
@@ -359,10 +362,13 @@ test("no notice says that a copy is kept when none is", async () => {
   vi.stubGlobal("indexedDB", undefined);
   autosave.follow(renameStory(story, "Rain"));
   await vi.advanceTimersByTimeAsync(1200);
-  expect(autosave.getState()).toMatchObject({ failed: true, isNews: false });
+  expect(autosave.getState()).toMatchObject({
+    failed: { isFull: false },
+    isNews: false,
+  });
   vi.stubGlobal("indexedDB", working);
   await autosave.retry();
-  expect(autosave.getState()).toMatchObject({ failed: false, isNews: true });
+  expect(autosave.getState()).toMatchObject({ failed: null, isNews: true });
   await autosave.deleteAll();
   expect(autosave.getState().isNews).toBe(false);
   autosave.tellAgain();
@@ -379,11 +385,14 @@ test("a failure is over only when there is a copy again", async () => {
   await vi.advanceTimersByTimeAsync(1200);
   vi.stubGlobal("indexedDB", working);
   await autosave.deleteAll();
-  expect(autosave.getState()).toMatchObject({ failed: true, savedAt: null });
+  expect(autosave.getState()).toMatchObject({
+    failed: { isFull: false },
+    savedAt: null,
+  });
   autosave.choosePlace("tab");
-  expect(autosave.getState().failed).toBe(true);
+  expect(autosave.getState().failed).not.toBeNull();
   await autosave.retry();
-  expect(autosave.getState().failed).toBe(false);
+  expect(autosave.getState().failed).toBeNull();
 });
 
 test("nonsense in the browser's stores does no harm", async () => {
@@ -656,13 +665,16 @@ test("a failed copy waits, until trying again keeps it", async () => {
   vi.stubGlobal("indexedDB", undefined);
   autosave.follow(renameStory(story, "Cinder"));
   await vi.advanceTimersByTimeAsync(1200);
-  expect(autosave.getState()).toMatchObject({ failed: true, isPending: true });
+  expect(autosave.getState()).toMatchObject({
+    failed: { isFull: false },
+    isPending: true,
+  });
   expect(await autosave.retry()).toBe(false);
   vi.stubGlobal("indexedDB", working);
   const again = autosave.retry();
   await pass(0);
   expect(await again).toBe(true);
-  expect(autosave.getState()).toMatchObject({ failed: false, isPending: false });
+  expect(autosave.getState()).toMatchObject({ failed: null, isPending: false });
   expect(await titles()).toEqual(["Cinder"]);
 });
 
@@ -713,7 +725,7 @@ describe("pictures", () => {
     autosave.follow(full);
     await pass();
     expect(autosave.getState()).toMatchObject({
-      failed: false,
+      failed: null,
       leftOut: [full.pictures[1].id],
       isNews: false,
     });
@@ -742,7 +754,7 @@ describe("pictures", () => {
     autosave.follow(full);
     // It tries with two pictures, with one and with none.
     expect(await autosave.retry()).toBe(false);
-    expect(autosave.getState()).toMatchObject({ failed: false, leftOut: { length: 2 } });
+    expect(autosave.getState()).toMatchObject({ failed: null, leftOut: { length: 2 } });
     expect(autosave.wouldLose()).toBe(true);
     autosave.inFile(full, "cinder.story.ts");
     expect(autosave.wouldLose()).toBe(false);
@@ -755,7 +767,10 @@ describe("pictures", () => {
     });
     autosave.follow(withPictures(story));
     await pass();
-    expect(autosave.getState()).toMatchObject({ failed: true, leftOut: [] });
+    expect(autosave.getState()).toMatchObject({
+      failed: { isFull: false },
+      leftOut: [],
+    });
     expect(
       put.mock.contexts.filter(
         (store) => store instanceof IDBObjectStore && store.name === "copies",
@@ -1039,7 +1054,7 @@ describe("pictures", () => {
     autosave.follow(full);
     await pass();
     await readCopies();
-    expect(autosave.getState()).toMatchObject({ failed: false, leftOut: [full.pictures[1].id] });
+    expect(autosave.getState()).toMatchObject({ failed: null, leftOut: [full.pictures[1].id] });
   });
 
   test("closing warns until pictures that are new or back are in the browser", async () => {
