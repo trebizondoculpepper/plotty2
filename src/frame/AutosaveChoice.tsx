@@ -62,8 +62,8 @@ export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoicePro
         read them. Private windows don’t keep them. Switching to another choice doesn’t delete them.
       </p>
       <p>
-        <strong>Reports.</strong> Plotty sends reports about itself only if “Send diagnostics to
-        Sentry” is on, below. It starts off. Your story is never in it.
+        <strong>Reports.</strong> Plotty sends reports by itself only if “Send diagnostics to
+        Sentry” is on, below, where they are explained. It starts off. Your story is never in it.
       </p>
       <div className={styles.row}>
         <ConfirmButton

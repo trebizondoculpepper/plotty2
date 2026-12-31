@@ -14,6 +14,13 @@ const kinds = (sent: readonly Sent[]) => new Set(sent.map(({ kind }) => kind));
 const all = (sent: readonly Sent[], kind: string) =>
   sent.flatMap((item) => (item.kind === kind ? [item.text] : [])).join("\n");
 
+/** Under which word System settings explains each kind of thing that is sent. */
+const EXPLAINED: Readonly<Record<string, string>> = {
+  ...{ event: "Errors:", session: "Visits:", client_report: "Visits:", log: "Logs:" },
+  ...{ span: "Times:", trace_metric: "Counts:" },
+  ...{ replay_event: "Recordings:", replay_recording: "Recordings:" },
+};
+
 /** Everything that an author can name or write has the word in it. */
 function secretStory(): Story {
   const story = example();
@@ -149,6 +156,41 @@ test("nothing of a story is in what the published page reports", async ({ page, 
   expect(all(sent, "event")).toContain("Cannot read properties of undefined");
   expect(all(sent, "log")).toContain("A story couldn’t be opened");
   expect(all(sent, "replay_recording")).toContain("***");
+
+  // And all of it is explained where it is allowed.
+  await openSettings(page);
+  const told = await page
+    .getByRole("region", { name: "Privacy and diagnostics" })
+    .getByRole("listitem")
+    .locator("strong")
+    .allTextContents();
+  const found = [...kinds(sent)].filter((kind) => kind !== "envelope");
+  expect(found.filter((kind) => !told.includes(EXPLAINED[kind] ?? kind))).toEqual([]);
+  expect(new Set(Object.values(EXPLAINED))).toEqual(new Set(told));
+});
+
+test("privacy is explained where the search leads, for the keys and a narrow window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  await expect(page.getByRole("dialog", { name: "New story" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("privacy");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(diagnostics(page)).toBeFocused();
+  const part = page.getByRole("region", { name: "Privacy and diagnostics" });
+  await expect(part).toContainText("This copy of Plotty never sends any.");
+  const end = part.getByText("What was sent before stays at Sentry.");
+  await expect(async () => {
+    await page.keyboard.press("PageDown");
+    await expect(end).toBeInViewport({ timeout: 200 });
+  }).toPass();
+  await expect(diagnostics(page)).toBeFocused();
+  expect(await part.evaluate((it) => it.scrollWidth <= it.clientWidth)).toBe(true);
+  await expectAccessible(page);
 });
 
 /** Where the word stands, for whoever has to mend it. */
