@@ -23,6 +23,6 @@ The first time you run the browser tests, install their browser with `npx playwr
 
 ## Specification
 
-Start with [the specification](doc/spec/index.md), which lists every page. [How the views relate](doc/spec/how-views-relate.md) is the one to read first, [Build order](doc/spec/build-order.md) says what to build first, and [How it is built](doc/spec/how-it-is-built.md) covers the language and tools.
+Start with [the specification](doc/spec/index.md), which lists every page. [How the views relate](doc/spec/how-views-relate.md) is the one to read first, [Build order](doc/spec/build-order.md) says what to build first, and [How it is built](doc/spec/how-it-is-built.md) covers the language and tools. [Connecting a service that makes pictures](doc/image-providers.md) compares three of them, for a feature that isn't built yet.
 
 The specification was copied from the [old repository](https://github.com/Naunelle/plotty).
