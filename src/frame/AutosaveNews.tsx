@@ -26,9 +26,11 @@ export function AutosaveTrouble({
   onGone,
 }: AutosaveTroubleProps) {
   // Another picture without room is news again.
-  const trouble = state.place === "off" ? "" : state.failed ? "failed" : state.leftOut.join(" ");
+  // One that was deleted since then is missed by nobody.
+  const leftOut = state.leftOut.filter((id) => story.pictures.some((each) => each.id === id));
+  const trouble = state.place === "off" ? "" : state.failed ? "failed" : leftOut.join(" ");
   const isTrouble = trouble !== "";
-  const pictures = listed(picturedNames(story, state.leftOut).map((name) => `“${name}”`));
+  const pictures = listed(picturedNames(story, leftOut).map((name) => `“${name}”`));
   const [was, setWas] = useState("");
   const [isSeen, setIsSeen] = useState(false);
   const [tries, setTries] = useState(0);
@@ -64,9 +66,9 @@ export function AutosaveTrouble({
           ) : (
             <p role="alert">
               <strong>Not every picture is autosaved.</strong> This browser has no room for{" "}
-              {state.leftOut.length === 1
+              {leftOut.length === 1
                 ? "a picture"
-                : `${state.leftOut.length.toLocaleString("en")} pictures`}{" "}
+                : `${leftOut.length.toLocaleString("en")} pictures`}{" "}
               of {pictures}. Everything else is kept. Save the story to a file to keep all of it.
             </p>
           )}

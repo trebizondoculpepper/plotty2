@@ -3,6 +3,7 @@ import { newStory, type Story } from "../model/story.ts";
 import {
   deleteCopies,
   dropLastMoment,
+  dropLeftOut,
   dropTabCopy,
   keepCopy,
   keepLastMoment,
@@ -103,7 +104,8 @@ export async function openStory(): Promise<OpenedStory> {
       continue;
     }
     if (read.mistakes.length === 0) {
-      const isSafe = copy !== ofTab;
+      // One that waits is in the browser too, but in a place where pictures have no future.
+      const isSafe = copy !== ofTab && !copy.waiting;
       return {
         story: read.story,
         autosave: new Autosave(read.story, copy, { failed, isSafe }),
@@ -141,6 +143,8 @@ interface Own {
   base: string | null;
   /** What the author last saved as a file or loaded from one. */
   filed: { readonly story: Story; readonly name: string } | null;
+  /** The page that left the copy waiting, until the database has it. */
+  waitsFor: string | null;
 }
 
 /** Where a story comes from that takes the place of another. */
@@ -170,6 +174,8 @@ export class Autosave {
   private kept: Story;
   /** The story as the browser itself keeps it, which closing this tab leaves alone. */
   private safe: Story | null;
+  /** The copy in the browser lacks pictures, wherever copies are kept now. */
+  private lacksPictures = false;
   /** What this page last said about the notice. The browser may have refused to keep that. */
   private isTold: boolean | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -241,7 +247,7 @@ export class Autosave {
   /** Whether closing the page would lose something. */
   readonly wouldLose = () => {
     const { story, state } = this;
-    const isKept = state.place === "browser" && !state.failed && state.leftOut.length === 0;
+    const isKept = state.place === "browser" && !state.failed && !this.lacksPictures;
     if (isKept && !this.hasNewPictures()) return false;
     return story !== this.safe && !this.isUntouched() && state.inFile === null;
   };
@@ -274,6 +280,7 @@ export class Autosave {
     this.openedAs.set(story, own);
     this.own = own;
     this.story = story;
+    this.lacksPictures = false;
     if (isBlank) this.blanks.add(story);
     this.set({ savedAt: copy?.savedAt ?? null, leftOut: [] });
     this.lookAtFile();
@@ -331,7 +338,9 @@ export class Autosave {
       dropScreens();
       await deleteCopies();
       this.own.base = null;
+      this.own.waitsFor = null;
       this.safe = null;
+      this.lacksPictures = false;
       this.set({ savedAt: null, failed: false, leftOut: [] });
     });
   };
@@ -350,7 +359,15 @@ export class Autosave {
       own.id = kept.id;
       own.base = kept.mark;
       if (!isOfTab) {
-        if (own === this.own) this.safe = leftOut.length === 0 ? story : null;
+        if (own === this.own) {
+          this.safe = leftOut.length === 0 ? story : null;
+          this.lacksPictures = leftOut.length > 0;
+        }
+        if (leftOut.length === 0) {
+          dropLeftOut(own.id);
+          if (own.waitsFor !== null) dropLastMoment(own.waitsFor);
+          own.waitsFor = null;
+        }
         dropTabCopy();
       }
       // Another story has taken its place in the meantime.
@@ -428,7 +445,8 @@ function isNews(
 function ownFrom(story: Story, copy: Copy | null): Own {
   return {
     id: copy?.id ?? newId([]),
-    base: copy?.mark ?? null,
+    base: (copy?.waiting ? copy.waiting.base : copy?.mark) ?? null,
+    waitsFor: copy?.waiting ? copy.writer : null,
     filed: copy?.inFile === undefined ? null : { story, name: copy.inFile },
   };
 }
