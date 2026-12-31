@@ -39,6 +39,8 @@ interface IdeaInspectorProps extends Pick<
   readonly focusCount: number;
   /** The type of the next idea, which a linked one gets too. */
   readonly nextType: IdeaType;
+  /** A linked idea was made, whose card may be out of sight. */
+  readonly onMade: (idea: string) => void;
   /** Goes to the card of another idea. */
   readonly onGoTo: (idea: string) => void;
   readonly onClose: () => void;
@@ -80,7 +82,7 @@ interface IdeaPartsProps extends Omit<IdeaInspectorProps, "place" | "focusCount"
 }
 
 function IdeaParts(props: IdeaPartsProps) {
-  const { story, change, idea, nextType, pen, onPen } = props;
+  const { story, change, idea, nextType, onMade, pen, onPen } = props;
   const { onOpen, onOpenTag, onNoteColor, onGoTo, onGone } = props;
   const { id, about } = idea;
   const [news, setNews] = useState("");
@@ -210,6 +212,7 @@ function IdeaParts(props: IdeaPartsProps) {
             const words = { text, label, type: nextType };
             const done = attempt(story, change, (now) => addLinkedIdea(now, from, words));
             if (done.ok) {
+              onMade(done.thing.id);
               setNews(`Linked idea added: ${ideaNames(done.story.ideas).get(done.thing.id)}`);
             }
             closeLinking();

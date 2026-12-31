@@ -25,11 +25,11 @@
 
 /* So that the end of the page can be scrolled out from under a message. */
 .docks:has(> [data-messages]) > .page {
-  padding-bottom: 200px;
+  padding-bottom: var(--messages, 0);
 }
 
 :root:has([data-messages]) {
-  scroll-padding-bottom: 200px;
+  scroll-padding-bottom: var(--messages, 0);
 }
 
 /* Its parts stand in the grid themselves. */

@@ -65,6 +65,8 @@ interface BoardProps {
   readonly onSource: (idea: Idea) => void;
   /** An idea to go to, a new object each time. */
   readonly wanted: { readonly id: string } | null;
+  /** An idea that was made elsewhere. It comes into sight, and the focus stays where it is. */
+  readonly made: { readonly id: string } | null;
   readonly board: BoardArea;
   /** The size of the part of the page that shows the board. */
   readonly view: Size;
@@ -165,6 +167,7 @@ export function Board(props: BoardProps) {
     onlyColor,
     onSource,
     wanted,
+    made,
     board,
     view,
     selected,
@@ -222,6 +225,28 @@ export function Board(props: BoardProps) {
     const frame = requestAnimationFrame(() => goTo(wanted.id));
     return () => cancelAnimationFrame(frame);
   }, [wanted]);
+
+  const bringIntoSight = useEffectEvent((id: string) => {
+    const spot = spots[ideas.findIndex((idea) => idea.id === id)];
+    if (!spot) return;
+    const { x, y, zoom } = flow.getViewport();
+    const [left, top] = [spot.x * zoom + x, spot.y * zoom + y];
+    const isInSight =
+      left >= 0 &&
+      top >= 0 &&
+      left + CARD.width * zoom <= view.width &&
+      top + CARD.height * zoom <= view.height;
+    if (isInSight) return;
+    const shown = { width: view.width / zoom, height: view.height / zoom };
+    const point = { x: spot.x + CARD.width / 2, y: spot.y + CARD.height / 2 };
+    const middle = middleFor(point, shown, board);
+    void flow.setCenter(middle.x, middle.y, { zoom });
+  });
+  useEffect(() => {
+    if (!made) return undefined;
+    const frame = requestAnimationFrame(() => bringIntoSight(made.id));
+    return () => cancelAnimationFrame(frame);
+  }, [made]);
 
   // The dock that opens beside the board can cover the card that was clicked.
   const uncover = useEffectEvent(() => {

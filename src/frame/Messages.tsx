@@ -8,6 +8,9 @@ import { Mistakes } from "./Mistakes.tsx";
 
 /** How long a notice stays, in milliseconds. */
 const STAY = 8000;
+/** How far they are from the bottom of the window, as in the style sheet, and from the page above. */
+const BELOW = 32;
+const GAP = 8;
 
 interface MessagesProps {
   readonly all: Notices;
@@ -24,7 +27,9 @@ interface MessagesProps {
 export function Messages(props: MessagesProps) {
   const { all } = props;
   const dialog = useTopDialog();
-  const inDialog = dialog ? all.filter((each) => each.isInDialog && each.kind === "error") : [];
+  const inDialog = dialog
+    ? all.filter((each) => each.dialog === dialog && each.kind === "error")
+    : [];
   const onPage = all.filter((each) => !inDialog.includes(each));
   return (
     <>
@@ -65,7 +70,23 @@ function List(props: ListProps) {
     else focusElsewhere();
   });
   useLayoutEffect(() => keepFocus(), [words]);
-  if (all.length === 0) {
+  const isShown = all.length > 0;
+  useLayoutEffect(() => {
+    const element = region.current;
+    if (!element || isInDialog) return undefined;
+    // The page leaves room for them at its end, whatever they need. Only this list stands on the page,
+    // so nothing else sets it.
+    const { style } = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      style.setProperty("--messages", `${element.offsetHeight + BELOW + GAP}px`);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      style.removeProperty("--messages");
+    };
+  }, [isShown, isInDialog]);
+  if (!isShown) {
     // It isn't told when what is under the pointer goes.
     if (isPointedAt) setIsPointedAt(false);
     if (hasFocus) setHasFocus(false);
