@@ -19,7 +19,7 @@ Ids are short, unique and never shown.
 
 ## Pictures
 
-A picture illustrates one thing in the story: a scene, a chapter, a tag or an idea. So far nothing in the app makes one, and only a scene shows [those that it has](#the-picture-of-a-scene). The story, its file and its copies keep those that are there.
+A picture illustrates one thing in the story: a scene, a chapter, a tag or an idea. So far nothing in the app makes one, and a scene, a tag and an idea show [those that they have](#looking-at-pictures). The story, its file and its copies keep those that are there.
 
 - **It is no sketch.** The strokes that an author draws on an idea are kept apart from it, and a picture changes none of them.
 - **It says what can be seen in it,** for someone who can't see it. The author writes this when keeping it. A picture from an older file, which lacks it, is described by what it was made from.
@@ -28,6 +28,14 @@ A picture illustrates one thing in the story: a scene, a chapter, a tag or an id
 - **It goes with what it shows.** Undo brings both back. An idea that is retired, or becomes a scene or a tag, keeps its pictures.
 - The image is an AVIF, JPEG, PNG or WebP. One that can hold a program, such as SVG, isn't allowed, nor is an address on the web, since a story has to be whole without one.
 - What adds a picture first makes a copy of at most 1024 pixels on the longer side.
+
+### Looking at pictures
+
+A thing shows its pictures with its details, as soon as it has one: a tag in [its window](threads.md#the-window-of-a-tag), an idea beside its [selected card](ideas.md), and a scene in the [Scene Inspector](shared-windows.md#scene-inspector), where one of them [can stand for it](#the-picture-of-a-scene). They come from the story, so no service and no network is needed.
+
+- Each shows the image, what can be seen in it, and its name in a field, such as "old, one leg missing". So two designs, or an earlier and a later look of one character, stand side by side. Without a name it is "Picture 2", and an empty name goes back to that.
+- "Remove" takes one picture out of the story, and leaves the thing and its other pictures as they are. It needs no second click. Undo brings it back, and for a scene also that it stood for the scene.
+- A chapter has no such list, because nothing in the app can give it a picture.
 
 ### The picture of a scene
 

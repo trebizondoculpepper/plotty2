@@ -254,3 +254,27 @@ test("a result that is no picture keeps nothing, and the text stays", async ({ p
   await expect(words(page)).toHaveValue("Mara on a hill.");
   await expectAccessible(page);
 });
+
+test("a result that comes after Cancel doesn’t show", async ({ page }) => {
+  await openKept(page, described());
+  await openTag(page, "Mara");
+  await page.clock.install();
+  const review = page.getByRole("dialog", { name: "New picture of Mara" });
+  const ask = async () => {
+    await button(page, "Preview an illustration…").press("Enter");
+    await preview(page).getByRole("combobox", { name: "Sent to" }).selectOption("Trial Paintings");
+    await button(page, "Show a sample result").press("Enter");
+    await expect(button(page, "Show a sample result")).toHaveAttribute("aria-disabled", "true");
+  };
+  await ask();
+  await button(page, "Cancel").press("Enter");
+  await button(page, "Preview an illustration…").press("Enter");
+  await page.clock.runFor(1500);
+  await expect(words(page)).toBeVisible();
+  await expect(review).toHaveCount(0);
+  await button(page, "Cancel").press("Enter");
+
+  await ask();
+  await page.clock.runFor(1500);
+  await expect(review).toBeVisible();
+});

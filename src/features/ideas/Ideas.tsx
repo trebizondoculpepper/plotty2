@@ -81,6 +81,7 @@ import { IdeaTypes } from "./IdeaTypes.tsx";
 import { Retired } from "./Retired.tsx";
 import { StoryLinks } from "./StoryLinks.tsx";
 import { Illustrate } from "../../ui/Illustrate.tsx";
+import { Pictures } from "../../ui/Pictures.tsx";
 import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key moves a card, in pixels, without and with Shift. */
@@ -716,6 +717,17 @@ function IdeasOnBoard(props: ViewProps) {
             illustrate={
               selected.length === 1 && (
                 <Illustrate key={chosen[0]} story={story} change={change} of={chosen[0]} />
+              )
+            }
+            pictures={
+              selected.length === 1 && (
+                <Pictures
+                  key={`pictures-${chosen[0]}`}
+                  heading="h2"
+                  story={story}
+                  change={change}
+                  of={chosen[0]}
+                />
               )
             }
             inStory={

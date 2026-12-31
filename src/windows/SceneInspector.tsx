@@ -323,7 +323,13 @@ function SceneFields(props: SceneFieldsProps) {
         )}
       </div>
 
-      <ScenePicture story={story} change={change} scene={scene} onSay={setSaid} />
+      <ScenePicture
+        key={`picture-${id}`}
+        story={story}
+        change={change}
+        scene={scene}
+        onSay={setSaid}
+      />
 
       {ideas.length > 0 && (
         <section aria-label={fromIdea} className={styles.part}>

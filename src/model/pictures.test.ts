@@ -5,10 +5,12 @@ import {
   addPicture,
   chooseScenePicture,
   isImage,
+  namePicture,
   pictureName,
   pictureWords,
   picturedNames,
   picturesOf,
+  removePicture,
 } from "./pictures.ts";
 import { addChapter, addScene, deleteScenes, newStory, type StoryEdit } from "./story.ts";
 import { addTag, deleteTag, editTag } from "./tags.ts";
@@ -165,4 +167,21 @@ test("one of its own pictures stands for a scene, and taking that back keeps the
   const missing = { ok: false, problem: "missing" };
   expect(chooseScenePicture(story, other, first.thing.id)).toEqual(missing);
   expect(chooseScenePicture(story, "gone", null)).toEqual(missing);
+});
+
+test("a picture can be named and removed, and the others stay as they are", () => {
+  const { story, thing: tag } = done(addTag(newStory(), "Mara"));
+  const first = done(addPicture(story, tag.id, { source: "Tall", image: ONE }));
+  const second = done(addPicture(first.story, tag.id, { source: "Tall", image: OTHER }));
+  const named = done(namePicture(second.story, second.thing.id, " older "));
+  expect(named.story.pictures).toEqual([first.thing, { ...second.thing, name: "older" }]);
+  expect(done(namePicture(named.story, second.thing.id, "older ")).story).toBe(named.story);
+  const removed = done(removePicture(named.story, first.thing.id));
+  expect(removed.story.pictures).toEqual([named.thing]);
+  expect(removed.story.tags).toBe(story.tags);
+  for (const edit of [
+    namePicture(removed.story, first.thing.id, "x"),
+    removePicture(removed.story, first.thing.id),
+  ])
+    expect(edit).toEqual({ ok: false, problem: "missing" });
 });

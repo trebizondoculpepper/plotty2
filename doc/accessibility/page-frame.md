@@ -445,6 +445,19 @@ Only a trial build has it until a service is connected.
 
 [The test](../../e2e/trial/illustrate.spec.ts) does this with keys, and at 320 pixels. The image has no text of its own, since the field beside it says what it shows. No screen reader, speech input or real touch screen was tried.
 
+## Looking at pictures
+
+> Tell the two pictures of Mara apart, call the second one "older", and remove the first.
+
+| Spoken intent             | Target                                 | Path                    | Spoken result                                                             | How it is shown |
+| ------------------------- | -------------------------------------- | ----------------------- | ------------------------------------------------------------------------- | --------------- |
+| "What is the second one?" | The second item of the list "Pictures" | Reading on              | Its name, and what can be seen in it                                      | Test            |
+| "Call it older"           | "Name" of "Picture 2"                  | `Tab`, typing, `Return` | The item is called "older"                                                | Test            |
+| "Remove the first"        | "Remove" of "Picture 1"                | `Tab`, then `Return`    | "Picture 1 removed. Undo brings it back.", with the focus on the next one | Test            |
+| "Remove the last one too" | "Remove" of "older"                    | The same                | The focus is on the heading "Pictures", or on "Words only" for a scene    | Test            |
+
+The images themselves have no text of their own, since the words stand below them. The visible words "Name" and "Remove" begin the names of the field and the button. [The test](../../e2e/pictures.spec.ts) uses keys, and looks at the list at 320 pixels. No screen reader, speech input or real touch screen was tried.
+
 ## The picture of a scene
 
 > Let the second picture stand for Ash, and later none.

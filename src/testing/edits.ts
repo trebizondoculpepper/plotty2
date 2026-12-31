@@ -33,7 +33,13 @@ import {
   markChecked,
   setSource,
 } from "../model/passages.ts";
-import { addPicture, chooseScenePicture, picturesOf } from "../model/pictures.ts";
+import {
+  addPicture,
+  chooseScenePicture,
+  namePicture,
+  picturesOf,
+  removePicture,
+} from "../model/pictures.ts";
 import { allChapters } from "../model/placement.ts";
 import { recolor } from "../model/recolor.ts";
 import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
@@ -428,6 +434,12 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     const id = scene(story.scenes);
     return chooseScenePicture(story, id, picture(picturesOf(story, id)));
   }),
+  edit("name a picture", null, [pick, fc.string()], (story, picture, name) =>
+    namePicture(story, picture(story.pictures), name),
+  ),
+  edit("remove a picture", null, [pick], (story, picture) =>
+    removePicture(story, picture(story.pictures)),
+  ),
   edit(
     "add a picture",
     null,

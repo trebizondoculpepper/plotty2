@@ -103,8 +103,9 @@ From top to bottom:
 5. **"Choose a scene…" and "+ Add scene":** tags a scene. The menu offers only scenes that don't have the tag.
 6. **"+ New unplaced card":** asks for a title. `Return` or "Create" makes an unplaced scene with that title, and tags it. A line explains that unplaced scenes wait in Scenes until they are placed.
 7. **"Notes / commentary":** plain text, saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
-8. **"Open in the library"** shows its description, kind and other names.
-9. **"Delete this tag":** needs a [second click](common-rules.md#deleting). The scenes stay.
+8. **"Pictures",** for a tag that has [some](story-model.md#looking-at-pictures).
+9. **"Open in the library"** shows its description, kind and other names.
+10. **"Delete this tag":** needs a [second click](common-rules.md#deleting). The scenes stay.
 
 ## Checks
 

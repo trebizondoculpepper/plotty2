@@ -1,12 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { addPicture } from "../src/model/pictures.ts";
+import { addIdea } from "../src/model/ideas.ts";
+import { addPicture, chooseScenePicture } from "../src/model/pictures.ts";
 import type { Story } from "../src/model/story.ts";
 import { addTag, editTag } from "../src/model/tags.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { autosave, expectAutosaved, storyTab } from "./autosaved.ts";
 import { expectSaid } from "./byName.ts";
+import { inspectorNamed } from "./inspector.ts";
 import { chooseInMenu, closeAutosaveNews, loadFile, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -209,4 +211,100 @@ test("one picture stands for a scene, by keys, until the author takes words only
       await expectAccessible(page);
     });
   }
+});
+
+test("two looks of one tag are told apart, named and removed by keys, without a service", async ({
+  page,
+}) => {
+  await openBlank(page);
+  await loadFile(page, await withPictures(page), "Two of Mara");
+  await closeAutosaveNews(page);
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (!/^(?:data|blob):/.test(request.url())) asked.push(request.url());
+  });
+  await page.getByRole("tab", { name: "Threads" }).click();
+  await page.getByRole("button", { name: "Mara", exact: true }).click();
+  await page.getByRole("button", { name: "Open the tag Mara" }).click();
+  const tag = inspectorNamed(page, "Tag window");
+  const pictures = tag.getByRole("region", { name: "Pictures" });
+  const items = pictures.getByRole("listitem");
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText("Tall, with a scar.");
+  await expect(items.nth(1)).toContainText("Tall, with a scar, older.");
+
+  const name = pictures.getByRole("textbox", { name: "Name, Picture 2" });
+  await name.fill("older");
+  await name.press("Enter");
+  await expect(items.nth(1)).toHaveAccessibleName("older");
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await pictures.scrollIntoViewIfNeeded();
+  await expectAccessible(page);
+  const [box, frame] = [await pictures.boundingBox(), await tag.boundingBox()];
+  expect(box && frame && box.x + box.width <= frame.x + frame.width).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // The focus goes to the next one, and in the end to the heading.
+  await pictures.getByRole("button", { name: "Remove Picture 1" }).press("Enter");
+  await expectSaid(page, "Picture 1 removed. Undo brings it back.");
+  await expect(items).toHaveCount(1);
+  const last = pictures.getByRole("button", { name: "Remove older" });
+  await expect(last).toBeFocused();
+  await last.press("Enter");
+  await expect(items).toHaveCount(0);
+  await expect(pictures.getByRole("heading", { name: "Pictures" })).toBeFocused();
+  await expect(pictures).toContainText("None any more.");
+  await expectAccessible(page);
+  // The two are one step if they came quickly after each other, and otherwise two.
+  await expect(async () => {
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(items).toHaveCount(2, { timeout: 500 });
+  }).toPass();
+  expect(asked).toEqual([]);
+});
+
+test("a removed picture of a scene comes back with the choice of it", async ({ page }) => {
+  await openBlank(page);
+  let story: Story = { ...example(), title: "Ash drawn" };
+  const drawn = addPicture(story, "sash", {
+    source: "She sweeps.",
+    image: await image(page, "teal", "image/png"),
+  });
+  if (!drawn.ok) throw new Error(drawn.problem);
+  const chosen = chooseScenePicture(drawn.story, "sash", drawn.thing.id);
+  if (!chosen.ok) throw new Error(chosen.problem);
+  ({ story } = chosen);
+  await openScenes(page, story);
+  await page.locator('[data-scene="sash"]').dblclick({ position: { x: 100, y: 4 } });
+  const choice = page.getByRole("group", { name: "Picture for this scene" });
+  const first = choice.getByRole("radio", { name: "Picture 1" });
+  await expect(first).toBeChecked();
+  await choice.getByRole("button", { name: "Remove Picture 1" }).press("Enter");
+  await expect(first).toHaveCount(0);
+  await expect(choice.getByRole("radio", { name: "Words only" })).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(first).toBeChecked();
+});
+
+test("a selected idea shows its pictures beside its card", async ({ page }) => {
+  await openBlank(page);
+  const idea = addIdea({ ...example(), title: "A lighthouse" }, "A lighthouse");
+  if (!idea.ok) throw new Error(idea.problem);
+  const drawn = addPicture(idea.story, idea.thing.id, {
+    source: "",
+    shows: "A white tower in fog.",
+    image: await image(page, "teal", "image/png"),
+  });
+  if (!drawn.ok) throw new Error(drawn.problem);
+  await loadFile(page, drawn.story, "A lighthouse");
+  await page.getByRole("tab", { name: "Ideas" }).click();
+  await page.getByRole("button", { name: "SKETCH", exact: true }).click();
+  await page
+    .getByRole("region", { name: "Board" })
+    .getByRole("button", { name: "A lighthouse" })
+    .click();
+  const pictures = page.getByRole("region", { name: "Pictures" });
+  await expect(pictures.getByRole("listitem")).toContainText("A white tower in fog.");
+  await expectAccessible(page);
 });

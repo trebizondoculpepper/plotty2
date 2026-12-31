@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { addIdea, editIdea } from "../model/ideas.ts";
-import { addPicture, chooseScenePicture } from "../model/pictures.ts";
+import { addPicture, chooseScenePicture, namePicture } from "../model/pictures.ts";
 import { moveScenes } from "../model/sceneOrder.ts";
 import {
   addChapter,
@@ -101,6 +101,8 @@ test("a picture that comes or goes is said by what it is of", () => {
   expect(changeWords(drawn, story)).toBe("A picture of “Ash” is gone.");
   expect(changeWords(story, drawn)).toBe("A picture of “Ash” is back.");
   expect(changeWords(story, twice)).toBe("2 pictures of “Ash” are back.");
+  const named = done(namePicture(drawn, drawn.pictures[0].id, "older")).story;
+  expect(changeWords(named, drawn)).toBe("The name of a picture changed.");
   expect(changeWords(story, twice, "logged")).toBe("2 pictures were added.");
   expect(changeWords(drawn, story, "logged")).toBe("A picture was deleted.");
 });

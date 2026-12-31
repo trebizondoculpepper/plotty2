@@ -10,6 +10,7 @@ import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { DraftField } from "../ui/DraftField.tsx";
 import { Illustrate } from "../ui/Illustrate.tsx";
 import { LinkFields } from "../ui/LinkFields.tsx";
+import { Pictures } from "../ui/Pictures.tsx";
 import { TagColor } from "../ui/TagColor.tsx";
 import { TagNameField } from "../ui/TagNameField.tsx";
 import { distinctTitles, scenePlaces } from "../ui/sceneMoves.ts";
@@ -160,6 +161,8 @@ function TagParts(props: Omit<TagWindowProps, "place" | "focusCount" | "onClose"
           onChange={({ target }) => edit({ notes: target.value })}
         />
       </label>
+
+      <Pictures story={story} change={change} of={tag.id} heading="h3" />
 
       <div className={styles.row}>
         <button type="button" onClick={() => onLibrary(tag.id)}>

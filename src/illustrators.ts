@@ -20,6 +20,13 @@ export const ILLUSTRATORS: readonly Illustrator[] =
           // It can't be read as an image.
           sample: () => Promise.resolve(new Blob(["Not an image"], { type: "image/png" })),
         },
+        {
+          id: "trial-slow",
+          name: "Trial Paintings",
+          charge: null,
+          // Long enough to cancel before it is there.
+          sample: () => new Promise((done) => setTimeout(() => done(drawSample(400, 300)), 1000)),
+        },
       ]
     : [];
 

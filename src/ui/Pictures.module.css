@@ -1,0 +1,50 @@
+.pictures {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pictures > :is(h2, h3) {
+  margin: 0;
+  font-size: 16px;
+}
+
+.pictures > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pictures li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.pictures img {
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: 4px;
+}
+
+.pictures p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-quiet);
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  min-width: 0;
+}
+
+.tools > :first-child {
+  flex: 1;
+  min-width: 0;
+}

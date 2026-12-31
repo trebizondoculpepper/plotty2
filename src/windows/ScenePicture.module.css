@@ -14,6 +14,13 @@
   font-weight: 700;
 }
 
+.list,
+.one {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
 .choice {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

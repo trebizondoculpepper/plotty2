@@ -77,6 +77,27 @@ export function chooseScenePicture(
   return { ok: true, story: { ...story, pictures }, thing: now };
 }
 
+/** Names a picture, to tell it from the others of the same thing. An empty name takes it away. */
+export function namePicture(story: Story, id: string, name: string): StoryEdit<Picture> {
+  const old = story.pictures.find((each) => each.id === id);
+  if (!old) return { ok: false, problem: "missing" };
+  if (old.name === cleanName(name)) return { ok: true, story, thing: old };
+  const thing = { ...old, name: cleanName(name) };
+  const pictures = story.pictures.map((each) => (each === old ? thing : each));
+  return { ok: true, story: { ...story, pictures }, thing };
+}
+
+/** Takes one picture out of the story. What it was of stays, and so do the others. */
+export function removePicture(story: Story, id: string): StoryEdit<Picture> {
+  const thing = story.pictures.find((each) => each.id === id);
+  if (!thing) return { ok: false, problem: "missing" };
+  return {
+    ok: true,
+    story: { ...story, pictures: story.pictures.filter((each) => each !== thing) },
+    thing,
+  };
+}
+
 /** The names of what some pictures are of, each once. */
 export function picturedNames(story: Story, ids: readonly string[]): readonly string[] {
   const chosen = story.pictures.filter(({ id }) => ids.includes(id));

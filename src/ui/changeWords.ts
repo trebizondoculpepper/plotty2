@@ -134,7 +134,7 @@ function picturesFor(before: Story, after: Story): readonly string[] {
     .map((scene) => `The picture for “${sceneTitle(scene)}” changed.`);
 }
 
-/** Pictures that came or went, by what they are of. */
+/** Pictures that came, went or have another name, by what they are of. */
 function picturesThat(before: Story, after: Story, manner: Manner): readonly string[] {
   if (before.pictures === after.pictures) return [];
   const only = (here: Story, there: Story) => {
@@ -142,6 +142,7 @@ function picturesThat(before: Story, after: Story, manner: Manner): readonly str
     return here.pictures.filter(({ id }) => !others.has(id)).map(({ id }) => id);
   };
   const [come, gone] = [only(after, before), only(before, after)];
+  const names = new Map(before.pictures.map(({ id, name }) => [id, name]));
   const isLogged = manner === "logged";
   const what = (story: Story, ids: readonly string[], words: string) => {
     if (ids.length === 0) return [];
@@ -158,6 +159,9 @@ function picturesThat(before: Story, after: Story, manner: Manner): readonly str
   return [
     ...what(after, come, isLogged ? "added" : "back"),
     ...what(before, gone, isLogged ? "deleted" : "gone"),
+    ...(after.pictures.some(({ id, name }) => names.has(id) && names.get(id) !== name)
+      ? ["The name of a picture changed."]
+      : []),
   ];
 }
 

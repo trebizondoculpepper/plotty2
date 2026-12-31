@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ILLUSTRATORS } from "../illustrators.ts";
 import {
   illustrationRequest,
@@ -82,15 +82,31 @@ function Preview({ request, onClose, onResult }: PreviewProps) {
   const isChanged = prompt !== request.prompt || included !== first;
   const { text, pictures } = toSend(prompt, request, included);
   const [problem, setProblem] = useState("");
+  const [isMaking, setIsMaking] = useState(false);
+  const isOpen = useRef(false);
+  useEffect(() => {
+    isOpen.current = true;
+    return () => {
+      isOpen.current = false;
+    };
+  }, []);
 
   async function showSample() {
-    try {
-      onResult({ source: text, image: await fitImage(await chosen.sample()) });
-    } catch {
+    if (isMaking) return;
+    setIsMaking(true);
+    setProblem("");
+    const image = await chosen
+      .sample()
+      .then(fitImage)
+      .catch(() => null);
+    // One that comes after "Cancel" isn't wanted any more.
+    if (!isOpen.current) return;
+    setIsMaking(false);
+    if (image !== null) onResult({ source: text, image });
+    else
       setProblem(
         "The result can’t be read as a picture. Nothing is kept, and your text is still here.",
       );
-    }
   }
 
   /** Changes what is sent about one of them, or leaves it out with null. */
@@ -115,7 +131,7 @@ function Preview({ request, onClose, onResult }: PreviewProps) {
           >
             Start again from the description
           </button>
-          <button type="button" onClick={() => void showSample()}>
+          <button type="button" aria-disabled={isMaking} onClick={() => void showSample()}>
             Show a sample result
           </button>
           <button type="button" onClick={onClose}>

@@ -173,7 +173,7 @@ The column "Turn into scenes" has "+ New unplaced scene, drop an idea here", and
 
 ## Sketch panel
 
-A panel at the right with an upright tab named "SKETCH". Clicking the tab opens the panel at 380 pixels or closes it. Dragging the tab resizes it, up to 620 pixels, or less if the window leaves no room. With the focus on the tab, the left and right arrow keys change the width by 20. It is at least 280 wide, and the board keeps some room. In a window up to 800 pixels wide the panel is below the board and as wide as the window, and its tab lies flat. It starts closed. Dragging a card doesn't open it, because the board would change under the pointer. When it opens and would cover the card that was clicked, the board scrolls. With no card selected it says "Tap a card to write or sketch on it."
+A panel at the right with an upright tab named "SKETCH". Clicking the tab opens the panel at 380 pixels or closes it. Dragging the tab resizes it, up to 620 pixels, or less if the window leaves no room. With the focus on the tab, the left and right arrow keys change the width by 20. It is at least 280 wide, and the board keeps some room. In a window up to 800 pixels wide the panel is below the board and as wide as the window, and its tab lies flat. It starts closed. Dragging a card doesn't open it, because the board would change under the pointer. When it opens and would cover the card that was clicked, the board scrolls. With one card selected that has [pictures](story-model.md#looking-at-pictures), they show above the sketch. With no card selected it says "Tap a card to write or sketch on it."
 
 For the selected card, it has:
 
