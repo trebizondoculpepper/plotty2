@@ -364,6 +364,9 @@ test("it opens at the scene that was last clicked, and follows a move", async ({
   await tab(page, "Text").click();
   await expect(book(page).getByText("Rain on the road.")).toBeInViewport();
   await expect(book(page).getByText("She sweeps")).not.toBeInViewport();
+  // Nobody has read on yet, so the bar is still there once it could have slid away.
+  await page.waitForTimeout(400);
+  await expect(bar(page)).toBeVisible();
   await tab(page, "Scenes").click();
   await page.getByRole("row", { name: "Rain" }).focus();
   await page.getByRole("row", { name: "Rain" }).click({ position: { x: 4, y: 4 } });

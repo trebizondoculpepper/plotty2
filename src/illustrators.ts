@@ -25,7 +25,9 @@ export const ILLUSTRATORS: readonly Illustrator[] =
 
 /** A figure in front of a hill, larger than what a story keeps. */
 async function drawSample(width: number, height: number): Promise<Blob> {
-  const canvas = new OffscreenCanvas(width, height);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
   const pen = canvas.getContext("2d");
   if (!pen) throw new Error("Nothing can be drawn here.");
   // The colours of a picture, and none of the page.
@@ -37,5 +39,8 @@ async function drawSample(width: number, height: number): Promise<Blob> {
     pen.fillStyle = color;
     pen.fillRect(x * width, y * height, wide * width, high * height);
   }
-  return canvas.convertToBlob();
+  // A canvas makes a blob only while the browser is idle, which can take seconds on a busy computer.
+  const [, words] = canvas.toDataURL().split(",");
+  const bytes = Uint8Array.from(atob(words), (letter) => letter.charCodeAt(0));
+  return new Blob([bytes], { type: "image/png" });
 }

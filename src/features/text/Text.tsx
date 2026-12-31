@@ -437,19 +437,32 @@ function useAway(): boolean {
   const [isAway, setIsAway] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
+    // The view goes to a scene by itself as it opens, which isn't reading on.
+    let hasBegun = false;
+    const begin = () => {
+      hasBegun = true;
+    };
     const onScroll = () => {
       const now = window.scrollY;
+      if (!hasBegun) {
+        last = now;
+        return;
+      }
       // A finger is never quite still.
       if (Math.abs(now - last) < 4) return;
       setIsAway(now > last);
       last = now;
     };
     const onKeyDown = ({ key }: KeyboardEvent) => {
+      begin();
       if (key === "Tab") setIsAway(false);
     };
+    const moves = ["wheel", "touchmove", "pointerdown"] as const;
+    for (const move of moves) window.addEventListener(move, begin, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      for (const move of moves) window.removeEventListener(move, begin);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKeyDown);
     };

@@ -40,7 +40,7 @@ It is the [editor of the Scene Inspector](writing-text.md) without its paper, so
 
 ## The bar
 
-It stands above the page, with "Contents" and "Total N words", which counts the main texts that are shown. It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`.
+It stands above the page, with "Contents" and "Total N words", which counts the main texts that are shown. It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
 
 `Delete`, `U` and the arrow keys never act on scenes here. Outside a text, the arrow keys, `Space` and `Page Down` scroll the page. There is no menu for scenes.
 
