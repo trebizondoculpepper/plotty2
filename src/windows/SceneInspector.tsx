@@ -31,6 +31,7 @@ import { ChapterSelect } from "../ui/ChapterSelect.tsx";
 import { ColorDot } from "../ui/ColorDot.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { DraftField } from "../ui/DraftField.tsx";
+import { Illustrate } from "../ui/Illustrate.tsx";
 import { IdeaList } from "../ui/IdeaList.tsx";
 import { scenePaint } from "../ui/paint.ts";
 import { Said } from "../ui/Said.tsx";
@@ -272,6 +273,7 @@ function SceneFields(props: SceneFieldsProps) {
         >
           Notes{notes.length > 0 && ` (${notes.length})`}
         </button>
+        <Illustrate story={story} of={id} />
       </div>
       <div className={styles.texts} data-notes={showsNotes}>
         <div className={styles.fields}>

@@ -1,0 +1,20 @@
+.parts {
+  display: grid;
+  gap: 12px;
+}
+
+.parts p {
+  margin: 0;
+}
+
+.part {
+  display: grid;
+  gap: 6px;
+}
+
+.part > :is(textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+}

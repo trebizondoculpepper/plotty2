@@ -120,6 +120,8 @@ export function FloatingWindow({
 
   const onEscape = useEffectEvent((event: globalThis.KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || isBehind) return;
+    // A dialog has the key for itself, also one that was opened from this window.
+    if (event.target instanceof Element && event.target.closest("dialog")) return;
     const within = event.target instanceof Node && area.current?.contains(event.target);
     // Of several windows, the one with the focus closes.
     if (!within && event.target instanceof Element && event.target.closest("[data-window]")) return;

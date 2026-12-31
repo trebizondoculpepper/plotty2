@@ -28,6 +28,16 @@ A picture illustrates one thing in the story: a scene, a chapter, a tag or an id
 - The image is an AVIF, JPEG, PNG or WebP. One that can hold a program, such as SVG, isn't allowed, nor is an address on the web, since a story has to be whole without one.
 - What adds a picture first makes a copy of at most 1024 pixels on the longer side.
 
+### Asking for a picture
+
+**This isn't in the app yet.** No service is connected, so no button for it shows. Only a [trial build](../quality.md) has it, with made-up services that have no address.
+
+"Preview an illustration…" is in the [Scene Inspector](shared-windows.md#scene-inspector), in the [window of a tag](threads.md#the-window-of-a-tag) and with a selected idea. It opens "Illustration of Mara", which shows all that would leave the device before anything does.
+
+- **"Text to send"** is made from the author's own description: for a tag its kind, name and description, for an idea its words, and for a scene its title and précis with the characters, places and things in it that are described. Notes and the main text are never in it. Without a description it says so, and has only the name. A chapter has no description, and so no preview.
+- **"Sent to"** is the service. Below it stands what a picture costs. Where the price isn't known it says "Your provider may charge you for this."
+- **It changes nothing.** The text can be edited, and "Start again from the description" brings it back. "Cancel" and `Escape` close it, and what was typed is gone. Neither the description nor Undo knows of it, and no service is contacted.
+
 ## A scene's précis and main text
 
 A scene has two pieces of writing, and either can be empty.

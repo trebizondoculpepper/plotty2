@@ -18,6 +18,8 @@ interface IdeaDetailsProps {
   readonly onLink: (() => void) | null;
   /** Its links to scenes and tags. */
   readonly inStory: ReactNode;
+  /** Shows what would be asked for a picture of it. */
+  readonly illustrate: ReactNode;
   /** What to draw with, and on. */
   readonly sketch: ReactNode;
   readonly onEdit: (id: string, words: Partial<Pick<Idea, "text" | "type">>) => void;
@@ -34,7 +36,7 @@ interface IdeaDetailsProps {
 
 /** What can be done with the selected cards. */
 export function IdeaDetails(props: IdeaDetailsProps) {
-  const { selected, source, onSource, links, onLink, inStory, sketch } = props;
+  const { selected, source, onSource, links, onLink, inStory, illustrate, sketch } = props;
   const { onEdit, onColor, onRetire, onMerge, onDelete } = props;
   const { onPromote, onAdd, onMove } = props;
   const [idea] = selected;
@@ -76,6 +78,7 @@ export function IdeaDetails(props: IdeaDetailsProps) {
                 Add to scene…
               </button>
             )}
+            {illustrate}
           </div>
           <DraftField
             key={idea.id}

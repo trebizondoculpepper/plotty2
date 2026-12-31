@@ -407,3 +407,17 @@ Docks are the landmark "Inspectors". One that is alone in its dock is a region, 
 | 4.1.2 Name, role, value  | Pass       | `expectAccessible` with one, with several, and on both sides                                                             |
 
 No screen reader, speech input, real touch screen or browser zoom was tried.
+
+## The preview of an illustration
+
+Only a trial build shows it until a service is connected.
+
+> Look at what would be sent for Mara, change it, and cancel.
+
+| Spoken intent          | Target                                              | Path                 | Spoken result                                                         | How it is shown |
+| ---------------------- | --------------------------------------------------- | -------------------- | --------------------------------------------------------------------- | --------------- |
+| "Preview a picture"    | "Preview an illustration…" in the window of the tag | `Tab`, then `Return` | The focus is on "Text to send" in the dialog "Illustration of Mara"   | Test            |
+| "Send it to the other" | "Sent to"                                           | `Tab`, arrow keys    | The line about the charge is announced                                | Test            |
+| "Cancel"               | "Cancel"                                            | `Escape`             | The focus is back on the button, and the window of the tag stays open | Test            |
+
+[The test](../../e2e/trial/illustrate.spec.ts) does this with keys, at 320 pixels and in every skin. No screen reader, speech input or real touch screen was tried.

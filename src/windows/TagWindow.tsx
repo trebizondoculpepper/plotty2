@@ -8,6 +8,7 @@ import { threads } from "../model/threads.ts";
 import { attempt } from "../state/attempt.ts";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { DraftField } from "../ui/DraftField.tsx";
+import { Illustrate } from "../ui/Illustrate.tsx";
 import { LinkFields } from "../ui/LinkFields.tsx";
 import { TagColor } from "../ui/TagColor.tsx";
 import { TagNameField } from "../ui/TagNameField.tsx";
@@ -164,6 +165,7 @@ function TagParts(props: Omit<TagWindowProps, "place" | "focusCount" | "onClose"
         <button type="button" onClick={() => onLibrary(tag.id)}>
           Open in the library
         </button>
+        <Illustrate story={story} of={tag.id} />
         <ConfirmButton
           label="Delete this tag"
           question="Click again to confirm"

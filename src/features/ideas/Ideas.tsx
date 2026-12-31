@@ -80,6 +80,7 @@ import { IdeaLinks, LinkWindow, type Linking } from "./IdeaLinks.tsx";
 import { IdeaTypes } from "./IdeaTypes.tsx";
 import { Retired } from "./Retired.tsx";
 import { StoryLinks } from "./StoryLinks.tsx";
+import { Illustrate } from "../../ui/Illustrate.tsx";
 import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key moves a card, in pixels, without and with Shift. */
@@ -712,6 +713,7 @@ function IdeasOnBoard(props: ViewProps) {
                 ? () => link([chosen[0], chosen[1]])
                 : null
             }
+            illustrate={selected.length === 1 && <Illustrate story={story} of={chosen[0]} />}
             inStory={
               selected.length === 1 && (
                 <StoryLinks
