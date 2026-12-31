@@ -29,7 +29,7 @@ A view has a tab as soon as it is built, and none before. "More ▾" comes with 
 
 With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Home` and `End` open the others.
 
-The top bar stays at the top of the window while the page scrolls.
+The top bar stays at the top of the window while the page scrolls. In a window lower than 400 pixels, as with a zoom of 400% or a phone on its side, it scrolls away with the page instead, and what stands below it, such as the tools of [Text](text.md) and the docks, has the top of the window. It is still the first with `Tab`, and comes into sight when something in it gets the focus. A view that opens while the focus is in it doesn't scroll to its scene then. **Why:** there it took half of the window, and lay over what had the focus.
 
 The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Untitled plot" while the story has no title. It is the same in every view. Its icon is a pencil with a face that leans over a short stroke of its own, clear at 16 pixels on a pale and on a dark tab. It is the same in every skin. After each autosave that kept the whole story it writes its stroke once, in less than a second, and rests again. It stays still when the page opens, when nothing was saved or not all of it, while the page is hidden, and when the device asks for less motion. What it shows is said in words on the page [Setup](story-page.md#autosave) too. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
 

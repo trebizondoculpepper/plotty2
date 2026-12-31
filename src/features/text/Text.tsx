@@ -23,7 +23,7 @@ import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
 import { useHeight } from "../../ui/useHeight.ts";
-import { useTopHeight } from "../../ui/useTopHeight.ts";
+import { isLeftBehind, useTopHeight } from "../../ui/useTopHeight.ts";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { placeId } from "../../ui/sceneMoves.ts";
 import { sceneInText } from "../../ui/sceneOnPage.ts";
@@ -78,7 +78,8 @@ export function Text(props: ViewProps) {
   const contents = useId();
   const contentsButton = useRef<HTMLButtonElement>(null);
   // Reading starts below it.
-  const top = useTopHeight();
+  const topHeight = useTopHeight();
+  const top = topHeight ?? 0;
   const isPlaced = placedIn(story);
   const unplaced = story.scenes.filter(
     (scene) => !isPlaced(scene) && (followedId === null || hasTag(scene, followedId)),
@@ -89,11 +90,12 @@ export function Text(props: ViewProps) {
   useLayoutEffect(() => {
     const id = start.current;
     // Once, and only when the top has its height.
-    if (id === null || top === 0) return;
+    if (id === null || topHeight === null) return;
     start.current = null;
+    if (isLeftBehind(topHeight)) return;
     const scene = page.current?.querySelector(`[data-reads="${CSS.escape(id)}"]`);
     scene?.scrollIntoView({ block: "start", behavior: "instant" });
-  }, [top]);
+  }, [topHeight]);
 
   const choices = useLook();
   const { look } = choices;

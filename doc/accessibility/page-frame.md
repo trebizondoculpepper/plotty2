@@ -509,14 +509,14 @@ No screen reader, speech input, real touch screen or browser zoom was tried.
 
 [The tests](../../e2e/narrowInspectors.spec.ts) do this at 320 × 640 pixels, at 320 × 256, which is what a window of 1280 × 1024 has at a zoom of 400%, at 768 × 1024 and at 1100 × 600. They change the width with a draft and the focus inside, as turning a tablet does, and look at both states in every skin.
 
-| Criterion                 | Result     | Evidence                                                                                                                                                                                                             |
-| ------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.3.4 Orientation         | Pass       | The same Inspectors, drafts and focus after 1100 × 768, 768 × 1024 and back                                                                                                                                          |
-| 1.4.3 Contrast            | Pass       | `expectAccessible`, below the page and collapsed, in every skin                                                                                                                                                      |
-| 1.4.10 Reflow             | Pass       | At 320 pixels every button in the title is in the window and under no other, and the page is no wider                                                                                                                |
-| 2.4.11 Focus not obscured | Unverified | What gets the focus in the page scrolls clear of the dock, by a test. In a window lower than about 400 pixels the open dock covers the page, until "Collapse" or `Escape`. The bar at the top can cover a part there |
-| 2.5.8 Target size         | Pass       | `expectAccessible` checks it                                                                                                                                                                                         |
-| 4.1.2 Name, role, value   | Pass       | "Collapse" and "Open again" have the state expanded or not                                                                                                                                                           |
+| Criterion                 | Result     | Evidence                                                                                                                                                                  |
+| ------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.4 Orientation         | Pass       | The same Inspectors, drafts and focus after 1100 × 768, 768 × 1024 and back                                                                                               |
+| 1.4.3 Contrast            | Pass       | `expectAccessible`, below the page and collapsed, in every skin                                                                                                           |
+| 1.4.10 Reflow             | Pass       | At 320 pixels every button in the title is in the window and under no other, and the page is no wider                                                                     |
+| 2.4.11 Focus not obscured | Unverified | What gets the focus in the page scrolls clear of the dock, by a test. In a window lower than about 400 pixels the open dock covers the page, until "Collapse" or `Escape` |
+| 2.5.8 Target size         | Pass       | `expectAccessible` checks it                                                                                                                                              |
+| 4.1.2 Name, role, value   | Pass       | "Collapse" and "Open again" have the state expanded or not                                                                                                                |
 
 No screen reader, speech input, real tablet or phone, on-screen keyboard or browser zoom was tried.
 
@@ -717,3 +717,25 @@ The plan is on [#618](https://github.com/trebizondoculpepper/plotty2/issues/618)
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                          |
 
 The tests are in [e2e/singleInspector.spec.ts](../../e2e/singleInspector.spec.ts).
+
+## The bar in a low window
+
+At a zoom of 400% the bar at the top would take half of the window (#825). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/825#issuecomment-8265492276) is on the ticket.
+
+> Read on in the text, and then go to the tab Tags.
+
+| Spoken intent    | Target               | Path                                                | Spoken result                                 |
+| ---------------- | -------------------- | --------------------------------------------------- | --------------------------------------------- |
+| "Read on"        | The page             | Scrolling, or `Tab` through it                      | What has the focus. The bar is never over it  |
+| "Go to the tabs" | The tab of this view | `Shift`+`Tab`, `Home`, scrolling up or its own name | "Text, tab, selected". The bar is whole again |
+| "Open Tags"      | The tab "Tags"       | The arrow keys, a click or a tap                    | "Tags, tab, selected". The bar stays in sight |
+
+[The tests](../../e2e/lowWindow.spec.ts) go through Tags, Text, Ideas and Setup at 320 × 256 with `Tab` and back with `Shift`+`Tab`, and compare each control with the bar. The same test found controls under the bar before the change. They also check both sides of 400 pixels.
+
+| Criterion                               | Result     | Evidence                                                                                                                         |
+| --------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 2.1.1 Keyboard                          | Pass       | The bar scrolls into sight as one of its tabs gets the focus, and stays as the arrow keys open views                             |
+| 2.4.3 Focus order                       | Pass       | The order is the same at every height                                                                                            |
+| 2.4.11 Focus not obscured               | Pass       | By the bar, in the four views above. The open dock below the page is another matter, see [above](#inspectors-in-a-narrow-window) |
+| 1.4.10 Reflow                           | Unverified | 320 × 256 stands for a zoom of 400%. The zoom of a browser itself wasn't tried                                                   |
+| Screen reader, speech input, real phone | Unverified | None of them was tried                                                                                                           |

@@ -151,6 +151,13 @@
   }
 }
 
+/* As with a zoom of 400%. It would take half of the page, and lie over what has the focus. */
+@media (max-height: 399.98px) {
+  .top {
+    position: relative;
+  }
+}
+
 /* Takes up no room of its own when the view has nothing for the bar. */
 .bar {
   display: contents;

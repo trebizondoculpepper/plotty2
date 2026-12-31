@@ -59,7 +59,7 @@ export function Docks({
   });
   const keys = here.map(({ key }) => key).join();
   useLayoutEffect(() => keepFocus(), [keys]);
-  const style: CSSProperties & Record<"--top", string> = { "--top": `${top}px` };
+  const style: CSSProperties & Record<"--top", string> = { "--top": `${top ?? 0}px` };
   const stateOf = (side: Side) => {
     const front = frontOf(side);
     if (!front) return undefined;
