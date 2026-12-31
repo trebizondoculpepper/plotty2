@@ -17,6 +17,7 @@ export const USES = [
   "threads.encounters",
   "idea.belong.scene",
   "idea.belong.chapter",
+  "idea.belong.book",
   "idea.unlink",
   "note.link",
   "note.unlink",

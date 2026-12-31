@@ -1,5 +1,6 @@
 import { allChapters } from "../model/placement.ts";
 import { FIRST_HUB, sameHub, type HubWords } from "../model/hub.ts";
+import { isPlaced } from "../model/ideaBoard.ts";
 import type { Became, Idea, RichText, Story } from "../model/story.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { FIRST_IMPORTANCE } from "../model/sceneWeight.ts";
@@ -107,15 +108,18 @@ export function writeStory(story: Story, isApart = false): string {
       define("idea", idea.id, {
         type: quote(idea.type),
         text: quote(idea.text),
-        x: String(idea.x),
-        y: String(idea.y),
+        x: isPlaced(idea) ? String(idea.x) : null,
+        y: isPlaced(idea) ? String(idea.y) : null,
+        unplaced: isPlaced(idea) ? null : "true",
         where: idea.where === "board" ? null : quote(idea.where),
         reason: text(idea.reason),
         color: text(idea.color ?? ""),
         drawing: text(idea.drawing),
         tags: list(idea.tags.map((tag) => nameOf("tag", tag))),
         became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
-        belongsTo: list(idea.belongsTo.map(({ kind, id }) => nameOf(kind, id))),
+        belongsTo: list(
+          idea.belongsTo.map(({ kind, id }) => (kind === "book" ? quote(kind) : nameOf(kind, id))),
+        ),
         about: about(idea),
       }),
     ),

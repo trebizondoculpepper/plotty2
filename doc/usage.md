@@ -143,20 +143,20 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Ideas
 
-| What an author can do                     | What is one use                                                                                     | Counter                                    | State   |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------- |
-| Adding an idea                            | An idea was added, also as a linked one or from the menu of a scene or chapter                      | `idea.add`                                 | gap     |
-| Writing many ideas against the clock      | A round was started                                                                                 | `idea.burst`                               | gap     |
-| Free board and grid                       | The other layout was chosen                                                                         | `idea.layout`, with the layout             | gap     |
-| Tidy, shuffle and pair                    | The cards were arranged                                                                             | `idea.arrange`                             | gap     |
-| Opening the Idea Inspector                | It opened, or came to another idea that the author chose. Not when it was open already              | `idea.open`                                | gap     |
-| Linking ideas                             | A link was made. Never its words                                                                    | `idea.link`                                | gap     |
-| Linking an idea to a scene or chapter     | A direct link was made to an idea that was there, from either side. Never which                     | `idea.belong.scene`, `idea.belong.chapter` | counted |
-| Unlinking an idea from a scene or chapter | A direct link was ended, from either side. Not when Undo or deleting something does it. Never which | `idea.unlink`                              | counted |
-| Merging ideas                             | They were merged                                                                                    | `idea.merge`                               | gap     |
-| Promoting an idea                         | It became a tag, a scene, or part of a scene, which are three fixed words                           | `idea.promote`, with what it became        | gap     |
-| Resolving an idea                         | It was resolved or reopened, anywhere                                                               | `idea.resolve`, with which of the two      | gap     |
-| Drawing a sketch                          | The first stroke since the Inspector was opened. Never the drawing or its size                      | `idea.sketch`                              | gap     |
+| What an author can do                             | What is one use                                                                                     | Counter                                                        | State   |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------- |
+| Adding an idea                                    | An idea was added, also as a linked one or from the menu of a scene or chapter                      | `idea.add`                                                     | gap     |
+| Writing many ideas against the clock              | A round was started                                                                                 | `idea.burst`                                                   | gap     |
+| Free board and grid                               | The other layout was chosen                                                                         | `idea.layout`, with the layout                                 | gap     |
+| Tidy, shuffle and pair                            | The cards were arranged                                                                             | `idea.arrange`                                                 | gap     |
+| Opening the Idea Inspector                        | It opened, or came to another idea that the author chose. Not when it was open already              | `idea.open`                                                    | gap     |
+| Linking ideas                                     | A link was made. Never its words                                                                    | `idea.link`                                                    | gap     |
+| Linking an idea to a scene, a chapter or the book | A direct link was made to an idea that was there, from either side. Never which                     | `idea.belong.scene`, `idea.belong.chapter`, `idea.belong.book` | counted |
+| Unlinking an idea from a scene or chapter         | A direct link was ended, from either side. Not when Undo or deleting something does it. Never which | `idea.unlink`                                                  | counted |
+| Merging ideas                                     | They were merged                                                                                    | `idea.merge`                                                   | gap     |
+| Promoting an idea                                 | It became a tag, a scene, or part of a scene, which are three fixed words                           | `idea.promote`, with what it became                            | gap     |
+| Resolving an idea                                 | It was resolved or reopened, anywhere                                                               | `idea.resolve`, with which of the two                          | gap     |
+| Drawing a sketch                                  | The first stroke since the Inspector was opened. Never the drawing or its size                      | `idea.sketch`                                                  | gap     |
 
 ### Threads and Intensity
 

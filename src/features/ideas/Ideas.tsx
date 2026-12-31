@@ -13,6 +13,7 @@ import {
   spotOnSide,
   tidied,
   type Spot,
+  isPlaced,
 } from "../../model/ideaBoard.ts";
 import {
   addIdea,
@@ -69,6 +70,7 @@ import { LinkWindow, type Linking } from "../../ui/LinkWindow.tsx";
 import { IdeaTypes } from "../../ui/IdeaTypes.tsx";
 import { SelectedIdeas } from "./SelectedIdeas.tsx";
 import { Resolved } from "./Resolved.tsx";
+import { Unplaced } from "./Unplaced.tsx";
 import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key moves a card, in pixels, without and with Shift. */
@@ -151,8 +153,12 @@ function IdeasOnBoard(props: ViewProps) {
   const names = ideaNames(story.ideas);
   const numbers = ideaNumbers(story.ideas);
   const nameOf = (id: string) => names.get(id) ?? "";
-  const all = activeIdeas(story);
-  const joined = activeLinks(story);
+  const active = activeIdeas(story);
+  /** The cards. The others wait in a list of their own. */
+  const all = active.filter(isPlaced);
+  const unplaced = active.filter((idea) => !isPlaced(idea));
+  const waits = (id: string) => unplaced.some((idea) => idea.id === id);
+  const joined = activeLinks(story).filter(({ between }) => !between.some(waits));
   const shownIdeas = all.filter((idea) => isOf(usage, idea));
   const shownIds = new Set(shownIdeas.map(({ id }) => id));
   // Whatever changed the story, also an Inspector. Another filter is the author's own choice.
@@ -205,7 +211,7 @@ function IdeasOnBoard(props: ViewProps) {
   /** Shows all ideas again when the filter hides this one. */
   function reveal(id: string, now = story) {
     const idea = now.ideas.find((each) => each.id === id);
-    if (idea && !isOf(usage, idea)) setUsage("all");
+    if (idea && isPlaced(idea) && !isOf(usage, idea)) setUsage("all");
   }
 
   function filter(next: Usage) {
@@ -290,7 +296,7 @@ function IdeasOnBoard(props: ViewProps) {
   function move(id: string, edited: (now: Story) => StoryEdit<unknown, unknown>, place = "") {
     const edit = attempt(story, change, edited);
     if (!edit.ok) return;
-    const cards = activeIdeas(edit.story);
+    const cards = activeIdeas(edit.story).filter(isPlaced);
     const is = isGrid ? placeInOrder(id, cards, names) : place || placeAmong(id, cards, names);
     setSaid(`${nameOf(id)} moved${is === "" ? "" : `: ${is}`}.`);
   }
@@ -338,8 +344,21 @@ function IdeasOnBoard(props: ViewProps) {
     const edit = attempt(story, change, (now) => reopenIdea(now, id));
     if (!edit.ok) return;
     reveal(id, edit.story);
-    setSaid(`${nameOf(id)} is back on the board.`);
+    const isBack = isPlaced(edit.thing) ? "on the board" : "among the unplaced ideas";
+    setSaid(`${nameOf(id)} is back ${isBack}.`);
     // Nothing else is left in the list that could have the focus.
+    if (isOnly) setGoing({ id });
+  }
+
+  /** Gives an idea a place in the part of the board that is seen. */
+  function put(id: string, isOnly: boolean) {
+    const spot = randomSpot(seen(), Math.random, EDGE);
+    const edit = attempt(story, change, (now) => moveIdeas(now, [{ id, ...spot }]));
+    if (!edit.ok) return;
+    reveal(id, edit.story);
+    setMade({ id });
+    setSaid(`${nameOf(id)} is on the board.`);
+    // The list has gone with the last one.
     if (isOnly) setGoing({ id });
   }
 
@@ -354,11 +373,15 @@ function IdeasOnBoard(props: ViewProps) {
 
   /** What the selected card is linked to, as far as the filter hides it. */
   function hiddenLinksOf(id: string): readonly string[] {
-    const hidden = linksOf(story, id).filter(({ idea }) => !shownIds.has(idea.id));
+    const others = linksOf(story, id).filter(({ idea }) => !shownIds.has(idea.id));
+    const hidden = others.filter(({ idea }) => isPlaced(idea));
+    const waiting = others.filter(({ idea }) => !isPlaced(idea));
     const through = throughHidden(id);
     return [
       hidden.length > 0 &&
         `Linked to hidden ideas: ${hidden.map(({ idea }) => nameOf(idea.id)).join("; ")}.`,
+      waiting.length > 0 &&
+        `Linked to unplaced ideas: ${waiting.map(({ idea }) => nameOf(idea.id)).join("; ")}.`,
       through.length > 0 && `Through hidden ideas: ${through.join("; ")}.`,
     ].filter((words) => words !== false);
   }
@@ -660,7 +683,13 @@ function IdeasOnBoard(props: ViewProps) {
               onStep={step}
             />
           )}
-          {all.length === 0 && <p>No ideas yet. Type one above.</p>}
+          {all.length === 0 && (
+            <p>
+              {unplaced.length === 0
+                ? "No ideas yet. Type one above."
+                : "No ideas on the board. Those below have no place yet."}
+            </p>
+          )}
           {all.length > 0 && shownIdeas.length === 0 && <p>No {usage} ideas.</p>}
         </section>
         <BoardMap board={board} view={view} />
@@ -686,6 +715,16 @@ function IdeasOnBoard(props: ViewProps) {
         />
         <SceneColumn story={story} over={over} listRef={list} onScroll={look} />
       </div>
+      {unplaced.length > 0 && (
+        <Unplaced
+          ideas={unplaced}
+          names={names}
+          onlyColor={ideaColor}
+          wanted={going}
+          onOpen={onInspectIdea}
+          onPlace={put}
+        />
+      )}
       <Resolved
         ideas={story.ideas.filter(({ where }) => where === "retired")}
         names={names}

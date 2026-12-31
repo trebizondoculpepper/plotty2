@@ -37,6 +37,7 @@ import {
   newStory,
   type IdeaType,
   type Story,
+  WHOLE_BOOK,
 } from "./story.ts";
 import { addTag, deleteTag, editTag } from "./tags.ts";
 
@@ -480,6 +481,40 @@ test("a merged idea has the tags of all of them", () => {
   const { thing } = done(mergeIdeas(now, [id, rain.thing.id]));
   expect(thing.tags).toEqual([shoe.thing.id]);
   expect(thing.became).toEqual([{ kind: "tag", id: made.thing.id }]);
+});
+
+describe("an idea without a place on the board", () => {
+  const unplaced = (story: Story, text: string) => done(addIdea(story, text, "event", null));
+
+  test("it takes no spot from others, and gets one only when it is put there", () => {
+    const fog = unplaced(newStory(), "Fog");
+    expect(fog.thing).toMatchObject({ x: null, y: null, where: "board" });
+    const rain = done(addIdea(fog.story, "Rain"));
+    expect(rain.thing).toMatchObject({ x: 14, y: 14 });
+    const away = done(resolveIdeas(rain.story, [fog.thing.id])).story;
+    expect(done(reopenIdea(away, fog.thing.id)).story).toEqual(rain.story);
+    const put = done(moveIdeas(rain.story, [{ id: fog.thing.id, x: 200.4, y: 30 }])).story;
+    expect(put.ideas[0]).toEqual({ ...fog.thing, x: 200, y: 30 });
+  });
+
+  test("a merged idea lies where the first one with a place was, or nowhere", () => {
+    const fog = unplaced(newStory(), "Fog");
+    const mist = unplaced(fog.story, "Mist");
+    const both = [fog.thing.id, mist.thing.id];
+    expect(done(mergeIdeas(mist.story, both)).thing).toMatchObject({ x: null, y: null });
+    const rain = done(addIdea(mist.story, "Rain", "event", { x: 300, y: 40 }));
+    const merged = done(mergeIdeas(rain.story, [...both, rain.thing.id])).thing;
+    expect(merged).toMatchObject({ x: 300, y: 40, text: "Fog\nMist\nRain" });
+  });
+
+  test("its links to the book and to others leave it there, and so does ending the last", () => {
+    const { story, thing } = unplaced(newStory(), "Fog");
+    const linked = done(linkToStory(story, thing.id, WHOLE_BOOK));
+    expect(linked.thing).toEqual({ ...thing, belongsTo: [WHOLE_BOOK] });
+    expect(isUsed(linked.thing)).toBe(true);
+    expect(done(linkToStory(linked.story, thing.id, WHOLE_BOOK)).story).toBe(linked.story);
+    expect(done(endBelonging(linked.story, thing.id, WHOLE_BOOK.id)).story).toEqual(story);
+  });
 });
 
 describe("the scenes and chapters that an idea belongs to", () => {

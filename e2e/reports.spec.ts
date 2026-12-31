@@ -477,8 +477,12 @@ test("linking an idea to the story is one use, and so is ending that, from eithe
   // From the idea, with the mouse.
   await page.getByRole("tab", { name: "Ideas", exact: true }).click();
   await page.locator(".react-flow__node").last().dblclick();
-  await page.getByRole("button", { name: "Link to scene or chapter…" }).click();
+  await page.getByRole("button", { name: "Link to scene, chapter or book…" }).click();
   await dialog.getByRole("radio", { name: /^Scene: .* Snow/ }).click();
+  await dialog.getByRole("button", { name: "Link", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Link to scene, chapter or book…" }).click();
+  await dialog.getByRole("radio", { name: "Whole book" }).click();
   await dialog.getByRole("button", { name: "Link", exact: true }).click();
   await expect(dialog).toHaveCount(0);
 
@@ -491,7 +495,13 @@ test("linking an idea to the story is one use, and so is ending that, from eithe
     .getByRole("button", { name: /^Unlink/ })
     .press("Enter");
 
-  const once = ["idea.belong.chapter", "idea.belong.scene", "idea.unlink", "idea.unlink"];
+  const once = [
+    "idea.belong.book",
+    "idea.belong.chapter",
+    "idea.belong.scene",
+    "idea.unlink",
+    "idea.unlink",
+  ];
   const ideas = () => uses(sent).filter((use) => use.startsWith("idea."));
   await expect.poll(ideas, { timeout: 30_000 }).toEqual(once);
   await waitForAll(page);

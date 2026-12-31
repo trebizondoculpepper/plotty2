@@ -1,5 +1,3 @@
-import type { Idea } from "./story.ts";
-
 /** The size of a card, and how far cards stand apart when they are in rows, in pixels. */
 export const CARD = { width: 132, height: 84 } as const;
 export const APART = { x: 146, y: 98 } as const;
@@ -8,7 +6,17 @@ const LINKED = { x: 250, y: 150 } as const;
 const MARGIN = 14;
 
 /** Where a card lies on the board, in whole pixels. */
-export type Spot = Pick<Idea, "x" | "y">;
+export interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Whether an idea has a place on the board. Without one it waits in a list until it gets one. */
+export function isPlaced<Card extends Partial<Record<keyof Spot, number | null>>>(
+  card: Card,
+): card is Card & Spot {
+  return typeof card.x === "number" && typeof card.y === "number";
+}
 
 export interface Size {
   readonly width: number;

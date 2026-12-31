@@ -81,11 +81,20 @@ This is the first version, to find out what authors do with it. These wait until
 
 "5-min burst" shows a bar that fills in five minutes, with "1:20 elapsed, 3:40 left", and puts the focus in the box. At the end it says "Time's up" with "Close". "Stop" ends it early.
 
+## Ideas without a place
+
+An idea can be in the story without a place on the board. Then it isn't on the board and its map, takes no part in "Pair", "Tidy up" and "Shuffle", and no line leads to it. It stands in the list "Unplaced ideas (2)" below the board, with its words, its colour and:
+
+- **"Open"**, which opens the [Idea Inspector](#the-idea-inspector). Everything there works as for any other idea.
+- **"Put on the board"**, which lays its card in the part of the board that shows, as one step of Undo. The focus goes to the next idea in the list, or to the card when it was the last.
+
+The list is there only when it has any, and shows them all, whatever [Show](#used-and-unused) says. Search and links from elsewhere go to an idea there as they do to a card. Nothing gives an idea a place by itself: linking, unlinking, resolving and reopening leave it as it is. When ideas are merged, the new one lies where the first one with a place was. An idea that is written on the board, or made as a note or for a scene, has a place from the start.
+
 ## Used and Unused
 
 "Show" above the board filters the ideas on it: "All", "Used" or "Unused", each with how many there are. It starts on All.
 
-- **Used** is an idea with at least one link to something in the story besides other ideas: a tag that it has, a scene or a tag that it became or was added to, a scene or chapter that it [belongs to](#belonging-to-a-scene-or-chapter), or a passage that it is a note on. Links to other ideas don't count.
+- **Used** is an idea with at least one link to something in the story besides other ideas: a tag that it has, a scene or a tag that it became or was added to, a scene or chapter that it [belongs to](#belonging-to-a-scene-or-chapter) or the whole book, or a passage that it is a note on. Links to other ideas don't count.
 - It follows from the links as they are now. An idea whose last such link ends, for example because the tag is deleted, is unused again. Undo brings the link back, and with it "Used".
 - The filter only changes what shows. The other cards leave the board, and nothing moves, changes or is saved. "All" shows everything as it was, with the links and places.
 - [Resolved](#resolved) ideas are never counted or shown by it.
@@ -120,11 +129,12 @@ The window "New idea for “The flight”" asks for a title, and for notes if th
 
 The window "Link an idea to “The flight”" lists the ideas on the board. "Find an idea" keeps those with the words typed, anywhere in their text, and says how many there are. Those that begin with the same line also show what comes after it, as in "Fog… At the harbour", and a number if that is the same too. One that is linked directly to this scene or chapter already is off, and says "Linked already". "Link" makes the link as one step for Undo, and no second card. An idea that the words leave out isn't linked, even if it was chosen before. The rest is as in the window for a new idea, except that a click outside closes it.
 
-From the idea it goes the other way. Its [Inspector](#the-idea-inspector) has the part "Linked scenes and chapters", apart from "In the story" with what it was promoted to and its tags. A direct link and a promotion to the same scene are two things, and each part ends only its own.
+From the idea it goes the other way. Its [Inspector](#the-idea-inspector) has the part "Linked scenes, chapters and book", apart from "In the story" with what it was promoted to and its tags. A direct link and a promotion to the same scene are two things, and each part ends only its own.
 
 - **"Scene: The ball"** and **"Chapter: The flight"** open the Inspector of what they name, also for what is unplaced, and move nothing. The names are those of now. Where several have the same name, they also have their places, and a chapter outside the book is "Chapter: Unplaced: The flight". When that Inspector closes, the focus is on the link again. If the link has gone meanwhile, it is on the heading of the part.
-- **"Unlink"** beside each ends that link, as one step for Undo. The scene or chapter and the idea stay.
-- **"Link to scene or chapter…"** opens a window like that of "Link existing idea…", with all chapters and then all scenes, and "Find a scene or chapter". Those that are linked already are off.
+- **"Whole book"** is an idea's link to the book itself. It has no Inspector to open.
+- **"Unlink"** beside each ends that link, as one step for Undo. The scene or chapter and the idea stay. The idea also stays when that was its last link, and its card stays where it is.
+- **"Link to scene, chapter or book…"** opens a window like that of "Link existing idea…", with "Whole book", all chapters and then all scenes, and "Find a scene, chapter or the book". Those that are linked already are off.
 
 - **It adds no words.** That is what tells it from ["Add to scene…"](#promoting-an-idea), and from what an idea became. An idea can be linked to one scene in both ways, and ending one of these links leaves the other.
 - **Only what was linked:** an idea that belongs to a scene doesn't belong to its chapter by that.
@@ -162,7 +172,7 @@ Any idea on the board can be resolved: with "Resolve" in its menu or its Inspect
 
 - **It keeps everything:** its words, passage, type, colour, sketch, pictures and tags, its links to other ideas, what it became, and what it [belongs to](#belonging-to-a-scene-or-chapter). Its words, its passage and its sketch can be read under "Resolved".
 - **None of that shows elsewhere meanwhile.** The board has no line to it and no path through it, and the Inspectors of other ideas, scenes and tags don't name it, apart from "Resolved" in the [linked ideas](#linked-ideas) of a scene or chapter. The highlight of its passage stays in the text without being seen, so the passage is still right when the words around it have changed. The other notes of the scene are numbered without it.
-- **"Reopen"** brings it back, from here or from [All notes](finding.md#all-notes), to the board and to its passage, with all its links. Its card lies where it was, or beside that if another card is there now.
+- **"Reopen"** brings it back, from here or from [All notes](finding.md#all-notes), to the board and to its passage, with all its links. Its card lies where it was, or beside that if another card is there now. One [without a place](#ideas-without-a-place) is in its list again.
 - **Undo** and Redo do the same as one step.
 - A resolved idea is never on the board, whatever is filtered or reloaded, and takes no part in "Pair".
 
@@ -271,6 +281,7 @@ Free or Grid, the filter, the number of columns, snapping and the selection star
 - Promoting the idea "Glass slippers" to a tag makes a tag with that name and no scenes. The tag shows "From idea: Glass slippers", and the idea, still in its place, names the tag. After saving and loading the story, both still do.
 - Promoting that idea to a scene too leaves it linked to both. Removing one link leaves it used, and removing the other makes it unused. Undo and loading a saved story agree with that.
 - "New linked idea…" on a scene of a turned wheel adds one card on the board, and the wheel is turned as before. One Undo removes the card and its link.
+- An idea without a place is in the list after saving and loading. "Put on the board" gives it a card, and Undo takes that away again.
 - "Unlink" on one of two chapters leaves the other link, and Undo brings the first back.
 - "Link existing idea…" on two chapters and a scene gives one card with three links, and what is changed on that card is changed for all three.
 - An idea that belongs to two chapters and a scene still does after renaming and moving them, saving and loading. Deleting one chapter ends that link only, and Undo brings it back.

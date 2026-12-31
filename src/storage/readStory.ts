@@ -1,6 +1,6 @@
 import { readDrawing, writeDrawing } from "../model/drawing.ts";
 import { cleanRichText } from "../model/cleanRichText.ts";
-import { freeSpot, type Spot } from "../model/ideaBoard.ts";
+import { freeSpot, isPlaced, type Spot } from "../model/ideaBoard.ts";
 import { GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
@@ -18,6 +18,7 @@ import {
   type RichText,
   type Scene,
   type Story,
+  WHOLE_BOOK,
   type Tag,
   type TagLink,
 } from "../model/story.ts";
@@ -428,10 +429,10 @@ class Reader {
   private ideas(things: readonly Thing[]): readonly Idea[] {
     const ideas = things.map((thing) => this.idea(thing));
     // Those that have a spot keep it, whichever comes first.
-    const taken: Spot[] = ideas.flatMap(({ x, y }) => (x === null || y === null ? [] : [{ x, y }]));
-    return ideas.map((idea) => {
-      const { x, y } = idea;
-      if (x !== null && y !== null) return { ...idea, x, y };
+    const taken: Spot[] = ideas.map(({ idea }) => idea).filter(isPlaced);
+    return ideas.map(({ idea, isUnplaced }) => {
+      if (isPlaced(idea)) return idea;
+      if (isUnplaced) return { ...idea, x: null, y: null };
       const spot = freeSpot(taken);
       taken.push(spot);
       return { ...idea, ...spot };
@@ -447,9 +448,8 @@ class Reader {
     return null;
   }
 
-  private idea(
-    own: Thing,
-  ): Omit<Idea, "x" | "y"> & { readonly [Side in "x" | "y"]: number | null } {
+  /** An idea without a place gets one, unless its definition says that it has none. */
+  private idea(own: Thing): { readonly idea: Idea; readonly isUnplaced: boolean } {
     const { id, definition } = own;
     const { line } = definition;
     const fields = this.fieldsOf(definition.value, definition.name, [
@@ -457,6 +457,7 @@ class Reader {
       "text",
       "x",
       "y",
+      "unplaced",
       "where",
       "reason",
       "color",
@@ -478,10 +479,15 @@ class Reader {
     }
     const belongsTo: Belonging[] = [];
     for (const entry of this.entries(fields.get("belongsTo"))) {
-      const thing = this.refer(entry, ["scene", "chapter"], "It was left out.");
+      const isBook = entry.kind === "text" && entry.text === "book";
+      const thing = isBook
+        ? WHOLE_BOOK
+        : this.refer(entry, ["scene", "chapter"], "It was left out.");
       if (!thing) continue;
       if (belongsTo.some((other) => other.id === thing.id)) {
         this.note(entry.line, "The idea belongs to this already.", "The first link counts.");
+      } else if (isBook) {
+        belongsTo.push(WHOLE_BOOK);
       } else {
         belongsTo.push({ kind: thing.kind === "chapter" ? "chapter" : "scene", id: thing.id });
       }
@@ -502,7 +508,10 @@ class Reader {
     if (where === "board" && reason !== "") {
       this.note(line, "Only a resolved idea has a reason.", "It was left out.");
     }
-    return {
+    const unplaced = fields.get("unplaced");
+    const isUnplaced = unplaced?.value.kind === "word" && unplaced.value.word === true;
+    if (unplaced && !isUnplaced) this.wrong(unplaced.line, unplaced.name);
+    const idea: Idea = {
       id,
       text: this.text(fields, "text", line),
       type:
@@ -518,6 +527,7 @@ class Reader {
       belongsTo,
       passages: this.passages(own, fields.get("about")),
     };
+    return { idea, isUnplaced };
   }
 
   private links(field: Field | undefined): readonly IdeaLink[] {

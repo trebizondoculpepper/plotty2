@@ -151,7 +151,7 @@ test("a resolved idea waits in a part of its own, is read there, and reopened", 
   // Its link to the chapter is there as well.
   await expect(
     ideaInspector(page)
-      .getByRole("region", { name: /^Linked scenes and chapters/ })
+      .getByRole("region", { name: /^Linked scenes, chapters and book/ })
       .getByRole("listitem"),
   ).toHaveCount(2);
   // The card moved up meanwhile, so the heading has the focus.

@@ -1,5 +1,5 @@
 import { FULL, stacked, withoutLast, writeStroke, type Stroke } from "./drawing.ts";
-import { freeSpot, spotAgain, type Spot } from "./ideaBoard.ts";
+import { freeSpot, isPlaced, spotAgain, type Spot } from "./ideaBoard.ts";
 import { allChapters } from "./placement.ts";
 import { withoutHighlight } from "./passages.ts";
 import { toRichText } from "./richText.ts";
@@ -20,6 +20,7 @@ import {
   type Story,
   type StoryEdit,
   type Tag,
+  WHOLE_BOOK,
 } from "./story.ts";
 import { addTag, editTag } from "./tags.ts";
 import type { TagTypeId } from "./tagTypes.ts";
@@ -45,12 +46,12 @@ type MergeProblem =
 
 type IdeaWords = Pick<Idea, "text" | "type">;
 
-/** Writes down an idea, on the board. Without a spot it gets the first free one. */
+/** Writes down an idea. When no spot is given it gets the first free one, and with null it has none. */
 export function addIdea(
   story: Story,
   text: string,
   type: IdeaType = "event",
-  spot: Spot = freeSpot(story.ideas),
+  spot: Spot | null = freeSpot(story.ideas.filter(isPlaced)),
 ): StoryEdit<Idea, "blank"> {
   const clean = text.trim();
   if (clean === "") return { ok: false, problem: "blank" };
@@ -58,7 +59,7 @@ export function addIdea(
     id: freshId(story),
     text: clean,
     type,
-    ...rounded(spot),
+    ...(spot ? rounded(spot) : { x: null, y: null }),
     where: "board",
     reason: "",
     color: null,
@@ -137,12 +138,19 @@ function withoutOriginals(story: Story, old: readonly Idea[]): Story {
   };
 }
 
-/** Brings a resolved idea back to the board and to its passage, with all its links. */
+/** Brings a resolved idea back to its place and to its passage, with all its links. */
 export function reopenIdea(story: Story, id: string): StoryEdit<Idea> {
-  const others = story.ideas.filter((idea) => idea.where === "board" && idea.id !== id);
+  const others = activeIdeas(story)
+    .filter(isPlaced)
+    .filter((idea) => idea.id !== id);
   return withIdea(story, id, (old) =>
     old.where === "retired"
-      ? { ...old, ...rounded(spotAgain(old, others)), where: "board", reason: "" }
+      ? {
+          ...old,
+          ...(isPlaced(old) ? rounded(spotAgain(old, others)) : {}),
+          where: "board",
+          reason: "",
+        }
       : old,
   );
 }
@@ -153,11 +161,13 @@ export function isUsed({ belongsTo, tags, became, passages }: Idea): boolean {
 }
 
 /**
- * Links an idea directly to a scene or chapter, which adds no words there. When they are linked
- * already, nothing changes.
+ * Links an idea directly to a scene, a chapter or the whole book, which adds no words there. When
+ * they are linked already, nothing changes. Its card stays where it is.
  */
 export function linkToStory(story: Story, id: string, link: Belonging): StoryEdit<Idea> {
-  const things = link.kind === "scene" ? story.scenes : allChapters(story);
+  const things = { scene: story.scenes, chapter: allChapters(story), book: [WHOLE_BOOK] }[
+    link.kind
+  ];
   if (!activeIdea(story, id) || !things.some((thing) => thing.id === link.id)) {
     return { ok: false, problem: "missing" };
   }
@@ -181,7 +191,7 @@ export function addIdeaFor(
   return edit.ok ? linkToStory(edit.story, edit.thing.id, link) : edit;
 }
 
-/** Ends the direct link between an idea and a scene or chapter. Both stay, with all other links. */
+/** Ends a direct link of an idea to a scene, a chapter or the book. Both stay, with all other links. */
 export function endBelonging(story: Story, id: string, thing: string): StoryEdit<Idea> {
   return withIdea(story, id, (old) => withoutBelonging([old], [thing])[0]);
 }
@@ -206,7 +216,7 @@ export function unlinkFromStory(story: Story, id: string, { kind, id: thing }: B
   return withIdea(story, id, (old) => unlinked([old], kind, thing)[0]);
 }
 
-/** Lays cards elsewhere on the board, all in one step. */
+/** Lays cards elsewhere on the board, all in one step. Those without a place get one. */
 export function moveIdeas(
   story: Story,
   spots: readonly (Spot & { readonly id: string })[],
@@ -237,7 +247,7 @@ export function orderIdea(story: Story, id: string, otherId: string): StoryEdit<
 
 /**
  * Makes one new idea of several, with the words of each on lines of their own, in the given order.
- * It lies where the first one was, and has its type and colour. Their sketches lie on top of each other, or
+ * It has the type and colour of the first one, and lies where the first one with a place was. Their sketches lie on top of each other, or
  * only the first one's is there when they are too large together. It gets their links and tags,
  * what they became and what they belong to. The others are resolved, without any of that.
  */
@@ -248,7 +258,7 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   if (ideas.length < 2) return { ok: false, problem: "too few" };
   const [first] = ideas;
   const text = ideas.map(ideaWords).join("\n");
-  const made = addIdea(story, text, first.type, first);
+  const made = addIdea(story, text, first.type, ideas.find(isPlaced) ?? null);
   if (!made.ok) return { ok: false, problem: "blank" };
   const { color } = first;
   const drawing = stacked(ideas.map((idea) => idea.drawing));

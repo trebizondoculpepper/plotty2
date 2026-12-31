@@ -343,6 +343,7 @@
 }
 
 .resolved li p {
+  margin-left: 0;
   color: inherit;
 }
 

@@ -60,6 +60,7 @@ import {
   type Story,
   type StoryEdit,
   weighScene,
+  WHOLE_BOOK,
 } from "../model/story.ts";
 import {
   addStamp,
@@ -435,6 +436,12 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("link an idea to a scene", null, [pick, pick], (story, idea, scene) =>
     linkToStory(story, idea(story.ideas), { kind: "scene", id: scene(story.scenes) }),
+  ),
+  edit("link an idea to the book", null, [pick], (story, idea) =>
+    linkToStory(story, idea(story.ideas), WHOLE_BOOK),
+  ),
+  edit("add an idea without a place", "ideas", [words], (story, text) =>
+    addIdea(story, text, "event", null),
   ),
   edit("link an idea to a chapter", null, [pick, pick], (story, idea, chapter) =>
     linkToStory(story, idea(story.ideas), { kind: "chapter", id: chapter(allChapters(story)) }),
