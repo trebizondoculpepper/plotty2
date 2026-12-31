@@ -2,6 +2,14 @@
 
 What works the same everywhere, and what every part of the app must meet. A page about one view only says where it differs.
 
+## Reusing shared behaviour
+
+When two tools need the same behaviour, first look for a component they can share. Combine existing components or extend one where that keeps both tools simple. Keep each tool’s own decisions close to its content. Introduce a new option when a real use calls for it.
+
+For example, a tool window can use the same left and right docks, tab strip, floating position, collapse control and keyboard navigation as an Inspector. A read-only information window can use those controls without acquiring an editor. Keeping a window across tabs and following the selection are independent choices. A tool only offers the choices that make sense for its content.
+
+Test shared behaviour in the shared component. A focus fix there should benefit every tool that uses it. In each tool, check its accessible name, its own actions and how it works with the component. For example, check that moving an editor between docks keeps its draft and that moving a read-only window keeps it on the same object.
+
 ## Clicking and selecting
 
 | Action                                      | What it does                                                                                                                                                                                                                |

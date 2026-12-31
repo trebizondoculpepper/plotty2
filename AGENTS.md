@@ -12,7 +12,8 @@ A ready bug fix comes before new features, whenever the next ticket is chosen. W
 
 - The [specification](doc/spec/index.md) says what to build. When it is wrong or silent, change it in the same piece of work as the code.
 - A change is ready to merge when it meets the [Definition of Done](doc/definition-of-done.md). Look at it while planning and again before review, also when the ticket says nothing about it.
-- Work on tickets. Each ticket has its own branch and its own worktree, and reaches `main` through a pull request whose checks pass.
+- Implementation work starts from a ticket. The designer may update design principles and system documentation directly in a documentation-only pull request without a separate implementation ticket. The designer owns the review follow-up and corrects any inconsistencies.
+- Each change has its own branch and worktree and reaches `main` through a reviewed pull request whose checks pass.
 - If you are the implementer, ask your questions on the ticket and not in chat with a person. Write the question as a comment, and mark the ticket as needing human attention. `pdb needs-human N --designer NAME --why TEXT --question TEXT` does both. Then go on with the next ticket. Never stop work because a question has no answer yet. How to ask and to resolve is in [Who asks and who resolves](doc/quality.md#who-asks-and-who-resolves). After the last answer, the designer who goes through the queue may [give back an approval](doc/quality.md#giving-back-an-approval) that only the question had interrupted.
 - Before you code anything that an author sees or does, write its accessibility plan, and bring evidence to the review, as in [Accessibility: plan and evidence](doc/accessibility/index.md). A reviewer sends visual work without them back.
 - For a feature that an author can use, say what one use of it is in [the list of features](doc/usage.md). It never holds anything about the author or the story.
