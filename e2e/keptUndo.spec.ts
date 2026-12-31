@@ -2,8 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { button, tabTo } from "./byName.ts";
-import { chooseInMenu, closeAutosaveNews, expectCan, openBlank } from "./open.ts";
+import { chooseInMenu, closeAutosaveNews, expectCan, loadFile, openBlank } from "./open.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
+import { newStory } from "../src/model/story.ts";
 
 const log = (page: Page) => page.getByRole("dialog", { name: "History" });
 const problem = (page: Page) => page.getByRole("region", { name: "Autosave problem" });
@@ -138,6 +139,10 @@ test("steps that are gone are said when the story opens, once", async ({ page })
   await page.getByRole("dialog", { name: "New story" }).getByRole("textbox").first().fill("Snow");
   await button(page, "Create story").click();
   await expectTitle(page, "Snow");
+  await expect(lost).toHaveCount(0);
+  await chooseInMenu(page, "Undo");
+  await expectTitle(page, "Ashes");
+  await loadFile(page, newStory("Rain"), "Rain");
   await expect(lost).toHaveCount(0);
   await chooseInMenu(page, "Undo");
   await expectTitle(page, "Ashes");

@@ -452,6 +452,12 @@ test("without scenes it offers one to write", async ({ page }) => {
   await expect(book(page)).toContainText("She leaves.");
 });
 
+/**
+ * How long a letter may take. It is about 50 ms on a computer of an author, and up to 260 ms on those
+ * of GitHub, which run other tests meanwhile.
+ */
+const PER_LETTER = process.env.CI ? 500 : 200;
+
 test("a story of 300,000 words opens and follows typing without a delay", async ({ page }) => {
   test.slow();
   const words = `<p>${"She goes on through the long night and the snow. ".repeat(6).trim()}</p>`;
@@ -481,7 +487,7 @@ test("a story of 300,000 words opens and follows typing without a delay", async 
   );
   const perKey = (Date.now() - typing) / 20;
   expect(opened).toBeLessThan(3000);
-  expect(perKey).toBeLessThan(200);
+  expect(perKey).toBeLessThan(PER_LETTER);
   // And on the page itself, far down.
   await page.keyboard.press("Escape");
   await page.getByRole("navigation").getByRole("button", { name: /^N500/ }).click();
@@ -489,7 +495,7 @@ test("a story of 300,000 words opens and follows typing without a delay", async 
   const writing = Date.now();
   await page.keyboard.type("twenty letters here.");
   await expect(draft(page, "N500")).toContainText("twenty letters here.");
-  expect((Date.now() - writing) / 20).toBeLessThan(200);
+  expect((Date.now() - writing) / 20).toBeLessThan(PER_LETTER);
   // Only what is near the window has an editor.
   expect(await book(page).locator("[contenteditable]").count()).toBeLessThan(12);
 });

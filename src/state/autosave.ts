@@ -209,6 +209,9 @@ interface Beginning {
   readonly steps?: OpenedSteps;
 }
 
+/** All versions are kept, or those from this one on, or none. */
+type KeptFrom = Story | "all" | "none";
+
 /** What belongs to one story, from when it opens until another takes its place. */
 interface Own {
   /** Of its copy. */
@@ -225,8 +228,13 @@ interface Own {
   isRefused: boolean;
   /** The oldest version that there was room for, or null as long as there is room for all. */
   oldest: Story | null;
-  /** The same, as the author was told last. Trying again can end there once more. */
-  toldOldest: Story | null;
+  /** The oldest version that is kept now, and the one that was when the author was told last. */
+  keptFrom: KeptFrom;
+  toldFrom: KeptFrom;
+  /** How many of the oldest steps aren't kept. */
+  unkept: number;
+  /** What the last copy that was asked for has, whether it is made yet or not. */
+  asked: Past | null;
 }
 
 /** Where a story comes from that takes the place of another. */
@@ -268,7 +276,7 @@ export class Autosave {
   private lacksPictures = false;
   /** What this page last said about the notice. The browser may have refused to keep that. */
   private isTold: boolean | null = null;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private timer: ReturnType<typeof setTimeout> | null = null;
   /** The page may be closing, and what wasn't kept by then waits in the simpler store. */
   private isLeft = false;
   /** Each page tells the others which copy it has just written. */
@@ -333,17 +341,18 @@ export class Autosave {
 
   /** Tells it how the story is now. */
   readonly follow = (story: Story, history: Past = newHistory(story)) => {
+    const own = this.openedAs.get(story) ?? this.own;
+    // Undo or Redo leads to another story, and this one may not be saved yet.
+    if (own !== this.own && this.hasNews() && this.state.place !== "off") void this.save();
     this.history = history;
     if (story === this.story) return;
     this.story = story;
-    this.own = this.openedAs.get(story) ?? this.own;
+    this.own = own;
     this.keepScreen();
     this.lookAtFile();
-    this.set({});
-    clearTimeout(this.timer);
-    if (this.hasNews() && this.state.place !== "off") {
-      this.timer = setTimeout(() => void this.save(), PAUSE);
-    }
+    this.set({ unkept: this.own.unkept });
+    this.stopWaiting();
+    this.saveSoon();
   };
 
   /** Tells it what the author looks at now, for when the story opens again. */
@@ -422,7 +431,7 @@ export class Autosave {
     { file, copy, isBlank = false, steps = noSteps(story) }: Origin = {},
   ) => {
     if (this.hasNews() && this.state.place !== "off") void this.save();
-    clearTimeout(this.timer);
+    this.stopWaiting();
     const own = { ...ownFrom(story, copy ?? null), steps: steps.kept };
     if (file !== undefined) own.filed = { story, name: file };
     this.openedAs.set(this.story, this.own);
@@ -456,9 +465,11 @@ export class Autosave {
 
   readonly choosePlace = (place: AutosavePlace) => {
     keepChoice("autosave", place);
-    clearTimeout(this.timer);
+    this.stopWaiting();
     // The new place has nothing of it yet.
     this.own.steps = null;
+    this.own.oldest = null;
+    this.own.unkept = 0;
     this.set({ place, savedAt: null, failed: false, leftOut: [], unkept: 0 });
     this.tell();
     if (place !== "off" && !this.isUntouched()) void this.save();
@@ -501,7 +512,7 @@ export class Autosave {
    * all of it is gone, with what could be undone.
    */
   readonly deleteAll = async (): Promise<boolean> => {
-    clearTimeout(this.timer);
+    this.stopWaiting();
     let isGone = false;
     await this.next(async () => {
       dropScreens();
@@ -514,6 +525,7 @@ export class Autosave {
       await Promise.all([deleteCopies(), this.log.clear()]);
       isGone = await undo;
       this.own.steps = null;
+      this.own.unkept = 0;
       this.own.base = null;
       this.own.waitsFor = null;
       this.safe = null;
@@ -524,9 +536,10 @@ export class Autosave {
   };
 
   private save(): Promise<void> {
-    clearTimeout(this.timer);
+    this.stopWaiting();
     this.settle();
     const { story, own, history } = this;
+    own.asked = history;
     // Not when its turn comes, or it would seem later than what was kept in a hurry meanwhile.
     const at = Date.now();
     return this.next(async () => {
@@ -576,9 +589,12 @@ export class Autosave {
       }
       // The story itself is safe by now, whatever comes of this.
       const unkept = await this.keepSteps(own, history, kept, place);
+      own.unkept = unkept;
       // Another story can have taken its place in the meantime.
       if (own !== this.own) return;
       this.keptHistory = history;
+      // The author can have gone back to what was kept before this, which was no news then.
+      if (this.timer === null && own.asked === history) this.saveSoon();
       if (this.isLeft && place === "browser" && (this.hasNews() || own.isRefused)) {
         // What was written in a hurry followed the copy before this one, or isn't there otherwise.
         this.leave();
@@ -586,10 +602,11 @@ export class Autosave {
         dropLastUndo(this.writer);
         this.isLeft = false;
       }
-      const isTrimmed = own.oldest !== null && own.oldest !== own.toldOldest;
-      own.toldOldest = own.oldest;
-      if (isTrimmed) this.set({ trims: this.state.trims + 1 });
-      if (unkept > 0 && (isTrimmed || this.state.unkept === 0)) {
+      const { stories } = ofThisBook(history);
+      const isLoss = placeIn(stories, own.keptFrom) > placeIn(stories, own.toldFrom);
+      own.toldFrom = own.keptFrom;
+      if (isLoss) {
+        this.set({ trims: this.state.trims + 1 });
         this.did(
           `The oldest ${unkept === 1 ? "step" : count(unkept)} can’t be undone once Plotty closes. ${NO_ROOM}`,
           {
@@ -599,6 +616,17 @@ export class Autosave {
       }
       if (unkept !== this.state.unkept) this.set({ unkept });
     });
+  }
+
+  /** Saves what isn't kept yet, a while after the last change. */
+  private saveSoon(): void {
+    if (!this.hasNews() || this.state.place === "off") return;
+    this.timer = setTimeout(() => void this.save(), PAUSE);
+  }
+
+  private stopWaiting(): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
   }
 
   /** Keeps what there is where it needs no waiting. */
@@ -647,12 +675,18 @@ export class Autosave {
         place === "tab" ? keepTabUndo(belongs, steps) : await keepUndo(belongs, steps, kept);
       own.isRefused = false;
       // Another page has gone on from this copy. With its next change this one gets a copy of its own.
-      if (!own.steps) return 0;
+      if (!own.steps) {
+        own.keptFrom = "all";
+        return 0;
+      }
       own.oldest = steps.stories.length < all ? steps.stories[0] : null;
+      own.keptFrom = own.oldest ?? "all";
       if (place === "browser") dropTabUndo();
       return all - steps.stories.length;
     };
     const now = this.stepsNow(own, history);
+    // As long as nothing of it is there.
+    own.keptFrom = all > 1 ? "none" : "all";
     try {
       return await keep(now, own.isRefused ? null : own.steps);
     } catch (error) {
@@ -802,6 +836,12 @@ export class Autosave {
 
 const NO_ROOM = "This browser is full, or refuses to keep it.";
 
+/** The place of the oldest version that is kept. One that another change took away is before all. */
+function placeIn(stories: readonly Story[], from: KeptFrom): number {
+  if (from === "all") return 0;
+  return from === "none" ? stories.length : Math.max(0, stories.indexOf(from));
+}
+
 const count = (steps: number) => (steps === 1 ? "1 step" : `${steps.toLocaleString("en")} steps`);
 
 /** Without this many of the oldest. */
@@ -836,6 +876,9 @@ function ownFrom(story: Story, copy: Copy | null): Own {
     steps: null,
     isRefused: false,
     oldest: null,
-    toldOldest: null,
+    keptFrom: "all",
+    toldFrom: "all",
+    unkept: 0,
+    asked: null,
   };
 }

@@ -1,3 +1,4 @@
+import { expectAutosaved } from "./autosaved.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { addTag } from "../src/model/tags.ts";
@@ -124,6 +125,8 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await view(page, "Wheel").click();
   await expect(message(page)).toContainText("moves it to the other side of the page");
   await inTour(page, "Skip all for Inspectors").click();
+  await expect(message(page)).toContainText("Every step can still be undone");
+  await inTour(page, "Finish").click();
   await expect(message(page)).toContainText("outer track");
 });
 
@@ -141,11 +144,17 @@ test("whoever knows Text already hears of the notes in its margin once", async (
   await expect(message(page)).toContainText("This is a note on the words with the same number.");
   await expectAccessible(page);
   await inTour(page, "Dismiss").click();
+  await expectAutosaved(page);
   await page.reload();
   await view(page, "Text").click();
   await expect(
     page.getByRole("list", { name: "Notes on Ash" }).getByRole("listitem"),
   ).toBeVisible();
+  // What was written can still be undone, which is new to whoever comes back.
+  await expect(message(page)).toContainText("Every step can still be undone");
+  await expect(tour(page)).toContainText("Guided tour · Undo · 1 of 1");
+  await expectAccessible(page);
+  await inTour(page, "Finish").press("Enter");
   await expect(tour(page)).toHaveCount(0);
 });
 

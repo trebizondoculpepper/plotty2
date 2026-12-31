@@ -180,7 +180,7 @@ export function setTabCopyAside(copy: Copy): boolean {
 
 export function readTabOriginals(): readonly Copy[] {
   const kept = tryTo((): unknown => JSON.parse(sessionStorage.getItem(TAB_ORIGINALS) ?? "[]"));
-  return Array.isArray(kept) ? kept.filter(isCopy) : [];
+  return Array.isArray(kept) ? kept.filter(isCopy).map(usable) : [];
 }
 
 export function dropTabCopy(): void {
@@ -248,7 +248,7 @@ async function saveLastMoments(): Promise<readonly Copy[]> {
   for (const key of tryTo(() => keysWith(LAST_MOMENT)) ?? []) {
     const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(key) ?? "null"));
     if (!isRecord(kept) || !isCopy(kept.copy)) continue;
-    const { copy } = kept;
+    const copy = usable(kept.copy);
     const base = typeof kept.base === "string" ? kept.base : null;
     const keep = (each: Copy) => keepCopy(each, base);
     try {
@@ -283,12 +283,15 @@ function keysWith(start: string): readonly string[] {
 }
 
 function newestFirst(found: readonly unknown[]): readonly Copy[] {
-  return found.filter(isCopy).sort((a, b) => b.savedAt - a.savedAt);
+  return found
+    .filter(isCopy)
+    .map(usable)
+    .sort((a, b) => b.savedAt - a.savedAt);
 }
 
 function parseCopy(text: string | null): Copy | null {
   const kept: unknown = JSON.parse(text ?? "null");
-  return isCopy(kept) ? kept : null;
+  return isCopy(kept) ? usable(kept) : null;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -301,16 +304,23 @@ function isCopy(value: unknown): value is Copy {
     Number.isFinite(value.savedAt) &&
     ["id", "title", "writer", "mark", "file"].every((name) => typeof value[name] === "string") &&
     ["string", "undefined"].includes(typeof value.inFile) &&
-    (value.follows === undefined || isFollows(value.follows)) &&
     (value.images === undefined || (Array.isArray(value.images) && value.images.every(isStored)))
   );
+}
+
+/** Without its place among the kept steps when that is damaged, which must not cost the story. */
+function usable({ follows, ...copy }: Copy): Copy {
+  return isFollows(follows) ? { ...copy, follows } : copy;
 }
 
 function isFollows(value: unknown): value is Follows {
   return (
     isRecord(value) &&
     typeof value.mark === "string" &&
-    ["from", "more", "last"].every((name) => Number.isInteger(value[name]))
+    [value.from, value.more, value.last].every(Number.isInteger) &&
+    Number(value.from) >= -1 &&
+    Number(value.more) >= 0 &&
+    Number(value.last) >= Number(value.from)
   );
 }
 

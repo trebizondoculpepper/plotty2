@@ -11,6 +11,8 @@ import styles from "./MainMenu.module.css";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 
 interface MainMenuProps {
+  /** What can be undone is from before the page opened. */
+  readonly cameBack: boolean;
   readonly story: Story;
   /** What Undo brings back, or null when there is nothing to undo. */
   readonly before: Story | null;
@@ -28,7 +30,7 @@ interface MainMenuProps {
 
 /** Undo and Redo, and what is done to the story as a whole or to the app, and not all the time. */
 export function MainMenu(props: MainMenuProps) {
-  const { story, before, after, undo, redo } = props;
+  const { story, before, after, undo, redo, cameBack } = props;
   const { onNew, onLoad, onSave, onExport, onSettings, onHistory } = props;
   const [isOpen, setIsOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -44,7 +46,7 @@ export function MainMenu(props: MainMenuProps) {
 
   return (
     <MenuTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Button ref={button}>
+      <Button ref={button} data-tour={cameBack && before ? "undo" : undefined}>
         <span aria-hidden="true">☰ </span>Menu
       </Button>
       <Popover placement="bottom end" className={menu.popover}>

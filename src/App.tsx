@@ -120,8 +120,11 @@ export function App({ views, opened }: AppProps) {
   const [beginning, setBeginning] = useState<"first" | "asked" | null>(
     opened.isNew ? "first" : null,
   );
-  /** How many steps were gone when a story opened, and which story that is. */
-  const [lostSteps, setLostSteps] = useState({ of: originOf(story), steps: opened.steps.lost });
+  /** How many steps were gone when each story opened, until the author has seen it. */
+  const [lostSteps, setLostSteps] = useState<ReadonlyMap<Story, number>>(
+    () => new Map([[originOf(story), opened.steps.lost]]),
+  );
+  const lost = lostSteps.get(originOf(story)) ?? 0;
   const [keptChapters, setChapterChoice] = useState(NOTHING);
   /** The chapter with the focus in the open list of chapters, or null while that is closed. */
   const [chaptersOpenAt, setChaptersOpenAt] = useState<string | null>(null);
@@ -238,7 +241,7 @@ export function App({ views, opened }: AppProps) {
 
   function show(other: Story, screen: Screen | null, steps: OpenedSteps | null) {
     replace(other, steps?.history);
-    setLostSteps({ of: originOf(other), steps: steps?.lost ?? 0 });
+    setLostSteps((all) => new Map(all).set(originOf(other), steps?.lost ?? 0));
     setFollowedId(null);
     setColors(ANY_COLOR);
     setIdeaDraft("");
@@ -725,6 +728,9 @@ export function App({ views, opened }: AppProps) {
           </output>
           <MainMenu
             {...{ story, before, after }}
+            cameBack={
+              originOf(story) === originOf(opened.story) && opened.steps.history.past.length > 0
+            }
             undo={history.undo}
             redo={history.redo}
             {...menu}
@@ -745,12 +751,12 @@ export function App({ views, opened }: AppProps) {
             autosave={autosave}
             onGone={focusTab}
           />
-          {lostSteps.steps > 0 && lostSteps.of === originOf(story) && (
+          {lost > 0 && (
             <LostSteps
-              steps={lostSteps.steps}
+              steps={lost}
               onSeen={() => {
                 autosave.acceptLoss();
-                setLostSteps({ ...lostSteps, steps: 0 });
+                setLostSteps((all) => new Map(all).set(originOf(story), 0));
                 focusTab();
               }}
             />

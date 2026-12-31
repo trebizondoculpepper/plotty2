@@ -481,6 +481,8 @@ test("each story has its own steps, also when it is opened in place of another",
   again.redo();
   again.redo();
   await pass();
+  // The copies made on the way there and back end before the last one begins.
+  await pass();
   expect((await readCopies()).map(({ title }) => title)).toEqual(["Ash", "Snowfall"]);
   expect(all((await open()).history).map(({ title }) => title)).toEqual(["", "Ash", "Ashes"]);
 });
@@ -942,6 +944,135 @@ test("each time that steps go which were kept is news, and trying again to no av
   expect(page.autosave.getState().trims).toBe(1);
   await page.autosave.retry();
   expect(page.autosave.getState().trims).toBe(2);
+});
+
+/** What History says that didn't work. */
+const failures = async (page: Page) =>
+  (await page.autosave.entries()).flatMap((entry) =>
+    "words" in entry && !entry.isDone ? [entry.words] : [],
+  );
+
+test("steps that aren’t kept are said again after another story was open", async () => {
+  const page = await open();
+  for (let i = 0; i < 6; i++) page.name(`Night ${i}`);
+  const allow = refuseSteps();
+  await pass();
+  expect(page.autosave.getState().unkept).toBe(6);
+  allow();
+  const snow = newStory("Snow");
+  page.autosave.begin(snow);
+  page.become(replaceStory(page.history, snow));
+  expect(page.autosave.getState().unkept).toBe(0);
+  page.undo();
+  expect(page.autosave.getState().unkept).toBe(6);
+  await pass();
+  expect(page.autosave.getState().unkept).toBe(0);
+});
+
+test("what was done last to a story is kept when Undo leads to the one before it", async () => {
+  const page = await open();
+  page.name("Ash");
+  await pass();
+  const snow = newStory("Snow");
+  page.autosave.begin(snow);
+  page.become(replaceStory(page.history, snow));
+  page.name("Snow 1");
+  await pass();
+  page.undo();
+  page.name("Snow 2");
+  page.undo();
+  page.undo();
+  expect(page.title).toBe("Ash");
+  await pass();
+  const copy = (await readCopies()).find(({ title }) => title === "Snow");
+  if (!copy) throw new Error("No copy");
+  const { history } = await page.autosave.stepsBefore(copy, snow);
+  expect(all(history).map(({ title }) => title)).toEqual(["Snow", "Snow 2"]);
+});
+
+test("going back while a copy is made is saved too", async () => {
+  const page = await open();
+  page.name("A");
+  page.name("B");
+  await pass();
+  page.undo();
+  const saved = page.autosave.retry();
+  page.redo();
+  await saved;
+  await pass();
+  expect((await readCopies()).map(({ title }) => title)).toEqual(["B"]);
+});
+
+test("another place for the copies gets all steps again, and without room for them nothing is news", async () => {
+  const page = await open();
+  for (let i = 0; i < 40; i++) page.name(`Night ${i}`);
+  const makeRoom = limitSteps(20);
+  await pass();
+  expect(page.autosave.getState()).toMatchObject({ trims: 1 });
+  page.autosave.choosePlace("off");
+  page.autosave.choosePlace("browser");
+  await pass();
+  expect(page.autosave.getState().unkept).toBeGreaterThan(0);
+  expect(page.autosave.getState().trims).toBe(1);
+  expect(await failures(page)).toHaveLength(1);
+  makeRoom();
+  page.autosave.choosePlace("off");
+  page.autosave.choosePlace("browser");
+  await pass();
+  expect(page.autosave.getState().unkept).toBe(0);
+  expect((await open()).history.past).toHaveLength(40);
+});
+
+test("it is written down when the steps that were left go as well, and only then", async () => {
+  const page = await open();
+  for (let i = 0; i < 40; i++) page.name(`Night ${i}`);
+  const more = limitSteps(20);
+  await pass();
+  expect(await failures(page)).toHaveLength(1);
+  more();
+  // From now on there is no room for even one.
+  limitSteps(-1);
+  await page.autosave.retry();
+  expect(page.autosave.getState()).toMatchObject({ failed: false, unkept: 40, trims: 2 });
+  expect(await rows()).toEqual([]);
+  expect(await failures(page)).toHaveLength(2);
+  page.name("Day");
+  await pass();
+  expect(page.autosave.getState()).toMatchObject({ unkept: 41, trims: 2 });
+  expect(await failures(page)).toHaveLength(2);
+});
+
+test("a change before the oldest step that was kept loses no more", async () => {
+  const page = await open();
+  for (let i = 0; i < 40; i++) page.name(`Night ${i}`);
+  limitSteps(20);
+  await pass();
+  expect(await failures(page)).toHaveLength(1);
+  while (page.history.past.length > 2) page.undo();
+  page.name("Day");
+  await pass();
+  expect(page.autosave.getState()).toMatchObject({ unkept: 0, trims: 1 });
+  expect(await failures(page)).toHaveLength(1);
+  expect((await open()).history.past).toHaveLength(3);
+});
+
+test("a copy whose place among the steps is damaged still opens", async () => {
+  const page = await open();
+  page.name("A");
+  page.name("B");
+  await pass();
+  const [copy] = await readCopies();
+  const { mark } = copy;
+  for (const follows of [null, { mark, from: 0, more: 0, last: -1 }, { mark, from: "0" }]) {
+    const damaged = { ...copy, mark: "other", before: mark, follows };
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await inStore({ database: "plotty", store: "copies", key: "id" }, "readwrite", (store) =>
+      answer(store.put(damaged)),
+    );
+    // oxlint-disable-next-line no-await-in-loop -- as above
+    const again = await open();
+    expect([again.title, again.lost]).toEqual(["B", 0]);
+  }
 });
 
 test("it is known when the browser didn’t delete the steps with the copies", async () => {
