@@ -1,6 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { inspectorId } from "../frame/tabIds.ts";
 import { Tabs } from "../frame/Tabs.tsx";
+import type { Story } from "../model/story.ts";
+import { tabNames, type TabName } from "../model/tabNames.ts";
 import type { Inspector, Side } from "../state/inspectors.ts";
 import { useTopHeight } from "../ui/useTopHeight.ts";
 import styles from "./Docks.module.css";
@@ -10,8 +12,7 @@ const SIDES = ["left", "right"] as const;
 interface DocksProps {
   readonly inDock: (side: Side) => readonly Inspector[];
   readonly frontOf: (side: Side) => Inspector | null;
-  /** The name of the thing that one is about. */
-  readonly nameOf: (inspector: Inspector) => string;
+  readonly story: Story;
   readonly onShow: (key: number) => void;
   readonly hasAny: boolean;
   /** The Inspectors. They stay the same parts of the page wherever they are, and keep all they have. */
@@ -23,7 +24,7 @@ interface DocksProps {
 export function Docks({
   inDock,
   frontOf,
-  nameOf,
+  story,
   onShow,
   hasAny,
   inspectors,
@@ -46,24 +47,64 @@ export function Docks({
             return (
               all.length > 1 &&
               front && (
-                <div key={side} data-dock={side} className={styles.tabs}>
-                  <Tabs
-                    label={`Inspectors on the ${side}`}
-                    tabs={all.map((each) => ({ id: inspectorId(each.key), name: nameOf(each) }))}
-                    open={inspectorId(front.key)}
-                    panel={inspectorId(front.key)}
-                    onOpen={(id) => {
-                      const one = all.find(({ key }) => inspectorId(key) === id);
-                      if (one) onShow(one.key);
-                    }}
-                  />
-                </div>
+                <DockTabs
+                  key={side}
+                  side={side}
+                  names={tabNames(story, all)}
+                  {...{ all, front, onShow }}
+                />
               )
             );
           })}
           {inspectors}
         </aside>
       )}
+    </div>
+  );
+}
+
+interface DockTabsProps extends Pick<DocksProps, "onShow"> {
+  readonly side: Side;
+  readonly all: readonly Inspector[];
+  readonly front: Inspector;
+  readonly names: readonly TabName[];
+}
+
+/** How much of the next tab stays in sight, in pixels, so that a click on it goes on. */
+const PEEK = 32;
+
+/** A row that scrolls when there are more than fit, and always has the open one in sight. */
+function DockTabs({ side, all, front, names, onShow }: DockTabsProps) {
+  const strip = useRef<HTMLDivElement>(null);
+  const open = inspectorId(front.key);
+  const words = names.map(({ name, where }) => `${name} ${where}`).join();
+
+  useLayoutEffect(() => {
+    const box = strip.current;
+    const tab = box?.querySelector('[aria-selected="true"]');
+    if (!box || !tab) return;
+    // Only the row scrolls, and not the page.
+    const [inside, outside] = [tab.getBoundingClientRect(), box.getBoundingClientRect()];
+    const [before, after] = [
+      inside.left - PEEK - outside.left,
+      inside.right + PEEK - outside.right,
+    ];
+    if (before < 0) box.scrollLeft += before;
+    else if (after > 0) box.scrollLeft += after;
+  }, [open, words]);
+
+  return (
+    <div ref={strip} data-dock={side} className={styles.tabs}>
+      <Tabs
+        label={`Inspectors on the ${side}`}
+        tabs={all.map(({ key }, i) => ({ id: inspectorId(key), ...names[i] }))}
+        open={open}
+        panel={open}
+        onOpen={(id) => {
+          const one = all.find(({ key }) => inspectorId(key) === id);
+          if (one) onShow(one.key);
+        }}
+      />
     </div>
   );
 }

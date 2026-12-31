@@ -5,6 +5,8 @@ import styles from "./Tabs.module.css";
 interface Tab {
   readonly id: string;
   readonly name: string;
+  /** Tells it from another of the same name. With null or words the whole name also shows as a tip. */
+  readonly where?: string | null;
 }
 
 /** Something to know about one of the tabs, whose name stays the same. */
@@ -47,7 +49,7 @@ export function Tabs({ label, tabs, open, mark, panel = PANEL_ID, onOpen }: Tabs
 
   return (
     <div ref={list} role="tablist" aria-label={label} className={styles.tabs}>
-      {tabs.map(({ id, name }) => (
+      {tabs.map(({ id, name, where }) => (
         <button
           key={id}
           type="button"
@@ -59,8 +61,10 @@ export function Tabs({ label, tabs, open, mark, panel = PANEL_ID, onOpen }: Tabs
           onClick={() => onOpen(id)}
           onKeyDown={onKeyDown}
           aria-describedby={mark?.tab === id ? about : undefined}
+          title={where === undefined ? undefined : [name, where].filter(Boolean).join(" · ")}
         >
-          {name}
+          {where === undefined ? name : <span data-name>{name}</span>}
+          {where && <small> {where}</small>}
           {mark?.tab === id && (
             <span
               aria-hidden="true"

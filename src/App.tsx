@@ -38,7 +38,7 @@ import { newStory, renameStory, type Color, type Story } from "./model/story.ts"
 import { storyFrom } from "./model/template.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
-import { chapterTitle, sceneTitle, storyTitle } from "./model/titles.ts";
+import { sceneTitle, storyTitle } from "./model/titles.ts";
 import { SKINS } from "./theme/skins.ts";
 import type { OpenedStory } from "./state/autosave.ts";
 import { NOTHING, present } from "./state/selection.ts";
@@ -548,16 +548,6 @@ export function App({ views, opened }: AppProps) {
     onNoteColor: coloring.openNote,
   };
 
-  function nameOfInspected({ kind, id }: Inspector): string {
-    if (kind === "tag") return story.tags.find((tag) => tag.id === id)?.name ?? "";
-    if (kind === "chapter") {
-      const chapter = allChapters(story).find((one) => one.id === id);
-      return chapter ? chapterTitle(chapter, story) : "";
-    }
-    const one = story.scenes.find((each) => each.id === id);
-    return one ? sceneTitle(one) : "Scene";
-  }
-
   function inspectorWindow(each: Inspector) {
     const { key, kind, id, focusCount } = each;
     const own = { story, change, focusCount, place: inspectors.placeOf(each) };
@@ -729,7 +719,7 @@ export function App({ views, opened }: AppProps) {
         <Docks
           inDock={inspectors.inDock}
           frontOf={inspectors.frontOf}
-          nameOf={nameOfInspected}
+          story={story}
           onShow={inspectors.show}
           hasAny={inspectors.open.length > 0}
           inspectors={inspectors.open.map(inspectorWindow)}

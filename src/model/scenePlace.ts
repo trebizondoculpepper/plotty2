@@ -38,11 +38,16 @@ export function sceneHeading(story: Story, scene: Scene): string {
   return same.length > 1 ? `${heading} (${same.indexOf(scene) + 1})` : heading;
 }
 
-function plainHeading(story: Story, scene: Scene): string {
+/** Where a scene is without its title, such as "Chapter 3, Scene 2". */
+export function sceneWhere(story: Story, scene: Scene): string {
   const place = placeOf(story, scene);
-  const where = place
+  return place
     ? `${divisionOf(story).One} ${place.chapterNumber}, Scene ${place.number}`
     : "Unplaced";
+}
+
+function plainHeading(story: Story, scene: Scene): string {
+  const where = sceneWhere(story, scene);
   const title = scene.title.trim();
   return title === "" ? where : `${where} — ${title}`;
 }

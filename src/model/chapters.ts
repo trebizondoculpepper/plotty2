@@ -165,9 +165,14 @@ function scenesOf({ scenes }: Story, id: string): readonly Scene[] {
  * "Unplaced chapter 1 — The storm".
  */
 export function chapterHeading(story: Story, { id, title }: Chapter): string {
+  const where = chapterWhere(story, id);
+  return title.trim() === "" || title.trim() === where ? where : `${where} — ${title.trim()}`;
+}
+
+/** Which chapter it is, without its title. */
+export function chapterWhere(story: Story, id: string): string {
   const part = partOf(story, id) ?? "chapters";
   const { one, One } = divisionOf(story);
   const number = story[part].findIndex((chapter) => chapter.id === id) + 1;
-  const where = part === "chapters" ? `${One} ${number}` : `Unplaced ${one} ${number}`;
-  return title.trim() === "" || title.trim() === where ? where : `${where} — ${title.trim()}`;
+  return part === "chapters" ? `${One} ${number}` : `Unplaced ${one} ${number}`;
 }
