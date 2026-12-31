@@ -358,6 +358,14 @@ export function activeIdeas({ ideas }: Pick<Story, "ideas">): readonly Idea[] {
   return ideas.filter(({ where }) => where === "board");
 }
 
+/** How many ideas that aren't resolved are linked directly to each scene and chapter, by its id. */
+export function countLinks(ideas: Story["ideas"]): ReadonlyMap<string, number> {
+  const counts = new Map<string, number>();
+  for (const { id } of activeIdeas({ ideas }).flatMap(({ belongsTo }) => belongsTo))
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  return counts;
+}
+
 /** The scenes without the highlights of an idea. */
 function withoutNote(scenes: readonly Scene[], { passages }: Idea): readonly Scene[] {
   return passages.reduce((left, { id, scene: own }) => {

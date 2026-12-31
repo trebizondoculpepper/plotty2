@@ -44,7 +44,10 @@ import { RingLabel } from "./RingLabel.tsx";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews, type Previews } from "./usePreviews.ts";
 import { withStamps } from "../../model/stamps.ts";
-import { onRing, roomFor } from "./stampPlaces.ts";
+import { bulbOnRing, onRing, roomFor } from "./stampPlaces.ts";
+import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
+import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
+import { WheelBulb } from "./WheelBulb.tsx";
 import { WheelStamps } from "./WheelStamps.tsx";
 import styles from "./ChapterWheels.module.css";
 import wheel from "./Wheel.module.css";
@@ -133,7 +136,8 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                     aria-describedby={previews.describedBy(scene.id)}
                     data-dimmed={faded.has(scene.id)}
                   >
-                    {sceneTitle(scene)} <Stamps scene={scene} />
+                    {sceneTitle(scene)} <Stamps scene={scene} />{" "}
+                    <IdeaBulb scene={scene} isInOption />
                   </Unplaced>
                 ))}
               </div>
@@ -223,16 +227,21 @@ function ChapterWheel(props: ChapterWheelProps) {
   const topId = wedges.find((arc) => into(arc, -turn) < arc.width)?.scene;
   const top = scenes.get(topId ?? "");
   const degrees = Math.round(turn) % 360;
+  const { counts } = useContext(IdeaLightsContext);
   const ring = wedges.map(({ scene, ...arc }) => {
     const place = turned(drawn(arc), turn);
     const own = scenes.get(scene);
     const title = sceneTitle(own ?? { title: "" });
+    const stamps = own?.stamps ?? [];
+    const links = counts.get(scene) ?? 0;
     return {
       scene,
       title,
       whole: own ? withSize(title, own, size) : title,
       color: scenes.get(scene)?.color ?? null,
-      stamps: scenes.get(scene)?.stamps ?? [],
+      stamps,
+      links,
+      bulb: links > 0 ? bulbOnRing(stamps, CHAPTER_RING, place) : null,
       arc: place,
       path: wedgePath(CHAPTER_RING, place),
     };
@@ -311,12 +320,12 @@ function ChapterWheel(props: ChapterWheelProps) {
           {ring.length === 0 && <text fontSize={16}>No scenes yet</text>}
           {ring.length > 0 && (
             <g role="listbox" aria-label={`Scenes of ${title}`} aria-multiselectable="true">
-              {ring.map(({ scene, title: name, whole, color, stamps, arc, path }) => (
+              {ring.map(({ scene, title: name, whole, color, stamps, links, bulb, arc, path }) => (
                 <g
                   key={scene}
                   {...sceneProps(scene)}
                   role="option"
-                  aria-label={withStamps(whole, stamps)}
+                  aria-label={withIdeas(withStamps(whole, stamps), links)}
                   aria-selected={selected.includes(scene)}
                   aria-current={scene === current}
                   aria-describedby={previews.describedBy(scene)}
@@ -326,11 +335,12 @@ function ChapterWheel(props: ChapterWheelProps) {
                 >
                   <path d={path} />
                   <RingLabel
-                    label={ringLabel(name, arc, measure, roomFor(stamps, CHAPTER_RING))}
+                    label={ringLabel(name, arc, measure, roomFor(stamps, CHAPTER_RING, bulb))}
                     angle={middle(arc)}
                     ring={CHAPTER_RING}
                   />
                   <WheelStamps scene={scene} stamps={stamps} placeOf={onRing(CHAPTER_RING, arc)} />
+                  <WheelBulb scene={scene} place={bulb} />
                 </g>
               ))}
             </g>

@@ -7,6 +7,7 @@ import { activeLinks, linkIdeas, linksOf } from "./ideaLinks.ts";
 import { addNote, highlightIds, notesOn } from "./passages.ts";
 import {
   addIdea,
+  countLinks,
   addIdeaToScene,
   addIdeaFor,
   addStroke,
@@ -572,5 +573,17 @@ describe("the scenes and chapters that an idea belongs to", () => {
     expect(thing.belongsTo).toEqual([links[1], links[0], links[2]]);
     expect(ownersOf(merged, id)).toEqual([]);
     expect(ownersOf(merged, mist.thing.id)).toEqual([]);
+  });
+  test("only ideas that aren’t resolved are counted, and a scene doesn’t count for its chapter", () => {
+    const { story, id, links } = owned();
+    const [scene, first, second] = links;
+    const mist = done(addIdea(story, "Mist"));
+    const both = done(linkToStory(mist.story, mist.thing.id, scene)).story;
+    const counts = (now: Story) => Object.fromEntries(countLinks(now.ideas));
+    expect(counts(both)).toEqual({ [scene.id]: 2, [first.id]: 1, [second.id]: 1 });
+    const resolved = done(resolveIdeas(both, [id])).story;
+    expect(counts(resolved)).toEqual({ [scene.id]: 1 });
+    expect(counts(done(reopenIdea(resolved, id)).story)).toEqual(counts(both));
+    expect(counts(done(endBelonging(resolved, mist.thing.id, scene.id)).story)).toEqual({});
   });
 });

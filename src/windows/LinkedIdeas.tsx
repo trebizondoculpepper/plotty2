@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import type { Belonging, Idea } from "../model/story.ts";
 import { ideaWords } from "../model/titles.ts";
 import { useSwitch } from "../state/useSwitch.ts";
@@ -21,11 +21,14 @@ interface LinkedIdeasProps extends Pick<ViewProps, "story" | "change"> {
   readonly link: Belonging;
   /** The title of that. */
   readonly name: string;
+  /** What asks for them to be open and in sight. */
+  readonly wanted?: { readonly id: string } | null;
   readonly onInspect: (idea: string) => void;
 }
 
 /** The ideas that are linked directly to a scene or a chapter. */
-export function LinkedIdeas({ story, change, link, name, onInspect }: LinkedIdeasProps) {
+export function LinkedIdeas(props: LinkedIdeasProps) {
+  const { story, change, link, name, wanted = null, onInspect } = props;
   const { ideas } = story;
   const [isOpen, turn] = useSwitch("linked-ideas", true);
   const [showsResolved, setShowsResolved] = useState(false);
@@ -33,6 +36,18 @@ export function LinkedIdeas({ story, change, link, name, onInspect }: LinkedIdea
   const [said, setSaid] = useSaid();
   const part = usePartName("Linked ideas");
   const [body, heading] = [useId(), useId()];
+  const fold = useRef<HTMLButtonElement>(null);
+  const show = useEffectEvent(() => {
+    if (!isOpen) turn();
+    fold.current?.focus({ preventScroll: true });
+    fold.current?.scrollIntoView({ block: "start" });
+  });
+  useEffect(() => {
+    if (!wanted) return undefined;
+    // The window can get the focus at the same moment, which would scroll it to the top.
+    const frame = requestAnimationFrame(show);
+    return () => cancelAnimationFrame(frame);
+  }, [wanted]);
   const linked = useMemo(
     () => ideas.filter(({ belongsTo }) => belongsTo.some(({ id }) => id === link.id)),
     [ideas, link.id],
@@ -70,6 +85,7 @@ export function LinkedIdeas({ story, change, link, name, onInspect }: LinkedIdea
     <section aria-label={part} className={styles.part}>
       <h3>
         <button
+          ref={fold}
           id={heading}
           type="button"
           className={styles.fold}

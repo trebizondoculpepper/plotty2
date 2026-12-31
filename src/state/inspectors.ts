@@ -73,6 +73,8 @@ export interface Inspector {
   readonly note: NoteChoice | null;
   /** A scene whose main text is to be open. Each time it is a new object. */
   readonly wantedText: { readonly id: string } | null;
+  /** A scene whose linked ideas are to be open. Each time it is a new object. */
+  readonly wantedIdeas: { readonly id: string } | null;
   readonly draft: ChapterDraft;
   /** Whether the notes of its scene show. */
   readonly showsNotes: boolean;
@@ -84,7 +86,7 @@ export type Inspectors = readonly Inspector[];
 type Start = Partial<Pick<Inspector, "showsNotes" | "side" | "floats">>;
 
 type Details = Start &
-  Partial<Pick<Inspector, "note" | "wantedText">> & {
+  Partial<Pick<Inspector, "note" | "wantedText" | "wantedIdeas">> & {
     readonly from: Element | null;
   };
 
@@ -118,6 +120,7 @@ function add(
     from: null,
     note: null,
     wantedText: null,
+    wantedIdeas: null,
     draft: EMPTY,
     was: null,
     awaited: null,
@@ -165,7 +168,7 @@ export function inspect(
   story: Story,
   kind: Inspected,
   id: string,
-  { from, note = null, wantedText = null, ...start }: Details,
+  { from, note = null, wantedText = null, wantedIdeas = null, ...start }: Details,
 ): Inspectors {
   const found = inspectorOf(all, story, kind, id);
   const goesBack = found !== undefined && !isInspected(all, story, kind, id);
@@ -183,6 +186,7 @@ export function inspect(
           was: null,
           note,
           wantedText,
+          wantedIdeas,
           // A note from a list is to be seen.
           showsNotes: each.showsNotes || note?.why === "list",
           focusCount: each.focusCount + 1,
@@ -207,7 +211,14 @@ function goBack(all: Inspectors, story: Story, follower: Inspector): Inspector {
 }
 
 /** What an Inspector leaves behind when it goes to another thing. A draft can be left that says nothing new. */
-const BARE = { note: null, wantedText: null, awaited: null, isOfResolved: false, draft: EMPTY };
+const BARE = {
+  note: null,
+  wantedText: null,
+  wantedIdeas: null,
+  awaited: null,
+  isOfResolved: false,
+  draft: EMPTY,
+};
 
 /** One at another thing, also of another kind. It leaves everything of the first behind. */
 export function goneTo(
@@ -465,7 +476,7 @@ export function stillThere(all: Inspectors, story: Story): Inspectors {
     .filter((each) => isShown(each, story) || isUnsaved(each, story))
     .map((each) => {
       if (canWait(each) && each.origin !== origin) {
-        const waiting = { id: null, was: null, note: null, wantedText: null };
+        const waiting = { id: null, was: null, note: null, wantedText: null, wantedIdeas: null };
         return { ...each, ...waiting, origin, views: [], isComing: true, isKept: false };
       }
       // Reopened, it is one like the others.

@@ -65,6 +65,8 @@ import type { Details } from "./storage/saves.ts";
 import { FailureContext } from "./frame/failures.ts";
 import { changeWords } from "./ui/changeWords.ts";
 import { Said } from "./ui/Said.tsx";
+import { countLinks } from "./model/ideas.ts";
+import { IdeaLightsContext } from "./ui/ideaLights.ts";
 import { TurnsContext, useSaid } from "./ui/useSaid.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { GuidedTour } from "./tours/GuidedTour.tsx";
@@ -220,6 +222,7 @@ export function App({ views, opened }: AppProps) {
     focusElsewhere: focusTab,
   });
   const { dimmedBy, setDimmedBy } = stamping;
+  const linkCounts = useMemo(() => countLinks(story.ideas), [story.ideas]);
   const filter = useMemo(
     () => filterBy(story, filterTag, dimmedBy, colors.scene),
     [story, filterTag, dimmedBy, colors.scene],
@@ -361,6 +364,13 @@ export function App({ views, opened }: AppProps) {
     inspectors.inspect("scene", id, details, () => {
       if (isUse) count("scene.open");
     });
+  }
+
+  /** Opens a scene that was clicked in a view. */
+  function openScene(id: string, details: Parameters<typeof inspectors.inspect>[2]) {
+    setCurrent(id);
+    inspectors.follow("scene", id);
+    inspectScene(id, details);
   }
 
   function showIdea(id: string) {
@@ -583,6 +593,11 @@ export function App({ views, opened }: AppProps) {
     });
   }
 
+  const lights = {
+    counts: linkCounts,
+    onOpen: (id: string) => openScene(id, { wantedIdeas: { id } }),
+  };
+
   const viewProps: ViewProps = {
     story,
     chosenChapters: chapterChoice.chosen,
@@ -634,13 +649,8 @@ export function App({ views, opened }: AppProps) {
     onFollow: follow,
     onLibrary: () => setIsLibraryOpen(true),
     onOpenTag: openTag,
-    onOpen: (id, about) => {
-      setCurrent(id);
-      inspectors.follow("scene", id);
-      inspectScene(id, {
-        note: about === undefined ? null : { id: about, why: "note" },
-      });
-    },
+    onOpen: (id, about) =>
+      openScene(id, { note: about === undefined ? null : { id: about, why: "note" } }),
     onNoteColor: coloring.openNote,
   };
 
@@ -684,6 +694,7 @@ export function App({ views, opened }: AppProps) {
             current={id}
             note={each.note}
             wantedText={each.wantedText}
+            wantedIdeas={each.wantedIdeas}
             onNote={(note) => inspectors.set(key, { note })}
             showsNotes={each.showsNotes}
             turnNotes={() => inspectors.turnNotes(each)}
@@ -841,346 +852,352 @@ export function App({ views, opened }: AppProps) {
 
   return (
     <TurnsContext value={turns}>
-      <FailureContext value={noteFailure}>
-        <TextColoringContext value={coloring.text}>
-          <title>{`Plotty: ${storyTitle(story)}`}</title>
-          {open && (
-            <a href={`#${VIEW_START_ID}`} className={styles.skip}>
-              Skip to the view
-            </a>
-          )}
-          <header data-part="top" className={styles.top}>
-            <StoryTitle
-              story={story}
-              onSettings={() => {
-                goToView(storyTab?.id ?? openId);
-                showFound({ within: "[data-story-title]" }, "");
-              }}
-            />
-            <Search
-              story={story}
-              commandsNow={commandsNow}
-              onOpen={showResult}
-              onAllNotes={() => setIsListingNotes(true)}
-              focusElsewhere={focusTab}
-            />
+      <IdeaLightsContext value={lights}>
+        <FailureContext value={noteFailure}>
+          <TextColoringContext value={coloring.text}>
+            <title>{`Plotty: ${storyTitle(story)}`}</title>
             {open && (
-              <Tabs
-                label="Views"
-                tabs={views}
-                open={open.id}
-                mark={mark && storyTab ? { ...mark, tab: storyTab.id } : null}
-                onOpen={goToView}
-              />
+              <a href={`#${VIEW_START_ID}`} className={styles.skip}>
+                Skip to the view
+              </a>
             )}
-            <button
-              type="button"
-              className={styles.clear}
-              data-shown={isNarrowed}
-              onClick={() => {
-                clearFilter();
-                setColors(ANY_COLOR);
-                setFollowedId(null);
-                setPickedTags([]);
-              }}
-            >
-              Clear filters
-            </button>
-            <output className={styles.unseen}>
-              {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
-            </output>
-            <Said>{said}</Said>
-            <output className={styles.unseen}>
-              {turn && (
-                // The same words twice are said twice.
-                <span key={turns}>
-                  {turn.how}. {changeWords(turn.before, turn.after)}
-                </span>
-              )}
-            </output>
-            <MainMenu
-              {...{ story, before, after }}
-              cameBack={
-                originOf(story) === originOf(opened.story) && opened.steps.history.past.length > 0
-              }
-              undo={history.undo}
-              redo={history.redo}
-              {...menu}
-            />
-            <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
-          </header>
-          <Docks
-            inDock={inspectors.inDock}
-            frontOf={inspectors.frontOf}
-            story={story}
-            onShow={inspectors.show}
-            here={inspectors.here}
-            hasAny={inspectors.open.length > 0}
-            onLost={(gone) => {
-              // It stayed in the view that was open before.
-              if (inspectors.open.some(({ key }) => key === gone.key)) focusTab();
-              // The board takes the card away a moment later.
-              else if (gone.kind === "idea") focusOr(ideaOnPage(null));
-              else focusInsteadOf(gone);
-            }}
-            inspectors={inspectors.open.map(inspectorWindow)}
-            messages={
-              <Messages
-                all={notices.all}
-                onHeard={notices.hear}
-                onClose={notices.close}
-                onSave={files.save}
+            <header data-part="top" className={styles.top}>
+              <StoryTitle
+                story={story}
+                onSettings={() => {
+                  goToView(storyTab?.id ?? openId);
+                  showFound({ within: "[data-story-title]" }, "");
+                }}
+              />
+              <Search
+                story={story}
+                commandsNow={commandsNow}
+                onOpen={showResult}
+                onAllNotes={() => setIsListingNotes(true)}
                 focusElsewhere={focusTab}
               />
-            }
-          >
-            <CopyProblems
-              problems={problems}
-              story={opened.story}
-              autosave={autosave}
-              onGone={focusTab}
-            />
-            {lost > 0 && (
-              <LostSteps
-                steps={lost}
-                onSeen={() => {
-                  autosave.acceptLoss();
-                  setLostSteps((all) => new Map(all).set(originOf(story), 0));
-                  focusTab();
-                }}
-              />
-            )}
-            <AutosaveTrouble
-              autosave={autosave}
-              state={saving}
-              story={story}
-              onSaveFile={files.save}
-              onGone={focusTab}
-            />
-            {saving.isNews && (
-              <AutosaveNews
-                autosave={autosave}
-                onSettings={() => setSetting("autosave")}
-                onGone={focusTab}
-              />
-            )}
-            <div
-              data-part="bars"
-              className={styles.bars}
-              data-one-row={open?.sceneTools === "inside"}
-            >
-              <ChapterBar
-                story={story}
-                change={change}
-                choice={chapterChoice}
-                onChoose={(choice) => {
-                  coloring.chooseChapters();
-                  setChapterChoice(choice);
-                  const { last, chosen } = choice;
-                  if (last !== null && chosen.includes(last)) inspectors.follow("chapter", last);
-                }}
-                openAt={chaptersOpenAt}
-                onOpenAt={setChaptersOpenAt}
-                filterColor={colors.chapter}
-                onFilterColor={(color) => filterColor("chapter", color)}
-                chooser={chapterChooser}
-              />
-              {open?.sceneTools !== "none" && (
-                <section aria-label="This view" data-part="bar" className={styles.view}>
-                  <div className={styles.current}>
-                    {coloring.selected.length > 1 ? (
-                      <SelectedNames
-                        story={story}
-                        ids={coloring.selected}
-                        hasIdeas={open?.hasIdeas ?? false}
-                        onColor={coloring.openSelected}
-                      />
-                    ) : (
-                      <>
-                        {scene && (
-                          <ColorDot
-                            name="the scene clicked last"
-                            color={scene.color}
-                            paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                            onClick={() => coloring.openScene(scene.id)}
-                          />
-                        )}
-                        <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-                      </>
-                    )}
-                  </div>
-                  {open?.sceneTools !== "inside" && tools}
-                </section>
+              {open && (
+                <Tabs
+                  label="Views"
+                  tabs={views}
+                  open={open.id}
+                  mark={mark && storyTab ? { ...mark, tab: storyTab.id } : null}
+                  onOpen={goToView}
+                />
               )}
-            </div>
-            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
-            <main {...chapterPress}>
-              {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the names of the tags take the keys */}
-              <div {...tagPress}>
-                {open && (
-                  <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
-                    <p id={VIEW_START_ID} tabIndex={-1} className={styles.skip}>
-                      {open.name}
-                    </p>
-                    {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
-                      <FilterNews story={story} filter={filter} onClear={clearFilter} />
-                    )}
-                    <ViewGuard key={open.id} name={open.name}>
-                      <BarContext value={bar}>
-                        <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
-                          <MadeSceneContext value={madeScene}>
-                            <open.Screen {...viewProps} />
-                          </MadeSceneContext>
-                        </ToolsContext>
-                      </BarContext>
-                    </ViewGuard>
-                  </div>
+              <button
+                type="button"
+                className={styles.clear}
+                data-shown={isNarrowed}
+                onClick={() => {
+                  clearFilter();
+                  setColors(ANY_COLOR);
+                  setFollowedId(null);
+                  setPickedTags([]);
+                }}
+              >
+                Clear filters
+              </button>
+              <output className={styles.unseen}>
+                {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
+              </output>
+              <Said>{said}</Said>
+              <output className={styles.unseen}>
+                {turn && (
+                  // The same words twice are said twice.
+                  <span key={turns}>
+                    {turn.how}. {changeWords(turn.before, turn.after)}
+                  </span>
                 )}
-              </div>
-            </main>
-          </Docks>
-          <ChapterActions
-            story={story}
-            change={change}
-            task={chapterTask}
-            onTask={setChapterTask}
-            onInspect={(id) => inspectors.inspect("chapter", id, {})}
-            onOpenScene={(id) => {
-              setScene(id);
-              setMadeScene({ id });
-              inspectScene(id, {});
-            }}
-            choice={chapterChoice}
-            onChoose={setChapterChoice}
-            onSaid={setSaid}
-            focusElsewhere={() => chapterChooser.current?.focus()}
-          />
-          <TagMenu task={tagTask} onClose={() => setTagTask(null)} onInspect={openTag} />
-          {isJotting && (
-            <ViewGuard name="Jotter">
-              <Jotter
-                story={story}
-                change={change}
-                current={current}
-                chosenChapters={chapterChoice.chosen}
-                wantedPage={jotterPage}
-                focusCount={jotterFocus}
-                collapsing={{ isCollapsed, turn: turnCollapsed }}
-                onClose={closeJotter}
+              </output>
+              <MainMenu
+                {...{ story, before, after }}
+                cameBack={
+                  originOf(story) === originOf(opened.story) && opened.steps.history.past.length > 0
+                }
+                undo={history.undo}
+                redo={history.redo}
+                {...menu}
               />
-            </ViewGuard>
-          )}
-          {coloring.isOpen && (
-            <ViewGuard name="Colours">
-              <ColorsWindow story={story} change={change} coloring={coloring} />
-            </ViewGuard>
-          )}
-          {stamping.isOpen && (
-            <ViewGuard name="Stamps">
-              <StampsWindow
-                story={story}
-                change={change}
-                stamping={stamping}
-                selected={open?.hasIdeas ? [] : coloring.selected}
-              />
-            </ViewGuard>
-          )}
-          {isLibraryOpen && library && (
-            <Dialog
-              title="Tag library"
-              holdsView
-              onClose={() => setIsLibraryOpen(false)}
-              buttons={
-                <button type="button" onClick={() => setIsLibraryOpen(false)}>
-                  Close
-                </button>
+              <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
+            </header>
+            <Docks
+              inDock={inspectors.inDock}
+              frontOf={inspectors.frontOf}
+              story={story}
+              onShow={inspectors.show}
+              here={inspectors.here}
+              hasAny={inspectors.open.length > 0}
+              onLost={(gone) => {
+                // It stayed in the view that was open before.
+                if (inspectors.open.some(({ key }) => key === gone.key)) focusTab();
+                // The board takes the card away a moment later.
+                else if (gone.kind === "idea") focusOr(ideaOnPage(null));
+                else focusInsteadOf(gone);
+              }}
+              inspectors={inspectors.open.map(inspectorWindow)}
+              messages={
+                <Messages
+                  all={notices.all}
+                  onHeard={notices.hear}
+                  onClose={notices.close}
+                  onSave={files.save}
+                  focusElsewhere={focusTab}
+                />
               }
             >
-              <ViewGuard name={library.name}>
+              <CopyProblems
+                problems={problems}
+                story={opened.story}
+                autosave={autosave}
+                onGone={focusTab}
+              />
+              {lost > 0 && (
+                <LostSteps
+                  steps={lost}
+                  onSeen={() => {
+                    autosave.acceptLoss();
+                    setLostSteps((all) => new Map(all).set(originOf(story), 0));
+                    focusTab();
+                  }}
+                />
+              )}
+              <AutosaveTrouble
+                autosave={autosave}
+                state={saving}
+                story={story}
+                onSaveFile={files.save}
+                onGone={focusTab}
+              />
+              {saving.isNews && (
+                <AutosaveNews
+                  autosave={autosave}
+                  onSettings={() => setSetting("autosave")}
+                  onGone={focusTab}
+                />
+              )}
+              <div
+                data-part="bars"
+                className={styles.bars}
+                data-one-row={open?.sceneTools === "inside"}
+              >
+                <ChapterBar
+                  story={story}
+                  change={change}
+                  choice={chapterChoice}
+                  onChoose={(choice) => {
+                    coloring.chooseChapters();
+                    setChapterChoice(choice);
+                    const { last, chosen } = choice;
+                    if (last !== null && chosen.includes(last)) inspectors.follow("chapter", last);
+                  }}
+                  openAt={chaptersOpenAt}
+                  onOpenAt={setChaptersOpenAt}
+                  filterColor={colors.chapter}
+                  onFilterColor={(color) => filterColor("chapter", color)}
+                  chooser={chapterChooser}
+                />
+                {open?.sceneTools !== "none" && (
+                  <section aria-label="This view" data-part="bar" className={styles.view}>
+                    <div className={styles.current}>
+                      {coloring.selected.length > 1 ? (
+                        <SelectedNames
+                          story={story}
+                          ids={coloring.selected}
+                          hasIdeas={open?.hasIdeas ?? false}
+                          onColor={coloring.openSelected}
+                        />
+                      ) : (
+                        <>
+                          {scene && (
+                            <ColorDot
+                              name="the scene clicked last"
+                              color={scene.color}
+                              paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                              onClick={() => coloring.openScene(scene.id)}
+                            />
+                          )}
+                          <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+                        </>
+                      )}
+                    </div>
+                    {open?.sceneTools !== "inside" && tools}
+                  </section>
+                )}
+              </div>
+              {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
+              <main {...chapterPress}>
                 {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the names of the tags take the keys */}
                 <div {...tagPress}>
-                  <library.Screen {...viewProps} />
+                  {open && (
+                    <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(open.id)}>
+                      <p id={VIEW_START_ID} tabIndex={-1} className={styles.skip}>
+                        {open.name}
+                      </p>
+                      {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
+                        <FilterNews story={story} filter={filter} onClear={clearFilter} />
+                      )}
+                      <ViewGuard key={open.id} name={open.name}>
+                        <BarContext value={bar}>
+                          <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
+                            <MadeSceneContext value={madeScene}>
+                              <open.Screen {...viewProps} />
+                            </MadeSceneContext>
+                          </ToolsContext>
+                        </BarContext>
+                      </ViewGuard>
+                    </div>
+                  )}
                 </div>
-              </ViewGuard>
-            </Dialog>
-          )}
-          {isExporting && (
-            <ExportMarkdown
-              story={story}
-              initial={lastParts()}
-              onExport={files.exportOutline}
-              onClose={() => setIsExporting(false)}
-            />
-          )}
-          {isLookingBack && (
-            <History autosave={autosave} saving={saving} onClose={() => setIsLookingBack(false)} />
-          )}
-          {inspectors.asked && (
-            <UnsavedFirst
-              key={inspectors.asked.one.key}
-              {...{ story, ...inspectors.asked }}
-              isOvertaken={holdsOvertaken(inspectors.asked.one)}
-              onKeep={() => inspectors.asked && inspectors.keepChanges(inspectors.asked.one)}
-              onDiscard={() => inspectors.asked && inspectors.goOnToAsked(inspectors.asked.one)}
-              onSave={() => {
-                if (!inspectors.asked) return;
-                const { one } = inspectors.asked;
-                if (saveDrafts(story, change, [one])) inspectors.goOnToAsked(one);
-                else inspectors.keepChanges(one);
-              }}
-            />
-          )}
-          {setting && (
-            <SystemSettings
-              inspectors={{ open: openInspectors(), onKeepOnly: keepOnlyInspector }}
-              wanted={setting}
-              autosave={autosave}
-              saving={saving}
-              onClose={() => {
-                // What opened them can be gone, such as the notice about autosave once that is off.
-                afterSettings(() => {
-                  if (document.activeElement === document.body) focusTab();
-                });
-                setSetting(null);
-              }}
-            />
-          )}
-          {isListingNotes && (
-            <AllNotes
+              </main>
+            </Docks>
+            <ChapterActions
               story={story}
               change={change}
-              onOpen={showListed}
-              onClose={() => setIsListingNotes(false)}
-            />
-          )}
-          {isWelcoming && <Welcome onGoOn={leaveWelcome} />}
-          {beginning && !isWelcoming && (
-            <NewStory
-              initial={wantsExample ? EXAMPLES[0] : null}
-              autosave={autosave}
-              templates={TEMPLATES}
-              examples={EXAMPLES}
-              isFirst={beginning === "first"}
-              isUnsaved={saving.inFile === null && !autosave.isUntouched()}
-              onCreate={create}
-              onOpenCopy={files.openCopy}
-              onLoad={(file) => void files.load(file)}
-              onSave={files.save}
-              onClose={() => {
-                files.giveUpOpening();
-                setBeginning(null);
+              task={chapterTask}
+              onTask={setChapterTask}
+              onInspect={(id) => inspectors.inspect("chapter", id, {})}
+              onOpenScene={(id) => {
+                setScene(id);
+                setMadeScene({ id });
+                inspectScene(id, {});
               }}
+              choice={chapterChoice}
+              onChoose={setChapterChoice}
+              onSaid={setSaid}
+              focusElsewhere={() => chapterChooser.current?.focus()}
             />
-          )}
-          {files.sameAs !== null && (
-            <SameFile name={files.sameAs} onClose={files.closeQuestion} onSave={files.save} />
-          )}
-          <GuidedTour view={open?.id} focusElsewhere={focusTab} />
-          <footer>
-            <VersionLabel {...__BUILD__} />
-          </footer>
-        </TextColoringContext>
-      </FailureContext>
+            <TagMenu task={tagTask} onClose={() => setTagTask(null)} onInspect={openTag} />
+            {isJotting && (
+              <ViewGuard name="Jotter">
+                <Jotter
+                  story={story}
+                  change={change}
+                  current={current}
+                  chosenChapters={chapterChoice.chosen}
+                  wantedPage={jotterPage}
+                  focusCount={jotterFocus}
+                  collapsing={{ isCollapsed, turn: turnCollapsed }}
+                  onClose={closeJotter}
+                />
+              </ViewGuard>
+            )}
+            {coloring.isOpen && (
+              <ViewGuard name="Colours">
+                <ColorsWindow story={story} change={change} coloring={coloring} />
+              </ViewGuard>
+            )}
+            {stamping.isOpen && (
+              <ViewGuard name="Stamps">
+                <StampsWindow
+                  story={story}
+                  change={change}
+                  stamping={stamping}
+                  selected={open?.hasIdeas ? [] : coloring.selected}
+                />
+              </ViewGuard>
+            )}
+            {isLibraryOpen && library && (
+              <Dialog
+                title="Tag library"
+                holdsView
+                onClose={() => setIsLibraryOpen(false)}
+                buttons={
+                  <button type="button" onClick={() => setIsLibraryOpen(false)}>
+                    Close
+                  </button>
+                }
+              >
+                <ViewGuard name={library.name}>
+                  {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the names of the tags take the keys */}
+                  <div {...tagPress}>
+                    <library.Screen {...viewProps} />
+                  </div>
+                </ViewGuard>
+              </Dialog>
+            )}
+            {isExporting && (
+              <ExportMarkdown
+                story={story}
+                initial={lastParts()}
+                onExport={files.exportOutline}
+                onClose={() => setIsExporting(false)}
+              />
+            )}
+            {isLookingBack && (
+              <History
+                autosave={autosave}
+                saving={saving}
+                onClose={() => setIsLookingBack(false)}
+              />
+            )}
+            {inspectors.asked && (
+              <UnsavedFirst
+                key={inspectors.asked.one.key}
+                {...{ story, ...inspectors.asked }}
+                isOvertaken={holdsOvertaken(inspectors.asked.one)}
+                onKeep={() => inspectors.asked && inspectors.keepChanges(inspectors.asked.one)}
+                onDiscard={() => inspectors.asked && inspectors.goOnToAsked(inspectors.asked.one)}
+                onSave={() => {
+                  if (!inspectors.asked) return;
+                  const { one } = inspectors.asked;
+                  if (saveDrafts(story, change, [one])) inspectors.goOnToAsked(one);
+                  else inspectors.keepChanges(one);
+                }}
+              />
+            )}
+            {setting && (
+              <SystemSettings
+                inspectors={{ open: openInspectors(), onKeepOnly: keepOnlyInspector }}
+                wanted={setting}
+                autosave={autosave}
+                saving={saving}
+                onClose={() => {
+                  // What opened them can be gone, such as the notice about autosave once that is off.
+                  afterSettings(() => {
+                    if (document.activeElement === document.body) focusTab();
+                  });
+                  setSetting(null);
+                }}
+              />
+            )}
+            {isListingNotes && (
+              <AllNotes
+                story={story}
+                change={change}
+                onOpen={showListed}
+                onClose={() => setIsListingNotes(false)}
+              />
+            )}
+            {isWelcoming && <Welcome onGoOn={leaveWelcome} />}
+            {beginning && !isWelcoming && (
+              <NewStory
+                initial={wantsExample ? EXAMPLES[0] : null}
+                autosave={autosave}
+                templates={TEMPLATES}
+                examples={EXAMPLES}
+                isFirst={beginning === "first"}
+                isUnsaved={saving.inFile === null && !autosave.isUntouched()}
+                onCreate={create}
+                onOpenCopy={files.openCopy}
+                onLoad={(file) => void files.load(file)}
+                onSave={files.save}
+                onClose={() => {
+                  files.giveUpOpening();
+                  setBeginning(null);
+                }}
+              />
+            )}
+            {files.sameAs !== null && (
+              <SameFile name={files.sameAs} onClose={files.closeQuestion} onSave={files.save} />
+            )}
+            <GuidedTour view={open?.id} focusElsewhere={focusTab} />
+            <footer>
+              <VersionLabel {...__BUILD__} />
+            </footer>
+          </TextColoringContext>
+        </FailureContext>
+      </IdeaLightsContext>
     </TurnsContext>
   );
 }

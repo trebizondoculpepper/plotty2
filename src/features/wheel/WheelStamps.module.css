@@ -59,3 +59,14 @@
 .stamp[data-stamp="words"] > text {
   fill: var(--stamp-words-text);
 }
+
+.bulb {
+  color: var(--stamp-star-text);
+  cursor: pointer;
+}
+
+.bulb > circle {
+  fill: var(--stamp-star);
+  stroke: currentcolor;
+  stroke-width: 1;
+}

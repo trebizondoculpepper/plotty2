@@ -119,6 +119,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 | Item                               | When                                                                                                          |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | "Scene Inspector"                  | One scene                                                                                                     |
+| "Linked ideas (2)"                 | One scene that has any on the board. It opens the Scene Inspector [at them](ideas.md#the-lightbulb)           |
 | "Jotter"                           | One scene. It opens the [Jotter](finding.md#jotter) at the notes of that scene                                |
 | "Split"                            | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |
 | "Add before"                       | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |

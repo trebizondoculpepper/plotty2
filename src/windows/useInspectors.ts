@@ -193,7 +193,7 @@ export function useInspectors(story: Story, view: string | undefined) {
     inspect(
       kind: Inspected,
       id: string,
-      details: Partial<Pick<Inspector, "note" | "wantedText">>,
+      details: Partial<Pick<Inspector, "note" | "wantedText" | "wantedIdeas">>,
       onOpen?: () => void,
     ) {
       const from = document.activeElement;

@@ -6,6 +6,7 @@ import { chapterPlace, sceneTitle } from "../../model/titles.ts";
 import { scenePaint } from "../../ui/paint.ts";
 import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
+import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useMovableScene } from "../../ui/useMovableScene.ts";
 import type { Selecting } from "../../ui/useSelection.ts";
@@ -44,6 +45,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       <span {...scenePaint(scene.color, quarter)} className={`${look.card} ${styles.mark}`} />
       <span className={styles.title}>{sceneTitle(scene)}</span>
       <Stamps scene={scene} />
+      <IdeaBulb scene={scene} isInOption />
       {/* The heading of its list says it to a screen reader. */}
       <span aria-hidden="true" className={styles.where}>
         {chapterPlace(story, scene.chapter)}

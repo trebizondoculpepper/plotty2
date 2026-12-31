@@ -42,6 +42,7 @@ import styles from "./SceneActions.module.css";
 import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { addWords, moveWords } from "./sceneMoves.ts";
 import { StampWords } from "./StampWords.tsx";
+import { IdeaLightsContext } from "./ideaLights.ts";
 import { LinkIdea } from "./LinkIdea.tsx";
 import { MoveScenes } from "./MoveScenes.tsx";
 import { NewIdea } from "./NewIdea.tsx";
@@ -121,6 +122,7 @@ export function SceneActions({
   children,
 }: SceneActionsProps) {
   const { selected, select, open, areaProps } = selecting;
+  const lights = useContext(IdeaLightsContext);
   const [said, setSaid] = useSaid();
   const [menu, setMenu] = useState<{ ids: readonly string[]; x: number; y: number } | null>(null);
   /** The scenes that are about to get a stamp with words. */
@@ -427,6 +429,18 @@ export function SceneActions({
             afterMenu(() => open(id));
           },
         },
+        ids.length === 1 &&
+          lights.counts.has(id) && {
+            label: `Linked ideas (${lights.counts.get(id)})`,
+            run() {
+              wanted.current = null;
+              afterMenu(() => {
+                // The Inspector gives the focus back to the scene.
+                sceneOnPage(id)?.focus();
+                lights.onOpen(id);
+              });
+            },
+          },
         onJotter !== undefined &&
           ids.length === 1 && {
             label: "Jotter",

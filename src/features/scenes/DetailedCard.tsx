@@ -23,6 +23,7 @@ import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { SceneTags } from "../../ui/SceneTags.tsx";
 import { StampMenu } from "../../ui/StampMenu.tsx";
+import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useMovableScene } from "../../ui/useMovableScene.ts";
 import { WebLinks } from "../../ui/WebLinks.tsx";
@@ -171,6 +172,7 @@ export function DetailedCard(props: DetailedCardProps) {
           />
           <span>{count(countWords(text), "word")}</span>
           <Stamps scene={scene} />
+          <IdeaBulb scene={scene} />
           <StampMenu story={story} change={change} scene={scene} />
           <button type="button" aria-label={`Open ${name}`} onClick={() => onOpen(id)}>
             Open

@@ -223,7 +223,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 These would be counted twice if each place had a counter of its own:
 
 - A command in the search is also in the menu or on a tab. Only the command counts.
-- A scene opens from seven views and from a note, and `scene.open` counts all of them. Opening one from the search is one act too. It counts as `search.open` alone.
+- A scene opens from seven views and from a note, and `scene.open` counts all of them, also with the [lightbulb](spec/ideas.md#the-lightbulb) or "Linked ideas" in the menu. Opening one from the search is one act too. It counts as `search.open` alone.
 - Moving a scene is in the Wheel, Scenes, Text and the Scene Inspector, and setting an intensity in four places. They have one counter each, where the story is changed.
 - The tag library opens as the view Tags and as a window over other views. `view.tags` counts the view. Selecting a tag there is no use, and `tag.open` counts its Inspector wherever it is opened from.
 

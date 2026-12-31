@@ -98,6 +98,17 @@ No screen reader, speech input or real phone was tried.
 
 The cards are checked by axe in every skin, and at 320 pixels everything fits and can be tapped. No screen reader, speech input or real phone was tried.
 
+### The lightbulb of a scene
+
+| Spoken intent                     | Target                                                          | Path                                                          | Spoken result                                                                                       | How it is shown                                                    |
+| --------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| "Does Ash have ideas?"            | The scene on the wheel or in List                               | Reading                                                       | "Ash, 2 linked ideas" on the wheel, and "2 linked ideas" within the row of List                     | [e2e/ideaBulb.spec.ts](../../e2e/ideaBulb.spec.ts) reads the names |
+| "Show its ideas"                  | "Linked ideas of Ash (2)" on a card and in the contents of Text | `Tab` and `Return`, a click or a tap                          | The heading "Linked ideas (2)" has the focus, and is expanded                                       | The same, with the keys, a click, and a tap at 320 pixels          |
+| The same on the wheel and in List | "Linked ideas (2)" in the menu of the scene                     | `Shift`+`F10`, a right-click, a long press or "Scene actions" | The same                                                                                            | The same, with the keys on the wheel                               |
+| "Back"                            | The Inspector                                                   | `Escape` or "Close"                                           | The focus is on the button or the scene again. When the bulb has gone meanwhile, it is on the scene | The same                                                           |
+
+On the wheel the bulb can be smaller than 24 pixels. The menu is the other way that [WCAG 2.2, 2.5.8](https://www.w3.org/TR/WCAG22/#target-size-minimum) asks for. Its colours are those of the star among the stamps, which a unit test holds at 4.5:1 in every skin. No screen reader, speech input or real phone was tried.
+
 ## What needs sight or a pointer
 
 - **Drawing.** A line follows the pointer, and there is no other way to draw one. [WCAG 2.2, 2.1.1](https://www.w3.org/TR/WCAG22/#keyboard) leaves out what depends on the path of a movement.

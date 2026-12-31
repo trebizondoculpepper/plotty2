@@ -72,6 +72,8 @@ interface NoteProps {
   readonly turnNotes: () => void;
   /** A scene whose main text is to be open. Each time it is a new object. */
   readonly wantedText: { readonly id: string } | null;
+  /** The same for its linked ideas. */
+  readonly wantedIdeas: { readonly id: string } | null;
 }
 
 interface SceneInspectorProps extends Pick<ViewProps, "story" | "change">, NoteProps {
@@ -373,6 +375,7 @@ function SceneFields(props: SceneFieldsProps) {
         change={change}
         link={{ kind: "scene", id }}
         name={sceneTitle(scene)}
+        wanted={props.wantedIdeas}
         onInspect={props.onInspectIdea}
       />
 

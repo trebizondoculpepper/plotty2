@@ -143,6 +143,15 @@ The [Scene Inspector](shared-windows.md#scene-inspector) and the [Chapter Inspec
 - **"New linked idea…"** and **"Link existing idea…"** open the windows of the menu. In the Chapter Inspector these links are made and ended at once, and don't wait for "Save".
 - **"Resolved (1)"** at the end is folded each time the Inspector opens, and is there only when a [resolved](#resolved) idea is linked. Its cards are the same.
 
+### The lightbulb
+
+A scene with an idea on the board that is linked directly to it has a small lightbulb. It shows wherever the scene has its stamps: on both layouts of the [wheel](wheel.md#reading-a-scene), on the cards of Overview and Detail, in List, and in the contents of Text. It works the same for an unplaced scene.
+
+- **Using it** opens the Scene Inspector of that scene with "Linked ideas" unfolded and in sight, and with the focus on that heading. It moves, turns and renames nothing.
+- **It goes** when the last of these ideas is unlinked, resolved or deleted, and comes back with "Reopen" or Undo. Nothing stands in its place meanwhile. A resolved idea can still be read in the Inspector.
+- **Only for the scene itself.** An idea of its chapter doesn't light it.
+- On a card and in the contents of Text it is a button, "Linked ideas of Ash (2)". On the wheel and in List a scene is one thing to choose, which can't hold a button. There the bulb is for the pointer, a screen reader says "2 linked ideas" with the scene, and "Linked ideas (2)" in the [menu of the scene](shared-windows.md#scene-menu) does the same for everyone.
+
 ## Resolved
 
 "Resolved", below the board, holds the ideas that the author has dealt with, and the originals of merged ones.

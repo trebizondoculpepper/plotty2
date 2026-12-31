@@ -1,7 +1,7 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { partOf, placedIn } from "../../model/placement.ts";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import {
   isChapterShown,
   moveChapter,
@@ -40,6 +40,7 @@ import {
   TRACK_SCENES,
   turned,
   wedgePath,
+  type Arc,
 } from "./geometry.ts";
 import { BandPart, ChapterBand } from "./ChapterBand.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
@@ -57,13 +58,15 @@ import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
 import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
+import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
 import { turnStoryTo, type Turns } from "./turns.ts";
 import { useTurning } from "./useTurning.ts";
 import styles from "./Wheel.module.css";
 import { useUnit } from "./useUnit.ts";
 import { ChapterLanding, Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
 import { withStamps } from "../../model/stamps.ts";
-import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
+import { bulbOnRing, bulbOnTrack, onRing, onTrack, roomFor } from "./stampPlaces.ts";
+import { WheelBulb } from "./WheelBulb.tsx";
 import { WheelStamps } from "./WheelStamps.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
 import { AddOnWheel } from "./AddOnWheel.tsx";
@@ -91,6 +94,10 @@ export function BookWheel(props: BookWheelProps) {
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
   const isPlaced = placedIn(story);
   const stampsOf = (id: string) => scenes.find((scene) => scene.id === id)?.stamps ?? [];
+  const { counts } = useContext(IdeaLightsContext);
+  const linksOf = (id: string) => counts.get(id) ?? 0;
+  const bulbOf = (id: string, arc: Arc) =>
+    linksOf(id) > 0 ? bulbOnRing(stampsOf(id), RING, arc) : null;
   const colorOf = (id: string) => scenes.find((scene) => scene.id === id)?.color ?? null;
   const colors = quarters(story);
   const measure = useMeasure();
@@ -158,7 +165,7 @@ export function BookWheel(props: BookWheelProps) {
     ...scenePaint(colorOf(scene), colors.get(scene)),
     scene,
     role: "option",
-    "aria-label": withStamps(whole(scene, title), stampsOf(scene)),
+    "aria-label": withIdeas(withStamps(whole(scene, title), stampsOf(scene)), linksOf(scene)),
     "aria-selected": selected.includes(scene),
     "aria-current": scene === current,
     "aria-describedby": previews.describedBy(scene),
@@ -431,7 +438,12 @@ export function BookWheel(props: BookWheelProps) {
                         >
                           <path d={path} />
                           <RingLabel
-                            label={ringLabel(title, arc, measure, roomFor(stampsOf(scene), RING))}
+                            label={ringLabel(
+                              title,
+                              arc,
+                              measure,
+                              roomFor(stampsOf(scene), RING, bulbOf(scene, arc)),
+                            )}
                             angle={middle(arc)}
                           />
                           <WheelStamps
@@ -439,6 +451,7 @@ export function BookWheel(props: BookWheelProps) {
                             stamps={stampsOf(scene)}
                             placeOf={onRing(RING, arc)}
                           />
+                          <WheelBulb scene={scene} place={bulbOf(scene, arc)} />
                         </WheelScene>
                       ))}
                     </g>
@@ -465,6 +478,10 @@ export function BookWheel(props: BookWheelProps) {
                             scene={scene}
                             stamps={stampsOf(scene)}
                             placeOf={onTrack(stampsOf(scene), arc)}
+                          />
+                          <WheelBulb
+                            scene={scene}
+                            place={linksOf(scene) > 0 ? bulbOnTrack(stampsOf(scene), arc) : null}
                           />
                         </WheelScene>
                       ))}

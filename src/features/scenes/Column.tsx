@@ -1,6 +1,6 @@
 // A card has fields and buttons, so a column is a grid of rows, which can be selected.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { useId, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useContext, useId, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import type { Quarter } from "../../model/quarters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import type { Chapter, Scene } from "../../model/story.ts";
@@ -10,6 +10,8 @@ import { ColorDot } from "../../ui/ColorDot.tsx";
 import { ownPaint, scenePaint, type Paint } from "../../ui/paint.ts";
 import { placeId } from "../../ui/sceneMoves.ts";
 import { SceneGrip } from "../../ui/SceneGrip.tsx";
+import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
+import { IdeaLightsContext } from "../../ui/ideaLights.ts";
 import { Stamps } from "../../ui/Stamps.tsx";
 import {
   useDropEnd,
@@ -199,6 +201,7 @@ function Card({
   onAdd,
 }: CardsProps & { readonly scene: Scene }) {
   const { id } = scene;
+  const { counts } = useContext(IdeaLightsContext);
   const { moveProps, gripRef } = useMovableScene(id);
   const { className, ...move } = moveProps;
   return (
@@ -225,9 +228,10 @@ function Card({
         <SceneGrip gripRef={gripRef} />
         <TitleField scene={scene} change={change} story={story} onOpen={() => selecting.open(id)} />
       </div>
-      {scene.stamps.length > 0 && (
+      {(scene.stamps.length > 0 || counts.has(id)) && (
         <div role="gridcell" className={styles.stamps}>
           <Stamps scene={scene} />
+          <IdeaBulb scene={scene} />
         </div>
       )}
     </div>

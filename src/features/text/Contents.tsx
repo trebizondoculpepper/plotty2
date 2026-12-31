@@ -16,6 +16,7 @@ import { STEP, WIDTHS } from "./useContentsWidth.ts";
 import { divisionOf } from "../../model/storyKind.ts";
 import { MoveButton } from "../../ui/SceneGrip.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
+import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useDropEnd, useMovableScene } from "../../ui/useMovableScene.ts";
 import { count } from "../../ui/words.ts";
@@ -229,6 +230,7 @@ function Row({ scene, onMove, children }: RowProps) {
       <MoveButton title={sceneTitle(scene)} onMove={onMove} />
       {children}
       <Stamps scene={scene} />
+      <IdeaBulb scene={scene} />
     </li>
   );
 }
