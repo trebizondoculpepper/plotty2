@@ -19,7 +19,7 @@ function secretStory(): Story {
   const words = (what: string) => `${SECRET} ${what}`;
   const idea = (id: string, more: Partial<Idea>): Idea => ({
     ...{ id, text: words("idea"), type: "event", x: 0, y: 0, where: "board" },
-    ...{ reason: "", color: null, drawing: "", tags: ["tm"], became: [] },
+    ...{ reason: "", color: null, drawing: "", tags: ["tm"], became: [], belongsTo: [] },
     about: null,
     ...more,
   });

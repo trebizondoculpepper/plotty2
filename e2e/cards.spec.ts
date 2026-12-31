@@ -181,6 +181,7 @@ test.describe("on a wide screen", () => {
       reason: "",
       tags: [],
       became: [],
+      belongsTo: [],
       color: null,
       drawing: "",
       about: { scene: "sash", passage: "It snows" },

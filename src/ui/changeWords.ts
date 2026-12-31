@@ -89,6 +89,7 @@ export function changeWords(before: Story, after: Story): string {
         ["reason", "place"],
         ["tags", "tags"],
         ["became", "links"],
+        ["belongsTo", "links"],
         ["color", "colour"],
         ["drawing", "sketch"],
       ],

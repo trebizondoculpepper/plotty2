@@ -8,7 +8,7 @@ const plainScene: Scene = {
 };
 const plainIdea: Idea = {
   ...{ id: "", text: "", type: "event", x: 0, y: 0, where: "board", reason: "", color: null },
-  ...{ drawing: "", tags: [], became: [], about: null },
+  ...{ drawing: "", tags: [], became: [], belongsTo: [], about: null },
 };
 
 /** A story that has the word "rain" once in every place that can be searched. */

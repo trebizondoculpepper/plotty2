@@ -14,6 +14,8 @@ import {
   mergeIdeas,
   moveIdeas,
   orderIdea,
+  endBelonging,
+  linkToStory,
   promoteToScene,
   promoteToTag,
   tagIdea,
@@ -344,6 +346,16 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("tag an idea", null, [pick, pick], (story, idea, tag) =>
     tagIdea(story, idea(story.ideas), tag(story.tags)),
   ),
+  edit("link an idea to a scene", null, [pick, pick], (story, idea, scene) =>
+    linkToStory(story, idea(story.ideas), { kind: "scene", id: scene(story.scenes) }),
+  ),
+  edit("link an idea to a chapter", null, [pick, pick], (story, idea, chapter) =>
+    linkToStory(story, idea(story.ideas), { kind: "chapter", id: chapter(allChapters(story)) }),
+  ),
+  edit("end a direct link", null, [pick, pick], (story, id, link) => {
+    const idea = story.ideas.find((each) => each.id === id(story.ideas));
+    return endBelonging(story, idea?.id ?? "gone", link(idea?.belongsTo ?? []));
+  }),
   edit("unlink an idea", null, [pick, pick], (story, id, link) => {
     const idea = story.ideas.find((each) => each.id === id(story.ideas));
     const links = [

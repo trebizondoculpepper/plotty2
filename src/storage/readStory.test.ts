@@ -132,6 +132,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
           { kind: "tag", id: "k1" },
           { kind: "scene", id: "m1" },
         ],
+        belongsTo: [],
         about: null,
       },
     ],
@@ -710,10 +711,45 @@ test("a link needs two different ideas of the story, and two ideas have one", ()
   ]);
 });
 
-test("a retired idea is joined to nothing, whatever the file says", () => {
+test("what an idea belongs to is in the file, each once", () => {
+  const links = (list: string) => {
+    const { story, mistakes } = read("became: [tag_k1, scene_m1]", `belongsTo: [${list}]`);
+    return { links: story.ideas[0].belongsTo, mistakes };
+  };
+  const scene = { kind: "scene", id: "m1" };
+  const chapter = { kind: "chapter", id: "a1" };
+  expect(links("scene_m1, chapter_a1")).toEqual({ links: [scene, chapter], mistakes: [] });
+  expect(links("chapter_a1, chapter_a1")).toEqual({
+    links: [chapter],
+    mistakes: ["22: The idea belongs to this already. The first link counts."],
+  });
+  expect(links("tag_k1, scene_x9, scene_m1")).toEqual({
+    links: [scene],
+    mistakes: [
+      "22: tag_k1 is something else. It was left out.",
+      "22: scene_x9 isn't defined. It was left out.",
+    ],
+  });
+});
+
+test("a retired idea keeps what it belongs to", () => {
+  const { story, mistakes } = read(
+    "became: [tag_k1, scene_m1]",
+    'where: "retired", belongsTo: [scene_m1]',
+  );
+  expect(story.ideas[0]).toMatchObject({
+    where: "retired",
+    belongsTo: [{ kind: "scene", id: "m1" }],
+  });
+  expect(mistakes).toEqual([]);
+});
+
+test("a retired idea has no links that end with that, whatever the file says", () => {
   const { story, mistakes } = read('type: "object",', 'type: "object", where: "retired",');
   expect(story.ideas[0]).toMatchObject({ text: "Glass", where: "retired", became: [] });
-  expect(mistakes).toEqual(["22: idea_p1 is retired, and linked. Its links were left out."]);
+  expect(mistakes).toEqual([
+    "22: idea_p1 is retired, and linked. Those that a retired idea can’t have were left out.",
+  ]);
 });
 
 test("the tags of an idea are in the file, each once", () => {

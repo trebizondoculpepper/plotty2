@@ -31,6 +31,7 @@ function withNotes(): Story {
     },
     tags: [],
     became: [],
+    belongsTo: [],
     about: { scene, passage },
   });
   const texts: Readonly<Record<string, object>> = {

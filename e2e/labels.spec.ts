@@ -30,6 +30,7 @@ function labelled(): Story {
       drawing: "",
       tags: [],
       became: [],
+      belongsTo: [],
       about: { scene: "sash", passage: "grey" },
     },
   };

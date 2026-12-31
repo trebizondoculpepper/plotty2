@@ -1,5 +1,6 @@
 import { FULL, stacked, withoutLast, writeStroke, type Stroke } from "./drawing.ts";
 import { freeSpot, spotAgain, type Spot } from "./ideaBoard.ts";
+import { allChapters } from "./placement.ts";
 import { withoutHighlight } from "./passages.ts";
 import { toRichText } from "./richText.ts";
 import {
@@ -8,8 +9,10 @@ import {
   editScene,
   freshId,
   replace,
+  withoutBelonging,
   unlinked,
   type Became,
+  type Belonging,
   type Idea,
   type IdeaLink,
   type IdeaType,
@@ -61,6 +64,7 @@ export function addIdea(
     color: null,
     tags: [],
     became: [],
+    belongsTo: [],
     drawing: "",
     about: null,
   };
@@ -98,8 +102,9 @@ export function eraseStrokes(story: Story, id: string, which: "last" | "all"): S
 }
 
 /**
- * Takes ideas off the board and ends everything that joins them to the story: links to other ideas,
- * to what they became and to a passage. Their contents stay, with the words of the passage.
+ * Takes ideas off the board and ends what joins them to other ideas, to tags, to what they became
+ * and to a passage. Their contents stay, with the words of the passage, and so do the scenes and
+ * chapters that they belong to.
  */
 export function retireIdeas(
   story: Story,
@@ -127,7 +132,7 @@ export function retireIdeas(
   return { ok: true, story: now, thing };
 }
 
-/** Brings a retired idea back to the board, joined to nothing. */
+/** Brings a retired idea back to the board, with the scenes and chapters that it belongs to. */
 export function unretireIdea(story: Story, id: string): StoryEdit<Idea> {
   const others = story.ideas.filter((idea) => idea.where === "board" && idea.id !== id);
   return withIdea(story, id, (old) =>
@@ -138,8 +143,34 @@ export function unretireIdea(story: Story, id: string): StoryEdit<Idea> {
 }
 
 /** Whether an idea is linked to anything in the story besides other ideas. */
-export function isUsed({ tags, became, about }: Idea): boolean {
+export function isUsed(idea: Idea): boolean {
+  return idea.belongsTo.length > 0 || hasPassingLinks(idea);
+}
+
+/** Whether an idea has any of the links to the story that end when it is retired. */
+export function hasPassingLinks({ tags, became, about }: Idea): boolean {
   return tags.length > 0 || became.length > 0 || about !== null;
+}
+
+/**
+ * Links an idea directly to a scene or chapter, which adds no words there. When they are linked
+ * already, nothing changes.
+ */
+export function linkToStory(story: Story, id: string, link: Belonging): StoryEdit<Idea> {
+  const things = link.kind === "scene" ? story.scenes : allChapters(story);
+  if (!activeIdea(story, id) || !things.some((thing) => thing.id === link.id)) {
+    return { ok: false, problem: "missing" };
+  }
+  return withIdea(story, id, (old) =>
+    old.belongsTo.some((each) => each.id === link.id)
+      ? old
+      : { ...old, belongsTo: [...old.belongsTo, { kind: link.kind, id: link.id }] },
+  );
+}
+
+/** Ends the direct link between an idea and a scene or chapter. Both stay, with all other links. */
+export function endBelonging(story: Story, id: string, thing: string): StoryEdit<Idea> {
+  return withIdea(story, id, (old) => withoutBelonging([old], [thing])[0]);
 }
 
 /** All tags of an idea, by their ids: those that the author gave it, and then those that it became. */
@@ -195,7 +226,7 @@ export function orderIdea(story: Story, id: string, otherId: string): StoryEdit<
  * Makes one new idea of several, with the words of each on lines of their own, in the given order.
  * It lies where the first one was, and has its type and colour. Their sketches lie on top of each other, or
  * only the first one's is there when they are too large together. It gets their links and tags,
- * and what they became. The others are retired.
+ * what they became and what they belong to. The others are retired, and belong to nothing.
  */
 export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea, MergeProblem> {
   const merged = [...new Set(ids)].map((id) => activeIdea(story, id));
@@ -208,12 +239,14 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   if (!made.ok) return { ok: false, problem: "blank" };
   const { color } = first;
   const drawing = stacked(ideas.map((idea) => idea.drawing));
-  const became = allBecame(ideas);
+  const became = eachOnce(ideas.flatMap((idea) => idea.became));
+  const belongsTo = eachOnce(ideas.flatMap((idea) => idea.belongsTo));
   const tags = [...new Set(ideas.flatMap((idea) => idea.tags))].filter(
     (tag) => !became.some((link) => link.id === tag),
   );
-  const thing: Idea = { ...made.thing, color, drawing, tags, became };
-  const all = replace(made.story.ideas, thing);
+  const thing: Idea = { ...made.thing, color, drawing, tags, became, belongsTo };
+  const originals = ideas.map((idea): Idea => ({ ...idea, belongsTo: [] }));
+  const all = [...originals, thing].reduce(replace, made.story.ideas);
   const links = [...story.links, ...linksForMerged(story, ids, thing.id)];
   const retired = retireIdeas(
     { ...made.story, ideas: all, links },
@@ -223,11 +256,9 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   return retired.ok ? { ...retired, thing } : { ok: false, problem: "missing" };
 }
 
-/** What several ideas became, each thing once. */
-function allBecame(ideas: readonly Idea[]): readonly Became[] {
-  return [
-    ...new Map(ideas.flatMap(({ became }) => became).map((link) => [link.id, link])).values(),
-  ];
+/** The links of several ideas, with each thing once. */
+function eachOnce<Link extends { readonly id: string }>(links: readonly Link[]): readonly Link[] {
+  return [...new Map(links.map((link) => [link.id, link])).values()];
 }
 
 /** The links that a merged idea gets: those of the ideas in it to any others. */

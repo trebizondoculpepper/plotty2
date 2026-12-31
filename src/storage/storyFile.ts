@@ -128,6 +128,8 @@ export interface Idea {
   /** Those that it became aren't here too. */
   tags?: Tag[];
   became?: (Scene | Tag)[];
+  /** What the author linked it to. A link to a scene is none to its chapter. */
+  belongsTo?: (Scene | Chapter)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };
 }

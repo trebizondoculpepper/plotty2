@@ -48,6 +48,7 @@ export function addNote(
     color: null,
     tags: [],
     became: [],
+    belongsTo: [],
     drawing: "",
     about: { scene: sceneId, passage: words },
   };

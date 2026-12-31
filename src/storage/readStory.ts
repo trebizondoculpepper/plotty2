@@ -2,7 +2,7 @@ import { readDrawing, writeDrawing } from "../model/drawing.ts";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { freeSpot, type Spot } from "../model/ideaBoard.ts";
 import { linksOf } from "../model/ideaLinks.ts";
-import { isUsed, retireIdeas } from "../model/ideas.ts";
+import { hasPassingLinks, retireIdeas } from "../model/ideas.ts";
 import { GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
@@ -11,6 +11,7 @@ import { cleanName, sameName } from "../model/names.ts";
 import {
   replace,
   type Became,
+  type Belonging,
   type Chapter,
   type Color,
   type Idea,
@@ -393,13 +394,17 @@ class Reader {
     });
   }
 
-  /** A retired idea is joined to nothing, whatever the file says. */
+  /** A retired idea has none of the links that end with that, whatever the file says. */
   private withoutLinks(story: Story, idea: Idea): Story {
     const { id, where, reason } = idea;
     if (where !== "retired") return story;
-    if (!isUsed(idea) && linksOf(story, id).length === 0) return story;
+    if (!hasPassingLinks(idea) && linksOf(story, id).length === 0) return story;
     const line = this.things.get(`idea_${id}`)?.definition.line ?? 0;
-    this.note(line, `idea_${id} is retired, and linked.`, "Its links were left out.");
+    this.note(
+      line,
+      `idea_${id} is retired, and linked.`,
+      "Those that a retired idea can’t have were left out.",
+    );
     const active: Story = { ...story, ideas: replace(story.ideas, { ...idea, where: "board" }) };
     const edit = retireIdeas(active, [id], reason);
     return edit.ok ? edit.story : story;
@@ -430,6 +435,7 @@ class Reader {
       "drawing",
       "tags",
       "became",
+      "belongsTo",
       "about",
     ]);
     const became: Became[] = [];
@@ -440,6 +446,16 @@ class Reader {
         this.note(entry.line, "The idea is linked to this already.", "The first link counts.");
       } else {
         became.push({ kind: thing.kind === "tag" ? "tag" : "scene", id: thing.id });
+      }
+    }
+    const belongsTo: Belonging[] = [];
+    for (const entry of this.entries(fields.get("belongsTo"))) {
+      const thing = this.refer(entry, ["scene", "chapter"], "It was left out.");
+      if (!thing) continue;
+      if (belongsTo.some((other) => other.id === thing.id)) {
+        this.note(entry.line, "The idea belongs to this already.", "The first link counts.");
+      } else {
+        belongsTo.push({ kind: thing.kind === "chapter" ? "chapter" : "scene", id: thing.id });
       }
     }
     const tags: string[] = [];
@@ -471,6 +487,7 @@ class Reader {
       drawing: this.drawing(fields),
       tags,
       became,
+      belongsTo,
       about: this.about(fields.get("about")),
     };
   }

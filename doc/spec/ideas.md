@@ -84,7 +84,7 @@ This is the first version, to find out what authors do with it. These wait until
 
 "Show" above the board filters the ideas on it: "All", "Used" or "Unused", each with how many there are. It starts on All.
 
-- **Used** is an idea with at least one link to something in the story besides other ideas: a tag that it has, a scene or a tag that it became or was added to, or the passage that it is a note on. Links to other ideas don't count.
+- **Used** is an idea with at least one link to something in the story besides other ideas: a tag that it has, a scene or a tag that it became or was added to, a scene or chapter that it [belongs to](#belonging-to-a-scene-or-chapter), or the passage that it is a note on. Links to other ideas don't count.
 - It follows from the links as they are now. An idea whose last such link ends, for example because the tag is deleted, is unused again. Undo brings the link back, and with it "Used".
 - The filter only changes what shows. The other cards leave the board, and nothing moves, changes or is saved. "All" shows everything as it was, with the links and places.
 - [Retired](#retired) ideas are never counted or shown by it.
@@ -111,15 +111,25 @@ While one card is selected, "In the story" beside the board lists its scenes and
 - The page of a tag lists the ideas that have it under "On ideas:". Those that became the tag are under "From idea:".
 - Each is one step of Undo, and is saved with the story.
 
+## Belonging to a scene or chapter
+
+An idea can be linked directly to any number of scenes and chapters, and each of these can have any number of ideas. So far nothing in the app makes or shows such a link. The story, its file and its copies keep those that are there.
+
+- **It adds no words.** That is what tells it from ["Add to scene…"](#promoting-an-idea), and from what an idea became. An idea can be linked to one scene in both ways, and ending one of these links leaves the other.
+- **Only what was linked:** an idea that belongs to a scene doesn't belong to its chapter by that.
+- Two things are linked once at most. Renaming, moving and reordering them changes no link.
+- Deleting the scene or chapter ends the link. The idea stays, with its other links, and Undo brings the link back.
+- **A link is never done by itself.** A [retired](#retired) idea keeps its direct links, so that they are there when it comes back. When ideas are merged, the new one gets those of all, and the originals have none.
+
 ## Retired
 
 "Retired", below the board, holds the ideas that the author has done with, and the originals of merged ones.
 
 Any idea on the board can be retired: with "Retire" in its menu or beside the board, or by dragging its card to "Retired". Merging retires the originals. Nothing else does.
 
-- **What it keeps:** its words, type, colour and sketch, all of which can be read there, and the reason "Merged" if there was one. A note on a passage also keeps the words of the passage, on a line of their own.
-- **What it loses:** its links to other ideas, to its scenes and tags, and to its passage, whose highlight goes too. Those scenes, tags and ideas stay as they are, and no longer name it.
-- **"Unretire"** beside each brings that one back, with its contents and no links. Its card lies where it was, or beside that if another card is there now. The other originals of a merge stay retired, and the merged idea stays as it is.
+- **What it keeps:** its words, type, colour and sketch, all of which can be read there, the scenes and chapters that it [belongs to](#belonging-to-a-scene-or-chapter), and the reason "Merged" if there was one. A note on a passage also keeps the words of the passage, on a line of their own.
+- **What it loses:** its links to other ideas, to its tags, to what it became, and to its passage, whose highlight goes too. Those scenes, tags and ideas stay as they are, and no longer name it.
+- **"Unretire"** beside each brings that one back, with what it kept. Its card lies where it was, or beside that if another card is there now. The other originals of a merge stay retired, and the merged idea stays as it is.
 - **Undo** of retiring or merging brings everything back, with the links.
 - A retired idea is never on the board, whatever is filtered or reloaded, and takes no part in "Pair".
 
@@ -219,6 +229,7 @@ Free or Grid, the filter, the number of columns, snapping, the open panel and it
 - Linking two ideas with the label "creates", moving both, and saving and loading the story leaves them joined, with the label. Deleting one of them removes the link, and Undo brings back both.
 - Promoting the idea "Glass slippers" to a tag makes a tag with that name and no scenes. The tag shows "From idea: Glass slippers", and the idea, still in its place, names the tag. After saving and loading the story, both still do.
 - Promoting that idea to a scene too leaves it linked to both. Removing one link leaves it used, and removing the other makes it unused. Undo and loading a saved story agree with that.
+- An idea that belongs to two chapters and a scene still does after renaming and moving them, saving and loading. Deleting one chapter ends that link only, and Undo brings it back.
 - With A linked to B, B to C, and only B used, "Unused" shows A and C with a dashed line. "All" shows the three as they were.
 - With an idea "Fog" on the board, dropping it on a scene whose précis is one bold paragraph gives that paragraph, still bold, and then "Fog".
 - An idea of 81 characters makes a scene whose title has 80, and whose précis has all 81.

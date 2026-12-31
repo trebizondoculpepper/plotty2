@@ -148,7 +148,7 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
   const story = play();
   const note: Idea = {
     ...{ id: "note", text: "Why?", type: "event", x: 0, y: 0, where: "board", reason: "" },
-    ...{ color: null, drawing: "", tags: [], became: [] },
+    ...{ color: null, drawing: "", tags: [], became: [], belongsTo: [] },
     about: { scene: story.scenes[0].id, passage: "It" },
   };
   await openScenes(page, { ...story, ideas: [...story.ideas, note] });

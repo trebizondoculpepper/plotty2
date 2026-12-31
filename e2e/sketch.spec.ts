@@ -38,6 +38,7 @@ function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
       reason: "",
       tags: [],
       became: [],
+      belongsTo: [],
       color: null,
       drawing: "",
       about: null,

@@ -92,6 +92,13 @@ export interface Became {
   readonly id: string;
 }
 
+/** A scene or a chapter that an idea belongs to. */
+export interface Belonging {
+  readonly kind: "scene" | "chapter";
+  /** The id of a scene or chapter that the story has. */
+  readonly id: string;
+}
+
 /** Anything that the author writes down before it has a place in the story. */
 export interface Idea {
   /** Stays the same whatever the author changes. */
@@ -111,6 +118,11 @@ export interface Idea {
   readonly tags: readonly string[];
   /** The scenes and tags that it was made into or added to, in that order, without repeats. */
   readonly became: readonly Became[];
+  /**
+   * The scenes and chapters that the author linked it to, without repeats. One that belongs to a
+   * scene doesn't belong to its chapter by that. What it became says nothing about this.
+   */
+  readonly belongsTo: readonly Belonging[];
   /** The strokes of its sketch, as text. Empty without one. */
   readonly drawing: string;
   /**
@@ -300,7 +312,7 @@ export function deleteScenes(story: Story, ids: readonly string[]): StoryEdit<re
   if (thing.length < chosen.size) return MISSING;
   const scenes = story.scenes.filter(({ id }) => !chosen.has(id));
   const unlinkedIdeas = ids.reduce((left, id) => unlinked(left, "scene", id), story.ideas);
-  const ideas = unlinkedIdeas.map((idea) =>
+  const ideas = withoutBelonging(unlinkedIdeas, ids).map((idea) =>
     // A note without words of its own keeps those of its passage.
     idea.about && chosen.has(idea.about.scene)
       ? { ...idea, text: ideaWords(idea), about: null }
@@ -332,6 +344,17 @@ export function unlinked(
       became: idea.became.filter((link) => !isIt(link)),
     };
   });
+}
+
+/** The ideas without their direct links to scenes and chapters that go. */
+export function withoutBelonging(ideas: readonly Idea[], ids: readonly string[]): readonly Idea[] {
+  const isGone = ({ id }: Belonging) => ids.includes(id);
+  if (!ideas.some(({ belongsTo }) => belongsTo.some(isGone))) return ideas;
+  return ideas.map((idea) =>
+    idea.belongsTo.some(isGone)
+      ? { ...idea, belongsTo: idea.belongsTo.filter((link) => !isGone(link)) }
+      : idea,
+  );
 }
 
 /** Puts a chapter in the place of the one with its id, in the book or outside it. */

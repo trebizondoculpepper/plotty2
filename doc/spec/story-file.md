@@ -205,6 +205,8 @@ interface Idea {
   /** Those that it became aren't here too. */
   tags?: Tag[];
   became?: (Scene | Tag)[];
+  /** What the author linked it to. A link to a scene is none to its chapter. */
+  belongsTo?: (Scene | Chapter)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
   about?: { scene: Scene; passage: string };
 }
@@ -289,29 +291,29 @@ A file with anything else in it is refused as a whole. Leaving that part out cou
 
 A file that holds only definitions opens, even if some of them are wrong:
 
-| Mistake                                                                | What happens                                                                  |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| A name that isn't defined, or is another kind of thing                 | That link or entry is left out. A scene whose chapter isn't there is unplaced |
-| A field that is missing but needed                                     | It gets the value that a new thing would have                                 |
-| A field of the wrong type, or with a value that isn't allowed          | It is treated as missing                                                      |
-| An intensity that is too high, too low or between two steps            | The nearest one that is allowed                                               |
-| A field that the types don't have                                      | It is left out                                                                |
-| The highlight of a note that isn't an idea about this scene            | It is left out. The words stay                                                |
-| Something defined but in no list of `story`                            | It is added at the end of its list                                            |
-| Two tags with the same name, or a scene linked to a tag twice          | The first link counts. The second tag gets a number after its name            |
-| A link that doesn't join two different ideas                           | It is left out                                                                |
-| A retired idea with links, a scene or tag that it became, or a passage | They are left out                                                             |
-| Two ideas that are linked twice                                        | The first link counts                                                         |
-| A tag without a type, or with one that doesn't exist                   | It is Unknown                                                                 |
-| A guide that the app doesn't know                                      | Guidance is off                                                               |
-| A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out               |
-| A picture of nothing, or without an image that the app knows           | It is left out. What it shows stays                                           |
-| No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                         |
-| A chapter in `chapters` and in `unplacedChapters`                      | It is placed                                                                  |
-| An `angle` below 0, or 360 or more                                     | It is treated as missing                                                      |
-| Two unplaced scenes with the same `angle`                              | The first one stands there, and the other gets the next free place            |
-| A placed scene with an `angle`                                         | The angle is left out                                                         |
-| No placed chapter, but unplaced ones                                   | There is a new, empty one in the book                                         |
+| Mistake                                                                | What happens                                                                            |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| A name that isn't defined, or is another kind of thing                 | That link or entry is left out. A scene whose chapter isn't there is unplaced           |
+| A field that is missing but needed                                     | It gets the value that a new thing would have                                           |
+| A field of the wrong type, or with a value that isn't allowed          | It is treated as missing                                                                |
+| An intensity that is too high, too low or between two steps            | The nearest one that is allowed                                                         |
+| A field that the types don't have                                      | It is left out                                                                          |
+| The highlight of a note that isn't an idea about this scene            | It is left out. The words stay                                                          |
+| Something defined but in no list of `story`                            | It is added at the end of its list                                                      |
+| Two tags with the same name, or a scene linked to a tag twice          | The first link counts. The second tag gets a number after its name                      |
+| A link that doesn't join two different ideas                           | It is left out                                                                          |
+| A retired idea with links, a scene or tag that it became, or a passage | They are left out. What it [belongs to](ideas.md#belonging-to-a-scene-or-chapter) stays |
+| Two ideas that are linked twice                                        | The first link counts                                                                   |
+| A tag without a type, or with one that doesn't exist                   | It is Unknown                                                                           |
+| A guide that the app doesn't know                                      | Guidance is off                                                                         |
+| A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out                         |
+| A picture of nothing, or without an image that the app knows           | It is left out. What it shows stays                                                     |
+| No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                                   |
+| A chapter in `chapters` and in `unplacedChapters`                      | It is placed                                                                            |
+| An `angle` below 0, or 360 or more                                     | It is treated as missing                                                                |
+| Two unplaced scenes with the same `angle`                              | The first one stands there, and the other gets the next free place                      |
+| A placed scene with an `angle`                                         | The angle is left out                                                                   |
+| No placed chapter, but unplaced ones                                   | There is a new, empty one in the book                                                   |
 
 Then a window says "The story opened, but N things in the file weren't right." and lists each one with the chapter, tag, scene or idea that it is in, if it is in one and shares its line with no other, its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
 

@@ -1,6 +1,6 @@
 import { FULL, readDrawing, writeDrawing } from "../model/drawing.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, sameHub } from "../model/hub.ts";
-import { isUsed } from "../model/ideas.ts";
+import { hasPassingLinks } from "../model/ideas.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { isColor } from "../model/recolor.ts";
@@ -75,7 +75,7 @@ export function brokenContracts(story: Story): string[] {
     const areNotes = found.every((idea) => about.get(idea) === scene.id);
     expect(areNotes, `scene ${scene.id} has highlights only of its own notes`);
   }
-  for (const { id, became, x, y, about, drawing } of ideas) {
+  for (const { id, became, belongsTo, x, y, about, drawing } of ideas) {
     expect(
       drawing === writeDrawing(readDrawing(drawing)) && drawing.length <= FULL,
       `idea ${id} has a clean sketch that isn't too large`,
@@ -87,6 +87,12 @@ export function brokenContracts(story: Story): string[] {
     for (const link of became) {
       const there = link.kind === "scene" ? sceneIds : tagIds;
       expect(there.has(link.id), `idea ${id} became things of the story`);
+    }
+    const owners = belongsTo.map((link) => link.id);
+    expect(new Set(owners).size === owners.length, `idea ${id} belongs to each thing once`);
+    for (const link of belongsTo) {
+      const there = link.kind === "scene" ? sceneIds : chapterIds;
+      expect(there.has(link.id), `idea ${id} belongs to things of the story`);
     }
   }
 
@@ -102,8 +108,8 @@ export function brokenContracts(story: Story): string[] {
     const { id, where, reason } = idea;
     const isJoined = links.some(({ between }) => between.includes(id));
     expect(
-      where !== "retired" || !(isUsed(idea) || isJoined),
-      `idea ${id} is joined to nothing while it is retired`,
+      where !== "retired" || !(hasPassingLinks(idea) || isJoined),
+      `idea ${id} has no passing links while it is retired`,
     );
     expect(where === "retired" || reason === "", `idea ${id} has a reason only when it is retired`);
   }

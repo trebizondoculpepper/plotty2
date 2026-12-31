@@ -41,6 +41,7 @@ function example(): Story {
     },
     tags: [],
     became: tags.map((tag) => ({ kind: "tag", id: tag })),
+    belongsTo: [],
     about: { scene: about, passage },
   });
   const tag = (id: string, name: string): Tag => ({

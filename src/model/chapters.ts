@@ -3,6 +3,7 @@ import { allChapters, partOf, placedIn } from "./placement.ts";
 import {
   picturesWithout,
   deleteScenes,
+  withoutBelonging,
   freshId,
   type Chapter,
   type Scene,
@@ -107,7 +108,8 @@ export function deleteChapter(story: Story, id: string): StoryEdit<Chapter, "mis
   if (!emptied.ok) return emptied;
   const left = story[part].filter((chapter) => chapter !== thing);
   const pictures = picturesWithout(emptied.story, [id]);
-  return { ok: true, story: { ...emptied.story, [part]: left, pictures }, thing };
+  const ideas = withoutBelonging(emptied.story.ideas, [id]);
+  return { ok: true, story: { ...emptied.story, [part]: left, ideas, pictures }, thing };
 }
 
 export function chapterContents(story: Story, chapter: Chapter): ChapterContents {

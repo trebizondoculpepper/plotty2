@@ -58,15 +58,21 @@ test("the edits that are generated reach every part of a story", async () => {
     if (story.tags.some(({ type }) => type !== "unknown")) seen.add("typed");
     if (story.tags.some(({ icon, color }) => icon !== null && color === null)) seen.add("own icon");
     if (story.ideas.some(({ became }) => became.length > 1)) seen.add("used twice");
+    if (story.ideas.some(({ belongsTo }) => new Set(belongsTo.map(({ kind }) => kind)).size > 1))
+      seen.add("belongs to both");
+    if (story.ideas.some(({ where, belongsTo }) => where === "retired" && belongsTo.length > 0))
+      seen.add("retired, and belongs");
     if (story.ideas.some(({ tags }) => tags.length > 0)) seen.add("tagged ideas");
     if (story.ideas.some(({ where }) => where === "retired")) seen.add("retired");
     if (story.scenes.some(({ precis }) => highlightsIn(precis).length > 1)) seen.add("two notes");
   }
   expect([...seen].sort()).toEqual([
+    "belongs to both",
     "in an unplaced chapter",
     "own icon",
     "placed",
     "retired",
+    "retired, and belongs",
     "several tags",
     "tagged ideas",
     "two notes",
@@ -115,6 +121,10 @@ test("the contracts notice what is wrong", () => {
       { kind: "tag", id: "gone" },
       { kind: "tag", id: "gone" },
     ],
+    belongsTo: [
+      { kind: "chapter", id: "s" },
+      { kind: "chapter", id: "s" },
+    ],
     drawing: "p0:u",
     about: { scene: "gone", passage: "" },
   } as const;
@@ -144,8 +154,10 @@ test("the contracts notice what is wrong", () => {
     "idea s lies on whole pixels",
     "idea s became each thing once",
     "idea s became things of the story",
+    "idea s belongs to each thing once",
+    "idea s belongs to things of the story",
     "idea s has each tag once",
-    "idea s is joined to nothing while it is retired",
+    "idea s has no passing links while it is retired",
     "two ideas have one link at most",
     "links join ideas of the story",
     "links have clean labels",

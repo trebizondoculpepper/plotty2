@@ -27,7 +27,7 @@ function zebras(): Story {
   const story = example();
   const idea: Idea = {
     ...{ id: "zi", text: "Zebra dream", type: "event", x: 0, y: 0, where: "board", reason: "" },
-    ...{ color: null, drawing: "", tags: [], became: [], about: null },
+    ...{ color: null, drawing: "", tags: [], became: [], belongsTo: [], about: null },
   };
   const lines = Array.from({ length: 60 }, (_, i) => `<p>Line ${i + 1}.</p>`).join("");
   const texts: Readonly<Record<string, object>> = {

@@ -104,6 +104,7 @@ const CINDER: Story = {
       drawing: "",
       tags: [],
       became: [],
+      belongsTo: [],
       about: null,
     },
     {
@@ -121,6 +122,10 @@ const CINDER: Story = {
         { kind: "tag", id: "k1" },
         { kind: "scene", id: "m1" },
       ],
+      belongsTo: [
+        { kind: "scene", id: "m2" },
+        { kind: "chapter", id: "a1" },
+      ],
       about: null,
     },
     {
@@ -135,6 +140,7 @@ const CINDER: Story = {
       drawing: "",
       tags: [],
       became: [],
+      belongsTo: [],
       about: { scene: "m2", passage: 'the "last" stroke' },
     },
   ],
@@ -230,6 +236,10 @@ const idea_p2: Idea = {
   became: [
     tag_k1,
     scene_m1,
+  ],
+  belongsTo: [
+    scene_m2,
+    chapter_a1,
   ],
 };
 

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
+import { deleteChapter, moveChapter } from "./chapters.ts";
 import { done } from "../testing/done.ts";
 import { FULL, type Stroke } from "./drawing.ts";
 import { linkIdeas } from "./ideaLinks.ts";
@@ -11,7 +12,9 @@ import {
   deleteIdea,
   eachIdea,
   editIdea,
+  endBelonging,
   eraseStrokes,
+  linkToStory,
   mergeIdeas,
   moveIdeas,
   orderIdea,
@@ -24,7 +27,15 @@ import {
   unlinkFromStory,
   unretireIdea,
 } from "./ideas.ts";
-import { addScene, deleteScenes, newStory, type IdeaType, type Story } from "./story.ts";
+import {
+  addChapter,
+  addScene,
+  deleteScenes,
+  editScene,
+  newStory,
+  type IdeaType,
+  type Story,
+} from "./story.ts";
 import { addTag, deleteTag, editTag } from "./tags.ts";
 
 const MISSING = { ok: false, problem: "missing" };
@@ -47,6 +58,7 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
     reason: "",
     tags: [],
     became: [],
+    belongsTo: [],
     color: null,
     drawing: "",
     about: null,
@@ -435,4 +447,79 @@ test("a merged idea has the tags of all of them", () => {
   const { thing } = done(mergeIdeas(now, [id, rain.thing.id]));
   expect(thing.tags).toEqual([shoe.thing.id]);
   expect(thing.became).toEqual([{ kind: "tag", id: made.thing.id }]);
+});
+
+describe("the scenes and chapters that an idea belongs to", () => {
+  /** An idea that belongs to a scene and to both chapters, of which the scene is in the first. */
+  function owned() {
+    const fog = done(addIdea(newStory(), "Fog"));
+    const [first] = fog.story.chapters;
+    const ball = done(addScene(fog.story, first.id, { title: "The ball" }));
+    const second = addChapter(ball.story);
+    const { id } = fog.thing;
+    const links = [
+      { kind: "scene", id: ball.thing.id },
+      { kind: "chapter", id: first.id },
+      { kind: "chapter", id: second.thing.id },
+    ] as const;
+    const story = links.reduce((now, link) => done(linkToStory(now, id, link)).story, second.story);
+    return { story, id, links, before: second.story };
+  }
+  const linksOf = (story: Story, id: string) =>
+    story.ideas.find((idea) => idea.id === id)?.belongsTo;
+
+  test("each is linked once, and nothing else changes", () => {
+    const { story, id, links, before } = owned();
+    expect(linksOf(story, id)).toEqual(links);
+    expect({ ...story, ideas: [] }).toEqual({ ...before, ideas: [] });
+    expect(done(linkToStory(story, id, links[0])).story).toBe(story);
+    // A link to a scene is none to its chapter.
+    expect(linksOf(done(linkToStory(before, id, links[0])).story, id)).toEqual([links[0]]);
+  });
+
+  test("a link needs an idea on the board and a thing of that kind", () => {
+    const { before, id, links } = owned();
+    const [scene, chapter] = links;
+    expect(linkToStory(before, "gone", scene)).toEqual(MISSING);
+    expect(linkToStory(before, id, { kind: "scene", id: "gone" })).toEqual(MISSING);
+    expect(linkToStory(before, id, { kind: "scene", id: chapter.id })).toEqual(MISSING);
+    expect(linkToStory(done(retireIdeas(before, [id])).story, id, scene)).toEqual(MISSING);
+  });
+
+  test("they are used by that, and what an idea became is another matter", () => {
+    const { story, id, links, before } = owned();
+    expect(before.ideas.map(isUsed)).toEqual([false]);
+    expect(story.ideas.map(isUsed)).toEqual([true]);
+    const [scene] = links;
+    const added = done(addIdeaToScene(story, id, scene.id)).story;
+    const ended = done(endBelonging(added, id, scene.id));
+    expect(ended.thing).toMatchObject({ became: [scene], belongsTo: links.slice(1) });
+    const other = done(unlinkFromStory(added, id, scene));
+    expect(other.thing).toMatchObject({ became: [], belongsTo: links });
+  });
+
+  test("moving and renaming keep a link, and deleting one end keeps the other links", () => {
+    const { story, id, links } = owned();
+    const [scene, first, second] = links;
+    const moved = done(moveChapter(story, second.id, { before: first.id })).story;
+    const renamed = done(editScene(moved, scene.id, { title: "The dance" })).story;
+    expect(linksOf(renamed, id)).toEqual(links);
+    expect(linksOf(done(deleteScenes(renamed, [scene.id])).story, id)).toEqual([first, second]);
+    // The scene goes with its chapter.
+    expect(linksOf(done(deleteChapter(renamed, first.id)).story, id)).toEqual([second]);
+  });
+
+  test("a retired idea keeps them, and those of merged ones are the new one’s", () => {
+    const { story, id, links } = owned();
+    const retired = done(retireIdeas(story, [id])).story;
+    expect(linksOf(retired, id)).toEqual(links);
+    expect(done(unretireIdea(retired, id)).thing.belongsTo).toEqual(links);
+
+    const mist = done(addIdea(story, "Mist"));
+    const both = done(linkToStory(mist.story, mist.thing.id, links[1])).story;
+    const { story: merged, thing } = done(mergeIdeas(both, [mist.thing.id, id]));
+    expect(thing.belongsTo).toEqual([links[1], links[0], links[2]]);
+    expect(linksOf(merged, id)).toEqual([]);
+    expect(linksOf(merged, mist.thing.id)).toEqual([]);
+  });
 });

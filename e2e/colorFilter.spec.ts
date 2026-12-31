@@ -31,7 +31,7 @@ function colored(): Story {
   const story = example();
   const idea = (id: string, text: string, color: Color | null, more: Partial<Idea>): Idea => ({
     ...{ id, text, type: "event", x: 0, y: 0, where: "board", reason: "", color },
-    ...{ drawing: "", tags: [], became: [], about: null },
+    ...{ drawing: "", tags: [], became: [], belongsTo: [], about: null },
     ...more,
   });
   const tag = (id: string, name: string, color: Color): Tag => ({

@@ -113,6 +113,7 @@ export function writeStory(story: Story, isApart = false): string {
         drawing: text(idea.drawing),
         tags: list(idea.tags.map((tag) => nameOf("tag", tag))),
         became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
+        belongsTo: list(idea.belongsTo.map(({ kind, id }) => nameOf(kind, id))),
         about:
           idea.about &&
           `{ scene: ${nameOf("scene", idea.about.scene)}, passage: ${quote(idea.about.passage)} }`,
