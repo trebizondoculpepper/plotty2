@@ -60,7 +60,7 @@ import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
 import type { Turns } from "../../storage/screens.ts";
-import { turnStoryTo } from "./turns.ts";
+import { besideOnTrack, turnStoryTo } from "./turns.ts";
 import { useTurning } from "./useTurning.ts";
 import styles from "./Wheel.module.css";
 import { useUnit } from "./useUnit.ts";
@@ -175,12 +175,17 @@ export function BookWheel(props: BookWheelProps) {
   /** A place on the track is chosen by a scene beside it, for whoever has no pointer. */
   function addHere(id: string, create: (spot: SceneSpot) => void) {
     const placed = circle.scenes.find(({ scene }) => scene === id);
-    const arc = placed ? drawn(placed) : waiting.find(({ scene }) => scene === id);
+    const own = waiting.find(({ scene }) => scene === id);
+    const at = placed ? outsideOf(placed) : own && toAngle(middle(own));
     return {
       label: ADD_HERE,
-      isDisabled: !arc,
-      run: () => arc && create({ at: toAngle(middle(arc)) }),
+      isDisabled: at === undefined,
+      run: () => at !== undefined && create({ at }),
     };
+  }
+  /** The place on the track that is seen beside a scene of the ring. */
+  function outsideOf(arc: Arc): number {
+    return toAngle(besideOnTrack(middle(drawn(arc)), turns));
   }
   function edgeOf(id: string): Edge | null {
     const placed = ring.find(({ scene }) => scene === id);
@@ -335,9 +340,9 @@ export function BookWheel(props: BookWheelProps) {
         canSplit
         onJotter={props.onSceneJotter}
         unplacedSpot={(ids) => {
-          // Beside the part of the story that they were in.
+          // Beside where they were seen in the ring.
           const first = circle.scenes.find(({ scene }) => ids.includes(scene));
-          return first ? { at: toAngle(middle(drawn(first))) } : { endOf: null };
+          return first ? { at: outsideOf(first) } : { endOf: null };
         }}
         moreItems={({ id }, create) => [previews.menuItem(id), addHere(id, create)]}
         className={styles.wheel}

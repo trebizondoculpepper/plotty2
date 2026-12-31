@@ -15,3 +15,11 @@ function clean(degrees: number): number {
 export function turnStoryTo(turns: Turns, to: number): Turns {
   return { ...turnBoth(turns, to - turns.story), story: onCircle(to) };
 }
+
+/**
+ * Where on the outer track something stands that is seen beside a place of the ring. Both are from
+ * where their part of the wheel begins while it isn't turned, as the places in a story are.
+ */
+export function besideOnTrack(angle: number, { story, unplaced }: Turns): number {
+  return clean(angle + story - unplaced);
+}

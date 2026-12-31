@@ -96,7 +96,7 @@ The outer track shows the [chapters outside the book](story-model.md#chapters) a
 
 ### Unplaced scenes on the track
 
-**Unplaced scenes stand on the track where the author put them,** so that an idea can wait beside the part of the story where it might fit. Their places are in the story, as an angle clockwise from where the story starts, and turn with it.
+**Unplaced scenes stand on the track where the author put them,** so that an idea can wait beside the part of the story where it might fit. Their places are in the story, each as an angle clockwise from the top of the outer track while that isn't turned. They [turn](#turning) with the track, and turning never changes them.
 
 - In Move to, choose Unplaced and enter a track angle in degrees clockwise from the start (0 to 359.99). Leave it blank to use the Position list.
 - Each has a slot. Slots are 14° wide, or 340° divided by the number of unplaced scenes if that is less.
@@ -137,7 +137,7 @@ The gear takes no row of its own. It lies at the top right of the view, in the e
 - Twisting on a trackpad turns the wheel by the same angle, in a browser that reports it, which is Safari. The first 10° don't count, because fingers that pinch turn a little too. A pinch zooms the page as usual.
 - **The wheel has two angles,** each clockwise from 0° up to 360°. One is of the story: the hub with its guidance, the ring, and the chapters in it. The other is of what waits on the outer track: its scenes and their chapters. The words of both stay readable at any angle.
 - Everything here turns both by as much, so that the scenes on the outer track stay beside the part of the story that they are at. The slider, the scene at the top and the marks on the rim go by the angle of the story. Reset puts both at 0°.
-- The order doesn't change, and a scene that is dropped lands at what is under the pointer.
+- The order doesn't change, and a scene or a chapter that is dropped lands at what is under the pointer. Whatever the two angles are, each ring goes by its own: for dragging and the line that shows the place, for a double-click, the menus and "+". "Unplace" on the Wheel puts a scene on the track where it was seen in the ring.
 - **Each story keeps its own two angles on this device,** as it does its [view](page-frame.md#coming-back), for as long as it has a copy there. They are there again after looking at another view, after a refresh, and when the story is opened from its copy. The title doesn't matter for that. A new story, and one that is loaded from a file, begins unturned. One that is missing or makes no sense counts as 0°, and the other one stays.
 - An angle is never in the story, its file or an export. Turning makes no story unsaved, and can't be undone with "Undo". When Undo leads back to the story that was open before, its angles are there again.
 
@@ -191,7 +191,7 @@ Otherwise it is as in [Rules for every view](common-rules.md#dragging), also for
 - **Between scenes:** with the pointer on a scene, a "+" shows at the inner edge of the ring, on the border that a scene would go to if it were dropped there. Clicking it adds a placed "New Card" by the [same rules](#dragging-scenes). So where two chapters meet there are two: one at the end of the first chapter, and one at the start of the next.
 - **In a chapter without scenes** a "+" always shows in its part of the ring.
 - **Unplaced, at any point:** a double-click on the empty track adds an unplaced "New Card" right there, in no chapter, and opens it in the Scene Inspector. A right-click or a long press there has "Add unplaced scene here", which does the same. A single click only ends the selection. The wheel stays as it is turned, and the page where it is scrolled to.
-- **Unplaced, beside a scene:** the menu of every scene on the wheel has "Add unplaced scene here" too. It adds one on the track at the angle of that scene. So the keys, a finger and speech can choose the place as well.
+- **Unplaced, beside a scene:** the menu of every scene on the wheel has "Add unplaced scene here" too. It adds one on the track where that scene is seen, also when the two rings are turned by different angles. So the keys, a finger and speech can choose the place as well.
 - **Unplaced, anywhere:** a "+" always shows after the last scene on the track, or in the widest gap when there is no room after it. It adds an unplaced "New Card" there, in no chapter.
 - **An unplaced chapter:** beside that "+", a square one adds a [chapter on the track](#unplaced-chapters-on-the-wheel). So does "Add unplaced chapter" in the menu of the empty track.
 - **From the menu:** "Split" in the menu of a placed scene puts a "New Card" right after it, in the same chapter, and "Add before" puts one right before it. The wedges make room for it.

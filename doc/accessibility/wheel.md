@@ -100,6 +100,8 @@ No new gaps.
 
 **1.4.3 Contrast: Pass, also while the box is translucent.** Left alone it lets the wheel behind it through. [e2e/wheelIdle.spec.ts](../../e2e/wheelIdle.spec.ts) works out the contrast of its words in every skin with the darkest and the lightest that can be behind it, and it is never less than 4.5 to 1. The focus of the keys and any use make it opaque at once, and with less motion it changes without a transition. The slider is drawn by the browser, and nobody measured its contrast in that state.
 
+When the two rings are turned by different angles, "Add unplaced scene here", "Unplace" and "+" still put a scene where the author sees the one that they were on, so the keys, a finger and a voice reach the same places as dragging. [e2e/turnedApart.spec.ts](../../e2e/turnedApart.spec.ts) does each with keys.
+
 The angle is kept with the story, so after a refresh the slider says it again, and "Reset" is on when there is one. Nothing is said by itself.
 
 The test is [e2e/turn.spec.ts](../../e2e/turn.spec.ts), and [e2e/chapterWheels.spec.ts](../../e2e/chapterWheels.spec.ts) for the rim of a chapter. The rim is hidden from screen readers, since the slider says the angle and the scene at the top after a drag too.

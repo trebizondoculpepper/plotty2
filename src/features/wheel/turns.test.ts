@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { UNTURNED } from "../../storage/screens.ts";
-import { turnBoth, turnStoryTo } from "./turns.ts";
+import { besideOnTrack, turnBoth, turnStoryTo } from "./turns.ts";
 
 test("both turn by as much, also over the top in either direction", () => {
   expect(turnBoth({ story: 350, unplaced: 20 }, 30)).toEqual({ story: 20, unplaced: 50 });
@@ -11,6 +11,19 @@ test("both turn by as much, also over the top in either direction", () => {
   // Whatever the fractions on the way, both come back to where the wheel wasn't turned.
   const back = [0.1, 33.3, 217.7, 0].reduce(turnStoryTo, turnBoth(UNTURNED, 0.7));
   expect(back).toEqual(UNTURNED);
+});
+
+test("what is seen beside a place of the ring stands there on the track", async () => {
+  expect(besideOnTrack(58, UNTURNED)).toBe(58);
+  expect(besideOnTrack(58, { story: 350, unplaced: 200 })).toBe(208);
+  expect(besideOnTrack(10, { story: 10, unplaced: 40 })).toBe(340);
+  const angle = fc.integer({ min: 0, max: 359 });
+  await fc.assert(
+    fc.property(angle, angle, angle, (place, story, unplaced) => {
+      const at = besideOnTrack(place, { story, unplaced });
+      expect((at + unplaced) % 360).toBeCloseTo((place + story) % 360, 6);
+    }),
+  );
 });
 
 test("the angle between them stays, and each is from 0 up to 360", async () => {
