@@ -122,7 +122,7 @@ export function searchable(story: Story): readonly Entry[] {
     // Those that are resolved have their place in Ideas.
     if (idea.where === "retired") continue;
     const source = { what: "note", id: passage.id, scene: scene.id } as const;
-    add("notes", source, [`“${passage.words}”`, "Note", idea.text], sceneTitle(scene));
+    add("notes", source, [`“${passage.words}”`, "Note", toPlainText(idea.text)], sceneTitle(scene));
     add("notes", source, [`“${passage.words}”`, "Passage", passage.words], sceneTitle(scene));
   }
   for (const idea of story.ideas) {
@@ -131,7 +131,7 @@ export function searchable(story: Story): readonly Entry[] {
     const isResolved = where === "retired";
     if (passages.length > 0 && !isResolved) continue;
     const source = { what: "idea", id } as const;
-    add("ideas", source, [name, isResolved ? "Resolved idea" : "Idea", text]);
+    add("ideas", source, [name, isResolved ? "Resolved idea" : "Idea", toPlainText(text)]);
     for (const { words } of passages) add("ideas", source, [name, "Passage", words]);
     add("ideas", source, [name, "Reason", reason]);
   }

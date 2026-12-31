@@ -22,7 +22,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
   useEffect(() => {
     const note = list.current?.querySelector<HTMLElement>("[data-chosen='true']");
     if (chosen?.why === "new") {
-      const words = note?.querySelector("textarea");
+      const words = note?.querySelector<HTMLElement>('[role="textbox"]');
       words?.focus();
       // A window that opens at the same moment gives the focus to its first field.
       const frame = requestAnimationFrame(() => {

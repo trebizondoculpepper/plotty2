@@ -85,7 +85,7 @@ export function illustrationRequest(story: Story, id: string): IllustrationReque
   return request(
     ideaWords(idea).trim().split("\n", 1)[0] || "Untitled idea",
     ["An illustration of this idea:"],
-    idea.text.trim(),
+    toPlainText(idea.text).trim(),
   );
 }
 

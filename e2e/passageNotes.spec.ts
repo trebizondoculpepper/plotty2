@@ -131,7 +131,7 @@ test("a passage gets a note to type in, which one Undo takes back with its highl
   );
   await expectAccessible(page);
   await chooseInMenu(page, "Undo");
-  await expect(words(page, "midnight")).toHaveValue("");
+  await expect(words(page, "midnight")).toHaveText("");
   await chooseInMenu(page, "Undo");
   await expect(highlights(page)).toHaveCount(0);
   await expect(notes(page)).toContainText("Highlight a passage and press Add note.");
@@ -199,14 +199,14 @@ test("a note stays when its passage goes, and can be attached again", async ({ p
   await select(page, "Précis", "midnight");
   await page.keyboard.press("Backspace");
   await expect(notes(page)).toContainText("“midnight” · passage gone");
-  await expect(words(page, "midnight")).toHaveValue("Too early?");
+  await expect(words(page, "midnight")).toHaveText("Too early?");
   await pause(page);
   await page.keyboard.press("ArrowLeft");
   await page.getByRole("button", { name: /^Re-attach/ }).click();
   await expect(notes(page)).toContainText("Highlight some text first");
   await select(page, "Précis", "shoe");
   await page.getByRole("button", { name: /^Re-attach/ }).click();
-  await expect(words(page, "shoe")).toHaveValue("Too early?");
+  await expect(words(page, "shoe")).toHaveText("Too early?");
   await expect(highlights(page)).toHaveText(["shoe"]);
 });
 
@@ -279,6 +279,6 @@ test("notes are there after the page is refreshed, and go to the scene that is s
   await openScene(page, "ssearch");
   await expect(notes(page)).toContainText("Highlight a passage and press Add note.");
   await openScene(page, "sflight");
-  await expect(words(page, "midnight")).toHaveValue("Too early?");
+  await expect(words(page, "midnight")).toHaveText("Too early?");
   await expect(highlights(page)).toHaveText(["midnight"]);
 });

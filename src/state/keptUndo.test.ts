@@ -4,7 +4,15 @@ import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { addIdea } from "../model/ideas.ts";
 import { addPicture } from "../model/pictures.ts";
-import { addScene, editScene, newStory, renameStory, type Story } from "../model/story.ts";
+import { linesOf } from "../model/richText.ts";
+import {
+  addScene,
+  editScene,
+  newStory,
+  renameStory,
+  type Idea,
+  type Story,
+} from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
 import { COPIES } from "../storage/copy.ts";
 import { keepCopy, readCopies } from "../storage/copies.ts";
@@ -1115,20 +1123,30 @@ test("a file has nothing of what was undone or came before", async () => {
   expect(steps(await rows())).toEqual(steps(before));
 });
 
-/** Writes what is kept as the version of the app before several passages did. */
-async function asInFirstShape(page: Page) {
+/** Before several passages, and with plain words. */
+function firstShape({ passages: [first], text, ...idea }: Idea) {
+  const about = first ? { scene: first.scene, passage: first.words } : null;
+  return { ...idea, text: linesOf(text), about };
+}
+
+/** Before the words of an idea could have formatting. */
+function secondShape({ text, ...idea }: Idea) {
+  return { ...idea, text: linesOf(text) };
+}
+
+const OLD_SHAPES = { 1: firstShape, 2: secondShape };
+
+/** Writes what is kept as an older version of the app did. */
+async function asInShape(shape: 1 | 2, page: Page) {
   const old = all(page.history).map(({ ideas, ...story }) => ({
     ...story,
-    ideas: ideas.map(({ passages: [first], ...idea }) => ({
-      ...idea,
-      about: first ? { scene: first.scene, passage: first.words } : null,
-    })),
+    ideas: ideas.map((idea): unknown => OLD_SHAPES[shape](idea)),
   }));
   const kept = await rows();
   const changed = kept.map((each) => {
     const value: unknown = JSON.parse(each.text);
     const number = Number(each.id.slice(each.id.lastIndexOf("/") + 1));
-    if (each.id.endsWith("/head")) return { ...each, ...textOf({ ...Object(value), shape: 1 }) };
+    if (each.id.endsWith("/head")) return { ...each, ...textOf({ ...Object(value), shape }) };
     if (number === 0) return { ...each, ...textOf(old[0]) };
     const patch = diff(old[number - 1], old[number]);
     return { ...each, ...textOf({ ...Object(value), patch }) };
@@ -1145,38 +1163,42 @@ function textOf(value: unknown) {
   return { text, sum: sum >>> 0 };
 }
 
-test("steps from before an idea had several passages are undone and redone, and go on", async () => {
-  const page = await open();
-  page.edit((story) => done(addScene(story, null, { title: "Ash" })).story);
-  const [scene] = page.history.story.scenes;
-  page.edit((story) => done(editScene(story, scene.id, { text: "<p>Glass slipper</p>" })).story);
-  page.edit((story) => {
-    const { story: now, thing } = done(addIdea(story, "Mine"));
-    const words = "slipper";
-    const text = `<p>Glass <mark data-n="${thing.id}">${words}</mark></p>`;
-    const passages = [{ id: thing.id, scene: scene.id, words }];
-    const marked = done(editScene(now, scene.id, { text })).story;
-    return { ...marked, ideas: marked.ideas.map((each) => ({ ...each, passages })) };
-  });
-  page.name("Written and then undone");
-  page.undo();
-  await pass();
-  await asInFirstShape(page);
+test.each([1, 2] as const)(
+  "steps of the older shape %i are undone and redone, and go on",
+  async (shape) => {
+    const page = await open();
+    page.edit((story) => done(addScene(story, null, { title: "Ash" })).story);
+    const [scene] = page.history.story.scenes;
+    page.edit((story) => done(editScene(story, scene.id, { text: "<p>Glass slipper</p>" })).story);
+    page.edit((story) => {
+      const { story: now, thing } = done(addIdea(story, "Mine\n\n& yours"));
+      const words = "slipper";
+      const text = `<p>Glass <mark data-n="${thing.id}">${words}</mark></p>`;
+      const passages = [{ id: thing.id, scene: scene.id, words }];
+      const marked = done(editScene(now, scene.id, { text })).story;
+      return { ...marked, ideas: marked.ideas.map((each) => ({ ...each, passages })) };
+    });
+    page.name("Written and then undone");
+    page.undo();
+    await pass();
+    await asInShape(shape, page);
 
-  const again = await open();
-  expect(again.lost).toBe(0);
-  expect(all(again.history)).toEqual(all(page.history));
-  expect(again.history.future[0].ideas).toBe(again.history.story.ideas);
-  again.redo();
-  expect(again.title).toBe("Written and then undone");
-  again.name("Later");
-  await pass();
-  // All of it has the new shape by now, and the third page reads it like any other.
-  expect((await rows()).filter(({ text }) => text.includes('"about"'))).toEqual([]);
-  const third = await open();
-  expect(third.lost).toBe(0);
-  expect(all(third.history)).toEqual(all(again.history));
-});
+    const again = await open();
+    expect(again.lost).toBe(0);
+    expect(all(again.history)).toEqual(all(page.history));
+    expect(again.history.future[0].ideas).toBe(again.history.story.ideas);
+    again.redo();
+    expect(again.title).toBe("Written and then undone");
+    again.name("Later");
+    await pass();
+    // All of it has the new shape by now, and the third page reads it like any other.
+    expect((await rows()).filter(({ text }) => text.includes('"about"'))).toEqual([]);
+    expect((await rows()).some(({ text }) => text.includes("<p>Mine</p><p></p>"))).toBe(true);
+    const third = await open();
+    expect(third.lost).toBe(0);
+    expect(all(third.history)).toEqual(all(again.history));
+  },
+);
 
 test("the steps are of the shape that a story has now", async () => {
   const names = new Map<string, Set<string>>();

@@ -1,6 +1,7 @@
 import { cleanName, sameName } from "./names.ts";
 import { allChapters } from "./placement.ts";
-import type { Chapter, Idea, Scene, Story } from "./story.ts";
+import { fromLines, plainWords } from "./richText.ts";
+import type { Chapter, Idea, RichText, Scene, Story } from "./story.ts";
 import { divisionOf } from "./storyKind.ts";
 
 /** The title of a scene as it shows, also when it has none. */
@@ -49,9 +50,15 @@ function withPlaces(titles: readonly string[], shown: readonly string[]): readon
   return next.every((title, i) => title === shown[i]) ? next : withPlaces(titles, next);
 }
 
-/** The words of an idea as they show. A note without any shows its passage. */
-export function ideaWords({ text, passages }: Pick<Idea, "text" | "passages">): string {
-  return text.trim() === "" && passages.length > 0 ? `“${passages[0].words}”` : text;
+/** The formatted words of an idea. A note without any is called by its passage. */
+export function ideaText({ text, passages }: Pick<Idea, "text" | "passages">): RichText {
+  return text === "" && passages.length > 0 ? fromLines(`“${passages[0].words}”`) : text;
+}
+
+/** The same words without their formatting. */
+export function ideaWords(idea: Pick<Idea, "text" | "passages">): string {
+  const text = ideaText(idea);
+  return plainWords(text);
 }
 
 /**

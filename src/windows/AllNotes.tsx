@@ -6,6 +6,7 @@ import { useSaid } from "../ui/useSaid.ts";
 import type { ViewProps } from "../view.ts";
 import { allNotes, searchNotes, type FoundNote, type NoteSearch } from "../model/allNotes.ts";
 import { ideaPaint } from "../ui/paint.ts";
+import { plainWords } from "../model/richText.ts";
 import type { Idea, Story } from "../model/story.ts";
 import { allChapters } from "../model/placement.ts";
 import { chapterPlace, sceneTitle } from "../model/titles.ts";
@@ -231,9 +232,9 @@ function Row({ story, note: { idea, passage, scene, place, tags }, words }: RowP
       <span>
         “<Marked text={passage.words} words={words} />”{!place && <small> · passage gone</small>}
       </span>{" "}
-      {idea.text.trim() !== "" && (
+      {idea.text !== "" && (
         <span className={styles.text}>
-          <Marked text={idea.text} words={words} />
+          <Marked text={plainWords(idea.text)} words={words} />
         </span>
       )}{" "}
       {tags.length > 0 && (

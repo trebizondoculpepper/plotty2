@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fromLines } from "../src/model/richText.ts";
 import type { Belonging, Idea, Story } from "../src/model/story.ts";
 import { LABELS } from "../src/theme/palettes.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -14,7 +15,16 @@ const ASH: Belonging = { kind: "scene", id: "sash" };
 const ARRIVAL: Belonging = { kind: "chapter", id: "carrival" };
 
 const idea = (id: string, text: string, belongsTo: readonly Belonging[], more = {}): Idea => ({
-  ...{ id, text, belongsTo, type: "event", x: 0, y: 0, where: "board", reason: "" },
+  ...{
+    id,
+    text: fromLines(text),
+    belongsTo,
+    type: "event",
+    x: 0,
+    y: 0,
+    where: "board",
+    reason: "",
+  },
   ...{ color: null, drawing: "", tags: [], passages: [], became: [] },
   ...more,
 });
@@ -73,10 +83,9 @@ test("a scene lists its ideas, shows their notes, and opens them", async ({ page
 
   const open = button(page, "Open Fog… In the wood");
   await open.press("Enter");
-  await expect(ideaInspector(page).getByRole("textbox", { name: "Words" })).toBeFocused();
-  await expect(ideaInspector(page).getByRole("textbox", { name: "Words" })).toHaveValue(
-    "Fog\nIn the wood",
-  );
+  const words = ideaInspector(page).getByRole("textbox", { name: "Words" });
+  await expect(words).toBeFocused();
+  await expect(words.locator("p")).toHaveText(["Fog", "In the wood"]);
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
 });
@@ -146,7 +155,7 @@ test("a resolved idea waits in a part of its own, is read there, and reopened", 
   await ideaInspector(page).getByRole("button", { name: "Reopen" }).press("Enter");
   const words = ideaInspector(page).getByRole("textbox", { name: "Words" });
   await expect(words).toBeFocused();
-  await expect(words).toHaveValue("Frost");
+  await expect(words).toHaveText("Frost");
   await expect(page.getByText("Frost reopened.").first()).toBeAttached();
   // Its link to the chapter is there as well.
   await expect(

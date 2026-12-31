@@ -198,7 +198,10 @@ interface TagLink {
 
 interface Idea {
   type: "place" | "person" | "event" | "object" | "theme";
+  /** The words, without their formatting. */
   text: string;
+  /** The same words with their formatting, if they have any. */
+  formatted?: RichText;
   /** The place on the board, in whole pixels. The next free place when left out. */
   x?: number;
   y?: number;
@@ -269,6 +272,7 @@ About some of them:
 - **`image`** is the whole image as text, on one line. So the [picture](story-model.md#pictures) travels with the story, and the file grows by a third more than the image. [Setup](story-page.md#story-file) says by how much.
 - **`scenePictures`** has the pictures that the author [chose for their scene](story-model.md#the-picture-of-a-scene). A scene without one there has words alone.
 - **A turning point** is a tag, and has no field.
+- **`formatted`** is there only for an idea with formatting, or with several spaces in a row, and then it counts and not `text`. An older version of the app says that it doesn’t know it and leaves it out, and still has all the words. Without it, each line of `text` is a paragraph.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`stamp` of a tag** says which of the six [stamps](story-model.md#utility-tags-are-stamps) it is. A tag without it can be a stamp too, since only its type decides that. An older version of the app leaves `stamp` and `words` out and says so.
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.

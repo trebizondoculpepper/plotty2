@@ -2,6 +2,7 @@ import { storyOrder } from "./sceneOrder.ts";
 import { placedIn } from "./placement.ts";
 import { lineToMarkdown, linesToMarkdown, toMarkdown } from "./markdown.ts";
 import { notesOn } from "./passages.ts";
+import { linesOf } from "./richText.ts";
 import type { RichText, Scene, Story, Tag } from "./story.ts";
 import { chapterTitle, sceneTitle, storyTitle } from "./titles.ts";
 
@@ -82,10 +83,18 @@ function tagList(story: Story, scene: Scene): readonly string[] {
 function noteList(story: Story, scene: Scene): readonly string[] {
   const lines = notesOn(story, scene).map(({ idea, passage: { words } }) => {
     const passage = `“${lineToMarkdown(words)}”`;
-    const note = linesToMarkdown(idea.text).replaceAll("\n", "\n  ");
-    return `- ${passage}${note === "" ? "" : `: ${note}`}`;
+    const note = ideaToMarkdown(idea.text).replace(/\n(?=.)/g, "\n  ");
+    // A list only counts as one at the start of a line.
+    const apart = /^<[ou]l\b/.test(idea.text) ? "\n  " : " ";
+    return `- ${passage}${note === "" ? "" : `:${apart}${note}`}`;
   });
   return lines.length === 0 ? [] : ["**Notes on passages**", lines.join("\n")];
+}
+
+/** Lines without formatting stay close together. */
+function ideaToMarkdown(text: RichText): string {
+  const plain = linesOf(text);
+  return plain === null ? toMarkdown(text) : linesToMarkdown(plain);
 }
 
 /** What each tag means. One that says nothing about itself isn't there. */

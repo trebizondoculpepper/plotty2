@@ -40,6 +40,7 @@ import {
   WHOLE_BOOK,
 } from "./story.ts";
 import { addTag, deleteTag, editTag } from "./tags.ts";
+import { ideaWords } from "./titles.ts";
 
 const MISSING = { ok: false, problem: "missing" };
 
@@ -53,7 +54,7 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
   expect(story.ideas).toEqual([thing]);
   expect(thing).toEqual({
     id: thing.id,
-    text: "Fog",
+    text: "<p>Fog</p>",
     type: "event",
     x: 14,
     y: 14,
@@ -118,13 +119,13 @@ test("the lines of an idea become paragraphs, and signs in it stay signs", () =>
   const { story, id } = withIdea("Fog & <b>rain</b>\r\n\nOn the pier");
   expect(done(promoteToScene(story, id)).thing).toMatchObject({
     title: "Fog & <b>rain</b>",
-    precis: "<p>Fog &amp; &lt;b&gt;rain&lt;/b&gt;</p><p>On the pier</p>",
+    precis: "<p>Fog &amp; &lt;b&gt;rain&lt;/b&gt;</p><p></p><p>On the pier</p>",
   });
 });
 
 test("an idea without words gets a name", () => {
   const { story, id } = withIdea("Fog");
-  const empty = done(editIdea(story, id, { text: " " })).story;
+  const empty = done(editIdea(story, id, { text: "" })).story;
   expect(done(promoteToScene(empty, id)).thing).toMatchObject({ title: "New idea", precis: "" });
   expect(done(promoteToTag(empty, id)).thing).toMatchObject({ name: "New idea", description: "" });
 });
@@ -260,7 +261,7 @@ test("an idea takes the place of another in the list, before or after it", () =>
   const a = withIdea("a");
   const b = withIdea("b", "event", a.story);
   const c = withIdea("c", "event", b.story);
-  const words = (story: Story) => story.ideas.map(({ text }) => text).join("");
+  const words = (story: Story) => story.ideas.map(ideaWords).join("");
   expect(words(done(orderIdea(c.story, a.id, c.id)).story)).toBe("bca");
   expect(words(done(orderIdea(c.story, c.id, a.id)).story)).toBe("cab");
   expect(done(orderIdea(c.story, b.id, b.id)).story).toBe(c.story);
@@ -305,7 +306,11 @@ test("merging makes one idea in the order of choosing, and resolves the others",
   const a = withIdea("Fog", "place");
   const b = withIdea("Rain\nand wind", "theme", a.story);
   const { story, thing } = done(mergeIdeas(b.story, [b.id, a.id, b.id]));
-  expect(thing).toMatchObject({ text: "Rain\nand wind\nFog", type: "theme", where: "board" });
+  expect(thing).toMatchObject({
+    text: "<p>Rain</p><p>and wind</p><p>Fog</p>",
+    type: "theme",
+    where: "board",
+  });
   expect(thing).toMatchObject({ x: b.story.ideas[1].x, y: b.story.ideas[1].y });
   expect(story.ideas.map(({ where, reason }) => [where, reason])).toEqual([
     ["retired", "Merged"],
@@ -315,7 +320,7 @@ test("merging makes one idea in the order of choosing, and resolves the others",
   expect(mergeIdeas(b.story, [a.id, a.id])).toEqual({ ok: false, problem: "too few" });
   expect(mergeIdeas(b.story, [a.id, "x9"])).toEqual(MISSING);
   const empty = done(editIdea(b.story, a.id, { text: "" })).story;
-  const none = done(editIdea(empty, b.id, { text: " " })).story;
+  const none = done(editIdea(empty, b.id, { text: "" })).story;
   expect(mergeIdeas(none, [a.id, b.id])).toEqual({ ok: false, problem: "blank" });
 });
 
@@ -331,7 +336,7 @@ function joined() {
   const { id } = note.thing;
   const other = done(addIdea(note.story, "Rain"));
   const link = done(linkIdeas(other.story, [id, other.thing.id], "brings"));
-  const tag = done(promoteToTag(done(editIdea(link.story, id, { text: "Fog" })).story, id));
+  const tag = done(promoteToTag(done(editIdea(link.story, id, { text: "<p>Fog</p>" })).story, id));
   const { story } = done(promoteToScene(tag.story, id));
   return { story, id, other: other.thing.id, noted: scene.thing.id };
 }
@@ -393,12 +398,12 @@ test("a merged note keeps the words of its passage, and its highlight goes", () 
   const blank = done(editIdea(story, id, { text: "" })).story;
   const merged = done(mergeIdeas(story, [id, other])).story;
   expect(merged.ideas[0]).toMatchObject({
-    text: "Fog\n“grey”",
+    text: "<p>Fog</p><p>“grey”</p>",
     passages: [],
     tags: [],
     became: [],
   });
-  expect(done(mergeIdeas(blank, [id, other])).story.ideas[0].text).toBe("“grey”");
+  expect(done(mergeIdeas(blank, [id, other])).story.ideas[0].text).toBe("<p>“grey”</p>");
   expect(merged.scenes.find((scene) => scene.id === noted)?.precis).toBe("<p>A grey morning</p>");
 });
 
@@ -412,7 +417,7 @@ test("a merged idea gets the links of the others and what they became, and they 
   expect(now.links[0].between).toContain(thing.id);
   // One of the originals can come back alone. The new card lies where it was, so it lies beside that.
   const back = done(reopenIdea(now, mist.thing.id));
-  expect(back.thing).toMatchObject({ text: "Mist", where: "board", reason: "", became: [] });
+  expect(back.thing).toMatchObject({ text: "<p>Mist</p>", where: "board", reason: "", became: [] });
   expect({ x: back.thing.x, y: back.thing.y }).not.toEqual({ x: thing.x, y: thing.y });
   expect(back.story.ideas.find((idea) => idea.id === id)?.where).toBe("retired");
   expect(back.story.ideas.find((idea) => idea.id === thing.id)).toEqual(thing);
@@ -504,7 +509,7 @@ describe("an idea without a place on the board", () => {
     expect(done(mergeIdeas(mist.story, both)).thing).toMatchObject({ x: null, y: null });
     const rain = done(addIdea(mist.story, "Rain", "event", { x: 300, y: 40 }));
     const merged = done(mergeIdeas(rain.story, [...both, rain.thing.id])).thing;
-    expect(merged).toMatchObject({ x: 300, y: 40, text: "Fog\nMist\nRain" });
+    expect(merged).toMatchObject({ x: 300, y: 40, text: "<p>Fog</p><p>Mist</p><p>Rain</p>" });
   });
 
   test("its links to the book and to others leave it there, and so does ending the last", () => {
@@ -552,14 +557,14 @@ describe("the scenes and chapters that an idea belongs to", () => {
         addIdeaFor(before, " Who saw her? ", "The cat.\n\nOr not. ", link),
       );
       expect(thing).toMatchObject({
-        text: "Who saw her?\nThe cat.\n\nOr not.",
+        text: "<p>Who saw her?</p><p>The cat.</p><p></p><p>Or not.</p>",
         where: "board",
         belongsTo: [link],
       });
       expect(story).toEqual({ ...before, ideas: [...before.ideas, thing] });
     }
     const [scene] = links;
-    expect(done(addIdeaFor(before, "Fog", "  ", scene)).thing.text).toBe("Fog");
+    expect(done(addIdeaFor(before, "Fog", "  ", scene)).thing.text).toBe("<p>Fog</p>");
     expect(addIdeaFor(before, " ", "The cat.", scene)).toEqual({ ok: false, problem: "blank" });
     expect(addIdeaFor(before, "Fog", "", { kind: "scene", id: "gone" })).toEqual(MISSING);
   });
@@ -621,4 +626,23 @@ describe("the scenes and chapters that an idea belongs to", () => {
     expect(counts(done(reopenIdea(resolved, id)).story)).toEqual(counts(both));
     expect(counts(done(endBelonging(resolved, mist.thing.id, scene.id)).story)).toEqual({});
   });
+});
+
+test("the format of the words goes along when an idea is merged, promoted or added to a scene", () => {
+  const bold = "<p><b>Fog</b></p><ul><li>grey</li></ul>";
+  const fog = withIdea("Fog");
+  const rain = withIdea("Rain", "event", done(editIdea(fog.story, fog.id, { text: bold })).story);
+  expect(done(mergeIdeas(rain.story, [rain.id, fog.id])).thing.text).toBe(`<p>Rain</p>${bold}`);
+  // A name is plain, and all the words are kept beside it.
+  expect(done(promoteToScene(rain.story, fog.id)).thing).toMatchObject({
+    title: "Fog",
+    precis: bold,
+  });
+  expect(done(promoteToTag(rain.story, fog.id)).thing).toMatchObject({
+    name: "Fog",
+    description: bold,
+  });
+  const scene = done(addScene(rain.story, null, { title: "Pier" }));
+  const added = done(addIdeaToScene(scene.story, fog.id, scene.thing.id)).story;
+  expect(added.scenes[0].precis).toBe(bold);
 });

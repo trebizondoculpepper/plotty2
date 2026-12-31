@@ -146,7 +146,7 @@ test.describe("on a wide screen", () => {
     await button(page, "Clear the sketch").click();
     await button(page, "Sure?").click();
     await expect(strokes(page)).toHaveCount(0);
-    await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Fog");
+    await expect(page.getByRole("textbox", { name: "Words" })).toHaveText("Fog");
     await expect(page.getByText("0.0 KB of 100 KB.")).toBeVisible();
     await expect(button(page, "Undo the last stroke")).toHaveAttribute("aria-disabled", "true");
   });

@@ -46,7 +46,7 @@ const story: Story = {
     tag("t2", "Clock", ""),
     tag("t3", "Cat", "<p>Grey.</p>"),
   ],
-  ideas: [note("i1", "Alone?\nOr not", "Cinderella"), note("i2", "", "behind")],
+  ideas: [note("i1", "<p>Alone?</p><p>Or not</p>", "Cinderella"), note("i2", "", "behind")],
 };
 
 test("at first it has the headings and the précis", () => {
@@ -164,4 +164,23 @@ test("the synopsis stands below the title, before the first chapter", () => {
     /^# Cinder\n\nShe loses a \*\*shoe\*\*\.\n\n## /,
   );
   expect(outlineOf(told, ["title", "chapters"])).not.toContain("shoe");
+});
+
+test("a note that begins with a list keeps all of it", () => {
+  const list = (tag: string) => `<${tag}><li><p>Cold</p></li><li><p>Wet</p></li></${tag}><p>So</p>`;
+  const noted = {
+    ...story,
+    ideas: [note("n1", list("ul"), "ball"), note("n2", list("ol"), "clock")],
+  };
+  expect(outlineOf(noted, ["notes"])).toContain(`- “ball”:
+  - Cold
+  - Wet
+
+  So
+- “clock”:
+  1. Cold
+  2. Wet
+
+  So
+`);
 });

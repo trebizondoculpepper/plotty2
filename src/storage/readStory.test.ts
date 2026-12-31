@@ -119,7 +119,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
     ideas: [
       {
         id: "p1",
-        text: "Glass",
+        text: "<p>Glass</p>",
         type: "object",
         x: 14,
         y: 14,
@@ -863,7 +863,7 @@ test("a resolved idea keeps what it belongs to", () => {
 
 test("an idea that an older version retired opens as resolved, with the links it has", () => {
   const { story, mistakes } = read('type: "object",', 'type: "object", where: "retired",');
-  expect(story.ideas[0]).toMatchObject({ text: "Glass", where: "retired" });
+  expect(story.ideas[0]).toMatchObject({ text: "<p>Glass</p>", where: "retired" });
   expect(story.ideas[0].became).toHaveLength(2);
   expect(mistakes).toEqual([]);
 });
@@ -963,4 +963,22 @@ export const story: Story = {
     expect(readPicture(` of: tag_k1, image: "${large}" `).pictures[0].image).toBe(large);
     expect(readStory(withPicture(` of: tag_k1, image: "${large} `)).ok).toBe(false);
   });
+});
+
+test("the words of an idea are plain, or formatted, and keep their lines and signs", () => {
+  const idea = (fields: string) => {
+    const { story, mistakes } = read('text: "Glass",', `${fields},`);
+    expect(mistakes).toEqual([]);
+    return story.ideas[0].text;
+  };
+  expect(idea('text: " Glass \\n\\nor <b>fur</b>"')).toBe(
+    "<p>Glass</p><p></p><p>or &lt;b&gt;fur&lt;/b&gt;</p>",
+  );
+  const bold = '<p><b>Glass</b> <span style=\\"color:#b3261e\\">slippers</span></p>';
+  expect(idea(`text: "Glass slippers", formatted: "${bold}"`)).toBe(bold.replaceAll("\\", ""));
+  // Whatever else is in the formatted words is cleaned, and without any the plain ones count.
+  expect(idea('text: "Glass", formatted: "<p onclick=\\"x()\\"><i>Fur</i></p>"')).toBe(
+    "<p><i>Fur</i></p>",
+  );
+  expect(idea('text: "Glass", formatted: "<script>x()</script>"')).toBe("<p>Glass</p>");
 });

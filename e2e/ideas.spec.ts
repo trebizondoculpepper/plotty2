@@ -298,7 +298,7 @@ test("the words and the type of an idea can be changed, and an idea deleted", as
   // Another card is selected, and the Inspector stays with its own.
   await card(page, "Rain").click();
   await expect(card(page, "Rain")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Thick fog");
+  await expect(page.getByRole("textbox", { name: "Words" })).toHaveText("Thick fog");
   await fog.getByRole("button", { name: "Close Idea Inspector" }).click();
   await expect(card(page, "Thick fog")).toBeFocused();
   const rain = await inspectIdea(page, card(page, "Rain"));
@@ -350,7 +350,8 @@ test.describe("on a phone", () => {
     await button(page, "Merge 2 cards").tap();
     await expect(card(page, "Fog Rain")).toHaveAttribute("aria-pressed", "true");
     await button(page, "Idea Inspector").tap();
-    await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Fog\nRain");
+    const words = page.getByRole("textbox", { name: "Words" });
+    await expect(words.locator("p")).toHaveText(["Fog", "Rain"]);
     await expectAccessible(page);
     await button(page, "Resolve").tap();
     await expect(resolved(page).getByRole("button")).toHaveCount(3);

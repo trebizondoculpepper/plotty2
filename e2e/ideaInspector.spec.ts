@@ -89,7 +89,7 @@ test.describe("on a wide screen", () => {
     await page.mouse.move(box.x + 40, box.y + 220, { steps: 5 });
     await page.mouse.up();
     await expect(card(page, "Wind")).toHaveAttribute("aria-pressed", "true");
-    await expect(words(page)).toHaveValue("Fog bank");
+    await expect(words(page)).toHaveText("Fog bank");
     await page.clock.runFor(1000);
 
     await inspectIdea(page, card(page, "Rain"));
@@ -102,12 +102,12 @@ test.describe("on a wide screen", () => {
     await page.getByRole("tab", { name: "Ideas" }).click();
     await expect(card(page, "Hail")).toBeVisible();
     await chooseInMenu(page, "Undo");
-    await expect(words(page)).toHaveValue("Rain");
+    await expect(words(page)).toHaveText("Rain");
     await chooseInMenu(page, "Undo");
     await inspectorTab(page, "right", "Fog bank").click();
-    await expect(words(page)).toHaveValue("Fog bank");
+    await expect(words(page)).toHaveText("Fog bank");
     await chooseInMenu(page, "Undo");
-    await expect(words(page)).toHaveValue("Fog");
+    await expect(words(page)).toHaveText("Fog");
   });
 
   test("an idea isn’t left without words", async ({ page }) => {
@@ -119,7 +119,7 @@ test.describe("on a wide screen", () => {
     await words(page).fill("");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("alert")).toHaveText("An idea needs words.");
-    await expect(words(page)).not.toHaveValue("");
+    await expect(words(page)).not.toHaveText("");
     await expect(words(page)).toHaveAttribute("aria-invalid", "true");
     await expectAccessible(page);
   });

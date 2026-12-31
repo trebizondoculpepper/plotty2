@@ -2,7 +2,11 @@
   margin: 0;
   color: inherit;
   overflow-wrap: anywhere;
-  white-space: pre-line;
+}
+
+.words p {
+  min-height: 1lh;
+  margin: 0;
 }
 
 .sketch {

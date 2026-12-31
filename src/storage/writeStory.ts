@@ -1,5 +1,6 @@
 import { allChapters } from "../model/placement.ts";
 import { FIRST_HUB, sameHub, type HubWords } from "../model/hub.ts";
+import { fromLines, plainWords } from "../model/richText.ts";
 import { isPlaced } from "../model/ideaBoard.ts";
 import type { Became, Idea, RichText, Story } from "../model/story.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
@@ -104,10 +105,13 @@ export function writeStory(story: Story, isApart = false): string {
         angle: scene.angle === null ? null : String(scene.angle),
       }),
     ),
-    ...ideas.map((idea) =>
-      define("idea", idea.id, {
+    ...ideas.map((idea) => {
+      const words = plainWords(idea.text);
+      return define("idea", idea.id, {
         type: quote(idea.type),
-        text: quote(idea.text),
+        text: quote(words),
+        // Also where the plain words would be read as something else, such as two spaces as one.
+        formatted: fromLines(words) === idea.text ? null : quote(idea.text),
         x: isPlaced(idea) ? String(idea.x) : null,
         y: isPlaced(idea) ? String(idea.y) : null,
         unplaced: isPlaced(idea) ? null : "true",
@@ -121,8 +125,8 @@ export function writeStory(story: Story, isApart = false): string {
           idea.belongsTo.map(({ kind, id }) => (kind === "book" ? quote(kind) : nameOf(kind, id))),
         ),
         about: about(idea),
-      }),
-    ),
+      });
+    }),
     ...pictures.map(({ id, of, name, source, shows, image }) =>
       define("picture", id, {
         of: nameOf(kinds.get(of) ?? "idea", of),

@@ -6,7 +6,7 @@
 import type { Story } from "../model/story.ts";
 import type { Copy, Follows } from "./copy.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
-import { fromFirstShape, type OldStory } from "./oldSteps.ts";
+import { fromFirstShape, fromSecondShape, type OldStories } from "./oldSteps.ts";
 import { diff, patched, type Patch } from "./patch.ts";
 import { writeStory } from "./writeStory.ts";
 
@@ -34,9 +34,11 @@ export type Belongs = Pick<Copy, "id" | "mark" | "writer" | "savedAt" | "before"
  * that the app can't show, and turn those into the new shape, since they can hold what is nowhere
  * else. A test notices when that was forgotten.
  */
-const SHAPE = 2;
+const SHAPE = 3;
 /** Before an idea could be a note on several passages. */
 const FIRST_SHAPE = 1;
+/** Before the words of an idea could have formatting. */
+const SECOND_SHAPE = 2;
 
 interface Row {
   readonly id: string;
@@ -376,7 +378,7 @@ function readRows(
 ): { readonly head: Head; readonly steps: Steps } | null {
   const byId = new Map(rows.map((each) => [each.id, each]));
   const head = headIn(byId.get(headOf(story)));
-  if (head?.shape !== SHAPE && head?.shape !== FIRST_SHAPE) return null;
+  if (!head || ![SHAPE, SECOND_SHAPE, FIRST_SHAPE].includes(head.shape)) return null;
   const read = (number: number): unknown => {
     const found = byId.get(stepOf(story, number));
     if (!found || sumOf(found.text) !== found.sum) throw new Error("A step is missing");
@@ -396,9 +398,13 @@ function readRows(
   }
   if (!(head.at in stories)) throw new Error("No such version");
   if (head.shape === SHAPE) return { head, steps: { stories, at: head.at, entries } };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- as the shape says
-  const old = stories as unknown as readonly OldStory[];
-  return { head, steps: { stories: fromFirstShape(old), at: head.at, entries } };
+  /* oxlint-disable typescript/no-unsafe-type-assertion -- as the shape says */
+  const now =
+    head.shape === FIRST_SHAPE
+      ? fromFirstShape(stories as unknown as readonly OldStories[1][])
+      : fromSecondShape(stories as unknown as readonly OldStories[2][]);
+  /* oxlint-enable typescript/no-unsafe-type-assertion */
+  return { head, steps: { stories: now, at: head.at, entries } };
 }
 
 /**

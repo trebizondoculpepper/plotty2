@@ -57,7 +57,7 @@ export function useInReach(
     const note = openNote(list);
     const isHeld = note?.dataset.held !== undefined;
     if (chosen.why !== "highlight")
-      note?.querySelector("textarea")?.focus({ preventScroll: isHeld });
+      note?.querySelector<HTMLElement>('[role="textbox"]')?.focus({ preventScroll: isHeld });
     else if (!isHeld) note?.scrollIntoView({ block: "nearest" });
   }, [list, chosen]);
 

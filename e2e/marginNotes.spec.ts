@@ -116,12 +116,10 @@ test("a note in the margin is written, left and found again with the keys", asyn
   await expect.poll(() => numbers(page)).toBe("1 2");
   await expect(margin(page).getByRole("link")).toHaveText(["example.com/clocks"]);
 
-  // As in every field, Escape brings back what was there, and then closes.
+  // As in every formatted text, each letter is kept at once, and Escape only closes.
   await page.keyboard.press("Tab");
   await words(page, "midnight").press("End");
-  await page.keyboard.type("!!!");
-  await page.keyboard.press("Escape");
-  await expect(words(page, "midnight")).toHaveValue("Asked Ann");
+  await page.keyboard.type("!");
   await page.keyboard.press("Escape");
   await expect(closed(page, 1)).toBeFocused();
   await expect(margin(page).getByRole("textbox")).toHaveCount(0);
@@ -133,7 +131,7 @@ test("a note in the margin is written, left and found again with the keys", asyn
   await expect(field(page, "Précis")).toHaveText("She runs from the ball at dark midnight.");
   await page.keyboard.press("Alt+Enter");
   await expect(words(page, "midnight")).toBeFocused();
-  await expect(words(page, "midnight")).toHaveValue("Asked Ann");
+  await expect(words(page, "midnight")).toHaveText("Asked Ann!");
   await expect(passage(page, "midnight")).toHaveAttribute("data-selected", "true");
 
   // The other occurrence of the words is no passage, and edits before it move it along.
@@ -145,7 +143,7 @@ test("a note in the margin is written, left and found again with the keys", asyn
   await expect(field(page, "Main text")).toBeFocused();
   await expectAutosaved(page);
   await page.reload();
-  await expect(closed(page, 1)).toContainText("Asked Ann");
+  await expect(closed(page, 1)).toContainText("Asked Ann!");
   await expect(closed(page, 2)).toContainText("See https://example.com/clocks");
   await expectAccessible(page);
 });
@@ -172,7 +170,7 @@ test("notes stand beside their passages without lying over each other", async ({
   // Opening one makes room for it, and a click in the text finds its note.
   await passage(page, "ball").click();
   await expect(field(page, "Précis")).toBeFocused();
-  await expect(words(page, "ball")).toHaveValue("Two");
+  await expect(words(page, "ball")).toHaveText("Two");
   const [second, third] = [await box(page, 1), await box(page, 2)];
   expect(third.y).toBeGreaterThanOrEqual(second.y + second.height);
 });
@@ -311,10 +309,12 @@ test("a note is the same in the Scene Inspector, and Undo takes back each step",
   if (!(await inspector.getByRole("region", { name: "Notes" }).isVisible()))
     await inspector.getByRole("button", { name: "Notes (1)" }).click();
   const same = inspector.getByRole("textbox", { name: "Note on “Nobody”" });
-  await expect(same).toHaveValue("Not even him?");
-  await same.fill("Somebody did.");
+  await expect(same).toHaveText("Not even him?");
+  await same.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("Somebody did.");
   await inspector.getByRole("heading").first().click();
-  await expect(words(page, "Nobody")).toHaveValue("Somebody did.");
+  await expect(words(page, "Nobody")).toHaveText("Somebody did.");
   await page.getByRole("button", { name: "Close Scene Inspector" }).click();
 
   // Changes that follow each other sooner are one step.
@@ -350,7 +350,7 @@ test("a note whose passage is gone says so, and is attached again", async ({ pag
   await margin(page)
     .getByRole("button", { name: /^Re-attach/ })
     .press("Enter");
-  await expect(words(page, "stairs")).toHaveValue("All of it");
+  await expect(words(page, "stairs")).toHaveText("All of it");
   await expect(passage(page, "stairs")).toHaveCount(1);
 });
 
@@ -417,13 +417,13 @@ test("opening, writing and closing a note leave the page where it is", async ({ 
   await closed(page, 1).click();
   await expect(words(page, "One")).toBeFocused();
   // The passage is far above the window, and the note would jump up as the first one closes.
-  await bring(closed(page, 5), 300);
+  await bring(closed(page, 5), 200);
   await expect(passage(page, "Five")).not.toBeInViewport();
   let before = await scrolled(page);
   await closed(page, 5).click();
   await expect(words(page, "Five")).toBeFocused();
   await expect(words(page, "Five")).toBeInViewport({ ratio: 1 });
-  expect((await box(page, 4)).y).toBeCloseTo(300, -1);
+  expect((await box(page, 4)).y).toBeCloseTo(200, -1);
   await expect(passage(page, "Five")).toHaveAttribute("data-selected", "true");
   await page.keyboard.type("More.");
   expect(await scrolled(page)).toBe(before);
@@ -434,7 +434,7 @@ test("opening, writing and closing a note leave the page where it is", async ({ 
   // It moves with the page, and closes without moving it.
   await page.mouse.move(400, 400);
   await page.mouse.wheel(0, 60);
-  await expect.poll(async () => Math.round((await box(page, 4)).y)).toBeCloseTo(240, -1);
+  await expect.poll(async () => Math.round((await box(page, 4)).y)).toBeCloseTo(140, -1);
   before = await scrolled(page);
   await margin(page).getByRole("button", { name: "Close the note on “Five”" }).press("Enter");
   await expect(closed(page, 5)).toBeFocused();
@@ -466,10 +466,12 @@ test.describe("on a phone", () => {
 
   test("a note opens at its number, and the page stays where it is", async ({ page }) => {
     await open(page, crowded());
+    await page.setViewportSize({ width: 320, height: 900 });
     await closed(page, 1).tap();
-    await bring(closed(page, 5), 520);
-    const before = await scrolled(page);
+    // Below the bars, whatever the size of the letters.
     const line = field(page, "Main text").getByText("Night line 78 goes on.");
+    await bring(line, 230);
+    const before = await scrolled(page);
     const top = (await line.boundingBox())?.y ?? NaN;
     await closed(page, 5).tap();
     await expect(words(page, "Five")).toBeFocused();

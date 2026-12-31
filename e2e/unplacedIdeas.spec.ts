@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fromLines } from "../src/model/richText.ts";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
@@ -9,7 +10,16 @@ import { example, openScenes } from "./scenes.ts";
 import { results, search } from "./search.ts";
 
 const idea = (id: string, text: string, more: Partial<Idea> = {}): Idea => ({
-  ...{ id, text, type: "event", x: null, y: null, where: "board", reason: "", color: null },
+  ...{
+    id,
+    text: fromLines(text),
+    type: "event",
+    x: null,
+    y: null,
+    where: "board",
+    reason: "",
+    color: null,
+  },
   ...{ drawing: "", tags: [], passages: [], became: [], belongsTo: [] },
   ...more,
 });

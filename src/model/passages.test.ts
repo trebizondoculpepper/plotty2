@@ -124,15 +124,15 @@ test("a note outlives its scene, with the words of its passage if it has none", 
   const { ideas } = done(deleteScenes(named, [id])).story;
   expect(ideas.map(({ text, passages }) => ({ text, passages }))).toEqual([
     { text: "Twelve strokes", passages: [] },
-    { text: "“ball”", passages: [] },
-    { text: "“clock”", passages: [] },
+    { text: "<p>“ball”</p>", passages: [] },
+    { text: "<p>“clock”</p>", passages: [] },
   ]);
 });
 
 test("a note without words is merged and promoted by its passage", () => {
   const { story, notes } = withNotes();
   expect(done(mergeIdeas(story, notes.slice(0, 2))).thing).toMatchObject({
-    text: "“midnight”\n“ball”",
+    text: "<p>“midnight”</p><p>“ball”</p>",
     passages: [],
   });
   const tag = done(promoteToTag(story, notes[0]));
@@ -246,7 +246,9 @@ test("an idea is the note on several passages, in the order of the story", () =>
   expect(sceneOf(deleted).precis).toBe(sceneOf(story).precis);
   // Merged it keeps the words of all.
   const merged = done(mergeIdeas(near.story, [midnight, clock])).story;
-  expect(merged.ideas.find((each) => each.id === clock)?.text).toBe("“clock”\n“Twelve”\n“She”");
+  expect(merged.ideas.find((each) => each.id === clock)?.text).toBe(
+    "<p>“clock”</p><p>“Twelve”</p><p>“She”</p>",
+  );
 });
 
 test("the same words at the same place are linked once, and elsewhere again", () => {
@@ -291,7 +293,7 @@ test("the same words at the same place are linked once, and elsewhere again", ()
 test("without its last passage an idea stays, with the words of that if it has none", () => {
   const { story, notes } = withNotes();
   expect(done(unlinkPassage(story, notes[1])).thing).toMatchObject({
-    text: "“ball”",
+    text: "<p>“ball”</p>",
     passages: [],
   });
   const named = done(editIdea(story, notes[1], { text: "Too short" })).story;

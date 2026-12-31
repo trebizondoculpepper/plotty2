@@ -162,7 +162,7 @@ test("one idea is linked to a passage in the first act and one in the third", as
   // Each leads to its own place.
   await quotes.last().getByRole("button", { name: "¶ Rose, note 1" }).press("Enter");
   await expect(inspector(page, "Scene")).toHaveAccessibleName(/Rose/);
-  await expect(page.getByRole("textbox", { name: "Note on “Purple spots”" })).toHaveValue(
+  await expect(page.getByRole("textbox", { name: "Note on “Purple spots”" })).toHaveText(
     "Purple spots are the first sign",
   );
 });

@@ -1,10 +1,11 @@
 import { useRef } from "react";
+import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import { deleteIdea, editIdea, resolveIdeas } from "../model/ideas.ts";
 import { markChecked, setSource, type PassageNote } from "../model/passages.ts";
+import { toPlainText } from "../model/richText.ts";
 import { attempt } from "../state/attempt.ts";
 import { unlinkFromPassage } from "./ideaActions.ts";
 import type { ViewProps } from "../view.ts";
-import { DraftField } from "./DraftField.tsx";
 import styles from "./NoteFields.module.css";
 import { Said } from "./Said.tsx";
 import { useSaid } from "./useSaid.ts";
@@ -22,10 +23,12 @@ export interface NoteActions {
 
 interface NoteFieldsProps extends Pick<ViewProps, "story" | "change">, NoteActions {
   readonly note: PassageNote;
+  /** Whether it is the only one that is open, so that it can have its tools at once. */
+  readonly isAlone?: boolean;
 }
 
 /** What can be done with a note on a passage, wherever it shows. Its passage stands above. */
-export function NoteFields({ story, change, note, ...actions }: NoteFieldsProps) {
+export function NoteFields({ story, change, note, isAlone = false, ...actions }: NoteFieldsProps) {
   const { idea, place, changed } = note;
   const { id, text, passages } = idea;
   const { id: passageId, words: quoted, checked } = note.passage;
@@ -34,17 +37,14 @@ export function NoteFields({ story, change, note, ...actions }: NoteFieldsProps)
   const [said, setSaid] = useSaid();
   return (
     <>
-      <DraftField
+      <RichTextEditor
         label={`Note on ${passage}`}
-        hideLabel
-        lines={3}
+        size="note"
+        tools={isAlone ? "below" : "late"}
         value={text}
-        onSave={(words) => {
-          attempt(story, change, (now) => editIdea(now, id, { text: words }));
-          return null;
-        }}
+        onChange={(words) => attempt(story, change, (now) => editIdea(now, id, { text: words }))}
       />
-      <WebLinks text={text} />
+      <WebLinks text={toPlainText(text)} />
       {passages.length > 1 && (
         <p>This note is on {passages.length} passages. What you change shows at all of them.</p>
       )}
