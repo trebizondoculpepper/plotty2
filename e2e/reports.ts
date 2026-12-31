@@ -33,7 +33,7 @@ export async function asPublished(
   if (isAllowed) {
     // Only once, so that a choice made on the page is there after a reload.
     await page.addInitScript(() => {
-      const key = "plotty.device.diagnostics";
+      const key = "plotty.device.diagnostics-and-uses";
       if (localStorage.getItem(key) === null) localStorage.setItem(key, "on");
     });
   }

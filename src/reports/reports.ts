@@ -1,6 +1,7 @@
 import type { ErrorInfo } from "react";
 import { areDiagnosticsAllowed, onDiagnosticsChange } from "../state/diagnostics.ts";
 import type { Note } from "./notes.ts";
+import type { Use } from "./uses.ts";
 
 /** Only the published page reports. A copy on a computer, a test and a fork send nothing. */
 const PUBLISHED = "plotty.stodge.org";
@@ -98,4 +99,9 @@ export function reportCaught(error: unknown, info: ErrorInfo): void {
 /** Notes that something went wrong which the page has dealt with. */
 export function note(words: Note): void {
   void sender.then((loaded) => loaded?.log(words));
+}
+
+/** Counts one use, once for each thing that the author did, whichever way it was done. */
+export function count(use: Use): void {
+  void sender.then((loaded) => loaded?.count(use));
 }

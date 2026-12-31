@@ -4,13 +4,16 @@ import {
   isSafeAttribute,
   parts,
   safeBreadcrumb,
+  safeCounts,
   safeError,
   safeLog,
+  safeMetric,
   safeRecorded,
   safeReplay,
   safeSpan,
 } from "./hide.ts";
 import type { Note } from "./notes.ts";
+import type { Use } from "./uses.ts";
 
 /** Says where reports go. It isn’t a secret: every page that reports shows it, and it only lets in. */
 const DSN = "https://e04bbb5062cce77e4c7ccbda60d427d5@o516097.ingest.us.sentry.io/4512692157153280";
@@ -33,7 +36,14 @@ const transport: typeof Sentry.makeFetchTransport = (options) => {
   const fetching = Sentry.makeFetchTransport(options);
   return {
     flush: (timeout) => fetching.flush(timeout),
-    send: (envelope) => (isOpen ? fetching.send(envelope) : Promise.resolve({})),
+    send: (envelope) => {
+      if (!isOpen) return Promise.resolve({});
+      for (const [about, content] of envelope[1]) {
+        // The SDK has just made it, and nobody else has it.
+        if (parts(about).type === "trace_metric") Object.assign(content, safeCounts(content));
+      }
+      return fetching.send(envelope);
+    },
   };
 };
 
@@ -78,7 +88,7 @@ export function start(): void {
     beforeSend: safeError,
     beforeSendSpan: safeSpan,
     beforeSendLog: safeLog,
-    beforeSendMetric: () => null,
+    beforeSendMetric: safeMetric,
     beforeBreadcrumb: (crumb, hint) => safeBreadcrumb(crumb, parts(hint).event),
   });
   Sentry.addEventProcessor((event) =>
@@ -109,4 +119,8 @@ export function uncaught(error: unknown, isPromise: boolean): void {
 
 export function log(words: Note): void {
   Sentry.logger.warn(words);
+}
+
+export function count(use: Use): void {
+  Sentry.metrics.count(use, 1);
 }

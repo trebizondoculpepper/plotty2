@@ -1,6 +1,7 @@
 import type { Breadcrumb, BrowserOptions, ErrorEvent, Event, Log } from "@sentry/react";
 import { deviceOf } from "./device.ts";
 import { NOTES } from "./notes.ts";
+import { USES } from "./uses.ts";
 
 /*
  * What is taken out of a report before it leaves the browser. A story must never be in one, and
@@ -10,6 +11,7 @@ import { NOTES } from "./notes.ts";
  */
 
 type StreamedSpan = Parameters<NonNullable<BrowserOptions["beforeSendSpan"]>>[0];
+type Metric = Parameters<NonNullable<BrowserOptions["beforeSendMetric"]>>[0];
 
 const HIDDEN = "[hidden]";
 
@@ -234,6 +236,50 @@ export function safeLog(log: Log): Log | null {
   const message = String(log.message);
   if (!NOTES.some((note) => note === message)) return null;
   return { level: log.level, message, attributes: safeAttributes(log.attributes ?? {}) };
+}
+
+/** A counter is a name of the list and a one. Which version of Plotty it was is all that goes with it. */
+export function safeMetric(metric: Metric): Metric | null {
+  const { name, type, value, attributes = {} } = metric;
+  if (type !== "counter" || value !== 1 || !USES.some((use) => use === name)) return null;
+  return {
+    name,
+    type,
+    value,
+    attributes: Object.fromEntries(
+      Object.entries(attributes).filter(([key]) => COUNTED_WITH.has(key)),
+    ),
+  };
+}
+
+const COUNTED_WITH: ReadonlySet<string> = new Set(["sentry.release", "sentry.environment"]);
+const HOUR = 60 * 60;
+
+/**
+ * Takes out of a list of counters what the SDK adds after `safeMetric`: the visit that they were part
+ * of, their order and the moment. So two of them can't be joined, neither with each other nor with a
+ * mistake or a recording.
+ */
+export function safeCounts(content: unknown) {
+  const { version, ingest_settings, items } = parts(content);
+  const counts = (Array.isArray(items) ? items : []).map(safeCount);
+  counts.sort((one, other) => one.name.localeCompare(other.name));
+  return { version, ingest_settings, items: counts };
+}
+
+function safeCount(metric: unknown) {
+  const { name, type, value, timestamp, attributes } = parts(metric);
+  return {
+    name: String(name),
+    type,
+    value,
+    // Sentry wants one. This is of nothing else.
+    trace_id: crypto.randomUUID().replaceAll("-", ""),
+    timestamp: Math.floor(Number(timestamp) / HOUR) * HOUR,
+    attributes: Object.fromEntries(
+      Object.entries(parts(attributes)).filter(([key]) => COUNTED_WITH.has(key)),
+    ),
+  };
 }
 
 type Parts = Readonly<Record<string, unknown>>;

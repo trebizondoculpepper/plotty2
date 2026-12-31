@@ -7,6 +7,7 @@ import {
   followClick,
   inspect,
   inspectClicked,
+  isInspected,
   isShown,
   isUnsaved,
   setInspector,
@@ -76,6 +77,8 @@ export function useInspectors(story: Story) {
     inDock,
     /** Which of them shows there. */
     frontOf: (side: Side) => inDock(side).find(({ key }) => docks.get(key)?.isFront) ?? null,
+    /** Whether opening this would only bring forward an Inspector that is there for it. */
+    isOpen: (kind: Inspected, id: string) => isInspected(all, story, kind, id),
     show: (key: number) => setKept((now) => bringForward(now, key)),
     inspect(kind: Inspected, id: string, details: Partial<Pick<Inspector, "note" | "wantedText">>) {
       const from = document.activeElement;

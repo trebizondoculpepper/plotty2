@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
-import { followChoice, note, reportCaught } from "./reports/reports.ts";
+import { count, followChoice, note, reportCaught } from "./reports/reports.ts";
 import { openStory } from "./state/autosave.ts";
 import "./theme/base.css";
 import { showChosenPointers } from "./theme/pointers.ts";
@@ -21,3 +21,4 @@ root.render(
     <App views={VIEWS} opened={opened} />
   </StrictMode>,
 );
+count("app.start");

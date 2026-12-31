@@ -76,6 +76,8 @@ import { allChapters } from "./model/placement.ts";
 import { useColoring } from "./windows/useColoring.ts";
 import { useStamping } from "./windows/useStamping.ts";
 import { canHaveFocus } from "./ui/canHaveFocus.ts";
+import { count } from "./reports/reports.ts";
+import { viewUse } from "./reports/uses.ts";
 
 interface AppProps {
   readonly views: readonly FoundView[];
@@ -271,17 +273,42 @@ export function App({ views, opened }: AppProps) {
     setOpenId(id);
   }
 
+  /** The author goes to a view, where `openView` can also be the app that opens one. */
+  function goToView(id: string | undefined) {
+    countView(id);
+    openView(id);
+  }
+
+  function countView(id: string | undefined) {
+    const use = id === undefined || id === open?.id ? null : viewUse(id);
+    if (use) count(use);
+  }
+
+  /** `isCounted` is false for one that a search found, which is a use of the search. */
+  function inspectScene(
+    id: string,
+    details: Parameters<typeof inspectors.inspect>[2],
+    isCounted = true,
+  ) {
+    if (isCounted && !inspectors.isOpen("scene", id)) count("scene.open");
+    inspectors.inspect("scene", id, details);
+  }
+
   function showIdea(id: string) {
     setIsLibraryOpen(false);
-    openView(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
+    goToView(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
     setWantedIdea({ id });
   }
 
   /** Shows the scene that was clicked last, and from then on each one that is clicked. */
   function openEditor() {
     const isOpen = inspectors.open.some(({ kind, id }) => kind === "scene" && id === current);
-    if (current !== null && isOpen) inspectors.inspect("scene", current, {});
-    else inspectors.inspectClicked(current);
+    if (current !== null && isOpen) {
+      inspectScene(current, {});
+      return;
+    }
+    if (!inspectors.follower) count("scene.open");
+    inspectors.inspectClicked(current);
   }
 
   function showListed({ idea, scene: { id } }: FoundNote) {
@@ -291,7 +318,7 @@ export function App({ views, opened }: AppProps) {
 
   function showNote(idea: string, scene: string) {
     goToScene(scene);
-    inspectors.inspect("scene", scene, { note: { id: idea, why: "list" } });
+    inspectScene(scene, { note: { id: idea, why: "list" } });
   }
 
   /** Makes it the current scene, and shows its chapter if the views leave that out. */
@@ -307,9 +334,14 @@ export function App({ views, opened }: AppProps) {
       case "scene":
       case "role":
         setScene(source.id);
-        inspectors.inspect("scene", source.id, {
-          wantedText: source.what === "scene" && source.field === "text" ? { id: source.id } : null,
-        });
+        inspectScene(
+          source.id,
+          {
+            wantedText:
+              source.what === "scene" && source.field === "text" ? { id: source.id } : null,
+          },
+          false,
+        );
         break;
       case "note":
         showNote(source.id, source.scene);
@@ -320,7 +352,7 @@ export function App({ views, opened }: AppProps) {
         break;
       case "idea":
         if (story.ideas.some(({ id, where }) => id === source.id && where === "retired")) {
-          openView(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
+          goToView(views.find(({ hasIdeas }) => hasIdeas)?.id ?? openId);
           break;
         }
         showIdea(source.id);
@@ -330,7 +362,7 @@ export function App({ views, opened }: AppProps) {
         openJotter({ tab: source.tab, ...(source.tab === "chapter" && { chapter: source.id }) });
         break;
       case "story":
-        openView(storyTab?.id ?? openId);
+        goToView(storyTab?.id ?? openId);
         break;
       case "chapter":
         setChaptersOpenAt(source.id);
@@ -391,7 +423,9 @@ export function App({ views, opened }: AppProps) {
     setTagChoice((choice) => chooseTags(choice, [id], true));
     setIsLibraryOpen(false);
     setWantedIdea(null);
-    setOpenId(views.find(({ isReading }) => isReading)?.id ?? openId);
+    const reading = views.find(({ isReading }) => isReading)?.id ?? openId;
+    countView(reading);
+    setOpenId(reading);
     setFollowCount((count) => count + 1);
   }
 
@@ -435,7 +469,7 @@ export function App({ views, opened }: AppProps) {
       views,
       skins: SKINS.map(({ name }) => name),
       onView: (id) => {
-        openView(id);
+        goToView(id);
         document.getElementById(tabId(id))?.focus();
       },
       onSetting: setSetting,
@@ -473,7 +507,7 @@ export function App({ views, opened }: AppProps) {
     onChapterColor: coloring.openChapter,
     onSelectedColor: coloring.openSelected,
     onGuidance() {
-      openView(storyTab?.id ?? openId);
+      goToView(storyTab?.id ?? openId);
       showFound({ within: "[data-guidance]" }, "");
     },
     wantedIdea,
@@ -507,7 +541,7 @@ export function App({ views, opened }: AppProps) {
     onOpen: (id, about) => {
       setCurrent(id);
       inspectors.follow(id);
-      inspectors.inspect("scene", id, {
+      inspectScene(id, {
         note: about === undefined ? null : { id: about, why: "note" },
       });
     },
@@ -644,7 +678,7 @@ export function App({ views, opened }: AppProps) {
           <StoryTitle
             story={story}
             onSettings={() => {
-              openView(storyTab?.id ?? openId);
+              goToView(storyTab?.id ?? openId);
               showFound({ within: "[data-story-title]" }, "");
             }}
           />
@@ -661,7 +695,7 @@ export function App({ views, opened }: AppProps) {
               tabs={views}
               open={open.id}
               mark={mark && storyTab ? { ...mark, tab: storyTab.id } : null}
-              onOpen={openView}
+              onOpen={goToView}
             />
           )}
           <button

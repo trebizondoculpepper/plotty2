@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 
-const KEY = "plotty.device.diagnostics";
+const KEY = "plotty.device.diagnostics-and-uses";
 
 /** As after the page is opened again. */
 async function openPage() {
@@ -14,6 +14,11 @@ afterEach(() => vi.restoreAllMocks());
 
 test.each([null, "", "yes", "true", "off"])("%j in the browser is no yes", async (kept) => {
   if (kept !== null) localStorage.setItem(KEY, kept);
+  expect((await openPage()).areDiagnosticsAllowed()).toBe(false);
+});
+
+test("a yes from before uses were counted is no yes to that", async () => {
+  localStorage.setItem("plotty.device.diagnostics", "on");
   expect((await openPage()).areDiagnosticsAllowed()).toBe(false);
 });
 

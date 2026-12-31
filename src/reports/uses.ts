@@ -1,0 +1,26 @@
+/**
+ * Everything that is ever counted. The names are fixed, so that nothing about a story gets into one.
+ * What counts as one use of each is in `doc/usage.md`, and a new one goes there too.
+ */
+export const USES = [
+  "app.start",
+  "view.story",
+  "view.wheel",
+  "view.scenes",
+  "view.ideas",
+  "view.threads",
+  "view.intensity",
+  "view.text",
+  "view.tags",
+  "scene.open",
+  "threads.swimlanes",
+  "threads.encounters",
+  "export.markdown",
+] as const;
+
+export type Use = (typeof USES)[number];
+
+/** The use of going to a view, by its id. A view that isn't in the list, such as a trial, has none. */
+export function viewUse(id: string): Use | null {
+  return USES.find((use) => use === `view.${id}`) ?? null;
+}

@@ -137,8 +137,9 @@ function Diagnostics({ isWanted }: { readonly isWanted: boolean }) {
       </label>
       <p id={`${id}-about`} className={styles.about}>
         On, Plotty sends reports by itself to Sentry, a service that collects them: what failed, a
-        short log, how fast the page was, and sometimes a recording of where the pointer went, with
-        every word and picture hidden. Your story is never in it. Off, none is sent.
+        short log, how fast the page was, how often each view and a few features are used, and
+        sometimes a recording of where the pointer went, with every word and picture hidden. Your
+        story is never in it. Off, none is sent.
         {!canReport() && " This copy of Plotty never sends any."}
       </p>
       <output>

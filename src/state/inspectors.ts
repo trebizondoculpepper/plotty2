@@ -100,6 +100,12 @@ function inspectorOf(
   return all.find((each) => each.kind === kind && each.id === id && each.origin === origin);
 }
 
+/** Whether a thing has an Inspector that stays with it. One that only came to it with a click doesn't. */
+export function isInspected(all: Inspectors, story: Story, kind: Inspected, id: string): boolean {
+  const found = inspectorOf(all, story, kind, id);
+  return found !== undefined && !(found.follows && found.was !== null);
+}
+
 /**
  * Opens a thing in an Inspector of its own, or gives the focus to the one that has it already. When
  * that is the one that follows, it only came here with a click, so it goes back to what it showed
@@ -113,7 +119,7 @@ export function inspect(
   { from, note = null, wantedText = null, showsNotes = false }: Details,
 ): Inspectors {
   const found = inspectorOf(all, story, kind, id);
-  const goesBack = found?.follows === true && found.was !== null;
+  const goesBack = found !== undefined && !isInspected(all, story, kind, id);
   const known = goesBack ? undefined : found;
   const others = goesBack
     ? all.map((each) => (each === found ? goBack(all, story, each) : each))

@@ -4,8 +4,10 @@ import {
   isSafeAttribute,
   safeAddress,
   safeBreadcrumb,
+  safeCounts,
   safeError,
   safeLog,
+  safeMetric,
   safeRecorded,
   safeSpan,
 } from "./hide.ts";
@@ -131,3 +133,53 @@ test("a replay notes the element and the times, and nothing that it doesn’t kn
   expect(JSON.stringify(loaded)).not.toContain("Ash");
   expect(safeRecorded({ type: 5, data: { tag: "new", payload: { a: "Ash" } } })).toBeNull();
 });
+
+test("a counter is one of the fixed names and a one, or isn’t sent", () => {
+  const attributes = {
+    "sentry.release": "plotty@2.0.1",
+    "sentry.environment": "production",
+    "sentry.replay_id": "r1",
+    "user.id": "Ash",
+    scene: "Ash",
+  };
+  expect(safeMetric({ name: "view.wheel", type: "counter", value: 1, attributes })).toEqual({
+    name: "view.wheel",
+    type: "counter",
+    value: 1,
+    attributes: { "sentry.release": "plotty@2.0.1", "sentry.environment": "production" },
+  });
+  expect(safeMetric({ name: "view.Ash", type: "counter", value: 1 })).toBeNull();
+  expect(safeMetric({ name: "view.wheel", type: "counter", value: 17 })).toBeNull();
+  expect(safeMetric({ name: "view.wheel", type: "gauge", value: 1 })).toBeNull();
+});
+
+test("two counters in one list have nothing in common, and nothing says which came first", () => {
+  const counted = (name: string, timestamp: number) => ({
+    ...{ name, type: "counter", value: 1, timestamp, trace_id: "t", span_id: "s", unit: "Ash" },
+    attributes: {
+      "sentry.release": { value: "plotty@2.0.1", type: "string" },
+      "sentry.replay_id": { value: "r1", type: "string" },
+      "sentry.timestamp.sequence": { value: 4, type: "integer" },
+    },
+  });
+  const ingest_settings = { infer_ip: "never", infer_user_agent: "never" };
+  const items = [counted("view.wheel", 7250.5), counted("app.start", 7199)];
+  const sent = safeCounts({ version: 2, ingest_settings, items, visit: "v1" });
+  const release = { "sentry.release": { value: "plotty@2.0.1", type: "string" } };
+  const ids = sent.items.map(({ trace_id }) => trace_id);
+  expect(sent).toEqual({
+    version: 2,
+    ingest_settings,
+    items: [
+      { ...once("app.start", 3600), attributes: release, trace_id: ids[0] },
+      { ...once("view.wheel", 7200), attributes: release, trace_id: ids[1] },
+    ],
+  });
+  expect(ids).toEqual([
+    expect.stringMatching(/^[\da-f]{32}$/),
+    expect.stringMatching(/^[\da-f]{32}$/),
+  ]);
+  expect(ids[0]).not.toBe(ids[1]);
+});
+
+const once = (name: string, timestamp: number) => ({ name, type: "counter", value: 1, timestamp });

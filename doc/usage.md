@@ -1,22 +1,22 @@
 # What would tell which features are used
 
-This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. **Nothing is counted yet, and this page changes nothing in the app.** The counting itself is [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), and the report about it is [#565](https://github.com/trebizondoculpepper/plotty2/issues/565).
+This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Five of them are counted since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). The report about them is [#565](https://github.com/trebizondoculpepper/plotty2/issues/565).
 
 ## In short
 
-- Of 82 things that an author can do, #564 plans to count 5, 4 are covered by the counter of something else, and 11 should never be counted. The other 62 are gaps.
-- The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With #564 alone it would be known which views are opened, but not whether anyone does anything there.
+- Of 82 things that an author can do, 5 are counted, 4 are covered by the counter of something else, and 11 should never be counted. The other 62 are gaps.
+- The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With what is counted it is known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
 ## States
 
-| State       | What it means                                     | What a report shows for it                                                                     |
-| ----------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| planned     | #564 names it                                     | "Unknown" until it is built. After that it is "counted"                                        |
-| counted     | The published app counts it. Nothing is, today    | Its number. Nought means that nobody used it, but only for a time in which the counting worked |
-| gap         | It could be counted and isn't                     | "Not measured", and never nought                                                               |
-| joined      | Something else in this table counts it            | Nothing of its own, but the name of the other counter                                          |
-| not counted | It is left out on purpose, and the table says why | Nothing                                                                                        |
+| State       | What it means                                                                      | What a report shows for it                                                                     |
+| ----------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| planned     | An open ticket names it. Nothing is, today                                         | "Unknown" until it is built. After that it is "counted"                                        |
+| counted     | The published app counts it. It began with the first version from 31 December 2026 | Its number. Nought means that nobody used it, but only for a time in which the counting worked |
+| gap         | It could be counted and isn't                                                      | "Not measured", and never nought                                                               |
+| joined      | Something else in this table counts it                                             | Nothing of its own, but the name of the other counter                                          |
+| not counted | It is left out on purpose, and the table says why                                  | Nothing                                                                                        |
 
 A pull request that adds or changes something that an author can do adds or changes its row here, as the [Definition of Done](definition-of-done.md#say-what-one-use-is) asks. When a counter is built, its row changes to "counted" in the same pull request, with the first version that has it. So a report can tell a nought from a time before the counter was there.
 
@@ -42,8 +42,8 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 | What an author can do                                                        | What is one use                                                                                                                                                | Counter                                                                                                             | State       |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Opening Plotty                                                               | The page opened and showed a story or the New story screen. A refresh counts too, so this is no number of people                                               | `app.start`                                                                                                         | planned     |
-| Going to a view: Story, Wheel, Scenes, Ideas, Threads, Intensity, Text, Tags | The author went to another view, by its tab, the search or a link in another view. Not the view that opens with the page, and not the one that is open already | `view.story`, `view.wheel`, `view.scenes`, `view.ideas`, `view.threads`, `view.intensity`, `view.text`, `view.tags` | planned     |
+| Opening Plotty                                                               | The page opened and showed a story or the New story screen. A refresh counts too, so this is no number of people                                               | `app.start`                                                                                                         | counted     |
+| Going to a view: Story, Wheel, Scenes, Ideas, Threads, Intensity, Text, Tags | The author went to another view, by its tab, the search or a link in another view. Not the view that opens with the page, and not the one that is open already | `view.story`, `view.wheel`, `view.scenes`, `view.ideas`, `view.threads`, `view.intensity`, `view.text`, `view.tags` | counted     |
 | Searching the story                                                          | A result was opened. Not each letter typed, and never the words                                                                                                | `search.open`                                                                                                       | gap         |
 | Finding a command in the search                                              | The command ran. It counts as what it does, and not again as a search                                                                                          | The counter of the command                                                                                          | joined      |
 | Undo and Redo                                                                | A change was taken back or made again, by the menu, the keys or the button in a message. Holding the key down counts once for each step                        | `edit.undo`, `edit.redo`                                                                                            | gap         |
@@ -61,7 +61,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | Going back to an autosaved story     | It opened from the New story screen                                                                        | `story.open-copy`                                    | gap         |
 | Loading a story file                 | It opened. Not when the window for files was cancelled or the file was refused. Never its name or its size | `file.load`                                          | gap         |
 | Saving a story file                  | The file was handed to the browser. Never its name or its size                                             | `file.save`                                          | gap         |
-| Exporting Markdown                   | The outline was handed to the browser, and not only its window opened                                      | `export.markdown`                                    | planned     |
+| Exporting Markdown                   | The outline was handed to the browser, and not only its window opened                                      | `export.markdown`                                    | counted     |
 | Choosing where autosave keeps copies | Another place was chosen. The place is one of three fixed words                                            | `autosave.place`, with the place                     | gap         |
 | Deleting autosaved copies            | They were deleted                                                                                          | None. Someone who removes traces shouldn’t leave one | not counted |
 | Looking at what came of saving       | “History” was opened                                                                                       | `history.open`                                       | gap         |
@@ -71,7 +71,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 | What an author can do                              | What is one use                                                                                                                                                                                                           | Counter                                                                          | State       |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
-| Opening a scene in the Scene Inspector             | It opened, or shows another scene that the author chose. Not when it opens by itself with the page, not when it follows a selection, not when it was open already, and not from the search, which counts as `search.open` | `scene.open`                                                                     | planned     |
+| Opening a scene in the Scene Inspector             | It opened, or shows another scene that the author chose. Not when it opens by itself with the page, not when it follows a selection, not when it was open already, and not from the search, which counts as `search.open` | `scene.open`                                                                     | counted     |
 | Adding a scene                                     | A scene was added, wherever it was put                                                                                                                                                                                    | `scene.add`                                                                      | gap         |
 | Moving a scene                                     | Its place or its chapter changed, by dragging, “Move to…”, a key or the list “Chapter”. Several at once count once                                                                                                        | `scene.move`                                                                     | gap         |
 | Writing in a scene                                 | The first change of its text since it was opened. Never how much, or what                                                                                                                                                 | `scene.write`                                                                    | gap         |
@@ -138,7 +138,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 | What an author can do                                       | What is one use                                                                                        | Counter                                   | State   |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ------- |
-| Swimlanes and Encounters                                    | The author switched to the other one. Not when Threads opens with it                                   | `threads.swimlanes`, `threads.encounters` | planned |
+| Swimlanes and Encounters                                    | The author switched to the other one. Not when Threads opens with it                                   | `threads.swimlanes`, `threads.encounters` | counted |
 | Choosing the kind of tags, which tags show, and their order | The choice changed. Never which tags                                                                   | `threads.choose`                          | gap     |
 | Graph and table in Intensity                                | The other layout was chosen                                                                            | `intensity.layout`, with the layout       | gap     |
 | Setting an intensity                                        | It changed, by dragging a point, a key or a field, in any view. One drag counts once. Never the number | `tag.intensity`                           | gap     |
@@ -196,7 +196,7 @@ These would be counted twice if each place had a counter of its own:
 
 ## Tickets for the gaps
 
-Each can be built by itself once #564 is there. The first one tells the most.
+Each can be built by itself, as [uses.ts](../src/reports/uses.ts) only needs their names. The first one tells the most.
 
 1. **Count what authors make:** `scene.add`, `scene.move`, `scene.write`, `scene.picture`, `scene.delete`, the five of chapters, `idea.add`, `tag.add`, `tag.link`, `note.add`, `note.source`, `jotter.write`, `story.write`, `edit.undo` and `edit.redo`.
 2. **Count how stories begin and are kept:** all under [Stories and files](#stories-and-files) that is a gap.

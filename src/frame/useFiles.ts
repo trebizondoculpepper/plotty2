@@ -4,7 +4,7 @@ import { renameStory, type Story } from "../model/story.ts";
 import { storyTitle } from "../model/titles.ts";
 import type { Autosave } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
-import { note } from "../reports/reports.ts";
+import { count, note } from "../reports/reports.ts";
 import type { EditLog } from "../state/editLog.ts";
 import type { Screen } from "../storage/screens.ts";
 import { keepList, readList } from "../storage/device.ts";
@@ -120,6 +120,7 @@ export function useFiles({ story, autosave, edits, inFile, onOpen, onSay }: File
       }
       keepList(OUTLINE, parts);
       onSay(`Exported ${name}`);
+      count("export.markdown");
       return null;
     },
     closeMessage: () => setMessage(null),

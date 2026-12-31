@@ -5,7 +5,11 @@
  */
 import { forget, keepSwitch, readSwitch, switchFrom } from "../storage/device.ts";
 
-const SWITCH = "diagnostics";
+/**
+ * What an author has said yes to is what the switch told then. When that grows, this gets a new name,
+ * and everybody is asked again. "diagnostics" was without the counts of what is used.
+ */
+const SWITCH = "diagnostics-and-uses";
 const listeners = new Set<() => void>();
 /** Kept here too, for a browser that keeps nothing. */
 let isAllowed: boolean | null = null;

@@ -9,7 +9,11 @@ import { pathToFileURL } from "node:url";
  */
 
 /** Documents that a test reads. `prose.test.ts` finds the ones that are missing here. */
-export const READ_BY_TESTS: readonly string[] = ["doc/spec/story-file.md", "doc/spec/templates.md"];
+export const READ_BY_TESTS: readonly string[] = [
+  "doc/spec/story-file.md",
+  "doc/spec/templates.md",
+  "doc/usage.md",
+];
 
 /** An ordinary file. A link, or a program, could be used by something. */
 const FILE = "100644";

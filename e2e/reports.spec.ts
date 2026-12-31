@@ -118,7 +118,7 @@ test("nothing of a story is in what the published page reports", async ({ page, 
   const buffer = Buffer.from(`${SECRET} is no story`);
   await (await chooser).setFiles({ name: `${SECRET}.txt`, mimeType: "text/plain", buffer });
 
-  const expected = ["event", "replay_event", "replay_recording", "span", "log"];
+  const expected = ["event", "replay_event", "replay_recording", "span", "log", "trace_metric"];
   await expect
     .poll(() => expected.filter((kind) => !kinds(sent).has(kind)), { timeout: 60_000 })
     .toEqual([]);
@@ -234,7 +234,7 @@ test("nothing is sent until the author allows it, whatever is kept", async ({ pa
   const sent = await asPublished(page, baseURL ?? "", { isAllowed: false });
   await fail(page);
   await waitForAll(page);
-  await page.evaluate(() => localStorage.setItem("plotty.device.diagnostics", "maybe"));
+  await page.evaluate(() => localStorage.setItem("plotty.device.diagnostics-and-uses", "maybe"));
   await page.reload();
   await fail(page);
   await waitForAll(page);
@@ -304,4 +304,99 @@ test("turned off, it stops at once, and later tells nothing of what was before",
   expect(asked.filter((url) => /sentry/i.test(url))).toEqual([]);
   await openSettings(page);
   await expect(diagnostics(page)).not.toBeChecked();
+});
+
+/** The names of what was counted, in the order of the alphabet. */
+const uses = (sent: readonly Sent[]) =>
+  sent
+    .filter(({ kind }) => kind === "trace_metric")
+    .flatMap(({ text }) => [...text.matchAll(/"name":"([^"]*)"/g)].map(([, name]) => name))
+    .toSorted((a, b) => a.localeCompare(b));
+
+test("a use is counted once, by its fixed name, whichever way it was done", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  const view = (name: string) =>
+    page.getByRole("tablist", { name: "Views" }).getByRole("tab", { name, exact: true });
+
+  // With the mouse, and again on the one that is open, which is no use.
+  await view("Threads").click();
+  await view("Threads").click();
+  const layout = page.getByRole("group", { name: "Layout" });
+  await layout.getByRole("button", { name: "Encounters" }).click();
+  await layout.getByRole("button", { name: "Encounters" }).click();
+  // With keys, by a command of the search, and by a double click.
+  await view("Threads").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(view("Intensity")).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("combobox", { name: "Search" }).fill("Scenes");
+  await page
+    .getByRole("option", { name: /^Scenes/ })
+    .first()
+    .click();
+  await expect(view("Scenes")).toHaveAttribute("aria-selected", "true");
+  await page.locator('[data-scene="sash"]').dblclick({ position: { x: 100, y: 4 } });
+  await expect(page.getByRole("region", { name: "Scene Inspector" })).toBeVisible();
+  // It is open already.
+  await page.locator('[data-scene="sash"]').dblclick({ position: { x: 100, y: 4 } });
+  // A window that is cancelled is no export.
+  await chooseInMenu(page, "Export Markdown");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await chooseInMenu(page, "Export Markdown");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await download;
+  const once = [
+    ...["app.start", "export.markdown", "scene.open", "threads.encounters"],
+    ...["view.intensity", "view.scenes", "view.threads"],
+  ];
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(once);
+
+  // What is open again after a refresh wasn't opened by the author.
+  const before = sent.length;
+  await page.reload();
+  await expect(view("Scenes")).toBeVisible();
+  await waitForAll(page);
+  expect(uses(sent.slice(before))).toEqual(["app.start"]);
+
+  // Each has this in it and nothing else.
+  const counters = sent.filter(({ kind }) => kind === "trace_metric");
+  const version = await page.evaluate(() => document.body.innerText.match(/2\.\d+\.[\w.-]+/)?.[0]);
+  for (const { text } of counters) {
+    expect(text).not.toContain(SECRET);
+    const rest = text
+      .replaceAll(/"trace_id":"[\da-f]{32}"/g, '"trace_id":""')
+      .replaceAll(/"timestamp":\d+/g, (time) => {
+        expect(Number(time.split(":")[1]) % 3600).toBe(0);
+        return '"timestamp":0';
+      })
+      .replaceAll(/"name":"[a-z.]+"/g, '"name":""')
+      .replaceAll(`plotty@${version}`, "");
+    const one = `{"name":"","type":"counter","value":1,"trace_id":"","timestamp":0,"attributes":{"sentry.release":{"value":"","type":"string"},"sentry.environment":{"value":"production","type":"string"}}}`;
+    const settings = `"ingest_settings":{"infer_ip":"never","infer_user_agent":"never"}`;
+    expect(rest.replaceAll(one, "1")).toMatch(
+      new RegExp(`^{"version":2,${settings},"items":\\[1(,1)*\\]}$`),
+    );
+  }
+  const ids = counters.flatMap(({ text }) => text.match(/"trace_id":"\w+"/g) ?? []);
+  expect(ids.length).toBe(once.length + 1);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const id of ids) {
+    expect(sent.filter(({ text }) => text.includes(id.slice(12, -1)))).toHaveLength(1);
+  }
+
+  // What waits when it is turned off is dropped, and nothing is counted after it.
+  const last = sent.length;
+  await view("Ideas").click();
+  await openSettings(page);
+  await diagnostics(page).press("Space");
+  await page.keyboard.press("Escape");
+  await view("Text").click();
+  await waitForAll(page);
+  expect(uses(sent.slice(last))).toEqual([]);
 });

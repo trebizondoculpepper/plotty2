@@ -1,6 +1,7 @@
 import { tagColor } from "../../model/tags.ts";
 import { TagName } from "../../ui/TagName.tsx";
 import { useId, useMemo, useState } from "react";
+import { count } from "../../reports/reports.ts";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import type { TagTypeId } from "../../model/tagTypes.ts";
@@ -58,6 +59,11 @@ export function Threads({
     if (id !== picked) onTagChoice((choice) => chooseTags(choice, [id], true));
   }
 
+  function layOut(asWeb: boolean) {
+    if (asWeb !== isWeb) count(asWeb ? "threads.encounters" : "threads.swimlanes");
+    setIsWeb(asWeb);
+  }
+
   return (
     <>
       <h2>Threads</h2>
@@ -85,10 +91,10 @@ export function Threads({
           className={styles.main}
         >
           <fieldset aria-label="Layout" className={styles.layout}>
-            <button type="button" aria-pressed={!isWeb} onClick={() => setIsWeb(false)}>
+            <button type="button" aria-pressed={!isWeb} onClick={() => layOut(false)}>
               Swimlanes
             </button>
-            <button type="button" aria-pressed={isWeb} onClick={() => setIsWeb(true)}>
+            <button type="button" aria-pressed={isWeb} onClick={() => layOut(true)}>
               Encounters
             </button>
           </fieldset>
