@@ -5,6 +5,7 @@ import { useSwitch } from "./useSwitch.ts";
 export function useInspectorStart() {
   const [docks, turnDocks] = useSwitch("inspectors-dock", true);
   const [isLeft, turnLeft] = useSwitch("inspectors-left", false);
+  const { isSingle, turnSingle } = useSingleInspector();
   const side: Side = isLeft ? "left" : "right";
   return {
     docks,
@@ -16,6 +17,13 @@ export function useInspectorStart() {
     restore() {
       if (!docks) turnDocks();
       if (isLeft) turnLeft();
+      if (isSingle) turnSingle();
     },
   };
+}
+
+/** Whether only one Inspector can be open. This device remembers it. */
+export function useSingleInspector() {
+  const [isSingle, turnSingle] = useSwitch("inspectors-single", false);
+  return { isSingle, turnSingle };
 }

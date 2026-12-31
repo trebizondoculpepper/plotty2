@@ -575,5 +575,9 @@ for (const skin of ["Paper", "Neon"]) {
     await search(page).fill("dock new");
     await page.keyboard.press("Enter");
     await expect(settings.getByRole("switch", { name: "Dock new Inspectors" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await search(page).fill("several");
+    await page.keyboard.press("Enter");
+    await expect(settings.getByRole("switch", { name: "Allow several Inspectors" })).toBeFocused();
   });
 }

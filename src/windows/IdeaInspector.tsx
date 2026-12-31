@@ -26,6 +26,7 @@ import { Pictures } from "../ui/Pictures.tsx";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 import type { ViewProps } from "../view.ts";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
+import { standOf } from "./inspectorPlaces.ts";
 import styles from "./IdeaInspector.module.css";
 import { DirectLinks } from "./DirectLinks.tsx";
 import { IdeaLinks } from "./IdeaLinks.tsx";
@@ -53,7 +54,6 @@ interface IdeaInspectorProps extends Pick<
   readonly onReopened: (words: string) => void;
 }
 
-const WIDTH = 480;
 const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1000 } };
 const FIRST_PEN: Pen = { tool: "pen", ink: 0, fingerDraws: false };
 
@@ -69,8 +69,7 @@ export function IdeaInspector(all: IdeaInspectorProps) {
       title={name}
       about={name}
       inspector={place}
-      name="idea"
-      start={{ x: (window.innerWidth - WIDTH) / 2, y: 80, width: WIDTH, height: 640 }}
+      {...standOf("idea")}
       limits={LIMITS}
       focusCount={focusCount}
       onClose={onClose}

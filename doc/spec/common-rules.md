@@ -179,6 +179,17 @@ An Inspector shows everything about one thing, and changes it. The [Scene Inspec
 - **Changes that aren't saved wait.** They stay while other things are done. When the thing is deleted they go with it, a message says so, and Undo brings both back. Closing the page asks first. If the same field changed somewhere else meanwhile, a line in the Inspector says so and offers the newer words, so that saving never replaces them without a warning. Saving changes only the fields that were changed there.
 - It gives the focus back to where it was opened from.
 
+### One Inspector at a time
+
+With "Allow several Inspectors" off in [System settings](page-frame.md#system-settings), what the author opens shows in the one Inspector that there is, in place of what it had. No row of tabs shows, and nothing opens a second one, docked or floating. All else is as above.
+
+- **It stays where it is,** docked, or floating at the same place and size, and with its pin when it has one. The pin keeps it in every view, and doesn't keep it at its thing. Without a pin it belongs to the view where something was opened in it last.
+- **Following** goes on while it shows things of one kind. At a thing of another kind it is off, apart from the button "Scene Inspector", which always opens one that follows.
+- **Changes to a chapter that aren't saved** come first. The window "Some changes aren’t saved" names the chapter and what is to open, with "Keep editing", "Discard changes" and "Save changes". `Escape` does what "Keep editing" does: the chapter shows, with the focus in it. Selecting something still only [waits](#inspectors) and asks nothing.
+- **Turning it off with several open** asks "Which one stays open?" before anything closes. Those of all views are there by name, the one that was used last first. If others have changes that aren't saved, the author saves these or discards them, both by a button that says so. A line says so when [the same words changed somewhere else](#inspectors) meanwhile. "Cancel" leaves all open, and the switch on. Saving them is one step for Undo.
+- **Changes that wait for Undo** are never dropped. When they come back they show in place of what is open. With changes to two chapters the other one shows when the first closes, in the same view, and opening something else asks about both, one after the other.
+- Turned on again, new ones open beside the one that is there.
+
 ## Filters
 
 A filter fades scenes and never hides them. Only the chapter bar and [following a tag](tags.md#following-a-tag-through-the-story) hide. Faded scenes can still be [read and used](#how-things-fade). Filters and chosen chapters never change the story, and aren't saved in it.

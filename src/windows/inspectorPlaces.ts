@@ -1,0 +1,32 @@
+import type { Inspected } from "../state/inspectors.ts";
+import type { Place } from "../storage/device.ts";
+
+/** A place that this device remembers under a name, and where a window stands before it is moved. */
+export interface Stand {
+  readonly name: string;
+  readonly start: Place;
+}
+
+const inTheMiddle = (): Place => ({
+  x: (window.innerWidth - 480) / 2,
+  y: 80,
+  width: 480,
+  height: 640,
+});
+
+/** Where an Inspector that was opened for a thing of this kind floats. */
+export function standOf(kind: Inspected): Stand {
+  switch (kind) {
+    case "scene":
+      return { name: "edit-scene", start: { x: 24, y: 240, width: 560, height: 480 } };
+    case "chapter":
+      return {
+        name: "chapter",
+        start: { x: window.innerWidth - 504, y: 120, width: 480, height: 600 },
+      };
+    case "tag":
+      return { name: "tag", start: inTheMiddle() };
+    case "idea":
+      return { name: "idea", start: inTheMiddle() };
+  }
+}

@@ -23,6 +23,7 @@ import { useSaid } from "../ui/useSaid.ts";
 import { count } from "../ui/words.ts";
 import type { ViewProps } from "../view.ts";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
+import { standOf } from "./inspectorPlaces.ts";
 import { MergeTags } from "./MergeTags.tsx";
 import styles from "./TagInspector.module.css";
 import { TagLinks } from "./TagLinks.tsx";
@@ -42,7 +43,6 @@ interface TagInspectorProps extends Pick<
   readonly onMerged: (tag: string, words: string) => void;
 }
 
-const WIDTH = 480;
 const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1000 } };
 
 /** Everything about one tag, over any view: what it is, and what it does in each scene. */
@@ -60,8 +60,7 @@ export function TagInspector({
       title={tagWords(tag)}
       about={place.isOneOfSeveral ? tagWords(tag) : undefined}
       inspector={place}
-      name="tag"
-      start={{ x: (window.innerWidth - WIDTH) / 2, y: 80, width: WIDTH, height: 640 }}
+      {...standOf("tag")}
       limits={LIMITS}
       focusCount={focusCount}
       onClose={onClose}

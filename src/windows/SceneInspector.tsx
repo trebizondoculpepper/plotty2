@@ -52,6 +52,7 @@ import type { ViewProps } from "../view.ts";
 import type { NoteChoice } from "../state/inspectors.ts";
 import styles from "./SceneInspector.module.css";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
+import { standOf } from "./inspectorPlaces.ts";
 import { LinkedIdeas } from "./LinkedIdeas.tsx";
 import { Notes } from "./Notes.tsx";
 import { ScenePicture } from "./ScenePicture.tsx";
@@ -83,7 +84,6 @@ interface SceneInspectorProps extends Pick<ViewProps, "story" | "change">, NoteP
   readonly onColor: (id: string) => void;
 }
 
-const START = { x: 24, y: 240, width: 560, height: 480 };
 const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1000 } };
 
 /** The window for working on a scene. */
@@ -107,8 +107,7 @@ export function SceneInspector({
       label="Scene Inspector"
       title={heading ?? "Scene"}
       about={heading}
-      name="edit-scene"
-      start={START}
+      {...standOf("scene")}
       limits={LIMITS}
       focusCount={focusCount}
       onClose={onClose}

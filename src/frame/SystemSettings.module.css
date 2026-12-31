@@ -67,6 +67,10 @@
   margin-top: 12px;
 }
 
+.warning {
+  margin: 12px 0 0;
+}
+
 .reset {
   display: flex;
   flex-wrap: wrap;

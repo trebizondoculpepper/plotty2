@@ -11,6 +11,7 @@ import {
 import { inspectorId } from "../frame/tabIds.ts";
 import type { Docked, Side } from "../state/inspectors.ts";
 import type { Place } from "../storage/device.ts";
+import type { Stand } from "./inspectorPlaces.ts";
 import { useWindowPlace } from "../state/useWindowPlace.ts";
 import type { WindowLimits } from "../state/windowPlace.ts";
 import { keysAreTaken } from "../ui/keys.ts";
@@ -49,8 +50,10 @@ export interface InspectorPlace {
   readonly key: number;
   /** The id of what it is about. */
   readonly id: string | null;
-  /** Its place among those of its kind, from 0. */
+  /** Its place among those that were opened for the same kind, from 0. */
   readonly slot: number;
+  /** Where it floats, which can be the place of another kind than the one that it shows. */
+  readonly stand: Stand;
   /** Others of its kind are open too, so its buttons have to say which one they are of. */
   readonly isOneOfSeveral: boolean;
   /** No other is open, of any kind. */
@@ -146,9 +149,10 @@ export function FloatingWindow({
   const heading = useId();
   const isCollapsed = collapsing?.isCollapsed ?? false;
   const slot = inspector?.slot ?? 0;
+  const stand = inspector?.stand ?? { name, start };
   const { place, move, resize } = useWindowPlace(
-    slot === 0 ? name : `${name}-${slot + 1}`,
-    besideFirst(start, slot),
+    slot === 0 ? stand.name : `${stand.name}-${slot + 1}`,
+    besideFirst(stand.start, slot),
     limits,
   );
   const dock = inspector?.dock ?? null;

@@ -50,6 +50,17 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "one Inspector, and several again",
+    async (page) => {
+      await chooseInMenu(page, "System settings");
+      const several = page.getByRole("switch", { name: "Allow several Inspectors" });
+      await several.click();
+      await expect(several).not.toBeChecked();
+      await several.click();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "where Inspectors open",
     async (page) => {
       await chooseInMenu(page, "System settings");

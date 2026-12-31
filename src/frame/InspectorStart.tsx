@@ -3,6 +3,8 @@ import { count } from "../reports/reports.ts";
 import type { Side } from "../state/inspectors.ts";
 import { useInspectorStart } from "../state/useInspectorStart.ts";
 import { Switch } from "../ui/Switch.tsx";
+import { SeveralInspectors, type SeveralInspectorsProps } from "./SeveralInspectors.tsx";
+import type { Setting } from "./SystemSettings.tsx";
 import styles from "./SystemSettings.module.css";
 
 const SIDES: readonly (readonly [Side, string])[] = [
@@ -10,8 +12,13 @@ const SIDES: readonly (readonly [Side, string])[] = [
   ["right", "Right"],
 ];
 
-/** Whether new Inspectors are docked, and on which side. */
-export function InspectorStart({ isWanted }: { readonly isWanted: boolean }) {
+interface InspectorStartProps extends Omit<SeveralInspectorsProps, "isWanted"> {
+  /** What has the focus first. */
+  readonly wanted: Setting;
+}
+
+/** Whether new Inspectors are docked, on which side, and whether there can be several. */
+export function InspectorStart({ wanted, ...several }: InspectorStartProps) {
   const start = useInspectorStart();
   const name = useId();
   const [isRestored, setIsRestored] = useState(false);
@@ -29,7 +36,7 @@ export function InspectorStart({ isWanted }: { readonly isWanted: boolean }) {
           changed();
           start.turnDocks();
         }}
-        isFirst={isWanted}
+        isFirst={wanted === "inspectors"}
       >
         A new Inspector opens at the side of the page. Off, it floats over the page. Those that are
         open stay where they are.
@@ -54,6 +61,7 @@ export function InspectorStart({ isWanted }: { readonly isWanted: boolean }) {
       {!start.docks && (
         <p className={styles.about}>The side counts again once new Inspectors are docked.</p>
       )}
+      <SeveralInspectors {...several} isWanted={wanted === "severalInspectors"} />
       <div className={styles.reset}>
         <button
           type="button"
@@ -64,7 +72,9 @@ export function InspectorStart({ isWanted }: { readonly isWanted: boolean }) {
         >
           Restore defaults for Inspectors
         </button>
-        <output>{isRestored && "New Inspectors are docked at the right."}</output>
+        <output>
+          {isRestored && "New Inspectors are docked at the right, and several can be open."}
+        </output>
       </div>
     </section>
   );

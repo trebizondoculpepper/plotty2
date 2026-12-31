@@ -72,7 +72,9 @@ test("with docking off they float, also after the page was closed", async ({ pag
   await chooseInMenu(page, "System settings");
   const restore = button(page, "Restore defaults for Inspectors");
   await restore.press("Enter");
-  await expect(settings(page).getByText("New Inspectors are docked at the right.")).toBeVisible();
+  await expect(
+    settings(page).getByText("New Inspectors are docked at the right, and several can be open."),
+  ).toBeVisible();
   await expect(restore).toBeFocused();
   await expect(side(page, "Right")).toBeChecked();
   await expect(docks(page)).toBeChecked();

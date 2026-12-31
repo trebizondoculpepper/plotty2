@@ -28,10 +28,27 @@ import {
   type Inspectors,
   type Side,
 } from "../state/inspectors.ts";
-import { useInspectorStart } from "../state/useInspectorStart.ts";
+import {
+  inspectAlone,
+  inspectClickedAlone,
+  keepOnly,
+  letCome,
+  onlyOne,
+  onlyOneOpen,
+  withoutDraft,
+  wouldLose,
+  type Wanted,
+} from "../state/singleInspector.ts";
+import { useInspectorStart, useSingleInspector } from "../state/useInspectorStart.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import type { InspectorPlace } from "./FloatingWindow.tsx";
+import { standOf } from "./inspectorPlaces.ts";
 import { useDockRoom } from "./useDockRoom.ts";
+
+interface Asked extends Wanted {
+  /** Opens it, once the changes are saved or given up. */
+  readonly open: () => void;
+}
 
 /**
  * The Inspectors that are open over the page. Which they are belongs to the page, not to the story.
@@ -47,9 +64,25 @@ export function useInspectors(story: Story, view: string | undefined) {
   const [kept, setKept] = useState<Inspectors>(() =>
     opensAgain ? inspectClicked([], story, null, null, start) : [],
   );
-  const all = arrived(stillThere(kept, story), view);
+  const { isSingle } = useSingleInspector();
+  const there = stillThere(kept, story);
+  const all = arrived(isSingle ? onlyOneOpen(there, story) : there, view);
   if (all !== kept) setKept(all);
-  const open = all.filter((each) => isShown(each, story));
+  const only = isSingle ? onlyOne(all, story) : null;
+  const open = all.filter((each) => (isSingle ? each === only : isShown(each, story)));
+  /** The only one that showed in this view last. */
+  const [lastHere, setLastHere] = useState<number | null>(null);
+  const isHere = only !== null && isIn(only, view);
+  // Its changes waited behind the one that is gone from here, so they show in its place.
+  if (only && !isHere && view !== undefined && lastHere !== null && lastHere !== only.key) {
+    setKept(letCome(all, only.key));
+  } else if (lastHere !== (isHere ? only.key : null)) {
+    setLastHere(isHere ? only.key : null);
+  }
+  /** What is to open in the only one, which has changes that aren't saved. */
+  const [asked, setAsked] = useState<Asked | null>(null);
+  // It went with its chapter, or has nothing to save any more.
+  if (asked && !(only && isUnsaved(only, story))) setAsked(null);
   /** Those that show in this view. The others stay as they are, out of sight. */
   const here = open.filter((each) => isIn(each, view));
   const follower = here.find(({ kind, follows }) => kind === "scene" && follows) ?? null;
@@ -68,12 +101,13 @@ export function useInspectors(story: Story, view: string | undefined) {
   const inDock = (side: Side) => here.filter(({ key }) => docks.get(key)?.side === side);
 
   const placeOf = (one: Inspector): InspectorPlace => {
-    const { key, kind, id, slot } = one;
+    const { key, kind, id, slot, standsAs } = one;
     const docked = docks.get(key);
     return {
       key,
       id,
       slot,
+      stand: standOf(standsAs),
       dock: docked
         ? {
             ...docked,
@@ -104,7 +138,38 @@ export function useInspectors(story: Story, view: string | undefined) {
     };
   };
 
+  /** Opens it, or asks first what becomes of changes that would go. */
+  function openOrAsk(wanted: Wanted, run: () => void) {
+    if (isSingle && wouldLose(all, story, wanted)) setAsked({ ...wanted, open: run });
+    else run();
+  }
+
   return {
+    /** Whether only one may be open. */
+    isSingle,
+    /** What the only one is to show, and the changes in it that aren't saved. */
+    asked: asked && only ? { wanted: asked, one: only } : null,
+    /** The changes stay, and show in this view. */
+    keepChanges(one: Inspector) {
+      setAsked(null);
+      const from = document.activeElement;
+      if (one.id !== null) {
+        const { kind, id } = one;
+        setKept((now) => inspect(now, story, kind, id, { from }));
+      }
+    },
+    /** The changes were saved or given up. */
+    goOnToAsked(one: Inspector) {
+      if (!asked) return;
+      const without = withoutDraft(all, one);
+      setKept(without);
+      // Another one with changes, which waited behind it, is asked about next.
+      if (wouldLose(without, story, asked)) return;
+      setAsked(null);
+      asked.open();
+    },
+    /** Closes all others, whatever they hold. */
+    keepOnly: (key: number) => setKept((now) => keepOnly(now, story, key)),
     /** All of them, also those that are out of sight in another view. */
     open,
     here,
@@ -120,15 +185,29 @@ export function useInspectors(story: Story, view: string | undefined) {
     /** Whether opening this would only bring forward an Inspector that is in this view for it. */
     isOpen: (kind: Inspected, id: string) => isInspected(here, story, kind, id),
     show: (key: number) => setKept((now) => bringForward(now, key)),
-    inspect(kind: Inspected, id: string, details: Partial<Pick<Inspector, "note" | "wantedText">>) {
+    /** `onOpen` runs only if it opens, which an answer about changes can prevent. */
+    inspect(
+      kind: Inspected,
+      id: string,
+      details: Partial<Pick<Inspector, "note" | "wantedText">>,
+      onOpen?: () => void,
+    ) {
       const from = document.activeElement;
-      setKept((now) => inspect(now, story, kind, id, { ...details, ...start, from }));
+      const run = isSingle ? inspectAlone : inspect;
+      openOrAsk({ kind, id }, () => {
+        onOpen?.();
+        setKept((now) => run(now, story, kind, id, { ...details, ...start, from }));
+      });
     },
     /** Opens the one that follows, at the scene that was clicked last. */
-    inspectClicked(id: string | null) {
+    inspectClicked(id: string | null, onOpen: () => void) {
       const from = document.activeElement;
-      if (!opensAgain) turnOpensAgain();
-      setKept((now) => inspectClicked(now, story, id, from, start));
+      const run = isSingle ? inspectClickedAlone : inspectClicked;
+      openOrAsk({ kind: "scene", id }, () => {
+        onOpen();
+        if (!opensAgain) turnOpensAgain();
+        setKept((now) => run(now, story, id, from, start));
+      });
     },
     /** Something was selected, which the one that follows its kind goes to. */
     follow: (kind: Inspected, id: string) =>

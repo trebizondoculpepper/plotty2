@@ -3,17 +3,17 @@ import { flushSync } from "react-dom";
 import { TextColoringContext } from "../editor/coloring.ts";
 import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import { chapterHeading } from "../model/chapters.ts";
-import { recolor } from "../model/recolor.ts";
-import { editChapter, type Chapter, type Story } from "../model/story.ts";
+import type { Chapter, Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
-import { attempt } from "../state/attempt.ts";
 import { drafted, isOvertaken, type ChapterDraft } from "../state/inspectors.ts";
 import { LABELS } from "../theme/palettes.ts";
 import { usePartName } from "../ui/partName.ts";
 import { LinkedIdeas } from "./LinkedIdeas.tsx";
+import { saveDrafts } from "./saveDrafts.ts";
 import { chapterTitle } from "../model/titles.ts";
 import { Palette } from "../ui/Palette.tsx";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
+import { standOf } from "./inspectorPlaces.ts";
 import styles from "./ChapterInspector.module.css";
 
 interface ChapterInspectorProps {
@@ -33,7 +33,6 @@ interface ChapterInspectorProps {
   readonly onClose: () => void;
 }
 
-const WIDTH = 480;
 const LIMITS = { min: { width: 320, height: 240 }, max: { width: 1000, height: 1000 } };
 const FIELDS = ["title", "notes", "color"] as const;
 const WORDS = { title: "title", notes: "notes", color: "colour" };
@@ -64,17 +63,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
   }
 
   function save() {
-    // Only what was changed here, since the rest can have changed elsewhere.
-    const { title, notes, color } = draft;
-    if (isChanged) {
-      attempt(story, change, (now) => {
-        const done = editChapter(now, chapter.id, {
-          ...(title && { title: title.to.trim() }),
-          ...(notes && { notes: notes.to }),
-        });
-        return done.ok && color ? recolor(done.story, "chapters", [chapter.id], color.to) : done;
-      });
-    }
+    if (isChanged) saveDrafts(story, change, [{ id: chapter.id, draft }]);
     onDone();
   }
 
@@ -95,8 +84,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
       label={`${One} Inspector`}
       title={about}
       about={about}
-      name="chapter"
-      start={{ x: window.innerWidth - WIDTH - 24, y: 120, width: WIDTH, height: 600 }}
+      {...standOf("chapter")}
       limits={LIMITS}
       inspector={place}
       focusCount={focusCount}

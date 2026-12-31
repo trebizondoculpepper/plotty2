@@ -73,7 +73,10 @@ import { EXAMPLES } from "./examples.ts";
 import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type ViewProps } from "./view.ts";
-import type { Inspector } from "./state/inspectors.ts";
+import { isOvertaken, isUnsaved, type Inspector } from "./state/inspectors.ts";
+import { inspectorNames } from "./windows/inspectorNames.ts";
+import { saveDrafts } from "./windows/saveDrafts.ts";
+import { UnsavedFirst } from "./windows/UnsavedFirst.tsx";
 import { Docks } from "./windows/Docks.tsx";
 import { AllNotes } from "./windows/AllNotes.tsx";
 import { ColorsWindow } from "./windows/ColorsWindow.tsx";
@@ -354,8 +357,10 @@ export function App({ views, opened }: AppProps) {
     details: Parameters<typeof inspectors.inspect>[2],
     isCounted = true,
   ) {
-    if (isCounted && !inspectors.isOpen("scene", id)) count("scene.open");
-    inspectors.inspect("scene", id, details);
+    const isUse = isCounted && !inspectors.isOpen("scene", id);
+    inspectors.inspect("scene", id, details, () => {
+      if (isUse) count("scene.open");
+    });
   }
 
   function showIdea(id: string) {
@@ -368,13 +373,16 @@ export function App({ views, opened }: AppProps) {
     const isOpen = inspectors.open.some(
       ({ kind, id, follows }) => kind === "scene" && id === current && !follows,
     );
-    if (current !== null && isOpen) {
+    // The only one there may be follows from now on, instead of a second one.
+    if (current !== null && isOpen && !inspectors.isSingle) {
       inspectScene(current, {});
       return;
     }
     // Without a scene it opens empty, and waits for a click.
-    if (scene && !inspectors.follower) count("scene.open");
-    inspectors.inspectClicked(current);
+    const isUse = scene !== undefined && !isOpen && !inspectors.follower;
+    inspectors.inspectClicked(current, () => {
+      if (isUse) count("scene.open");
+    });
   }
 
   function showListed({ idea, scene: { id } }: FoundNote) {
@@ -635,6 +643,34 @@ export function App({ views, opened }: AppProps) {
     },
     onNoteColor: coloring.openNote,
   };
+
+  /** Whether something else changed a chapter since its changes were begun here. */
+  function holdsOvertaken({ id, draft }: Inspector): boolean {
+    const chapter = allChapters(story).find((one) => one.id === id);
+    return (
+      chapter !== undefined &&
+      (["title", "notes", "color"] as const).some((field) => isOvertaken(draft, chapter, field))
+    );
+  }
+
+  /** Those in all views, for the choice which one stays. */
+  function openInspectors() {
+    const all = inspectors.open.toSorted((a, b) => b.used - a.used);
+    const names = inspectorNames(story, all);
+    return all.map((each, i) => ({
+      key: each.key,
+      name: names[i],
+      isUnsaved: isUnsaved(each, story),
+      isOvertaken: holdsOvertaken(each),
+    }));
+  }
+
+  function keepOnlyInspector(key: number, saves: boolean): boolean {
+    const others = inspectors.open.filter((each) => each.key !== key && isUnsaved(each, story));
+    if (saves && !saveDrafts(story, change, others)) return false;
+    inspectors.keepOnly(key);
+    return true;
+  }
 
   function inspectorWindow(each: Inspector) {
     const { key, kind, id, focusCount } = each;
@@ -1074,8 +1110,24 @@ export function App({ views, opened }: AppProps) {
           {isLookingBack && (
             <History autosave={autosave} saving={saving} onClose={() => setIsLookingBack(false)} />
           )}
+          {inspectors.asked && (
+            <UnsavedFirst
+              key={inspectors.asked.one.key}
+              {...{ story, ...inspectors.asked }}
+              isOvertaken={holdsOvertaken(inspectors.asked.one)}
+              onKeep={() => inspectors.asked && inspectors.keepChanges(inspectors.asked.one)}
+              onDiscard={() => inspectors.asked && inspectors.goOnToAsked(inspectors.asked.one)}
+              onSave={() => {
+                if (!inspectors.asked) return;
+                const { one } = inspectors.asked;
+                if (saveDrafts(story, change, [one])) inspectors.goOnToAsked(one);
+                else inspectors.keepChanges(one);
+              }}
+            />
+          )}
           {setting && (
             <SystemSettings
+              inspectors={{ open: openInspectors(), onKeepOnly: keepOnlyInspector }}
               wanted={setting}
               autosave={autosave}
               saving={saving}

@@ -8,6 +8,7 @@ import { AutosaveChoice } from "./AutosaveChoice.tsx";
 import { InspectorStart } from "./InspectorStart.tsx";
 import { Diagnostics } from "./Diagnostics.tsx";
 import { Switch } from "../ui/Switch.tsx";
+import type { SeveralInspectorsProps } from "./SeveralInspectors.tsx";
 import styles from "./SystemSettings.module.css";
 
 /** What can be changed here. */
@@ -17,10 +18,12 @@ export type Setting =
   | "tours"
   | "resetTours"
   | "inspectors"
+  | "severalInspectors"
   | "autosave"
   | "diagnostics";
 
 interface SystemSettingsProps {
+  readonly inspectors: Omit<SeveralInspectorsProps, "isWanted">;
   /** Which of them has the focus first. */
   readonly wanted: Setting;
   readonly onClose: () => void;
@@ -29,7 +32,8 @@ interface SystemSettingsProps {
 }
 
 /** Choices about the app. This device remembers them, and they never go into a story. */
-export function SystemSettings({ wanted, onClose, autosave, saving }: SystemSettingsProps) {
+export function SystemSettings(props: SystemSettingsProps) {
+  const { wanted, onClose, autosave, saving, inspectors } = props;
   const skin = useSkinChoice();
   const hasPointers = useThemedPointers();
   const hasTours = useSyncExternalStore(onToursChange, areToursOn);
@@ -100,7 +104,7 @@ export function SystemSettings({ wanted, onClose, autosave, saving }: SystemSett
               : "The guided tours start again once they are enabled.")}
         </output>
       </div>
-      <InspectorStart isWanted={wanted === "inspectors"} />
+      <InspectorStart {...inspectors} wanted={wanted} />
       <AutosaveChoice autosave={autosave} saving={saving} isWanted={wanted === "autosave"} />
       <Diagnostics isWanted={wanted === "diagnostics"} />
     </Dialog>

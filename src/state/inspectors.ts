@@ -47,8 +47,10 @@ export interface Inspector {
   readonly was: string | null;
   /** The story that it belongs to, as that was when it was opened or begun. */
   readonly origin: Story;
-  /** Its place among those of its kind, from 0, which is free again once it closes. */
+  /** Its place among those that were opened for the same kind, from 0, which is free again once it closes. */
   readonly slot: number;
+  /** The kind that it was opened for, whose place on the screen it keeps when it shows another. */
+  readonly standsAs: Inspected;
   /** The views that it shows in, which are those where it was opened. */
   readonly views: readonly string[];
   /** It is to show in the view that is open once this is drawn, which can be another by then. */
@@ -96,17 +98,16 @@ function add(
   one: Pick<Inspector, "kind" | "id" | "follows">,
   { showsNotes = false, side = "right", floats = false }: Start,
 ) {
-  const taken = all.filter(({ kind }) => kind === one.kind).map(({ slot }) => slot);
+  const taken = all.filter(({ standsAs }) => standsAs === one.kind).map(({ slot }) => slot);
   let slot = 0;
   while (taken.includes(slot)) slot += 1;
   const added: Inspector = {
     ...one,
-    isOfResolved:
-      one.kind === "idea" &&
-      story.ideas.some(({ id, where }) => id === one.id && where === "retired"),
+    isOfResolved: isResolvedIdea(story, one),
     key: Math.max(0, ...all.map(({ key }) => key)) + 1,
     origin: originOf(story),
     slot,
+    standsAs: one.kind,
     views: [],
     isComing: true,
     isKept: false,
@@ -123,6 +124,10 @@ function add(
     showsNotes,
   };
   return [...all, added];
+}
+
+function isResolvedIdea(story: Story, { kind, id }: Pick<Inspector, "kind" | "id">): boolean {
+  return kind === "idea" && story.ideas.some((idea) => idea.id === id && idea.where === "retired");
 }
 
 function followerOf(all: Inspectors, kind: Inspected): Inspector | undefined {
@@ -203,6 +208,17 @@ function goBack(all: Inspectors, story: Story, follower: Inspector): Inspector {
 
 /** What an Inspector leaves behind when it goes to another thing. A draft can be left that says nothing new. */
 const BARE = { note: null, wantedText: null, awaited: null, isOfResolved: false, draft: EMPTY };
+
+/** One at another thing, also of another kind. It leaves everything of the first behind. */
+export function goneTo(
+  one: Inspector,
+  story: Story,
+  kind: Inspected,
+  id: string | null,
+): Inspector {
+  const isOfResolved = isResolvedIdea(story, { kind, id });
+  return { ...one, ...BARE, kind, id, isOfResolved, origin: originOf(story) };
+}
 
 /** The ids of what an Inspector of a kind can be about. */
 function thingsOf(story: Story, kind: Inspected): ReadonlySet<string> {

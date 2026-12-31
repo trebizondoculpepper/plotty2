@@ -71,6 +71,11 @@ export function appCommands(actions: AppActions): readonly Command[] {
     setting("Enable guided tours", "Messages that explain each view once", "tours"),
     setting("Reset guided tours", "Shows all their messages again", "resetTours"),
     setting("Dock new Inspectors", "Where Inspectors open: left, right or floating", "inspectors"),
+    setting(
+      "Allow several Inspectors",
+      "Or one that shows what you open next",
+      "severalInspectors",
+    ),
     setting("Autosave", "Where copies of your stories are kept, or none", "autosave"),
     setting("Send diagnostics to Sentry", "Privacy, error reports and recordings", "diagnostics"),
   ];
