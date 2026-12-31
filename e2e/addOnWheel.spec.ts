@@ -84,7 +84,7 @@ test.describe("on a wide screen", () => {
     await openWheel(page);
     await expect(
       page.getByRole("toolbar", { name: "Add a scene" }).getByRole("button"),
-    ).toHaveCount(7);
+    ).toHaveCount(8);
     await scene(page, "Ash").click();
     await page.keyboard.press("Tab");
     await expect(button(page, BETWEEN)).toBeFocused();
@@ -92,6 +92,8 @@ test.describe("on a wide screen", () => {
     await page.keyboard.press("Home");
     await expect(button(page, AT_START)).toBeFocused();
     await page.keyboard.press("End");
+    await expect(button(page, "Add an unplaced chapter")).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
     await expect(button(page, UNPLACED)).toBeFocused();
     await expectAccessible(page);
     await page.keyboard.press("Enter");

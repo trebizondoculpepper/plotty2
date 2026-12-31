@@ -340,6 +340,7 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
     /^Colour/,
     "Move earlier",
     "Move later",
+    "Move to…",
     "Delete…",
   ]);
   await expect(page.getByRole("menuitem", { name: "Move earlier" })).toBeDisabled();

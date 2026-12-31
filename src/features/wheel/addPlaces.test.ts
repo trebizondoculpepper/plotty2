@@ -1,5 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { placeAt, placeOnTrack, placesIn } from "./addPlaces.ts";
+import { middleOf, TRACK } from "./geometry.ts";
+import { placeAt, placesIn, placesOnTrack } from "./addPlaces.ts";
 
 const wedge = (scene: string, start: number) => ({
   scene,
@@ -21,7 +22,7 @@ test("there is a place on each side of every scene, inside its own chapter", () 
   expect(placeAt(places, null)).toBeUndefined();
 });
 
-test("a chapter without scenes and the outer track have one place each", () => {
+test("a chapter without scenes has one place", () => {
   const [only, ...others] = placesIn({ chapter: "one", title: "One", arc, scenes: [] });
   expect(others).toEqual([]);
   expect(only).toMatchObject({
@@ -29,5 +30,32 @@ test("a chapter without scenes and the outer track have one place each", () => {
     angle: 90,
     spots: [{ endOf: "one" }],
   });
-  expect(placeOnTrack(96)).toMatchObject({ angle: 96, spots: [{ endOf: null }] });
+});
+
+test("on the outer track, a scene and a chapter each have a place after what waits there", () => {
+  const ring = new Map([
+    ["a", 7],
+    ["b", 21],
+  ]);
+  const places = placesOnTrack(ring, "act", { turn: 90, unit: 1 });
+  expect(places.map(({ name, spots }) => [name, spots])).toEqual([
+    ["Add an unplaced scene", [{ at: 35 }]],
+    ["Add an unplaced act", []],
+  ]);
+  expect(places.map(({ angle }) => angle)).toEqual([125, 139]);
+});
+
+test("the two buttons on the outer track never cover each other, also on a full and small wheel", () => {
+  for (const count of [0, 1, 25, 100]) {
+    const ring = new Map(
+      Array.from({ length: count }, (_, i) => [`s${i}`, (i * 360) / count] as const),
+    );
+    // On a wheel of 320 pixels, a pixel has nearly four units.
+    for (const unit of [1, 4]) {
+      const [scene, chapter] = placesOnTrack(ring, "chapter", { turn: 0, unit });
+      const way = Math.abs(scene.angle - chapter.angle);
+      const apart = 2 * middleOf(TRACK) * Math.sin((way * Math.PI) / 360);
+      expect(apart, `${count} scenes`).toBeGreaterThan(24 * unit);
+    }
+  }
 });

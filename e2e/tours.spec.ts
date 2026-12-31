@@ -9,12 +9,16 @@ import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu, loadFile } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
-/** Nobody has had a message yet, and everybody the welcome, which `welcome.spec.ts` tests. */
+/**
+ * Nobody has had a message yet, and everybody the welcome, which `welcome.spec.ts` tests, and the
+ * second one of the wheel, which has a test of its own.
+ */
 test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(({ page }) =>
   page.addInitScript(() => {
     const key = "plotty.device.tips-closed";
-    if (localStorage.getItem(key) === null) localStorage.setItem(key, '["welcome"]');
+    if (localStorage.getItem(key) === null)
+      localStorage.setItem(key, '["welcome","unplaced-chapter"]');
   }),
 );
 
@@ -64,9 +68,9 @@ test("each view explains itself once, over the page and without moving it", asyn
 
   await view(page, "Wheel").click();
   await expect(message(page)).toContainText("drag its dots onto the wheel");
-  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 1");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 2");
   await expect(inTour(page, "Previous")).toBeDisabled();
-  await expectSaid(page, "Guided tour, Wheel, 1 of 1. Point at or tap a scene");
+  await expectSaid(page, "Guided tour, Wheel, 1 of 2. Point at or tap a scene");
   await expectAccessible(page);
   const wheel = page.getByRole("group", { name: "Wheel", exact: true });
   const place = await boxOf(wheel);
@@ -251,7 +255,10 @@ test("System settings turn the tours off and start them again, apart from the st
 test("who had the message from before the grip gets the new one, once", async ({ page }) => {
   await openScenes(page, withTag());
   await page.evaluate(() => {
-    localStorage.setItem("plotty.device.tips-closed", JSON.stringify(["welcome", "track"]));
+    localStorage.setItem(
+      "plotty.device.tips-closed",
+      JSON.stringify(["welcome", "unplaced-chapter", "track"]),
+    );
   });
   await page.reload();
   await view(page, "Wheel").click();
@@ -261,6 +268,25 @@ test("who had the message from before the grip gets the new one, once", async ({
   await page.reload();
   await expect(page.getByRole("tabpanel", { name: "Wheel" })).toBeVisible();
   await expect(tour(page)).toHaveCount(0);
+});
+
+test("an unplaced chapter is introduced beside the button that adds one, also on an empty ring", async ({
+  page,
+}) => {
+  const story = example();
+  await openScenes(page, { ...story, scenes: story.scenes.filter(({ chapter }) => chapter) });
+  await page.evaluate(() => {
+    localStorage.setItem("plotty.device.tips-closed", JSON.stringify(["welcome"]));
+  });
+  await page.reload();
+  await view(page, "Wheel").click();
+  await expect(message(page)).toContainText("This adds a chapter outside the book");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 1");
+  await expectAccessible(page);
+  await inTour(page, "Finish").click();
+  await expect(tour(page)).toHaveCount(0);
+  await button(page, "Add an unplaced chapter").click();
+  await expect(page.getByRole("region", { name: "Chapter Inspector" })).toBeVisible();
 });
 
 test("there is no message without anything to try it on", async ({ page }) => {

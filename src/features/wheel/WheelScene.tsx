@@ -3,7 +3,17 @@ import { useContext, useState, type PointerEvent, type ReactNode, type SVGProps 
 import { createPortal, flushSync } from "react-dom";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import { DragContext } from "../../ui/useMovableScene.ts";
-import { bandPath, CHAPTERS, into, point, RING, TRACK, wedgePath, type Arc } from "./geometry.ts";
+import {
+  bandPath,
+  CHAPTERS,
+  into,
+  point,
+  RING,
+  TRACK,
+  wedgePath,
+  type Arc,
+  type Band,
+} from "./geometry.ts";
 import type { DrawnChapter } from "./ChapterBand.tsx";
 import type { Drawn } from "./drop.ts";
 import { WheelGrip } from "./WheelGrip.tsx";
@@ -13,6 +23,8 @@ interface WheelSceneProps extends SVGProps<SVGGElement> {
   readonly scene: string;
   readonly arc: Arc;
   readonly isPlaced: boolean;
+  /** What a scene on the track has of it. */
+  readonly trackBand?: Band;
   /** How many units of the drawing its grip needs for each pixel. */
   readonly unit: number;
   /** Where the grips are drawn. */
@@ -26,7 +38,7 @@ interface WheelSceneProps extends SVGProps<SVGGElement> {
  * a click on it is one on the scene, and the pointer doesn't leave the scene on its way there.
  */
 export function WheelScene(props: WheelSceneProps) {
-  const { scene, arc, isPlaced, unit, gripLayer, children, ...rest } = props;
+  const { scene, arc, isPlaced, trackBand, unit, gripLayer, children, ...rest } = props;
   const { ref, handleRef } = useDraggable({ id: scene });
   const { moving } = useContext(DragContext);
   const [isOver, setIsOver] = useState(false);
@@ -45,6 +57,7 @@ export function WheelScene(props: WheelSceneProps) {
       isShown={isOver || isMoving || rest["aria-selected"] === true}
       arc={arc}
       isPlaced={isPlaced}
+      trackBand={trackBand}
       unit={unit}
       gripRef={handleRef}
     />
@@ -70,6 +83,8 @@ interface LandingProps {
   readonly ring: readonly Drawn[];
   readonly track: readonly Drawn[];
   readonly chapters: readonly DrawnChapter[];
+  /** The unplaced chapters without scenes. */
+  readonly waiting: readonly Pick<DrawnChapter, "chapter" | "arc">[];
   /** How far the wheel is turned. */
   readonly turn: number;
 }
@@ -92,21 +107,27 @@ export function LandingAt({
   ring,
   track,
   chapters,
+  waiting,
   turn,
 }: LandingProps & { readonly spot: SceneSpot }) {
+  // The only chapter of the book has none.
+  const hasBands = chapters.length > 1;
   if ("at" in spot) {
     return <path data-landing="at" d={acrossTrack(spot.at + turn)} className={styles.landing} />;
   }
   if ("endOf" in spot) {
-    const empty = chapters.find(({ chapter }) => chapter === spot.endOf);
+    const isIt = ({ chapter }: { readonly chapter: string }) => chapter === spot.endOf;
+    const empty = chapters.find(isIt);
+    const outside = waiting.find(isIt);
+    const outline = empty
+      ? wedgePath(RING, empty.arc)
+      : outside
+        ? wedgePath(TRACK, outside.arc)
+        : bandPath(TRACK);
     return (
       <>
-        <path
-          data-landing="end"
-          d={empty ? wedgePath(RING, empty.arc) : bandPath(TRACK)}
-          className={styles.landing}
-        />
-        {empty && <LandingChapter {...empty} />}
+        <path data-landing="end" d={outline} className={styles.landing} />
+        {empty && hasBands && <LandingChapter {...empty} />}
       </>
     );
   }
@@ -124,7 +145,7 @@ export function LandingAt({
   const at = isAtBorder ? angle + step : angle;
   return (
     <>
-      {chapter && <LandingChapter {...chapter} />}
+      {chapter && hasBands && <LandingChapter {...chapter} />}
       <path
         data-landing={isBefore ? "before" : "after"}
         d={`M ${point(inner - 6, at)} L ${point(outer, at)}`}

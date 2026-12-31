@@ -37,6 +37,7 @@ import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
 import { useUndoKeys } from "./frame/useUndoKeys.ts";
 import { chapterAt, chapterOnPage } from "./ui/chapterOnPage.ts";
 import { ideaOnPage } from "./ui/ideaOnPage.ts";
+import { MadeSceneContext } from "./ui/madeScene.ts";
 import { useMenuPress } from "./ui/useMenuPress.ts";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
@@ -149,6 +150,7 @@ export function App({ views, opened }: AppProps) {
     () => new Map([[originOf(story), opened.steps.lost]]),
   );
   const lost = lostSteps.get(originOf(story)) ?? 0;
+  const [madeScene, setMadeScene] = useState<{ readonly id: string } | null>(null);
   const [keptChapters, setChapterChoice] = useState(NOTHING);
   /** The chapter with the focus in the open list of chapters, or null while that is closed. */
   const [chaptersOpenAt, setChaptersOpenAt] = useState<string | null>(null);
@@ -961,7 +963,9 @@ export function App({ views, opened }: AppProps) {
                     <ViewGuard key={open.id} name={open.name}>
                       <BarContext value={bar}>
                         <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
-                          <open.Screen {...viewProps} />
+                          <MadeSceneContext value={madeScene}>
+                            <open.Screen {...viewProps} />
+                          </MadeSceneContext>
                         </ToolsContext>
                       </BarContext>
                     </ViewGuard>
@@ -976,6 +980,11 @@ export function App({ views, opened }: AppProps) {
             task={chapterTask}
             onTask={setChapterTask}
             onInspect={(id) => inspectors.inspect("chapter", id, {})}
+            onOpenScene={(id) => {
+              setScene(id);
+              setMadeScene({ id });
+              inspectScene(id, {});
+            }}
             choice={chapterChoice}
             onChoose={setChapterChoice}
             onSave={files.save}

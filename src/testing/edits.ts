@@ -182,6 +182,12 @@ function pairIn({ ideas, links }: Story, one: Pick, other: Pick): Pair {
 // More often than the rest, or most stories would stay nearly empty.
 const adding = [
   edit("add a chapter", "chapters", [words], (story, title) => addChapter(story, { title }).story),
+  edit(
+    "add an unplaced chapter",
+    "chapters",
+    [words],
+    (story, title) => addChapter(story, { title }, "unplacedChapters").story,
+  ),
   edit("add a scene", "scenes", [fc.option(pick), words], (story, chapter, title) =>
     addScene(story, chapter && chapter(allChapters(story)), { title }),
   ),

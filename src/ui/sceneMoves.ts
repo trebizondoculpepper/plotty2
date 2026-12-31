@@ -48,10 +48,20 @@ export function moveWords(before: Story, after: Story, ids: readonly string[]): 
 
 /** The same after moving a chapter. */
 export function chapterMoveWords(after: Story, moved: Chapter): string {
-  const part = partOf(after, moved.id) ?? "chapters";
-  const place = after[part].findIndex(({ id }) => id === moved.id) + 1;
-  const one = `${part === "chapters" ? "" : "unplaced "}${divisionOf(after).one}`;
-  return `${chapterTitle(moved, after)} moved: ${one} ${place} of ${after[part].length}.`;
+  return `${chapterTitle(moved, after)} moved: ${chapterPlaceWords(after, moved)}.`;
+}
+
+/** The same after adding one. */
+export function chapterAddWords(after: Story, added: Chapter): string {
+  return `${chapterTitle(added, after)} added: ${chapterPlaceWords(after, added)}.`;
+}
+
+/** "chapter 2 of 5" or "unplaced chapter 1 of 1". */
+function chapterPlaceWords(story: Story, chapter: Chapter): string {
+  const part = partOf(story, chapter.id) ?? "chapters";
+  const place = story[part].findIndex(({ id }) => id === chapter.id) + 1;
+  const one = `${part === "chapters" ? "" : "unplaced "}${divisionOf(story).one}`;
+  return `${one} ${place} of ${story[part].length}`;
 }
 
 /** What a screen reader says after adding a scene. */

@@ -12,7 +12,7 @@ import {
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import { useSceneActions } from "../../ui/SceneActions.tsx";
 import { DragContext } from "../../ui/useMovableScene.ts";
-import { placeAt, type AddPlace } from "./addPlaces.ts";
+import { BUTTON, placeAt, type AddPlace } from "./addPlaces.ts";
 import { point } from "./geometry.ts";
 import { useUnit } from "./useUnit.ts";
 import styles from "./Wheel.module.css";
@@ -32,9 +32,9 @@ interface AddOnWheelProps {
   readonly current: string | null;
   /** Shows where the scene would come. */
   readonly landing: (spot: SceneSpot) => ReactNode;
+  /** What the place without a spot does. */
+  readonly onAddChapter?: () => void;
 }
-
-const BUTTON = 12;
 
 /**
  * The buttons that add scenes on a wheel. Those between scenes show while the pointer is near, by
@@ -75,13 +75,18 @@ export function AddOnWheel(props: AddOnWheelProps) {
     places.at(0);
   const active = places.find(({ id }) => id === (over ?? focused));
 
+  function press({ spots: [spot], id }: AddPlace) {
+    if (spot === undefined) props.onAddChapter?.();
+    else add(spot, id);
+  }
+
   function onKeyDown(event: KeyboardEvent<SVGGElement>, place: AddPlace) {
     const { key, currentTarget, metaKey, ctrlKey, altKey } = event;
     if (metaKey || ctrlKey || altKey) return;
     if (key === "Enter" || key === " ") {
       // Otherwise the page scrolls.
       event.preventDefault();
-      add(place.spots[0], place.id);
+      press(place);
       return;
     }
     const at = places.indexOf(place);
@@ -102,7 +107,7 @@ export function AddOnWheel(props: AddOnWheelProps) {
   if (moving.length > 0 || movingChapter !== null) return null;
   return (
     <>
-      {active && landing(active.spots[0])}
+      {active?.spots.slice(0, 1).map(landing)}
       <g role="toolbar" aria-label={label}>
         {places.map((place) => {
           const { id, name, spots, angle, isFree } = place;
@@ -117,7 +122,7 @@ export function AddOnWheel(props: AddOnWheelProps) {
               data-shown={isShown}
               transform={`translate(${point(radiusOf(place), angle)}) scale(${unit})`}
               className={styles.add}
-              onClick={() => add(spots[0], id)}
+              onClick={() => press(place)}
               onKeyDown={(event) => onKeyDown(event, place)}
               onFocus={() => setFocused(id)}
               onBlur={() => setFocused(null)}
@@ -125,7 +130,11 @@ export function AddOnWheel(props: AddOnWheelProps) {
               onPointerLeave={() => setOver(null)}
             >
               <title>{name}</title>
-              <circle r={BUTTON} />
+              {spots.length === 0 ? (
+                <rect x={-BUTTON} y={-BUTTON} width={2 * BUTTON} height={2 * BUTTON} rx={3} />
+              ) : (
+                <circle r={BUTTON} />
+              )}
               <path d="M -5 0 H 5 M 0 -5 V 5" />
             </g>
           );

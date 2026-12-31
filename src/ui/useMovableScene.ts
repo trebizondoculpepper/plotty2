@@ -54,9 +54,9 @@ export function useDropEnd(chapter: string | null) {
  * Lets a chapter be dragged, by its heading if that has the `handleRef`, and others be dropped before or after it. `SceneMoves`
  * needs `onMoveChapter` for it.
  */
-export function useMovableChapter(id: string) {
+export function useMovableChapter(id: string, isFixed = false) {
   const { chapterSpot: spot, movingChapter } = useContext(DragContext);
-  const { ref, handleRef } = useDraggable({ id, type: CHAPTER });
+  const { ref, handleRef } = useDraggable({ id, type: CHAPTER, disabled: isFixed });
   const isBefore = spot !== null && "before" in spot && spot.before === id;
   const isAfter = spot !== null && "after" in spot && spot.after === id;
   return {

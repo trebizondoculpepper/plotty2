@@ -1,5 +1,5 @@
 import type { Measure } from "../../ui/measure.ts";
-import { CHAPTERS, RING, TRACK, type Arc, type Ring } from "./geometry.ts";
+import { CHAPTERS, middleOf, RING, TRACK, type Arc, type Band, type Ring } from "./geometry.ts";
 
 /** From one line to the next, as a share of the size of the letters. */
 export const LINE = 1.2;
@@ -38,17 +38,26 @@ export function ringLabel(
 }
 
 /** The words of a scene on the outer track, which run along the circle. */
-export function trackLabel(title: string, { width }: Arc, measure: Measure): Label {
-  const radius = (TRACK.inner + TRACK.outer) / 2;
-  const length = radius * width * (Math.PI / 180) - 2 * PADDING;
-  return fit(title, measure, MOST_ON_TRACK, () => length);
+export function trackLabel(
+  title: string,
+  { width }: Arc,
+  measure: Measure,
+  band: Band = TRACK,
+): Label {
+  const length = middleOf(band) * width * (Math.PI / 180) - 2 * PADDING;
+  const isWhole = band.outer === TRACK.outer;
+  return fit(title, measure, isWhole ? MOST_ON_TRACK : 1, () => length);
 }
 
 /** The title of a chapter, which runs along its band. */
-export function chapterLabel(title: string, { width }: Arc, measure: Measure): Label {
-  const radius = (CHAPTERS.inner + CHAPTERS.outer) / 2;
-  const length = radius * width * (Math.PI / 180) - 2 * PADDING;
-  return fit(title, measure, 1, () => length, { ...RING, largest: 14 });
+export function chapterLabel(
+  title: string,
+  { width }: Arc,
+  measure: Measure,
+  band: Band = CHAPTERS,
+): Label {
+  const length = middleOf(band) * width * (Math.PI / 180) - 2 * PADDING;
+  return fit(title, measure, 1, () => length, { ...RING, largest: band === CHAPTERS ? 14 : 12 });
 }
 
 /** A word of the hub, on one line. */

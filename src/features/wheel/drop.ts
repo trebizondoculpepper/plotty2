@@ -28,6 +28,8 @@ interface Places {
   readonly ring: readonly Drawn[];
   /** One in an unplaced chapter takes scenes beside it. Anywhere else they stand on their own. */
   readonly track: readonly (Drawn & { readonly isInChapter: boolean })[];
+  /** The unplaced chapters without scenes, which take some where they stand on the track. */
+  readonly waiting: readonly EmptyPart[];
   /** How far the wheel is turned. */
   readonly turn: number;
   readonly empty: readonly EmptyPart[];
@@ -47,7 +49,10 @@ export function spotOn(x: number, y: number, places: Places): SceneSpot | null {
   if (radius < RING.inner - INTO_HUB || radius > TRACK.outer + BEYOND) return null;
 
   if (radius > (CHAPTERS.outer + TRACK.inner) / 2) {
-    const under = places.track.find(({ arc }) => into(arc, angle) < arc.width);
+    const isUnder = ({ arc }: { readonly arc: Arc }) => into(arc, angle) < arc.width;
+    const chapter = places.waiting.find(isUnder);
+    if (chapter) return { endOf: chapter.chapter };
+    const under = places.track.find(isUnder);
     return under?.isInChapter ? sideOf(under, angle) : { at: toAngle(angle - places.turn) };
   }
   const under = nearest([...places.ring, ...places.empty], angle);

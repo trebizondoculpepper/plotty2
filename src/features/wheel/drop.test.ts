@@ -10,7 +10,7 @@ const four = ["a", "b", "c", "d"].map((scene, i) => ({
 const track = ["x", "y"].map((scene, i) => ({
   ...{ scene, arc: { start: i * 14, width: 14 }, isInChapter: i === 0 },
 }));
-const places = { ring: four, track, empty: [], turn: 0, isShown: () => true };
+const places = { ring: four, track, waiting: [], empty: [], turn: 0, isShown: () => true };
 
 function at(radius: number, angle: number, more: Partial<Parameters<typeof spotOn>[2]> = {}) {
   const radians = (angle * Math.PI) / 180;
@@ -34,6 +34,13 @@ test("on the track, a scene stands where it is dropped, or beside one of an unpl
   expect(at(500, 20)).toEqual({ at: 20 });
   expect(at(500, 200)).toEqual({ at: 200 });
   expect(at(500, 200, { track: [] })).toEqual({ at: 200 });
+});
+
+test("an unplaced chapter without scenes takes them where it stands on the track", () => {
+  const waiting = [{ chapter: "later", arc: { start: 40, width: 14 } }];
+  expect(at(500, 45, { waiting })).toEqual({ endOf: "later" });
+  expect(at(500, 60, { waiting })).toEqual({ at: 60 });
+  expect(at(500, 2, { waiting })).toEqual({ before: "x" });
 });
 
 test("a chapter lands before or after another that shows, also when the wheel is turned", () => {

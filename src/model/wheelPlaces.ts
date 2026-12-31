@@ -1,4 +1,4 @@
-import { unplacedMiddles, storyOrder } from "./sceneOrder.ts";
+import { ringMiddles, storyOrder } from "./sceneOrder.ts";
 import { shareOut, type SceneSize } from "./sceneSizes.ts";
 import type { Story } from "./story.ts";
 import { toAngle, widthsOf } from "./track.ts";
@@ -81,17 +81,83 @@ export function chapterWedges(
   });
 }
 
+/** The scenes of an unplaced chapter on the outer track, or those without a chapter. */
+interface OuterGroup {
+  /** null for the scenes without one. */
+  readonly chapter: string | null;
+  /** It has no scenes, and a place only so that they can be put there. */
+  readonly isEmpty: boolean;
+  /** A part of the track for each run of its scenes that stand side by side. There is one at least. */
+  readonly parts: readonly [Part, ...Part[]];
+}
+
+type Part = Pick<Wedge, "start" | "width">;
+
+export interface OuterRing {
+  /** Clockwise from the start of the story. */
+  readonly scenes: readonly Wedge[];
+  /** In the order of the chapters, and the scenes without one last. */
+  readonly groups: readonly OuterGroup[];
+}
+
+/** Scenes on the track that are nearer to each other than this stand side by side, in degrees. */
+const TOUCHING = 1;
+
 /**
- * Where unplaced scenes wait on the outer track, clockwise from the start of the story. Each stands
- * where the author put it, or else one after the other from the top.
+ * What waits on the outer track. Each scene stands where the author put it, or else one after the
+ * other from the top. Unplaced chapters without scenes come after them.
  */
-export function slots(
+export function outerRing(
   story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
-): readonly Wedge[] {
-  const middles = unplacedMiddles(story);
+): OuterRing {
+  const middles = ringMiddles(story);
   const widths = widthsOf(middles);
-  return [...middles]
-    .map(([scene, middle]) => ({ scene, middle, width: widths.get(scene) ?? 0 }))
+  const wedges = [...middles]
+    .map(([id, middle]) => ({ id, middle, width: widths.get(id) ?? 0 }))
     .sort((a, b) => a.middle - b.middle)
-    .map(({ scene, middle, width }) => ({ scene, start: toAngle(middle - width / 2), width }));
+    .map(({ id, middle, width }) => ({ scene: id, start: toAngle(middle - width / 2), width }));
+  const chapterOf = new Map(story.scenes.map(({ id, chapter }) => [id, chapter]));
+  const scenes = wedges.filter(({ scene }) => chapterOf.has(scene));
+  const groups = [...story.unplacedChapters.map(({ id }) => id), null].flatMap(
+    (chapter): OuterGroup[] => {
+      const isEmpty = scenes.every(({ scene }) => chapterOf.get(scene) !== chapter);
+      const [first, ...others] = runs(wedges, (id) =>
+        isEmpty ? id === chapter : chapterOf.get(id) === chapter,
+      );
+      return first ? [{ chapter, isEmpty, parts: [first, ...others] }] : [];
+    },
+  );
+  return { scenes, groups };
+}
+
+/**
+ * Joins those of a group that stand side by side, with no other between them. All that stand on
+ * the ring come in the order of the clock.
+ */
+function runs(ring: readonly Wedge[], isOwn: (id: string) => boolean): readonly Part[] {
+  const own = ring.flatMap((wedge, i) => {
+    if (!isOwn(wedge.scene)) return [];
+    const before = ring.at(i - 1) ?? wedge;
+    const gap = (wedge.start - before.start - before.width + 720) % 360;
+    const isNear = gap < TOUCHING || gap > 360 - TOUCHING;
+    return [{ ...wedge, isJoined: isOwn(before.scene) && isNear }];
+  });
+  // Not in the middle of a run that goes over the top.
+  const at = Math.max(
+    0,
+    own.findIndex(({ isJoined }) => !isJoined),
+  );
+  const parts: Part[] = [];
+  for (const { start, width, isJoined } of [...own.slice(at), ...own.slice(0, at)]) {
+    const last = parts.at(-1);
+    if (last && isJoined) {
+      parts[parts.length - 1] = {
+        start: last.start,
+        width: ((start - last.start + 360) % 360) + width,
+      };
+    } else {
+      parts.push({ start, width });
+    }
+  }
+  return parts;
 }

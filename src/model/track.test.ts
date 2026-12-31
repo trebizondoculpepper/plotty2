@@ -4,7 +4,7 @@ import { done } from "../testing/done.ts";
 import { addSceneAt, keepAngles, moveScenes, unplacedMiddles } from "./sceneOrder.ts";
 import { addScene, deleteScenes, newStory, type Story } from "./story.ts";
 import { middlesOf, nextAngle, putAt, widthsOf } from "./track.ts";
-import { slots } from "./wheelPlaces.ts";
+import { outerRing } from "./wheelPlaces.ts";
 
 /** A story with so many unplaced scenes that never got an angle, as in an older file. */
 function older(count: number): { story: Story; ids: readonly string[] } {
@@ -23,7 +23,7 @@ test("a scene stands where it was put, on an empty track and beside others", () 
   const nine = done(addSceneAt(four.story, { at: 270 }));
   // The two of the older story stay at the top.
   expect(angles(nine.story)).toEqual([7, 21, 120, 270]);
-  expect(slots(nine.story).map(({ start }) => start)).toEqual([0, 14, 113, 263]);
+  expect(outerRing(nine.story).scenes.map(({ start }) => start)).toEqual([0, 14, 113, 263]);
 });
 
 test("the others move no further than they must, also across the top", () => {

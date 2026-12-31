@@ -7,6 +7,10 @@ export const RING: Ring = { inner: 190, outer: 440, largest: 12, smallest: 8 };
 /** Shows which scenes belong to which chapter. */
 export const CHAPTERS = { inner: 445, outer: 469 } as const;
 export const TRACK = { inner: 474, outer: 528 } as const;
+/** What the scenes on the track have of it while their chapters show, */
+export const TRACK_SCENES = { inner: 474, outer: 508 } as const;
+/** and what the bands of these chapters have. */
+export const TRACK_CHAPTERS = { inner: 510, outer: 528 } as const;
 /** Turns the wheel when it is dragged. */
 export const RIM = { inner: 536, outer: 566 } as const;
 export const SIZE = 1140;

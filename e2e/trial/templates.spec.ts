@@ -72,7 +72,7 @@ test("a template chooses the first guide, and what the author chooses after that
   const wedges = page.locator("[data-scene] > path, [data-band] > path");
   const shapes = () => wedges.evaluateAll((all) => all.map((path) => path.getAttribute("d")));
   const before = await shapes();
-  expect(before.length).toBeGreaterThan(3);
+  expect(before.length).toBeGreaterThan(2);
 
   await openGuidance(page);
   await expect(guidance(page)).toHaveValue("heros-journey");

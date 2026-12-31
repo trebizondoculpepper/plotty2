@@ -269,16 +269,18 @@ What Threads and Tags do with the choice: they show the whole story and say so. 
 
 ### Chapter menu
 
-Right-click the heading of a chapter in Scenes, or its name on the wheel, or press and hold it. The menu key or `Shift`+`F10` does the same while the heading has the focus. In Scenes and on the wheels by chapter, "⋯" beside the heading opens it too, also on a folded chapter. On the whole wheel `Tab` reaches the chapters, the arrow keys go from one to the next, and `Return` opens the menu. In a play it says "act".
+Right-click the heading of a chapter in Scenes, or its band on the wheel, in the ring or on the outer track, or press and hold it. The menu key or `Shift`+`F10` does the same while the heading has the focus. In Scenes and on the wheels by chapter, "⋯" beside the heading opens it too, also on a folded chapter. On the whole wheel `Tab` reaches the chapters, the arrow keys go from one to the next, and `Return` opens the menu. In a play it says "act".
 
 | Item                         | What it does                                                                                                                                                                 |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Chapter Inspector"          | Opens the [Chapter Inspector](#chapter-inspector)                                                                                                                            |
+| "Add scene"                  | Only for an [unplaced chapter](story-model.md#chapters): adds a "New Card" at its end, selects it, and opens it                                                              |
 | "Colour"                     | Opens the [colours beside the menu](shared-windows.md#colours-in-a-menu). When the chapter is one of several chosen ones, it says "Colour 3 chapters" and is for all of them |
 | "Move earlier", "Move later" | Moves it one place in the order of the story, with its scenes. It says where it is now, and the chapter keeps the focus                                                      |
+| "Move to…"                   | Asks with two lists where it goes: "In the book" or "Unplaced", and at the start or after which other one. The chapter keeps the focus                                       |
 | "Delete…"                    | Opens the [question](#deleting-a-chapter)                                                                                                                                    |
 
-The items are always in this order. What can't be done now is off: the first chapter can't go earlier, the last one can't go later, and the only one can't be deleted. Opening the menu changes neither the selection nor what is folded.
+The items are always in this order. What can't be done now is off: the first chapter can't go earlier, the last one can't go later, and the only one of the book can't be deleted. Opening the menu changes neither the selection nor what is folded.
 
 ### Chapter Inspector
 
@@ -299,7 +301,7 @@ A dialog "Delete “title”?" says what goes with it:
 - "Download a copy of the story first", which saves it and then says what [saving](#save) says.
 - For a chapter with scenes, "Type the chapter name to confirm" and a field. "Delete chapter" works only once the name is there. Capitals and spaces at the ends don't matter. An empty chapter needs neither the name nor the download.
 
-"Cancel" has the focus at first. Afterwards the focus is on the next chapter.
+"Cancel" has the focus at first. Afterwards the focus is on the next chapter, or on "Chapters" when none is left in its list.
 
 ## The bar of the view
 
@@ -363,6 +365,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 | Tour                 | Message                                                                                                                                                                                                                        | Beside                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | Wheel                | "Point at or tap a scene on the outer track, then drag its dots onto the wheel."                                                                                                                                               | The first scene on the track                                  |
+| Wheel                | "This adds a chapter outside the book, for scenes that belong together but have no place yet. “Move to…” in its menu takes it into the book."                                                                                  | The square "+" on the outer track                             |
 | Threads              | "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do."                                                                                                                | The first scene of the first lane, or the first dot           |
 | Scenes, Storyboard   | "The storyboard shows one scene at a time, in the order of the story. “Next scene” goes on, and a click on a small panel goes straight to its scene."                                                                          | The row with "Previous scene" and "Next scene"                |
 | Ideas                | "Click a card to select it; double-click it for its Idea Inspector, to write, sketch and link. It stands beside the page, so you can go on with the board or in any other view meanwhile."                                     | The first card on the board                                   |

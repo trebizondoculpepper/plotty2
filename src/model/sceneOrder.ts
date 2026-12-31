@@ -1,7 +1,7 @@
 import { allChapters, placedIn } from "./placement.ts";
 import { addScene, type Chapter, type Scene, type Story, type StoryEdit } from "./story.ts";
 
-import { CRUMB, middlesOf, putAt, putAtEnd, putBeside, type Middles } from "./track.ts";
+import { CRUMB, middlesOf, nextAngle, putAt, putAtEnd, putBeside, type Middles } from "./track.ts";
 
 /**
  * Where scenes can go. The end of null is the end of the shared unplaced chapter. They come into the
@@ -72,7 +72,9 @@ function moveOn(
   const moved = insert(story, rest, at, moving, chapter);
   const own = moving.map(({ id }) => id);
   const others = new Map([...track].filter(([id]) => !chosen.has(id)));
-  const angles = placedIn(story)({ chapter }) ? others : middlesAt(others, own, spot, rest);
+  const angles = placedIn(story)({ chapter })
+    ? others
+    : middlesAt(others, own, spot, rest, withEmptyChapters(track, story));
   // A scene that is dropped where it was already leaves nothing to undo. On the track the order can
   // be the same and the place another. Only the end is no place there, so the last one stays.
   const isThere = "endOf" in spot || own.every((id) => !isAway(track.get(id), angles.get(id)));
@@ -92,12 +94,16 @@ function middlesAt(
   moving: readonly string[],
   spot: SceneSpot,
   rest: readonly Scene[],
+  ring: Middles,
 ): Middles {
   if ("at" in spot) return putAt(others, moving, spot.at);
   if ("before" in spot) return putBeside(others, moving, spot.before, "before");
   if ("after" in spot) return putBeside(others, moving, spot.after, "after");
   const last = spot.endOf && rest.findLast(({ chapter }) => chapter === spot.endOf);
-  return last ? putBeside(others, moving, last.id, "after") : putAtEnd(others, moving);
+  if (last) return putBeside(others, moving, last.id, "after");
+  // The first scenes of a chapter come right where it stood without any.
+  const middle = spot.endOf === null ? undefined : ring.get(spot.endOf);
+  return middle === undefined ? putAtEnd(others, moving) : putAt(others, moving, middle);
 }
 
 // Both the drawing and its controls use the same immutable story while the wheel turns.
@@ -115,6 +121,25 @@ export function unplacedMiddles(
   const track = middlesOf(unplacedOrder(story));
   trackByStory.set(story, track);
   return track;
+}
+
+/** The same, and where the unplaced chapters without scenes stand, by their ids. */
+export function ringMiddles(
+  story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">,
+): Middles {
+  return withEmptyChapters(unplacedMiddles(story), story);
+}
+
+/**
+ * They have no place of their own, and wait after the scenes, or in the widest gap. No scene makes
+ * room for them, since each stands where the author put it.
+ */
+function withEmptyChapters(
+  track: Middles,
+  { unplacedChapters, scenes }: Pick<Story, "unplacedChapters" | "scenes">,
+): Middles {
+  const empty = unplacedChapters.filter(({ id }) => !scenes.some(({ chapter }) => chapter === id));
+  return empty.reduce<Middles>((ring, { id }) => new Map([...ring, [id, nextAngle(ring)]]), track);
 }
 
 function unplacedOrder(story: Pick<Story, "chapters" | "unplacedChapters" | "scenes">) {

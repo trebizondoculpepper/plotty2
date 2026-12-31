@@ -243,9 +243,10 @@ export function editStoryNotes(story: Story, notes: RichText): Story {
 export function addChapter(
   story: Story,
   { title = "", notes = "" }: Partial<ChapterWords> = {},
+  part: "chapters" | "unplacedChapters" = "chapters",
 ): { readonly story: Story; readonly thing: Chapter } {
   const thing = { id: freshId(story), title, color: null, notes };
-  return { story: { ...story, chapters: [...story.chapters, thing] }, thing };
+  return { story: { ...story, [part]: [...story[part], thing] }, thing };
 }
 
 /** Adds a scene after all others: in a chapter, or in the shared unplaced one when that is null. */

@@ -18,13 +18,13 @@ The wheel stands for the arc of the story, and one circle represents the entire 
 
 The drawing scales with its box. It is described here on a square of 1100 by 1100 units, with its centre in the middle.
 
-| Part           | Distance from the centre | What it shows                                                                   |
-| -------------- | ------------------------ | ------------------------------------------------------------------------------- |
-| Journey stages | 105                      | Eight labels in lozenges, one in the middle of each [section](#where-scenes-go) |
-| Contrasts      | 168                      | Four words on the axes, four on the diagonals                                   |
-| Ring           | 190 to 440               | Placed scenes                                                                   |
-| Chapters       | 445 to 469               | A band for each chapter, as wide as its scenes together                         |
-| Outer track    | 474 to 528               | Unplaced scenes                                                                 |
+| Part           | Distance from the centre | What it shows                                                                                                                   |
+| -------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Journey stages | 105                      | Eight labels in lozenges, one in the middle of each [section](#where-scenes-go)                                                 |
+| Contrasts      | 168                      | Four words on the axes, four on the diagonals                                                                                   |
+| Ring           | 190 to 440               | Placed scenes                                                                                                                   |
+| Chapters       | 445 to 469               | A band for each chapter, as wide as its scenes together                                                                         |
+| Outer track    | 474 to 528               | Unplaced scenes. While [bands](#unplaced-chapters-on-the-wheel) show there, the scenes have 474 to 508 and the bands 510 to 528 |
 
 Angles are measured clockwise. 0° is at the right and -90° is at the top.
 
@@ -72,6 +72,21 @@ Round the ring, a band for each chapter shows which scenes belong to it, with it
 - **With the keys,** `Cmd`+`Left` or `Right` on a band moves its chapter by one place among all chapters, and the band keeps the focus. A finger uses "Move earlier" and "Move later" in the menu, since on a band it scrolls the page or opens that menu.
 - Dragging a scene moves only scenes, and dragging the [rim](#turning) only turns the wheel.
 - With only some chapters showing, the others keep their places as faint outlines without a title.
+- **The only chapter of a book has no band,** since there is nothing to tell it from. Without scenes its ring has a dashed outline and a "+". The menu of the chapter is in Scenes then.
+
+### Unplaced chapters on the wheel
+
+The outer track shows the [chapters outside the book](story-model.md#chapters) as well, in the same way as the ring shows those in it.
+
+- **A band over the scenes of each** has its title and its colour, and the band "Unplaced" is over the scenes without a chapter. This last one is only drawn, since nothing can be done with it.
+- **A single group has no band.** When everything on the track is in one chapter, or in none, the scenes stand there alone. The ring and the track decide this each for itself.
+- **An unplaced chapter without scenes always shows,** with a dashed part at the next free place after the scenes, so that it can be reached and filled. A scene that is dropped on it goes into it, and it says "Into Later" beside the pointer. The first scene comes right where the chapter stood. The place of an empty one isn't saved, and no scene moves for it: on a full track it gets a narrow part in the widest gap.
+- **Scenes stay where the author put them.** When those of one chapter stand apart, its band is in several pieces, each with the title. They are one button.
+- **A new one** is called "New chapter", or "New act" in a play, and goes after the other unplaced ones. Its Chapter Inspector opens with the focus on the title, and closing that gives the focus to the band. One Undo takes it away.
+- **Each has the [menu of the chapter](page-frame.md#chapter-menu),** and a double click opens its Inspector. "Add scene" there adds one at its end, and "Move to…" takes it into the book without dragging. `Cmd`+`Left` or `Right` moves it by one among the unplaced ones. These bands aren't dragged yet.
+- They show whichever chapters are chosen, like all that is unplaced. By chapter there is no outer track.
+
+### Unplaced scenes on the track
 
 **Unplaced scenes stand on the track where the author put them,** so that an idea can wait beside the part of the story where it might fit. Their places are in the story, as an angle clockwise from where the story starts, and turn with it.
 
@@ -163,6 +178,7 @@ Otherwise it is as in [Rules for every view](common-rules.md#dragging), also for
 - **Unplaced, at any point:** a double-click on the empty track adds an unplaced "New Card" right there, in no chapter, and opens it in the Scene Inspector. A right-click or a long press there has "Add unplaced scene here", which does the same. A single click only ends the selection. The wheel stays as it is turned, and the page where it is scrolled to.
 - **Unplaced, beside a scene:** the menu of every scene on the wheel has "Add unplaced scene here" too. It adds one on the track at the angle of that scene. So the keys, a finger and speech can choose the place as well.
 - **Unplaced, anywhere:** a "+" always shows after the last scene on the track, or in the widest gap when there is no room after it. It adds an unplaced "New Card" there, in no chapter.
+- **An unplaced chapter:** beside that "+", a square one adds a [chapter on the track](#unplaced-chapters-on-the-wheel). So does "Add unplaced chapter" in the menu of the empty track.
 - **From the menu:** "Split" in the menu of a placed scene puts a "New Card" right after it, in the same chapter, and "Add before" puts one right before it. The wedges make room for it.
 
 While a "+" has the pointer or the focus, a line and the outline of the chapter show where the scene would come, as they do while dragging. The new scene is selected and has the focus. If it is undone while it has the focus, the focus goes back to the "+".

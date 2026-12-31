@@ -1,6 +1,6 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
-import { placedIn } from "../../model/placement.ts";
+import { partOf, placedIn } from "../../model/placement.ts";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   isChapterShown,
@@ -11,15 +11,15 @@ import {
 import { attempt } from "../../state/attempt.ts";
 import { chapterOnPage } from "../../ui/chapterOnPage.ts";
 import { Said } from "../../ui/Said.tsx";
-import { chapterMoveWords } from "../../ui/sceneMoves.ts";
+import { chapterAddWords, chapterMoveWords } from "../../ui/sceneMoves.ts";
 import { useSaid } from "../../ui/useSaid.ts";
 import { quarters } from "../../model/quarters.ts";
-import { storyOrder, unplacedMiddles, type SceneSpot } from "../../model/sceneOrder.ts";
-import type { Scene } from "../../model/story.ts";
-import { nextAngle, toAngle } from "../../model/track.ts";
+import { ringMiddles, storyOrder, type SceneSpot } from "../../model/sceneOrder.ts";
+import { addChapter, type Scene } from "../../model/story.ts";
+import { toAngle } from "../../model/track.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
-import { chapterTitle, sceneTitle } from "../../model/titles.ts";
-import { bookCircle, slots } from "../../model/wheelPlaces.ts";
+import { chapterPlace, chapterTitle, sceneTitle } from "../../model/titles.ts";
+import { bookCircle, outerRing } from "../../model/wheelPlaces.ts";
 import { scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
@@ -27,6 +27,7 @@ import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import {
   bandPath,
+  CHAPTERS,
   drawn,
   middle,
   middleOf,
@@ -34,10 +35,12 @@ import {
   RING,
   SIZE,
   TRACK,
+  TRACK_CHAPTERS,
+  TRACK_SCENES,
   turned,
   wedgePath,
 } from "./geometry.ts";
-import { ChapterBand } from "./ChapterBand.tsx";
+import { BandPart, ChapterBand } from "./ChapterBand.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
 import { withSize } from "./sizeWords.ts";
 import { chapterSpotOn, spotOn } from "./drop.ts";
@@ -62,9 +65,8 @@ import { onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelStamps } from "./WheelStamps.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
 import { AddOnWheel } from "./AddOnWheel.tsx";
-import { ADD_HERE } from "./addPlaces.ts";
 import { FreeTrack } from "./FreeTrack.tsx";
-import { placeOnTrack, placesIn } from "./addPlaces.ts";
+import { ADD_HERE, NEW_CHAPTER, placesIn, placesOnTrack } from "./addPlaces.ts";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews } from "./usePreviews.ts";
 
@@ -94,7 +96,7 @@ export function BookWheel(props: BookWheelProps) {
   const stages = useStages();
   const guide = story.guide ? GUIDES[story.guide] : null;
   const circle = bookCircle(story, size);
-  const waiting = slots(story);
+  const { scenes: waiting, groups } = outerRing(story);
   const selecting = useSelection({
     order: [...circle.scenes, ...waiting].map(({ scene }) => scene).filter((id) => titles.has(id)),
     current,
@@ -122,13 +124,30 @@ export function BookWheel(props: BookWheelProps) {
     arc: turned(drawn(arc), turn),
     isShown: isChapterShown(chosenChapters, id),
   }));
+  // One chapter with scenes needs no band to tell it from others. An empty one has nothing else.
+  const hasOuterBands = groups.length > 1 || groups.some(({ isEmpty }) => isEmpty);
+  const trackBand = hasOuterBands ? TRACK_SCENES : TRACK;
   // They turn with the story, so that each stays beside the part that it was put next to.
   const track = waiting.map(({ scene, ...own }) => {
     const title = titles.get(scene) ?? "";
     const arc = turned(own, turn);
     const isInChapter = scenes.some(({ id, chapter }) => id === scene && chapter !== null);
-    return { scene, title, arc, isInChapter, path: wedgePath(TRACK, arc) };
+    return { scene, title, arc, isInChapter, path: wedgePath(trackBand, arc) };
   });
+  const outside = groups.flatMap(({ chapter: id, isEmpty, parts }) => {
+    const chapter = story.unplacedChapters.find((one) => one.id === id);
+    if (!chapter) return [];
+    const [arc, ...otherArcs] = parts.map((part) => turned(part, turn));
+    return {
+      chapter: chapter.id,
+      title: chapterTitle(chapter, story),
+      color: chapter.color,
+      scenes: story.scenes.filter((scene) => scene.chapter === id).length,
+      ...{ isEmpty, arc, otherArcs, isShown: true },
+    };
+  });
+  const waitingChapters = outside.filter(({ isEmpty }) => isEmpty);
+  const loose = groups.find(({ chapter }) => chapter === null)?.parts ?? [];
   /** The title, and in words what the width shows. */
   const whole = (id: string, title: string) => {
     const scene = scenes.find((one) => one.id === id);
@@ -164,7 +183,7 @@ export function BookWheel(props: BookWheelProps) {
   function placeWords({ id, chapter }: Scene) {
     const own = story.chapters.find((one) => one.id === chapter);
     const arc = circle.scenes.find(({ scene }) => scene === id);
-    if (!own || !arc) return "Unplaced";
+    if (!own || !arc) return chapterPlace(story, chapter);
     const quarter = quarterName(guide, middle(drawn(arc)));
     return [chapterTitle(own, story), ...(quarter ? [quarter] : [])].join(" · ");
   }
@@ -183,6 +202,7 @@ export function BookWheel(props: BookWheelProps) {
     return spotOn(place.x, place.y, {
       ring: all,
       track,
+      waiting: waitingChapters,
       turn,
       empty: chapters.filter(({ isEmpty }) => isEmpty),
       isShown: (id) => titles.has(id) || chapters.some((one) => one.chapter === id && one.isShown),
@@ -193,13 +213,13 @@ export function BookWheel(props: BookWheelProps) {
     if ("at" in spot) return "Unplaced";
     if ("endOf" in spot) {
       const chapter = chapters.find((one) => one.chapter === spot.endOf);
-      return chapter ? `Into ${chapter.title}` : "Unplaced";
+      return chapter ? `Into ${chapter.title}` : chapterPlace(story, spot.endOf);
     }
     const isBefore = "before" in spot;
     const id = isBefore ? spot.before : spot.after;
     const own = story.scenes.find((scene) => scene.id === id)?.chapter ?? null;
     const chapter = chapters.find((one) => one.chapter === own);
-    if (!chapter) return "Unplaced";
+    if (!chapter) return chapterPlace(story, own);
     const inside = all.filter(({ scene }) =>
       story.scenes.some((one) => one.id === scene && one.chapter === own),
     );
@@ -219,12 +239,31 @@ export function BookWheel(props: BookWheelProps) {
     if (edit.ok && edit.story !== story) setSaid(chapterMoveWords(edit.story, edit.thing));
   }
   function step(id: string, by: 1 | -1) {
-    const next = story.chapters.at(
-      Math.max(0, story.chapters.findIndex((one) => one.id === id) + by),
-    );
+    const list = story[partOf(story, id) ?? "chapters"];
+    const next = list.at(Math.max(0, list.findIndex((one) => one.id === id) + by));
     if (!next || next.id === id) return;
     movedByKeys.current = id;
     move(id, by > 0 ? { after: next.id } : { before: next.id });
+  }
+  /** An unplaced chapter that was just made, until the page shows it. */
+  const addedChapter = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const id = addedChapter.current;
+    if (id === null) return;
+    addedChapter.current = null;
+    // It gets the focus back when its Inspector closes.
+    chapterOnPage(id)?.focus();
+    props.onOpenChapter(id);
+  });
+  const { one, Many, many } = divisionOf(story);
+  function createChapter() {
+    const edit = attempt(story, change, (now) => ({
+      ok: true,
+      ...addChapter(now, { title: `New ${one}` }, "unplacedChapters"),
+    }));
+    if (!edit.ok) return;
+    setSaid(chapterAddWords(edit.story, edit.thing));
+    addedChapter.current = edit.thing.id;
   }
   function chapterSpotAt(x: number, y: number, moving: string) {
     const place = placeOf(x, y);
@@ -250,8 +289,13 @@ export function BookWheel(props: BookWheelProps) {
           scenes: ring.filter(({ scene }) => own.has(scene)),
         });
       }),
-    placeOnTrack(turned({ start: nextAngle(unplacedMiddles(story)), width: 0 }, turn).start),
+    ...placesOnTrack(ringMiddles(story), one, { turn, unit }),
   ];
+  const landingProps = { ring: all, track, chapters, waiting: waitingChapters, turn };
+  const bandProps = {
+    ...{ story, measure, onOpenChapter: props.onOpenChapter },
+    ...{ onMenu: props.onChapterMenu, onStep: step },
+  };
   const half = SIZE / 2;
   return (
     <>
@@ -271,11 +315,7 @@ export function BookWheel(props: BookWheelProps) {
         className={styles.wheel}
       >
         {scenes.length === 0 && (
-          <p>
-            {others.length === 0
-              ? "No scenes yet."
-              : `No scenes in the chosen ${divisionOf(story).many}.`}
-          </p>
+          <p>{others.length === 0 ? "No scenes yet." : `No scenes in the chosen ${many}.`}</p>
         )}
         <SceneMoves
           story={story}
@@ -307,19 +347,50 @@ export function BookWheel(props: BookWheelProps) {
                   const spot = spotAt(x, y);
                   return spot && "at" in spot ? spot.at : null;
                 }}
+                chapterItem={{ label: `Add unplaced ${one}`, run: createChapter }}
               />
               <Rim band={RIM} reach={half * 1.12} turn={turn} onTurn={onTurnTo} />
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />
               ))}
-              <ChapterBand
-                story={story}
-                chapters={chapters}
-                measure={measure}
-                onOpenChapter={props.onOpenChapter}
-                onMenu={props.onChapterMenu}
-                onStep={step}
-              />
+              {chapters.length > 1 ? (
+                <ChapterBand
+                  {...bandProps}
+                  name={Many}
+                  chapters={chapters}
+                  band={CHAPTERS}
+                  scenesBand={RING}
+                />
+              ) : (
+                chapters[0].isEmpty && (
+                  <path d={bandPath(RING)} fillRule="evenodd" className={styles.emptyChapter} />
+                )
+              )}
+              {hasOuterBands && outside.length > 0 && (
+                <ChapterBand
+                  {...bandProps}
+                  name={`Unplaced ${many}`}
+                  prefix="Unplaced: "
+                  chapters={outside}
+                  band={TRACK_CHAPTERS}
+                  scenesBand={TRACK_SCENES}
+                  isFixed
+                />
+              )}
+              {hasOuterBands && (
+                // The description of each scene says it.
+                <g aria-hidden="true" data-band="" className={styles.loose}>
+                  {loose.map((part) => (
+                    <BandPart
+                      key={part.start}
+                      title="Unplaced"
+                      arc={turned(part, turn)}
+                      band={TRACK_CHAPTERS}
+                      measure={measure}
+                    />
+                  ))}
+                </g>
+              )}
               <Hub story={story} measure={measure} />
               {scenes.length > 0 && (
                 <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
@@ -356,14 +427,15 @@ export function BookWheel(props: BookWheelProps) {
                           {...optionProps(scene, title)}
                           arc={arc}
                           isPlaced={false}
+                          trackBand={trackBand}
                           unit={unit}
                           gripLayer={gripLayer}
                         >
                           <path d={path} />
                           <CurvedLabel
-                            label={trackLabel(title, arc, measure)}
+                            label={trackLabel(title, arc, measure, trackBand)}
                             arc={arc}
-                            band={TRACK}
+                            band={trackBand}
                           />
                           <WheelStamps
                             scene={scene}
@@ -391,13 +463,16 @@ export function BookWheel(props: BookWheelProps) {
                 size={SIZE}
                 places={addPlaces}
                 radiusOf={({ id, isFree }) =>
-                  id === "unplaced" ? middleOf(TRACK) : isFree ? middleOf(RING) : RING.inner
+                  id === "unplaced" || id === NEW_CHAPTER
+                    ? middleOf(TRACK)
+                    : isFree
+                      ? middleOf(RING)
+                      : RING.inner
                 }
+                onAddChapter={createChapter}
                 spotAt={spotAt}
                 current={current}
-                landing={(spot) => (
-                  <LandingAt spot={spot} ring={all} track={track} chapters={chapters} turn={turn} />
-                )}
+                landing={(spot) => <LandingAt {...landingProps} spot={spot} />}
               />
               {guide && (
                 <>
@@ -411,7 +486,7 @@ export function BookWheel(props: BookWheelProps) {
 
                 onGuidance={props.onGuidance}
               />
-              <Landing ring={all} track={track} chapters={chapters} turn={turn} />
+              <Landing {...landingProps} />
               <ChapterLanding chapters={chapters} />
             </svg>
             <Said>{said}</Said>

@@ -105,7 +105,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 | What an author can do             | What is one use                                                                       | Counter          | State |
 | --------------------------------- | ------------------------------------------------------------------------------------- | ---------------- | ----- |
-| Adding a chapter or splitting one | There is one more chapter                                                             | `chapter.add`    | gap   |
+| Adding a chapter or splitting one | There is one more chapter, in the book or outside it                                  | `chapter.add`    | gap   |
 | Moving a chapter                  | Its place changed, by dragging or with the menu. Placing and unplacing count here too | `chapter.move`   | gap   |
 | Changing a chapter                | Its title was changed and saved. Never what                                           | `chapter.edit`   | gap   |
 | Opening the Chapter Inspector     | It opened. Not when it was open already                                               | `chapter.open`   | gap   |
@@ -228,4 +228,4 @@ Each can be built by itself, as [uses.ts](../src/reports/uses.ts) only needs the
 
 ## How the list was made
 
-From the lists of actions in [doc/accessibility](accessibility/index.md), the [commands of the search](../src/frame/commands.ts), the menus, and the pages of the [specification](spec/index.md) for each view. The trial views are left out, since no author has them. What is only in tickets, such as [unplaced chapters on the ring](https://github.com/trebizondoculpepper/plotty2/issues/571), gets its row when it is built.
+From the lists of actions in [doc/accessibility](accessibility/index.md), the [commands of the search](../src/frame/commands.ts), the menus, and the pages of the [specification](spec/index.md) for each view. The trial views are left out, since no author has them. What is only in tickets, such as [notes that all become ideas](https://github.com/trebizondoculpepper/plotty2/issues/623), gets its row when it is built. Unplaced chapters on the wheel have none of their own: adding, moving and opening them count like those of any chapter.

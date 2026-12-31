@@ -76,6 +76,12 @@ export const TOURS: readonly Tour[] = [
         target: "[data-tour='track'] > :first-child",
         words: "Point at or tap a scene on the outer track, then drag its dots onto the wheel.",
       },
+      {
+        id: "unplaced-chapter",
+        target: "[data-add='unplaced-chapter']",
+        words:
+          "This adds a chapter outside the book, for scenes that belong together but have no place yet. “Move to…” in its menu takes it into the book.",
+      },
     ],
   },
   {

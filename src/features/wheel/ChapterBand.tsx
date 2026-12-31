@@ -9,22 +9,32 @@ import type { Measure } from "../../ui/measure.ts";
 import { ownPaint } from "../../ui/paint.ts";
 import { count, inspectorHint } from "../../ui/words.ts";
 import { CurvedLabel } from "./CurvedLabel.tsx";
-import { CHAPTERS, RING, wedgePath, type Arc } from "./geometry.ts";
+import { wedgePath, type Arc, type Band } from "./geometry.ts";
 import { chapterLabel } from "./labels.ts";
 import styles from "./Wheel.module.css";
-import { divisionOf } from "../../model/storyKind.ts";
 
 export interface DrawnChapter extends Pick<ChapterPart, "chapter" | "isEmpty"> {
   readonly title: string;
   readonly color: Color | null;
   readonly scenes: number;
   readonly arc: Arc;
+  /** The other parts of its band, where its scenes don't all stand side by side. */
+  readonly otherArcs?: readonly Arc[];
   readonly isShown: boolean;
 }
 
 interface ChapterBandProps {
   readonly story: Story;
+  /** What a screen reader calls all of them. */
+  readonly name: string;
   readonly chapters: readonly DrawnChapter[];
+  /** What comes before the title of each in its name. */
+  readonly prefix?: string;
+  readonly band: Band;
+  /** Where the scenes are that belong to them. */
+  readonly scenesBand: Band;
+  /** Whether they can't be dragged. */
+  readonly isFixed?: boolean;
   readonly measure: Measure;
   readonly onOpenChapter: (chapter: string) => void;
   readonly onMenu: (chapter: string, x: number, y: number) => void;
@@ -35,18 +45,24 @@ interface ChapterBandProps {
 /** One chapter, which can be dragged to another place. A finger uses its menu for that. */
 function MovableChapter({
   chapter,
+  isFixed,
   ...props
-}: SVGProps<SVGGElement> & { readonly chapter: string; readonly children: ReactNode }) {
-  const { moveProps, isMoving } = useMovableChapter(chapter);
+}: SVGProps<SVGGElement> & {
+  readonly chapter: string;
+  readonly isFixed: boolean;
+  readonly children: ReactNode;
+}) {
+  const { moveProps, isMoving } = useMovableChapter(chapter, isFixed);
   return <g {...props} {...moveProps} data-moving={isMoving} />;
 }
 
 /**
- * Round the ring, each chapter as wide as its scenes. One without scenes has a place for some. Tab
+ * Round the ring or on the outer track, each chapter as wide as its scenes. One without scenes has a place for some. Tab
  * reaches one of them, and the arrow keys the others.
  */
 export function ChapterBand(props: ChapterBandProps) {
-  const { story, chapters, measure, onOpenChapter, onMenu, onStep } = props;
+  const { story, name, chapters, prefix = "", band, scenesBand, isFixed = false } = props;
+  const { measure, onOpenChapter, onMenu, onStep } = props;
   const [reached, setReached] = useState<string | null>(null);
   const shown = chapters.filter(({ isShown }) => isShown).map(({ chapter }) => chapter);
   const stop = shown.find((id) => id === reached) ?? shown.at(0);
@@ -93,19 +109,20 @@ export function ChapterBand(props: ChapterBandProps) {
       {chapters.map(
         ({ chapter, isEmpty, arc }) =>
           isEmpty && (
-            <path key={chapter} d={wedgePath(RING, arc)} className={styles.emptyChapter} />
+            <path key={chapter} d={wedgePath(scenesBand, arc)} className={styles.emptyChapter} />
           ),
       )}
-      <g role="toolbar" aria-label={divisionOf(story).Many}>
-        {chapters.map(({ chapter, title, color, arc, scenes, isShown }) =>
+      <g role="toolbar" aria-label={name}>
+        {chapters.map(({ chapter, title, color, arc, otherArcs = [], scenes, isShown }) =>
           isShown ? (
             <MovableChapter
               key={chapter}
               chapter={chapter}
+              isFixed={isFixed}
               {...ownPaint(color)}
               role="button"
               aria-haspopup="menu"
-              aria-label={`${title}, ${count(scenes, "scene")}`}
+              aria-label={`${prefix}${title}, ${count(scenes, "scene")}`}
               tabIndex={chapter === stop ? 0 : -1}
               data-band={chapter}
               data-chapter-menu={chapter}
@@ -119,14 +136,30 @@ export function ChapterBand(props: ChapterBandProps) {
               onDoubleClick={() => onOpenChapter(chapter)}
             >
               <title>{inspectorHint(title, story)}</title>
-              <path d={wedgePath(CHAPTERS, arc)} />
-              <CurvedLabel label={chapterLabel(title, arc, measure)} arc={arc} band={CHAPTERS} />
+              {[arc, ...otherArcs].map((part) => (
+                <BandPart key={part.start} title={title} arc={part} band={band} measure={measure} />
+              ))}
             </MovableChapter>
           ) : (
-            <path key={chapter} d={wedgePath(CHAPTERS, arc)} className={styles.elsewhere} />
+            <path key={chapter} d={wedgePath(band, arc)} className={styles.elsewhere} />
           ),
         )}
       </g>
+    </>
+  );
+}
+
+interface BandPartProps extends Pick<ChapterBandProps, "band" | "measure"> {
+  readonly title: string;
+  readonly arc: Arc;
+}
+
+/** A part of the band with the title in it. */
+export function BandPart({ title, arc, band, measure }: BandPartProps) {
+  return (
+    <>
+      <path d={wedgePath(band, arc)} />
+      <CurvedLabel label={chapterLabel(title, arc, measure, band)} arc={arc} band={band} />
     </>
   );
 }

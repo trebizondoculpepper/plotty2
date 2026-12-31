@@ -92,6 +92,25 @@
   stroke-width: 6;
 }
 
+/* The bands of what is in no chapter. They take nothing from the track behind them. */
+.loose {
+  pointer-events: none;
+}
+
+.loose path {
+  fill: var(--unplaced);
+  stroke: var(--unplaced-line);
+}
+
+.wheel .loose text {
+  fill: var(--text-quiet);
+}
+
+.loose text path {
+  fill: none;
+  stroke: none;
+}
+
 /* Nothing is wrong with it. It only shows that scenes can go there. */
 .emptyChapter {
   fill: none;
@@ -188,7 +207,7 @@
   pointer-events: none;
 }
 
-.add circle {
+.add :is(circle, rect) {
   fill: var(--surface);
   stroke: var(--text-quiet);
 }
@@ -198,8 +217,8 @@
   stroke-width: 2;
 }
 
-.add:hover circle,
-.add:focus-visible circle {
+.add:hover :is(circle, rect),
+.add:focus-visible :is(circle, rect) {
   fill: var(--action);
   stroke: var(--focus);
   stroke-width: 2;
