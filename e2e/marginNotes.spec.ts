@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { addNote } from "../src/model/passages.ts";
 import { newStory, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -42,6 +42,8 @@ const words = (page: Page, passage: string) =>
   margin(page).getByRole("textbox", { name: `Note on “${passage}”` });
 const closed = (page: Page, number: number) =>
   margin(page).getByRole("button", { name: new RegExp(`^Note ${number} on`) });
+const goToPassage = (page: Page, name: string) =>
+  margin(page).getByRole("button", { name: `Go to passage, note ${name}`, exact: true });
 const passage = (page: Page, text: string) => book(page).locator("[data-note]", { hasText: text });
 const numbers = (page: Page) =>
   book(page)
@@ -121,8 +123,10 @@ test("a note in the margin is written, left and found again with the keys", asyn
   await page.keyboard.press("Escape");
   await expect(words(page, "midnight")).toHaveValue("Asked Ann");
   await page.keyboard.press("Escape");
-  await expect(field(page, "Précis")).toBeFocused();
+  await expect(closed(page, 1)).toBeFocused();
   await expect(margin(page).getByRole("textbox")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await goToPassage(page, "1 “midnight”").press("Enter");
   await settled(page, "Précis");
   // The caret is before the passage.
   await page.keyboard.type("dark ");
@@ -137,7 +141,7 @@ test("a note in the margin is written, left and found again with the keys", asyn
   await closed(page, 2).press("Enter");
   await expect(words(page, "the clock")).toBeFocused();
   await expect(passage(page, "midnight")).toHaveAttribute("data-selected", "false");
-  await margin(page).getByRole("button", { name: "2 “the clock”" }).press("Enter");
+  await goToPassage(page, "2 “the clock”").press("Enter");
   await expect(field(page, "Main text")).toBeFocused();
   await expectAutosaved(page);
   await page.reload();
@@ -199,7 +203,7 @@ test("in a narrow window the number is a button, and the note opens below its pa
   await add(page, "Main text", "twelve", "Or eleven?");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
-  await expect(field(page, "Main text")).toBeFocused();
+  await expect(closed(page, 1)).toBeFocused();
   await expect(closed(page, 1)).toHaveText(/^Note 1 on “twelve”:/);
   await expect(margin(page).getByText("Or eleven?")).toBeHidden();
   await closed(page, 1).click();
@@ -212,10 +216,14 @@ test("in a narrow window the number is a button, and the note opens below its pa
     const note = await box(page, 0);
     return note.y >= before.y + before.height && note.y + note.height <= after.y;
   };
-  await expect.poll(isBetween).toBe(true);
+  // At its number, below the text.
+  const last = await field(page, "Main text").boundingBox();
+  expect((await box(page, 0)).y).toBeGreaterThan((last?.y ?? 0) + (last?.height ?? 0));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await expectAccessible(page);
   await margin(page).getByRole("button", { name: "Close the note on “twelve”" }).click();
+  // Far enough down for the format bar. Otherwise the page moves during the click, which is #744.
+  await page.evaluate(() => window.scrollBy(0, -200));
   await passage(page, "twelve").click();
   await expect(words(page, "twelve")).toBeVisible();
   await expect.poll(isBetween).toBe(true);
@@ -230,7 +238,7 @@ test("a source asks to be checked after each change of its words", async ({ page
   await source.press("Space");
   await expect(source).toBeChecked();
   const change = async (letters: string) => {
-    await margin(page).getByRole("button", { name: "1 “the clock”" }).click();
+    await goToPassage(page, "1 “the clock”").click();
     await settled(page, "Main text");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
@@ -331,6 +339,183 @@ test("in a narrow window a note without a passage covers nothing of the next sce
       return ((await next.boundingBox())?.y ?? 0) >= note.y + note.height;
     })
     .toBe(true);
+});
+
+/** A long scene with six notes on the words of its third line. */
+function crowded(): Story {
+  const NAMES = ["One", "Two", "Three", "Four", "Five", "Six"];
+  const lines = Array.from({ length: 80 }, (_, i) =>
+    i === 2 ? `<p>${NAMES.join(" ")}</p>` : `<p>Night line ${i + 1} goes on.</p>`,
+  );
+  let story: Story = example();
+  story = {
+    ...story,
+    scenes: story.scenes.map((scene, i) => (i === 0 ? { ...scene, text: lines.join("") } : scene)),
+  };
+  for (const name of NAMES) {
+    const { text } = story.scenes[0];
+    const noted = addNote(story, "sflight", "text", {
+      words: name,
+      highlighted: (id) => text.replace(name, `<mark data-n="${id}">${name}</mark>`),
+    });
+    if (!noted.ok) throw new Error(String(noted.problem));
+    const ideas = noted.story.ideas.map((idea) =>
+      idea.id === noted.thing.id ? { ...idea, text: `${name} is a long note. `.repeat(12) } : idea,
+    );
+    story = { ...noted.story, ideas };
+  }
+  return story;
+}
+
+const scrolled = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+
+/** Scrolls until something is this far below the top of the window. */
+async function bring(what: Locator, to: number) {
+  await what.evaluate((element, y) => {
+    window.dispatchEvent(new WheelEvent("wheel"));
+    window.scrollBy({ top: element.getBoundingClientRect().top - y, behavior: "instant" });
+  }, to);
+  await expect.poll(async () => Math.round((await what.boundingBox())?.y ?? 0)).toBeCloseTo(to, -1);
+}
+
+test("opening, writing and closing a note leave the page where it is", async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 700 });
+  await open(page, crowded());
+  await closed(page, 1).click();
+  await expect(words(page, "One")).toBeFocused();
+  // The passage is far above the window, and the note would jump up as the first one closes.
+  await bring(closed(page, 5), 300);
+  await expect(passage(page, "Five")).not.toBeInViewport();
+  let before = await scrolled(page);
+  await closed(page, 5).click();
+  await expect(words(page, "Five")).toBeFocused();
+  await expect(words(page, "Five")).toBeInViewport({ ratio: 1 });
+  expect((await box(page, 4)).y).toBeCloseTo(300, -1);
+  await expect(passage(page, "Five")).toHaveAttribute("data-selected", "true");
+  await page.keyboard.type("More.");
+  expect(await scrolled(page)).toBe(before);
+  const [open5, next] = [await box(page, 4), await box(page, 5)];
+  expect(next.y).toBeGreaterThanOrEqual(open5.y + open5.height);
+  await expectAccessible(page);
+
+  // It moves with the page, and closes without moving it.
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, 60);
+  await expect.poll(async () => Math.round((await box(page, 4)).y)).toBeCloseTo(240, -1);
+  before = await scrolled(page);
+  await margin(page).getByRole("button", { name: "Close the note on “Five”" }).press("Enter");
+  await expect(closed(page, 5)).toBeFocused();
+  expect(await scrolled(page)).toBe(before);
+
+  // At the lower edge it is higher than its button, so that all of it can be seen.
+  await bring(closed(page, 6), 640);
+  before = await scrolled(page);
+  // Playwright would first scroll all of it into sight.
+  const { x } = await box(page, 5);
+  await page.mouse.click(x + 40, 655);
+  await expect(words(page, "Six")).toBeFocused();
+  const last = await box(page, 5);
+  expect(last.y + last.height).toBeLessThanOrEqual(700);
+  await page.keyboard.press("Escape");
+  await expect(closed(page, 6)).toBeFocused();
+  expect(await scrolled(page)).toBe(before);
+
+  // Only this goes to the words.
+  await page.keyboard.press("Enter");
+  await goToPassage(page, "6 “Six”").press("Enter");
+  await expect(field(page, "Main text")).toBeFocused();
+  await expect(passage(page, "Six")).toBeInViewport();
+  await expect(words(page, "Six")).toHaveCount(1);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+  test("a note opens at its number, and the page stays where it is", async ({ page }) => {
+    await open(page, crowded());
+    await closed(page, 1).tap();
+    await bring(closed(page, 5), 520);
+    const before = await scrolled(page);
+    const line = field(page, "Main text").getByText("Night line 78 goes on.");
+    const top = (await line.boundingBox())?.y ?? NaN;
+    await closed(page, 5).tap();
+    await expect(words(page, "Five")).toBeFocused();
+    await expect(words(page, "Five")).toBeInViewport({ ratio: 1 });
+    expect((await line.boundingBox())?.y).toBeCloseTo(top, 0);
+    expect(await scrolled(page)).toBe(before);
+    await expectAccessible(page);
+    await margin(page).getByRole("button", { name: "Close the note on “Five”" }).tap();
+    await expect(closed(page, 5)).toBeFocused();
+    expect((await line.boundingBox())?.y).toBeCloseTo(top, 0);
+    await closed(page, 5).tap();
+    await goToPassage(page, "5 “Five”").tap();
+    await expect(passage(page, "Five")).toBeInViewport();
+    await expect(field(page, "Main text")).toBeFocused();
+    // The note comes along, between that line and the next.
+    const lines = field(page, "Main text").locator("p");
+    await expect
+      .poll(async () => {
+        const [line3, line4] = [await lines.nth(2).boundingBox(), await lines.nth(3).boundingBox()];
+        const note = await box(page, 4);
+        if (!line3 || !line4) return false;
+        return note.y >= line3.y + line3.height && note.y + note.height <= line4.y;
+      })
+      .toBe(true);
+  });
+
+  test("a note closes at the very end of the page, which stays where it is", async ({ page }) => {
+    await open(page, crowded());
+    await closed(page, 5).tap();
+    await expect(words(page, "Five")).toBeFocused();
+    await page.evaluate(async () => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      // The page hears of it a moment later, and no hand is faster.
+      const frame = () => new Promise(requestAnimationFrame);
+      await frame();
+      await frame();
+    });
+    const line = field(page, "Main text", "The search");
+    const top = (await line.boundingBox())?.y ?? NaN;
+    await page.keyboard.press("Escape");
+    await expect(closed(page, 5)).toBeFocused();
+    expect((await line.boundingBox())?.y).toBeCloseTo(top, 0);
+    // The room goes with the next view.
+    await page.getByRole("tab", { name: "Ideas" }).tap();
+    expect(await page.evaluate(() => document.body.style.minHeight)).toBe("");
+  });
+
+  test("a note that closes in the scene before moves nothing in this one", async ({ page }) => {
+    const story = crowded();
+    const text = Array.from({ length: 60 }, (_, i) => `<p>Day line ${i + 1} goes on.</p>`).join("");
+    const scenes = story.scenes.map((scene, i) => (i === 1 ? { ...scene, text } : scene));
+    const noted = addNote({ ...story, scenes }, "ssearch", "text", {
+      words: "Day line 60",
+      highlighted: (id) => text.replace("Day line 60", `<mark data-n="${id}">Day line 60</mark>`),
+    });
+    if (!noted.ok) throw new Error(String(noted.problem));
+    await open(page, noted.story);
+    await closed(page, 5).tap();
+    await expect(words(page, "Five")).toBeFocused();
+    const next = book(page).getByRole("list", { name: "Notes on The search" });
+    const opener = next.getByRole("button", { name: /^Note 1 on/ });
+    await bring(opener, 400);
+    const line = field(page, "Main text", "The search").getByText("Day line 58 goes on.");
+    const top = (await line.boundingBox())?.y ?? NaN;
+    await opener.tap();
+    const note = next.getByRole("textbox", { name: "Note on “Day line 60”" });
+    await expect(note).toBeFocused();
+    await expect(note).toBeInViewport({ ratio: 1 });
+    expect((await line.boundingBox())?.y).toBeCloseTo(top, 0);
+
+    // Also when it closes by itself, while its scene is far above.
+    await closed(page, 5).dispatchEvent("click");
+    await expect(words(page, "Five")).toBeFocused();
+    await bring(opener, 400);
+    const later = (await line.boundingBox())?.y ?? NaN;
+    await page.keyboard.press("Escape");
+    await expect(closed(page, 5)).toBeFocused();
+    expect((await line.boundingBox())?.y).toBeCloseTo(later, 0);
+  });
 });
 
 test("the margin can be read in every skin", async ({ page }) => {
