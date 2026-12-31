@@ -105,7 +105,7 @@ test("the guide of a template is only where a story begins", () => {
   expect(newStory().guide).toBeNull();
   expect(Object.fromEntries(TEMPLATES.map(({ name, guide }) => [name, guide]))).toEqual({
     "Murder mystery": "three-acts",
-    Romance: "three-acts",
+    "Romantic Comedy": "three-acts",
     Tragedy: "freytags-pyramid",
     Horror: "three-acts",
     "Body horror": null,
