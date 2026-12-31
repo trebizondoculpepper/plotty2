@@ -24,9 +24,19 @@ export async function expectAccessible(page: Page, without: readonly string[] = 
   if (!(await page.evaluate(() => window.axe !== undefined))) await page.evaluate(AXE);
   const problems = await page.evaluate(async (off) => {
     if (!window.axe) throw new Error("Axe isn’t there");
+    const frames = async () => {
+      const frame = () => new Promise((done) => requestAnimationFrame(done));
+      await frame();
+      await frame();
+    };
     // Half under the bar at the top, a button counts as too small. So look from the top of the page.
     const before = window.scrollY;
     window.scrollTo(0, 0);
+    // Scrolling lets some parts slide in, such as the bar of Text, and on their way they lie over
+    // others. A test can have scrolled just before this too.
+    await frames();
+    const slides = document.getAnimations().filter((each) => each instanceof CSSTransition);
+    await Promise.allSettled(slides.map(({ finished }) => finished));
     const { violations, passes } = await window.axe.run(document, {
       resultTypes: ["violations"],
       rules: {
@@ -37,11 +47,7 @@ export async function expectAccessible(page: Page, without: readonly string[] = 
     });
     window.scrollTo(0, before);
     // What stands beside something moves after the page has scrolled, in the next frame.
-    if (before > 0) {
-      const frame = () => new Promise((done) => requestAnimationFrame(done));
-      await frame();
-      await frame();
-    }
+    if (before > 0) await frames();
     if (passes.length === 0) throw new Error("Axe found nothing to check");
     return violations.flatMap(({ id, help, nodes }) =>
       nodes.map(({ html }) => `${id}: ${help}: ${html}`),
