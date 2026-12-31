@@ -129,7 +129,7 @@ Whatever Plotty tells the author by itself is one of these kinds. The question i
 - **When a message goes that had the focus,** the focus goes to the next message, or otherwise back to where it came from. It is never lost.
 - **A notice has time.** It stays for at least 8 seconds, and as long as the pointer or the focus is on it. Nothing that the author needs is only in a notice: what it tells can also be found on the page or in [History](page-frame.md#history).
 - **Messages cover no control that is needed,** also at 320 pixels wide. Notices and errors lie over the page near the bottom, between the docks, and the end of the page can be scrolled out from under them. At most two show, errors before notices, and the others wait for their turn.
-- **While a dialog is open,** the time of the notices behind it stands still. An error that comes from the dialog stands in it, below its buttons, and moves to the page when it closes.
+- **While a dialog is open,** the time of the notices behind it stands still. An error that comes from the dialog stands in it, below its buttons, and moves to the page when it closes. It stays there when another dialog opens.
 - **A notice about the story** goes with the next Undo or Redo, which would make it untrue, and when another story opens.
 - No message changes the story, and closing one doesn't either. Undo stays as it was.
 

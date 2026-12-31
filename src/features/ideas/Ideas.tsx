@@ -153,11 +153,20 @@ function IdeasOnBoard(props: ViewProps) {
   const shownIdeas = all.filter((idea) => isOf(usage, idea));
   const shownIds = new Set(shownIdeas.map(({ id }) => id));
   // Whatever changed the story, also an Inspector. Another filter is the author's own choice.
+  const [madeHere, setMade] = useState<{ readonly id: string } | null>(null);
   const [before, setBefore] = useState({ story, usage, ids: shownIds, hides: 0 });
   if (before.story !== story || before.usage !== usage) {
     const gone = all.filter(({ id }) => before.ids.has(id) && !shownIds.has(id));
     const hides = before.usage === usage ? gone.length : 0;
     setBefore({ story, usage, ids: shownIds, hides });
+    // One that was made elsewhere, such as in an Inspector, is shown as one that was made here is.
+    const [made, ...others] = all.filter(
+      ({ id }) => !before.story.ideas.some((one) => one.id === id),
+    );
+    if (made && others.length === 0) {
+      setMade({ id: made.id });
+      if (!shownIds.has(made.id)) setUsage("all");
+    }
   }
   useEffect(() => {
     if (before.hides === 0) return undefined;
@@ -613,6 +622,7 @@ function IdeasOnBoard(props: ViewProps) {
               onlyColor={ideaColor}
               onSource={openSource}
               wanted={going}
+              made={madeHere}
               board={board}
               view={view}
               selected={chosen}

@@ -18,8 +18,10 @@ export function useNotices(now: Moment) {
   if (all !== kept) setKept(all);
   return {
     all,
-    tell: (news: News) =>
-      setKept((before) => tell(before, { ...news, isInDialog: topDialog() !== null })),
+    tell: (news: News) => {
+      const dialog = topDialog();
+      setKept((before) => tell(before, { ...news, dialog }));
+    },
     settle: (about: string) => setKept((before) => settle(before, about)),
     hear: (key: number) => setKept((before) => hear(before, key)),
     close: (key: number) => setKept((before) => close(before, key)),

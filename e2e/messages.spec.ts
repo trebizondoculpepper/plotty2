@@ -151,6 +151,13 @@ test("an error inside a dialog can be used there, and is said once", async ({ pa
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(message(page, "The file wasn’t opened")).toBeVisible();
   await expect(message(page, "The file wasn’t opened").getByRole("alert")).toHaveCount(0);
+
+  // Another dialog has nothing to do with it.
+  await chooseInMenu(page, "System settings");
+  const settings = page.getByRole("dialog", { name: "System settings" });
+  await expect(settings).toBeVisible();
+  await expect(settings.locator("[data-kind]")).toHaveCount(0);
+  await expect(message(page, "The file wasn’t opened")).toBeVisible();
 });
 
 test("messages fit in a narrow window and can be read in every skin", async ({ page }) => {
@@ -171,7 +178,9 @@ test("messages fit in a narrow window and can be read in every skin", async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   // What is at the end of the page can be scrolled out from under them.
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const last = page.getByRole("region", { name: "Messages" });
-  const top = (await last.boundingBox())?.y ?? 0;
-  expect(top).toBeGreaterThan(300);
+  const messages = await page.getByRole("region", { name: "Messages" }).boundingBox();
+  const last = await page.getByRole("tabpanel").first().boundingBox();
+  if (!messages || !last) throw new Error("Not on the page");
+  expect(messages.height).toBeGreaterThan(200);
+  expect(last.y + last.height).toBeLessThanOrEqual(messages.y);
 });

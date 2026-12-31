@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { inspectorId } from "../frame/tabIds.ts";
 import { Tabs } from "../frame/Tabs.tsx";
 import type { Story } from "../model/story.ts";
@@ -14,7 +14,9 @@ interface DocksProps {
   readonly frontOf: (side: Side) => Inspector | null;
   readonly story: Story;
   readonly onShow: (key: number) => void;
-  readonly hasAny: boolean;
+  readonly open: readonly Inspector[];
+  /** Called when one that had the focus went by itself, such as with Undo. */
+  readonly onLost: (inspector: Inspector) => void;
   /** The Inspectors. They stay the same parts of the page wherever they are, and keep all they have. */
   readonly inspectors: ReactNode;
   /** What lies over the page, between the docks. */
@@ -28,12 +30,26 @@ export function Docks({
   frontOf,
   story,
   onShow,
-  hasAny,
+  open,
+  onLost,
   inspectors,
   messages,
   children,
 }: DocksProps) {
   const top = useTopHeight();
+  /** Nothing is told when what has the focus is taken off the page, so it stays here then. */
+  const focused = useRef<Inspector | null>(null);
+  const keepFocus = useEffectEvent(() => {
+    const last = focused.current;
+    if (!last || open.some(({ key }) => key === last.key)) return;
+    focused.current = null;
+    // Whoever closed it by hand moves the focus right after this, and only once.
+    queueMicrotask(() => {
+      if (document.activeElement === document.body) onLost(last);
+    });
+  });
+  const keys = open.map(({ key }) => key).join();
+  useLayoutEffect(() => keepFocus(), [keys]);
   const style: CSSProperties & Record<"--top", string> = { "--top": `${top}px` };
   return (
     <div
@@ -43,8 +59,21 @@ export function Docks({
       data-right={inDock("right").length > 0}
     >
       <div className={styles.page}>{children}</div>
-      {hasAny && (
-        <aside aria-label="Inspectors" className={styles.inspectors}>
+      {open.length > 0 && (
+        // They only note where the focus is.
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+        <aside
+          aria-label="Inspectors"
+          className={styles.inspectors}
+          onFocus={({ target }) => {
+            const key = Number(target.closest<HTMLElement>("[data-inspector]")?.dataset.inspector);
+            // Some parts of an Inspector are elsewhere on the page, such as the list of a choice.
+            focused.current = open.find((each) => each.key === key) ?? focused.current;
+          }}
+          onBlur={() => {
+            focused.current = null;
+          }}
+        >
           {SIDES.map((side) => {
             const [all, front] = [inDock(side), frontOf(side)];
             return (

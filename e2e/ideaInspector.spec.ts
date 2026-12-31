@@ -207,6 +207,59 @@ test("what the filter hides is said, whatever is selected, and the focus isn’t
   await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
 });
 
+test("a linked idea that is made in the Inspector is shown, whatever the filter", async ({
+  page,
+}) => {
+  await open(page);
+  await inspectIdea(page, card(page, "Fog"));
+  await button(page, "Promote to scene").click();
+  const show = page.getByRole("combobox", { name: "Show" });
+  await show.selectOption({ label: "Used (1)" });
+  await expect(card(page, "Rain")).toHaveCount(0);
+  await inspector(page).getByRole("button", { name: "New linked idea…" }).click();
+  await page.keyboard.type("Lantern");
+  await page.keyboard.press("Enter");
+  await expect(card(page, "Lantern")).toBeVisible();
+  await expect(show).toHaveValue("all");
+  await expect(inspector(page)).toHaveAccessibleName("Idea Inspector: Fog");
+});
+
+test("Undo that takes the Inspector away leaves the focus on the page", async ({ page }) => {
+  await open(page);
+  const words = page.getByRole("textbox", { name: "New idea" });
+  await words.fill("Lantern");
+  await words.press("Enter");
+  await inspectIdea(page, card(page, "Lantern"));
+  await inspector(page).getByRole("button", { name: "Promote to scene" }).focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(inspector(page)).toHaveCount(0);
+  await expect(words).toBeFocused();
+});
+
+test("a linked idea that is made in the Inspector comes into sight", async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 700 });
+  await open(page);
+  // Far down on the board, and that part of it isn’t shown.
+  await card(page, "Wind").focus();
+  await page.keyboard.press("Shift+ArrowDown");
+  for (let i = 0; i < 12; i += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- one step after another
+    await page.keyboard.press("Shift+ArrowDown");
+  }
+  await inspectIdea(page, card(page, "Wind"));
+  await inspector(page).getByRole("button", { name: "New linked idea…" }).click();
+  await page.keyboard.type("Lantern");
+  await page.keyboard.press("Enter");
+  const board = await page.getByRole("region", { name: "Board" }).boundingBox();
+  await expect
+    .poll(async () => {
+      const place = await card(page, "Lantern").boundingBox();
+      if (!board || !place) return false;
+      return place.y >= board.y && place.y + place.height <= board.y + board.height;
+    })
+    .toBe(true);
+});
+
 test("the places to drop a card stay where they are while it is dragged", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 1400 });
   await open(page);

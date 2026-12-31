@@ -11,8 +11,8 @@ export interface News {
   readonly mistakes?: readonly Mistake[];
   /** Where in the story and its history it is true, or nothing when it stays so. */
   readonly at?: Moment;
-  /** It came while a dialog was open, outside of which nothing can be used. */
-  readonly isInDialog?: boolean;
+  /** The dialog that was open when it came, outside of which nothing can be used. */
+  readonly dialog?: object | null;
 }
 
 export interface Moment {

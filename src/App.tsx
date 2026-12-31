@@ -417,7 +417,7 @@ export function App({ views, opened }: AppProps) {
   }
 
   function closeInspector(inspector: Inspector) {
-    const { kind, id, from } = inspector;
+    const { kind, from } = inspector;
     // At once, since what gets the focus can be in the one that shows after this.
     flushSync(() => inspectors.close(inspector));
     // From a scene or a card, back to the one that the window shows by now.
@@ -426,6 +426,11 @@ export function App({ views, opened }: AppProps) {
       ((kind === "scene" && from.dataset.scene !== undefined) ||
         (kind === "idea" && from.matches(".react-flow__node")));
     if (!isSame && focusAgain(from)) return;
+    focusInsteadOf(inspector);
+  }
+
+  /** For when an Inspector is gone that had the focus. */
+  function focusInsteadOf({ kind, id }: Inspector) {
     if (kind === "scene") {
       focusOr(sceneInText(id) ?? sceneOnPage(id) ?? editButton.current);
     } else if (kind === "chapter") {
@@ -810,7 +815,12 @@ export function App({ views, opened }: AppProps) {
           frontOf={inspectors.frontOf}
           story={story}
           onShow={inspectors.show}
-          hasAny={inspectors.open.length > 0}
+          open={inspectors.open}
+          onLost={(gone) => {
+            // The board takes the card away a moment later.
+            if (gone.kind === "idea") focusOr(ideaOnPage(null));
+            else focusInsteadOf(gone);
+          }}
           inspectors={inspectors.open.map(inspectorWindow)}
           messages={
             <Messages
