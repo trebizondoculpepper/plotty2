@@ -321,6 +321,21 @@ test("the notice comes until the author has answered it", async () => {
   expect(autosave.getState().isNews).toBe(false);
 });
 
+test("the notice goes when it is answered, even if the browser can't remember that", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  expect(autosave.getState().isNews).toBe(true);
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("No room", "QuotaExceededError");
+  });
+  autosave.tell();
+  expect(autosave.getState().isNews).toBe(false);
+  autosave.follow(renameStory(story, "Ash"));
+  await pass();
+  expect(autosave.getState()).toMatchObject({ failed: false, isPending: false, isNews: false });
+});
+
 test("no notice says that a copy is kept when none is", async () => {
   const working = indexedDB;
   const { story, autosave } = await openStory();
@@ -738,5 +753,66 @@ describe("pictures", () => {
     const again = await openStory();
     expect(again.problems).toEqual([]);
     expect(again.story).toEqual(last);
+  });
+
+  /** Closes the page with a story that only the last moment has, since the database did no more. */
+  async function closeWith(
+    story: Story,
+    { follow, hurry }: Awaited<ReturnType<typeof openStory>>["autosave"],
+  ) {
+    const working = indexedDB;
+    follow(story);
+    vi.stubGlobal("indexedDB", undefined);
+    hurry();
+    await vi.advanceTimersByTimeAsync(0);
+    vi.stubGlobal("indexedDB", working);
+  }
+
+  test("a picture without room, kept in a hurry, doesn't stop the story from opening", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    await closeWith(full, autosave);
+    limit(1);
+    const again = await openStory();
+    expect(again.story).toEqual({ ...full, pictures: [full.pictures[0]] });
+    expect(again.problems).toMatchObject([{ name: "Cinder", why: [{ thing: "A picture" }] }]);
+    expect(Object.keys(localStorage).filter((key) => key.includes("moment"))).toEqual([]);
+  });
+
+  test("a last moment that the database refuses waits, opens, and hides no other story", async () => {
+    const { story, autosave } = await openStory();
+    autosave.follow(renameStory(story, "Cinder"));
+    await pass();
+    const other: Copy = { ...(await readCopies())[0], id: "other", title: "Rain", writer: "other" };
+    await keepCopy(other, null);
+    await closeWith(renameStory(story, "Ash"), autosave);
+    const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("No", "UnknownError");
+    });
+    expect((await titles()).toSorted()).toEqual(["Ash", "Rain"]);
+    expect((await openStory()).story.title).toBe("Ash");
+    put.mockRestore();
+    expect((await openStory()).story.title).toBe("Ash");
+    expect((await titles()).toSorted()).toEqual(["Ash", "Rain"]);
+  });
+
+  test("closing warns until pictures that are new or back are in the browser", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    autosave.follow(full);
+    expect(autosave.wouldLose()).toBe(true);
+    await pass();
+    expect(autosave.wouldLose()).toBe(false);
+    // Words alone are kept in a hurry.
+    autosave.follow(renameStory(full, "Ash"));
+    expect(autosave.wouldLose()).toBe(false);
+
+    // The pictures go with the tag, and Undo brings them back.
+    autosave.follow(renameStory(story, "Cinder"));
+    await pass();
+    autosave.follow(full);
+    expect(autosave.wouldLose()).toBe(true);
+    await pass();
+    expect(autosave.wouldLose()).toBe(false);
   });
 });

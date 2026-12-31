@@ -170,6 +170,8 @@ export class Autosave {
   private kept: Story;
   /** The story as the browser itself keeps it, which closing this tab leaves alone. */
   private safe: Story | null;
+  /** The notice was answered while this page is open. The browser may have refused to keep that. */
+  private isTold = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** One copy is written after another. */
   private queue: Promise<void> = Promise.resolve();
@@ -239,7 +241,8 @@ export class Autosave {
   /** Whether closing the page would lose something. */
   readonly wouldLose = () => {
     const { story, state } = this;
-    if (state.place === "browser" && !state.failed && state.leftOut.length === 0) return false;
+    const isKept = state.place === "browser" && !state.failed && state.leftOut.length === 0;
+    if (isKept && !this.hasNewPictures()) return false;
     return story !== this.safe && !this.isUntouched() && state.inFile === null;
   };
 
@@ -310,12 +313,14 @@ export class Autosave {
   /** The author knows now that copies are kept. */
   readonly tell = () => {
     keepSwitch("autosave-told", true);
+    this.isTold = true;
     this.set({ isNews: false });
   };
 
   /** Tells the author again, as soon as there is a copy. */
   readonly tellAgain = () => {
     keepSwitch("autosave-told", false);
+    this.isTold = false;
     this.set({ isNews: true });
   };
 
@@ -391,6 +396,12 @@ export class Autosave {
     if (inFile !== this.state.inFile) this.set({ inFile });
   }
 
+  /** Whether the story has pictures that no copy has yet. What is kept in a hurry may lack them. */
+  private hasNewPictures(): boolean {
+    const there = new Set(this.safe?.pictures);
+    return this.isBehind() && this.story.pictures.some((picture) => !there.has(picture));
+  }
+
   private isBehind(): boolean {
     return this.story !== this.kept;
   }
@@ -401,7 +412,7 @@ export class Autosave {
     if (isPending === this.state.isPending && Object.keys(changes).length === 0) return;
     const next = { ...this.state, ...changes, isPending };
     // It must never say that a copy is kept when none is.
-    this.state = { ...next, isNews: isNews(next) };
+    this.state = { ...next, isNews: !this.isTold && isNews(next) };
     for (const listener of this.listeners) listener();
   }
 }

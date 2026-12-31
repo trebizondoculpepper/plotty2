@@ -40,8 +40,12 @@ const LAST_MOMENT = "plotty.last-moment.";
 
 /** Every copy in this browser, the newest first. Something that isn't one is left alone. */
 export async function readCopies(): Promise<readonly Copy[]> {
-  await saveLastMoments();
-  return inDatabase("readonly", async (store) => newestFirst(await answer(store.getAll())));
+  const waiting = await saveLastMoments();
+  const kept = await inDatabase("readonly", async (store) =>
+    newestFirst(await answer(store.getAll())),
+  );
+  const others = kept.filter(({ id }) => !waiting.some((copy) => copy.id === id));
+  return newestFirst([...waiting, ...others]);
 }
 
 /**
@@ -169,15 +173,24 @@ export function dropLastMoment(writer: string): void {
   tryTo(() => localStorage.removeItem(LAST_MOMENT + writer));
 }
 
-async function saveLastMoments(): Promise<void> {
+/** Gives those that the database still refuses. They wait where they are, and hide no other copy. */
+async function saveLastMoments(): Promise<readonly Copy[]> {
+  const waiting: Copy[] = [];
   for (const key of tryTo(lastMoments) ?? []) {
     const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(key) ?? "null"));
     if (!isRecord(kept) || !isCopy(kept.copy)) continue;
     const { copy, base } = kept;
-    const { id } = await keepCopy(copy, typeof base === "string" ? base : null);
-    if (id !== copy.id && readTab() === copy.id) keepTab(id);
-    localStorage.removeItem(key);
+    const keep = (each: Copy) => keepCopy(each, typeof base === "string" ? base : null);
+    try {
+      // Without images it gets those of the copy before, which have room already.
+      const { id } = copy.images ? (await keepWhatFits(copy, keep)).kept : await keep(copy);
+      if (id !== copy.id && readTab() === copy.id) keepTab(id);
+      localStorage.removeItem(key);
+    } catch {
+      waiting.push(copy);
+    }
   }
+  return waiting;
 }
 
 function lastMoments(): readonly string[] {
