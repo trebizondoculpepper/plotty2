@@ -318,6 +318,25 @@ test("the notice comes until the author has answered it", async () => {
   expect(autosave.getState().isNews).toBe(false);
 });
 
+test("no notice says that a copy is kept when none is", async () => {
+  const working = indexedDB;
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Fog"));
+  await pass();
+  expect(autosave.getState().isNews).toBe(true);
+  vi.stubGlobal("indexedDB", undefined);
+  autosave.follow(renameStory(story, "Rain"));
+  await vi.advanceTimersByTimeAsync(1200);
+  expect(autosave.getState()).toMatchObject({ failed: true, isNews: false });
+  vi.stubGlobal("indexedDB", working);
+  await autosave.retry();
+  expect(autosave.getState()).toMatchObject({ failed: false, isNews: true });
+  await autosave.deleteAll();
+  expect(autosave.getState().isNews).toBe(false);
+  autosave.tellAgain();
+  expect(autosave.getState().isNews).toBe(false);
+});
+
 test("nonsense in the browser's stores does no harm", async () => {
   localStorage.setItem("plotty.last-moment.a", "{");
   localStorage.setItem("plotty.last-moment.b", '{"copy":{"id":1}}');

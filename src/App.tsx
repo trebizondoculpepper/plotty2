@@ -132,6 +132,7 @@ export function App({ views, opened }: AppProps) {
   const [setting, setSetting] = useState<Setting | null>(null);
   const chooser = useRef<HTMLInputElement>(null);
   const afterList = useAfterClosing(isListingNotes);
+  const afterSettings = useAfterClosing(setting !== null);
   const [wantedIdea, setWantedIdea] = useState<{ readonly id: string } | null>(null);
   const [tagChoice, setTagChoice] = useState(NEW_CHOICE);
   const [filterTag, setFilterTag] = useState(() => tagIn(opened.story, opened.screen));
@@ -612,7 +613,13 @@ export function App({ views, opened }: AppProps) {
           onSaveFile={files.save}
           onGone={focusTab}
         />
-        {saving.isNews && <AutosaveNews autosave={autosave} />}
+        {saving.isNews && (
+          <AutosaveNews
+            autosave={autosave}
+            onSettings={() => setSetting("autosave")}
+            onGone={focusTab}
+          />
+        )}
         <div data-part="bars" className={styles.bars} data-one-row={open?.sceneTools === "inside"}>
           <ChapterBar
             story={story}
@@ -781,7 +788,13 @@ export function App({ views, opened }: AppProps) {
             wanted={setting}
             autosave={autosave}
             saving={saving}
-            onClose={() => setSetting(null)}
+            onClose={() => {
+              // What opened them can be gone, such as the notice about autosave once that is off.
+              afterSettings(() => {
+                if (document.activeElement === document.body) focusTab();
+              });
+              setSetting(null);
+            }}
           />
         )}
         {isListingNotes && (

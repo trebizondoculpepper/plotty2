@@ -59,22 +59,73 @@ test("each tab comes back to its own story", async ({ page, context }) => {
   await expectTitle(other, "Other");
 });
 
-test("the notice comes once, and its answers work", async ({ page }) => {
+test("the notice comes once, and says where to turn autosave off", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await openBlank(page);
   await expect(news(page)).toHaveCount(0);
   await rename(page, "Cinder");
-  await expect(news(page)).toContainText("on this device only");
+  await expect(news(page).getByRole("paragraph")).toHaveText(
+    "Autosave is on. A copy of your work is saved in this browser on this device. You can turn autosave off in System settings.",
+  );
+  await expect(news(page).getByRole("button")).toHaveText(["System settings", "Got it"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await expectAccessible(page);
-  await news(page).getByRole("button", { name: "This tab only" }).click();
+
+  // Looking at the choice answers nothing, and leads back.
+  const settings = news(page).getByRole("button", { name: "System settings" });
+  await tabTo(page, settings);
+  await page.keyboard.press("Enter");
+  await expect(autosaveChoice(page).getByRole("radio", { name: "In this browser" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(settings).toBeFocused();
+
+  // Another story tells it too, until somebody has read it.
+  await chooseInMenu(page, "New story");
+  await button(page, "Create story").click();
+  await expectTitle(page, "");
   await expect(news(page)).toHaveCount(0);
-  await storyTab(page).click();
-  await expect(autosave(page)).toContainText(/Last autosaved at \d\d:\d\d\. Only in this tab\./);
   await rename(page, "Ash");
-  await page.reload();
-  await expectTitle(page, "Ash");
+  await tabTo(page, news(page).getByRole("button", { name: "Got it" }));
+  await page.keyboard.press("Enter");
   await expect(news(page)).toHaveCount(0);
+  await expect(page.getByRole("tab", { selected: true })).toBeFocused();
+
+  await rename(page, "Ash and rain");
+  await expectAutosaved(page);
+  await page.reload();
+  await expectTitle(page, "Ash and rain");
+  await expect(news(page)).toHaveCount(0);
+});
+
+test("autosave turned off from the notice takes the notice with it", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await news(page).getByRole("button", { name: "System settings" }).click();
+  await autosaveChoice(page).getByRole("radio", { name: "Off" }).check();
+  await page.keyboard.press("Escape");
+  await expect(news(page)).toHaveCount(0);
+  // What opened the settings is gone.
+  await expect(page.getByRole("tab", { selected: true })).toBeFocused();
+  await rename(page, "Ash");
   await storyTab(page).click();
-  await expect(autosave(page)).toContainText(/Last autosaved at \d\d:\d\d\. Only in this tab\./);
+  await expect(autosave(page)).toContainText("Autosave is off. Nothing is kept.");
+  await expect(news(page)).toHaveCount(0);
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("the notice works by tapping", async ({ page }) => {
+    await openBlank(page);
+    await rename(page, "Cinder");
+    await news(page).getByRole("button", { name: "System settings" }).tap();
+    await page
+      .getByRole("dialog", { name: "System settings" })
+      .getByRole("button", { name: "Close", exact: true })
+      .tap();
+    await news(page).getByRole("button", { name: "Got it" }).tap();
+    await expect(news(page)).toHaveCount(0);
+  });
 });
 
 test("with autosave off, the browser asks before it closes the page", async ({ page }) => {

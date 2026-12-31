@@ -73,22 +73,34 @@ export function AutosaveTrouble({ autosave, state, onSaveFile, onGone }: Autosav
   );
 }
 
-/** Says once that copies are kept, and where. */
-export function AutosaveNews({ autosave }: { readonly autosave: Autosave }) {
+interface AutosaveNewsProps {
+  readonly autosave: Autosave;
+  /** Opens System settings at the choice for autosave. */
+  readonly onSettings: () => void;
+  /** Called when the message goes, and with it what had the focus. */
+  readonly onGone: () => void;
+}
+
+/** Says once that copies are kept, where, and where that can be changed. */
+export function AutosaveNews({ autosave, onSettings, onGone }: AutosaveNewsProps) {
   return (
     <section aria-label="About autosave" className={styles.notice}>
       <p>
-        Autosave is on: a copy of your work is now kept in this browser, on this device only. Using
-        a shared computer? Keep it to this tab only, or turn it off.
+        Autosave is on. A copy of your work is saved in this browser on this device. You can turn
+        autosave off in{" "}
+        <button type="button" aria-haspopup="dialog" className={styles.link} onClick={onSettings}>
+          System settings
+        </button>
+        .
       </p>
       <div className={styles.row}>
-        <button type="button" onClick={() => autosave.choosePlace("tab")}>
-          This tab only
-        </button>
-        <button type="button" onClick={() => autosave.choosePlace("off")}>
-          Turn autosave off
-        </button>
-        <button type="button" onClick={autosave.tell}>
+        <button
+          type="button"
+          onClick={() => {
+            autosave.tell();
+            onGone();
+          }}
+        >
           Got it
         </button>
       </div>

@@ -156,7 +156,11 @@ The tab [Story](story-page.md#autosave) says in every view when there is somethi
 
 It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent only if they are turned on below, and that the story is never in them. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
 
-The first time a copy is saved, a notice says: "Autosave is on: a copy of your work is now kept in this browser, on this device only. Using a shared computer? Keep it to this tab only, or turn it off." It has "This tab only", "Turn autosave off" and "Got it", and doesn't come back after one of them.
+The first time a copy is saved, a notice at the top says: "Autosave is on. A copy of your work is saved in this browser on this device. You can turn autosave off in System settings."
+
+- "System settings" is a link that opens [the choice](#where-copies-are-kept) with the focus on it. Closing it gives the focus back.
+- "Got it" is the only button. After it the notice doesn't come back, whichever story is open.
+- It shows only while there is a copy in the browser. So it isn't there when autosave is off, when it keeps copies in the tab only, when a copy fails, or in a new story that has nothing to keep yet. Until "Got it" it comes back with the next copy. Choosing where copies are kept answers it too.
 
 ### Coming back
 

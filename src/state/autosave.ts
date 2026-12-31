@@ -39,7 +39,7 @@ export interface AutosaveState {
   readonly failed: boolean;
   /** The story has changed since the last copy. */
   readonly isPending: boolean;
-  /** The author hasn't been told yet that copies are kept. */
+  /** A copy is in the browser, and the author hasn't been told yet that copies are kept. */
   readonly isNews: boolean;
   /** The name of the file that holds the story as it is now, or null if no file does. */
   readonly inFile: string | null;
@@ -181,12 +181,14 @@ export class Autosave {
     this.own = ownFrom(story, origin);
     if (isBlank) this.blanks.add(story);
     this.safe = isSafe ? story : null;
+    const place = readChoice("autosave", PLACES, "browser");
+    const savedAt = origin?.savedAt ?? null;
     this.state = {
-      place: readChoice("autosave", PLACES, "browser"),
-      savedAt: origin?.savedAt ?? null,
+      place,
+      savedAt,
       failed,
       isPending: false,
-      isNews: false,
+      isNews: isNews({ place, savedAt, failed }),
       inFile: origin?.inFile ?? null,
     };
     if (origin) keepTab(origin.id);
@@ -312,8 +314,7 @@ export class Autosave {
   /** Tells the author again, as soon as there is a copy. */
   readonly tellAgain = () => {
     keepSwitch("autosave-told", false);
-    const { place, savedAt, failed } = this.state;
-    this.set({ isNews: place === "browser" && savedAt !== null && !failed });
+    this.set({ isNews: true });
   };
 
   /** Deletes every copy. The story stays open, and is kept again after its next change. */
@@ -350,12 +351,7 @@ export class Autosave {
       keepTab(own.id);
       this.keepScreen();
       this.kept = story;
-      const told = readSwitch("autosave-told", false);
-      this.set({
-        savedAt: copy.savedAt,
-        failed: false,
-        isNews: state.place === "browser" && !told,
-      });
+      this.set({ savedAt: copy.savedAt, failed: false });
       // Only now is it safe to let go of what was written in a hurry.
       if (!this.isBehind()) dropLastMoment(this.writer);
     });
@@ -397,12 +393,19 @@ export class Autosave {
   }
 
   private set(changes: Partial<AutosaveState>): void {
-    const next = { ...this.state, ...changes, isPending: this.isBehind() };
+    const isPending = this.isBehind();
     // Nobody has to look again at what is the same.
-    if (next.isPending === this.state.isPending && Object.keys(changes).length === 0) return;
-    this.state = next;
+    if (isPending === this.state.isPending && Object.keys(changes).length === 0) return;
+    const next = { ...this.state, ...changes, isPending };
+    // It must never say that a copy is kept when none is.
+    this.state = { ...next, isNews: isNews(next) };
     for (const listener of this.listeners) listener();
   }
+}
+
+function isNews({ place, savedAt, failed }: Pick<AutosaveState, "place" | "savedAt" | "failed">) {
+  const isKept = place === "browser" && savedAt !== null && !failed;
+  return isKept && !readSwitch("autosave-told", false);
 }
 
 function ownFrom(story: Story, copy: Copy | null): Own {
