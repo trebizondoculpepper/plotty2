@@ -142,7 +142,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 | What an author can do                | What is one use                                                                        | Counter                               | State |
 | ------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------- | ----- |
-| Adding an idea                       | An idea was added, also as a linked one                                                | `idea.add`                            | gap   |
+| Adding an idea                       | An idea was added, also as a linked one or from the menu of a scene or chapter         | `idea.add`                            | gap   |
 | Writing many ideas against the clock | A round was started                                                                    | `idea.burst`                          | gap   |
 | Free board and grid                  | The other layout was chosen                                                            | `idea.layout`, with the layout        | gap   |
 | Tidy, shuffle and pair               | The cards were arranged                                                                | `idea.arrange`                        | gap   |

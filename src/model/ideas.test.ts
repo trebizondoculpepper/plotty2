@@ -8,6 +8,7 @@ import { addNote, highlightIds, notesOn } from "./passages.ts";
 import {
   addIdea,
   addIdeaToScene,
+  addIdeaFor,
   addStroke,
   deleteIdea,
   eachIdea,
@@ -501,6 +502,25 @@ describe("the scenes and chapters that an idea belongs to", () => {
     expect(done(linkToStory(story, id, links[0])).story).toBe(story);
     // A link to a scene is none to its chapter.
     expect(ownersOf(done(linkToStory(before, id, links[0])).story, id)).toEqual([links[0]]);
+  });
+
+  test("an idea is written down for one of them, with its title as the first line", () => {
+    const { before, links } = owned();
+    for (const link of links) {
+      const { story, thing } = done(
+        addIdeaFor(before, " Who saw her? ", "The cat.\n\nOr not. ", link),
+      );
+      expect(thing).toMatchObject({
+        text: "Who saw her?\nThe cat.\n\nOr not.",
+        where: "board",
+        belongsTo: [link],
+      });
+      expect(story).toEqual({ ...before, ideas: [...before.ideas, thing] });
+    }
+    const [scene] = links;
+    expect(done(addIdeaFor(before, "Fog", "  ", scene)).thing.text).toBe("Fog");
+    expect(addIdeaFor(before, " ", "The cat.", scene)).toEqual({ ok: false, problem: "blank" });
+    expect(addIdeaFor(before, "Fog", "", { kind: "scene", id: "gone" })).toEqual(MISSING);
   });
 
   test("a link needs an idea on the board and a thing of that kind", () => {

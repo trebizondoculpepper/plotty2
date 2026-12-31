@@ -44,6 +44,7 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   await expect(scene(page, 1)).toHaveAttribute("aria-selected", "false");
   await expect(page.getByRole("menuitem")).toHaveText([
     "Scene Inspector",
+    "New linked idea…",
     /^Stamps/,
     /^Colour/,
     "Move to…",
@@ -52,6 +53,7 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   ]);
   await expect(item(page, "Scene Inspector")).toBeFocused();
   await expectAccessible(page);
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
@@ -191,12 +193,18 @@ test("the menu stays inside a small window", async ({ page }) => {
   const box = await scene(page, 6).boundingBox();
   if (!box) throw new Error("Scene 6 doesn't show");
   await scene(page, 6).click({ button: "right", position: { x: box.width - 4, y: 4 } });
-  const place = await menu(page).boundingBox();
+  // What doesn't fit is reached by scrolling the menu.
+  const place = await page.getByRole("dialog", { name: "Scene menu" }).boundingBox();
   if (!place) throw new Error("The menu doesn't show");
   expect(place.x).toBeGreaterThanOrEqual(0);
   expect(place.y).toBeGreaterThanOrEqual(0);
   expect(place.x + place.width).toBeLessThanOrEqual(500);
   expect(place.y + place.height).toBeLessThanOrEqual(420);
+  await page.mouse.move(place.x + 20, place.y + 40);
+  await page.mouse.wheel(0, 200);
+  const last = menu(page).getByRole("menuitem", { name: "Delete" });
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(menu(page)).toHaveCount(1);
 });
 
 test("holding the mouse still opens the menu, and moving it doesn't", async ({ page }) => {

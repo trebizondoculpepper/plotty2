@@ -168,6 +168,19 @@ export function linkToStory(story: Story, id: string, link: Belonging): StoryEdi
   );
 }
 
+/** Writes down an idea that belongs to a scene or chapter. Its title is the first line of its text. */
+export function addIdeaFor(
+  story: Story,
+  title: string,
+  notes: string,
+  link: Belonging,
+): StoryEdit<Idea, "blank" | "missing"> {
+  // Otherwise the first line of the notes would be its title.
+  if (title.trim() === "") return { ok: false, problem: "blank" };
+  const edit = addIdea(story, `${title.trim()}\n${notes.trim()}`);
+  return edit.ok ? linkToStory(edit.story, edit.thing.id, link) : edit;
+}
+
 /** Ends the direct link between an idea and a scene or chapter. Both stay, with all other links. */
 export function endBelonging(story: Story, id: string, thing: string): StoryEdit<Idea> {
   return withIdea(story, id, (old) => withoutBelonging([old], [thing])[0]);

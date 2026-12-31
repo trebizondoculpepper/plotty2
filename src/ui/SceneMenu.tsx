@@ -45,7 +45,11 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
   const close = useEffectEvent(onClose);
   useEffect(() => {
     // The page itself can't scroll while a menu is open, so this goes by what would scroll it.
-    const listen = () => close();
+    const listen = ({ target }: Event) => {
+      const box = target instanceof Element && target.closest("[data-part=menu]")?.parentElement;
+      // A menu that is cut off by a small window scrolls itself.
+      if (!box || box.scrollHeight <= box.clientHeight) close();
+    };
     window.addEventListener("wheel", listen, { passive: true });
     window.addEventListener("resize", listen);
     return () => {

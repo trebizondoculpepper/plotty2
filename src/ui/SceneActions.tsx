@@ -43,6 +43,7 @@ import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { addWords, moveWords } from "./sceneMoves.ts";
 import { StampWords } from "./StampWords.tsx";
 import { MoveScenes } from "./MoveScenes.tsx";
+import { NewIdea } from "./NewIdea.tsx";
 import { sceneOnPage } from "./sceneOnPage.ts";
 import { useAfterClosing } from "./useAfterClosing.ts";
 import { BarContext } from "./barContext.ts";
@@ -125,6 +126,9 @@ export function SceneActions({
   const [wording, setWording] = useState<readonly string[] | null>(null);
   /** The scenes that are about to be moved to a place that is chosen from lists. */
   const [placing, setPlacing] = useState<readonly string[] | null>(null);
+  /** The scene that is about to get an idea. */
+  const [thinking, setThinking] = useState<string | null>(null);
+  const pondered = story.scenes.find(({ id }) => id === thinking);
   // The message goes as soon as "Undo" would take back something else.
   const [deleted, setDeleted] = useState<{ words: string; first: string; story: Story } | null>(
     null,
@@ -327,6 +331,16 @@ export function SceneActions({
           onClose={() => setWording(null)}
         />
       )}
+      {pondered && (
+        <NewIdea
+          story={story}
+          change={change}
+          link={{ kind: "scene", id: pondered.id }}
+          name={sceneTitle(pondered)}
+          onSaid={setSaid}
+          onClose={() => setThinking(null)}
+        />
+      )}
       {placing && (
         <MoveScenes
           story={story}
@@ -420,6 +434,17 @@ export function SceneActions({
             },
           },
         ...(ids.length === 1 ? (moreItems?.(scenes[0], createFromMenu) ?? []) : []),
+        ids.length === 1 && {
+          label: "New linked idea…",
+          run() {
+            wanted.current = null;
+            afterMenu(() => {
+              // The window gives the focus back to the scene.
+              sceneOnPage(id)?.focus();
+              setThinking(id);
+            });
+          },
+        },
         {
           label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,
           items: STAMPS.map((kind) => stampItem(ids, scenes, kind)),

@@ -40,6 +40,14 @@
   gap: 8px;
 }
 
+.form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  resize: vertical;
+}
+
 .form select {
   min-height: 36px;
   max-width: 100%;

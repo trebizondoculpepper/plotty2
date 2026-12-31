@@ -40,6 +40,18 @@ Plotty has no assistant of its own. One that works the page finds in each list w
 
 The test is [e2e/ideasByName.spec.ts](../../e2e/ideasByName.spec.ts), where no other is named.
 
+### A new linked idea, from a scene or chapter
+
+| Spoken intent               | Target                                 | Path                                                                                        | Spoken result                                                                                         | How it is shown                                                                                             |
+| --------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| "New idea for this scene"   | "New linked idea…" in its menu         | `Shift`+`F10` on the scene, "New", `Return`. A right-click, a long press or "Scene actions" | The window "New idea for “Snow”", with the focus in "Title"                                           | [e2e/newLinkedIdea.spec.ts](../../e2e/newLinkedIdea.spec.ts), with the keys, and a right-click on the wheel |
+| "New idea for this chapter" | The same item in the menu of a chapter | The same, or "⋯" beside its heading                                                         | The same with its title                                                                               | The same, also with taps at 320 pixels                                                                      |
+| "Save"                      | "Save"                                 | `Return` in the title, a click or a tap                                                     | "Idea “Who saw her?” added to Ideas and linked to “Snow”." The focus is on the scene or chapter again | The same                                                                                                    |
+| Saving without a title      | "Title"                                | The same                                                                                    | The browser asks for it, and the focus is in the field. The notes stay                                | The same, for the focus and the notes                                                                       |
+| "Leave it"                  | "Cancel" or `Escape`                   | The same                                                                                    | The focus is on the scene or chapter again                                                            | The same, with `Escape`                                                                                     |
+
+No screen reader, speech input or real phone was tried.
+
 ## What needs sight or a pointer
 
 - **Drawing.** A line follows the pointer, and there is no other way to draw one. [WCAG 2.2, 2.1.1](https://www.w3.org/TR/WCAG22/#keyboard) leaves out what depends on the path of a movement.

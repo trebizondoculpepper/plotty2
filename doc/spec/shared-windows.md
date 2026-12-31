@@ -122,6 +122,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 | "Add before"                       | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |
 | "Show details" or "Hide details"   | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                  |
 | "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one scene that has a chapter and isn't the first in it |
+| "New linked idea…"                 | One scene. It [writes down an idea](ideas.md#belonging-to-a-scene-or-chapter) that is linked to the scene     |
 | "Stamps", or "Stamp 3 scenes"      | Always. It opens the six [stamps](#stamps) beside the menu                                                    |
 | "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                            |
 | "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                    |
@@ -132,7 +133,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 - Each stamp stands there with its sign and its name, such as "Stamp: ? Question". It is "Remove stamp: ? Question" when all of the scenes have it. The window "Stamps" isn't needed for this, and stays as it is.
 - "Stamp: Aa Text" asks for the words in a dialog. Cancelling it adds nothing.
 - Stamping several scenes adds the stamp to those that lack it, and leaves the others.
-- The menu stays inside the window. It closes with `Escape`, on a click outside, and when the page scrolls. The arrow keys move through it.
+- The menu stays inside the window. It closes with `Escape`, on a click outside, and when the page scrolls. One that is too long for the window scrolls, and stays open while it does. The arrow keys move through it.
 - A long press doesn't also drag. Moving more than 8 pixels before the time is up cancels it.
 - Over a field inside a scene, the menu is the browser's own. A title in [Overview](scenes.md) has the menu of its scene, until the cursor is in it.
 - After "Delete", a message names what is gone and offers "Undo", as it does [after the key](common-rules.md#deleting).
