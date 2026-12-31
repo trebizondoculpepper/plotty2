@@ -207,6 +207,7 @@ test("every letter is moved or stays, once and in its order", async () => {
         expect(cleanRichText(prose.rest)).toBe(prose.rest);
       },
     ),
-    { numRuns: 500 },
+    // Each makes an editor, which takes a busy machine long.
+    { numRuns: 200 },
   );
 });

@@ -196,7 +196,12 @@ for (const width of [1300, 320])
     await page.mouse.wheel(0, -30);
     const top = async () => (await line.boundingBox())?.y ?? NaN;
     await expect.poll(top).toBeGreaterThan(240);
-    await expect(page.locator("[data-away]")).toHaveAttribute("data-away", "false");
+    const bar = page.locator("[data-away]");
+    await expect(bar).toHaveAttribute("data-away", "false");
+    // While it slides out from under the top, Playwright would scroll the page to click in it.
+    await bar.evaluate(async (element) => {
+      await Promise.all(element.getAnimations().map(({ finished }) => finished));
+    });
     const before = await top();
     for (const name of ["Prose only", "Prose only", "Show précis", "Show margin notes"]) {
       await chooseInText(page, name);
