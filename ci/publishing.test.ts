@@ -60,6 +60,51 @@ test("without an answer from GitHub nothing is published", async () => {
   await expect(mayPublish(build, site({ [DEPLOYMENTS]: [{}] }))).rejects.toThrow("no id");
 });
 
+/** Refuses the first requests, and then answers as the site does. */
+function busy(refusals: readonly Record<string, string>[], status = 403) {
+  const pages = live("ahead");
+  let asked = 0;
+  return (url: string) => {
+    const headers = refusals.at(asked);
+    asked += 1;
+    return headers
+      ? Promise.resolve(new Response("API rate limit exceeded", { status, headers }))
+      : pages(url);
+  };
+}
+
+function waiting() {
+  const waits: number[] = [];
+  return { waits, wait: (seconds: number) => Promise.resolve(waits.push(seconds)) };
+}
+
+test("when GitHub takes no more requests, it waits as long as GitHub says", async () => {
+  const { waits, wait } = waiting();
+  const reset = String(Math.floor(Date.now() / 1000) + 300);
+  const get = busy([
+    { "retry-after": "60" },
+    { "x-ratelimit-remaining": "0", "x-ratelimit-reset": reset },
+  ]);
+  expect(await mayPublish(build, get, wait)).toBe(true);
+  expect(waits[0]).toBe(60);
+  expect(waits[1]).toBeGreaterThan(295);
+  expect(waits[1]).toBeLessThan(303);
+  expect(await mayPublish(build, busy([{ "retry-after": "5" }], 429), wait)).toBe(true);
+});
+
+test("it doesn't wait for longer than the job has, and says what GitHub said", async () => {
+  const { waits, wait } = waiting();
+  const long = busy([{ "retry-after": "600" }, { "retry-after": "600" }]);
+  await expect(mayPublish(build, long, wait)).rejects.toThrow("API rate limit exceeded");
+  expect(waits).toEqual([600]);
+  // Some other reason, which waiting doesn't mend.
+  const other = busy([{ "x-ratelimit-remaining": "12" }]);
+  await expect(mayPublish(build, other, wait)).rejects.toThrow("403");
+  await expect(mayPublish(build, busy([{ "x-ratelimit-remaining": "0" }]), wait)).rejects.toThrow(
+    "403",
+  );
+});
+
 const PAGE = "https://owner.github.io/app/";
 const html = '<script type="module" crossorigin src="/app/assets/index-1.js"></script>';
 

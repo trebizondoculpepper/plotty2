@@ -25,7 +25,7 @@ The browser and the packages with its fonts are kept in GitHub's cache, since Ub
 
 ## Publishing
 
-On `main`, the job `publish` puts the page at https://plotty.stodge.org/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). GitHub lets only `main` publish.
+On `main`, the job `publish` puts the page at https://plotty.stodge.org/ once `checks` has passed. It publishes the very files that were tested, and then checks that the live page shows them. It never puts an older build over a newer one, also when a run ends late or is started again ([ci/publishing.ts](../ci/publishing.ts)). All workflows together have 1,000 requests to GitHub an hour, so the scripts in `ci` ask the checkout where they can. When they are used up, `publish` waits for up to 15 minutes. After that it fails, and can be started again. GitHub lets only `main` publish.
 
 The address is the custom domain in the repository's Pages settings, which every publication keeps. In the DNS of stodge.org, `plotty` is a CNAME to `trebizondoculpepper.github.io`, without Cloudflare's proxy, so that GitHub can renew the certificate. The first address, https://trebizondoculpepper.github.io/plotty2/, redirects to it. To go back, remove the custom domain in the settings, and then the CNAME. The build works at both addresses, because it names its files relative to the page.
 
