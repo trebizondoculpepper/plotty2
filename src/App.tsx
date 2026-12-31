@@ -18,6 +18,7 @@ import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { FileMessages } from "./frame/FileMessages.tsx";
 import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
+import { SaveHistory } from "./frame/SaveHistory.tsx";
 import { MainMenu } from "./frame/MainMenu.tsx";
 import { appCommands } from "./frame/commands.ts";
 import { FileChooser } from "./frame/Files.tsx";
@@ -129,6 +130,7 @@ export function App({ views, opened }: AppProps) {
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [isListingNotes, setIsListingNotes] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isLookingBack, setIsLookingBack] = useState(false);
   const [setting, setSetting] = useState<Setting | null>(null);
   const chooser = useRef<HTMLInputElement>(null);
   const afterList = useAfterClosing(isListingNotes);
@@ -416,6 +418,7 @@ export function App({ views, opened }: AppProps) {
     onSave: files.askToSave,
     onExport: () => setIsExporting(true),
     onSettings: () => setSetting("skin"),
+    onHistory: () => setIsLookingBack(true),
   };
 
   /** Asked for only when the search needs them. */
@@ -442,6 +445,7 @@ export function App({ views, opened }: AppProps) {
         "Save story": menu.onSave,
         "Export Markdown": menu.onExport,
         "System settings": menu.onSettings,
+        History: menu.onHistory,
       },
     });
   }
@@ -782,6 +786,13 @@ export function App({ views, opened }: AppProps) {
             initial={lastParts()}
             onExport={files.exportOutline}
             onClose={() => setIsExporting(false)}
+          />
+        )}
+        {isLookingBack && (
+          <SaveHistory
+            autosave={autosave}
+            saving={saving}
+            onClose={() => setIsLookingBack(false)}
           />
         )}
         {setting && (

@@ -724,7 +724,11 @@ describe("pictures", () => {
     autosave.follow(withPictures(story));
     await pass();
     expect(autosave.getState()).toMatchObject({ failed: true, leftOut: [] });
-    expect(put).toHaveBeenCalledOnce();
+    expect(
+      put.mock.contexts.filter(
+        (store) => store instanceof IDBObjectStore && store.name === "copies",
+      ),
+    ).toHaveLength(1);
   });
 
   test("what is kept in a hurry without its images gets those of the copy before it", async () => {

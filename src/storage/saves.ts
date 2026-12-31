@@ -1,0 +1,92 @@
+/*
+ * What came of each time that a story was saved, beside the copies in this browser. It says when,
+ * where to and with what result, and nothing of the story or its name. It never leaves the device.
+ */
+import { answer, inStore, type StoreName } from "./database.ts";
+
+const DESTINATIONS = ["browser", "tab", "file"] as const;
+const OUTCOMES = [
+  "saved",
+  /** Without pictures that there was no room for. */
+  "partly",
+  /** Not saved, because the browser is full. */
+  "full",
+  /** Not saved for another reason. */
+  "refused",
+] as const;
+
+export interface Save {
+  /** For a copy, its mark. */
+  readonly id: string;
+  /** The id of the copy that the story has, or would have. */
+  readonly story: string;
+  readonly at: number;
+  readonly to: (typeof DESTINATIONS)[number];
+  readonly outcome: (typeof OUTCOMES)[number];
+}
+
+const SAVES: StoreName = { database: "plotty-saves", store: "saves", key: "id", group: "story" };
+/** In the store of this tab, for a story that only the tab keeps. */
+const TAB_SAVES = "plotty.tab-saves";
+
+/** Those of one story, in no order. */
+export async function readSaves(story: string): Promise<readonly Save[]> {
+  const ofTab = readTabSaves().filter((save) => save.story === story);
+  const found: unknown[] = await inStore(SAVES, "readonly", (store) =>
+    answer<unknown[]>(store.index("story").getAll(story)),
+  ).catch(() => []);
+  return [...found.filter(isSave), ...ofTab];
+}
+
+/** Keeps them in this browser, with those that only this tab had. What is known already stays. */
+export async function keepSaves(saves: readonly Save[]): Promise<void> {
+  const all = [...readTabSaves(), ...saves];
+  await inStore(SAVES, "readwrite", (store) =>
+    Promise.all(
+      all.map(async (save) => {
+        const old: unknown = await answer(store.get(save.id));
+        if (!isSave(old)) await answer(store.put(save));
+      }),
+    ),
+  );
+  sessionStorage.removeItem(TAB_SAVES);
+}
+
+/** Keeps them only as long as this tab is open. What is known already stays. */
+export function keepTabSaves(saves: readonly Save[]): void {
+  const all = new Map([...saves, ...readTabSaves()].map((save) => [save.id, save]));
+  sessionStorage.setItem(TAB_SAVES, JSON.stringify([...all.values()]));
+}
+
+/** Deletes those of every story that isn't among these. */
+export async function deleteSaves(except: readonly string[] = []): Promise<void> {
+  const left = readTabSaves().filter(({ story }) => except.includes(story));
+  if (left.length === 0) sessionStorage.removeItem(TAB_SAVES);
+  else sessionStorage.setItem(TAB_SAVES, JSON.stringify(left));
+  await inStore(SAVES, "readwrite", async (store) => {
+    const all = await answer<unknown[]>(store.getAll());
+    const gone = all.filter(isSave).filter(({ story }) => !except.includes(story));
+    await Promise.all(gone.map(({ id }) => answer(store.delete(id))));
+  });
+}
+
+function readTabSaves(): readonly Save[] {
+  try {
+    const kept: unknown = JSON.parse(sessionStorage.getItem(TAB_SAVES) ?? "[]");
+    return Array.isArray(kept) ? kept.filter(isSave) : [];
+  } catch {
+    return [];
+  }
+}
+
+function isSave(value: unknown): value is Save {
+  if (typeof value !== "object" || value === null) return false;
+  const field = (name: string): unknown => Reflect.get(value, name);
+  return (
+    typeof field("id") === "string" &&
+    typeof field("story") === "string" &&
+    Number.isFinite(field("at")) &&
+    DESTINATIONS.some((each) => each === field("to")) &&
+    OUTCOMES.some((each) => each === field("outcome"))
+  );
+}

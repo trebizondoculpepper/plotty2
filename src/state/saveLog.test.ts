@@ -1,0 +1,192 @@
+// @vitest-environment jsdom
+import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { addPicture } from "../model/pictures.ts";
+import { newStory, renameStory, type Story } from "../model/story.ts";
+import { deleteCopies, readCopies } from "../storage/copies.ts";
+import { keepSaves, readSaves, type Save } from "../storage/saves.ts";
+import { openStory, type Autosave } from "./autosave.ts";
+import { SaveLog } from "./saveLog.ts";
+
+beforeEach(() => {
+  vi.stubGlobal("indexedDB", new IDBFactory());
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: 1_000_000 });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+/** Changes the story, and waits until it is saved or refused. */
+async function change(autosave: Autosave, story: Story) {
+  autosave.follow(story);
+  await vi.advanceTimersByTimeAsync(1200);
+  for (let { isPending, failed } = autosave.getState(); isPending && !failed;) {
+    // oxlint-disable-next-line no-await-in-loop -- the database takes one step after another
+    await readCopies();
+    ({ isPending, failed } = autosave.getState());
+  }
+  await autosave.saves();
+}
+
+/** Each as "browser saved", the newest first. */
+const words = async (autosave: Autosave) =>
+  (await autosave.saves()).map(({ to, outcome }) => `${to} ${outcome}`);
+
+/** From now on the copies are refused, and nothing else. Gives a way back. */
+function refuse(reason: string) {
+  // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+  const { put } = IDBObjectStore.prototype;
+  const spy = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (
+    this: IDBObjectStore,
+    value: unknown,
+  ) {
+    if (this.name === "copies") throw new DOMException("secret words", reason);
+    return put.call(this, value);
+  });
+  return () => spy.mockRestore();
+}
+
+test("each save is listed with its time and outcome, also after a refresh", async () => {
+  const { story, autosave } = await openStory();
+  expect(await words(autosave)).toEqual([]);
+  await change(autosave, renameStory(story, "Cinder"));
+  const accept = refuse("QuotaExceededError");
+  await change(autosave, renameStory(story, "Ash"));
+  accept();
+  const saves = await autosave.saves();
+  expect(saves.map(({ at }) => at)).toEqual([1_002_400, 1_001_200]);
+  expect(await words(autosave)).toEqual(["browser full", "browser saved"]);
+
+  const again = await openStory();
+  expect(await again.autosave.saves()).toEqual(saves);
+  expect(again.autosave.getState().savedAt).toBe(saves[1].at);
+});
+
+test("nothing of the story or of a raw error is in it", async () => {
+  const { story, autosave } = await openStory();
+  refuse("UnknownError");
+  const cinder = renameStory(story, "Cinder");
+  await change(autosave, cinder);
+  autosave.inFile(cinder, "cinder.story.ts");
+  await vi.advanceTimersByTimeAsync(0);
+  const saves = await autosave.saves();
+  expect(await words(autosave)).toContain("browser refused");
+  expect(JSON.stringify(saves)).not.toMatch(/cinder|secret/i);
+  expect(Object.keys(saves[0]).toSorted()).toEqual(["at", "id", "outcome", "story", "to"]);
+});
+
+test("saving to a file is in it, whether the browser could make one or not", async () => {
+  const { story, autosave } = await openStory();
+  autosave.choosePlace("off");
+  autosave.notInFile();
+  vi.advanceTimersByTime(1000);
+  autosave.inFile(story, "a.story.ts");
+  expect(await words(autosave)).toEqual(["file saved", "file refused"]);
+  // With autosave off, only this page knows.
+  expect(await words((await openStory()).autosave)).toEqual([]);
+});
+
+test("a copy without room for a picture is listed as that, and stays so", async () => {
+  const { story, autosave } = await openStory();
+  const [{ id }] = story.chapters;
+  const full = addPicture(story, id, { source: "", image: "data:image/png;base64,iVBORw0KGgo=" });
+  if (!full.ok) throw new Error(full.problem);
+  // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+  const { put } = IDBObjectStore.prototype;
+  vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (
+    this: IDBObjectStore,
+    value: { images?: readonly unknown[] },
+  ) {
+    if (value.images?.length) throw new DOMException("Full", "QuotaExceededError");
+    return put.call(this, value);
+  });
+  await change(autosave, full.story);
+  expect(await words(autosave)).toEqual(["browser partly"]);
+  const [save] = await autosave.saves();
+  // That the copy is there, as it is when it opens again, doesn't change what is known of it.
+  await keepSaves([{ ...save, outcome: "saved" }]);
+  expect(await readSaves(save.story)).toEqual([save]);
+});
+
+test("with this tab only, no other tab knows, until the browser keeps the story", async () => {
+  const { story, autosave } = await openStory();
+  autosave.choosePlace("tab");
+  await change(autosave, renameStory(story, "Cinder"));
+  const [{ story: id }] = await autosave.saves();
+  expect(await words((await openStory()).autosave)).toEqual(["tab saved"]);
+  const own = Object.entries(sessionStorage);
+  sessionStorage.clear();
+  expect(await readSaves(id)).toEqual([]);
+  for (const [key, value] of own) sessionStorage.setItem(key, String(value));
+
+  vi.advanceTimersByTime(1000);
+  autosave.choosePlace("browser");
+  await change(autosave, renameStory(story, "Ash"));
+  sessionStorage.clear();
+  expect((await readSaves(id)).map(({ to }) => to)).toContain("tab");
+});
+
+test("a copy from before there was a list is its first entry", async () => {
+  const { story, autosave } = await openStory();
+  await change(autosave, renameStory(story, "Cinder"));
+  const saves = await autosave.saves();
+  await new SaveLog().clear();
+  expect(await (await openStory()).autosave.saves()).toEqual(saves);
+});
+
+test("each story has its own, and goes with its copy", async () => {
+  const { story, autosave } = await openStory();
+  await change(autosave, renameStory(story, "Cinder"));
+  const [first] = await autosave.saves();
+  vi.advanceTimersByTime(1000);
+  autosave.begin(renameStory(newStory(), "Rain"));
+  await change(autosave, renameStory(newStory(), "Fog"));
+  const others = await autosave.saves();
+  expect(others.map((save) => save.story)).not.toContain(first.story);
+
+  expect(await readSaves(first.story)).toEqual([first]);
+  await autosave.deleteAll();
+  expect(await autosave.saves()).toEqual([]);
+  expect(await readSaves(first.story)).toEqual([]);
+
+  // A copy that is gone in another way takes its own along when the page opens next.
+  await keepSaves([first]);
+  await deleteCopies();
+  await openStory().then((opened) => opened.autosave.saves());
+  expect(await readSaves(first.story)).toEqual([]);
+});
+
+test("two tabs with one story go on apart, and both keep what they had in common", async () => {
+  const first = await openStory();
+  await change(first.autosave, renameStory(first.story, "Both"));
+  sessionStorage.clear();
+  const second = await openStory();
+  await change(second.autosave, renameStory(second.story, "Second"));
+  await change(first.autosave, renameStory(first.story, "First"));
+  const [mine, others] = [await first.autosave.saves(), await second.autosave.saves()];
+  expect(mine[0].story).not.toBe(others[0].story);
+  expect(mine).toHaveLength(2);
+  expect(others).toHaveLength(2);
+  expect(await readSaves(others[0].story)).toHaveLength(2);
+  expect(mine[1].at).toBe(others[1].at);
+});
+
+test("nonsense and a browser without a database do no harm", async () => {
+  const save: Save = { id: "a", story: "s", at: 1, to: "browser", outcome: "saved" };
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a wrong one on purpose
+  await keepSaves([save, { ...save, id: "b", outcome: "eaten" } as unknown as Save]);
+  sessionStorage.setItem("plotty.tab-saves", '[{"id": 1}, null]');
+  expect(await readSaves("s")).toEqual([save]);
+  sessionStorage.setItem("plotty.tab-saves", "{");
+  expect(await readSaves("s")).toEqual([save]);
+
+  vi.stubGlobal("indexedDB", undefined);
+  const log = new SaveLog();
+  log.add(save, "browser");
+  expect(await log.of("s")).toEqual([save]);
+});

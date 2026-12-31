@@ -1,0 +1,144 @@
+import { expect, test, type Page } from "@playwright/test";
+import { expectAccessible } from "./accessible.ts";
+import { autosaveChoice, choosePlace, expectAutosaved } from "./autosaved.ts";
+import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
+import { choose, SKIN_NAMES } from "./skins.ts";
+import { expectTitle, rename } from "./storyTitle.ts";
+
+const log = (page: Page) => page.getByRole("dialog", { name: "History" });
+const rows = (page: Page) => log(page).getByRole("listitem");
+const TIME = String.raw`\d+ \w+ \d{4}, \d\d:\d\d:\d\d`;
+
+/** From now on the browser refuses every copy, as if it were full. Reloading ends that. */
+const fill = (page: Page) =>
+  page.evaluate(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (value: unknown) {
+      if (this.name === "copies") throw new DOMException("Full", "QuotaExceededError");
+      return put.call(this, value);
+    };
+  });
+
+/** Saves as they were on the first of May, one each minute. */
+const addSaves = (page: Page, many: number) =>
+  page.evaluate(async (length) => {
+    const story = sessionStorage.getItem("plotty.tab");
+    const database = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("plotty-saves", 1);
+      request.addEventListener("success", () => resolve(request.result));
+    });
+    const transaction = database.transaction("saves", "readwrite");
+    for (let i = 0; i < length; i++) {
+      const at = Date.UTC(2026, 4, 1, 9, i);
+      transaction
+        .objectStore("saves")
+        .put({ id: `old-${i}`, story, at, to: "browser", outcome: "saved" });
+    }
+    await new Promise((resolve) => transaction.addEventListener("complete", resolve));
+    database.close();
+  }, many);
+
+test("the last autosave that worked is told apart from a later one that failed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await closeAutosaveNews(page);
+  await expectAutosaved(page);
+  const download = page.waitForEvent("download");
+  await chooseInMenu(page, "Save story");
+  await download;
+  await expectAutosaved(page);
+  await fill(page);
+  await rename(page, "Ash");
+  await expect(page.getByRole("alert")).toContainText("Autosave is unavailable");
+
+  await page.getByRole("button", { name: "Menu", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  const first = log(page).getByRole("paragraph").first();
+  await expect(first).toHaveText(
+    new RegExp(
+      `^The last autosave that worked was at ${TIME}\\. 1 later one failed, the last at ${TIME}\\.$`,
+    ),
+  );
+  await expect(first).toBeFocused();
+  await expect(rows(page).first()).toHaveText(
+    new RegExp(`^${TIME}Autosave, in this browser: Not saved. The browser had no room left.$`),
+  );
+  await expect(rows(page).filter({ hasText: "Save story, to a file" })).toHaveText(
+    new RegExp(`^${TIME}Save story, to a file: Handed to the browser to download.$`),
+  );
+  await expect(log(page)).not.toContainText(/cinder|ash\b/i);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(log(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeFocused();
+});
+
+test("a long list comes in parts, and is there after a refresh", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await expectAutosaved(page);
+  await addSaves(page, 120);
+  await page.reload();
+  await expectTitle(page, "Cinder");
+  await chooseInMenu(page, "History");
+  await expect(log(page).getByRole("heading", { level: 3 })).toHaveText(
+    "The newest 50 of 121 saves",
+  );
+  await expect(rows(page)).toHaveCount(50);
+  const older = log(page).getByRole("button", { name: "Show older" });
+  await older.focus();
+  await page.keyboard.press("Enter");
+  await expect(rows(page)).toHaveCount(100);
+  await expect(rows(page).nth(50)).toBeFocused();
+  await older.click();
+  await expect(rows(page)).toHaveCount(121);
+  await expect(rows(page).nth(100)).toBeFocused();
+  await expect(older).toHaveCount(0);
+  await expect(log(page).getByRole("heading", { level: 3 })).toHaveText("121 saves");
+});
+
+test("the search leads to it, and deleting the copies empties it", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await expectAutosaved(page);
+  await choosePlace(page, "Off");
+  await chooseInMenu(page, "System settings");
+  await page.getByRole("button", { name: "Delete autosaved copies" }).click();
+  await page.getByRole("button", { name: "Click again to delete" }).click();
+  await expect(autosaveChoice(page)).toContainText("Deleted.");
+  await page.keyboard.press("Escape");
+  await page.getByRole("combobox").first().fill("History");
+  await page
+    .getByRole("option", { name: /^History/ })
+    .first()
+    .click();
+  await expect(log(page).getByRole("paragraph")).toHaveText([
+    "No autosave of this story has worked yet.",
+    "Autosave is off, so what is added to this list now is gone when the page closes. It holds no words of the story.",
+  ]);
+  await expect(rows(page)).toHaveCount(0);
+  await expectAccessible(page);
+});
+
+test("it can be read in every skin", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await expectAutosaved(page);
+  for (const skin of SKIN_NAMES) {
+    // oxlint-disable-next-line no-await-in-loop -- one skin after another
+    await test.step(skin, async () => {
+      await choose(page, skin);
+      await chooseInMenu(page, "History");
+      await expect(rows(page)).toHaveCount(1);
+      await expectAccessible(page);
+      await page.keyboard.press("Escape");
+    });
+  }
+});

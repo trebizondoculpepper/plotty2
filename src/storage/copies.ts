@@ -3,6 +3,7 @@
  * it is checked like any other file when it comes back. Nothing here leaves the device.
  */
 import { newId } from "../model/id.ts";
+import { answer, inStore, type StoreName } from "./database.ts";
 import type { StoredImage } from "./readStory.ts";
 
 export interface Copy {
@@ -25,11 +26,8 @@ export interface Copy {
 }
 
 const MOST_COPIES = 8;
-/** How long the browser gets to open its database, in milliseconds. */
-const PATIENCE = 4000;
 
-const DATABASE = "plotty";
-const COPIES = "copies";
+const COPIES: StoreName = { database: "plotty", store: "copies", key: "id" };
 /** In the store of this tab: the id of its copy, and the copy itself if only the tab keeps it. */
 const TAB = "plotty.tab";
 const TAB_COPY = "plotty.tab-copy";
@@ -41,7 +39,7 @@ const LAST_MOMENT = "plotty.last-moment.";
 /** Every copy in this browser, the newest first. Something that isn't one is left alone. */
 export async function readCopies(): Promise<readonly Copy[]> {
   const waiting = await saveLastMoments();
-  const kept = await inDatabase("readonly", async (store) =>
+  const kept = await inStore(COPIES, "readonly", async (store) =>
     newestFirst(await answer(store.getAll())),
   );
   const others = kept.filter(({ id }) => !waiting.some((copy) => copy.id === id));
@@ -53,7 +51,7 @@ export async function readCopies(): Promise<readonly Copy[]> {
  * there since, both are kept, and this one gets an id of its own. Gives the copy as it is kept.
  */
 export function keepCopy(copy: Copy, base: string | null): Promise<Copy> {
-  return inDatabase("readwrite", async (store) => {
+  return inStore(COPIES, "readwrite", async (store) => {
     const old: unknown = await answer(store.get(copy.id));
     const own = isCopy(old) && old.writer === copy.writer;
     // The same page has saved something later already.
@@ -91,7 +89,7 @@ export async function keepWhatFits(
   }
 }
 
-function isFull(error: unknown): boolean {
+export function isFull(error: unknown): boolean {
   return error instanceof DOMException && error.name === "QuotaExceededError";
 }
 
@@ -101,7 +99,7 @@ export async function deleteCopies(): Promise<void> {
   sessionStorage.removeItem(TAB_ORIGINALS);
   sessionStorage.removeItem(TAB);
   for (const key of lastMoments()) localStorage.removeItem(key);
-  await inDatabase("readwrite", (store) => answer(store.clear()));
+  await inStore(COPIES, "readwrite", (store) => answer(store.clear()));
 }
 
 /** The id of the copy that this tab had last. */
@@ -230,50 +228,4 @@ function tryTo<Result>(run: () => Result): Result | null {
   } catch {
     return null;
   }
-}
-
-/** Does something with the copies as one step, which happens as a whole or not at all. */
-async function inDatabase<Result>(
-  mode: IDBTransactionMode,
-  run: (store: IDBObjectStore) => Promise<Result>,
-): Promise<Result> {
-  const database = await openDatabase();
-  try {
-    const transaction = database.transaction(COPIES, mode);
-    const finished = new Promise<void>((resolve, reject) => {
-      const fail = () => reject(transaction.error ?? new Error("The browser kept nothing"));
-      transaction.addEventListener("complete", () => resolve());
-      transaction.addEventListener("abort", fail);
-      transaction.addEventListener("error", fail);
-    });
-    const [result] = await Promise.all([run(transaction.objectStore(COPIES)), finished]);
-    return result;
-  } finally {
-    database.close();
-  }
-}
-
-function openDatabase(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DATABASE, 1);
-    const late = setTimeout(() => reject(new Error("The browser doesn't answer")), PATIENCE);
-    request.addEventListener("upgradeneeded", () => {
-      request.result.createObjectStore(COPIES, { keyPath: "id" });
-    });
-    request.addEventListener("success", () => {
-      clearTimeout(late);
-      resolve(request.result);
-    });
-    request.addEventListener("error", () => {
-      clearTimeout(late);
-      reject(request.error ?? new Error("The browser has no database"));
-    });
-  });
-}
-
-function answer<Result>(request: IDBRequest<Result>): Promise<Result> {
-  return new Promise((resolve, reject) => {
-    request.addEventListener("success", () => resolve(request.result));
-    request.addEventListener("error", () => reject(request.error ?? new Error("No answer")));
-  });
 }

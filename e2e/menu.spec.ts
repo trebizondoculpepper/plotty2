@@ -15,6 +15,7 @@ const ITEMS = [
   "Save story",
   "Export Markdown",
   "System settings",
+  "History",
 ];
 
 for (const width of [1500, 320]) {
@@ -31,16 +32,16 @@ for (const width of [1500, 320]) {
     await expect(item(page, "New story")).toBeFocused();
     await expectAccessible(page);
     await page.keyboard.press("End");
-    await expect(item(page, "System settings")).toBeFocused();
+    await expect(item(page, "History")).toBeFocused();
     await page.keyboard.press("ArrowUp");
-    await expect(item(page, "Export Markdown")).toBeFocused();
+    await expect(item(page, "System settings")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(menu).toBeFocused();
 
     await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("s");
     await page.keyboard.press("End");
+    await page.keyboard.press("ArrowUp");
     await page.keyboard.press("Enter");
     await expect(settings(page)).toBeVisible();
     await expect(page.getByRole("menu")).toHaveCount(0);

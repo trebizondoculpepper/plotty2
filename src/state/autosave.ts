@@ -4,6 +4,7 @@ import {
   deleteCopies,
   dropLastMoment,
   dropTabCopy,
+  isFull,
   keepCopy,
   keepLastMoment,
   keepTab,
@@ -25,8 +26,10 @@ import {
   readTabScreen,
   type Screen,
 } from "../storage/screens.ts";
+import type { Save } from "../storage/saves.ts";
 import { readStory, type Mistake } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
+import { SaveLog } from "./saveLog.ts";
 
 /** Where copies are kept: in this browser, only as long as this tab is open, or nowhere. */
 export const PLACES = ["browser", "tab", "off"] as const;
@@ -88,8 +91,10 @@ export async function openStory(): Promise<OpenedStory> {
     failed = true;
   }
   const own = readTab();
+  const log = new SaveLog();
   const [first] = copies.filter(({ id }) => id === own);
   const ofTab = readTabCopy();
+  if (!failed) void log.tidy([...copies, ...(ofTab ? [ofTab] : [])].map(({ id }) => id));
   const candidates = [ofTab, first, ...copies.filter((copy) => copy !== first)];
   const problems: CopyProblem[] = [];
   for (const copy of candidates) {
@@ -106,7 +111,7 @@ export async function openStory(): Promise<OpenedStory> {
       const isSafe = copy !== ofTab;
       return {
         story: read.story,
-        autosave: new Autosave(read.story, copy, { failed, isSafe }),
+        autosave: new Autosave(read.story, copy, { failed, isSafe, log }),
         problems,
         screen,
         isNew: false,
@@ -115,18 +120,19 @@ export async function openStory(): Promise<OpenedStory> {
     problems.push({ name, stays: staysIn(copy, ofTab), why: read.mistakes });
     return {
       story: read.story,
-      autosave: new Autosave(read.story, null, { failed }),
+      autosave: new Autosave(read.story, null, { failed, log }),
       problems,
       screen,
       isNew: false,
     };
   }
   const story = newStory();
-  const autosave = new Autosave(story, null, { failed, isBlank: true });
+  const autosave = new Autosave(story, null, { failed, isBlank: true, log });
   return { story, autosave, problems, screen: null, isNew: problems.length === 0 };
 }
 
 interface Beginning {
+  readonly log: SaveLog;
   readonly failed: boolean;
   readonly isBlank?: boolean;
   /** The browser itself keeps the story, and not only this tab. */
@@ -157,6 +163,7 @@ interface Origin {
 export class Autosave {
   private state: AutosaveState;
   private readonly listeners = new Set<() => void>();
+  private readonly log: SaveLog;
   private readonly writer = newId([]);
   private written = 0;
   private own: Own;
@@ -179,8 +186,9 @@ export class Autosave {
   constructor(
     story: Story,
     origin: Copy | null,
-    { failed, isBlank = false, isSafe = isBlank }: Beginning,
+    { failed, log, isBlank = false, isSafe = isBlank }: Beginning,
   ) {
+    this.log = log;
     this.story = story;
     this.kept = story;
     this.own = ownFrom(story, origin);
@@ -195,7 +203,10 @@ export class Autosave {
       inFile: origin?.inFile ?? null,
     };
     this.state = { ...state, isNews: isNews(state) };
-    if (origin) keepTab(origin.id);
+    if (origin) {
+      keepTab(origin.id);
+      this.remember(origin, isSafe ? "browser" : "tab");
+    }
   }
 
   readonly subscribe = (listener: () => void) => {
@@ -246,13 +257,20 @@ export class Autosave {
     return story !== this.safe && !this.isUntouched() && state.inFile === null;
   };
 
-  /** The author has saved a story as a file, or loaded it from one. */
+  /** The author has saved a story as a file. */
   readonly inFile = (story: Story, name: string) => {
+    this.note("file", "saved");
     this.own.filed = { story, name };
     this.lookAtFile();
     // The copy says so too, for when the page opens again.
     if (this.state.place !== "off" && !this.isUntouched()) void this.save();
   };
+
+  /** The browser couldn't make a file of the story. */
+  readonly notInFile = () => this.note("file", "refused");
+
+  /** What came of saving this story, the newest first. */
+  readonly saves = (): Promise<readonly Save[]> => this.log.of(this.own.id);
 
   /** Whether the story is blank, and nothing has happened to it. */
   readonly isUntouched = () => this.blanks.has(this.story);
@@ -275,6 +293,7 @@ export class Autosave {
     this.own = own;
     this.story = story;
     if (isBlank) this.blanks.add(story);
+    if (copy) this.remember(copy, "browser");
     this.set({ savedAt: copy?.savedAt ?? null, leftOut: [] });
     this.lookAtFile();
     const { place } = this.state;
@@ -329,7 +348,7 @@ export class Autosave {
     clearTimeout(this.timer);
     return this.next(async () => {
       dropScreens();
-      await deleteCopies();
+      await Promise.all([deleteCopies(), this.log.clear()]);
       this.own.base = null;
       this.safe = null;
       this.set({ savedAt: null, failed: false, leftOut: [] });
@@ -340,14 +359,20 @@ export class Autosave {
     clearTimeout(this.timer);
     const { story, own } = this;
     return this.next(async () => {
-      const { state } = this;
-      if (state.place === "off") return;
+      const { place } = this.state;
+      if (place === "off") return;
       const copy = this.copy(story, own);
-      const isOfTab = state.place === "tab";
+      const isOfTab = place === "tab";
       const { kept, leftOut } = await keepWhatFits(copy, (each) =>
         isOfTab ? keepTabCopy(each) : keepCopy(each, own.base),
-      );
+      ).catch((error: unknown) => {
+        this.log.add(asSave(copy, place, isFull(error) ? "full" : "refused"), place);
+        throw error;
+      });
+      if (kept.id !== own.id) this.log.part(own.id, kept.id, place);
       own.id = kept.id;
+      const outcome = leftOut.length === 0 ? "saved" : "partly";
+      this.log.add(asSave({ ...copy, id: own.id }, place, outcome), place);
       own.base = kept.mark;
       if (!isOfTab) {
         if (own === this.own) this.safe = leftOut.length === 0 ? story : null;
@@ -362,6 +387,18 @@ export class Autosave {
       // Only now is it safe to let go of what was written in a hurry.
       if (!this.isBehind()) dropLastMoment(this.writer);
     });
+  }
+
+  /** A copy that is there was saved once, even if nobody wrote that down. */
+  private remember(copy: Copy, to: Save["to"]): void {
+    this.log.add(asSave(copy, to, "saved"), this.state.place);
+  }
+
+  private note(to: Save["to"], outcome: Save["outcome"]): void {
+    this.written += 1;
+    const mark = `${this.writer}-${this.written}`;
+    const save = asSave({ id: this.own.id, mark, savedAt: Date.now() }, to, outcome);
+    this.log.add(save, this.state.place);
   }
 
   private next(run: () => Promise<void>): Promise<void> {
@@ -420,6 +457,14 @@ export class Autosave {
 function isNews({ place, savedAt, failed, leftOut }: Omit<AutosaveState, "isNews">) {
   const isKept = place === "browser" && savedAt !== null && !failed && leftOut.length === 0;
   return isKept && !readSwitch("autosave-told", false);
+}
+
+function asSave(
+  { id, mark, savedAt }: Pick<Copy, "id" | "mark" | "savedAt">,
+  to: Save["to"],
+  outcome: Save["outcome"],
+): Save {
+  return { id: mark, story: id, at: savedAt, to, outcome };
 }
 
 function ownFrom(story: Story, copy: Copy | null): Own {

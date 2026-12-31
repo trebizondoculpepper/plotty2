@@ -347,3 +347,15 @@ The tests are in [e2e/reports.spec.ts](../../e2e/reports.spec.ts), and one of th
 ## The icon of the tab
 
 It is a picture beside the title of the page, which says the same in words, so no action needs it. I looked at it at 16 and 32 pixels on a pale, a white and a dark ground, where its outline or the white behind it keeps it apart. [The test](../../e2e/page.spec.ts) shows that it loads, from an address that is relative to the page. It wasn't looked at in the tabs of other browsers, or in a mode of high contrast.
+
+## History
+
+What came of saving can be looked up at any time, so nobody has to catch a message as it passes.
+
+| Spoken intent  | Target                       | Path                                              | Spoken result                                               | How it is shown |
+| -------------- | ---------------------------- | ------------------------------------------------- | ----------------------------------------------------------- | --------------- |
+| "Open History" | The item "History" in "Menu" | `End` in the menu, then `Return`. Also the search | The window, with the focus on the last autosave that worked | Test            |
+| "Show older"   | The button "Show older"      | `Tab`, then `Return`                              | The focus is on the first of the older saves                | Test            |
+| "Close"        | The button "Close"           | `Tab`, then `Return`, or `Escape`                 | The focus is on "Menu" again                                | Test            |
+
+[The test](../../e2e/history.spec.ts) does this with keys at 320 pixels, where nothing is wider than the page, and looks at names, contrast and sizes in every skin. Each outcome is in words, and none in colour alone. New entries aren't announced. No screen reader, speech input or real touch screen was tried.

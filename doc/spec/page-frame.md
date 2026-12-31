@@ -41,6 +41,7 @@ The title of the page, which shows on the browser's own tab, is "Plotty: Cindere
 | **Save story**      | [Saves the story as a file](#save)                                                                                                |
 | **Export Markdown** | [Makes the readable outline](#export-markdown)                                                                                    |
 | **System settings** | Opens the [settings of the app](#system-settings)                                                                                 |
+| **History**         | Lists [what came of saving](#history)                                                                                             |
 
 - `Return`, `Space` or `↓` opens it, on its first item. The arrow keys, `Home`, `End` and the first letters go to the others, and `Return` or `Space` chooses.
 - **Undo and Redo** go back and forth in the story as a whole, whichever view is open and whatever is selected. The menu closes after each step, since the message about it is on the page. For several steps in a row there are the [keys](common-rules.md#undo).
@@ -170,6 +171,20 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 - "System settings" is a link that opens [the choice](#where-copies-are-kept) with the focus on it. Closing it gives the focus back.
 - "Got it" is the only button. After it the notice doesn't come back, whichever story is open.
 - It shows only while there is a copy in the browser. So it isn't there when autosave is off, when it keeps copies in the tab only, when a copy fails or lacks a picture, or in a new story that has nothing to keep yet. Until "Got it" it comes back with the next copy. Choosing where copies are kept answers it too.
+
+### History
+
+"History", last in the [menu](#menu), is for an author who wants to know what happened to their work. It is a window about the story that is open.
+
+- **First it says the most important thing:** "The last autosave that worked was at 31 Dec 2026, 14:03:12." When later ones failed, it goes on: "2 later ones failed, the last at 31 Dec 2026, 14:10:40."
+- **Then comes every save, the newest first:** its time, whether it was an autosave or "Save story", where it went, and what came of it. An autosave was saved, saved without some pictures, or not saved because the browser had no room or refused. A file was handed to the browser, or couldn't be made.
+- 50 show at first. "Show older" adds 50 more, and the focus goes to the first of those.
+- What is saved while the window is open comes into the list without being announced. [Autosave](#what-the-tabs-say) itself says when something is wrong.
+- **It holds nothing of the story:** no words, no title, no name of a file, and no error in the browser's own words. It is never in the story file, and never leaves the device.
+- **It is kept where the copy is:** in the browser, or only in this tab. With autosave off it is gone when the page closes, and the window says so. It has no limit of its own, and goes when the copy of its story goes. "Delete autosaved copies" deletes it too.
+- When a story opens twice and the two [go on apart](#autosave), both have what they had in common.
+
+It lists only saving. Other changes can follow later.
 
 ### Coming back
 
@@ -306,7 +321,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 ## Remembered on this device
 
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, how autosave works, and the copies.
-- **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back).
+- **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back), and what came of [saving it](#history).
 - **Windows and panels:** place and size of the Jotter, the Scene Inspector, Colours, Stamps and the window of a tag, and which of them are open. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **The Scene Inspector:** whether the main text is folded.

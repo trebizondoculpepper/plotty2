@@ -16,12 +16,13 @@ interface MainMenuProps {
   readonly onSave: () => void;
   readonly onExport: () => void;
   readonly onSettings: () => void;
+  readonly onHistory: () => void;
 }
 
 /** Undo and Redo, and what is done to the story as a whole or to the app, and not all the time. */
 export function MainMenu(props: MainMenuProps) {
   const { canUndo, canRedo, undo, redo } = props;
-  const { onNew, onLoad, onSave, onExport, onSettings } = props;
+  const { onNew, onLoad, onSave, onExport, onSettings, onHistory } = props;
   const [isOpen, setIsOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const afterClosing = useAfterClosing(isOpen);
@@ -62,6 +63,9 @@ export function MainMenu(props: MainMenuProps) {
           </MenuItem>
           <MenuItem className={menu.item} onAction={() => choose(onSettings)}>
             System settings
+          </MenuItem>
+          <MenuItem className={menu.item} onAction={() => choose(onHistory)}>
+            History
           </MenuItem>
         </Menu>
       </Popover>

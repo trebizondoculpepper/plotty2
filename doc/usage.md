@@ -4,7 +4,7 @@ This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issu
 
 ## In short
 
-- Of 79 things that an author can do, #564 plans to count 5, 4 are covered by the counter of something else, and 11 should never be counted. The other 59 are gaps.
+- Of 80 things that an author can do, #564 plans to count 5, 4 are covered by the counter of something else, and 11 should never be counted. The other 60 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With #564 alone it would be known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -64,6 +64,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | Exporting Markdown                   | The outline was handed to the browser, and not only its window opened                                      | `export.markdown`                                    | planned     |
 | Choosing where autosave keeps copies | Another place was chosen. The place is one of three fixed words                                            | `autosave.place`, with the place                     | gap         |
 | Deleting autosaved copies            | They were deleted                                                                                          | None. Someone who removes traces shouldn’t leave one | not counted |
+| Looking at what came of saving       | “History” was opened                                                                                       | `history.open`                                       | gap         |
 | Recovering a damaged copy            | “Continue with recovered story” was chosen                                                                 | `story.recover`                                      | gap         |
 
 ### Scenes, in every view

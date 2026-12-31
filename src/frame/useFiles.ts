@@ -57,6 +57,7 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
       download(name, writeStory(story));
     } catch {
       note("A story couldn’t be saved to a file");
+      autosave.notInFile();
       setMessage({ kind: "unsaved" });
       return null;
     }
