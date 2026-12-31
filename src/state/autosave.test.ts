@@ -900,6 +900,46 @@ describe("pictures", () => {
     vi.unstubAllGlobals();
   });
 
+  test("a copy that lacks pictures takes them over from what was kept in a hurry", async () => {
+    const { story, autosave } = await openStory();
+    const makeRoom = limit(1);
+    const full = withPictures(story);
+    autosave.follow(full);
+    autosave.hurry();
+    await pass();
+    expect(autosave.getState().leftOut).toHaveLength(1);
+    expect((await openStory()).story).toEqual(full);
+    makeRoom();
+  });
+
+  test("what waits never brings back words older than those that were autosaved", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    await closeWith(full, autosave);
+    const makeRoom = limit(1);
+    const again = await openStory();
+    const ash = renameStory(again.story, "Ash");
+    again.autosave.follow(ash);
+    await pass();
+    expect(again.autosave.getState().leftOut).toHaveLength(1);
+    expect((await openStory()).story).toEqual(ash);
+    expect(await titles()).toEqual(["Ash"]);
+    makeRoom();
+  });
+
+  test("closing asks once another tab has written the copy that had the pictures", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    autosave.follow(full);
+    await pass();
+    const other = await openStory();
+    autosave.follow(renameStory(full, "Ash"));
+    expect(autosave.wouldLose()).toBe(false);
+    other.autosave.follow({ ...other.story, tags: [], pictures: [] });
+    void other.autosave.retry();
+    await vi.waitFor(() => expect(autosave.wouldLose()).toBe(true));
+  });
+
   test("pictures that only a last moment has aren't safe until the database has them", async () => {
     const { story, autosave } = await openStory();
     const full = withPictures(story);

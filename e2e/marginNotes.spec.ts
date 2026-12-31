@@ -313,6 +313,26 @@ test("a note whose passage is gone says so, and is attached again", async ({ pag
   await expect(passage(page, "stairs")).toHaveCount(1);
 });
 
+test("in a narrow window a note without a passage covers nothing of the next scene", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await add(page, "Précis", "She runs from the ball at midnight.", "All of it. ".repeat(20));
+  await field(page, "Précis").focus();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await expect(margin(page)).toContainText("passage gone");
+  const next = book(page).getByRole("heading", { name: "The search", exact: true });
+  await expect
+    .poll(async () => {
+      const note = await box(page, 0);
+      return ((await next.boundingBox())?.y ?? 0) >= note.y + note.height;
+    })
+    .toBe(true);
+});
+
 test("the margin can be read in every skin", async ({ page }) => {
   await page.setViewportSize({ width: 1300, height: 900 });
   await open(page);

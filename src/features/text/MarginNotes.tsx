@@ -74,7 +74,7 @@ export function MarginNotes(props: MarginNotesProps) {
         const isOpen = chosen?.id === id;
         const flag = changed === null ? null : <b className={styles.flag}>Check the source</b>;
         return (
-          <li key={id} style={at} data-chosen={isOpen}>
+          <li key={id} style={at} data-chosen={isOpen} data-lost={note.place === null}>
             {isOpen ? (
               <OpenNote
                 {...{ story, change, onOpenInIdeas: props.onOpenInIdeas, onColor: props.onColor }}

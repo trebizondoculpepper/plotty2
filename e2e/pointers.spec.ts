@@ -78,7 +78,8 @@ test("whatever has a pointer of its own keeps it", async ({ page }) => {
   expect(await cursor(page, "main button:enabled:not([aria-disabled])")).toBe("pointer");
   expect(await cursor(page, 'input[type="text"]')).toBe("text");
   await view(page, "Text").click();
-  expect(await cursor(page, '[data-part="paper"] p')).toBe("text");
+  // The first text of a page can still be taking its place.
+  await expect.poll(() => cursor(page, '[data-part="paper"] p')).toBe("text");
 });
 
 test("a computer with colours of its own keeps its pointer", async ({ page }) => {

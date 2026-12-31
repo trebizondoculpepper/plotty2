@@ -186,6 +186,8 @@ test("the format tools come right before the field, and cover neither the caret 
   page,
 }) => {
   await page.setViewportSize({ width: 1000, height: 600 });
+  // The bar slides in as the page scrolls up, over what is above it.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
   await tab(page, "Text").click();
   await expect(tools(page, "Rose")).toHaveCount(0);

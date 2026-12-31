@@ -111,7 +111,11 @@
   display: none;
 }
 
-.notes[data-beside="false"] > li[data-chosen="true"] {
+.notes[data-beside="false"] > li[data-chosen="true"][data-lost="true"] {
+  flex: 1 0 100%;
+}
+
+.notes[data-beside="false"] > li[data-chosen="true"][data-lost="false"] {
   position: absolute;
   top: calc(anchor(--noted bottom, anchor(var(--scene) bottom)) + 8px);
   right: calc(anchor(var(--scene) right) + 16px);

@@ -189,9 +189,25 @@ export function dropLastMoment(writer: string): void {
   tryTo(() => localStorage.removeItem(LAST_MOMENT + writer));
 }
 
-/** The database has every image of a copy now. */
-export function dropLeftOut(id: string): void {
-  tryTo(() => localStorage.removeItem(LEFT_OUT + id));
+/**
+ * Once the words of a copy are in the database, this ends what these pages left waiting, which is
+ * older. Of the images that the database had no room for, it keeps those that waited there.
+ */
+export function keepLeftOut(
+  id: string,
+  images: readonly StoredImage[],
+  writers: readonly string[],
+): void {
+  const keys = [LEFT_OUT + id, ...writers.map((writer) => LAST_MOMENT + writer)];
+  const waited = keys.map((key) => tryTo(() => localStorage.getItem(key)) ?? "");
+  // There is room for them only once the others are gone.
+  tryTo(() => {
+    for (const key of keys) localStorage.removeItem(key);
+  });
+  const old = images.filter((image) =>
+    waited.some((words) => words.includes(JSON.stringify(image))),
+  );
+  if (old.length > 0) tryTo(() => localStorage.setItem(LEFT_OUT + id, JSON.stringify(old)));
 }
 
 /** With those that the database had no room for, but that the copy came with. */

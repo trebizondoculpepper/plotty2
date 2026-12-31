@@ -3,11 +3,11 @@ import { newStory, type Story } from "../model/story.ts";
 import {
   deleteCopies,
   dropLastMoment,
-  dropLeftOut,
   dropTabCopy,
   isFull,
   keepCopy,
   keepLastMoment,
+  keepLeftOut,
   keepTab,
   keepTabCopy,
   keepWhatFits,
@@ -186,6 +186,11 @@ export class Autosave {
   /** What this page last said about the notice. The browser may have refused to keep that. */
   private isTold: boolean | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** Each page tells the others which copy it has just written. */
+  private readonly pages =
+    typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("plotty-copies");
+  /** The copies that another page has written since, by their ids. They can lack any picture. */
+  private readonly replaced = new Set<string>();
   /** One copy is written after another. */
   private queue: Promise<void> = Promise.resolve();
 
@@ -198,6 +203,9 @@ export class Autosave {
     this.story = story;
     this.kept = story;
     this.own = ownFrom(story, origin);
+    this.pages?.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
+      if (typeof data === "string") this.replaced.add(data);
+    });
     if (isBlank) this.blanks.add(story);
     this.safe = isSafe ? story : null;
     const state = {
@@ -388,12 +396,14 @@ export class Autosave {
           this.safe = leftOut.length === 0 ? story : null;
           this.lacksPictures = leftOut.length > 0;
         }
-        if (leftOut.length === 0) {
-          dropLeftOut(own.id);
-          if (own.waitsFor !== null) dropLastMoment(own.waitsFor);
-          own.waitsFor = null;
-        }
+        const waiting = own.waitsFor === null ? [] : [own.waitsFor];
+        own.waitsFor = null;
+        // What this page left in a hurry can be later than this copy.
+        if (story === this.story) waiting.push(this.writer);
+        const images = copy.images?.filter(({ id }) => leftOut.includes(id)) ?? [];
+        keepLeftOut(own.id, images, waiting);
         dropTabCopy();
+        this.pages?.postMessage(own.id);
       }
       // Another story has taken its place in the meantime.
       if (own !== this.own) return;
@@ -450,9 +460,9 @@ export class Autosave {
     if (inFile !== this.state.inFile) this.set({ inFile });
   }
 
-  /** Whether the story has pictures that no copy has yet. What is kept in a hurry may lack them. */
+  /** Whether the story has pictures that maybe no copy has. What is kept in a hurry may lack them. */
   private hasNewPictures(): boolean {
-    const there = new Set(this.safe?.pictures);
+    const there = new Set(this.replaced.has(this.own.id) ? [] : this.safe?.pictures);
     return this.isBehind() && this.story.pictures.some((picture) => !there.has(picture));
   }
 
