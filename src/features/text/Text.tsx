@@ -106,7 +106,11 @@ export function Text(props: ViewProps) {
   const isBeside = useIsWide(column, BESIDE_FROM);
   const [note, setNote] = useState<NoteChoice | null>(null);
   // A note that closes can have had room above the line that is read.
-  useSamePlace(page, story, followedId, JSON.stringify([look, note === null]), top);
+  const settle = useSamePlace(page, story, followedId, JSON.stringify([look, note === null]), top);
+  const chooseNote = (choice: NoteChoice | null) => {
+    settle();
+    setNote(choice);
+  };
   const [said, setSaid] = useSaid();
   const [moving, setMoving] = useState<{
     readonly id: string;
@@ -277,7 +281,7 @@ export function Text(props: ViewProps) {
                       hasNotes={noted.has(each.scene.id)}
                       noteAbove={notesAbove.get(each.scene.id) ?? null}
                       note={note}
-                      onNote={setNote}
+                      onNote={chooseNote}
                       isBeside={isBeside && look.hasNotes}
                       onSaid={setSaid}
                       onMove={(id, chosen) => setMoving({ id, chosen })}

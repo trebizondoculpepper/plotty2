@@ -65,7 +65,13 @@ export function MarginNotes(props: MarginNotesProps) {
     if (hasButtons) {
       afterClosing(() => {
         const button = list.current?.querySelector<HTMLElement>(`[data-opens="${note.idea.id}"]`);
-        button?.focus({ preventScroll: true });
+        const words = list.current
+          ?.closest("[data-reads]")
+          ?.querySelector(`[data-note="${note.idea.id}"]`);
+        // The page stays, so the focus goes to what can be seen.
+        const goesToWords = !isSeen(button, covered) && isSeen(words, covered);
+        if (goesToWords) onPassage(note);
+        else button?.focus({ preventScroll: true });
       });
     } else onPassage(note);
     onChoose(null);
@@ -186,10 +192,12 @@ function OpenNote(props: OpenNoteProps) {
             onClick={onPassage}
           >
             <span className={styles.unseen}>Go to passage, note </span>
-            <b>{note.place.number}</b> {passage}
+            <b>{note.place.number}</b> <span className={styles.quoted}>{passage}</span>
           </button>
         ) : (
-          <p>{passage} · passage gone</p>
+          <p>
+            <span className={styles.quoted}>{passage}</span> · passage gone
+          </p>
         )}
         <button type="button" aria-label={`Close the note on ${passage}`} onClick={onClose}>
           Close
@@ -199,4 +207,10 @@ function OpenNote(props: OpenNoteProps) {
       <output className={styles.hint}>{hint}</output>
     </div>
   );
+}
+
+function isSeen(element: Element | null | undefined, covered: number): boolean {
+  if (!element) return false;
+  const { top, bottom } = element.getBoundingClientRect();
+  return top >= covered && bottom <= window.innerHeight;
 }

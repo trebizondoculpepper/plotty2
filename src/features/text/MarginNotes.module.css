@@ -93,6 +93,15 @@
   overflow-wrap: anywhere;
 }
 
+/* A long passage leaves room for the field and the buttons. All of it stands in the text. */
+.quoted {
+  display: -webkit-inline-box;
+  overflow: hidden;
+  vertical-align: top;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
 .hint:empty {
   display: none;
 }

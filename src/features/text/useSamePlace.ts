@@ -17,7 +17,8 @@ const BLOCKS = ":is(p, li):not([data-margin-notes] *, [hidden] *)";
 
 /**
  * Keeps the line that is being read where it is on the screen when the text before it changes.
- * The browser can't always, because a scene that changes can get new paragraphs.
+ * The browser can't always, because a scene that changes can get new paragraphs. Gives a function for
+ * right before a change, since the page hears a moment late that it was scrolled.
  */
 export function useSamePlace(
   page: RefObject<HTMLElement | null>,
@@ -26,21 +27,22 @@ export function useSamePlace(
   /** What the author lets show, in words. */
   look: string,
   top: number,
-) {
+): () => void {
   const place = useRef<Place | null>(null);
   /** How far the page is scrolled after this moved it, which isn't the reader going on. */
   const settled = useRef(-1);
 
-  useEffect(() => {
-    const look = () => {
-      if (window.scrollY === settled.current) return;
-      settled.current = -1;
-      place.current = placeIn(page.current, top);
-    };
-    look();
-    window.addEventListener("scroll", look, { passive: true });
-    return () => window.removeEventListener("scroll", look);
+  const find = useCallback(() => {
+    if (window.scrollY === settled.current) return;
+    settled.current = -1;
+    place.current = placeIn(page.current, top);
   }, [page, top]);
+
+  useEffect(() => {
+    find();
+    window.addEventListener("scroll", find, { passive: true });
+    return () => window.removeEventListener("scroll", find);
+  }, [find]);
 
   const goBack = useCallback(() => {
     const before = place.current;
@@ -84,6 +86,8 @@ export function useSamePlace(
     observer.observe(element);
     return () => observer.disconnect();
   }, [page, goBack]);
+
+  return find;
 }
 
 function placeIn(page: HTMLElement | null, top: number): Place | null {

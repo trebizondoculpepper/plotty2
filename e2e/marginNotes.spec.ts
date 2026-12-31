@@ -467,13 +467,7 @@ test.describe("on a phone", () => {
     await open(page, crowded());
     await closed(page, 5).tap();
     await expect(words(page, "Five")).toBeFocused();
-    await page.evaluate(async () => {
-      window.scrollTo(0, document.documentElement.scrollHeight);
-      // The page hears of it a moment later, and no hand is faster.
-      const frame = () => new Promise(requestAnimationFrame);
-      await frame();
-      await frame();
-    });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const line = field(page, "Main text", "The search");
     const top = (await line.boundingBox())?.y ?? NaN;
     await page.keyboard.press("Escape");
@@ -482,6 +476,54 @@ test.describe("on a phone", () => {
     // The room goes with the next view.
     await page.getByRole("tab", { name: "Ideas" }).tap();
     expect(await page.evaluate(() => document.body.style.minHeight)).toBe("");
+  });
+
+  test("a note closes at its passage when its button is out of the window", async ({ page }) => {
+    await open(page, crowded());
+    await bring(passage(page, "Five"), 300);
+    await expect(closed(page, 5)).not.toBeInViewport();
+    await passage(page, "Five").tap();
+    await expect(words(page, "Five")).toBeVisible();
+    await words(page, "Five").focus();
+    // Below the room of the format tools, which come with the focus.
+    await bring(passage(page, "Five"), 450);
+    const before = await scrolled(page);
+    await page.keyboard.press("Escape");
+    await expect(words(page, "Five")).toBeHidden();
+    await expect(field(page, "Main text")).toBeFocused();
+    await expect(passage(page, "Five")).toBeInViewport();
+    expect(await scrolled(page)).toBe(before);
+  });
+
+  test("the field shows also below a passage that is longer than the window", async ({ page }) => {
+    const story = example();
+    const passageWords = "A long passage goes on. ".repeat(60).trim();
+    const scenes = story.scenes.map((scene, i) =>
+      i === 0 ? { ...scene, text: `<p>${passageWords}</p>` } : scene,
+    );
+    const noted = addNote({ ...story, scenes }, "sflight", "text", {
+      words: passageWords,
+      highlighted: (id) => `<p><mark data-n="${id}">${passageWords}</mark></p>`,
+    });
+    if (!noted.ok) throw new Error(String(noted.problem));
+    await open(page, noted.story);
+    await bring(closed(page, 1), 300);
+    const before = await scrolled(page);
+    await closed(page, 1).tap();
+    const note = margin(page).getByRole("textbox", { name: /^Note on/ });
+    await expect(note).toBeFocused();
+    await expect(note).toBeInViewport({ ratio: 1 });
+    const close = margin(page).getByRole("button", { name: /^Close the note/ });
+    await expect(close).toBeInViewport({ ratio: 1 });
+    expect(await scrolled(page)).toBe(before);
+
+    // Beside the text it opens at the top of the page, where nothing could bring its buttons back.
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 1300, height: 500 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await closed(page, 1).click();
+    await expect(note).toBeInViewport({ ratio: 1 });
+    await expect(close).toBeInViewport({ ratio: 1 });
   });
 
   test("a note that closes in the scene before moves nothing in this one", async ({ page }) => {
