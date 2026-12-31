@@ -42,6 +42,10 @@
   background: var(--bar);
 }
 
+.tabs:focus-within {
+  z-index: 19;
+}
+
 .tabs[data-dock="left"] {
   grid-column: 1;
 }

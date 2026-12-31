@@ -29,6 +29,11 @@
   box-shadow: none;
 }
 
+/* Else an Inspector that floats could hide what has the focus. Windows such as Colours stay above. */
+.window[data-dock]:focus-within {
+  z-index: 19;
+}
+
 /* Below the tabs. */
 .window[data-dock][role="tabpanel"] {
   top: calc(var(--top) + 44px);

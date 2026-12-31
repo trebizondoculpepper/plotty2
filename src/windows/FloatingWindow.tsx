@@ -95,8 +95,8 @@ const ARROWS: Readonly<Record<string, readonly [number, number] | undefined>> = 
 /** How far the pointer goes with the title before an Inspector leaves its dock, in pixels. */
 const OUT = 8;
 
-/** Lowest is above the parts of the page, and highest is as the other windows are. */
-const LAYERS = { lowest: 11, highest: 20 };
+/** Of Inspectors, above the parts of the page. A dock with the focus is at 19, and the other windows are at 20. */
+const LAYERS = { lowest: 11, highest: 18 };
 
 /** Calls back with how far the pointer went, until it is let go. */
 function followPointer(
@@ -182,8 +182,8 @@ export function FloatingWindow({
     },
   });
   const { x, y, width, height } = place;
-  const layer: CSSProperties & Record<"--layer", string> = {
-    "--layer": String(Math.max(LAYERS.lowest, LAYERS.highest - (inspector?.above ?? 0))),
+  const layer: (CSSProperties & Record<"--layer", string>) | undefined = inspector && {
+    "--layer": String(Math.max(LAYERS.lowest, LAYERS.highest - inspector.above)),
   };
 
   /** The title takes an Inspector out of its dock, and from there on it goes with the pointer. */

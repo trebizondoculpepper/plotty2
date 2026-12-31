@@ -32,6 +32,9 @@ class AllButSafe extends Array<string> {
 /** Everything that leaves the page goes through here, so nothing does once this is closed. */
 let isOpen = true;
 
+/** How many counts go at the same time. The SDK takes 40 of all kinds, and forgets any more. */
+const AT_ONCE = 10;
+
 const transport: typeof Sentry.makeFetchTransport = (options) => {
   const fetching = Sentry.makeFetchTransport(options);
   return {
@@ -40,15 +43,19 @@ const transport: typeof Sentry.makeFetchTransport = (options) => {
       if (!isOpen) return {};
       const [[about, content] = []] = envelope[1];
       if (parts(about).type !== "trace_metric") return fetching.send(envelope);
-      const answers = safeCounts(content).map((single) => {
+      const waiting = safeCounts(content).map((single) => {
         const own = structuredClone(envelope);
         for (const item of own[1]) {
           Object.assign(item[0], { item_count: 1 });
           Object.assign(item[1], single);
         }
-        return fetching.send(own);
+        return own;
       });
-      return (await Promise.all(answers)).at(-1) ?? {};
+      while (isOpen && waiting.length > 0) {
+        // oxlint-disable-next-line no-await-in-loop -- the SDK drops what comes while too many are on their way
+        await Promise.all(waiting.splice(0, AT_ONCE).map((own) => fetching.send(own)));
+      }
+      return {};
     },
   };
 };

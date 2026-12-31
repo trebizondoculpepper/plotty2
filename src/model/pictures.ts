@@ -49,7 +49,8 @@ export function chooseScenePicture(
       ? { ...each, standsForScene: each === thing }
       : each,
   );
-  return { ok: true, story: { ...story, pictures }, thing };
+  const now = pictures.find(({ id }) => id === picture) ?? null;
+  return { ok: true, story: { ...story, pictures }, thing: now };
 }
 
 /** The names of what some pictures are of, each once. */

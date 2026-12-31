@@ -410,3 +410,28 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   await waitForAll(page);
   expect(uses(sent.slice(last))).toEqual([]);
 });
+
+test("many uses at once all arrive", async ({ page, baseURL }) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  // Sixty in a moment, so that they wait together.
+  await page.evaluate(async () => {
+    const tabs = [...document.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const [ideas, text] = ["Ideas", "Text"].map((name) =>
+      tabs.find(({ textContent }) => textContent.trim() === name),
+    );
+    for (let i = 0; i < 30; i++) {
+      for (const tab of [ideas, text]) {
+        tab?.click();
+        // oxlint-disable-next-line no-await-in-loop -- each tab has to open first
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+    }
+  });
+  const count = (name: string) => uses(sent).filter((each) => each === name).length;
+  await expect
+    .poll(() => [count("view.ideas"), count("view.text")], { timeout: 30_000 })
+    .toEqual([30, 30]);
+});

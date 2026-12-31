@@ -1,4 +1,5 @@
 import { sameName } from "./names.ts";
+import { storyOrder } from "./sceneOrder.ts";
 import type { Idea, Picture, Scene, Story, Tag, TagLink } from "./story.ts";
 import { differentNames, tagColor, tagIcon } from "./tags.ts";
 
@@ -52,7 +53,7 @@ export function previewTagMerge(story: Story, ids: readonly string[]): TagMergeP
       .join(""),
     otherNames: differentNames(names).filter((name) => !sameName(name, first.name)),
   };
-  const scenes = story.scenes.flatMap((scene) => {
+  const scenes = storyOrder(story).flatMap((scene) => {
     const before = tags.flatMap(({ id }) => scene.tags.find((link) => link.tag === id) ?? []);
     return before.length === 0 ? [] : [{ scene, before, link: mergedLink(first.id, before) }];
   });

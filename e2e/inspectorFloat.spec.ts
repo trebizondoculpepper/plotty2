@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
-import { inspectorNamed } from "./inspector.ts";
+import { inspectorNamed, inspectorTab } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 
@@ -136,6 +136,35 @@ test("several float beside a dock and the page, and the one used last is on top"
   await page.keyboard.press("ControlOrMeta+z");
   await expect(titleIn(ash(page))).toHaveValue("Ash");
   await expect(button(page, `Dock ${ofAsh} at the left`)).toBeVisible();
+});
+
+test("one that floats doesn’t hide the focus in a dock", async ({ page }) => {
+  await openChapter(page, "Storm");
+  await openScene(page, "Ash");
+  await openScene(page, "Snow");
+  await button(page, `Float ${ofSnow}`).click();
+  // Over the dock, with its tabs.
+  const bar = await box(caption(snow(page)));
+  const own = await box(snow(page));
+  const dock = await box(ash(page));
+  const at = { x: bar.x + 40, y: bar.y + 10 };
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x + dock.x - own.x, at.y + dock.y - 40 - own.y, { steps: 6 });
+  await page.mouse.up();
+  const isSeen = () =>
+    page.evaluate(() => {
+      const focused = document.activeElement;
+      const { x, y, width, height } = focused?.getBoundingClientRect() ?? new DOMRect();
+      return focused?.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+  const tab = inspectorTab(page, "right", "Ash");
+  await tab.focus();
+  expect(await isSeen()).toBe(true);
+  await titleIn(ash(page)).focus();
+  expect(await isSeen()).toBe(true);
+  await caption(snow(page)).getByRole("button").focus();
+  expect(await isSeen()).toBe(true);
 });
 
 test("they stay within reach when the window shrinks, and only those that floated go on", async ({

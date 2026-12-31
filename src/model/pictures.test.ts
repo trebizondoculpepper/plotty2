@@ -113,7 +113,10 @@ test("one of its own pictures stands for a scene, and taking that back keeps the
     now.pictures.filter(({ standsForScene }) => standsForScene).map(({ id }) => id);
   expect(chosen(story)).toEqual([]);
 
-  const one = done(chooseScenePicture(story, scene, first.thing.id)).story;
+  const edit = done(chooseScenePicture(story, scene, first.thing.id));
+  const one = edit.story;
+  expect(one.pictures).toContain(edit.thing);
+  expect(edit.thing?.standsForScene).toBe(true);
   expect(chosen(one)).toEqual([first.thing.id]);
   const two = done(chooseScenePicture(one, scene, second.thing.id)).story;
   expect(chosen(two)).toEqual([second.thing.id]);

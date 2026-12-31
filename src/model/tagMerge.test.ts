@@ -2,8 +2,9 @@ import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
 import { nameFinder } from "./findNames.ts";
 import { addIdea } from "./ideas.ts";
+import { moveChapter } from "./chapters.ts";
 import { addPicture } from "./pictures.ts";
-import { addScene, newStory, type Story } from "./story.ts";
+import { addChapter, addScene, newStory, type Story } from "./story.ts";
 import { linkTag } from "./tagLinks.ts";
 import { previewTagMerge } from "./tagMerge.ts";
 import { addTag, editTag } from "./tags.ts";
@@ -165,4 +166,26 @@ test("it takes two different tags of this story", () => {
   expect(previewTagMerge(story, [mara])).toEqual(tooFew);
   expect(previewTagMerge(story, [mara, mara])).toEqual(tooFew);
   expect(previewTagMerge(story, [mara, "gone"])).toEqual({ ok: false, problem: "missing" });
+});
+
+test("the scenes come in story order, also after a chapter was moved", () => {
+  const first = addChapter(newStory(), { title: "First" });
+  const second = addChapter(first.story, { title: "Second" });
+  let { story }: { story: Story } = second;
+  const ids = ["Mara", "Guest"].map((name) => {
+    const added = done(addTag(story, name));
+    ({ story } = added);
+    return added.thing.id;
+  });
+  for (const chapter of [first, second]) {
+    const added = done(addScene(story, chapter.thing.id, { title: chapter.thing.title }));
+    ({ story } = done(linkTag(added.story, added.thing.id, ids[1], { intensity: 1, role: "" })));
+  }
+  const titles = (now: Story) => {
+    const plan = previewTagMerge(now, ids);
+    return plan.ok ? plan.merge.scenes.map(({ scene }) => scene.title) : [];
+  };
+  expect(titles(story)).toEqual(["First", "Second"]);
+  ({ story } = done(moveChapter(story, second.thing.id, { before: first.thing.id })));
+  expect(titles(story)).toEqual(["Second", "First"]);
 });
