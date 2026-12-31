@@ -318,6 +318,21 @@ test("the notice comes until the author has answered it", async () => {
   expect(autosave.getState().isNews).toBe(false);
 });
 
+test("the notice goes when it is answered, even if the browser can't remember that", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  expect(autosave.getState().isNews).toBe(true);
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("No room", "QuotaExceededError");
+  });
+  autosave.tell();
+  expect(autosave.getState().isNews).toBe(false);
+  autosave.follow(renameStory(story, "Ash"));
+  await pass();
+  expect(autosave.getState()).toMatchObject({ failed: false, isPending: false, isNews: false });
+});
+
 test("no notice says that a copy is kept when none is", async () => {
   const working = indexedDB;
   const { story, autosave } = await openStory();

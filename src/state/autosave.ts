@@ -167,6 +167,8 @@ export class Autosave {
   private kept: Story;
   /** The story as the browser itself keeps it, which closing this tab leaves alone. */
   private safe: Story | null;
+  /** The notice was answered while this page is open. The browser may have refused to keep that. */
+  private isTold = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** One copy is written after another. */
   private queue: Promise<void> = Promise.resolve();
@@ -308,12 +310,14 @@ export class Autosave {
   /** The author knows now that copies are kept. */
   readonly tell = () => {
     keepSwitch("autosave-told", true);
+    this.isTold = true;
     this.set({ isNews: false });
   };
 
   /** Tells the author again, as soon as there is a copy. */
   readonly tellAgain = () => {
     keepSwitch("autosave-told", false);
+    this.isTold = false;
     this.set({ isNews: true });
   };
 
@@ -398,7 +402,7 @@ export class Autosave {
     if (isPending === this.state.isPending && Object.keys(changes).length === 0) return;
     const next = { ...this.state, ...changes, isPending };
     // It must never say that a copy is kept when none is.
-    this.state = { ...next, isNews: isNews(next) };
+    this.state = { ...next, isNews: !this.isTold && isNews(next) };
     for (const listener of this.listeners) listener();
   }
 }
