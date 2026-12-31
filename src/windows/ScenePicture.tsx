@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { chooseScenePicture, picturesOf } from "../model/pictures.ts";
+import { chooseScenePicture, pictureName, picturesOf } from "../model/pictures.ts";
 import type { Scene } from "../model/story.ts";
 import { attempt } from "../state/attempt.ts";
 import { usePartName } from "../ui/partName.ts";
@@ -33,19 +33,21 @@ export function ScenePicture({ story, change, scene, onSay }: ScenePictureProps)
         />
         <span>Words only</span>
       </label>
-      {pictures.map(({ id, source, image, standsForScene }, i) => {
+      {pictures.map((picture, i) => {
+        const { id, source, image, standsForScene } = picture;
+        const called = pictureName(picture, i);
         const about = `${name}-${i}`;
         return (
           <label key={id} className={styles.choice}>
             <input
               type="radio"
               name={name}
-              aria-label={`Picture ${i + 1}`}
+              aria-label={called}
               aria-describedby={about}
               checked={standsForScene}
-              onChange={() => choose(id, `Picture ${i + 1} stands for this scene.`)}
+              onChange={() => choose(id, `${called} stands for this scene.`)}
             />
-            <span>Picture {i + 1}</span>
+            <span>{called}</span>
             {/* The description beside it says what it shows. */}
             <img src={image} alt="" />
             <span id={about} className={styles.source}>

@@ -151,6 +151,8 @@ export interface Link {
 /** An illustration of something in the story. */
 export interface Picture {
   of: Scene | Chapter | Tag | Idea;
+  /** What the author calls it, to tell it from the others. */
+  name?: string;
   /** The description that it was made from, as it was then. */
   source?: string;
   /** The image itself, such as "data:image/webp;base64,UklGR…". AVIF, JPEG and PNG work too. */

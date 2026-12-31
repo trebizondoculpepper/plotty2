@@ -1,3 +1,4 @@
+import { cleanName } from "./names.ts";
 import { allChapters } from "./placement.ts";
 import { freshId, type Picture, type Story, type StoryEdit } from "./story.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "./titles.ts";
@@ -14,17 +15,29 @@ export function isImage(text: string): boolean {
 export function addPicture(
   story: Story,
   of: string,
-  { source, image }: Pick<Picture, "source" | "image">,
+  { name = "", source, image }: Pick<Picture, "source" | "image"> & { readonly name?: string },
 ): StoryEdit<Picture, "missing" | "image"> {
   if (nameOf(story, of) === null) return { ok: false, problem: "missing" };
   if (!isImage(image)) return { ok: false, problem: "image" };
-  const thing = { id: freshId(story), of, source, image, standsForScene: false };
+  const thing = {
+    id: freshId(story),
+    of,
+    name: cleanName(name),
+    source,
+    image,
+    standsForScene: false,
+  };
   return { ok: true, story: { ...story, pictures: [...story.pictures, thing] }, thing };
 }
 
 /** The pictures of one scene, chapter, tag or idea, in the order in which they were added. */
 export function picturesOf({ pictures }: Story, id: string): readonly Picture[] {
   return pictures.filter(({ of }) => of === id);
+}
+
+/** What a picture is called among those of its thing, which is its number until the author names it. */
+export function pictureName({ name }: Pick<Picture, "name">, at: number): string {
+  return name === "" ? `Picture ${at + 1}` : name;
 }
 
 /**

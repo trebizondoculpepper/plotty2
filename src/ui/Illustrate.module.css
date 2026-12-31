@@ -18,3 +18,46 @@
   min-height: 36px;
   padding: 6px 8px;
 }
+
+.seen,
+.pictures {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.pictures {
+  border: 0;
+  padding: 0;
+}
+
+.one {
+  display: grid;
+  gap: 6px;
+}
+
+.one > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+}
+
+.tick,
+.picture {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+  overflow-wrap: anywhere;
+}
+
+.picture > img {
+  width: 72px;
+  height: 54px;
+  border-radius: 4px;
+  object-fit: cover;
+}

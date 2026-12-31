@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { addPicture } from "../../src/model/pictures.ts";
 import type { TagTypeId } from "../../src/model/tagTypes.ts";
 import { expectAccessible } from "../accessible.ts";
 import { inspectorNamed } from "../inspector.ts";
@@ -114,11 +115,62 @@ test("a scene and an idea have it too, at 320 pixels and in every skin", async (
       await choose(page, skin);
       await page.setViewportSize({ width: 320, height: 640 });
       await button(page, "Preview an illustration…").press("Enter");
-      await expect(words(page)).toHaveValue(/She sweeps\.\n\nIn it is a character called “Mara”/);
+      await expect(words(page)).toHaveValue(/She sweeps\.$/);
       await expectAccessible(page);
       const extra = await preview(page).evaluate((each) => each.scrollWidth - each.clientWidth);
       expect(extra).toBeLessThanOrEqual(0);
       await page.keyboard.press("Escape");
     });
   }
+});
+
+/** One dot, so that the test needs no service and no file. */
+const DOT =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAEAQGAkwqfDwAAAABJRU5ErkJggg==";
+
+test("the author chooses who goes along with a scene, in which words and with which pictures", async ({
+  page,
+}) => {
+  let story: Parameters<typeof addPicture>[0] = described();
+  for (const name of ["young", "old, one leg missing"]) {
+    const edit = addPicture(story, "tmara", { name, source: "Tall, with one glove.", image: DOT });
+    if (!edit.ok) throw new Error(edit.problem);
+    ({ story } = edit);
+  }
+  await openKept(page, story);
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  await page.getByRole("row", { name: "Ash", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (!request.url().startsWith("data:")) asked.push(request.url());
+  });
+  await button(page, "Preview an illustration…").press("Enter");
+  await expect(words(page)).toHaveValue("An illustration of a scene called “Ash”.\n\nShe sweeps.");
+
+  const mara = preview(page).getByRole("checkbox", { name: "Mara", exact: true });
+  const about = preview(page).getByRole("textbox", { name: "Words about Mara" });
+  const pictures = preview(page).getByRole("group", { name: "Pictures of Mara to send" });
+  await expect(mara).toBeChecked();
+  await expect(about).toHaveValue("In it is a character called “Mara”. Tall, with one glove.");
+  await expect(preview(page)).toContainText("It would send words and no picture.");
+  await pictures.getByRole("checkbox", { name: "old, one leg missing" }).press("Space");
+  await expect(preview(page)).toContainText("It would send words and 1 picture.");
+  await expect(pictures.getByRole("checkbox", { name: "young" })).not.toBeChecked();
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectAccessible(page);
+  const extra = await preview(page).evaluate((each) => each.scrollWidth - each.clientWidth);
+  expect(extra).toBeLessThanOrEqual(0);
+
+  // Left out, nothing of Mara goes along, and the hall still does.
+  await about.fill("Mara has one leg.");
+  await mara.press("Space");
+  await expect(about).toHaveCount(0);
+  await expect(preview(page)).toContainText("It would send words and no picture.");
+  await expect(preview(page).getByRole("textbox", { name: "Words about The hall" })).toBeVisible();
+  await button(page, "Start again from the description").press("Enter");
+  await expect(about).toHaveValue(/one glove/);
+  await button(page, "Cancel").press("Enter");
+  expect(asked).toEqual([]);
 });

@@ -431,10 +431,16 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit(
     "add a picture",
     null,
-    [fc.constantFrom("scenes", "chapters", "tags", "ideas"), pick, fc.string(), anyImage],
-    (story, part, thing, source, image) => {
+    [
+      fc.constantFrom("scenes", "chapters", "tags", "ideas"),
+      pick,
+      fc.string(),
+      fc.string(),
+      anyImage,
+    ],
+    (story, part, thing, name, source, image) => {
       const things = part === "chapters" ? allChapters(story) : story[part];
-      return addPicture(story, thing(things), { source, image });
+      return addPicture(story, thing(things), { name, source, image });
     },
   ),
 );

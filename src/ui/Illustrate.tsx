@@ -1,9 +1,18 @@
 import { useId, useState } from "react";
 import { ILLUSTRATORS } from "../illustrators.ts";
-import { illustrationRequest, type IllustrationRequest } from "../model/illustration.ts";
+import {
+  illustrationRequest,
+  includedAtFirst,
+  toSend,
+  type IllustrationRequest,
+  type Included,
+  type Seen,
+} from "../model/illustration.ts";
+import { pictureName } from "../model/pictures.ts";
 import type { Story } from "../model/story.ts";
 import { Dialog } from "./Dialog.tsx";
 import styles from "./Illustrate.module.css";
+import { count } from "./words.ts";
 
 interface IllustrateProps {
   readonly story: Story;
@@ -36,7 +45,16 @@ function Preview({ request, onClose }: PreviewProps) {
   const [prompt, setPrompt] = useState(request.prompt);
   const [chosen, setChosen] = useState(ILLUSTRATORS[0]);
   const about = useId();
-  const isChanged = prompt !== request.prompt;
+  const [first] = useState(() => includedAtFirst(request.seen));
+  const [included, setIncluded] = useState(first);
+  const isChanged = prompt !== request.prompt || included !== first;
+  const { pictures } = toSend(prompt, request, included);
+
+  /** Changes what is sent about one of them, or leaves it out with null. */
+  function include(id: string, next: Included | null) {
+    setIncluded([...included.filter((each) => each.id !== id), ...(next ? [next] : [])]);
+  }
+
   return (
     <Dialog
       title={`Illustration of ${request.name}`}
@@ -47,7 +65,10 @@ function Preview({ request, onClose }: PreviewProps) {
           <button
             type="button"
             aria-disabled={!isChanged}
-            onClick={() => setPrompt(request.prompt)}
+            onClick={() => {
+              setPrompt(request.prompt);
+              setIncluded(first);
+            }}
           >
             Start again from the description
           </button>
@@ -59,10 +80,14 @@ function Preview({ request, onClose }: PreviewProps) {
     >
       <div className={styles.parts}>
         <p id={about}>
-          This is all that would be sent. You can change it here, and your story stays as it is.
-          Nothing has been sent.
+          {request.seen.length > 0
+            ? "Only this and what you tick below would be sent."
+            : "This is all that would be sent."}{" "}
+          You can change it here, and your story stays as it is. Nothing has been sent.
         </p>
-        {!request.isDescribed && <p>There is no description yet, so it says only what it is.</p>}
+        {!request.isDescribed && included.length === 0 && (
+          <p>There is no description yet, so it says only what it is.</p>
+        )}
         <label className={styles.part}>
           Text to send
           <textarea
@@ -73,6 +98,19 @@ function Preview({ request, onClose }: PreviewProps) {
             onChange={({ target }) => setPrompt(target.value)}
           />
         </label>
+        {request.seen.length > 0 && (
+          <fieldset className={styles.seen}>
+            <legend>Who and what is in it</legend>
+            {request.seen.map((each) => (
+              <SeenChoice
+                key={each.id}
+                seen={each}
+                chosen={included.find(({ id }) => id === each.id) ?? null}
+                onChoose={(next) => include(each.id, next)}
+              />
+            ))}
+          </fieldset>
+        )}
         <label className={styles.part}>
           Sent to
           <select
@@ -88,6 +126,13 @@ function Preview({ request, onClose }: PreviewProps) {
             ))}
           </select>
         </label>
+        {request.seen.length > 0 && (
+          <output>
+            {pictures.length === 0
+              ? "It would send words and no picture."
+              : `It would send words and ${count(pictures.length, "picture")}.`}
+          </output>
+        )}
         <output>
           {chosen.charge === null
             ? "Your provider may charge you for this."
@@ -95,5 +140,61 @@ function Preview({ request, onClose }: PreviewProps) {
         </output>
       </div>
     </Dialog>
+  );
+}
+
+interface SeenChoiceProps {
+  readonly seen: Seen;
+  /** What would be sent about it, or null for nothing. */
+  readonly chosen: Included | null;
+  readonly onChoose: (next: Included | null) => void;
+}
+
+/** Whether a character, a place or a thing goes along, in which words and with which pictures. */
+function SeenChoice({ seen, chosen, onChoose }: SeenChoiceProps) {
+  const { id, name, pictures } = seen;
+  return (
+    <div className={styles.one}>
+      <label className={styles.tick}>
+        <input
+          type="checkbox"
+          checked={chosen !== null}
+          onChange={() => onChoose(chosen ? null : { id, words: seen.words, pictures: [] })}
+        />
+        {name}
+      </label>
+      {chosen && (
+        <>
+          <textarea
+            aria-label={`Words about ${name}`}
+            rows={3}
+            value={chosen.words}
+            onChange={({ target }) => onChoose({ ...chosen, words: target.value })}
+          />
+          {pictures.length > 0 && (
+            <fieldset aria-label={`Pictures of ${name} to send`} className={styles.pictures}>
+              {pictures.map((picture, i) => {
+                const isSent = chosen.pictures.includes(picture.id);
+                const others = chosen.pictures.filter((each) => each !== picture.id);
+                return (
+                  <label key={picture.id} className={styles.picture} title={picture.source}>
+                    <input
+                      type="checkbox"
+                      checked={isSent}
+                      onChange={() =>
+                        onChoose({ ...chosen, pictures: isSent ? others : [...others, picture.id] })
+                      }
+                    />
+                    {/* The name beside it tells it from the others. */}
+                    <img src={picture.image} alt="" />
+                    <span>{pictureName(picture, i)}</span>
+                  </label>
+                );
+              })}
+            </fieldset>
+          )}
+        </>
+      )}
+    </div>
   );
 }

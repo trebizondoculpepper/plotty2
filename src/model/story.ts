@@ -151,6 +151,8 @@ export interface Picture {
   readonly id: string;
   /** The id of the scene, chapter, tag or idea that it shows. It goes with that. */
   readonly of: string;
+  /** What the author calls it, such as "old, one leg missing", to tell it from the others. */
+  readonly name: string;
   /** The description that it was made from, as it was then. Plain text. */
   readonly source: string;
   /** The image itself, as a data address such as "data:image/webp;base64,UklGR…". */

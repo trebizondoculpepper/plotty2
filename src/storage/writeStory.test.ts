@@ -363,10 +363,20 @@ function backwards(value: unknown): unknown {
 
 test("a picture is a definition of its own, and a copy can keep the image elsewhere", () => {
   const image = "data:image/png;base64,iVBORw0KGgo=";
-  const pictures = [{ id: "b1", of: "k1", source: "Made of glass.", image, standsForScene: false }];
+  const pictures = [
+    {
+      id: "b1",
+      of: "k1",
+      name: "Later, cracked",
+      source: "Made of glass.",
+      image,
+      standsForScene: false,
+    },
+  ];
   const file = writeStory({ ...CINDER, pictures });
   expect(file).toContain(`const picture_b1: Picture = {
   of: tag_k1,
+  name: "Later, cracked",
   source: "Made of glass.",
   image: "${image}",
 };

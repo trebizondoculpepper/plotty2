@@ -18,8 +18,15 @@ test("a tag can have two pictures, and rewriting it changes neither", () => {
   const first = done(addPicture(story, tag.id, { source: "Tall", image: ONE }));
   const second = done(addPicture(first.story, tag.id, { source: "Tall, older", image: OTHER }));
   expect(second.story.pictures).toEqual([
-    { id: first.thing.id, of: tag.id, source: "Tall", image: ONE, standsForScene: false },
-    { id: second.thing.id, of: tag.id, source: "Tall, older", image: OTHER, standsForScene: false },
+    { id: first.thing.id, of: tag.id, name: "", source: "Tall", image: ONE, standsForScene: false },
+    {
+      id: second.thing.id,
+      of: tag.id,
+      name: "",
+      source: "Tall, older",
+      image: OTHER,
+      standsForScene: false,
+    },
   ]);
   expect(second.story.tags).toBe(story.tags);
   const rewritten = done(editTag(second.story, tag.id, { description: "<p>Small</p>" }));
