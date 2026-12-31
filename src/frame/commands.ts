@@ -1,5 +1,6 @@
 import type { FoundView } from "../view.ts";
 import { isIn } from "../model/words.ts";
+import { FEEDBACK, FEEDBACK_NOTE } from "./feedback.ts";
 import type { Setting } from "./SystemSettings.tsx";
 
 /** Something that the app can do at any time, whatever is selected. */
@@ -61,6 +62,10 @@ export function appCommands(actions: AppActions): readonly Command[] {
     ...(canUndo ? named("Menu", { Undo: undo }) : []),
     ...(canRedo ? named("Menu", { Redo: redo }) : []),
     ...named("Menu", menu),
+    ...Object.entries(FEEDBACK).map(([name, address]) => ({
+      ...{ name: `${name} on GitHub`, where: "Menu", about: FEEDBACK_NOTE },
+      run: () => window.open(address, "_blank", "noopener,noreferrer"),
+    })),
     setting("Skin", skins.join(", "), "skin"),
     setting("Themed pointers", "A mouse pointer of its own for each skin", "pointers"),
     setting("Enable guided tours", "Messages that explain each view once", "tours"),

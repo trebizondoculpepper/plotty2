@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
 import { Button } from "react-aria-components/Button";
-import { Menu, MenuItem, MenuTrigger } from "react-aria-components/Menu";
+import { Header } from "react-aria-components/Header";
+import { Menu, MenuItem, MenuSection, MenuTrigger } from "react-aria-components/Menu";
 import { Separator } from "react-aria-components/Separator";
 import { Popover } from "react-aria-components/Popover";
 import { Text } from "react-aria-components/Text";
 import type { Story } from "../model/story.ts";
 import { changeWords } from "../ui/changeWords.ts";
 import menu from "../ui/SceneMenu.module.css";
+import { FEEDBACK, FEEDBACK_NOTE } from "./feedback.ts";
 import styles from "./MainMenu.module.css";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 
@@ -88,6 +90,30 @@ export function MainMenu(props: MainMenuProps) {
           <MenuItem className={menu.item} onAction={() => choose(onHistory)}>
             History
           </MenuItem>
+          <Separator className={menu.line} />
+          <MenuSection>
+            <Header className={styles.feedback}>
+              Feedback on GitHub
+              {/* Each item has it as its description. */}
+              <span aria-hidden="true">{FEEDBACK_NOTE}</span>
+            </Header>
+            {Object.entries(FEEDBACK).map(([name, address]) => (
+              <MenuItem
+                key={name}
+                className={menu.item}
+                href={address}
+                target="_blank"
+                rel="noopener noreferrer"
+                textValue={name}
+              >
+                <Text slot="label">{name}</Text>
+                <span aria-hidden="true">&nbsp;↗</span>
+                <Text slot="description" hidden>
+                  {FEEDBACK_NOTE}
+                </Text>
+              </MenuItem>
+            ))}
+          </MenuSection>
         </Menu>
       </Popover>
     </MenuTrigger>

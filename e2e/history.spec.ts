@@ -59,7 +59,7 @@ test("the last autosave that worked is told apart from a later one that failed",
 
   await page.getByRole("button", { name: "Menu", exact: true }).focus();
   await page.keyboard.press("Enter");
-  await page.keyboard.press("End");
+  await page.keyboard.type("his");
   await page.keyboard.press("Enter");
   const first = log(page).getByRole("paragraph").first();
   await expect(first).toHaveText(

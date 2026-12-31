@@ -58,6 +58,8 @@ The title of the page, which shows on the browser's own tab, is "Plotty: Cindere
 | **System settings** | Opens the [settings of the app](#system-settings)                                                                                 |
 | **History**         | Lists [what was done to the story, and what came of saving](#history)                                                             |
 
+**"Feedback on GitHub"** stands at its end, below a line: "Give feedback ↗", "Report a bug ↗" and "Request a feature ↗". Each opens its form on GitHub in a new tab, and the story stays open as it is. Before that the menu says: "Opens in a new tab. You sign in to GitHub to send it. It is public, so leave out what is private in your story." For a screen reader this is the description of each of the three. The addresses are fixed, and nothing about the story, the app or the author goes with them. The author writes, reviews and sends the form on GitHub. The [search](finding.md#commands) finds the three as well.
+
 - `Return`, `Space` or `↓` opens it, on its first item. The arrow keys, `Home`, `End` and the first letters go to the others, and `Return` or `Space` chooses.
 - **Undo and Redo** go back and forth in the story as a whole, whichever view is open and whatever is selected. The menu closes after each step, since the message about it is on the page. For several steps in a row there are the [keys](common-rules.md#undo).
 - `Escape` or a click beside it closes it. The focus is then on "☰ Menu", also after a window that was opened from it has closed.

@@ -35,6 +35,7 @@ The last group has what can be done at any time, whatever is selected. Each show
 - The **views**, such as "Wheel". The tab of the view gets the focus.
 - The **windows** the Scene Inspector, Jotter, Stamps, All notes and Tag library.
 - The items of the [menu](page-frame.md#menu). **Undo** and **Redo** are there only while there is something to undo or redo.
+- The [forms on GitHub](page-frame.md#menu): "Give feedback on GitHub", "Report a bug on GitHub" and "Request a feature on GitHub". The line below each says what the menu says about them, before anything opens, and opening one shows its form in a new tab.
 - Each of the [System settings](page-frame.md#system-settings), also found by what it offers, so "Neon" finds "Skin". It opens the settings with the focus on that one, and changes nothing yet.
 
 Typing never does anything. A command runs when it is clicked, tapped or opened with `Return`. It does and asks the same as its own button, and can be undone in the same way. The windows and the settings differ in one thing: a command opens them or goes to them, and never closes a window or changes a setting. What needs something selected, such as deleting a scene, isn't here. **Why last:** what the author wrote comes first, so `Return` right after typing opens that if there is any.

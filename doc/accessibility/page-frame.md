@@ -531,3 +531,26 @@ For [#516](https://github.com/trebizondoculpepper/plotty2/issues/516): the icon 
 | 2.3.3 Animation from interactions | Pass   | With "reduce motion" the icon stays still, in a test                          |
 
 It was tried in Chromium only. Whether the tabs of Safari and Firefox show the movement is unverified. A browser that ignores a new icon keeps the one at rest.
+
+## The forms on GitHub
+
+The plan is on [#550](https://github.com/trebizondoculpepper/plotty2/issues/550).
+
+> Report a bug.
+
+| Spoken intent   | Target                                                                                | Path                                                               | Spoken result                                                                   | How it is shown           |
+| --------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------- |
+| "Report a bug"  | The menu item "Report a bug" in the group "Feedback on GitHub", and the two beside it | "☰ Menu", the first letters or the arrow keys, `Return`. Or a tap | Its description says where it leads and that it is public. Then a new tab opens | Test, with keys and a tap |
+| "Find feedback" | The search                                                                            | The words, then a click or `Return`                                | The same words, below the name                                                  | Test, with a click        |
+
+| Criterion                                                        | Result     | Evidence                                                                                         |
+| ---------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| 1.4.1 Use of colour                                              | Pass       | An arrow, and not only a colour, says that an item leads away                                    |
+| 1.4.3 Contrast                                                   | Pass       | A test opens the menu in every skin and looks at it with axe                                     |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 600 pixels the menu scrolls and the last form is in sight with the focus. In a picture |
+| 2.1.1 Keyboard                                                   | Pass       | The test opens all three with keys alone                                                         |
+| 2.4.3 Focus order                                                | Pass       | Afterwards the focus is on "☰ Menu", in the tab of Plotty                                       |
+| 3.2.5 Change on request                                          | Pass       | The new tab is announced before it opens, to everyone                                            |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried. The forms on GitHub are GitHub's own pages                               |
+
+The tests are in [e2e/menu.spec.ts](../../e2e/menu.spec.ts). They answer in place of GitHub.
