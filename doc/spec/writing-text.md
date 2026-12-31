@@ -5,7 +5,7 @@ The editor for formatted text, the notes on passages, and the tags that a text n
 There are three sizes of the same editor:
 
 - The **page** is for the main text of a scene. It has every tool, and its passages can have notes.
-- **Paper** is for the main text of a scene on the page of [Text](text.md#writing). It has every tool of the page, but only while it has the focus, and no lines or frame of its own.
+- **Paper** is for the précis and the main text of a scene on the page of [Text](text.md#writing). It has the tools of the note field or of the page, but only while it has the focus, and no lines or frame of its own.
 - A **note field** is for the précis, Jotter notes and comments. It has B, I, U, the two lists, the text colour and Clear in a small bar of its own. Formatting and pasting work the same. It has no smart quotes. Only in the précis can passages have notes.
 
 ## Tools
@@ -108,7 +108,7 @@ The author can highlight some words in the précis or the main text and add a no
 - Clicking a highlight selects its note, and clicking a note scrolls to its passage. Where highlights lie on the same words, a click selects the shortest. A main text that is folded unfolds for it.
 - A selected highlight has the colour of a selected note in [Appearance](appearance.md).
 - Typing inside a highlight makes it longer, and typing right behind it doesn't.
-- In [Text](text.md) and on cards no highlights show.
+- In [Text](text.md#notes-in-the-margin) they show too, with the notes in the margin. On cards they don’t.
 
 ### The Notes column
 
@@ -119,6 +119,16 @@ A note shows its number, its passage in quotation marks, and a field with its wo
 `Option`+`Return` (`Alt`+`Return` on Windows) with the caret in a highlight opens the column at its note. Where the caret is on a [name](#names-in-the-text) too, it opens that instead.
 
 Ideas that are used stay in the column too, with a word that says so. One that is [retired](ideas.md#retired) leaves it. With no notes it says "Highlight a passage and press Add note. The note becomes an idea."
+
+### Notes that are a source
+
+A note can hold where a quotation comes from. **"This is a source"** in the note says so, and from then on Plotty watches whether the quoted words change.
+
+- When they do, the note says "The passage was changed." and shows the words as they were quoted beside the words as they are now. A closed note in the margin says "Check the source".
+- **"Mark checked"** ends that until the words change again. The original quotation stays in the note. The author can put the words back too.
+- Only the words count. Formatting, spaces and changes elsewhere don't, also where the same words stand somewhere else.
+- Notes that aren't a source never ask. Taking the tick off ends the watching, and setting it again starts from the original quotation.
+- The [story file](story-file.md) keeps the words that were last checked.
 
 ### When the passage goes
 

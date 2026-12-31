@@ -4,7 +4,7 @@ import { done } from "../testing/done.ts";
 import { chapterContents } from "./chapters.ts";
 import { cleanRichText } from "./cleanRichText.ts";
 import { deleteIdea, editIdea, mergeIdeas, promoteToTag } from "./ideas.ts";
-import { addNote, moveNote, notesOn, type Passage } from "./passages.ts";
+import { addNote, markChecked, moveNote, notesOn, setSource, type Passage } from "./passages.ts";
 import { toPlainText } from "./richText.ts";
 import { addScene, deleteScenes, editScene, newStory, type Story } from "./story.ts";
 import { ideaWords } from "./titles.ts";
@@ -135,4 +135,66 @@ test("a note needs a scene, and only a note can get another passage", () => {
   const { story, id } = start();
   expect(addNote(story, "gone", "precis", passage(PRECIS, "ball"))).toEqual(MISSING);
   expect(moveNote(story, id, "precis", passage(PRECIS, "ball"))).toEqual(MISSING);
+});
+
+test("only a source asks to be checked, whenever its own words change", () => {
+  const { story, id, notes } = withNotes();
+  const [midnight, ball] = notes;
+  const write = (now: Story, from: string, to: string) => {
+    const { precis } = sceneOf(now);
+    expect(precis).toContain(from);
+    return done(editScene(now, id, { precis: precis.replace(from, to) })).story;
+  };
+  const changed = (now: Story) => notesOn(now, sceneOf(now)).map((note) => note.changed);
+  const source = done(setSource(story, midnight, true)).story;
+  expect(changed(source)).toEqual([null, null, null]);
+  expect(done(markChecked(source, midnight)).story).toEqual(source);
+
+  // The format, the words around it, the same words elsewhere and another note don't count.
+  let now = write(source, ">midnight<", ">mid<b>ni<i>gh</i></b>t<");
+  now = write(now, "She", "At midnight she");
+  now = write(now, ">ball<", ">feast<");
+  expect(changed(now)).toEqual([null, null, null]);
+
+  now = write(now, ">mid<", ">Tom &amp; mid<");
+  expect(changed(now)).toEqual([null, "Tom & midnight", null]);
+  now = done(markChecked(now, midnight)).story;
+  expect(changed(now)).toEqual([null, null, null]);
+  expect(now.ideas[0].about).toEqual({
+    scene: id,
+    passage: "midnight",
+    checked: "Tom & midnight",
+  });
+  now = write(now, "Tom", "Ann");
+  expect(changed(now)).toEqual([null, "Ann & midnight", null]);
+
+  // Attached again it has a new quotation, and as any other note it has none to check.
+  const { precis } = sceneOf(now);
+  const again = done(moveNote(now, midnight, "precis", passage(precis, "from"))).story;
+  expect(again.ideas[0].about).toEqual({ scene: id, passage: "from", checked: "from" });
+  expect(done(setSource(now, midnight, false)).thing.about).toEqual({
+    scene: id,
+    passage: "midnight",
+  });
+  expect(markChecked(now, ball)).toEqual(MISSING);
+  expect(setSource(now, "gone", true)).toEqual(MISSING);
+  const gone = done(editScene(now, id, { precis: "" })).story;
+  expect(changed(gone)).toEqual([null, null, null]);
+  expect(markChecked(gone, midnight)).toEqual(MISSING);
+});
+
+test("a source is found in highlights that lie inside each other, and over a new paragraph", () => {
+  const { story, id, notes } = withNotes();
+  const source = done(setSource(story, notes[0], true)).story;
+  const [midnight, ball] = notes;
+  const changed = (precis: string) => {
+    const now = done(editScene(source, id, { precis })).story;
+    return notesOn(now, sceneOf(now)).find(({ idea }) => idea.id === midnight)?.changed;
+  };
+  const mark = (note: string, words: string) => `<mark data-n="${note}">${words}</mark>`;
+  expect(changed(`<p>${mark(ball, `x ${mark(midnight, "midnight")} y`)}</p>`)).toBeNull();
+  expect(changed(`<p>${mark(midnight, `mid${mark(ball, "ni")}ght`)}</p>`)).toBeNull();
+  expect(changed(`<p>${mark(midnight, "at")}</p><p>${mark(midnight, "midnight")}</p>`)).toBe(
+    "at midnight",
+  );
 });

@@ -116,7 +116,9 @@ export function writeStory(story: Story, isApart = false): string {
         belongsTo: list(idea.belongsTo.map(({ kind, id }) => nameOf(kind, id))),
         about:
           idea.about &&
-          `{ scene: ${nameOf("scene", idea.about.scene)}, passage: ${quote(idea.about.passage)} }`,
+          `{ scene: ${nameOf("scene", idea.about.scene)}, passage: ${quote(idea.about.passage)}${
+            idea.about.checked === undefined ? "" : `, checked: ${quote(idea.about.checked)}`
+          } }`,
       }),
     ),
     ...pictures.map(({ id, of, source, image }) =>

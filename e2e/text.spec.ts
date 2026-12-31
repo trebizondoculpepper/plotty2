@@ -246,7 +246,7 @@ test("a note on a passage stays with its words", async ({ page }) => {
   await tools(page, "Ash").getByRole("button", { name: "+ Add note" }).click();
   await expect(page.getByRole("textbox", { name: "Note on “It snows.”" })).toBeFocused();
   await page.keyboard.type("Too soon?");
-  await button(page, "Close Scene Inspector").click();
+  await button(page, "Close the note on “It snows.”").click();
   await expect(draft(page, "Ash").locator("[data-note]")).toHaveText("It snows.");
   await draft(page, "Ash").getByText("She sweeps").click();
   await page.keyboard.type("Slowly");

@@ -208,7 +208,12 @@ interface Idea {
   /** What the author linked it to. A link to a scene is none to its chapter. */
   belongsTo?: (Scene | Chapter)[];
   /** For an idea that began as a note on a passage. The highlight has the idea's name. */
-  about?: { scene: Scene; passage: string };
+  about?: {
+    scene: Scene;
+    passage: string;
+    /** Only when the note is a source: the words of the passage when they were last checked. */
+    checked?: string;
+  };
 }
 
 /** A line between two ideas. It has no direction, and two ideas have one at most. */

@@ -655,6 +655,11 @@ test("a note keeps its passage, and a highlight without a note goes", () => {
     about: { scene: "m1", passage: "Made" },
     problems: [],
   });
+  expect(note('{ scene: scene_m1, passage: "Made", checked: "Mended" }', html).about).toEqual({
+    scene: "m1",
+    passage: "Made",
+    checked: "Mended",
+  });
   const other = note('{ scene: scene_m2, passage: "Made" }', html);
   expect(other.precis).toBe("<p>Made.</p>");
   expect(other.about?.scene).toBe("m2");

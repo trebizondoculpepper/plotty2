@@ -74,12 +74,19 @@
 }
 
 .book {
+  /* Notes find their places from here. */
+  position: relative;
   padding-bottom: 30vh;
   /* The page keeps the place itself. */
   overflow-anchor: none;
   font-family: var(--font-serif);
   font-size: 19px;
   line-height: 1.7;
+}
+
+/* As much as the notes need beside the text, once it stands in the middle. */
+.book[data-margin="true"] {
+  padding-inline-end: max(0px, 55ch + 584px - 100%);
 }
 
 /* Room for the format tools, so that they cover no heading at the start. */
@@ -106,6 +113,10 @@
 
 .book section:first-child h2 {
   margin-top: 40px;
+}
+
+.scene {
+  anchor-name: var(--scene);
 }
 
 /* About 65 letters, which are narrower than the figure that "ch" goes by. */
@@ -159,10 +170,18 @@
 }
 
 .precis {
+  --room: 1lh;
+  --indent: 0;
+
   margin-bottom: 16px;
   color: var(--text-quiet);
   font-size: 0.85em;
   line-height: 1.5;
+}
+
+/* Quiet words would be too pale on the colour of a note. */
+.precis [data-note] {
+  color: var(--text);
 }
 
 .precis h4 {

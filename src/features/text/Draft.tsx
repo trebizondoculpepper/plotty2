@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState, type FocusEvent } from "react";
+import { useRef, useState, type FocusEvent, type RefObject } from "react";
 import { RichTextEditor, type PassageFinder } from "../../editor/RichTextEditor.tsx";
 import { WaitingText } from "../../editor/WaitingText.tsx";
-import { addNote, notesOn } from "../../model/passages.ts";
+import type { Passage, PassageField, PassageNote } from "../../model/passages.ts";
 import type { Scene } from "../../model/story.ts";
 import { writeScene } from "../../model/tagLinks.ts";
 import { sceneTitle } from "../../model/titles.ts";
@@ -12,31 +12,50 @@ import type { ViewProps } from "../../view.ts";
 import { useIsNear } from "./useIsNear.ts";
 
 const PLACEHOLDER = "Write this scene here...";
+const NAMES = { precis: "Précis", text: "Main text" } as const;
 
-interface DraftProps extends Pick<ViewProps, "story" | "change" | "onOpenNote"> {
+/** The notes of the scene, and what the texts have to do with them. */
+export interface NotesInText {
+  readonly notes: readonly PassageNote[];
+  /** The one that is open. */
+  readonly selected: string | null;
+  /** How much room it needs below its passage, in pixels. */
+  readonly room: number;
+  readonly onSelect: (id: string, withKeys: boolean) => void;
+  readonly onAdd: (field: PassageField, passage: Passage) => void;
+}
+
+interface DraftProps extends Pick<ViewProps, "story" | "change"> {
   readonly scene: Scene;
+  readonly field: PassageField;
+  readonly passages: NotesInText;
+  readonly finder: RefObject<PassageFinder | null>;
   /** How much of the window is covered above the text while it is written in, in pixels. */
   readonly covered: number;
   readonly onWriting: () => void;
+  readonly onLeave?: () => void;
 }
 
 /**
- * The main text of a scene, to write in. It has an editor only near the window, and from then on
- * once something was written there, since the editor knows what Undo takes back.
+ * A text of a scene, to write in. It has an editor only near the window, and from then on
+ * once something was written there, since the editor knows what Undo takes back. While a note is
+ * open it has one too, which shows where the passage is.
  */
-export function Draft({ scene, onWriting, ...props }: DraftProps) {
+export function Draft({ scene, onWriting, onLeave, ...props }: DraftProps) {
   const area = useRef<HTMLDivElement>(null);
   const isNear = useIsNear(area);
   const [isWriting, setIsWriting] = useState(false);
   const [isWritten, setIsWritten] = useState(false);
   /** The focus came to the text before the editor, which then has to take it. */
   const [isAwaited, setIsAwaited] = useState(false);
-  const label = `Main text of ${sceneTitle(scene)}`;
+  const label = `${NAMES[props.field]} of ${sceneTitle(scene)}`;
+  const hasOpenNote = props.passages.selected !== null;
 
   function onBlur({ currentTarget, relatedTarget }: FocusEvent) {
     if (currentTarget.contains(relatedTarget)) return;
     setIsWriting(false);
     setIsAwaited(false);
+    onLeave?.();
   }
 
   return (
@@ -49,7 +68,7 @@ export function Draft({ scene, onWriting, ...props }: DraftProps) {
       }}
       onBlur={onBlur}
     >
-      {isNear || isWriting || isWritten || isAwaited ? (
+      {isNear || isWriting || isWritten || isAwaited || hasOpenNote ? (
         <Editor
           {...props}
           scene={scene}
@@ -61,7 +80,7 @@ export function Draft({ scene, onWriting, ...props }: DraftProps) {
         <WaitingText
           label={label}
           describedBy={placeId(scene.id)}
-          value={scene.text}
+          value={scene[props.field]}
           placeholder={PLACEHOLDER}
           onFocus={() => setIsAwaited(true)}
         />
@@ -70,18 +89,16 @@ export function Draft({ scene, onWriting, ...props }: DraftProps) {
   );
 }
 
-interface EditorProps extends Omit<DraftProps, "onWriting"> {
+interface EditorProps extends Omit<DraftProps, "onWriting" | "onLeave"> {
   readonly label: string;
   readonly startsWriting: boolean;
   readonly onWritten: () => void;
 }
 
-function Editor({ story, change, onOpenNote, scene, onWritten, ...rest }: EditorProps) {
-  const { covered, label, startsWriting } = rest;
-  const { id, text } = scene;
+function Editor({ story, change, scene, field, onWritten, ...rest }: EditorProps) {
+  const { covered, label, startsWriting, passages, finder } = rest;
+  const { id } = scene;
   const names = useSceneNames({ story, change }, scene);
-  const notes = useMemo(() => notesOn(story, scene), [story, scene]);
-  const finder = useRef<PassageFinder>(null);
   return (
     <RichTextEditor
       label={label}
@@ -90,23 +107,18 @@ function Editor({ story, change, onOpenNote, scene, onWritten, ...rest }: Editor
       covered={covered}
       startsWriting={startsWriting}
       placeholder={PLACEHOLDER}
-      value={text}
+      value={scene[field]}
       onChange={(words, named) => {
         onWritten();
-        return attempt(story, change, (now) => writeScene(now, id, { text: words }, named));
+        return attempt(story, change, (now) => writeScene(now, id, { [field]: words }, named));
       }}
       names={names}
       passages={{
-        notes,
-        selected: null,
-        // They are written in the Scene Inspector. A click only puts the caret into the words.
-        onSelect(note, withKeys) {
-          if (withKeys) onOpenNote(id, note);
-        },
-        onAdd(passage) {
-          const edit = attempt(story, change, (now) => addNote(now, id, "text", passage));
-          if (edit.ok) onOpenNote(id, edit.thing.id);
-        },
+        notes: passages.notes,
+        selected: passages.selected,
+        room: passages.room,
+        onSelect: passages.onSelect,
+        onAdd: (passage) => passages.onAdd(field, passage),
         finder,
       }}
     />

@@ -1,0 +1,140 @@
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-page);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.notes ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.notes a {
+  color: var(--action);
+}
+
+.closed,
+.open {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-inline-start: 6px solid var(--card-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.closed {
+  overflow: hidden;
+}
+
+.closed ul {
+  padding: 0 8px 8px;
+}
+
+.open {
+  padding: 8px;
+  border-color: var(--card-line);
+  box-shadow: 0 2px 8px var(--window-shadow);
+}
+
+.open p {
+  margin: 0;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.words {
+  min-width: 36px;
+  border: 0;
+  padding: 6px 8px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.flag {
+  white-space: nowrap;
+}
+
+.head {
+  display: flex;
+  gap: 6px;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.head > * {
+  min-width: 0;
+}
+
+.head > :last-child {
+  flex: none;
+}
+
+.passage {
+  border-color: transparent;
+  padding: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.hint:empty {
+  display: none;
+}
+
+/* For a screen reader only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Below the text only the numbers show, and the open note below the paragraph of its passage. */
+.notes[data-beside="false"] .start {
+  display: none;
+}
+
+.notes[data-beside="false"] > li[data-chosen="true"] {
+  position: absolute;
+  top: calc(anchor(--noted bottom, anchor(var(--scene) bottom)) + 8px);
+  right: calc(anchor(var(--scene) right) + 16px);
+  left: calc(anchor(var(--scene) left) + 16px);
+  z-index: 1;
+}
+
+/* Each beside its passage, or below the one before. Far from the window a passage has no place. */
+.notes[data-beside="true"] > li {
+  position: absolute;
+  top: max(
+    anchor(var(--passage) top, anchor(var(--scene) top)) - 4px,
+    anchor(var(--before) bottom, 0px) + 8px
+  );
+  left: calc(anchor(var(--scene) right) + 8px);
+  width: 252px;
+  anchor-name: var(--own-place);
+}
+
+.notes[data-beside="true"] .start {
+  display: -webkit-inline-box;
+  overflow: hidden;
+  vertical-align: top;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}

@@ -265,6 +265,7 @@ dialog > [data-part="caption"] {
   --action: #1a3fa0;
   --action-text: #ffffff;
   --surface: #fffdf0;
+  --note-selected: #ffe97a;
   --page: #fffdf0;
 
   padding: 24px 0;

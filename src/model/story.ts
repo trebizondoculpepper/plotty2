@@ -129,7 +129,12 @@ export interface Idea {
    * For a note on a passage: the id of its scene, and the words as they were when the note was
    * made. The highlight in the scene has the id of the idea.
    */
-  readonly about: { readonly scene: string; readonly passage: string } | null;
+  readonly about: {
+    readonly scene: string;
+    readonly passage: string;
+    /** Only for a source: the words of the passage when the author last checked them. */
+    readonly checked?: string;
+  } | null;
 }
 
 /** A line between two ideas. It has no direction. */

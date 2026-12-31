@@ -502,6 +502,7 @@ export function App({ views, opened }: AppProps) {
       setNote(about === undefined ? null : { id: about, why: "note" });
       openEditor();
     },
+    onNoteColor: coloring.openNote,
     onOpenNote: (id, idea) => {
       setCurrent(id);
       setNote({ id: idea, why: "new" });

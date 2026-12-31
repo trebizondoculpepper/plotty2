@@ -32,19 +32,23 @@ import {
   showNames,
 } from "./names.ts";
 import { typeSmartly } from "./smartQuotes.ts";
-import { noteAt, selectedPassage, showNotes } from "./passages.ts";
+import { goToPassage, noteAt, selectedPassage, showNotes } from "./passages.ts";
 import styles from "./RichTextEditor.module.css";
 import { Tools } from "./Tools.tsx";
 
 /** Finds the words that are selected in a field, or says why they can't be a passage. */
 export interface PassageFinder {
   readonly find: () => Passage | string;
+  /** Takes the focus to the words of a note, and says whether they are there. */
+  readonly goTo: (id: string) => boolean;
 }
 
 /** For a field whose passages can have notes. */
 interface PassageProps {
   readonly notes: readonly PassageNote[];
   readonly selected: string | null;
+  /** How much stays free below the paragraph of the selected note, in pixels. */
+  readonly room?: number;
   /** With the keyboard, the author wants to go to the note. */
   readonly onSelect: (id: string, withKeys: boolean) => void;
   readonly onAdd: (passage: Passage) => void;
@@ -111,6 +115,7 @@ export function RichTextEditor({
 
   const notes = passages?.notes;
   const selected = passages?.selected ?? null;
+  const room = passages?.room ?? 0;
   const isNote = (id: string) => notes?.some(({ idea }) => idea.id === id) ?? false;
   const clean = (html: string) =>
     cleanRichText(html, { passages: (id) => (isNote(id) ? id : null) });
@@ -163,8 +168,9 @@ export function RichTextEditor({
     editorProps: {
       ...(covered !== undefined && roomAround(covered + height)),
       handleClick(view, at, { target }) {
-        const isOnPassage = target instanceof Element && target.closest("[data-note]");
-        const id = isOnPassage ? noteAt(view.state.doc, at) : undefined;
+        const on =
+          target instanceof Element ? target.closest<HTMLElement>("[data-note], [data-of]") : null;
+        const id = on ? (on.dataset.of ?? noteAt(view.state.doc, at)) : undefined;
         if (id !== undefined) passages?.onSelect(id, false);
         return false;
       },
@@ -255,9 +261,9 @@ export function RichTextEditor({
     showText(editor, value);
   }, [editor, value]);
 
-  useEffect(() => {
-    if (notes) showNotes(editor, { notes, selected });
-  }, [editor, notes, selected]);
+  useLayoutEffect(() => {
+    if (notes) showNotes(editor, { notes, selected, room });
+  }, [editor, notes, selected, room]);
 
   useEffect(() => {
     showNames(editor, finder && { finder, linked, listId });
@@ -286,7 +292,8 @@ export function RichTextEditor({
   useEffect(() => () => onGone(editor), [editor]);
 
   const find = () => selectedPassage(editor, isNote);
-  useImperativeHandle(passages?.finder, () => ({ find }));
+  const goTo = (id: string) => goToPassage(editor, id);
+  useImperativeHandle(passages?.finder, () => ({ find, goTo }));
 
   return (
     <div

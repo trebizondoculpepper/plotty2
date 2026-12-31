@@ -1,0 +1,154 @@
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { passageAnchor } from "../../editor/passages.ts";
+import type { PassageNote } from "../../model/passages.ts";
+import { NoteFields, type NoteActions } from "../../ui/NoteFields.tsx";
+import { ideaPaint } from "../../ui/paint.ts";
+import { useHeight } from "../../ui/useHeight.ts";
+import { WebLinks } from "../../ui/WebLinks.tsx";
+import type { NoteChoice, ViewProps } from "../../view.ts";
+import styles from "./MarginNotes.module.css";
+
+interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {
+  readonly notes: readonly PassageNote[];
+  /** The note that is open. */
+  readonly chosen: NoteChoice | null;
+  readonly onChoose: (choice: NoteChoice | null) => void;
+  /** Takes the focus to the passage of a note, or to the text if it is gone. */
+  readonly onPassage: (note: PassageNote) => void;
+  /** Whether they stand beside the text. Otherwise only the one that is open shows, below it. */
+  readonly isBeside: boolean;
+  /** Gets how much room the open note needs below its passage, in pixels. */
+  readonly onRoom: (height: number) => void;
+  readonly hint: string;
+  /** The name of the scene. */
+  readonly where: string;
+}
+
+/**
+ * The notes on the passages of a scene, after its text. Their styles put each beside its passage,
+ * and below the note before it where the two would overlap.
+ */
+export function MarginNotes(props: MarginNotesProps) {
+  const { story, change, notes, chosen, onChoose, onPassage, isBeside, onRoom, hint, where } =
+    props;
+  const list = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    if (!chosen) return;
+    const note = list.current?.querySelector<HTMLElement>("[data-chosen='true']");
+    if (chosen.why === "highlight") note?.scrollIntoView({ block: "nearest" });
+    else note?.querySelector("textarea")?.focus();
+  }, [chosen]);
+
+  return (
+    <ol
+      ref={list}
+      aria-label={`Notes on ${where}`}
+      data-margin-notes
+      data-beside={isBeside}
+      className={styles.notes}
+    >
+      {notes.map((note, i) => {
+        const { idea, place, changed } = note;
+        const { id, text, about } = idea;
+        const passage = `“${about?.passage ?? ""}”`;
+        const at: CSSProperties & Record<"--passage" | "--own-place" | "--before", string> = {
+          "--passage": passageAnchor(id),
+          "--own-place": noteAnchor(id),
+          "--before": i === 0 ? "--none" : noteAnchor(notes[i - 1].idea.id),
+        };
+        const isOpen = chosen?.id === id;
+        const flag = changed === null ? null : <b className={styles.flag}>Check the source</b>;
+        return (
+          <li key={id} style={at} data-chosen={isOpen}>
+            {isOpen ? (
+              <OpenNote
+                {...{ story, change, onOpenInIdeas: props.onOpenInIdeas, onColor: props.onColor }}
+                {...{ onReattach: props.onReattach, onDeleted: props.onDeleted, onRoom, hint }}
+                note={note}
+                passage={passage}
+                onPassage={() => onPassage(note)}
+                onClose={() => {
+                  onChoose(null);
+                  onPassage(note);
+                }}
+              />
+            ) : (
+              <div {...ideaPaint(idea)} className={styles.closed}>
+                <button
+                  type="button"
+                  aria-expanded={false}
+                  className={styles.words}
+                  onClick={() => onChoose({ id, why: "note" })}
+                >
+                  <span className={styles.unseen}>Note </span>
+                  <b>{place?.number ?? "–"}</b>
+                  <span className={styles.unseen}>
+                    {" "}
+                    on {passage}
+                    {place ? "" : ", passage gone"}:
+                  </span>{" "}
+                  <span className={styles.start}>{text.trim() === "" ? passage : text}</span> {flag}
+                </button>
+                {isBeside && <WebLinks text={text} />}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const noteAnchor = (id: string) => `--note-${id}`;
+
+interface OpenNoteProps extends Pick<
+  MarginNotesProps,
+  "story" | "change" | "onRoom" | "hint" | keyof NoteActions
+> {
+  readonly note: PassageNote;
+  readonly passage: string;
+  readonly onPassage: () => void;
+  readonly onClose: () => void;
+}
+
+function OpenNote({ note, passage, onPassage, onClose, onRoom, hint, ...rest }: OpenNoteProps) {
+  const card = useRef<HTMLDivElement>(null);
+  const height = useHeight(card);
+  useLayoutEffect(() => {
+    onRoom(height);
+    return () => onRoom(0);
+  }, [onRoom, height]);
+
+  function onKeyDown(event: KeyboardEvent) {
+    // The field takes the first one, to bring back what it had.
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    onClose();
+  }
+
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape does what "Close" does
+    <div ref={card} {...ideaPaint(note.idea)} className={styles.open} onKeyDown={onKeyDown}>
+      <div className={styles.head}>
+        {note.place ? (
+          <button
+            type="button"
+            className={styles.passage}
+            title="Show it in the text"
+            onClick={onPassage}
+          >
+            <b>{note.place.number}</b> {passage}
+          </button>
+        ) : (
+          <p>{passage} · passage gone</p>
+        )}
+        <button type="button" aria-label={`Close the note on ${passage}`} onClick={onClose}>
+          Close
+        </button>
+      </div>
+      <NoteFields {...rest} note={note} />
+      <output className={styles.hint}>{hint}</output>
+    </div>
+  );
+}

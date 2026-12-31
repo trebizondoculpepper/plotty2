@@ -63,9 +63,3 @@
 .notes li[data-chosen="true"] .passage {
   color: var(--card-text);
 }
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}

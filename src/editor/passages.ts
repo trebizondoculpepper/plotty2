@@ -15,9 +15,11 @@ interface Range {
 interface Shown {
   readonly notes: readonly PassageNote[];
   readonly selected: string | null;
+  /** How much stays free below the paragraph of the selected note, in pixels. */
+  readonly room: number;
 }
 
-const NOTHING: Shown = { notes: [], selected: null };
+const NOTHING: Shown = { notes: [], selected: null, room: 0 };
 const key = new PluginKey<{ readonly shown: Shown; readonly drawn: DecorationSet }>("passages");
 
 /** The highlight of a note. Several can lie on the same words. */
@@ -61,6 +63,13 @@ export function noteAt(doc: Node, at: number): string | undefined {
   return rangesIn(doc)
     .filter(({ from, to }) => from <= at && at <= to)
     .sort((a, b) => a.to - a.from - (b.to - b.from))[0]?.id;
+}
+
+/** Puts the caret before the words of a note, and says whether they are there. */
+export function goToPassage(editor: Editor, id: string): boolean {
+  const range = rangesIn(editor.state.doc).find((each) => each.id === id);
+  if (!range) return false;
+  return editor.chain().setTextSelection(range.from).focus().scrollIntoView().run();
 }
 
 /** The selected words as a passage, or a hint when they can't be one. */
@@ -117,7 +126,7 @@ function rangesIn(doc: Node): readonly Range[] {
   return ranges;
 }
 
-function draw(doc: Node, { notes, selected }: Shown): DecorationSet {
+function draw(doc: Node, { notes, selected, room }: Shown): DecorationSet {
   const begun = new Set<string>();
   const drawn = rangesIn(doc).flatMap(({ id, from, to }) => {
     const note = notes.find(({ idea }) => idea.id === id);
@@ -138,10 +147,22 @@ function draw(doc: Node, { notes, selected }: Shown): DecorationSet {
       const element = document.createElement("sup");
       element.className = styles.number;
       element.dataset.number = String(number);
+      element.dataset.of = id;
+      element.style.setProperty("--passage", passageAnchor(id));
       element.ariaHidden = "true";
       return element;
     };
-    return [Decoration.widget(from, label, { key: `${id} ${number}` }), highlight];
+    const widget = Decoration.widget(from, label, { key: `${id} ${number}` });
+    if (id !== selected) return [widget, highlight];
+    const $from = doc.resolve(from);
+    const paragraph = Decoration.node($from.before(), $from.after(), {
+      class: styles.noted,
+      ...(room > 0 && { style: `margin-bottom: ${room}px` }),
+    });
+    return [widget, highlight, paragraph];
   });
   return DecorationSet.create(doc, drawn);
 }
+
+/** The name by which the style of a note finds the place of its passage. */
+export const passageAnchor = (id: string) => `--passage-${id}`;

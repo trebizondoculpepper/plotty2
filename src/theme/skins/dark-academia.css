@@ -233,6 +233,7 @@ dialog > [data-part="caption"] {
   --action: #7a2018;
   --action-text: #ffffff;
   --surface: #f8f0dc;
+  --note-selected: #e6c77a;
   --page: #f8f0dc;
 
   padding: 28px 0;

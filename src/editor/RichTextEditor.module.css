@@ -100,7 +100,7 @@
 }
 
 .paper .text {
-  min-height: 3.4em;
+  min-height: var(--room, 3.4em);
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -112,7 +112,7 @@
 }
 
 .paper .text p + p {
-  text-indent: 1.5em;
+  text-indent: var(--indent, 1.5em);
 }
 
 .paper .text :is(ul, ol) {
@@ -287,6 +287,15 @@
   line-height: 1;
   text-indent: 0;
   user-select: none;
+}
+
+/* Where a note beside or below the text finds its passage. */
+.paper .number {
+  anchor-name: var(--passage);
+}
+
+.paper .noted {
+  anchor-name: --noted;
 }
 
 .number::before {

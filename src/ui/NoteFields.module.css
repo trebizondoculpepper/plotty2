@@ -1,0 +1,32 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.source {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 24px;
+}
+
+.changed {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 8px;
+  border: 1px solid currentcolor;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.changed :is(p, dl, dd) {
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+}
+
+.changed dt {
+  font-size: 13px;
+}

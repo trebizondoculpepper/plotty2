@@ -549,14 +549,20 @@ class Reader {
 
   private about(field: Field | undefined): Idea["about"] {
     if (!field) return null;
-    const fields = this.fieldsOf(field.value, "“about”", ["scene", "passage"]);
+    const fields = this.fieldsOf(field.value, "“about”", ["scene", "passage", "checked"]);
     const scene = fields.get("scene");
     if (!scene) {
       this.note(field.line, "A note on a passage names no scene.", "It is an idea like any other.");
       return null;
     }
     const thing = this.refer(scene.value, ["scene"], "The idea is about no scene.");
-    return thing && { scene: thing.id, passage: this.text(fields, "passage", field.line) };
+    return (
+      thing && {
+        scene: thing.id,
+        passage: this.text(fields, "passage", field.line),
+        ...(fields.has("checked") && { checked: this.text(fields, "checked", field.line) }),
+      }
+    );
   }
 
   private hub(field: Field | undefined): HubWords {

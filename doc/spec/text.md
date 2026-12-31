@@ -8,7 +8,7 @@ The same story as in the other views, as one long page to write on and to read. 
 
 - The chosen chapters follow each other in story order, each with its title as a heading. The [single chapter that the app made](story-model.md#kind-of-story) has none. A chapter without scenes says so and has "+ Add scene".
 - Under it stand its placed scenes in their order, **also the empty ones,** so that a plan can be filled in from any point. Each has its title as a heading, with "Scene Inspector" beside it, then its [précis](story-model.md#a-scenes-précis-and-main-text) if there is one, under the small heading "Précis" and in a quiet colour, and then its main text.
-- **The main text is written right there.** A click, a tap or `Tab` puts the caret into it, without a mode and without a window. An empty one says "Write this scene here...". The précis is never copied into it.
+- **Both are written right there.** A click, a tap or `Tab` puts the caret into them, without a mode and without a window. An empty main text says "Write this scene here...". A scene without a précis shows none, and gets one in the Scene Inspector. The précis is never copied into the main text.
 - The text is set like a page of a book. The column is about 65 characters wide, the letters and lines are roomy, and the first line of each paragraph but the first is indented. There are no ruled lines and no boxes. A [skin](appearance.md#what-a-skin-may-change) can change the look, but must keep it comfortable to read for a long time.
 - Unplaced scenes aren't part of the page, because they have no place in the story yet. The contents list them, and the bar says how many there are.
 - Opening the view scrolls to the scene that was last clicked in any view, or else to the start.
@@ -21,12 +21,22 @@ A tag or stamp filter [fades](common-rules.md#how-things-fade) the other scenes.
 
 It is the [editor of the Scene Inspector](writing-text.md) without its paper, so formatting, pasting, names of tags and smart quotes work the same.
 
-- **A scene ends where its text ends.** Each main text is a field of its own. Typing, pasting, `Cmd`+`A`, `Backspace` and `Delete` never reach a heading, a précis or another scene. Marking words across several scenes is for copying only.
-- **The format tools** show while a main text has the focus, below the bar or, when it is away, at the top of the window. In the order of `Tab` they come right before their text. A line beside the text shows which one has the focus.
+- **A scene ends where its text ends.** Each précis and each main text is a field of its own. Typing, pasting, `Cmd`+`A`, `Backspace` and `Delete` never reach a heading, a précis or another scene. Marking words across several scenes is for copying only.
+- **The format tools** show while a text has the focus, below the bar or, when it is away, at the top of the window. In the order of `Tab` they come right before their text. A line beside the text shows which one has the focus.
 - **The page keeps still.** Writing never moves the line that is written on, unless it would leave the window or lie under the tools. What changes elsewhere, such as in the Scene Inspector, leaves the line being read where it was.
-- **A [note](writing-text.md#a-note-on-a-passage-becomes-an-idea)** is added with "+ Add note", which opens the Scene Inspector with the new note. Highlights show in the text. A click on one is for the caret, and `Option`+`Return` goes to its note.
-- **Titles, précis and tags** are changed in [the Scene Inspector](shared-windows.md#scene-inspector). "Scene Inspector" beside the title opens it, and so does a double-click on the title. After closing it, the focus is there again. Both can be written in side by side, and each shows at once what the other changes.
+- **Titles and tags** are changed in [the Scene Inspector](shared-windows.md#scene-inspector). "Scene Inspector" beside the title opens it, and so does a double-click on the title. After closing it, the focus is there again. Both can be written in side by side, and each shows at once what the other changes.
 - The scene that is written in becomes the one that was last clicked.
+
+## Notes in the margin
+
+"+ Add note" makes a [note on the selected words](writing-text.md#a-note-on-a-passage-becomes-an-idea), in the précis or the main text, and opens it beside them with the focus in its field. It is the same note as in the Scene Inspector and the same idea as on the Ideas board, so a change in one place shows in all of them.
+
+- **Each note stands beside its passage.** Where two passages are close, the later note moves down below the one before, so none covers another. A note shows its number and its first words. The one that is open shows its field and all that can be done with it, as in [the Notes column](writing-text.md#the-notes-column).
+- **From one to the other:** a click on a highlight opens its note and leaves the caret in the text, and `Option`+`Return` takes the focus there. The passage at the top of an open note leads back to the words, and so do "Close" and `Escape`.
+- One note is open at a time. The others are one stop each for `Tab`, after the text of their scene.
+- The numbers start at 1 in each scene, first in the précis and then in the main text. A new note changes only those after it in its scene. They stand small before each highlight.
+- **Where the page is too narrow for a margin,** the numbers of the notes are a row of buttons below the text of their scene, and the open note lies directly below the paragraph of its passage. The page has a margin from 880 pixels.
+- A note whose passage is gone comes after the others.
 
 ## The bar
 
@@ -50,6 +60,8 @@ A list of chapters and scenes at the left. "Contents" in the bar shows and hides
 
 ## Checks
 
+- With notes on two words of one line, both can be read in the margin, and neither covers the other.
+- With "clock" twice in a scene and a note on the second, writing before it leaves the highlight on the second.
 - With three scenes of which the second has only a précis, the author clicks below that précis and types. The précis stays, and the story has a main text for the second scene.
 - `Cmd`+`A` and `Delete` in the second scene empty its main text, and all else on the page stays. `Backspace` at its start and `Delete` at its end do nothing.
 - Moving a scene to another chapter in Scenes moves its text in the page.

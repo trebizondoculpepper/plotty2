@@ -30,6 +30,8 @@ import {
   PASSAGE_FIELDS,
   type Passage,
   type PassageField,
+  markChecked,
+  setSource,
 } from "../model/passages.ts";
 import { addPicture } from "../model/pictures.ts";
 import { allChapters } from "../model/placement.ts";
@@ -389,6 +391,10 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     const scene = note?.about?.scene ?? "gone";
     return moveNote(story, note?.id ?? "gone", field, allOf(story, scene, field));
   }),
+  edit("turn a note into a source", null, [pick, fc.boolean()], (story, id, isSource) =>
+    setSource(story, id(story.ideas), isSource),
+  ),
+  edit("check a source", null, [pick], (story, id) => markChecked(story, id(story.ideas))),
   edit("delete an idea", "ideas", [pick], (story, idea) => deleteIdea(story, idea(story.ideas))),
   edit("make a scene of an idea", "scenes", [pick], (story, idea) =>
     promoteToScene(story, idea(story.ideas)),

@@ -11,7 +11,8 @@ interface Place {
   readonly line: number;
 }
 
-const BLOCKS = "p, li";
+/** Notes in the margin aren't what is read. */
+const BLOCKS = ":is(p, li):not([data-margin-notes] *)";
 
 /**
  * Keeps the line that is being read where it is on the screen when the text before it changes.
@@ -84,7 +85,7 @@ function placeIn(page: HTMLElement | null, top: number): Place | null {
 
 /** The paragraph with the same words that is nearest to where it was, or else the one there now. */
 function blockAt(page: HTMLElement | null, { scene, at, words }: Place): HTMLElement | undefined {
-  const inScene = `[data-reads="${CSS.escape(scene)}"] :is(${BLOCKS})`;
+  const inScene = `[data-reads="${CSS.escape(scene)}"] ${BLOCKS}`;
   const blocks = [...(page?.querySelectorAll<HTMLElement>(inScene) ?? [])];
   const same = blocks
     .map((block, i) => ({ block, far: Math.abs(i - at) }))

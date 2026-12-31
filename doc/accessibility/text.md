@@ -127,3 +127,34 @@ No gaps were found.
 Plan. Measure the full formatting header as it changes. At 320 pixels expand Names and Quick colours, move up by keyboard and compare the caret with the bottom of the header. This keeps the existing controls, labels and focus order.
 
 Chromium evidence. The 320-pixel caret test passes with Names and Quick colours expanded. The wide-window caret and long-draft scroll tests also pass.
+
+## Notes in the margin
+
+> Add a note on "midnight". Go back to the words. Is that quotation still right?
+
+| Spoken intent               | Target                                                         | Path                                                                                  | Spoken result                                       | How it is shown |
+| --------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------- |
+| "Add a note on these words" | "+ Add note" among the tools of the précis or the main text    | Select with `Shift` and the arrow keys, `Shift`+`Tab` to the tools, `Return`          | The field "Note on “midnight”" has the focus        | Test            |
+| "Go to its note"            | The highlighted words                                          | `Option`+`Return` with the caret on them. A click opens the note and leaves the caret | The same field has the focus                        | Test            |
+| "Go back to the words"      | "Close the note on “midnight”", or the passage above the field | `Return`, a click or a tap. Or `Escape` in the note                                   | The focus is in the text, at the first of the words | Test            |
+| "Which notes are there?"    | The list "Notes on" the scene, after its text                  | `Tab`. Each closed note is one stop                                                   | "Note 2 on “the clock”: See example.com"            | Test            |
+| "This is a source"          | The checkbox of that name                                      | `Space`, a click or a tap                                                             | Its state                                           | Test            |
+| "Is the quotation right?"   | "The passage was changed.", with "Quoted" and "Now"            | Reading. A closed note says "Check the source"                                        | Both wordings                                       | Test            |
+| "Yes"                       | "Mark checked"                                                 | `Return`, a click or a tap                                                            | "Checked." The focus is on "This is a source"       | Test            |
+
+The tests are in [e2e/marginNotes.spec.ts](../../e2e/marginNotes.spec.ts).
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                              |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour               | Pass       | A highlight has a line and a number, and "Check the source" is in words                                                               |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in every skin, with an open and a closed note. Five skins with a light page in a dark look got a lighter highlight |
+| 1.4.10 Reflow                     | Pass       | The test at 320 pixels: the note opens below its paragraph, and nothing scrolls sideways                                              |
+| 2.1.1 Keyboard                    | Pass       | A note is written, left and found again with keys alone                                                                               |
+| 2.4.3 Focus order                 | Pass       | The notes of a scene come right after its text                                                                                        |
+| 2.4.11 Focus not obscured         | Pass       | The test compares the boxes of notes on two words of one line: neither covers the other                                               |
+| 2.5.8 Target size                 | Pass       | `expectAccessible` at 320 pixels and in every skin                                                                                    |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the tests find everything by its name                                                                         |
+| 4.1.3 Status messages             | Pass       | "Checked." is a status. The test looks for it                                                                                         |
+| By voice, or with a screen reader | Unverified | No screen reader, no speech input and no real touch screen was tried                                                                  |

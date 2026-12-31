@@ -1,23 +1,14 @@
 import { useEffect, useRef } from "react";
-import { deleteIdea, editIdea } from "../model/ideas.ts";
 import { ideaPaint } from "../ui/paint.ts";
 import type { PassageNote } from "../model/passages.ts";
-import { attempt } from "../state/attempt.ts";
-import { DraftField } from "../ui/DraftField.tsx";
-import { WebLinks } from "../ui/WebLinks.tsx";
+import { NoteFields, type NoteActions } from "../ui/NoteFields.tsx";
 import type { NoteChoice, ViewProps } from "../view.ts";
 import styles from "./Notes.module.css";
 
-interface NotesProps extends Pick<ViewProps, "story" | "change"> {
+interface NotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {
   readonly notes: readonly PassageNote[];
   readonly chosen: NoteChoice | null;
   readonly onChoose: (choice: NoteChoice) => void;
-  readonly onOpenInIdeas: (id: string) => void;
-  /** Opens the colours for a note. */
-  readonly onColor: (id: string) => void;
-  readonly onReattach: (id: string) => void;
-  /** Called when a note is deleted, whose button had the focus. */
-  readonly onDeleted: () => void;
   readonly hint: string;
 }
 
@@ -48,7 +39,9 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
       )}
       <output className={styles.hint}>{hint}</output>
       <ol ref={list} data-tour="notes">
-        {notes.map(({ idea: { id, text, type, color, about }, place }) => {
+        {notes.map((note) => {
+          const { idea, place } = note;
+          const { id, type, color, about } = idea;
           const passage = `“${about?.passage ?? ""}”`;
           const isChosen = chosen?.id === id;
           return (
@@ -77,53 +70,7 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
                   {passage} · passage gone
                 </p>
               )}
-              <DraftField
-                label={`Note on ${passage}`}
-                hideLabel
-                lines={3}
-                value={text}
-                onSave={(words) => {
-                  attempt(story, change, (now) => editIdea(now, id, { text: words }));
-                  return null;
-                }}
-              />
-              <WebLinks text={text} />
-              <div className={styles.row}>
-                {!place && (
-                  <button
-                    type="button"
-                    aria-label={`Re-attach the note on ${passage}`}
-                    onClick={() => actions.onReattach(id)}
-                  >
-                    Re-attach
-                  </button>
-                )}
-                <button
-                  type="button"
-                  aria-label={`Colour of the note on ${passage}`}
-                  onClick={() => actions.onColor(id)}
-                >
-                  Colour
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Open in Ideas: the note on ${passage}`}
-                  onClick={() => actions.onOpenInIdeas(id)}
-                >
-                  Open in Ideas
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Delete the note on ${passage}`}
-                  title="Delete this note"
-                  onClick={() => {
-                    attempt(story, change, (now) => deleteIdea(now, id));
-                    actions.onDeleted();
-                  }}
-                >
-                  ×
-                </button>
-              </div>
+              <NoteFields story={story} change={change} note={note} {...actions} />
             </li>
           );
         })}

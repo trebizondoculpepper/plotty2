@@ -17,25 +17,34 @@ import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
 import { useHeight } from "../../ui/useHeight.ts";
-import { FormattedText } from "../../ui/FormattedText.tsx";
 import { useTopHeight } from "../../ui/useTopHeight.ts";
 import { ScenePlaces } from "../../ui/ScenePlaces.tsx";
 import { placeId } from "../../ui/sceneMoves.ts";
 import { sceneInText } from "../../ui/sceneOnPage.ts";
 import { count } from "../../ui/words.ts";
 import { FOLLOWED_ID } from "../../ui/followedId.ts";
-import type { ViewProps } from "../../view.ts";
+import type { NoteChoice, ViewProps } from "../../view.ts";
+import type { PassageFinder } from "../../editor/RichTextEditor.tsx";
+import { addNote, moveNote, notesOn, type PassageField } from "../../model/passages.ts";
+import { Said } from "../../ui/Said.tsx";
+import { useHint } from "../../ui/useHint.ts";
+import { useSaid } from "../../ui/useSaid.ts";
 import { Contents } from "./Contents.tsx";
-import { Draft } from "./Draft.tsx";
+import { Draft, type NotesInText } from "./Draft.tsx";
 import { Edge } from "./Edge.tsx";
+import { MarginNotes } from "./MarginNotes.tsx";
 import styles from "./Text.module.css";
 import { useContentsWidth } from "./useContentsWidth.ts";
+import { useIsWide } from "./useIsWide.ts";
 import { useRead } from "./useRead.ts";
 import { useSamePlace } from "./useSamePlace.ts";
 import { divisionOf, isImplicit } from "../../model/storyKind.ts";
 
 /** Here the contents lie over the text, as in the styles. */
 const OVER_TEXT = "(max-width: 700px)";
+
+/** How wide the page has to be for notes beside the text, in pixels. */
+const BESIDE_FROM = 880;
 
 /** The story on one page, to read and to write from beginning to end. */
 export function Text(props: ViewProps) {
@@ -78,6 +87,14 @@ export function Text(props: ViewProps) {
     (chapters.length === 0 || isImplicit(story)) &&
     chapters.every(({ scenes }) => scenes.length === 0);
   const [read, go] = useRead(page, top, hasContents, followedId);
+  const column = useRef<HTMLDivElement>(null);
+  const isBeside = useIsWide(column, BESIDE_FROM);
+  const [note, setNote] = useState<NoteChoice | null>(null);
+  const [said, setSaid] = useSaid();
+  /** The scenes with notes. */
+  const noted = useMemo(() => new Set(story.ideas.map(({ about }) => about?.scene)), [story.ideas]);
+  const hasMargin =
+    isBeside && chapters.some(({ scenes }) => scenes.some(({ scene }) => noted.has(scene.id)));
 
   function goTo(id: string, withKeys = false) {
     onCurrent(id);
@@ -147,7 +164,8 @@ export function Text(props: ViewProps) {
             <Edge width={width} controls={contents} onWidth={setWidth} />
           </>
         )}
-        <div className={styles.page}>
+        <div ref={column} className={styles.page}>
+          <Said>{said}</Said>
           {followed && (
             <Followed
               tag={followed}
@@ -165,7 +183,12 @@ export function Text(props: ViewProps) {
               </button>
             </div>
           ) : (
-            <article aria-label="The story" data-part="paper" className={styles.book}>
+            <article
+              aria-label="The story"
+              data-part="paper"
+              data-margin={hasMargin}
+              className={styles.book}
+            >
               {chapters.map(({ chapter, scenes }) => (
                 <section key={chapter.id} aria-label={chapterTitle(chapter, story)}>
                   {followed || !isImplicit(story) ? (
@@ -181,7 +204,13 @@ export function Text(props: ViewProps) {
                       story={story}
                       change={change}
                       onOpen={onOpen}
-                      onOpenNote={props.onOpenNote}
+                      onIdea={props.onIdea}
+                      onNoteColor={props.onNoteColor}
+                      hasNotes={noted.has(each.scene.id)}
+                      note={note}
+                      onNote={setNote}
+                      isBeside={isBeside}
+                      onSaid={setSaid}
                       onCurrent={onCurrent}
                       covered={top + barHeight}
                       isDimmed={filter.faded.has(each.scene.id)}
@@ -245,19 +274,77 @@ function Followed({ tag, scenes, isPart, many, onEnd }: FollowedProps) {
 }
 
 interface SceneTextProps
-  extends ReadScene, Pick<ViewProps, "story" | "change" | "onOpen" | "onOpenNote" | "onCurrent"> {
+  extends
+    ReadScene,
+    Pick<ViewProps, "story" | "change" | "onOpen" | "onIdea" | "onNoteColor" | "onCurrent"> {
+  readonly hasNotes: boolean;
+  /** The note that is open on the page, in whichever scene. */
+  readonly note: NoteChoice | null;
+  readonly onNote: (choice: NoteChoice | null) => void;
+  readonly isBeside: boolean;
+  readonly onSaid: (words: string) => void;
   readonly covered: number;
   readonly isDimmed: boolean;
 }
 
-/** A scene with its title, its précis and its main text, of which only the last is written here. */
+const NO_NOTES: ReturnType<typeof notesOn> = [];
+
+/** A scene with its title, its précis and its main text, and the notes on both. */
 function SceneText(props: SceneTextProps) {
-  const { scene, hasPrecis, link, isDimmed, onOpen, onCurrent, ...rest } = props;
+  const { scene, hasPrecis, link, isDimmed, onOpen, onCurrent, covered, story, change } = props;
+  const { hasNotes, note, onNote, isBeside, onSaid } = props;
   const title = sceneTitle(scene);
+  const { ideas } = story;
+  const notes = useMemo(
+    () => (hasNotes ? notesOn({ ideas }, scene) : NO_NOTES),
+    [hasNotes, ideas, scene],
+  );
+  const chosen = notes.some(({ idea }) => idea.id === note?.id) ? note : null;
+  const [room, setRoom] = useState(0);
+  const [hint, showHint] = useHint();
+  const text = useRef<PassageFinder>(null);
+  const precis = useRef<PassageFinder>(null);
+  const finders = { text, precis };
+  /** Where the author wrote or selected last. */
+  const lastField = useRef<PassageField>("text");
+  /** The précis has the focus. It stays then, even without a word. */
+  const [isInPrecis, setIsInPrecis] = useState(false);
+
+  function writingIn(field: PassageField) {
+    lastField.current = field;
+    setIsInPrecis(field === "precis");
+    onCurrent(scene.id);
+  }
+
+  function reattach(id: string) {
+    const field = lastField.current;
+    const passage = finders[field].current?.find() ?? "Highlight some text first";
+    if (typeof passage === "string") showHint(passage);
+    else if (attempt(story, change, (now) => moveNote(now, id, field, passage)).ok)
+      onSaid("Note attached.");
+  }
+
+  const focusText = () =>
+    sceneInText(scene.id)
+      ?.closest("[data-reads]")
+      ?.querySelector<HTMLElement>("[data-draft] [role=textbox]")
+      ?.focus();
+  const passages: NotesInText = {
+    notes,
+    selected: chosen?.id ?? null,
+    room: isBeside || room === 0 ? 0 : room + 16,
+    onSelect: (id, withKeys) => onNote({ id, why: withKeys ? "note" : "highlight" }),
+    onAdd(field, passage) {
+      const edit = attempt(story, change, (now) => addNote(now, scene.id, field, passage));
+      if (edit.ok) onNote({ id: edit.thing.id, why: "new" });
+    },
+  };
+  const draft = { story, change, scene, covered, passages };
+  const anchor: CSSProperties & Record<"--scene", string> = { "--scene": `--scene-${scene.id}` };
   const doing = useId();
   const open = () => onOpen(scene.id);
   return (
-    <div data-reads={scene.id} data-dimmed={isDimmed} className={styles.scene}>
+    <div data-reads={scene.id} data-dimmed={isDimmed} className={styles.scene} style={anchor}>
       <div className={styles.head}>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the button beside it does the same */}
         <h3 tabIndex={-1} aria-describedby={placeId(scene.id)} onDoubleClick={open}>
@@ -279,13 +366,45 @@ function SceneText(props: SceneTextProps) {
           Scene Inspector
         </button>
       </div>
-      {hasPrecis && (
+      {(hasPrecis || isInPrecis) && (
         <div data-precis className={styles.precis}>
           <h4>Précis</h4>
-          <FormattedText text={scene.precis} />
+          <Draft
+            {...draft}
+            field="precis"
+            finder={precis}
+            onWriting={() => writingIn("precis")}
+            onLeave={() => setIsInPrecis(false)}
+          />
         </div>
       )}
-      <Draft {...rest} scene={scene} onWriting={() => onCurrent(scene.id)} />
+      <div data-draft>
+        <Draft {...draft} field="text" finder={text} onWriting={() => writingIn("text")} />
+      </div>
+      {notes.length > 0 && (
+        <MarginNotes
+          story={story}
+          change={change}
+          notes={notes}
+          chosen={chosen}
+          onChoose={onNote}
+          onPassage={({ idea, place }) => {
+            if (!place || !finders[place.field].current?.goTo(idea.id)) focusText();
+          }}
+          isBeside={isBeside}
+          onRoom={setRoom}
+          onOpenInIdeas={props.onIdea}
+          onColor={props.onNoteColor}
+          onReattach={reattach}
+          onDeleted={() => {
+            onNote(null);
+            onSaid("Note deleted. Undo brings it back.");
+            focusText();
+          }}
+          hint={hint}
+          where={title}
+        />
+      )}
     </div>
   );
 }
