@@ -153,8 +153,9 @@ function IdeasOnBoard(props: ViewProps) {
   const shownIdeas = all.filter((idea) => isOf(usage, idea));
   const shownIds = new Set(shownIdeas.map(({ id }) => id));
   // Whatever changed the story, also an Inspector. Another filter is the author's own choice.
-  const [made, setMade] = useState(madeIdea);
-  const [firstMade] = useState(madeIdea);
+  const [madeBefore, setMadeBefore] = useState(madeIdea);
+  /** One that was made just now, here or in an Inspector. It comes into sight. */
+  const [made, setMade] = useState<ViewProps["madeIdea"]>(null);
   const [before, setBefore] = useState({ story, usage, ids: shownIds, hides: 0 });
   if (before.story !== story || before.usage !== usage) {
     const gone = all.filter(({ id }) => before.ids.has(id) && !shownIds.has(id));
@@ -162,7 +163,8 @@ function IdeasOnBoard(props: ViewProps) {
     setBefore({ story, usage, ids: shownIds, hides });
   }
   // One that is made in an Inspector is shown as one that is made here is. An older one stays as it is.
-  if (madeIdea !== made) {
+  if (madeIdea !== madeBefore) {
+    setMadeBefore(madeIdea);
     setMade(madeIdea);
     if (madeIdea && !shownIds.has(madeIdea.id)) setUsage("all");
   }
@@ -242,6 +244,8 @@ function IdeasOnBoard(props: ViewProps) {
     if (edit.ok) {
       setText("");
       reveal(edit.thing.id, edit.story);
+      // In the grid it comes last, wherever that is.
+      setMade({ id: edit.thing.id });
     }
     setNews("");
     setSaid(edit.ok ? `Idea added: ${ideaNames(edit.story.ideas).get(edit.thing.id)}.` : "");
@@ -620,7 +624,7 @@ function IdeasOnBoard(props: ViewProps) {
               onlyColor={ideaColor}
               onSource={openSource}
               wanted={going}
-              made={made === firstMade ? null : made}
+              made={made}
               board={board}
               view={view}
               selected={chosen}

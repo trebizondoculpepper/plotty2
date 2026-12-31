@@ -169,6 +169,29 @@ test("scrolling down over the board scrolls the page", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+test("an idea that is added to a long grid comes into sight, and Redo moves nothing", async ({
+  page,
+}) => {
+  await add(page, ...Array.from("ABCDEFGHIJKLMNOPQRST", (letter) => `Card ${letter}`));
+  await button(page, "Grid").click();
+  await page.getByRole("combobox", { name: "Columns" }).selectOption("2");
+  const frame = (await board(page).boundingBox())!;
+  const isInSight = async (words: string) => {
+    const place = await card(page, words).boundingBox();
+    return place!.y >= frame.y && place!.y + place!.height <= frame.y + frame.height;
+  };
+  expect(await isInSight("Card A")).toBe(true);
+  expect(await isInSight("Card T")).toBe(false);
+  await add(page, "Last");
+  await expect.poll(() => isInSight("Last")).toBe(true);
+  const before = await at(page, "Card T");
+  await chooseInMenu(page, "Undo");
+  await expect(card(page, "Last")).toHaveCount(0);
+  await chooseInMenu(page, "Redo");
+  await expect(card(page, "Last")).toBeVisible();
+  expect(await at(page, "Card T")).toEqual(before);
+});
+
 test("the grid has an order, which dragging and the keys change", async ({ page }) => {
   await addApart(page, "One", "Two", "Three", "Four", "Five");
   await drag(page, "One", 500, 300);
