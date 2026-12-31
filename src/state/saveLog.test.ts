@@ -194,6 +194,28 @@ test("two tabs that opened a story later both keep all that came before", async 
   expect(await readSaves(others[0].story)).toHaveLength(3);
 });
 
+test("a last moment that goes on apart keeps what the two had in common", async () => {
+  const before = await openStory();
+  await change(before.autosave, renameStory(before.story, "One"));
+  await change(before.autosave, renameStory(before.story, "Two"));
+  const past = (await before.autosave.saves()).map(({ at }) => at);
+  sessionStorage.clear();
+  const first = await openStory();
+  sessionStorage.clear();
+  const second = await openStory();
+  await change(first.autosave, renameStory(first.story, "First"));
+  // The page closes before the database has it.
+  const working = indexedDB;
+  second.autosave.follow(renameStory(second.story, "Second"));
+  vi.stubGlobal("indexedDB", undefined);
+  second.autosave.hurry();
+  await vi.advanceTimersByTimeAsync(0);
+  vi.stubGlobal("indexedDB", working);
+  const again = await openStory();
+  expect(again.story.title).toBe("Second");
+  expect((await again.autosave.saves()).slice(1).map(({ at }) => at)).toEqual(past);
+});
+
 test("nonsense and a browser without a database do no harm", async () => {
   const save: Save = { id: "a", story: "s", at: 1, to: "browser", outcome: "saved" };
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a wrong one on purpose

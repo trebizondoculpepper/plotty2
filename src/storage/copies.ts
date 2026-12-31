@@ -5,6 +5,7 @@
 import { newId } from "../model/id.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
 import type { StoredImage } from "./readStory.ts";
+import { keepSaves, sharedSaves } from "./saves.ts";
 
 export interface Copy {
   readonly id: string;
@@ -218,7 +219,12 @@ async function saveLastMoments(): Promise<readonly Copy[]> {
       const { kept: there, leftOut } = copy.images
         ? await keepWhatFits(copy, keep)
         : { kept: await keep(copy), leftOut: [] };
-      if (there.id !== copy.id && readTab() === copy.id) keepTab(there.id);
+      if (there.id !== copy.id) {
+        if (readTab() === copy.id) keepTab(there.id);
+        await sharedSaves(copy.id, there.id, base)
+          .then(keepSaves)
+          .catch(() => undefined);
+      }
       localStorage.removeItem(key);
       // There is room for them where the whole copy was.
       const images = copy.images

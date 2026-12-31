@@ -38,6 +38,23 @@ export async function readSaves(story: string): Promise<readonly Save[]> {
   return [...found.filter(isSave), ...ofTab];
 }
 
+/**
+ * What a story had come to when another one went on from it, for that other one. The two share all up
+ * to the copy whose mark is `base`. Others can be given that only the page knows.
+ */
+export async function sharedSaves(
+  from: string,
+  to: string,
+  base: string | null,
+  ofPage: readonly Save[] = [],
+): Promise<readonly Save[]> {
+  const kept = await readSaves(from);
+  const last = kept.find(({ id }) => id === base);
+  const before = last ? kept.filter(({ at }) => at <= last.at) : [];
+  const each = new Map([...ofPage, ...before].map((save) => [save.id, save]));
+  return [...each.values()].map((save) => ({ ...save, id: `${save.id}.${to}`, story: to }));
+}
+
 /** Keeps them in this browser, with those that only this tab had. What is known already stays. */
 export async function keepSaves(saves: readonly Save[]): Promise<void> {
   const all = [...readTabSaves(), ...saves];

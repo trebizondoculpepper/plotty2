@@ -1,4 +1,11 @@
-import { deleteSaves, keepSaves, keepTabSaves, readSaves, type Save } from "../storage/saves.ts";
+import {
+  deleteSaves,
+  keepSaves,
+  keepTabSaves,
+  readSaves,
+  sharedSaves,
+  type Save,
+} from "../storage/saves.ts";
 import type { AutosavePlace } from "./autosave.ts";
 
 /**
@@ -20,14 +27,8 @@ export class SaveLog {
    */
   readonly part = (from: string, to: string, base: string | null, place: AutosavePlace) => {
     void this.next(async () => {
-      const kept = await readSaves(from);
-      const shared = kept.find(({ id }) => id === base);
-      const before = shared ? kept.filter(({ at }) => at <= shared.at) : [];
-      const past = this.withPage(from, before).map((save): Save => ({
-        ...save,
-        id: `${save.id}.${to}`,
-        story: to,
-      }));
+      const own = this.ofPage.filter(({ story }) => story === from);
+      const past = await sharedSaves(from, to, base, own);
       this.ofPage = [...this.ofPage, ...past];
       if (place === "browser") await keepSaves(past);
       if (place === "tab") keepTabSaves(past);
