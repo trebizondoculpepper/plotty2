@@ -256,15 +256,15 @@ const COUNTED_WITH: ReadonlySet<string> = new Set(["sentry.release", "sentry.env
 const HOUR = 60 * 60;
 
 /**
- * Takes out of a list of counters what the SDK adds after `safeMetric`: the visit that they were part
- * of, their order and the moment. So two of them can't be joined, neither with each other nor with a
- * mistake or a recording.
+ * Makes of a list of counters one list for each, to be sent by itself, since those in one request are
+ * from one visit. What the SDK adds after `safeMetric` is gone: the visit, the order and the moment.
+ * So two of them can't be joined, neither with each other nor with a mistake or a recording.
  */
 export function safeCounts(content: unknown) {
   const { version, ingest_settings, items } = parts(content);
   const counts = (Array.isArray(items) ? items : []).map(safeCount);
   counts.sort((one, other) => one.name.localeCompare(other.name));
-  return { version, ingest_settings, items: counts };
+  return counts.map((count) => ({ version, ingest_settings, items: [count] }));
 }
 
 function safeCount(metric: unknown) {

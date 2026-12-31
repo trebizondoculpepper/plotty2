@@ -316,9 +316,9 @@ export function App({ views, opened }: AppProps) {
     afterList(() => showNote(idea.id, id));
   }
 
-  function showNote(idea: string, scene: string) {
+  function showNote(idea: string, scene: string, isCounted = true) {
     goToScene(scene);
-    inspectScene(scene, { note: { id: idea, why: "list" } });
+    inspectScene(scene, { note: { id: idea, why: "list" } }, isCounted);
   }
 
   /** Makes it the current scene, and shows its chapter if the views leave that out. */
@@ -344,7 +344,7 @@ export function App({ views, opened }: AppProps) {
         );
         break;
       case "note":
-        showNote(source.id, source.scene);
+        showNote(source.id, source.scene, false);
         break;
       case "tag":
       case "otherName":

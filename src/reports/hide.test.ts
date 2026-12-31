@@ -153,7 +153,7 @@ test("a counter is one of the fixed names and a one, or isn’t sent", () => {
   expect(safeMetric({ name: "view.wheel", type: "gauge", value: 1 })).toBeNull();
 });
 
-test("two counters in one list have nothing in common, and nothing says which came first", () => {
+test("two counters of one list are sent apart with nothing in common, and nothing says which came first", () => {
   const counted = (name: string, timestamp: number) => ({
     ...{ name, type: "counter", value: 1, timestamp, trace_id: "t", span_id: "s", unit: "Ash" },
     attributes: {
@@ -166,15 +166,13 @@ test("two counters in one list have nothing in common, and nothing says which ca
   const items = [counted("view.wheel", 7250.5), counted("app.start", 7199)];
   const sent = safeCounts({ version: 2, ingest_settings, items, visit: "v1" });
   const release = { "sentry.release": { value: "plotty@2.0.1", type: "string" } };
-  const ids = sent.items.map(({ trace_id }) => trace_id);
-  expect(sent).toEqual({
+  const ids = sent.flatMap(({ items: each }) => each.map(({ trace_id }) => trace_id));
+  const alone = (name: string, timestamp: number, trace_id: string | undefined) => ({
     version: 2,
     ingest_settings,
-    items: [
-      { ...once("app.start", 3600), attributes: release, trace_id: ids[0] },
-      { ...once("view.wheel", 7200), attributes: release, trace_id: ids[1] },
-    ],
+    items: [{ ...once(name, timestamp), attributes: release, trace_id }],
   });
+  expect(sent).toEqual([alone("app.start", 3600, ids[0]), alone("view.wheel", 7200, ids[1])]);
   expect(ids).toEqual([
     expect.stringMatching(/^[\da-f]{32}$/),
     expect.stringMatching(/^[\da-f]{32}$/),

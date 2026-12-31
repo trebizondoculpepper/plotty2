@@ -340,8 +340,14 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
     .first()
     .click();
   await expect(view("Scenes")).toHaveAttribute("aria-selected", "true");
+  const inspector = page.getByRole("region", { name: "Scene Inspector" });
+  // What the search finds is a use of the search, also when it is a note.
+  await page.getByRole("combobox", { name: "Search" }).fill("passage");
+  await page.getByRole("option").first().click();
+  await expect(inspector.locator("[data-passage]")).toBeFocused();
+  await page.getByRole("button", { name: "Close Scene Inspector" }).click();
   await page.locator('[data-scene="sash"]').dblclick({ position: { x: 100, y: 4 } });
-  await expect(page.getByRole("region", { name: "Scene Inspector" })).toBeVisible();
+  await expect(inspector).toBeVisible();
   // It is open already.
   await page.locator('[data-scene="sash"]').dblclick({ position: { x: 100, y: 4 } });
   // A window that is cancelled is no export.
@@ -364,7 +370,7 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   await waitForAll(page);
   expect(uses(sent.slice(before))).toEqual(["app.start"]);
 
-  // Each has this in it and nothing else.
+  // Each is alone in its request, and has this in it and nothing else.
   const counters = sent.filter(({ kind }) => kind === "trace_metric");
   const version = await page.evaluate(() => document.body.innerText.match(/2\.\d+\.[\w.-]+/)?.[0]);
   for (const { text } of counters) {
@@ -380,7 +386,7 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
     const one = `{"name":"","type":"counter","value":1,"trace_id":"","timestamp":0,"attributes":{"sentry.release":{"value":"","type":"string"},"sentry.environment":{"value":"production","type":"string"}}}`;
     const settings = `"ingest_settings":{"infer_ip":"never","infer_user_agent":"never"}`;
     expect(rest.replaceAll(one, "1")).toMatch(
-      new RegExp(`^{"version":2,${settings},"items":\\[1(,1)*\\]}$`),
+      new RegExp(`^{"version":2,${settings},"items":\\[1\\]}$`),
     );
   }
   const ids = counters.flatMap(({ text }) => text.match(/"trace_id":"\w+"/g) ?? []);

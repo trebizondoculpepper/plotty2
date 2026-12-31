@@ -36,13 +36,19 @@ const transport: typeof Sentry.makeFetchTransport = (options) => {
   const fetching = Sentry.makeFetchTransport(options);
   return {
     flush: (timeout) => fetching.flush(timeout),
-    send: (envelope) => {
-      if (!isOpen) return Promise.resolve({});
-      for (const [about, content] of envelope[1]) {
-        // The SDK has just made it, and nobody else has it.
-        if (parts(about).type === "trace_metric") Object.assign(content, safeCounts(content));
-      }
-      return fetching.send(envelope);
+    send: async (envelope) => {
+      if (!isOpen) return {};
+      const [[about, content] = []] = envelope[1];
+      if (parts(about).type !== "trace_metric") return fetching.send(envelope);
+      const answers = safeCounts(content).map((single) => {
+        const own = structuredClone(envelope);
+        for (const item of own[1]) {
+          Object.assign(item[0], { item_count: 1 });
+          Object.assign(item[1], single);
+        }
+        return fetching.send(own);
+      });
+      return (await Promise.all(answers)).at(-1) ?? {};
     },
   };
 };
