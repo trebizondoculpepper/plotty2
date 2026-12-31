@@ -19,7 +19,7 @@ const NAMES = { precis: "Précis", text: "Main text" } as const;
 export interface NotesInText {
   /** Those that show. */
   readonly notes: readonly PassageNote[];
-  /** The ideas with a highlight in the scene, also those that don't show. */
+  /** The passages with a highlight in the scene, also those that don't show. */
   readonly known: readonly string[];
   /** The one that is open. */
   readonly selected: string | null;
@@ -27,6 +27,7 @@ export interface NotesInText {
   readonly room: number;
   readonly onSelect: (id: string, withKeys: boolean) => void;
   readonly onAdd: (field: PassageField, passage: Passage) => void;
+  readonly onLinkIdea: (field: PassageField, passage: Passage) => void;
   /** Moves words out of the main text. */
   readonly onMove: (chosen: SelectedProse) => void;
 }
@@ -128,6 +129,7 @@ function Editor({ story, change, scene, field, onWritten, ...rest }: EditorProps
         room: passages.room,
         onSelect: passages.onSelect,
         onAdd: (passage) => passages.onAdd(field, passage),
+        onLinkIdea: (passage) => passages.onLinkIdea(field, passage),
         ...(field === "text" && { onMove: passages.onMove }),
         finder,
       }}

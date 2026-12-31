@@ -44,7 +44,7 @@ function example(): Story {
     tags: [],
     became: tags.map((tag) => ({ kind: "tag", id: tag })),
     belongsTo: [],
-    about: { scene: about, passage },
+    passages: [{ id, scene: about, words: passage }],
   });
   const tag = (id: string, name: string): Tag => ({
     ...{ id, name, type: "location", icon: "", description: "", color: "#aa0000" },
@@ -72,7 +72,7 @@ function example(): Story {
       note("n2", "late", "a shoe", "Of GLASS (really)", "t1", "t2"),
       note("n4", "early", "midnight", "Too late", "t1"),
       note("n5", "early", "the stairs", "Why there?"),
-      { ...note("n6", "early", "", "Free"), about: null },
+      { ...note("n6", "early", "", "Free"), passages: [] },
     ],
   };
 }

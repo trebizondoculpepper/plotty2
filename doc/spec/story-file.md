@@ -214,13 +214,18 @@ interface Idea {
   became?: (Scene | Tag)[];
   /** What the author linked it to. A link to a scene is none to its chapter. */
   belongsTo?: (Scene | Chapter)[];
-  /** For an idea that began as a note on a passage. The highlight has the idea's name. */
-  about?: {
-    scene: Scene;
-    passage: string;
-    /** Only when the note is a source: the words of the passage when they were last checked. */
-    checked?: string;
-  };
+  /** For a note on a passage, or on several. */
+  about?: About | About[];
+}
+
+/** A passage that an idea is a note on. */
+interface About {
+  scene: Scene;
+  passage: string;
+  /** Only when the note is a source: the words of the passage when they were last checked. */
+  checked?: string;
+  /** The name of its highlight, where that isn't the name of the idea. */
+  mark?: string;
 }
 
 /** A line between two ideas. It has no direction, and two ideas have one at most. */
@@ -317,6 +322,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | An intensity that is too high, too low or between two steps   | The nearest one that is allowed                                               |
 | A field that the types don't have                             | It is left out                                                                |
 | The highlight of a note that isn't an idea about this scene   | It is left out. The words stay                                                |
+| Two passages of ideas with the same highlight                 | The first one has it. The other is a passage that is gone                     |
 | Something defined but in no list of `story`                   | It is added at the end of its list                                            |
 | Two tags with the same name, or a scene linked to a tag twice | The first link counts. The second tag gets a number after its name            |
 | A link that doesn't join two different ideas                  | It is left out                                                                |

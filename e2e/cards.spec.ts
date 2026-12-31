@@ -184,7 +184,7 @@ test.describe("on a wide screen", () => {
       belongsTo: [],
       color: null,
       drawing: "",
-      about: { scene: "sash", passage: "It snows" },
+      passages: [{ id: "i1", scene: "sash", words: "It snows" }],
     } as const;
     const precis = '<p><mark data-n="i1">It snows</mark> on the mill.</p>';
     await openCards(page, withScene("Ash", { precis }, { ideas: [idea] }));

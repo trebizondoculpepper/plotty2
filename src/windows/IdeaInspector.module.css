@@ -96,11 +96,29 @@
   position: absolute;
 }
 
+.passages {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.passages ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .source {
   display: grid;
   gap: 6px;
   justify-items: start;
   min-width: 0;
+}
+
+.source p {
+  margin: 0;
 }
 
 .source p,

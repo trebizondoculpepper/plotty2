@@ -28,7 +28,7 @@ function zebras(): Story {
   const story = example();
   const idea: Idea = {
     ...{ id: "zi", text: "Zebra dream", type: "event", x: 0, y: 0, where: "board", reason: "" },
-    ...{ color: null, drawing: "", tags: [], became: [], belongsTo: [], about: null },
+    ...{ color: null, drawing: "", tags: [], became: [], belongsTo: [], passages: [] },
   };
   const lines = Array.from({ length: 60 }, (_, i) => `<p>Line ${i + 1}.</p>`).join("");
   const texts: Readonly<Record<string, object>> = {
@@ -57,7 +57,12 @@ function zebras(): Story {
     ideas: [
       idea,
       { ...idea, id: "zr", text: "Resolved zebra", where: "retired" },
-      { ...idea, id: "zn", text: "Zebra note", about: { scene: "sfog", passage: "stripes" } },
+      {
+        ...idea,
+        id: "zn",
+        text: "Zebra note",
+        passages: [{ id: "zn", scene: "sfog", words: "stripes" }],
+      },
     ],
   };
 }

@@ -32,7 +32,7 @@ function withNotes(): Story {
     tags: [],
     became: [],
     belongsTo: [],
-    about: { scene, passage },
+    passages: [{ id, scene, words: passage }],
   });
   const texts: Readonly<Record<string, object>> = {
     sash: { precis: mark("na", "a grey morning") },

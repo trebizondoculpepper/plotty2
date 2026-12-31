@@ -19,7 +19,7 @@ const inStory = (page: Page) => page.getByRole("region", { name: "In the story" 
 function linked(): Story {
   const idea = (id: string, text: string, x: number, y: number, tags: string[] = []): Idea => ({
     ...{ id, text, type: "event", x, y, where: "board", reason: "", color: null },
-    ...{ drawing: "", tags, became: [], belongsTo: [], about: null },
+    ...{ drawing: "", tags, became: [], belongsTo: [], passages: [] },
   });
   const tag = (id: string, name: string): Tag => ({
     ...{ id, name, type: "theme", icon: null, color: null, description: "" },

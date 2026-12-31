@@ -101,6 +101,18 @@ The author can highlight some words in the précis or the main text and add a no
 - Each of the two texts has its own "+ Add note" among its tools. Spaces at the ends of the selection don't belong to the passage.
 - Adding a note is one step of Undo, which takes back the highlight and the idea.
 
+### One idea on several passages
+
+"Link existing idea…" beside "+ Add note", with words selected in the same way, makes an idea that is on the board the note on them. It opens the window of [linking an idea to a scene](ideas.md#belonging-to-a-scene-or-chapter): "Link an idea to “purple spots”". Afterwards the note is open with the focus in its field, and a line says what was linked.
+
+- **It is one idea.** Its words, its type and its colour are the same at each passage, and so are "Resolve", "Reopen" and "Delete". A note on more than one says so: "This note is on 2 passages."
+- An idea without a passage gets its first. There is no limit, and several can be in one scene.
+- **The same words at the same place** are linked once. Then the idea says "Linked already" in the window and is off. The same words elsewhere are another passage.
+- Each passage has its own highlight, its own number in its scene, and its own [source](#notes-that-are-a-source) to check.
+- **"Unlink"** in the note or in the [Idea Inspector](ideas.md#the-idea-inspector) ends the link to that passage only. The idea and the words of the scene stay. An idea without words keeps those of its last passage, in quotation marks.
+- This is no [direct link](ideas.md#belonging-to-a-scene-or-chapter) to the scene, and doesn't change those.
+- Linking and unlinking are one step of Undo each.
+
 ### Highlights
 
 - The highlighted words have the colour of the idea, at 30%, with a line below them, and a number. Notes are numbered by the place of their passages, first in the précis and then in the main text, from 1.
@@ -114,7 +126,7 @@ The author can highlight some words in the précis or the main text and add a no
 
 "Notes (3)" in the Scene Inspector shows or hides a column with the notes of the scene. Whether it is open is remembered on this device. It starts closed, and opens when a note is added. It stands beside the texts, or below them in a narrow window.
 
-A note shows its number, its passage in quotation marks, and a field with its words, which is the same text as on the board. It has "Open in Ideas", which selects the idea there, "Resolve", which takes the note away until it is [reopened](ideas.md#resolved), and "×", which deletes the idea with its highlight. The words of the scene stay. It needs no second click, and Undo brings it back. Web addresses in a note are listed below it, as in the [Jotter](finding.md#links).
+A note shows its number, its passage in quotation marks, and a field with its words, which is the same text as on the board. It has "Open in Ideas", which selects the idea there, "Unlink", which [leaves the idea](#one-idea-on-several-passages), "Resolve", which takes the note away until it is [reopened](ideas.md#resolved), and "×", which deletes the idea with its highlights. The words of the scene stay. It needs no second click, and Undo brings it back. Web addresses in a note are listed below it, as in the [Jotter](finding.md#links).
 
 `Option`+`Return` (`Alt`+`Return` on Windows) with the caret in a highlight opens the column at its note. Where the caret is on a [name](#names-in-the-text) too, it opens that instead.
 
@@ -134,7 +146,7 @@ A note can hold where a quotation comes from. **"This is a source"** in the note
 
 When the highlighted words are deleted, **the idea stays, and stays linked to the scene.** The column says "· passage gone" and keeps the words as they were. "Re-attach" gives it the words that are selected now, in the text where the author was last. They can be in the other text than before.
 
-When words inside a highlight are edited, the idea keeps the passage as it was when the note was made. A passage is found by its highlight, never by its words. When the scene is deleted, the idea stays on the board without the link. If it had no words, it keeps those of its passage, in quotation marks.
+When words inside a highlight are edited, the idea keeps the passage as it was when the note was made. A passage is found by its highlight, never by its words. When the scene is deleted, the idea stays on the board without the link. If it had no words and no other passage, it keeps those of its passage, in quotation marks.
 
 ## Tags of a scene in the editor
 

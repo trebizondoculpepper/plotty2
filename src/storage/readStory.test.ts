@@ -133,7 +133,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
           { kind: "scene", id: "m1" },
         ],
         belongsTo: [],
-        about: null,
+        passages: [],
       },
     ],
     links: [],
@@ -688,28 +688,71 @@ test("a note keeps its passage, and a highlight without a note goes", () => {
     expect(brokenContracts(result.story)).toEqual([]);
     const [{ precis }] = result.story.scenes;
     const problems = result.mistakes.map(({ problem }) => problem);
-    return { precis, about: result.story.ideas[0].about, problems };
+    return { precis, passages: result.story.ideas[0].passages, problems };
   };
   const html = "<p><mark data-n='idea_p1'>Made</mark>.</p>";
   expect(note('{ scene: scene_m1, passage: "Made" }', html)).toEqual({
     precis: '<p><mark data-n="p1">Made</mark>.</p>',
-    about: { scene: "m1", passage: "Made" },
+    passages: [{ id: "p1", scene: "m1", words: "Made" }],
     problems: [],
   });
-  expect(note('{ scene: scene_m1, passage: "Made", checked: "Mended" }', html).about).toEqual({
-    scene: "m1",
-    passage: "Made",
-    checked: "Mended",
-  });
+  expect(note('{ scene: scene_m1, passage: "Made", checked: "Mended" }', html).passages).toEqual([
+    { id: "p1", scene: "m1", words: "Made", checked: "Mended" },
+  ]);
   const other = note('{ scene: scene_m2, passage: "Made" }', html);
   expect(other.precis).toBe("<p>Made.</p>");
-  expect(other.about?.scene).toBe("m2");
+  expect(other.passages[0].scene).toBe("m2");
   expect(other.problems).toEqual(["idea_p1 isn't a note on scene_m1."]);
   expect(note("{ scene: scene_m1 }", html).problems).toEqual(["“passage” is missing."]);
-  expect(note('{ passage: "Made" }', html)).toMatchObject({ precis: "<p>Made.</p>", about: null });
-  expect(note('"scene_m1"', html)).toMatchObject({ precis: "<p>Made.</p>", about: null });
-  expect(note("{ scene: tag_k1 }", html)).toMatchObject({ precis: "<p>Made.</p>", about: null });
+  expect(note('{ passage: "Made" }', html)).toMatchObject({ precis: "<p>Made.</p>", passages: [] });
+  expect(note('"scene_m1"', html)).toMatchObject({ precis: "<p>Made.</p>", passages: [] });
+  expect(note("{ scene: tag_k1 }", html)).toMatchObject({ precis: "<p>Made.</p>", passages: [] });
   expect(read("became: [tag_k1, scene_m1]", "").mistakes).toEqual([]);
+});
+
+test("an idea is about several passages, whose highlights have names of their own", () => {
+  const from = 'text: "Glass", became: [tag_k1, scene_m1] }';
+  const about = (entries: string, html: string) => {
+    const file = FILE.replace(from, `text: "", about: [${entries}] }`).replace(
+      "<p onclick='x()'>Made.</p>",
+      html,
+    );
+    const result = readStory(file);
+    if (!result.ok) throw new Error(result.message);
+    expect(brokenContracts(result.story)).toEqual([]);
+    const { story, mistakes } = result;
+    expect(readStory(writeStory(story))).toMatchObject({ ok: true, story, mistakes: [] });
+    return {
+      precis: story.scenes[0].precis,
+      passages: story.ideas[0].passages,
+      problems: mistakes.map(({ problem }) => problem),
+    };
+  };
+  const html = "<p><mark data-n='idea_p1'>Made</mark> <mark data-n='idea_x7'>up</mark>.</p>";
+  const [first, second] = [
+    '{ scene: scene_m1, passage: "Made" }',
+    '{ scene: scene_m1, passage: "up", mark: "idea_x7" }',
+  ];
+  expect(about(`${first}, ${second}`, html)).toEqual({
+    precis: '<p><mark data-n="p1">Made</mark> <mark data-n="x7">up</mark>.</p>',
+    passages: [
+      { id: "p1", scene: "m1", words: "Made" },
+      { id: "x7", scene: "m1", words: "up" },
+    ],
+    problems: [],
+  });
+  // Without a name of its own the second one can't be told from the first.
+  const twice = about(`${first}, { scene: scene_m2, passage: "up" }`, html);
+  expect(twice.passages.map(({ scene }) => scene)).toEqual(["m1", "m2"]);
+  expect(twice.passages[1].id).not.toBe("p1");
+  expect(twice.problems).toEqual([
+    "idea_x7 isn't a note on scene_m1.",
+    "Two passages have the same highlight.",
+  ]);
+  // One that names no scene is left out alone.
+  expect(about(`{ passage: "gone" }, ${second}`, html).passages).toEqual([
+    { id: "x7", scene: "m1", words: "up" },
+  ]);
 });
 
 test("scenes, chapters and ideas can have a colour, and have none without", () => {

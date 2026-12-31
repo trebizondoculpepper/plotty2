@@ -214,13 +214,15 @@ function IdeasOnBoard(props: ViewProps) {
     setSaid(`${many} of ${count(all.length, "idea")} shown.`);
   }
 
-  function sourceOf({ about }: Idea): string | null {
-    const scene = story.scenes.find(({ id }) => id === about?.scene);
-    return scene ? sceneTitle(scene) : null;
+  /** Where its first passage is, and how many more there are. The Inspector has them all. */
+  function sourceOf({ passages: [first, ...others] }: Idea): string | null {
+    const scene = story.scenes.find(({ id }) => id === first?.scene);
+    if (!scene) return null;
+    return `${sceneTitle(scene)}${others.length === 0 ? "" : ` and ${others.length} more`}`;
   }
 
-  function openSource({ id, about }: Idea) {
-    if (about) onOpen(about.scene, id);
+  function openSource({ passages: [first] }: Idea) {
+    if (first) onOpen(first.scene, first.id);
   }
 
   const clear = useCallback(() => setKept([]), []);

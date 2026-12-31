@@ -6,6 +6,7 @@
 import type { Story } from "../model/story.ts";
 import type { Copy, Follows } from "./copies.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
+import { fromFirstShape, type OldStory } from "./oldSteps.ts";
 import { diff, patched, type Patch } from "./patch.ts";
 import { writeStory } from "./writeStory.ts";
 
@@ -21,6 +22,8 @@ export interface Steps {
 export interface KeptSteps extends Steps {
   /** The mark of the copy that it belongs to. */
   readonly mark: string;
+  /** What is there has an older shape, so nothing can be added to it. All of it is written again. */
+  readonly isOld?: boolean;
 }
 
 /** Where it belongs: the copy, and the page that wrote both. */
@@ -28,9 +31,12 @@ export type Belongs = Pick<Copy, "id" | "mark" | "writer" | "savedAt" | "before"
 
 /**
  * Which fields a story has. Raise this whenever they change, or old steps would bring back stories
- * that the app can't show. A test notices when that was forgotten.
+ * that the app can't show, and turn those into the new shape, since they can hold what is nowhere
+ * else. A test notices when that was forgotten.
  */
-const SHAPE = 1;
+const SHAPE = 2;
+/** Before an idea could be a note on several passages. */
+const FIRST_SHAPE = 1;
 
 interface Row {
   readonly id: string;
@@ -259,7 +265,7 @@ function changesTo(
   { stories, at, entries }: Steps,
   kept: KeptSteps | null,
 ): Changes {
-  const from = kept?.stories[0] === stories[0] ? kept : null;
+  const from = kept?.stories[0] === stories[0] && !kept.isOld ? kept : null;
   let same = 0;
   while (from && same < stories.length && stories[same] === from.stories[same]) same += 1;
   const put = stories.flatMap((after, i): Row[] => {
@@ -348,7 +354,7 @@ function readRows(
 ): { readonly head: Head; readonly steps: Steps } | null {
   const byId = new Map(rows.map((each) => [each.id, each]));
   const head = headIn(byId.get(headOf(story)));
-  if (head?.shape !== SHAPE) return null;
+  if (head?.shape !== SHAPE && head?.shape !== FIRST_SHAPE) return null;
   const read = (number: number): unknown => {
     const found = byId.get(stepOf(story, number));
     if (!found || sumOf(found.text) !== found.sum) throw new Error("A step is missing");
@@ -367,7 +373,10 @@ function readRows(
     entries.push(step.entries);
   }
   if (!(head.at in stories)) throw new Error("No such version");
-  return { head, steps: { stories, at: head.at, entries } };
+  if (head.shape === SHAPE) return { head, steps: { stories, at: head.at, entries } };
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- as the shape says
+  const old = stories as unknown as readonly OldStory[];
+  return { head, steps: { stories: fromFirstShape(old), at: head.at, entries } };
 }
 
 /**
@@ -386,7 +395,7 @@ function fitted(
   const follows = copy.follows?.mark === head.mark ? copy.follows : null;
   const isRelated = isOfCopy || follows || head.writer === copy.writer;
   if (!isRelated && head.mark !== copy.before) return null;
-  const kept = { stories, at, entries, mark: head.mark };
+  const kept = { stories, at, entries, mark: head.mark, isOld: head.shape !== SHAPE };
   const from = isOfCopy ? at : (follows?.from ?? placeOf(copy, stories, opened) ?? at);
   if (!(from in stories)) return null;
   const last = diff(stories[from], opened);

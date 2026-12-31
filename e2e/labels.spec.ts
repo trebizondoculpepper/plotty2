@@ -32,7 +32,7 @@ function labelled(): Story {
       tags: [],
       became: [],
       belongsTo: [],
-      about: { scene: "sash", passage: "grey" },
+      passages: [{ id: "in", scene: "sash", words: "grey" }],
     },
   };
   return {

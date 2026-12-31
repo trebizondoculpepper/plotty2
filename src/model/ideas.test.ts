@@ -62,7 +62,7 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
     belongsTo: [],
     color: null,
     drawing: "",
-    about: null,
+    passages: [],
   });
   expect(done(addIdea(story, "The pier", "place")).story.ideas.map(({ type }) => type)).toEqual([
     "event",
@@ -377,7 +377,7 @@ test("the other notes of a scene are numbered without a resolved one", () => {
     }),
   );
   const numbers = (story: Story) =>
-    notesOn(story, story.scenes[0]).map(({ idea, place }) => [idea.about?.passage, place?.number]);
+    notesOn(story, story.scenes[0]).map(({ passage, place }) => [passage.words, place?.number]);
   expect(numbers(both.story)).toEqual([
     ["grey", 1],
     ["morning", 2],
@@ -390,7 +390,12 @@ test("a merged note keeps the words of its passage, and its highlight goes", () 
   const { story, id, other, noted } = joined();
   const blank = done(editIdea(story, id, { text: "" })).story;
   const merged = done(mergeIdeas(story, [id, other])).story;
-  expect(merged.ideas[0]).toMatchObject({ text: "Fog\n“grey”", about: null, tags: [], became: [] });
+  expect(merged.ideas[0]).toMatchObject({
+    text: "Fog\n“grey”",
+    passages: [],
+    tags: [],
+    became: [],
+  });
   expect(done(mergeIdeas(blank, [id, other])).story.ideas[0].text).toBe("“grey”");
   expect(merged.scenes.find((scene) => scene.id === noted)?.precis).toBe("<p>A grey morning</p>");
 });

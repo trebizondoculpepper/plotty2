@@ -80,8 +80,8 @@ function tagList(story: Story, scene: Scene): readonly string[] {
 }
 
 function noteList(story: Story, scene: Scene): readonly string[] {
-  const lines = notesOn(story, scene).map(({ idea }) => {
-    const passage = `“${lineToMarkdown(idea.about?.passage ?? "")}”`;
+  const lines = notesOn(story, scene).map(({ idea, passage: { words } }) => {
+    const passage = `“${lineToMarkdown(words)}”`;
     const note = linesToMarkdown(idea.text).replaceAll("\n", "\n  ");
     return `- ${passage}${note === "" ? "" : `: ${note}`}`;
   });

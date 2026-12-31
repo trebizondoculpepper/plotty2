@@ -11,11 +11,17 @@ import {
   unlinkFromStory,
 } from "../model/ideas.ts";
 import type { Idea, IdeaType } from "../model/story.ts";
-import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { AddToScene } from "../ui/AddToScene.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
-import { addToScene, linkDirectly, toScenes, toTag, unlinkDirectly } from "../ui/ideaActions.ts";
+import {
+  addToScene,
+  linkDirectly,
+  toScenes,
+  toTag,
+  unlinkDirectly,
+  unlinkFromPassage,
+} from "../ui/ideaActions.ts";
 import { ideaNames } from "../ui/ideaNames.ts";
 import { IdeaTypes } from "../ui/IdeaTypes.tsx";
 import { Illustrate } from "../ui/Illustrate.tsx";
@@ -30,6 +36,7 @@ import { standOf } from "./inspectorPlaces.ts";
 import styles from "./IdeaInspector.module.css";
 import { DirectLinks } from "./DirectLinks.tsx";
 import { IdeaLinks } from "./IdeaLinks.tsx";
+import { IdeaPassages } from "./IdeaPassages.tsx";
 import { Sketch } from "./Sketch.tsx";
 import { StoryLinks } from "./StoryLinks.tsx";
 import type { Pen } from "./useDrawing.ts";
@@ -108,7 +115,7 @@ interface IdeaPartsProps extends Omit<
 function IdeaParts(props: IdeaPartsProps) {
   const { story, change, idea, nextType, onMade, pen, onPen } = props;
   const { onOpen, onOpenChapter, onOpenTag, onNoteColor, onGoTo, onGone } = props;
-  const { id, about } = idea;
+  const { id } = idea;
   const [news, setNews] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [linking, setLinking] = useState<Linking | null>(null);
@@ -116,7 +123,6 @@ function IdeaParts(props: IdeaPartsProps) {
   const nameOf = (one: string) => names.get(one) ?? "";
   const parts = useRef<HTMLDivElement>(null);
   const afterLinking = useAfterClosing(linking !== null);
-  const source = story.scenes.find((scene) => scene.id === about?.scene);
 
   function closeLinking() {
     afterLinking(() => {
@@ -143,18 +149,16 @@ function IdeaParts(props: IdeaPartsProps) {
         idea={idea}
         onEdit={(text) => attempt(story, change, (now) => editIdea(now, id, { text }))}
       />
-      {about && source && (
-        <div className={styles.source}>
-          <p>“{about.passage}”</p>
-          <button
-            type="button"
-            title="Show it in the Scene Inspector"
-            onClick={() => onOpen(source.id, id)}
-          >
-            ¶ {sceneTitle(source)}
-          </button>
-        </div>
-      )}
+      <IdeaPassages
+        story={story}
+        idea={idea}
+        onOpen={onOpen}
+        onUnlink={(passage, words) => {
+          if (unlinkFromPassage(story, change, passage))
+            setNews(`${words} is unlinked. The idea stays.`);
+        }}
+        focusElsewhere={() => parts.current?.querySelector("textarea")?.focus()}
+      />
       <div className={styles.row}>
         <button type="button" onClick={() => tell(toScenes(story, change, [id]))}>
           Promote to scene
@@ -305,7 +309,7 @@ function Words({ idea, onEdit }: WordsProps) {
         onChange={({ target: { value } }) => {
           setIsRefused(false);
           // A note on a passage shows the passage instead.
-          const isKept = value.trim() !== "" || idea.about !== null;
+          const isKept = value.trim() !== "" || idea.passages.length > 0;
           setEmpty(isKept ? null : value);
           if (isKept) onEdit(value);
         }}

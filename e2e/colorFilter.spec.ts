@@ -31,7 +31,7 @@ function colored(): Story {
   const story = example();
   const idea = (id: string, text: string, color: Color | null, more: Partial<Idea>): Idea => ({
     ...{ id, text, type: "event", x: 0, y: 0, where: "board", reason: "", color },
-    ...{ drawing: "", tags: [], became: [], belongsTo: [], about: null },
+    ...{ drawing: "", tags: [], became: [], belongsTo: [], passages: [] },
     ...more,
   });
   const tag = (id: string, name: string, color: Color): Tag => ({
@@ -44,8 +44,11 @@ function colored(): Story {
     ),
     tags: [tag("tmara", "Mara", RED), tag("tfay", "Fay", "#d6e4f7")],
     ideas: [
-      idea("ia", "Too soon?", RED, { about: { scene: "sash", passage: "grey" } }),
-      idea("ib", "Too late?", null, { x: 240, about: { scene: "sash", passage: "dawn" } }),
+      idea("ia", "Too soon?", RED, { passages: [{ id: "ia", scene: "sash", words: "grey" }] }),
+      idea("ib", "Too late?", null, {
+        x: 240,
+        passages: [{ id: "ib", scene: "sash", words: "dawn" }],
+      }),
       idea("ic", "A resolved one", TEAL, { where: "retired" }),
     ],
     scenes: story.scenes.map((scene) => ({

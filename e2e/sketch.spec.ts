@@ -41,7 +41,7 @@ function withIdeas(...ideas: readonly Partial<Idea>[]): Story {
       belongsTo: [],
       color: null,
       drawing: "",
-      about: null,
+      passages: [],
       ...idea,
     })),
   };

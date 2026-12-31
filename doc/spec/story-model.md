@@ -11,7 +11,7 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 | **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the outer track while it is unplaced                       |
 | **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                             |
 | **Picture** | id, the scene, chapter, tag or idea that it shows, a name, the description that it was made from, what can be seen in it, and the image                                                                                   |
-| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, links to the scenes and tags it became, and to the scenes and chapters it [belongs to](ideas.md#belonging-to-a-scene-or-chapter)   |
+| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passages it is about, links to the scenes and tags it became, and to the scenes and chapters it [belongs to](ideas.md#belonging-to-a-scene-or-chapter)  |
 
 Ids are short, unique and never shown.
 

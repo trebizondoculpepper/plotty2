@@ -2,11 +2,13 @@
 import * as fc from "fast-check";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { addIdea } from "../model/ideas.ts";
 import { addPicture } from "../model/pictures.ts";
-import { addScene, newStory, renameStory, type Story } from "../model/story.ts";
+import { addScene, editScene, newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
 import { keepCopy, readCopies } from "../storage/copies.ts";
 import { answer, inStore, type StoreName } from "../storage/database.ts";
+import { diff } from "../storage/patch.ts";
 import { keepUndo, tidyUndo, undoMarks } from "../storage/undo.ts";
 import { writeStory } from "../storage/writeStory.ts";
 import { done } from "../testing/done.ts";
@@ -1114,6 +1116,69 @@ test("a file has nothing of what was undone or came before", async () => {
   expect(steps(await rows())).toEqual(steps(before));
 });
 
+/** Writes what is kept as the version of the app before several passages did. */
+async function asInFirstShape(page: Page) {
+  const old = all(page.history).map(({ ideas, ...story }) => ({
+    ...story,
+    ideas: ideas.map(({ passages: [first], ...idea }) => ({
+      ...idea,
+      about: first ? { scene: first.scene, passage: first.words } : null,
+    })),
+  }));
+  const kept = await rows();
+  const changed = kept.map((each) => {
+    const value: unknown = JSON.parse(each.text);
+    const number = Number(each.id.slice(each.id.lastIndexOf("/") + 1));
+    if (each.id.endsWith("/head")) return { ...each, ...textOf({ ...Object(value), shape: 1 }) };
+    if (number === 0) return { ...each, ...textOf(old[0]) };
+    const patch = diff(old[number - 1], old[number]);
+    return { ...each, ...textOf({ ...Object(value), patch }) };
+  });
+  await inStore(UNDO, "readwrite", (store) =>
+    Promise.all(changed.map((each) => answer(store.put(each)))),
+  );
+}
+
+function textOf(value: unknown) {
+  const text = JSON.stringify(value);
+  const units = Array.from({ length: text.length }, (_, i) => text.charCodeAt(i));
+  const sum = units.reduce((now, unit) => Math.imul(now ^ unit, 16777619), 2166136261);
+  return { text, sum: sum >>> 0 };
+}
+
+test("steps from before an idea had several passages are undone and redone, and go on", async () => {
+  const page = await open();
+  page.edit((story) => done(addScene(story, null, { title: "Ash" })).story);
+  const [scene] = page.history.story.scenes;
+  page.edit((story) => done(editScene(story, scene.id, { text: "<p>Glass slipper</p>" })).story);
+  page.edit((story) => {
+    const { story: now, thing } = done(addIdea(story, "Mine"));
+    const words = "slipper";
+    const text = `<p>Glass <mark data-n="${thing.id}">${words}</mark></p>`;
+    const passages = [{ id: thing.id, scene: scene.id, words }];
+    const marked = done(editScene(now, scene.id, { text })).story;
+    return { ...marked, ideas: marked.ideas.map((each) => ({ ...each, passages })) };
+  });
+  page.name("Written and then undone");
+  page.undo();
+  await pass();
+  await asInFirstShape(page);
+
+  const again = await open();
+  expect(again.lost).toBe(0);
+  expect(all(again.history)).toEqual(all(page.history));
+  expect(again.history.future[0].ideas).toBe(again.history.story.ideas);
+  again.redo();
+  expect(again.title).toBe("Written and then undone");
+  again.name("Later");
+  await pass();
+  // All of it has the new shape by now, and the third page reads it like any other.
+  expect((await rows()).filter(({ text }) => text.includes('"about"'))).toEqual([]);
+  const third = await open();
+  expect(third.lost).toBe(0);
+  expect(all(third.history)).toEqual(all(again.history));
+});
+
 test("the steps are of the shape that a story has now", async () => {
   const names = new Map<string, Set<string>>();
   const look = (where: string, value: unknown) => {
@@ -1137,17 +1202,18 @@ test("the steps are of the shape that a story has now", async () => {
     );
   }
   const shape = [...names].map(([where, fields]) => `${where}: ${[...fields].sort().join(" ")}`);
-  // When this changes, raise SHAPE in src/storage/undo.ts. Old steps would bring back stories
+  // When this changes, raise SHAPE in src/storage/undo.ts, and convert the old
+  // steps in src/storage/oldSteps.ts. As they are they would bring back stories
   // without the new field, or with one that means something else. A field that a story may lack, such
   // as "stamp" and "words", needs no new number: the old steps are right as they are.
   expect(shape.sort()).toMatchInlineSnapshot(`
     [
       "story.chapters: color id notes title",
       "story.hub: hidden inner middle outer",
-      "story.ideas.about: checked passage scene",
       "story.ideas.became: id kind",
       "story.ideas.belongsTo: id kind",
-      "story.ideas: about became belongsTo color drawing id reason tags text type where x y",
+      "story.ideas.passages: checked id scene words",
+      "story.ideas: became belongsTo color drawing id passages reason tags text type where x y",
       "story.links: between label",
       "story.pictures: id image name of shows source standsForScene",
       "story.scenes.stamps: kind words",

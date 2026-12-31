@@ -1,3 +1,4 @@
+import { LinkPassage, type SelectedPassage } from "../../ui/LinkPassage.tsx";
 import type { SelectedProse } from "../../editor/selectedProse.ts";
 import { moveProse } from "../../model/moveProse.ts";
 import { useAfterClosing } from "../../ui/useAfterClosing.ts";
@@ -120,7 +121,7 @@ export function Text(props: ViewProps) {
   const afterMoving = useAfterClosing(moving !== null);
   /** The scenes with notes that aren’t resolved. */
   const noted = useMemo(
-    () => new Set(activeIdeas(story).map(({ about }) => about?.scene)),
+    () => new Set(activeIdeas(story).flatMap(({ passages }) => passages.map(({ scene }) => scene))),
     [story],
   );
   /** For each scene, the last note above its own on the page. */
@@ -130,7 +131,7 @@ export function Text(props: ViewProps) {
     for (const { scene } of chapters.flatMap(({ scenes }) => scenes)) {
       above.set(scene.id, last);
       if (noted.has(scene.id))
-        last = shownNotes(notesOn(story, scene), look).at(-1)?.idea.id ?? last;
+        last = shownNotes(notesOn(story, scene), look).at(-1)?.passage.id ?? last;
     }
     return above;
   }, [chapters, noted, story, look]);
@@ -368,11 +369,17 @@ interface SceneTextProps
   readonly isDimmed: boolean;
 }
 
-function focusMainText(scene: string) {
+const FIELD_PARTS = { text: "draft", precis: "precis" } as const;
+
+function focusWriting(scene: string, field: PassageField) {
   sceneInText(scene)
     ?.closest("[data-reads]")
-    ?.querySelector<HTMLElement>("[data-draft] [role=textbox]")
+    ?.querySelector<HTMLElement>(`[data-${FIELD_PARTS[field]}] [role=textbox]`)
     ?.focus();
+}
+
+function focusMainText(scene: string) {
+  focusWriting(scene, "text");
 }
 
 type Notes = ReturnType<typeof notesOn>;
@@ -396,11 +403,11 @@ function SceneText(props: SceneTextProps) {
     [hasNotes, ideas, scene],
   );
   const known = useMemo(() => highlightIds({ ideas }, scene.id), [ideas, scene.id]);
-  const chosen = notes.some(({ idea }) => idea.id === note?.id) ? note : null;
+  const chosen = notes.some(({ passage }) => passage.id === note?.id) ? note : null;
   // One that was just made shows also where the others don't.
   const shown = look.hasNotes
     ? shownNotes(notes, look)
-    : notes.filter(({ idea }) => idea.id === chosen?.id);
+    : notes.filter(({ passage }) => passage.id === chosen?.id);
   const [room, setRoom] = useState(0);
   const [hint, showHint] = useHint();
   const text = useRef<PassageFinder>(null);
@@ -429,6 +436,8 @@ function SceneText(props: SceneTextProps) {
   }
 
   const focusText = () => focusMainText(scene.id);
+  const [linking, setLinking] = useState<SelectedPassage | null>(null);
+  const afterLinking = useAfterClosing(linking !== null);
   const passages: NotesInText = {
     notes: shown,
     known,
@@ -439,6 +448,7 @@ function SceneText(props: SceneTextProps) {
       const edit = attempt(story, change, (now) => addNote(now, scene.id, field, passage));
       if (edit.ok) onNote({ id: edit.thing.id, why: "new" });
     },
+    onLinkIdea: (field, passage) => setLinking({ field, passage }),
     onMove: (words) => props.onMove(scene.id, words),
   };
   const draft = { story, change, scene, covered, passages };
@@ -501,6 +511,23 @@ function SceneText(props: SceneTextProps) {
       <div data-draft>
         <Draft {...draft} field="text" finder={text} onWriting={() => writingIn("text")} />
       </div>
+      {linking && (
+        <LinkPassage
+          story={story}
+          change={change}
+          scene={scene}
+          selected={linking}
+          onLinked={(id, words) => {
+            onSaid(words);
+            afterLinking(() => onNote({ id, why: "new" }));
+            setLinking(null);
+          }}
+          onClose={() => {
+            afterLinking(() => focusWriting(scene.id, linking.field));
+            setLinking(null);
+          }}
+        />
+      )}
       {shown.length > 0 && (
         <MarginNotes
           story={story}
@@ -509,8 +536,8 @@ function SceneText(props: SceneTextProps) {
           after={look.hasNotes ? props.noteAbove : null}
           chosen={chosen}
           onChoose={onNote}
-          onPassage={({ idea, place }) => {
-            if (!place || !finderOf(place.field)?.goTo(idea.id)) focusText();
+          onPassage={({ passage, place }) => {
+            if (!place || !finderOf(place.field)?.goTo(passage.id)) focusText();
           }}
           isBeside={isBeside}
           hasButtons={look.hasNotes}

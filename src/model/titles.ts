@@ -50,8 +50,8 @@ function withPlaces(titles: readonly string[], shown: readonly string[]): readon
 }
 
 /** The words of an idea as they show. A note without any shows its passage. */
-export function ideaWords({ text, about }: Pick<Idea, "text" | "about">): string {
-  return text.trim() === "" && about ? `“${about.passage}”` : text;
+export function ideaWords({ text, passages }: Pick<Idea, "text" | "passages">): string {
+  return text.trim() === "" && passages.length > 0 ? `“${passages[0].words}”` : text;
 }
 
 /** What a story is called where it has no title yet. */

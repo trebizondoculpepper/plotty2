@@ -13,7 +13,13 @@ const tag = (id: string, name: string, description: string): Tag => ({
 });
 const note = (id: string, text: string, passage: string): Idea => ({
   ...{ id, text, type: "event", x: 0, y: 0, where: "board", reason: "", color: null },
-  ...{ tags: [], became: [], belongsTo: [], drawing: "", about: { scene: "s1", passage } },
+  ...{
+    tags: [],
+    became: [],
+    belongsTo: [],
+    drawing: "",
+    passages: [{ id, scene: "s1", words: passage }],
+  },
 });
 const link = (id: string, intensity: number, role: string) => ({ tag: id, intensity, role });
 

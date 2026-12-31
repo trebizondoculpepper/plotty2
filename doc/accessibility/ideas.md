@@ -65,6 +65,10 @@ No screen reader, speech input or real phone was tried.
 
 No screen reader, speech input or real phone was tried.
 
+### From an idea to its passages
+
+The rows are with [the notes](text.md#one-idea-on-several-passages).
+
 ### From an idea to its scenes and chapters
 
 | Spoken intent           | Target                                                                                | Path                                                                              | Spoken result                                                                                                         | How it is shown                                          |

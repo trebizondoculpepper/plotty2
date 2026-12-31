@@ -17,7 +17,7 @@ The colours of the types are in [Appearance](appearance.md#ideas). A card can ha
 
 ### From a passage
 
-A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in the Scene Inspector, at the passage. A button in the [Idea Inspector](#the-idea-inspector) does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. While the idea is [resolved](#resolved), its passage shows no note, and both are there again once it is reopened.
+A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in the Scene Inspector, at the passage. A button in the [Idea Inspector](#the-idea-inspector) does the same, for the keyboard and for reading the whole passage. An idea can be the note [on several passages](writing-text.md#one-idea-on-several-passages), for example on a hint in the first act and on what comes of it in the third. Its card then names the scene that was linked first, "and 1 more". Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. While the idea is [resolved](#resolved), its passage shows no note, and both are there again once it is reopened.
 
 ## The board
 
@@ -68,7 +68,7 @@ Any two ideas can be linked. A link shows as a plain line between their cards on
 - **Changing one:** clicking a line or its label opens the link, with its label and "Delete link", which asks "Sure?". The Inspector of an idea lists its links, and they do the same. That is also the way for the keyboard. Under each stands the type of the other idea, and its scenes and tags, with the type of each tag. "Go to" beside it opens Ideas if another view is open, selects the other card, and shows all ideas again if the [filter](#used-and-unused) hid that one. The Inspector then shows that idea. One that floats closes instead, because it could lie over the card. Deleting a link leaves both ideas as they are.
 - An idea can have any number of links. It can't be linked to itself, and two ideas have one link at most.
 - Moving a card moves the ends of its links, also while it is dragged and in Grid. Cards lie over the lines. The line to a card that isn't on the board doesn't show, and is there again when the card comes back. The list in the Inspector has the link all the time.
-- When ideas are merged, the new card gets their links to other ideas. If two of them were linked to the same one, the first label counts. Deleting an idea deletes its links, and the highlight of its passage if it has one.
+- When ideas are merged, the new card gets their links to other ideas. If two of them were linked to the same one, the first label counts. Deleting an idea deletes its links, and the highlights of its passages.
 - Making, changing or deleting a link is one step of Undo, and so is a new idea with its link. Links and labels are saved in the story.
 
 This is the first version, to find out what authors do with it. These wait until then:
@@ -85,7 +85,7 @@ This is the first version, to find out what authors do with it. These wait until
 
 "Show" above the board filters the ideas on it: "All", "Used" or "Unused", each with how many there are. It starts on All.
 
-- **Used** is an idea with at least one link to something in the story besides other ideas: a tag that it has, a scene or a tag that it became or was added to, a scene or chapter that it [belongs to](#belonging-to-a-scene-or-chapter), or the passage that it is a note on. Links to other ideas don't count.
+- **Used** is an idea with at least one link to something in the story besides other ideas: a tag that it has, a scene or a tag that it became or was added to, a scene or chapter that it [belongs to](#belonging-to-a-scene-or-chapter), or a passage that it is a note on. Links to other ideas don't count.
 - It follows from the links as they are now. An idea whose last such link ends, for example because the tag is deleted, is unused again. Undo brings the link back, and with it "Used".
 - The filter only changes what shows. The other cards leave the board, and nothing moves, changes or is saved. "All" shows everything as it was, with the links and places.
 - [Resolved](#resolved) ideas are never counted or shown by it.
@@ -155,7 +155,7 @@ Any idea on the board can be resolved: with "Resolve" in its menu or its Inspect
 - **Undo** and Redo do the same as one step.
 - A resolved idea is never on the board, whatever is filtered or reloaded, and takes no part in "Pair".
 
-**Merging is something else.** It hands what the originals were joined to over to the new idea, so they keep only their words, type, colour, sketch and pictures. A note on a passage also keeps the words of the passage, on a line of their own. Reopening one brings that back and no links. The other originals stay under "Resolved", and the merged idea stays as it is.
+**Merging is something else.** It hands what the originals were joined to over to the new idea, so they keep only their words, type, colour, sketch and pictures. A note on passages also keeps the words of each, on a line of its own. Reopening one brings that back and no links. The other originals stay under "Resolved", and the merged idea stays as it is.
 
 Older versions called this "Retired" and ended the links of such an idea. A story from then opens with these ideas under "Resolved", without the links that they had lost. The [story file](story-file.md) still has the old word.
 
@@ -206,7 +206,7 @@ It has, from top to bottom:
 
 - The dots for its type.
 - "Words". They are kept with each key, and show on the card at once. An idea can't be left without words: then "An idea needs words." shows, and the last ones come back. A note on a passage can, because it has the passage.
-- For a note on a passage, the passage and the [button to its scene](#from-a-passage).
+- For a note on a passage, "Passages": each one in quotation marks, in the order of the story and then of the texts, with a [button to its place](#from-a-passage) that has the title of the scene and the number of the note there, and "Unlink". One that is gone says "Passage unavailable", and its button opens the scene at the note, where it can be attached again. After "Unlink" the focus goes to the passage beside it, or to "Words" when none is left. An idea without words of its own keeps those of the last passage that goes, so that its card is never empty.
 - "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).
 - Its [links](#linking-ideas), the [scenes and chapters](#belonging-to-a-scene-or-chapter) that it is linked to directly, and its [scenes and tags](#tags-on-ideas).
 - "Pen", "Marker" and "Eraser", four ink colours, "Undo" and "Clear", then the drawing area, "Finger draws", and the size, as "12.4 KB of 100 KB."
@@ -268,4 +268,5 @@ Free or Grid, the filter, the number of columns, snapping and the selection star
 - An idea of 81 characters makes a scene whose title has 80, and whose précis has all 81.
 - Reading and writing the example drawing gives the same text.
 - A note "She will regret this" on a passage in scene 2 is on the board with the title of scene 2. Changing its words on the board changes them beside the passage. Deleting the passage leaves the idea.
+- "Blodgett’s disease causes purple spots", linked to "Dr Elizabeth Dowling" in the first act and to "Purple spots" in the third, is one card with two passages. Changing its words at either one changes them at both. Unlinking or deleting one leaves the other, and Undo brings it back.
 - Merging three cards and pressing Undo once brings back all three and removes the new one.

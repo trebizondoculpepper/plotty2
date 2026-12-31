@@ -146,7 +146,7 @@ test("the main text that a note is on is never asked for", () => {
     highlighted: () => "<p><mark>She hid the key.</mark></p>",
   };
   const noted = done(addNote(story, thing.id, "text", passage));
-  expect(noted.thing.about?.passage).toBe("She hid the key.");
+  expect(noted.thing.passages[0].words).toBe("She hid the key.");
   const asked = illustrationRequest(noted.story, noted.thing.id);
   expect(asked?.prompt).toBe("An illustration of this idea:");
   expect(asked?.isDescribed).toBe(false);

@@ -17,6 +17,8 @@ interface ToolsProps {
   readonly onAddNote?: () => string;
   /** Asks where the selected words should go, or gives a hint. Only for the text of a scene. */
   readonly onMove?: () => string;
+  /** Asks which idea the selected words go to, or gives a hint. */
+  readonly onLinkIdea?: () => string;
   /** Opens the Colours window, and says whether the keyboard asked for it. */
   readonly onColor: ((withKeys: boolean) => void) | null;
   /** The button for the names of tags, in a field where they are found. */
@@ -30,6 +32,7 @@ export function Tools({
   editor,
   label,
   onAddNote,
+  onLinkIdea,
   onMove,
   onColor,
   names,
@@ -124,6 +127,17 @@ export function Tools({
       {onAddNote && (
         <button type="button" onClick={() => showHint(onAddNote())}>
           + Add note
+        </button>
+      )}
+      {onLinkIdea && (
+        <button
+          type="button"
+          // The Scene Inspector has another one, for the whole scene.
+          aria-label="Link existing idea… to the selected words"
+          aria-haspopup="dialog"
+          onClick={() => showHint(onLinkIdea())}
+        >
+          Link existing idea…
         </button>
       )}
       {onMove && (

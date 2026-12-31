@@ -519,7 +519,7 @@ test.describe("on a phone", () => {
     await expect(words(page, "Five")).toBeVisible();
     await words(page, "Five").focus();
     // Below the room of the format tools, which come with the focus.
-    await bring(passage(page, "Five"), 450);
+    await bring(passage(page, "Five"), 530);
     const before = await scrolled(page);
     await page.keyboard.press("Escape");
     await expect(words(page, "Five")).toBeHidden();

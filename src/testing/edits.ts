@@ -28,7 +28,9 @@ import { addLinkedIdea, labelLink, linkIdeas, unlinkIdeas, type Pair } from "../
 import {
   highlightsIn,
   addNote,
+  linkPassage,
   moveNote,
+  unlinkPassage,
   PASSAGE_FIELDS,
   type Passage,
   type PassageField,
@@ -102,6 +104,12 @@ const pick: fc.Arbitrary<Pick> = fc.nat({ max: 30 }).map((n) => {
     n % 10 === 9 ? "gone" : (things[n % things.length]?.id ?? "gone");
   return Object.assign(choose, { [fc.toStringMethod]: () => `number ${n}` });
 });
+
+/** The passage that an idea was linked to last. */
+function lastPassage({ ideas }: Story, choose: Pick): string {
+  const id = choose(ideas);
+  return ideas.find((idea) => idea.id === id)?.passages.at(-1)?.id ?? "gone";
+}
 
 const tagTypeId = fc.constantFrom(...TAG_TYPE_IDS);
 
@@ -465,13 +473,26 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   ),
   edit("move a note", null, [pick, fc.constantFrom(...PASSAGE_FIELDS)], (story, id, field) => {
     const note = story.ideas.find((idea) => idea.id === id(story.ideas));
-    const scene = note?.about?.scene ?? "gone";
-    return moveNote(story, note?.id ?? "gone", field, allOf(story, scene, field));
+    const passage = note?.passages.at(-1);
+    const scene = passage?.scene ?? "gone";
+    return moveNote(story, passage?.id ?? "gone", field, allOf(story, scene, field));
   }),
-  edit("turn a note into a source", null, [pick, fc.boolean()], (story, id, isSource) =>
-    setSource(story, id(story.ideas), isSource),
+  edit(
+    "link a passage",
+    null,
+    [pick, pick, fc.constantFrom(...PASSAGE_FIELDS)],
+    (story, idea, scene, field) => {
+      const id = scene(story.scenes);
+      return linkPassage(story, idea(story.ideas), id, field, allOf(story, id, field));
+    },
   ),
-  edit("check a source", null, [pick], (story, id) => markChecked(story, id(story.ideas))),
+  edit("unlink a passage", null, [pick], (story, id) =>
+    unlinkPassage(story, lastPassage(story, id)),
+  ),
+  edit("turn a note into a source", null, [pick, fc.boolean()], (story, id, isSource) =>
+    setSource(story, lastPassage(story, id), isSource),
+  ),
+  edit("check a source", null, [pick], (story, id) => markChecked(story, lastPassage(story, id))),
   edit("delete an idea", "ideas", [pick], (story, idea) => deleteIdea(story, idea(story.ideas))),
   edit("make a scene of an idea", "scenes", [pick], (story, idea) =>
     promoteToScene(story, idea(story.ideas)),

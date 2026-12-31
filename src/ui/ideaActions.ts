@@ -6,6 +6,7 @@ import {
   promoteToScene,
   promoteToTag,
 } from "../model/ideas.ts";
+import { linkPassage, unlinkPassage, type Passage, type PassageField } from "../model/passages.ts";
 import type { Belonging, Story } from "../model/story.ts";
 import { tagType } from "../model/tagTypes.ts";
 import { sceneTitle } from "../model/titles.ts";
@@ -59,5 +60,27 @@ export function unlinkDirectly(story: Story, change: Change, id: string, thing: 
 export function linkDirectly(story: Story, change: Change, id: string, link: Belonging): boolean {
   const { ok } = attempt(story, change, (now) => linkToStory(now, id, link));
   if (ok) count(`idea.belong.${link.kind}`);
+  return ok;
+}
+
+/** Makes an idea that is there the note on some words of a scene. Gives the id of the passage. */
+export function linkToPassage(
+  story: Story,
+  change: Change,
+  id: string,
+  scene: string,
+  field: PassageField,
+  passage: Passage,
+): string | null {
+  const edit = attempt(story, change, (now) => linkPassage(now, id, scene, field, passage));
+  if (!edit.ok) return null;
+  count("note.link");
+  return edit.thing.id;
+}
+
+/** Ends the link of an idea to a passage. The idea and the words stay. Says whether it was done. */
+export function unlinkFromPassage(story: Story, change: Change, passage: string): boolean {
+  const { ok } = attempt(story, change, (now) => unlinkPassage(now, passage));
+  if (ok) count("note.unlink");
   return ok;
 }

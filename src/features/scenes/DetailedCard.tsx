@@ -1,3 +1,5 @@
+import { useAfterClosing } from "../../ui/useAfterClosing.ts";
+import { LinkPassage, type SelectedPassage } from "../../ui/LinkPassage.tsx";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { RichTextEditor, type PassageFinder } from "../../editor/RichTextEditor.tsx";
 import { editIdea } from "../../model/ideas.ts";
@@ -206,9 +208,25 @@ function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProp
     getSelection()?.collapseToEnd();
   }, [isWriting]);
 
+  const [linking, setLinking] = useState<SelectedPassage | null>(null);
+  const afterLinking = useAfterClosing(linking !== null);
+
   const placeholder = prompt.trim() === "" ? "What happens in this scene?" : prompt;
   return (
     <div ref={area} className={styles.precis}>
+      {linking && (
+        <LinkPassage
+          story={story}
+          change={change}
+          scene={scene}
+          selected={linking}
+          onLinked={(added) => {
+            afterLinking(() => onNote(added));
+            setLinking(null);
+          }}
+          onClose={() => setLinking(null)}
+        />
+      )}
       <h3>Précis</h3>
       {isWriting ? (
         <RichTextEditor
@@ -229,6 +247,7 @@ function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProp
               const edit = attempt(story, change, (now) => addNote(now, id, "precis", passage));
               if (edit.ok) onNote(edit.thing.id);
             },
+            onLinkIdea: (passage) => setLinking({ field: "precis", passage }),
             finder,
           }}
         />
@@ -262,7 +281,7 @@ function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProp
 interface PassageNotesProps extends DetailedCardProps {
   readonly isOpen: boolean;
   readonly onTurn: () => void;
-  /** The note that was just added, by the id of its idea. */
+  /** The note that was just added, by the id of its passage. */
   readonly newNote: string | null;
 }
 
@@ -280,14 +299,14 @@ function PassageNotes({ story, change, scene, onOpen, newNote, ...fold }: Passag
   return (
     <FoldedPart name={`Notes on passages (${notes.length})`} {...fold}>
       <ul ref={list} className={styles.notes}>
-        {notes.map(({ idea: { id, text, about }, place }) => {
-          const passage = `“${about?.passage ?? ""}”`;
+        {notes.map(({ idea: { id, text }, passage: { id: passageId, words: quoted }, place }) => {
+          const passage = `“${quoted}”`;
           return (
-            <li key={id} data-note-of-card={id}>
+            <li key={passageId} data-note-of-card={passageId}>
               <button
                 type="button"
                 title="Show it in the Scene Inspector"
-                onClick={() => onOpen(scene.id, id)}
+                onClick={() => onOpen(scene.id, passageId)}
               >
                 {passage}
                 {!place && " · passage gone"}

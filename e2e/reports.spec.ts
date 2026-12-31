@@ -28,7 +28,7 @@ function secretStory(): Story {
   const idea = (id: string, more: Partial<Idea>): Idea => ({
     ...{ id, text: words("idea"), type: "event", x: 0, y: 0, where: "board" },
     ...{ reason: "", color: null, drawing: "", tags: ["tm"], became: [], belongsTo: [] },
-    about: null,
+    passages: [],
     ...more,
   });
   return {
@@ -59,7 +59,7 @@ function secretStory(): Story {
     ideas: [
       idea("ia", {}),
       idea("ib", { where: "retired", reason: words("reason"), tags: [] }),
-      idea("ic", { about: { scene: "sash", passage: words("passage") } }),
+      idea("ic", { passages: [{ id: "ic", scene: "sash", words: words("passage") }] }),
     ],
   };
 }
@@ -496,6 +496,37 @@ test("linking an idea to the story is one use, and so is ending that, from eithe
   await expect.poll(ideas, { timeout: 30_000 }).toEqual(once);
   await waitForAll(page);
   expect(ideas()).toEqual(once);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("linking an idea to a passage is one use, and so is ending that", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Text", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const text = page.getByRole("textbox", { name: /^Main text of / }).first();
+  // Cancelled it is no use.
+  for (const last of ["Escape", "Enter"]) {
+    await text.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.getByRole("button", { name: /^Link existing idea… to the sel/ }).press("Enter");
+    await dialog.getByRole("radio").first().press("Space");
+    await page.keyboard.press(last);
+    await expect(dialog).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: /^Unlink the note from/ }).press("Enter");
+
+  const once = ["note.link", "note.unlink"];
+  const notes = () => uses(sent).filter((use) => use.startsWith("note."));
+  await expect.poll(notes, { timeout: 30_000 }).toEqual(once);
+  await waitForAll(page);
+  expect(notes()).toEqual(once);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 

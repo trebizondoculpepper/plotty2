@@ -1,3 +1,5 @@
+import { useAfterClosing } from "../ui/useAfterClosing.ts";
+import { LinkPassage, type SelectedPassage } from "../ui/LinkPassage.tsx";
 import { placedIn } from "../model/placement.ts";
 import {
   useEffect,
@@ -192,11 +194,14 @@ function SceneFields(props: SceneFieldsProps) {
     onNote({ id: edit.thing.id, why: "new" });
   }
 
-  function reattach(idea: string) {
+  const [linking, setLinking] = useState<SelectedPassage | null>(null);
+  const afterLinking = useAfterClosing(linking !== null);
+
+  function reattach(passageId: string) {
     const field = lastField.current;
     const passage = finders[field].current?.find() ?? "Highlight some text first";
     if (typeof passage === "string") showHint(passage);
-    else if (attempt(story, change, (now) => moveNote(now, idea, field, passage)).ok) {
+    else if (attempt(story, change, (now) => moveNote(now, passageId, field, passage)).ok) {
       setSaid("Note attached.");
     }
   }
@@ -209,11 +214,12 @@ function SceneFields(props: SceneFieldsProps) {
       notes,
       known: highlightIds(story, id),
       selected: note?.id ?? null,
-      onSelect(idea: string, withKeys: boolean) {
+      onSelect(passageId: string, withKeys: boolean) {
         if (withKeys && !showsNotes) turnNotes();
-        onNote({ id: idea, why: withKeys ? "new" : "highlight" });
+        onNote({ id: passageId, why: withKeys ? "new" : "highlight" });
       },
       onAdd: (passage: Passage) => add(field, passage),
+      onLinkIdea: (passage: Passage) => setLinking({ field, passage }),
       finder: finders[field],
     },
   });
@@ -306,7 +312,7 @@ function SceneFields(props: SceneFieldsProps) {
           <MainText
             text={text}
             wanted={
-              notes.some(({ idea, place }) => idea.id === goTo?.id && place?.field === "text")
+              notes.some(({ passage, place }) => passage.id === goTo?.id && place?.field === "text")
                 ? goTo
                 : wantedText
             }
@@ -335,6 +341,24 @@ function SceneFields(props: SceneFieldsProps) {
           </div>
         )}
       </div>
+
+      {linking && (
+        <LinkPassage
+          story={story}
+          change={change}
+          scene={scene}
+          selected={linking}
+          onLinked={(passageId, words) => {
+            setSaid(words);
+            afterLinking(() => {
+              if (!showsNotes) turnNotes();
+              onNote({ id: passageId, why: "new" });
+            });
+            setLinking(null);
+          }}
+          onClose={() => setLinking(null)}
+        />
+      )}
 
       <ScenePicture
         key={`picture-${id}`}

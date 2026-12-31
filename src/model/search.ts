@@ -118,22 +118,21 @@ export function searchable(story: Story): readonly Entry[] {
     add("tags", source, [name, "Description", toPlainText(description)]);
     add("tags", source, [name, "Notes", notes]);
   }
-  for (const { idea, scene } of allNotes(story)) {
+  for (const { idea, passage, scene } of allNotes(story)) {
     // Those that are resolved have their place in Ideas.
     if (idea.where === "retired") continue;
-    const source = { what: "note", id: idea.id, scene: scene.id } as const;
-    const passage = idea.about?.passage ?? "";
-    add("notes", source, [`“${passage}”`, "Note", idea.text], sceneTitle(scene));
-    add("notes", source, [`“${passage}”`, "Passage", passage], sceneTitle(scene));
+    const source = { what: "note", id: passage.id, scene: scene.id } as const;
+    add("notes", source, [`“${passage.words}”`, "Note", idea.text], sceneTitle(scene));
+    add("notes", source, [`“${passage.words}”`, "Passage", passage.words], sceneTitle(scene));
   }
   for (const idea of story.ideas) {
-    const { id, about, reason, text, where } = idea;
+    const { id, passages, reason, text, where } = idea;
     const name = firstLine(ideaWords(idea));
     const isResolved = where === "retired";
-    if (about && !isResolved) continue;
+    if (passages.length > 0 && !isResolved) continue;
     const source = { what: "idea", id } as const;
     add("ideas", source, [name, isResolved ? "Resolved idea" : "Idea", text]);
-    if (about) add("ideas", source, [name, "Passage", about.passage]);
+    for (const { words } of passages) add("ideas", source, [name, "Passage", words]);
     add("ideas", source, [name, "Reason", reason]);
   }
   const ideas = new Map(story.ideas.map((idea) => [idea.id, firstLine(ideaWords(idea))]));

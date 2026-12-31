@@ -44,8 +44,9 @@ export function Notes({ story, change, notes, chosen, onChoose, hint, ...actions
       <ol ref={list} data-tour="notes">
         {notes.map((note) => {
           const { idea, place } = note;
-          const { id, type, color, about } = idea;
-          const passage = `“${about?.passage ?? ""}”`;
+          const { type, color } = idea;
+          const { id, words } = note.passage;
+          const passage = `“${words}”`;
           const isChosen = chosen?.id === id;
           return (
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- only follows the focus

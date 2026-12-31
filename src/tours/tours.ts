@@ -24,10 +24,10 @@ export const TOURS: readonly Tour[] = [
     name: "Notes",
     messages: [
       {
-        id: "notes",
+        id: "notes-on-several",
         target: "[data-tour='notes'] > :first-child",
         words:
-          "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage.",
+          "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage. With “Link existing idea…” one idea is the note on several.",
       },
     ],
   },

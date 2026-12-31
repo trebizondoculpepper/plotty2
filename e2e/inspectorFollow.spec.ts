@@ -18,7 +18,7 @@ const all = (page: Page) => page.locator("[data-inspector]");
 
 const idea = (id: string, text: string, x: number): Idea => ({
   ...{ id, text, x, y: 0, type: "event", where: "board", reason: "", belongsTo: [] },
-  ...{ color: null, drawing: "", tags: [], about: null, became: [] },
+  ...{ color: null, drawing: "", tags: [], passages: [], became: [] },
 });
 
 const story = () => ({

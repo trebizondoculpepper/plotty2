@@ -13,6 +13,7 @@ import {
   type Color,
   type Idea,
   type IdeaLink,
+  type NotedPassage,
   type Picture,
   type RichText,
   type Scene,
@@ -92,6 +93,9 @@ class Reader {
   private readonly mistakes: Mistake[] = [];
   private readonly definitions: readonly Definition[];
   private readonly things = new Map<string, Thing>();
+  private readonly ids = new Set<string>();
+  /** The passages of all ideas, by the names of their highlights. */
+  private readonly highlights = new Map<string, { readonly id: string; readonly entry: Value }>();
   private readonly story: Definition | undefined;
   /** Where unplaced scenes stand that were read so far. */
   private readonly angles: number[] = [];
@@ -107,7 +111,7 @@ class Reader {
     this.definitions = definitions;
     this.images = images;
     this.story = definitions.find(({ name }) => name === "story");
-    const ids = new Set<string>();
+    const { ids } = this;
     for (const definition of definitions) {
       const { name, type, line, value } = definition;
       if (definition === this.story) continue;
@@ -125,6 +129,19 @@ class Reader {
         const id = own !== "" && !ids.has(own) ? own : newId(ids);
         ids.add(id);
         this.things.set(name, { id, kind, definition });
+      }
+    }
+    // The scenes have the highlights, and are read before the ideas.
+    for (const { id: idea, kind, definition } of this.things.values()) {
+      const { name, value } = definition;
+      if (kind !== "idea" || value.kind !== "object") continue;
+      for (const entry of entriesOf(value.fields.find((field) => field.name === "about"))) {
+        const mark = markOf(name, entry);
+        if (this.highlights.has(mark)) continue;
+        const own = mark.replace(/^idea_/, "");
+        const id = mark === name ? idea : /^[\w-]+$/.test(own) && !ids.has(own) ? own : newId(ids);
+        ids.add(id);
+        this.highlights.set(mark, { id, entry });
       }
     }
   }
@@ -430,10 +447,10 @@ class Reader {
     return null;
   }
 
-  private idea({
-    id,
-    definition,
-  }: Thing): Omit<Idea, "x" | "y"> & { readonly [Side in "x" | "y"]: number | null } {
+  private idea(
+    own: Thing,
+  ): Omit<Idea, "x" | "y"> & { readonly [Side in "x" | "y"]: number | null } {
+    const { id, definition } = own;
     const { line } = definition;
     const fields = this.fieldsOf(definition.value, definition.name, [
       "type",
@@ -499,7 +516,7 @@ class Reader {
       tags,
       became,
       belongsTo,
-      about: this.about(fields.get("about")),
+      passages: this.passages(own, fields.get("about")),
     };
   }
 
@@ -585,22 +602,34 @@ class Reader {
     return writeDrawing(strokes);
   }
 
-  private about(field: Field | undefined): Idea["about"] {
-    if (!field) return null;
-    const fields = this.fieldsOf(field.value, "“about”", ["scene", "passage", "checked"]);
-    const scene = fields.get("scene");
-    if (!scene) {
-      this.note(field.line, "A note on a passage names no scene.", "It is an idea like any other.");
-      return null;
-    }
-    const thing = this.refer(scene.value, ["scene"], "The idea is about no scene.");
-    return (
-      thing && {
-        scene: thing.id,
-        passage: this.text(fields, "passage", field.line),
-        ...(fields.has("checked") && { checked: this.text(fields, "checked", field.line) }),
+  private passages(thing: Thing, field: Field | undefined): readonly NotedPassage[] {
+    return entriesOf(field).flatMap((entry) => {
+      const fields = this.fieldsOf(entry, "“about”", ["scene", "passage", "checked", "mark"]);
+      const { line } = entry;
+      const scene = fields.get("scene");
+      if (!scene) {
+        this.note(line, "A note on a passage names no scene.", "It was left out.");
+        return [];
       }
-    );
+      const found = this.refer(scene.value, ["scene"], "The idea is about no scene.");
+      if (!found) return [];
+      return {
+        id: this.highlightOf(thing, entry),
+        scene: found.id,
+        words: this.text(fields, "passage", line),
+        ...(fields.has("checked") && { checked: this.text(fields, "checked", line) }),
+      };
+    });
+  }
+
+  /** The id of a passage. Two that name the same highlight would share it, so one gets its own. */
+  private highlightOf(thing: Thing, entry: Value): string {
+    const known = this.highlights.get(markOf(thing.definition.name, entry));
+    if (known?.entry === entry) return known.id;
+    this.note(entry.line, "Two passages have the same highlight.", "The first one has it.");
+    const id = newId(this.ids);
+    this.ids.add(id);
+    return id;
   }
 
   private hub(field: Field | undefined): HubWords {
@@ -742,13 +771,12 @@ class Reader {
     scene: string | null = null,
   ): RichText {
     return cleanRichText(this.optional(fields, name), {
-      passages: (idea) => {
-        const thing = this.things.get(idea);
-        const isNote = scene !== null && thing?.kind === "idea" && isAbout(thing.definition, scene);
-        if (isNote) return thing.id;
+      passages: (mark) => {
+        const passage = this.highlights.get(mark);
+        if (scene !== null && passage && isAbout(passage.entry, scene)) return passage.id;
         const line = fields.get(name)?.line;
         if (scene !== null && line !== undefined) {
-          this.note(line, `${idea} isn't a note on ${scene}.`, "Its highlight was left out.");
+          this.note(line, `${mark} isn't a note on ${scene}.`, "Its highlight was left out.");
         }
         return null;
       },
@@ -816,10 +844,21 @@ class Reader {
   }
 }
 
-/** Whether an idea says that it is a note on the scene with a name. */
-function isAbout({ value }: Definition, scene: string): boolean {
-  const about = value.kind === "object" && value.fields.find(({ name }) => name === "about");
-  if (!about || about.value.kind !== "object") return false;
-  const named = about.value.fields.find(({ name }) => name === "scene")?.value;
-  return named?.kind === "name" && named.name === scene;
+/** What an idea is a note on, which can stand alone or in a list. */
+function entriesOf(field: Field | undefined): readonly Value[] {
+  if (!field) return [];
+  return field.value.kind === "list" ? field.value.entries : [field.value];
+}
+
+/** The name of the highlight of a passage, which is that of its idea unless it says so. */
+function markOf(idea: string, passage: Value): string {
+  const mark = passage.kind === "object" && passage.fields.find(({ name }) => name === "mark");
+  return mark && mark.value.kind === "text" ? mark.value.text : idea;
+}
+
+/** Whether a passage says that it is in the scene with a name. */
+function isAbout(passage: Value, scene: string): boolean {
+  const named =
+    passage.kind === "object" && passage.fields.find(({ name }) => name === "scene")?.value;
+  return named !== false && named?.kind === "name" && named.name === scene;
 }

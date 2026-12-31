@@ -1,6 +1,6 @@
 import { allChapters } from "../model/placement.ts";
 import { FIRST_HUB, sameHub, type HubWords } from "../model/hub.ts";
-import type { Became, RichText, Story } from "../model/story.ts";
+import type { Became, Idea, RichText, Story } from "../model/story.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { FIRST_IMPORTANCE } from "../model/sceneWeight.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
@@ -116,11 +116,7 @@ export function writeStory(story: Story, isApart = false): string {
         tags: list(idea.tags.map((tag) => nameOf("tag", tag))),
         became: list(idea.became.map(({ kind, id }: Became) => nameOf(kind, id))),
         belongsTo: list(idea.belongsTo.map(({ kind, id }) => nameOf(kind, id))),
-        about:
-          idea.about &&
-          `{ scene: ${nameOf("scene", idea.about.scene)}, passage: ${quote(idea.about.passage)}${
-            idea.about.checked === undefined ? "" : `, checked: ${quote(idea.about.checked)}`
-          } }`,
+        about: about(idea),
       }),
     ),
     ...pictures.map(({ id, of, name, source, shows, image }) =>
@@ -204,7 +200,21 @@ function nameOf(kind: Kind, id: string): string {
   return `${kind}_${id}`;
 }
 
-/** In a file a highlight has the name of its idea. */
+/** One passage stands alone, as it did when an idea couldn't have more. */
+function about({ id: idea, passages }: Idea): string | null {
+  const entries = passages.map(({ id, scene, words, checked }) => {
+    const fields: Fields<File.About> = {
+      scene: nameOf("scene", scene),
+      passage: quote(words),
+      checked: checked === undefined ? null : quote(checked),
+      mark: id === idea ? null : quote(nameOf("idea", id)),
+    };
+    return `{ ${present(fields).join(", ")} }`;
+  });
+  return entries.length === 1 ? entries[0] : list(entries);
+}
+
+/** In a file the highlight of an idea's first passage has the name of the idea. */
 function withNames(words: RichText): RichText {
   return words.replace(/<mark data-n="/g, `$&${nameOf("idea", "")}`);
 }

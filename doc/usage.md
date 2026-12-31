@@ -1,10 +1,10 @@
 # What would tell which features are used
 
-This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Ten of them are counted since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
+This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Twelve of them are counted since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
 
 ## In short
 
-- Of 93 things that an author can do, 10 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 64 are gaps.
+- Of 95 things that an author can do, 12 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 64 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With what is counted it is known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -168,17 +168,19 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Text and writing
 
-| What an author can do                                      | What is one use                                                                         | Counter                                                                         | State       |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------- |
-| Reading the text of the story                              | –                                                                                       | `view.text` says so already                                                     | joined      |
-| The contents beside the text                               | They were opened                                                                        | `text.contents`                                                                 | gap         |
-| Showing or hiding the précis and the notes, and Prose only | One of the three choices changed                                                        | `text.show`, with the choice, one of three fixed words                          | gap         |
-| Reading only the scenes of a tag                           | It was started. Never the tag                                                           | `text.follow`                                                                   | gap         |
-| Making text bold, a heading or a list, and the like        | –                                                                                       | None. A counter for each button would be close to following what someone writes | not counted |
-| Moving words out of a main text                            | They were moved. Never how many, or which                                               | `text.move`, with the place, one of five fixed words                            | gap         |
-| Adding a note on a passage                                 | A note was added                                                                        | `note.add`                                                                      | gap         |
-| Checking a source                                          | A note was made a source, or its changed passage was marked as checked. Never the words | `note.source`                                                                   | gap         |
-| Suggested tags, and names that were found in the text      | A tag was put on a scene from there. It counts here, and not also as `tag.link`         | `tag.suggested`                                                                 | gap         |
+| What an author can do                                      | What is one use                                                                                                    | Counter                                                                         | State       |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ----------- |
+| Reading the text of the story                              | –                                                                                                                  | `view.text` says so already                                                     | joined      |
+| The contents beside the text                               | They were opened                                                                                                   | `text.contents`                                                                 | gap         |
+| Showing or hiding the précis and the notes, and Prose only | One of the three choices changed                                                                                   | `text.show`, with the choice, one of three fixed words                          | gap         |
+| Reading only the scenes of a tag                           | It was started. Never the tag                                                                                      | `text.follow`                                                                   | gap         |
+| Making text bold, a heading or a list, and the like        | –                                                                                                                  | None. A counter for each button would be close to following what someone writes | not counted |
+| Moving words out of a main text                            | They were moved. Never how many, or which                                                                          | `text.move`, with the place, one of five fixed words                            | gap         |
+| Adding a note on a passage                                 | A note was added                                                                                                   | `note.add`                                                                      | gap         |
+| Linking an idea to a passage                               | An idea that was there became the note on selected words. Not when the note is new. Never which, or the words      | `note.link`                                                                     | counted     |
+| Unlinking an idea from a passage                           | The link was ended, in the note or in the Idea Inspector. Not when Undo or deleting something does it. Never which | `note.unlink`                                                                   | counted     |
+| Checking a source                                          | A note was made a source, or its changed passage was marked as checked. Never the words                            | `note.source`                                                                   | gap         |
+| Suggested tags, and names that were found in the text      | A tag was put on a scene from there. It counts here, and not also as `tag.link`                                    | `tag.suggested`                                                                 | gap         |
 
 ### Tags
 

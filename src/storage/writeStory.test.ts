@@ -105,7 +105,7 @@ const CINDER: Story = {
       tags: [],
       became: [],
       belongsTo: [],
-      about: null,
+      passages: [],
     },
     {
       id: "p2",
@@ -126,7 +126,7 @@ const CINDER: Story = {
         { kind: "scene", id: "m2" },
         { kind: "chapter", id: "a1" },
       ],
-      about: null,
+      passages: [],
     },
     {
       id: "p3",
@@ -141,7 +141,7 @@ const CINDER: Story = {
       tags: [],
       became: [],
       belongsTo: [],
-      about: { scene: "m2", passage: 'the "last" stroke' },
+      passages: [{ id: "p3", scene: "m2", words: 'the "last" stroke' }],
     },
   ],
   links: [

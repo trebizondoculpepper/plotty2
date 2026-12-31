@@ -80,17 +80,22 @@ export function brokenContracts(story: Story): string[] {
   });
 
   for (const scene of scenes) {
-    const about = new Map(ideas.map((idea) => [idea.id, idea.about?.scene]));
+    const about = new Map(
+      ideas.flatMap(({ passages }) => passages.map((each) => [each.id, each.scene])),
+    );
     const found = PASSAGE_FIELDS.flatMap((field) => highlightsIn(scene[field]));
-    const areNotes = found.every((idea) => about.get(idea) === scene.id);
+    const areNotes = found.every((id) => about.get(id) === scene.id);
     expect(areNotes, `scene ${scene.id} has highlights only of its own notes`);
   }
-  for (const { id, became, belongsTo, x, y, about, drawing } of ideas) {
+  for (const { id, became, belongsTo, x, y, passages, drawing } of ideas) {
     expect(
       drawing === writeDrawing(readDrawing(drawing)) && drawing.length <= FULL,
       `idea ${id} has a clean sketch that isn't too large`,
     );
-    expect(about === null || sceneIds.has(about.scene), `idea ${id} is about a scene of the story`);
+    expect(
+      passages.every(({ scene }) => sceneIds.has(scene)),
+      `idea ${id} is about scenes of the story`,
+    );
     expect(Number.isInteger(x) && Number.isInteger(y), `idea ${id} lies on whole pixels`);
     const links = became.map((link) => `${link.kind} ${link.id}`);
     expect(new Set(links).size === links.length, `idea ${id} became each thing once`);

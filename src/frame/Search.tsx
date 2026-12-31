@@ -201,7 +201,7 @@ function Panel(props: PanelProps) {
   const all = [...inStory, ...inApp];
   const counts = { ...countKinds(inStory), commands: inApp.length };
   // Also with resolved ones only, which the list can reopen.
-  const hasNotes = story.ideas.some(({ about }) => about !== null);
+  const hasNotes = story.ideas.some(({ passages }) => passages.length > 0);
   const isBrowsing = isEmpty && kind !== "notes" && kind !== "commands";
   const groups = isBrowsing ? [] : groupsOf(all, { kind, limit, names, hasNotes });
   const lines = groups.flatMap((group) => group.lines);

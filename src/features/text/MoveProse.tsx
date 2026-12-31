@@ -1,9 +1,10 @@
 import { useId, useState } from "react";
 import type { SelectedProse } from "../../editor/selectedProse.ts";
 import { moveProse, type Prose, type ProsePlace } from "../../model/moveProse.ts";
+import { ideaOfPassage } from "../../model/passages.ts";
 import { placedIn } from "../../model/placement.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
-import type { Idea, Scene, Story } from "../../model/story.ts";
+import type { Scene, Story } from "../../model/story.ts";
 import { ChapterSelect } from "../../ui/ChapterSelect.tsx";
 import { Dialog } from "../../ui/Dialog.tsx";
 import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
@@ -222,7 +223,8 @@ function Places({ story, scene, prose, words, onMove, onClose }: PlacesProps) {
 
 /** Names a note by its passage. One that is resolved doesn’t show in the text. */
 function noteWords({ ideas }: Pick<Story, "ideas">, id: string): string {
-  const idea: Idea | undefined = ideas.find((each) => each.id === id);
+  const idea = ideaOfPassage(ideas, id);
+  const passage = idea?.passages.find((each) => each.id === id);
   const kind = idea?.where === "retired" ? "the resolved note" : "the note";
-  return `${kind} on “${idea?.about?.passage ?? ""}”`;
+  return `${kind} on “${passage?.words ?? ""}”`;
 }

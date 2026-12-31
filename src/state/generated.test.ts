@@ -60,9 +60,10 @@ test("the edits that are generated reach every part of a story", async () => {
     if (story.ideas.some(({ became }) => became.length > 1)) seen.add("used twice");
     if (story.ideas.some(({ belongsTo }) => new Set(belongsTo.map(({ kind }) => kind)).size > 1))
       seen.add("belongs to both");
+    if (story.ideas.some(({ passages }) => passages.length > 1)) seen.add("several passages");
     const resolved = story.ideas.filter(({ where }) => where === "retired");
     if (resolved.some(({ belongsTo }) => belongsTo.length > 0)) seen.add("resolved, and belongs");
-    if (resolved.some(({ about }) => about !== null)) seen.add("resolved notes");
+    if (resolved.some(({ passages }) => passages.length > 0)) seen.add("resolved notes");
     if (story.ideas.some(({ tags }) => tags.length > 0)) seen.add("tagged ideas");
     if (resolved.length > 0) seen.add("resolved");
     if (story.scenes.some(({ precis }) => highlightsIn(precis).length > 1)) seen.add("two notes");
@@ -75,6 +76,7 @@ test("the edits that are generated reach every part of a story", async () => {
     "resolved",
     "resolved notes",
     "resolved, and belongs",
+    "several passages",
     "several tags",
     "tagged ideas",
     "two notes",
@@ -128,7 +130,7 @@ test("the contracts notice what is wrong", () => {
       { kind: "chapter", id: "s" },
     ],
     drawing: "p0:u",
-    about: { scene: "gone", passage: "" },
+    passages: [{ id: "s", scene: "gone", words: "" }],
   } as const;
   const link = { between: ["s", "gone"], label: " fog" } as const;
   const wrong: Story = {
@@ -152,7 +154,7 @@ test("the contracts notice what is wrong", () => {
     "scene s has a clean role",
     "scene s has highlights only of its own notes",
     "idea s has a clean sketch that isn't too large",
-    "idea s is about a scene of the story",
+    "idea s is about scenes of the story",
     "idea s lies on whole pixels",
     "idea s became each thing once",
     "idea s became things of the story",

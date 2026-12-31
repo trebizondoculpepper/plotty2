@@ -63,7 +63,7 @@ export function noteAt(state: EditorState, at: number): string | undefined {
   const notes = key.getState(state)?.shown.notes ?? [];
   return rangesIn(state.doc)
     .filter(({ from, to }) => from <= at && at <= to)
-    .filter(({ id }) => notes.some(({ idea }) => idea.id === id))
+    .filter(({ id }) => notes.some(({ passage }) => passage.id === id))
     .sort((a, b) => a.to - a.from - (b.to - b.from))[0]?.id;
 }
 
@@ -131,7 +131,7 @@ export function rangesIn(doc: Node): readonly Range[] {
 function draw(doc: Node, { notes, selected, room }: Shown): DecorationSet {
   const begun = new Set<string>();
   const drawn = rangesIn(doc).flatMap(({ id, from, to }) => {
-    const note = notes.find(({ idea }) => idea.id === id);
+    const note = notes.find(({ passage }) => passage.id === id);
     if (!note?.place) return [];
     const { color } = note.idea;
     const highlight = Decoration.inline(from, to, {

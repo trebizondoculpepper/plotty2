@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { reopenIdea, resolveIdeas } from "../model/ideas.ts";
 import { attempt } from "../state/attempt.ts";
-import { focusBeside } from "../ui/focusBeside.ts";
 import { Said } from "../ui/Said.tsx";
 import { useSaid } from "../ui/useSaid.ts";
 import type { ViewProps } from "../view.ts";
@@ -65,7 +64,13 @@ export function AllNotes({ story, change, onOpen, onClose }: AllNotesProps) {
     if (!edit.ok) return;
     setSaid(isActive ? "Note resolved." : "Note reopened.");
     // Among all of them it stays, and so does the focus.
-    if (search.where !== null && !focusBeside(list.current, at)) shown.current?.focus();
+    if (search.where === null) return;
+    // It leaves the list with all its passages.
+    const next = [...found.slice(at + 1), ...found.slice(0, at).toReversed()].find(
+      ({ idea }) => idea.id !== id,
+    );
+    const row = next && list.current?.children[found.indexOf(next)];
+    (row?.querySelector("button") ?? shown.current)?.focus();
   }
 
   return (
@@ -181,7 +186,7 @@ export function AllNotes({ story, change, onOpen, onClose }: AllNotesProps) {
           const verb = isActive ? "Resolve" : "Reopen";
           const row = <Row story={story} note={note} words={search.words} />;
           return (
-            <li key={idea.id} {...ideaPaint(idea)}>
+            <li key={note.passage.id} {...ideaPaint(idea)}>
               {isActive ? (
                 <button type="button" className={styles.note} onClick={() => onOpen(note)}>
                   {row}
@@ -192,7 +197,7 @@ export function AllNotes({ story, change, onOpen, onClose }: AllNotesProps) {
               )}
               <button
                 type="button"
-                aria-label={`${verb} the note on “${idea.about?.passage ?? ""}”`}
+                aria-label={`${verb} the note on “${note.passage.words}”`}
                 onClick={() => turn(idea, at)}
               >
                 {verb}
@@ -211,7 +216,7 @@ interface RowProps {
   readonly words: string;
 }
 
-function Row({ story, note: { idea, scene, place, tags }, words }: RowProps) {
+function Row({ story, note: { idea, passage, scene, place, tags }, words }: RowProps) {
   return (
     <>
       <span>
@@ -224,8 +229,7 @@ function Row({ story, note: { idea, scene, place, tags }, words }: RowProps) {
         </small>
       </span>{" "}
       <span>
-        “<Marked text={idea.about?.passage ?? ""} words={words} />”
-        {!place && <small> · passage gone</small>}
+        “<Marked text={passage.words} words={words} />”{!place && <small> · passage gone</small>}
       </span>{" "}
       {idea.text.trim() !== "" && (
         <span className={styles.text}>

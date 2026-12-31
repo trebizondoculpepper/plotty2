@@ -5,7 +5,7 @@ import { originOf } from "./history.ts";
 
 /** A note on a passage, chosen in the Scene Inspector or from elsewhere. Each choice is a new object. */
 export interface NoteChoice {
-  /** The id of its idea. */
+  /** The id of its passage. */
   readonly id: string;
   /**
    * What was clicked, which "list" is a list of all notes for and "margin" its button in Text, that

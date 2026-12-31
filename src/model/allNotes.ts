@@ -28,7 +28,7 @@ export interface NoteSearch {
 
 /** The notes on all scenes in story order, also the resolved ones. */
 export function allNotes(story: Story): readonly FoundNote[] {
-  const about = new Set(story.ideas.map((idea) => idea.about?.scene));
+  const about = new Set(story.ideas.flatMap(({ passages }) => passages.map(({ scene }) => scene)));
   return storyOrder(story)
     .filter(({ id }) => about.has(id))
     .flatMap((scene) =>
@@ -60,8 +60,8 @@ export function searchNotes(
   });
 }
 
-function wordsOf({ idea, scene, tags }: FoundNote): readonly string[] {
-  return [idea.text, idea.about?.passage ?? "", sceneTitle(scene), ...tags.map(({ name }) => name)];
+function wordsOf({ idea, passage, scene, tags }: FoundNote): readonly string[] {
+  return [idea.text, passage.words, sceneTitle(scene), ...tags.map(({ name }) => name)];
 }
 
 function byName(a: Tag, b: Tag): number {

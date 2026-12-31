@@ -15,7 +15,7 @@ interface Part extends Span {
   readonly isWhole: boolean;
 }
 
-/** The selected words, or the idea whose passage they are only a part of. */
+/** The selected words, or the note whose passage they are only a part of. */
 export type SelectedProse =
   | { readonly prose: Prose; readonly words: number }
   | { readonly cutsThrough: string };

@@ -65,8 +65,13 @@ export function moveProse(
   const isFirst = "scene" in to && to.at === "start";
   const thing = { ...target, text: isFirst ? moved + target.text : target.text + moved };
   const ideas = now.ideas.map((idea) =>
-    idea.about && notes.includes(idea.id)
-      ? { ...idea, about: { ...idea.about, scene: thing.id } }
+    idea.passages.some((passage) => notes.includes(passage.id))
+      ? {
+          ...idea,
+          passages: idea.passages.map((passage) =>
+            notes.includes(passage.id) ? { ...passage, scene: thing.id } : passage,
+          ),
+        }
       : idea,
   );
   return {

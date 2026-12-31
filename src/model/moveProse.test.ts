@@ -55,7 +55,7 @@ test("words go to the start or the end of another scene, with their note", () =>
 
   // It is the same idea, and only its scene is another.
   const old = story.ideas[0];
-  expect(end.story.ideas).toEqual([{ ...old, about: { ...old.about, scene: two } }]);
+  expect(end.story.ideas).toEqual([{ ...old, passages: [{ ...old.passages[0], scene: two }] }]);
   const [first, second] = [one, two].map((id) => end.story.scenes.find((each) => each.id === id));
   if (!first || !second) throw new Error("no scene");
   expect(notesOn(end.story, first)).toEqual([]);
@@ -66,7 +66,7 @@ test("a resolved note goes along too", () => {
   const { story, one, two, note, noted } = example();
   const resolved = done(resolveIdeas(story, [note])).story;
   const { ideas } = done(moveProse(resolved, one, noted, { scene: two, at: "end" })).story;
-  expect(ideas[0]).toMatchObject({ where: "retired", about: { scene: two } });
+  expect(ideas[0]).toMatchObject({ where: "retired", passages: [{ scene: two }] });
 });
 
 test("within a scene words move both ways, and nowhere when they are there already", () => {
@@ -88,7 +88,7 @@ test("a new scene gets the words, right after this one or unplaced", () => {
   expect(after.thing).toMatchObject({ text: noted.moved, title: "New Card" });
   const apart = done(moveProse(story, one, noted, { newScene: "unplaced" }));
   expect(apart.thing).toMatchObject({ text: noted.moved, chapter: null });
-  expect(apart.story.ideas[0].about?.scene).toBe(apart.thing.id);
+  expect(apart.story.ideas[0].passages[0].scene).toBe(apart.thing.id);
   expect(textOf(apart.story, one)).toBe("<p>One</p>");
 });
 

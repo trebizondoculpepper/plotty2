@@ -254,7 +254,7 @@ test.describe("at 320 pixels", () => {
     const idea = {
       ...{ id: "i1", text: "A glass shoe", type: "event" as const, x: 14, y: 14 },
       ...{ where: "board" as const, reason: "", became: [], belongsTo: [], color: null },
-      ...{ drawing: "", about: null, tags: ["tshoe"] },
+      ...{ drawing: "", passages: [], tags: ["tshoe"] },
     };
     await loadFile(page, { ...tagged(), ideas: [idea] });
     await page.setViewportSize({ width: 320, height: 800 });

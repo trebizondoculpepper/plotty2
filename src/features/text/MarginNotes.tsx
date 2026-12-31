@@ -64,10 +64,12 @@ export function MarginNotes(props: MarginNotesProps) {
     // Without a button of its own the note is gone from the page.
     if (hasButtons) {
       afterClosing(() => {
-        const button = list.current?.querySelector<HTMLElement>(`[data-opens="${note.idea.id}"]`);
+        const button = list.current?.querySelector<HTMLElement>(
+          `[data-opens="${note.passage.id}"]`,
+        );
         const words = list.current
           ?.closest("[data-reads]")
-          ?.querySelector(`[data-note="${note.idea.id}"]`);
+          ?.querySelector(`[data-note="${note.passage.id}"]`);
         // The page stays, so the focus goes to what can be seen.
         const goesToWords = !isSeen(button, covered) && isSeen(words, covered);
         if (goesToWords) onPassage(note);
@@ -87,9 +89,10 @@ export function MarginNotes(props: MarginNotesProps) {
     >
       {notes.map((note, i) => {
         const { idea, place, changed } = note;
-        const { id, text, about } = idea;
-        const passage = `“${about?.passage ?? ""}”`;
-        const before = i === 0 ? after : notes[i - 1].idea.id;
+        const { id, words: quoted } = note.passage;
+        const { text } = idea;
+        const passage = `“${quoted}”`;
+        const before = i === 0 ? after : notes[i - 1].passage.id;
         const at: CSSProperties & Record<"--passage" | "--own-place" | "--before", string> = {
           "--passage": passageAnchor(id),
           "--own-place": noteAnchor(id),

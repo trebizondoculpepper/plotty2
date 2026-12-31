@@ -19,7 +19,7 @@ const heading = (page: Page) => linked(page).getByRole("heading");
 function story(more: Partial<Idea> = {}): Story {
   const idea: Idea = {
     ...{ id: "i1", text: "Glass", type: "event", x: 0, y: 0, where: "board", reason: "" },
-    ...{ color: null, drawing: "", tags: [], about: null },
+    ...{ color: null, drawing: "", tags: [], passages: [] },
     became: [{ kind: "scene", id: "sash" }],
     belongsTo: [{ kind: "chapter", id: "cstorm" }],
     ...more,

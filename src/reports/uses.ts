@@ -18,6 +18,8 @@ export const USES = [
   "idea.belong.scene",
   "idea.belong.chapter",
   "idea.unlink",
+  "note.link",
+  "note.unlink",
   "inspector.keep",
   "inspector.follow",
   "settings.inspectors",

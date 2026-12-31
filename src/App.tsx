@@ -385,14 +385,14 @@ export function App({ views, opened }: AppProps) {
     });
   }
 
-  function showListed({ idea, scene: { id } }: FoundNote) {
+  function showListed({ passage, scene: { id } }: FoundNote) {
     setIsListingNotes(false);
-    afterList(() => showNote(idea.id, id));
+    afterList(() => showNote(passage.id, id));
   }
 
-  function showNote(idea: string, scene: string, isCounted = true) {
+  function showNote(passage: string, scene: string, isCounted = true) {
     goToScene(scene);
-    inspectScene(scene, { note: { id: idea, why: "list" } }, isCounted);
+    inspectScene(scene, { note: { id: passage, why: "list" } }, isCounted);
   }
 
   /** Makes it the current scene, and shows its chapter if the views leave that out. */

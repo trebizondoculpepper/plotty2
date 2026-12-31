@@ -45,7 +45,7 @@ A place where the words can't go is off and says why, such as "This is the first
 
 ## Notes in the margin
 
-"+ Add note" makes a [note on the selected words](writing-text.md#a-note-on-a-passage-becomes-an-idea), in the précis or the main text, and opens it beside them with the focus in its field. It is the same note as in the Scene Inspector and the same idea as on the Ideas board, so a change in one place shows in all of them.
+"+ Add note" makes a [note on the selected words](writing-text.md#a-note-on-a-passage-becomes-an-idea), in the précis or the main text, and opens it beside them with the focus in its field. It is the same note as in the Scene Inspector and the same idea as on the Ideas board, so a change in one place shows in all of them. "Link existing idea…" beside it does the same with [an idea that is there](writing-text.md#one-idea-on-several-passages). Cancelling gives the focus back to the text.
 
 - **Each note stands beside its passage.** Where two passages are close, the later note moves down below the one before, so none covers another. A note shows its number and its first words. The one that is open shows its field and all that can be done with it, as in [the Notes column](writing-text.md#the-notes-column).
 - **From one to the other:** a click on a highlight opens its note and leaves the caret in the text, and `Option`+`Return` takes the focus there. The passage at the top of an open note, of which up to four lines show, is "Go to passage", and leads to the words while the note stays open. "Close" and `Escape` give the focus to the note’s own button. When that is outside the window and the passage isn’t, the focus goes to the passage instead, so that it can be seen. Only the format tools can then need room.

@@ -57,6 +57,8 @@ interface PassageProps {
   /** With the keyboard, the author wants to go to the note. */
   readonly onSelect: (id: string, withKeys: boolean) => void;
   readonly onAdd: (passage: Passage) => void;
+  /** Asks for an idea that is there already, to link to it. */
+  readonly onLinkIdea: (passage: Passage) => void;
   /** Moves the selected words somewhere else. */
   readonly onMove?: (chosen: SelectedProse) => void;
   readonly finder: Ref<PassageFinder>;
@@ -307,6 +309,13 @@ export function RichTextEditor({
 
   const find = () => selectedPassage(editor, isNote);
   const goTo = (id: string) => goToPassage(editor, id);
+  /** Does something with the selected words, or gives the hint why it can't. */
+  const withPassage = (run: (passage: Passage) => void) => {
+    const passage = find();
+    if (typeof passage === "string") return passage;
+    run(passage);
+    return "";
+  };
   useImperativeHandle(passages?.finder, () => ({ find, goTo }));
 
   return (
@@ -322,15 +331,8 @@ export function RichTextEditor({
         <Tools
           editor={editor}
           label={label}
-          onAddNote={
-            passages &&
-            (() => {
-              const passage = find();
-              if (typeof passage === "string") return passage;
-              passages.onAdd(passage);
-              return "";
-            })
-          }
+          onAddNote={passages && (() => withPassage(passages.onAdd))}
+          onLinkIdea={passages && (() => withPassage(passages.onLinkIdea))}
           onMove={
             passages?.onMove &&
             (() => {

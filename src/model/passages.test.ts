@@ -2,8 +2,19 @@
 import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
 import { cleanRichText } from "./cleanRichText.ts";
-import { deleteIdea, editIdea, mergeIdeas, promoteToTag } from "./ideas.ts";
-import { addNote, markChecked, moveNote, notesOn, setSource, type Passage } from "./passages.ts";
+import { deleteIdea, editIdea, mergeIdeas, promoteToTag, resolveIdeas } from "./ideas.ts";
+import {
+  addNote,
+  isLinkedTo,
+  linkPassage,
+  markChecked,
+  moveNote,
+  notesOn,
+  passagesOf,
+  setSource,
+  unlinkPassage,
+  type Passage,
+} from "./passages.ts";
 import { toPlainText } from "./richText.ts";
 import { addScene, deleteScenes, editScene, newStory, type Story } from "./story.ts";
 import { ideaWords } from "./titles.ts";
@@ -55,7 +66,7 @@ test("a note highlights its passage, and is an event on the board without words"
     text: "",
     type: "event",
     where: "board",
-    about: { scene: id, passage: "midnight" },
+    passages: [{ id: notes[0], scene: id, words: "midnight" }],
   });
   const spots = story.ideas.map(({ x, y }) => `${x} ${y}`);
   expect(new Set(spots).size).toBe(3);
@@ -111,10 +122,10 @@ test("a note outlives its scene, with the words of its passage if it has none", 
   const { story, id, notes } = withNotes();
   const named = done(editIdea(story, notes[0], { text: "Twelve strokes" })).story;
   const { ideas } = done(deleteScenes(named, [id])).story;
-  expect(ideas.map(({ text, about }) => ({ text, about }))).toEqual([
-    { text: "Twelve strokes", about: null },
-    { text: "“ball”", about: null },
-    { text: "“clock”", about: null },
+  expect(ideas.map(({ text, passages }) => ({ text, passages }))).toEqual([
+    { text: "Twelve strokes", passages: [] },
+    { text: "“ball”", passages: [] },
+    { text: "“clock”", passages: [] },
   ]);
 });
 
@@ -122,11 +133,11 @@ test("a note without words is merged and promoted by its passage", () => {
   const { story, notes } = withNotes();
   expect(done(mergeIdeas(story, notes.slice(0, 2))).thing).toMatchObject({
     text: "“midnight”\n“ball”",
-    about: null,
+    passages: [],
   });
   const tag = done(promoteToTag(story, notes[0]));
   expect(tag.thing.name).toBe("“midnight”");
-  expect(tag.story.ideas[0].about?.passage).toBe("midnight");
+  expect(tag.story.ideas[0].passages[0].words).toBe("midnight");
 });
 
 test("a note needs a scene, and only a note can get another passage", () => {
@@ -158,22 +169,21 @@ test("only a source asks to be checked, whenever its own words change", () => {
   expect(changed(now)).toEqual([null, "Tom & midnight", null]);
   now = done(markChecked(now, midnight)).story;
   expect(changed(now)).toEqual([null, null, null]);
-  expect(now.ideas[0].about).toEqual({
-    scene: id,
-    passage: "midnight",
-    checked: "Tom & midnight",
-  });
+  expect(now.ideas[0].passages).toEqual([
+    { id: midnight, scene: id, words: "midnight", checked: "Tom & midnight" },
+  ]);
   now = write(now, "Tom", "Ann");
   expect(changed(now)).toEqual([null, "Ann & midnight", null]);
 
   // Attached again it has a new quotation, and as any other note it has none to check.
   const { precis } = sceneOf(now);
   const again = done(moveNote(now, midnight, "precis", passage(precis, "from"))).story;
-  expect(again.ideas[0].about).toEqual({ scene: id, passage: "from", checked: "from" });
-  expect(done(setSource(now, midnight, false)).thing.about).toEqual({
-    scene: id,
-    passage: "midnight",
-  });
+  expect(again.ideas[0].passages).toEqual([
+    { id: midnight, scene: id, words: "from", checked: "from" },
+  ]);
+  expect(done(setSource(now, midnight, false)).thing.passages).toEqual([
+    { id: midnight, scene: id, words: "midnight" },
+  ]);
   expect(markChecked(now, ball)).toEqual(MISSING);
   expect(setSource(now, "gone", true)).toEqual(MISSING);
   const gone = done(editScene(now, id, { precis: "" })).story;
@@ -195,4 +205,95 @@ test("a source is found in highlights that lie inside each other, and over a new
   expect(changed(`<p>${mark(midnight, "at")}</p><p>${mark(midnight, "midnight")}</p>`)).toBe(
     "at midnight",
   );
+});
+
+test("an idea is the note on several passages, in the order of the story", () => {
+  const { story, id, notes } = withNotes();
+  const [midnight, , clock] = notes;
+  const before = done(addScene(story, story.chapters[0].id, { text: "<p>Twelve.</p>" }));
+  const other = before.thing;
+  const far = done(
+    linkPassage(before.story, clock, other.id, "text", passage(other.text, "Twelve")),
+  );
+  const near = done(
+    linkPassage(far.story, clock, id, "precis", passage(sceneOf(far.story).precis, "She")),
+  );
+  const [, , idea] = near.story.ideas;
+  expect(idea.passages.map(({ words }) => words)).toEqual(["clock", "Twelve", "She"]);
+  expect(idea.passages[0].id).toBe(clock);
+  const listed = passagesOf(near.story, idea).map(
+    ({ passage: { words }, place, scene }) => `${scene.id === id} ${words} ${place?.number}`,
+  );
+  expect(listed).toEqual(["true She 1", "true clock 4", "false Twelve 1"]);
+
+  // One goes, and the others and all words stay.
+  const gone = done(editScene(near.story, other.id, { text: "" })).story;
+  expect(passagesOf(gone, idea).map(({ place }) => place?.number)).toEqual([1, 4, undefined]);
+  const without = done(unlinkPassage(near.story, clock));
+  expect(without.thing.passages.map(({ words }) => words)).toEqual(["Twelve", "She"]);
+  expect(sceneOf(without.story).text).toBe("<p>The clock struck.</p>");
+  expect(show(without.story)).toHaveLength(3);
+  expect(unlinkPassage(without.story, clock)).toEqual(MISSING);
+
+  // With its scene only that one goes, and an idea that is deleted takes all highlights along.
+  const { ideas } = done(deleteScenes(near.story, [id])).story;
+  expect(ideas[2]).toMatchObject({ text: "", passages: [{ words: "Twelve" }] });
+  const deleted = done(deleteIdea(near.story, clock)).story;
+  expect(deleted.scenes.map(({ text }) => text)).toEqual([
+    "<p>The clock struck.</p>",
+    "<p>Twelve.</p>",
+  ]);
+  expect(sceneOf(deleted).precis).toBe(sceneOf(story).precis);
+  // Merged it keeps the words of all.
+  const merged = done(mergeIdeas(near.story, [midnight, clock])).story;
+  expect(merged.ideas.find((each) => each.id === clock)?.text).toBe("“clock”\n“Twelve”\n“She”");
+});
+
+test("the same words at the same place are linked once, and elsewhere again", () => {
+  const { story, id, notes } = withNotes();
+  const [midnight, ball] = notes;
+  const twice = done(editScene(story, id, { text: "<p>midnight, midnight</p>" })).story;
+  const { precis, text } = sceneOf(twice);
+  const same = {
+    words: "midnight",
+    highlighted: (own: string) =>
+      cleanRichText(
+        precis.replace(
+          new RegExp(`(<mark data-n="${midnight}">)`),
+          own === midnight ? "$1" : `<mark data-n="${own}">$1`,
+        ),
+        { passages: (each) => each },
+      ),
+  };
+  expect(linkPassage(twice, midnight, id, "precis", same)).toEqual({
+    ok: false,
+    problem: "linked",
+  });
+  const first = passage(text, "midnight");
+  expect(isLinkedTo(twice.ideas[0], sceneOf(twice), "text", first)).toBe(false);
+  const one = done(linkPassage(twice, midnight, id, "text", first));
+  expect(isLinkedTo(one.story.ideas[0], sceneOf(one.story), "text", first)).toBe(true);
+  const second = {
+    words: "midnight",
+    highlighted: (own: string) =>
+      cleanRichText(`<p>midnight, <mark data-n="${own}">midnight</mark></p>`, {
+        passages: (each) => each,
+      }),
+  };
+  expect(isLinkedTo(one.story.ideas[0], sceneOf(one.story), "text", second)).toBe(false);
+  // Another idea can have them as well.
+  expect(isLinkedTo(one.story.ideas[1], sceneOf(one.story), "text", first)).toBe(false);
+  const resolved = done(resolveIdeas(twice, [ball])).story;
+  expect(linkPassage(resolved, ball, id, "text", first)).toEqual(MISSING);
+  expect(linkPassage(twice, midnight, "gone", "text", first)).toEqual(MISSING);
+});
+
+test("without its last passage an idea stays, with the words of that if it has none", () => {
+  const { story, notes } = withNotes();
+  expect(done(unlinkPassage(story, notes[1])).thing).toMatchObject({
+    text: "“ball”",
+    passages: [],
+  });
+  const named = done(editIdea(story, notes[1], { text: "Too short" })).story;
+  expect(done(unlinkPassage(named, notes[1])).thing.text).toBe("Too short");
 });

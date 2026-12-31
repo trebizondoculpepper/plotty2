@@ -32,6 +32,8 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "idea.belong.scene": "2026-12-31",
   "idea.belong.chapter": "2026-12-31",
   "idea.unlink": "2026-12-31",
+  "note.link": "2026-12-31",
+  "note.unlink": "2026-12-31",
   "inspector.keep": "2026-12-31",
   "inspector.follow": "2026-12-31",
   "settings.inspectors": "2026-12-31",

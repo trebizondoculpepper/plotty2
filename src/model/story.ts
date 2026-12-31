@@ -106,6 +106,18 @@ export interface Belonging {
   readonly id: string;
 }
 
+/** A passage that an idea is a note on. */
+export interface NotedPassage {
+  /** The highlight in the scene has it too. That of the first one is the id of the idea. */
+  readonly id: string;
+  /** The id of a scene that the story has. */
+  readonly scene: string;
+  /** Its words as they were when it was linked. */
+  readonly words: string;
+  /** Only for a source: its words when the author last checked them. */
+  readonly checked?: string;
+}
+
 /** Anything that the author writes down before it has a place in the story. */
 export interface Idea {
   /** Stays the same whatever the author changes. */
@@ -133,16 +145,8 @@ export interface Idea {
   readonly belongsTo: readonly Belonging[];
   /** The strokes of its sketch, as text. Empty without one. */
   readonly drawing: string;
-  /**
-   * For a note on a passage: the id of its scene, and the words as they were when the note was
-   * made. The highlight in the scene has the id of the idea.
-   */
-  readonly about: {
-    readonly scene: string;
-    readonly passage: string;
-    /** Only for a source: the words of the passage when the author last checked them. */
-    readonly checked?: string;
-  } | null;
+  /** Those that it is a note on, in the order in which they were linked. */
+  readonly passages: readonly NotedPassage[];
 }
 
 /** A line between two ideas. It has no direction. */
@@ -333,13 +337,17 @@ export function deleteScenes(story: Story, ids: readonly string[]): StoryEdit<re
   const scenes = story.scenes.filter(({ id }) => !chosen.has(id));
   const unlinkedIdeas = ids.reduce((left, id) => unlinked(left, "scene", id), story.ideas);
   const ideas = withoutBelonging(unlinkedIdeas, ids).map((idea) =>
-    // A note without words of its own keeps those of its passage.
-    idea.about && chosen.has(idea.about.scene)
-      ? { ...idea, text: ideaWords(idea), about: null }
-      : idea,
+    withoutPassages(idea, ({ scene }) => chosen.has(scene)),
   );
   const pictures = picturesWithout(story, ids);
   return { ok: true, story: { ...story, scenes, ideas, pictures }, thing };
+}
+
+/** An idea that is no note on some passages any more. Without words of its own it keeps those of the last. */
+export function withoutPassages(idea: Idea, isGone: (passage: NotedPassage) => boolean): Idea {
+  const passages = idea.passages.filter((passage) => !isGone(passage));
+  if (passages.length === idea.passages.length) return idea;
+  return { ...idea, text: passages.length === 0 ? ideaWords(idea) : idea.text, passages };
 }
 
 /** The pictures that are left when what they show goes. */
@@ -394,6 +402,13 @@ export function replace<Thing extends { readonly id: string }>(
 export function freshId(story: Story): string {
   const { scenes, tags, ideas, pictures } = story;
   return newId(
-    [...allChapters(story), ...scenes, ...tags, ...ideas, ...pictures].map(({ id }) => id),
+    [
+      ...allChapters(story),
+      ...scenes,
+      ...tags,
+      ...ideas,
+      ...ideas.flatMap(({ passages }) => passages),
+      ...pictures,
+    ].map(({ id }) => id),
   );
 }

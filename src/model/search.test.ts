@@ -8,7 +8,7 @@ const plainScene: Scene = {
 };
 const plainIdea: Idea = {
   ...{ id: "", text: "", type: "event", x: 0, y: 0, where: "board", reason: "", color: null },
-  ...{ drawing: "", tags: [], became: [], belongsTo: [], about: null },
+  ...{ drawing: "", tags: [], became: [], belongsTo: [], passages: [] },
 };
 
 /** A story that has the word "rain" once in every place that can be searched. */
@@ -45,7 +45,12 @@ function rainy(): Story {
       { ...plainIdea, id: "i1", text: "Rain dance\nSecond line" },
       { ...plainIdea, id: "i2", text: "Old", where: "retired", reason: "Too much rain" },
       { ...plainIdea, id: "i3", text: "Wet street" },
-      { ...plainIdea, id: "n1", text: "Why rain?", about: { scene: "late", passage: "rain" } },
+      {
+        ...plainIdea,
+        id: "n1",
+        text: "Why rain?",
+        passages: [{ id: "n1", scene: "late", words: "rain" }],
+      },
     ],
     links: [
       { between: ["i1", "i2"], label: "rain that is over" },
@@ -146,7 +151,7 @@ test("the results of each kind are counted", () => {
 
 test("without words, each note shows once", () => {
   const story = rainy();
-  const bare = { ...plainIdea, id: "n2", about: { scene: "early", passage: "drops" } };
+  const bare = { ...plainIdea, id: "n2", passages: [{ id: "n2", scene: "early", words: "drops" }] };
   const notes = notesToBrowse(searchable({ ...story, ideas: [...story.ideas, bare] }));
   expect(notes.map(({ title, excerpt }) => [title, excerpt])).toEqual([
     // Its scene comes first, although the note is newer.

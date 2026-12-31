@@ -1,5 +1,5 @@
 import { SHEET } from "../model/drawing.ts";
-import { wordsWithPassage } from "../model/ideas.ts";
+import { wordsWithPassages } from "../model/ideas.ts";
 import type { Idea } from "../model/story.ts";
 import { Drawing } from "./Drawing.tsx";
 import { TYPE_WORDS } from "./ideaTypes.ts";
@@ -14,7 +14,7 @@ interface ResolvedIdeaProps {
 export function ResolvedIdea({ idea, name }: ResolvedIdeaProps) {
   return (
     <>
-      <p className={styles.words}>{wordsWithPassage(idea)}</p>
+      <p className={styles.words}>{wordsWithPassages(idea)}</p>
       {idea.drawing !== "" && (
         <svg
           className={styles.sketch}

@@ -20,7 +20,7 @@ const cards = (page: Page) =>
 function withIdeas(): Story {
   const card = (id: string, text: string, more: Partial<Idea> = {}): Idea => ({
     ...{ id, text, type: "event", x: 0, y: 0, where: "board", reason: "", color: null },
-    ...{ drawing: "", tags: [], became: [], belongsTo: [], about: null },
+    ...{ drawing: "", tags: [], became: [], belongsTo: [], passages: [] },
     ...more,
   });
   return {

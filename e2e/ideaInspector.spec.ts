@@ -15,7 +15,7 @@ const words = (page: Page) => page.getByRole("textbox", { name: "Words" });
 function story(): Story {
   const idea = (id: string, text: string, x: number): Idea => ({
     ...{ id, text, type: "event", x, y: 14, where: "board", reason: "", color: null },
-    ...{ drawing: "", tags: [], became: [], belongsTo: [], about: null },
+    ...{ drawing: "", tags: [], became: [], belongsTo: [], passages: [] },
   });
   return {
     ...example(),

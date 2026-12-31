@@ -66,7 +66,7 @@ export function addIdea(
     became: [],
     belongsTo: [],
     drawing: "",
-    about: null,
+    passages: [],
   };
   return { ok: true, story: { ...story, ideas: [...story.ideas, thing] }, thing };
 }
@@ -113,19 +113,19 @@ export function resolveIdeas(story: Story, ids: readonly string[]): StoryEdit<re
 }
 
 /**
- * Takes the originals of a merged idea off the board. Their contents stay, with the words of a
- * passage. All that joined them to anything is the new idea's.
+ * Takes the originals of a merged idea off the board. Their contents stay, with the words of
+ * its passages. All that joined them to anything is the new idea's.
  */
 function withoutOriginals(story: Story, old: readonly Idea[]): Story {
   const thing = old.map((idea): Idea => ({
     ...idea,
-    text: wordsWithPassage(idea),
+    text: wordsWithPassages(idea),
     where: "retired",
     reason: "Merged",
     tags: [],
     became: [],
     belongsTo: [],
-    about: null,
+    passages: [],
   }));
   const ids = old.map(({ id }) => id);
   const isGone = (id: string) => ids.includes(id);
@@ -148,8 +148,8 @@ export function reopenIdea(story: Story, id: string): StoryEdit<Idea> {
 }
 
 /** Whether an idea is linked to anything in the story besides other ideas. */
-export function isUsed({ belongsTo, tags, became, about }: Idea): boolean {
-  return belongsTo.length > 0 || tags.length > 0 || became.length > 0 || about !== null;
+export function isUsed({ belongsTo, tags, became, passages }: Idea): boolean {
+  return belongsTo.length > 0 || tags.length > 0 || became.length > 0 || passages.length > 0;
 }
 
 /**
@@ -358,16 +358,20 @@ export function activeIdeas({ ideas }: Pick<Story, "ideas">): readonly Idea[] {
   return ideas.filter(({ where }) => where === "board");
 }
 
-/** The scenes without the highlight that an idea has in one of them, if it is a note. */
-function withoutNote(scenes: readonly Scene[], { id, about }: Idea): readonly Scene[] {
-  const scene = scenes.find((each) => each.id === about?.scene);
-  return scene ? replace(scenes, withoutHighlight(scene, id)) : scenes;
+/** The scenes without the highlights of an idea. */
+function withoutNote(scenes: readonly Scene[], { passages }: Idea): readonly Scene[] {
+  return passages.reduce((left, { id, scene: own }) => {
+    const scene = left.find((each) => each.id === own);
+    return scene ? replace(left, withoutHighlight(scene, id)) : left;
+  }, scenes);
 }
 
-/** The words of an idea, and those of the passage that it is a note on. */
-export function wordsWithPassage(idea: Idea): string {
-  const words = ideaWords(idea);
-  return idea.about && words === idea.text ? `${words}\n“${idea.about.passage}”` : words;
+/** The words of an idea, and those of the passages that it is a note on. */
+export function wordsWithPassages(idea: Idea): string {
+  const [first, ...others] = idea.passages.map(({ words }) => `“${words}”`);
+  // Without words of its own it is called by the first.
+  const own = ideaWords(idea);
+  return [own, ...(own === idea.text && first ? [first] : []), ...others].join("\n");
 }
 
 function rounded({ x, y }: Spot): Spot {

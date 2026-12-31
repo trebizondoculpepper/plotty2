@@ -15,7 +15,7 @@ const ARRIVAL: Belonging = { kind: "chapter", id: "carrival" };
 
 const idea = (id: string, text: string, belongsTo: readonly Belonging[], more = {}): Idea => ({
   ...{ id, text, belongsTo, type: "event", x: 0, y: 0, where: "board", reason: "" },
-  ...{ color: null, drawing: "", tags: [], about: null, became: [] },
+  ...{ color: null, drawing: "", tags: [], passages: [], became: [] },
   ...more,
 });
 

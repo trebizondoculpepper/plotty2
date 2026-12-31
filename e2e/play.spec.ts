@@ -149,7 +149,7 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
   const note: Idea = {
     ...{ id: "note", text: "Why?", type: "event", x: 0, y: 0, where: "board", reason: "" },
     ...{ color: null, drawing: "", tags: [], became: [], belongsTo: [] },
-    about: { scene: story.scenes[0].id, passage: "It" },
+    passages: [{ id: "note", scene: story.scenes[0].id, words: "It" }],
   };
   await openScenes(page, { ...story, ideas: [...story.ideas, note] });
   const check = async (where: string) => expect(await forgotten(page), where).toEqual([]);
