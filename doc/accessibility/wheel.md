@@ -353,6 +353,31 @@ The test is [e2e/chapterDrag.spec.ts](../../e2e/chapterDrag.spec.ts), and [e2e/c
 | 4.1.3 Status messages                       | Pass       | A test reads what is said                                                    |
 | By touch, by voice, or with a screen reader | Unverified | None of them was tried                                                       |
 
+### From one ring to the other
+
+A chapter leaves the book, or comes into it, when its band is dragged to the other ring (#577).
+
+> Take Storm out of the book. Put Cut after Arrival.
+
+| Spoken intent                | Target                               | Path                                                                                                          | Spoken result                                                                                             | How it is shown |
+| ---------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------- |
+| "Take Storm out of the book" | The button "Storm, 1 scene"          | `Return` for its menu, "Move to…", "Unplaced" and the position. With a mouse: drag its band to the outer ring | "Storm moved: unplaced chapter 2 of 2." The focus is on its band, or on its first scene if that is hidden | Test            |
+| "Put Cut after Arrival"      | The button "Unplaced: Cut, 2 scenes" | The same, with "In the book"                                                                                  | "Cut moved: chapter 2 of 4." The focus is on its band                                                     | Test            |
+| "Move Cut to 200 degrees"    | The button "Unplaced: Cut, 2 scenes" | `Return` for its menu, "Move to…" and 200 in "Track angle". With a mouse: drag its band along the ring        | "Cut moved: unplaced chapter 1 of 1." The focus is on its band                                            | Test            |
+| "Never mind", while dragging | The band that is being dragged       | `Escape`                                                                                                      | The old order                                                                                             | Test            |
+
+The tests are [e2e/chapterRings.spec.ts](../../e2e/chapterRings.spec.ts) for dragging, and [e2e/outerChapters.spec.ts](../../e2e/outerChapters.spec.ts) for the menu with keys.
+
+| Criterion                                   | Result     | Evidence                                                                                       |
+| ------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of color                          | Pass       | A line shows the place, and words beside the pointer name it                                   |
+| 2.1.1 Keyboard                              | Pass       | "Move to…" reaches both rings with keys alone, and any angle of the outer one. A test sets one |
+| 2.4.3 Focus order                           | Pass       | Tests look where the focus is after a drop in each direction                                   |
+| 2.5.2 Pointer cancellation                  | Pass       | Nothing moves before the drop, and `Escape` cancels it                                         |
+| 2.5.7 Dragging movements                    | Pass       | "Move to…" in the menu does it without dragging                                                |
+| 4.1.3 Status messages                       | Pass       | A test reads what is said                                                                      |
+| By touch, by voice, or with a screen reader | Unverified | None of them was tried                                                                         |
+
 ## Without the threads
 
 The list "Show" and all that belonged to its choice "Threads" are gone (#339).

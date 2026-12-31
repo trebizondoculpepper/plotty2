@@ -6,6 +6,7 @@ import { divisionOf } from "../model/storyKind.ts";
 import { ChapterSelect } from "./ChapterSelect.tsx";
 import { Dialog } from "./Dialog.tsx";
 import styles from "./MoveScenes.module.css";
+import { TrackAngle } from "./TrackAngle.tsx";
 import { count } from "./words.ts";
 
 interface MoveScenesProps {
@@ -94,18 +95,7 @@ export function MoveScenes({ story, ids, onMove, onClose }: MoveScenesProps) {
           </select>
         </label>
         {chapter === null && (
-          <label>
-            Track angle in degrees clockwise from the start
-            <input
-              type="number"
-              min={0}
-              max={359.99}
-              step={0.01}
-              value={angle}
-              placeholder="Leave blank to use Position"
-              onChange={(event) => setAngle(event.target.value)}
-            />
-          </label>
+          <TrackAngle value={angle} placeholder="Leave blank to use Position" onChange={setAngle} />
         )}
       </form>
     </Dialog>

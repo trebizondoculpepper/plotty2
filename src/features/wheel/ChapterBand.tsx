@@ -33,8 +33,6 @@ interface ChapterBandProps {
   readonly band: Band;
   /** Where the scenes are that belong to them. */
   readonly scenesBand: Band;
-  /** Whether they can't be dragged. */
-  readonly isFixed?: boolean;
   readonly measure: Measure;
   readonly onOpenChapter: (chapter: string) => void;
   readonly onMenu: (chapter: string, x: number, y: number) => void;
@@ -45,14 +43,12 @@ interface ChapterBandProps {
 /** One chapter, which can be dragged to another place. A finger uses its menu for that. */
 function MovableChapter({
   chapter,
-  isFixed,
   ...props
 }: SVGProps<SVGGElement> & {
   readonly chapter: string;
-  readonly isFixed: boolean;
   readonly children: ReactNode;
 }) {
-  const { moveProps, isMoving } = useMovableChapter(chapter, isFixed);
+  const { moveProps, isMoving } = useMovableChapter(chapter);
   return <g {...props} {...moveProps} data-moving={isMoving} />;
 }
 
@@ -61,7 +57,7 @@ function MovableChapter({
  * reaches one of them, and the arrow keys the others.
  */
 export function ChapterBand(props: ChapterBandProps) {
-  const { story, name, chapters, prefix = "", band, scenesBand, isFixed = false } = props;
+  const { story, name, chapters, prefix = "", band, scenesBand } = props;
   const { measure, onOpenChapter, onMenu, onStep } = props;
   const [reached, setReached] = useState<string | null>(null);
   const shown = chapters.filter(({ isShown }) => isShown).map(({ chapter }) => chapter);
@@ -118,7 +114,6 @@ export function ChapterBand(props: ChapterBandProps) {
             <MovableChapter
               key={chapter}
               chapter={chapter}
-              isFixed={isFixed}
               {...ownPaint(color)}
               role="button"
               aria-haspopup="menu"

@@ -1,6 +1,6 @@
 import { useDraggable } from "@dnd-kit/react";
 import { createContext, useContext } from "react";
-import type { ChapterSpot } from "../model/chapters.ts";
+import type { ChapterOnTrack, ChapterSpot } from "../model/chapters.ts";
 import type { SceneSpot } from "../model/sceneOrder.ts";
 import { dropEnd, dropScene } from "./sceneMoves.ts";
 import styles from "./SceneMoves.module.css";
@@ -13,7 +13,7 @@ interface Drag {
   readonly movingChapter: string | null;
   readonly spot: SceneSpot | null;
   /** Where a chapter that is being dragged would land. */
-  readonly chapterSpot: ChapterSpot | null;
+  readonly chapterSpot: ChapterSpot | ChapterOnTrack | null;
 }
 
 export const NO_DRAG: Drag = { moving: [], movingChapter: null, spot: null, chapterSpot: null };
@@ -54,9 +54,9 @@ export function useDropEnd(chapter: string | null) {
  * Lets a chapter be dragged, by its heading if that has the `handleRef`, and others be dropped before or after it. `SceneMoves`
  * needs `onMoveChapter` for it.
  */
-export function useMovableChapter(id: string, isFixed = false) {
+export function useMovableChapter(id: string) {
   const { chapterSpot: spot, movingChapter } = useContext(DragContext);
-  const { ref, handleRef } = useDraggable({ id, type: CHAPTER, disabled: isFixed });
+  const { ref, handleRef } = useDraggable({ id, type: CHAPTER });
   const isBefore = spot !== null && "before" in spot && spot.before === id;
   const isAfter = spot !== null && "after" in spot && spot.after === id;
   return {

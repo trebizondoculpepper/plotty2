@@ -4,6 +4,7 @@ import {
   deleteChapter,
   moveChapter,
   type ChapterEnd,
+  type ChapterOnTrack,
   type ChapterSpot,
 } from "../model/chapters.ts";
 import { addSceneAt } from "../model/sceneOrder.ts";
@@ -78,7 +79,7 @@ export function ChapterActions(props: ChapterActionsProps) {
   const division = divisionOf(story);
   const close = () => onTask(null);
 
-  function move(to: ChapterSpot | ChapterEnd) {
+  function move(to: ChapterSpot | ChapterEnd | ChapterOnTrack) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, to));
     if (!edit.ok) return;
     onSaid(chapterMoveWords(edit.story, edit.thing));

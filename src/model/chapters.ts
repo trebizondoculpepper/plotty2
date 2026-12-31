@@ -10,7 +10,9 @@ import {
   type Story,
   type StoryEdit,
 } from "./story.ts";
+import { unplacedMiddles, withAngles } from "./sceneOrder.ts";
 import { divisionOf, firstTitle } from "./storyKind.ts";
+import { putAt } from "./track.ts";
 
 /** Where a chapter lands among the others. */
 export type ChapterSpot = { readonly before: string } | { readonly after: string };
@@ -18,6 +20,16 @@ export type ChapterSpot = { readonly before: string } | { readonly after: string
 /** The end of the book, or of the chapters outside it. */
 export interface ChapterEnd {
   readonly endOf: "chapters" | "unplacedChapters";
+}
+
+/**
+ * A place on the outer track of the wheel. The scenes stand there one after the other, from an angle
+ * on. In the lists the chapter goes beside another one, or stays where it is outside the book, or
+ * comes last.
+ */
+export interface ChapterOnTrack {
+  readonly at: number;
+  readonly beside: ChapterSpot | null;
 }
 
 /** What goes when a chapter is deleted. */
@@ -40,8 +52,9 @@ export interface ChapterContents {
 export function moveChapter(
   story: Story,
   id: string,
-  spot: ChapterSpot | ChapterEnd,
+  spot: ChapterSpot | ChapterEnd | ChapterOnTrack,
 ): StoryEdit<Chapter> {
+  if ("at" in spot) return moveOnTrack(story, id, spot);
   const besideId = "endOf" in spot ? null : "before" in spot ? spot.before : spot.after;
   const from = partOf(story, id);
   const to = "endOf" in spot ? spot.endOf : partOf(story, besideId ?? "");
@@ -69,6 +82,19 @@ export function moveChapter(
   if (moved.chapters.length > 0) return { ok: true, story: moved, thing };
   const chapters = [{ id: freshId(story), title: firstTitle(story.kind), color: null, notes: "" }];
   return { ok: true, story: { ...moved, chapters }, thing };
+}
+
+function moveOnTrack(story: Story, id: string, { at, beside }: ChapterOnTrack): StoryEdit<Chapter> {
+  const part = "unplacedChapters";
+  const thing = story[part].find((chapter) => chapter.id === id);
+  const listed: StoryEdit<Chapter> =
+    thing && !beside
+      ? { ok: true, story, thing }
+      : moveChapter(story, id, beside ?? { endOf: part });
+  if (!listed.ok) return listed;
+  const own = scenesOf(story, id).map((scene) => scene.id);
+  const others = new Map([...unplacedMiddles(story)].filter(([scene]) => !own.includes(scene)));
+  return { ...listed, story: withAngles(listed.story, putAt(others, own, at)) };
 }
 
 /**

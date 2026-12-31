@@ -14,6 +14,7 @@ import {
   shownScenes,
   moveChapter,
   splitChapterAt,
+  type ChapterOnTrack,
   type ChapterSpot,
 } from "../../model/chapters.ts";
 import { quarters } from "../../model/quarters.ts";
@@ -148,7 +149,7 @@ export function Overview(props: ViewProps) {
     setSaid(addWords(edit.story, edit.thing));
   }
 
-  function move(id: string, spot: ChapterSpot) {
+  function move(id: string, spot: ChapterSpot | ChapterOnTrack) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, spot));
     if (!edit.ok || edit.story === story) return;
     setSaid(chapterMoveWords(edit.story, edit.thing));

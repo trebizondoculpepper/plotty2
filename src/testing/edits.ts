@@ -248,8 +248,19 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     "move a chapter",
     // The last one of the book leaves an empty one behind.
     "chapters",
-    [pick, fc.constantFrom("before", "after", "chapters", "unplacedChapters"), pick],
-    (story, chapter, where, target) => {
+    [
+      pick,
+      fc.constantFrom("before", "after", "chapters", "unplacedChapters", "track", "beside"),
+      pick,
+      fc.integer({ min: 0, max: 359 }),
+    ],
+    (story, chapter, where, target, at) => {
+      if (where === "track" || where === "beside") {
+        const { unplacedChapters: others } = story;
+        const isBeside = where === "beside" && others.length > 0;
+        const spot = { at, beside: isBeside ? { after: target(others) } : null };
+        return moveChapter(story, chapter(allChapters(story)), spot);
+      }
       const beside = target(allChapters(story));
       const spot =
         where === "before"

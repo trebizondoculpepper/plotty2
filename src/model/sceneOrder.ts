@@ -166,7 +166,8 @@ export function keepAngles(before: Story, after: Story): Story {
   return withAngles(after, middlesOf(known));
 }
 
-function withAngles(story: Story, angles: Middles): Story {
+/** The story with its unplaced scenes at these places, and no other scene with one. */
+export function withAngles(story: Story, angles: Middles): Story {
   const scenes = story.scenes.map((scene) => {
     const angle = angles.get(scene.id) ?? null;
     return scene.angle === angle ? scene : { ...scene, angle };

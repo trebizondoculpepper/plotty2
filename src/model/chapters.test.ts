@@ -128,6 +128,30 @@ test.each<[string, Parameters<typeof moveChapter>[2], string, string, string]>([
   });
 });
 
+test("on the outer track a chapter stands where it is dropped, with its scenes in order", () => {
+  const angles = (now: Story) =>
+    Object.fromEntries(
+      now.scenes.map(({ id, angle }) => [id, angle === null ? null : Math.round(angle)]),
+    );
+  const out = done(moveChapter(both, "one", { at: 200, beside: null })).story;
+  expect(parts(out)).toEqual(["two", "old new one"]);
+  expect(angles(out)).toMatchObject({ a: 200, b: 214, c: null });
+  // Between the scenes of nothing else, and beside another chapter in the lists too.
+  const beside = done(moveChapter(both, "one", { at: 90, beside: { before: "old" } })).story;
+  expect(parts(beside)).toEqual(["two", "one old new"]);
+  // One that is outside already keeps its place in the lists.
+  const along = done(moveChapter(both, "old", { at: 300, beside: null })).story;
+  expect(parts(along)).toEqual(parts(both));
+  expect(angles(along)).toMatchObject({ o1: 300, o2: 314 });
+  // Nothing else in them changes, and back in the book they have no place there.
+  const back = done(moveChapter(out, "one", { before: "two" })).story;
+  expect(parts(back)).toEqual(parts(both));
+  expect(angles(back)).toMatchObject({ a: null, b: null });
+  const bare = (now: Story) => now.scenes.map((one) => ({ ...one, angle: null }));
+  expect(bare(back)).toEqual(bare(both));
+  expect(moveChapter(both, "nobody", { at: 0, beside: null }).ok).toBe(false);
+});
+
 test("the book always has a chapter", () => {
   const alone = { ...both, chapters: [both.chapters[0]] };
   const out = done(moveChapter(alone, "one", { endOf: "unplacedChapters" })).story;

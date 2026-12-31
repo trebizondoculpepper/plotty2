@@ -1,28 +1,15 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { gripAt } from "./wheelGrip.ts";
+import { bands, carry, expectOrder } from "./chaptersOnWheel.ts";
 import { expectSaid } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 
-const bands = (page: Page) =>
-  page.getByRole("toolbar", { name: "Chapters", exact: true }).getByRole("button");
 const band = (page: Page, name: string) => bands(page).filter({ hasText: name });
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
 const marker = (page: Page) => page.locator("[data-landing-chapter]");
 const rotate = (page: Page) => page.getByRole("slider", { name: "Rotate" });
 
-async function expectOrder(page: Page, chapters: string[], scenes: string[]) {
-  await expect(bands(page)).toHaveText(chapters.map((name) => new RegExp(name)));
-  const placed = page
-    .getByRole("group", { name: "Placed scenes", exact: true })
-    .getByRole("option");
-  await expect(placed).toHaveCount(scenes.length);
-  for (const [i, name] of scenes.entries()) {
-    // oxlint-disable-next-line no-await-in-loop -- in their order
-    await expect(placed.nth(i)).toHaveAccessibleName(name);
-  }
-}
 const FIRST = [
   ["Arrival", "Storm", "Home"],
   ["Ash", "Snow", "Rose"],
@@ -31,23 +18,6 @@ const MOVED = [
   ["Storm", "Arrival", "Home"],
   ["Rose", "Ash", "Snow"],
 ] satisfies [string[], string[]];
-
-/** Takes hold of the first and goes over the other, without letting go. */
-async function carry(page: Page, from: Locator, over: Locator) {
-  const [start, end] = [
-    await from.locator("text").first().boundingBox(),
-    await over.locator("text").first().boundingBox(),
-  ];
-  if (!start || !end) throw new Error("Not on the page");
-  const middle = [start.x + start.width / 2, start.y + start.height / 2] as const;
-  // A scene is held by its grip, and a chapter anywhere.
-  const isScene = (await from.getAttribute("role")) === "option";
-  const [x, y] = isScene ? await gripAt(page, middle) : middle;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 10, y + 10);
-  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 4 });
-}
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1300, height: 1300 });

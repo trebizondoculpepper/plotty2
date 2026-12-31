@@ -6,9 +6,11 @@ import {
   isChapterShown,
   moveChapter,
   shownScenes,
+  type ChapterOnTrack,
   type ChapterSpot,
 } from "../../model/chapters.ts";
 import { attempt } from "../../state/attempt.ts";
+import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { chapterOnPage } from "../../ui/chapterOnPage.ts";
 import { Said } from "../../ui/Said.tsx";
 import { chapterAddWords, chapterMoveWords } from "../../ui/sceneMoves.ts";
@@ -227,21 +229,30 @@ export function BookWheel(props: BookWheelProps) {
     return `In ${chapter.title}`;
   }
   const [said, setSaid] = useSaid();
-  const movedByKeys = useRef<string | null>(null);
+  const movedChapter = useRef<string | null>(null);
   useLayoutEffect(() => {
     // Its band is drawn in another place, and can have lost the focus.
-    if (movedByKeys.current !== null) chapterOnPage(movedByKeys.current)?.focus();
-    movedByKeys.current = null;
+    const id = movedChapter.current;
+    movedChapter.current = null;
+    if (id === null) return;
+    // A chapter that is alone in its ring has no band.
+    const first = story.scenes.find(({ chapter }) => chapter === id)?.id;
+    (chapterOnPage(id) ?? (first === undefined ? null : sceneOnPage(first)))?.focus();
   });
-  function move(id: string, spot: ChapterSpot) {
+  function move(id: string, spot: ChapterSpot | ChapterOnTrack) {
     const edit = attempt(story, change, (now) => moveChapter(now, id, spot));
-    if (edit.ok && edit.story !== story) setSaid(chapterMoveWords(edit.story, edit.thing));
+    if (!edit.ok || edit.story === story) return;
+    setSaid(chapterMoveWords(edit.story, edit.thing));
+    movedChapter.current = id;
+    // Among chosen chapters, one that comes into the book shows too.
+    if (partOf(story, id) !== "chapters" && partOf(edit.story, id) === "chapters") {
+      props.onShowChapter(id);
+    }
   }
   function step(id: string, by: 1 | -1) {
     const list = story[partOf(story, id) ?? "chapters"];
     const next = list.at(Math.max(0, list.findIndex((one) => one.id === id) + by));
     if (!next || next.id === id) return;
-    movedByKeys.current = id;
     move(id, by > 0 ? { after: next.id } : { before: next.id });
   }
   /** An unplaced chapter that was just made, until the page shows it. */
@@ -266,12 +277,17 @@ export function BookWheel(props: BookWheelProps) {
   }
   function chapterSpotAt(x: number, y: number, moving: string) {
     const place = placeOf(x, y);
-    return place && chapterSpotOn(place.x, place.y, chapters, moving);
+    const onTrack = { chapters: outside, turn: turns.unplaced };
+    return place && chapterSpotOn(place.x, place.y, chapters, onTrack, moving);
   }
-  function chapterSpotWords(spot: ChapterSpot) {
+  function chapterSpotWords(spot: ChapterSpot | ChapterOnTrack): string {
+    if ("at" in spot) {
+      const beside = spot.beside && chapterSpotWords(spot.beside);
+      return beside ? `Unplaced, ${beside[0].toLowerCase()}${beside.slice(1)}` : "Unplaced";
+    }
     const isBefore = "before" in spot;
     const id = isBefore ? spot.before : spot.after;
-    const title = chapters.find(({ chapter }) => chapter === id)?.title ?? "";
+    const title = [...chapters, ...outside].find(({ chapter }) => chapter === id)?.title ?? "";
     return `${isBefore ? "Before" : "After"} ${title}`;
   }
   const addPlaces = [
@@ -384,7 +400,6 @@ export function BookWheel(props: BookWheelProps) {
                   chapters={outside}
                   band={TRACK_CHAPTERS}
                   scenesBand={TRACK_SCENES}
-                  isFixed
                 />
               )}
               {hasOuterBands && (
@@ -502,7 +517,7 @@ export function BookWheel(props: BookWheelProps) {
                 onGuidance={props.onGuidance}
               />
               <Landing {...landingProps} />
-              <ChapterLanding chapters={chapters} />
+              <ChapterLanding chapters={chapters} turn={turns.unplaced} />
             </svg>
             <Said>{said}</Said>
             {guide && <StageHint guide={guide} stages={stages} drawing={drawing} />}

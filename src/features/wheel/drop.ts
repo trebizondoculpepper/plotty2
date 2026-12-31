@@ -1,4 +1,4 @@
-import type { ChapterSpot } from "../../model/chapters.ts";
+import type { ChapterOnTrack, ChapterSpot } from "../../model/chapters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
 import { toAngle } from "../../model/track.ts";
 import {
@@ -41,6 +41,8 @@ interface Places {
 const INTO_HUB = 10;
 /** So does the space beyond the track for the track. */
 const BEYOND = 20;
+/** Between the book and what waits outside it. */
+const BETWEEN = (CHAPTERS.outer + TRACK.inner) / 2;
 
 /** Where scenes land that are dropped at a point of the wheel, seen from its centre. */
 export function spotOn(x: number, y: number, places: Places): SceneSpot | null {
@@ -48,7 +50,7 @@ export function spotOn(x: number, y: number, places: Places): SceneSpot | null {
   const angle = ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
   if (radius < RING.inner - INTO_HUB || radius > TRACK.outer + BEYOND) return null;
 
-  if (radius > (CHAPTERS.outer + TRACK.inner) / 2) {
+  if (radius > BETWEEN) {
     const isUnder = ({ arc }: { readonly arc: Arc }) => into(arc, angle) < arc.width;
     const chapter = places.waiting.find(isUnder);
     if (chapter) return { endOf: chapter.chapter };
@@ -68,23 +70,55 @@ interface ChapterPlace {
   readonly isShown: boolean;
 }
 
+interface OuterPlaces {
+  /** The unplaced chapters, each with all parts of its band. */
+  readonly chapters: readonly {
+    readonly chapter: string;
+    readonly arc: Arc;
+    readonly otherArcs?: readonly Arc[];
+  }[];
+  /** How far the outer track is turned. */
+  readonly turn: number;
+}
+
 /**
  * Where a chapter lands that is dropped at a point of the wheel: on the first half of another it
- * comes before it. Over itself, over one that doesn't show and in the hub it lands nowhere.
+ * comes before it. On the outer track it leaves the book, and stands where it is dropped, or at the
+ * edge of the band that it is dropped on. Over itself, over one that doesn't show and in the hub it
+ * lands nowhere.
  */
 export function chapterSpotOn(
   x: number,
   y: number,
   chapters: readonly ChapterPlace[],
+  outside: OuterPlaces,
   moving: string,
-): ChapterSpot | null {
+): ChapterSpot | ChapterOnTrack | null {
   const radius = Math.hypot(x, y);
   if (radius < RING.inner - INTO_HUB || radius > TRACK.outer + BEYOND) return null;
   const angle = onCircle((Math.atan2(x, -y) * 180) / Math.PI);
+  if (radius > BETWEEN) return trackSpotOn(angle, outside, moving);
   const under = nearest(chapters, angle);
   if (!under?.isShown || under.chapter === moving) return null;
   const isBefore = onCircle(angle - middle(under.arc)) >= 180;
   return isBefore ? { before: under.chapter } : { after: under.chapter };
+}
+
+function trackSpotOn(
+  angle: number,
+  { chapters, turn }: OuterPlaces,
+  moving: string,
+): ChapterOnTrack | null {
+  const parts = chapters.flatMap(({ chapter, arc, otherArcs = [] }) =>
+    [arc, ...otherArcs].map((part) => ({ chapter, arc: part })),
+  );
+  const under = parts.find(({ arc }) => into(arc, angle) < arc.width);
+  if (!under) return { at: toAngle(angle - turn), beside: null };
+  const { chapter, arc } = under;
+  if (chapter === moving) return null;
+  return onCircle(angle - middle(arc)) >= 180
+    ? { at: toAngle(arc.start - turn), beside: { before: chapter } }
+    : { at: toAngle(arc.start + arc.width - turn), beside: { after: chapter } };
 }
 
 /**

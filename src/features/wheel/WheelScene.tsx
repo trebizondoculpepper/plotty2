@@ -160,10 +160,22 @@ function acrossTrack(angle: number): string {
   return `M ${point(TRACK.inner - 6, angle)} L ${point(TRACK.outer, angle)}`;
 }
 
-/** Shows where a chapter that is being dragged would come: across the ring and the bands. */
-export function ChapterLanding({ chapters }: Pick<LandingProps, "chapters">) {
+/**
+ * Shows where a chapter that is being dragged would come: across the ring and the bands, or across
+ * the outer track.
+ */
+export function ChapterLanding({ chapters, turn }: Pick<LandingProps, "chapters" | "turn">) {
   const { chapterSpot: spot } = useContext(DragContext);
   if (!spot) return null;
+  if ("at" in spot) {
+    return (
+      <path
+        data-landing-chapter="outside"
+        d={acrossTrack(spot.at + turn)}
+        className={styles.landing}
+      />
+    );
+  }
   const isBefore = "before" in spot;
   const beside = chapters.find(({ chapter }) => chapter === (isBefore ? spot.before : spot.after));
   if (!beside) return null;

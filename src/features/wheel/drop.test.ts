@@ -49,21 +49,35 @@ test("a chapter lands before or after another that shows, also when the wheel is
       ...{ chapter: scene, arc: turned(arc, turn), isShown: scene !== "d" },
     }));
     const radians = (angle * Math.PI) / 180;
-    return chapterSpotOn(radius * Math.sin(radians), -radius * Math.cos(radians), chapters, "b");
+    const outside = {
+      chapters: [
+        { chapter: "cut", arc: { start: 350, width: 30 }, otherArcs: [{ start: 90, width: 14 }] },
+        { chapter: "b", arc: { start: 200, width: 14 } },
+      ],
+      turn: 30,
+    };
+    const [x, y] = [radius * Math.sin(radians), -radius * Math.cos(radians)];
+    return chapterSpotOn(x, y, chapters, outside, "b");
   };
   expect(chapterAt(455, 20)).toEqual({ before: "a" });
   expect(chapterAt(300, 70)).toEqual({ after: "a" });
-  expect(chapterAt(500, 190)).toEqual({ before: "c" });
+  expect(chapterAt(455, 190)).toEqual({ before: "c" });
   expect(chapterAt(300, 20, 90)).toBeNull();
   expect(chapterAt(300, 110, 90)).toEqual({ before: "a" });
   // Over itself, over one that doesn't show, in the hub and outside.
   for (const [radius, angle] of [
+    [520, 205],
     [300, 100],
     [300, 300],
     [100, 20],
     [560, 20],
   ])
     expect(chapterAt(radius, angle)).toBeNull();
+  // On the outer track, at a free place, or at the edge of a band, also across the start.
+  expect(chapterAt(520, 150)).toEqual({ at: 120, beside: null });
+  expect(chapterAt(520, 355)).toEqual({ at: 320, beside: { before: "cut" } });
+  expect(chapterAt(520, 15)).toEqual({ at: 350, beside: { after: "cut" } });
+  expect(chapterAt(520, 100)).toEqual({ at: 74, beside: { after: "cut" } });
 });
 
 test("nothing lands in the hub or outside the wheel", () => {
