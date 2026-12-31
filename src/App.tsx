@@ -307,7 +307,8 @@ export function App({ views, opened }: AppProps) {
       inspectScene(current, {});
       return;
     }
-    if (!inspectors.follower) count("scene.open");
+    // Without a scene it opens empty, and waits for a click.
+    if (scene && !inspectors.follower) count("scene.open");
     inspectors.inspectClicked(current);
   }
 

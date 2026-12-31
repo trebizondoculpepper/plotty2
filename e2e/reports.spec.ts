@@ -341,6 +341,10 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
     .click();
   await expect(view("Scenes")).toHaveAttribute("aria-selected", "true");
   const inspector = page.getByRole("region", { name: "Scene Inspector" });
+  // Without a scene it opens empty.
+  await page.getByRole("button", { name: "Scene Inspector", exact: true }).click();
+  await expect(inspector).toBeVisible();
+  await page.getByRole("button", { name: "Close Scene Inspector" }).click();
   // What the search finds is a use of the search, also when it is a note.
   await page.getByRole("combobox", { name: "Search" }).fill("passage");
   await page.getByRole("option").first().click();
