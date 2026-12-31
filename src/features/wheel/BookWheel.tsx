@@ -56,6 +56,7 @@ import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
 import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
+import { turnStoryTo, type Turns } from "./turns.ts";
 import { useTurning } from "./useTurning.ts";
 import styles from "./Wheel.module.css";
 import { useUnit } from "./useUnit.ts";
@@ -73,10 +74,9 @@ import { usePreviews } from "./usePreviews.ts";
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
   readonly size: SceneSize;
-  /** How far it is turned, in degrees from 0 up to 360. */
-  readonly turn: number;
+  readonly turns: Turns;
   readonly onTurn: (by: number) => void;
-  readonly onTurnTo: (turn: number) => void;
+  readonly onTurnTo: (turns: Turns) => void;
   /** Opens where a guide to the structure is chosen, and chooses none. */
   readonly onGuidance: () => void;
 }
@@ -84,7 +84,7 @@ interface BookWheelProps extends ViewProps {
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
-  const { size, turn, onTurn, onTurnTo } = props;
+  const { size, turns, onTurn, onTurnTo } = props;
   const isShown = shownScenes(story, chosenChapters);
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
@@ -108,7 +108,7 @@ export function BookWheel(props: BookWheelProps) {
   const previews = usePreviews(story, selected);
   const all = circle.scenes.map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
-    const place = turned(drawn(arc), turn);
+    const place = turned(drawn(arc), turns.story);
     return { scene, title, arc: place, path: wedgePath(RING, place) };
   });
   // Scenes of other chapters keep their places, so that these don't look empty.
@@ -121,23 +121,22 @@ export function BookWheel(props: BookWheelProps) {
     color: story.chapters[i].color,
     scenes: story.scenes.filter(({ chapter }) => chapter === id).length,
     isEmpty,
-    arc: turned(drawn(arc), turn),
+    arc: turned(drawn(arc), turns.story),
     isShown: isChapterShown(chosenChapters, id),
   }));
   // One chapter with scenes needs no band to tell it from others. An empty one has nothing else.
   const hasOuterBands = groups.length > 1 || groups.some(({ isEmpty }) => isEmpty);
   const trackBand = hasOuterBands ? TRACK_SCENES : TRACK;
-  // They turn with the story, so that each stays beside the part that it was put next to.
   const track = waiting.map(({ scene, ...own }) => {
     const title = titles.get(scene) ?? "";
-    const arc = turned(own, turn);
+    const arc = turned(own, turns.unplaced);
     const isInChapter = scenes.some(({ id, chapter }) => id === scene && chapter !== null);
     return { scene, title, arc, isInChapter, path: wedgePath(trackBand, arc) };
   });
   const outside = groups.flatMap(({ chapter: id, isEmpty, parts }) => {
     const chapter = story.unplacedChapters.find((one) => one.id === id);
     if (!chapter) return [];
-    const [arc, ...otherArcs] = parts.map((part) => turned(part, turn));
+    const [arc, ...otherArcs] = parts.map((part) => turned(part, turns.unplaced));
     return {
       chapter: chapter.id,
       title: chapterTitle(chapter, story),
@@ -203,7 +202,7 @@ export function BookWheel(props: BookWheelProps) {
       ring: all,
       track,
       waiting: waitingChapters,
-      turn,
+      turn: turns.unplaced,
       empty: chapters.filter(({ isEmpty }) => isEmpty),
       isShown: (id) => titles.has(id) || chapters.some((one) => one.chapter === id && one.isShown),
     });
@@ -289,9 +288,15 @@ export function BookWheel(props: BookWheelProps) {
           scenes: ring.filter(({ scene }) => own.has(scene)),
         });
       }),
-    ...placesOnTrack(ringMiddles(story), one, { turn, unit }),
+    ...placesOnTrack(ringMiddles(story), one, { turn: turns.unplaced, unit }),
   ];
-  const landingProps = { ring: all, track, chapters, waiting: waitingChapters, turn };
+  const landingProps = {
+    ring: all,
+    track,
+    chapters,
+    waiting: waitingChapters,
+    turn: turns.unplaced,
+  };
   const bandProps = {
     ...{ story, measure, onOpenChapter: props.onOpenChapter },
     ...{ onMenu: props.onChapterMenu, onStep: step },
@@ -349,7 +354,12 @@ export function BookWheel(props: BookWheelProps) {
                 }}
                 chapterItem={{ label: `Add unplaced ${one}`, run: createChapter }}
               />
-              <Rim band={RIM} reach={half * 1.12} turn={turn} onTurn={onTurnTo} />
+              <Rim
+                band={RIM}
+                reach={half * 1.12}
+                turn={turns.story}
+                onTurn={(to) => onTurnTo(turnStoryTo(turns, to))}
+              />
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />
               ))}
@@ -384,7 +394,7 @@ export function BookWheel(props: BookWheelProps) {
                     <BandPart
                       key={part.start}
                       title="Unplaced"
-                      arc={turned(part, turn)}
+                      arc={turned(part, turns.unplaced)}
                       band={TRACK_CHAPTERS}
                       measure={measure}
                     />
@@ -476,8 +486,13 @@ export function BookWheel(props: BookWheelProps) {
               />
               {guide && (
                 <>
-                  <HubStages guide={guide} stages={stages} measure={measure} turn={turn} />
-                  <HubPerimeter guide={guide} stages={stages} measure={measure} turn={turn} />
+                  <HubStages guide={guide} stages={stages} measure={measure} turn={turns.story} />
+                  <HubPerimeter
+                    guide={guide}
+                    stages={stages}
+                    measure={measure}
+                    turn={turns.story}
+                  />
                 </>
               )}
               <GuidanceLink

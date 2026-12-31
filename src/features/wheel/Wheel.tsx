@@ -8,8 +8,8 @@ import type { ViewProps } from "../../view.ts";
 import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
 import { GuideChoice } from "./GuideChoice.tsx";
-import { onCircle } from "./geometry.ts";
 import { Turning } from "./Turning.tsx";
+import { turnBoth, UNTURNED } from "./turns.ts";
 import styles from "./Wheel.module.css";
 import { WheelSettings } from "./WheelSettings.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
@@ -34,7 +34,7 @@ export function Wheel(props: ViewProps) {
   const [settings, setSettings] = useState<"layout" | "guidance" | null>(null);
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
-  const [turn, setTurn] = useState(0);
+  const [turns, setTurns] = useState(UNTURNED);
   const tools = useContext(ToolsContext);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const byChapter = `By ${divisionOf(story).one}`;
@@ -105,9 +105,9 @@ export function Wheel(props: ViewProps) {
         <BookWheel
           {...props}
           size={size}
-          turn={turn}
-          onTurn={(by) => setTurn((now) => onCircle(now + by))}
-          onTurnTo={setTurn}
+          turns={turns}
+          onTurn={(by) => setTurns((now) => turnBoth(now, by))}
+          onTurnTo={setTurns}
           onGuidance={() => setSettings("guidance")}
         />
       )}
@@ -117,7 +117,7 @@ export function Wheel(props: ViewProps) {
         </fieldset>
         {!isByChapter && (
           <div data-corner className={styles.corner}>
-            <Turning {...props} size={size} turn={turn} onTurn={setTurn} />
+            <Turning {...props} size={size} turns={turns} onTurn={setTurns} />
           </div>
         )}
       </div>

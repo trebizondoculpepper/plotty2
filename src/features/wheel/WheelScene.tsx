@@ -85,7 +85,7 @@ interface LandingProps {
   readonly chapters: readonly DrawnChapter[];
   /** The unplaced chapters without scenes. */
   readonly waiting: readonly Pick<DrawnChapter, "chapter" | "arc">[];
-  /** How far the wheel is turned. */
+  /** How far the outer track is turned. */
   readonly turn: number;
 }
 

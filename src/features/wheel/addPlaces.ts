@@ -85,7 +85,7 @@ export const BUTTON = 12;
 
 /**
  * Where the next unplaced scene goes on the outer track, and beside it the button for a chapter, so
- * far away that neither covers the other. The angles are from the start of the story, and the wheel
+ * far away that neither covers the other. The angles are from the start of the story, and the track
  * is turned by some more. A pixel has so many units of the drawing.
  */
 export function placesOnTrack(

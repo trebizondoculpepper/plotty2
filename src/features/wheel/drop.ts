@@ -30,7 +30,7 @@ interface Places {
   readonly track: readonly (Drawn & { readonly isInChapter: boolean })[];
   /** The unplaced chapters without scenes, which take some where they stand on the track. */
   readonly waiting: readonly EmptyPart[];
-  /** How far the wheel is turned. */
+  /** How far the outer track is turned. */
   readonly turn: number;
   readonly empty: readonly EmptyPart[];
   /** Whether a scene shows, or a chapter without any. */

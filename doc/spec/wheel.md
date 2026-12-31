@@ -120,13 +120,15 @@ The gear takes no row of its own. It lies at the top right of the view, in the e
 ### Turning
 
 - **The controls are at the bottom right,** in a small box of two rows: the slider, and the two buttons below it. They stay in sight while the page scrolls. In a wide window they fit in the empty corner beside the circle. In a narrower one they have a place below the wheel, and float over it until the page is scrolled to there. What gets the focus is moved out from under them. The [details of a scene](#reading-a-scene) lie over them.
-- The Rotate slider goes from 0° to 359°, clockwise. For a screen reader it also says which scene is at the top. Reset is off at 0°.
+- The Rotate slider goes from 0° to 359°, clockwise. For a screen reader it also says which scene is at the top. Reset is off while nothing is turned.
 - "Scene to the top" turns the wheel until the middle of the scene that was last clicked is at the top. It is off while that scene isn't in the ring.
 - **The rim can be held and dragged,** with a mouse, a pen or a finger. It is a band with marks round the outer track, apart from all scenes, and the wheel follows the pointer round its centre, as far as the author likes in either direction. It stays where it is let go, and what is selected stays selected. The corners beside the rim turn the wheel too, so that a finger finds it on a small page. A finger on the scenes still scrolls the page, and two fingers zoom it.
 - Swiping sideways with two fingers, or a sideways scroll wheel, turns the wheel by a quarter of a degree for each pixel, so that its top goes where the fingers go. Scrolling up and down scrolls the page as usual.
 - Twisting on a trackpad turns the wheel by the same angle, in a browser that reports it, which is Safari. The first 10° don't count, because fingers that pinch turn a little too. A pinch zooms the page as usual.
-- The ring and the words of the hub turn together. The words stay readable. The scenes on the outer track turn with them, and stay beside the part of the story that they are at. The order doesn't change, and a scene that is dropped lands at what is under the pointer.
-- The angle isn't saved, and turning can't be undone with "Undo". It stays while the author looks at the wheels by chapter. The wheel opens unturned.
+- **The wheel has two angles,** each clockwise from 0° up to 360°. One is of the story: the hub with its guidance, the ring, and the chapters in it. The other is of what waits on the outer track: its scenes and their chapters. The words of both stay readable at any angle.
+- Everything here turns both by as much, so that the scenes on the outer track stay beside the part of the story that they are at. The slider, the scene at the top and the marks on the rim go by the angle of the story. Reset puts both at 0°.
+- The order doesn't change, and a scene that is dropped lands at what is under the pointer.
+- No angle is saved, and turning can't be undone with "Undo". Both stay while the author looks at the wheels by chapter. The wheel opens unturned.
 
 ## Reading a scene
 
