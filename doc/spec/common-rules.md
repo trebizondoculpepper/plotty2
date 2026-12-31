@@ -6,7 +6,9 @@ What works the same everywhere, and what every part of the app must meet. A page
 
 When two tools need the same behaviour, first look for a component they can share. Combine existing components or extend one where that keeps both tools simple. Keep each tool’s own decisions close to its content. Introduce a new option when a real use calls for it.
 
-For example, a tool window can use the same left and right docks, tab strip, floating position, collapse control and keyboard navigation as an Inspector. A read-only information window can use those controls without acquiring an editor. Keeping a window across tabs and following the selection are independent choices. A tool only offers the choices that make sense for its content.
+When two controls do the same job, prefer the simpler one that meets the author’s needs. Keep an advanced option only when it supports a concrete task. For example, use the compact colour picker wherever authors choose a colour. Preserve the ability to colour a whole selection through its context menu. Once the shared picker covers the required actions and accessibility checks, retire the duplicate control.
+
+A tool window can use the same left and right docks, tab strip, floating position, collapse control and keyboard navigation as an Inspector. A read-only information window can use those controls without acquiring an editor. Keeping a window across tabs and following the selection are independent choices. A tool only offers the choices that make sense for its content.
 
 Test shared behaviour in the shared component. A focus fix there should benefit every tool that uses it. In each tool, check its accessible name, its own actions and how it works with the component. For example, check that moving an editor between docks keeps its draft and that moving a read-only window keeps it on the same object.
 
