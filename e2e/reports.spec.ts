@@ -487,6 +487,33 @@ test("linking an idea to the story is one use, from either side", async ({ page,
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("keeping an Inspector across tabs is a use, and letting it go isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Ideas", exact: true }).click();
+  await page.locator(".react-flow__node").last().dblclick();
+  const pin = page.getByRole("button", { name: "Keep across tabs: Idea Inspector" });
+  const kept = () => uses(sent).filter((use) => use.startsWith("inspector."));
+  await pin.click();
+  await expect.poll(kept, { timeout: 30_000 }).toEqual(["inspector.keep"]);
+  await pin.press("Enter");
+  await expect(pin).toHaveAttribute("aria-pressed", "false");
+  await waitForAll(page);
+  expect(kept()).toHaveLength(1);
+  await pin.press("Enter");
+  await pin.click();
+  await expect(pin).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(kept, { timeout: 30_000 }).toEqual(["inspector.keep", "inspector.keep"]);
+  await waitForAll(page);
+  expect(kept()).toHaveLength(2);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("many uses at once all arrive", async ({ page, baseURL }) => {
   test.setTimeout(60_000);
   const sent = await asPublished(page, baseURL ?? "");

@@ -45,6 +45,12 @@ export interface Inspector {
   readonly origin: Story;
   /** Its place among those of its kind, from 0, which is free again once it closes. */
   readonly slot: number;
+  /** The views that it shows in, which are those where it was opened. */
+  readonly views: readonly string[];
+  /** It is to show in the view that is open once this is drawn, which can be another by then. */
+  readonly isComing: boolean;
+  /** The author keeps it in every view. */
+  readonly isKept: boolean;
   /** Where it is docked, when there is room. */
   readonly side: Side;
   /** The author took it out of the dock, so that it lies over the page also where there is room. */
@@ -85,6 +91,9 @@ function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" |
     key: Math.max(0, ...all.map(({ key }) => key)) + 1,
     origin: originOf(story),
     slot,
+    views: [],
+    isComing: true,
+    isKept: false,
     side: "right",
     floats: false,
     used: nextUse(all),
@@ -140,17 +149,22 @@ export function inspect(
     each.key === key
       ? {
           ...each,
+          isComing: true,
           note,
           wantedText,
           // A note from a list is to be seen.
           showsNotes: (known ? each.showsNotes : showsNotes) || note?.why === "list",
           focusCount: each.focusCount + 1,
           used: nextUse(now),
-          // From one of its own fields, it was opened from somewhere else before.
-          from: from?.closest(`[data-inspector="${key}"]`) ? each.from : from,
+          from: opener(each, from),
         }
       : each,
   );
+}
+
+/** What gets the focus back. From one of its own fields, it was opened from somewhere else before. */
+function opener({ key, from: before }: Inspector, from: Element | null): Element | null {
+  return from?.closest(`[data-inspector="${key}"]`) ? before : from;
 }
 
 /** The one that follows, at the scene that it had before, or waiting when that is gone or open. */
@@ -163,7 +177,7 @@ function goBack(all: Inspectors, story: Story, follower: Inspector): Inspector {
   return { ...follower, id: isFree ? was : null, was: null, note: null, wantedText: null };
 }
 
-/** Opens the one that goes to each scene that is clicked, at this scene. */
+/** Opens the one that goes to each scene that is clicked, at this scene, or brings it to this view. */
 export function inspectClicked(
   all: Inspectors,
   story: Story,
@@ -171,7 +185,21 @@ export function inspectClicked(
   from: Element | null,
   showsNotes = false,
 ): Inspectors {
-  if (all.some(({ follows }) => follows)) return all;
+  const follower = all.find(({ follows }) => follows);
+  if (follower) {
+    const now = id === null || id === follower.id ? all : followClick(all, story, id);
+    return now.map((each) =>
+      each.follows
+        ? {
+            ...each,
+            from: opener(each, from),
+            isComing: true,
+            focusCount: each.focusCount + 1,
+            used: nextUse(all),
+          }
+        : each,
+    );
+  }
   // With the page it opens again by itself, and then doesn't take the focus.
   const focusCount = from ? 1 : 0;
   return add(all, story, { kind: "scene", id, follows: true }).map((each) =>
@@ -179,12 +207,28 @@ export function inspectClicked(
   );
 }
 
-/** A scene was clicked. One that has an Inspector already isn't shown in a second one. */
-export function followClick(all: Inspectors, story: Story, id: string): Inspectors {
-  if (inspectorOf(all, story, "scene", id)) return all;
+/**
+ * A scene was clicked. One that has an Inspector already isn't shown in a second one. Where the one
+ * that follows is in sight and the other is only in another view, that shows here too.
+ */
+export function followClick(
+  all: Inspectors,
+  story: Story,
+  id: string,
+  isHere: (one: Inspector) => boolean = () => true,
+): Inspectors {
+  const own = inspectorOf(all, story, "scene", id);
+  if (own) {
+    const isMissed = !isHere(own) && all.some((each) => each.follows && isHere(each));
+    if (!isMissed) return all;
+    return all.map((each) =>
+      each === own ? { ...each, isComing: true, used: nextUse(all) } : each,
+    );
+  }
   const origin = originOf(story);
   return all.map((each) => {
-    if (!each.follows) return each;
+    // In another view it stays as it was left.
+    if (!each.follows || !isHere(each)) return each;
     const was = each.origin === origin ? each.id : null;
     return { ...each, id, was, origin, note: null, wantedText: null };
   });
@@ -195,7 +239,29 @@ export function turnTo(all: Inspectors, story: Story, key: number, id: string): 
   const one = all.find((each) => each.key === key);
   if (!one || one.id === id) return all;
   if (inspectorOf(all, story, one.kind, id)) return inspect(all, story, one.kind, id, one);
-  return all.map((each) => (each.key === key ? { ...each, id } : each));
+  return all.map((each) => (each.key === key ? { ...each, id, isComing: true } : each));
+}
+
+/** Whether it shows in a view. */
+export function isIn({ isKept, views }: Inspector, view: string | undefined): boolean {
+  return isKept || (view !== undefined && views.includes(view));
+}
+
+/** Lets those that are to show in the view that is open do so. */
+export function arrived(all: Inspectors, view: string | undefined): Inspectors {
+  if (view === undefined || !all.some(({ isComing }) => isComing)) return all;
+  return all.map((each) =>
+    each.isComing ? { ...each, isComing: false, views: [...new Set([...each.views, view])] } : each,
+  );
+}
+
+/** Keeps one in every view, or only in the one that is open. */
+export function turnKept(all: Inspectors, key: number, view: string | undefined): Inspectors {
+  return all.map((each) =>
+    each.key === key
+      ? { ...each, isKept: !each.isKept, views: view === undefined ? [] : [view] }
+      : each,
+  );
 }
 
 export function setInspector(
@@ -290,7 +356,8 @@ export function stillThere(all: Inspectors, story: Story): Inspectors {
     .filter((each) => isShown(each, story) || isUnsaved(each, story))
     .map((each) => {
       if (each.follows && each.origin !== origin) {
-        return { ...each, origin, id: null, was: null, note: null, wantedText: null };
+        const waiting = { id: null, was: null, note: null, wantedText: null };
+        return { ...each, ...waiting, origin, views: [], isComing: true, isKept: false };
       }
       return isShown(each, story) ? each : { ...each, focusCount: 0, from: null };
     });

@@ -20,3 +20,10 @@ export async function inspectIdea(page: Page, card: Locator): Promise<Locator> {
   await expect(inspector.getByRole("textbox", { name: "Words" })).toBeFocused();
   return inspector;
 }
+
+/** Presses the pin of an Inspector, so that it shows in every view. */
+export async function keepAcross(inspector: Locator): Promise<void> {
+  const pin = inspector.getByRole("button", { name: /^Keep across tabs/ });
+  await pin.press("Enter");
+  await expect(pin).toHaveAttribute("aria-pressed", "true");
+}

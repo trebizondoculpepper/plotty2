@@ -241,7 +241,7 @@ export function App({ views, opened }: AppProps) {
   const open = views.find(({ id }) => id === openId);
   const scene = story.scenes.find(({ id }) => id === current);
 
-  const inspectors = useInspectors(story);
+  const inspectors = useInspectors(story, openId);
   const editButton = useRef<HTMLButtonElement>(null);
   const [wereWaiting, setWereWaiting] = useState(0);
   if (inspectors.waiting !== wereWaiting) {
@@ -365,7 +365,9 @@ export function App({ views, opened }: AppProps) {
 
   /** Shows the scene that was clicked last, and from then on each one that is clicked. */
   function openEditor() {
-    const isOpen = inspectors.open.some(({ kind, id }) => kind === "scene" && id === current);
+    const isOpen = inspectors.open.some(
+      ({ kind, id, follows }) => kind === "scene" && id === current && !follows,
+    );
     if (current !== null && isOpen) {
       inspectScene(current, {});
       return;
@@ -858,10 +860,13 @@ export function App({ views, opened }: AppProps) {
             frontOf={inspectors.frontOf}
             story={story}
             onShow={inspectors.show}
-            open={inspectors.open}
+            here={inspectors.here}
+            hasAny={inspectors.open.length > 0}
             onLost={(gone) => {
+              // It stayed in the view that was open before.
+              if (inspectors.open.some(({ key }) => key === gone.key)) focusTab();
               // The board takes the card away a moment later.
-              if (gone.kind === "idea") focusOr(ideaOnPage(null));
+              else if (gone.kind === "idea") focusOr(ideaOnPage(null));
               else focusInsteadOf(gone);
             }}
             inspectors={inspectors.open.map(inspectorWindow)}

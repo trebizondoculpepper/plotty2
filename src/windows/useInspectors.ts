@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Story } from "../model/story.ts";
+import { count } from "../reports/reports.ts";
 import {
+  arrived,
   bringForward,
   closeInspector,
   countAbove,
@@ -9,11 +11,13 @@ import {
   followClick,
   inspect,
   inspectClicked,
+  isIn,
   isInspected,
   isShown,
   isUnsaved,
   setInspector,
   stillThere,
+  turnKept,
   turnTo,
   type Inspected,
   type Inspector,
@@ -24,18 +28,23 @@ import { useSwitch } from "../state/useSwitch.ts";
 import type { InspectorPlace } from "./FloatingWindow.tsx";
 import { useDockRoom } from "./useDockRoom.ts";
 
-/** The Inspectors that are open over the page. Which they are belongs to the page, not to the story. */
-export function useInspectors(story: Story) {
+/**
+ * The Inspectors that are open over the page. Which they are belongs to the page, not to the story.
+ * Each shows in the view where it was opened, or in all of them when the author keeps it.
+ */
+export function useInspectors(story: Story, view: string | undefined) {
   const [isFollowing, turnFollowing] = useSwitch("edit-scene-open", false);
   /** Whether a new one shows the notes of its scene: what was chosen last in any of them. */
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [kept, setKept] = useState<Inspectors>(() =>
     isFollowing ? inspectClicked([], story, null, null, showsNotes) : [],
   );
-  const all = stillThere(kept, story);
+  const all = arrived(stillThere(kept, story), view);
   if (all !== kept) setKept(all);
   const open = all.filter((each) => isShown(each, story));
-  const follower = open.find(({ follows }) => follows) ?? null;
+  /** Those that show in this view. The others stay as they are, out of sight. */
+  const here = open.filter((each) => isIn(each, view));
+  const follower = here.find(({ follows }) => follows) ?? null;
 
   // Changes that aren't saved are in no copy of the story.
   const holdsWork = all.some((each) => isUnsaved(each, story));
@@ -47,8 +56,8 @@ export function useInspectors(story: Story) {
   }, [holdsWork]);
 
   const room = useDockRoom();
-  const docks = dockedIn(open, room);
-  const inDock = (side: Side) => open.filter(({ key }) => docks.get(key)?.side === side);
+  const docks = dockedIn(here, room);
+  const inDock = (side: Side) => here.filter(({ key }) => docks.get(key)?.side === side);
 
   const placeOf = (one: Inspector): InspectorPlace => {
     const { key, kind, id, slot } = one;
@@ -66,16 +75,24 @@ export function useInspectors(story: Story) {
             onFloat: () => setKept((now) => float(now, key)),
           }
         : null,
-      above: countAbove(open, docks, one),
+      isElsewhere: !here.includes(one),
+      isKept: one.isKept,
+      onKeep() {
+        if (!one.isKept) count("inspector.keep");
+        setKept((now) => turnKept(now, key, view));
+      },
+      above: countAbove(here, docks, one),
       onUse: () => setKept((now) => bringForward(now, key)),
       onDock: room === 0 ? null : (side) => setKept((now) => bringForward(now, key, side)),
-      isAlone: open.length === 1,
-      isOneOfSeveral: open.filter((each) => each.kind === kind).length > 1,
+      isAlone: here.length === 1,
+      isOneOfSeveral: here.filter((each) => each.kind === kind).length > 1,
     };
   };
 
   return {
+    /** All of them, also those that are out of sight in another view. */
     open,
+    here,
     /** The one that goes to each scene that is clicked. */
     follower,
     /** How many wait for Undo, with changes that aren't saved. */
@@ -85,8 +102,8 @@ export function useInspectors(story: Story) {
     inDock,
     /** Which of them shows there. */
     frontOf: (side: Side) => inDock(side).find(({ key }) => docks.get(key)?.isFront) ?? null,
-    /** Whether opening this would only bring forward an Inspector that is there for it. */
-    isOpen: (kind: Inspected, id: string) => isInspected(all, story, kind, id),
+    /** Whether opening this would only bring forward an Inspector that is in this view for it. */
+    isOpen: (kind: Inspected, id: string) => isInspected(here, story, kind, id),
     show: (key: number) => setKept((now) => bringForward(now, key)),
     inspect(kind: Inspected, id: string, details: Partial<Pick<Inspector, "note" | "wantedText">>) {
       const from = document.activeElement;
@@ -98,7 +115,7 @@ export function useInspectors(story: Story) {
       if (!isFollowing) turnFollowing();
       setKept((now) => inspectClicked(now, story, id, from, showsNotes));
     },
-    follow: (id: string) => setKept((now) => followClick(now, story, id)),
+    follow: (id: string) => setKept((now) => followClick(now, story, id, (one) => isIn(one, view))),
     turnTo: (key: number, id: string) => setKept((now) => turnTo(now, story, key, id)),
     set: (key: number, changes: Parameters<typeof setInspector>[2]) =>
       setKept((now) => setInspector(now, key, changes)),

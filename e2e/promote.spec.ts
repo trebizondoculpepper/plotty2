@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
-import { inspectIdea, inspectorNamed, inspectorTab } from "./inspector.ts";
+import { inspectIdea, inspectorNamed, inspectorTab, keepAcross } from "./inspector.ts";
 import { expectSaid } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -95,6 +95,7 @@ test.describe("on a wide screen", () => {
     await expect(button(page, "Scene: The ball")).toBeVisible();
     await inspectorTab(page, "right", "The ball").click();
 
+    await keepAcross(editor(page));
     await page.getByRole("tab", { name: "Scenes" }).click();
     const back = editor(page).getByRole("region", { name: "From idea" }).getByRole("button");
     await expect(back).toHaveText(/^Glass slippers/);

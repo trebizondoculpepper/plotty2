@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openTag } from "./tagType.ts";
-import { inspectorNamed } from "./inspector.ts";
+import { inspectorNamed, keepAcross } from "./inspector.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import type { Story } from "../src/model/story.ts";
@@ -105,7 +105,7 @@ test("what changes in the window shows in the view behind it at once", async ({ 
     "Unplaced — At dawn",
   );
 
-  // The order of the story counts here too.
+  await keepAcross(tagInspector(page));
   await tab(page, "Scenes").click();
   await expect(tagInspector(page)).toBeVisible();
 });

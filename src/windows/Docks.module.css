@@ -37,6 +37,10 @@
   display: contents;
 }
 
+.inspectors[hidden] {
+  display: none;
+}
+
 .tabs {
   position: sticky;
   top: var(--top);

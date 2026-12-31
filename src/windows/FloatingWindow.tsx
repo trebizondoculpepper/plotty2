@@ -55,6 +55,11 @@ export interface InspectorPlace {
   readonly isOneOfSeveral: boolean;
   /** No other is open, of any kind. */
   readonly isAlone: boolean;
+  /** It is only in another view, and out of sight. */
+  readonly isElsewhere: boolean;
+  /** Whether it shows in every view. */
+  readonly isKept: boolean;
+  readonly onKeep: () => void;
   /** Null for one that floats. */
   readonly dock: Dock | null;
   /** How many others lie over it where it floats. */
@@ -142,7 +147,7 @@ export function FloatingWindow({
     limits,
   );
   const dock = inspector?.dock ?? null;
-  const isBehind = dock?.isFront === false;
+  const isBehind = dock?.isFront === false || inspector?.isElsewhere === true;
   const own = inspector?.isOneOfSeveral && about !== undefined ? `${label}: ${about}` : label;
 
   useEffect(() => {
@@ -252,6 +257,21 @@ export function FloatingWindow({
           )}
         </h2>
         {inspector && <DockButtons place={inspector} own={own} />}
+        {inspector && (
+          <button
+            type="button"
+            data-keeps
+            aria-label={`Keep across tabs: ${own}`}
+            aria-pressed={inspector.isKept}
+            title="Keep across tabs"
+            className={styles.pin}
+            onClick={inspector.onKeep}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5 1.5h6M6 1.5v5l-2.5 3h9l-2.5-3v-5M8 9.5v5" />
+            </svg>
+          </button>
+        )}
         {collapsing && (
           <button
             type="button"

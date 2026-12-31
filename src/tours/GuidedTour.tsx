@@ -88,7 +88,7 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
     const { target } = event;
     if (!(target instanceof Element && region.current?.contains(target))) {
       // An open window closes first, wherever the focus is.
-      const hasWindow = document.querySelector("[data-window]") !== null;
+      const hasWindow = document.querySelector("[data-window]:not([hidden])") !== null;
       if (isPressed.current || hasWindow || keysAreTaken(target)) return;
     }
     // One press does one thing: what is selected stays selected.

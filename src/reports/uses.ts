@@ -17,6 +17,7 @@ export const USES = [
   "threads.encounters",
   "idea.belong.scene",
   "idea.belong.chapter",
+  "inspector.keep",
   "export.markdown",
 ] as const;
 

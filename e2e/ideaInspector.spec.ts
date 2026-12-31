@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid } from "./byName.ts";
-import { inspectIdea, inspectorNamed, inspectorTab } from "./inspector.ts";
+import { inspectIdea, inspectorNamed, inspectorTab, keepAcross } from "./inspector.ts";
 import { chooseInMenu } from "./open.ts";
 import { drag, example, openScenes } from "./scenes.ts";
 
@@ -93,6 +93,7 @@ test.describe("on a wide screen", () => {
     await page.clock.runFor(1000);
 
     await inspectIdea(page, card(page, "Rain"));
+    await keepAcross(inspectorNamed(page, "Idea Inspector: Rain"));
     await expect(inspectorTab(page, "right", "Fog bank")).toHaveAttribute("aria-selected", "false");
     await expectAccessible(page);
     await page.getByRole("tab", { name: "Scenes", exact: true }).click();
@@ -125,6 +126,7 @@ test.describe("on a wide screen", () => {
 
   test("from another view it leads to a linked card, and shows that idea", async ({ page }) => {
     await inspectIdea(page, card(page, "Fog"));
+    await keepAcross(inspectorNamed(page, "Idea Inspector: Fog"));
     await page.getByRole("tab", { name: "Scenes", exact: true }).press("Enter");
     await button(page, "Go to Rain").press("Enter");
     await expect(card(page, "Rain")).toBeFocused();

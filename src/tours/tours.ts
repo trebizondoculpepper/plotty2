@@ -53,6 +53,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "“↗” takes an Inspector out of its place at the side, and so does dragging its title. It then lies over the page, and “⇤” and “⇥” put it back.",
       },
+      {
+        id: "inspector-tabs",
+        target: "[data-inspector]:not([hidden]) [data-keeps]",
+        words:
+          "An Inspector stays with the tab where you opened it, and is there again when you come back. The pin in its title keeps it across tabs.",
+      },
     ],
   },
   {
@@ -116,7 +122,7 @@ export const TOURS: readonly Tour[] = [
         id: "idea-inspector",
         target: ".react-flow__node",
         words:
-          "Click a card to select it; double-click it for its Idea Inspector, to write, sketch and link. It stands beside the page, so you can go on with the board or in any other view meanwhile.",
+          "Click a card to select it; double-click it for its Idea Inspector, to write, sketch and link. It stands beside the page, so you can go on with the board meanwhile.",
       },
     ],
   },
@@ -128,7 +134,7 @@ export const TOURS: readonly Tour[] = [
         id: "tag-inspector",
         target: "[data-tag-menu]",
         words:
-          "Double-click a tag, or right-click it, for its Tag Inspector: its type, description, names, scenes and notes. It stands beside the page, so you can go on in any view meanwhile.",
+          "Double-click a tag, or right-click it, for its Tag Inspector: its type, description, names, scenes and notes. It stands beside the page, so you can go on with the list meanwhile.",
       },
     ],
   },

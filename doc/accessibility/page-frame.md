@@ -578,3 +578,29 @@ The plan is on [#550](https://github.com/trebizondoculpepper/plotty2/issues/550)
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried. The forms on GitHub are GitHub's own pages                               |
 
 The tests are in [e2e/menu.spec.ts](../../e2e/menu.spec.ts). They answer in place of GitHub.
+
+## Inspectors across tabs
+
+The plan is on [#614](https://github.com/trebizondoculpepper/plotty2/issues/614).
+
+> Keep the Scene Inspector across tabs. Go to Wheel. Go back to Scenes.
+
+| Spoken intent           | Target                                                                                   | Path                                              | Spoken result                                                                                          | How it is shown           |
+| ----------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------- |
+| "Keep this across tabs" | "Keep across tabs: Scene Inspector", with what it is about when several of its kind show | `Tab`, then `Space` or `Return`. A click or a tap | It is pressed, and keeps the focus                                                                     | Test, with keys and a tap |
+| "Only here again"       | The same button                                                                          | The same                                          | It isn't pressed                                                                                       | Test                      |
+| "Go to Wheel"           | The tab                                                                                  | As before                                         | The Inspectors of the other tab are gone from the page, also for the keyboard. The focus is on the tab | Test                      |
+| "Go back to Scenes"     | The tab                                                                                  | As before                                         | They are there again with their place and what isn't saved. The focus stays on the tab                 | Test                      |
+
+| Criterion                                                        | Result     | Evidence                                                                           |
+| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour                                              | Pass       | A pressed pin is filled as well. In pictures of two skins                          |
+| 1.4.3 Contrast                                                   | Pass       | The button has no words. A pressed one has the colours of every pressed button     |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 640 pixels the pin and "×" are beside the title. In a test and a picture |
+| 2.1.1 Keyboard                                                   | Pass       | A test pins and lets go with keys alone                                            |
+| 2.4.3 Focus order                                                | Pass       | The focus stays on the pin, or on the tab. A hidden Inspector never has it         |
+| 2.5.8 Target size                                                | Pass       | At least 24 by 24 pixels, in a test                                                |
+| 4.1.2 Name, role, value                                          | Pass       | A toggle button whose name stays the same. Checked with axe                        |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                             |
+
+The tests are in [e2e/inspectorViews.spec.ts](../../e2e/inspectorViews.spec.ts).

@@ -5,6 +5,7 @@ import { addIdea, resolveIdeas } from "../model/ideas.ts";
 import { done } from "../testing/done.ts";
 import { changeStory, newHistory } from "./history.ts";
 import {
+  arrived,
   bringForward,
   countAbove,
   closeInspector,
@@ -14,11 +15,13 @@ import {
   followClick,
   inspect,
   inspectClicked,
+  isIn,
   isOvertaken,
   isShown,
   isUnsaved,
   setInspector,
   stillThere,
+  turnKept,
   turnTo,
   type Inspectors,
 } from "./inspectors.ts";
@@ -70,7 +73,7 @@ describe("which are open", () => {
     const { story, ids } = begin();
     let all = inspect([], story, "scene", ids[0], { from });
     all = inspectClicked(all, story, ids[1], null);
-    expect(inspectClicked(all, story, ids[2], null)).toBe(all);
+    expect(about(inspectClicked(all, story, ids[2], null))).toEqual([ids[0], ids[2]]);
     expect(about(followClick(all, story, ids[2]))).toEqual([ids[0], ids[2]]);
     expect(followClick(all, story, ids[0])).toBe(all);
   });
@@ -93,6 +96,68 @@ describe("which are open", () => {
     expect(shown[1].focusCount).toBe(2);
     expect(turnTo(all, story, all[0].key, ids[0])).toBe(all);
     expect(turnTo(all, story, 99, ids[0])).toBe(all);
+  });
+});
+
+describe("in which view they are", () => {
+  const seen = (all: Inspectors, view: string) => about(all.filter((each) => isIn(each, view)));
+
+  test("each stays where it was opened, and opened elsewhere it is there too", () => {
+    const { story, ids } = begin();
+    let all = arrived(inspect([], story, "scene", ids[0], { from }), "text");
+    expect(arrived(all, "wheel")).toBe(all);
+    all = arrived(inspect(all, story, "scene", ids[1], { from }), "wheel");
+    expect(seen(all, "text")).toEqual([ids[0]]);
+    expect(seen(all, "wheel")).toEqual([ids[1]]);
+    all = arrived(inspect(all, story, "scene", ids[0], { from }), "wheel");
+    expect(all).toHaveLength(2);
+    expect(seen(all, "text")).toEqual([ids[0]]);
+    expect(seen(all, "wheel")).toEqual([ids[0], ids[1]]);
+  });
+
+  test("without a view none has arrived", () => {
+    const { story, ids } = begin();
+    const all = arrived(inspect([], story, "scene", ids[0], { from }), undefined);
+    expect(isIn(all[0], undefined)).toBe(false);
+    expect(seen(arrived(all, "text"), "text")).toEqual([ids[0]]);
+  });
+
+  test("one that is kept is in all, and then only where it was let go", () => {
+    const { story, ids } = begin();
+    let all = arrived(inspect([], story, "scene", ids[0], { from }), "text");
+    all = arrived(inspect(all, story, "scene", ids[1], { from }), "text");
+    all = turnKept(all, all[0].key, "text");
+    expect(seen(all, "wheel")).toEqual([ids[0]]);
+    all = turnKept(all, all[0].key, "wheel");
+    expect(seen(all, "wheel")).toEqual([ids[0]]);
+    expect(seen(all, "text")).toEqual([ids[1]]);
+  });
+
+  test("a click brings the one that its scene has elsewhere, if one that follows is in sight", () => {
+    const { story, ids } = begin();
+    const other = arrived(inspect([], story, "scene", ids[0], { from }), "text");
+    const onWheel = (each: Inspectors[number]) => isIn(each, "wheel");
+    expect(followClick(other, story, ids[0], onWheel)).toBe(other);
+    let all = arrived(inspectClicked(other, story, ids[1], null), "wheel");
+    all = arrived(followClick(all, story, ids[0], onWheel), "wheel");
+    expect(seen(all, "wheel")).toEqual([ids[0], ids[1]]);
+    expect(followClick(all, story, ids[0], onWheel)).toBe(all);
+  });
+
+  test("one that follows stays as it was left while another view is open", () => {
+    const { story, ids } = begin();
+    const all = arrived(inspectClicked([], story, ids[0], null), "text");
+    expect(about(followClick(all, story, ids[1], (each) => isIn(each, "wheel")))).toEqual([ids[0]]);
+    expect(about(followClick(all, story, ids[1], (each) => isIn(each, "text")))).toEqual([ids[1]]);
+    expect(about(inspectClicked(all, story, ids[1], null))).toEqual([ids[1]]);
+  });
+
+  test("in another story the one that follows isn’t kept, and waits in the view that opens", () => {
+    const { story, ids } = begin();
+    let all = arrived(inspectClicked([], story, ids[0], null), "text");
+    all = turnKept(all, all[0].key, "text");
+    all = arrived(stillThere(all, begin().story), "wheel");
+    expect(all).toMatchObject([{ id: null, isKept: false, views: ["wheel"] }]);
   });
 });
 

@@ -5,6 +5,7 @@ import { addTag } from "../src/model/tags.ts";
 import { linkTag } from "../src/model/tagLinks.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectSaid } from "./byName.ts";
+import { keepAcross } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu, loadFile } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
@@ -115,12 +116,13 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await openNote(page);
   await expect(message(page)).toContainText("Each note is an idea too");
   await expect(tour(page)).toContainText("Guided tour · Notes · 1 of 1");
+  await keepAcross(page.getByRole("region", { name: "Scene Inspector" }));
   await expectAccessible(page);
   await view(page, "Wheel").click();
   await expect(message(page)).toContainText("Each note is an idea too");
   await inTour(page, "Skip all for Notes").click();
   await expect(message(page)).toContainText("Several Inspectors can be open at once.");
-  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 3");
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 4");
   // Who has had that one still gets the one about the docks.
   await inTour(page, "Dismiss").click();
   await page.reload();
@@ -130,6 +132,17 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await expect(message(page)).toContainText("Every step can still be undone");
   await inTour(page, "Finish").click();
   await expect(message(page)).toContainText("outer track");
+});
+
+test("Escape ends a message although an Inspector waits in another tab", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 950 });
+  await openScenes(page, withTag());
+  await openNote(page);
+  await view(page, "Wheel").click();
+  await expect(page.locator("[data-inspector]")).toBeHidden();
+  await expect(message(page)).toContainText("outer track");
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("outer track")).toHaveCount(0);
 });
 
 test("whoever knows Text already hears of the notes in its margin once", async ({ page }) => {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { inspectIdea, inspectorNamed } from "./inspector.ts";
+import { inspectIdea, inspectorNamed, keepAcross } from "./inspector.ts";
 import { newStory, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openKept } from "./open.ts";
@@ -228,16 +228,17 @@ test("words changed inside a highlight stay highlighted, and the note keeps the 
 
 test("the note is an idea on the board, with a way to the passage and back", async ({ page }) => {
   await note(page, "Main text", "twelve");
+  await button(page, "Close Scene Inspector").click();
   await tab(page, "Ideas").click();
   const card = board(page).getByRole("button", { name: "“twelve” ¶ The flight, Event" });
   await expect(card).toBeVisible();
-  await button(page, "Close Scene Inspector").click();
   await expectAccessible(page);
   await card.getByText("¶ The flight").click();
   await page.clock.runFor(100);
   await expect(highlights(page)).toHaveText(["twelve"]);
   await expect(highlights(page)).toBeInViewport();
   await words(page, "twelve").fill("Count them");
+  await keepAcross(page.getByRole("region", { name: "Scene Inspector" }));
   await tab(page, "Wheel").click();
   await page.getByRole("button", { name: /^Open in Ideas/ }).click();
   await page.clock.runFor(100);

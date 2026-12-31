@@ -117,6 +117,17 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "keeping an Inspector across tabs",
+    async (page) => {
+      await view(page, "Tags").click();
+      await page.locator("button[data-tag]:not([data-tag='new'])").first().dblclick();
+      await button(page, "Keep across tabs: Tag Inspector").click();
+      await view(page, "Scenes").click();
+      await button(page, "Keep across tabs: Tag Inspector").click();
+      await button(page, "Close Tag Inspector").click();
+    },
+  ],
+  [
     "another layout of the wheel",
     async (page) => {
       await view(page, "Wheel").click();

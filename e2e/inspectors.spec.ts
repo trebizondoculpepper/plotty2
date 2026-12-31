@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
-import { inspectorNamed, inspectorTab } from "./inspector.ts";
+import { inspectorNamed, inspectorTab, keepAcross } from "./inspector.ts";
 import { chooseInMenu, loadFile } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -288,6 +288,8 @@ test("two tags stay open, and the menu of one changes only that one", async ({ p
   await openTags(page);
   await tab(page, "Threads").click();
   await button(page, "The shoe").last().click();
+  // Its last step leads to another view.
+  await keepAcross(window(page, "Tag Inspector"));
   await button(page, "The clock").last().click();
   const shoe = window(page, /^Tag Inspector: .*The shoe/);
   const clock = window(page, /^Tag Inspector: .*The clock/);
