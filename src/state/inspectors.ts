@@ -43,7 +43,12 @@ export interface Inspector {
   readonly slot: number;
   /** Where it is docked, when there is room. */
   readonly side: Side;
-  /** Grows when it is opened, moved or chosen. Of those on one side, the highest shows. */
+  /** The author took it out of the dock, so that it lies over the page also where there is room. */
+  readonly floats: boolean;
+  /**
+   * Grows when it is opened, moved or chosen. Of those on one side, the highest shows, and of those
+   * that float it lies over the others.
+   */
   readonly used: number;
   /** Each time this grows, it takes the focus. */
   readonly focusCount: number;
@@ -77,6 +82,7 @@ function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" |
     origin: originOf(story),
     slot,
     side: "right",
+    floats: false,
     used: nextUse(all),
     focusCount: 0,
     from: null,
@@ -191,15 +197,24 @@ export function turnTo(all: Inspectors, story: Story, key: number, id: string): 
 export function setInspector(
   all: Inspectors,
   key: number,
-  changes: Partial<Pick<Inspector, "note" | "draft" | "showsNotes">>,
+  changes: Partial<Pick<Inspector, "note" | "draft" | "showsNotes" | "used" | "side" | "floats">>,
 ): Inspectors {
   return all.map((each) => (each.key === key ? { ...each, ...changes } : each));
 }
 
-/** Shows one that is behind another in its dock, or moves it to the other side. */
+/** Shows one that is behind another. With a side it goes into the dock there, if it isn't in it. */
 export function bringForward(all: Inspectors, key: number, side?: Side): Inspectors {
-  const used = nextUse(all);
-  return all.map((each) => (each.key === key ? { ...each, used, side: side ?? each.side } : each));
+  return setInspector(all, key, { used: nextUse(all), ...(side && { side, floats: false }) });
+}
+
+/** Takes one out of its dock. */
+export function float(all: Inspectors, key: number): Inspectors {
+  return setInspector(all, key, { used: nextUse(all), floats: true });
+}
+
+/** How many of those that float lie over this one. */
+export function countAbove(all: Inspectors, docks: ReadonlyMap<number, Docked>, one: Inspector) {
+  return all.filter(({ key, used }) => !docks.has(key) && used > one.used).length;
 }
 
 /** How many docks the window has room for. Without any, the Inspectors float. */
@@ -211,15 +226,16 @@ export interface Docked {
   readonly isFront: boolean;
 }
 
-/** Where each is. With room for one dock, all are in it, on the side of the one used last. */
+/** Where each is that doesn't float. With room for one dock, all are in it, on the side of the one used last. */
 export function dockedIn(all: Inspectors, room: DockRoom): ReadonlyMap<number, Docked> {
   if (room === 0) return new Map();
-  const byUse = all.toSorted((a, b) => b.used - a.used);
+  const inside = all.filter(({ floats }) => !floats);
+  const byUse = inside.toSorted((a, b) => b.used - a.used);
   const sideOf = (each: Inspector) => (room === 2 ? each.side : byUse[0].side);
   const front = new Map<Side, number>();
   for (const each of byUse) if (!front.has(sideOf(each))) front.set(sideOf(each), each.key);
   return new Map(
-    all.map((each) => {
+    inside.map((each) => {
       const side = sideOf(each);
       return [each.key, { side, isFront: front.get(side) === each.key }];
     }),

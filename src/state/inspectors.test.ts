@@ -4,8 +4,10 @@ import type { Chapter, Story } from "../model/story.ts";
 import { changeStory, newHistory } from "./history.ts";
 import {
   bringForward,
+  countAbove,
   closeInspector,
   dockedIn,
+  float,
   drafted,
   followClick,
   inspect,
@@ -241,4 +243,32 @@ test("each opens at the right in front of the others, and moves to the other sid
   expect(places(2)).toEqual(["right", "left*", "right*"]);
   all = closeInspector(all, all[2].key);
   expect(places(2)).toEqual(["right*", "left*"]);
+});
+
+test("one that floats is in no dock, and goes back to either with all it has", () => {
+  const { story, ids } = begin();
+  let all: Inspectors = [];
+  for (const id of ids) all = inspect(all, story, "scene", id, { from });
+  const [first, second, third] = all.map(({ key }) => key);
+  all = float(all, third);
+  // The one before it shows.
+  expect([...dockedIn(all, 2)]).toEqual([
+    [first, { side: "right", isFront: false }],
+    [second, { side: "right", isFront: true }],
+  ]);
+  all = float(all, second);
+  const above = () => all.map((each) => countAbove(all, dockedIn(all, 2), each));
+  expect(above()).toEqual([2, 0, 1]);
+  all = bringForward(all, third);
+  expect(above()).toEqual([2, 1, 0]);
+  expect(all[2].floats).toBe(true);
+  // In a small window all of them float, and a wider one puts back only those that were in a dock.
+  expect(dockedIn(all, 0).size).toBe(0);
+  expect(dockedIn(all, 1).size).toBe(1);
+  // Opening its scene again leaves it where it is.
+  all = inspect(all, story, "scene", ids[1], { from });
+  expect(all[1].floats).toBe(true);
+  all = bringForward(all, second, "left");
+  expect(dockedIn(all, 2).get(second)).toEqual({ side: "left", isFront: true });
+  expect(all.map(({ id }) => id)).toEqual(ids);
 });

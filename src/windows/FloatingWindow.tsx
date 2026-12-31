@@ -3,12 +3,13 @@ import {
   useEffectEvent,
   useId,
   useRef,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
 import { inspectorId } from "../frame/tabIds.ts";
-import type { Docked } from "../state/inspectors.ts";
+import type { Docked, Side } from "../state/inspectors.ts";
 import type { Place } from "../storage/device.ts";
 import { useWindowPlace } from "../state/useWindowPlace.ts";
 import type { WindowLimits } from "../state/windowPlace.ts";
@@ -56,6 +57,12 @@ export interface InspectorPlace {
   readonly isAlone: boolean;
   /** Null for one that floats. */
   readonly dock: Dock | null;
+  /** How many others lie over it where it floats. */
+  readonly above: number;
+  /** It got the focus, so it goes over them. */
+  readonly onUse: () => void;
+  /** Puts one that floats into a dock. Null in a window without room for any. */
+  readonly onDock: ((side: Side) => void) | null;
 }
 
 /** Where in a dock an Inspector is. */
@@ -64,6 +71,8 @@ interface Dock extends Docked {
   readonly isTab: boolean;
   /** Moves it to the other side. */
   readonly onMove: () => void;
+  /** Takes it out, so that it lies over the page. */
+  readonly onFloat: () => void;
 }
 
 /** Beside the first of its kind if there is room, and else a little below and to the right. */
@@ -82,6 +91,29 @@ const ARROWS: Readonly<Record<string, readonly [number, number] | undefined>> = 
   ArrowUp: [0, -STEP],
   ArrowDown: [0, STEP],
 };
+
+/** How far the pointer goes with the title before an Inspector leaves its dock, in pixels. */
+const OUT = 8;
+
+/** Lowest is above the parts of the page, and highest is as the other windows are. */
+const LAYERS = { lowest: 11, highest: 20 };
+
+/** Calls back with how far the pointer went, until it is let go. */
+function followPointer(
+  { button, currentTarget, pointerId, clientX, clientY }: PointerEvent,
+  by: (x: number, y: number) => void,
+) {
+  if (button !== 0 || !(currentTarget instanceof HTMLElement)) return;
+  const stop = new AbortController();
+  const { signal } = stop;
+  currentTarget.setPointerCapture(pointerId);
+  currentTarget.addEventListener(
+    "pointermove",
+    (event) => by(event.clientX - clientX, event.clientY - clientY),
+    { signal },
+  );
+  currentTarget.addEventListener("lostpointercapture", () => stop.abort(), { signal });
+}
 
 /** A window over the page. What is behind it can still be used. */
 export function FloatingWindow({
@@ -141,18 +173,7 @@ export function FloatingWindow({
 
   /** Follows the pointer from where it went down, and turns arrow keys into steps. */
   const handle = (by: (x: number, y: number) => void) => ({
-    onPointerDown({ button, currentTarget, pointerId, clientX, clientY }: PointerEvent) {
-      if (button !== 0) return;
-      const follow = (event: globalThis.PointerEvent) =>
-        by(event.clientX - clientX, event.clientY - clientY);
-      const stop = new AbortController();
-      const { signal } = stop;
-      currentTarget.setPointerCapture(pointerId);
-      const target = currentTarget;
-      if (!(target instanceof HTMLElement)) return;
-      target.addEventListener("pointermove", follow, { signal });
-      target.addEventListener("lostpointercapture", () => stop.abort(), { signal });
-    },
+    onPointerDown: (event: PointerEvent) => followPointer(event, by),
     onKeyDown(event: KeyboardEvent) {
       const arrow = ARROWS[event.key];
       if (!arrow || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -161,8 +182,27 @@ export function FloatingWindow({
     },
   });
   const { x, y, width, height } = place;
+  const layer: CSSProperties & Record<"--layer", string> = {
+    "--layer": String(Math.max(LAYERS.lowest, LAYERS.highest - (inspector?.above ?? 0))),
+  };
+
+  /** The title takes an Inspector out of its dock, and from there on it goes with the pointer. */
+  function dragOut(event: PointerEvent) {
+    const from = area.current?.getBoundingClientRect();
+    if (!dock || !from) return;
+    // The window can be narrower than the dock, and stays below the pointer.
+    const left = Math.max(from.left, event.clientX - width / 2);
+    let isOut = false;
+    followPointer(event, (right, down) => {
+      if (!isOut && Math.hypot(right, down) < OUT) return;
+      if (!isOut) dock.onFloat();
+      isOut = true;
+      move(left + right, from.top + down);
+    });
+  }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- it only notices the focus
     <section
       ref={area}
       id={inspector && inspectorId(inspector.key)}
@@ -175,18 +215,31 @@ export function FloatingWindow({
       data-object={inspector?.id ?? undefined}
       data-dock={dock?.side}
       tabIndex={-1}
+      onFocus={() => {
+        if (!dock && inspector && inspector.above > 0) inspector.onUse();
+      }}
       className={styles.window}
       {...paint}
       style={
         dock
           ? paint?.style
-          : { ...paint?.style, left: x, top: y, width, height: isCollapsed ? undefined : height }
+          : {
+              ...paint?.style,
+              ...layer,
+              left: x,
+              top: y,
+              width,
+              height: isCollapsed ? undefined : height,
+            }
       }
     >
       <div data-part="caption" className={styles.bar}>
-        <h2 id={heading}>
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- "Float" does it with a click or a key */}
+        <h2 id={heading} onPointerDown={dock ? dragOut : undefined}>
           {dock ? (
-            <span className={styles.title}>{title}</span>
+            <span className={styles.title} title="Drag this out to let it float over the page">
+              {title}
+            </span>
           ) : (
             <button
               type="button"
@@ -198,17 +251,7 @@ export function FloatingWindow({
             </button>
           )}
         </h2>
-        {dock && (
-          <button
-            type="button"
-            data-moves
-            aria-label={`Move ${own} to the ${dock.side === "left" ? "right" : "left"}`}
-            title={`Move to the ${dock.side === "left" ? "right" : "left"}`}
-            onClick={dock.onMove}
-          >
-            <span aria-hidden="true">{dock.side === "left" ? "→" : "←"}</span>
-          </button>
-        )}
+        {inspector && <DockButtons place={inspector} own={own} />}
         {collapsing && (
           <button
             type="button"
@@ -244,5 +287,64 @@ export function FloatingWindow({
         />
       )}
     </section>
+  );
+}
+
+interface DockButtonsProps {
+  readonly place: InspectorPlace;
+  /** What the names of the buttons say that they are of. */
+  readonly own: string;
+}
+
+/**
+ * Two buttons that move an Inspector between its docks and the page. What they do changes with where
+ * it is, but they stay the same two, so that the focus stays on them.
+ */
+function DockButtons({ place: { dock, onDock }, own }: DockButtonsProps) {
+  if (dock) {
+    const other = dock.side === "left" ? "right" : "left";
+    return (
+      <>
+        <button
+          type="button"
+          data-moves
+          aria-label={`Move ${own} to the ${other}`}
+          title={`Move to the ${other}`}
+          onClick={dock.onMove}
+        >
+          <span aria-hidden="true">{other === "left" ? "←" : "→"}</span>
+        </button>
+        <button
+          type="button"
+          data-floats
+          aria-label={`Float ${own}`}
+          title="Float over the page"
+          onClick={dock.onFloat}
+        >
+          <span aria-hidden="true">↗</span>
+        </button>
+      </>
+    );
+  }
+  if (!onDock) return null;
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={`Dock ${own} at the left`}
+        title="Dock at the left"
+        onClick={() => onDock("left")}
+      >
+        <span aria-hidden="true">⇤</span>
+      </button>
+      <button
+        type="button"
+        aria-label={`Dock ${own} at the right`}
+        title="Dock at the right"
+        onClick={() => onDock("right")}
+      >
+        <span aria-hidden="true">⇥</span>
+      </button>
+    </>
   );
 }

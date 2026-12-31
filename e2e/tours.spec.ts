@@ -117,7 +117,7 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await expect(message(page)).toContainText("Each note is an idea too");
   await inTour(page, "Skip all for Notes").click();
   await expect(message(page)).toContainText("Several Inspectors can be open at once.");
-  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 2");
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 3");
   // Who has had that one still gets the one about the docks.
   await inTour(page, "Dismiss").click();
   await page.reload();

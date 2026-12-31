@@ -55,6 +55,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "The arrow in the title of an Inspector moves it to the other side of the page, so that two show at once.",
       },
+      {
+        id: "inspector-float",
+        target: "[data-inspector]:not([hidden]) [data-floats]",
+        words:
+          "“↗” takes an Inspector out of its place at the side, and so does dragging its title. It then lies over the page, and “⇤” and “⇥” put it back.",
+      },
     ],
   },
   {

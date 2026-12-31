@@ -1,0 +1,189 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expectAccessible } from "./accessible.ts";
+import { button } from "./byName.ts";
+import { inspectorNamed } from "./inspector.ts";
+import { example, openScenes } from "./scenes.ts";
+import { choose, SKIN_NAMES } from "./skins.ts";
+
+const ash = (page: Page) => inspectorNamed(page, "Scene Inspector: Chapter 1, Scene 1 — Ash");
+const snow = (page: Page) => inspectorNamed(page, "Scene Inspector: Chapter 1, Scene 2 — Snow");
+const chapter = (page: Page) => inspectorNamed(page, /^Chapter Inspector/);
+const caption = (inspector: Locator) => inspector.getByRole("heading", { level: 2 });
+const titleIn = (inspector: Locator) =>
+  inspector.getByRole("textbox", { name: "Title", exact: true });
+const ofAsh = "Scene Inspector: Chapter 1, Scene 1 — Ash";
+const ofSnow = "Scene Inspector: Chapter 1, Scene 2 — Snow";
+
+async function openScene(page: Page, name: string) {
+  await page.getByRole("row", { name, exact: true }).focus();
+  await page.keyboard.press("Enter");
+}
+
+async function openChapter(page: Page, name: string) {
+  await button(page, `Menu of ${name}`).press("Enter");
+  await page.getByRole("menuitem", { name: "Chapter Inspector" }).press("Enter");
+}
+
+async function box(part: Locator) {
+  const found = await part.boundingBox();
+  if (!found) throw new Error("It doesn’t show");
+  return found;
+}
+
+/** Whether a point of one window is really that window's, and not under another. */
+const isOnTop = (inspector: Locator) =>
+  inspector.evaluate((element) => {
+    const { x, y } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(x + 60, y + 60));
+  });
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await openScenes(page, example());
+});
+
+test("one floats and docks at either side with keys, with all it has", async ({ page }) => {
+  const main = page.getByRole("main");
+  const free = (await box(main)).width;
+  await openChapter(page, "Storm");
+  const title = titleIn(chapter(page));
+  await title.fill("Not saved yet");
+  // Nothing lies over the buttons at its end.
+  const link = await box(page.getByRole("link", { name: /Source code/ }));
+  expect(link.x + link.width).toBeLessThanOrEqual((await box(chapter(page))).x);
+  await button(page, "Float Chapter Inspector").press("Enter");
+  // The page has its width back, and the focus is on what takes it back.
+  await expect(button(page, "Dock Chapter Inspector at the right")).toBeFocused();
+  expect((await box(main)).width).toBe(free);
+  await expect(title).toHaveValue("Not saved yet");
+  await expectAccessible(page);
+
+  const before = await box(chapter(page));
+  await caption(chapter(page)).getByRole("button").press("ArrowLeft");
+  await button(page, "Size of Chapter Inspector").press("ArrowDown");
+  const after = await box(chapter(page));
+  expect([after.x, after.height]).toEqual([before.x - 20, before.height + 20]);
+
+  await button(page, "Dock Chapter Inspector at the left").press("Enter");
+  await expect(button(page, "Move Chapter Inspector to the right")).toBeFocused();
+  expect((await box(chapter(page))).x).toBe(0);
+  await expect(title).toHaveValue("Not saved yet");
+  await button(page, "Float Chapter Inspector").press("Enter");
+  // It is where it was before.
+  expect((await box(chapter(page))).x).toBe(after.x);
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Float Chapter Inspector")).toBeFocused();
+  expect((await box(chapter(page))).x).toBeGreaterThan(900);
+  await expect(title).toHaveValue("Not saved yet");
+  // None of it was a change to the story.
+  await expect(page.getByRole("heading", { name: "Storm" }).first()).toBeVisible();
+});
+
+test("dragging the title takes it out, and a small slip doesn’t", async ({ page }) => {
+  await openScene(page, "Ash");
+  const { x, y } = await box(caption(ash(page)));
+  await page.mouse.move(x + 60, y + 10);
+  await page.mouse.down();
+  await page.mouse.move(x + 64, y + 12);
+  await expect(button(page, "Float Scene Inspector")).toBeVisible();
+  await page.mouse.move(x - 200, y + 100, { steps: 5 });
+  await page.mouse.move(x - 400, y + 150, { steps: 5 });
+  await expect(button(page, "Dock Scene Inspector at the right")).toBeVisible();
+  // It goes on with the pointer, which is still on its title.
+  const bar = await box(caption(ash(page)));
+  expect(bar.x).toBeLessThan(x - 400);
+  expect(bar.x + bar.width).toBeGreaterThan(x - 400);
+  expect(bar.y).toBeLessThanOrEqual(y + 150);
+  expect(bar.y + bar.height).toBeGreaterThanOrEqual(y + 150);
+  await page.mouse.up();
+  const there = await box(ash(page));
+  await page.mouse.move(100, 700);
+  expect(await box(ash(page))).toEqual(there);
+});
+
+test("several float beside a dock and the page, and the one used last is on top", async ({
+  page,
+}) => {
+  await openChapter(page, "Storm");
+  await openScene(page, "Ash");
+  await button(page, "Float Scene Inspector").click();
+  await openScene(page, "Snow");
+  await button(page, `Float ${ofSnow}`).click();
+  await expect(page.locator("[data-inspector]:visible")).toHaveCount(3);
+  await expectAccessible(page);
+
+  // One over the other.
+  const target = await box(ash(page));
+  const bar = await box(caption(snow(page)));
+  const at = { x: bar.x + 40, y: bar.y + 10 };
+  const by = await box(snow(page));
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x + target.x - by.x + 30, at.y + target.y - by.y + 30, { steps: 6 });
+  await page.mouse.up();
+  await titleIn(chapter(page)).click();
+  // Nobody has the focus among those that float, and still the last one used is on top.
+  expect(await isOnTop(snow(page))).toBe(true);
+  await titleIn(ash(page)).focus();
+  expect(await isOnTop(ash(page))).toBe(true);
+  await titleIn(chapter(page)).click();
+  expect(await isOnTop(ash(page))).toBe(true);
+
+  await titleIn(ash(page)).fill("Cinders");
+  await expect(titleIn(snow(page))).toHaveValue("Snow");
+  // The page behind can be used, and Undo is about the story alone.
+  await page.getByRole("row", { name: "Rose", exact: true }).focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(titleIn(ash(page))).toHaveValue("Ash");
+  await expect(button(page, `Dock ${ofAsh} at the left`)).toBeVisible();
+});
+
+test("they stay within reach when the window shrinks, and only those that floated go on", async ({
+  page,
+}) => {
+  await openScene(page, "Ash");
+  await openScene(page, "Snow");
+  await button(page, `Float ${ofSnow}`).click();
+  const title = caption(snow(page)).getByRole("button");
+  for (let i = 0; i < 40; i++) {
+    // oxlint-disable-next-line no-await-in-loop -- one step after the other
+    await title.press("ArrowRight");
+  }
+  await page.setViewportSize({ width: 600, height: 500 });
+  // There is no room for a dock, so there is no button for one.
+  await expect(page.getByRole("button", { name: /^(Dock|Float|Move) .*Inspector/ })).toHaveCount(0);
+  for (const each of [ash(page), snow(page)]) {
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    const { x, y } = await box(each);
+    expect(x).toBeLessThanOrEqual(600 - 80);
+    expect(y).toBeLessThanOrEqual(500 - 40);
+  }
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await expect(button(page, `Float ${ofAsh}`)).toBeVisible();
+  await expect(button(page, `Dock ${ofSnow} at the right`)).toBeVisible();
+});
+
+test("one that floats can be read in every skin", async ({ page }) => {
+  await openScene(page, "Ash");
+  await openScene(page, "Snow");
+  await button(page, `Float ${ofSnow}`).click();
+  for (const skin of SKIN_NAMES) {
+    // oxlint-disable-next-line no-await-in-loop -- one skin after another
+    await test.step(skin, async () => {
+      await choose(page, skin);
+      await expectAccessible(page);
+    });
+  }
+});
+
+test.describe("with a finger", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("the buttons float and dock it", async ({ page }) => {
+    await openScene(page, "Ash");
+    await button(page, "Float Scene Inspector").tap();
+    await button(page, "Dock Scene Inspector at the left").tap();
+    expect((await box(ash(page))).x).toBe(0);
+    await expect(button(page, "Move Scene Inspector to the right")).toBeVisible();
+  });
+});

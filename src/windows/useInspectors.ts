@@ -3,7 +3,9 @@ import type { Story } from "../model/story.ts";
 import {
   bringForward,
   closeInspector,
+  countAbove,
   dockedIn,
+  float,
   followClick,
   inspect,
   inspectClicked,
@@ -44,10 +46,12 @@ export function useInspectors(story: Story) {
     return () => window.removeEventListener("beforeunload", ask);
   }, [holdsWork]);
 
-  const docks = dockedIn(open, useDockRoom());
+  const room = useDockRoom();
+  const docks = dockedIn(open, room);
   const inDock = (side: Side) => open.filter(({ key }) => docks.get(key)?.side === side);
 
-  const placeOf = ({ key, kind, id, slot }: Inspector): InspectorPlace => {
+  const placeOf = (one: Inspector): InspectorPlace => {
+    const { key, kind, id, slot } = one;
     const docked = docks.get(key);
     return {
       key,
@@ -59,8 +63,12 @@ export function useInspectors(story: Story) {
             isTab: inDock(docked.side).length > 1,
             onMove: () =>
               setKept((now) => bringForward(now, key, docked.side === "left" ? "right" : "left")),
+            onFloat: () => setKept((now) => float(now, key)),
           }
         : null,
+      above: countAbove(open, docks, one),
+      onUse: () => setKept((now) => bringForward(now, key)),
+      onDock: room === 0 ? null : (side) => setKept((now) => bringForward(now, key, side)),
       isAlone: open.length === 1,
       isOneOfSeveral: open.filter((each) => each.kind === kind).length > 1,
     };

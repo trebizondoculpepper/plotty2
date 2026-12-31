@@ -1,6 +1,6 @@
 .window {
   position: fixed;
-  z-index: 20;
+  z-index: var(--layer, 20);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -84,8 +84,7 @@
 span.title {
   display: block;
   padding: 0 8px;
-  cursor: inherit;
-  touch-action: auto;
+  user-select: none;
 }
 
 .window[data-paint] {

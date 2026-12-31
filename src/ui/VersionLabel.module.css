@@ -12,6 +12,11 @@
   line-height: 1.2;
 }
 
+/* Beside a dock, whose buttons at its end lie there. It is as wide as in Docks.module.css. */
+:root:has([data-inspector][data-dock="right"]) .version {
+  right: calc(clamp(320px, 30vw, 440px) + 4px);
+}
+
 .version a {
   display: inline-block;
   /* With the words, as high as something to press has to be. */
