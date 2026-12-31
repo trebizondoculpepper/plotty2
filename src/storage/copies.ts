@@ -6,6 +6,7 @@ import { newId } from "../model/id.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
 import type { StoredImage } from "./readStory.ts";
 import { keepSaves, sharedSaves } from "./saves.ts";
+import { moveLastUndo } from "./undo.ts";
 
 export interface Copy {
   readonly id: string;
@@ -24,8 +25,28 @@ export interface Copy {
   readonly images?: readonly StoredImage[];
   /** The name of the file that the author saved or loaded, if the story is still the same. */
   readonly inFile?: string;
+  /** The mark of the copy whose place it takes, by which its undo finds it. See undo.ts. */
+  readonly before?: string;
+  /** How many steps could be undone or redone. With fewer when it opens, some were lost. */
+  readonly steps?: number;
+  /** How many of them could be undone. The others could be redone. */
+  readonly at?: number;
+  /** How that goes on from what was kept of it when this copy was made. */
+  readonly follows?: Follows;
   /** Only when the database refused it, and a page that closed left it: whose place it takes. */
   readonly waiting?: { readonly base: string | null };
+}
+
+/** How the versions of a story go on from those that are kept in undo.ts. */
+export interface Follows {
+  /** The mark of the copy that the kept ones belong to. */
+  readonly mark: string;
+  /** The last kept version that this one comes from, or is. Below 0 if it comes from none. */
+  readonly from: number;
+  /** How many versions came after that one, up to this. */
+  readonly more: number;
+  /** The last kept version that can still be undone or redone. */
+  readonly last: number;
 }
 
 const MOST_COPIES = 8;
@@ -237,6 +258,7 @@ async function saveLastMoments(): Promise<readonly Copy[]> {
         : { kept: await keep(copy), leftOut: [] };
       if (there.id !== copy.id) {
         if (readTab() === copy.id) keepTab(there.id);
+        moveLastUndo(copy.writer, there.id);
         await sharedSaves(copy.id, there.id, base)
           .then(({ past }) => keepSaves(past))
           .catch(() => undefined);
@@ -279,7 +301,16 @@ function isCopy(value: unknown): value is Copy {
     Number.isFinite(value.savedAt) &&
     ["id", "title", "writer", "mark", "file"].every((name) => typeof value[name] === "string") &&
     ["string", "undefined"].includes(typeof value.inFile) &&
+    (value.follows === undefined || isFollows(value.follows)) &&
     (value.images === undefined || (Array.isArray(value.images) && value.images.every(isStored)))
+  );
+}
+
+function isFollows(value: unknown): value is Follows {
+  return (
+    isRecord(value) &&
+    typeof value.mark === "string" &&
+    ["from", "more", "last"].every((name) => Number.isInteger(value[name]))
   );
 }
 

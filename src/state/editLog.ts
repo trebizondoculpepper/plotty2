@@ -1,5 +1,6 @@
 import type { Story } from "../model/story.ts";
-import { originOf } from "./history.ts";
+import { originOf, type History } from "./history.ts";
+import { entriesOf, keepEntries } from "./stepEntries.ts";
 import type { Turn } from "./useStory.ts";
 
 /** Changes that are closer together than this, in milliseconds, are one step. See `history.ts`. */
@@ -32,8 +33,6 @@ export class EditLog {
   private written: { readonly before: Story; readonly after: Story } | null = null;
   /** When each change was written down last, by its words, and its id. */
   private readonly recent = new Map<string, { readonly at: number; readonly id: string }>();
-  /** The ids of each step's entries, by the story before it. */
-  private readonly entriesOf = new WeakMap<Story, readonly string[]>();
   /**
    * The steps that an entry is about and that aren't undone, by their numbers. Writing in one scene
    * can be several. The stories themselves would stay in memory here after Undo let go of them.
@@ -48,6 +47,23 @@ export class EditLog {
   constructor(options: EditLogOptions) {
     this.options = options;
   }
+
+  /**
+   * What was done to a story before it opened, for when that is undone or done again. It can have
+   * been open on this page already. Then these steps take the place of the same ones from before.
+   */
+  readonly know = ({ past, story, future }: Pick<History, "past" | "story" | "future">) => {
+    const done = new Set(past);
+    const known = new Map<string, Set<number>>();
+    for (const before of [...past, story, ...future]) {
+      for (const id of entriesOf(before)) {
+        const steps = known.get(id) ?? new Set();
+        if (done.has(before)) steps.add(this.numberOf(before));
+        known.set(id, steps);
+      }
+    }
+    for (const [id, steps] of known) this.stepsOf.set(id, steps);
+  };
 
   /** The story is this now. Another story in its place is for who put it there to write down. */
   readonly follow = ({ story, before, turn }: Now) => {
@@ -67,7 +83,7 @@ export class EditLog {
       if (lastTurn?.words !== words || at - lastTurn.at >= AGAIN) this.options.add(words, { at });
       if (turn.how === "Undone") this.undone(turn.after);
       else this.redone(turn.before);
-    } else if (before && originOf(before) === originOf(story)) {
+    } else if (before && originOf(seen) === originOf(story)) {
       if (this.step?.before !== before) this.settle();
       this.step = { before, after: story, at };
       clearTimeout(this.timer);
@@ -82,14 +98,14 @@ export class EditLog {
 
   /** An entry is undone once all its steps are. */
   private undone(before: Story) {
-    for (const id of this.entriesOf.get(before) ?? []) {
+    for (const id of entriesOf(before)) {
       const steps = this.stepsOf.get(id);
       if (steps?.delete(this.numberOf(before)) && steps.size === 0) this.options.mark(id, true);
     }
   }
 
   private redone(before: Story) {
-    for (const id of this.entriesOf.get(before) ?? []) {
+    for (const id of entriesOf(before)) {
       const steps = this.stepsOf.get(id);
       if (steps?.size === 0) this.options.mark(id, false);
       steps?.add(this.numberOf(before));
@@ -98,8 +114,8 @@ export class EditLog {
 
   /** Remembers which entry a step is in. One that goes on after all can have several. */
   private file(before: Story, id: string, goesOn: boolean) {
-    const others = goesOn ? (this.entriesOf.get(before) ?? []) : [];
-    this.entriesOf.set(before, [...new Set([...others, id])]);
+    const others = goesOn ? entriesOf(before) : [];
+    keepEntries(before, [...new Set([...others, id])]);
     const steps = this.stepsOf.get(id) ?? new Set();
     this.stepsOf.set(id, steps.add(this.numberOf(before)));
   }

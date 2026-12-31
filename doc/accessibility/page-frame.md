@@ -352,15 +352,19 @@ It is a picture beside the title of the page, which says the same in words, so n
 
 What was done and what came of saving can be looked up at any time, so nobody has to catch a message as it passes.
 
-| Spoken intent            | Target                       | Path                                              | Spoken result                                               | How it is shown |
-| ------------------------ | ---------------------------- | ------------------------------------------------- | ----------------------------------------------------------- | --------------- |
-| "Open History"           | The item "History" in "Menu" | `End` in the menu, then `Return`. Also the search | The window, with the focus on the last autosave that worked | Test            |
-| "Show older"             | The button "Show older"      | `Tab`, then `Return`                              | The focus is on the first of the older entries              | Test            |
-| "Close"                  | The button "Close"           | `Tab`, then `Return`, or `Escape`                 | The focus is on "Menu" again                                | Test            |
-| "What does Undo do now?" | "Undo" in "Menu"             | `Return` on "Menu"                                | "Undo", then "Takes back: An idea was added."               | Test            |
-| "What was undone?"       | An entry in the list         | Reading on                                        | "An idea was added. Undone."                                | Test            |
+| Spoken intent                         | Target                         | Path                                              | Spoken result                                                                                    | How it is shown |
+| ------------------------------------- | ------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------- |
+| "Open History"                        | The item "History" in "Menu"   | `End` in the menu, then `Return`. Also the search | The window, with the focus on the last autosave that worked                                      | Test            |
+| "Show older"                          | The button "Show older"        | `Tab`, then `Return`                              | The focus is on the first of the older entries                                                   | Test            |
+| "Close"                               | The button "Close"             | `Tab`, then `Return`, or `Escape`                 | The focus is on "Menu" again                                                                     | Test            |
+| "What does Undo do now?"              | "Undo" in "Menu"               | `Return` on "Menu"                                | "Undo", then "Takes back: An idea was added."                                                    | Test            |
+| "Not every step of Undo is kept"      | A message above every view     | It is said by itself. `Tab` to its buttons        | "Try again", "Save story" and "OK". After "Try again" it says "It still can’t be kept.", or goes | Test            |
+| "2 steps from before can’t be undone" | A message when the story opens | It is said by itself. `Return` on "OK"            | It goes, and the focus is on the tab of the view. History has the same words                     | Test            |
+| "What was undone?"                    | An entry in the list           | Reading on                                        | "An idea was added. Undone."                                                                     | Test            |
 
-[The test](../../e2e/history.spec.ts) does this with keys at 320 pixels, where nothing is wider than the page, and looks at names, contrast and sizes in every skin. Each outcome is in words, and none in colour alone. New entries aren't announced. No screen reader, speech input or real touch screen was tried.
+[The test of the messages about Undo](../../e2e/keptUndo.spec.ts) goes to their buttons with `Tab` and presses `Return`. "Try again" keeps the focus while nothing changes. When a message goes, the focus is on the tab of the view.
+
+[The test](../../e2e/history.spec.ts) does the rest with keys at 320 pixels, where nothing is wider than the page, and looks at names, contrast and sizes in every skin. Each outcome is in words, and none in colour alone. New entries aren't announced. No screen reader, speech input or real touch screen was tried.
 
 ## Several Inspectors
 

@@ -63,8 +63,8 @@ export function DeleteChapter({ story, chapter, onSave, onDelete, onClose }: Del
         </p>
       )}
       <p>
-        Undo brings the {division.one} back straight afterwards, but not once you close or reload
-        this page.
+        Undo brings the {division.one} back. Once this page is closed or reloaded, it can only do
+        that if autosave is on.
       </p>
       {scenes > 0 && (
         <>

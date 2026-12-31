@@ -22,7 +22,7 @@ test("a change survives a refresh, and closing the page", async ({ page, context
   await page.reload();
   await expectTitle(page, "Cinder");
   await expectAutosaved(page);
-  await expectCan(page, "Undo", false);
+  await expectCan(page, "Undo", true);
   await page.getByRole("tab", { name: "Tags" }).click();
   await expect(page.locator("button[data-tag]", { hasText: "Mara" })).toBeVisible();
 

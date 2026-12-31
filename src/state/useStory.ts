@@ -18,7 +18,7 @@ interface Kept {
 
 type Step = (kept: Kept) => Kept;
 
-const start = (story: Story): Kept => ({ history: newHistory(story), turn: null, turns: 0 });
+const start = (history: History): Kept => ({ history, turn: null, turns: 0 });
 
 /** A step that only changes the history. */
 const inHistory =
@@ -34,8 +34,8 @@ const turning =
     return { history, turn, turns: kept.turns + 1 };
   };
 
-/** The story that is open, with its undo. Every change to it goes through here. */
-export function useStory(opened: Story) {
+/** The story that is open, with its undo, which can go back to before the page opened. Every change to it goes through here. */
+export function useStory(opened: History) {
   const [{ history, turn, turns }, step] = useReducer(
     (kept: Kept, next: Step) => next(kept),
     opened,
@@ -49,7 +49,13 @@ export function useStory(opened: Story) {
   return {
     story,
     change,
-    replace: useCallback((other: Story) => step(inHistory((now) => replaceStory(now, other))), []),
+    /** One that was opened before can have a history of its own. */
+    replace: useCallback(
+      (other: Story, own?: History) => step(inHistory((now) => replaceStory(now, other, own))),
+      [],
+    ),
+    past,
+    future,
     /** Begins with another story, before which there was none. */
     start: useCallback((other: Story) => step(inHistory(() => newHistory(other))), []),
     /** What was undone or redone last, until the story changes again. */

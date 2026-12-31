@@ -33,7 +33,7 @@ interface AutosaveChoiceProps {
 /** Where the copies of all stories are kept, and a way to delete them. */
 export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoiceProps) {
   const name = useId();
-  const [isDeleted, setIsDeleted] = useState(false);
+  const [isDeleted, setIsDeleted] = useState<boolean | null>(null);
   return (
     <section aria-label="Autosave" className={styles.autosave}>
       <h3>Autosave</h3>
@@ -57,9 +57,9 @@ export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoicePro
         ))}
       </fieldset>
       <p>
-        <strong>Privacy.</strong> Saved copies stay on this device, inside this browser. Anyone who
-        can open this browser can read them. Private windows don’t keep them. Switching to another
-        choice doesn’t delete them.
+        <strong>Privacy.</strong> Saved copies stay on this device, inside this browser, with what
+        Undo can bring back, such as words that you deleted. Anyone who can open this browser can
+        read them. Private windows don’t keep them. Switching to another choice doesn’t delete them.
       </p>
       <p>
         <strong>Reports.</strong> Plotty sends reports about itself only if “Send diagnostics to
@@ -69,9 +69,13 @@ export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoicePro
         <ConfirmButton
           label="Delete autosaved copies"
           question="Click again to delete"
-          onConfirm={() => void autosave.deleteAll().then(() => setIsDeleted(true))}
+          onConfirm={() => void autosave.deleteAll().then(setIsDeleted)}
         />
-        <output>{isDeleted && saving.savedAt === null && !saving.failed && "Deleted."}</output>
+        <output>
+          {isDeleted === true && saving.savedAt === null && !saving.failed && "Deleted."}
+          {isDeleted === false &&
+            "This browser refused to delete all of it. What Undo can bring back may still be there."}
+        </output>
       </div>
     </section>
   );

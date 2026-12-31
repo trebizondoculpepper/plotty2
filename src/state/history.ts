@@ -3,7 +3,6 @@ import type { Story } from "../model/story.ts";
 
 /** Changes that are closer together than this, in milliseconds, are undone together. */
 const TOGETHER = 700;
-const MOST_STEPS = 100;
 
 /** The story and what it was before. Choices that belong to the device are never in here. */
 export interface History {
@@ -26,6 +25,29 @@ export function newHistory(story: Story): History {
   return { past: [], story, future: [], changedAt: null };
 }
 
+/** A history as it was before the page closed. All its stories are one book, and `at` is the one now. */
+export function restoredHistory(stories: readonly Story[], at: number): History {
+  for (const story of stories.slice(1)) origins.set(story, stories[0]);
+  return {
+    past: stories.slice(0, at),
+    story: stories[at],
+    future: stories.slice(at + 1),
+    changedAt: null,
+  };
+}
+
+/** The part of a history that is about the book that is open, and not about one before or after it. */
+export function ofThisBook({ past, story, future }: Pick<History, "past" | "story" | "future">): {
+  readonly stories: readonly Story[];
+  readonly at: number;
+} {
+  const isOther = (each: Story) => originOf(each) !== originOf(story);
+  const own = past.slice(past.findLastIndex(isOther) + 1);
+  const end = future.findIndex(isOther);
+  const after = end < 0 ? future : future.slice(0, end);
+  return { stories: [...own, story, ...after], at: own.length };
+}
+
 /** Changes the story at a time in milliseconds. An edit that gives the same story is no step. */
 export function changeStory(history: History, edit: (story: Story) => Story, at: number): History {
   const { past, story: before, changedAt } = history;
@@ -35,16 +57,23 @@ export function changeStory(history: History, edit: (story: Story) => Story, at:
   if (story !== originOf(before)) origins.set(story, originOf(before));
   const together = changedAt !== null && at - changedAt < TOGETHER;
   return {
-    past: together ? past : [...past, before].slice(-MOST_STEPS),
+    past: together ? past : [...past, before],
     story,
     future: [],
     changedAt: at,
   };
 }
 
-/** Puts another story in place of this one, as a step of its own however fast it follows. */
-export function replaceStory({ past, story: before }: History, story: Story): History {
-  return { past: [...past, before].slice(-MOST_STEPS), story, future: [], changedAt: null };
+/**
+ * Puts another story in place of this one, as a step of its own however fast it follows. One that
+ * comes with a history of its own has that first. The story before it comes after its first version.
+ */
+export function replaceStory(
+  { past, story: before }: History,
+  story: Story,
+  own: History = newHistory(story),
+): History {
+  return { ...own, past: [...past, before, ...own.past], story };
 }
 
 export function undo(history: History): History {
