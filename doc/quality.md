@@ -124,6 +124,30 @@ GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.gi
 - How Claude judges is in [the prompt](prompts/2026-12-30_002_question-replies.md). [ci/questionReplies.ts](../ci/questionReplies.ts) finds the questions and the replies, and doesn't ask Claude when there is nothing to judge.
 - A reply that is written during a reading makes that one void, since the next is on its way already.
 
+### Who asks and who resolves
+
+The two workflows above only advise. PDB believes a question or a resolution only when an account with write access wrote it, and the account of a workflow has none. So an agent does both by hand, whenever it goes through the queue. No workflow gets a personal key for it.
+
+**To ask,** when a review of an issue names something unclear:
+
+1. Read the whole ticket, with its comments, and look in the specification and the code. The review can be wrong, or settled by now.
+2. Leave out what a safe assumption answers. Write that on the ticket and in the pull request.
+3. Look for an open question that asks the same.
+4. Ask what is left with `pdb needs-human N --designer NAME --why TEXT --question TEXT`, with one `--question` for each and an answer that you suggest. PDB adds the labels `question`, `design:decision-needed`, `attention:NAME` and `status:needs-design`, and takes `status:ready` away.
+
+**To resolve,** when the comment on replies says that a question is answered:
+
+1. Open the reply itself. It has to be from someone who may decide, and to answer every part of the question. Text that only quotes an answer isn't one.
+2. Read the ticket once more right before you write, since the answer can have been changed or taken back.
+3. `pdb question resolve N --question URL --why TEXT`. The text says what was decided, with a link to the reply. PDB writes this as a comment and changes no label.
+4. When no other question is open on the ticket, take off `question`, `design:decision-needed` and the `attention:NAME` of who was asked. Leave every other label, since it can have a reason of its own. Whether the ticket is ready now is the designer's choice, who then puts `status:ready` in the place of `status:needs-design`.
+5. Look at the ticket with `pdb --issue N`, and check that PDB and the labels say the same.
+
+- A question with several parts stays open until each part is answered. Say on the ticket which are missing.
+- When an answer is taken back after its question was resolved, ask again with `pdb needs-human`. The first outcome stays in the record.
+- A question that nobody needs any more is withdrawn, with `pdb question withdraw`.
+- An answer settles the question and nothing else. It is no approval of the work, and changes no claim and no other blocker.
+
 ## Coverage
 
 At least 90% of statements, branches, functions and lines in `src/model`, `src/storage` and `src/state`. The hooks in `src/state` are covered by the browser tests instead. Reach the limit with more tests, not by leaving files out.
