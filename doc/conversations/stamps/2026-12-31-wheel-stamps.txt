@@ -1,0 +1,110 @@
+If you're still working on the wheel, take a look at the stamps. Mine used to run along the top outer edge of the wedge, where the text doesn't reach. If it's located here in the narrow point of the wedge a second stamp pushes the text out of the way.
+14:14
+
+where do you want the stamps?
+14:14
+
+It might be good to give each stamp a text field too.
+
+Locate in the widest part of the wheel wedge, upper or lower corner. The wedges flip so one or the other is fine.
+
+Or both.
+14:15
+
+what problem should the stamps be best at solving?
+14:15
+
+It's dead space anyway because the text doesn't expand to fit the wedge
+
+md
+
+Pride and Prejudice.md
+38 kB
+
+I can use them to mark the entrance of a character or the location of an inciting incident.
+
+In the example above there is the inciting incident in scene 1 (Mr Bingley comes to Netherfield) and another in scene 3 (Darcy insults Elizabeth).
+14:16
+
+hold on, brb. Write it and I will look in a few minutes
+14:16
+
+ok
+14:16
+
+I'm curious why you think stamps is the right feature to do that, because I had an idea that tags, one of their uses, would be to represent characters and objects. The first time we see a tag in a story, that's its introduction, but then you can attach notes to the tag in a story, like introduction, foreshadowing, payoff, twist, epilogue, that kind of thing.
+
+So, for example, Chekhov's gun might be introduced in Act 1, Scene 1, somebody comments about it at the end of Act 1, Scene 3, but it's fired at the climax of the story in Act 2, Scene 3, but then as a twist at the end of the story, it's revealed that it was never loaded with real weapons and that the person that you thought was dead had gotten away with it, that kind of thing.
+
+The whole point of tags was to record initially the presence of an object or a character, but later on, the function that the character or object plays.
+50m
+
+Yes it is besically a kind of tag. It's helpful though because it's visible on the wheel. Tags are rather more buried. You go to tags when you need to focus on tags. But stamps are there visible alongside the main story structure.
+
+My original tool was WHEEL and only WHEEL.
+
+I can see everything on wheel and am content.
+47m
+
+I think we could get rid of stamps and only have tags
+47m
+
+If you want to fold stamps into tags somehow... but then there are unlimited tags and that would be burdensome.
+47m
+
+and you can decide whether tags are visible in the wheel
+46m
+
+Sometimes you want a stamp to be a reminder to revisit a scene. It doesn't HAVE to be representitive of something specific in the story. it could mean you need to edit the text or start over or whatever -- that's where the text input stamp is useful.
+
+Tags shmags. Stamps is where it's at.
+
+Tags is a LOT of info. Stamps is simple.
+45m
+
+I like the idea that the stamps are utility tags
+
+needs rewrite 
+plot hole
+45m
+
+Visible how?
+
+Yes that was the original purpose of stamps. The ! meant 'problem needs fixing here' the circle arrow meant 'need to rewrite this whole thing' --- but they can mean whatever you need them to mean.
+44m
+
+By default, tags are not visible in the wheels, but they have icons and you could just determine whether the icon shows or not. That could just be a flag.
+
+The idea is I'm trying to reduce the number of systems in the program and make those systems composable and useful so that they have lots of different uses and they can be used in more than one way. The thing about tags and stamps is that they seem very similar to one another, only that stamps are a more restricted version of tags.
+44m
+
+In my P&P I'm doing a textual analysis so the stamps are about points of interest in an already complete text.
+44m
+
+My proposal would be to generalise it all into tags and make it so that some tags serve utility functions, like indicating that a thing is badly written, needs to be rewritten, contains a plot hole, or anything like that.
+
+They'll basically assume the original purpose of stamps but just reusing the same underlying system. The fewer systems we have, the better they can be made to work.
+
+And I think we can start a story by default with the full set of utility tags present, so you don't need to create the rewrite tag; it's always a standard feature of the system
+43m
+
+I need a stamps menu at the wheel through which I can stick visual reminders onto my wheel scene wedges.
+
+But if you want to build a tag system that will be so compelling that it will make me lose interest in my stamps please do.
+
+I'm open to that.
+43m
+
+Yes, let's make it so that those utility tags, which we'll call stamps, are always available in an easy context menu so you can directly attach them to pretty much anything: a chapter, a scene, an idea. I want them to be things that you can attach to all sorts of stuff.
+42m
+
+Basically, in real life I like stickers and stamps and paper embellishments... and letters and handwriting and all that shit. And I wanted some of that aesthetic in my plotty tool.
+42m
+
+👍
+
+Yes, I can try and keep that aesthetic
+41m
+
+The wheel view is what matters above everything else. It's the most convenient way to see a whole project, navigate around it, add notes, work on the text, adjust the arrangement of scenes etc etc.
+
