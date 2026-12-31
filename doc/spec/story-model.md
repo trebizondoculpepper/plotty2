@@ -261,8 +261,19 @@ A gun that works is introduced passively, perhaps with a reminder on the way, an
 - Names are compared without regard to capitals or spaces at the ends. Two tags can't have the same main name. Adding a tag whose name exists gives the existing tag.
 - A new tag takes the next of the six tag colours in [Appearance](appearance.md#tags), going round.
 - A tag's **other names** (aliases) are also searched for. Adding one that the tag already has changes nothing. The same alias may belong to two tags, and is then a shared name.
-- **Merging** tag A into tag B: A's name and other names become other names of B. Links to A become links to B, with their intensities and roles, unless the scene already has B, in which case A's link goes. Ideas linked to A are linked to B. References and decisions that named A name B. B keeps its own colour, description and notes. Then A goes.
+- **Merging** two or more tags makes them one. So far the app only [works out what that would give](#what-merging-tags-gives). References and decisions that named any of them name the one that stays.
 - **Deleting** a tag removes its links, takes it out of every reference, and removes decisions that chose it. A reference set to Assign that has no tags left becomes Ignore.
+
+### What merging tags gives
+
+**No window shows this yet.** The model works it out before anything changes, so that the author can see it first. The order in which the tags were chosen counts, not their order in the list.
+
+- **The first one stays,** with its name, type, icon, colour and notes.
+- **Its other names** are its own, and then the name and the other names of each of the rest, each once. One that a tag outside the merge has too stays a shared name.
+- **Its description** is all of them that aren't empty, one after the other.
+- **Each scene that has any of them has it once.** Of the intensities in that scene the one furthest from 0 counts, and of +4 and −4 it is +4. They are never added up. The [roles](#the-role) that aren't empty are joined with "; ".
+- **Ideas** linked to any of them are linked to the one that stays, once. It gets the [pictures](#pictures) of all.
+- **What would be lost is told:** for each of the rest its type, icon and colour where they look different, and its notes.
 
 ### References and decisions
 

@@ -1,0 +1,168 @@
+import { expect, test } from "vite-plus/test";
+import { done } from "../testing/done.ts";
+import { nameFinder } from "./findNames.ts";
+import { addIdea } from "./ideas.ts";
+import { addPicture } from "./pictures.ts";
+import { addScene, newStory, type Story } from "./story.ts";
+import { linkTag } from "./tagLinks.ts";
+import { previewTagMerge } from "./tagMerge.ts";
+import { addTag, editTag } from "./tags.ts";
+
+/** Everything in it is frozen, so that a change to it would throw. */
+function frozen<Value>(value: Value): Value {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(frozen);
+  }
+  return value;
+}
+
+/** Mara, the stranger and the guest in this order, and four scenes. The last one has none of them. */
+function example() {
+  let story: Story = newStory("Cinder");
+  const tag = (name: string, details: Parameters<typeof editTag>[2]) => {
+    const added = done(addTag(story, name));
+    ({ story } = done(editTag(added.story, added.thing.id, details)));
+    return added.thing.id;
+  };
+  const mara = tag("Mara", {
+    type: "character",
+    description: "<p>Tall.</p>",
+    otherNames: ["Cinders", "the guest"],
+    notes: "Ask Jo.",
+  });
+  const stranger = tag("The stranger", {
+    type: "thing",
+    icon: "★",
+    color: "#aa3333",
+    description: "<p>In grey.</p>",
+    otherNames: ["cinders", "Her"],
+    notes: "A clue.",
+  });
+  const guest = tag("The guest", { type: "thing", otherNames: ["MARA"] });
+  const scene = (title: string, links: readonly (readonly [string, number, string])[]) => {
+    const added = done(addScene(story, null, { title }));
+    ({ story } = added);
+    for (const [id, intensity, role] of links) {
+      ({ story } = done(linkTag(story, added.thing.id, id, { intensity, role })));
+    }
+    return added.thing.id;
+  };
+  const ball = scene("Ball", [
+    [mara, 2, "dances"],
+    [stranger, -4, "is asked for"],
+    [guest, 4, " "],
+  ]);
+  const stair = scene("Stair", [[guest, 0, "runs"]]);
+  const yard = scene("Yard", [
+    [mara, 0, ""],
+    [stranger, -0.5, ""],
+  ]);
+  scene("Kiln", []);
+  return { story: frozen(story), mara, stranger, guest, ball, stair, yard };
+}
+
+function preview(story: Story, ids: readonly string[]) {
+  const plan = previewTagMerge(story, ids);
+  if (!plan.ok) throw new Error(plan.problem);
+  return plan.merge;
+}
+
+test("the first one chosen stays, with the names and descriptions of all in that order", () => {
+  const { story, mara, stranger, guest } = example();
+  const before = structuredClone(story);
+  const { tags, merged } = preview(story, [stranger, guest, mara]);
+  expect(tags.map(({ id }) => id)).toEqual([stranger, guest, mara]);
+  expect(merged).toEqual({
+    id: stranger,
+    name: "The stranger",
+    type: "thing",
+    icon: "★",
+    color: "#aa3333",
+    description: "<p>In grey.</p><p>Tall.</p>",
+    otherNames: ["cinders", "Her", "The guest", "MARA"],
+    notes: "A clue.",
+  });
+  expect(story).toEqual(before);
+});
+
+test("each scene gets one link, with the strongest intensity and the roles in the order chosen", () => {
+  const { story, mara, stranger, guest, ball, stair, yard } = example();
+  const links = (ids: readonly string[]) =>
+    preview(story, ids).scenes.map(({ scene, link }) => [scene.id, link.intensity, link.role]);
+  // −4, +2 and +4 give +4.
+  expect(links([stranger, mara, guest])).toEqual([
+    [ball, 4, "is asked for; dances"],
+    [stair, 0, "runs"],
+    [yard, -0.5, ""],
+  ]);
+  // Without the third it is −4.
+  expect(links([mara, stranger])).toEqual([
+    [ball, -4, "dances; is asked for"],
+    [yard, -0.5, ""],
+  ]);
+  const [first] = preview(story, [stranger, mara, guest]).scenes;
+  expect(first.link.tag).toBe(stranger);
+  expect(first.before.map(({ tag, intensity }) => [tag, intensity])).toEqual([
+    [stranger, -4],
+    [mara, 2],
+    [guest, 4],
+  ]);
+});
+
+test("what the others lose is told, and what is the same isn't", () => {
+  const { story, mara, stranger, guest } = example();
+  const lost = (ids: readonly string[]) =>
+    preview(story, ids).discarded.map(({ tag, parts }) => [tag.id, parts]);
+  expect(lost([mara, stranger, guest])).toEqual([
+    [stranger, ["type", "icon", "color", "notes"]],
+    [guest, ["type", "icon", "color"]],
+  ]);
+  const twin = done(addTag(story, "The twin", "thing"));
+  expect(preview(twin.story, [guest, twin.thing.id]).discarded).toEqual([]);
+});
+
+test("ideas and pictures of the others go over to the first, and none names it twice", () => {
+  const { story, mara, stranger, guest } = example();
+  const one = done(addIdea(story, "A shoe"));
+  const two = done(addIdea(one.story, "A coach"));
+  const three = done(addIdea(two.story, "A clock"));
+  const linked: Story = {
+    ...three.story,
+    ideas: three.story.ideas.map((idea) => {
+      if (idea.id === one.thing.id) return { ...idea, tags: [guest, mara, stranger] };
+      if (idea.id === two.thing.id) {
+        const became = [stranger, mara].map((id) => ({ kind: "tag" as const, id }));
+        return { ...idea, tags: [guest], became };
+      }
+      return { ...idea, tags: [mara] };
+    }),
+  };
+  const image = "data:image/png;base64,iVBORw0KGgo=";
+  const drawn = done(addPicture(linked, stranger, { source: "In grey.", image }));
+  const { ideas, pictures } = preview(frozen(drawn.story), [mara, stranger, guest]);
+  expect(ideas.map(({ id, tags, became }) => ({ id, tags, became }))).toEqual([
+    { id: one.thing.id, tags: [mara], became: [] },
+    { id: two.thing.id, tags: [], became: [{ kind: "tag", id: mara }] },
+  ]);
+  expect(pictures).toEqual([drawn.thing]);
+});
+
+test("a name that a tag outside the merge has too still means either", () => {
+  const { story, mara, stranger, guest } = example();
+  const { merged } = preview(story, [stranger, guest]);
+  const after = [merged, ...story.tags.filter(({ id }) => id === mara)];
+  const { find } = nameFinder(after);
+  const [shared] = find("Cinders");
+  expect(new Set(shared.tags)).toEqual(new Set([mara, stranger]));
+  expect(find("The stranger")).toMatchObject([{ tags: [stranger] }]);
+});
+
+test("it takes two different tags of this story", () => {
+  const { story, mara } = example();
+  const tooFew = { ok: false, problem: "too few" };
+  expect(previewTagMerge(story, [])).toEqual(tooFew);
+  expect(previewTagMerge(story, [mara])).toEqual(tooFew);
+  expect(previewTagMerge(story, [mara, mara])).toEqual(tooFew);
+  expect(previewTagMerge(story, [mara, "gone"])).toEqual({ ok: false, problem: "missing" });
+});
