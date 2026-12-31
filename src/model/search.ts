@@ -4,6 +4,7 @@ import { toPlainText } from "./richText.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import { FIRST_PROMPT, type Scene, type Story } from "./story.ts";
 import { allNotes } from "./allNotes.ts";
+import { activeLinks } from "./ideaLinks.ts";
 import { divisionOf } from "./storyKind.ts";
 import { chapterPlace, chapterTitle, ideaWords, sceneTitle } from "./titles.ts";
 import { patternOf } from "./words.ts";
@@ -118,6 +119,8 @@ export function searchable(story: Story): readonly Entry[] {
     add("tags", source, [name, "Notes", notes]);
   }
   for (const { idea, scene } of allNotes(story)) {
+    // Those that are resolved have their place in Ideas.
+    if (idea.where === "retired") continue;
     const source = { what: "note", id: idea.id, scene: scene.id } as const;
     const passage = idea.about?.passage ?? "";
     add("notes", source, [`“${passage}”`, "Note", idea.text], sceneTitle(scene));
@@ -126,13 +129,15 @@ export function searchable(story: Story): readonly Entry[] {
   for (const idea of story.ideas) {
     const { id, about, reason, text, where } = idea;
     const name = firstLine(ideaWords(idea));
-    if (about) continue;
+    const isResolved = where === "retired";
+    if (about && !isResolved) continue;
     const source = { what: "idea", id } as const;
-    add("ideas", source, [name, where === "retired" ? "Retired idea" : "Idea", text]);
+    add("ideas", source, [name, isResolved ? "Resolved idea" : "Idea", text]);
+    if (about) add("ideas", source, [name, "Passage", about.passage]);
     add("ideas", source, [name, "Reason", reason]);
   }
   const ideas = new Map(story.ideas.map((idea) => [idea.id, firstLine(ideaWords(idea))]));
-  for (const { between, label } of story.links) {
+  for (const { between, label } of activeLinks(story)) {
     const [id, other] = between;
     const names = `${ideas.get(id) ?? ""} – ${ideas.get(other) ?? ""}`;
     add("ideas", { what: "idea", id }, [names, "Link", label]);

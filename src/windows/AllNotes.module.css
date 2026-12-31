@@ -53,14 +53,31 @@
   list-style: none;
 }
 
-.notes button {
+.notes li {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+
+.notes li > :last-child {
+  flex: none;
+}
+
+.note {
   display: grid;
+  flex: 1;
   gap: 4px;
-  width: 100%;
+  min-width: 0;
   border-inline-start: 6px solid var(--card-line);
   padding: 8px 12px;
   text-align: start;
   overflow-wrap: anywhere;
+}
+
+div.note {
+  border: 1px solid var(--line);
+  border-inline-start: 6px solid var(--card-line);
+  border-radius: 6px;
 }
 
 .notes small {

@@ -41,7 +41,7 @@ How much of everything the story has. The numbers follow every change and can't 
 - "Chapters", or "Acts" in a play.
 - "Placed scenes" and "Unplaced scenes", apart from each other.
 - "Words in the scenes": the words of the main texts of all scenes, placed or not. A précis, a synopsis and notes don't count.
-- "Used ideas" and "Unused ideas", as in [Ideas](ideas.md#used-and-unused). Retired ones are in neither.
+- "Used ideas" and "Unused ideas", as in [Ideas](ideas.md#used-and-unused). Resolved ones are in neither.
 - "Tags", and below them how many there are of each [type](story-model.md#types-of-tags). Location and Character are always there, and the others while a tag has them.
 
 ## Scenes per chapter

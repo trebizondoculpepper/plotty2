@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
-import { addIdea, promoteToScene, promoteToTag, retireIdeas } from "./ideas.ts";
+import { addIdea, promoteToScene, promoteToTag, resolveIdeas } from "./ideas.ts";
 import { statisticsOf } from "./statistics.ts";
 import { addScene, editScene, newStory, type Story } from "./story.ts";
 import { addTag } from "./tags.ts";
@@ -47,7 +47,7 @@ test("tags are counted by type, and ideas without the retired ones", () => {
   const [shoe, fog, , dust] = story.ideas.map(({ id }) => id);
   story = done(promoteToTag(story, shoe)).story;
   story = done(promoteToScene(story, fog)).story;
-  story = done(retireIdeas(story, [dust])).story;
+  story = done(resolveIdeas(story, [dust])).story;
   expect(typesOf(story)).toEqual(["Location 0", "Character 1", "Emotion 1", "Unknown 1"]);
   expect(statisticsOf(story)).toMatchObject({ tags: 3, usedIdeas: 2, unusedIdeas: 1, unplaced: 1 });
 });

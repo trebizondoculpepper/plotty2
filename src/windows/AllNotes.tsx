@@ -1,7 +1,13 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { reopenIdea, resolveIdeas } from "../model/ideas.ts";
+import { attempt } from "../state/attempt.ts";
+import { focusBeside } from "../ui/focusBeside.ts";
+import { Said } from "../ui/Said.tsx";
+import { useSaid } from "../ui/useSaid.ts";
+import type { ViewProps } from "../view.ts";
 import { allNotes, searchNotes, type FoundNote, type NoteSearch } from "../model/allNotes.ts";
 import { ideaPaint } from "../ui/paint.ts";
-import type { Story } from "../model/story.ts";
+import type { Idea, Story } from "../model/story.ts";
 import { allChapters } from "../model/placement.ts";
 import { chapterPlace, sceneTitle } from "../model/titles.ts";
 import { Marked } from "../ui/Marked.tsx";
@@ -11,24 +17,56 @@ import { count } from "../ui/words.ts";
 import styles from "./AllNotes.module.css";
 import { divisionOf } from "../model/storyKind.ts";
 
-interface AllNotesProps {
-  readonly story: Story;
+interface AllNotesProps extends Pick<ViewProps, "story" | "change"> {
   readonly onOpen: (note: FoundNote) => void;
   readonly onClose: () => void;
 }
 
-const EVERYTHING: NoteSearch = { words: "", chapter: null, tags: [], color: null, order: "story" };
+const EVERYTHING: NoteSearch = {
+  words: "",
+  chapter: null,
+  tags: [],
+  color: null,
+  order: "story",
+  where: "board",
+};
+
+const SHOWN = [
+  ["board", "Active"],
+  ["retired", "Resolved"],
+  [null, "All"],
+] as const;
 
 /** A list of the notes on all passages, to search and to go to them. */
-export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
+export function AllNotes({ story, change, onOpen, onClose }: AllNotesProps) {
   const [search, setSearch] = useState(EVERYTHING);
-  const notes = useMemo(() => allNotes(story), [story]);
+  const every = useMemo(() => allNotes(story), [story]);
+  const notes = useMemo(
+    () => every.filter(({ idea }) => search.where === null || idea.where === search.where),
+    [every, search.where],
+  );
+  const list = useRef<HTMLUListElement>(null);
+  const shown = useRef<HTMLSelectElement>(null);
+  const [said, setSaid] = useSaid();
   const found = useMemo(() => searchNotes(notes, search), [notes, search]);
   const scenes = new Set(notes.map(({ scene }) => scene.id)).size;
-  const tags = story.tags.filter(({ id }) =>
-    notes.some((note) => note.tags.some((tag) => tag.id === id)),
+  // A chosen one stays when its last note goes, or it would narrow the list unseen.
+  const tags = story.tags.filter(
+    ({ id }) =>
+      search.tags.includes(id) || notes.some((note) => note.tags.some((tag) => tag.id === id)),
   );
-  const look = (change: Partial<NoteSearch>) => setSearch((now) => ({ ...now, ...change }));
+  const look = (wish: Partial<NoteSearch>) => setSearch((now) => ({ ...now, ...wish }));
+
+  function turn({ id, where }: Idea, at: number) {
+    const isActive = where === "board";
+    const edit = isActive
+      ? attempt(story, change, (now) => resolveIdeas(now, [id]))
+      : attempt(story, change, (now) => reopenIdea(now, id));
+    if (!edit.ok) return;
+    setSaid(isActive ? "Note resolved." : "Note reopened.");
+    // Among all of them it stays, and so does the focus.
+    if (search.where !== null && !focusBeside(list.current, at)) shown.current?.focus();
+  }
 
   return (
     <Dialog
@@ -54,6 +92,22 @@ export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
             value={search.words}
             onChange={({ target }) => look({ words: target.value })}
           />
+        </label>
+        <label>
+          Show
+          <select
+            ref={shown}
+            value={search.where ?? "all"}
+            onChange={({ target }) =>
+              look({ where: SHOWN.find(([each]) => each === target.value)?.[0] ?? null })
+            }
+          >
+            {SHOWN.map(([each, name]) => (
+              <option key={name} value={each ?? "all"}>
+                {name} ({every.filter(({ idea }) => each === null || idea.where === each).length})
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           {divisionOf(story).One}
@@ -113,18 +167,39 @@ export function AllNotes({ story, onOpen, onClose }: AllNotesProps) {
         />
       </div>
       <output>
-        {notes.length === 0
+        {every.length === 0
           ? "No notes yet. Highlight a passage in a scene and use + Add note."
-          : found.length === 0 && "No notes match."}
+          : notes.length === 0
+            ? `No ${search.where === "board" ? "active" : "resolved"} notes.`
+            : found.length === 0 && "No notes match."}
       </output>
-      <ul aria-label="Notes" className={styles.notes}>
-        {found.map((note) => (
-          <li key={note.idea.id} {...ideaPaint(note.idea)}>
-            <button type="button" onClick={() => onOpen(note)}>
-              <Row story={story} note={note} words={search.words} />
-            </button>
-          </li>
-        ))}
+      <Said>{said}</Said>
+      <ul ref={list} aria-label="Notes" className={styles.notes}>
+        {found.map((note, at) => {
+          const { idea } = note;
+          const isActive = idea.where === "board";
+          const verb = isActive ? "Resolve" : "Reopen";
+          const row = <Row story={story} note={note} words={search.words} />;
+          return (
+            <li key={idea.id} {...ideaPaint(idea)}>
+              {isActive ? (
+                <button type="button" className={styles.note} onClick={() => onOpen(note)}>
+                  {row}
+                </button>
+              ) : (
+                // Nothing in the scene shows it until it is reopened.
+                <div className={styles.note}>{row}</div>
+              )}
+              <button
+                type="button"
+                aria-label={`${verb} the note on “${idea.about?.passage ?? ""}”`}
+                onClick={() => turn(idea, at)}
+              >
+                {verb}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </Dialog>
   );
@@ -143,7 +218,10 @@ function Row({ story, note: { idea, scene, place, tags }, words }: RowProps) {
         <b>
           <Marked text={sceneTitle(scene)} words={words} />
         </b>{" "}
-        <small>· {chapterPlace(story, scene.chapter)}</small>
+        <small>
+          · {chapterPlace(story, scene.chapter)}
+          {idea.where === "retired" && " · Resolved"}
+        </small>
       </span>{" "}
       <span>
         “<Marked text={idea.about?.passage ?? ""} words={words} />”

@@ -130,19 +130,19 @@ test("equal ideas are numbered, and a card moves by the names of others", async 
   await expectAccessible(page);
 });
 
-test("retiring and deleting are said, and the focus stays near", async ({ page }) => {
+test("resolving and deleting are said, and the focus stays near", async ({ page }) => {
   await open(page);
   await add(page, "Fog", "Shoe", "Clock");
   for (const name of ["Fog", "Shoe"]) {
     await inspectIdea(page, card(page, `${name}, Event`));
-    await button(page, "Retire").press("Enter");
-    await said(page, `${name} retired.`);
+    await button(page, "Resolve").press("Enter");
+    await said(page, `${name} resolved.`);
     await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
   }
-  const retired = page.getByRole("region", { name: "Retired" });
-  await retired.getByRole("button", { name: "Unretire Fog" }).press("Enter");
-  await said(page, "Fog is back on the board, without links.");
-  await expect(retired.getByRole("button", { name: "Unretire Shoe" })).toBeFocused();
+  const resolved = page.getByRole("region", { name: "Resolved" });
+  await resolved.getByRole("button", { name: "Reopen Fog" }).press("Enter");
+  await said(page, "Fog is back on the board.");
+  await expect(resolved.getByRole("button", { name: "Reopen Shoe" })).toBeFocused();
 
   await inspectIdea(page, card(page, "Clock, Event"));
   await button(page, "Delete").press("Enter");

@@ -26,7 +26,10 @@ export interface Passage {
 /** A note on a passage, which is an idea. */
 export interface PassageNote {
   readonly idea: Idea;
-  /** Its number in the scene, from 1, and the text that has its passage. null when that is gone. */
+  /**
+   * Its number in the scene, from 1, and the text that has its passage. null when that is gone.
+   * Those that aren't asked for have no number.
+   */
   readonly place: { readonly number: number; readonly field: PassageField } | null;
   /** For a source: the words of its passage as they are now, if they changed since they were checked. */
   readonly changed: string | null;
@@ -136,11 +139,26 @@ export function highlightsIn(text: RichText): readonly string[] {
   return [...new Set([...text.matchAll(/<mark data-n="([\w-]+)">/g)].map(([, id]) => id))];
 }
 
-/** The notes on a scene, by the places of their passages. Those whose passage is gone are last. */
-export function notesOn(story: Pick<Story, "ideas">, scene: Scene): readonly PassageNote[] {
-  const own = story.ideas.filter(({ about }) => about?.scene === scene.id);
+/** The ideas with a highlight in a scene, also the resolved ones, whose highlights don't show. */
+export function highlightIds({ ideas }: Pick<Story, "ideas">, scene: string): readonly string[] {
+  return ideas.filter(({ about }) => about?.scene === scene).map(({ id }) => id);
+}
+
+/**
+ * The notes on a scene by the places of their passages, without the resolved ones unless they are
+ * asked for too. Those whose passage is gone are last.
+ */
+export function notesOn(
+  story: Pick<Story, "ideas">,
+  scene: Scene,
+  which: "active" | "all" = "active",
+): readonly PassageNote[] {
+  const own = story.ideas.filter(
+    ({ about, where }) => about?.scene === scene.id && (which === "all" || where === "board"),
+  );
+  const ids = new Set(own.map(({ id }) => id));
   const found = PASSAGE_FIELDS.flatMap((field) =>
-    highlightsIn(scene[field]).map((id) => ({ id, field })),
+    highlightsIn(scene[field]).flatMap((id) => (ids.has(id) ? [{ id, field }] : [])),
   );
   const notes = own.map((idea): PassageNote & { readonly at: number } => {
     const at = found.findIndex(({ id }) => id === idea.id);

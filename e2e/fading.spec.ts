@@ -38,7 +38,7 @@ function full(): Story {
     ideas: [
       idea("ia", "Too soon?", { color: RED }),
       idea("ib", "Too late?", { x: 240, y: 90 }),
-      idea("ic", "A retired one", { where: "retired", type: "theme" }),
+      idea("ic", "A resolved one", { where: "retired", type: "theme" }),
     ],
     scenes: story.scenes.map((scene) => ({
       ...scene,

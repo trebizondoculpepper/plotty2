@@ -119,9 +119,9 @@ export interface Idea {
   /** Where its card lies on the board, in whole pixels. The next free place when left out. */
   x?: number;
   y?: number;
-  /** "board" when left out. */
+  /** Only for one that is resolved. On the board when left out. */
   where?: "retired";
-  /** Why it is retired, such as "Merged". */
+  /** Why it is resolved, such as "Merged". */
   reason?: string;
   /** That of its type when left out. */
   color?: Color;

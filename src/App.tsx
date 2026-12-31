@@ -1060,7 +1060,12 @@ export function App({ views, opened }: AppProps) {
             />
           )}
           {isListingNotes && (
-            <AllNotes story={story} onOpen={showListed} onClose={() => setIsListingNotes(false)} />
+            <AllNotes
+              story={story}
+              change={change}
+              onOpen={showListed}
+              onClose={() => setIsListingNotes(false)}
+            />
           )}
           {isWelcoming && <Welcome onGoOn={leaveWelcome} />}
           {beginning && !isWelcoming && (

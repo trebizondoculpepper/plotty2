@@ -1,15 +1,12 @@
 import { readDrawing, writeDrawing } from "../model/drawing.ts";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { freeSpot, type Spot } from "../model/ideaBoard.ts";
-import { linksOf } from "../model/ideaLinks.ts";
-import { hasPassingLinks, retireIdeas } from "../model/ideas.ts";
 import { GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
 import { placedIn } from "../model/placement.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import {
-  replace,
   type Became,
   type Belonging,
   type Chapter,
@@ -189,9 +186,8 @@ class Reader {
       scene.angle !== null && isPlaced(scene) ? { ...scene, angle: null } : scene,
     );
     const clean: Story = { ...story, scenes: onlyUnplaced };
-    const apart = clean.ideas.reduce((now, idea) => this.withoutLinks(now, idea), clean);
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
-    return { ok: true, story: apart, mistakes };
+    return { ok: true, story: clean, mistakes };
   }
 
   private book(things: readonly Thing[], line: number, kind: StoryKind): readonly Chapter[] {
@@ -406,22 +402,6 @@ class Reader {
     });
   }
 
-  /** A retired idea has none of the links that end with that, whatever the file says. */
-  private withoutLinks(story: Story, idea: Idea): Story {
-    const { id, where, reason } = idea;
-    if (where !== "retired") return story;
-    if (!hasPassingLinks(idea) && linksOf(story, id).length === 0) return story;
-    const line = this.things.get(`idea_${id}`)?.definition.line ?? 0;
-    this.note(
-      line,
-      `idea_${id} is retired, and linked.`,
-      "Those that a retired idea can’t have were left out.",
-    );
-    const active: Story = { ...story, ideas: replace(story.ideas, { ...idea, where: "board" }) };
-    const edit = retireIdeas(active, [id], reason);
-    return edit.ok ? edit.story : story;
-  }
-
   private pixels(field: Field | undefined): number | null {
     if (!field) return null;
     if (field.value.kind === "number" && Number.isFinite(field.value.number)) {
@@ -484,7 +464,7 @@ class Reader {
     const where = this.oneOf(fields.get("where"), ["board", "retired"]) ?? "board";
     const reason = this.optional(fields, "reason");
     if (where === "board" && reason !== "") {
-      this.note(line, "Only a retired idea has a reason.", "It was left out.");
+      this.note(line, "Only a resolved idea has a reason.", "It was left out.");
     }
     return {
       id,

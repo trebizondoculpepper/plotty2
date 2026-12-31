@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { RichTextEditor, type PassageFinder } from "../../editor/RichTextEditor.tsx";
 import { editIdea } from "../../model/ideas.ts";
-import { addNote, notesOn } from "../../model/passages.ts";
+import { addNote, highlightIds, notesOn } from "../../model/passages.ts";
 import type { Quarter } from "../../model/quarters.ts";
 import { countWords, toPlainText } from "../../model/richText.ts";
 import { moveScenes, type SceneSpot } from "../../model/sceneOrder.ts";
@@ -222,6 +222,7 @@ function Precis({ story, change, scene, isWriting, onWrite, onNote }: PrecisProp
           names={names}
           passages={{
             notes: notesOn(story, scene),
+            known: highlightIds(story, id),
             selected: null,
             onSelect: () => onNote(null),
             onAdd: (passage) => {

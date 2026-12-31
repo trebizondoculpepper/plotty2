@@ -16,9 +16,10 @@ const NAMES = { precis: "Précis", text: "Main text" } as const;
 
 /** The notes of the scene, and what the texts have to do with them. */
 export interface NotesInText {
+  /** Those that show. */
   readonly notes: readonly PassageNote[];
-  /** The author hides them, apart from the one that is open. */
-  readonly areHidden: boolean;
+  /** The ideas with a highlight in the scene, also those that don't show. */
+  readonly known: readonly string[];
   /** The one that is open. */
   readonly selected: string | null;
   /** How much room it needs below its passage, in pixels. */
@@ -119,7 +120,7 @@ function Editor({ story, change, scene, field, onWritten, ...rest }: EditorProps
       names={names}
       passages={{
         notes: passages.notes,
-        areHidden: passages.areHidden,
+        known: passages.known,
         selected: passages.selected,
         room: passages.room,
         onSelect: passages.onSelect,

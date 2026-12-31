@@ -1,5 +1,5 @@
 import { spotBeside, type Board } from "./ideaBoard.ts";
-import { activeIdea, addIdea } from "./ideas.ts";
+import { activeIdea, activeIdeas, addIdea } from "./ideas.ts";
 import { cleanName } from "./names.ts";
 import type { Idea, IdeaLink, IdeaType, Story, StoryEdit } from "./story.ts";
 
@@ -18,7 +18,7 @@ export function linkBetween(story: Story, [one, other]: Pair): IdeaLink | undefi
   return story.links.find(({ between }) => between.includes(one) && between.includes(other));
 }
 
-/** What an idea is linked to, in the order in which the links were made. */
+/** What an idea is linked to, in the order in which the links were made. Resolved ideas are left out. */
 export function linksOf(
   story: Story,
   id: string,
@@ -26,16 +26,20 @@ export function linksOf(
   return story.links.flatMap(({ between, label }) => {
     if (!between.includes(id)) return [];
     const other = between.find((each) => each !== id);
-    const idea = story.ideas.find((each) => each.id === other);
+    const idea = other === undefined ? undefined : activeIdea(story, other);
     return idea ? [{ idea, label }] : [];
   });
 }
 
 /** The other ideas on the board that an idea could still be linked to. */
 export function linkable(story: Story, id: string): readonly Idea[] {
-  return story.ideas.filter(
-    (idea) => idea.where === "board" && idea.id !== id && !linkBetween(story, [id, idea.id]),
-  );
+  return activeIdeas(story).filter((idea) => idea.id !== id && !linkBetween(story, [id, idea.id]));
+}
+
+/** The links between ideas on the board. Those of a resolved one wait until it is reopened. */
+export function activeLinks(story: Story): readonly IdeaLink[] {
+  const ids = new Set(activeIdeas(story).map(({ id }) => id));
+  return story.links.filter(({ between }) => between.every((id) => ids.has(id)));
 }
 
 /** Joins two ideas with a line, which can have a few words on it. */
@@ -84,7 +88,7 @@ export function addLinkedIdea(
 ): StoryEdit<Idea, "missing" | "blank"> {
   const from = activeIdea(story, id);
   if (!from) return { ok: false, problem: "missing" };
-  const others = story.ideas.filter(({ where }) => where === "board");
+  const others = activeIdeas(story);
   const made = addIdea(story, words.text, words.type, spotBeside(from, others, seen));
   if (!made.ok) return made;
   const linked = linkIdeas(made.story, [id, made.thing.id], words.label);

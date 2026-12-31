@@ -19,14 +19,14 @@ interface SelectedIdeasProps {
   /** Asks for its place among the others, if there are any. */
   readonly onMove: (() => void) | null;
   readonly onColor: () => void;
-  readonly onRetire: () => void;
+  readonly onResolve: () => void;
   readonly onMerge: () => void;
 }
 
 /** What can be done on the board with the selected cards. The Idea Inspector has the rest. */
 export function SelectedIdeas(props: SelectedIdeasProps) {
   const { ref, height, selected, hidden, hiddenLinks, onLink, onInspect, onMove } = props;
-  const { onColor, onRetire, onMerge } = props;
+  const { onColor, onResolve, onMerge } = props;
   const [idea] = selected;
   return (
     <section
@@ -75,8 +75,8 @@ export function SelectedIdeas(props: SelectedIdeasProps) {
             <button type="button" onClick={onColor}>
               Colour
             </button>
-            <button type="button" onClick={onRetire}>
-              Retire {selected.length} cards
+            <button type="button" onClick={onResolve}>
+              Resolve {selected.length} cards
             </button>
           </div>
         </>

@@ -25,7 +25,7 @@ A picture illustrates one thing in the story: a scene, a chapter, a tag or an id
 - **It says what can be seen in it,** for someone who can't see it. The author writes this when keeping it. A picture from an older file, which lacks it, is described by what it was made from.
 - **It keeps the description that it was made from.** Rewriting the thing's description later changes neither that nor the picture, and adding a picture never changes the thing.
 - One thing can have several pictures, in the order in which they were added. Each can have a short name, such as "old, one leg missing", and is "Picture 2" without one.
-- **It goes with what it shows.** Undo brings both back. An idea that is retired, or becomes a scene or a tag, keeps its pictures.
+- **It goes with what it shows.** Undo brings both back. An idea that is resolved, or becomes a scene or a tag, keeps its pictures.
 - The image is an AVIF, JPEG, PNG or WebP. One that can hold a program, such as SVG, isn't allowed, nor is an address on the web, since a story has to be whole without one.
 - What adds a picture first makes a copy of at most 1024 pixels on the longer side.
 

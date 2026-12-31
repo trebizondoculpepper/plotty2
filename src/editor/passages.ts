@@ -1,6 +1,6 @@
 import { getHTMLFromFragment, Mark, type Editor } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
-import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import type { Passage, PassageNote } from "../model/passages.ts";
@@ -58,10 +58,12 @@ export function showNotes(editor: Editor, shown: Shown) {
   editor.view.dispatch(editor.state.tr.setMeta(key, shown));
 }
 
-/** The note whose passage is at a place in the text. Of several, the shortest. */
-export function noteAt(doc: Node, at: number): string | undefined {
-  return rangesIn(doc)
+/** The note that shows its passage at a place in the text. Of several, the shortest. */
+export function noteAt(state: EditorState, at: number): string | undefined {
+  const notes = key.getState(state)?.shown.notes ?? [];
+  return rangesIn(state.doc)
     .filter(({ from, to }) => from <= at && at <= to)
+    .filter(({ id }) => notes.some(({ idea }) => idea.id === id))
     .sort((a, b) => a.to - a.from - (b.to - b.from))[0]?.id;
 }
 

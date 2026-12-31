@@ -1,3 +1,4 @@
+import { activeIdeas } from "../../model/ideas.ts";
 import { placedIn } from "../../model/placement.ts";
 import { tagWords } from "../../model/tags.ts";
 import {
@@ -26,7 +27,13 @@ import { FOLLOWED_ID } from "../../ui/followedId.ts";
 import type { ViewProps } from "../../view.ts";
 import type { NoteChoice } from "../../state/inspectors.ts";
 import type { PassageFinder } from "../../editor/RichTextEditor.tsx";
-import { addNote, moveNote, notesOn, type PassageField } from "../../model/passages.ts";
+import {
+  addNote,
+  highlightIds,
+  moveNote,
+  notesOn,
+  type PassageField,
+} from "../../model/passages.ts";
 import { Said } from "../../ui/Said.tsx";
 import { useHint } from "../../ui/useHint.ts";
 import { useSaid } from "../../ui/useSaid.ts";
@@ -96,8 +103,11 @@ export function Text(props: ViewProps) {
   const isBeside = useIsWide(column, BESIDE_FROM);
   const [note, setNote] = useState<NoteChoice | null>(null);
   const [said, setSaid] = useSaid();
-  /** The scenes with notes. */
-  const noted = useMemo(() => new Set(story.ideas.map(({ about }) => about?.scene)), [story.ideas]);
+  /** The scenes with notes that aren’t resolved. */
+  const noted = useMemo(
+    () => new Set(activeIdeas(story).map(({ about }) => about?.scene)),
+    [story],
+  );
   /** For each scene, the last note above its own on the page. */
   const notesAbove = useMemo(() => {
     const above = new Map<string, string | null>();
@@ -341,6 +351,7 @@ function SceneText(props: SceneTextProps) {
     () => (hasNotes ? notesOn({ ideas }, scene) : NO_NOTES),
     [hasNotes, ideas, scene],
   );
+  const known = useMemo(() => highlightIds({ ideas }, scene.id), [ideas, scene.id]);
   const chosen = notes.some(({ idea }) => idea.id === note?.id) ? note : null;
   // One that was just made shows also where the others don't.
   const shown = look.hasNotes
@@ -379,8 +390,8 @@ function SceneText(props: SceneTextProps) {
       ?.querySelector<HTMLElement>("[data-draft] [role=textbox]")
       ?.focus();
   const passages: NotesInText = {
-    notes,
-    areHidden: !look.hasNotes,
+    notes: shown,
+    known,
     selected: chosen?.id ?? null,
     room: isBeside || room === 0 ? 0 : room + 16,
     onSelect: (id, withKeys) => onNote({ id, why: withKeys ? "note" : "highlight" }),
@@ -465,9 +476,9 @@ function SceneText(props: SceneTextProps) {
           onOpenInIdeas={props.onIdea}
           onColor={props.onNoteColor}
           onReattach={reattach}
-          onDeleted={() => {
+          onGone={(words) => {
             onNote(null);
-            onSaid("Note deleted. Undo brings it back.");
+            onSaid(words);
             focusText();
           }}
           hint={hint}

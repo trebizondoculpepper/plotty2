@@ -60,10 +60,11 @@ test("the edits that are generated reach every part of a story", async () => {
     if (story.ideas.some(({ became }) => became.length > 1)) seen.add("used twice");
     if (story.ideas.some(({ belongsTo }) => new Set(belongsTo.map(({ kind }) => kind)).size > 1))
       seen.add("belongs to both");
-    if (story.ideas.some(({ where, belongsTo }) => where === "retired" && belongsTo.length > 0))
-      seen.add("retired, and belongs");
+    const resolved = story.ideas.filter(({ where }) => where === "retired");
+    if (resolved.some(({ belongsTo }) => belongsTo.length > 0)) seen.add("resolved, and belongs");
+    if (resolved.some(({ about }) => about !== null)) seen.add("resolved notes");
     if (story.ideas.some(({ tags }) => tags.length > 0)) seen.add("tagged ideas");
-    if (story.ideas.some(({ where }) => where === "retired")) seen.add("retired");
+    if (resolved.length > 0) seen.add("resolved");
     if (story.scenes.some(({ precis }) => highlightsIn(precis).length > 1)) seen.add("two notes");
   }
   expect([...seen].sort()).toEqual([
@@ -71,8 +72,9 @@ test("the edits that are generated reach every part of a story", async () => {
     "in an unplaced chapter",
     "own icon",
     "placed",
-    "retired",
-    "retired, and belongs",
+    "resolved",
+    "resolved notes",
+    "resolved, and belongs",
     "several tags",
     "tagged ideas",
     "two notes",
@@ -157,7 +159,6 @@ test("the contracts notice what is wrong", () => {
     "idea s belongs to each thing once",
     "idea s belongs to things of the story",
     "idea s has each tag once",
-    "idea s has no passing links while it is retired",
     "two ideas have one link at most",
     "links join ideas of the story",
     "links have clean labels",

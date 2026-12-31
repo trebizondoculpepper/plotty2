@@ -45,10 +45,10 @@ export interface PassageFinder {
 
 /** For a field whose passages can have notes. */
 interface PassageProps {
-  /** All of them, or a highlight would be lost when the text changes. */
+  /** Those that are marked in the text. */
   readonly notes: readonly PassageNote[];
-  /** Only the one that is open is marked in the text. */
-  readonly areHidden?: boolean;
+  /** The ideas whose highlights stay when the text changes, also those that aren't marked. */
+  readonly known: readonly string[];
   readonly selected: string | null;
   /** How much stays free below the paragraph of the selected note, in pixels. */
   readonly room?: number;
@@ -122,8 +122,7 @@ export function RichTextEditor({
   const notes = passages?.notes;
   const selected = passages?.selected ?? null;
   const room = passages?.room ?? 0;
-  const areNotesHidden = passages?.areHidden ?? false;
-  const isNote = (id: string) => notes?.some(({ idea }) => idea.id === id) ?? false;
+  const isNote = (id: string) => passages?.known.includes(id) ?? false;
   const clean = (html: string) =>
     cleanRichText(html, { passages: (id) => (isNote(id) ? id : null) });
 
@@ -177,7 +176,7 @@ export function RichTextEditor({
       handleClick(view, at, { target }) {
         const on =
           target instanceof Element ? target.closest<HTMLElement>("[data-note], [data-of]") : null;
-        const id = on ? (on.dataset.of ?? noteAt(view.state.doc, at)) : undefined;
+        const id = on ? (on.dataset.of ?? noteAt(view.state, at)) : undefined;
         if (id !== undefined) passages?.onSelect(id, false);
         return false;
       },
@@ -185,7 +184,7 @@ export function RichTextEditor({
         if (key !== "Enter" || !altKey || ctrlKey || metaKey || shiftKey) return false;
         const { head } = state.selection;
         // A name has the same key, and is seldom inside a passage.
-        const id = nameAt(state, head) ? undefined : noteAt(state.doc, head);
+        const id = nameAt(state, head) ? undefined : noteAt(state, head);
         if (id === undefined) return false;
         passages?.onSelect(id, true);
         return true;
@@ -269,10 +268,8 @@ export function RichTextEditor({
   }, [editor, value]);
 
   useLayoutEffect(() => {
-    if (!notes) return;
-    const shown = areNotesHidden ? notes.filter(({ idea }) => idea.id === selected) : notes;
-    showNotes(editor, { notes: shown, selected, room });
-  }, [editor, notes, areNotesHidden, selected, room]);
+    if (notes) showNotes(editor, { notes, selected, room });
+  }, [editor, notes, selected, room]);
 
   useEffect(() => {
     showNames(editor, finder && { finder, linked, listId });

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { deleteIdea, editIdea } from "../model/ideas.ts";
+import { deleteIdea, editIdea, resolveIdeas } from "../model/ideas.ts";
 import { markChecked, setSource, type PassageNote } from "../model/passages.ts";
 import { attempt } from "../state/attempt.ts";
 import type { ViewProps } from "../view.ts";
@@ -14,8 +14,8 @@ export interface NoteActions {
   /** Opens the colours for a note. */
   readonly onColor: (id: string) => void;
   readonly onReattach: (id: string) => void;
-  /** Called when a note is deleted, whose button had the focus. */
-  readonly onDeleted: () => void;
+  /** Called when a note is resolved or deleted, whose button had the focus. Gets the words for it. */
+  readonly onGone: (words: string) => void;
 }
 
 interface NoteFieldsProps extends Pick<ViewProps, "story" | "change">, NoteActions {
@@ -104,11 +104,22 @@ export function NoteFields({ story, change, note, ...actions }: NoteFieldsProps)
         </button>
         <button
           type="button"
+          aria-label={`Resolve the note on ${passage}`}
+          title="Done with it. All notes can reopen it"
+          onClick={() => {
+            if (attempt(story, change, (now) => resolveIdeas(now, [id])).ok)
+              actions.onGone("Note resolved. All notes can reopen it.");
+          }}
+        >
+          Resolve
+        </button>
+        <button
+          type="button"
           aria-label={`Delete the note on ${passage}`}
           title="Delete this note"
           onClick={() => {
             attempt(story, change, (now) => deleteIdea(now, id));
-            actions.onDeleted();
+            actions.onGone("Note deleted. Undo brings it back.");
           }}
         >
           ×

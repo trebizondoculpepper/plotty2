@@ -9,7 +9,15 @@ import {
   type ReactNode,
 } from "react";
 import { RichTextEditor, type PassageFinder } from "../editor/RichTextEditor.tsx";
-import { addNote, moveNote, notesOn, type Passage, type PassageField } from "../model/passages.ts";
+import { activeIdeas } from "../model/ideas.ts";
+import {
+  addNote,
+  highlightIds,
+  moveNote,
+  notesOn,
+  type Passage,
+  type PassageField,
+} from "../model/passages.ts";
 import { sceneHeading } from "../model/scenePlace.ts";
 import { quarters } from "../model/quarters.ts";
 import { countWords } from "../model/richText.ts";
@@ -150,7 +158,7 @@ function SceneFields(props: SceneFieldsProps) {
     const edit = attempt(story, change, run);
     if (edit.ok) setSaid(moveWords(story, edit.story, [id]));
   };
-  const ideas = story.ideas.filter(({ became }) => became.some((link) => link.id === id));
+  const ideas = activeIdeas(story).filter(({ became }) => became.some((link) => link.id === id));
 
   const fromIdea = usePartName("From idea");
   const area = useRef<HTMLDivElement>(null);
@@ -195,6 +203,7 @@ function SceneFields(props: SceneFieldsProps) {
     },
     passages: {
       notes,
+      known: highlightIds(story, id),
       selected: note?.id ?? null,
       onSelect(idea: string, withKeys: boolean) {
         if (withKeys && !showsNotes) turnNotes();
@@ -313,8 +322,8 @@ function SceneFields(props: SceneFieldsProps) {
               onOpenInIdeas={onOpenInIdeas}
               onColor={onNoteColor}
               onReattach={reattach}
-              onDeleted={() => {
-                setSaid("Note deleted. Undo brings it back.");
+              onGone={(words) => {
+                setSaid(words);
                 notesButton.current?.focus();
               }}
               hint={hint}

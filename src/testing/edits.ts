@@ -20,8 +20,8 @@ import {
   promoteToTag,
   tagIdea,
   unlinkFromStory,
-  retireIdeas,
-  unretireIdea,
+  resolveIdeas,
+  reopenIdea,
 } from "../model/ideas.ts";
 import { addLinkedIdea, labelLink, linkIdeas, unlinkIdeas, type Pair } from "../model/ideaLinks.ts";
 import {
@@ -370,8 +370,8 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("erase a sketch", null, [pick, fc.constantFrom("last", "all")], (story, idea, which) =>
     eraseStrokes(story, idea(story.ideas), which),
   ),
-  edit("retire an idea", null, [pick], (story, idea) => retireIdeas(story, [idea(story.ideas)])),
-  edit("unretire an idea", null, [pick], (story, idea) => unretireIdea(story, idea(story.ideas))),
+  edit("resolve an idea", null, [pick], (story, idea) => resolveIdeas(story, [idea(story.ideas)])),
+  edit("reopen an idea", null, [pick], (story, idea) => reopenIdea(story, idea(story.ideas))),
   edit("tag an idea", null, [pick, pick], (story, idea, tag) =>
     tagIdea(story, idea(story.ideas), tag(story.tags)),
   ),

@@ -17,7 +17,7 @@ The colours of the types are in [Appearance](appearance.md#ideas). A card can ha
 
 ### From a passage
 
-A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in the Scene Inspector, at the passage. A button in the [Idea Inspector](#the-idea-inspector) does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. It ends when the idea is [retired](#retired).
+A note on some words in a scene [becomes an idea](writing-text.md#a-note-on-a-passage-becomes-an-idea). Its card has a small "¶" and the title of the scene. Clicking that opens the scene in the Scene Inspector, at the passage. A button in the [Idea Inspector](#the-idea-inspector) does the same, for the keyboard and for reading the whole passage. Otherwise it is an idea like any other. This link isn't changed when the idea is promoted or linked to another, and it makes the idea a [used](#used-and-unused) one, because it leads to a scene. While the idea is [resolved](#resolved), its passage shows no note, and both are there again once it is reopened.
 
 ## The board
 
@@ -53,10 +53,10 @@ Tidy up and Shuffle are each one step of Undo.
 - Click selects a card, and opens nothing. A double click opens its [Idea Inspector](#the-idea-inspector). `Cmd`+click or `Shift`+click adds or removes one. A click on the empty board, or `Escape`, clears the selection.
 - From the keyboard, `Return` selects the card that has the focus, also while "Select several" is ticked, and again opens its Inspector. `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
 - With two cards selected that aren't linked, "Link 2 cards" [links](#linking-ideas) them.
-- With two or more cards selected, "Retire N cards" [retires](#retired) them all.
+- With two or more cards selected, "Resolve N cards" [resolves](#resolved) them all.
 - With two or more cards selected, "Colour" opens the [Colours window](shared-windows.md#colours) for them. For one, "Colour" is in its menu and its Inspector.
 - What can be done with the selected cards stands in a row below the board, so that nothing moves under the pointer when a card is selected. It keeps its height while a card is dragged, so that the places to drop it stay where they are. For one card it has "Idea Inspector" and "Move to…". With none it says "Click or tap a card to select it. A double click opens it, to write or sketch on it."
-- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. It also gets their tags, and the scenes and tags that they became. The originals are [retired](#retired), with "Merged" as the reason. An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged, and retired. Undo brings them back."
+- With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. It also gets their tags, and the scenes and tags that they became. The originals are under [Resolved](#resolved), with "Merged" as the reason. An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged. The first ones are under Resolved, and Undo brings them back."
 
 ### Linking ideas
 
@@ -88,7 +88,7 @@ This is the first version, to find out what authors do with it. These wait until
 - **Used** is an idea with at least one link to something in the story besides other ideas: a tag that it has, a scene or a tag that it became or was added to, a scene or chapter that it [belongs to](#belonging-to-a-scene-or-chapter), or the passage that it is a note on. Links to other ideas don't count.
 - It follows from the links as they are now. An idea whose last such link ends, for example because the tag is deleted, is unused again. Undo brings the link back, and with it "Used".
 - The filter only changes what shows. The other cards leave the board, and nothing moves, changes or is saved. "All" shows everything as it was, with the links and places.
-- [Retired](#retired) ideas are never counted or shown by it.
+- [Resolved](#resolved) ideas are never counted or shown by it.
 - A line says "3 of 5 ideas shown." If a change makes the filter hide a card, a line says "The filter hides it now." below the board. What has the focus keeps it. A new idea, and one that a link or "Go to" leads to, is always shown: if the filter would hide it, "Show" goes back to All.
 - "Tidy up" and "Shuffle" still arrange all cards, so that none lies on a hidden one. "Pair" picks from those that show.
 
@@ -120,19 +120,23 @@ An idea can be linked directly to any number of scenes and chapters, and each of
 - **Only what was linked:** an idea that belongs to a scene doesn't belong to its chapter by that.
 - Two things are linked once at most. Renaming, moving and reordering them changes no link.
 - Deleting the scene or chapter ends the link. The idea stays, with its other links, and Undo brings the link back.
-- **A link is never done by itself.** A [retired](#retired) idea keeps its direct links, so that they are there when it comes back. When ideas are merged, the new one gets those of all, and the originals have none.
+- **A link is never done by itself.** A [resolved](#resolved) idea keeps its direct links, as all its others. When ideas are merged, the new one gets those of all, and the originals have none.
 
-## Retired
+## Resolved
 
-"Retired", below the board, holds the ideas that the author has done with, and the originals of merged ones.
+"Resolved", below the board, holds the ideas that the author has dealt with, and the originals of merged ones.
 
-Any idea on the board can be retired: with "Retire" in its menu or its Inspector, with "Retire N cards" for several, or by dragging its card to "Retired". Merging retires the originals. Nothing else does.
+Any idea on the board can be resolved: with "Resolve" in its menu or its Inspector, with "Resolve N cards" for several, or by dragging its card to "Resolved". An idea that is a [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) can also be resolved beside its passage. It is one idea in all these places, so it leaves the board and the margin together.
 
-- **What it keeps:** its words, type, colour and sketch, all of which can be read there, the scenes and chapters that it [belongs to](#belonging-to-a-scene-or-chapter), and the reason "Merged" if there was one. A note on a passage also keeps the words of the passage, on a line of their own.
-- **What it loses:** its links to other ideas, to its tags, to what it became, and to its passage, whose highlight goes too. Those scenes, tags and ideas stay as they are, and no longer name it.
-- **"Unretire"** beside each brings that one back, with what it kept. Its card lies where it was, or beside that if another card is there now. The other originals of a merge stay retired, and the merged idea stays as it is.
-- **Undo** of retiring or merging brings everything back, with the links.
-- A retired idea is never on the board, whatever is filtered or reloaded, and takes no part in "Pair".
+- **It keeps everything:** its words, passage, type, colour, sketch, pictures and tags, its links to other ideas, what it became, and what it [belongs to](#belonging-to-a-scene-or-chapter). Its words, its passage and its sketch can be read under "Resolved".
+- **None of that shows elsewhere meanwhile.** The board has no line to it and no path through it, and the Inspectors of other ideas, scenes and tags don't name it. The highlight of its passage stays in the text without being seen, so the passage is still right when the words around it have changed. The other notes of the scene are numbered without it.
+- **"Reopen"** brings it back, from here or from [All notes](finding.md#all-notes), to the board and to its passage, with all its links. Its card lies where it was, or beside that if another card is there now.
+- **Undo** and Redo do the same as one step.
+- A resolved idea is never on the board, whatever is filtered or reloaded, and takes no part in "Pair".
+
+**Merging is something else.** It hands what the originals were joined to over to the new idea, so they keep only their words, type, colour, sketch and pictures. A note on a passage also keeps the words of the passage, on a line of their own. Reopening one brings that back and no links. The other originals stay under "Resolved", and the merged idea stays as it is.
+
+Older versions called this "Retired" and ended the links of such an idea. A story from then opens with these ideas under "Resolved", without the links that they had lost. The [story file](story-file.md) still has the old word.
 
 ## Promoting an idea
 
@@ -147,7 +151,7 @@ Right-clicking an idea opens its menu. A long press does the same by touch, and 
 | **"New linked idea…"** | Makes [a new idea that is linked](#linking-ideas) to this one          |
 | **"Move to…"**         | Moves the card [beside another](#free)                                 |
 | **"Link to…"**         | [Links](#linking-ideas) the idea to another idea                       |
-| **"Retire"**           | [Retires](#retired) the idea                                           |
+| **"Resolve"**          | [Resolves](#resolved) the idea                                         |
 
 Ideas may be promoted into other things later, so the menu, the links and the story file must have room for more kinds of target. There are none besides scenes and tags now.
 
@@ -186,10 +190,10 @@ It has, from top to bottom:
 - Its [links](#linking-ideas), and its [scenes and tags](#tags-on-ideas).
 - "Pen", "Marker" and "Eraser", four ink colours, "Undo" and "Clear", then the drawing area, "Finger draws", and the size, as "12.4 KB of 100 KB."
 - Its [pictures](story-model.md#looking-at-pictures), if it has any.
-- "Colour" and "Retire".
+- "Colour" and "Resolve".
 - "Delete", which asks "Sure?" and deletes on the second click. Undo brings the idea back.
 
-It closes when the idea is retired, merged or deleted, here or on the board. The focus then goes to the box for the next idea, or in another view to its tab. An idea under [Retired](#retired) has no Inspector.
+It closes when the idea is resolved, merged or deleted, here or on the board. The focus then goes to the box for the next idea, or in another view to its tab. An idea under [Resolved](#resolved) has no Inspector.
 
 ### Drawing
 

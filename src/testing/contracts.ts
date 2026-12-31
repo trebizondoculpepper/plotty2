@@ -1,6 +1,5 @@
 import { FULL, readDrawing, writeDrawing } from "../model/drawing.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, sameHub } from "../model/hub.ts";
-import { hasPassingLinks } from "../model/ideas.ts";
 import { cleanName, sameName } from "../model/names.ts";
 import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { isColor } from "../model/recolor.ts";
@@ -108,12 +107,10 @@ export function brokenContracts(story: Story): string[] {
   }
   for (const idea of ideas) {
     const { id, where, reason } = idea;
-    const isJoined = links.some(({ between }) => between.includes(id));
     expect(
-      where !== "retired" || !(hasPassingLinks(idea) || isJoined),
-      `idea ${id} has no passing links while it is retired`,
+      where === "retired" || reason === "",
+      `idea ${id} has a reason only when it is resolved`,
     );
-    expect(where === "retired" || reason === "", `idea ${id} has a reason only when it is retired`);
   }
 
   const ideaIds = ids(ideas);

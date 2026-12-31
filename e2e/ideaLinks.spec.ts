@@ -192,7 +192,7 @@ test.describe("on a wide screen", () => {
     await expect(button(page, "New linked idea…")).toBeFocused();
   });
 
-  test("retiring a card ends its links, also after saving, and Undo brings them back", async ({
+  test("a resolved card takes its links along, and has them again when it is reopened after saving", async ({
     page,
   }) => {
     await add(page, "Godmother");
@@ -202,7 +202,7 @@ test.describe("on a wide screen", () => {
     await button(page, "Promote to scene").click();
     await expect(button(page, "Scene: Slippers")).toBeVisible();
     await page.clock.runFor(1000);
-    await button(page, "Retire").click();
+    await button(page, "Resolve").click();
     await expect(lines(page)).toHaveCount(0);
     await chooseInMenu(page, "Undo");
     await expect(lines(page)).toHaveCount(1);
@@ -211,15 +211,15 @@ test.describe("on a wide screen", () => {
     await page.clock.runFor(1000);
     await page.reload();
     await page.getByRole("tab", { name: "Ideas" }).click();
-    const retired = page.getByRole("region", { name: "Retired" });
-    await expect(retired.getByRole("listitem")).toHaveText(/^Slippers/);
-    await retired.getByRole("button", { name: "Unretire Slippers" }).click();
+    const resolved = page.getByRole("region", { name: "Resolved" });
+    await expect(resolved.getByRole("listitem")).toHaveText(/^Slippers/);
+    await resolved.getByRole("button", { name: "Reopen Slippers" }).click();
     // The focus comes a moment after the card.
     await expect(card(page, "Slippers")).toBeFocused();
     await inspectIdea(page, card(page, "Slippers"));
-    await expect(links(page)).toHaveCount(0);
-    await expect(button(page, "Scene: Slippers")).toHaveCount(0);
-    await expect(lines(page)).toHaveCount(0);
+    await expect(links(page)).toHaveCount(1);
+    await expect(button(page, "Scene: Slippers")).toBeVisible();
+    await expect(lines(page)).toHaveCount(1);
     await page.getByRole("tab", { name: "Scenes" }).click();
     await expect(page.getByRole("tabpanel")).toContainText("Slippers");
   });

@@ -109,8 +109,9 @@ export interface Idea {
   /** Where its card lies on the board, in whole pixels. */
   readonly x: number;
   readonly y: number;
+  /** On the board or resolved, which files and kept steps of Undo have always called retired. */
   readonly where: "board" | "retired";
-  /** Why it is retired, such as "Merged". Empty when the author gave none. */
+  /** Why it is resolved, such as "Merged". Empty when the author did it. */
   readonly reason: string;
   /** Without one it has the colour of its type. */
   readonly color: Color | null;

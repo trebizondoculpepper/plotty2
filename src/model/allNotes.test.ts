@@ -1,4 +1,6 @@
 import { expect, test } from "vite-plus/test";
+import { done } from "../testing/done.ts";
+import { resolveIdeas } from "./ideas.ts";
 import { allNotes, searchNotes, type NoteSearch } from "./allNotes.ts";
 import { partsOf } from "./words.ts";
 import { newStory, type Idea, type Scene, type Story, type Tag } from "./story.ts";
@@ -77,7 +79,7 @@ function example(): Story {
 
 const look = (search: Partial<NoteSearch>) =>
   searchNotes(allNotes(example()), {
-    ...{ words: "", chapter: null, tags: [], color: null, order: "story" },
+    ...{ words: "", chapter: null, tags: [], color: null, order: "story", where: null },
     ...search,
   }).map(({ idea }) => idea.id);
 
@@ -101,6 +103,17 @@ test("a chapter and tags narrow the notes down", () => {
   expect(look({ chapter: "one" })).toEqual(["n4", "n5"]);
   expect(look({ tags: ["t2"] })).toEqual(["n2"]);
   expect(look({ tags: ["t2", "t1"], chapter: "one" })).toEqual(["n4"]);
+});
+
+test("resolved notes stay in the list, and can be left out or shown alone", () => {
+  const story = done(resolveIdeas(example(), ["n5", "n2"])).story;
+  const shown = (where: NoteSearch["where"]) =>
+    searchNotes(allNotes(story), {
+      ...{ words: "", chapter: null, tags: [], color: null, order: "story", where },
+    }).map(({ idea }) => idea.id);
+  expect(shown("board")).toEqual(["n4", "n3", "n1"]);
+  expect(shown("retired")).toEqual(["n5", "n2"]);
+  expect(shown(null)).toEqual(look({}));
 });
 
 test("by tag, notes go by the first name, and those without one are last in story order", () => {

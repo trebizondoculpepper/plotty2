@@ -244,11 +244,11 @@ test("the note is an idea on the board, with a way to the passage and back", asy
   const named = board(page).getByRole("button", { name: "Count them ¶ The flight, Event" });
   await expect(named).toHaveAttribute("aria-pressed", "true");
   await expect(named).toBeFocused();
-  // Retired, it is no longer a note, and keeps the words of its passage.
+  // Resolved, it is no longer a note, and keeps the words of its passage.
   await inspectIdea(page, named);
-  await button(page, "Retire").click();
+  await button(page, "Resolve").click();
   await expect(notes(page)).not.toContainText("twelve");
-  await expect(page.getByRole("region", { name: "Retired" }).getByRole("listitem")).toContainText(
+  await expect(page.getByRole("region", { name: "Resolved" }).getByRole("listitem")).toContainText(
     "Count them\n“twelve”",
     { useInnerText: true },
   );

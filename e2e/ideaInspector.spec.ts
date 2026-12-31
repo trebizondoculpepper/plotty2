@@ -150,25 +150,25 @@ test.describe("on a wide screen", () => {
     await expect(button(page, "Go to The pier")).toBeVisible();
   });
 
-  test("it closes with the idea that is retired on the board, and only that one", async ({
+  test("it closes with the idea that is resolved on the board, and only that one", async ({
     page,
   }) => {
     await inspectIdea(page, card(page, "Fog"));
     await inspectIdea(page, card(page, "Rain"));
     await card(page, "Rain").click({ button: "right" });
-    await page.getByRole("menuitem", { name: "Retire" }).click();
+    await page.getByRole("menuitem", { name: "Resolve" }).click();
     await expect(inspector(page)).toHaveAccessibleName("Idea Inspector: Fog");
     await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
   });
 
-  test("retired from its Inspector, the focus goes to the box for the next idea", async ({
+  test("resolved from its Inspector, the focus goes to the box for the next idea", async ({
     page,
   }) => {
     await card(page, "Fog").click();
     await button(page, "Idea Inspector").click();
     // The same button is about another idea now.
     await card(page, "Rain").click();
-    await inspector(page).getByRole("button", { name: "Retire" }).click();
+    await inspector(page).getByRole("button", { name: "Resolve" }).click();
     await expect(inspector(page)).toHaveCount(0);
     await expect(page.getByRole("textbox", { name: "New idea" })).toBeFocused();
   });

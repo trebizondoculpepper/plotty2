@@ -56,7 +56,7 @@ function zebras(): Story {
     ],
     ideas: [
       idea,
-      { ...idea, id: "zr", text: "Retired zebra", where: "retired" },
+      { ...idea, id: "zr", text: "Resolved zebra", where: "retired" },
       { ...idea, id: "zn", text: "Zebra note", about: { scene: "sfog", passage: "stripes" } },
     ],
   };
@@ -253,8 +253,8 @@ test("each kind of result leads to its own place", async ({ page }) => {
   await open(/Zebra dream/);
   await expect(view(page, "Ideas")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('.react-flow__node[data-id="zi"]')).toBeInViewport();
-  await open(/Retired zebra/);
-  await expect(page.locator('[data-retired="zr"]')).toBeFocused();
+  await open(/Resolved zebra/);
+  await expect(page.locator('[data-resolved="zr"]')).toBeFocused();
 
   await open(/Synopsis/);
   await expect(view(page, "Setup")).toHaveAttribute("aria-selected", "true");

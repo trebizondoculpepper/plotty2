@@ -5,7 +5,7 @@ import {
   deleteIdea,
   editIdea,
   eraseStrokes,
-  retireIdeas,
+  resolveIdeas,
   tagIdea,
   unlinkFromStory,
 } from "../model/ideas.ts";
@@ -176,11 +176,11 @@ function IdeaParts(props: IdeaPartsProps) {
         <button
           type="button"
           onClick={() => {
-            const done = attempt(story, change, (now) => retireIdeas(now, [id]));
-            if (done.ok) onGone(`${nameOf(id)} retired.`);
+            const done = attempt(story, change, (now) => resolveIdeas(now, [id]));
+            if (done.ok) onGone(`${nameOf(id)} resolved.`);
           }}
         >
-          Retire
+          Resolve
         </button>
         <ConfirmButton
           label="Delete"

@@ -1,3 +1,4 @@
+import { activeIdeas } from "../model/ideas.ts";
 import { useRef, useState } from "react";
 import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import { sameName } from "../model/names.ts";
@@ -96,8 +97,8 @@ function TagParts(props: TagPartsProps) {
   const taggedName = usePartName("On ideas");
   const edit = (details: Partial<Omit<Tag, "id">>) =>
     attempt(story, change, (now) => editTag(now, tag.id, details));
-  const sources = story.ideas.filter(({ became }) => became.some(({ id }) => id === tag.id));
-  const tagged = story.ideas.filter(({ tags }) => tags.includes(tag.id));
+  const sources = activeIdeas(story).filter(({ became }) => became.some(({ id }) => id === tag.id));
+  const tagged = activeIdeas(story).filter(({ tags }) => tags.includes(tag.id));
   const scenes = scenesWithTag(story, tag.id).length;
 
   function merge(ids: readonly string[]) {

@@ -200,6 +200,7 @@ function Panel(props: PanelProps) {
   const inApp = isOpen ? findCommands(commandsNow(), wanted) : [];
   const all = [...inStory, ...inApp];
   const counts = { ...countKinds(inStory), commands: inApp.length };
+  // Also with resolved ones only, which the list can reopen.
   const hasNotes = story.ideas.some(({ about }) => about !== null);
   const isBrowsing = isEmpty && kind !== "notes" && kind !== "commands";
   const groups = isBrowsing ? [] : groupsOf(all, { kind, limit, names, hasNotes });
@@ -207,7 +208,7 @@ function Panel(props: PanelProps) {
   // Right after a letter the list is still that of the words before it.
   const isBehind = wanted !== words;
   const reached = !isBehind && active < lines.length ? active : -1;
-  const news = isBrowsing ? "" : newsOf({ all, counts, kind, names, isEmpty });
+  const news = isBrowsing ? "" : newsOf({ all, counts, kind, names, isEmpty, hasNotes });
   const said = useSettled(isOpen ? news : "");
 
   useEffect(() => {
@@ -451,18 +452,19 @@ function groupsOf(
   });
 }
 
-interface News extends Pick<Showing, "kind" | "names"> {
+interface News extends Pick<Showing, "kind" | "names" | "hasNotes"> {
   readonly isEmpty: boolean;
   readonly all: readonly Hit[];
   readonly counts: Readonly<Record<SearchKind, number>>;
 }
 
-function newsOf({ all, counts, kind, names, isEmpty }: News): string {
+function newsOf({ all, counts, kind, names, isEmpty, hasNotes }: News): string {
   if (isEmpty && kind === "commands") return `${count(counts.commands, "command")}.`;
+  if (isEmpty && counts.notes > 0) return `${count(counts.notes, "note")}.`;
   if (isEmpty)
-    return counts.notes === 0
-      ? "No notes yet. Highlight a passage in a scene and use + Add note."
-      : `${count(counts.notes, "note")}.`;
+    return hasNotes
+      ? "All notes are resolved."
+      : "No notes yet. Highlight a passage in a scene and use + Add note.";
   if (all.length === 0) return "Nothing found.";
   if (kind !== null) {
     const here = counts[kind];

@@ -1,3 +1,4 @@
+import { activeIdeas } from "../model/ideas.ts";
 import { allChapters } from "../model/placement.ts";
 import type { Chapter, Color, Story } from "../model/story.ts";
 import { originOf } from "./history.ts";
@@ -253,8 +254,8 @@ export function isShown({ kind, id, follows, origin }: Inspector, story: Story):
     scene: story.scenes,
     chapter: allChapters(story),
     tag: story.tags,
-    // A retired one can only be read.
-    idea: story.ideas.filter(({ where }) => where === "board"),
+    // A resolved one can only be read.
+    idea: activeIdeas(story),
   }[kind];
   return origin === originOf(story) && things.some((each) => each.id === id);
 }

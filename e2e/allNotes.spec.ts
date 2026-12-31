@@ -100,7 +100,7 @@ test("a row goes to the note and its passage, also in a chapter that doesn't sho
   await openAllNotes(page);
   await search(page).fill("petal");
   await page.keyboard.press("Tab");
-  await rows(page).getByRole("button").focus();
+  await rows(page).getByRole("button").first().focus();
   await page.keyboard.press("Enter");
   await expect(list(page)).toHaveCount(0);
   await expect(editor(page).getByRole("textbox", { name: "Title" })).toHaveValue("Rose");
@@ -117,7 +117,7 @@ test("the list follows changes, and says when it is empty", async ({ page }) => 
   await page.clock.install();
   await openScenes(page, withNotes());
   await openAllNotes(page);
-  await rows(page).first().getByRole("button").click();
+  await rows(page).first().getByRole("button").first().click();
   const words = editor(page).getByRole("textbox", { name: "Note on “a grey morning”" });
   await words.fill("Warmer");
   await words.blur();
@@ -151,7 +151,7 @@ test.describe("on a phone", () => {
     await openAllNotes(page);
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    await rows(page).nth(1).getByRole("button").tap();
+    await rows(page).nth(1).getByRole("button").first().tap();
     await expect(editor(page).locator('[data-note="nr"]')).toBeInViewport();
   });
 });

@@ -200,7 +200,7 @@ The story keeps every colour, since this is only how it is drawn.
 | ----------------- | ------------------------------------------------------------ | -------------------------------------------------- |
 | Scenes            | In the row of the [tag filter](shared-windows.md#tag-filter) | They fade in every view, as with a tag             |
 | Chapters          | In the [chapter bar](page-frame.md#chapter-bar)              | They fade in its list. The scenes stay as they are |
-| Ideas             | Above the [board](ideas.md#the-board)                        | They fade on the board and in Retired              |
+| Ideas             | Above the [board](ideas.md#the-board)                        | They fade on the board and in Resolved             |
 | Tags              | In the [library](tags.md#by-tag)                             | They are left out, as by the search                |
 | Notes on passages | In [All notes](finding.md#all-notes)                         | They are left out, as by the search                |
 

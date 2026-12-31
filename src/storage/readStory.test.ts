@@ -737,7 +737,7 @@ test("what an idea belongs to is in the file, each once", () => {
   });
 });
 
-test("a retired idea keeps what it belongs to", () => {
+test("a resolved idea keeps what it belongs to", () => {
   const { story, mistakes } = read(
     "became: [tag_k1, scene_m1]",
     'where: "retired", belongsTo: [scene_m1]',
@@ -749,12 +749,11 @@ test("a retired idea keeps what it belongs to", () => {
   expect(mistakes).toEqual([]);
 });
 
-test("a retired idea has no links that end with that, whatever the file says", () => {
+test("an idea that an older version retired opens as resolved, with the links it has", () => {
   const { story, mistakes } = read('type: "object",', 'type: "object", where: "retired",');
-  expect(story.ideas[0]).toMatchObject({ text: "Glass", where: "retired", became: [] });
-  expect(mistakes).toEqual([
-    "22: idea_p1 is retired, and linked. Those that a retired idea can’t have were left out.",
-  ]);
+  expect(story.ideas[0]).toMatchObject({ text: "Glass", where: "retired" });
+  expect(story.ideas[0].became).toHaveLength(2);
+  expect(mistakes).toEqual([]);
 });
 
 test("the tags of an idea are in the file, each once", () => {
@@ -763,10 +762,10 @@ test("the tags of an idea are in the file, each once", () => {
   expect(mistakes).toEqual(["22: The idea has this tag already. The first link counts."]);
 });
 
-test("only a retired idea has a reason", () => {
+test("only a resolved idea has a reason", () => {
   const { story, mistakes } = read("became: [tag_k1, scene_m1]", 'reason: "Merged"');
   expect(story.ideas[0]).toMatchObject({ where: "board", reason: "" });
-  expect(mistakes).toEqual(["22: Only a retired idea has a reason. It was left out."]);
+  expect(mistakes).toEqual(["22: Only a resolved idea has a reason. It was left out."]);
 });
 
 describe("pictures", () => {

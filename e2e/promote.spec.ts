@@ -71,7 +71,7 @@ test.describe("on a wide screen", () => {
       "Add to scene…",
       "New linked idea…",
       "Colour…",
-      "Retire",
+      "Resolve",
     ]);
     await expectAccessible(page);
     await item(page, "Promote to scene").click();

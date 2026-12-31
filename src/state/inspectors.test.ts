@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { addChapter, addScene, editChapter, newStory, renameStory } from "../model/story.ts";
 import type { Chapter, Story } from "../model/story.ts";
-import { addIdea, retireIdeas } from "../model/ideas.ts";
+import { addIdea, resolveIdeas } from "../model/ideas.ts";
 import { done } from "../testing/done.ts";
 import { changeStory, newHistory } from "./history.ts";
 import {
@@ -131,7 +131,7 @@ describe("when the story changes", () => {
     let all = inspect([], more, "scene", ids[0], { from });
     all = inspect(all, more, "idea", idea.id, { from });
     expect(stillThere(all, more)).toBe(all);
-    const retired = changed(more, (now) => done(retireIdeas(now, [idea.id])).story);
+    const retired = changed(more, (now) => done(resolveIdeas(now, [idea.id])).story);
     expect(about(stillThere(all, retired))).toEqual([ids[0]]);
   });
 

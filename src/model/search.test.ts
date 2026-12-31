@@ -44,9 +44,13 @@ function rainy(): Story {
     ideas: [
       { ...plainIdea, id: "i1", text: "Rain dance\nSecond line" },
       { ...plainIdea, id: "i2", text: "Old", where: "retired", reason: "Too much rain" },
+      { ...plainIdea, id: "i3", text: "Wet street" },
       { ...plainIdea, id: "n1", text: "Why rain?", about: { scene: "late", passage: "rain" } },
     ],
-    links: [{ between: ["i1", "i2"], label: "rain link" }],
+    links: [
+      { between: ["i1", "i2"], label: "rain that is over" },
+      { between: ["i1", "i3"], label: "rain link" },
+    ],
   };
 }
 
@@ -70,7 +74,7 @@ test("every text of the story is found, by kind and in story order", () => {
     "tags | Rainmaker | Notes | ",
     "ideas | Rain dance | Idea | ",
     "ideas | Old | Reason | ",
-    "ideas | Rain dance – Old | Link | ",
+    "ideas | Rain dance – Wet street | Link | ",
     "notes | “rain” | Note | Rain late",
     "notes | “rain” | Passage | Rain late",
     "jotter | Rain late | Jotter | Rain falls",
@@ -156,4 +160,17 @@ test("a changed scene is read again", () => {
   expect(find(story, "thunder")).toEqual([]);
   const scenes = story.scenes.map((each) => ({ ...each, text: "<p>Thunder</p>" }));
   expect(find({ ...story, scenes }, "thunder")).toHaveLength(3);
+});
+
+test("a resolved note is found among the ideas, where it can be reopened", () => {
+  const story = rainy();
+  const ideas = story.ideas.map((idea) =>
+    idea.id === "n1" ? { ...idea, where: "retired" as const } : idea,
+  );
+  const found = find({ ...story, ideas }, "rain").map(shape);
+  expect(found.filter((line) => line.startsWith("notes"))).toEqual([]);
+  expect(found.filter((line) => line.includes("Why rain?"))).toEqual([
+    "ideas | Why rain? | Resolved idea | ",
+    "ideas | Why rain? | Passage | ",
+  ]);
 });

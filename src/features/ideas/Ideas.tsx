@@ -20,8 +20,9 @@ import {
   mergeIdeas,
   moveIdeas,
   orderIdea,
-  retireIdeas,
-  unretireIdea,
+  activeIdeas,
+  resolveIdeas,
+  reopenIdea,
 } from "../../model/ideas.ts";
 import {
   addLinkedIdea,
@@ -30,6 +31,7 @@ import {
   linkBetween,
   linkIdeas,
   linksOf,
+  activeLinks,
   unlinkIdeas,
   type Pair,
 } from "../../model/ideaLinks.ts";
@@ -66,7 +68,7 @@ import styles from "./Ideas.module.css";
 import { LinkWindow, type Linking } from "../../ui/LinkWindow.tsx";
 import { IdeaTypes } from "../../ui/IdeaTypes.tsx";
 import { SelectedIdeas } from "./SelectedIdeas.tsx";
-import { Retired } from "./Retired.tsx";
+import { Resolved } from "./Resolved.tsx";
 import { useSaid } from "../../ui/useSaid.ts";
 
 /** How far an arrow key moves a card, in pixels, without and with Shift. */
@@ -149,7 +151,8 @@ function IdeasOnBoard(props: ViewProps) {
   const names = ideaNames(story.ideas);
   const numbers = ideaNumbers(story.ideas);
   const nameOf = (id: string) => names.get(id) ?? "";
-  const all = story.ideas.filter(({ where }) => where === "board");
+  const all = activeIdeas(story);
+  const joined = activeLinks(story);
   const shownIdeas = all.filter((idea) => isOf(usage, idea));
   const shownIds = new Set(shownIdeas.map(({ id }) => id));
   // Whatever changed the story, also an Inspector. Another filter is the author's own choice.
@@ -176,7 +179,7 @@ function IdeasOnBoard(props: ViewProps) {
     });
     return () => cancelAnimationFrame(frame);
   }, [before]);
-  const paths = shownIdeas.length < all.length ? hiddenPaths(story.links, shownIds) : [];
+  const paths = shownIdeas.length < all.length ? hiddenPaths(joined, shownIds) : [];
   const selected = kept.flatMap((id) => shownIdeas.find((idea) => idea.id === id) ?? []);
   const chosen = selected.map(({ id }) => id);
   useTellSelected(chosen, onSelected);
@@ -257,8 +260,8 @@ function IdeasOnBoard(props: ViewProps) {
     release();
     const place = placeUnder(at.x, at.y);
     const ids = chosen.filter((each) => cards.some((card) => card.id === each));
-    if (place?.kind === "retired") {
-      retire(ids);
+    if (place?.kind === "resolved") {
+      resolve(ids);
     } else if (place?.kind === "new") {
       tell(toScenes(story, change, ids));
     } else if (place) {
@@ -275,7 +278,7 @@ function IdeasOnBoard(props: ViewProps) {
   function move(id: string, edited: (now: Story) => StoryEdit<unknown, unknown>, place = "") {
     const edit = attempt(story, change, edited);
     if (!edit.ok) return;
-    const cards = edit.story.ideas.filter(({ where }) => where === "board");
+    const cards = activeIdeas(edit.story);
     const is = isGrid ? placeInOrder(id, cards, names) : place || placeAmong(id, cards, names);
     setSaid(`${nameOf(id)} moved${is === "" ? "" : `: ${is}`}.`);
   }
@@ -314,16 +317,16 @@ function IdeasOnBoard(props: ViewProps) {
     move(id, (now) => moveIdeas(now, moved));
   }
 
-  function retire(ids: readonly string[]) {
-    if (!attempt(story, change, (now) => retireIdeas(now, ids)).ok) return;
-    setSaid(ids.length === 1 ? `${nameOf(ids[0])} retired.` : `${ids.length} ideas retired.`);
+  function resolve(ids: readonly string[]) {
+    if (!attempt(story, change, (now) => resolveIdeas(now, ids)).ok) return;
+    setSaid(ids.length === 1 ? `${nameOf(ids[0])} resolved.` : `${ids.length} ideas resolved.`);
   }
 
-  function unretire(id: string, isOnly: boolean) {
-    const edit = attempt(story, change, (now) => unretireIdea(now, id));
+  function reopen(id: string, isOnly: boolean) {
+    const edit = attempt(story, change, (now) => reopenIdea(now, id));
     if (!edit.ok) return;
     reveal(id, edit.story);
-    setSaid(`${nameOf(id)} is back on the board, without links.`);
+    setSaid(`${nameOf(id)} is back on the board.`);
     // Nothing else is left in the list that could have the focus.
     if (isOnly) setGoing({ id });
   }
@@ -417,7 +420,7 @@ function IdeasOnBoard(props: ViewProps) {
               onSelectedColor();
             }),
         },
-        { label: "Retire", run: () => retire([id]) },
+        { label: "Resolve", run: () => resolve([id]) },
       ].filter((item) => item !== false),
     };
   }
@@ -465,7 +468,9 @@ function IdeasOnBoard(props: ViewProps) {
     if (!edit.ok) return;
     setKept([edit.thing.id]);
     reveal(edit.thing.id, edit.story);
-    setNews(`${chosen.length} ideas merged, and retired. Undo brings them back.`);
+    setNews(
+      `${chosen.length} ideas merged. The first ones are under Resolved, and Undo brings them back.`,
+    );
   }
 
   function arrange(place: typeof tidied<(typeof all)[number]>) {
@@ -618,7 +623,7 @@ function IdeasOnBoard(props: ViewProps) {
               aboutCard={aboutCard}
               spots={cards.map(({ spot }) => spot)}
               paths={paths}
-              links={story.links}
+              links={joined}
               onLink={(between) => setLinking({ kind: "link", between })}
               sourceOf={sourceOf}
               onlyColor={ideaColor}
@@ -661,20 +666,20 @@ function IdeasOnBoard(props: ViewProps) {
           }
           onMove={all.length > 1 ? () => setMoving(chosen[0]) : null}
           onColor={onSelectedColor}
-          onRetire={() => {
-            retire(chosen);
+          onResolve={() => {
+            resolve(chosen);
             box.current?.focus();
           }}
           onMerge={merge}
         />
         <SceneColumn story={story} over={over} listRef={list} onScroll={look} />
       </div>
-      <Retired
+      <Resolved
         ideas={story.ideas.filter(({ where }) => where === "retired")}
         names={names}
         onlyColor={ideaColor}
-        drop={dropProps({ kind: "retired" }, over)}
-        onUnretire={unretire}
+        drop={dropProps({ kind: "resolved" }, over)}
+        onReopen={reopen}
       />
       {menu && (
         <SceneMenu

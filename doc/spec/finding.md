@@ -18,7 +18,7 @@ The results are in groups, in this order. In a group they are in the order of th
 | Text     | The main texts                                                                             | "Main text" in the Scene Inspector, which opens if it is folded                                                       |
 | Chapters | Titles. In a play the group is "Acts"                                                      | The tab of the chapter, which gets the focus and isn't chosen. One that is unplaced opens its Inspector, on the title |
 | Tags     | Names, each other name, descriptions and notes of tags, and their roles in scenes          | The field in the [library](tags.md#by-tag), or in the Scene Inspector                                                 |
-| Ideas    | Ideas, why they were retired, and the words on links                                       | The card in [Ideas](ideas.md), or its place in Retired                                                                |
+| Ideas    | Ideas, also resolved ones and their passages, and the words on links                       | The card in [Ideas](ideas.md), or its place in Resolved                                                               |
 | Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in the Scene Inspector                                                  |
 | Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                                                                                   |
 | Story    | The title and the synopsis                                                                 | The page [Setup](story-page.md)                                                                                       |
@@ -44,7 +44,7 @@ Typing never does anything. A command runs when it is clicked, tapped or opened 
 
 Above the results are "All" and a button for each group, with the number of its results. Choosing one keeps the words and shows only that group. Under All, a group shows four results, with "Show all 23 in Scenes" below. A group on its own shows 50, with "Show more of 120".
 
-With nothing typed, "Notes" lists every note. "Filter and sort notes…" below them opens [All notes](#all-notes). "Commands" lists every command.
+With nothing typed, "Notes" lists every note that isn’t [resolved](ideas.md#resolved). "Filter and sort notes…" below them opens [All notes](#all-notes). "Commands" lists every command.
 
 ### Keys
 
@@ -57,19 +57,22 @@ When nothing fits it says "Nothing found.", or "Nothing in Ideas. 7 elsewhere."
 
 ## All notes
 
-"Filter and sort notes…" in the group Notes of the [search](#search) opens a list of every [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea), which are ideas. Its heading counts them all: "All notes: 12 notes in 5 scenes". The tags of a note are those that its idea [was made into or added to](ideas.md).
+"Filter and sort notes…" in the group Notes of the [search](#search) opens a list of every [note on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea), which are ideas. Its heading counts them: "All notes: 12 notes in 5 scenes". The tags of a note are those that its idea [was made into or added to](ideas.md).
 
 Once tags of a scene can have a comment or a passage, those are in the list too, with tabs All, Notes and Tags. A row then says "Tagged for the whole scene" for a tag without a passage.
 
 - **"Search notes":** keeps notes where the words typed are in the note, its passage, the scene's title or the tag. Capitals don't matter, nor whether quotes are straight or curly. What was found is marked. The field has the focus when the list opens.
+- **"Show":** "Active", "[Resolved](ideas.md#resolved)" or "All", each with how many there are. It begins with Active each time the list opens, and the heading counts what it shows.
 - **"Filter by colour":** keeps notes with [that colour](common-rules.md#by-colour).
 - **Chapter:** "All chapters", with the unplaced scenes, or one of them. The unplaced chapters follow those of the book, such as "Unplaced: Cut". This is separate from the chapter bar.
 - **Order:** "Story order" or "By tag". The second sorts by the tag's name, with notes that have none at the end, and keeps story order within a name. A note with several tags goes by the first of their names. The menu shows only when a note has a tag.
-- **Tags:** a button for each tag that has a note. Choosing some shows the notes that have at least one of them.
+- **Tags:** a button for each tag that has a note. Choosing some shows the notes that have at least one of them. A chosen one stays when its last note is resolved or left out, so that it can be turned off.
 
 A row shows the scene's title, its chapter, or "Unplaced", or "Unplaced: Cut" in a chapter outside the book; the passage, with "· passage gone" if it is; the note as plain text; and "Tag: name".
 
 Clicking a row closes the list, opens the scene in [the Scene Inspector](shared-windows.md#scene-inspector) with the Notes column, and selects the note. If the scene's chapter isn't showing, every chapter is shown first.
+
+Beside each row is "Resolve", or "Reopen" for one that is resolved. Such a row says "Resolved", and doesn’t lead to the scene until it is reopened.
 
 With no notes it says "No notes yet. Highlight a passage in a scene and use + Add note." When nothing is left it says "No notes match." "Close", `Escape` or a click outside closes the list.
 
@@ -113,6 +116,7 @@ Under a scene's Jotter notes on its card, and under notes on passages, the web a
 
 - Searching for a name finds it in a title, a main text, a role, an idea, a note and the Jotter, and each result leads to its own field, with the name selected.
 - Choosing a group keeps the words, and All brings the other results back.
+- A note that is resolved in the margin of Text leaves the Ideas board too, and is in All notes under Resolved. Reopening it there brings back the card, its links and the highlight.
 - A note added to a passage shows in All notes at once, and clicking it goes to the passage.
 - The Jotter follows a click on another scene.
 - Of "See https://example.org/a." the link is `https://example.org/a`.

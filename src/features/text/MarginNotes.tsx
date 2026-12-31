@@ -79,7 +79,7 @@ export function MarginNotes(props: MarginNotesProps) {
             {isOpen ? (
               <OpenNote
                 {...{ story, change, onOpenInIdeas: props.onOpenInIdeas, onColor: props.onColor }}
-                {...{ onReattach: props.onReattach, onDeleted: props.onDeleted, onRoom, hint }}
+                {...{ onReattach: props.onReattach, onGone: props.onGone, onRoom, hint }}
                 note={note}
                 passage={passage}
                 onPassage={() => onPassage(note)}

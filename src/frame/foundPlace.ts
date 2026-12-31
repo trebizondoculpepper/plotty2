@@ -35,7 +35,7 @@ export function foundPlace({ source, where }: Found): FoundPlace {
         field: source.field === "title" ? "Title of the story" : "Synopsis",
       };
     case "idea":
-      return { within: `[data-retired="${CSS.escape(source.id)}"]` };
+      return { within: `[data-resolved="${CSS.escape(source.id)}"]` };
     case "note": {
       const note = `${inspector("edit-scene", source.scene)} li[data-chosen="true"]`;
       return where === "Note"

@@ -1,4 +1,5 @@
 import type { Color, Idea } from "../../model/story.ts";
+import { wordsWithPassage } from "../../model/ideas.ts";
 import { colorWords } from "../../theme/palettes.ts";
 import { SHEET } from "../../model/drawing.ts";
 import { focusBeside } from "../../ui/focusBeside.ts";
@@ -8,7 +9,7 @@ import type { dropProps } from "./dropPlaces.ts";
 import styles from "./Ideas.module.css";
 import { TYPE_WORDS } from "../../ui/ideaTypes.ts";
 
-interface RetiredProps {
+interface ResolvedProps {
   readonly ideas: readonly Idea[];
   readonly names: ReadonlyMap<string, string>;
   /** Fades the ideas without this colour. */
@@ -16,25 +17,25 @@ interface RetiredProps {
   /** What makes it a place to drop cards on. */
   readonly drop: ReturnType<typeof dropProps>;
   /** Also says whether it was the only one. */
-  readonly onUnretire: (id: string, isOnly: boolean) => void;
+  readonly onReopen: (id: string, isOnly: boolean) => void;
 }
 
-/** The ideas that are no longer in use, to read and to bring back. */
-export function Retired({ ideas, names, onlyColor, drop, onUnretire }: RetiredProps) {
+/** The ideas that are dealt with, to read and to bring back. */
+export function Resolved({ ideas, names, onlyColor, drop, onReopen }: ResolvedProps) {
   return (
-    <section aria-label="Retired" className={styles.aside} {...drop}>
-      <h2>Retired</h2>
-      <p>Drag cards here to retire them. They keep what is on them, and lose their links.</p>
-      <ul className={styles.retired}>
+    <section aria-label="Resolved" className={styles.aside} {...drop}>
+      <h2>Resolved</h2>
+      <p>Drag cards here when you are done with them. They keep everything, also their links.</p>
+      <ul className={styles.resolved}>
         {ideas.map((idea, at) => (
           <li
             key={idea.id}
-            data-retired={idea.id}
+            data-resolved={idea.id}
             tabIndex={-1}
             data-dimmed={onlyColor !== null && idea.color !== onlyColor}
             {...ideaPaint(idea)}
           >
-            <p>{idea.text}</p>
+            <p>{wordsWithPassage(idea)}</p>
             {idea.drawing !== "" && (
               <svg
                 viewBox={`0 0 ${SHEET.width} ${SHEET.height}`}
@@ -50,13 +51,13 @@ export function Retired({ ideas, names, onlyColor, drop, onUnretire }: RetiredPr
             </small>
             <button
               type="button"
-              aria-label={`Unretire ${names.get(idea.id)}`}
+              aria-label={`Reopen ${names.get(idea.id)}`}
               title={colorWords(idea.color) || undefined}
               onClick={({ currentTarget }) => {
-                onUnretire(idea.id, !focusBeside(currentTarget.closest("ul"), at));
+                onReopen(idea.id, !focusBeside(currentTarget.closest("ul"), at));
               }}
             >
-              Unretire
+              Reopen
             </button>
           </li>
         ))}
