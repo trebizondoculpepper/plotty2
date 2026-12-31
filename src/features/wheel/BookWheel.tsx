@@ -32,7 +32,8 @@ import {
   drawn,
   middle,
   middleOf,
-  RIM,
+  STORY_RIM,
+  UNPLACED_RIM,
   RING,
   SIZE,
   TRACK,
@@ -75,6 +76,9 @@ import { FreeTrack } from "./FreeTrack.tsx";
 import { ADD_HERE, NEW_CHAPTER, placesIn, placesOnTrack } from "./addPlaces.ts";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews } from "./usePreviews.ts";
+
+/** How wide what is dragged is at least where there is room, in pixels. */
+const FINGER = 24;
 
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
@@ -330,6 +334,8 @@ export function BookWheel(props: BookWheelProps) {
     ...{ onMenu: props.onChapterMenu, onStep: step },
   };
   const half = SIZE / 2;
+  /** Where the ring that turns what is unplaced ends for a pointer, and the corners begin. */
+  const edge = Math.max(half, TRACK.outer + FINGER * unit);
   return (
     <>
       <SceneActions
@@ -383,10 +389,27 @@ export function BookWheel(props: BookWheelProps) {
                 chapterItem={{ label: `Add unplaced ${one}`, run: createChapter }}
               />
               <Rim
-                band={RIM}
-                reach={half * 1.12}
+                turns="both rings"
+                reach={{ inner: edge, outer: Math.max(half * 1.12, edge + FINGER * unit) }}
                 turn={turns.story}
                 onTurn={(to) => onTurnTo(turnStoryTo(turns, to))}
+              />
+              <Rim
+                turns="what is unplaced"
+                band={UNPLACED_RIM}
+                reach={{ inner: TRACK.outer, outer: edge }}
+                turn={turns.unplaced}
+                onTurn={(unplaced) => onTurnTo({ ...turns, unplaced })}
+              />
+              <Rim
+                turns="the story"
+                band={STORY_RIM}
+                reach={{
+                  inner: (chapters.length > 1 ? CHAPTERS : RING).outer,
+                  outer: TRACK.inner,
+                }}
+                turn={turns.story}
+                onTurn={(turned) => onTurnTo({ ...turns, story: turned })}
               />
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />

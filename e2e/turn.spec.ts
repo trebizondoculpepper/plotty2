@@ -2,7 +2,7 @@ import { chooseInMenu, loadFile } from "./open.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
-import { RIM, SIZE } from "../src/features/wheel/geometry.ts";
+import { middleOf, SIZE, STORY_RIM, TRACK, UNPLACED_RIM } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { swipe } from "./touch.ts";
@@ -211,7 +211,7 @@ test.describe("on a wide screen", () => {
   });
 });
 
-test.describe("by its rim", () => {
+test.describe("by its rings", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 1400 });
     await openScenes(page);
@@ -219,10 +219,10 @@ test.describe("by its rim", () => {
     await page.evaluate(() => scrollTo(0, 0));
   });
 
-  const RIM_MIDDLE = (RIM.inner + RIM.outer) / 2;
+  const RIM_MIDDLE = middleOf(STORY_RIM);
   const degrees = async (page: Page) => Number(await rotate(page).inputValue());
 
-  test("the wheel follows the pointer round and round, and stays where it is let go", async ({
+  test("the story follows the pointer round and round, and stays where it is let go", async ({
     page,
   }) => {
     await loadFile(page, example());
@@ -244,6 +244,7 @@ test.describe("by its rim", () => {
     await page.mouse.move(...(await on(page, RIM_MIDDLE, 200)));
     expect(await degrees(page)).toBe(left);
     await expect(rotate(page)).toHaveAttribute("aria-valuetext", /°, .+ at the top$/);
+    await expect(unplacedTo(page)).toHaveValue("0");
 
     // It is only the view that turned, and what was selected still is.
     await expect(scene(page, "Snow")).toHaveAttribute("aria-selected", "true");
@@ -266,12 +267,93 @@ test.describe("by its rim", () => {
     await expect(placed(page)).toHaveCount(4);
     await expect(rotate(page)).toHaveValue("0");
   });
+
+  test("each ring turns its own part, and the corners turn both", async ({ page }) => {
+    const hold = async (radius: number, from: number, to: number) => {
+      await page.mouse.move(...(await on(page, radius, from)));
+      await page.mouse.down();
+      await page.mouse.move(...(await on(page, radius, to)), { steps: 4 });
+      await page.mouse.up();
+    };
+    const expectTurns = async (story: number, unplaced: number) => {
+      await expect.poll(async () => Math.abs((await degrees(page)) - story)).toBeLessThan(2);
+      const other = async () => Number(await unplacedTo(page).inputValue());
+      await expect.poll(async () => Math.abs((await other()) - unplaced)).toBeLessThan(2);
+    };
+    const [ash, fog] = [await shape(page, "Ash"), await shape(page, "Fog")];
+    await hold(middleOf(UNPLACED_RIM), 200, 230);
+    await expectTurns(0, 30);
+    expect(await shape(page, "Ash")).toBe(ash);
+    expect(await shape(page, "Fog")).not.toBe(fog);
+    await hold(middleOf(STORY_RIM), 200, 260);
+    await expectTurns(60, 30);
+    // Both across the top, and the distance between them stays.
+    await hold(610, 215, 145);
+    await expectTurns(350, 320);
+    await expectInFile(page, true);
+  });
+
+  test("the band of a chapter and the track beside a ring do what they did", async ({ page }) => {
+    // On the very edge of the band, and of the track.
+    await page.mouse.click(...(await on(page, 454, 60)), { button: "right" });
+    await expect(page.getByRole("menu")).toContainText("Chapter Inspector");
+    await page.keyboard.press("Escape");
+    await page.mouse.dblclick(...(await on(page, TRACK.inner + 3, 200)));
+    await expect(scene(page, "New Card")).toHaveCount(1);
+    await expect(rotate(page)).toHaveValue("0");
+    await expect(unplacedTo(page)).toHaveValue("0");
+  });
+
+  test("a single chapter has no band, and its story still has a ring", async ({ page }) => {
+    const { chapters, scenes, ...rest } = example();
+    const [arrival] = chapters;
+    await loadFile(page, {
+      ...rest,
+      chapters: [arrival],
+      scenes: scenes.filter(({ chapter }) => chapter === arrival.id || chapter === null),
+    });
+    await expect(scene(page, "Rose")).toHaveCount(0);
+    await expect(page.getByRole("group", { name: "Chapters", exact: true })).toHaveCount(0);
+    await page.mouse.move(...(await on(page, RIM_MIDDLE, 40)));
+    await page.mouse.down();
+    await page.mouse.move(...(await on(page, RIM_MIDDLE, 85)), { steps: 3 });
+    await page.mouse.up();
+    await expect(rotate(page)).toHaveValue(/^4[456]$/);
+    await expect(unplacedTo(page)).toHaveValue("0");
+  });
+
+  for (const width of [1300, 320])
+    test(`at ${width} pixels no ring lies over another part`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1400 });
+      await expect
+        .poll(async () => (await drawing(page).boundingBox())?.width)
+        .toBeLessThanOrEqual(width);
+      const reaches = await page.locator("[data-reach]").evaluateAll((parts) =>
+        parts.map((part) => {
+          const [outer, inner] = [...(part.getAttribute("d") ?? "").matchAll(/M 0 -([\d.]+)/g)];
+          return { inner: Number(inner[1]), outer: Number(outer[1]) };
+        }),
+      );
+      const [corners, unplaced, story] = reaches;
+      const pixel = ((await drawing(page).boundingBox())?.width ?? 0) / SIZE;
+      expect(story).toEqual({ inner: 456, outer: TRACK.inner });
+      expect(unplaced.inner).toBe(TRACK.outer);
+      expect(corners.inner).toBe(unplaced.outer);
+      expect((unplaced.outer - unplaced.inner) * pixel).toBeGreaterThanOrEqual(23.9);
+      expect((corners.outer - corners.inner) * pixel).toBeGreaterThanOrEqual(23.9);
+      if (width === 1300) expect((story.outer - story.inner) * pixel).toBeGreaterThanOrEqual(24);
+      // Where a ring is narrower than a finger, these do the same.
+      for (const slider of [rotate(page), unplacedTo(page)])
+        // oxlint-disable-next-line no-await-in-loop -- one after the other
+        expect((await slider.boundingBox())?.height).toBeGreaterThanOrEqual(24);
+      await expectAccessible(page);
+    });
 });
 
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true });
 
-  test("a finger on the rim turns the wheel, and one on the ring scrolls the page", async ({
+  test("a finger on a ring turns its part, and one on the scenes scrolls the page", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });
@@ -279,14 +361,20 @@ test.describe("on a phone", () => {
     await openScenes(page);
     await page.getByRole("tab", { name: "Wheel" }).tap();
     await drawing(page).evaluate((element) => element.scrollIntoView({ block: "center" }));
-    const from = await on(page, (RIM.inner + RIM.outer) / 2, 60);
     const scrolled = await page.evaluate(() => scrollY);
-    await swipe(page, from, await on(page, (RIM.inner + RIM.outer) / 2, 120));
-    await expect(rotate(page)).toHaveValue(/^(5[89]|6[012])$/);
+    const sixty = /^(5[89]|6[012])$/;
+    const story = middleOf(STORY_RIM);
+    await swipe(page, await on(page, story, 60), await on(page, story, 120));
+    await expect(rotate(page)).toHaveValue(sixty);
+    await expect(unplacedTo(page)).toHaveValue("0");
+    const outside = middleOf(UNPLACED_RIM);
+    await swipe(page, await on(page, outside, 60), await on(page, outside, 120));
+    await expect(unplacedTo(page)).toHaveValue(sixty);
+    await expect(rotate(page)).toHaveValue(sixty);
     expect(await page.evaluate(() => scrollY)).toBe(scrolled);
     await swipe(page, await on(page, 300, 60), await on(page, 300, 120));
     await expect.poll(() => page.evaluate(() => scrollY)).not.toBe(scrolled);
-    await expect(rotate(page)).toHaveValue(/^(5[89]|6[012])$/);
+    await expect(rotate(page)).toHaveValue(sixty);
   });
 
   test("a finger turns the wheel and brings a scene to the top", async ({ page }) => {

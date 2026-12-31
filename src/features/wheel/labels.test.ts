@@ -33,11 +33,11 @@ test("a longer one is wrapped, and then made smaller", () => {
 
 test("what doesn't fit even then is cut, and without any room nothing shows", () => {
   const title = "The fairy godmother turns a pumpkin into a coach";
-  expect(trackLabel(title, arc(14), measure)).toMatchObject({
+  expect(trackLabel(title, arc(13.6), measure)).toMatchObject({
     size: 8,
     lines: ["The fairy godmother turns", "a pumpkin into a coach"],
   });
-  expect(trackLabel(title, arc(10), measure).lines).toEqual(["The fairy", "godmother turns…"]);
+  expect(trackLabel(title, arc(9.7), measure).lines).toEqual(["The fairy", "godmother turns…"]);
   expect(trackLabel("Unpronounceablenesses", arc(8), measure).lines).toEqual(["Unpronouncea…"]);
   expect(trackLabel(title, arc(1), measure).lines).toEqual([]);
   expect(ringLabel(title, arc(0.5), measure).lines).toEqual([]);

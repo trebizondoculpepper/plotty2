@@ -70,7 +70,7 @@ test("a chapter lands before or after another that shows, also when the wheel is
     [300, 100],
     [300, 300],
     [100, 20],
-    [560, 20],
+    [TRACK.outer + 32, 20],
   ])
     expect(chapterAt(radius, angle)).toBeNull();
   // On the outer track, at a free place, or at the edge of a band, also across the start.

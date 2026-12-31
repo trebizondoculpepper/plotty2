@@ -321,7 +321,13 @@ function ChapterWheel(props: ChapterWheelProps) {
           <path d={bandPath(CHAPTER_RING)} fillRule="evenodd" className={wheel.ring} />
           {/* All of it takes a drop. */}
           <circle r={HALF} fill="transparent" />
-          <Rim band={CHAPTER_RIM} reach={HALF * 1.12} turn={turn} onTurn={onTurn} />
+          <Rim
+            turns="the wheel"
+            band={CHAPTER_RIM}
+            reach={{ inner: CHAPTER_RIM.inner, outer: HALF * 1.12 }}
+            turn={turn}
+            onTurn={onTurn}
+          />
           {ring.length === 0 && <text fontSize={16}>No scenes yet</text>}
           {ring.length > 0 && (
             <g role="listbox" aria-label={`Scenes of ${title}`} aria-multiselectable="true">
