@@ -46,7 +46,8 @@ export async function newGroups(ask: AskSentry, since: number): Promise<Group[]>
   const query = new URLSearchParams({
     project: PROJECT,
     environment: "production",
-    query: "issue.category:error",
+    // An author who sends a report is told that it isn't a public issue. `src/reports/send.ts` marks it.
+    query: "issue.category:error !reported:by-author",
     statsPeriod: "14d",
     sort: "new",
     limit: String(PAGE),

@@ -32,6 +32,18 @@ export interface Failure {
   readonly part?: string;
 }
 
+/** Made only here, so that it has nothing private in it. */
+export interface Details {
+  /** What is shown, copied and sent. */
+  readonly text: string;
+  readonly code: string;
+  readonly operation: string;
+  /** In seconds. */
+  readonly at: number;
+  /** The same for the same failure, whenever it comes again. */
+  readonly failure: string;
+}
+
 const MINUTE = 60_000;
 /** The innermost ones say the most. */
 const MOST_PLACES = 8;
@@ -41,17 +53,19 @@ const MOST_PLACES = 8;
  * report, it is made only from parts that are known to be safe, and nothing of the story, of a file
  * or of an address gets in. What isn't known is left out.
  */
-export function detailsOf({ operation, reason, error, at, part }: Failure): string {
+export function detailsOf({ operation, reason, error, at: time, part }: Failure): Details {
+  const code = reason ?? codeOf(error instanceof Error ? error.message : "");
+  const at = time ?? Date.now();
   const { browser, os } = deviceOf(navigator.userAgent);
   const { view } = safeView();
   const minutes = Math.floor(performance.now() / MINUTE);
   const lines: readonly (readonly [string, string | undefined])[] = [
-    ["Code", reason ?? codeOf(error instanceof Error ? error.message : "")],
+    ["Code", code],
     ["Operation", operation],
     ["Part", part],
     // What is shown can be about to change when a part of the page fails.
     ["View", part === undefined ? view : undefined],
-    ["Time", new Date(at ?? Date.now()).toISOString()],
+    ["Time", new Date(at).toISOString()],
     ["Plotty", `${__BUILD__.version}, build ${__BUILD__.commit}`],
     ["Deployment", deploymentOf(location)],
     ["Browser", browser && `${browser.name} ${browser.version}`],
@@ -62,7 +76,14 @@ export function detailsOf({ operation, reason, error, at, part }: Failure): stri
     value === undefined ? [] : [`${name}: ${value}`],
   );
   const places = placesOf(error);
-  return [...known, ...(places.length > 0 ? ["Places in the code:", ...places] : [])].join("\n");
+  const all = [...known, ...(places.length > 0 ? ["Places in the code:", ...places] : [])];
+  return {
+    text: all.join("\n"),
+    code,
+    operation,
+    at: at / 1000,
+    failure: [code, operation, part, ...places].join("\n"),
+  };
 }
 
 /** A copy on a computer is for development, however it was built. A published one is for authors. */

@@ -51,7 +51,7 @@ What is reported, and what never is, stands in [Reports](spec/common-rules.md#re
 
 ### Bugs from reports
 
-[.github/workflows/sentry-bugs.yml](../.github/workflows/sentry-bugs.yml) files one bug here for each new group of errors in Sentry, once an hour. Everyone can read it, so it has only the name and the number of the group, a link that needs access to Sentry, and what to do. The title of an error, its place and everything else stay in Sentry. The rules are in [ci/sentryBugs.ts](../ci/sentryBugs.ts).
+[.github/workflows/sentry-bugs.yml](../.github/workflows/sentry-bugs.yml) files one bug here for each new group of errors in Sentry, once an hour. Everyone can read it, so it has only the name and the number of the group, a link that needs access to Sentry, and what to do. The title of an error, its place and everything else stay in Sentry. What an author sent with [Report this bug](spec/common-rules.md#reporting-a-bug) is left out, since they are told that it isn't a public issue: in Sentry it is found with `reported:by-author`. The rules are in [ci/sentryBugs.ts](../ci/sentryBugs.ts).
 
 - A group is filed once. When it happens again, also after it was closed, nothing new comes. A run files five at most, and the rest come with the next.
 - Only the published page counts, only errors, and only groups that are new since it was turned on.

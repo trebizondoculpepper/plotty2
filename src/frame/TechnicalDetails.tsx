@@ -1,19 +1,29 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import type { Details } from "../reports/details.ts";
+import { canReport } from "../reports/reports.ts";
+import { type Report, reportOf, send, wasSent } from "../reports/send.ts";
+import { areDiagnosticsAllowed, onDiagnosticsChange } from "../state/diagnostics.ts";
 import styles from "./TechnicalDetails.module.css";
 
 interface TechnicalDetailsProps {
-  /** Made by `detailsOf`, so that it holds nothing private. */
-  readonly details: string;
+  readonly details: Details;
   /** What failed, where several of these can be on the page. */
   readonly about?: string;
 }
 
-/** What helps to find a mistake in the app. It is closed at first, and is sent nowhere. */
+/** What is open below the buttons, as it was when it opened, so that it stays what it says. */
+type Open =
+  | { readonly part: "details"; readonly text: string }
+  | { readonly part: "report"; readonly text: string; readonly report: Report };
+
+/** What helps to find a mistake in the app, to copy or to send. Both are closed at first. */
 export function TechnicalDetails({ details, about }: TechnicalDetailsProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState<Open | null>(null);
   const [said, setSaid] = useState({ words: "", times: 0 });
+  const [isSending, setIsSending] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const answer = useRef<HTMLOutputElement>(null);
+  const reportButton = useRef<HTMLButtonElement>(null);
   const content = useId();
   const which = about === undefined ? "" : `: ${about}`;
 
@@ -21,54 +31,156 @@ export function TechnicalDetails({ details, about }: TechnicalDetailsProps) {
     if (said.times > 0) answer.current?.scrollIntoView({ block: "nearest" });
   }, [said]);
 
-  async function copy() {
-    const isCopied = await copyText(details);
+  const say = (words: string) => setSaid(({ times }) => ({ words, times: times + 1 }));
+
+  function show(next: Open | null) {
+    // What came of it is said here.
+    if (isSending) return;
+    setOpen(next);
+    setSaid({ words: "", times: 0 });
+  }
+
+  async function copy(text: string) {
+    const isCopied = await copyText(text);
     if (!isCopied) {
       field.current?.focus();
       field.current?.select();
     }
-    const words = isCopied
-      ? "Copied."
-      : "The browser doesn’t let Plotty copy. The details are selected, so you can copy them yourself, for example with Ctrl+C or ⌘C.";
-    setSaid(({ times }) => ({ words, times: times + 1 }));
+    say(
+      isCopied
+        ? "Copied."
+        : "The browser doesn’t let Plotty copy. The details are selected, so you can copy them yourself, for example with Ctrl+C or ⌘C.",
+    );
   }
+
+  async function sendIt(report: Report) {
+    if (isSending) return;
+    setIsSending(true);
+    say("Sending…");
+    const isSent = await send(report);
+    // The button that was pressed goes away.
+    if (isSent) reportButton.current?.focus();
+    setIsSending(false);
+    say(
+      isSent
+        ? "The report was sent."
+        : "The report wasn’t sent. You may be offline, or something in the browser blocks Sentry. You can try again, or copy the details to keep them.",
+    );
+  }
+
+  const toggle = (part: Open["part"]) => ({
+    type: "button" as const,
+    "aria-expanded": open?.part === part,
+    "aria-controls": open?.part === part ? content : undefined,
+  });
+  const name = open?.part === "report" ? "Text of the report" : "Text of the technical details";
 
   return (
     <div className={styles.details}>
-      <button
-        type="button"
-        aria-label={`Technical details${which}`}
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? content : undefined}
-        onClick={() => {
-          setIsOpen(!isOpen);
-          setSaid({ words: "", times: 0 });
-        }}
-      >
-        Technical details
-      </button>
-      {isOpen && (
-        <div id={content} className={styles.content}>
-          <p>
-            For whoever looks for the mistake. Nothing of your story is in it, and it isn’t sent.
-          </p>
-          <button type="button" aria-label={`Copy details${which}`} onClick={() => void copy()}>
-            Copy details
+      <div className={styles.row}>
+        <button
+          {...toggle("details")}
+          aria-label={`Technical details${which}`}
+          onClick={() =>
+            show(open?.part === "details" ? null : { part: "details", text: details.text })
+          }
+        >
+          Technical details
+        </button>
+        {canReport() && (
+          <button
+            {...toggle("report")}
+            ref={reportButton}
+            aria-label={`Report this bug${which}`}
+            onClick={() => {
+              if (open?.part === "report") {
+                show(null);
+                return;
+              }
+              const report = reportOf(details);
+              show({ part: "report", text: report.text, report });
+            }}
+          >
+            Report this bug
           </button>
-          {/* Above the text, which gets the focus and is scrolled to. */}
-          <output ref={answer}>
-            {said.words !== "" && <span key={said.times}>{said.words}</span>}
-          </output>
+        )}
+      </div>
+      {open && (
+        <div id={content} className={styles.content}>
+          {open.part === "report" ? (
+            <About isSent={wasSent(open.report)} />
+          ) : (
+            <p>
+              For whoever looks for the mistake. Nothing of your story is in it, and it isn’t sent.
+            </p>
+          )}
           <textarea
             ref={field}
             readOnly
-            aria-label={`Text of the technical details${which}`}
-            rows={Math.min(details.split("\n").length, 8)}
-            value={details}
+            aria-label={`${name}${which}`}
+            rows={Math.min(open.text.split("\n").length, 8)}
+            value={open.text}
           />
+          <div className={styles.row}>
+            {open.part === "report" && !wasSent(open.report) && (
+              <>
+                <button
+                  type="button"
+                  aria-label={`Send report${which}`}
+                  aria-disabled={isSending}
+                  onClick={() => void sendIt(open.report)}
+                >
+                  Send report
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Cancel the report${which}`}
+                  aria-disabled={isSending}
+                  onClick={() => {
+                    if (isSending) return;
+                    reportButton.current?.focus();
+                    show(null);
+                  }}
+                >
+                  Cancel
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              aria-label={`Copy details${which}`}
+              onClick={() => void copy(open.text)}
+            >
+              Copy details
+            </button>
+          </div>
+          <output ref={answer}>
+            {said.words !== "" && <span key={said.times}>{said.words}</span>}
+          </output>
         </div>
       )}
     </div>
+  );
+}
+
+/** What sending it means, or that it was sent. */
+function About({ isSent }: { readonly isSent: boolean }) {
+  const isAutomatic = useSyncExternalStore(onDiagnosticsChange, areDiagnosticsAllowed);
+  if (isSent) return <p>You have sent this report. If you ask about it, give its number.</p>;
+  return (
+    <>
+      <p>
+        This sends one diagnostic report to Sentry.{" "}
+        {isAutomatic
+          ? "Automatic telemetry is on and stays on, so Sentry may know of this already."
+          : "Automatic telemetry will remain off."}
+      </p>
+      <p>
+        Sentry is a service where the makers of Plotty read reports. Yours isn’t a public issue on
+        GitHub, and nobody answers it. The text below is what is sent, and nothing of your story is
+        in it.
+      </p>
+    </>
   );
 }
 

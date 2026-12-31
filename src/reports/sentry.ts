@@ -12,11 +12,9 @@ import {
   safeReplay,
   safeSpan,
 } from "./hide.ts";
+import { DSN } from "./address.ts";
 import type { Note } from "./notes.ts";
 import type { Use } from "./uses.ts";
-
-/** Says where reports go. It isn’t a secret: every page that reports shows it, and it only lets in. */
-const DSN = "https://e04bbb5062cce77e4c7ccbda60d427d5@o516097.ingest.us.sentry.io/4512692157153280";
 
 /**
  * The names of the attributes that a replay hides. The SDK takes a list and asks whether a name is in

@@ -2,6 +2,12 @@
   margin-top: 8px;
 }
 
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .content {
   display: grid;
   gap: 8px;

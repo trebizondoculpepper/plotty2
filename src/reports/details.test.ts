@@ -27,17 +27,19 @@ test("the details say what failed, when, where and in which Plotty", () => {
   vi.spyOn(performance, "now").mockReturnValue(12.7 * 60_000);
   document.body.innerHTML = '<div role="tab" aria-selected="true" id="tab-wheel">Mara</div>';
   const at = Date.UTC(2026, 11, 31, 9, 5, 7);
-  expect(detailsOf({ operation: "autosave", reason: "browser-full", at }).split("\n")).toEqual([
-    "Code: browser-full",
-    "Operation: autosave",
-    "View: wheel",
-    "Time: 2026-12-31T09:05:07.000Z",
-    `Plotty: ${__BUILD__.version}, build ${__BUILD__.commit}`,
-    "Deployment: development",
-    "Browser: Chrome 143.0",
-    "System: Android",
-    "Page open for: 12 minutes",
-  ]);
+  expect(detailsOf({ operation: "autosave", reason: "browser-full", at }).text.split("\n")).toEqual(
+    [
+      "Code: browser-full",
+      "Operation: autosave",
+      "View: wheel",
+      "Time: 2026-12-31T09:05:07.000Z",
+      `Plotty: ${__BUILD__.version}, build ${__BUILD__.commit}`,
+      "Deployment: development",
+      "Browser: Chrome 143.0",
+      "System: Android",
+      "Page open for: 12 minutes",
+    ],
+  );
 });
 
 test("nothing private gets in, wherever it stands in an error", () => {
@@ -54,7 +56,7 @@ test("nothing private gets in, wherever it stands in an error", () => {
   ];
   const message = `Can’t read “Mara”\n    at Lantern (${ours}:1:1)\nkey=sesame me@example.org`;
   const error = failedWith(message, calls);
-  const details = detailsOf({ operation: "show a part of the page", part: "Wheel", error });
+  const details = detailsOf({ operation: "show a part of the page", part: "Wheel", error }).text;
   for (const word of PRIVATE) expect(details).not.toContain(word);
   expect(details).toContain("Code: other\nOperation: show a part of the page\nPart: Wheel\nTime");
   expect(details.split("Places in the code:\n")[1]?.split("\n")).toEqual([
@@ -70,10 +72,10 @@ test("the kind of an error is known by a code, and what is missing is left out",
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue("");
   const error = new Error("Cannot read properties of undefined (reading 'Mara')");
   delete error.stack;
-  const details = detailsOf({ operation: "save to a file", error });
+  const details = detailsOf({ operation: "save to a file", error }).text;
   expect(details).toContain("Code: null-access");
   expect(details).not.toMatch(/Browser|System|View|Places|undefined|Mara/);
-  expect(detailsOf({ operation: "save to a file", error: "Mara" })).toContain("Code: other");
+  expect(detailsOf({ operation: "save to a file", error: "Mara" }).text).toContain("Code: other");
 });
 
 test("a copy on a computer is for development, and a published one for production", () => {

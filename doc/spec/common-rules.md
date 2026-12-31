@@ -137,11 +137,21 @@ Not everything is like that yet. Several results are only said to a screen reade
 
 ### Technical details
 
-Where Plotty or the browser failed, "Technical details" shows what helps to find the mistake. It is closed at first, and nothing of it is sent. "Copy details" copies exactly the text that is shown. When the browser refuses, the text is selected, and it says how to copy it by hand.
+Where Plotty or the browser failed, "Technical details" shows what helps to find the mistake. It is closed at first, and nothing of it is sent unless the author [reports the bug](#reporting-a-bug). "Copy details" copies exactly the text that is shown. When the browser refuses, the text is selected, and it says how to copy it by hand.
 
 - **Where:** a story that wasn't saved to a file, a file or a copy that wasn't opened, autosave that can't keep everything, and a view or an Inspector that can't be shown. A file with mistakes has its list of them instead.
 - **What is in it:** a code such as "browser-full" or "newer-format", what Plotty was doing, the view or the part that failed, the time, the version with its commit, development or production, the browser with its version, the kind of system, for how many minutes the page has been open, and the places in Plotty's own files where an error came from. A copy on a computer is development, however it was built. What isn't known is left out.
 - **What never is:** anything of the story, the name of a file, an address, what the browser says about itself in full, and the message of an error, since it can quote any of these. Only parts from this list get in, so nothing has to be found and taken out.
+
+### Reporting a bug
+
+On the published page, "Report this bug" stands beside "Technical details". It opens a preview in the same place, and one of the two is open at a time. Nothing is sent before "Send report" is pressed, and "Cancel" sends nothing. A copy of Plotty at any other address doesn't have the button.
+
+- **The preview** says that one report goes to Sentry, whether the [reports that go by themselves](#reports) are on or off and that they stay so, and that it isn't a public issue on GitHub. Below that stands the text that is sent: the technical details as they were when the preview opened, and a random number for this report.
+- **What is sent** is that text and nothing else. A few parts of it are repeated for Sentry to sort by: the number, the time, the version, "production", the code and what Plotty was doing. A mark says that the author sent it. As with every request, Sentry can see from which network address and browser it comes, and is told not to keep the address.
+- **It goes by itself.** Sending it loads nothing and starts nothing: no recording, no log, no count, and nothing that waits. It never changes the switch in System settings.
+- **Once:** the same failure is sent once for as long as the page is open. After that the preview shows what was sent. While a report is on its way, pressing again does nothing.
+- **When it doesn't get there,** for example without a connection, it says so. The author can try again, or copy the text. The report isn't kept for later. A new try has the same number, so that Sentry takes it once even if the first one did arrive.
 
 ## Inspectors
 
@@ -255,7 +265,7 @@ From 320 pixels wide, every control can be reached, and the page itself doesn't 
 
 ## Reports
 
-The published page can tell its makers when something goes wrong, through [Sentry](https://sentry.io/). It does so only if the author has turned on "Send diagnostics to Sentry" in [System settings](page-frame.md#system-settings). Until then nothing is collected or sent, and what does it isn't even loaded. A choice that can't be read counts as no. When more is sent than the switch told of before, everybody is asked again: a yes from before uses were counted has ended. If the browser can't keep a yes, it counts until the page is closed. A copy at any other address never sends anything. The page doesn't wait for this part, and works the same when it is blocked or there is no connection. Mistakes that happen while it loads are kept, and reported once it has.
+The published page can tell its makers when something goes wrong, through [Sentry](https://sentry.io/). It does so only if the author has turned on "Send diagnostics to Sentry" in [System settings](page-frame.md#system-settings). Until then nothing is collected or sent, and what does it isn't even loaded. Only a [report of one bug](#reporting-a-bug) can be sent without that, by the author's own hand each time. A choice that can't be read counts as no. When more is sent than the switch told of before, everybody is asked again: a yes from before uses were counted has ended. If the browser can't keep a yes, it counts until the page is closed. A copy at any other address never sends anything. The page doesn't wait for this part, and works the same when it is blocked or there is no connection. Mistakes that happen while it loads are kept, and reported once it has.
 
 | What                                     | When                                                                                                                                                                | What is in it                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

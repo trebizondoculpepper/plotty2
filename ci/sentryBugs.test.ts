@@ -49,6 +49,15 @@ test("a bug says which group it is, and nothing else that Sentry has", async () 
   expect(JSON.stringify(issues)).not.toContain(SECRET);
 });
 
+test("what an author sent by hand is left to Sentry", async () => {
+  const asked: string[] = [];
+  await newGroups((path) => {
+    asked.push(new URLSearchParams(path.split("?")[1]).get("query") ?? "");
+    return Promise.resolve({ data: [] });
+  }, FROM);
+  expect(asked).toEqual(["issue.category:error !reported:by-author"]);
+});
+
 test("a group is filed once, however often it happens, and each group by itself", async () => {
   const { issues, run } = project();
   await run(group("12", { count: "1" }));

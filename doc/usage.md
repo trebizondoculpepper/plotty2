@@ -4,7 +4,7 @@ This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issu
 
 ## In short
 
-- Of 83 things that an author can do, 5 are counted, 4 are covered by the counter of something else, and 12 should never be counted. The other 62 are gaps.
+- Of 84 things that an author can do, 5 are counted, 4 are covered by the counter of something else, and 13 should never be counted. The other 62 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With what is counted it is known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -188,6 +188,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 | Guided tours                                 | A tour was finished, or skipped. Turning them off or starting them again counts too. All four are fixed words | `tour.end`, `tour.switch`                                                                                                             | gap         |
 | Agreeing to diagnostics, or taking that back | –                                                                                                             | None. Before agreeing nothing may be sent, and after taking it back neither. So this can’t be counted, whatever the number would tell | not counted |
 | Technical details of an error                | They were opened, or copied                                                                                   | None. They show only when something failed, and that is noted already                                                                 | not counted |
+| Reporting a bug                              | A report was sent, after its preview                                                                          | None. The report itself is in Sentry, and can be counted there                                                                        | not counted |
 | The link to the source code                  | –                                                                                                             | None, as for every link that leaves Plotty                                                                                            | not counted |
 
 ## Counted twice

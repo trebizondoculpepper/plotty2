@@ -42,6 +42,8 @@ test("the details of an error can be opened and copied, and have nothing private
   const details = error.getByRole("button", { name: "Technical details" });
   await expect(details).toHaveAttribute("aria-expanded", "false");
   await expect(text(error)).toHaveCount(0);
+  // Only the published page can send any.
+  await expect(error.getByRole("button", { name: "Report this bug" })).toHaveCount(0);
 
   await details.press("Enter");
   await expect(details).toBeFocused();

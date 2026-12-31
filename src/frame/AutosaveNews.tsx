@@ -10,7 +10,7 @@ import {
 import type { Story } from "../model/story.ts";
 import { picturedNames } from "../model/pictures.ts";
 import { divisionOf } from "../model/storyKind.ts";
-import { detailsOf } from "../reports/details.ts";
+import { type Details, detailsOf } from "../reports/details.ts";
 import { note } from "../reports/reports.ts";
 import type { Autosave, AutosaveState, CopyProblem } from "../state/autosave.ts";
 import { originOf } from "../state/history.ts";
@@ -158,7 +158,7 @@ export function AutosaveTrouble({
   );
 }
 
-function technicalOf({ failed, savedAt }: AutosaveState, lacksPictures: boolean): string {
+function technicalOf({ failed, savedAt }: AutosaveState, lacksPictures: boolean): Details {
   if (failed) {
     const reason = failed.isFull ? "browser-full" : "browser-refused";
     return detailsOf({ operation: "autosave", reason, at: failed.at });
