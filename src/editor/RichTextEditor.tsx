@@ -34,6 +34,7 @@ import {
 import { selectedProse, type SelectedProse } from "./selectedProse.ts";
 import { typeSmartly } from "./smartQuotes.ts";
 import { goToPassage, noteAt, selectedPassage, showNotes } from "./passages.ts";
+import { ENDS, isPressed } from "./pressing.ts";
 import styles from "./RichTextEditor.module.css";
 import { Tools } from "./Tools.tsx";
 
@@ -235,6 +236,7 @@ export function RichTextEditor({
       frame = requestAnimationFrame(() => {
         const selection = window.getSelection();
         if (
+          isPressed() ||
           !selection?.rangeCount ||
           !selection.isCollapsed ||
           editor.isDestroyed ||
@@ -250,9 +252,12 @@ export function RichTextEditor({
     };
     reveal();
     document.addEventListener("selectionchange", reveal);
+    // While the page moves under a press, it ends on something else and is no click.
+    for (const end of ENDS) window.addEventListener(end, reveal);
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("selectionchange", reveal);
+      for (const end of ENDS) window.removeEventListener(end, reveal);
     };
   }, [editor, height, covered]);
 

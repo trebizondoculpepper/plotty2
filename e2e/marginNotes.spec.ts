@@ -222,11 +222,44 @@ test("in a narrow window the number is a button, and the note opens below its pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await expectAccessible(page);
   await margin(page).getByRole("button", { name: "Close the note on “twelve”" }).click();
-  // Far enough down for the format bar. Otherwise the page moves during the click, which is #744.
-  await page.evaluate(() => window.scrollBy(0, -200));
   await passage(page, "twelve").click();
   await expect(words(page, "twelve")).toBeVisible();
   await expect.poll(isBetween).toBe(true);
+});
+
+test("a click on a highlight opens its note, however long the press takes", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await add(page, "Main text", "twelve", "Or eleven?");
+  await margin(page).getByRole("button", { name: "Close the note on “twelve”" }).click();
+  await expect(closed(page, 1)).toBeFocused();
+  // As high as it can be and still be clicked, so that the format bar needs room.
+  await passage(page, "twelve").evaluate((mark) => {
+    window.scrollBy(0, mark.getBoundingClientRect().top);
+    const isCovered = () => {
+      const { x, y, width, height } = mark.getBoundingClientRect();
+      return !mark.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    };
+    while (isCovered() && window.scrollY > 0) window.scrollBy(0, -5);
+  });
+  const at = await passage(page, "twelve").boundingBox();
+  if (!at) throw new Error("The passage isn’t on the page.");
+  const top = () => page.evaluate(() => window.scrollY);
+  const before = await top();
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  await expect(field(page, "Main text")).toBeFocused();
+  // As long as a slow hand takes.
+  await page.waitForTimeout(300);
+  expect(await top()).toBe(before);
+  await page.mouse.up();
+  await expect(words(page, "twelve")).toBeVisible();
+  // The caret is in that word, and the line comes out from under the tools.
+  await expect(field(page, "Main text")).toBeFocused();
+  await expect.poll(top).toBeLessThan(before);
+  await page.keyboard.type("x");
+  await expect(passage(page, "twe")).toHaveText(/^tw?e?.*x.*e$/);
 });
 
 test("a source asks to be checked after each change of its words", async ({ page }) => {

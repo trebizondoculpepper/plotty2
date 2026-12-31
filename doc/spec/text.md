@@ -23,7 +23,7 @@ It is the [editor of the Scene Inspector](writing-text.md) without its paper, so
 
 - **A scene ends where its text ends.** Each précis and each main text is a field of its own. Typing, pasting, `Cmd`+`A`, `Backspace` and `Delete` never reach a heading, a précis or another scene. Marking words across several scenes is for copying only.
 - **The format tools** show while a text has the focus, below the bar or, when it is away, at the top of the window. In the order of `Tab` they come right before their text. A line beside the text shows which one has the focus.
-- **The page keeps still.** Writing never moves the line that is written on, unless it would leave the window or lie under the tools. What changes elsewhere, such as in the Scene Inspector, leaves the line being read where it was.
+- **The page keeps still.** Writing never moves the line that is written on, unless it would leave the window or lie under the tools. While a mouse button, a pen or a finger is down in a text, nothing moves for the tools, and they let the press through, so that it ends as a click on what it began on. The line comes out from under them afterwards. What changes elsewhere, such as in the Scene Inspector, leaves the line being read where it was.
 - **Titles and tags** are changed in [the Scene Inspector](shared-windows.md#scene-inspector). "Scene Inspector" beside the title opens it, and so does a double-click on the title. After closing it, the focus is there again. Both can be written in side by side, and each shows at once what the other changes.
 - The scene that is written in becomes the one that was last clicked.
 

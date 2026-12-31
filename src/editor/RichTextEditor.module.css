@@ -301,3 +301,7 @@
 .number::before {
   content: attr(data-number);
 }
+
+:global([data-presses-text]) .head {
+  pointer-events: none;
+}
