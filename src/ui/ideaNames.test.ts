@@ -3,7 +3,7 @@ import type { Idea } from "../model/story.ts";
 import { addIdea } from "../model/ideas.ts";
 import { newStory } from "../model/story.ts";
 import { done } from "../testing/done.ts";
-import { ideaNames, placeAmong, placeInOrder } from "./ideaNames.ts";
+import { distinctIdeaNames, ideaNames, placeAmong, placeInOrder } from "./ideaNames.ts";
 
 /** Ideas with these words, whose ids are their places. */
 function ideas(...words: readonly string[]): readonly Idea[] {
@@ -52,4 +52,23 @@ test("in the grid a card has a number", () => {
   const names = ideaNames(all);
   expect(placeInOrder("0", all, names)).toBe("1 of 2");
   expect(placeInOrder("1", all, names)).toBe("2 of 2, after Fog");
+});
+
+/** What each is called in a list to choose from. */
+const inList = (...words: readonly string[]) => [...distinctIdeaNames(ideas(...words)).values()];
+
+test("in a list, only those that begin alike also have what comes next", () => {
+  expect(inList("Fog\nAt the\nharbour", "Fog\nIn the forest", "Rain\nAll day", "Fog")).toEqual([
+    "Fog… At the harbour",
+    "Fog… In the forest",
+    "Rain…",
+    "Fog",
+  ]);
+});
+
+test("in a list, those that are alike for longer than they show are numbered", () => {
+  const long = `Fog\n${"grey ".repeat(40)}`;
+  const [one, two] = inList(`${long}one`, `${long}two`);
+  expect(one).toMatch(/^Fog… grey .*grey…, 1 of 2$/);
+  expect(two).toMatch(/^Fog… grey .*grey…, 2 of 2$/);
 });

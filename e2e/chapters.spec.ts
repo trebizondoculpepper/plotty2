@@ -340,6 +340,7 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
   await expect(items).toHaveText([
     "Chapter Inspector",
     "New linked idea…",
+    "Link existing idea…",
     /^Colour/,
     "Move earlier",
     "Move later",

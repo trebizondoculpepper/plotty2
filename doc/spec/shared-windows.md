@@ -123,6 +123,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 | "Show details" or "Hide details"   | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                  |
 | "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one scene that has a chapter and isn't the first in it |
 | "New linked idea…"                 | One scene. It [writes down an idea](ideas.md#belonging-to-a-scene-or-chapter) that is linked to the scene     |
+| "Link existing idea…"              | One scene. It [links an idea](ideas.md#belonging-to-a-scene-or-chapter) from the board to the scene           |
 | "Stamps", or "Stamp 3 scenes"      | Always. It opens the six [stamps](#stamps) beside the menu                                                    |
 | "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                            |
 | "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                    |

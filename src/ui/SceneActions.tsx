@@ -42,6 +42,7 @@ import styles from "./SceneActions.module.css";
 import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { addWords, moveWords } from "./sceneMoves.ts";
 import { StampWords } from "./StampWords.tsx";
+import { LinkIdea } from "./LinkIdea.tsx";
 import { MoveScenes } from "./MoveScenes.tsx";
 import { NewIdea } from "./NewIdea.tsx";
 import { sceneOnPage } from "./sceneOnPage.ts";
@@ -127,8 +128,9 @@ export function SceneActions({
   /** The scenes that are about to be moved to a place that is chosen from lists. */
   const [placing, setPlacing] = useState<readonly string[] | null>(null);
   /** The scene that is about to get an idea. */
-  const [thinking, setThinking] = useState<string | null>(null);
-  const pondered = story.scenes.find(({ id }) => id === thinking);
+  const [thinking, setThinking] = useState<{ id: string; isNew: boolean } | null>(null);
+  const pondered = story.scenes.find(({ id }) => id === thinking?.id);
+  const IdeaWindow = thinking?.isNew ? NewIdea : LinkIdea;
   // The message goes as soon as "Undo" would take back something else.
   const [deleted, setDeleted] = useState<{ words: string; first: string; story: Story } | null>(
     null,
@@ -332,7 +334,7 @@ export function SceneActions({
         />
       )}
       {pondered && (
-        <NewIdea
+        <IdeaWindow
           story={story}
           change={change}
           link={{ kind: "scene", id: pondered.id }}
@@ -391,6 +393,20 @@ export function SceneActions({
     };
   }
 
+  function ideaItem(label: string, id: string, isNew: boolean): Item {
+    return {
+      label,
+      run() {
+        wanted.current = null;
+        afterMenu(() => {
+          // The window gives the focus back to the scene.
+          sceneOnPage(id)?.focus();
+          setThinking({ id, isNew });
+        });
+      },
+    };
+  }
+
   function createFromMenu(spot: SceneSpot) {
     wanted.current = null;
     afterMenu(() => create(spot, "unplaced"));
@@ -434,17 +450,8 @@ export function SceneActions({
             },
           },
         ...(ids.length === 1 ? (moreItems?.(scenes[0], createFromMenu) ?? []) : []),
-        ids.length === 1 && {
-          label: "New linked idea…",
-          run() {
-            wanted.current = null;
-            afterMenu(() => {
-              // The window gives the focus back to the scene.
-              sceneOnPage(id)?.focus();
-              setThinking(id);
-            });
-          },
-        },
+        ids.length === 1 && ideaItem("New linked idea…", id, true),
+        ids.length === 1 && ideaItem("Link existing idea…", id, false),
         {
           label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,
           items: STAMPS.map((kind) => stampItem(ids, scenes, kind)),

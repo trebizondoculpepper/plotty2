@@ -1,0 +1,48 @@
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+.find {
+  display: grid;
+  gap: 4px;
+}
+
+.find input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.ideas {
+  display: grid;
+  min-width: 0;
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.ideas label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+}
+
+.ideas input {
+  flex: none;
+}
+
+.ideas label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ideas label:has(:disabled) {
+  color: var(--text-quiet);
+}

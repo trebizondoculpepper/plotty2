@@ -52,6 +52,19 @@ The test is [e2e/ideasByName.spec.ts](../../e2e/ideasByName.spec.ts), where no o
 
 No screen reader, speech input or real phone was tried.
 
+### Linking an idea that is there, from a scene or chapter
+
+| Spoken intent                | Target                                                     | Path                                       | Spoken result                                                                                                                    | How it is shown                                                                 |
+| ---------------------------- | ---------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| "Link an idea to this scene" | "Link existing idea…" in its menu, or in that of a chapter | As above                                   | The window "Link an idea to “Snow”", with the focus in "Find an idea"                                                            | [e2e/linkIdea.spec.ts](../../e2e/linkIdea.spec.ts), with the keys and with taps |
+| "Find slippers"              | "Find an idea"                                             | Typing                                     | "1 idea", or "No ideas match."                                                                                                   | The same                                                                        |
+| "Glass slippers"             | The radio buttons "Idea"                                   | `Tab` and the arrow keys, a click or a tap | The name of the card, and that it is chosen                                                                                      | The same                                                                        |
+| "Is it linked already?"      | The same radio button, which is off                        | Reading                                    | "Linked already" is part of its name. The arrow keys pass it by                                                                  | The same                                                                        |
+| "Link"                       | "Link"                                                     | `Return`, a click or a tap                 | "Idea “Glass slippers” linked to “Snow”." The focus is on the scene or chapter again. Without a choice, the browser asks for one | The same                                                                        |
+| "Leave it"                   | "Cancel" or `Escape`                                       | The same                                   | The focus is on the scene or chapter again                                                                                       | The same, with `Escape`                                                         |
+
+No screen reader, speech input or real phone was tried.
+
 ## What needs sight or a pointer
 
 - **Drawing.** A line follows the pointer, and there is no other way to draw one. [WCAG 2.2, 2.1.1](https://www.w3.org/TR/WCAG22/#keyboard) leaves out what depends on the path of a movement.

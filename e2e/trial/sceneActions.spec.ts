@@ -45,6 +45,7 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   await expect(page.getByRole("menuitem")).toHaveText([
     "Scene Inspector",
     "New linked idea…",
+    "Link existing idea…",
     /^Stamps/,
     /^Colour/,
     "Move to…",
@@ -53,6 +54,7 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   ]);
   await expect(item(page, "Scene Inspector")).toBeFocused();
   await expectAccessible(page);
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");

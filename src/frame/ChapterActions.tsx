@@ -11,6 +11,7 @@ import type { Selection } from "../state/selection.ts";
 import { chapterAt, chapterOnPage } from "../ui/chapterOnPage.ts";
 import { SceneMenu } from "../ui/SceneMenu.tsx";
 import { count } from "../ui/words.ts";
+import { LinkIdea } from "../ui/LinkIdea.tsx";
 import { NewIdea } from "../ui/NewIdea.tsx";
 import { chapterTitle } from "../model/titles.ts";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
@@ -23,7 +24,7 @@ export type ChapterTask = { readonly id: string } & (
   | { readonly what: "menu"; readonly x: number; readonly y: number }
   | { readonly what: "delete" }
   | { readonly what: "move" }
-  | { readonly what: "idea" }
+  | { readonly what: "idea"; readonly isNew: boolean }
 );
 
 interface ChapterActionsProps {
@@ -120,8 +121,9 @@ export function ChapterActions(props: ChapterActionsProps) {
     );
   }
   if (task.what === "idea") {
+    const IdeaWindow = task.isNew ? NewIdea : LinkIdea;
     return (
-      <NewIdea
+      <IdeaWindow
         story={story}
         change={change}
         link={{ kind: "chapter", id }}
@@ -167,7 +169,14 @@ export function ChapterActions(props: ChapterActionsProps) {
           },
           // In the book each view has a "+" for it.
           ...(isPlaced ? [] : [{ label: "Add scene", run: () => afterMenu(addScene) }]),
-          { label: "New linked idea…", run: () => open(() => onTask({ what: "idea", id })) },
+          {
+            label: "New linked idea…",
+            run: () => open(() => onTask({ what: "idea", id, isNew: true })),
+          },
+          {
+            label: "Link existing idea…",
+            run: () => open(() => onTask({ what: "idea", id, isNew: false })),
+          },
           {
             label: isOneOfSeveral ? `Colour ${count(colored.length, division.one)}` : "Colour",
             none: "No colour",

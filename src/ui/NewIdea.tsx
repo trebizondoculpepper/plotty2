@@ -1,23 +1,12 @@
 import { useId } from "react";
 import { addIdeaFor } from "../model/ideas.ts";
-import type { Belonging, Story } from "../model/story.ts";
 import { attempt } from "../state/attempt.ts";
 import { Dialog } from "./Dialog.tsx";
+import type { IdeaWindowProps } from "./ideaWindow.ts";
 import styles from "./IdeaForm.module.css";
 
-interface NewIdeaProps {
-  readonly story: Story;
-  readonly change: (edit: (story: Story) => Story) => void;
-  /** The scene or chapter that it is linked to. */
-  readonly link: Belonging;
-  /** The title of that. */
-  readonly name: string;
-  readonly onSaid: (words: string) => void;
-  readonly onClose: () => void;
-}
-
 /** Writes down an idea that belongs to a scene or a chapter, without leaving the view. */
-export function NewIdea({ story, change, link, name, onSaid, onClose }: NewIdeaProps) {
+export function NewIdea({ story, change, link, name, onSaid, onClose }: IdeaWindowProps) {
   const form = useId();
   return (
     <Dialog

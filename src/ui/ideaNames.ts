@@ -18,13 +18,11 @@ export const PLACE_WORDS: Readonly<Record<Place, string>> = {
 
 /** What tells ideas with the same words apart: ", 2 of 2", or nothing where the words are enough. */
 export function ideaNumbers(ideas: readonly Idea[]): ReadonlyMap<string, string> {
-  const words = ideas.map(ideaWords);
   return new Map(
-    ideas.map(({ id }, i) => {
-      const all = words.filter((each) => each === words[i]).length;
-      const own = words.slice(0, i + 1).filter((each) => each === words[i]).length;
-      return [id, all > 1 ? `, ${own} of ${all}` : ""];
-    }),
+    counted(ideas.map(ideaWords)).map(({ own, all }, i) => [
+      ideas[i].id,
+      all > 1 ? `, ${own} of ${all}` : "",
+    ]),
   );
 }
 
@@ -34,12 +32,45 @@ export function ideaNames(ideas: readonly Idea[]): ReadonlyMap<string, string> {
   return new Map(ideas.map((idea) => [idea.id, `${brief(idea)}${numbers.get(idea.id)}`]));
 }
 
+/**
+ * What to call each of them where one is chosen from a list. Those that begin alike also have what
+ * comes next, "Fog… At the harbour", and a number where that is the same too.
+ */
+export function distinctIdeaNames(ideas: readonly Idea[]): ReadonlyMap<string, string> {
+  const names = ideaNames(ideas);
+  const longer = counted(ideas.map(({ id }) => names.get(id) ?? "")).map(({ word, all }, i) => {
+    if (all === 1) return word;
+    const words = ideaWords(ideas[i]).trim();
+    const next = words.slice(firstLine(words).length).trim().replaceAll(/\s+/g, " ");
+    return `${word} ${next.length > LONGEST ? `${next.slice(0, LONGEST).trimEnd()}…` : next}`;
+  });
+  return new Map(
+    counted(longer).map(({ word, own, all }, i) => [
+      ideas[i].id,
+      all > 1 ? `${word}, ${own} of ${all}` : word,
+    ]),
+  );
+}
+
+/** Each word with how many are the same, and which of those it is. */
+function counted(words: readonly string[]) {
+  return words.map((word, i) => ({
+    word,
+    all: words.filter((each) => each === word).length,
+    own: words.slice(0, i + 1).filter((each) => each === word).length,
+  }));
+}
+
 /** The first line, so that a message stays short. */
 function brief(idea: Idea): string {
   const words = ideaWords(idea).trim();
-  const [line] = words.split("\n");
-  const short = line.length > LONGEST ? line.slice(0, LONGEST).trimEnd() : line;
+  const short = firstLine(words);
   return short === words ? short : `${short}…`;
+}
+
+function firstLine(words: string): string {
+  const [line] = words.split("\n");
+  return line.length > LONGEST ? line.slice(0, LONGEST).trimEnd() : line;
 }
 
 /** A card, and where it lies. */
