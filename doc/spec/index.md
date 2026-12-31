@@ -1,6 +1,8 @@
 # Plotty: specification
 
-**Plotty is a tool for planning plots.** That is what it is for, in its owner's words, and it is the test for whether a feature belongs: does it help an author to plan a plot?
+**Plotty helps authors design the architecture of a story.** An author can plan what happens, follow the choices characters make and explore how a change in one scene affects another. The same questions apply to a novel, a play or a film.
+
+The first test is whether authors can use Plotty to develop a plot of their own. For example, can they spot that a revelation comes too early, move it and check that the clues still make sense? Features that help answer such questions come first. Drafting, production and transfer to specialist tools are lower priorities until that core use is proven.
 
 This is the blueprint for a completely new app. It describes everything the app does and why, so that it can be built from nothing. It says what happens, not how to program it.
 

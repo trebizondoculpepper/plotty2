@@ -4,7 +4,9 @@
 
 ## Current priority
 
-First, show that planning a plot in Plotty is useful and fun. Prioritise changes an author can try in a demo, such as rearranging scenes on the wheel and seeing how a character’s thread changes. Keep existing work safe. Further improvements to saving, loading and convenience features, including cloud history, can wait until the core experience proves itself.
+Plotty’s first priority is story architecture. Can authors use it to design a story, see how its parts fit together and improve the plot? Give priority to work that lets them try this with their own material. For example, move a revelation earlier and check what it changes for a character or an unresolved plot thread.
+
+Use `priority:low` for features outside story architecture. Drafting aids, production timing, additional storage conveniences, desktop distribution and export to specialist tools can wait until authors have demonstrated the core workflow. A ready ticket can still be low priority. Release engineering priorities within a deferred platform apply when that platform is taken up. Keep the core workflow accessible and protect existing work.
 
 A ready bug fix comes before new features, whenever the next ticket is chosen. Work that has begun is finished first. A fix that is blocked stays in the list with its reason, and other work goes on meanwhile.
 
