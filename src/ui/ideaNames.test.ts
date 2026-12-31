@@ -68,7 +68,12 @@ test("in a list, only those that begin alike also have what comes next", () => {
 
 test("in a list, those that are alike for longer than they show are numbered", () => {
   const long = `Fog\n${"grey ".repeat(40)}`;
-  const [one, two] = inList(`${long}one`, `${long}two`);
-  expect(one).toMatch(/^Fog… grey .*grey…, 1 of 2$/);
-  expect(two).toMatch(/^Fog… grey .*grey…, 2 of 2$/);
+  // As much as fits in 80 characters.
+  const shown = `Fog… ${Array(16).fill("grey").join(" ")}…`;
+  expect(inList(`${long}one`, `${long}two`)).toEqual([`${shown}, 1 of 2`, `${shown}, 2 of 2`]);
+});
+
+test("in a list, no name is there twice, whatever the ideas say", () => {
+  const names = inList("Fog\nA B", "Fog\nA  B", "Fog… A B, 1 of 2");
+  expect(new Set(names).size).toBe(3);
 });

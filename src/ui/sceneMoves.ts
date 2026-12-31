@@ -99,7 +99,9 @@ export const placeId = (scene: string) => `place-${scene}`;
  * Where each scene is: "2 of 3 in Arrival". It tells scenes of the same title apart, and also
  * chapters: "1 of 3 in The Ball, chapter 2" and "1 of 3 in the unplaced The Ball".
  */
-export function scenePlaces(story: Story): ReadonlyMap<string, string> {
+export function scenePlaces(
+  story: Pick<Story, "kind" | "chapters" | "unplacedChapters" | "scenes">,
+): ReadonlyMap<string, string> {
   const order = storyOrder(story);
   const places = new Map<string, string>();
   const nameOf = (chapter: Chapter) => {

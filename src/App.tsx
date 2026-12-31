@@ -457,6 +457,9 @@ export function App({ views, opened }: AppProps) {
       ((kind === "scene" && from.dataset.scene !== undefined) ||
         (kind === "idea" && from.matches(".react-flow__node")));
     if (!isSame && focusAgain(from)) return;
+    // The link that led here can be gone by now. Then it says what is near it.
+    const { orFocus } = from instanceof HTMLElement ? from.dataset : {};
+    if (orFocus !== undefined && focusAgain(document.getElementById(orFocus))) return;
     focusInsteadOf(inspector);
   }
 
@@ -681,6 +684,7 @@ export function App({ views, opened }: AppProps) {
               nextType={ideaType}
               onMade={(made) => setMadeIdea({ id: made })}
               onOpen={viewProps.onOpen}
+              onOpenChapter={viewProps.onOpenChapter}
               onOpenTag={openTag}
               onNoteColor={coloring.openNote}
               onGoTo={(other) => {

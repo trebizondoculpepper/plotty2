@@ -16,7 +16,7 @@
   padding: 6px 8px;
 }
 
-.ideas {
+.choices {
   display: grid;
   min-width: 0;
   max-height: 260px;
@@ -27,22 +27,22 @@
   border-radius: 6px;
 }
 
-.ideas label {
+.choices label {
   display: flex;
   gap: 8px;
   align-items: center;
   min-height: 36px;
 }
 
-.ideas input {
+.choices input {
   flex: none;
 }
 
-.ideas label > span {
+.choices label > span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.ideas label:has(:disabled) {
+.choices label:has(:disabled) {
   color: var(--text-quiet);
 }

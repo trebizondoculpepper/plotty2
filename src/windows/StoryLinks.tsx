@@ -32,6 +32,7 @@ export function StoryLinks({ story, idea, onOpen, onOpenTag, onTag, onUnlink }: 
   if (links.length === 0 && story.tags.length === 0) return null;
   return (
     <section aria-label={part} className={styles.links}>
+      <h3>In the story</h3>
       {links.length > 0 && (
         <ul>
           {links.map((link, at) => {

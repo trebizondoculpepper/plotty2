@@ -1,7 +1,14 @@
-import { addIdeaToScene, eachIdea, promoteToScene, promoteToTag } from "../model/ideas.ts";
-import type { Story } from "../model/story.ts";
+import {
+  addIdeaToScene,
+  eachIdea,
+  linkToStory,
+  promoteToScene,
+  promoteToTag,
+} from "../model/ideas.ts";
+import type { Belonging, Story } from "../model/story.ts";
 import { tagType } from "../model/tagTypes.ts";
 import { sceneTitle } from "../model/titles.ts";
+import { count } from "../reports/reports.ts";
 import { attempt } from "../state/attempt.ts";
 import type { ViewProps } from "../view.ts";
 
@@ -38,4 +45,11 @@ export function addToScene(
   if (!edit.ok) return null;
   const title = sceneTitle(edit.thing[0]);
   return ids.length === 1 ? `Added to ${title}` : `${ids.length} ideas added to ${title}`;
+}
+
+/** Links an idea that is there to a scene or chapter, from either side. Says whether it was done. */
+export function linkDirectly(story: Story, change: Change, id: string, link: Belonging): boolean {
+  const { ok } = attempt(story, change, (now) => linkToStory(now, id, link));
+  if (ok) count(`idea.belong.${link.kind}`);
+  return ok;
 }

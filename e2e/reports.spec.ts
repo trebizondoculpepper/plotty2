@@ -454,6 +454,39 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   expect(uses(sent.slice(last))).toEqual([]);
 });
 
+test("linking an idea to the story is one use, from either side", async ({ page, baseURL }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  const dialog = page.getByRole("dialog");
+
+  // From a chapter, with the keys. Cancelled it is no use.
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  for (const last of ["Escape", "Enter"]) {
+    await page.getByRole("button", { name: /^Menu of .* Storm$/ }).press("Enter");
+    await page.getByRole("menuitem", { name: "Link existing idea…" }).press("Enter");
+    await dialog.getByRole("radio").first().press("Space");
+    await page.keyboard.press(last);
+    await expect(dialog).toHaveCount(0);
+  }
+  // From the idea, with the mouse.
+  await page.getByRole("tab", { name: "Ideas", exact: true }).click();
+  await page.locator(".react-flow__node").last().dblclick();
+  await page.getByRole("button", { name: "Link to scene or chapter…" }).click();
+  await dialog.getByRole("radio", { name: /^Scene: .* Snow/ }).click();
+  await dialog.getByRole("button", { name: "Link", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+
+  const once = ["idea.belong.chapter", "idea.belong.scene"];
+  const ideas = () => uses(sent).filter((use) => use.startsWith("idea."));
+  await expect.poll(ideas, { timeout: 30_000 }).toEqual(once);
+  await waitForAll(page);
+  expect(ideas()).toEqual(once);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("many uses at once all arrive", async ({ page, baseURL }) => {
   test.setTimeout(60_000);
   const sent = await asPublished(page, baseURL ?? "");

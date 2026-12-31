@@ -65,6 +65,18 @@ No screen reader, speech input or real phone was tried.
 
 No screen reader, speech input or real phone was tried.
 
+### From an idea to its scenes and chapters
+
+| Spoken intent           | Target                                                                                | Path                                                                              | Spoken result                                                                                                         | How it is shown                                          |
+| ----------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| "What is it linked to?" | The heading "Linked scenes and chapters" in the Idea Inspector, and the list below it | Reading, or the list of headings                                                  | "Scene: Snow", "Chapter: Storm", by their names of now                                                                | [e2e/ideaToStory.spec.ts](../../e2e/ideaToStory.spec.ts) |
+| "Link it to Snow"       | "Link to scene or chapter…"                                                           | `Tab` and `Return`, a click or a tap. The window is that of "Link existing idea…" | "Glass is linked to Scene: Snow." The focus is on the button again                                                    | The same, with the keys and with taps                    |
+| "Go to Snow"            | "Scene: Snow"                                                                         | The same                                                                          | Its Inspector, which has the focus                                                                                    | The same                                                 |
+| "Close it"              | "×" of that Inspector, or `Escape`                                                    | The same                                                                          | The focus is on "Scene: Snow" again, or on the heading if that link has gone                                          | The same, with `Escape`                                  |
+| "Unlink Snow"           | "Unlink", with the name "Unlink Scene: Snow"                                          | The same                                                                          | "Glass is no longer linked directly to Scene: Snow." The focus is on the next link, or on "Link to scene or chapter…" | The same                                                 |
+
+No screen reader, speech input or real phone was tried.
+
 ## What needs sight or a pointer
 
 - **Drawing.** A line follows the pointer, and there is no other way to draw one. [WCAG 2.2, 2.1.1](https://www.w3.org/TR/WCAG22/#keyboard) leaves out what depends on the path of a movement.

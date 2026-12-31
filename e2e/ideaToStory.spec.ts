@@ -1,0 +1,174 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Idea, Story } from "../src/model/story.ts";
+import { expectAccessible } from "./accessible.ts";
+import { expectAutosaved } from "./autosaved.ts";
+import { button, expectSaid } from "./byName.ts";
+import { inspectIdea, inspectorNamed } from "./inspector.ts";
+import { example, openScenes } from "./scenes.ts";
+
+const LINK = "Link to scene or chapter…";
+const dialog = (page: Page) => page.getByRole("dialog");
+const thing = (page: Page, name: string) => dialog(page).getByRole("radio", { name, exact: true });
+const ideaInspector = (page: Page) => inspectorNamed(page, /^Idea Inspector/);
+const linked = (page: Page) =>
+  ideaInspector(page).getByRole("region", { name: /^Linked scenes and chapters/ });
+const links = (page: Page) => linked(page).getByRole("listitem");
+const heading = (page: Page) => linked(page).getByRole("heading");
+
+/** Glass is linked to Storm already, and was promoted to Ash. */
+function story(more: Partial<Idea> = {}): Story {
+  const idea: Idea = {
+    ...{ id: "i1", text: "Glass", type: "event", x: 0, y: 0, where: "board", reason: "" },
+    ...{ color: null, drawing: "", tags: [], about: null },
+    became: [{ kind: "scene", id: "sash" }],
+    belongsTo: [{ kind: "chapter", id: "cstorm" }],
+    ...more,
+  };
+  return { ...example(), ideas: [idea] };
+}
+
+async function open(page: Page, one = story()) {
+  await openScenes(page, one);
+  await page.getByRole("tab", { name: "Ideas", exact: true }).click();
+  await inspectIdea(page, page.getByRole("button", { name: /Glass/ }).first());
+}
+
+async function link(page: Page, name: string) {
+  await button(page, LINK).press("Enter");
+  await thing(page, name).check();
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toHaveCount(0);
+  await expectSaid(page, `Glass is linked to ${name}.`);
+  await expect(button(page, LINK)).toBeFocused();
+}
+
+test.describe("on a wide screen", () => {
+  test.use({ viewport: { width: 1500, height: 1000 } });
+
+  test("an idea is linked, opens what it is linked to, and gets the focus back", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await open(page);
+    await expect(links(page)).toHaveText([/^Chapter: Storm/]);
+    // What it became stands apart.
+    const became = ideaInspector(page).getByRole("region", { name: /^In the story/ });
+    await expect(became.getByRole("listitem")).toHaveText([/^Scene: Ash/]);
+    await expectAccessible(page);
+
+    await button(page, LINK).click();
+    await expect(dialog(page)).toHaveAccessibleName("Link “Glass” to a scene or chapter");
+    await expect(thing(page, "Chapter: Storm · Linked already")).toBeDisabled();
+    await expectAccessible(page);
+    await page.keyboard.type("nothing like it");
+    await expect(dialog(page).getByText("No scenes or chapters match.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(button(page, LINK)).toBeFocused();
+    await expect(links(page)).toHaveCount(1);
+
+    // Two chapters, a scene in the book and one outside it.
+    await link(page, "Chapter: Arrival");
+    await page.clock.runFor(1000);
+    await link(page, "Scene: Rose");
+    await page.clock.runFor(1000);
+    await link(page, "Scene: Fog");
+    await page.clock.runFor(1000);
+    await expect(links(page)).toHaveCount(4);
+
+    for (const [name, inspector] of [
+      ["Scene: Rose", /^Scene Inspector/],
+      ["Scene: Fog", /^Scene Inspector/],
+      ["Chapter: Arrival", /^Chapter Inspector/],
+    ] as const) {
+      await linked(page).getByRole("button", { name, exact: true }).press("Enter");
+      await expect(inspectorNamed(page, inspector)).toBeVisible();
+      await expect(inspectorNamed(page, inspector).locator(":focus")).toHaveCount(1);
+      await page.keyboard.press("Escape");
+      await expect(linked(page).getByRole("button", { name, exact: true })).toBeFocused();
+    }
+    // Opening them moved nothing, so the last step is still the last link.
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(links(page)).toHaveCount(3);
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    await expect(links(page)).toHaveCount(4);
+  });
+
+  test("unlinking ends one link, and Undo brings it back", async ({ page }) => {
+    await page.clock.install();
+    const belongsTo: Idea["belongsTo"] = [
+      { kind: "chapter", id: "carrival" },
+      { kind: "chapter", id: "cstorm" },
+    ];
+    await open(page, story({ belongsTo }));
+    await button(page, "Unlink Chapter: Arrival").press("Enter");
+    await expectSaid(page, "Glass is no longer linked directly to Chapter: Arrival.");
+    await expect(links(page)).toHaveText([/^Chapter: Storm/]);
+    await expect(
+      linked(page).getByRole("button", { name: "Chapter: Storm", exact: true }),
+    ).toBeFocused();
+    await page.clock.runFor(1000);
+    await button(page, "Unlink Chapter: Storm").press("Enter");
+    await expect(links(page)).toHaveCount(0);
+    await expect(button(page, LINK)).toBeFocused();
+    await page.clock.runFor(1000);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(links(page)).toHaveText([/^Chapter: Storm/]);
+    await expectAutosaved(page);
+    await page.reload();
+    await page.getByRole("tab", { name: "Ideas", exact: true }).click();
+    await inspectIdea(page, page.getByRole("button", { name: /Glass/ }).first());
+    await expect(links(page)).toHaveText([/^Chapter: Storm/]);
+  });
+
+  test("a new name shows, and the heading gets the focus when the link is gone", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await open(page);
+    await link(page, "Scene: Snow");
+    await page.clock.runFor(1000);
+    await linked(page).getByRole("button", { name: "Scene: Snow", exact: true }).click();
+    const scene = inspectorNamed(page, /^Scene Inspector/);
+    await scene.getByRole("textbox", { name: "Title" }).fill("Sleet");
+    await page.clock.runFor(1000);
+    await page.keyboard.press("Escape");
+    // The same link, under its new name.
+    const sleet = linked(page).getByRole("button", { name: "Scene: Sleet", exact: true });
+    await expect(sleet).toBeFocused();
+
+    await sleet.press("Enter");
+    await expect(scene).toBeVisible();
+    // Takes the name back, and then the link.
+    // In a field these keys are the browser's, so from a button.
+    await button(page, "Close Scene Inspector").focus();
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(scene.getByRole("textbox", { name: "Title" })).toHaveValue("Snow");
+    await page.keyboard.press("ControlOrMeta+z");
+    await page.keyboard.press("Escape");
+    await expect(heading(page)).toBeFocused();
+    await expect(links(page)).toHaveCount(1);
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+  test("taps link, open and unlink, and it fits", async ({ page }) => {
+    await open(page);
+    await button(page, LINK).tap();
+    await thing(page, "Scene: Mist").tap();
+    await expectAccessible(page);
+    await dialog(page).getByRole("button", { name: "Link", exact: true }).tap();
+    await linked(page).getByRole("button", { name: "Scene: Mist", exact: true }).tap();
+    await expect(inspectorNamed(page, /^Scene Inspector/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(
+      linked(page).getByRole("button", { name: "Scene: Mist", exact: true }),
+    ).toBeFocused();
+    await button(page, "Unlink Scene: Mist").tap();
+    await expect(links(page)).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  });
+});

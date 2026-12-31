@@ -4,6 +4,7 @@ import {
   addStroke,
   deleteIdea,
   editIdea,
+  endBelonging,
   eraseStrokes,
   resolveIdeas,
   tagIdea,
@@ -14,7 +15,7 @@ import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { AddToScene } from "../ui/AddToScene.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
-import { addToScene, toScenes, toTag } from "../ui/ideaActions.ts";
+import { addToScene, linkDirectly, toScenes, toTag } from "../ui/ideaActions.ts";
 import { ideaNames } from "../ui/ideaNames.ts";
 import { IdeaTypes } from "../ui/IdeaTypes.tsx";
 import { Illustrate } from "../ui/Illustrate.tsx";
@@ -25,6 +26,7 @@ import { useAfterClosing } from "../ui/useAfterClosing.ts";
 import type { ViewProps } from "../view.ts";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./IdeaInspector.module.css";
+import { DirectLinks } from "./DirectLinks.tsx";
 import { IdeaLinks } from "./IdeaLinks.tsx";
 import { Sketch } from "./Sketch.tsx";
 import { StoryLinks } from "./StoryLinks.tsx";
@@ -32,7 +34,7 @@ import type { Pen } from "./useDrawing.ts";
 
 interface IdeaInspectorProps extends Pick<
   ViewProps,
-  "story" | "change" | "onOpen" | "onOpenTag" | "onNoteColor"
+  "story" | "change" | "onOpen" | "onOpenChapter" | "onOpenTag" | "onNoteColor"
 > {
   readonly idea: Idea;
   readonly place: InspectorPlace;
@@ -83,7 +85,7 @@ interface IdeaPartsProps extends Omit<IdeaInspectorProps, "place" | "focusCount"
 
 function IdeaParts(props: IdeaPartsProps) {
   const { story, change, idea, nextType, onMade, pen, onPen } = props;
-  const { onOpen, onOpenTag, onNoteColor, onGoTo, onGone } = props;
+  const { onOpen, onOpenChapter, onOpenTag, onNoteColor, onGoTo, onGone } = props;
   const { id, about } = idea;
   const [news, setNews] = useState("");
   const [isAdding, setIsAdding] = useState(false);
@@ -147,6 +149,22 @@ function IdeaParts(props: IdeaPartsProps) {
       </div>
       <output className={styles.news}>{news}</output>
       <IdeaLinks story={story} idea={idea} names={names} onLink={setLinking} onGoTo={onGoTo} />
+      <DirectLinks
+        story={story}
+        idea={idea}
+        name={nameOf(id)}
+        onOpenScene={onOpen}
+        onOpenChapter={onOpenChapter}
+        onLink={({ kind, id: thing }, words) => {
+          const isDone = linkDirectly(story, change, id, { kind, id: thing });
+          if (isDone) setNews(`${nameOf(id)} is linked to ${words}.`);
+          return isDone;
+        }}
+        onUnlink={({ id: thing }, words) => {
+          if (!attempt(story, change, (now) => endBelonging(now, id, thing)).ok) return;
+          setNews(`${nameOf(id)} is no longer linked directly to ${words}.`);
+        }}
+      />
       <StoryLinks
         story={story}
         idea={idea}

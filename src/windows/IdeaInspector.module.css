@@ -46,6 +46,10 @@
   min-width: 0;
 }
 
+.links h3 {
+  margin: 0;
+}
+
 .links ul {
   display: flex;
   flex-wrap: wrap;

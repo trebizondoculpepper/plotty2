@@ -15,6 +15,8 @@ export const USES = [
   "scene.open",
   "threads.swimlanes",
   "threads.encounters",
+  "idea.belong.scene",
+  "idea.belong.chapter",
   "export.markdown",
 ] as const;
 

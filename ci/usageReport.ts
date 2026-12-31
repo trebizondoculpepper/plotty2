@@ -29,6 +29,8 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "scene.open": "2026-12-31",
   "threads.swimlanes": "2026-12-31",
   "threads.encounters": "2026-12-31",
+  "idea.belong.scene": "2026-12-31",
+  "idea.belong.chapter": "2026-12-31",
   "export.markdown": "2026-12-31",
 };
 

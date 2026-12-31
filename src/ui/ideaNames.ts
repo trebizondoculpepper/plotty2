@@ -44,11 +44,15 @@ export function distinctIdeaNames(ideas: readonly Idea[]): ReadonlyMap<string, s
     const next = words.slice(firstLine(words).length).trim().replaceAll(/\s+/g, " ");
     return `${word} ${next.length > LONGEST ? `${next.slice(0, LONGEST).trimEnd()}…` : next}`;
   });
-  return new Map(
-    counted(longer).map(({ word, own, all }, i) => [
-      ideas[i].id,
-      all > 1 ? `${word}, ${own} of ${all}` : word,
-    ]),
+  const unique = numbered(longer);
+  return new Map(ideas.map(({ id }, i) => [id, unique[i]]));
+}
+
+/** Numbers what is there several times, also where another reads like that with its number. */
+function numbered(words: readonly string[]): readonly string[] {
+  if (new Set(words).size === words.length) return words;
+  return numbered(
+    counted(words).map(({ word, own, all }) => (all > 1 ? `${word}, ${own} of ${all}` : word)),
   );
 }
 

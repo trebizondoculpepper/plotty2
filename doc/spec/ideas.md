@@ -114,11 +114,17 @@ Where hidden ideas lie between two that show, a dashed line joins those two, so 
 
 ## Belonging to a scene or chapter
 
-An idea can be linked directly to any number of scenes and chapters, and each of these can have any number of ideas. "New linked idea…" in the [menu of a scene](shared-windows.md#scene-menu) or of a [chapter](page-frame.md#chapter-menu) writes down a new one that is linked to it, and "Link existing idea…" links one that is there. So far nothing in the app shows the link. The story, its file and its copies keep it.
+An idea can be linked directly to any number of scenes and chapters, and each of these can have any number of ideas. "New linked idea…" in the [menu of a scene](shared-windows.md#scene-menu) or of a [chapter](page-frame.md#chapter-menu) writes down a new one that is linked to it, and "Link existing idea…" links one that is there. The idea [shows the link](#the-idea-inspector) in its Inspector, and a scene or chapter doesn’t yet. The story, its file and its copies keep it.
 
 The window "New idea for “The flight”" asks for a title, and for notes if there are any. The title becomes the first line of the text of the idea, and the notes are the lines below it. "Save", or `Return` in the title, adds the card at the next free place of the board, as an Event, and links it. Both are one step for Undo. The view stays as it is, with its selection, and so do the turn of the wheel and the place on the page. "Cancel" and `Escape` change nothing. A click outside doesn't close the window, since what was typed would be lost. The focus is on the scene or chapter again afterwards.
 
 The window "Link an idea to “The flight”" lists the ideas on the board. "Find an idea" keeps those with the words typed, anywhere in their text, and says how many there are. Those that begin with the same line also show what comes after it, as in "Fog… At the harbour", and a number if that is the same too. One that is linked directly to this scene or chapter already is off, and says "Linked already". "Link" makes the link as one step for Undo, and no second card. An idea that the words leave out isn't linked, even if it was chosen before. The rest is as in the window for a new idea, except that a click outside closes it.
+
+From the idea it goes the other way. Its [Inspector](#the-idea-inspector) has the part "Linked scenes and chapters", apart from "In the story" with what it was promoted to and its tags. A direct link and a promotion to the same scene are two things, and each part ends only its own.
+
+- **"Scene: The ball"** and **"Chapter: The flight"** open the Inspector of what they name, also for what is unplaced, and move nothing. The names are those of now. Where several have the same name, they also have their places, and a chapter outside the book is "Chapter: Unplaced: The flight". When that Inspector closes, the focus is on the link again. If the link has gone meanwhile, it is on the heading of the part.
+- **"Unlink"** beside each ends that link, as one step for Undo. The scene or chapter and the idea stay.
+- **"Link to scene or chapter…"** opens a window like that of "Link existing idea…", with all chapters and then all scenes, and "Find a scene or chapter". Those that are linked already are off.
 
 - **It adds no words.** That is what tells it from ["Add to scene…"](#promoting-an-idea), and from what an idea became. An idea can be linked to one scene in both ways, and ending one of these links leaves the other.
 - **Only what was linked:** an idea that belongs to a scene doesn't belong to its chapter by that.
@@ -191,7 +197,7 @@ It has, from top to bottom:
 - "Words". They are kept with each key, and show on the card at once. An idea can't be left without words: then "An idea needs words." shows, and the last ones come back. A note on a passage can, because it has the passage.
 - For a note on a passage, the passage and the [button to its scene](#from-a-passage).
 - "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).
-- Its [links](#linking-ideas), and its [scenes and tags](#tags-on-ideas).
+- Its [links](#linking-ideas), the [scenes and chapters](#belonging-to-a-scene-or-chapter) that it is linked to directly, and its [scenes and tags](#tags-on-ideas).
 - "Pen", "Marker" and "Eraser", four ink colours, "Undo" and "Clear", then the drawing area, "Finger draws", and the size, as "12.4 KB of 100 KB."
 - Its [pictures](story-model.md#looking-at-pictures), if it has any.
 - "Colour" and "Resolve".
@@ -241,6 +247,7 @@ Free or Grid, the filter, the number of columns, snapping and the selection star
 - Promoting the idea "Glass slippers" to a tag makes a tag with that name and no scenes. The tag shows "From idea: Glass slippers", and the idea, still in its place, names the tag. After saving and loading the story, both still do.
 - Promoting that idea to a scene too leaves it linked to both. Removing one link leaves it used, and removing the other makes it unused. Undo and loading a saved story agree with that.
 - "New linked idea…" on a scene of a turned wheel adds one card on the board, and the wheel is turned as before. One Undo removes the card and its link.
+- "Unlink" on one of two chapters leaves the other link, and Undo brings the first back.
 - "Link existing idea…" on two chapters and a scene gives one card with three links, and what is changed on that card is changed for all three.
 - An idea that belongs to two chapters and a scene still does after renaming and moving them, saving and loading. Deleting one chapter ends that link only, and Undo brings it back.
 - With A linked to B, B to C, and only B used, "Unused" shows A and C with a dashed line. "All" shows the three as they were.
