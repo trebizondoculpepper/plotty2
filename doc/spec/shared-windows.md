@@ -138,7 +138,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 - After "Delete", a message names what is gone and offers "Undo", as it does [after the key](common-rules.md#deleting).
 - When the menu closes, the focus is on the scene. After deleting, it is on the next scene, which isn't selected.
 
-Overview, List and Wheel have this menu. In [Intensity](intensity.md) it has other items. Text has none.
+Overview, List, Storyboard and Wheel have this menu. In [Intensity](intensity.md) it has other items. Text has none.
 
 ## Checks
 

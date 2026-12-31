@@ -4,12 +4,13 @@ import type { ViewProps } from "../../view.ts";
 import { Detail } from "./Detail.tsx";
 import { Overview } from "./Overview.tsx";
 import styles from "./Scenes.module.css";
+import { Storyboard } from "./Storyboard.tsx";
 import { TagFilterRow } from "./TagFilterRow.tsx";
 
-const FORMS = ["Overview", "Detail"] as const;
+const FORMS = ["Overview", "Detail", "Storyboard"] as const;
 const DETAILS = ["Cards", "List"] as const;
 
-/** Every scene under its chapter: on a board, or in detail as cards or a list. */
+/** Every scene under its chapter: on a board, in detail as cards or a list, or one by one. */
 export function Scenes(props: ViewProps) {
   const { story, current } = props;
   const [form, setForm] = useState<(typeof FORMS)[number]>("Overview");
@@ -46,6 +47,8 @@ export function Scenes(props: ViewProps) {
       {form === "Detail" ? (
         // Each starts afresh, at the scene that was last clicked.
         <Detail key={detail} {...props} isList={detail === "List"} folded={folded} onFold={fold} />
+      ) : form === "Storyboard" ? (
+        <Storyboard {...props} />
       ) : (
         <Overview {...props} />
       )}

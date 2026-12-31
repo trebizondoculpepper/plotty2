@@ -1,0 +1,106 @@
+.view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.at {
+  color: var(--text-quiet);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 24px;
+  align-items: start;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.panel > img {
+  justify-self: center;
+  max-width: 100%;
+  /* What is above it stays in sight with it. */
+  max-height: clamp(200px, 100vh - 460px, 560px);
+  border-radius: 4px;
+}
+
+@container page (min-width: 701px) {
+  .panel[data-pictured="true"] {
+    grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr);
+  }
+}
+
+.words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.words > h2 {
+  margin: 0 0 8px;
+}
+
+.words > p {
+  margin: 0 0 8px;
+  color: var(--text-quiet);
+}
+
+.strip {
+  /* What a panel's place is measured from. */
+  position: relative;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  /* Room for the outlines, which would be cut off. */
+  padding: 6px;
+}
+
+.small {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: 84px auto;
+  flex: none;
+  width: 128px;
+  overflow: hidden;
+  cursor: var(--arrow, default);
+}
+
+.small[aria-current="true"] {
+  outline: 3px solid var(--action);
+  outline-offset: 1px;
+}
+
+.small > img {
+  width: 100%;
+  height: 84px;
+  object-fit: cover;
+}
+
+/* The words of a scene without a picture have all of the panel. */
+.small > span {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 6px 8px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.small > span:only-child {
+  grid-row: 1 / -1;
+  -webkit-line-clamp: 5;
+}
+
+.note {
+  margin: 0;
+  color: var(--text-quiet);
+}

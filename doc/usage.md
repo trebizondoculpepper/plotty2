@@ -117,7 +117,7 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 | What an author can do                       | What is one use           | Counter                                              | State       |
 | ------------------------------------------- | ------------------------- | ---------------------------------------------------- | ----------- |
-| Overview, Cards and List                    | Another layout was chosen | `scenes.layout`, with the layout                     | gap         |
+| Overview, Cards, List and Storyboard        | Another layout was chosen | `scenes.layout`, with the layout                     | gap         |
 | Folding, unfolding and jumping to a chapter | –                         | None. It is moving about in the page, like scrolling | not counted |
 
 ### Ideas

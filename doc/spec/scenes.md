@@ -1,6 +1,6 @@
 # Scenes
 
-Every scene of the story under its chapter, to plan and arrange. It has two forms: **Overview**, a board with a column for each chapter and one for unplaced scenes, and **Detail**, a page of scenes in full. Detail shows either **Cards** or a **List**. It opens on Overview.
+Every scene of the story under its chapter, to plan and arrange. It has three forms: **Overview**, a board with a column for each chapter and one for unplaced scenes, **Detail**, a page of scenes in full, and **Storyboard**, which goes through the story one scene at a time. Detail shows either **Cards** or a **List**. It opens on Overview.
 
 The [tag filter](shared-windows.md#tag-filter) is above both. The view follows the chapter bar. Clicking, selecting, keys and the menu are as in [Rules for every view](common-rules.md).
 
@@ -94,6 +94,19 @@ The same as Cards, with the same groups, folding and widths, but one line for ea
 - "+ New Card", and "+" at the end of each group, add a scene and open it in the Scene Inspector, where it gets its title.
 - With nothing to show it says "No scenes to show."
 
+## Storyboard
+
+For an author who thinks in pictures: the story as it unfolds. One large panel shows a scene, with [the picture that stands for it](story-model.md#the-picture-of-a-scene), its title, where it is and its précis. **A scene without a picture is a panel of words,** and is never left out.
+
+- "Previous scene" and "Next scene" step through the placed scenes in story order, and "Scene 2 of 14" says how far it is. Nothing moves by itself.
+- Above the large panel is a strip with a small panel for each scene, which scrolls sideways by itself. It stays where it is, however tall a picture or a précis is. It has the picture and the title, or the title alone in the colour of the scene. A click shows its scene in the large panel. The small panels are [selected](common-rules.md#clicking-and-selecting), and have the keys and the [menu](shared-windows.md#scene-menu).
+- **It is the scene that was last clicked,** in any view. When that one is deleted or unplaced, the one that comes in its place shows.
+- Moving a scene, with "Move to…" or `Cmd` and an arrow key, changes the order here too, and each picture stays with its scene.
+- "Open" opens the Scene Inspector, where the picture is chosen.
+- It follows the chapter bar. Scenes that the filter leaves out are paler in the strip, and the large panel says so.
+- Unplaced scenes aren't part of the story yet, so they aren't here. A line below says how many there are.
+- **Looking at it makes nothing, sends nothing and costs nothing.** It shows only pictures that the story has already.
+
 ## Going to a scene
 
 When another part of the app opens a scene here, its chapter is unfolded, the page scrolls to it, and a ring marks it for 1.5 seconds. "Detail" does the same for the scene that was last clicked.
@@ -105,5 +118,6 @@ When another part of the app opens a scene here, its chapter is unfolded, the pa
 - In Overview, no chapter's column has an unplaced scene. Dragging a scene of chapter 2 to "Unplaced" takes it out of chapter 2.
 - Dropping a scene on a folded chapter puts it last, and the chapter stays folded.
 - Pressing `Delete` with two scenes selected in List removes both, and Undo brings both back to their places.
+- Moving the second scene to the start puts it first in Storyboard, with its picture.
 - Typing "u" in a title doesn't unplace the scene.
 - Folding chapter 2 in Cards and reloading keeps it folded.

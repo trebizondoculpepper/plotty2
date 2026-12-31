@@ -30,7 +30,7 @@ A picture illustrates one thing in the story: a scene, a chapter, a tag or an id
 
 ### The picture of a scene
 
-The author can choose one of a scene's own pictures to stand for it, such as in a storyboard later on. Until they do, and after they choose "Words only", the scene has words alone. The others stay as they are, and Undo takes the choice back.
+The author can choose one of a scene's own pictures to stand for it, such as in the [storyboard](scenes.md#storyboard). Until they do, and after they choose "Words only", the scene has words alone. The others stay as they are, and Undo takes the choice back.
 
 The choice is in the [Scene Inspector](shared-windows.md#scene-inspector), below the texts, as soon as the scene has a picture: "Picture for this scene", with "Words only" and "Picture 1", "Picture 2" and so on. Each shows the image and the description that it was made from.
 

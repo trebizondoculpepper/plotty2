@@ -87,6 +87,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: "scenes",
+    name: "Scenes",
+    messages: [
+      {
+        id: "storyboard",
+        target: "[data-storyboard]",
+        words:
+          "The storyboard shows one scene at a time, in the order of the story. “Next scene” goes on, and a click on a small panel goes straight to its scene.",
+      },
+    ],
+  },
+  {
     view: "intensity",
     name: "Intensity",
     messages: [
