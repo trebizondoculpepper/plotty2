@@ -210,3 +210,25 @@ test("a run that isn't over counts for the commits that it is done with", async 
   const answer = github({ runs: [run({ conclusion: null })] });
   expect((await sortCommits(push, answer)).passed).toEqual([{ commit: "low", link }]);
 });
+
+test("what the checkout knows isn't asked of GitHub", async () => {
+  const asked: string[] = [];
+  const answer = github({ runs: [run({ id: 8, head_sha: "elsewhere" }), run()] });
+  const ask = (path: string) => {
+    asked.push(path);
+    return answer(path);
+  };
+  const history = {
+    fileAt: (_: string, path: string) => (path.endsWith("ci.yml") ? "ci" : "same"),
+    lacks: (head: string) => head === "elsewhere",
+  };
+  const { passed } = await sortCommits(push, ask, history);
+  expect(passed).toEqual([{ commit: "low", link }]);
+  expect(asked).toEqual([`${RUNS}&page=1`, "actions/runs/7/jobs?filter=all&per_page=100&page=1"]);
+});
+
+test("GitHub is asked about what the checkout doesn't know", async () => {
+  const history = { fileAt: () => null, lacks: () => false };
+  const { passed } = await sortCommits(push, github({ workflow: "changed" }), history);
+  expect(passed).toEqual([]);
+});
