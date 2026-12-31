@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { openDialog } from "./openDialog.ts";
 import styles from "./Dialog.module.css";
 
 interface DrawerProps {
@@ -16,10 +17,10 @@ export function Drawer({ label, onClose, children }: DrawerProps) {
 
   useLayoutEffect(() => {
     const open = dialog.current;
-    open?.showModal();
-    open?.querySelector<HTMLElement>("[data-focus-first]")?.focus();
-    // Closing gives the focus back, and only works while the drawer is still on the page.
-    return () => open?.close();
+    if (!open) return undefined;
+    const close = openDialog(open);
+    open.querySelector<HTMLElement>("[data-focus-first]")?.focus();
+    return close;
   }, []);
 
   function onKeyDown(event: KeyboardEvent) {

@@ -10,6 +10,10 @@ export async function expectSaid(page: Page, words: string | RegExp): Promise<vo
   await expect(message.first()).toBeAttached();
 }
 
+/** A message near the bottom of the page, by some of its words. */
+export const message = (page: Page, words: string | RegExp): Locator =>
+  page.getByRole("region", { name: "Messages" }).locator("[data-kind]").filter({ hasText: words });
+
 /** Presses Tab until something has the focus, as someone without a mouse gets there. */
 export async function tabTo(page: Page, target: Locator, most = 60): Promise<void> {
   for (let i = 0; i < most; i++) {

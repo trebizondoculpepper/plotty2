@@ -17,6 +17,8 @@ interface DocksProps {
   readonly hasAny: boolean;
   /** The Inspectors. They stay the same parts of the page wherever they are, and keep all they have. */
   readonly inspectors: ReactNode;
+  /** What lies over the page, between the docks. */
+  readonly messages: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -28,6 +30,7 @@ export function Docks({
   onShow,
   hasAny,
   inspectors,
+  messages,
   children,
 }: DocksProps) {
   const top = useTopHeight();
@@ -59,6 +62,7 @@ export function Docks({
           {inspectors}
         </aside>
       )}
+      {messages}
     </div>
   );
 }

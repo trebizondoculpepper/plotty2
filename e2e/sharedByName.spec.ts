@@ -3,7 +3,7 @@ import { expectInFile, rename, titleField } from "./storyTitle.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { button, expectSaid, tabTo } from "./byName.ts";
+import { button, expectSaid, tabTo, message } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 
@@ -97,12 +97,14 @@ test("a file that can't be made is said, and the story stays unsaved", async ({ 
     };
   });
   await chooseInMenu(page, "Save story");
-  const problem = page.getByRole("dialog", { name: "The story wasn’t saved to a file" });
+  const problem = message(page, "The story wasn’t saved to a file");
   await expect(problem).toContainText("Your story is still open");
   await expectAccessible(page);
-  await page.keyboard.press("Escape");
-  await expect(problem).toHaveCount(0);
+  await expect(problem.getByRole("alert")).toHaveCount(1);
   await expect(button(page, "Menu")).toBeFocused();
+  await tabTo(page, problem.getByRole("button", { name: "OK" }), 200);
+  await page.keyboard.press("Enter");
+  await expect(problem).toHaveCount(0);
   await expectInFile(page, false);
 });
 

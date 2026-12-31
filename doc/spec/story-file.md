@@ -279,7 +279,7 @@ First the whole file is read and checked. Only then does it take the place of th
 
 ### Files that don't open
 
-The story that is open stays as it is, and a message says why:
+The story that is open stays as it is, and an [error to acknowledge](common-rules.md#telling-what-happened) says why:
 
 | What is wrong                                      | Message                                                                                                            |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -329,7 +329,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A placed scene with an `angle`                                         | The angle is left out                                                                   |
 | No placed chapter, but unplaced ones                                   | There is a new, empty one in the book                                                   |
 
-Then a window says "The story opened, but N things in the file weren't right." and lists each one with the chapter, tag, scene or idea that it is in, if it is in one and shares its line with no other, its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
+Then an [error to acknowledge](common-rules.md#telling-what-happened) says "The story opened, but N things in the file weren't right." "Show details" lists each one with the chapter, tag, scene or idea that it is in, if it is in one and shares its line with no other, its line, what was wrong and what the app did. The story counts as not saved to a file. The file itself is never changed.
 
 ## Checks
 
@@ -337,5 +337,5 @@ Then a window says "The story opened, but N things in the file weren't right." a
 - A story whose every title, name and note holds `"`, `\`, `${x}`, `*/`, a line break and an emoji comes back unchanged.
 - The example above opens without any mistakes, and the checker of TypeScript accepts it.
 - A file with `title: "A" + "B"`, with a call such as `alert(1)`, or with a second import is refused, and nothing in it runs.
-- With `tag: tag_x9` for a tag that isn't defined, the story opens without that link, and the window names the line.
+- With `tag: tag_x9` for a tag that isn't defined, the story opens without that link, and the details name the line.
 - Saving a story, changing one title and saving again gives files that differ in one line.

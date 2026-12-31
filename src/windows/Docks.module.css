@@ -23,6 +23,15 @@
   min-width: 0;
 }
 
+/* So that the end of the page can be scrolled out from under a message. */
+.docks:has(> [data-messages]) > .page {
+  padding-bottom: 200px;
+}
+
+:root:has([data-messages]) {
+  scroll-padding-bottom: 200px;
+}
+
 /* Its parts stand in the grid themselves. */
 .inspectors {
   display: contents;

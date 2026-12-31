@@ -1,3 +1,4 @@
+import { message } from "./byName.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { expectInFile, expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
@@ -122,7 +123,7 @@ test("a file can be loaded from the screen, and a bad one leaves it open", async
     await (await chooser).setFiles(file);
   };
   await load({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("Milk") });
-  await page.getByRole("dialog", { name: "The file wasn’t opened" }).getByText("OK").click();
+  await message(page, "The file wasn’t opened").getByText("OK").click();
   await expect(screen(page)).toBeVisible();
   await load(path);
   await expect(screen(page)).toHaveCount(0);

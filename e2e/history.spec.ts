@@ -1,3 +1,4 @@
+import { message } from "./byName.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { autosaveChoice, choosePlace, expectAutosaved } from "./autosaved.ts";
@@ -101,7 +102,7 @@ test("edits, Undo and loading are listed with titles, and each story has its own
   await chooseInMenu(page, "Load story");
   const buffer = Buffer.from("no story");
   await (await chooser).setFiles({ name: "private-name.story.ts", mimeType: "text/plain", buffer });
-  await page.getByRole("dialog", { name: "The file wasn’t opened" }).getByText("OK").click();
+  await message(page, "The file wasn’t opened").getByText("OK").click();
   await chooseInMenu(page, "History");
   await expect(words).toHaveText([
     "A story couldn’t be opened from a file.",

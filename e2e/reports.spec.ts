@@ -1,3 +1,4 @@
+import { message } from "./byName.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
@@ -265,7 +266,7 @@ test("turned off, it stops at once, and later tells nothing of what was before",
   await (
     await chooser
   ).setFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("No story") });
-  await expect(page.getByRole("dialog", { name: "The file wasn’t opened" })).toBeVisible();
+  await expect(message(page, "The file wasn’t opened")).toBeVisible();
   await openSettings(page);
   await diagnostics(page).press("Space");
   await expect(diagnostics(page)).not.toBeChecked();
