@@ -23,6 +23,8 @@ export interface Copy {
   readonly images?: readonly StoredImage[];
   /** The name of the file that the author saved or loaded, if the story is still the same. */
   readonly inFile?: string;
+  /** Only when the database refused it, and a page that closed left it: whose place it takes. */
+  readonly waiting?: { readonly base: string | null };
 }
 
 const MOST_COPIES = 8;
@@ -35,6 +37,8 @@ const TAB_COPY = "plotty.tab-copy";
 const TAB_ORIGINALS = "plotty.tab-originals";
 /** In the store of all tabs: what a page still had to save when it closed. */
 const LAST_MOMENT = "plotty.last-moment.";
+/** There too, for a copy: images that came with its last moment and that the database had no room for. */
+const LEFT_OUT = "plotty.left-out.";
 
 /** Every copy in this browser, the newest first. Something that isn't one is left alone. */
 export async function readCopies(): Promise<readonly Copy[]> {
@@ -42,7 +46,12 @@ export async function readCopies(): Promise<readonly Copy[]> {
   const kept = await inStore(COPIES, "readonly", async (store) =>
     newestFirst(await answer(store.getAll())),
   );
-  const others = kept.filter(({ id }) => !waiting.some((copy) => copy.id === id));
+  const others = kept
+    .filter(({ id }) => !waiting.some((copy) => copy.id === id))
+    .map((copy): Copy => ({ ...copy, images: [...(copy.images ?? []), ...leftOutOf(copy)] }));
+  for (const key of keysWith(LEFT_OUT)) {
+    if (!kept.some(({ id }) => key === LEFT_OUT + id)) localStorage.removeItem(key);
+  }
   // One without images goes with those of the copy whose place it would have taken.
   const whole = waiting.map((copy): Copy => {
     const images = copy.images ?? kept.find(({ id }) => id === copy.id)?.images;
@@ -103,7 +112,7 @@ export async function deleteCopies(): Promise<void> {
   sessionStorage.removeItem(TAB_COPY);
   sessionStorage.removeItem(TAB_ORIGINALS);
   sessionStorage.removeItem(TAB);
-  for (const key of lastMoments()) localStorage.removeItem(key);
+  for (const key of [...keysWith(LAST_MOMENT), ...keysWith(LEFT_OUT)]) localStorage.removeItem(key);
   await inStore(COPIES, "readwrite", (store) => answer(store.clear()));
 }
 
@@ -176,28 +185,46 @@ export function dropLastMoment(writer: string): void {
   tryTo(() => localStorage.removeItem(LAST_MOMENT + writer));
 }
 
+/** The database has every image of a copy now. */
+export function dropLeftOut(id: string): void {
+  tryTo(() => localStorage.removeItem(LEFT_OUT + id));
+}
+
+/** The images that the database had no room for, but that the copy came with. */
+function leftOutOf({ id, images = [] }: Copy): readonly StoredImage[] {
+  const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(LEFT_OUT + id) ?? "[]"));
+  if (!Array.isArray(kept)) return [];
+  return kept.filter(isStored).filter((each) => !images.some((image) => image.id === each.id));
+}
+
 /** Gives those that the database still refuses. They wait where they are, and hide no other copy. */
 async function saveLastMoments(): Promise<readonly Copy[]> {
   const waiting: Copy[] = [];
-  for (const key of tryTo(lastMoments) ?? []) {
+  for (const key of tryTo(() => keysWith(LAST_MOMENT)) ?? []) {
     const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(key) ?? "null"));
     if (!isRecord(kept) || !isCopy(kept.copy)) continue;
-    const { copy, base } = kept;
-    const keep = (each: Copy) => keepCopy(each, typeof base === "string" ? base : null);
+    const { copy } = kept;
+    const base = typeof kept.base === "string" ? kept.base : null;
+    const keep = (each: Copy) => keepCopy(each, base);
     try {
       // Without images it gets those of the copy before, which have room already.
-      const { id } = copy.images ? (await keepWhatFits(copy, keep)).kept : await keep(copy);
-      if (id !== copy.id && readTab() === copy.id) keepTab(id);
+      const { kept: there, leftOut } = copy.images
+        ? await keepWhatFits(copy, keep)
+        : { kept: await keep(copy), leftOut: [] };
+      if (there.id !== copy.id && readTab() === copy.id) keepTab(there.id);
       localStorage.removeItem(key);
+      // There is room for them where the whole copy was.
+      const images = copy.images?.filter(({ id }) => leftOut.includes(id)) ?? [];
+      if (images.length > 0) localStorage.setItem(LEFT_OUT + there.id, JSON.stringify(images));
     } catch {
-      waiting.push(copy);
+      waiting.push({ ...copy, waiting: { base } });
     }
   }
   return waiting;
 }
 
-function lastMoments(): readonly string[] {
-  return Object.keys(localStorage).filter((key) => key.startsWith(LAST_MOMENT));
+function keysWith(start: string): readonly string[] {
+  return Object.keys(localStorage).filter((key) => key.startsWith(start));
 }
 
 function newestFirst(found: readonly unknown[]): readonly Copy[] {

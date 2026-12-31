@@ -14,13 +14,24 @@ export class SaveLog {
     this.keep([save], place);
   };
 
-  /** The story goes on with a copy of its own. What this page knows of the one before is true of both. */
-  readonly part = (from: string, to: string, place: AutosavePlace) => {
-    const past = this.ofPage
-      .filter(({ story }) => story === from)
-      .map((save) => ({ ...save, id: `${save.id}.${to}`, story: to }));
-    this.ofPage = [...this.ofPage, ...past];
-    this.keep(past, place);
+  /**
+   * The story goes on with a copy of its own. What this page knows of the one before is true of both,
+   * and so is what came before the last copy that they share, whose mark is `base`.
+   */
+  readonly part = (from: string, to: string, base: string | null, place: AutosavePlace) => {
+    void this.next(async () => {
+      const kept = await readSaves(from);
+      const shared = kept.find(({ id }) => id === base);
+      const before = shared ? kept.filter(({ at }) => at <= shared.at) : [];
+      const past = this.withPage(from, before).map((save): Save => ({
+        ...save,
+        id: `${save.id}.${to}`,
+        story: to,
+      }));
+      this.ofPage = [...this.ofPage, ...past];
+      if (place === "browser") await keepSaves(past);
+      if (place === "tab") keepTabSaves(past);
+    });
   };
 
   /** Lets go of what belongs to stories that have no copy any more. */
@@ -34,12 +45,14 @@ export class SaveLog {
   /** All that is known of one story, the newest first. */
   readonly of = async (story: string): Promise<readonly Save[]> => {
     await this.queue;
-    const kept = await readSaves(story);
-    // What was written down first counts, since a copy that opens again only says that it is there.
-    const all = [...this.ofPage.filter((save) => save.story === story), ...kept];
-    const each = new Map(all.map((save) => [save.id, save]));
-    return [...each.values()].sort((a, b) => b.at - a.at);
+    return this.withPage(story, await readSaves(story)).sort((a, b) => b.at - a.at);
   };
+
+  /** What was written down first counts, since a copy that opens again only says that it is there. */
+  private withPage(story: string, kept: readonly Save[]): Save[] {
+    const all = [...this.ofPage.filter((save) => save.story === story), ...kept];
+    return [...new Map(all.map((save) => [save.id, save])).values()];
+  }
 
   private keep(saves: readonly Save[], place: AutosavePlace) {
     if (place === "browser") void this.next(() => keepSaves(saves));

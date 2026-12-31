@@ -784,11 +784,28 @@ describe("pictures", () => {
     const { story, autosave } = await openStory();
     const full = withPictures(story);
     await closeWith(full, autosave);
-    limit(1);
-    const again = await openStory();
-    expect(again.story).toEqual({ ...full, pictures: [full.pictures[0]] });
-    expect(again.problems).toMatchObject([{ name: "Cinder", why: [{ thing: "A picture" }] }]);
-    expect(Object.keys(localStorage).filter((key) => key.includes("moment"))).toEqual([]);
+    const makeRoom = limit(1);
+    const waits = () => Object.keys(localStorage).filter((key) => /moment|left-out/.test(key));
+    for (let times = 0; times < 2; times++) {
+      // oxlint-disable-next-line no-await-in-loop -- a page opens after the one before it
+      const again = await openStory();
+      expect(again.story).toEqual(full);
+      expect(again.problems).toEqual([]);
+      // The picture waits in the other store, where the copy was.
+      expect(waits()).toEqual([expect.stringMatching(/^plotty\.left-out\./)]);
+    }
+
+    const later = await openStory();
+    const ash = renameStory(full, "Ash");
+    later.autosave.follow(ash);
+    await pass();
+    expect(later.autosave.getState().leftOut).toEqual([full.pictures[1].id]);
+    expect((await openStory()).story).toEqual(ash);
+    makeRoom();
+    expect(await later.autosave.retry()).toBe(true);
+    expect(waits()).toEqual([]);
+    expect((await openStory()).story).toEqual(ash);
+    expect(await titles()).toEqual(["Ash"]);
   });
 
   test("a last moment that the database refuses waits, opens, and hides no other story", async () => {
@@ -834,6 +851,42 @@ describe("pictures", () => {
     expect(again.story).toEqual(last);
     // The file has the story as it was before.
     expect(again.autosave.getState().inFile).toBeNull();
+  });
+
+  test("pictures that only a last moment has aren't safe until the database has them", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    autosave.follow(renameStory(story, "Cinder"));
+    await pass();
+    await closeWith(full, autosave);
+    const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("No", "UnknownError");
+    });
+    const again = await openStory();
+    expect(again.story).toEqual(full);
+    const ash = renameStory(full, "Ash");
+    again.autosave.follow(ash);
+    expect(again.autosave.wouldLose()).toBe(true);
+    put.mockRestore();
+    expect(await again.autosave.retry()).toBe(true);
+    expect(again.autosave.wouldLose()).toBe(false);
+    // It took the place that the one before was meant for, which waits no longer.
+    expect(await titles()).toEqual(["Ash"]);
+    expect((await openStory()).story).toEqual(ash);
+  });
+
+  test("a picture that the browser lacks is still lacking while copies go elsewhere", async () => {
+    const { story, autosave } = await openStory();
+    limit(1);
+    autosave.follow(withPictures(story));
+    await pass();
+    autosave.choosePlace("off");
+    autosave.choosePlace("browser");
+    // The new copy isn't written yet.
+    expect(autosave.getState().leftOut).toEqual([]);
+    expect(autosave.wouldLose()).toBe(true);
+    await pass();
+    expect(autosave.wouldLose()).toBe(true);
   });
 
   test("a picture is also left out when the database says only later that it is full", async () => {

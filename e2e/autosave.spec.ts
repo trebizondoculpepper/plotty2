@@ -60,8 +60,7 @@ test("each tab comes back to its own story", async ({ page, context }) => {
 });
 
 test("the notice comes once, and says where to turn autosave off", async ({ page }) => {
-  // High enough that the tools at the bottom of the wheel don't lie over its gear.
-  await page.setViewportSize({ width: 320, height: 900 });
+  await page.setViewportSize({ width: 320, height: 640 });
   await openBlank(page);
   await expect(news(page)).toHaveCount(0);
   await rename(page, "Cinder");
@@ -70,6 +69,8 @@ test("the notice comes once, and says where to turn autosave off", async ({ page
   );
   await expect(news(page).getByRole("button")).toHaveText(["System settings", "Got it"]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  // On the wheel, in so low a window, the tools at the bottom can lie over its gear.
+  await storyTab(page).click();
   await expectAccessible(page);
 
   // Looking at the choice answers nothing, and leads back.
