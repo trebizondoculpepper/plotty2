@@ -5,6 +5,7 @@ import {
   areDiagnosticsAllowed,
   onDiagnosticsChange,
 } from "../state/diagnostics.ts";
+import { Switch } from "../ui/Switch.tsx";
 import styles from "./SystemSettings.module.css";
 
 /** Whether Plotty may tell its makers how it does, and all that this means. */
@@ -15,25 +16,18 @@ export function Diagnostics({ isWanted }: { readonly isWanted: boolean }) {
   return (
     <section aria-labelledby={`${id}-title`} className={styles.part}>
       <h3 id={`${id}-title`}>Privacy and diagnostics</h3>
-      <label className={styles.switch}>
-        <input
-          type="checkbox"
-          role="switch"
-          data-focus-first={isWanted || undefined}
-          checked={isAllowed}
-          aria-checked={isAllowed}
-          aria-describedby={`${id}-about`}
-          onChange={(event) => allowDiagnostics(event.target.checked)}
-        />
-        Send diagnostics to Sentry
-      </label>
-      <p id={`${id}-about`} className={styles.about}>
+      <Switch
+        label="Send diagnostics to Sentry"
+        isOn={isAllowed}
+        onTurn={allowDiagnostics}
+        isFirst={isWanted}
+      >
         On, Plotty sends reports by itself to Sentry, a service that collects them: what failed, a
         short log, how fast the page was, how often each view and a few features are used, and
         sometimes a recording of where the pointer went, with every word and picture hidden. Your
         story is never in it. Off, none is sent.
         {!canReport() && " This copy of Plotty never sends any."}
-      </p>
+      </Switch>
       <output>
         {isWaiting && "Reports start again when you refresh the page or next open Plotty."}
       </output>

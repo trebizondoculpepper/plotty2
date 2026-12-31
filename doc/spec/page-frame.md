@@ -393,7 +393,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 - **Windows and panels:** place and size of the Jotter, Colours, Stamps and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. On which side an Inspector is docked, or whether it floats, isn't kept: each opens at the right. Of the Inspectors only the one that follows the clicks opens again with the page. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **The Scene Inspector:** whether the main text is folded.
-- **Text:** folded chapters in the contents, their width and whether they show.
+- **Text:** folded chapters in the contents, their width and whether they show, and the three [Text settings](text.md#text-settings).
 - **Export Markdown:** what the last outline showed.
 - **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.
 - **Wheel:** its place and size, and what the [size of a scene](wheel.md#scene-size) stands for.

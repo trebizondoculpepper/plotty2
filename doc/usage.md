@@ -4,7 +4,7 @@ This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issu
 
 ## In short
 
-- Of 86 things that an author can do, 5 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 62 are gaps.
+- Of 87 things that an author can do, 5 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 63 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With what is counted it is known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -164,15 +164,16 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Text and writing
 
-| What an author can do                                 | What is one use                                                                         | Counter                                                                         | State       |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------- |
-| Reading the text of the story                         | –                                                                                       | `view.text` says so already                                                     | joined      |
-| The contents beside the text                          | They were opened                                                                        | `text.contents`                                                                 | gap         |
-| Reading only the scenes of a tag                      | It was started. Never the tag                                                           | `text.follow`                                                                   | gap         |
-| Making text bold, a heading or a list, and the like   | –                                                                                       | None. A counter for each button would be close to following what someone writes | not counted |
-| Adding a note on a passage                            | A note was added                                                                        | `note.add`                                                                      | gap         |
-| Checking a source                                     | A note was made a source, or its changed passage was marked as checked. Never the words | `note.source`                                                                   | gap         |
-| Suggested tags, and names that were found in the text | A tag was put on a scene from there. It counts here, and not also as `tag.link`         | `tag.suggested`                                                                 | gap         |
+| What an author can do                                      | What is one use                                                                         | Counter                                                                         | State       |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------- |
+| Reading the text of the story                              | –                                                                                       | `view.text` says so already                                                     | joined      |
+| The contents beside the text                               | They were opened                                                                        | `text.contents`                                                                 | gap         |
+| Showing or hiding the précis and the notes, and Prose only | One of the three choices changed                                                        | `text.show`, with the choice, one of three fixed words                          | gap         |
+| Reading only the scenes of a tag                           | It was started. Never the tag                                                           | `text.follow`                                                                   | gap         |
+| Making text bold, a heading or a list, and the like        | –                                                                                       | None. A counter for each button would be close to following what someone writes | not counted |
+| Adding a note on a passage                                 | A note was added                                                                        | `note.add`                                                                      | gap         |
+| Checking a source                                          | A note was made a source, or its changed passage was marked as checked. Never the words | `note.source`                                                                   | gap         |
+| Suggested tags, and names that were found in the text      | A tag was put on a scene from there. It counts here, and not also as `tag.link`         | `tag.suggested`                                                                 | gap         |
 
 ### Tags
 

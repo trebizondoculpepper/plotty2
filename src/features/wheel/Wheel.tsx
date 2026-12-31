@@ -10,8 +10,8 @@ import { ChapterWheels } from "./ChapterWheels.tsx";
 import { GuideChoice } from "./GuideChoice.tsx";
 import { Turning } from "./Turning.tsx";
 import { turnBoth, UNTURNED } from "./turns.ts";
+import { ViewOptions } from "../../ui/ViewOptions.tsx";
 import styles from "./Wheel.module.css";
-import { WheelSettings } from "./WheelSettings.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
 
 const SIZE_NAMES: Readonly<Record<SceneSize, string>> = {
@@ -46,54 +46,57 @@ export function Wheel(props: ViewProps) {
   return (
     <>
       <div className={styles.bar} data-over={!isByChapter}>
-        <WheelSettings
+        <ViewOptions
+          label="Wheel settings"
           now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}. Story structure guidance: ${story.guide ? GUIDES[story.guide].name : "Off"}`}
           isOpen={settings !== null}
           onOpen={() => setSettings("layout")}
           onClose={() => setSettings(null)}
         >
-          <label className={styles.choice}>
-            Layout
-            <select
-              data-focus-first={settings === "layout" || undefined}
-              value={isByChapter ? "chapters" : "book"}
-              onChange={({ target }) => setIsByChapter(target.value === "chapters")}
-            >
-              <option value="book">Book</option>
-              <option value="chapters">{byChapter}</option>
-            </select>
-          </label>
-          {isByChapter && (
+          <div className={styles.options}>
             <label className={styles.choice}>
-              Arrangement
+              Layout
               <select
-                value={isInLine ? "line" : "rows"}
-                onChange={({ target }) => setIsInLine(target.value === "line")}
+                data-focus-first={settings === "layout" || undefined}
+                value={isByChapter ? "chapters" : "book"}
+                onChange={({ target }) => setIsByChapter(target.value === "chapters")}
               >
-                <option value="rows">Wrap</option>
-                <option value="line">Continuum</option>
+                <option value="book">Book</option>
+                <option value="chapters">{byChapter}</option>
               </select>
             </label>
-          )}
-          <label className={styles.choice}>
-            Scene size
-            <select
-              value={size}
-              onChange={({ target }) =>
-                setSize(SCENE_SIZES.find((each) => each === target.value) ?? "equal")
-              }
-            >
-              {SCENE_SIZES.map((each) => (
-                <option key={each} value={each}>
-                  {SIZE_NAMES[each]}
-                </option>
-              ))}
-            </select>
-          </label>
-          {/* The status below the bar is hidden from screen readers while the settings are open. */}
-          <output className={styles.news}>{news}</output>
-          <GuideChoice story={story} change={change} isFirst={settings === "guidance"} />
-        </WheelSettings>
+            {isByChapter && (
+              <label className={styles.choice}>
+                Arrangement
+                <select
+                  value={isInLine ? "line" : "rows"}
+                  onChange={({ target }) => setIsInLine(target.value === "line")}
+                >
+                  <option value="rows">Wrap</option>
+                  <option value="line">Continuum</option>
+                </select>
+              </label>
+            )}
+            <label className={styles.choice}>
+              Scene size
+              <select
+                value={size}
+                onChange={({ target }) =>
+                  setSize(SCENE_SIZES.find((each) => each === target.value) ?? "equal")
+                }
+              >
+                {SCENE_SIZES.map((each) => (
+                  <option key={each} value={each}>
+                    {SIZE_NAMES[each]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {/* The status below the bar is hidden from screen readers while the settings are open. */}
+            <output className={styles.news}>{news}</output>
+            <GuideChoice story={story} change={change} isFirst={settings === "guidance"} />
+          </div>
+        </ViewOptions>
       </div>
       {/* An edit can bring this too, such as when the last target is removed. */}
       <output className={isByChapter ? undefined : styles.beside}>

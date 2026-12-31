@@ -8,8 +8,7 @@
   border-radius: 6px;
 }
 
-.choice label,
-.switch {
+.choice label {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -17,8 +16,7 @@
   cursor: pointer;
 }
 
-.choice input,
-.switch input {
+.choice input {
   flex: none;
   width: 18px;
   height: 18px;
@@ -31,11 +29,6 @@
   flex-direction: column;
   flex-wrap: nowrap;
   gap: 0;
-}
-
-.switch {
-  width: fit-content;
-  margin-top: 16px;
 }
 
 .about {

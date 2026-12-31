@@ -35,6 +35,8 @@ import { Draft, type NotesInText } from "./Draft.tsx";
 import { Edge } from "./Edge.tsx";
 import { MarginNotes } from "./MarginNotes.tsx";
 import styles from "./Text.module.css";
+import { TextSettings } from "./TextSettings.tsx";
+import { useLook, type Look } from "./useLook.ts";
 import { useContentsWidth } from "./useContentsWidth.ts";
 import { useIsWide } from "./useIsWide.ts";
 import { useRead } from "./useRead.ts";
@@ -81,7 +83,9 @@ export function Text(props: ViewProps) {
     scene?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [top]);
 
-  useSamePlace(page, story, followedId, top);
+  const choices = useLook();
+  const { look } = choices;
+  useSamePlace(page, story, followedId, JSON.stringify(look), top);
   const isAway = useAway();
   // With chapters of the author’s own, each has a button for its first scene.
   const isEmpty =
@@ -100,12 +104,15 @@ export function Text(props: ViewProps) {
     let last: string | null = null;
     for (const { scene } of chapters.flatMap(({ scenes }) => scenes)) {
       above.set(scene.id, last);
-      if (noted.has(scene.id)) last = notesOn(story, scene).at(-1)?.idea.id ?? last;
+      if (noted.has(scene.id))
+        last = shownNotes(notesOn(story, scene), look).at(-1)?.idea.id ?? last;
     }
     return above;
-  }, [chapters, noted, story]);
+  }, [chapters, noted, story, look]);
   const hasMargin =
-    isBeside && chapters.some(({ scenes }) => scenes.some(({ scene }) => noted.has(scene.id)));
+    isBeside &&
+    look.hasNotes &&
+    chapters.some(({ scenes }) => scenes.some(({ scene }) => noted.has(scene.id)));
 
   function goTo(id: string, withKeys = false) {
     onCurrent(id);
@@ -149,10 +156,17 @@ export function Text(props: ViewProps) {
         </button>
         <span>Total {count(words, "word")}</span>
         {unplaced > 0 && (
-          <span>
+          <span className={styles.outside}>
             {count(unplaced, "unplaced scene")} {unplaced === 1 ? "isn’t" : "aren’t"} part of it
           </span>
         )}
+        <div className={styles.gear}>
+          <TextSettings
+            choices={choices}
+            many={divisionOf(story).many}
+            onTurn={() => setNote(null)}
+          />
+        </div>
       </div>
       <ScenePlaces story={story} faded={filter.faded} />
       <div className={styles.columns} data-contents={hasContents}>
@@ -198,6 +212,7 @@ export function Text(props: ViewProps) {
               aria-label="The story"
               data-part="paper"
               data-margin={hasMargin}
+              data-prose-only={look.isProseOnly}
               className={styles.book}
             >
               {chapters.map(({ chapter, scenes }) => (
@@ -208,10 +223,12 @@ export function Text(props: ViewProps) {
                     // The titles of scenes are below it for a screen reader.
                     <h2 className={styles.unseen}>The story</h2>
                   )}
-                  {scenes.map((each) => (
+                  {scenes.map((each, i) => (
                     <SceneText
                       key={each.scene.id}
                       {...each}
+                      isFirst={i === 0}
+                      look={look}
                       story={story}
                       change={change}
                       onOpen={onOpen}
@@ -221,7 +238,7 @@ export function Text(props: ViewProps) {
                       noteAbove={notesAbove.get(each.scene.id) ?? null}
                       note={note}
                       onNote={setNote}
-                      isBeside={isBeside}
+                      isBeside={isBeside && look.hasNotes}
                       onSaid={setSaid}
                       onCurrent={onCurrent}
                       covered={top + barHeight}
@@ -289,6 +306,9 @@ interface SceneTextProps
   extends
     ReadScene,
     Pick<ViewProps, "story" | "change" | "onOpen" | "onIdea" | "onNoteColor" | "onCurrent"> {
+  /** The first of its chapter. */
+  readonly isFirst: boolean;
+  readonly look: Look;
   readonly hasNotes: boolean;
   /** The last note above those of this scene. */
   readonly noteAbove: string | null;
@@ -301,12 +321,20 @@ interface SceneTextProps
   readonly isDimmed: boolean;
 }
 
-const NO_NOTES: ReturnType<typeof notesOn> = [];
+type Notes = ReturnType<typeof notesOn>;
+
+const NO_NOTES: Notes = [];
+
+/** Those that the author lets show. One on a précis stands beside nothing without it. */
+function shownNotes(notes: Notes, { hasNotes, hasPrecis }: Look): Notes {
+  if (!hasNotes) return NO_NOTES;
+  return hasPrecis ? notes : notes.filter(({ place }) => place?.field !== "precis");
+}
 
 /** A scene with its title, its précis and its main text, and the notes on both. */
 function SceneText(props: SceneTextProps) {
   const { scene, hasPrecis, link, isDimmed, onOpen, onCurrent, covered, story, change } = props;
-  const { hasNotes, note, onNote, isBeside, onSaid } = props;
+  const { hasNotes, note, onNote, isBeside, onSaid, look, isFirst } = props;
   const title = sceneTitle(scene);
   const { ideas } = story;
   const notes = useMemo(
@@ -314,11 +342,18 @@ function SceneText(props: SceneTextProps) {
     [hasNotes, ideas, scene],
   );
   const chosen = notes.some(({ idea }) => idea.id === note?.id) ? note : null;
+  // One that was just made shows also where the others don't.
+  const shown = look.hasNotes
+    ? shownNotes(notes, look)
+    : notes.filter(({ idea }) => idea.id === chosen?.id);
   const [room, setRoom] = useState(0);
   const [hint, showHint] = useHint();
   const text = useRef<PassageFinder>(null);
   const precis = useRef<PassageFinder>(null);
   const finders = { text, precis };
+  /** The editor of a text that shows. */
+  const finderOf = (field: PassageField) =>
+    field === "precis" && !look.hasPrecis ? null : finders[field].current;
   /** Where the author wrote or selected last. */
   const lastField = useRef<PassageField>("text");
   /** The précis has the focus. It stays then, even without a word. */
@@ -332,7 +367,7 @@ function SceneText(props: SceneTextProps) {
 
   function reattach(id: string) {
     const field = lastField.current;
-    const passage = finders[field].current?.find() ?? "Highlight some text first";
+    const passage = finderOf(field)?.find() ?? "Highlight some text first";
     if (typeof passage === "string") showHint(passage);
     else if (attempt(story, change, (now) => moveNote(now, id, field, passage)).ok)
       onSaid("Note attached.");
@@ -345,6 +380,7 @@ function SceneText(props: SceneTextProps) {
       ?.focus();
   const passages: NotesInText = {
     notes,
+    areHidden: !look.hasNotes,
     selected: chosen?.id ?? null,
     room: isBeside || room === 0 ? 0 : room + 16,
     onSelect: (id, withKeys) => onNote({ id, why: withKeys ? "note" : "highlight" }),
@@ -367,29 +403,39 @@ function SceneText(props: SceneTextProps) {
       style={anchor}
       onClick={() => onCurrent(scene.id)}
     >
-      <div className={styles.head}>
+      <div className={styles.head} data-first={isFirst}>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the button beside it does the same */}
         <h3 tabIndex={-1} aria-describedby={placeId(scene.id)} onDoubleClick={open}>
-          {title}
+          {look.isProseOnly ? (
+            <>
+              <span className={styles.unseen}>{title}</span>
+              {!isFirst && <span aria-hidden="true">* * *</span>}
+            </>
+          ) : (
+            title
+          )}
         </h3>
-        {link && (
+        {link && !look.isProseOnly && (
           <span id={doing}>
             {[`Intensity ${String(link.intensity).replace("-", "−")}`, link.role]
               .filter((part) => part !== "")
               .join(" · ")}
           </span>
         )}
-        <button
-          type="button"
-          aria-label={`Scene Inspector, ${title}`}
-          aria-describedby={link ? `${doing} ${placeId(scene.id)}` : placeId(scene.id)}
-          onClick={open}
-        >
-          Scene Inspector
-        </button>
+        {!look.isProseOnly && (
+          <button
+            type="button"
+            aria-label={`Scene Inspector, ${title}`}
+            aria-describedby={link ? `${doing} ${placeId(scene.id)}` : placeId(scene.id)}
+            onClick={open}
+          >
+            Scene Inspector
+          </button>
+        )}
       </div>
       {(hasPrecis || isInPrecis) && (
-        <div data-precis className={styles.precis}>
+        // Hidden and not left out, since its editor knows what Undo takes back.
+        <div data-precis hidden={!look.hasPrecis} className={styles.precis}>
           <h4>Précis</h4>
           <Draft
             {...draft}
@@ -403,16 +449,16 @@ function SceneText(props: SceneTextProps) {
       <div data-draft>
         <Draft {...draft} field="text" finder={text} onWriting={() => writingIn("text")} />
       </div>
-      {notes.length > 0 && (
+      {shown.length > 0 && (
         <MarginNotes
           story={story}
           change={change}
-          notes={notes}
-          after={props.noteAbove}
+          notes={shown}
+          after={look.hasNotes ? props.noteAbove : null}
           chosen={chosen}
           onChoose={onNote}
           onPassage={({ idea, place }) => {
-            if (!place || !finders[place.field].current?.goTo(idea.id)) focusText();
+            if (!place || !finderOf(place.field)?.goTo(idea.id)) focusText();
           }}
           isBeside={isBeside}
           onRoom={setRoom}
@@ -444,7 +490,8 @@ function useAway(): boolean {
     };
     const onScroll = () => {
       const now = window.scrollY;
-      if (!hasBegun) {
+      // Nor is what the Text settings do to the page behind them.
+      if (!hasBegun || document.querySelector("dialog:modal")) {
         last = now;
         return;
       }

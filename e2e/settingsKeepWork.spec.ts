@@ -10,6 +10,7 @@ import { chooseGuidance, closeGuidance, guidance, openGuidance } from "./guidanc
 import { chooseInMenu, expectCan } from "./open.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
+import { chooseInText } from "./textOptions.ts";
 import { chooseLayout, chooseOption, chooseSize } from "./wheelBar.ts";
 
 // The rule is in doc/spec/common-rules.md, "Settings and views".
@@ -84,6 +85,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   ["the contents beside the text", twice("Contents", "Text")],
+  [
+    "what shows beside the prose in Text",
+    async (page) => {
+      await view(page, "Text").click();
+      for (const name of ["Show précis", "Show margin notes", "Prose only"]) {
+        await chooseInText(page, name);
+        await chooseInText(page, name);
+      }
+    },
+  ],
   [
     "looking at what merging tags would give",
     async (page) => {

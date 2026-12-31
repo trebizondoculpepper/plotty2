@@ -40,9 +40,19 @@ It is the [editor of the Scene Inspector](writing-text.md) without its paper, so
 
 ## The bar
 
-It stands above the page, with "Contents" and "Total N words", which counts the main texts that are shown. It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
+It stands above the page, with "Contents" and "Total N words", which counts the main texts that are shown. At its right end is the gear for the [Text settings](#text-settings). It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
 
 `Delete`, `U` and the arrow keys never act on scenes here. Outside a text, the arrow keys, `Space` and `Page Down` scroll the page. There is no menu for scenes.
+
+## Text settings
+
+["View options"](common-rules.md#settings-and-views), the gear in the bar, opens a drawer with three switches. The device remembers them, and they change nothing in the story.
+
+- **"Show précis"** is on at first. Off, no scene shows its précis, nor the notes on words in it, which would stand beside nothing. `Cmd`+`Z` in a précis still takes back what was written there before it was hidden.
+- **"Show margin notes"** is on at first. Off, there is no margin, and the text has no highlights and no numbers. "+ Add note" still works: the new note shows below its paragraph with its highlight, until it is closed.
+- **"Prose only"** is off at first, and stays on until it is switched off. It hides the précis, the notes, and the row above each scene with its title, its intensity and "Scene Inspector". The titles of the chapters stay, and between two scenes of a chapter is a small "* * *". For a screen reader the title of each scene is still a heading there, and the contents lead to it. The two other switches can't be changed meanwhile, and count again afterwards as they were.
+
+The text is written as before with every choice, and **the line being read stays where it is** on the screen. If it was in a précis that goes, the text of its scene comes there.
 
 ## The scene that was clicked
 

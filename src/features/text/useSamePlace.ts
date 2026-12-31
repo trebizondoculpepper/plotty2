@@ -6,13 +6,14 @@ interface Place {
   /** The paragraph within the scene, and its words, by which it is found again. */
   readonly at: number;
   readonly words: string;
+  readonly isPrecis: boolean;
   readonly top: number;
   /** Where on the screen reading starts, below the top of the page. */
   readonly line: number;
 }
 
-/** Notes in the margin aren't what is read. */
-const BLOCKS = ":is(p, li):not([data-margin-notes] *)";
+/** Notes in the margin aren't what is read, nor is a précis that is hidden. */
+const BLOCKS = ":is(p, li):not([data-margin-notes] *, [hidden] *)";
 
 /**
  * Keeps the line that is being read where it is on the screen when the text before it changes.
@@ -22,6 +23,8 @@ export function useSamePlace(
   page: RefObject<HTMLElement | null>,
   story: Story,
   followed: string | null,
+  /** What the author lets show, in words. */
+  look: string,
   top: number,
 ) {
   const place = useRef<Place | null>(null);
@@ -66,7 +69,7 @@ export function useSamePlace(
       return;
     }
     goBack();
-  }, [page, story, followed, goBack]);
+  }, [page, story, followed, look, goBack]);
 
   // A dock that opens or closes makes the lines longer or shorter.
   useEffect(() => {
@@ -94,6 +97,7 @@ function placeIn(page: HTMLElement | null, top: number): Place | null {
       scene: scene.dataset.reads ?? "",
       at,
       words: blocks[at].textContent,
+      isPrecis: blocks[at].closest("[data-precis]") !== null,
       top: blocks[at].getBoundingClientRect().top,
       line: top,
     };
@@ -102,12 +106,17 @@ function placeIn(page: HTMLElement | null, top: number): Place | null {
 }
 
 /** The paragraph with the same words that is nearest to where it was, or else the one there now. */
-function blockAt(page: HTMLElement | null, { scene, at, words }: Place): HTMLElement | undefined {
+function blockAt(
+  page: HTMLElement | null,
+  { scene, at, words, isPrecis }: Place,
+): HTMLElement | undefined {
   const inScene = `[data-reads="${CSS.escape(scene)}"] ${BLOCKS}`;
   const blocks = [...(page?.querySelectorAll<HTMLElement>(inScene) ?? [])];
   const same = blocks
     .map((block, i) => ({ block, far: Math.abs(i - at) }))
     .filter(({ block }) => block.textContent === words)
     .sort((a, b) => a.far - b.far);
-  return same[0]?.block ?? blocks[Math.min(at, blocks.length - 1)];
+  if (same.length > 0) return same[0].block;
+  // The text stands where a précis was that doesn't show any more.
+  return blocks[isPrecis ? 0 : Math.min(at, blocks.length - 1)];
 }

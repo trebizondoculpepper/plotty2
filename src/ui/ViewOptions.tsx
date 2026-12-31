@@ -1,21 +1,22 @@
 import { useRef, type ReactNode } from "react";
-import { Drawer } from "../../ui/Drawer.tsx";
-import { ViewOptionsButton } from "../../ui/ViewOptionsButton.tsx";
-import { useAfterClosing } from "../../ui/useAfterClosing.ts";
-import styles from "./Wheel.module.css";
+import { Drawer } from "./Drawer.tsx";
+import { ViewOptionsButton } from "./ViewOptionsButton.tsx";
+import { useAfterClosing } from "./useAfterClosing.ts";
 
-interface WheelSettingsProps {
+interface ViewOptionsProps {
+  /** Whose settings they are, such as "Wheel settings". */
+  readonly label: string;
   /** What is chosen now, such as "Layout: Book". */
   readonly now: string;
   readonly isOpen: boolean;
   readonly onOpen: () => void;
   readonly onClose: () => void;
-  /** The lists to choose from. */
+  /** What can be chosen. */
   readonly children: ReactNode;
 }
 
-/** A gear that opens how the wheel is shown, in a drawer that stays, so that several choices can be tried. */
-export function WheelSettings({ now, isOpen, onOpen, onClose, children }: WheelSettingsProps) {
+/** A gear that opens how a view is shown, in a drawer that stays, so that several choices can be tried. */
+export function ViewOptions({ label, now, isOpen, onOpen, onClose, children }: ViewOptionsProps) {
   const gear = useRef<HTMLButtonElement>(null);
   const afterClosing = useAfterClosing(isOpen);
   return (
@@ -23,16 +24,16 @@ export function WheelSettings({ now, isOpen, onOpen, onClose, children }: WheelS
       <ViewOptionsButton ref={gear} now={now} isOpen={isOpen} onOpen={onOpen} />
       {isOpen && (
         <Drawer
-          label="Wheel settings"
+          label={label}
           onClose={() => {
-            // The link in the hub that opened it is gone once a guide is chosen.
+            // What opened it can be gone by then, such as the link in the hub of the wheel.
             afterClosing(() => {
               if (document.activeElement === document.body) gear.current?.focus();
             });
             onClose();
           }}
         >
-          <div className={styles.options}>{children}</div>
+          {children}
         </Drawer>
       )}
     </>

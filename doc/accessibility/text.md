@@ -159,3 +159,29 @@ The tests are in [e2e/marginNotes.spec.ts](../../e2e/marginNotes.spec.ts).
 | 4.1.2 Name, role, value           | Pass       | `expectAccessible`, and the tests find everything by its name                                                                         |
 | 4.1.3 Status messages             | Pass       | "Checked." is a status. The test looks for it                                                                                         |
 | By voice, or with a screen reader | Unverified | No screen reader, no speech input and no real touch screen was tried                                                                  |
+
+## Text settings
+
+> View options. Prose only. Close.
+
+| Spoken intent                       | Target                                                      | Path                                       | Spoken result                                                           | How it is shown |
+| ----------------------------------- | ----------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------- | --------------- |
+| "View options"                      | The gear in the bar, with what is chosen as its description | `Tab`, `Return`. A click or a tap          | "Text settings", with the focus on the first switch that can be changed | Test            |
+| "Hide the précis", "Hide the notes" | "Show précis", "Show margin notes"                          | `Space`, a click or a tap                  | "Off"                                                                   | Test            |
+| "Prose only"                        | The switch of that name                                     | `Space`, a click or a tap                  | "On". The two others are dimmed and keep their state                    | Test            |
+| "Close"                             | "Close Text settings"                                       | `Escape`, a click or a tap, also beside it | The focus is on the gear                                                | Test            |
+| "Next scene", in Prose only         | The heading of each scene, which only a screen reader has   | The keys for headings, and the contents    | The title of the scene                                                  | Test            |
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                                   |
+| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and relationships      | Pass       | [A test](../../e2e/textOptions.spec.ts) finds every scene as a heading with its title in Prose only. "* * *" is hidden from screen readers |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` with Prose only in every skin                                                                                           |
+| 1.4.10 Reflow                     | Pass       | The same test at 320 pixels: the drawer and the page fit                                                                                   |
+| 2.1.1 Keyboard                    | Pass       | The test turns "Prose only" off with `Space` and closes with `Escape`                                                                      |
+| 2.4.3 Focus order                 | Pass       | The focus goes to the first switch that can be changed, and back to the gear                                                               |
+| 2.4.7 Focus visible               | Pass       | The heading of a scene keeps its width and a height in Prose only, so its ring shows around the mark                                       |
+| 3.2.2 On input                    | Pass       | A switch moves neither the focus nor the line that is read, at 1300 and at 320 pixels                                                      |
+| 4.1.2 Name, role, value           | Pass       | The tests find each switch by its role, name and state                                                                                     |
+| By voice, or with a screen reader | Unverified | No screen reader, no speech input and no real touch screen was tried                                                                       |

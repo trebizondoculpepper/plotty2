@@ -1,0 +1,27 @@
+.switch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: fit-content;
+  min-height: 36px;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.switch input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+.switch:has(:disabled) {
+  color: var(--text-quiet);
+  cursor: default;
+}
+
+.about {
+  margin: 8px 0 0;
+  color: var(--text-quiet);
+}

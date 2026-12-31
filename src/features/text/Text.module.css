@@ -36,8 +36,19 @@
   color: var(--text);
 }
 
+.gear {
+  margin-inline-start: auto;
+}
+
+/* The gear stays in the first row. */
+@container page (max-width: 700px) {
+  .bar .outside {
+    order: 1;
+  }
+}
+
 /* Under the top of the page, which lies over it. */
-.bar[data-away="true"]:not(:focus-within) {
+.bar[data-away="true"]:not(:focus-within, :has(dialog[open])) {
   transform: translateY(-100%);
   visibility: hidden;
   transition:
@@ -167,6 +178,29 @@
   .scene:not(:hover, :focus-within) .head button {
     opacity: 0;
   }
+}
+
+/* Only a small mark between two scenes. The first has none, below the title of its chapter. */
+.book[data-prose-only="true"] .scene {
+  margin-bottom: 0;
+}
+
+.book[data-prose-only="true"] .head {
+  min-height: 0;
+  margin: 24px 0;
+}
+
+.book[data-prose-only="true"] .head[data-first="true"] {
+  margin-top: 0;
+}
+
+.book[data-prose-only="true"] .head h3 {
+  position: relative;
+  flex: 1;
+  min-height: 8px;
+  color: var(--text-quiet);
+  font-weight: 400;
+  text-align: center;
 }
 
 .precis {

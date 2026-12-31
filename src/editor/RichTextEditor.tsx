@@ -45,7 +45,10 @@ export interface PassageFinder {
 
 /** For a field whose passages can have notes. */
 interface PassageProps {
+  /** All of them, or a highlight would be lost when the text changes. */
   readonly notes: readonly PassageNote[];
+  /** Only the one that is open is marked in the text. */
+  readonly areHidden?: boolean;
   readonly selected: string | null;
   /** How much stays free below the paragraph of the selected note, in pixels. */
   readonly room?: number;
@@ -119,6 +122,7 @@ export function RichTextEditor({
   const notes = passages?.notes;
   const selected = passages?.selected ?? null;
   const room = passages?.room ?? 0;
+  const areNotesHidden = passages?.areHidden ?? false;
   const isNote = (id: string) => notes?.some(({ idea }) => idea.id === id) ?? false;
   const clean = (html: string) =>
     cleanRichText(html, { passages: (id) => (isNote(id) ? id : null) });
@@ -265,8 +269,10 @@ export function RichTextEditor({
   }, [editor, value]);
 
   useLayoutEffect(() => {
-    if (notes) showNotes(editor, { notes, selected, room });
-  }, [editor, notes, selected, room]);
+    if (!notes) return;
+    const shown = areNotesHidden ? notes.filter(({ idea }) => idea.id === selected) : notes;
+    showNotes(editor, { notes: shown, selected, room });
+  }, [editor, notes, areNotesHidden, selected, room]);
 
   useEffect(() => {
     showNames(editor, finder && { finder, linked, listId });

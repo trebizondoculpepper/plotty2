@@ -6,6 +6,7 @@ import type { Autosave, AutosaveState } from "../state/autosave.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { AutosaveChoice } from "./AutosaveChoice.tsx";
 import { Diagnostics } from "./Diagnostics.tsx";
+import { Switch } from "../ui/Switch.tsx";
 import styles from "./SystemSettings.module.css";
 
 /** What can be changed here. */
@@ -54,37 +55,23 @@ export function SystemSettings({ wanted, onClose, autosave, saving }: SystemSett
         What the app looks like. System is Paper on a light device and Neon on a dark one. It is
         remembered on this device, and changes no story.
       </p>
-      <label className={styles.switch}>
-        <input
-          type="checkbox"
-          role="switch"
-          data-focus-first={wanted === "pointers" || undefined}
-          checked={hasPointers}
-          aria-checked={hasPointers}
-          aria-describedby="about-pointers"
-          onChange={(event) => turnPointers(event.target.checked)}
-        />
-        Themed pointers
-      </label>
-      <p id="about-pointers" className={styles.about}>
+      <Switch
+        label="Themed pointers"
+        isOn={hasPointers}
+        onTurn={turnPointers}
+        isFirst={wanted === "pointers"}
+      >
         Each skin has a mouse pointer of its own. Off, the pointer of your computer shows.
-      </p>
-      <label className={styles.switch}>
-        <input
-          type="checkbox"
-          role="switch"
-          data-focus-first={wanted === "tours" || undefined}
-          checked={hasTours}
-          aria-checked={hasTours}
-          aria-describedby="about-tours"
-          onChange={(event) => turnTours(event.target.checked)}
-        />
-        Enable guided tours
-      </label>
-      <p id="about-tours" className={styles.about}>
+      </Switch>
+      <Switch
+        label="Enable guided tours"
+        isOn={hasTours}
+        onTurn={turnTours}
+        isFirst={wanted === "tours"}
+      >
         Short messages that explain each view once. Off, none shows, and Plotty remembers which ones
         you have seen.
-      </p>
+      </Switch>
       <div className={styles.reset}>
         <button
           type="button"
