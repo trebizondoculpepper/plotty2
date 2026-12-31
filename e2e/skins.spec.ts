@@ -90,7 +90,7 @@ test("the story file is the same in every skin", async ({ page }) => {
     await choose(page, skin);
     await rename(page, `Skin ${files.length}`);
     const download = page.waitForEvent("download");
-    await chooseInMenu(page, "Save story");
+    await chooseInMenu(page, "Download story");
     files.push(readFileSync(await (await download).path(), "utf8").replaceAll(/Skin \d/g, "Skin"));
   }
   expect(files[1]).toBe(files[0]);

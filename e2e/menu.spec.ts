@@ -13,7 +13,7 @@ const ITEMS = [
   "Redo",
   "New story",
   "Load story",
-  "Save story",
+  "Download story",
   "Export Markdown",
   "System settings",
   "History",

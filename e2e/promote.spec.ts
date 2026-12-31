@@ -315,7 +315,7 @@ test("a place becomes a Location with the keys, tags a scene, filters, and is sa
   await expect(page.getByText(/^Filtering: /)).toContainText("scenes tagged The pier — 1 of");
 
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const buffer = readFileSync(await (await download).path());
   const chooser = page.waitForEvent("filechooser");
   await chooseInMenu(page, "Load story");

@@ -83,7 +83,7 @@ for (const width of [1280, 320]) {
     expect(await across()).toBeLessThanOrEqual(width);
 
     const download = page.waitForEvent("download");
-    await chooseInMenu(page, "Save story");
+    await chooseInMenu(page, "Download story");
     const file = await readFile(await (await download).path(), "utf8");
     expect(file).toContain('kind: "play"');
 

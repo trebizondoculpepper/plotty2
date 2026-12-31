@@ -256,7 +256,7 @@ test("a failure is said in any view, until a copy can be kept again", async ({ p
   await page.keyboard.type("Mara");
   await page.keyboard.press("Enter");
   const trouble = page.getByRole("region", { name: "Autosave problem" });
-  await expect(trouble.getByRole("alert")).toContainText("Save the story to a file");
+  await expect(trouble.getByRole("alert")).toContainText("Download the story");
   await expect(storyTab(page)).toHaveAccessibleDescription("Autosave is unavailable.");
   await expectAccessible(page);
 
@@ -266,7 +266,7 @@ test("a failure is said in any view, until a copy can be kept again", async ({ p
   await expect(details).toBeFocused();
   await expect(details).toHaveAttribute("aria-expanded", "false");
   await expect(trouble).toContainText("Autosave is unavailable.");
-  await expect(trouble).not.toContainText("Save the story to a file");
+  await expect(trouble).not.toContainText("Download the story");
   await button(page, "+ New tag").click();
   await page.keyboard.type("Ash");
   await page.keyboard.press("Enter");
@@ -278,7 +278,7 @@ test("a failure is said in any view, until a copy can be kept again", async ({ p
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByRole("tab", { name: "Tags" }).click();
   await details.click();
-  await expect(trouble).toContainText("Save the story to a file");
+  await expect(trouble).toContainText("Download the story");
   await expect(trouble.getByRole("alert")).toHaveCount(0);
 
   await trouble.getByRole("button", { name: "Try again" }).press("Enter");
@@ -317,7 +317,7 @@ test("a failure isn’t over before there is a copy, wherever copies are kept", 
 
   // Handing over a file keeps a copy too, and the warning goes with the button that had the focus.
   await page.evaluate("makeRoom()");
-  await trouble.getByRole("button", { name: "Save story" }).press("Enter");
+  await trouble.getByRole("button", { name: "Download story" }).press("Enter");
   await expectSaid(page, "Autosave works again.");
   await expect(trouble).toHaveCount(0);
   await expect(page.getByRole("tab", { selected: true }).first()).toBeFocused();

@@ -92,9 +92,12 @@ async function colorAt(page: Page, x: number, y: number): Promise<readonly numbe
 }
 
 async function savedDrawing(page: Page): Promise<string> {
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const download = page.waitForEvent("download");
-  await page.getByRole("dialog").getByRole("button", { name: /^Save/ }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Download/ })
+    .click();
   return readFile(await (await download).path(), "utf8");
 }
 

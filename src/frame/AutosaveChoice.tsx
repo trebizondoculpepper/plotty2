@@ -19,7 +19,7 @@ const CHOICES: Readonly<Record<AutosavePlace, { readonly name: string; readonly 
   },
   off: {
     name: "Off",
-    what: "Nothing is stored. Save the story to a file to keep your work.",
+    what: "Nothing is stored. Download the story to keep your work.",
   },
 };
 

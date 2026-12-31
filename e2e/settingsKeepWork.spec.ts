@@ -212,8 +212,8 @@ const ideaBox = (page: Page) => page.getByRole("textbox", { name: "New idea" });
 
 async function savedFile(page: Page, isUnchanged = false): Promise<string> {
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
-  if (isUnchanged) await button(page, "Save anyway").click();
+  await chooseInMenu(page, "Download story");
+  if (isUnchanged) await button(page, "Download anyway").click();
   return readFile(await (await download).path(), "utf8");
 }
 

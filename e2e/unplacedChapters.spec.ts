@@ -67,7 +67,7 @@ test("a chapter outside the book is kept, and its scenes are unplaced in every v
   await page.reload();
   await expect(unplaced).toHaveCount(3);
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const file = await readFile(await (await download).path(), "utf8");
   expect(file).toContain("chapter: chapter_cempty,");
   expect(file).toContain("  unplacedChapters: [\n    chapter_ccut,\n    chapter_cempty,\n  ],");

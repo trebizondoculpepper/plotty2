@@ -53,7 +53,7 @@ The title of the page, which shows on the browser's own tab, is "Plotty: Cindere
 | **Undo**, **Redo**  | [Undo the last change](common-rules.md#undo), or do it again. Off when there is nothing to undo or redo. A line stands below them |
 | **New story**       | [Begins a new story](#new-story)                                                                                                  |
 | **Load story**      | [Opens a story file](#load)                                                                                                       |
-| **Save story**      | [Saves the story as a file](#save)                                                                                                |
+| **Download story**  | [Gives the story as a file](#download)                                                                                            |
 | **Export Markdown** | [Makes the readable outline](#export-markdown)                                                                                    |
 | **System settings** | Opens the [settings of the app](#system-settings)                                                                                 |
 | **History**         | Lists [what was done to the story, and what came of saving](#history)                                                             |
@@ -99,13 +99,15 @@ A click on a skin changes the page at once, and "Close" closes the window. Which
 
 ## Files
 
-### Save
+### Download
 
 Saves the story as a file that the browser downloads, as described in [Story file](story-file.md). The name is the title with `.story.ts`. The characters `\ / : * ? " < > |` and control characters are left out, and runs of spaces become one. A very long title is cut off, since computers allow only about 255 characters. Without a title it is `untitled.story.ts`.
 
-"Cinderella.story.ts was handed to the browser to download." comes as a [notice](common-rules.md#telling-what-happened). If the browser can't make the file, an error says "The story wasn't saved to a file.", with "Try again" and "OK", and the story counts as not saved.
+"Cinderella.story.ts was handed to the browser to download." comes as a [notice](common-rules.md#telling-what-happened). If the browser can't make the file, an error says "The download couldn't start.", with "Try again" and "OK", and the story counts as not in a file.
 
-If nothing changed since the story was last saved or loaded, it first asks. "No changes since you last saved": "Nothing has changed since you last saved or loaded, so a new file would be identical to name." with "Cancel" and "Save anyway".
+The search for commands finds it with its older name, "save story", too.
+
+If nothing changed since the story was last downloaded or loaded, it first asks. "No changes since your last file": "Nothing has changed since you last downloaded or loaded the story, so a new file would be identical to name." with "Cancel" and "Download anyway".
 
 ### Load
 
@@ -195,9 +197,9 @@ The tab [Setup](story-page.md#autosave) says in every view when there is somethi
 - The dot goes without a word, and only when the latest change is kept. A copy that is older than that leaves it there.
 - The sign lies over the corner of the tab, so nothing moves when it comes or goes.
 
-**A failure is also said at once, above every view,** as a [warning of a loss](common-rules.md#telling-what-happened): "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work." It has "Try again", "Save story" and "Hide details".
+**A failure is also said at once, above every view,** as a [warning of a loss](common-rules.md#telling-what-happened): "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Download the story to keep your work." It has "Try again", "Download story" and "Hide details".
 
-- "Hide details" leaves one line with "Autosave is unavailable.", "Try again", "Save story" and "Show details". The line stays in every view, like the sign on the tab, for as long as the danger does.
+- "Hide details" leaves one line with "Autosave is unavailable.", "Try again", "Download story" and "Show details". The line stays in every view, like the sign on the tab, for as long as the danger does.
 - It goes only when all of the story has been kept again, which is said for a screen reader as "Autosave works again.", or when autosave is turned off. Choosing another place for the copies, or deleting them, isn't enough.
 - It is told once. Something new, such as another picture without room, is told again and shows the details. Whether they are hidden isn't remembered after a reload.
 - If the focus is on one of its buttons when it goes, the focus goes to the tab of the view.
@@ -206,7 +208,7 @@ The tab [Setup](story-page.md#autosave) says in every view when there is somethi
 
 The words of a story come first. When the browser has no room for a copy with all its [pictures](story-model.md#pictures), the copy is kept without the newest of them, and without as few as possible.
 
-- **It is said at once, above every view:** "Not every picture is autosaved. This browser has no room for a picture of “Mara”. Everything else is kept. Save the story to a file to keep all of it." It has the same buttons as a failure, and the same sign on the tab. Another picture without room shows it again.
+- **It is said at once, above every view:** "Not every picture is autosaved. This browser has no room for a picture of “Mara”. Everything else is kept. Download the story to keep all of it." It has the same buttons as a failure, and the same sign on the tab. Another picture without room shows it again.
 - Until a copy or a file has every picture, the browser [asks before the page closes](#leaving-the-page). If it is closed all the same, the story opens without the picture, and says so as for any [copy that can't be read whole](#coming-back).
 - What is kept in the last moment, while the page closes, can be the words alone. They then go with the pictures of the copy before. If the browser has no room for it when the page opens again, it follows the same rule, and it never keeps other stories from opening. The pictures without room then stay where they waited, so the story opens with them. If the browser refuses it altogether, it goes on waiting there, and Plotty asks before the page closes until its pictures are in a copy. Once later words are autosaved, only those pictures wait on, and never the older words. When another tab has written the copy that had the pictures, closing the page asks first if the last change isn't autosaved yet.
 
@@ -218,7 +220,7 @@ The words of a story come first. When the browser has no room for a copy with al
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | **Save in this browser** | "Kept on this device until you delete it. Survives closing the tab and restarting the computer."                             |
 | **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
-| **Off**                  | "Nothing is stored. Save the story to a file to keep your work."                                                             |
+| **Off**                  | "Nothing is stored. Download the story to keep your work."                                                                   |
 
 It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
 
@@ -234,7 +236,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 
 - **First it says the most important thing:** "The last autosave that worked was at 31 Dec 2026, 14:03:12." When later ones failed, it goes on: "2 later ones failed, the last at 31 Dec 2026, 14:10:40."
 - **Then comes all that happened, the newest first,** each with its time.
-- **A save** says whether it was an autosave or "Save story", where it went, and what came of it. An autosave was saved, saved without some pictures, or not saved because the browser had no room or refused. A file was handed to the browser, or couldn't be made.
+- **A save** says whether it was an autosave or "Download story", where it went, and what came of it. An autosave was saved, saved without some pictures, or not saved because the browser had no room or refused. A file was handed to the browser, or couldn't be made. A file from before it was called that keeps the name that it had then, "Save story, to a file".
 - **An error** is in it too, also after its message was closed: a story that couldn't be opened, an autosave or a file that failed, steps of Undo that couldn't be kept, and a view, a window or an Inspector that couldn't be shown, such as "Wheel couldn’t be shown." It has the [technical details](common-rules.md#technical-details) as they were at that moment, to copy, and on the published page to [report](common-rules.md#reporting-a-bug). Entries from before 31 December 2026 have none.
 - **A failure that goes on is one entry,** with how often it happened and since when: "Not saved. The browser had no room left. 12 times since 31 Dec 2026, 14:03:12." For autosave that is until one works, whatever the author does meanwhile, and each reason has its own. Copies without some pictures are one entry in the same way, until a whole one. Another error is one entry as long as nothing comes in between. Its time and its details are those of the last one.
 - 50 show at first. "Show older" adds 50 more, and the focus goes to the first of those.
@@ -268,7 +270,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 
 The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Those without a title are "Untitled", "Untitled (2)" and so on. Opening one puts it in place of the story that is open, and can be undone.
 
-**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#save) is what an author keeps, and moves to another computer. With autosave [off](#where-copies-are-kept), nothing is remembered. Setup says when a download was last requested, and whether the story has changed since.
+**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#download) is what an author keeps, and moves to another computer. With autosave [off](#where-copies-are-kept), nothing is remembered. Setup says when a download was last requested, and whether the story has changed since.
 
 ### Leaving the page
 

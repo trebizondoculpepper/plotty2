@@ -563,7 +563,7 @@ export function App({ views, opened }: AppProps) {
       setBeginning("asked");
     },
     onLoad: () => chooser.current?.click(),
-    onSave: files.askToSave,
+    onDownload: files.askToSave,
     onExport: () => setIsExporting(true),
     onSettings: () => setSetting("skin"),
     onHistory: () => {
@@ -593,7 +593,7 @@ export function App({ views, opened }: AppProps) {
       menu: {
         "New story": menu.onNew,
         "Load story": menu.onLoad,
-        "Save story": menu.onSave,
+        "Download story": menu.onDownload,
         "Export Markdown": menu.onExport,
         "System settings": menu.onSettings,
         History: menu.onHistory,
@@ -1198,7 +1198,7 @@ export function App({ views, opened }: AppProps) {
                 onCreate={create}
                 onOpenCopy={files.openCopy}
                 onLoad={(file) => void files.load(file)}
-                onSave={files.save}
+                onDownload={files.save}
                 onClose={() => {
                   files.giveUpOpening();
                   setBeginning(null);

@@ -60,7 +60,7 @@ test("from an empty page to a saved story, with keys alone", async ({ page }) =>
   await tabTo(page, button(page, "Menu"));
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menu")).toBeVisible();
-  const item = page.getByRole("menuitem", { name: "Save story" });
+  const item = page.getByRole("menuitem", { name: "Download story" });
   const download = page.waitForEvent("download");
   for (let i = 0; i < 10; i++) {
     if (await item.evaluate((element) => element === document.activeElement)) break;
@@ -96,8 +96,8 @@ test("a file that can't be made is said, and the story stays unsaved", async ({ 
       throw new Error("Full");
     };
   });
-  await chooseInMenu(page, "Save story");
-  const problem = message(page, "The story wasn’t saved to a file");
+  await chooseInMenu(page, "Download story");
+  const problem = message(page, "The download couldn’t start");
   await expect(problem).toContainText("Your story is still open");
   await expectAccessible(page);
   await expect(problem.getByRole("alert")).toHaveCount(1);

@@ -71,7 +71,7 @@ export function useFiles(options: FilesOptions) {
       onTell({
         kind: "error",
         about: "save",
-        title: "The story wasn’t saved to a file.",
+        title: "The download couldn’t start.",
         more: ["The browser couldn’t make the file. Your story is still open, as it was."],
         details,
       });

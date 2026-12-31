@@ -223,7 +223,7 @@ test("a result is described and kept, or discarded, and neither changes the desc
   await expect(open).toBeFocused();
 
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const file = await readFile(await (await download).path(), "utf8");
   expect(file.match(/: Picture = \{/g)).toHaveLength(1);
   expect(file).toContain("  of: tag_tmara,\n");
