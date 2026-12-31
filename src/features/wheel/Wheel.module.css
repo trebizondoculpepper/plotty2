@@ -433,9 +433,11 @@
   }
 }
 
+/* A row for each part of the wheel, and one for the button. */
 .corner fieldset {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 140px) auto;
+  align-items: center;
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -443,12 +445,16 @@
 }
 
 .corner .rotate {
-  grid-column: 1 / -1;
+  display: contents;
 }
 
 .corner .rotate input {
-  flex: 1;
+  width: 100%;
   min-width: 0;
+}
+
+.corner fieldset > button:last-of-type {
+  grid-column: 1 / -1;
 }
 
 @container page (min-width: 1180px) {
@@ -457,20 +463,27 @@
   }
 }
 
+/* Here the corner has room for all of the box. */
+@container page (min-width: 1320px) {
+  .foot[data-beside="true"] {
+    margin-top: -144px;
+  }
+}
+
 /* What gets the focus isn't left behind it. */
 :global(html):has(.foot):not(:has(:global([role="dialog"]))) {
-  scroll-padding-bottom: 130px;
+  scroll-padding-bottom: 170px;
 }
 
 /* These are always in sight, so the page needn't scroll when one of them gets the focus. */
 .foot :is(button, input) {
-  scroll-margin-bottom: -214px;
+  scroll-margin-bottom: -254px;
 }
 
 /* There one stands above the other. */
 @media (max-width: 540px) {
   :global(html):has(.corner):not(:has(:global([role="dialog"]))) {
-    scroll-padding-bottom: 214px;
+    scroll-padding-bottom: 254px;
   }
 }
 

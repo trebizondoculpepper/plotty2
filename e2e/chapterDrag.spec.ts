@@ -8,7 +8,7 @@ import { example, openScenes } from "./scenes.ts";
 const band = (page: Page, name: string) => bands(page).filter({ hasText: name });
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
 const marker = (page: Page) => page.locator("[data-landing-chapter]");
-const rotate = (page: Page) => page.getByRole("slider", { name: "Rotate" });
+const rotate = (page: Page) => page.getByRole("slider", { name: "Rotate Story" });
 
 const FIRST = [
   ["Arrival", "Storm", "Home"],

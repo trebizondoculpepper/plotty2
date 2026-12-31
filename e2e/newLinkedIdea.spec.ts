@@ -81,7 +81,7 @@ test("the wheel stays turned as it was, and the page where it was", async ({ pag
   await page.setViewportSize({ width: 1000, height: 500 });
   await openScenes(page);
   await view(page, "Wheel");
-  await page.getByRole("slider", { name: "Rotate" }).fill("200");
+  await page.getByRole("slider", { name: "Rotate Story" }).fill("200");
   const scene = page.locator('[data-scene="srose"]').first();
   await scene.scrollIntoViewIfNeeded();
   await scene.click({ button: "right" });

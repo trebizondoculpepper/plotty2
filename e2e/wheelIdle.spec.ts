@@ -5,7 +5,7 @@ import { button } from "./byName.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 
-const slider = (page: Page) => page.getByRole("slider", { name: "Rotate" });
+const slider = (page: Page) => page.getByRole("slider", { name: "Rotate Story" });
 const box = (page: Page) => page.locator("[data-idle]");
 const isIdle = (page: Page, is: boolean) =>
   expect(box(page)).toHaveAttribute("data-idle", String(is));
@@ -100,7 +100,7 @@ test("the focus of the keys keeps it, and that of a click doesn’t", async ({ p
   await isIdle(page, false);
   await page.clock.runFor(20_000);
   await isIdle(page, false);
-  await button(page, "Reset").focus();
+  await button(page, "Reset Story").focus();
   await page.clock.runFor(20_000);
   await isIdle(page, false);
   await page.getByRole("tab", { name: "Wheel" }).focus();
@@ -176,7 +176,7 @@ test.describe("with a finger, in a window of 320 pixels", () => {
     await slider(page).fill("90");
     await page.clock.runFor(5100);
     await isIdle(page, true);
-    await button(page, "Reset").tap();
+    await button(page, "Reset Story").tap();
     await isIdle(page, false);
     await expect(slider(page)).toHaveValue("0");
   });

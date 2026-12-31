@@ -85,13 +85,13 @@ for (const [width, height] of [
       ).toBeLessThan(0.5);
       if (
         await corner(page)
-          .getByRole("slider")
+          .getByRole("slider", { name: "Rotate Story" })
           .evaluate((one) => one === document.activeElement)
       )
         break;
       /* oxlint-enable no-await-in-loop */
     }
-    await expect(corner(page).getByRole("slider")).toBeFocused();
+    await expect(corner(page).getByRole("slider", { name: "Rotate Story" })).toBeFocused();
 
     // Also what lies right behind the controls when it gets the focus.
     const hidden = await page.locator("[data-part=wheel] [tabindex]").evaluateAll((all) =>

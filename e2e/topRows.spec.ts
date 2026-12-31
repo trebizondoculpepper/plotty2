@@ -187,7 +187,10 @@ for (const [width, height] of [
     const row = width > 320 ? 0 : 44;
     expect(start - chapters.y - chapters.height).toBeLessThan(24 + row);
     // Another name doesn't move it.
+    // On a page as low as 480 the middle of the scene can be behind the bar.
+    await page.setViewportSize({ width, height: 900 });
     await page.getByRole("option", { name: title }).click();
+    await page.setViewportSize({ width, height });
     await expect(page.getByRole("region", { name: "This view" })).toContainText(title);
     expect(await rim()).toBeCloseTo(start, 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

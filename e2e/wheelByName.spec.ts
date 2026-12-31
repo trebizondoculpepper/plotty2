@@ -137,7 +137,7 @@ test("a scene goes to places on both sides of a border, and out and back", async
   await expectFocus(page, "Fog", /^1 of 2 in Storm/);
 
   // Turning changes no order.
-  await page.getByRole("slider", { name: "Rotate" }).fill("200");
+  await page.getByRole("slider", { name: "Rotate Story" }).fill("200");
   await page.getByRole("option", { name: "Ash", exact: true }).focus();
   for (const name of ["Midnight", "Fog", "Midnight", "Mist"]) {
     await page.keyboard.press("ArrowRight");

@@ -11,7 +11,8 @@ import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
-const rotate = (page: Page) => page.getByRole("slider", { name: "Rotate" });
+const rotate = (page: Page) => page.getByRole("slider", { name: "Rotate Story" });
+const unplacedTo = (page: Page) => page.getByRole("slider", { name: "Rotate Unplaced" });
 const drawing = (page: Page) => page.getByRole("group", { name: "Wheel", exact: true });
 const placed = (page: Page) =>
   page.getByRole("group", { name: "Placed scenes", exact: true }).getByRole("option");
@@ -49,12 +50,12 @@ test("each story keeps its angle, also through a refresh and Undo", async ({ pag
   await rotate(page).fill("200");
   await chooseInMenu(page, "Undo");
   await expect(rotate(page)).toHaveValue("90");
-  await button(page, "Reset").click();
+  await button(page, "Reset Story").click();
   await chooseInMenu(page, "Redo");
   await expect(rotate(page)).toHaveValue("200");
   await chooseInMenu(page, "Undo");
   await expect(rotate(page)).toHaveValue("0");
-  await expect(button(page, "Reset")).toBeDisabled();
+  await expect(button(page, "Reset Story")).toBeDisabled();
   await chooseInMenu(page, "Redo");
   await expectAutosaved(page);
   await page.reload();
@@ -77,7 +78,7 @@ test.describe("on a wide screen", () => {
     await loadFile(page, example());
     const before = await Promise.all(["Ash", "Fog"].map((name) => shape(page, name)));
     await expect(rotate(page)).toHaveAttribute("aria-valuetext", "0°, Ash at the top");
-    await expect(button(page, "Reset")).toBeDisabled();
+    await expect(button(page, "Reset Story")).toBeDisabled();
     await expect(button(page, "Scene to the top")).toBeDisabled();
 
     for (const name of ["Ash", "Snow", "Rose"]) {
@@ -99,11 +100,13 @@ test.describe("on a wide screen", () => {
       await expect(placed(page)).toHaveText([/Ash/, /Snow/, /Rose/]);
     }
     expect(await shape(page, "Ash")).not.toBe(before[0]);
-    // The unplaced scenes turn with the story.
-    expect(await shape(page, "Fog")).not.toBe(before[1]);
+    // What waits outside stays where it was.
+    expect(await shape(page, "Fog")).toBe(before[1]);
+    await expect(unplacedTo(page)).toHaveValue("0");
+    await expect(button(page, "Reset Unplaced")).toBeDisabled();
     await expectAccessible(page);
 
-    await button(page, "Reset").focus();
+    await button(page, "Reset Story").focus();
     await page.keyboard.press("Enter");
     await expect(rotate(page)).toBeFocused();
     expect(await shape(page, "Ash")).toBe(before[0]);
@@ -111,16 +114,46 @@ test.describe("on a wide screen", () => {
     await page.keyboard.press("ArrowRight");
     await expect(rotate(page)).toHaveValue("1");
     await expect(rotate(page)).toHaveAttribute("aria-valuetext", "1°");
-    // An unplaced scene is no place to begin at.
-    await scene(page, "Fog").click();
-    await expect(button(page, "Scene to the top")).toBeDisabled();
+
+    // An unplaced scene turns only what waits outside. Fog is at 7 degrees and Mist at 21.
+    await unplacedTo(page).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(unplacedTo(page)).toHaveAttribute("aria-valuetext", "1°");
+    await scene(page, "Mist").click();
+    await button(page, "Scene to the top: Mist").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Mist is at the top.")).toBeAttached();
+    await expect(unplacedTo(page)).toHaveAttribute("aria-valuetext", "339°, Mist at the top");
+    await expect(rotate(page)).toHaveValue("1");
+    await page.mouse.click(...(await on(page, 500, 346)));
+    await expect(scene(page, "Fog")).toHaveAttribute("aria-selected", "true");
+    await expectAccessible(page);
+    await button(page, "Reset Unplaced").focus();
+    await page.keyboard.press("Enter");
+    await expect(unplacedTo(page)).toBeFocused();
+    expect(await shape(page, "Fog")).toBe(before[1]);
+    await expect(rotate(page)).toHaveValue("1");
+    await expect(button(page, "Reset Story")).toBeEnabled();
+
+    // One that moves on as another goes isn't at the top any more, though nothing turned.
+    await scene(page, "Ash").click();
+    await button(page, "Scene to the top: Ash").click();
+    await expect(page.getByText("Ash is at the top.")).toBeAttached();
+    const angle = await rotate(page).inputValue();
+    await scene(page, "Snow").click();
+    await page.keyboard.press("Delete");
+    await expect(placed(page)).toHaveCount(2);
+    await expect(page.getByText("Ash is at the top.")).toHaveCount(0);
+    await expect(rotate(page)).toHaveValue(angle);
+    await page.clock.runFor(1000);
+    await chooseInMenu(page, "Undo");
     // None of it changed the story.
     await expectInFile(page, true);
   });
 
   test("a scene that is dropped lands where it is on the turned wheel", async ({ page }) => {
     await rotate(page).fill("180");
-    const [x, y] = await gripAt(page, await on(page, 500, 187));
+    const [x, y] = await gripAt(page, await on(page, 500, 7));
     // Ash is from 181 to 296 now, and Snow goes on from there.
     const [endX, endY] = await on(page, 400, 285);
     await page.mouse.move(x, y);
@@ -216,7 +249,7 @@ test.describe("by its rim", () => {
     await expect(scene(page, "Snow")).toHaveAttribute("aria-selected", "true");
     await expect(placed(page)).toHaveText([/Ash/, /Snow/, /Rose/]);
     await expectAccessible(page);
-    await button(page, "Reset").click();
+    await button(page, "Reset Story").click();
     await expect(rotate(page)).toHaveValue("0");
     expect(await shape(page, "Ash")).toBe(before);
     await expectInFile(page, true);
@@ -266,7 +299,7 @@ test.describe("on a phone", () => {
     await scene(page, "Rose").tap();
     await button(page, "Scene to the top: Rose").tap();
     await expect(rotate(page)).toHaveAttribute("aria-valuetext", /Rose at the top$/);
-    await button(page, "Reset").tap();
+    await button(page, "Reset Story").tap();
     await expect(rotate(page)).toHaveValue("0");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await expectAccessible(page);

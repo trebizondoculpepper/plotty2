@@ -63,7 +63,7 @@ async function openTurned(page: Page, story: number, outer: number) {
   await page.clock.install();
   await openScenes(page, example());
   await page.getByRole("tab", { name: "Wheel" }).click();
-  await page.getByRole("slider", { name: "Rotate" }).fill("5");
+  await page.getByRole("slider", { name: "Rotate Story" }).fill("5");
   await page.clock.runFor(3000);
   await expectAutosaved(page);
   await page.evaluate(
@@ -75,7 +75,7 @@ async function openTurned(page: Page, story: number, outer: number) {
     { story, unplaced: outer },
   );
   await page.reload();
-  await expect(page.getByRole("slider", { name: "Rotate" })).toHaveValue(String(story));
+  await expect(page.getByRole("slider", { name: "Rotate Story" })).toHaveValue(String(story));
   await page.evaluate(() => scrollTo(0, 0));
 }
 
@@ -163,12 +163,15 @@ for (const [story, outer] of [
       await scene(page, "Snow").press("Shift+F10");
       await page.getByRole("menuitem", { name: "Unplace", exact: true }).press("Enter");
       await expectAt(page, inRing(174), "Snow");
-      await page.getByRole("slider", { name: "Rotate" }).fill(String((story + 100) % 360));
-      await expectAt(page, inRing(274), "Snow");
-      await expectAt(page, onTrack(107), "Fog");
-      await button(page, "Reset").click();
+      await page.getByRole("slider", { name: "Rotate Story" }).fill(String((story + 100) % 360));
+      await expectAt(page, inRing(174), "Snow");
+      await expectAt(page, onTrack(7), "Fog");
+      await button(page, "Reset Unplaced").click();
       await expectAt(page, (174 + story - outer + 360) % 360, "Snow");
       await expectAt(page, 7, "Fog");
+      await expect(page.getByRole("slider", { name: "Rotate Story" })).toHaveValue(
+        String((story + 100) % 360),
+      );
       await undo(page);
     });
 

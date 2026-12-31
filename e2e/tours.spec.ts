@@ -177,7 +177,7 @@ test("with the keys, the message is read again, dismissed, and gives the focus b
 }) => {
   await openScenes(page);
   await view(page, "Wheel").click();
-  const slider = page.getByRole("slider", { name: "Rotate" });
+  const slider = page.getByRole("slider", { name: "Rotate Story" });
   await slider.focus();
   await inTour(page, "Show message").focus();
   await page.keyboard.press("Enter");
@@ -321,12 +321,13 @@ test("when what a message is about goes, the focus goes back, and the bar covers
   await expect(async () => {
     await page.evaluate(() => window.scrollTo({ top: 4000 }));
     const bar = await boxOf(tour(page).locator("div").last());
-    const corner = await boxOf(page.getByRole("button", { name: "Reset", exact: true }));
+    const corner = await boxOf(page.getByRole("group", { name: "Turning" }));
     expect(corner.y + corner.height).toBeLessThanOrEqual(bar.y);
   }).toPass({ timeout: 3000 });
 
   const track = page.getByRole("group", { name: "Unplaced scenes" }).getByRole("option");
-  // Their grips are over the middle of them.
+  // Not behind the tools, and their grips are over the middle of them.
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
   await track.first().click({ force: true });
   await track.last().click({ modifiers: ["Shift"], force: true });
   await page.keyboard.press("Delete");
@@ -353,7 +354,7 @@ test.describe("on a phone", () => {
     await expect(message(page)).toBeInViewport({ ratio: 1 });
     const bar = await boxOf(tour(page).locator("div").last());
     // At the end of the page, the bar leaves everything in sight.
-    const corner = await boxOf(page.getByRole("button", { name: "Reset", exact: true }));
+    const corner = await boxOf(page.getByRole("group", { name: "Turning" }));
     expect(corner.y + corner.height).toBeLessThanOrEqual(bar.y);
     const own = await boxOf(message(page));
     expect(own.y + own.height).toBeLessThanOrEqual(bar.y);

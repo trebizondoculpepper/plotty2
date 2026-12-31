@@ -111,7 +111,7 @@ test("the concepts round the stages are explained in the same way, and are a sto
   await page.keyboard.press("Escape");
   await expect(concept("Life")).toBeFocused();
 
-  await page.getByRole("slider", { name: "Rotate" }).fill("100");
+  await page.getByRole("slider", { name: "Rotate Story" }).fill("100");
   await concept("Chaos").locator("text").hover();
   await expect(hint(page)).toContainText("nothing is certain");
   await expectInside(page.locator("[data-stages], [data-concepts]"));
@@ -137,7 +137,7 @@ for (const guide of GUIDE_IDS) {
     await expect(parts).toHaveCount(words.concepts.length);
     for (const turn of ["0", "100", "250"]) {
       // oxlint-disable-next-line no-await-in-loop -- one turn after the other
-      await page.getByRole("slider", { name: "Rotate" }).fill(turn);
+      await page.getByRole("slider", { name: "Rotate Story" }).fill(turn);
       // oxlint-disable-next-line no-await-in-loop
       await expectInside(page.locator("[data-stages], [data-concepts]"));
     }
@@ -291,7 +291,7 @@ for (const guide of ["heros-journey", "save-the-cat", "monomyth"] as const) {
       /* oxlint-disable no-await-in-loop */
       await choose(page, skin);
       for (let turn = 0; turn < 360; turn += 15) {
-        await page.getByRole("slider", { name: "Rotate" }).fill(String(turn));
+        await page.getByRole("slider", { name: "Rotate Story" }).fill(String(turn));
         await expectWhole(buttons, guide);
         await expectInside(buttons);
       }
