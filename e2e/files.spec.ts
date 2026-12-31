@@ -1,3 +1,4 @@
+import { message } from "./byName.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { expectInFile, expectTitle, rename } from "./storyTitle.ts";
 import { readFile } from "node:fs/promises";
@@ -84,11 +85,11 @@ test("choosing no file changes nothing", async ({ page }) => {
 test("a file that isn't a story gives a message, and nothing in it runs", async ({ page }) => {
   const { text } = await save(page);
   await rename(page, "Mine");
-  const refused = page.getByRole("dialog", { name: "The file wasn’t opened" });
+  const refused = message(page, "The file wasn’t opened");
   await load(page, "notes.txt", "Buy milk");
   await expect(refused).toContainText("This isn't a story file.");
   await expectAccessible(page);
-  await page.keyboard.press("Escape");
+  await refused.getByRole("button", { name: "OK" }).click();
   await expect(refused).toBeHidden();
 
   await load(page, "trap.story.ts", `${text}\ndocument.title = "run";\n`);
@@ -98,13 +99,15 @@ test("a file that isn't a story gives a message, and nothing in it runs", async 
   await expect(page).toHaveTitle("Plotty: Mine");
 });
 
-test("a file with mistakes opens, and a window lists them", async ({ page }) => {
+test("a file with mistakes opens, and a message lists them", async ({ page }) => {
   await rename(page, "Cinder");
   const { text } = await save(page);
   const wrong = text.replace('title: "Cinder"', 'title: "Ash",\n  weather: "fog"');
   expect(wrong).not.toBe(text);
   await load(page, "Ash.story.ts", wrong);
-  const list = page.getByRole("dialog", { name: "1 thing in the file wasn’t right." });
+  const list = message(page, "The story opened, but 1 thing in the file wasn’t right.");
+  await expect(list.getByRole("listitem")).toHaveCount(0);
+  await list.getByRole("button", { name: "Show details" }).click();
   await expect(list.getByRole("listitem")).toHaveText(/^Line \d+: .*weather/);
   await expectAccessible(page);
   await list.getByRole("button", { name: "OK" }).click();

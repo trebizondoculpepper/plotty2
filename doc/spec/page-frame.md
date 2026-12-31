@@ -99,7 +99,7 @@ A click on a skin changes the page at once, and "Close" closes the window. Which
 
 Saves the story as a file that the browser downloads, as described in [Story file](story-file.md). The name is the title with `.story.ts`. The characters `\ / : * ? " < > |` and control characters are left out, and runs of spaces become one. A very long title is cut off, since computers allow only about 255 characters. Without a title it is `untitled.story.ts`.
 
-"Cinderella.story.ts was handed to the browser to download." is said for a screen reader. If the browser can't make the file, a window says "The story wasn't saved to a file", and the story counts as not saved.
+"Cinderella.story.ts was handed to the browser to download." comes as a [notice](common-rules.md#telling-what-happened). If the browser can't make the file, an error says "The story wasn't saved to a file.", with "Try again" and "OK", and the story counts as not saved.
 
 If nothing changed since the story was last saved or loaded, it first asks. "No changes since you last saved": "Nothing has changed since you last saved or loaded, so a new file would be identical to name." with "Cancel" and "Save anyway".
 
@@ -112,7 +112,7 @@ Reads a story file and puts it in place of the story.
 - If the file has no title, the title is the file's name without its ending.
 - All chapters are shown.
 - The loaded story counts as saved until it is changed.
-- A file that isn't a story, or holds more than definitions, gives a message and changes nothing. A file with mistakes opens, and a window lists them. Both are in [Story file](story-file.md#loading).
+- A file that isn't a story, or holds more than definitions, gives a message and changes nothing. A file with mistakes opens, and a message has them in its details. Both are in [Story file](story-file.md#loading).
 - The same file can be chosen twice in a row.
 
 ### Export Markdown
@@ -121,7 +121,7 @@ Makes the [readable outline](data-and-markdown.md#the-markdown) as a file with t
 
 A window first asks what the outline shows, with a checkbox for [each part](data-and-markdown.md#what-it-shows).
 
-- "Export" makes the file and closes the window. "Exported Cinderella.md" is said for a screen reader.
+- "Export" makes the file and closes the window. "Exported Cinderella.md" comes as a notice.
 - The choices are remembered on this device once a file was made, and are there the next time. "Cancel" and `Escape` keep those from before. If they can't be read, they are as at first.
 - When the choices leave nothing to show, it says "There is nothing to export with these choices." and makes no file.
 

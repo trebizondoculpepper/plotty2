@@ -1,0 +1,63 @@
+/* Over the page and between the docks, so that nothing moves when one comes or goes. */
+.messages {
+  position: fixed;
+  /* Above the line with the version. */
+  bottom: 32px;
+  left: calc(var(--dock-left, 0px) + 16px);
+  right: calc(var(--dock-right, 0px) + 16px);
+  z-index: 22;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  pointer-events: none;
+}
+
+/* In a dialog they stand below its buttons, so that they cover none. */
+dialog > .messages {
+  position: static;
+  margin-top: 28px;
+}
+
+.message {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: end;
+  box-sizing: border-box;
+  overflow: auto;
+  max-width: min(560px, 100%);
+  max-height: 45vh;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 8px var(--window-shadow);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+.message[data-kind="error"] {
+  border-width: 2px;
+  background: var(--note);
+}
+
+.words {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.words p {
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons button {
+  min-width: 36px;
+}

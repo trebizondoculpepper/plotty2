@@ -18,7 +18,7 @@ It holds, from top to bottom:
 - A menu "Chapter" with "Unplaced", every placed chapter, and the unplaced ones, such as "Unplaced: The Ball". Choosing one moves the scene to the end of it.
 - "Words". For a scene with text this shows the count and can't be typed in.
 - "↑" and "↓" for a placed scene, which move it one place earlier or later, as `Cmd`+arrow keys do.
-- Delete, which needs a [second click](common-rules.md#deleting) and closes the window. "“Ash” deleted. Undo brings it back." is said for a screen reader.
+- Delete, which needs a [second click](common-rules.md#deleting) and closes the window. "“Ash” deleted. Undo brings it back." comes as a [notice](common-rules.md#telling-what-happened).
 - "Importance", a menu with "1 Minor", "2 Standard", "3 Major" and "4 Pivotal", and "Target words", a field that can stay empty. Both are described in [Story model](story-model.md#importance-and-target). Anything but a whole number is refused: "Type a whole number of words, up to 1,000,000."
 - Its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag", as on [a card](scenes.md#a-card). A tag the scene already has isn't added twice.
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.

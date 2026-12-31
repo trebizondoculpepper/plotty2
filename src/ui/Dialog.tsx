@@ -1,4 +1,5 @@
 import { useLayoutEffect, useId, useRef, type ReactNode } from "react";
+import { openDialog } from "./openDialog.ts";
 import styles from "./Dialog.module.css";
 
 interface DialogProps {
@@ -21,11 +22,11 @@ export function Dialog(props: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const open = dialog.current;
-    open?.showModal();
+    if (!open) return undefined;
+    const close = openDialog(open);
     // Otherwise the first field or button gets the focus.
-    open?.querySelector<HTMLElement>("[data-focus-first]")?.focus();
-    // Closing gives the focus back, and only works while the window is still on the page.
-    return () => open?.close();
+    open.querySelector<HTMLElement>("[data-focus-first]")?.focus();
+    return close;
   }, []);
   return (
     <dialog

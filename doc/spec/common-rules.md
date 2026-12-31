@@ -124,14 +124,16 @@ Whatever Plotty tells the author by itself is one of these kinds. The question i
 - **A failure says four things,** in this order and in plain words: what happened, what it affected, what is known about the work, and what to do next. "Your story is as it was." is only said when that is certain, and otherwise what isn't known. Technical words are at most in details that the author can open.
 - **The way out stands beside it,** as a button such as "Try again" or "Save story". It works without a connection.
 - **Autosaves are silent.** Only a failure is told, and that it works again.
-- **Each is said once.** The same thing again renews the message that is there and doesn't add another, and a screen reader hears it again only if something in it is new. Drawing the page again or going to another view says nothing.
+- **Each is said once.** The same thing again renews the message that is there and doesn't add another. A screen reader hears it again only as the answer to something that the author did again, such as "Try again". What works by now takes the error away. Drawing the page again or going to another view says nothing.
 - **For a screen reader,** a notice waits until the author pauses. A problem, an error and a warning are said at once. None of them takes the focus. The names of the buttons say what they are about where several messages show.
-- **When a message goes that had the focus,** the focus goes to the next message, or otherwise to the view. It is never lost.
+- **When a message goes that had the focus,** the focus goes to the next message, or otherwise back to where it came from. It is never lost.
 - **A notice has time.** It stays for at least 8 seconds, and as long as the pointer or the focus is on it. Nothing that the author needs is only in a notice: what it tells can also be found on the page or in [History](page-frame.md#history).
-- **Messages cover no control that is needed,** also at 320 pixels wide. More than fit wait for their turn, errors before notices.
+- **Messages cover no control that is needed,** also at 320 pixels wide. Notices and errors lie over the page near the bottom, between the docks, and the end of the page can be scrolled out from under them. At most two show, errors before notices, and the others wait for their turn.
+- **While a dialog is open,** the time of the notices behind it stands still. An error that comes from the dialog stands in it, below its buttons, and moves to the page when it closes.
+- **A notice about the story** goes with the next Undo or Redo, which would make it untrue, and when another story opens.
 - No message changes the story, and closing one doesn't either. Undo stays as it was.
 
-Not everything is like that yet. There are no notices or errors to acknowledge near the bottom: a file that can't be saved or opened, or that opens with mistakes, is told in a dialog, and several results are only said to a screen reader or stand beside what was pressed. "OK" closes the warning about autosave while the danger lasts, and only the [sign on the tab](page-frame.md#what-the-tabs-say) stays.
+Not everything is like that yet. Several results are only said to a screen reader or stand beside what was pressed, such as those in Ideas. "OK" closes the warning about autosave while the danger lasts, and only the [sign on the tab](page-frame.md#what-the-tabs-say) stays.
 
 ## Inspectors
 

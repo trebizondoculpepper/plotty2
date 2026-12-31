@@ -1,3 +1,4 @@
+import type { News } from "./state/notices.ts";
 import { shownScenes } from "./model/chapters.ts";
 import type { Found } from "./model/search.ts";
 import type { JotterChoice } from "./model/jotter.ts";
@@ -17,7 +18,9 @@ import { ChapterBar } from "./frame/ChapterBar.tsx";
 import { ChapterActions, type ChapterTask } from "./frame/ChapterActions.tsx";
 import { TextColoringContext } from "./editor/coloring.ts";
 import { FilterNews } from "./frame/FilterNews.tsx";
-import { FileMessages } from "./frame/FileMessages.tsx";
+import { Messages } from "./frame/Messages.tsx";
+import { SameFile } from "./frame/SameFile.tsx";
+import { useNotices } from "./frame/useNotices.ts";
 import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
 import { History } from "./frame/History.tsx";
 import { useEditLog } from "./frame/useEditLog.ts";
@@ -109,6 +112,16 @@ export function App({ views, opened }: AppProps) {
     useStory(opened.steps.history);
   useUndoKeys(history);
   const [said, setSaid] = useSaid(turns);
+  const moment = { story: originOf(story), turns };
+  const notices = useNotices(moment);
+  /** Tells it near the bottom of the page. An error is said there too. */
+  const tell = (news: News) => {
+    if (news.kind === "notice") setSaid(news.title);
+    notices.tell(news);
+  };
+  /** For what was done to the story, until the next Undo. */
+  const tellDone = (words: string) =>
+    tell({ kind: "notice", about: words, title: words, at: moment });
   const [bar, setBar] = useState<HTMLElement | null>(null);
   const { autosave, problems } = opened;
   const saving = useAutosave(autosave, { past, story, future });
@@ -142,7 +155,8 @@ export function App({ views, opened }: AppProps) {
     edits,
     inFile: saving.inFile,
     onOpen: show,
-    onSay: setSaid,
+    onTell: tell,
+    onSettled: notices.settle,
   });
   const [current, setCurrent] = useState<string | null>(null);
   const [isJotting, turnJotting] = useSwitch("jotter-open", false);
@@ -223,7 +237,7 @@ export function App({ views, opened }: AppProps) {
   if (inspectors.waiting !== wereWaiting) {
     setWereWaiting(inspectors.waiting);
     if (inspectors.waiting > wereWaiting) {
-      setSaid("Changes in an Inspector weren’t saved. Undo brings them back.");
+      tellDone("Changes in an Inspector weren’t saved. Undo brings them back.");
     }
   }
 
@@ -596,7 +610,7 @@ export function App({ views, opened }: AppProps) {
             onColor={coloring.openScene}
             onNoteColor={coloring.openNote}
             onDeleted={(name) => {
-              setSaid(`“${name}” deleted. Undo brings it back.`);
+              tellDone(`“${name}” deleted. Undo brings it back.`);
               inspectors.close(each);
               focusOr(editButton.current);
             }}
@@ -640,7 +654,7 @@ export function App({ views, opened }: AppProps) {
               }}
               onClose={onClose}
               onGone={(words) => {
-                setSaid(words);
+                tellDone(words);
                 // The button that opened it can be about another idea by now.
                 flushSync(() => inspectors.close(each));
                 focusOr(ideaOnPage(null));
@@ -672,11 +686,11 @@ export function App({ views, opened }: AppProps) {
             }}
             onClose={onClose}
             onDeleted={(words) => {
-              setSaid(words);
+              tellDone(words);
               onClose();
             }}
             onMerged={(other, words) => {
-              setSaid(words);
+              tellDone(words);
               inspectors.turnTo(key, other);
               inspectors.inspect("tag", other, {});
             }}
@@ -798,6 +812,15 @@ export function App({ views, opened }: AppProps) {
           onShow={inspectors.show}
           hasAny={inspectors.open.length > 0}
           inspectors={inspectors.open.map(inspectorWindow)}
+          messages={
+            <Messages
+              all={notices.all}
+              onHeard={notices.hear}
+              onClose={notices.close}
+              onSave={files.save}
+              focusElsewhere={focusTab}
+            />
+          }
         >
           <CopyProblems
             problems={problems}
@@ -1001,7 +1024,9 @@ export function App({ views, opened }: AppProps) {
             }}
           />
         )}
-        <FileMessages message={files.message} onClose={files.closeMessage} onSave={files.save} />
+        {files.sameAs !== null && (
+          <SameFile name={files.sameAs} onClose={files.closeQuestion} onSave={files.save} />
+        )}
         <GuidedTour view={open?.id} focusElsewhere={focusTab} />
         <footer>
           <VersionLabel {...__BUILD__} />

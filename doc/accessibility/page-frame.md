@@ -344,6 +344,22 @@ The tests are in [e2e/reports.spec.ts](../../e2e/reports.spec.ts), and one of th
 
 [The test](../../e2e/page.spec.ts) goes there with `Tab` alone at 320 pixels, where the link is the last stop. It looks at the contrast, the ring of the focus and the size, at least 24 pixels, in every skin. No screen reader, speech input or real touch screen was tried.
 
+## Notices and errors
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/534#issuecomment-8248575612) is on the ticket, and [Telling what happened](../spec/common-rules.md#telling-what-happened) has the rules.
+
+| Spoken intent                 | Target                                                                                       | Path                                        | Spoken result                                                                   | How it is shown                                    |
+| ----------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------- |
+| "What happened?"              | The region "Messages"                                                                        | `Tab`, or a screen reader’s list of regions | A notice when the author pauses, an error at once. The focus stays where it was | [e2e/messages.spec.ts](../../e2e/messages.spec.ts) |
+| "Close it"                    | "Close message", or "OK" in an error. With two of them, each name ends with what it is about | `Return`, a click or a tap                  | The focus goes to the next message, or back to where it came from               | The same                                           |
+| "Try again"                   | The button in the error                                                                      | The same                                    | The file is announced, or the error again                                       | The same                                           |
+| "What was wrong in the file?" | "Show details"                                                                               | The same                                    | "expanded", and the list "What wasn’t right"                                    | [e2e/files.spec.ts](../../e2e/files.spec.ts)       |
+
+- **2.2.1 Timing adjustable:** an error has no time. A notice stays for 8 seconds, and as long as the pointer or the focus is on it. What it says can be found elsewhere.
+- **2.4.11 Focus not obscured:** the end of the page can be scrolled out from under the messages, and what gets the focus scrolls clear of them. In a dialog they stand below its buttons.
+- **1.4.10 Reflow and 1.4.3 Contrast:** two messages at 320 pixels, in every skin.
+- **Unverified:** no screen reader was tried, so whether each one reads a notice without fail isn't known.
+
 ## The icon of the tab
 
 It is a picture beside the title of the page, which says the same in words, so no action needs it. I looked at it at 16 and 32 pixels on a pale, a white and a dark ground, where its outline or the white behind it keeps it apart. [The test](../../e2e/page.spec.ts) shows that it loads, from an address that is relative to the page. It wasn't looked at in the tabs of other browsers, or in a mode of high contrast.
