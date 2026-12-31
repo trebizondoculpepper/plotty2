@@ -10,11 +10,23 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 | **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                                                                              |
 | **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the outer track while it is unplaced                       |
 | **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                             |
+| **Picture** | id, the scene, chapter, tag or idea that it shows, the description that it was made from, and the image                                                                                                                   |
 | **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, and links to the scenes and tags it became                                                                                         |
 
 Ids are short, unique and never shown.
 
 "Rich text" below means text with the formatting that [Writing text](writing-text.md) allows.
+
+## Pictures
+
+A picture illustrates one thing in the story: a scene, a chapter, a tag or an idea. So far nothing in the app makes or shows one. The story, its file and its copies keep those that are there.
+
+- **It is no sketch.** The strokes that an author draws on an idea are kept apart from it, and a picture changes none of them.
+- **It keeps the description that it was made from.** Rewriting the thing's description later changes neither that nor the picture, and adding a picture never changes the thing.
+- One thing can have several pictures, in the order in which they were added.
+- **It goes with what it shows.** Undo brings both back. An idea that is retired, or becomes a scene or a tag, keeps its pictures.
+- The image is an AVIF, JPEG, PNG or WebP. One that can hold a program, such as SVG, isn't allowed, nor is an address on the web, since a story has to be whole without one.
+- What adds a picture first makes a copy of at most 1024 pixels on the longer side.
 
 ## A scene's précis and main text
 

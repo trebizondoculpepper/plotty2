@@ -29,6 +29,7 @@ import {
   type Passage,
   type PassageField,
 } from "../model/passages.ts";
+import { addPicture } from "../model/pictures.ts";
 import { allChapters } from "../model/placement.ts";
 import { recolor } from "../model/recolor.ts";
 import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
@@ -196,6 +197,11 @@ const adding = [
     },
   ),
 ];
+
+/** A little of what an image has in a file. Nothing here looks at the image itself. */
+const anyImage = fc
+  .uint8Array({ minLength: 1, maxLength: 30 })
+  .map((bytes) => `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}`);
 
 /** Every way to change a story. Add new ones here, and the generated stories use them. */
 export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
@@ -399,5 +405,14 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("clear the stamps", null, [], clearStamps),
   edit("add an idea to a scene", null, [pick, pick], (story, idea, scene) =>
     addIdeaToScene(story, idea(story.ideas), scene(story.scenes)),
+  ),
+  edit(
+    "add a picture",
+    null,
+    [fc.constantFrom("scenes", "chapters", "tags", "ideas"), pick, fc.string(), anyImage],
+    (story, part, thing, source, image) => {
+      const things = part === "chapters" ? allChapters(story) : story[part];
+      return addPicture(story, thing(things), { source, image });
+    },
   ),
 );

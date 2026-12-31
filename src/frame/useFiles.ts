@@ -69,12 +69,12 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
 
   /** Only once the whole text is read and checked does the story change. */
   function open(
-    text: string,
+    { file, images }: Pick<Copy, "file" | "images">,
     from: Source,
     screen: Screen | null,
     begin: (story: Story, isWhole: boolean) => Story,
   ) {
-    const read = readStory(text);
+    const read = readStory(file, images);
     if (!read.ok) {
       note("A story couldn’t be opened");
       setMessage({ kind: "refused", from, reason: read.message });
@@ -117,14 +117,14 @@ export function useFiles({ story, autosave, inFile, onOpen, onSay }: FilesOption
         setMessage({ kind: "refused", from: "file", reason });
         return;
       }
-      open(text, "file", null, (found, isWhole) => {
+      open({ file: text }, "file", null, (found, isWhole) => {
         const titled = found.title.trim() === "" ? renameStory(found, titleFrom(file.name)) : found;
         autosave.begin(titled, isWhole ? { file: file.name } : {});
         return titled;
       });
     },
     openCopy: (copy: Copy) => {
-      open(copy.file, "copy", autosave.screenOf(copy), (found, isWhole) => {
+      open(copy, "copy", autosave.screenOf(copy), (found, isWhole) => {
         // A damaged copy stays as it is, and the story gets a new one.
         autosave.begin(found, isWhole ? { copy } : {});
         return found;

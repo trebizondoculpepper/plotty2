@@ -17,7 +17,8 @@ function howItIs(state: AutosaveState): string {
     state.place === "tab"
       ? "Only in this tab. The copy is gone when the tab closes."
       : "In this browser, on this device.";
-  return `${lastTime(state)} ${where}`;
+  const missing = state.leftOut.length > 0 ? " It lacks pictures that there was no room for." : "";
+  return `${lastTime(state)} ${where}${missing}`;
 }
 
 interface AutosaveStatusProps {

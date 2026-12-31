@@ -3,6 +3,7 @@
  * it is checked like any other file when it comes back. Nothing here leaves the device.
  */
 import { newId } from "../model/id.ts";
+import type { StoredImage } from "./readStory.ts";
 
 export interface Copy {
   readonly id: string;
@@ -12,7 +13,13 @@ export interface Copy {
   readonly writer: string;
   /** Different after each writing. */
   readonly mark: string;
+  /** Without the images of its pictures. */
   readonly file: string;
+  /**
+   * Those images, unless there was no room for some. A copy without this field was kept in a hurry,
+   * and goes with the images of the one before it.
+   */
+  readonly images?: readonly StoredImage[];
   /** The name of the file that the author saved or loaded, if the story is still the same. */
   readonly inFile?: string;
 }
@@ -48,12 +55,40 @@ export function keepCopy(copy: Copy, base: string | null): Promise<Copy> {
     // The same page has saved something later already.
     if (own && old.savedAt > copy.savedAt) return old;
     const free = old === undefined || own || (isCopy(old) && old.mark === base);
-    const kept = free ? copy : { ...copy, id: newId([copy.id]) };
+    // What was kept in a hurry has the words only.
+    const images = copy.images ?? (isCopy(old) ? old.images : undefined);
+    const whole = images ? { ...copy, images } : copy;
+    const kept = free ? whole : { ...whole, id: newId([copy.id]) };
     await answer(store.put(kept));
     const tooMany = newestFirst(await answer(store.getAll())).slice(MOST_COPIES);
     await Promise.all(tooMany.map(({ id }) => answer(store.delete(id))));
     return kept;
   });
+}
+
+/**
+ * Keeps the words of a copy, and as many of its images as there is room for, the oldest first. Gives
+ * the copy as it is kept, and the ids of the pictures whose images aren't.
+ */
+export async function keepWhatFits(
+  copy: Copy,
+  keep: (copy: Copy) => Copy | Promise<Copy>,
+): Promise<{ readonly kept: Copy; readonly leftOut: readonly string[] }> {
+  const images = copy.images ?? [];
+  for (let fits = images.length; ; fits--) {
+    try {
+      // Each try shows whether one image fewer is needed.
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      const kept = await keep({ ...copy, images: images.slice(0, fits) });
+      return { kept, leftOut: images.slice(fits).map(({ id }) => id) };
+    } catch (error) {
+      if (fits === 0 || !isFull(error)) throw error;
+    }
+  }
+}
+
+function isFull(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "QuotaExceededError";
 }
 
 /** Deletes all copies, whichever tab they come from. */
@@ -80,8 +115,9 @@ export function readTabCopy(): Copy | null {
 }
 
 /** Throws when the browser refuses. */
-export function keepTabCopy(copy: Copy): void {
+export function keepTabCopy(copy: Copy): Copy {
   sessionStorage.setItem(TAB_COPY, JSON.stringify(copy));
+  return copy;
 }
 
 /**
@@ -115,7 +151,13 @@ export function dropTabCopy(): void {
  * the database. It goes there the next time that copies are read.
  */
 export function keepLastMoment(copy: Copy, base: string | null): void {
-  tryTo(() => localStorage.setItem(...lastMoment(copy, base)));
+  const keep = (all: Copy) =>
+    tryTo(() => {
+      localStorage.setItem(...lastMoment(all, base));
+      return true;
+    });
+  // This store is small, and the words matter most. The database has the other images already.
+  if (!keep(copy) && copy.images) keep({ ...copy, images: undefined });
 }
 
 /** The name and the words with which such a copy waits in the store. */
@@ -160,8 +202,13 @@ function isCopy(value: unknown): value is Copy {
     isRecord(value) &&
     Number.isFinite(value.savedAt) &&
     ["id", "title", "writer", "mark", "file"].every((name) => typeof value[name] === "string") &&
-    ["string", "undefined"].includes(typeof value.inFile)
+    ["string", "undefined"].includes(typeof value.inFile) &&
+    (value.images === undefined || (Array.isArray(value.images) && value.images.every(isStored)))
   );
+}
+
+function isStored(value: unknown): value is StoredImage {
+  return isRecord(value) && typeof value.id === "string" && typeof value.image === "string";
 }
 
 function tryTo<Result>(run: () => Result): Result | null {

@@ -45,13 +45,13 @@ Every word about a stage is Plotty's own. The names of the stages are those of t
 
 ## Story file
 
-Whether the story is as it was in the last file that was [saved or loaded](page-frame.md#state-of-saving): "✓ No changes since the last file" or "● Not saved to a file".
+Whether the story is as it was in the last file that was [saved or loaded](page-frame.md#state-of-saving): "✓ No changes since the last file" or "● Not saved to a file". If the story has [pictures](story-model.md#pictures), a second line says how many a file of it holds and what they take up, such as "A file of it holds 2 pictures, which take up 312 kB."
 
 ## Autosave
 
 How the copy of this story in the browser is doing. What autosave does is in [The page around the views](page-frame.md#autosave).
 
-A line says when the last copy was made and where it is, such as "Last autosaved at 14:05. In this browser, on this device." While a later change waits, "A newer change is waiting." comes between. Before the first copy it says "Not autosaved yet." With "This tab only" the place is "Only in this tab. The copy is gone when the tab closes." Otherwise it says "Autosave is off. Nothing is kept." or "Autosave is unavailable. This browser refuses to keep a copy."
+A line says when the last copy was made and where it is, such as "Last autosaved at 14:05. In this browser, on this device." While a later change waits, "A newer change is waiting." comes between. Before the first copy it says "Not autosaved yet." With "This tab only" the place is "Only in this tab. The copy is gone when the tab closes." Otherwise it says "Autosave is off. Nothing is kept." or "Autosave is unavailable. This browser refuses to keep a copy." If the copy [lacks pictures](page-frame.md#pictures-without-room), "It lacks pictures that there was no room for." follows.
 
 "Autosave settings…" opens the [choice of where copies are kept](page-frame.md#where-copies-are-kept), which is the same for every story. Closing it gives the focus back.
 

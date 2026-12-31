@@ -8,6 +8,7 @@ import {
   keepLastMoment,
   keepTab,
   keepTabCopy,
+  keepWhatFits,
   readCopies,
   readTab,
   readTabCopy,
@@ -37,6 +38,8 @@ export interface AutosaveState {
   readonly savedAt: number | null;
   /** The browser refused the last copy. */
   readonly failed: boolean;
+  /** The ids of the pictures that the last copy lacks, because the browser has no room for them. */
+  readonly leftOut: readonly string[];
   /** The story has changed since the last copy. */
   readonly isPending: boolean;
   /** A copy is in the browser, and the author hasn't been told yet that copies are kept. */
@@ -94,7 +97,7 @@ export async function openStory(): Promise<OpenedStory> {
     const name = copy.title.trim() === "" ? "Untitled" : copy.title;
     const isOfTab = copy === ofTab || copy === first;
     const screen = (isOfTab ? readTabScreen() : null) ?? readScreen(copy.id);
-    const read = readStory(copy.file);
+    const read = readStory(copy.file, copy.images);
     if (!read.ok) {
       problems.push({ name, stays: staysIn(copy, ofTab), why: read.message });
       continue;
@@ -181,16 +184,15 @@ export class Autosave {
     this.own = ownFrom(story, origin);
     if (isBlank) this.blanks.add(story);
     this.safe = isSafe ? story : null;
-    const place = readChoice("autosave", PLACES, "browser");
-    const savedAt = origin?.savedAt ?? null;
-    this.state = {
-      place,
-      savedAt,
+    const state = {
+      place: readChoice("autosave", PLACES, "browser"),
+      savedAt: origin?.savedAt ?? null,
       failed,
+      leftOut: [],
       isPending: false,
-      isNews: isNews({ place, savedAt, failed }),
       inFile: origin?.inFile ?? null,
     };
+    this.state = { ...state, isNews: isNews(state) };
     if (origin) keepTab(origin.id);
   }
 
@@ -237,7 +239,7 @@ export class Autosave {
   /** Whether closing the page would lose something. */
   readonly wouldLose = () => {
     const { story, state } = this;
-    if (state.place === "browser" && !state.failed) return false;
+    if (state.place === "browser" && !state.failed && state.leftOut.length === 0) return false;
     return story !== this.safe && !this.isUntouched() && state.inFile === null;
   };
 
@@ -270,7 +272,7 @@ export class Autosave {
     this.own = own;
     this.story = story;
     if (isBlank) this.blanks.add(story);
-    this.set({ savedAt: copy?.savedAt ?? null });
+    this.set({ savedAt: copy?.savedAt ?? null, leftOut: [] });
     this.lookAtFile();
     const { place } = this.state;
     if (copy && place !== "tab") {
@@ -288,15 +290,15 @@ export class Autosave {
   readonly choosePlace = (place: AutosavePlace) => {
     keepChoice("autosave", place);
     clearTimeout(this.timer);
-    this.set({ place, savedAt: null, failed: false });
+    this.set({ place, savedAt: null, failed: false, leftOut: [] });
     this.tell();
     if (place !== "off" && !this.isUntouched()) void this.save();
   };
 
-  /** Tries again after a failure, and says whether there is a copy now. */
+  /** Tries again after a failure, and says whether there is a whole copy now. */
   readonly retry = async (): Promise<boolean> => {
     await this.save();
-    return !this.state.failed;
+    return !this.state.failed && this.state.leftOut.length === 0;
   };
 
   /** Keeps a story that was recovered from a copy, so that it comes back and the copy doesn't. */
@@ -325,7 +327,7 @@ export class Autosave {
       await deleteCopies();
       this.own.base = null;
       this.safe = null;
-      this.set({ savedAt: null, failed: false });
+      this.set({ savedAt: null, failed: false, leftOut: [] });
     });
   };
 
@@ -336,14 +338,14 @@ export class Autosave {
       const { state } = this;
       if (state.place === "off") return;
       const copy = this.copy(story, own);
-      if (state.place === "tab") {
-        keepTabCopy(copy);
-        own.base = copy.mark;
-      } else {
-        const kept = await keepCopy(copy, own.base);
-        own.id = kept.id;
-        own.base = kept.mark;
-        if (own === this.own) this.safe = story;
+      const isOfTab = state.place === "tab";
+      const { kept, leftOut } = await keepWhatFits(copy, (each) =>
+        isOfTab ? keepTabCopy(each) : keepCopy(each, own.base),
+      );
+      own.id = kept.id;
+      own.base = kept.mark;
+      if (!isOfTab) {
+        if (own === this.own) this.safe = leftOut.length === 0 ? story : null;
         dropTabCopy();
       }
       // Another story has taken its place in the meantime.
@@ -351,7 +353,7 @@ export class Autosave {
       keepTab(own.id);
       this.keepScreen();
       this.kept = story;
-      this.set({ savedAt: copy.savedAt, failed: false });
+      this.set({ savedAt: copy.savedAt, failed: false, leftOut });
       // Only now is it safe to let go of what was written in a hurry.
       if (!this.isBehind()) dropLastMoment(this.writer);
     });
@@ -370,7 +372,8 @@ export class Autosave {
       savedAt: Date.now(),
       writer: this.writer,
       mark: `${this.writer}-${this.written}`,
-      file: writeStory(story),
+      file: writeStory(story, true),
+      images: story.pictures.map((picture) => ({ id: picture.id, image: picture.image })),
       ...(filed?.story === story && { inFile: filed.name }),
     };
   }
@@ -403,8 +406,8 @@ export class Autosave {
   }
 }
 
-function isNews({ place, savedAt, failed }: Pick<AutosaveState, "place" | "savedAt" | "failed">) {
-  const isKept = place === "browser" && savedAt !== null && !failed;
+function isNews({ place, savedAt, failed, leftOut }: Omit<AutosaveState, "isNews">) {
+  const isKept = place === "browser" && savedAt !== null && !failed && leftOut.length === 0;
   return isKept && !readSwitch("autosave-told", false);
 }
 

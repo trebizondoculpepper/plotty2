@@ -7,6 +7,7 @@ import { anyEdit } from "../testing/edits.ts";
 import { writeStory } from "./writeStory.ts";
 
 const CINDER: Story = {
+  pictures: [],
   title: "Cinder",
   kind: "play",
   synopsis: "<p>She loses a <b>shoe</b>.</p>",
@@ -349,3 +350,21 @@ function backwards(value: unknown): unknown {
       .map(([name, each]) => [name, backwards(each)]),
   );
 }
+
+test("a picture is a definition of its own, and a copy can keep the image elsewhere", () => {
+  const image = "data:image/png;base64,iVBORw0KGgo=";
+  const pictures = [{ id: "b1", of: "k1", source: "Made of glass.", image }];
+  const file = writeStory({ ...CINDER, pictures });
+  expect(file).toContain(`const picture_b1: Picture = {
+  of: tag_k1,
+  source: "Made of glass.",
+  image: "${image}",
+};
+`);
+  expect(file).toContain("  pictures: [picture_b1],\n");
+  expect(file.split("\n", 1)[0]).toContain("Picture");
+  const words = writeStory({ ...CINDER, pictures }, true);
+  expect(words).toContain("picture_b1");
+  expect(words).not.toContain("base64");
+  expect(writeStory(CINDER)).not.toContain("icture");
+});

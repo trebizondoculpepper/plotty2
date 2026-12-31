@@ -1,6 +1,7 @@
 import { countWords } from "./richText.ts";
 import { allChapters, partOf, placedIn } from "./placement.ts";
 import {
+  picturesWithout,
   deleteScenes,
   freshId,
   type Chapter,
@@ -105,7 +106,8 @@ export function deleteChapter(story: Story, id: string): StoryEdit<Chapter, "mis
   );
   if (!emptied.ok) return emptied;
   const left = story[part].filter((chapter) => chapter !== thing);
-  return { ok: true, story: { ...emptied.story, [part]: left }, thing };
+  const pictures = picturesWithout(emptied.story, [id]);
+  return { ok: true, story: { ...emptied.story, [part]: left, pictures }, thing };
 }
 
 export function chapterContents(story: Story, chapter: Chapter): ChapterContents {

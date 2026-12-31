@@ -100,6 +100,8 @@ interface Story {
   ideas?: Idea[];
   /** In the order in which they were made. */
   links?: Link[];
+  /** In the order in which they were added. */
+  pictures?: Picture[];
   notes?: RichText;
   hub?: Hub;
   /** Guidance is off when left out. */
@@ -214,6 +216,15 @@ interface Link {
   label?: string;
 }
 
+/** An illustration of something in the story. */
+interface Picture {
+  of: Scene | Chapter | Tag | Idea;
+  /** The description that it was made from, as it was then. */
+  source?: string;
+  /** The image itself, such as "data:image/webp;base64,UklGR…". AVIF, JPEG and PNG work too. */
+  image: string;
+}
+
 interface Hub {
   /** Eight words, clockwise from the top. */
   inner: string[];
@@ -230,6 +241,7 @@ About some of them:
 - **What the app works out** isn't saved, such as the places on the wheel, automatic colours and [threads](story-model.md#threads). It follows from the rest.
 - **`links`** holds the [links between ideas](ideas.md#linking-ideas), also those that don't show because an idea isn't on the board.
 - **The `icon` and `color` of a tag** are in the file only when the author chose them. So a tag without them takes on the look of another type when its type changes.
+- **`image`** is the whole image as text, on one line. So the [picture](story-model.md#pictures) travels with the story, and the file grows by a third more than the image. [Story](story-page.md#story-file) says by how much.
 - **A turning point** is a tag, and has no field.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
@@ -237,7 +249,7 @@ About some of them:
 ## Saving
 
 - The file is UTF-8, with line feeds, and its name ends in `.story.ts`.
-- Definitions come in this order: chapters, tags, scenes, ideas, `story`. Within each group they follow the story. A name is always defined before it is used.
+- Definitions come in this order: chapters, tags, scenes, ideas, pictures, `story`. Within each group they follow the story. A name is always defined before it is used.
 - References and links stand in the lists of `story` as objects, because nothing refers to them.
 - Fields come in the order of the types. A field that is empty, or has the value that it would have anyway, is left out.
 - The scenes stand in story order.
@@ -293,6 +305,7 @@ A file that holds only definitions opens, even if some of them are wrong:
 | A tag without a type, or with one that doesn't exist                   | It is Unknown                                                                 |
 | A guide that the app doesn't know                                      | Guidance is off                                                               |
 | A circle of the hub with too few or too many words                     | The missing ones are those of a new story. The rest is left out               |
+| A picture of nothing, or without an image that the app knows           | It is left out. What it shows stays                                           |
 | No chapters                                                            | There is one, named "Chapter 1", or "Act 1" in a play                         |
 | A chapter in `chapters` and in `unplacedChapters`                      | It is placed                                                                  |
 | An `angle` below 0, or 360 or more                                     | It is treated as missing                                                      |

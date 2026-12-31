@@ -3,6 +3,7 @@ import { freeSpot, spotAgain, type Spot } from "./ideaBoard.ts";
 import { withoutHighlight } from "./passages.ts";
 import { toRichText } from "./richText.ts";
 import {
+  picturesWithout,
   addScene,
   editScene,
   freshId,
@@ -251,7 +252,8 @@ export function deleteIdea(story: Story, id: string): StoryEdit<Idea> {
   const links = story.links.some(({ between }) => between.includes(id))
     ? story.links.filter(({ between }) => !between.includes(id))
     : story.links;
-  return { ok: true, story: { ...story, scenes, ideas, links }, thing };
+  const pictures = picturesWithout(story, [id]);
+  return { ok: true, story: { ...story, scenes, ideas, links, pictures }, thing };
 }
 
 /** Makes an unplaced scene from an idea, and keeps the two linked. */

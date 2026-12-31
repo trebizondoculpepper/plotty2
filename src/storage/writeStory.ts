@@ -15,6 +15,7 @@ interface Kinds {
   readonly tag: File.Tag;
   readonly scene: File.Scene;
   readonly idea: File.Idea;
+  readonly picture: File.Picture;
 }
 export type Kind = keyof Kinds;
 
@@ -23,13 +24,17 @@ export const TYPE_NAMES: Readonly<Record<Kind, string>> = {
   tag: "Tag",
   scene: "Scene",
   idea: "Idea",
+  picture: "Picture",
 };
 
 /** Every field of a type in the file, as TypeScript, in the order in which they are written. */
 type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
 
-/** A story as TypeScript that only defines it. The same story always gives the same text. */
-export function writeStory(story: Story): string {
+/**
+ * A story as TypeScript that only defines it. The same story always gives the same text. With
+ * `isApart` the images are left out, for a copy that keeps them beside the text.
+ */
+export function writeStory(story: Story, isApart = false): string {
   const {
     title,
     kind,
@@ -39,11 +44,18 @@ export function writeStory(story: Story): string {
     tags,
     ideas,
     links,
+    pictures,
     notes,
     hub,
     guide,
   } = story;
   const scenes = storyOrder(story);
+  const kinds = new Map<string, Kind>([
+    ...allChapters(story).map(({ id }) => [id, "chapter"] as const),
+    ...tags.map(({ id }) => [id, "tag"] as const),
+    ...scenes.map(({ id }) => [id, "scene"] as const),
+    ...ideas.map(({ id }) => [id, "idea"] as const),
+  ]);
 
   const definitions = [
     ...allChapters(story).map(({ id, title: name, color, notes }) =>
@@ -106,6 +118,13 @@ export function writeStory(story: Story): string {
           `{ scene: ${nameOf("scene", idea.about.scene)}, passage: ${quote(idea.about.passage)} }`,
       }),
     ),
+    ...pictures.map(({ id, of, source, image }) =>
+      define("picture", id, {
+        of: nameOf(kinds.get(of) ?? "idea", of),
+        source: text(source),
+        image: isApart ? null : quote(image),
+      }),
+    ),
   ];
 
   const namesOf = (kind: Kind, things: readonly { readonly id: string }[]) =>
@@ -129,6 +148,7 @@ export function writeStory(story: Story): string {
         return `{ ${present(fields).join(", ")} }`;
       }),
     ),
+    pictures: namesOf("picture", pictures),
     notes: text(notes),
     hub: sameHub(hub, FIRST_HUB) ? null : circles(hub),
     guide: guide === null ? null : quote(guide),
@@ -138,6 +158,7 @@ export function writeStory(story: Story): string {
   const used = [
     "Chapter",
     ...(ideas.length > 0 ? ["Idea"] : []),
+    ...(pictures.length > 0 ? ["Picture"] : []),
     ...(scenes.length > 0 ? ["Scene"] : []),
     "Story",
     ...(tags.length > 0 ? ["Tag"] : []),

@@ -610,6 +610,7 @@ export function App({ views, opened }: AppProps) {
         <AutosaveTrouble
           autosave={autosave}
           state={saving}
+          story={story}
           onSaveFile={files.save}
           onGone={focusTab}
         />

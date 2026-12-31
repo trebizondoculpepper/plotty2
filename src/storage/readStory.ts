@@ -15,6 +15,7 @@ import {
   type Color,
   type Idea,
   type IdeaLink,
+  type Picture,
   type RichText,
   type Scene,
   type Story,
@@ -24,6 +25,7 @@ import {
 import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
 import { CRUMB, toAngle } from "../model/track.ts";
 import { newStamp, STAMPS, withStamp, type Stamp } from "../model/stamps.ts";
+import { isImage } from "../model/pictures.ts";
 import { isColor } from "../model/recolor.ts";
 import { divisionOf, firstTitle, STORY_KINDS, type StoryKind } from "../model/storyKind.ts";
 import { nearestIntensity } from "../model/tagLinks.ts";
@@ -31,6 +33,9 @@ import { differentNames, firstSymbol } from "../model/tags.ts";
 import { FIRST_TAG_TYPE, TAG_TYPE_IDS, TAG_TYPES, type TagTypeId } from "../model/tagTypes.ts";
 import { readDefinitions, type Definition, type Field, type Value } from "./definitions.ts";
 import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
+
+/** The image of a picture, for a copy that keeps the images beside the text. */
+export type StoredImage = Pick<Picture, "id" | "image">;
 
 /** Something in a file that wasn't right, and what became of it. */
 export interface Mistake {
@@ -46,8 +51,11 @@ export type ReadStory =
   /** The message says why the file doesn't open. */
   | { readonly ok: false; readonly message: string };
 
-/** Reads a story file as data. A mistake costs as little of the story as possible. */
-export function readStory(file: string): ReadStory {
+/**
+ * Reads a story file as data. A mistake costs as little of the story as possible. `images` are those
+ * that aren't in the file.
+ */
+export function readStory(file: string, images: readonly StoredImage[] = []): ReadStory {
   // Some editors put this sign before the text.
   const read = readDefinitions(file.replace(/^\ufeff/, ""));
   if (!read.ok) {
@@ -61,7 +69,7 @@ export function readStory(file: string): ReadStory {
     const where = line === null ? "" : ` The problem is on line ${line}.`;
     return { ok: false, message: `This isn't a story file.${where}` };
   }
-  return new Reader(read.definitions).read();
+  return new Reader(read.definitions, images).read();
 }
 
 /**
@@ -70,7 +78,7 @@ export function readStory(file: string): ReadStory {
  */
 const OLD_TYPE = "TagType";
 
-const KINDS: readonly Kind[] = ["chapter", "tag", "scene", "idea"];
+const KINDS: readonly Kind[] = ["chapter", "tag", "scene", "idea", "picture"];
 
 /** One thing in the file, with the id that it gets in the story. */
 interface Thing {
@@ -89,8 +97,11 @@ class Reader {
   /** What a story from an older version calls its types, by the names of their definitions. */
   private readonly oldTypes = new Map<string, string>();
 
-  constructor(definitions: readonly Definition[]) {
+  private readonly images: readonly StoredImage[];
+
+  constructor(definitions: readonly Definition[], images: readonly StoredImage[]) {
     this.definitions = definitions;
+    this.images = images;
     this.story = definitions.find(({ name }) => name === "story");
     const ids = new Set<string>();
     for (const definition of definitions) {
@@ -128,6 +139,7 @@ class Reader {
       "scenes",
       "ideas",
       "links",
+      "pictures",
       "notes",
       "hub",
       "guide",
@@ -154,6 +166,7 @@ class Reader {
       scenes: this.listed("scene", fields.get("scenes")).map((thing) => this.scene(thing)),
       ideas: this.ideas(this.listed("idea", fields.get("ideas"))),
       links: this.links(fields.get("links")),
+      pictures: this.pictures(this.listed("picture", fields.get("pictures"))),
       notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
       guide: this.oneOf(fields.get("guide"), GUIDE_IDS, "Guidance is off.") ?? null,
@@ -484,6 +497,28 @@ class Reader {
     return links;
   }
 
+  private pictures(things: readonly Thing[]): readonly Picture[] {
+    const result = "The picture was left out.";
+    return things.flatMap(({ id, definition }) => {
+      const { name, line, value } = definition;
+      const fields = this.fieldsOf(value, name, ["of", "source", "image"]);
+      const of = fields.get("of");
+      if (!of) this.note(line, `${name} is a picture of nothing.`, result);
+      const thing = of && this.refer(of.value, ["scene", "chapter", "tag", "idea"], result);
+      if (!thing) return [];
+      const source = this.optional(fields, "source");
+      const field = fields.get("image");
+      const image =
+        field?.value.kind === "text"
+          ? field.value.text
+          : this.images.find((stored) => !field && stored.id === id)?.image;
+      if (image !== undefined && isImage(image)) return [{ id, of: thing.id, source, image }];
+      const problem = field || image !== undefined ? "isn't one that the app knows" : "isn't here";
+      this.note(field?.line ?? line, `The image of ${name} ${problem}.`, result);
+      return [];
+    });
+  }
+
   private drawing(fields: ReadonlyMap<string, Field>): string {
     const text = this.optional(fields, "drawing");
     const strokes = readDrawing(text);
@@ -702,12 +737,14 @@ class Reader {
     this.note(line, `“${name}” isn't what it should be.`, result);
   }
 
-  /** The chapter, tag, scene or idea whose definition a line is in, unless that isn't clear. */
+  /** The chapter, tag, scene, idea or picture whose definition a line is in, unless that isn't clear. */
   private thingAt(line: number): string | null {
     if (this.definitions.filter((definition) => definition.line === line).length > 1) return null;
     const at = this.definitions.findLast((definition) => definition.line <= line);
     const kind = KINDS.find((each) => TYPE_NAMES[each] === at?.type);
     if (!at || !kind || at.value.kind !== "object") return null;
+    // It has no name of its own.
+    if (kind === "picture") return "A picture";
     const field = at.value.fields.find(({ name }) => name === "title" || name === "name");
     const name = field?.value.kind === "text" ? field.value.text.trim() : "";
     return `${TYPE_NAMES[kind]} “${name === "" ? "Untitled" : name}”`;

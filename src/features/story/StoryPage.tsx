@@ -43,7 +43,7 @@ export function StoryPage({ story, change, saving, onAutosave, onOpenTag }: View
       </section>
       <StoryKindChoice story={story} change={change} />
       <GuideChoice story={story} change={change} />
-      <StoryFile inFile={saving.inFile} />
+      <StoryFile story={story} inFile={saving.inFile} />
       <AutosaveStatus saving={saving} onSettings={onAutosave} />
       <Numbers story={story} />
       <ChapterSizes story={story} />

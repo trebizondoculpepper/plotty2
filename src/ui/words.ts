@@ -20,3 +20,9 @@ export function matchWords(found: number, all: number): string {
 export function inspectorHint(title: string, story: Pick<Story, "kind">): string {
   return `${title}. Double-click for the ${divisionOf(story).One} Inspector`;
 }
+
+/** The size of something in a file, such as "312 kB" or "1.4 MB". */
+export function fileSize(bytes: number): string {
+  const kilobytes = Math.max(1, Math.round(bytes / 1000));
+  return kilobytes < 1000 ? `${kilobytes} kB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
+}

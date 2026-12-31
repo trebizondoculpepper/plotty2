@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { IDBFactory } from "fake-indexeddb";
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { addPicture } from "../model/pictures.ts";
+import { addTag } from "../model/tags.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { keepCopy, readCopies, type Copy } from "../storage/copies.ts";
 import { readStory } from "../storage/readStory.ts";
@@ -46,6 +48,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
   expect(autosave.getState()).toEqual({
     place: "browser",
     savedAt: null,
+    leftOut: [],
     failed: false,
     isPending: false,
     isNews: false,
@@ -614,4 +617,126 @@ test("a failed copy waits, until trying again keeps it", async () => {
   expect(await again).toBe(true);
   expect(autosave.getState()).toMatchObject({ failed: false, isPending: false });
   expect(await titles()).toEqual(["Cinder"]);
+});
+
+describe("pictures", () => {
+  const ONE = "data:image/png;base64,iVBORw0KGgo=";
+  const OTHER = "data:image/webp;base64,UklGRg==";
+
+  /** Mara with one picture and then another. */
+  function withPictures(story: Story, images = [ONE, OTHER]): Story {
+    const tagged = addTag(renameStory(story, "Cinder"), "Mara");
+    if (!tagged.ok) throw new Error(tagged.problem);
+    return images.reduce((now, image) => {
+      const edit = addPicture(now, tagged.thing.id, { source: "Tall", image });
+      if (!edit.ok) throw new Error(edit.problem);
+      return edit.story;
+    }, tagged.story);
+  }
+
+  /** From now on a copy with more images than this is refused. Gives a way back. */
+  function limit(most: number) {
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (
+      this: IDBObjectStore,
+      copy: Copy,
+    ) {
+      if ((copy.images?.length ?? 0) > most) throw new DOMException("Full", "QuotaExceededError");
+      return put.call(this, copy);
+    });
+    return () => spy.mockRestore();
+  }
+
+  test("two pictures of one tag come back, in the browser and in the tab", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    autosave.follow(full);
+    await pass();
+    expect((await openStory()).story).toEqual(full);
+    autosave.choosePlace("tab");
+    await pass();
+    expect((await openStory()).story).toEqual(full);
+  });
+
+  test("without room for a picture the words are kept, and it is said which one isn't", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    const makeRoom = limit(1);
+    autosave.follow(full);
+    await pass();
+    expect(autosave.getState()).toMatchObject({
+      failed: false,
+      leftOut: [full.pictures[1].id],
+      isNews: false,
+    });
+    expect(autosave.wouldLose()).toBe(true);
+    expect(await autosave.retry()).toBe(false);
+    // Closing the page now would lose that one picture, and opening it says so.
+    const later = await openStory();
+    expect(later.story).toEqual({ ...full, pictures: [full.pictures[0]] });
+    expect(later.problems).toMatchObject([
+      { name: "Cinder", why: [{ thing: "A picture", result: "The picture was left out." }] },
+    ]);
+
+    makeRoom();
+    expect(await autosave.retry()).toBe(true);
+    expect(autosave.getState().leftOut).toEqual([]);
+    expect(autosave.wouldLose()).toBe(false);
+    const whole = await openStory();
+    expect(whole.story).toEqual(full);
+    expect(whole.problems).toEqual([]);
+  });
+
+  test("a file has the picture that the browser has no room for", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    limit(0);
+    autosave.follow(full);
+    // It tries with two pictures, with one and with none.
+    expect(await autosave.retry()).toBe(false);
+    expect(autosave.getState()).toMatchObject({ failed: false, leftOut: { length: 2 } });
+    expect(autosave.wouldLose()).toBe(true);
+    autosave.inFile(full, "cinder.story.ts");
+    expect(autosave.wouldLose()).toBe(false);
+  });
+
+  test("a browser that refuses for another reason isn't asked again for each picture", async () => {
+    const { story, autosave } = await openStory();
+    const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("No", "UnknownError");
+    });
+    autosave.follow(withPictures(story));
+    await pass();
+    expect(autosave.getState()).toMatchObject({ failed: true, leftOut: [] });
+    expect(put).toHaveBeenCalledOnce();
+  });
+
+  test("what is kept in a hurry without its images gets those of the copy before it", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    autosave.follow(full);
+    await pass();
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { setItem } = Storage.prototype;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
+      this: Storage,
+      key: string,
+      words: string,
+    ) {
+      if (words.includes("base64")) throw new DOMException("Full", "QuotaExceededError");
+      setItem.call(this, key, words);
+    });
+    // The page closes before the database has the last change.
+    vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+      throw new DOMException("Closed", "AbortError");
+    });
+    const last = renameStory(full, "Cinder and ash");
+    autosave.follow(last);
+    autosave.hurry();
+    await vi.advanceTimersByTimeAsync(0);
+    const again = await openStory();
+    expect(again.problems).toEqual([]);
+    expect(again.story).toEqual(last);
+  });
 });

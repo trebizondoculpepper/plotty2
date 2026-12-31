@@ -128,6 +128,18 @@ export interface IdeaLink {
   readonly label: string;
 }
 
+/** An illustration of something in the story. It is no sketch, and changes no words. */
+export interface Picture {
+  /** Stays the same whatever the author changes. */
+  readonly id: string;
+  /** The id of the scene, chapter, tag or idea that it shows. It goes with that. */
+  readonly of: string;
+  /** The description that it was made from, as it was then. Plain text. */
+  readonly source: string;
+  /** The image itself, as a data address such as "data:image/webp;base64,UklGR…". */
+  readonly image: string;
+}
+
 export interface Story {
   readonly title: string;
   readonly kind: StoryKind;
@@ -143,6 +155,8 @@ export interface Story {
   readonly ideas: readonly Idea[];
   /** In the order in which they were made. */
   readonly links: readonly IdeaLink[];
+  /** In the order in which they were added. */
+  readonly pictures: readonly Picture[];
   /** On the whole book. */
   readonly notes: RichText;
   /** Words that an older story can have. The file keeps them, and nothing shows them. */
@@ -181,6 +195,7 @@ export function newStory(title = ""): Story {
     tags: [],
     ideas: [],
     links: [],
+    pictures: [],
     notes: "",
     hub: FIRST_HUB,
     guide: null,
@@ -291,7 +306,14 @@ export function deleteScenes(story: Story, ids: readonly string[]): StoryEdit<re
       ? { ...idea, text: ideaWords(idea), about: null }
       : idea,
   );
-  return { ok: true, story: { ...story, scenes, ideas }, thing };
+  const pictures = picturesWithout(story, ids);
+  return { ok: true, story: { ...story, scenes, ideas, pictures }, thing };
+}
+
+/** The pictures that are left when what they show goes. */
+export function picturesWithout({ pictures }: Story, ids: readonly string[]): readonly Picture[] {
+  const isGone = ({ of }: Picture) => ids.includes(of);
+  return pictures.some(isGone) ? pictures.filter((picture) => !isGone(picture)) : pictures;
 }
 
 /** The ideas without their links to something that goes. */
@@ -327,6 +349,8 @@ export function replace<Thing extends { readonly id: string }>(
 
 /** An id that nothing in the story has, whatever sort of thing it is. */
 export function freshId(story: Story): string {
-  const { scenes, tags, ideas } = story;
-  return newId([...allChapters(story), ...scenes, ...tags, ...ideas].map(({ id }) => id));
+  const { scenes, tags, ideas, pictures } = story;
+  return newId(
+    [...allChapters(story), ...scenes, ...tags, ...ideas, ...pictures].map(({ id }) => id),
+  );
 }

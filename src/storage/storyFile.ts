@@ -26,6 +26,8 @@ export interface Story {
   ideas?: Idea[];
   /** In the order in which they were made. */
   links?: Link[];
+  /** In the order in which they were added. */
+  pictures?: Picture[];
   /** On the whole book. */
   notes?: RichText;
   /** The words of the Story Circle when left out. */
@@ -135,6 +137,15 @@ export interface Link {
   between: [Idea, Idea];
   /** A few words on the line. */
   label?: string;
+}
+
+/** An illustration of something in the story. */
+export interface Picture {
+  of: Scene | Chapter | Tag | Idea;
+  /** The description that it was made from, as it was then. */
+  source?: string;
+  /** The image itself, such as "data:image/webp;base64,UklGR…". AVIF, JPEG and PNG work too. */
+  image: string;
 }
 
 export interface Hub {

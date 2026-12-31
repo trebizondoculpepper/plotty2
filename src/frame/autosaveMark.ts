@@ -5,9 +5,11 @@ import type { TabMark } from "./Tabs.tsx";
 export function autosaveMark({
   place,
   failed,
+  leftOut,
   isPending,
 }: AutosaveState): Pick<TabMark, "kind" | "words"> | null {
   if (place === "off") return { kind: "warning", words: "Autosave is off." };
   if (failed) return { kind: "warning", words: "Autosave is unavailable." };
+  if (leftOut.length > 0) return { kind: "warning", words: "Not every picture is autosaved." };
   return isPending ? { kind: "waiting", words: "Changes are waiting to be autosaved." } : null;
 }

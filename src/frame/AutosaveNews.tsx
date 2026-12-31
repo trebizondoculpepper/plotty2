@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { Story } from "../model/story.ts";
+import { picturedNames } from "../model/pictures.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { note } from "../reports/reports.ts";
 import type { Autosave, AutosaveState, CopyProblem } from "../state/autosave.ts";
@@ -10,19 +11,29 @@ import styles from "./AutosaveNews.module.css";
 interface AutosaveTroubleProps {
   readonly autosave: Autosave;
   readonly state: AutosaveState;
+  readonly story: Story;
   readonly onSaveFile: () => void;
   /** Called when the message goes, and with it what may have had the focus. */
   readonly onGone: () => void;
 }
 
-/** Says in every view that no copy can be kept, until one can again. */
-export function AutosaveTrouble({ autosave, state, onSaveFile, onGone }: AutosaveTroubleProps) {
-  const isTrouble = state.failed && state.place !== "off";
-  const [was, setWas] = useState(false);
+/** Says in every view that no copy can be kept, or no whole one, until one can again. */
+export function AutosaveTrouble({
+  autosave,
+  state,
+  story,
+  onSaveFile,
+  onGone,
+}: AutosaveTroubleProps) {
+  // Another picture without room is news again.
+  const trouble = state.place === "off" ? "" : state.failed ? "failed" : state.leftOut.join(" ");
+  const isTrouble = trouble !== "";
+  const pictures = listed(picturedNames(story, state.leftOut).map((name) => `“${name}”`));
+  const [was, setWas] = useState("");
   const [isSeen, setIsSeen] = useState(false);
   const [tries, setTries] = useState(0);
-  if (isTrouble !== was) {
-    setWas(isTrouble);
+  if (trouble !== was) {
+    setWas(trouble);
     setIsSeen(false);
     setTries(0);
   }
@@ -30,8 +41,8 @@ export function AutosaveTrouble({ autosave, state, onSaveFile, onGone }: Autosav
   if (isTrouble && !hadTrouble) setHadTrouble(true);
 
   useEffect(() => {
-    if (isTrouble) note("Autosave can’t keep a copy");
-  }, [isTrouble]);
+    if (state.failed) note("Autosave can’t keep a copy");
+  }, [state.failed]);
 
   async function retry() {
     if (await autosave.retry()) onGone();
@@ -45,10 +56,20 @@ export function AutosaveTrouble({ autosave, state, onSaveFile, onGone }: Autosav
       </output>
       {isTrouble && !isSeen && (
         <section aria-label="Autosave problem" className={styles.notice}>
-          <p role="alert">
-            <strong>Autosave is unavailable.</strong> This browser refuses to keep a copy, for
-            example because it is full. Save the story to a file to keep your work.
-          </p>
+          {state.failed ? (
+            <p role="alert">
+              <strong>Autosave is unavailable.</strong> This browser refuses to keep a copy, for
+              example because it is full. Save the story to a file to keep your work.
+            </p>
+          ) : (
+            <p role="alert">
+              <strong>Not every picture is autosaved.</strong> This browser has no room for{" "}
+              {state.leftOut.length === 1
+                ? "a picture"
+                : `${state.leftOut.length.toLocaleString("en")} pictures`}{" "}
+              of {pictures}. Everything else is kept. Save the story to a file to keep all of it.
+            </p>
+          )}
           <div className={styles.row}>
             <button type="button" onClick={() => void retry()}>
               Try again

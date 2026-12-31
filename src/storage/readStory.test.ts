@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import * as fc from "fast-check";
-import { expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 import { FIRST_HUB } from "../model/hub.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { chooseKind } from "../model/storyKind.ts";
@@ -136,6 +136,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
       },
     ],
     links: [],
+    pictures: [],
     notes: "",
     hub: FIRST_HUB,
     guide: null,
@@ -725,4 +726,57 @@ test("only a retired idea has a reason", () => {
   const { story, mistakes } = read("became: [tag_k1, scene_m1]", 'reason: "Merged"');
   expect(story.ideas[0]).toMatchObject({ where: "board", reason: "" });
   expect(mistakes).toEqual(["22: Only a retired idea has a reason. It was left out."]);
+});
+
+describe("pictures", () => {
+  const image = "data:image/png;base64,iVBORw0KGgo=";
+  const withPicture = (fields: string, rest = "") => `
+const tag_k1: Tag = { name: "Mara", type: "character" };
+const picture_b1: Picture = {${fields}};
+export const story: Story = {
+  format: 1,
+  title: "Cinder",
+  chapters: [],
+  tags: [tag_k1],
+  pictures: [picture_b1],${rest}
+};`;
+  const readPicture = (fields: string, images?: Parameters<typeof readStory>[1]) => {
+    const read = readStory(withPicture(fields), images);
+    if (!read.ok) throw new Error(read.message);
+    const mistakes = read.mistakes.filter(({ thing }) => thing === "A picture");
+    return { pictures: read.story.pictures, tags: read.story.tags, mistakes };
+  };
+
+  test("an image can come from beside the text", () => {
+    const fields = ` of: tag_k1, source: "Tall" `;
+    const whole = [{ id: "b1", of: "k1", source: "Tall", image }];
+    expect(readPicture(fields, [{ id: "b1", image }])).toMatchObject({
+      pictures: whole,
+      mistakes: [],
+    });
+    expect(readPicture(`${fields}, image: "${image}"`)).toMatchObject({
+      pictures: whole,
+      mistakes: [],
+    });
+  });
+
+  test.each([
+    [" of: tag_k1 ", "The image of picture_b1 isn't here."],
+    [' of: tag_k1, image: "https://a.org/b.png" ', "isn't one that the app knows"],
+    [" of: tag_k1, image: 3 ", "isn't one that the app knows"],
+    [` image: "${image}" `, "picture_b1 is a picture of nothing."],
+    [` of: tag_k9, image: "${image}" `, "tag_k9 isn't defined."],
+  ])("a picture with a mistake is left out, and what it shows stays: %s", (fields, problem) => {
+    const { pictures, tags, mistakes } = readPicture(fields);
+    expect(pictures).toEqual([]);
+    expect(tags).toMatchObject([{ name: "Mara" }]);
+    expect(mistakes).toMatchObject([{ result: "The picture was left out." }]);
+    expect(mistakes[0].problem).toContain(problem);
+  });
+
+  test("an image of many megabytes is read, and a text without its end is refused", () => {
+    const large = `data:image/png;base64,${"A".repeat(12_000_000)}`;
+    expect(readPicture(` of: tag_k1, image: "${large}" `).pictures[0].image).toBe(large);
+    expect(readStory(withPicture(` of: tag_k1, image: "${large} `)).ok).toBe(false);
+  });
 });

@@ -138,11 +138,20 @@ The tab [Story](story-page.md#autosave) says in every view when there is somethi
 | A change is waiting to be kept      | A small dot, blue in Paper | "Changes are waiting to be autosaved." |
 | Autosave is off                     | A square with "!"          | "Autosave is off."                     |
 | Autosave is on, but no copy is kept | A square with "!"          | "Autosave is unavailable."             |
+| The copy lacks a picture            | A square with "!"          | "Not every picture is autosaved."      |
 
 - The dot goes without a word, and only when the latest change is kept. A copy that is older than that leaves it there.
 - The sign lies over the corner of the tab, so nothing moves when it comes or goes.
 
 **A failure is also said at once, above every view:** "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work." It has "Try again", "Save story" and "OK". It goes when a copy is kept again, which is said for a screen reader as "Autosave works again.", or after "OK". The sign on the tab stays until then. A failure after that shows it again.
+
+### Pictures without room
+
+The words of a story come first. When the browser has no room for a copy with all its [pictures](story-model.md#pictures), the copy is kept without the newest of them, and without as few as possible.
+
+- **It is said at once, above every view:** "Not every picture is autosaved. This browser has no room for a picture of “Mara”. Everything else is kept. Save the story to a file to keep all of it." It has the same buttons as a failure, and the same sign on the tab. Another picture without room shows it again.
+- Until a copy or a file has every picture, the browser [asks before the page closes](#leaving-the-page). If it is closed all the same, the story opens without the picture, and says so as for any [copy that can't be read whole](#coming-back).
+- What is kept in the last moment, while the page closes, can be the words alone. They then go with the pictures of the copy before.
 
 ### Where copies are kept
 
@@ -160,7 +169,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 
 - "System settings" is a link that opens [the choice](#where-copies-are-kept) with the focus on it. Closing it gives the focus back.
 - "Got it" is the only button. After it the notice doesn't come back, whichever story is open.
-- It shows only while there is a copy in the browser. So it isn't there when autosave is off, when it keeps copies in the tab only, when a copy fails, or in a new story that has nothing to keep yet. Until "Got it" it comes back with the next copy. Choosing where copies are kept answers it too.
+- It shows only while there is a copy in the browser. So it isn't there when autosave is off, when it keeps copies in the tab only, when a copy fails or lacks a picture, or in a new story that has nothing to keep yet. Until "Got it" it comes back with the next copy. Choosing where copies are kept answers it too.
 
 ### Coming back
 
@@ -188,7 +197,7 @@ The [New story screen](starting-a-story.md#the-new-story-screen) shows only when
 
 ### Leaving the page
 
-The browser asks before the page is closed if there are changes that aren't saved to a file and aren't safe either: autosave is off, set to this tab only, or failed.
+The browser asks before the page is closed if there are changes that aren't saved to a file and aren't safe either: autosave is off, set to this tab only, or failed, or its copy lacks a picture.
 
 ## Chapter bar
 

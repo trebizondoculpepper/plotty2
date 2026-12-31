@@ -1,5 +1,6 @@
 import { cleanName, sameName } from "./names.ts";
 import {
+  picturesWithout,
   freshId,
   replace,
   unlinked,
@@ -105,7 +106,8 @@ export function deleteTag(story: Story, id: string): StoryEdit<Tag> {
       : scene,
   );
   const ideas = unlinked(story.ideas, "tag", id);
-  return { ok: true, story: { ...story, tags, scenes, ideas }, thing };
+  const pictures = picturesWithout(story, [id]);
+  return { ok: true, story: { ...story, tags, scenes, ideas, pictures }, thing };
 }
 
 /** The first symbol as a reader sees it, which can be several characters to a computer. */
