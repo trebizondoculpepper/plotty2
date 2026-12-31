@@ -15,8 +15,10 @@ interface Now {
 }
 
 interface EditLogOptions {
-  /** Writes one down. */
-  readonly add: (words: string, options: { readonly at: number }) => void;
+  /** Writes one down, and gives its id. */
+  readonly add: (words: string, options: { readonly at: number }) => string;
+  /** Marks one as undone, or takes the mark away. */
+  readonly mark: (id: string, isUndone: boolean) => void;
   readonly wordsFor: (before: Story, after: Story, manner: "logged" | "turned") => string;
 }
 
@@ -28,8 +30,18 @@ export class EditLog {
     null;
   /** The step that was written down last. When it goes on after all, only what is new counts. */
   private written: { readonly before: Story; readonly after: Story } | null = null;
-  /** When each change was written down last, by its words. */
-  private readonly recent = new Map<string, number>();
+  /** When each change was written down last, by its words, and its id. */
+  private readonly recent = new Map<string, { readonly at: number; readonly id: string }>();
+  /** The ids of each step's entries, by the story before it. */
+  private readonly entriesOf = new WeakMap<Story, readonly string[]>();
+  /**
+   * The steps that an entry is about and that aren't undone, by their numbers. Writing in one scene
+   * can be several. The stories themselves would stay in memory here after Undo let go of them.
+   */
+  private readonly stepsOf = new Map<string, Set<number>>();
+  /** The number of each step, by the story before it. */
+  private readonly numbers = new WeakMap<Story, number>();
+  private numbered = 0;
   private lastTurn: { readonly words: string; readonly at: number } | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -53,6 +65,8 @@ export class EditLog {
       const { lastTurn } = this;
       this.lastTurn = { words, at };
       if (lastTurn?.words !== words || at - lastTurn.at >= AGAIN) this.options.add(words, { at });
+      if (turn.how === "Undone") this.undone(turn.after);
+      else this.redone(turn.before);
     } else if (before && originOf(before) === originOf(story)) {
       if (this.step?.before !== before) this.settle();
       this.step = { before, after: story, at };
@@ -66,6 +80,38 @@ export class EditLog {
     }
   };
 
+  /** An entry is undone once all its steps are. */
+  private undone(before: Story) {
+    for (const id of this.entriesOf.get(before) ?? []) {
+      const steps = this.stepsOf.get(id);
+      if (steps?.delete(this.numberOf(before)) && steps.size === 0) this.options.mark(id, true);
+    }
+  }
+
+  private redone(before: Story) {
+    for (const id of this.entriesOf.get(before) ?? []) {
+      const steps = this.stepsOf.get(id);
+      if (steps?.size === 0) this.options.mark(id, false);
+      steps?.add(this.numberOf(before));
+    }
+  }
+
+  /** Remembers which entry a step is in. One that goes on after all can have several. */
+  private file(before: Story, id: string, goesOn: boolean) {
+    const others = goesOn ? (this.entriesOf.get(before) ?? []) : [];
+    this.entriesOf.set(before, [...new Set([...others, id])]);
+    const steps = this.stepsOf.get(id) ?? new Set();
+    this.stepsOf.set(id, steps.add(this.numberOf(before)));
+  }
+
+  private numberOf(before: Story): number {
+    const known = this.numbers.get(before);
+    if (known !== undefined) return known;
+    this.numbered += 1;
+    this.numbers.set(before, this.numbered);
+    return this.numbered;
+  }
+
   /** Writes down the step that could still have gone on. */
   readonly settle = () => {
     clearTimeout(this.timer);
@@ -73,13 +119,18 @@ export class EditLog {
     this.step = null;
     if (!step) return;
     const { before, after, at } = step;
-    const from = this.written?.before === before ? this.written.after : before;
+    const goesOn = this.written?.before === before;
+    const from = goesOn && this.written ? this.written.after : before;
     this.written = { before, after };
     const words = this.options.wordsFor(from, after, "logged");
     const last = this.recent.get(words);
-    if (last !== undefined && at - last < AGAIN) return;
-    this.recent.set(words, at);
+    if (last !== undefined && at - last.at < AGAIN) {
+      this.file(before, last.id, goesOn);
+      return;
+    }
     this.lastTurn = null;
-    this.options.add(words, { at });
+    const id = this.options.add(words, { at });
+    this.recent.set(words, { at, id });
+    this.file(before, id, goesOn);
   };
 }

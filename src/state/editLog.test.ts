@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { EditLog } from "./editLog.ts";
-import { changeStory, newHistory, replaceStory, undo, type History } from "./history.ts";
+import { changeStory, newHistory, redo, replaceStory, undo, type History } from "./history.ts";
 import type { Turn } from "./useStory.ts";
 
 beforeEach(() => void vi.useFakeTimers({ now: 1_000_000 }));
@@ -10,8 +10,17 @@ afterEach(() => void vi.useRealTimers());
 /** A story that is edited by its title, and the entries as "1000: Ash to Snow". */
 function edited() {
   const entries: string[] = [];
+  /** The words of those that are marked. */
+  const undone = new Set<string>();
   const log = new EditLog({
-    add: (words, { at }) => entries.push(`${at - 1_000_000}: ${words}`),
+    add: (words, { at }) => {
+      entries.push(`${at - 1_000_000}: ${words}`);
+      return words;
+    },
+    mark: (id, isUndone) => {
+      if (isUndone) undone.add(id);
+      else undone.delete(id);
+    },
     wordsFor: (before, after, manner) => `${before.title} to ${after.title}, ${manner}`,
   });
   let history = newHistory(newStory("Ash"));
@@ -22,6 +31,7 @@ function edited() {
   go(history);
   return {
     entries,
+    marked: () => [...undone],
     log,
     rename: (title: string) =>
       go(changeStory(history, (story) => renameStory(story, title), Date.now())),
@@ -30,6 +40,11 @@ function edited() {
       const before = history.story;
       const next = undo(history);
       go(next, { how: "Undone", before, after: next.story });
+    },
+    redo: () => {
+      const before = history.story;
+      const next = redo(history);
+      go(next, { how: "Redone", before, after: next.story });
     },
   };
 }
@@ -108,4 +123,53 @@ test("another story in its place is no change, and what came before it is settle
   rename("Dance");
   vi.advanceTimersByTime(1000);
   expect(entries.at(-1)).toBe("1000: Ball to Dance, logged");
+});
+
+test("what is undone is marked, one after the other, until it is done again", () => {
+  const { marked, rename, undo: goBack, redo: goOn } = edited();
+  const [first, second] = ["Ash to Snow, logged", "Snow to Rose, logged"];
+  for (const title of ["Snow", "Rose"]) {
+    rename(title);
+    vi.advanceTimersByTime(1000);
+  }
+  goBack();
+  expect(marked()).toEqual([second]);
+  goBack();
+  expect(marked()).toEqual([second, first]);
+  goOn();
+  expect(marked()).toEqual([second]);
+  // Another change instead of Redo leaves the mark, and has none itself.
+  rename("Ball");
+  vi.advanceTimersByTime(1000);
+  expect(marked()).toEqual([second]);
+  goBack();
+  expect(marked()).toEqual([second, "Snow to Ball, logged"]);
+});
+
+test("an entry for several steps is marked once all of them are undone", () => {
+  const { marked, rename, undo: goBack, redo: goOn } = edited();
+  for (const title of ["Snow", "Ash", "Snow"]) {
+    rename(title);
+    vi.advanceTimersByTime(1000);
+  }
+  const [out, back] = ["Ash to Snow, logged", "Snow to Ash, logged"];
+  goBack();
+  expect(marked()).toEqual([]);
+  goBack();
+  expect(marked()).toEqual([back]);
+  goBack();
+  expect(marked()).toEqual([back, out]);
+  goOn();
+  expect(marked()).toEqual([back]);
+});
+
+test("a step that was written down in two parts has both marked", () => {
+  const { log, marked, rename, undo: goBack } = edited();
+  rename("Snow");
+  vi.advanceTimersByTime(100);
+  log.settle();
+  rename("Rose");
+  vi.advanceTimersByTime(1000);
+  goBack();
+  expect(marked()).toEqual(["Ash to Snow, logged", "Snow to Rose, logged"]);
 });

@@ -284,12 +284,19 @@ export class Autosave {
   /** The browser couldn't make a file of the story. */
   readonly notInFile = () => this.note("file", "refused");
 
-  /** Something was done to this story, or failed. The words name things by their titles alone. */
+  /**
+   * Something was done to this story, or failed. The words name things by their titles alone. Gives
+   * the id of what was written down.
+   */
   readonly did = (words: string, { at = Date.now(), isDone = true } = {}) => {
     this.deeds += 1;
     const id = `${this.writer}-did-${this.deeds}`;
     this.log.add({ id, story: this.own.id, at, words, isDone }, this.state.place);
+    return id;
   };
+
+  /** What was written down with this id was undone, or is done again. */
+  readonly didUndo = (id: string, isUndone: boolean) => this.log.mark(this.own.id, id, isUndone);
 
   /** What happened to this story, the newest first. */
   readonly entries = (): Promise<readonly Entry[]> => this.log.of(this.own.id);

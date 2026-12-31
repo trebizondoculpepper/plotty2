@@ -99,7 +99,9 @@ function begun(name: string, from: Start): Story {
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
-  const { story, change, replace, start, turn, turns, before, ...history } = useStory(opened.story);
+  const { story, change, replace, start, turn, turns, before, after, ...history } = useStory(
+    opened.story,
+  );
   useUndoKeys(history);
   const [said, setSaid] = useSaid(turns);
   const [bar, setBar] = useState<HTMLElement | null>(null);
@@ -714,7 +716,12 @@ export function App({ views, opened }: AppProps) {
               </span>
             )}
           </output>
-          <MainMenu {...history} {...menu} />
+          <MainMenu
+            {...{ story, before, after }}
+            undo={history.undo}
+            redo={history.redo}
+            {...menu}
+          />
           <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
         </header>
         <Docks

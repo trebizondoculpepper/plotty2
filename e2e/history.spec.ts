@@ -106,7 +106,7 @@ test("edits, Undo and loading are listed with titles, and each story has its own
   await expect(words).toHaveText([
     "A story couldn’t be opened from a file.",
     "Undone. “Ash” is back.",
-    "The scene “Ash” was deleted.",
+    "The scene “Ash” was deleted. Undone.",
   ]);
   await expect(log(page)).not.toContainText(/nobody|private-name|no story/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -201,4 +201,57 @@ test("it can be read in every skin", async ({ page }) => {
       await page.keyboard.press("Escape");
     });
   }
+});
+
+test("the menu says what Undo and Redo change next, and the list marks what is undone", async ({
+  page,
+}) => {
+  const words = rows(page).filter({ hasNotText: "Autosave" }).locator("span");
+  const item = (name: string) => page.getByRole("menuitem", { name, exact: true });
+  const step = page.getByRole("button", { name: "Menu", exact: true });
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await expectAutosaved(page);
+  await page.getByRole("tab", { name: "Ideas" }).click();
+  await page.getByRole("textbox", { name: "New idea" }).fill("A pumpkin");
+  await page.keyboard.press("Enter");
+  await expectAutosaved(page);
+  // A save is no step.
+  await step.press("Enter");
+  await expect(item("Undo")).toHaveAccessibleDescription("Takes back: An idea was added.");
+  await expect(item("Redo")).toHaveAccessibleDescription("");
+  await item("Undo").hover();
+  await expect(page.locator('[data-next="Takes back: An idea was added."]')).toBeVisible();
+  await expectAccessible(page);
+  await page.keyboard.press("Enter");
+
+  await step.press("Enter");
+  await expect(item("Undo")).toHaveAccessibleDescription(
+    "Takes back: The title of the story changed.",
+  );
+  await expect(item("Redo")).toHaveAccessibleDescription("Does again: An idea was added.");
+  await page.keyboard.press("Escape");
+  await chooseInMenu(page, "History");
+  await expect(words).toHaveText([
+    "Undone. An idea is gone.",
+    "An idea was added. Undone.",
+    "The title of the story changed.",
+  ]);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await chooseInMenu(page, "Redo");
+  await chooseInMenu(page, "History");
+  await expect(words.last()).toHaveText("The title of the story changed.");
+  await expect(words.filter({ hasText: "An idea was added." })).toHaveText("An idea was added.");
+  await page.keyboard.press("Escape");
+
+  // It has room beside the menu in a narrow window too.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await step.press("Enter");
+  await item("Undo").hover();
+  const next = page.locator('[data-next="Takes back: An idea was added."]');
+  await expect(next).toBeVisible();
+  const box = await next.boundingBox();
+  expect(box?.x).toBeGreaterThanOrEqual(0);
+  await expectAccessible(page);
 });

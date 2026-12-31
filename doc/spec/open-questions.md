@@ -249,3 +249,4 @@ Nobody has confirmed these:
 - For [who and what is in a picture of a scene](story-model.md#asking-for-a-picture): that places and things are offered as well as characters, that those with a description are ticked at first and pictures never are, and that a new picture gets its name only after it is kept.
 - For [keeping a picture](story-model.md#keeping-or-discarding-a-picture): that `Escape` doesn't discard it, that it is kept as a WebP where the browser can make one, and that a kept picture of a scene doesn't stand for the scene until the author chooses it.
 - For [looking at pictures](story-model.md#looking-at-pictures): that "Remove" needs no second click, that a card on the board shows no picture itself, and that what a picture shows can't be rewritten once it is kept.
+- For [Undo and Redo](common-rules.md#undo): the words "Takes back:" and "Does again:", and that an entry in History for several steps is marked only once all of them are undone.

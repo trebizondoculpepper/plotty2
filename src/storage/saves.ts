@@ -34,6 +34,8 @@ interface Deed {
   /** A sentence with the titles as they were then. */
   readonly words: string;
   readonly isDone: boolean;
+  /** It was undone, and not done again. */
+  readonly isUndone?: boolean;
 }
 
 export type Entry = Save | Deed;
@@ -98,6 +100,22 @@ export async function keepSaves(saves: readonly Entry[]): Promise<void> {
 export function keepTabSaves(saves: readonly Entry[]): void {
   const all = new Map([...saves, ...readTabSaves()].map((save) => [save.id, save]));
   sessionStorage.setItem(TAB_SAVES, JSON.stringify([...all.values()]));
+}
+
+/** Marks what was undone, or takes the mark away once it is done again. */
+export async function markEntries(ids: readonly string[], isUndone: boolean): Promise<void> {
+  const mark = (entry: Entry) => (ids.includes(entry.id) ? { ...entry, isUndone } : entry);
+  const ofTab = readTabSaves();
+  if (ofTab.some(({ id }) => ids.includes(id)))
+    sessionStorage.setItem(TAB_SAVES, JSON.stringify(ofTab.map(mark)));
+  await inStore(SAVES, "readwrite", (store) =>
+    Promise.all(
+      ids.map(async (id) => {
+        const old: unknown = await answer(store.get(id));
+        if (isEntry(old)) await answer(store.put(mark(old)));
+      }),
+    ),
+  );
 }
 
 /** Deletes those of every story that isn't among these. */

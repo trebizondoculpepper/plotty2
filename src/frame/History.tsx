@@ -131,7 +131,10 @@ export function History({ autosave, saving, onClose }: HistoryProps) {
                     {PLACES[entry.to]}: <b>{outcomeOf(entry)}</b>
                   </span>
                 ) : (
-                  <span>{entry.isDone ? entry.words : <b>{entry.words}</b>}</span>
+                  <span>
+                    {entry.isDone ? entry.words : <b>{entry.words}</b>}
+                    {entry.isUndone === true && <b> Undone.</b>}
+                  </span>
                 )}
               </li>
             ))}

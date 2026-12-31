@@ -1,0 +1,24 @@
+/* It stands beside the menu, which would cut off what isn't fixed. */
+.next {
+  position: fixed;
+  display: none;
+  translate: calc(-100% - 24px) 0;
+}
+
+.next::before {
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 210px));
+  border: 1px solid var(--text-quiet);
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  content: attr(data-next);
+}
+
+[data-focused] > .next {
+  display: block;
+}

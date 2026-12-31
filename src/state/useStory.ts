@@ -57,6 +57,8 @@ export function useStory(opened: Story) {
     turns,
     /** The story before the last step, which goes on while changes follow each other fast. */
     before: past.at(-1) ?? null,
+    /** The story that Redo would bring back. */
+    after: future.at(0) ?? null,
     canUndo: past.length > 0,
     canRedo: future.length > 0,
     undo: useCallback(() => step(turning("Undone", undo)), []),

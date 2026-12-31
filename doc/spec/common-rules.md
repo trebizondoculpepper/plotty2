@@ -46,6 +46,7 @@ Each view has a selection of its own, which goes when the view changes. The scen
 
 - Every change to the story can be undone, also deleting, loading and starting over. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
 - `Cmd`+`Z` undoes, and `Shift`+`Cmd`+`Z` or `Cmd`+`Y` does it again. In a text that is being written they belong to the text. "Undo" and "Redo" are also in the [menu](page-frame.md#menu), in every view.
+- **The menu says what comes next.** While the mouse or the focus is on "Undo" or "Redo", a line beside it says "Takes back: The scene “Ash” was deleted." or "Does again: …". A screen reader hears it with the item. Only the next step can be taken, never an older one by itself. A save isn't a step.
 - Changes to the app rather than the story, such as the place of a window, aren't undone.
 - What came back or went again is said for a screen reader, such as "Undone. “Ash” is back." Older messages, such as where a scene was moved to, end with it.
 

@@ -13,7 +13,9 @@ interface Edited {
 
 /** Has what is done to the story written down. It comes after `useAutosave`, which tells whose it is. */
 export function useEditLog({ story, before, turn }: Edited, autosave: Autosave): EditLog {
-  const [edits] = useState(() => new EditLog({ add: autosave.did, wordsFor: changeWords }));
+  const [edits] = useState(
+    () => new EditLog({ add: autosave.did, mark: autosave.didUndo, wordsFor: changeWords }),
+  );
   useEffect(() => edits.follow({ story, before, turn }), [edits, story, before, turn]);
   useEffect(() => {
     // The step that could still go on is written down before the page can close.

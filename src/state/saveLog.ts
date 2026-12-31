@@ -4,6 +4,7 @@ import {
   isSave,
   keepSaves,
   keepTabSaves,
+  markEntries,
   readSaves,
   sharedSaves,
   type Entry,
@@ -37,6 +38,23 @@ export class SaveLog {
       await dropEntries(done);
       if (place === "browser") await keepSaves(past);
       if (place === "tab") keepTabSaves(past);
+    });
+  };
+
+  /**
+   * What was written down with this id was undone, or done again. Where the story went on with a copy
+   * of its own, its entry has a longer id, which begins with this one.
+   */
+  readonly mark = (story: string, id: string, isUndone: boolean) => {
+    const isIt = (entry: Entry) =>
+      entry.story === story && (entry.id === id || entry.id.startsWith(`${id}.`));
+    void this.next(async () => {
+      this.ofPage = this.ofPage.map((entry) => (isIt(entry) ? { ...entry, isUndone } : entry));
+      const kept = (await readSaves(story)).filter(isIt);
+      await markEntries(
+        kept.map((entry) => entry.id),
+        isUndone,
+      );
     });
   };
 

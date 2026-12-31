@@ -3,12 +3,19 @@ import { Button } from "react-aria-components/Button";
 import { Menu, MenuItem, MenuTrigger } from "react-aria-components/Menu";
 import { Separator } from "react-aria-components/Separator";
 import { Popover } from "react-aria-components/Popover";
+import { Text } from "react-aria-components/Text";
+import type { Story } from "../model/story.ts";
+import { changeWords } from "../ui/changeWords.ts";
 import menu from "../ui/SceneMenu.module.css";
+import styles from "./MainMenu.module.css";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 
 interface MainMenuProps {
-  readonly canUndo: boolean;
-  readonly canRedo: boolean;
+  readonly story: Story;
+  /** What Undo brings back, or null when there is nothing to undo. */
+  readonly before: Story | null;
+  /** What Redo brings back. */
+  readonly after: Story | null;
   readonly undo: () => void;
   readonly redo: () => void;
   readonly onNew: () => void;
@@ -21,7 +28,7 @@ interface MainMenuProps {
 
 /** Undo and Redo, and what is done to the story as a whole or to the app, and not all the time. */
 export function MainMenu(props: MainMenuProps) {
-  const { canUndo, canRedo, undo, redo } = props;
+  const { story, before, after, undo, redo } = props;
   const { onNew, onLoad, onSave, onExport, onSettings, onHistory } = props;
   const [isOpen, setIsOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -42,11 +49,23 @@ export function MainMenu(props: MainMenuProps) {
       </Button>
       <Popover placement="bottom end" className={menu.popover}>
         <Menu className={menu.menu}>
-          <MenuItem className={menu.item} isDisabled={!canUndo} onAction={() => choose(undo)}>
-            Undo
+          <MenuItem
+            className={menu.item}
+            isDisabled={!before}
+            textValue="Undo"
+            onAction={() => choose(undo)}
+          >
+            <Text slot="label">Undo</Text>
+            {before && <Next how="Takes back" before={before} after={story} />}
           </MenuItem>
-          <MenuItem className={menu.item} isDisabled={!canRedo} onAction={() => choose(redo)}>
-            Redo
+          <MenuItem
+            className={menu.item}
+            isDisabled={!after}
+            textValue="Redo"
+            onAction={() => choose(redo)}
+          >
+            <Text slot="label">Redo</Text>
+            {after && <Next how="Does again" before={story} after={after} />}
           </MenuItem>
           <Separator className={menu.line} />
           <MenuItem className={menu.item} onAction={() => choose(onNew)}>
@@ -70,5 +89,25 @@ export function MainMenu(props: MainMenuProps) {
         </Menu>
       </Popover>
     </MenuTrigger>
+  );
+}
+
+interface NextProps {
+  readonly how: string;
+  readonly before: Story;
+  readonly after: Story;
+}
+
+/** Says beside the menu which step is next, when the mouse or the focus is on its item. */
+function Next({ how, before, after }: NextProps) {
+  const words = `${how}: ${changeWords(before, after, "logged")}`;
+  return (
+    <>
+      <Text slot="description" hidden>
+        {words}
+      </Text>
+      {/* The style sheet writes the words, since text in here would be part of what the item is called. */}
+      <span aria-hidden="true" data-next={words} className={styles.next} />
+    </>
   );
 }

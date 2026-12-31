@@ -198,6 +198,29 @@ test("what one of two tabs did after they went apart is only in its own list", a
   expect(JSON.stringify(await readSaves(story))).not.toContain("Theirs.");
 });
 
+test("what is undone is marked wherever it is kept, also after two tabs went apart", async () => {
+  const first = await openStory();
+  const id = first.autosave.did("Both.");
+  await change(first.autosave, renameStory(first.story, "Both"));
+  sessionStorage.clear();
+  const second = await openStory();
+  vi.advanceTimersByTime(1000);
+  await change(first.autosave, renameStory(first.story, "First"));
+  await change(second.autosave, renameStory(second.story, "Second"));
+  const marks = async ({ autosave }: { autosave: Autosave }) =>
+    (await autosave.entries()).flatMap((entry) => (isSave(entry) ? [] : [entry.isUndone ?? false]));
+  // One of them has a copy of its own, in which the entry has another id.
+  for (const each of [first, second]) each.autosave.didUndo(id, true);
+  expect([await marks(first), await marks(second)]).toEqual([[true], [true]]);
+  first.autosave.didUndo(id, false);
+  expect([await marks(first), await marks(second)]).toEqual([[false], [true]]);
+
+  second.autosave.choosePlace("tab");
+  const own = second.autosave.did("Here.");
+  second.autosave.didUndo(own, true);
+  expect(await marks(second)).toEqual([true, true]);
+});
+
 test("that also holds for what was only kept in the tab before", async () => {
   const first = await openStory();
   await change(first.autosave, renameStory(first.story, "Both"));
