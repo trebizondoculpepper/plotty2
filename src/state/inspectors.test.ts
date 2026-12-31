@@ -130,6 +130,8 @@ describe("which are open", () => {
       { id: chapter.id, awaited: null },
       { id: "Rose", isComing: true },
     ]);
+    // While it is in another view it goes on waiting for the first.
+    expect(followClick(open, story, "chapter", "Rose", ({ key }) => key === 2)).toBe(open);
     // In another story it waits for its own to come back, and nothing there changes it.
     const other = begin().story;
     const kept = stillThere(all, other);
@@ -146,6 +148,17 @@ describe("which are open", () => {
     const changed = setInspector(atSnow, 1, { draft: drafted({}, snow, "title", "Ice") });
     const again = inspect(changed, story, "chapter", "Snow", { from });
     expect(again).toMatchObject([{ id: "Snow", draft: changed[0].draft, was: null }]);
+  });
+
+  test("a new one opens where it is told, and one that is open stays there", () => {
+    const { story, ids } = begin();
+    const left = { side: "left", floats: false } as const;
+    let all = inspectClicked([], story, ids[0], null, left);
+    all = inspect(all, story, "scene", ids[1], { from, side: "right", floats: true });
+    expect(all).toMatchObject([left, { side: "right", floats: true }]);
+    all = inspect(all, story, "scene", ids[1], { from, ...left });
+    all = inspectClicked(all, story, ids[2], from, { floats: true });
+    expect(all).toMatchObject([left, { side: "right", floats: true }]);
   });
 
   test("a click leaves the note behind that was open", () => {

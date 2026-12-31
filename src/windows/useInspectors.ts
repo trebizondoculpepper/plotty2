@@ -28,6 +28,7 @@ import {
   type Inspectors,
   type Side,
 } from "../state/inspectors.ts";
+import { useInspectorStart } from "../state/useInspectorStart.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import type { InspectorPlace } from "./FloatingWindow.tsx";
 import { useDockRoom } from "./useDockRoom.ts";
@@ -41,8 +42,10 @@ export function useInspectors(story: Story, view: string | undefined) {
   const [opensAgain, turnOpensAgain] = useSwitch("edit-scene-open", false);
   /** Whether a new one shows the notes of its scene: what was chosen last in any of them. */
   const [showsNotes, turnNotes] = useSwitch("notes", false);
+  const { docks: isDocked, side: newSide } = useInspectorStart();
+  const start = { showsNotes, side: newSide, floats: !isDocked };
   const [kept, setKept] = useState<Inspectors>(() =>
-    opensAgain ? inspectClicked([], story, null, null, showsNotes) : [],
+    opensAgain ? inspectClicked([], story, null, null, start) : [],
   );
   const all = arrived(stillThere(kept, story), view);
   if (all !== kept) setKept(all);
@@ -119,13 +122,13 @@ export function useInspectors(story: Story, view: string | undefined) {
     show: (key: number) => setKept((now) => bringForward(now, key)),
     inspect(kind: Inspected, id: string, details: Partial<Pick<Inspector, "note" | "wantedText">>) {
       const from = document.activeElement;
-      setKept((now) => inspect(now, story, kind, id, { ...details, from, showsNotes }));
+      setKept((now) => inspect(now, story, kind, id, { ...details, ...start, from }));
     },
     /** Opens the one that follows, at the scene that was clicked last. */
     inspectClicked(id: string | null) {
       const from = document.activeElement;
       if (!opensAgain) turnOpensAgain();
-      setKept((now) => inspectClicked(now, story, id, from, showsNotes));
+      setKept((now) => inspectClicked(now, story, id, from, start));
     },
     /** Something was selected, which the one that follows its kind goes to. */
     follow: (kind: Inspected, id: string) =>

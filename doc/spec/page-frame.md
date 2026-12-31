@@ -90,6 +90,7 @@ About the app. They are remembered on this device, apply to every story and aren
 - **"Themed pointers"**, a switch: whether each skin has a [mouse pointer of its own](appearance.md#pointers).
 - **"Enable guided tours"**, a switch, on at first. Off, no message of the [guided tours](#guided-tours) shows. Which ones the author has seen stays known, so on again they go on where they were.
 - **"Reset guided tours"** shows all their messages again, and the notice about the [first copy](#autosave). It neither turns the tours on, nor changes the story, nor brings back the [welcome](#the-welcome).
+- **"Dock new Inspectors"**, a switch under "Inspectors", on at first, and **"Side for new Inspectors"**, "Left" or "Right", which is "Right" at first: [where an Inspector opens](common-rules.md#inspectors). "Restore defaults for Inspectors" sets both back.
 - **"Autosave"**: [where copies of the stories are kept](#where-copies-are-kept), or that none is.
 - **"Send diagnostics to Sentry"**, a switch under "Privacy and diagnostics", off at first: whether the published page sends [reports](common-rules.md#reports) about itself. Below it stands what they are, and that the story is never in them. Another copy of Plotty says that it never sends any. Then follows, always in sight, why Plotty uses Sentry, a list of [everything that is sent](common-rules.md#reports), what stays private, how a [report of one bug](common-rules.md#reporting-a-bug) and a public one on GitHub differ from it, and what turning it off does. "Privacy" in the search leads here.
 
@@ -395,7 +396,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, and the tag it was filtered by, as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
-- **Windows and panels:** place and size of the Jotter, Colours, Stamps and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. On which side an Inspector is docked, or whether it floats, isn't kept: each opens at the right. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. None is kept across tabs then. All notes and dialogs always start closed.
+- **Windows and panels:** place and size of the Jotter, Colours, Stamps and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. Where one of them is docked, or whether it floats, isn’t kept: each opens where [System settings](#system-settings) say. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. None is kept across tabs then. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **The Scene Inspector:** whether the main text is folded.
 - **The Scene and Chapter Inspectors:** whether the [linked ideas](ideas.md#linked-ideas) are folded.

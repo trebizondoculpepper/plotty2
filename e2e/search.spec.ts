@@ -571,5 +571,9 @@ for (const skin of ["Paper", "Neon"]) {
     await search(page).fill("reset guided");
     await page.keyboard.press("Enter");
     await expect(settings.getByRole("button", { name: "Reset guided tours" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await search(page).fill("dock new");
+    await page.keyboard.press("Enter");
+    await expect(settings.getByRole("switch", { name: "Dock new Inspectors" })).toBeFocused();
   });
 }

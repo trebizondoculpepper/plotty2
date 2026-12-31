@@ -63,6 +63,10 @@
   margin-top: 4px;
 }
 
+.part .choice {
+  margin-top: 12px;
+}
+
 .reset {
   display: flex;
   flex-wrap: wrap;

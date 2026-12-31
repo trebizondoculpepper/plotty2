@@ -34,6 +34,7 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "idea.unlink": "2026-12-31",
   "inspector.keep": "2026-12-31",
   "inspector.follow": "2026-12-31",
+  "settings.inspectors": "2026-12-31",
   "export.markdown": "2026-12-31",
 };
 

@@ -548,6 +548,24 @@ test("letting an Inspector follow is a use, and what it goes to isn’t", async 
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("each change of where Inspectors open is a use, and restoring isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await chooseInMenu(page, "System settings");
+  await page.getByRole("switch", { name: "Dock new Inspectors" }).press("Space");
+  await page.getByRole("radio", { name: "Right", exact: true }).press("ArrowLeft");
+  await page.getByRole("button", { name: "Restore defaults for Inspectors" }).press("Enter");
+  await waitForAll(page);
+  await expect
+    .poll(() => uses(sent).filter((use) => use.startsWith("settings.")), { timeout: 30_000 })
+    .toEqual(["settings.inspectors", "settings.inspectors"]);
+});
+
 test("many uses at once all arrive", async ({ page, baseURL }) => {
   test.setTimeout(60_000);
   const sent = await asPublished(page, baseURL ?? "");

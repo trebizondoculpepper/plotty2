@@ -630,3 +630,27 @@ The plan is on [#615](https://github.com/trebizondoculpepper/plotty2/issues/615)
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                        |
 
 The tests are in [e2e/inspectorFollow.spec.ts](../../e2e/inspectorFollow.spec.ts).
+
+## Where Inspectors open
+
+The plan is on [#617](https://github.com/trebizondoculpepper/plotty2/issues/617).
+
+> Open System settings. Left. Close.
+
+| Spoken intent           | Target                                                                               | Path                                 | Spoken result                                                           | How it is shown           |
+| ----------------------- | ------------------------------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------------------- | ------------------------- |
+| "Let them float"        | The switch "Dock new Inspectors" in System settings, or the same words in the search | `Tab` and `Space`, a click or a tap  | "Off". What it does is its description                                  | Test, with keys and a tap |
+| "Open them at the left" | "Left" in the group "Side for new Inspectors"                                        | The arrow keys, a click or a tap     | "Left", chosen                                                          | Test, with keys and a tap |
+| "As at first"           | "Restore defaults for Inspectors"                                                    | `Tab` and `Return`, a click or a tap | "New Inspectors are docked at the right." The focus stays on the button | Test, with keys           |
+
+| Criterion                                                        | Result     | Evidence                                                                                  |
+| ---------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships                                     | Pass       | A part with a heading, a switch, and a group of two choices with a name. Checked with axe |
+| 1.4.3 Contrast                                                   | Pass       | Checked with axe in every skin                                                            |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 640 pixels each control can be scrolled to whole, in a test                     |
+| 2.1.1 Keyboard                                                   | Pass       | A test changes each with keys alone                                                       |
+| 3.2.2 On input                                                   | Pass       | A choice moves nothing that is open, in a test                                            |
+| 4.1.3 Status messages                                            | Pass       | What restoring did is spoken                                                              |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                    |
+
+The tests are in [e2e/inspectorStart.spec.ts](../../e2e/inspectorStart.spec.ts).

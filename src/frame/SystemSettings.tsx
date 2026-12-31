@@ -5,12 +5,20 @@ import { chooseSkin, SKINS, SYSTEM, useSkinChoice } from "../theme/skins.ts";
 import type { Autosave, AutosaveState } from "../state/autosave.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { AutosaveChoice } from "./AutosaveChoice.tsx";
+import { InspectorStart } from "./InspectorStart.tsx";
 import { Diagnostics } from "./Diagnostics.tsx";
 import { Switch } from "../ui/Switch.tsx";
 import styles from "./SystemSettings.module.css";
 
 /** What can be changed here. */
-export type Setting = "skin" | "pointers" | "tours" | "resetTours" | "autosave" | "diagnostics";
+export type Setting =
+  | "skin"
+  | "pointers"
+  | "tours"
+  | "resetTours"
+  | "inspectors"
+  | "autosave"
+  | "diagnostics";
 
 interface SystemSettingsProps {
   /** Which of them has the focus first. */
@@ -92,6 +100,7 @@ export function SystemSettings({ wanted, onClose, autosave, saving }: SystemSett
               : "The guided tours start again once they are enabled.")}
         </output>
       </div>
+      <InspectorStart isWanted={wanted === "inspectors"} />
       <AutosaveChoice autosave={autosave} saving={saving} isWanted={wanted === "autosave"} />
       <Diagnostics isWanted={wanted === "diagnostics"} />
     </Dialog>

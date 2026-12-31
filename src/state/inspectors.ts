@@ -78,15 +78,24 @@ export interface Inspector {
 
 export type Inspectors = readonly Inspector[];
 
-type Details = Partial<Pick<Inspector, "note" | "wantedText" | "showsNotes">> & {
-  readonly from: Element | null;
-};
+/** How a new one begins. */
+type Start = Partial<Pick<Inspector, "showsNotes" | "side" | "floats">>;
+
+type Details = Start &
+  Partial<Pick<Inspector, "note" | "wantedText">> & {
+    readonly from: Element | null;
+  };
 
 const EMPTY: ChapterDraft = {};
 
 const nextUse = (all: Inspectors) => Math.max(0, ...all.map(({ used }) => used)) + 1;
 
-function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" | "follows">) {
+function add(
+  all: Inspectors,
+  story: Story,
+  one: Pick<Inspector, "kind" | "id" | "follows">,
+  { showsNotes = false, side = "right", floats = false }: Start,
+) {
   const taken = all.filter(({ kind }) => kind === one.kind).map(({ slot }) => slot);
   let slot = 0;
   while (taken.includes(slot)) slot += 1;
@@ -101,8 +110,8 @@ function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" |
     views: [],
     isComing: true,
     isKept: false,
-    side: "right",
-    floats: false,
+    side,
+    floats,
     used: nextUse(all),
     focusCount: 0,
     from: null,
@@ -111,7 +120,7 @@ function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" |
     draft: EMPTY,
     was: null,
     awaited: null,
-    showsNotes: false,
+    showsNotes,
   };
   return [...all, added];
 }
@@ -144,14 +153,14 @@ export function isInspected(all: Inspectors, story: Story, kind: Inspected, id: 
 /**
  * Opens a thing in an Inspector of its own, or gives the focus to the one that has it already. When
  * that is the one that follows, it only came here with a click, so it goes back to what it showed
- * before. Otherwise the next click would take away what was opened. `showsNotes` is for a new one.
+ * before. Otherwise the next click would take away what was opened. What `start` says is for a new one.
  */
 export function inspect(
   all: Inspectors,
   story: Story,
   kind: Inspected,
   id: string,
-  { from, note = null, wantedText = null, showsNotes = false }: Details,
+  { from, note = null, wantedText = null, ...start }: Details,
 ): Inspectors {
   const found = inspectorOf(all, story, kind, id);
   const goesBack = found !== undefined && !isInspected(all, story, kind, id);
@@ -159,7 +168,7 @@ export function inspect(
   const others = goesBack
     ? all.map((each) => (each === found ? goBack(all, story, each) : each))
     : all;
-  const now = known ? all : add(others, story, { kind, id, follows: false });
+  const now = known ? all : add(others, story, { kind, id, follows: false }, start);
   const { key } = known ?? now[now.length - 1];
   return now.map((each) =>
     each.key === key
@@ -170,7 +179,7 @@ export function inspect(
           note,
           wantedText,
           // A note from a list is to be seen.
-          showsNotes: (known ? each.showsNotes : showsNotes) || note?.why === "list",
+          showsNotes: each.showsNotes || note?.why === "list",
           focusCount: each.focusCount + 1,
           used: nextUse(now),
           from: opener(each, from),
@@ -212,7 +221,7 @@ export function inspectClicked(
   story: Story,
   id: string | null,
   from: Element | null,
-  showsNotes = false,
+  start: Start = {},
 ): Inspectors {
   const follower = followerOf(all, "scene");
   if (follower) {
@@ -231,8 +240,8 @@ export function inspectClicked(
   }
   // With the page it opens again by itself, and then doesn't take the focus.
   const focusCount = from ? 1 : 0;
-  return add(all, story, { kind: "scene", id, follows: true }).map((each) =>
-    each.kind === "scene" && each.follows ? { ...each, from, focusCount, showsNotes } : each,
+  return add(all, story, { kind: "scene", id, follows: true }, start).map((each) =>
+    each.kind === "scene" && each.follows ? { ...each, from, focusCount } : each,
   );
 }
 
@@ -288,8 +297,10 @@ export function followClick(
   const set = (one: Inspector, changes: Partial<Inspector>) =>
     all.map((each) => (each === one ? { ...each, ...changes } : each));
   const own = inspectorOf(all, story, kind, id);
+  // In another view it stays as it was left.
+  if (!isHere(follower)) return all;
   if (own) {
-    const isToCome = !isHere(own) && isHere(follower);
+    const isToCome = !isHere(own);
     if (!isToCome && follower.awaited === null) return all;
     const used = nextUse(all);
     return all.map((each) => ({
@@ -298,8 +309,6 @@ export function followClick(
       ...(each === own && isToCome && { isComing: true, used }),
     }));
   }
-  // In another view it stays as it was left.
-  if (!isHere(follower)) return all;
   if (isUnsaved(follower, story)) return set(follower, { awaited: id });
   const was = follower.origin === origin ? follower.id : null;
   return set(follower, { ...BARE, id, was, origin });

@@ -20,6 +20,7 @@ export const USES = [
   "idea.unlink",
   "inspector.keep",
   "inspector.follow",
+  "settings.inspectors",
   "export.markdown",
 ] as const;
 

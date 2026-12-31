@@ -50,6 +50,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "where Inspectors open",
+    async (page) => {
+      await chooseInMenu(page, "System settings");
+      await page.getByRole("switch", { name: "Dock new Inspectors" }).click();
+      await page.getByRole("radio", { name: "Left", exact: true }).check();
+      await button(page, "Restore defaults for Inspectors").click();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "the skin that follows the device",
     async (page) => {
       await chooseInMenu(page, "System settings");

@@ -60,9 +60,9 @@ export interface InspectorPlace {
   /** Whether it shows in every view. */
   readonly isKept: boolean;
   readonly onKeep: () => void;
-  /** Whether it goes to what is selected on the page. */
   /** It is about something. One that waits for a scene couldn’t stay without one. */
   readonly canFollow: boolean;
+  /** Whether it goes to what is selected on the page. */
   readonly follows: boolean;
   readonly onFollow: () => void;
   /** Null for one that floats. */
