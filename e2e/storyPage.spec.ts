@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { button, expectSaid, tabTo } from "./byName.ts";
+import { choosePlace } from "./autosaved.ts";
+import { button, expectSaid, message, tabTo } from "./byName.ts";
 import { chooseInMenu, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { expectTitle, titleField } from "./storyTitle.ts";
@@ -258,4 +259,101 @@ test("each chapter has its number of scenes, and the largest says so", async ({ 
 
   await page.getByRole("radio", { name: "Play, with acts and scenes" }).check();
   await expect(page.getByRole("region", { name: "Scenes per act" })).toBeVisible();
+});
+
+const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+
+test("Setup says when a download was requested, and when the story was autosaved", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date(2027, 2, 4, 14, 5) });
+  await openBlank(page);
+  await tab(page, "Setup").click();
+  const file = region(page, "Story file");
+  await expect(file).toContainText("● No download requested yet.");
+  await titleField(page).fill("Cinder");
+  await page.clock.runFor(2000);
+  await expect(region(page, "Autosave")).toContainText("Last autosaved at 14:05. In this browser");
+  await expect(region(page, "Autosave")).toContainText("Clearing this site’s data");
+
+  // The browser can't make the file, and after that it can.
+  await page.evaluate(() => {
+    const before = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = () => {
+      URL.createObjectURL = before;
+      throw new Error("No room");
+    };
+  });
+  const download = button(page, "Download story");
+  await tabTo(page, download);
+  await page.keyboard.press("Enter");
+  await expect(file).toContainText("● No download requested yet.");
+  await expect(file).toContainText("The last try, at 14:05, failed.");
+  await message(page, "The story wasn’t saved to a file.")
+    .getByRole("button", { name: "OK" })
+    .press("Enter");
+  await page.clock.runFor(120_000);
+  const wanted = page.waitForEvent("download");
+  await download.press("Enter");
+  expect((await wanted).suggestedFilename()).toBe("Cinder.story.ts");
+  await expect(download).toBeFocused();
+  await expect(file).toContainText("✓ Download requested at 14:07. No changes since.");
+  await expect(file).toContainText("Plotty can’t see whether a download arrived.");
+  await expect(file).not.toContainText("failed");
+  await expectAccessible(page);
+
+  await page.clock.runFor(60_000);
+  await titleField(page).fill("Ash");
+  await page.clock.runFor(2000);
+  const changed = "● Download requested at 14:07. The story has changed since.";
+  await expect(file).toContainText(changed);
+  await expect(region(page, "Autosave")).toContainText("Last autosaved at 14:08.");
+
+  // It belongs to this story, and is there again after another one and after a reload.
+  await chooseInMenu(page, "New story");
+  await page.getByRole("button", { name: "Create story" }).click();
+  await tab(page, "Setup").click();
+  await expect(file).toContainText("● No download requested yet.");
+  await chooseInMenu(page, "Undo");
+  await expect(titleField(page)).toHaveValue("Ash");
+  await expect(file).toContainText(changed);
+  await page.clock.runFor(2000);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue("Ash");
+  await expect(file).toContainText(changed);
+});
+
+test("Setup doesn't take a file that was opened for a download", async ({ page }) => {
+  await openScenes(page);
+  await tab(page, "Setup").click();
+  const file = region(page, "Story file");
+  await expect(file).toContainText(
+    "✓ As in its last file. It isn’t known whether a download was requested before.",
+  );
+  await titleField(page).fill("Ash");
+  await expect(file).toContainText("● Not in a file as it is now.");
+});
+
+test("with autosave off, Setup says that changes are only in the page until a file has them", async ({
+  page,
+}) => {
+  await openBlank(page);
+  await choosePlace(page, "Off");
+  await tab(page, "Setup").click();
+  const autosave = region(page, "Autosave");
+  const only = "Your latest changes are only in this page, and are lost when it closes.";
+  await expect(autosave).toContainText("Autosave is off. Nothing is kept.");
+  await expect(autosave).not.toContainText(only);
+  await titleField(page).fill("Cinder");
+  await expect(autosave).toContainText(only);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const download = button(page, "Download story");
+  await download.scrollIntoViewIfNeeded();
+  await expectAccessible(page);
+  const wanted = page.waitForEvent("download");
+  await download.click();
+  await wanted;
+  await expect(autosave).not.toContainText(only);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(wide).toBeLessThanOrEqual(320);
 });

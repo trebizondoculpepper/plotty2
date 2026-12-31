@@ -6,7 +6,8 @@ import { addTag } from "../model/tags.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { keepCopy, readCopies, type Copy } from "../storage/copies.ts";
 import { readStory } from "../storage/readStory.ts";
-import { openStory } from "./autosave.ts";
+import { detailsOf } from "../reports/details.ts";
+import { isUnsaved, openStory } from "./autosave.ts";
 
 beforeEach(() => {
   vi.stubGlobal("indexedDB", new IDBFactory());
@@ -59,6 +60,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     isPending: false,
     isNews: false,
     inFile: null,
+    downloads: { at: null, failedAt: null },
   });
   autosave.follow(renameStory(story, "Cin"));
   await pass(1000);
@@ -423,6 +425,73 @@ test("a story counts as saved to a file until it changes, also after a refresh",
   // As undo does.
   again.autosave.follow(again.story);
   expect(again.autosave.getState().inFile).toBe("Cinder.story.ts");
+});
+
+test("each story knows when its download was requested, also after a refresh", async () => {
+  const { story, autosave } = await openStory();
+  const downloads = () => autosave.getState().downloads;
+  const cinder = renameStory(story, "Cinder");
+  autosave.follow(cinder);
+  await pass();
+  autosave.notInFile(detailsOf({ operation: "save to a file" }));
+  expect(downloads()).toEqual({ at: null, failedAt: Date.now() });
+  await pass(1000);
+  autosave.inFile(cinder, "Cinder.story.ts");
+  const at = Date.now();
+  expect(downloads()).toEqual({ at, failedAt: null });
+  await pass(1000);
+  // One that fails takes nothing from the one before.
+  autosave.notInFile(detailsOf({ operation: "save to a file" }));
+  expect(downloads()).toEqual({ at, failedAt: Date.now() });
+  autosave.follow(renameStory(cinder, "Ash"));
+  await pass();
+  expect((await openStory()).autosave.getState().downloads).toEqual({ at, failedAt: null });
+
+  autosave.begin(renameStory(newStory(), "Made here"), { isBegun: true });
+  expect(downloads().at).toBeNull();
+  autosave.begin(renameStory(newStory(), "Snow"), { file: "Snow.story.ts" });
+  expect(downloads().at).toBe("unknown");
+  await pass();
+  const copies = await readCopies();
+  const again = copies.find(({ title }) => title === "Ash");
+  if (!again) throw new Error("There is no copy");
+  autosave.begin(cinder, { copy: again });
+  expect(downloads().at).toBe(at);
+  // An older Plotty didn't write it down, and something else can be damaged.
+  for (const downloadedAt of [undefined, "today", Number.NaN]) {
+    autosave.begin(cinder, { copy: Object.assign({}, again, { downloadedAt }) });
+    expect(downloads().at).toBe("unknown");
+  }
+});
+
+test("changes are unsaved until a copy or a file has them, and not only because one failed", async () => {
+  const { story, autosave } = await openStory();
+  const unsaved = () => isUnsaved(autosave.getState());
+  expect(unsaved()).toBe(false);
+  const cinder = renameStory(story, "Cinder");
+  autosave.follow(cinder);
+  expect(unsaved()).toBe(true);
+  await pass();
+  expect(unsaved()).toBe(false);
+  autosave.choosePlace("off");
+  const ash = renameStory(cinder, "Ash");
+  autosave.follow(ash);
+  await pass();
+  autosave.notInFile(detailsOf({ operation: "save to a file" }));
+  expect(unsaved()).toBe(true);
+  autosave.inFile(ash, "Ash.story.ts");
+  expect(unsaved()).toBe(false);
+  const full = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+    throw new DOMException("No", "QuotaExceededError");
+  });
+  autosave.choosePlace("browser");
+  autosave.follow(renameStory(ash, "Mist"));
+  await pass();
+  expect(autosave.getState().failed).not.toBeNull();
+  expect(unsaved()).toBe(true);
+  full.mockRestore();
+  await autosave.retry();
+  expect(unsaved()).toBe(false);
 });
 
 test("another story gets a copy of its own, and the last change to the one before is kept", async () => {
@@ -814,8 +883,12 @@ describe("pictures", () => {
     expect(await autosave.retry()).toBe(false);
     expect(autosave.getState()).toMatchObject({ failed: null, leftOut: { length: 2 } });
     expect(autosave.wouldLose()).toBe(true);
+    expect(isUnsaved(autosave.getState())).toBe(true);
+    autosave.choosePlace("off");
+    expect(isUnsaved(autosave.getState())).toBe(true);
     autosave.inFile(full, "cinder.story.ts");
     expect(autosave.wouldLose()).toBe(false);
+    expect(isUnsaved(autosave.getState())).toBe(false);
   });
 
   test("a browser that refuses for another reason isn't asked again for each picture", async () => {

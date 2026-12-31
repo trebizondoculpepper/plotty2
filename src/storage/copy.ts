@@ -30,6 +30,8 @@ export interface Copy {
   readonly images?: readonly StoredImage[];
   /** The name of the file that the author saved or loaded, if the story is still the same. */
   readonly inFile?: string;
+  /** When its last download was requested, or null if none was. Without it that isn't known. */
+  readonly downloadedAt?: number | null;
   /** The mark of the copy whose place it takes, by which its undo finds it. See undo.ts. */
   readonly before?: string;
   /** How many steps could be undone or redone. With fewer when it opens, some were lost. */

@@ -3,7 +3,7 @@ import type { Template } from "../model/template.ts";
 const chapter_all = { title: "Chapter 1" };
 
 export const template: Template = {
-  name: "Romance",
+  name: "Romantic Comedy",
   group: "genre",
   place: 20,
   guide: "three-acts",

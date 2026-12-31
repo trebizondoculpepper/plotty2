@@ -308,7 +308,7 @@ export function App({ views, opened }: AppProps) {
     setIdeaDraft("");
     const story = begun(name, from);
     edits.settle();
-    autosave.begin(story, { isBlank });
+    autosave.begin(story, { isBlank, isBegun: true });
     autosave.did(`“${storyTitle(story)}” was begun.`);
     if (beginning === "first") start(story);
     else replace(story);
@@ -647,6 +647,7 @@ export function App({ views, opened }: AppProps) {
     onIdeaColor: (color) => filterColor("idea", color),
     ideaDraft,
     onAutosave: () => setSetting("autosave"),
+    onDownload: files.askToSave,
     saving,
     onIdeaDraft: setIdeaDraft,
     ideaType,

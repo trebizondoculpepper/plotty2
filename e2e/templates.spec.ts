@@ -7,7 +7,7 @@ import { chooseInMenu } from "./open.ts";
 /** The genres in their order, with the number of beats and the first and the last of them. */
 const GENRES = [
   ["Murder mystery", 8, "The Closed World", "The Reveal"],
-  ["Romance", 8, "Two Lives", "Love Is Chosen"],
+  ["Romantic Comedy", 8, "Two Lives", "Love Is Chosen"],
   ["Tragedy", 6, "Standing", "The Fall"],
   ["Heist", 7, "The Target", "Escape and After"],
   ["Horror", 6, "Normal Life", "What Remains"],

@@ -28,7 +28,7 @@ import { useAbove } from "../../ui/useAbove.ts";
 import { useDropEnd } from "../../ui/useMovableScene.ts";
 import { useSelection } from "../../ui/useSelection.ts";
 import { useSizeOf } from "../../ui/useSizeOf.ts";
-import { useTopHeight } from "../../ui/useTopHeight.ts";
+import { isLeftBehind, useTopHeight } from "../../ui/useTopHeight.ts";
 import { inspectorHint } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import { AddHere } from "./AddHere.tsx";
@@ -61,7 +61,7 @@ export function Detail(props: DetailProps) {
   const [wantsUnplaced, setWantsUnplaced] = useState(false);
   const onlyUnplaced = wantsUnplaced && !isWide;
   const [writing, setWriting] = useState<string | null>(null);
-  const top = useTopHeight();
+  const topHeight = useTopHeight();
   const above = useAbove(area);
 
   const colors = quarters(story);
@@ -86,13 +86,14 @@ export function Detail(props: DetailProps) {
   const [start] = useState(current);
   const goal = useRef(start);
   useLayoutEffect(() => {
-    if (goal.current === null || width === 0 || top === 0) return;
+    if (goal.current === null || width === 0 || topHeight === null) return;
     const scene = sceneOnPage(goal.current);
     goal.current = null;
+    if (isLeftBehind(topHeight)) return;
     // The button that led here keeps the focus. A scene on the board is gone.
     if (document.activeElement === document.body) scene?.focus({ preventScroll: true });
     scene?.scrollIntoView({ block: "start", behavior: "instant" });
-  }, [width, top]);
+  }, [width, topHeight]);
 
   const [added, setAdded] = useState<{ readonly id: string } | null>(null);
   useLayoutEffect(() => {
@@ -151,7 +152,7 @@ export function Detail(props: DetailProps) {
   };
   const unplaced = cardsOf(scenes.filter((scene) => !isPlaced(scene)));
   const offset: CSSProperties & Record<"--top" | "--above", string> = {
-    "--top": `${isWide ? 0 : top}px`,
+    "--top": `${isWide ? 0 : (topHeight ?? 0)}px`,
     "--above": `${above}px`,
   };
   return (

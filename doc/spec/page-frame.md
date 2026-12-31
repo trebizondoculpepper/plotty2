@@ -29,7 +29,7 @@ A view has a tab as soon as it is built, and none before. "More ▾" comes with 
 
 With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Home` and `End` open the others.
 
-The top bar stays at the top of the window while the page scrolls.
+The top bar stays at the top of the window while the page scrolls. In a window lower than 400 pixels, as with a zoom of 400% or a phone on its side, it scrolls away with the page instead, and what stands below it, such as the tools of [Text](text.md) and the docks, has the top of the window. It is still the first with `Tab`, and comes into sight when something in it gets the focus. A view that opens while the focus is in it doesn't scroll to its scene then. **Why:** there it took half of the window, and lay over what had the focus.
 
 The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Untitled plot" while the story has no title. It is the same in every view. Its icon is a pencil with a face that leans over a short stroke of its own, clear at 16 pixels on a pale and on a dark tab. It is the same in every skin. After each autosave that kept the whole story it writes its stroke once, in less than a second, and rests again. It stays still when the page opens, when nothing was saved or not all of it, while the page is hidden, and when the device asks for less motion. What it shows is said in words on the page [Setup](story-page.md#autosave) too. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
 
@@ -135,7 +135,11 @@ Opens the [New story screen](starting-a-story.md#the-new-story-screen), which as
 
 ### State of saving
 
-[Setup](story-page.md#story-file) says "✓ No changes since the last file" if the story is the same as the last file saved or loaded, or "● Not saved to a file". A page can't know whether a download arrived, so it doesn't say so. How [autosave](#what-the-tabs-say) is doing is a question of its own, with its own place on that page. **Why there:** it is seldom needed while writing, and took a row from every view.
+A change can be in three places, and they are never mixed up: only in the open page, in the [copy](#autosave) that the browser keeps, or in a file whose download was requested. [Setup](story-page.md#story-file) shows the last two apart, each with its time. **Why there:** it is seldom needed while writing, and took a row from every view.
+
+- **Unsaved** is what is in no copy and in no file. A copy that is kept, or a download that was requested, ends that if it has the latest changes. One that fails, or a question that is cancelled, doesn't.
+- **What isn't known is called unknown.** A page can't know whether a download arrived, and says so.
+- **A failure is told when it happens,** with a way to try again and to get a file, and nothing else repeats it as a message.
 
 ## Autosave
 
@@ -264,7 +268,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 
 The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Those without a title are "Untitled", "Untitled (2)" and so on. Opening one puts it in place of the story that is open, and can be undone.
 
-**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#save) is what an author keeps, and moves to another computer. With autosave [off](#where-copies-are-kept), nothing is remembered. "● Not saved to a file" stays in sight as a reminder.
+**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#save) is what an author keeps, and moves to another computer. With autosave [off](#where-copies-are-kept), nothing is remembered. Setup says when a download was last requested, and whether the story has changed since.
 
 ### Leaving the page
 

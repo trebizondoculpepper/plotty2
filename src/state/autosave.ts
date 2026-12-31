@@ -75,6 +75,14 @@ function refusal(error: unknown): Refusal {
   return { isFull: isFull(error), at: Date.now() };
 }
 
+/** Requests that the browser downloads the story. A page can't know what became of one. */
+interface Downloads {
+  /** When the last one was, or null if there was none, as far as that is known. */
+  readonly at: number | null | "unknown";
+  /** When the browser couldn't make the file, if that was after the last one that it could. */
+  readonly failedAt: number | null;
+}
+
 export interface AutosaveState {
   readonly place: AutosavePlace;
   /** When the last copy was kept, or null before the first. */
@@ -95,7 +103,15 @@ export interface AutosaveState {
   readonly isNews: boolean;
   /** The name of the file that holds the story as it is now, or null if no file does. */
   readonly inFile: string | null;
+  readonly downloads: Downloads;
 }
+
+/**
+ * Whether some of the story is only in this page: in no copy, and in no file either. That can be a
+ * picture that the copy lacks.
+ */
+export const isUnsaved = ({ isPending, inFile, leftOut }: AutosaveState) =>
+  (isPending || leftOut.length > 0) && inFile === null;
 
 /** A copy that couldn't be opened, or not all of it. */
 export interface CopyProblem {
@@ -286,6 +302,7 @@ interface Own {
   readonly from: Copy["from"];
   /** What the author last saved as a file or loaded from one. */
   filed: { readonly story: Story; readonly name: string } | null;
+  downloads: Downloads;
   /** The page that left the copy waiting, until the database has it. */
   waitsFor: string | null;
   /** What the browser or the tab has of its undo. */
@@ -314,7 +331,11 @@ interface Origin {
   readonly steps?: OpenedSteps;
   /** It has nothing in it yet, not even a name. */
   readonly isBlank?: boolean;
+  /** It is made here just now, so there can be no file of it. */
+  readonly isBegun?: boolean;
 }
+
+const NO_DOWNLOAD: Downloads = { at: null, failedAt: null };
 
 /** Keeps copies of the story by itself. */
 export class Autosave {
@@ -336,7 +357,7 @@ export class Autosave {
   private keptHistory: Past;
   private screen: Omit<Screen, "turns"> | null = null;
   /** The story as it was kept last, or as it was opened. */
-  private kept: Story;
+  private kept: Story | null;
   /** The story as the browser itself keeps it, which closing this tab leaves alone. */
   private safe: Story | null;
   /** The copy in the browser lacks pictures, wherever copies are kept now. */
@@ -374,6 +395,7 @@ export class Autosave {
     this.history = steps.history;
     this.keptHistory = steps.history;
     this.own = { ...ownFrom(story, origin), steps: steps.kept, turns };
+    if (isBlank) this.own.downloads = NO_DOWNLOAD;
     this.pages?.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
       if (typeof data === "string") this.replaced.add(data);
     });
@@ -389,6 +411,7 @@ export class Autosave {
       saves: 0,
       isPending: false,
       inFile: origin?.inFile ?? null,
+      downloads: this.own.downloads,
     };
     this.state = { ...state, isNews: isNews(state) };
     if (origin) {
@@ -468,13 +491,18 @@ export class Autosave {
   readonly inFile = (story: Story, name: string) => {
     this.note("file", "saved");
     this.own.filed = { story, name };
+    this.own.downloads = { at: Date.now(), failedAt: null };
     this.lookAtFile();
     // The copy says so too, for when the page opens again.
     if (this.state.place !== "off" && !this.isUntouched()) void this.save();
   };
 
   /** The browser couldn't make a file of the story. */
-  readonly notInFile = (details: Details) => this.note("file", "refused", details);
+  readonly notInFile = (details: Details) => {
+    this.note("file", "refused", details);
+    this.own.downloads = { ...this.own.downloads, failedAt: Date.now() };
+    this.lookAtFile();
+  };
 
   /**
    * Something was done to this story, or failed. The words name things by their titles alone. Gives
@@ -516,7 +544,7 @@ export class Autosave {
   /** Another story is about to take the place of this one, whose last copy stays. */
   readonly begin = (
     story: Story,
-    { file, copy, isBlank = false, steps = noSteps(story) }: Origin = {},
+    { file, copy, isBlank = false, isBegun = isBlank, steps = noSteps(story) }: Origin = {},
   ) => {
     if (this.hasNews() && this.state.place !== "off") void this.save();
     this.stopWaiting();
@@ -524,6 +552,7 @@ export class Autosave {
     const turns = looked?.turns ?? UNTURNED;
     const own = { ...ownFrom(story, copy ?? null), steps: steps.kept, turns };
     if (file !== undefined) own.filed = { story, name: file };
+    if (isBegun) own.downloads = NO_DOWNLOAD;
     this.openedAs.set(this.story, this.own);
     this.openedAs.set(story, own);
     // Redo comes back to this one after Undo went all the way to the other story.
@@ -564,6 +593,8 @@ export class Autosave {
     this.own.oldest = null;
     this.own.unkept = 0;
     const saves = place !== "off" && !this.isUntouched();
+    // The copy that stays behind isn't all of it.
+    if (!saves && this.lacksPictures) this.kept = null;
     // What failed before is over only when there is a copy in the new place.
     this.set({
       place,
@@ -898,7 +929,7 @@ export class Autosave {
   }
 
   private copy(story: Story, own: Own, history: Past, savedAt: number): Copy {
-    const { id, filed, base, from, steps } = own;
+    const { id, filed, downloads, base, from, steps } = own;
     this.written += 1;
     const { stories, at } = ofThisBook(history);
     return {
@@ -910,6 +941,7 @@ export class Autosave {
       file: writeStory(story, true),
       images: story.pictures.map((picture) => ({ id: picture.id, image: picture.image })),
       ...(filed?.story === story && { inFile: filed.name }),
+      ...(downloads.at !== "unknown" && { downloadedAt: downloads.at }),
       ...(base !== null && { before: base }),
       ...(from && { from }),
       steps: stories.length - 1,
@@ -929,7 +961,9 @@ export class Autosave {
 
   private lookAtFile(): void {
     const inFile = this.own.filed?.story === this.story ? this.own.filed.name : null;
-    if (inFile !== this.state.inFile) this.set({ inFile });
+    const { downloads } = this.own;
+    if (inFile !== this.state.inFile || downloads !== this.state.downloads)
+      this.set({ inFile, downloads });
   }
 
   /** Whether the story has pictures that maybe no copy has. What is kept in a hurry may lack them. */
@@ -989,6 +1023,12 @@ function asSave(
   return { id: mark, story: id, at: savedAt, to, outcome };
 }
 
+/** From a copy that says so. One from before Plotty kept this doesn't. */
+const downloadedAt = (copy: Copy | null) =>
+  copy?.downloadedAt === null || Number.isFinite(copy?.downloadedAt)
+    ? (copy?.downloadedAt ?? null)
+    : "unknown";
+
 function ownFrom(story: Story, copy: Copy | null): Own {
   return {
     id: copy?.id ?? newId([]),
@@ -996,6 +1036,7 @@ function ownFrom(story: Story, copy: Copy | null): Own {
     from: copy?.from,
     waitsFor: copy?.waiting ? copy.writer : null,
     filed: copy?.inFile === undefined ? null : { story, name: copy.inFile },
+    downloads: { at: downloadedAt(copy), failedAt: null },
     steps: null,
     isRefused: false,
     oldest: null,

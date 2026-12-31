@@ -26,3 +26,11 @@ export function fileSize(bytes: number): string {
   const kilobytes = Math.max(1, Math.round(bytes / 1000));
   return kilobytes < 1000 ? `${kilobytes} kB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
+
+/** As in "at 14:05", with the day when that isn’t today, as in "on 28 Dec 2026 at 14:05". */
+export function whenWords(at: number, now = new Date()): string {
+  const then = new Date(at);
+  const time = then.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  if (then.toDateString() === now.toDateString()) return `at ${time}`;
+  return `on ${then.toLocaleDateString("en-GB", { dateStyle: "medium" })} at ${time}`;
+}

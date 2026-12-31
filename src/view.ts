@@ -14,6 +14,8 @@ export interface ViewProps {
   readonly wheelTurns: TurnsStore;
   /** Opens the choice of where copies are kept, in System settings. */
   readonly onAutosave: () => void;
+  /** Has the browser download the story, as in the menu. */
+  readonly onDownload: () => void;
   /** Takes back the last change, for a message that offers it. */
   readonly undo: () => void;
   /** The id of the scene that was last clicked, which all views share. It can be gone by now. */

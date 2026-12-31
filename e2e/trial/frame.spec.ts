@@ -115,7 +115,7 @@ test("a story that comes back to a view that fails still opens", async ({ page }
 });
 
 test("the tabs stay at the top while the page scrolls", async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 200 });
+  await page.setViewportSize({ width: 900, height: 400 });
   await page.addStyleTag({ content: "main { height: 2000px }" });
   await page.mouse.move(400, 150);
   await page.mouse.wheel(0, 1000);
