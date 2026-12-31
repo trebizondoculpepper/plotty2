@@ -5,6 +5,7 @@ import { divisionOf } from "../model/storyKind.ts";
 import { distinctTitles as distinctChapters } from "../model/titles.ts";
 import { ChooseLink } from "../ui/ChooseLink.tsx";
 import { focusBeside } from "../ui/focusBeside.ts";
+import { numbered } from "../ui/ideaNames.ts";
 import { usePartName } from "../ui/partName.ts";
 import { distinctTitles, scenePlaces } from "../ui/sceneMoves.ts";
 import styles from "./IdeaInspector.module.css";
@@ -111,9 +112,12 @@ function thingsOf(
       name: `${One}: ${before}${names[i]}`,
     }));
   };
-  return [
+  const things = [
     ...chapters("chapters", ""),
     ...chapters("unplacedChapters", "Unplaced: "),
     ...scenes.map(({ id }) => ({ kind: "scene" as const, id, name: `Scene: ${titles.get(id)}` })),
   ];
+  // A title can read like another one with its place, such as "Unplaced: Fog".
+  const names = numbered(things.map(({ name }) => name));
+  return things.map((thing, i) => ({ ...thing, name: names[i] }));
 }

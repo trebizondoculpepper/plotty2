@@ -49,7 +49,7 @@ export function distinctIdeaNames(ideas: readonly Idea[]): ReadonlyMap<string, s
 }
 
 /** Numbers what is there several times, also where another reads like that with its number. */
-function numbered(words: readonly string[]): readonly string[] {
+export function numbered(words: readonly string[]): readonly string[] {
   if (new Set(words).size === words.length) return words;
   return numbered(
     counted(words).map(({ word, own, all }) => (all > 1 ? `${word}, ${own} of ${all}` : word)),

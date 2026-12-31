@@ -33,9 +33,31 @@ async function open(page: Page, one = story()) {
   await inspectIdea(page, page.getByRole("button", { name: /Glass/ }).first());
 }
 
+/** Titles that read like those of others with their places. */
+function alike(): Story {
+  const one = story();
+  const [first, ...others] = one.chapters;
+  const unplaced = one.scenes.find(({ chapter }) => chapter === null);
+  if (!unplaced) throw new Error("The example has scenes outside the book.");
+  const titles = ["Rain", "Rain", "Rain, 1 of 3 of the unplaced scenes"];
+  return {
+    ...one,
+    chapters: [{ ...first, title: "Unplaced: Fog" }, ...others],
+    unplacedChapters: [{ ...first, id: "cfog", title: "Fog" }],
+    scenes: [
+      ...one.scenes.filter(({ chapter }) => chapter !== null),
+      ...titles.map((title, i) => ({ ...unplaced, id: `srain${i}`, title })),
+    ],
+  };
+}
+
 async function link(page: Page, name: string) {
   await button(page, LINK).press("Enter");
-  await thing(page, name).check();
+  // With the keys alone: the words find it, and it is the next stop after them.
+  await page.keyboard.type(name);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  await expect(thing(page, name)).toBeChecked();
   await page.keyboard.press("Enter");
   await expect(dialog(page)).toHaveCount(0);
   await expectSaid(page, `Glass is linked to ${name}.`);
@@ -91,6 +113,18 @@ test.describe("on a wide screen", () => {
     await expect(links(page)).toHaveCount(3);
     await page.keyboard.press("ControlOrMeta+Shift+z");
     await expect(links(page)).toHaveCount(4);
+  });
+
+  test("no two have the same name, whatever their titles say", async ({ page }) => {
+    await open(page, alike());
+    await button(page, LINK).click();
+    const choices = dialog(page).getByRole("radio");
+    await expect(choices).toHaveCount(10);
+    const names = await dialog(page).locator("label:has([type=radio])").allTextContents();
+    expect(new Set(names).size).toBe(names.length);
+    for (const number of [1, 2]) {
+      await expect(thing(page, `Chapter: Unplaced: Fog, ${number} of 2`)).toBeVisible();
+    }
   });
 
   test("unlinking ends one link, and Undo brings it back", async ({ page }) => {

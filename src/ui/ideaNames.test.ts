@@ -74,6 +74,9 @@ test("in a list, those that are alike for longer than they show are numbered", (
 });
 
 test("in a list, no name is there twice, whatever the ideas say", () => {
-  const names = inList("Fog\nA B", "Fog\nA  B", "Fog… A B, 1 of 2");
-  expect(new Set(names).size).toBe(3);
+  expect(inList("Fog\nA B", "Fog\nA  B", "Fog… A B, 1 of 2")).toEqual([
+    "Fog… A B, 1 of 2, 1 of 2",
+    "Fog… A B, 2 of 2",
+    "Fog… A B, 1 of 2, 2 of 2",
+  ]);
 });
