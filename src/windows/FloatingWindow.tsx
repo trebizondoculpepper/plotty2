@@ -60,6 +60,11 @@ export interface InspectorPlace {
   /** Whether it shows in every view. */
   readonly isKept: boolean;
   readonly onKeep: () => void;
+  /** Whether it goes to what is selected on the page. */
+  /** It is about something. One that waits for a scene couldn’t stay without one. */
+  readonly canFollow: boolean;
+  readonly follows: boolean;
+  readonly onFollow: () => void;
   /** Null for one that floats. */
   readonly dock: Dock | null;
   /** How many others lie over it where it floats. */
@@ -257,6 +262,21 @@ export function FloatingWindow({
           )}
         </h2>
         {inspector && <DockButtons place={inspector} own={own} />}
+        {inspector?.canFollow && (
+          <button
+            type="button"
+            data-follows
+            aria-label={`Follow selection: ${own}`}
+            aria-pressed={inspector.follows}
+            title="Follow selection"
+            className={styles.pin}
+            onClick={inspector.onFollow}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 2l10.5 5.2-4.6 1.4-2.2 4.6zM9 9l4 4.5" />
+            </svg>
+          </button>
+        )}
         {inspector && (
           <button
             type="button"

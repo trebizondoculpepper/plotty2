@@ -200,7 +200,7 @@ The column "Turn into scenes" has "+ New unplaced scene, drop an idea here", and
 
 ## The Idea Inspector
 
-An [Inspector](common-rules.md#inspectors) with everything about one idea on the board, which stands beside the page, or floats over it. The board and every other view can be used meanwhile, and several ideas can be open at once. It opens with a double click on a card, with `Return` on the card that is selected, with "Idea Inspector" in the [menu](#promoting-an-idea), and with the button of that name below the board, for touch and voice. The focus goes to its words. When it closes, the focus goes back to the button that opened it, or else to the card. Selecting another card leaves it as it is.
+An [Inspector](common-rules.md#inspectors) with everything about one idea on the board, which stands beside the page, or floats over it. The board and every other view can be used meanwhile, and several ideas can be open at once. It opens with a double click on a card, with `Return` on the card that is selected, with "Idea Inspector" in the [menu](#promoting-an-idea), and with the button of that name below the board, for touch and voice. The focus goes to its words. When it closes, the focus goes back to the button that opened it, or else to the card. Selecting another card leaves it as it is, unless it [follows the selection](common-rules.md#inspectors).
 
 It has, from top to bottom:
 

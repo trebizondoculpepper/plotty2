@@ -6,6 +6,7 @@ import { done } from "../testing/done.ts";
 import { changeStory, newHistory } from "./history.ts";
 import {
   arrived,
+  awaitedBy,
   bringForward,
   countAbove,
   closeInspector,
@@ -13,6 +14,7 @@ import {
   float,
   drafted,
   followClick,
+  goOn,
   inspect,
   inspectClicked,
   isIn,
@@ -21,6 +23,7 @@ import {
   isUnsaved,
   setInspector,
   stillThere,
+  turnFollowing,
   turnKept,
   turnTo,
   type Inspectors,
@@ -74,16 +77,83 @@ describe("which are open", () => {
     let all = inspect([], story, "scene", ids[0], { from });
     all = inspectClicked(all, story, ids[1], null);
     expect(about(inspectClicked(all, story, ids[2], null))).toEqual([ids[0], ids[2]]);
-    expect(about(followClick(all, story, ids[2]))).toEqual([ids[0], ids[2]]);
-    expect(followClick(all, story, ids[0])).toBe(all);
+    expect(about(followClick(all, story, "scene", ids[2]))).toEqual([ids[0], ids[2]]);
+    expect(followClick(all, story, "scene", ids[0])).toBe(all);
+  });
+
+  test("of each kind one follows at most, and goes to nothing of another kind", () => {
+    const { story, ids, chapter } = begin();
+    let all = inspectClicked([], story, ids[0], null);
+    all = inspect(all, story, "scene", ids[1], { from });
+    all = inspect(all, story, "chapter", chapter.id, { from });
+    all = turnFollowing(turnFollowing(all, all[1].key), all[2].key);
+    expect(all.map(({ follows }) => follows)).toEqual([false, true, true]);
+    all = followClick(all, story, "scene", ids[2]);
+    expect(about(all)).toEqual([ids[0], ids[2], chapter.id]);
+    all = turnFollowing(all, all[1].key);
+    expect(followClick(all, story, "scene", ids[1])).toBe(all);
+    // It stays with that, so opening it again only shows it.
+    expect(about(inspect(all, story, "scene", ids[2], { from }))).toEqual(about(all));
+    expect(turnFollowing(all, 99)).toBe(all);
+  });
+
+  test("one that waits for a scene closes when another is to follow", () => {
+    const { story, ids } = begin();
+    let all = inspectClicked([], story, null, null);
+    all = inspect(all, story, "scene", ids[0], { from });
+    all = stillThere(turnFollowing(all, all[1].key), story);
+    expect(all).toMatchObject([{ id: ids[0], follows: true }]);
+  });
+
+  test("changes that aren’t saved keep one from following until they are saved", () => {
+    const { story: first, chapter } = begin();
+    const [rose, snow] = ["Rose", "Snow"].map((title) => ({ ...chapter, id: title, title }));
+    const story = { ...first, chapters: [...first.chapters, rose, snow] };
+    let all = turnFollowing(inspect([], story, "chapter", chapter.id, { from }), 1);
+    const draft = drafted({}, chapter, "title", "Thunder");
+    all = followClick(setInspector(all, 1, { draft }), story, "chapter", "Rose");
+    expect(about(all)).toEqual([chapter.id]);
+    expect(awaitedBy(all, story, all[0])).toBe("Rose");
+    const gone = goOn(all, story, 1);
+    expect(gone).toMatchObject([{ id: "Rose", awaited: null }]);
+    expect(gone[0].draft).toEqual({});
+    // Back at its own, without changes, or open elsewhere, it waits for none.
+    const back = followClick(all, story, "chapter", chapter.id);
+    expect(awaitedBy(back, story, back[0])).toBeNull();
+    const without = setInspector(all, 1, { draft: {} });
+    expect(goOn(without, story, 1)).toBe(without);
+    const open = inspect(all, story, "chapter", "Rose", { from });
+    expect(awaitedBy(open, story, open[0])).toBeNull();
+    // Selected where another view has an Inspector for it, that is what the author wants now.
+    const chosen = followClick(open, story, "chapter", "Rose", ({ key }) => key === 1);
+    expect(chosen).toMatchObject([
+      { id: chapter.id, awaited: null },
+      { id: "Rose", isComing: true },
+    ]);
+    // In another story it waits for its own to come back, and nothing there changes it.
+    const other = begin().story;
+    const kept = stillThere(all, other);
+    expect(about(kept)).toEqual([chapter.id]);
+    expect(followClick(kept, other, "chapter", chapter.id)).toBe(kept);
+    const atSnow = followClick(without, story, "chapter", "Snow");
+    expect(about(atSnow)).toEqual(["Snow"]);
+    // What was typed can be in the story by another way. It isn’t taken along to another chapter.
+    const stale = setInspector(atSnow, 1, { draft: { title: { from: "Frost", to: "Snow" } } });
+    const moved = followClick(stale, story, "chapter", "Rose");
+    expect(about(moved)).toEqual(["Rose"]);
+    expect(moved[0].draft).toEqual({});
+    // Opened where it was changed, it shows that, and takes the changes to no other chapter.
+    const changed = setInspector(atSnow, 1, { draft: drafted({}, snow, "title", "Ice") });
+    const again = inspect(changed, story, "chapter", "Snow", { from });
+    expect(again).toMatchObject([{ id: "Snow", draft: changed[0].draft, was: null }]);
   });
 
   test("a click leaves the note behind that was open", () => {
     const { story, ids } = begin();
     let all = inspectClicked([], story, ids[0], null);
     all = setInspector(all, all[0].key, { note: { id: "n", why: "note" } });
-    expect(followClick(all, story, ids[0])[0].note).toEqual({ id: "n", why: "note" });
-    expect(followClick(all, story, ids[1])[0].note).toBeNull();
+    expect(followClick(all, story, "scene", ids[0])[0].note).toEqual({ id: "n", why: "note" });
+    expect(followClick(all, story, "scene", ids[1])[0].note).toBeNull();
   });
 
   test("another thing in one of them changes only that one, or shows where it is open", () => {
@@ -137,18 +207,22 @@ describe("in which view they are", () => {
     const { story, ids } = begin();
     const other = arrived(inspect([], story, "scene", ids[0], { from }), "text");
     const onWheel = (each: Inspectors[number]) => isIn(each, "wheel");
-    expect(followClick(other, story, ids[0], onWheel)).toBe(other);
+    expect(followClick(other, story, "scene", ids[0], onWheel)).toBe(other);
     let all = arrived(inspectClicked(other, story, ids[1], null), "wheel");
-    all = arrived(followClick(all, story, ids[0], onWheel), "wheel");
+    all = arrived(followClick(all, story, "scene", ids[0], onWheel), "wheel");
     expect(seen(all, "wheel")).toEqual([ids[0], ids[1]]);
-    expect(followClick(all, story, ids[0], onWheel)).toBe(all);
+    expect(followClick(all, story, "scene", ids[0], onWheel)).toBe(all);
   });
 
   test("one that follows stays as it was left while another view is open", () => {
     const { story, ids } = begin();
     const all = arrived(inspectClicked([], story, ids[0], null), "text");
-    expect(about(followClick(all, story, ids[1], (each) => isIn(each, "wheel")))).toEqual([ids[0]]);
-    expect(about(followClick(all, story, ids[1], (each) => isIn(each, "text")))).toEqual([ids[1]]);
+    expect(about(followClick(all, story, "scene", ids[1], (each) => isIn(each, "wheel")))).toEqual([
+      ids[0],
+    ]);
+    expect(about(followClick(all, story, "scene", ids[1], (each) => isIn(each, "text")))).toEqual([
+      ids[1],
+    ]);
     expect(about(inspectClicked(all, story, ids[1], null))).toEqual([ids[1]]);
   });
 
@@ -282,12 +356,12 @@ test("a scene that is opened while one follows gets its own, and that one goes b
   // The one that follows has it already, and nothing before it.
   expect(about(inspect(all, story, "scene", ids[0], { from }))).toEqual([ids[0]]);
   // A double click clicks first.
-  all = inspect(followClick(all, story, ids[1]), story, "scene", ids[1], { from });
+  all = inspect(followClick(all, story, "scene", ids[1]), story, "scene", ids[1], { from });
   expect(all.map(({ id, follows }) => [id, follows])).toEqual([
     [ids[0], true],
     [ids[1], false],
   ]);
-  expect(about(followClick(all, story, ids[2]))).toEqual([ids[2], ids[1]]);
+  expect(about(followClick(all, story, "scene", ids[2]))).toEqual([ids[2], ids[1]]);
 });
 
 test("the notes of a new one show as they were chosen last, and a note from a list shows always", () => {

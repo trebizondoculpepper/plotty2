@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { TextColoringContext } from "../editor/coloring.ts";
 import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import { chapterHeading } from "../model/chapters.ts";
@@ -24,7 +25,11 @@ interface ChapterInspectorProps {
   /** What was changed here and isn't saved yet. */
   readonly draft: ChapterDraft;
   readonly onDraft: (draft: ChapterDraft) => void;
+  /** The chapter that was selected meanwhile, which this goes to once nothing here is unsaved. */
+  readonly awaited: Chapter | null;
   readonly onInspectIdea: (id: string) => void;
+  /** The changes were saved, or given up with "Cancel". */
+  readonly onDone: () => void;
   readonly onClose: () => void;
 }
 
@@ -35,18 +40,24 @@ const WORDS = { title: "title", notes: "notes", color: "colour" };
 
 /** The title, the notes and the colour of a chapter. Nothing changes until they are saved. */
 export function ChapterInspector(props: ChapterInspectorProps) {
-  const { story, change, chapter, place, focusCount, draft, onDraft, onClose } = props;
+  const { story, change, chapter, place, focusCount, draft, onDraft } = props;
+  const { awaited, onDone, onClose } = props;
   const form = useId();
   const area = useRef<HTMLDivElement>(null);
-  const [isAsking, setIsAsking] = useState(false);
+  /** The chapter whose changes it asks about. */
+  const [asked, setAsked] = useState<string | null>(null);
   const back = useRef<HTMLElement>(null);
   const isChanged = FIELDS.some((field) => draft[field] && draft[field].to !== chapter[field]);
+  const isAsking = asked === chapter.id && isChanged;
+  // What it asked about is gone, or this has gone to another chapter.
+  if (asked !== null && !isAsking) setAsked(null);
   const overtaken = FIELDS.filter((field) => isOvertaken(draft, chapter, field));
   const { one, One } = divisionOf(story);
 
-  useLayoutEffect(() => {
-    if (!isAsking) back.current?.focus();
-  }, [isAsking]);
+  function keepEditing() {
+    flushSync(() => setAsked(null));
+    back.current?.focus();
+  }
 
   function edit<Field extends keyof ChapterDraft>(field: Field, to: Chapter[Field]) {
     onDraft(drafted(draft, chapter, field, to));
@@ -64,7 +75,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
         return done.ok && color ? recolor(done.story, "chapters", [chapter.id], color.to) : done;
       });
     }
-    onClose();
+    onDone();
   }
 
   function askOrClose() {
@@ -72,7 +83,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
     if (!isAsking && document.activeElement instanceof HTMLElement) {
       back.current = document.activeElement;
     }
-    setIsAsking(true);
+    setAsked(chapter.id);
   }
 
   const about = chapterHeading(story, chapter);
@@ -90,7 +101,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
       inspector={place}
       focusCount={focusCount}
       onClose={askOrClose}
-      onEscape={isAsking ? () => setIsAsking(false) : askOrClose}
+      onEscape={isAsking ? keepEditing : askOrClose}
       footer={
         <>
           {isAsking && (
@@ -100,7 +111,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
                 ref={focusOn}
                 type="button"
                 aria-label={named("Keep editing")}
-                onClick={() => setIsAsking(false)}
+                onClick={keepEditing}
               >
                 Keep editing
               </button>
@@ -110,7 +121,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
             </>
           )}
           {/* They stay, so that one of them can have the focus back. */}
-          <button type="button" aria-label={named("Cancel")} hidden={isAsking} onClick={onClose}>
+          <button type="button" aria-label={named("Cancel")} hidden={isAsking} onClick={onDone}>
             Cancel
           </button>
           <button type="submit" aria-label={named("Save")} form={form} hidden={isAsking}>
@@ -154,11 +165,18 @@ export function ChapterInspector(props: ChapterInspectorProps) {
               </button>
             </p>
           ))}
+          {awaited && (
+            <p>
+              Some changes aren’t saved, so this stays here. With “Save” or “Cancel” it goes to “
+              {chapterTitle(awaited, story)}”.
+            </p>
+          )}
         </div>
         <Part name="Notes">
           {/* Words get their colours in the Jotter. */}
           <TextColoringContext value={null}>
             <RichTextEditor
+              key={chapter.id}
               label={`Notes on this ${one}`}
               size="note"
               placeholder="Jot something down..."
@@ -168,6 +186,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
           </TextColoringContext>
         </Part>
         <LinkedIdeas
+          key={chapter.id}
           story={story}
           change={change}
           link={{ kind: "chapter", id: chapter.id }}

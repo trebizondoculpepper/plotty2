@@ -127,6 +127,18 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "an Inspector that follows the selection",
+    async (page) => {
+      await view(page, "Tags").click();
+      const tags = page.locator("button[data-tag]:not([data-tag='new'])");
+      await tags.first().dblclick();
+      await button(page, "Follow selection: Tag Inspector").click();
+      await tags.last().click();
+      await button(page, "Follow selection: Tag Inspector").click();
+      await button(page, "Close Tag Inspector").click();
+    },
+  ],
+  [
     "keeping an Inspector across tabs",
     async (page) => {
       await view(page, "Tags").click();

@@ -7,11 +7,16 @@ import styles from "./TagLibrary.module.css";
 import { TagList } from "./TagList.tsx";
 
 /** Every tag of the story. What one of them has is in its Inspector. */
-export function TagLibrary({ story, change, chosenChapters, onOpenTag }: ViewProps) {
+export function TagLibrary({ story, change, chosenChapters, onOpenTag, onSelect }: ViewProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const [said, setSaid] = useSaid();
   const focusOn = useRef<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
+
+  function pick(id: string) {
+    setPicked(id);
+    onSelect("tag", id);
+  }
 
   // The button of a new tag is there only after the story has changed.
   useEffect(() => {
@@ -32,10 +37,10 @@ export function TagLibrary({ story, change, chosenChapters, onOpenTag }: ViewPro
           story={story}
           change={change}
           picked={picked}
-          onPick={setPicked}
+          onPick={pick}
           onOpenTag={onOpenTag}
           onAdded={(tag, isNew) => {
-            setPicked(tag.id);
+            pick(tag.id);
             focusOn.current = tag.id;
             setSaid(isNew ? `${tag.name} added.` : `There is already a tag “${tag.name}”.`);
           }}

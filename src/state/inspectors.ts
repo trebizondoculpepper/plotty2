@@ -39,9 +39,11 @@ export interface Inspector {
   readonly id: string | null;
   /** It is about an idea that was resolved when this opened, which can be read, and reopened. */
   readonly isOfResolved: boolean;
-  /** It goes to each scene that is clicked. There is never more than one of these. */
+  /** It goes to each thing of its kind that is selected. Of each kind there is never more than one. */
   readonly follows: boolean;
-  /** What the one that follows showed before the last click, if anything. */
+  /** What was selected while changes that aren't saved kept it from following. */
+  readonly awaited: string | null;
+  /** What it showed before it followed the last click, if anything. */
   readonly was: string | null;
   /** The story that it belongs to, as that was when it was opened or begun. */
   readonly origin: Story;
@@ -108,9 +110,14 @@ function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" |
     wantedText: null,
     draft: EMPTY,
     was: null,
+    awaited: null,
     showsNotes: false,
   };
   return [...all, added];
+}
+
+function followerOf(all: Inspectors, kind: Inspected): Inspector | undefined {
+  return all.find((each) => each.kind === kind && each.follows);
 }
 
 /** The one that is about this thing, if there is one. */
@@ -124,10 +131,14 @@ function inspectorOf(
   return all.find((each) => each.kind === kind && each.id === id && each.origin === origin);
 }
 
-/** Whether a thing has an Inspector that stays with it. One that only came to it with a click doesn't. */
+/**
+ * Whether a thing has an Inspector that stays with it. One that only came to it with a click doesn't,
+ * unless it holds changes to it that aren't saved.
+ */
 export function isInspected(all: Inspectors, story: Story, kind: Inspected, id: string): boolean {
   const found = inspectorOf(all, story, kind, id);
-  return found !== undefined && !(found.follows && found.was !== null);
+  if (!found) return false;
+  return !found.follows || found.was === null || isUnsaved(found, story);
 }
 
 /**
@@ -155,6 +166,7 @@ export function inspect(
       ? {
           ...each,
           isComing: true,
+          was: null,
           note,
           wantedText,
           // A note from a list is to be seen.
@@ -172,14 +184,26 @@ function opener({ key, from: before }: Inspector, from: Element | null): Element
   return from?.closest(`[data-inspector="${key}"]`) ? before : from;
 }
 
-/** The one that follows, at the scene that it had before, or waiting when that is gone or open. */
+/** The one that follows, at the thing that it had before, or without one when that is gone or open. */
 function goBack(all: Inspectors, story: Story, follower: Inspector): Inspector {
-  const { was } = follower;
+  const { kind, was } = follower;
   const isFree =
-    was !== null &&
-    story.scenes.some(({ id }) => id === was) &&
-    !inspectorOf(all, story, "scene", was);
-  return { ...follower, id: isFree ? was : null, was: null, note: null, wantedText: null };
+    was !== null && thingsOf(story, kind).has(was) && !inspectorOf(all, story, kind, was);
+  return { ...follower, ...BARE, id: isFree ? was : null, was: null };
+}
+
+/** What an Inspector leaves behind when it goes to another thing. A draft can be left that says nothing new. */
+const BARE = { note: null, wantedText: null, awaited: null, isOfResolved: false, draft: EMPTY };
+
+/** The ids of what an Inspector of a kind can be about. */
+function thingsOf(story: Story, kind: Inspected): ReadonlySet<string> {
+  const things = {
+    scene: () => story.scenes,
+    chapter: () => allChapters(story),
+    tag: () => story.tags,
+    idea: () => activeIdeas(story),
+  }[kind]();
+  return new Set(things.map(({ id }) => id));
 }
 
 /** Opens the one that goes to each scene that is clicked, at this scene, or brings it to this view. */
@@ -190,11 +214,11 @@ export function inspectClicked(
   from: Element | null,
   showsNotes = false,
 ): Inspectors {
-  const follower = all.find(({ follows }) => follows);
+  const follower = followerOf(all, "scene");
   if (follower) {
-    const now = id === null || id === follower.id ? all : followClick(all, story, id);
+    const now = id === null || id === follower.id ? all : followClick(all, story, "scene", id);
     return now.map((each) =>
-      each.follows
+      each.key === follower.key
         ? {
             ...each,
             from: opener(each, from),
@@ -208,35 +232,77 @@ export function inspectClicked(
   // With the page it opens again by itself, and then doesn't take the focus.
   const focusCount = from ? 1 : 0;
   return add(all, story, { kind: "scene", id, follows: true }).map((each) =>
-    each.follows ? { ...each, from, focusCount, showsNotes } : each,
+    each.kind === "scene" && each.follows ? { ...each, from, focusCount, showsNotes } : each,
+  );
+}
+
+/** Lets one follow what is selected, instead of any other of its kind, or stay with what it shows. */
+export function turnFollowing(all: Inspectors, key: number): Inspectors {
+  const one = all.find((each) => each.key === key);
+  if (!one) return all;
+  return all.map((each) => {
+    if (each.kind !== one.kind) return each;
+    return { ...each, follows: each === one && !one.follows, was: null, awaited: null };
+  });
+}
+
+/** What the one that follows goes to once its changes are saved or given up, if it waits for that. */
+export function awaitedBy(all: Inspectors, story: Story, one: Inspector): string | null {
+  const { kind, follows, awaited } = one;
+  const isWaiting =
+    follows &&
+    awaited !== null &&
+    isUnsaved(one, story) &&
+    thingsOf(story, kind).has(awaited) &&
+    !inspectorOf(all, story, kind, awaited);
+  return isWaiting ? awaited : null;
+}
+
+/** Its changes were saved or given up, and it goes to what was selected meanwhile. */
+export function goOn(all: Inspectors, story: Story, key: number): Inspectors {
+  const one = all.find((each) => each.key === key);
+  if (!one || one.awaited === null) return all;
+  const free = setInspector(all, key, { draft: EMPTY });
+  return followClick(free, story, one.kind, one.awaited).map((each) =>
+    each.key === key ? { ...each, focusCount: each.focusCount + 1 } : each,
   );
 }
 
 /**
- * A scene was clicked. One that has an Inspector already isn't shown in a second one. Where the one
- * that follows is in sight and the other is only in another view, that shows here too.
+ * Something was selected. What has an Inspector already isn't shown in a second one. Where the one
+ * that follows is in sight and the other is only in another view, that shows here too. One with
+ * changes that aren't saved stays where it is.
  */
 export function followClick(
   all: Inspectors,
   story: Story,
+  kind: Inspected,
   id: string,
   isHere: (one: Inspector) => boolean = () => true,
 ): Inspectors {
-  const own = inspectorOf(all, story, "scene", id);
-  if (own) {
-    const isMissed = !isHere(own) && all.some((each) => each.follows && isHere(each));
-    if (!isMissed) return all;
-    return all.map((each) =>
-      each === own ? { ...each, isComing: true, used: nextUse(all) } : each,
-    );
-  }
+  const follower = followerOf(all, kind);
   const origin = originOf(story);
-  return all.map((each) => {
-    // In another view it stays as it was left.
-    if (!each.follows || !isHere(each)) return each;
-    const was = each.origin === origin ? each.id : null;
-    return { ...each, id, was, origin, note: null, wantedText: null };
-  });
+  if (!follower) return all;
+  // One with changes that waits for its own story to come back has nothing to do with this one.
+  if (follower.origin !== origin && !canWait(follower)) return all;
+  const set = (one: Inspector, changes: Partial<Inspector>) =>
+    all.map((each) => (each === one ? { ...each, ...changes } : each));
+  const own = inspectorOf(all, story, kind, id);
+  if (own) {
+    const isToCome = !isHere(own) && isHere(follower);
+    if (!isToCome && follower.awaited === null) return all;
+    const used = nextUse(all);
+    return all.map((each) => ({
+      ...each,
+      ...(each === follower && { awaited: null }),
+      ...(each === own && isToCome && { isComing: true, used }),
+    }));
+  }
+  // In another view it stays as it was left.
+  if (!isHere(follower)) return all;
+  if (isUnsaved(follower, story)) return set(follower, { awaited: id });
+  const was = follower.origin === origin ? follower.id : null;
+  return set(follower, { ...BARE, id, was, origin });
 }
 
 /** Shows another thing in one of them, such as another tag, unless that is open already. */
@@ -244,7 +310,8 @@ export function turnTo(all: Inspectors, story: Story, key: number, id: string): 
   const one = all.find((each) => each.key === key);
   if (!one || one.id === id) return all;
   if (inspectorOf(all, story, one.kind, id)) return inspect(all, story, one.kind, id, one);
-  return all.map((each) => (each.key === key ? { ...each, id, isComing: true } : each));
+  // The author chose it here, so this one stays with it.
+  return all.map((each) => (each.key === key ? { ...each, id, was: null, isComing: true } : each));
 }
 
 /** Whether it shows in a view. */
@@ -274,7 +341,11 @@ export function setInspector(
   key: number,
   changes: Partial<Pick<Inspector, "note" | "draft" | "showsNotes" | "used" | "side" | "floats">>,
 ): Inspectors {
-  return all.map((each) => (each.key === key ? { ...each, ...changes } : each));
+  // Without changes nothing keeps it from following.
+  const isFree = changes.draft !== undefined && Object.keys(changes.draft).length === 0;
+  return all.map((each) =>
+    each.key === key ? { ...each, ...changes, ...(isFree && { awaited: null }) } : each,
+  );
 }
 
 /** Shows one that is behind another. With a side it goes into the dock there, if it isn't in it. */
@@ -321,20 +392,21 @@ export function closeInspector(all: Inspectors, key: number): Inspectors {
   return all.filter((each) => each.key !== key);
 }
 
-/** Whether it is about something in the story that is open. The one that follows clicks can wait. */
-export function isShown(
-  { kind, id, follows, origin, isOfResolved }: Inspector,
-  story: Story,
-): boolean {
-  if (follows) return true;
-  const things = {
-    scene: story.scenes,
-    chapter: allChapters(story),
-    tag: story.tags,
-    // One that is resolved on the board takes its Inspector along.
-    idea: isOfResolved ? story.ideas : activeIdeas(story),
-  }[kind];
-  return origin === originOf(story) && things.some((each) => each.id === id);
+/** Only the Scene Inspector that follows can be open without a scene, and wait for one. */
+function canWait({ kind, follows }: Inspector): boolean {
+  return kind === "scene" && follows;
+}
+
+/** Whether it is about something in the story that is open, or waits for that. */
+export function isShown(one: Inspector, story: Story): boolean {
+  return canWait(one) || hasThing(one, story);
+}
+
+/** Whether what it is about is in the story that is open. */
+export function hasThing({ kind, id, origin, isOfResolved }: Inspector, story: Story): boolean {
+  if (id === null || origin !== originOf(story)) return false;
+  // One that is resolved on the board takes its Inspector along.
+  return isOfResolved ? story.ideas.some((idea) => idea.id === id) : thingsOf(story, kind).has(id);
 }
 
 /** Whether it holds changes that the chapter hasn't. Without the chapter all that it holds are. */
@@ -352,7 +424,8 @@ export function isUnsaved({ id, draft, origin }: Inspector, story: Story): boole
 /**
  * Those that are left once the story has changed. One whose thing is gone goes too, unless it holds
  * changes that aren't saved: it waits for Undo to bring the thing back, and then takes no focus.
- * The one that follows waits for a click in another story, which can have a scene with the same id.
+ * A Scene Inspector that follows waits for a click in another story, which can have a scene with the
+ * same id.
  */
 export function stillThere(all: Inspectors, story: Story): Inspectors {
   const origin = originOf(story);
@@ -360,13 +433,13 @@ export function stillThere(all: Inspectors, story: Story): Inspectors {
     isOfResolved && activeIdeas(story).some((idea) => idea.id === id);
   const isRight = (each: Inspector) =>
     !isBack(each) &&
-    (!each.follows || each.origin === origin) &&
+    (!canWait(each) || each.origin === origin) &&
     (isShown(each, story) || (isUnsaved(each, story) && each.focusCount === 0));
   if (all.every(isRight)) return all;
   return all
     .filter((each) => isShown(each, story) || isUnsaved(each, story))
     .map((each) => {
-      if (each.follows && each.origin !== origin) {
+      if (canWait(each) && each.origin !== origin) {
         const waiting = { id: null, was: null, note: null, wantedText: null };
         return { ...each, ...waiting, origin, views: [], isComing: true, isKept: false };
       }

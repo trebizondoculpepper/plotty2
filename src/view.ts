@@ -19,6 +19,8 @@ export interface ViewProps {
   readonly onCurrent: (id: string) => void;
   /** Called with the ids of the scenes or ideas that are selected in the view, when they change. */
   readonly onSelected: (ids: readonly string[]) => void;
+  /** The author selected a tag or an idea, which the Inspector that follows those goes to. */
+  readonly onSelect: (kind: "tag" | "idea", id: string) => void;
   /** Opens Colours for a scene. */
   readonly onSceneColor: (id: string) => void;
   /** Opens Colours for a chapter. */

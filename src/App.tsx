@@ -324,7 +324,7 @@ export function App({ views, opened }: AppProps) {
 
   function setScene(id: string) {
     setCurrent(id);
-    inspectors.follow(id);
+    inspectors.follow("scene", id);
     coloring.follow(id);
   }
 
@@ -587,6 +587,7 @@ export function App({ views, opened }: AppProps) {
     current,
     onCurrent: setScene,
     onSelected: coloring.select,
+    onSelect: inspectors.follow,
     onSceneColor: coloring.openScene,
     onChapterColor: coloring.openChapter,
     onSelectedColor: coloring.openSelected,
@@ -616,14 +617,18 @@ export function App({ views, opened }: AppProps) {
     onIdeaType: setIdeaType,
     onInspectIdea: (id) => inspectors.inspect("idea", id, {}),
     pickedTags,
-    onPickTags: setPickedTags,
+    onPickTags(ids) {
+      setPickedTags(ids);
+      const last = ids.at(-1);
+      if (last !== undefined) inspectors.follow("tag", last);
+    },
     followed,
     onFollow: follow,
     onLibrary: () => setIsLibraryOpen(true),
     onOpenTag: openTag,
     onOpen: (id, about) => {
       setCurrent(id);
-      inspectors.follow(id);
+      inspectors.follow("scene", id);
       inspectScene(id, {
         note: about === undefined ? null : { id: about, why: "note" },
       });
@@ -661,7 +666,9 @@ export function App({ views, opened }: AppProps) {
       );
     }
     if (kind === "chapter") {
-      const chapter = allChapters(story).find((one) => one.id === id);
+      const chapters = allChapters(story);
+      const chapter = chapters.find((one) => one.id === id);
+      const awaited = inspectors.awaitedBy(each);
       return (
         chapter && (
           <ViewGuard key={key} name="Chapter Inspector">
@@ -671,6 +678,8 @@ export function App({ views, opened }: AppProps) {
               draft={each.draft}
               onInspectIdea={viewProps.onInspectIdea}
               onDraft={(draft) => inspectors.set(key, { draft })}
+              awaited={chapters.find((one) => one.id === awaited) ?? null}
+              onDone={() => (awaited === null ? onClose() : inspectors.goOn(key))}
               onClose={onClose}
             />
           </ViewGuard>
@@ -931,6 +940,8 @@ export function App({ views, opened }: AppProps) {
                 onChoose={(choice) => {
                   coloring.chooseChapters();
                   setChapterChoice(choice);
+                  const { last, chosen } = choice;
+                  if (last !== null && chosen.includes(last)) inspectors.follow("chapter", last);
                 }}
                 openAt={chaptersOpenAt}
                 onOpenAt={setChaptersOpenAt}

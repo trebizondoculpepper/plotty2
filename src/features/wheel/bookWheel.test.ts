@@ -53,6 +53,7 @@ const PROPS: ViewProps = {
   undo: nothing,
   onCurrent: nothing,
   onSelected: nothing,
+  onSelect: nothing,
   onSceneColor: nothing,
   onChapterColor: nothing,
   onSelectedColor: nothing,

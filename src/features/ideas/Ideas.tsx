@@ -225,9 +225,19 @@ function IdeasOnBoard(props: ViewProps) {
 
   const clear = useCallback(() => setKept([]), []);
 
+  function chooseOnly(id: string) {
+    setKept([id]);
+    props.onSelect("idea", id);
+  }
+
   function choose(id: string, toggle: boolean) {
-    if (!toggle && !several) setKept([id]);
-    else setKept(chosen.includes(id) ? chosen.filter((each) => each !== id) : [...chosen, id]);
+    if (!toggle && !several) {
+      chooseOnly(id);
+      return;
+    }
+    const isLeaving = chosen.includes(id);
+    setKept(isLeaving ? chosen.filter((each) => each !== id) : [...chosen, id]);
+    if (!isLeaving) props.onSelect("idea", id);
   }
 
   /** The part of the board that can be seen. */
@@ -379,7 +389,7 @@ function IdeasOnBoard(props: ViewProps) {
   }
 
   function openMenu(id: string, x: number, y: number) {
-    setKept([id]);
+    chooseOnly(id);
     setMenu({ id, x, y });
   }
   const pressing = useMenuPress(cardAt, openMenu);
@@ -634,7 +644,7 @@ function IdeasOnBoard(props: ViewProps) {
               view={view}
               selected={chosen}
               onSelect={choose}
-              onSelectOnly={(id) => setKept([id])}
+              onSelectOnly={chooseOnly}
               onOpen={onInspectIdea}
               onLift={(id) => {
                 setHeight(details.current?.offsetHeight);

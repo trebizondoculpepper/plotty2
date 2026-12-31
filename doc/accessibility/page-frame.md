@@ -604,3 +604,29 @@ The plan is on [#614](https://github.com/trebizondoculpepper/plotty2/issues/614)
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                             |
 
 The tests are in [e2e/inspectorViews.spec.ts](../../e2e/inspectorViews.spec.ts).
+
+## Inspectors that follow the selection
+
+The plan is on [#615](https://github.com/trebizondoculpepper/plotty2/issues/615).
+
+> Let the Tag Inspector follow. Select Midnight. Hold it there.
+
+| Spoken intent                      | Target                                                                                 | Path                                              | Spoken result                                                                                                             | How it is shown           |
+| ---------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| "Follow what I select"             | "Follow selection: Tag Inspector", with what it is about when several of its kind show | `Tab`, then `Space` or `Return`. A click or a tap | It is pressed, and keeps the focus                                                                                        | Test, with keys and a tap |
+| "Show that one"                    | A scene, a card, a tag or a chapter, as before                                         | As before                                         | The Inspector is about it. The focus stays on what was selected, and nothing is said, since that is what the author is on | Test for each kind        |
+| "Hold this"                        | The same button                                                                        | The same                                          | It isn't pressed                                                                                                          | Test                      |
+| "Go on", with changes to a chapter | "Save" or "Cancel"                                                                     | As before                                         | An alert has said that the Inspector stays, and where it goes. The focus is in the title of that chapter then             | Test                      |
+
+| Criterion                                                        | Result     | Evidence                                                                                      |
+| ---------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour                                              | Pass       | A pressed button is filled as well, as the pin is. In a picture                               |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 640 pixels all buttons of the title are in the window. In a test and a picture      |
+| 2.1.1 Keyboard                                                   | Pass       | Tests turn it on and off, and select, with keys alone                                         |
+| 2.4.3 Focus order                                                | Pass       | The focus never moves by following. After "Save" it is in the next chapter                    |
+| 2.5.8 Target size                                                | Pass       | At least 24 by 24 pixels, in a test                                                           |
+| 4.1.2 Name, role, value                                          | Pass       | A toggle button whose name stays the same. Checked with axe                                   |
+| 4.1.3 Status messages                                            | In part    | The alert about changes is spoken. That another Inspector of the kind stopped following isn't |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                        |
+
+The tests are in [e2e/inspectorFollow.spec.ts](../../e2e/inspectorFollow.spec.ts).

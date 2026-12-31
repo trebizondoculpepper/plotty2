@@ -526,6 +526,28 @@ test("keeping an Inspector across tabs is a use, and letting it go isn’t", asy
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("letting an Inspector follow is a use, and what it goes to isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Ideas", exact: true }).click();
+  await page.locator(".react-flow__node").last().dblclick();
+  const follow = page.getByRole("button", { name: "Follow selection: Idea Inspector" });
+  const followed = () => uses(sent).filter((use) => use.startsWith("inspector."));
+  await follow.press("Enter");
+  await expect.poll(followed, { timeout: 30_000 }).toEqual(["inspector.follow"]);
+  await page.locator(".react-flow__node").first().press("Enter");
+  await follow.press("Enter");
+  await expect(follow).toHaveAttribute("aria-pressed", "false");
+  await waitForAll(page);
+  expect(followed()).toHaveLength(1);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("many uses at once all arrive", async ({ page, baseURL }) => {
   test.setTimeout(60_000);
   const sent = await asPublished(page, baseURL ?? "");

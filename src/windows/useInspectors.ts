@@ -3,12 +3,15 @@ import type { Story } from "../model/story.ts";
 import { count } from "../reports/reports.ts";
 import {
   arrived,
+  awaitedBy,
   bringForward,
   closeInspector,
   countAbove,
   dockedIn,
   float,
   followClick,
+  goOn,
+  hasThing,
   inspect,
   inspectClicked,
   isIn,
@@ -17,6 +20,7 @@ import {
   isUnsaved,
   setInspector,
   stillThere,
+  turnFollowing,
   turnKept,
   turnTo,
   type Inspected,
@@ -33,18 +37,19 @@ import { useDockRoom } from "./useDockRoom.ts";
  * Each shows in the view where it was opened, or in all of them when the author keeps it.
  */
 export function useInspectors(story: Story, view: string | undefined) {
-  const [isFollowing, turnFollowing] = useSwitch("edit-scene-open", false);
+  /** Whether one that follows the scenes opens with the page. */
+  const [opensAgain, turnOpensAgain] = useSwitch("edit-scene-open", false);
   /** Whether a new one shows the notes of its scene: what was chosen last in any of them. */
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [kept, setKept] = useState<Inspectors>(() =>
-    isFollowing ? inspectClicked([], story, null, null, showsNotes) : [],
+    opensAgain ? inspectClicked([], story, null, null, showsNotes) : [],
   );
   const all = arrived(stillThere(kept, story), view);
   if (all !== kept) setKept(all);
   const open = all.filter((each) => isShown(each, story));
   /** Those that show in this view. The others stay as they are, out of sight. */
   const here = open.filter((each) => isIn(each, view));
-  const follower = here.find(({ follows }) => follows) ?? null;
+  const follower = here.find(({ kind, follows }) => kind === "scene" && follows) ?? null;
 
   // Changes that aren't saved are in no copy of the story.
   const holdsWork = all.some((each) => isUnsaved(each, story));
@@ -81,6 +86,13 @@ export function useInspectors(story: Story, view: string | undefined) {
         if (!one.isKept) count("inspector.keep");
         setKept((now) => turnKept(now, key, view));
       },
+      canFollow: hasThing(one, story),
+      follows: one.follows,
+      onFollow() {
+        if (!one.follows) count("inspector.follow");
+        if (kind === "scene" && opensAgain === one.follows) turnOpensAgain();
+        setKept((now) => turnFollowing(now, key));
+      },
       above: countAbove(here, docks, one),
       onUse: () => setKept((now) => bringForward(now, key)),
       onDock: room === 0 ? null : (side) => setKept((now) => bringForward(now, key, side)),
@@ -112,10 +124,15 @@ export function useInspectors(story: Story, view: string | undefined) {
     /** Opens the one that follows, at the scene that was clicked last. */
     inspectClicked(id: string | null) {
       const from = document.activeElement;
-      if (!isFollowing) turnFollowing();
+      if (!opensAgain) turnOpensAgain();
       setKept((now) => inspectClicked(now, story, id, from, showsNotes));
     },
-    follow: (id: string) => setKept((now) => followClick(now, story, id, (one) => isIn(one, view))),
+    /** Something was selected, which the one that follows its kind goes to. */
+    follow: (kind: Inspected, id: string) =>
+      setKept((now) => followClick(now, story, kind, id, (one) => isIn(one, view))),
+    /** What one goes to once its changes are saved or given up. */
+    awaitedBy: (one: Inspector) => awaitedBy(all, story, one),
+    goOn: (key: number) => setKept((now) => goOn(now, story, key)),
     turnTo: (key: number, id: string) => setKept((now) => turnTo(now, story, key, id)),
     set: (key: number, changes: Parameters<typeof setInspector>[2]) =>
       setKept((now) => setInspector(now, key, changes)),
@@ -123,8 +140,8 @@ export function useInspectors(story: Story, view: string | undefined) {
       if (one.showsNotes === showsNotes) turnNotes();
       setKept((now) => setInspector(now, key, { showsNotes: !one.showsNotes }));
     },
-    close({ key, follows }: Inspector) {
-      if (follows && isFollowing) turnFollowing();
+    close({ key, kind, follows }: Inspector) {
+      if (kind === "scene" && follows && opensAgain) turnOpensAgain();
       setKept((now) => closeInspector(now, key));
     },
   };
