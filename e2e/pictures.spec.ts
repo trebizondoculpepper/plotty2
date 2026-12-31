@@ -73,7 +73,7 @@ test("two pictures of a tag survive a refresh and a file", async ({ page }) => {
 test("without room for a picture, the words are kept and the picture is named", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
+  await page.setViewportSize({ width: 320, height: 900 });
   await openBlank(page);
   const story = await withPictures(page);
   await page.evaluate(() => {

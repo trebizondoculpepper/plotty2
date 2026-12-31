@@ -43,7 +43,12 @@ export async function readCopies(): Promise<readonly Copy[]> {
     newestFirst(await answer(store.getAll())),
   );
   const others = kept.filter(({ id }) => !waiting.some((copy) => copy.id === id));
-  return newestFirst([...waiting, ...others]);
+  // One without images goes with those of the copy whose place it would have taken.
+  const whole = waiting.map((copy): Copy => {
+    const images = copy.images ?? kept.find(({ id }) => id === copy.id)?.images;
+    return images ? { ...copy, images } : copy;
+  });
+  return newestFirst([...whole, ...others]);
 }
 
 /**

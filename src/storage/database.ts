@@ -23,8 +23,8 @@ export async function inStore<Result>(
     const finished = new Promise<void>((resolve, reject) => {
       const fail = () => reject(transaction.error ?? new Error("The browser kept nothing"));
       transaction.addEventListener("complete", () => resolve());
+      // A request that fails ends in this too, and only then is its reason known here.
       transaction.addEventListener("abort", fail);
-      transaction.addEventListener("error", fail);
     });
     const [result] = await Promise.all([run(transaction.objectStore(name.store)), finished]);
     return result;

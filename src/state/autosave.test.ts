@@ -334,6 +334,14 @@ test("the notice goes when it is answered, even if the browser can't remember th
   autosave.follow(renameStory(story, "Ash"));
   await pass();
   expect(autosave.getState()).toMatchObject({ failed: false, isPending: false, isNews: false });
+  // The same goes for asking for it again.
+  vi.restoreAllMocks();
+  autosave.tell();
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("No room", "QuotaExceededError");
+  });
+  autosave.tellAgain();
+  expect(autosave.getState().isNews).toBe(true);
 });
 
 test("no notice says that a copy is kept when none is", async () => {
@@ -798,6 +806,60 @@ describe("pictures", () => {
     put.mockRestore();
     expect((await openStory()).story.title).toBe("Ash");
     expect((await titles()).toSorted()).toEqual(["Ash", "Rain"]);
+  });
+
+  test("a last moment that waits without its images opens with those of the copy before it", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    autosave.follow(full);
+    autosave.inFile(full, "cinder.story.ts");
+    await pass();
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { setItem } = Storage.prototype;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
+      this: Storage,
+      key: string,
+      words: string,
+    ) {
+      if (words.includes("base64")) throw new DOMException("Full", "QuotaExceededError");
+      setItem.call(this, key, words);
+    });
+    const last = renameStory(full, "Ash");
+    await closeWith(last, autosave);
+    vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("No", "UnknownError");
+    });
+    const again = await openStory();
+    expect(again.problems).toEqual([]);
+    expect(again.story).toEqual(last);
+    // The file has the story as it was before.
+    expect(again.autosave.getState().inFile).toBeNull();
+  });
+
+  test("a picture is also left out when the database says only later that it is full", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { add, put } = IDBObjectStore.prototype;
+    vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (
+      this: IDBObjectStore,
+      copy: Copy,
+    ) {
+      if ((copy.images?.length ?? 0) < 2) return put.call(this, copy);
+      // It fails like any request does: the thing is there already.
+      put.call(this, copy);
+      const request = add.call(this, copy);
+      Object.defineProperty(request, "error", {
+        get: () => new DOMException("Full", "QuotaExceededError"),
+        // The database writes its own reason there.
+        set() {},
+      });
+      return request;
+    });
+    autosave.follow(full);
+    await pass();
+    await readCopies();
+    expect(autosave.getState()).toMatchObject({ failed: false, leftOut: [full.pictures[1].id] });
   });
 
   test("closing warns until pictures that are new or back are in the browser", async () => {
