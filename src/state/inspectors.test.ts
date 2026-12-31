@@ -123,7 +123,7 @@ describe("when the story changes", () => {
     const { story, chapter } = begin();
     let all = inspect([], story, "chapter", chapter.id, { from });
     all = setInspector(all, all[0].key, { draft: drafted({}, chapter, "title", "Gale") });
-    expect(isUnsaved(all[0])).toBe(true);
+    expect(isUnsaved(all[0], story)).toBe(true);
     const less = changed(story, (now) => ({ ...now, chapters: [] }));
     const waiting = stillThere(all, less);
     expect(waiting).toHaveLength(1);
@@ -161,4 +161,43 @@ describe("a draft of a chapter", () => {
     expect(isOvertaken(more, now, "notes")).toBe(true);
     expect(drafted(more, now, "notes", now.notes)).toEqual({});
   });
+});
+
+test("a scene that is opened while one follows gets its own, and that one goes back", () => {
+  const { story, ids } = begin();
+  let all = inspectClicked([], story, ids[0], from);
+  // The one that follows has it already, and nothing before it.
+  expect(about(inspect(all, story, "scene", ids[0], { from }))).toEqual([ids[0]]);
+  // A double click clicks first.
+  all = inspect(followClick(all, story, ids[1]), story, "scene", ids[1], { from });
+  expect(all.map(({ id, follows }) => [id, follows])).toEqual([
+    [ids[0], true],
+    [ids[1], false],
+  ]);
+  expect(about(followClick(all, story, ids[2]))).toEqual([ids[2], ids[1]]);
+});
+
+test("the notes of a new one show as they were chosen last, and a note from a list shows always", () => {
+  const { story, ids } = begin();
+  let all = inspect([], story, "scene", ids[0], { from, showsNotes: true });
+  all = inspect(all, story, "scene", ids[1], { from });
+  const shows = () => all.map(({ showsNotes }) => showsNotes);
+  expect(shows()).toEqual([true, false]);
+  all = setInspector(all, all[0].key, { showsNotes: false });
+  all = inspect(all, story, "scene", ids[1], { from, note: { id: "x", why: "list" } });
+  expect(shows()).toEqual([false, true]);
+});
+
+test("words that were put back are unsaved work when the chapter has others by now", () => {
+  const { story, chapter } = begin();
+  let draft = drafted({}, chapter, "notes", "Wind");
+  const later = changed(story, (now) => ({
+    ...now,
+    chapters: now.chapters.map((each) => ({ ...each, notes: "Rain" })),
+  }));
+  draft = drafted(draft, later.chapters[0], "notes", chapter.notes);
+  const all = setInspector(inspect([], later, "chapter", chapter.id, { from }), 1, { draft });
+  expect(isUnsaved(all[0], later)).toBe(true);
+  const less = changed(later, (now) => ({ ...now, chapters: [] }));
+  expect(stillThere(all, less)).toHaveLength(1);
 });

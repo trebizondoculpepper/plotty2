@@ -20,8 +20,10 @@ import type { InspectorPlace } from "./FloatingWindow.tsx";
 /** The Inspectors that are open over the page. Which they are belongs to the page, not to the story. */
 export function useInspectors(story: Story) {
   const [isFollowing, turnFollowing] = useSwitch("edit-scene-open", false);
+  /** Whether a new one shows the notes of its scene: what was chosen last in any of them. */
+  const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [kept, setKept] = useState<Inspectors>(() =>
-    isFollowing ? inspectClicked([], story, null, null) : [],
+    isFollowing ? inspectClicked([], story, null, null, showsNotes) : [],
   );
   const all = stillThere(kept, story);
   if (all !== kept) setKept(all);
@@ -29,7 +31,7 @@ export function useInspectors(story: Story) {
   const follower = open.find(({ follows }) => follows) ?? null;
 
   // Changes that aren't saved are in no copy of the story.
-  const holdsWork = all.some(isUnsaved);
+  const holdsWork = all.some((each) => isUnsaved(each, story));
   useEffect(() => {
     if (!holdsWork) return undefined;
     const ask = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -54,18 +56,22 @@ export function useInspectors(story: Story) {
     placeOf,
     inspect(kind: Inspected, id: string, details: Partial<Pick<Inspector, "note" | "wantedText">>) {
       const from = document.activeElement;
-      setKept((now) => inspect(now, story, kind, id, { ...details, from }));
+      setKept((now) => inspect(now, story, kind, id, { ...details, from, showsNotes }));
     },
     /** Opens the one that follows, at the scene that was clicked last. */
     inspectClicked(id: string | null) {
       const from = document.activeElement;
       if (!isFollowing) turnFollowing();
-      setKept((now) => inspectClicked(now, story, id, from));
+      setKept((now) => inspectClicked(now, story, id, from, showsNotes));
     },
     follow: (id: string) => setKept((now) => followClick(now, story, id)),
     turnTo: (key: number, id: string) => setKept((now) => turnTo(now, story, key, id)),
     set: (key: number, changes: Parameters<typeof setInspector>[2]) =>
       setKept((now) => setInspector(now, key, changes)),
+    turnNotes({ key, ...one }: Inspector) {
+      if (one.showsNotes === showsNotes) turnNotes();
+      setKept((now) => setInspector(now, key, { showsNotes: !one.showsNotes }));
+    },
     close({ key, follows }: Inspector) {
       if (follows && isFollowing) turnFollowing();
       setKept((now) => closeInspector(now, key));

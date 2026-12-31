@@ -33,6 +33,8 @@ export interface Inspector {
   readonly id: string | null;
   /** It goes to each scene that is clicked. There is never more than one of these. */
   readonly follows: boolean;
+  /** What the one that follows showed before the last click, if anything. */
+  readonly was: string | null;
   /** The story that it belongs to, as that was when it was opened or begun. */
   readonly origin: Story;
   /** Its place among those of its kind, from 0, which is free again once it closes. */
@@ -45,11 +47,15 @@ export interface Inspector {
   /** A scene whose main text is to be open. Each time it is a new object. */
   readonly wantedText: { readonly id: string } | null;
   readonly draft: ChapterDraft;
+  /** Whether the notes of its scene show. */
+  readonly showsNotes: boolean;
 }
 
 export type Inspectors = readonly Inspector[];
 
-type Details = Partial<Pick<Inspector, "note" | "wantedText">> & { readonly from: Element | null };
+type Details = Partial<Pick<Inspector, "note" | "wantedText" | "showsNotes">> & {
+  readonly from: Element | null;
+};
 
 const EMPTY: ChapterDraft = {};
 
@@ -67,6 +73,8 @@ function add(all: Inspectors, story: Story, one: Pick<Inspector, "kind" | "id" |
     note: null,
     wantedText: null,
     draft: EMPTY,
+    was: null,
+    showsNotes: false,
   };
   return [...all, added];
 }
@@ -82,16 +90,25 @@ function inspectorOf(
   return all.find((each) => each.kind === kind && each.id === id && each.origin === origin);
 }
 
-/** Opens a thing in an Inspector of its own, or gives the focus to the one that has it already. */
+/**
+ * Opens a thing in an Inspector of its own, or gives the focus to the one that has it already. When
+ * that is the one that follows, it only came here with a click, so it goes back to what it showed
+ * before. Otherwise the next click would take away what was opened. `showsNotes` is for a new one.
+ */
 export function inspect(
   all: Inspectors,
   story: Story,
   kind: Inspected,
   id: string,
-  { from, note = null, wantedText = null }: Details,
+  { from, note = null, wantedText = null, showsNotes = false }: Details,
 ): Inspectors {
-  const known = inspectorOf(all, story, kind, id);
-  const now = known ? all : add(all, story, { kind, id, follows: false });
+  const found = inspectorOf(all, story, kind, id);
+  const goesBack = found?.follows === true && found.was !== null;
+  const known = goesBack ? undefined : found;
+  const others = goesBack
+    ? all.map((each) => (each === found ? goBack(all, story, each) : each))
+    : all;
+  const now = known ? all : add(others, story, { kind, id, follows: false });
   const { key } = known ?? now[now.length - 1];
   return now.map((each) =>
     each.key === key
@@ -99,6 +116,8 @@ export function inspect(
           ...each,
           note,
           wantedText,
+          // A note from a list is to be seen.
+          showsNotes: (known ? each.showsNotes : showsNotes) || note?.why === "list",
           focusCount: each.focusCount + 1,
           // From one of its own fields, it was opened from somewhere else before.
           from: from?.closest(`[data-inspector="${key}"]`) ? each.from : from,
@@ -107,27 +126,41 @@ export function inspect(
   );
 }
 
+/** The one that follows, at the scene that it had before, or waiting when that is gone or open. */
+function goBack(all: Inspectors, story: Story, follower: Inspector): Inspector {
+  const { was } = follower;
+  const isFree =
+    was !== null &&
+    story.scenes.some(({ id }) => id === was) &&
+    !inspectorOf(all, story, "scene", was);
+  return { ...follower, id: isFree ? was : null, was: null, note: null, wantedText: null };
+}
+
 /** Opens the one that goes to each scene that is clicked, at this scene. */
 export function inspectClicked(
   all: Inspectors,
   story: Story,
   id: string | null,
   from: Element | null,
+  showsNotes = false,
 ): Inspectors {
   if (all.some(({ follows }) => follows)) return all;
   // With the page it opens again by itself, and then doesn't take the focus.
   const focusCount = from ? 1 : 0;
   return add(all, story, { kind: "scene", id, follows: true }).map((each) =>
-    each.follows ? { ...each, from, focusCount } : each,
+    each.follows ? { ...each, from, focusCount, showsNotes } : each,
   );
 }
 
 /** A scene was clicked. One that has an Inspector already isn't shown in a second one. */
 export function followClick(all: Inspectors, story: Story, id: string): Inspectors {
   if (inspectorOf(all, story, "scene", id)) return all;
-  return all.map((each) =>
-    each.follows ? { ...each, id, origin: originOf(story), note: null, wantedText: null } : each,
-  );
+  const origin = originOf(story);
+  return all.map((each) => {
+    if (!each.follows) return each;
+    const was = each.origin === origin ? each.id : null;
+    return { ...each, id, was, origin, note: null, wantedText: null };
+  });
 }
 
 /** Shows another thing in one of them, such as another tag, unless that is open already. */
@@ -141,7 +174,7 @@ export function turnTo(all: Inspectors, story: Story, key: number, id: string): 
 export function setInspector(
   all: Inspectors,
   key: number,
-  changes: Partial<Pick<Inspector, "note" | "draft">>,
+  changes: Partial<Pick<Inspector, "note" | "draft" | "showsNotes">>,
 ): Inspectors {
   return all.map((each) => (each.key === key ? { ...each, ...changes } : each));
 }
@@ -157,8 +190,14 @@ export function isShown({ kind, id, follows, origin }: Inspector, story: Story):
   return origin === originOf(story) && things.some((each) => each.id === id);
 }
 
-export function isUnsaved({ draft }: Inspector): boolean {
-  return Object.values(draft).some((each: Drafted<unknown>) => each.from !== each.to);
+/** Whether it holds changes that the chapter hasn't. Without the chapter all that it holds are. */
+export function isUnsaved({ id, draft }: Inspector, story: Story): boolean {
+  const chapter = allChapters(story).find((each) => each.id === id);
+  const fields = ["title", "notes", "color"] as const;
+  return fields.some((field) => {
+    const own = draft[field];
+    return own !== undefined && own.to !== chapter?.[field];
+  });
 }
 
 /**
@@ -167,10 +206,10 @@ export function isUnsaved({ draft }: Inspector): boolean {
  */
 export function stillThere(all: Inspectors, story: Story): Inspectors {
   const isRight = (each: Inspector) =>
-    isShown(each, story) || (isUnsaved(each) && each.focusCount === 0);
+    isShown(each, story) || (isUnsaved(each, story) && each.focusCount === 0);
   if (all.every(isRight)) return all;
   return all
-    .filter((each) => isShown(each, story) || isUnsaved(each))
+    .filter((each) => isShown(each, story) || isUnsaved(each, story))
     .map((each) => (isShown(each, story) ? each : { ...each, focusCount: 0, from: null }));
 }
 

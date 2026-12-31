@@ -209,7 +209,12 @@ test("two tags stay open, and the menu of one changes only that one", async ({ p
   await clock.getByRole("combobox", { name: "Tag" }).selectOption({ label: "The coach" });
   await expect(shoe).toBeVisible();
   await expect(clock).toHaveCount(0);
-  await expect(window(page, /^Tag window: .*The coach/)).toBeVisible();
+  const coach = window(page, /^Tag window: .*The coach/);
+  await expect(coach).toBeVisible();
+  // It closes with this, since it would lie over the text. The other one stays.
+  await coach.getByRole("button", { name: "Read only its scenes" }).press("Enter");
+  await expect(coach).toHaveCount(0);
+  await expect(shoe).toBeVisible();
 });
 
 test("in a narrow window each stays within the page", async ({ page }) => {
@@ -240,4 +245,30 @@ test("several can be told apart and read in every skin", async ({ page }) => {
       await expectAccessible(page);
     });
   }
+});
+
+test("a scene that is double-clicked stays open while the other one follows", async ({ page }) => {
+  await clickScene(page, "Ash");
+  await button(page, "Scene Inspector").press("Enter");
+  await clickScene(page, "Snow");
+  await row(page, "Snow").dispatchEvent("dblclick");
+  await expect(titleIn(snow(page))).toBeFocused();
+  await expect(ash(page)).toBeVisible();
+  await clickScene(page, "Rose");
+  await expect(ash(page)).toHaveCount(0);
+  await expect(snow(page)).toBeVisible();
+  await expect(all(page)).toHaveCount(2);
+});
+
+test("each shows its notes or not, whatever the other does", async ({ page }) => {
+  await openScene(page, "Ash");
+  await openScene(page, "Snow");
+  const notes = (inspector: ReturnType<typeof window>) =>
+    inspector.getByRole("button", { name: "Notes", exact: true });
+  await notes(ash(page)).press("Enter");
+  await expect(notes(ash(page))).toHaveAttribute("aria-expanded", "true");
+  await expect(notes(snow(page))).toHaveAttribute("aria-expanded", "false");
+  // A new one is as was chosen last.
+  await openScene(page, "Rose");
+  await expect(notes(window(page, /— Rose$/))).toHaveAttribute("aria-expanded", "true");
 });

@@ -138,7 +138,6 @@ export function App({ views, opened }: AppProps) {
   const chapterPress = useMenuPress(chapterAt, openChapterMenu);
   const jotterFrom = useRef<Element | null>(null);
   const jotterButton = useRef<HTMLButtonElement>(null);
-  const [showsNotes, turnNotes] = useSwitch("notes", false);
   const [isListingNotes, setIsListingNotes] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isLookingBack, setIsLookingBack] = useState(false);
@@ -290,7 +289,6 @@ export function App({ views, opened }: AppProps) {
 
   function showNote(idea: string, scene: string) {
     goToScene(scene);
-    if (!showsNotes) turnNotes();
     inspectors.inspect("scene", scene, { note: { id: idea, why: "list" } });
   }
 
@@ -380,7 +378,6 @@ export function App({ views, opened }: AppProps) {
       return;
     }
     setTagChoice((choice) => chooseTags(choice, [id], true));
-    for (const each of inspectors.open) if (each.kind === "tag") inspectors.close(each);
     setIsLibraryOpen(false);
     setWantedIdea(null);
     setOpenId(views.find(({ isReading }) => isReading)?.id ?? openId);
@@ -519,8 +516,8 @@ export function App({ views, opened }: AppProps) {
             note={each.note}
             wantedText={each.wantedText}
             onNote={(note) => inspectors.set(key, { note })}
-            showsNotes={showsNotes}
-            turnNotes={turnNotes}
+            showsNotes={each.showsNotes}
+            turnNotes={() => inspectors.turnNotes(each)}
             onOpenInIdeas={showIdea}
             onClose={onClose}
             onColor={coloring.openScene}
@@ -559,7 +556,11 @@ export function App({ views, opened }: AppProps) {
             tag={tag}
             current={current}
             onOpenTag={(other) => inspectors.turnTo(key, other)}
-            onFollow={follow}
+            onFollow={(tagId) => {
+              follow(tagId);
+              // It would lie over what it leads to.
+              inspectors.close(each);
+            }}
             onOpen={viewProps.onOpen}
             onLibrary={openLibrary}
             onClose={onClose}

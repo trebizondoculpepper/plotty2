@@ -47,7 +47,7 @@ export const TOURS: readonly Tour[] = [
         id: "inspectors",
         target: "[data-inspector]",
         words:
-          "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it opens beside this one.",
+          "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it opens beside this one and stays. Only the one from the button above the view goes along with your clicks.",
       },
     ],
   },
