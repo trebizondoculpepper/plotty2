@@ -199,6 +199,7 @@ export function FloatingWindow({
         {dock && (
           <button
             type="button"
+            data-moves
             aria-label={`Move ${own} to the ${dock.side === "left" ? "right" : "left"}`}
             title={`Move to the ${dock.side === "left" ? "right" : "left"}`}
             onClick={dock.onMove}

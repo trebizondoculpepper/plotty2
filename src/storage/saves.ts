@@ -70,9 +70,11 @@ export async function sharedSaves(
   return { past, since: last?.at ?? -Infinity };
 }
 
-/** Deletes single ones from this browser. */
+/** Deletes single ones from this browser, and from this tab. */
 export async function dropEntries(ids: readonly string[]): Promise<void> {
   if (ids.length === 0) return;
+  const left = readTabSaves().filter(({ id }) => !ids.includes(id));
+  sessionStorage.setItem(TAB_SAVES, JSON.stringify(left));
   await inStore(SAVES, "readwrite", (store) =>
     Promise.all(ids.map((id) => answer(store.delete(id)))),
   );

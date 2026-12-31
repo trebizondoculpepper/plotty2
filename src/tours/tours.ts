@@ -47,7 +47,13 @@ export const TOURS: readonly Tour[] = [
         id: "inspectors",
         target: "[data-inspector]",
         words:
-          "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays. The arrow in its title moves it to the other side of the page, so that two show at once. Only the one from the button above the view goes along with your clicks.",
+          "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays. Only the one from the button above the view goes along with your clicks.",
+      },
+      {
+        id: "inspector-docks",
+        target: "[data-inspector]:not([hidden]) [data-moves]",
+        words:
+          "The arrow in the title of an Inspector moves it to the other side of the page, so that two show at once.",
       },
     ],
   },
