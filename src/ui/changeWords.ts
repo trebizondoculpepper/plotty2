@@ -1,6 +1,7 @@
 import { allChapters, partOf } from "../model/placement.ts";
 import { GUIDES } from "../guides.ts";
 import type { Chapter, Idea, Scene, Story, Tag } from "../model/story.ts";
+import { picturedNames } from "../model/pictures.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "../model/titles.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { chapterMoveWords, moveWords } from "./sceneMoves.ts";
@@ -116,6 +117,7 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
     ...movesOf(before, after),
     ...lists.flatMap(({ changed }) => changed),
     ...picturesFor(before, after),
+    ...picturesThat(before, after, manner),
     ...(before.links === after.links ? [] : ["The links between ideas changed."]),
   ];
   return said.length > 0 ? said.join(" ") : "The story changed.";
@@ -130,6 +132,33 @@ function picturesFor(before: Story, after: Story): readonly string[] {
   return after.scenes
     .filter(({ id }) => was.get(id) !== is.get(id))
     .map((scene) => `The picture for “${sceneTitle(scene)}” changed.`);
+}
+
+/** Pictures that came or went, by what they are of. */
+function picturesThat(before: Story, after: Story, manner: Manner): readonly string[] {
+  if (before.pictures === after.pictures) return [];
+  const only = (here: Story, there: Story) => {
+    const others = new Set(there.pictures.map(({ id }) => id));
+    return here.pictures.filter(({ id }) => !others.has(id)).map(({ id }) => id);
+  };
+  const [come, gone] = [only(after, before), only(before, after)];
+  const isLogged = manner === "logged";
+  const what = (story: Story, ids: readonly string[], words: string) => {
+    if (ids.length === 0) return [];
+    const verb = isLogged ? (ids.length === 1 ? "was" : "were") : ids.length === 1 ? "is" : "are";
+    // An idea is known by its words, which only a message that goes again may hold.
+    const of =
+      manner !== "said"
+        ? ""
+        : ` of ${listed(picturedNames(story, ids).map((name) => `“${name}”`))}`;
+    return [
+      `${ids.length === 1 ? "A picture" : count(ids.length, "picture")}${of} ${verb} ${words}.`,
+    ];
+  };
+  return [
+    ...what(after, come, isLogged ? "added" : "back"),
+    ...what(before, gone, isLogged ? "deleted" : "gone"),
+  ];
 }
 
 function guideName({ guide }: Story): string {

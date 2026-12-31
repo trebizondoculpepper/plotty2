@@ -94,6 +94,17 @@ test("another story is said by its title", () => {
   );
 });
 
+test("a picture that comes or goes is said by what it is of", () => {
+  const image = "data:image/png;base64,iVBORw0KGgo=";
+  const drawn = done(addPicture(story, ash, { source: "", image })).story;
+  const twice = done(addPicture(drawn, ash, { source: "", image })).story;
+  expect(changeWords(drawn, story)).toBe("A picture of “Ash” is gone.");
+  expect(changeWords(story, drawn)).toBe("A picture of “Ash” is back.");
+  expect(changeWords(story, twice)).toBe("2 pictures of “Ash” are back.");
+  expect(changeWords(story, twice, "logged")).toBe("2 pictures were added.");
+  expect(changeWords(drawn, story, "logged")).toBe("A picture was deleted.");
+});
+
 test("the picture that stands for a scene is said by the scene", () => {
   const image = "data:image/png;base64,iVBORw0KGgo=";
   const drawn = done(addPicture(story, ash, { source: "", image }));

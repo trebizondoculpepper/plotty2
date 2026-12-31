@@ -429,6 +429,22 @@ Only a trial build shows it until a service is connected.
 
 [The test](../../e2e/trial/illustrate.spec.ts) does this with keys, at 320 pixels and in every skin. No screen reader, speech input or real touch screen was tried.
 
+## Keeping or discarding a picture
+
+Only a trial build has it until a service is connected.
+
+> Look at the new picture of Mara, say what it shows, and keep it.
+
+| Spoken intent            | Target                   | Path                                   | Spoken result                                                       | How it is shown |
+| ------------------------ | ------------------------ | -------------------------------------- | ------------------------------------------------------------------- | --------------- |
+| "What does it show?"     | "What the picture shows" | It has the focus when the window opens | The words so far, and that they are to be corrected                 | Test            |
+| "Keep it"                | "Keep"                   | `Tab`, then `Return`                   | "The picture is kept with Mara.", with the focus back on the button | Test            |
+| "Keep it", without words | "Keep"                   | The same                               | "Say what the picture shows before you keep it."                    | Test            |
+| "Throw it away"          | "Discard"                | The same                               | "The picture is discarded."                                         | Test            |
+| "Close"                  | –                        | `Escape`                               | "Keep or discard the picture first."                                | Test            |
+
+[The test](../../e2e/trial/illustrate.spec.ts) does this with keys, and at 320 pixels. The image has no text of its own, since the field beside it says what it shows. No screen reader, speech input or real touch screen was tried.
+
 ## The picture of a scene
 
 > Let the second picture stand for Ash, and later none.

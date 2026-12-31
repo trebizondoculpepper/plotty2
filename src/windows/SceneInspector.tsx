@@ -274,7 +274,7 @@ function SceneFields(props: SceneFieldsProps) {
         >
           Notes{notes.length > 0 && ` (${notes.length})`}
         </button>
-        <Illustrate story={story} of={id} />
+        <Illustrate key={id} story={story} change={change} of={id} />
       </div>
       <div className={styles.texts} data-notes={showsNotes}>
         <div className={styles.fields}>

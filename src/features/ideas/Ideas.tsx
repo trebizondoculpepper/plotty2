@@ -713,7 +713,11 @@ function IdeasOnBoard(props: ViewProps) {
                 ? () => link([chosen[0], chosen[1]])
                 : null
             }
-            illustrate={selected.length === 1 && <Illustrate story={story} of={chosen[0]} />}
+            illustrate={
+              selected.length === 1 && (
+                <Illustrate key={chosen[0]} story={story} change={change} of={chosen[0]} />
+              )
+            }
             inStory={
               selected.length === 1 && (
                 <StoryLinks

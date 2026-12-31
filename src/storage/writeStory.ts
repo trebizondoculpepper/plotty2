@@ -121,11 +121,12 @@ export function writeStory(story: Story, isApart = false): string {
           } }`,
       }),
     ),
-    ...pictures.map(({ id, of, name, source, image }) =>
+    ...pictures.map(({ id, of, name, source, shows, image }) =>
       define("picture", id, {
         of: nameOf(kinds.get(of) ?? "idea", of),
         name: text(name),
         source: text(source),
+        shows: text(shows),
         image: isApart ? null : quote(image),
       }),
     ),

@@ -2,6 +2,7 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useLayoutEffect, useRef, useState } from "react";
 import { shownScenes } from "../../model/chapters.ts";
+import { pictureWords } from "../../model/pictures.ts";
 import { placedIn } from "../../model/placement.ts";
 import { quarters } from "../../model/quarters.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
@@ -128,12 +129,7 @@ export function Storyboard(props: ViewProps) {
             data-pictured={picture !== undefined}
             className={styles.panel}
           >
-            {picture && (
-              <img
-                src={picture.image}
-                alt={picture.source.trim() || "A picture without a description"}
-              />
-            )}
+            {picture && <img src={picture.image} alt={pictureWords(picture)} />}
             <div className={styles.words}>
               <h2>{sceneTitle(scene)}</h2>
               <p>

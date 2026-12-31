@@ -8,29 +8,60 @@ import {
   type Included,
   type Seen,
 } from "../model/illustration.ts";
-import { pictureName } from "../model/pictures.ts";
-import type { Story } from "../model/story.ts";
+import { addPicture, pictureName } from "../model/pictures.ts";
+import { attempt } from "../state/attempt.ts";
+import type { ViewProps } from "../view.ts";
 import { Dialog } from "./Dialog.tsx";
+import { fitImage } from "./fitImage.ts";
 import styles from "./Illustrate.module.css";
+import { ReviewPicture } from "./ReviewPicture.tsx";
+import { useSaid } from "./useSaid.ts";
 import { count } from "./words.ts";
 
-interface IllustrateProps {
-  readonly story: Story;
+interface IllustrateProps extends Pick<ViewProps, "story" | "change"> {
   /** The id of a scene, a tag or an idea. */
   readonly of: string;
 }
 
+/** A picture that was made, and what it was made from. */
+interface Result {
+  readonly source: string;
+  readonly image: string;
+}
+
 /** The button that shows what would be asked for a picture. There is none without a service. */
-export function Illustrate({ story, of }: IllustrateProps) {
+export function Illustrate({ story, change, of }: IllustrateProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
+  const [said, setSaid] = useSaid();
   if (ILLUSTRATORS.length === 0) return null;
   const request = isOpen ? illustrationRequest(story, of) : null;
+  const close = () => {
+    setIsOpen(false);
+    setResult(null);
+  };
   return (
     <>
       <button type="button" onClick={() => setIsOpen(true)}>
         Preview an illustration…
       </button>
-      {request && <Preview request={request} onClose={() => setIsOpen(false)} />}
+      {request && !result && <Preview request={request} onClose={close} onResult={setResult} />}
+      {request && result && (
+        <ReviewPicture
+          name={request.name}
+          {...result}
+          onKeep={(shows) => {
+            const edit = attempt(story, change, (now) => addPicture(now, of, { ...result, shows }));
+            setSaid(edit.ok ? `The picture is kept with ${request.name}.` : "It can’t be kept.");
+            close();
+          }}
+          onDiscard={() => {
+            setSaid("The picture is discarded.");
+            close();
+          }}
+        />
+      )}
+      <output>{said}</output>
     </>
   );
 }
@@ -38,17 +69,29 @@ export function Illustrate({ story, of }: IllustrateProps) {
 interface PreviewProps {
   readonly request: IllustrationRequest;
   readonly onClose: () => void;
+  readonly onResult: (result: Result) => void;
 }
 
 /** What it says is only in this window. It reaches neither the story nor a service. */
-function Preview({ request, onClose }: PreviewProps) {
+function Preview({ request, onClose, onResult }: PreviewProps) {
   const [prompt, setPrompt] = useState(request.prompt);
   const [chosen, setChosen] = useState(ILLUSTRATORS[0]);
   const about = useId();
   const [first] = useState(() => includedAtFirst(request.seen));
   const [included, setIncluded] = useState(first);
   const isChanged = prompt !== request.prompt || included !== first;
-  const { pictures } = toSend(prompt, request, included);
+  const { text, pictures } = toSend(prompt, request, included);
+  const [problem, setProblem] = useState("");
+
+  async function showSample() {
+    try {
+      onResult({ source: text, image: await fitImage(await chosen.sample()) });
+    } catch {
+      setProblem(
+        "The result can’t be read as a picture. Nothing is kept, and your text is still here.",
+      );
+    }
+  }
 
   /** Changes what is sent about one of them, or leaves it out with null. */
   function include(id: string, next: Included | null) {
@@ -71,6 +114,9 @@ function Preview({ request, onClose }: PreviewProps) {
             }}
           >
             Start again from the description
+          </button>
+          <button type="button" onClick={() => void showSample()}>
+            Show a sample result
           </button>
           <button type="button" onClick={onClose}>
             Cancel
@@ -138,6 +184,7 @@ function Preview({ request, onClose }: PreviewProps) {
             ? "Your provider may charge you for this."
             : `${chosen.name} charges ${chosen.charge}.`}
         </output>
+        <p role="alert">{problem}</p>
       </div>
     </Dialog>
   );

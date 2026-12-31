@@ -522,20 +522,21 @@ class Reader {
     const result = "The picture was left out.";
     return things.flatMap(({ id, definition }) => {
       const { name, line, value } = definition;
-      const fields = this.fieldsOf(value, name, ["of", "name", "source", "image"]);
+      const fields = this.fieldsOf(value, name, ["of", "name", "source", "shows", "image"]);
       const of = fields.get("of");
       if (!of) this.note(line, `${name} is a picture of nothing.`, result);
       const thing = of && this.refer(of.value, ["scene", "chapter", "tag", "idea"], result);
       if (!thing) return [];
       const called = cleanName(this.optional(fields, "name"));
       const source = this.optional(fields, "source");
+      const shows = this.optional(fields, "shows").trim();
       const field = fields.get("image");
       const image =
         field?.value.kind === "text"
           ? field.value.text
           : this.images.find((stored) => !field && stored.id === id)?.image;
       if (image !== undefined && isImage(image)) {
-        return [{ id, of: thing.id, name: called, source, image, standsForScene: false }];
+        return [{ id, of: thing.id, name: called, source, shows, image, standsForScene: false }];
       }
       const problem = field || image !== undefined ? "isn't one that the app knows" : "isn't here";
       this.note(field?.line ?? line, `The image of ${name} ${problem}.`, result);

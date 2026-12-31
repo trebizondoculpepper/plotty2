@@ -10,7 +10,7 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 | **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                                                                              |
 | **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the outer track while it is unplaced                       |
 | **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                             |
-| **Picture** | id, the scene, chapter, tag or idea that it shows, a name, the description that it was made from, and the image                                                                                                           |
+| **Picture** | id, the scene, chapter, tag or idea that it shows, a name, the description that it was made from, what can be seen in it, and the image                                                                                   |
 | **Idea**    | id, type, words, drawing, place on the board, status, colour, the passage it is about, links to the scenes and tags it became, and to the scenes and chapters it [belongs to](ideas.md#belonging-to-a-scene-or-chapter)   |
 
 Ids are short, unique and never shown.
@@ -22,6 +22,7 @@ Ids are short, unique and never shown.
 A picture illustrates one thing in the story: a scene, a chapter, a tag or an idea. So far nothing in the app makes one, and only a scene shows [those that it has](#the-picture-of-a-scene). The story, its file and its copies keep those that are there.
 
 - **It is no sketch.** The strokes that an author draws on an idea are kept apart from it, and a picture changes none of them.
+- **It says what can be seen in it,** for someone who can't see it. The author writes this when keeping it. A picture from an older file, which lacks it, is described by what it was made from.
 - **It keeps the description that it was made from.** Rewriting the thing's description later changes neither that nor the picture, and adding a picture never changes the thing.
 - One thing can have several pictures, in the order in which they were added. Each can have a short name, such as "old, one leg missing", and is "Picture 2" without one.
 - **It goes with what it shows.** Undo brings both back. An idea that is retired, or becomes a scene or a tag, keeps its pictures.
@@ -32,7 +33,7 @@ A picture illustrates one thing in the story: a scene, a chapter, a tag or an id
 
 The author can choose one of a scene's own pictures to stand for it, such as in the [storyboard](scenes.md#storyboard). Until they do, and after they choose "Words only", the scene has words alone. The others stay as they are, and Undo takes the choice back.
 
-The choice is in the [Scene Inspector](shared-windows.md#scene-inspector), below the texts, as soon as the scene has a picture: "Picture for this scene", with "Words only" and "Picture 1", "Picture 2" and so on. Each shows the image and the description that it was made from.
+The choice is in the [Scene Inspector](shared-windows.md#scene-inspector), below the texts, as soon as the scene has a picture: "Picture for this scene", with "Words only" and "Picture 1", "Picture 2" and so on. Each shows the image and what can be seen in it.
 
 ### Asking for a picture
 
@@ -44,6 +45,18 @@ The choice is in the [Scene Inspector](shared-windows.md#scene-inspector), below
 - **"Who and what is in it"** is there for a scene. It lists the characters, places and things that are tagged in it, and the author ticks which go along. Those with a description are ticked at first. A ticked one shows the words about it, which can be changed, and its pictures by name, none of which is ticked at first. What isn't ticked isn't sent, and nothing of other scenes is offered. Plotty doesn't guess which look of a character belongs to a scene, so the author picks the picture. A line below says how many pictures would go along.
 - **"Sent to"** is the service. Below it stands what a picture costs. Where the price isn't known it says "Your provider may charge you for this."
 - **It changes nothing.** The text can be edited, and "Start again from the description" brings it back. "Cancel" and `Escape` close it, and what was typed is gone. Neither the description nor Undo knows of it, and no service is contacted.
+
+### Keeping or discarding a picture
+
+**This isn't in the app yet** either. Until a service is connected, "Show a sample result" in the preview of a [trial build](../quality.md) draws a sample on the device.
+
+"New picture of Mara" shows the picture before it is part of the story.
+
+- **"What the picture shows"** begins with the text that the picture was made from. The author corrects it, so that it says what is really there. It can't be empty.
+- **"Keep"** adds the picture after the others of the same thing, as one step of Undo. **"Discard"** throws it away, and the story stays as it was, with the pictures it has.
+- `Escape` and a click outside don't close it, since a picture can have cost money. `Escape` says "Keep or discard the picture first."
+- Neither changes the description in the story, or the text that the picture was made from.
+- A result that can't be read as a picture keeps nothing. The preview stays open with its text, and says so.
 
 ## A scene's précis and main text
 

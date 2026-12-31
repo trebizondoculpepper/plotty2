@@ -15,7 +15,12 @@ export function isImage(text: string): boolean {
 export function addPicture(
   story: Story,
   of: string,
-  { name = "", source, image }: Pick<Picture, "source" | "image"> & { readonly name?: string },
+  {
+    name = "",
+    source,
+    shows = "",
+    image,
+  }: Pick<Picture, "source" | "image"> & Partial<Pick<Picture, "name" | "shows">>,
 ): StoryEdit<Picture, "missing" | "image"> {
   if (nameOf(story, of) === null) return { ok: false, problem: "missing" };
   if (!isImage(image)) return { ok: false, problem: "image" };
@@ -24,6 +29,7 @@ export function addPicture(
     of,
     name: cleanName(name),
     source,
+    shows: shows.trim(),
     image,
     standsForScene: false,
   };
@@ -33,6 +39,11 @@ export function addPicture(
 /** The pictures of one scene, chapter, tag or idea, in the order in which they were added. */
 export function picturesOf({ pictures }: Story, id: string): readonly Picture[] {
   return pictures.filter(({ of }) => of === id);
+}
+
+/** What a picture shows, for someone who can't see it. One from before has what it was made from. */
+export function pictureWords({ shows, source }: Pick<Picture, "shows" | "source">): string {
+  return shows || source.trim() || "Without a description";
 }
 
 /** What a picture is called among those of its thing, which is its number until the author names it. */

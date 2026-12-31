@@ -369,6 +369,7 @@ test("a picture is a definition of its own, and a copy can keep the image elsewh
       of: "k1",
       name: "Later, cracked",
       source: "Made of glass.",
+      shows: "A shoe with a crack.",
       image,
       standsForScene: false,
     },
@@ -378,6 +379,7 @@ test("a picture is a definition of its own, and a copy can keep the image elsewh
   of: tag_k1,
   name: "Later, cracked",
   source: "Made of glass.",
+  shows: "A shoe with a crack.",
   image: "${image}",
 };
 `);

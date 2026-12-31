@@ -155,6 +155,8 @@ export interface Picture {
   name?: string;
   /** The description that it was made from, as it was then. */
   source?: string;
+  /** What can be seen in it, for someone who can't see it. */
+  shows?: string;
   /** The image itself, such as "data:image/webp;base64,UklGR…". AVIF, JPEG and PNG work too. */
   image: string;
 }

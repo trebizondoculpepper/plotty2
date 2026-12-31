@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { chooseScenePicture, pictureName, picturesOf } from "../model/pictures.ts";
+import { chooseScenePicture, pictureName, picturesOf, pictureWords } from "../model/pictures.ts";
 import type { Scene } from "../model/story.ts";
 import { attempt } from "../state/attempt.ts";
 import { usePartName } from "../ui/partName.ts";
@@ -34,7 +34,7 @@ export function ScenePicture({ story, change, scene, onSay }: ScenePictureProps)
         <span>Words only</span>
       </label>
       {pictures.map((picture, i) => {
-        const { id, source, image, standsForScene } = picture;
+        const { id, image, standsForScene } = picture;
         const called = pictureName(picture, i);
         const about = `${name}-${i}`;
         return (
@@ -51,7 +51,7 @@ export function ScenePicture({ story, change, scene, onSay }: ScenePictureProps)
             {/* The description beside it says what it shows. */}
             <img src={image} alt="" />
             <span id={about} className={styles.source}>
-              {source.trim() === "" ? "Without a description" : source}
+              {pictureWords(picture)}
             </span>
           </label>
         );

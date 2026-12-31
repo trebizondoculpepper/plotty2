@@ -7,7 +7,35 @@ import type { Illustrator } from "./model/illustration.ts";
 export const ILLUSTRATORS: readonly Illustrator[] =
   import.meta.env.MODE === "trial"
     ? [
-        { id: "trial-priced", name: "Trial Pictures", charge: "about 4 cents for each picture" },
-        { id: "trial-unpriced", name: "Trial Sketches", charge: null },
+        {
+          id: "trial-priced",
+          name: "Trial Pictures",
+          charge: "about 4 cents for each picture",
+          sample: () => drawSample(1600, 1200),
+        },
+        {
+          id: "trial-unpriced",
+          name: "Trial Sketches",
+          charge: null,
+          // It can't be read as an image.
+          sample: () => Promise.resolve(new Blob(["Not an image"], { type: "image/png" })),
+        },
       ]
     : [];
+
+/** A figure in front of a hill, larger than what a story keeps. */
+async function drawSample(width: number, height: number): Promise<Blob> {
+  const canvas = new OffscreenCanvas(width, height);
+  const pen = canvas.getContext("2d");
+  if (!pen) throw new Error("Nothing can be drawn here.");
+  // The colours of a picture, and none of the page.
+  for (const [color, x, y, wide, high] of [
+    ["lightsteelblue", 0, 0, 1, 1],
+    ["seagreen", 0, 0.65, 1, 0.35],
+    ["maroon", 0.44, 0.35, 0.12, 0.4],
+  ] as const) {
+    pen.fillStyle = color;
+    pen.fillRect(x * width, y * height, wide * width, high * height);
+  }
+  return canvas.convertToBlob();
+}

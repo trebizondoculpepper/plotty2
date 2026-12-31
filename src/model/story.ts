@@ -155,6 +155,8 @@ export interface Picture {
   readonly name: string;
   /** The description that it was made from, as it was then. Plain text. */
   readonly source: string;
+  /** What can be seen in it, in the author's words, for someone who can't see it. Older ones lack it. */
+  readonly shows: string;
   /** The image itself, as a data address such as "data:image/webp;base64,UklGR…". */
   readonly image: string;
   /** The author chose it to stand for its scene. One picture of a scene at most, and of nothing else. */

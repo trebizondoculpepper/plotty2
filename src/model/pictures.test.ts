@@ -1,7 +1,15 @@
 import { expect, test } from "vite-plus/test";
 import { deleteChapter } from "./chapters.ts";
 import { addIdea, addStroke, deleteIdea } from "./ideas.ts";
-import { addPicture, chooseScenePicture, isImage, picturedNames, picturesOf } from "./pictures.ts";
+import {
+  addPicture,
+  chooseScenePicture,
+  isImage,
+  pictureName,
+  pictureWords,
+  picturedNames,
+  picturesOf,
+} from "./pictures.ts";
 import { addChapter, addScene, deleteScenes, newStory, type StoryEdit } from "./story.ts";
 import { addTag, deleteTag, editTag } from "./tags.ts";
 
@@ -18,12 +26,21 @@ test("a tag can have two pictures, and rewriting it changes neither", () => {
   const first = done(addPicture(story, tag.id, { source: "Tall", image: ONE }));
   const second = done(addPicture(first.story, tag.id, { source: "Tall, older", image: OTHER }));
   expect(second.story.pictures).toEqual([
-    { id: first.thing.id, of: tag.id, name: "", source: "Tall", image: ONE, standsForScene: false },
+    {
+      id: first.thing.id,
+      of: tag.id,
+      name: "",
+      source: "Tall",
+      shows: "",
+      image: ONE,
+      standsForScene: false,
+    },
     {
       id: second.thing.id,
       of: tag.id,
       name: "",
       source: "Tall, older",
+      shows: "",
       image: OTHER,
       standsForScene: false,
     },
@@ -31,6 +48,17 @@ test("a tag can have two pictures, and rewriting it changes neither", () => {
   expect(second.story.tags).toBe(story.tags);
   const rewritten = done(editTag(second.story, tag.id, { description: "<p>Small</p>" }));
   expect(rewritten.story.pictures).toBe(second.story.pictures);
+});
+
+test("a picture is described by what it shows, or else by what it was made from", () => {
+  const { story, thing: tag } = done(addTag(newStory(), "Mara"));
+  const add = (source: string, shows?: string) =>
+    done(addPicture(story, tag.id, { source, shows, image: ONE })).thing;
+  expect(pictureWords(add("Tall", " Tall, with a hat. "))).toBe("Tall, with a hat.");
+  expect(pictureWords(add("Tall"))).toBe("Tall");
+  expect(pictureWords(add(" "))).toBe("Without a description");
+  expect(pictureName({ name: "" }, 1)).toBe("Picture 2");
+  expect(pictureName({ name: "old" }, 1)).toBe("old");
 });
 
 test("a picture of an idea leaves its words and its sketch alone", () => {

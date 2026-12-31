@@ -10,6 +10,8 @@ export interface Illustrator {
   readonly name: string;
   /** What one picture costs, in words. Null when that isn't known. */
   readonly charge: string | null;
+  /** Makes a result to try the rest with, on this device, until a service makes real ones. */
+  readonly sample: () => Promise<Blob>;
 }
 
 export interface IllustrationRequest {

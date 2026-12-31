@@ -436,11 +436,12 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       pick,
       fc.string(),
       fc.string(),
+      fc.string(),
       anyImage,
     ],
-    (story, part, thing, name, source, image) => {
+    (story, part, thing, name, source, shows, image) => {
       const things = part === "chapters" ? allChapters(story) : story[part];
-      return addPicture(story, thing(things), { name, source, image });
+      return addPicture(story, thing(things), { name, source, shows, image });
     },
   ),
 );

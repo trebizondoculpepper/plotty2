@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { addPicture } from "../../src/model/pictures.ts";
 import type { TagTypeId } from "../../src/model/tagTypes.ts";
 import { expectAccessible } from "../accessible.ts";
+import { expectSaid } from "../byName.ts";
 import { inspectorNamed } from "../inspector.ts";
-import { openKept } from "../open.ts";
+import { chooseInMenu, openKept } from "../open.ts";
 import { example } from "../scenes.ts";
 import { choose, SKIN_NAMES } from "../skins.ts";
 
@@ -173,4 +175,85 @@ test("the author chooses who goes along with a scene, in which words and with wh
   await expect(about).toHaveValue(/one glove/);
   await button(page, "Cancel").press("Enter");
   expect(asked).toEqual([]);
+});
+
+test("a result is described and kept, or discarded, and neither changes the description", async ({
+  page,
+}) => {
+  await openKept(page, described());
+  await openTag(page, "Mara");
+  const open = button(page, "Preview an illustration…");
+  const review = page.getByRole("dialog", { name: "New picture of Mara" });
+  const shows = review.getByRole("textbox", { name: "What the picture shows" });
+  const undo = () => page.getByRole("menuitem", { name: /^Undo/ });
+
+  // Discarded, it leaves nothing to undo.
+  await open.press("Enter");
+  await words(page).fill("Mara on a hill.");
+  await button(page, "Show a sample result").press("Enter");
+  await expect(shows).toBeFocused();
+  await expect(shows).toHaveValue("Mara on a hill.");
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expectSaid(page, "Keep or discard the picture first.");
+  await review.getByRole("button", { name: "Discard" }).press("Enter");
+  await expect(review).toHaveCount(0);
+  await expectSaid(page, "The picture is discarded.");
+  await expect(open).toBeFocused();
+  await button(page, "Menu").click();
+  await expect(undo()).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+
+  // It isn't kept without words.
+  await open.press("Enter");
+  await button(page, "Show a sample result").press("Enter");
+  await shows.fill("  ");
+  const keep = review.getByRole("button", { name: "Keep" });
+  await expect(keep).toHaveAttribute("aria-disabled", "true");
+  await keep.press("Enter");
+  await expectSaid(page, "Say what the picture shows before you keep it.");
+  await shows.fill("A red figure on a green hill.");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectAccessible(page);
+  const extra = await review.evaluate((each) => each.scrollWidth - each.clientWidth);
+  expect(extra).toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await keep.press("Enter");
+  await expectSaid(page, "The picture is kept with Mara.");
+  await expect(open).toBeFocused();
+
+  const download = page.waitForEvent("download");
+  await chooseInMenu(page, "Save story");
+  const file = await readFile(await (await download).path(), "utf8");
+  expect(file.match(/: Picture = \{/g)).toHaveLength(1);
+  expect(file).toContain("  of: tag_tmara,\n");
+  expect(file).toContain('  shows: "A red figure on a green hill.",\n');
+  // What it was made from, and the description in the story, are as they were.
+  expect(file.match(/Tall, with one glove\./g)).toHaveLength(2);
+  const address = /image: "(data:image\/webp;base64,[^"]+)"/.exec(file)?.[1] ?? "";
+  // The sample is 1600 pixels wide.
+  const size = await page.evaluate(async (source) => {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  }, address);
+  expect(size).toEqual([1024, 768]);
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await expectSaid(page, "A picture of “Mara” is gone.");
+});
+
+test("a result that is no picture keeps nothing, and the text stays", async ({ page }) => {
+  await openKept(page, described());
+  await openTag(page, "Mara");
+  await button(page, "Preview an illustration…").press("Enter");
+  await words(page).fill("Mara on a hill.");
+  await preview(page).getByRole("combobox", { name: "Sent to" }).selectOption("Trial Sketches");
+  await button(page, "Show a sample result").press("Enter");
+  await expect(preview(page).getByRole("alert")).toHaveText(
+    "The result can’t be read as a picture. Nothing is kept, and your text is still here.",
+  );
+  await expect(words(page)).toHaveValue("Mara on a hill.");
+  await expectAccessible(page);
 });

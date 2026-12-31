@@ -165,7 +165,7 @@ function TagParts(props: Omit<TagWindowProps, "place" | "focusCount" | "onClose"
         <button type="button" onClick={() => onLibrary(tag.id)}>
           Open in the library
         </button>
-        <Illustrate story={story} of={tag.id} />
+        <Illustrate key={tag.id} story={story} change={change} of={tag.id} />
         <ConfirmButton
           label="Delete this tag"
           question="Click again to confirm"
