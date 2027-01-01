@@ -12,6 +12,7 @@ type Operation =
   | "autosave"
   | "autosave pictures"
   | "autosave steps of Undo"
+  | "keep an earlier state"
   | "show a part of the page";
 
 /** Why it failed, apart from what the error itself says. */

@@ -12,6 +12,8 @@ A ready bug fix comes before new features, whenever the next ticket is chosen. W
 
 ## Working rules
 
+- When designing or changing a feature, [record why it matters](doc/definition-of-done.md#why-the-feature-matters) on the ticket. Use the writer’s goal to judge the design and review the result.
+
 - The [specification](doc/spec/index.md) says what to build. When it is wrong or silent, change it in the same piece of work as the code.
 - A change is ready to merge when it meets the [Definition of Done](doc/definition-of-done.md). Look at it while planning and again before review, also when the ticket says nothing about it.
 - Implementation work starts from a ticket. The designer may update design principles and system documentation directly in a documentation-only pull request without a separate implementation ticket. The designer owns the review follow-up and corrects any inconsistencies.

@@ -35,5 +35,13 @@ export const latestFirst = (books: readonly Book[]): readonly Book[] =>
 /** What came of giving another title to a story that isn't open in this page. */
 export type Renaming = "renamed" | "gone" | "damaged" | "changed" | "refused";
 
+/** An earlier state of a story that the browser has. */
+export interface Earlier {
+  readonly key: string;
+  readonly at: number;
+  /** The author saved it, Plotty kept it by itself, or something else took its place then. */
+  readonly kind: "saved" | "kept" | "before";
+}
+
 /** What came of putting another story in the place of one that isn't open in this page. */
 export type Replacing = "done" | "damaged" | "changed" | "refused" | "no safety copy";

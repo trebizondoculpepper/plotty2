@@ -35,6 +35,7 @@ const PROPS: ViewProps = {
   story: STORY,
   saving: {
     ...{ place: "off", savedAt: null, failed: null, leftOut: [], unkept: 0, trims: 0, saves: 0 },
+    noSnapshot: null,
     downloads: { at: null, failedAt: null },
     version: null,
     ...{ isPending: false, isDeleted: false, isNews: false, inFile: null },

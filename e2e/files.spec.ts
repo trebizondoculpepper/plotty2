@@ -84,9 +84,11 @@ test("an upload adds a story each time, and never takes the place of one", async
   // Undo never leads out of it.
   await expectCan(page, "Undo", false);
   await load(page, "Snow.story.ts", text);
-  await expect(message(page, "“Snow” was added to My Stories and is open.")).toBeVisible();
+  // The name of the file is taken by now.
+  await page.getByRole("dialog").getByRole("button", { name: "Upload" }).click();
+  await expect(message(page, "Added as “Snow (2)”")).toBeVisible();
   await showMyStories(page);
-  await expect(titlesOnShelf(page)).toHaveText(["Snow", "Snow", "Mine"]);
+  await expect(titlesOnShelf(page)).toHaveText(["Snow (2)", "Snow", "Mine"]);
   // What was open before is as it was, with its own steps.
   await cover(page, "Mine").press("Enter");
   await expectTitle(page, "Mine");

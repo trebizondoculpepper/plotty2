@@ -14,7 +14,8 @@ export function openDialog(dialog: HTMLDialogElement): () => void {
   set([...open, dialog]);
   return () => {
     // Closing gives the focus back, and only works while the dialog is still on the page.
-    dialog.close();
+    // Those inside it go first, or what gets the focus then can't take it yet.
+    for (const each of open.toReversed()) if (dialog.contains(each)) each.close();
     set(open.filter((each) => each !== dialog));
   };
 }

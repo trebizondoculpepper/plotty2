@@ -4,10 +4,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
-import { keepCopy, readCopies } from "../storage/copies.ts";
+import { deleteCopies, keepCopy, readCopies } from "../storage/copies.ts";
 import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 import { lastVersion, lastVersions } from "../storage/versions.ts";
+import { keepSnapshot } from "../storage/snapshots.ts";
 import { openStory } from "./autosave.ts";
 import { changeStory, undo, type History } from "./history.ts";
 import { Pages } from "./pages.ts";
@@ -445,5 +446,93 @@ describe("replacing a story that isn’t open", () => {
     expect(await title()).toBe("Ash");
     const damaged = { ...copy, file: "alert(1)" };
     expect(await autosave.replaceStored(damaged, next, words)).toBe("damaged");
+  });
+});
+
+describe("a safety copy of the story that is open", () => {
+  const safetyCopies = async () =>
+    (await lastVersions([])).filter(({ version }) => version === undefined);
+
+  test("has what is in the page, also when autosave keeps nothing", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    autosave.choosePlace("off");
+    const later = renameStory(autosave.storyNow(), "Later");
+    autosave.follow(later);
+    expect(await autosave.keepBefore(ash)).toBe("done");
+    expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("Ash");
+    const kept = await new Promise<readonly unknown[]>((resolve) => {
+      const request = indexedDB.open("plotty-versions");
+      request.addEventListener("success", () => {
+        const rows = request.result.transaction("versions").objectStore("versions").getAll();
+        rows.addEventListener("success", () => resolve(rows.result));
+      });
+    });
+    expect(kept).toMatchObject([{ story: ash, title: "Later", file: writeStory(later) }]);
+  });
+
+  test("isn’t made when another tab has gone on with the story, or the browser refuses", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    expect(await autosave.keepBefore(ash)).toBe("no safety copy");
+    spy.mockRestore();
+    const there = (await readCopies()).find(({ id }) => id === ash);
+    if (!there) throw new Error("It is gone");
+    await keepCopy({ ...there, writer: "other", mark: "later" }, there.mark);
+    expect(await autosave.keepBefore(ash)).toBe("changed");
+    expect(await autosave.keepBefore("another")).toBe("changed");
+    expect(await safetyCopies()).toEqual([]);
+  });
+});
+
+describe("earlier states", () => {
+  test("come from all three places, the newest first, and each can be read", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    await autosave.saveVersion();
+    await pass();
+    await autosave.keepBefore(ash);
+    const copy = (await readCopies()).find(({ id }) => id === ash);
+    if (!copy) throw new Error("It is gone");
+    await keepSnapshot({ ...copy, title: "Kept", mark: "snapshot" }, Date.now());
+    const { all, isWhole } = await autosave.earlier(ash);
+    expect(isWhole).toBe(true);
+    expect(all.map(({ kind }) => kind).toSorted()).toEqual(["before", "kept", "saved"]);
+    expect(all.map(({ at }) => at)).toEqual(all.map(({ at }) => at).toSorted((a, b) => b - a));
+    const states = await Promise.all(all.map(autosave.earlierState));
+    expect(states.every((state) => state !== null && readStory(state.file).ok)).toBe(true);
+    expect(await autosave.earlier("another")).toEqual({ all: [], isWhole: true });
+  });
+
+  test("one that was saved can go, and the story is as if it had never been saved", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    await autosave.saveVersion();
+    await pass();
+    expect(autosave.getState().version?.isNow).toBe(true);
+    const [version] = (await autosave.earlier(ash)).all;
+    expect(await autosave.deleteEarlier(ash, version)).toBe("deleted");
+    expect(autosave.getState().version).toBeNull();
+    expect(await autosave.earlierState(version)).toBeNull();
+    expect((await readCopies()).some(({ id }) => id === ash)).toBe(true);
+  });
+
+  test("the last thing that the browser has of a story stays", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    await autosave.saveVersion();
+    await pass();
+    const [version] = (await autosave.earlier(ash)).all;
+    await deleteCopies();
+    expect(await autosave.deleteEarlier(ash, version)).toBe("last");
+    expect(await lastVersion(ash)).not.toBeNull();
   });
 });

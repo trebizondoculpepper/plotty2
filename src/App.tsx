@@ -33,6 +33,10 @@ import { Welcome, type WayOn } from "./frame/Welcome.tsx";
 import { endWelcome, isWelcomed, turnTours } from "./state/tours.ts";
 import { writeOnce } from "./frame/pencil.ts";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
+import { UploadConflict } from "./frame/UploadConflict.tsx";
+import { useReplacing } from "./frame/useReplacing.ts";
+import type { Restoring } from "./frame/Versions.tsx";
+import { useUpload } from "./frame/useUpload.ts";
 import { KeepFirst } from "./frame/KeepFirst.tsx";
 import { MyStories } from "./frame/MyStories.tsx";
 import { useMyStories } from "./frame/useMyStories.ts";
@@ -289,6 +293,28 @@ export function App({ views, opened }: AppProps) {
     ],
   });
   const { asked } = myStories;
+  const replacing = useReplacing({
+    autosave,
+    onOpenCopy: files.openCopy,
+    onReplace: replaceThis,
+  });
+  const uploading = useUpload({
+    ...{ autosave, files, myStories, replacing },
+    onSave: versions.saveOther,
+  });
+
+  /** Puts an earlier state in the place of its story. */
+  function restore({ book, story: earlier, words, onFailed }: Restoring) {
+    const title = `“${storyTitle(earlier)}” is as it was then.`;
+    const more = [`${words}. Undo brings back what was there before.`];
+    myStories.openNext(
+      replacing.opening({
+        ...{ book, story: earlier, onFailed, use: "version.restore" },
+        words: "An earlier version took the place of the story.",
+        onOpened: () => tell({ kind: "notice", about: "my-stories", title, more }),
+      }),
+    );
+  }
   // Another tab gives this story another title, and it has to be there before it is kept.
   useEffect(
     () =>
@@ -335,29 +361,37 @@ export function App({ views, opened }: AppProps) {
     else focusTab();
   }
 
-  function show(other: Story, screen: Screen | null, steps: OpenedSteps | null) {
-    // It goes on by itself, and Undo never leads out of it.
-    start(other, steps?.history);
-    // The author agreed to that before.
+  /** Lets go of what was begun in the story before, which the author agreed to. */
+  function startAfresh() {
     inspectors.giveUpWork();
     dropJotterDrafts();
-    autosave.forgetBehind();
-    setLostSteps((all) => new Map(all).set(originOf(other), steps?.lost ?? 0));
     setFollowedId(null);
     setColors(ANY_COLOR);
     setIdeaDraft("");
+  }
+
+  /** Puts a file or an earlier state in the place of the story, as a step that Undo takes back. */
+  function replaceThis(other: Story) {
+    edits.settle();
+    // It has to be there before it is saved.
+    flushSync(() => {
+      change(() => other, true);
+      startAfresh();
+      setBeginning(null);
+    });
+  }
+
+  function show(other: Story, screen: Screen | null, steps: OpenedSteps | null) {
+    // It goes on by itself, and Undo never leads out of it.
+    start(other, steps?.history);
+    startAfresh();
+    autosave.forgetBehind();
+    setLostSteps((all) => new Map(all).set(originOf(other), steps?.lost ?? 0));
     if (screen) {
       if (views.some(({ id }) => id === screen.view)) openView(screen.view, null);
       setFilterTag(tagIn(other, screen));
     }
     setBeginning(null);
-  }
-
-  async function upload(file: File) {
-    // One that was chosen before and is still waiting must not open in place of this one.
-    myStories.giveUp();
-    const next = await files.upload(file);
-    if (next) myStories.openNext(next);
   }
 
   function create(name: string, from: Start) {
@@ -1022,7 +1056,7 @@ export function App({ views, opened }: AppProps) {
                 redo={history.redo}
                 {...menu}
               />
-              <FileChooser ref={chooser} onUpload={(file) => void upload(file)} />
+              <FileChooser ref={chooser} onUpload={(file) => void uploading.upload(file)} />
             </header>
             <Docks
               inDock={inspectors.inDock}
@@ -1290,7 +1324,7 @@ export function App({ views, opened }: AppProps) {
                 isUnsaved={saving.inFile === null && !autosave.isUntouched()}
                 onCreate={create}
                 onOpen={myStories.show}
-                onUpload={(file) => void upload(file)}
+                onUpload={(file) => void uploading.upload(file)}
                 onDownload={files.save}
                 onClose={() => {
                   myStories.giveUp();
@@ -1304,7 +1338,21 @@ export function App({ views, opened }: AppProps) {
                 onOpen={myStories.open}
                 onRename={myStories.rename}
                 onDownload={myStories.download}
+                onRestore={restore}
+                onGiveUp={() => {
+                  if (replacing.isBusy()) return false;
+                  myStories.giveUp();
+                  return true;
+                }}
                 onClose={myStories.close}
+              />
+            )}
+            {uploading.asked && (
+              <UploadConflict
+                {...uploading.asked}
+                onKeepBoth={uploading.keepBoth}
+                onReplace={uploading.replace}
+                onClose={uploading.giveUp}
               />
             )}
             {asked && (

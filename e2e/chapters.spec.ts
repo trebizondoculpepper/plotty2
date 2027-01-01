@@ -8,7 +8,6 @@ import {
 } from "./chapterBar.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
-import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { chooseForChapter, openChapterMenu } from "./chapterMenu.ts";
@@ -90,13 +89,6 @@ function example(): Story {
     ],
     tags: [{ ...look, id: "tmara", name: "Mara", type: "location" }],
   };
-}
-
-async function load(page: Page, story: Story) {
-  const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Upload story");
-  const buffer = Buffer.from(writeStory(story));
-  await (await chooser).setFiles({ name: "Cinder.story.ts", mimeType: "text/plain", buffer });
 }
 
 test.beforeEach(async ({ page }) => {
@@ -471,7 +463,7 @@ test("a chapter without scenes goes the same way, and the last one stays", async
 test("one without a title is named by where it is", async ({ page }) => {
   const story = example();
   const [arrival, storm] = story.chapters;
-  await load(page, {
+  await loadFile(page, {
     ...story,
     chapters: [arrival, { ...storm, title: "" }],
     unplacedChapters: [{ ...storm, id: "cout", title: " " }],
@@ -528,7 +520,7 @@ test.describe("on a phone", () => {
       id: `c${i}`,
       title: `Part ${i + 1}`,
     }));
-    await load(page, {
+    await loadFile(page, {
       ...story,
       chapters,
       scenes: story.scenes.map((scene) => ({ ...scene, chapter: scene.chapter && "c0" })),
