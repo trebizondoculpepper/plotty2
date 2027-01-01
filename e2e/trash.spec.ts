@@ -226,6 +226,23 @@ test("nothing can be changed in the open story while it is on its way to Trash",
   await expect(newStory(page)).toBeVisible();
 });
 
+/** Holds back what the browser keeps of stories until the event "test:go". */
+const holdCopies = (page: Page) =>
+  page.evaluate(() => {
+    const original = Reflect.get(IDBObjectStore.prototype, "put");
+    let isHeld = true;
+    addEventListener("test:go", () => (isHeld = false));
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...row) {
+      const request: IDBRequest<IDBValidKey> = Reflect.apply(original, this, row);
+      // The transaction stays open as long as it is asked something.
+      const wait = () => {
+        if (isHeld) this.count().addEventListener("success", wait);
+      };
+      if (this.name === "copies") wait();
+      return request;
+    };
+  });
+
 test("another tab that has the story open says so, and keeps what is in it", async ({ page }) => {
   await make(page, ["Ash"]);
   const other = await page.context().newPage();
@@ -254,8 +271,33 @@ test("another tab that has the story open says so, and keeps what is in it", asy
   await button(page, "Empty Trash").click();
   await button(page, "Delete 1 story for good").click();
   await expect(news.getByRole("alert")).toContainText("Another tab deleted this story for good.");
-  await news.getByRole("button", { name: "Keep it as a story" }).click();
-  await expect(news).toHaveCount(0);
-  await other.reload();
+  // While the browser takes its time, the page goes on saying that the story isn’t kept.
+  await holdCopies(other);
+  const keep = news.getByRole("button", { name: "Keep it as a story" });
+  await keep.press("Enter");
+  await expect(news.getByRole("status")).toHaveText("Keeping the story…");
+  await expect(keep).toHaveAttribute("aria-disabled", "true");
+  await expect(keep).toBeFocused();
+  await keep.press("Enter");
+  await expectAccessible(other);
+  await other.evaluate(() => window.dispatchEvent(new Event("test:go")));
+  // At once, as someone does who sees that it is kept.
+  await Promise.all([
+    other.waitForEvent("load"),
+    other.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const look = () => {
+            if (document.querySelector('[aria-label="Story in Trash"]')) return;
+            watcher.disconnect();
+            location.reload();
+            resolve();
+          };
+          const watcher = new MutationObserver(look);
+          watcher.observe(document.body, { childList: true, subtree: true });
+          look();
+        }),
+    ),
+  ]);
   await expectTitle(other, "Ashes");
 });

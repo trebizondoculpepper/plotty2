@@ -5,6 +5,7 @@ import { addScene, newStory, renameStory, type Story } from "../model/story.ts";
 import { keepCopy, readCopies } from "../storage/copies.ts";
 import { readStory } from "../storage/readStory.ts";
 import { readSaves } from "../storage/saves.ts";
+import { readTrash, trashedAs } from "../storage/trash.ts";
 import { lastVersion } from "../storage/versions.ts";
 import { done } from "../testing/done.ts";
 import { openStory, type Autosave } from "./autosave.ts";
@@ -403,6 +404,105 @@ test.each(["off", "tab"] as const)(
     expect(await stale.autosave.bringBack()).toMatchObject({ how: "restored" });
     expect(stale.autosave.getState().gone).toBeNull();
     expect((await readCopies()).map(({ title }) => title).toSorted()).toEqual(["Ash", "Snow"]);
+  },
+);
+
+/** Holds back every copy until `go`, and then keeps or refuses it. */
+function slowCopies() {
+  // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+  const { put } = IDBObjectStore.prototype;
+  let isHeld = true;
+  const spy = vi.spyOn(IDBObjectStore.prototype, "put");
+  spy.mockImplementation(function (this: IDBObjectStore, row: unknown) {
+    const request = put.call(this, row);
+    if (this.name !== "copies") return request;
+    // The transaction stays open as long as it is asked something.
+    const wait = () => {
+      if (isHeld) this.count().addEventListener("success", wait);
+    };
+    wait();
+    return request;
+  });
+  return { go: () => (isHeld = false), end: () => spy.mockRestore() };
+}
+
+/** Turns of the browser that don't need the store of the copies. */
+const turns = async () => {
+  for (let turn = 0; turn < 100; turn++) {
+    // oxlint-disable-next-line no-await-in-loop -- one turn after another
+    await readTrash();
+  }
+};
+
+test.each(["trash", "deleted"] as const)(
+  "a story that is gone (%s) counts as gone until the browser has it again",
+  async (gone) => {
+    const { autosave: first } = await two();
+    const id = await idOf(first, "Snow");
+    const stale = await anotherTab();
+    await first.moveToTrash([id]);
+    if (gone === "deleted") await first.emptyTrash([id]);
+    await pass();
+    stale.autosave.follow(done(addScene(stale.story, null, { title: "Late" })).story);
+    await pass();
+    const slow = slowCopies();
+    const coming = stale.autosave.bringBack();
+    // Twice is once.
+    const again = stale.autosave.bringBack();
+    await turns();
+    await stale.autosave.checkTrash();
+    expect(stale.autosave.getState().gone).toBe(gone);
+    expect(stale.autosave.wouldLose()).toBe(true);
+    slow.go();
+    expect(await coming).toMatchObject({ how: "restored", title: "Snow" });
+    expect(await again).toEqual(await coming);
+    slow.end();
+    expect(stale.autosave.getState().gone).toBeNull();
+    expect(stale.autosave.wouldLose()).toBe(false);
+    expect(await shelf(first)).toEqual(["Ash", "Snow"]);
+  },
+);
+
+test.each(["trash", "deleted"] as const)(
+  "a story that is gone (%s) stays as it was when the browser refuses it",
+  async (gone) => {
+    const { autosave: first } = await two();
+    const id = await idOf(first, "Snow");
+    const stale = await anotherTab();
+    await first.moveToTrash([id]);
+    if (gone === "deleted") await first.emptyTrash([id]);
+    await pass();
+    const before = await trashedAs(id);
+    // Its title is taken by now, so it would get a number.
+    const renaming = first.rename(await idOf(first, "Ash"), "Snow");
+    await pass();
+    expect(await renaming).toBe("renamed");
+    let story = done(addScene(stale.story, null, { title: "Late" })).story;
+    stale.autosave.follow(story);
+    stale.autosave.renameWith({
+      rename: (title) => stale.autosave.follow((story = renameStory(story, title))),
+      takeBack: () => stale.autosave.follow((story = renameStory(story, "Snow"))),
+    });
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put");
+    spy.mockImplementation(function (this: IDBObjectStore, row: unknown) {
+      if (this.name === "copies") throw new DOMException("Full", "QuotaExceededError");
+      return put.call(this, row);
+    });
+    expect(await stale.autosave.bringBack()).toEqual({ how: "refused" });
+    spy.mockRestore();
+    await pass();
+    await stale.autosave.checkTrash();
+    expect(stale.autosave.getState().gone).toBe(gone);
+    expect(stale.autosave.wouldLose()).toBe(true);
+    expect(stale.autosave.storyNow().title).toBe("Snow");
+    expect(await trashedAs(id)).toEqual(before);
+    expect(await shelf(first)).toEqual(["Snow"]);
+
+    expect(await stale.autosave.bringBack()).toMatchObject({ how: "restored", title: "Snow (2)" });
+    expect(stale.autosave.getState()).toMatchObject({ gone: null, failed: null });
+    expect(await shelf(stale.autosave)).toEqual(["Snow", "Snow (2)"]);
   },
 );
 

@@ -453,6 +453,8 @@ interface Own {
   gone: AutosaveState["gone"];
   /** This page moved it to Trash and keeps nothing more of it, also not in the tab. */
   isMoved: boolean;
+  /** It is on its way back from there, and still counts as gone. */
+  comesBack: Promise<Restored> | null;
   turns: Turns;
 }
 
@@ -1307,29 +1309,70 @@ export class Autosave {
    * Another tab moved the story that is open to Trash. This takes it out again, with what was changed
    * here since. One that was deleted for good becomes a story of its own.
    */
-  readonly bringBack = async (isNumbered = true): Promise<Restored> => {
-    const { own } = this;
-    const { gone } = own;
-    const was = this.story.title;
+  readonly bringBack = async (): Promise<Restored> => {
     try {
-      if (!(await takeFromTrash(own.id)) && (await trashedAs(own.id))) {
-        this.setGone(own, "deleted");
-        own.id = newId([own.id]);
-      }
-      this.setGone(own, null);
-      const title = isNumbered ? freeTitle(was, await this.titlesApartFrom([own.id])) : was;
-      if (title !== was) this.renameOpen?.rename(title);
-      this.pages.trashed();
-      // The author asks for it, so it is in the browser then, wherever autosave keeps copies.
-      if (this.state.place !== "browser") await this.keepInBrowser(this.story, own);
-      if (this.state.place !== "off") await this.save();
-      return this.state.failed ? { how: "refused" } : { how: "restored", was, title };
+      return await this.comeBack(this.own, true);
     } catch {
       // It can be tried again.
-      if (own === this.own && own.gone === null) this.setGone(own, gone);
       return { how: "refused" };
     }
   };
+
+  /** Asked again before it is done, it is done once. */
+  private comeBack(own: Own, isNumbered: boolean): Promise<Restored> {
+    own.comesBack ??= this.keepAgain(own, isNumbered).finally(() => {
+      own.comesBack = null;
+    });
+    return own.comesBack;
+  }
+
+  /**
+   * Until the browser has the story, it counts as gone: the page says so, and asks before it closes.
+   * It throws when the story isn't kept, and then everything is as it was.
+   */
+  private async keepAgain(own: Own, isNumbered: boolean): Promise<Restored> {
+    const { id, isMoved } = own;
+    const was = this.story.title;
+    const row = await trashedAs(id);
+    const wasTaken = await takeFromTrash(id);
+    let title = was;
+    try {
+      if (!wasTaken && (await trashedAs(id))) {
+        this.setGone(own, "deleted");
+        own.id = newId([id]);
+      }
+      own.isMoved = false;
+      if (isNumbered) title = freeTitle(was, await this.titlesApartFrom([own.id]));
+      if (own !== this.own) throw new Error("Another story is open");
+      if (title !== was) this.renameOpen?.rename(title);
+      // The author asks for it, so it is in the browser then, wherever autosave keeps copies.
+      if (this.state.place === "browser") {
+        const before = own.inBrowser;
+        await this.save();
+        if (own.inBrowser === before) throw this.refused();
+      } else {
+        await this.putInBrowser(this.story, own);
+        if (this.state.place !== "off") await this.save();
+      }
+    } catch (error) {
+      own.id = id;
+      own.isMoved = isMoved;
+      if (wasTaken && row) await putInTrash([id], row.at).catch(() => undefined);
+      if (own === this.own && title !== was) this.renameOpen?.takeBack();
+      if (own === this.own && title !== was && this.story.title === title)
+        this.renameOpen?.rename(was);
+      throw error;
+    }
+    this.setGone(own, null);
+    this.pages.trashed();
+    return { how: "restored", was, title };
+  }
+
+  private refused(): Error {
+    return this.state.failed?.isFull
+      ? new DOMException("Full", "QuotaExceededError")
+      : new Error("The browser refuses");
+  }
 
   /** Deletes these stories in Trash for good, and gives whether nothing of them is left. */
   readonly emptyTrash = async (ids: readonly string[]): Promise<boolean> => {
@@ -1372,6 +1415,8 @@ export class Autosave {
   private async lookInTrash(own: Own): Promise<boolean> {
     const row = await trashedAs(own.id);
     const gone = row && (row.isEmptied ? "deleted" : "trash");
+    // It isn't in Trash any more, but not kept yet either.
+    if (gone === null && own.comesBack) return false;
     if (gone !== own.gone) this.setGone(own, gone);
     return gone !== null;
   }
@@ -1543,7 +1588,8 @@ export class Autosave {
    */
   private async keepInBrowser(story: Story, own: Own, steps: Past | null = null): Promise<void> {
     // The author asks for it, so it comes back from Trash.
-    if (own === this.own && (await this.lookInTrash(own))) await this.bringBack(false);
+    if (own === this.own && (own.comesBack || (await this.lookInTrash(own))))
+      await this.comeBack(own, false);
     if (this.state.place === "browser") {
       // This also tells the author when no copy can be kept.
       const isBehind = this.state.failed || this.lacksPictures || this.hasNews();
@@ -1551,11 +1597,14 @@ export class Autosave {
       else await this.queue;
       // The story of another tab gets no older version from here.
       if (own.inBrowser !== null && (await isReplaced(own.id, own.inBrowser))) await this.save();
-      const { failed } = this.state;
-      if (failed)
-        throw failed.isFull ? new DOMException("Full", "QuotaExceededError") : new Error();
+      if (this.state.failed) throw this.refused();
       return;
     }
+    await this.putInBrowser(story, own, steps);
+  }
+
+  /** The same where autosave keeps its copies elsewhere, without a look in Trash. */
+  private async putInBrowser(story: Story, own: Own, steps: Past | null = null): Promise<void> {
     const run = this.queue.then(async () => {
       const {
         before: _,
@@ -1926,6 +1975,7 @@ function ownFrom(story: Story, copy: Copy | null, { kept, version }: OpenedSteps
     asked: null,
     gone: null,
     isMoved: false,
+    comesBack: null,
     turns: UNTURNED,
   };
 }

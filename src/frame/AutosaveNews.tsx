@@ -229,6 +229,14 @@ interface TrashNewsProps {
 /** Says that another tab moved the story that is open here to Trash, or deleted it there. */
 export function TrashNews({ gone, onRestore, onSaveFile, onGone }: TrashNewsProps) {
   const [tries, setTries] = useState(0);
+  const [isBusy, setIsBusy] = useState(false);
+  const restore = async () => {
+    if (isBusy) return;
+    setIsBusy(true);
+    const isKept = await onRestore();
+    setIsBusy(false);
+    if (!isKept) setTries((before) => before + 1);
+  };
   return (
     <Trouble isSmall={false} onGone={onGone} name="Story in Trash">
       <p key={gone} role="alert">
@@ -245,20 +253,18 @@ export function TrashNews({ gone, onRestore, onSaveFile, onGone }: TrashNewsProp
         )}
       </p>
       <div className={styles.row}>
-        <button
-          type="button"
-          onClick={() =>
-            void onRestore().then((isKept) => {
-              if (!isKept) setTries((before) => before + 1);
-            })
-          }
-        >
+        {/* It keeps the focus meanwhile. */}
+        <button type="button" aria-disabled={isBusy} onClick={() => void restore()}>
           {gone === "trash" ? "Restore" : "Keep it as a story"}
         </button>
         <button type="button" onClick={onSaveFile}>
           Download story
         </button>
-        <output>{tries > 0 && <span key={tries}>It still can’t be kept.</span>}</output>
+        <output>
+          {isBusy
+            ? "Keeping the story…"
+            : tries > 0 && <span key={tries}>It still can’t be kept.</span>}
+        </output>
       </div>
     </Trouble>
   );
