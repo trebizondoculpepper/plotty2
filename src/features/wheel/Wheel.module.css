@@ -453,8 +453,20 @@
   min-width: 0;
 }
 
-.corner fieldset > button:last-of-type {
+.both {
+  display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
+  gap: 4px;
+  align-items: center;
+}
+
+.both button {
+  padding-inline: 8px;
+}
+
+.both button:last-child {
+  flex: 1 0 auto;
 }
 
 @container page (min-width: 1180px) {

@@ -57,12 +57,13 @@ import { useStages } from "./useStages.ts";
 import { GUIDES } from "../../guides.ts";
 import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
-import { Rim } from "./Rim.tsx";
+import { Rim, type Hold } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
 import type { Turns } from "../../storage/screens.ts";
-import { besideOnTrack, turnStoryTo } from "./turns.ts";
+import { besideOnTrack, turnBoth, turnPart } from "./turns.ts";
 import { useTurning } from "./useTurning.ts";
+import { count } from "../../reports/reports.ts";
 import styles from "./Wheel.module.css";
 import { useUnit } from "./useUnit.ts";
 import { ChapterLanding, Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
@@ -80,12 +81,14 @@ import { usePreviews } from "./usePreviews.ts";
 /** How wide what is dragged is at least where there is room, in pixels. */
 const FINGER = 24;
 
+const BOTH = "With Shift, both turn.";
+
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
   readonly size: SceneSize;
   readonly turns: Turns;
   readonly onTurn: (by: number) => void;
-  readonly onTurnTo: (turns: Turns) => void;
+  readonly onTurnTo: (change: (now: Turns) => Turns) => void;
   /** Opens where a guide to the structure is chosen, and chooses none. */
   readonly onGuidance: () => void;
 }
@@ -333,6 +336,20 @@ export function BookWheel(props: BookWheelProps) {
     ...{ story, measure, onOpenChapter: props.onOpenChapter },
     ...{ onMenu: props.onChapterMenu, onStep: step },
   };
+  /** Each step of a drag begins from how the wheel was turned before it. */
+  const holdBoth = (): Hold => ({
+    turnBy: (by) => onTurnTo(() => turnBoth(turns, by)),
+    cancel: () => onTurnTo(() => turns),
+  });
+  const holdPart =
+    (part: keyof Turns) =>
+    (withShift: boolean): Hold => {
+      if (withShift) return { ...holdBoth(), onDone: () => count("wheel.both") };
+      // The other one can turn meanwhile, such as by a swipe, and keeps that.
+      const turnBy = (by: number) =>
+        onTurnTo((now) => ({ ...now, [part]: turnPart(turns, part, by)[part] }));
+      return { turnBy, cancel: () => turnBy(0) };
+    };
   const half = SIZE / 2;
   /** Where the ring that turns what is unplaced ends for a pointer, and the corners begin. */
   const edge = Math.max(half, TRACK.outer + FINGER * unit);
@@ -392,14 +409,15 @@ export function BookWheel(props: BookWheelProps) {
                 turns="both rings"
                 reach={{ inner: edge, outer: Math.max(half * 1.12, edge + FINGER * unit) }}
                 turn={turns.story}
-                onTurn={(to) => onTurnTo(turnStoryTo(turns, to))}
+                onHold={holdBoth}
               />
               <Rim
                 turns="what is unplaced"
                 band={UNPLACED_RIM}
                 reach={{ inner: TRACK.outer, outer: edge }}
                 turn={turns.unplaced}
-                onTurn={(unplaced) => onTurnTo({ ...turns, unplaced })}
+                withShift={BOTH}
+                onHold={holdPart("unplaced")}
               />
               <Rim
                 turns="the story"
@@ -409,7 +427,8 @@ export function BookWheel(props: BookWheelProps) {
                   outer: TRACK.inner,
                 }}
                 turn={turns.story}
-                onTurn={(turned) => onTurnTo({ ...turns, story: turned })}
+                withShift={BOTH}
+                onHold={holdPart("story")}
               />
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />

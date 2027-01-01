@@ -6,6 +6,8 @@ import { bookCircle, outerRing } from "../../model/wheelPlaces.ts";
 import type { ViewProps } from "../../view.ts";
 import { drawn, into, middle, onCircle, type Arc } from "./geometry.ts";
 import type { Turns } from "../../storage/screens.ts";
+import { count } from "../../reports/reports.ts";
+import { turnBoth } from "./turns.ts";
 import { useIdle } from "./useIdle.ts";
 import styles from "./Wheel.module.css";
 
@@ -26,6 +28,17 @@ interface Place {
   readonly at: number;
 }
 
+/** What turns both without dragging, which Shift does on the rings. */
+const STEPS = [
+  { by: -15, way: "counterclockwise", sign: "↺" },
+  { by: 15, way: "clockwise", sign: "↻" },
+] as const;
+
+const shown = (degrees: number) => Math.round(degrees) % 360;
+
+const isSame = (one: Turns | null, other: Turns) =>
+  one !== null && one.story === other.story && one.unplaced === other.unplaced;
+
 /**
  * Turns the two parts of the wheel of the whole story, each on its own, which changes nothing in the
  * story. Left alone, it lets the wheel behind it through.
@@ -34,6 +47,8 @@ export function Turning(props: TurningProps) {
   const { story, chosenChapters, current, size, turns, onTurn } = props;
   const box = useRef<HTMLDivElement>(null);
   const isIdle = useIdle(box, turns);
+  /** What the buttons for both came to, which is said while it is so. */
+  const [turned, setTurned] = useState<Turns | null>(null);
   const [brought, setBrought] = useState<string | null>(null);
   const isShown = shownScenes(story, chosenChapters);
   const placeOf = (part: keyof Turns, id: string, arc: Arc, at: number): readonly Place[] => {
@@ -68,20 +83,46 @@ export function Turning(props: TurningProps) {
           top={topOf("unplaced")}
           onTurn={(to) => onTurn({ ...turns, unplaced: to })}
         />
-        <button
-          type="button"
-          aria-label={chosen && `Scene to the top: ${chosen.title}`}
-          title={chosen ? undefined : "Select a scene first"}
-          disabled={!chosen}
-          onClick={() => {
-            if (!chosen) return;
-            onTurn({ ...turns, [chosen.part]: onCircle(-chosen.at) });
-            setBrought(chosen.id);
-          }}
-        >
-          Scene to the top
-        </button>
-        <output className={styles.said}>{atTop && `${atTop.title} is at the top.`}</output>
+        <div className={styles.both}>
+          <span aria-hidden="true">Both</span>
+          {STEPS.map(({ by, way, sign }) => (
+            <button
+              key={way}
+              type="button"
+              aria-label={`Turn both 15° ${way}`}
+              title={`Turn both 15° ${way}`}
+              onClick={() => {
+                const to = turnBoth(turns, by);
+                onTurn(to);
+                count("wheel.both");
+                setTurned(to);
+                setBrought(null);
+              }}
+            >
+              <span aria-hidden="true">{sign}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-label={chosen && `Scene to the top: ${chosen.title}`}
+            title={chosen ? undefined : "Select a scene first"}
+            disabled={!chosen}
+            onClick={() => {
+              if (!chosen) return;
+              onTurn({ ...turns, [chosen.part]: onCircle(-chosen.at) });
+              setBrought(chosen.id);
+              setTurned(null);
+            }}
+          >
+            Scene to the top
+          </button>
+        </div>
+        <output className={styles.said}>
+          {atTop
+            ? `${atTop.title} is at the top.`
+            : isSame(turned, turns) &&
+              `Story at ${shown(turns.story)}°, Unplaced at ${shown(turns.unplaced)}°.`}
+        </output>
       </fieldset>
     </div>
   );
@@ -97,7 +138,7 @@ interface PartProps {
 
 function Part({ name, turn, top, onTurn }: PartProps) {
   const slider = useRef<HTMLInputElement>(null);
-  const degrees = Math.round(turn) % 360;
+  const degrees = shown(turn);
   return (
     <>
       <label className={styles.rotate}>

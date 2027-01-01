@@ -293,6 +293,109 @@ test.describe("by its rings", () => {
     await expectInFile(page, true);
   });
 
+  test("with Shift either ring turns both, and Escape puts both back", async ({ page }) => {
+    const both = async () => [await degrees(page), Number(await unplacedTo(page).inputValue())];
+    const expectBoth = (story: number, unplaced: number) =>
+      expect
+        .poll(async () => {
+          const [one, other] = await both();
+          return Math.max(Math.abs(one - story), Math.abs(other - unplaced));
+        })
+        .toBeLessThan(2);
+    const places = await placed(page).allTextContents();
+    await scene(page, "Snow").click();
+    await unplacedTo(page).fill("340");
+
+    for (const rim of [STORY_RIM, UNPLACED_RIM]) {
+      const [story, unplaced] = await both();
+      await page.mouse.move(...(await on(page, middleOf(rim), 200)));
+      await page.keyboard.down("Shift");
+      await page.mouse.down();
+      await page.mouse.move(...(await on(page, middleOf(rim), 215)), { steps: 3 });
+      // It counts when the drag begins, and not later.
+      await page.keyboard.up("Shift");
+      await page.mouse.move(...(await on(page, middleOf(rim), 240)), { steps: 3 });
+      await expectBoth((story + 40) % 360, (unplaced + 40) % 360);
+      // By as much to the last degree, so each scene is still beside the same place.
+      const [one, other] = await both();
+      expect((other - one + 360) % 360).toBe(340);
+      await page.mouse.up();
+      await expect(scene(page, "Snow")).toHaveAttribute("aria-selected", "true");
+    }
+    expect(await page.evaluate(() => getSelection()?.toString())).toBe("");
+
+    const before = await both();
+    await page.mouse.move(...(await on(page, middleOf(STORY_RIM), 200)));
+    await page.keyboard.down("Shift");
+    await page.mouse.down();
+    await page.mouse.move(...(await on(page, middleOf(STORY_RIM), 300)), { steps: 3 });
+    expect(await both()).not.toEqual(before);
+    await page.keyboard.press("Escape");
+    await page.keyboard.up("Shift");
+    expect(await both()).toEqual(before);
+    // The pointer is still down, and holds nothing any more.
+    await page.mouse.move(...(await on(page, middleOf(STORY_RIM), 330)));
+    await page.mouse.up();
+    expect(await both()).toEqual(before);
+    await expect(scene(page, "Snow")).toHaveAttribute("aria-selected", "true");
+
+    // Back where it began, the wheel is too.
+    const start = await on(page, middleOf(STORY_RIM), 200);
+    await page.mouse.move(...start);
+    await page.mouse.down();
+    await page.mouse.move(...(await on(page, middleOf(STORY_RIM), 230)), { steps: 3 });
+    expect(await both()).not.toEqual(before);
+    await page.mouse.move(...start);
+    expect(await both()).toEqual(before);
+    await page.mouse.up();
+
+    // The next drag without Shift turns one again.
+    await page.mouse.move(...(await on(page, middleOf(STORY_RIM), 200)));
+    await page.mouse.down();
+    await page.mouse.move(...(await on(page, middleOf(STORY_RIM), 230)), { steps: 3 });
+    const [story, unplaced] = await both();
+    expect(unplaced).toBe(before[1]);
+    expect(Math.abs(story - ((before[0] + 30) % 360))).toBeLessThan(2);
+    // What turns the other one meanwhile counts, and stays when this drag is called off.
+    await unplacedTo(page).fill("5");
+    await page.mouse.move(...(await on(page, middleOf(STORY_RIM), 250)));
+    expect((await both())[1]).toBe(5);
+    // The browser takes the pointer away, as it does when a second finger comes.
+    expect(await both()).not.toEqual(before);
+    await page
+      .locator('[data-rim="the story"]')
+      .dispatchEvent("pointercancel", { pointerId: 1, bubbles: true });
+    expect(await both()).toEqual([before[0], 5]);
+    await page.mouse.up();
+    expect(await placed(page).allTextContents()).toEqual(places);
+    await expectInFile(page, true);
+  });
+
+  test("the keys and a voice turn both, and hear where they are", async ({ page }) => {
+    await unplacedTo(page).fill("350");
+    await button(page, "Reset Unplaced").focus();
+    await page.keyboard.press("Tab");
+    await expect(button(page, "Turn both 15° counterclockwise")).toBeFocused();
+    await page.keyboard.press("Tab");
+    const clockwise = button(page, "Turn both 15° clockwise");
+    await expect(clockwise).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Story at 15°, Unplaced at 5°.")).toBeAttached();
+    await page.keyboard.press("Space");
+    await expect(page.getByText("Story at 30°, Unplaced at 20°.")).toBeAttached();
+    await expect(clockwise).toBeFocused();
+    await expectAccessible(page);
+    const back = button(page, "Turn both 15° counterclockwise");
+    await back.click();
+    await back.click();
+    await expect(rotate(page)).toHaveValue("0");
+    await expect(unplacedTo(page)).toHaveValue("350");
+    // What was said is over once something else turns.
+    await rotate(page).fill("7");
+    await expect(page.getByText("Story at", { exact: false })).toHaveCount(0);
+    await expectInFile(page, true);
+  });
+
   test("the band of a chapter and the track beside a ring do what they did", async ({ page }) => {
     // On the very edge of the band, and of the track.
     await page.mouse.click(...(await on(page, 454, 60)), { button: "right" });
@@ -328,18 +431,25 @@ test.describe("by its rings", () => {
       await expect
         .poll(async () => (await drawing(page).boundingBox())?.width)
         .toBeLessThanOrEqual(width);
-      const reaches = await page.locator("[data-reach]").evaluateAll((parts) =>
-        parts.map((part) => {
-          const [outer, inner] = [...(part.getAttribute("d") ?? "").matchAll(/M 0 -([\d.]+)/g)];
-          return { inner: Number(inner[1]), outer: Number(outer[1]) };
-        }),
-      );
-      const [corners, unplaced, story] = reaches;
+      const readReaches = () =>
+        page.locator("[data-reach]").evaluateAll((parts) =>
+          parts.map((part) => {
+            const [outer, inner] = [...(part.getAttribute("d") ?? "").matchAll(/M 0 -([\d.]+)/g)];
+            return { inner: Number(inner[1]), outer: Number(outer[1]) };
+          }),
+        );
       const pixel = ((await drawing(page).boundingBox())?.width ?? 0) / SIZE;
+      // The rings are drawn for the new width a moment after it is there.
+      await expect
+        .poll(async () => {
+          const [, { inner, outer }] = await readReaches();
+          return (outer - inner) * pixel;
+        })
+        .toBeGreaterThanOrEqual(23.9);
+      const [corners, unplaced, story] = await readReaches();
       expect(story).toEqual({ inner: 456, outer: TRACK.inner });
       expect(unplaced.inner).toBe(TRACK.outer);
       expect(corners.inner).toBe(unplaced.outer);
-      expect((unplaced.outer - unplaced.inner) * pixel).toBeGreaterThanOrEqual(23.9);
       expect((corners.outer - corners.inner) * pixel).toBeGreaterThanOrEqual(23.9);
       if (width === 1300) expect((story.outer - story.inner) * pixel).toBeGreaterThanOrEqual(24);
       // Where a ring is narrower than a finger, these do the same.

@@ -35,6 +35,7 @@ import {
   point,
   turned,
   wedgePath,
+  onCircle,
 } from "./geometry.ts";
 import { AddOnWheel } from "./AddOnWheel.tsx";
 import { placesIn } from "./addPlaces.ts";
@@ -326,7 +327,10 @@ function ChapterWheel(props: ChapterWheelProps) {
             band={CHAPTER_RIM}
             reach={{ inner: CHAPTER_RIM.inner, outer: HALF * 1.12 }}
             turn={turn}
-            onTurn={onTurn}
+            onHold={() => ({
+              turnBy: (by) => onTurn(onCircle(turn + by)),
+              cancel: () => onTurn(turn),
+            })}
           />
           {ring.length === 0 && <text fontSize={16}>No scenes yet</text>}
           {ring.length > 0 && (

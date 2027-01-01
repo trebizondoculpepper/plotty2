@@ -13,6 +13,7 @@ export const USES = [
   "view.text",
   "view.tags",
   "scene.open",
+  "wheel.both",
   "threads.swimlanes",
   "threads.encounters",
   "idea.belong.scene",

@@ -110,7 +110,7 @@ export function Wheel(props: ViewProps) {
           size={size}
           turns={turns}
           onTurn={(by) => wheelTurns.set(turnBoth(wheelTurns.get(), by))}
-          onTurnTo={wheelTurns.set}
+          onTurnTo={(change) => wheelTurns.set(change(wheelTurns.get()))}
           onGuidance={() => setSettings("guidance")}
         />
       )}

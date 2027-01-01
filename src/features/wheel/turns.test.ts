@@ -1,15 +1,14 @@
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { UNTURNED } from "../../storage/screens.ts";
-import { besideOnTrack, turnBoth, turnStoryTo } from "./turns.ts";
+import { besideOnTrack, turnBoth, turnPart } from "./turns.ts";
 
 test("both turn by as much, also over the top in either direction", () => {
   expect(turnBoth({ story: 350, unplaced: 20 }, 30)).toEqual({ story: 20, unplaced: 50 });
   expect(turnBoth({ story: 10, unplaced: 200 }, -30)).toEqual({ story: 340, unplaced: 170 });
-  expect(turnStoryTo({ story: 10, unplaced: 350 }, 40)).toEqual({ story: 40, unplaced: 20 });
-  expect(turnStoryTo(UNTURNED, 90)).toEqual({ story: 90, unplaced: 90 });
+  expect(turnPart({ story: 350, unplaced: 20 }, "story", 30)).toEqual({ story: 20, unplaced: 20 });
   // Whatever the fractions on the way, both come back to where the wheel wasn't turned.
-  const back = [0.1, 33.3, 217.7, 0].reduce(turnStoryTo, turnBoth(UNTURNED, 0.7));
+  const back = [0.1, 33.3, 217.7, -251.8].reduce(turnBoth, turnBoth(UNTURNED, 0.7));
   expect(back).toEqual(UNTURNED);
 });
 

@@ -575,6 +575,45 @@ test("a note that is added in the Jotter is a use, and one that is cancelled or 
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("turning both rings is one use, by a drag or a button, and one that is called off isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1000, height: 1400 });
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  const box = await page.locator('[data-rim="the story"] circle').boundingBox();
+  if (!box) throw new Error("There is no ring");
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const at = (angle: number) =>
+    page.mouse.move(x - (box.width / 2) * Math.cos(angle), y - (box.width / 2) * Math.sin(angle), {
+      steps: 4,
+    });
+  for (const isCalledOff of [false, true]) {
+    await at(0);
+    await page.keyboard.down("Shift");
+    await page.mouse.down();
+    await at(0.4);
+    if (isCalledOff) await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+  }
+  await page.getByRole("button", { name: "Turn both 15° clockwise" }).press("Enter");
+  // One ring alone is another thing.
+  await at(0);
+  await page.mouse.down();
+  await at(0.4);
+  await page.mouse.up();
+  const turned = () => uses(sent).filter((use) => use.startsWith("wheel."));
+  await expect.poll(turned, { timeout: 30_000 }).toEqual(["wheel.both", "wheel.both"]);
+  await waitForAll(page);
+  expect(turned()).toEqual(["wheel.both", "wheel.both"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("keeping an Inspector across tabs is a use, and letting it go isn’t", async ({
   page,
   baseURL,
