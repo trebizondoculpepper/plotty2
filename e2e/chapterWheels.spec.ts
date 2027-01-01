@@ -171,7 +171,7 @@ test.describe("on a wide screen", () => {
     await expect(unplaced(page).filter({ hasText: "Ash" })).toBeFocused();
   });
 
-  test("the gear shares its row with the unplaced scenes", async ({ page }) => {
+  test("the gear sits above the unplaced scenes", async ({ page }) => {
     const heading = page.getByRole("heading", { name: /^Unplaced/ });
     for (const width of [1300, 320]) {
       await page.setViewportSize({ width, height: 900 });
@@ -181,10 +181,9 @@ test.describe("on a wide screen", () => {
         await wheel(page, "Arrival").boundingBox(),
       ];
       if (!own || !beside || !below) throw new Error("Not on the page");
-      expect(beside.x + beside.width).toBeLessThanOrEqual(own.x);
+      expect(beside.y).toBeGreaterThanOrEqual(own.y + own.height);
       // At the right end of the view, which has the same edge on both sides.
       expect(width - own.x - own.width).toBeCloseTo(beside.x, 0);
-      expect(beside.y).toBeLessThan(own.y + own.height);
       expect(below.y).toBeGreaterThan(own.y + own.height);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }

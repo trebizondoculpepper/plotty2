@@ -87,7 +87,7 @@
   min-height: 52px;
 }
 .wheelFrame > main {
-  padding-top: 0;
+  padding-top: 8px;
 }
 
 /* With nothing but the name of the scene, the bar of the view needs no row of its own. */
@@ -103,7 +103,7 @@
 
 .bars[data-one-row="true"] > .view {
   /* As wide whatever the name is, so that another scene doesn't move the page. */
-  flex: 1 1 140px;
+  flex: 1 1 70px;
 }
 
 /* The bar of the view has this space, also where it has a row of its own. */

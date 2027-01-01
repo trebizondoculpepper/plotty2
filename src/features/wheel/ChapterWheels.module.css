@@ -2,7 +2,7 @@
   min-width: 0;
 }
 
-/* No grid, so that only the unplaced scenes stand beside the gear and the wheels have the full width. */
+/* Give the unplaced scenes and wheels the full width below the gear. */
 .chapters > :has(> .wheels) {
   display: block;
 }
