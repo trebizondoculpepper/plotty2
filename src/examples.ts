@@ -114,6 +114,14 @@ const ORIENT_EXPRESS: Example = {
   read: () => readExample("murder-on-the-orient-express"),
 };
 
+const HARRY_MET_SALLY: Example = {
+  name: "When Harry Met Sally…",
+  icon: "🥧",
+  description:
+    "Harry is sure that men and women can’t be friends, and Sally is sure that they can. Years later they are each other’s best friend, and afraid to lose that by wanting more.",
+  read: () => readExample("when-harry-met-sally"),
+};
+
 export const EXAMPLES: readonly Example[] = [
   CINDERELLA,
   SHREK,
@@ -127,6 +135,7 @@ export const EXAMPLES: readonly Example[] = [
   MY_NEIGHBOR_TOTORO,
   STAR_WARS,
   ORIENT_EXPRESS,
+  HARRY_MET_SALLY,
 ];
 
 function readExample(name: string): Story {

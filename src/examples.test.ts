@@ -61,6 +61,7 @@ test("each example begins with the guide that the specification gives it, and al
     ["My Neighbor Totoro", "kishotenketsu", 14],
     ["Star Wars", "monomyth", 18],
     ["Murder on the Orient Express", "three-acts", 8],
+    ["When Harry Met Sally…", "three-acts", 8],
   ]);
 });
 
@@ -94,6 +95,7 @@ test("each reading is a story of its own", () => {
 });
 
 const ORIENT_EXPRESS = "Murder on the Orient Express";
+const HARRY_MET_SALLY = "When Harry Met Sally…";
 
 const WORKED = EXAMPLES.filter((example) => example !== CINDERELLA);
 
@@ -109,8 +111,9 @@ test.each(WORKED)("$name names every stage of its guide, and is worked out", ({ 
   // It says that it is one way to read the story.
   expect(notesOn("book")).toContain("one reading");
   for (const { name } of GUIDES[guide].stages) expect(notesOn("scene")).toContain(name);
-  // One is laid out like the template of its genre, which has one chapter.
-  expect(chapters.length).toBeGreaterThan(name === ORIENT_EXPRESS ? 0 : 1);
+  // Two are laid out like the template of their genre, which has one chapter.
+  const isOfGenre = name === ORIENT_EXPRESS || name === HARRY_MET_SALLY;
+  expect(chapters.length).toBeGreaterThan(isOfGenre ? 0 : 1);
   for (const { chapter, precis, tags: links } of scenes) {
     expect(chapter).not.toBeNull();
     expect(precis).not.toBe("");
@@ -141,6 +144,32 @@ test("Murder on the Orient Express has the beats of its genre, and the chooser g
     scene.tags.filter(({ tag }) => tag === alibis).map(({ intensity }) => intensity),
   );
   expect(course).toEqual([1, 1, 3, 4, 5, -4, -5]);
+});
+
+test("When Harry Met Sally… has the beats of its genre, and a habit that changes its meaning", () => {
+  const { scenes, tags, ideas, guide, chapters } = EXAMPLES.find(
+    ({ name }) => name === HARRY_MET_SALLY,
+  )!.read();
+  const template = TEMPLATES.find(({ name }) => name === "Romantic Comedy")!;
+  expect(scenes.map(({ title }) => title)).toEqual(template.scenes.map(({ title }) => title));
+  expect(chapters).toHaveLength(template.chapters.length);
+  expect(guide).toBe(template.guide);
+  for (const { id } of scenes) {
+    const notes = ideas.filter(({ belongsTo }) => belongsTo.some((to) => to.id === id));
+    expect(notes.map(({ text }) => text)).toEqual([
+      expect.stringMatching(/In the film:.*As structure:/s),
+    ]);
+  }
+  const orders = tags.find(({ name }) => name === "Sally’s orders")?.id;
+  const course = scenes.flatMap(({ title, tags: links }) =>
+    links.filter(({ tag }) => tag === orders).map(({ intensity }) => [title, intensity]),
+  );
+  expect(course).toEqual([
+    ["They Meet", -2],
+    ["Thrown Together", -1],
+    ["Growing Closer", 2],
+    ["Love Is Chosen", 5],
+  ]);
 });
 
 test("Shrek’s wish to be alone gives way to trust", () => {
@@ -218,6 +247,10 @@ test.each([
   ["Murder on the Orient Express", "Hercule Poirot", "The Reveal", "The Closed World"],
   ["Murder on the Orient Express", "Ratchett", "The Crime", "The Detective"],
   ["Murder on the Orient Express", "Mrs Hubbard", "The Reveal", "The Closed World"],
+  ["When Harry Met Sally…", "Harry Burns", "Love Is Chosen", "Crossed Wires"],
+  ["When Harry Met Sally…", "Sally Albright", "They Part", "Crossed Wires"],
+  ["When Harry Met Sally…", "Jess", "Crossed Wires", "Bad Timing"],
+  ["When Harry Met Sally…", "Marie", "Crossed Wires", "Thrown Together"],
   ["Star Wars", "Luke", "He switches it off", "That’s no moon"],
   ["Star Wars", "Leia", "Into the rubbish", "A cell with a princess in it"],
   ["Star Wars", "Obi-Wan Kenobi", "The old knight stops", "The port"],

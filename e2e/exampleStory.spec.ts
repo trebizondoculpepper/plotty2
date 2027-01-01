@@ -259,44 +259,65 @@ test("the heading of the Scene Inspector says which scene of which chapter it is
   await expect(editor).toHaveAccessibleName(/^Scene Inspector: Chapter 2, Scene 1 — \S/);
 });
 
-test("Murder on the Orient Express is a worked whodunit beside the blank one", async ({ page }) => {
-  const name = "Murder on the Orient Express";
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("./");
-  const card = screen(page).getByRole("radio", { name, exact: true });
-  await card.check();
-  await expect(card).toHaveAccessibleDescription(/has an alibi\./);
-  await expectAccessible(page);
-  await page.setViewportSize({ width: 1300, height: 900 });
-  await button(page, "Create story").click();
-  await expectTitle(page, name);
-  const expectStory = async () => {
-    await view(page, "Wheel").click();
-    await expect(page.locator("[data-scene]")).toHaveText([
-      /The Closed World/,
-      /The Crime/,
-      /The Detective/,
-      /Suspects and Clues/,
-      /The False Lead/,
-      /The Setback/,
-      /The Missing Piece/,
-      /The Reveal/,
-    ]);
-    await expect(stages(page).getByRole("button")).toHaveCount(3);
-  };
-  await expectStory();
-  await expectAccessible(page);
-  await page
-    .getByRole("option", { name: "The Setback, 1 linked idea", exact: true })
-    .press("Enter");
-  const inspector = inspectorNamed(page, /^Scene Inspector/);
-  await expect(inspector.getByRole("button", { name: /^In the novel: The colonel/ })).toBeVisible();
-  if (process.env.PICS) await page.screenshot({ path: `${process.env.PICS}/757.png` });
-  await expectAutosaved(page);
-  await page.reload();
-  await expectTitle(page, name);
-  await expectStory();
-  // The template is still there without a story.
-  await chooseInMenu(page, "New story");
-  await expect(screen(page).getByRole("radio", { name: "Murder mystery" })).toBeVisible();
-});
+/** The examples that have the beats of a genre, which is offered without a story too. */
+const WORKED = [
+  {
+    ...{ name: "Murder on the Orient Express", genre: "Murder mystery", card: /has an alibi\./ },
+    scenes: [
+      ...["The Closed World", "The Crime", "The Detective", "Suspects and Clues"],
+      ...["The False Lead", "The Setback", "The Missing Piece", "The Reveal"],
+    ],
+    ...{ opened: "The Setback", note: /^In the novel: The colonel/ },
+  },
+  {
+    ...{ name: "When Harry Met Sally…", genre: "Romantic Comedy", card: /by wanting more\./ },
+    scenes: [
+      ...["Two Lives", "They Meet", "Thrown Together", "Growing Closer"],
+      ...["Crossed Wires", "Bad Timing", "They Part", "Love Is Chosen"],
+    ],
+    ...{ opened: "Love Is Chosen", note: /^In the film: He sets out/ },
+  },
+];
+
+for (const { name, genre, card, scenes, opened, note } of WORKED) {
+  test(`${name} is a worked story beside the blank ${genre}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("./");
+    const radio = screen(page).getByRole("radio", { name, exact: true });
+    await radio.check();
+    await expect(radio).toHaveAccessibleDescription(card);
+    await expectAccessible(page);
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await button(page, "Create story").click();
+    await expectTitle(page, name);
+    const expectStory = async () => {
+      await view(page, "Wheel").click();
+      await expect(page.locator("[data-scene]")).toHaveText(
+        scenes.map((title) => new RegExp(title)),
+      );
+      await expect(stages(page).getByRole("button")).toHaveCount(3);
+    };
+    await expectStory();
+    await expectAccessible(page);
+    await page
+      .getByRole("option", { name: `${opened}, 1 linked idea`, exact: true })
+      .press("Enter");
+    const inspector = inspectorNamed(page, /^Scene Inspector/);
+    await expect(inspector.getByRole("button", { name: note })).toBeVisible();
+    // It is the author's own now. What they change is there after a reload, also in Text.
+    const title = inspector.getByRole("textbox", { name: "Title", exact: true });
+    await title.fill(`${opened}, changed`);
+    await title.press("Enter");
+    await expectAutosaved(page);
+    await page.reload();
+    await expectTitle(page, name);
+    await expectStory();
+    await view(page, "Text").click();
+    await expect(
+      page.getByRole("main").getByText(`${opened}, changed`, { exact: true }).first(),
+    ).toBeAttached();
+    // The template is still there without a story.
+    await chooseInMenu(page, "New story");
+    await expect(screen(page).getByRole("radio", { name: genre })).toBeVisible();
+  });
+}

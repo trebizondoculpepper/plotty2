@@ -71,6 +71,8 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 
 **Murder on the Orient Express** is Agatha Christie's novel from 1934 as a plan: one chapter with eight scenes and 13 tags. The scenes are the eight beats of the genre [Murder mystery](templates.md#murder-mystery), with their titles and in their order, so that an author can look at a worked whodunit beside the blank template. Like that, it opens with the [three-act structure](wheel.md#guidance). Each note keeps apart what happens in the novel and what the scene does in the structure, and the story's own notes say that the book tells it in another order. In Intensity, "The alibis" rises until The Setback and then falls below zero, since the same statements mean the opposite. Its card gives nothing of the solution away, and the story opens like any other, without a warning.
 
+**When Harry Met Sally…** is the film from 1989 as a plan: one chapter with eight scenes and 7 tags. The scenes are the eight beats of the genre [Romantic Comedy](templates.md#romantic-comedy), with their titles and in their order, and it opens with the [three-act structure](wheel.md#guidance) too. It keeps the order of the film. Each note keeps apart what happens there and what the scene does in the structure. In Intensity, "Sally's orders" begins below zero, where her way of ordering food gets on Harry's nerves, and ends at its highest, where it is a reason to love her.
+
 What is true of all of them:
 
 - **Each choice makes a fresh story.** It is the author's own, and changing it never changes the example.
