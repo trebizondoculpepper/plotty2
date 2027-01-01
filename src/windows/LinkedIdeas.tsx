@@ -1,3 +1,6 @@
+import { SquareArrowOutUpRight, Unlink2 } from "lucide-react";
+import { Button } from "react-aria-components/Button";
+import { Tip } from "./Tip.tsx";
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import type { Belonging, Idea } from "../model/story.ts";
 import { ideaWords } from "../model/titles.ts";
@@ -73,7 +76,7 @@ export function LinkedIdeas(props: LinkedIdeasProps) {
           heading={heading}
           onOpen={() => onInspect(idea.id)}
           onUnlink={(button) => {
-            if (!focusBeside(button.closest("ul"), at)) {
+            if (!focusBeside(button.closest("ul"), at, "button[aria-expanded]")) {
               button.closest("section")?.querySelector<HTMLElement>("[data-add-note]")?.focus();
             }
             if (!unlinkDirectly(story, change, idea.id, link.id)) return;
@@ -150,7 +153,7 @@ interface CardProps {
   /** The id of what gets the focus back when the card has gone. */
   readonly heading: string;
   readonly onOpen: () => void;
-  readonly onUnlink: (button: HTMLElement) => void;
+  readonly onUnlink: (button: Element) => void;
 }
 
 /** The title of an idea, which shows its notes when it has any. */
@@ -159,6 +162,18 @@ function Card({ idea, name, heading, onOpen, onUnlink }: CardProps) {
   const notes = notesOf(ideaWords(idea));
   return (
     <li {...ideaPaint(idea)}>
+      <div className={styles.actions}>
+        <Tip words="Open idea" strip={null}>
+          <Button aria-label={`Open ${name}`} data-or-focus={heading} onPress={onOpen}>
+            <SquareArrowOutUpRight size={16} aria-hidden="true" />
+          </Button>
+        </Tip>
+        <Tip words="Unlink idea" strip={null}>
+          <Button aria-label={`Unlink ${name}`} onPress={({ target }) => onUnlink(target)}>
+            <Unlink2 size={16} aria-hidden="true" />
+          </Button>
+        </Tip>
+      </div>
       {notes === "" ? (
         <p>{name}</p>
       ) : (
@@ -177,18 +192,6 @@ function Card({ idea, name, heading, onOpen, onUnlink }: CardProps) {
           .filter(Boolean)
           .join(". ")}
       </p>
-      <div className={styles.row}>
-        <button type="button" aria-label={`Open ${name}`} data-or-focus={heading} onClick={onOpen}>
-          Open
-        </button>
-        <button
-          type="button"
-          aria-label={`Unlink ${name}`}
-          onClick={({ currentTarget }) => onUnlink(currentTarget)}
-        >
-          Unlink
-        </button>
-      </div>
     </li>
   );
 }

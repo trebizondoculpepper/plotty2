@@ -235,3 +235,28 @@ for (const skin of SKIN_NAMES) {
     await expectAccessible(page);
   });
 }
+
+test("card icons sit at the top right and explain both actions", async ({ page }) => {
+  await choose(page, "Typewriter");
+  await openAsh(page);
+  const card = cards(scene(page)).first();
+  const open = card.getByRole("button", { name: /^Open / });
+  const unlink = card.getByRole("button", { name: /^Unlink / });
+  const bounds = await card.boundingBox();
+  const first = await open.boundingBox();
+  const last = await unlink.boundingBox();
+  if (!bounds || !first || !last) throw new Error("Missing idea controls");
+  expect(first.y).toBe(last.y);
+  expect(first.y - bounds.y).toBeLessThan(12);
+  expect(first.x + first.width).toBeLessThanOrEqual(last.x);
+  expect(bounds.x + bounds.width - last.x - last.width).toBeLessThan(16);
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(1000);
+  await open.hover();
+  await page.clock.runFor(650);
+  await expect(page.getByText("Open idea", { exact: true })).toBeVisible();
+  await open.focus();
+  await page.keyboard.press("Tab");
+  await expect(unlink).toBeFocused();
+  await expect(page.getByText("Unlink idea", { exact: true })).toBeVisible();
+});
