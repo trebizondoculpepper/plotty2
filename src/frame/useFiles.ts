@@ -126,6 +126,8 @@ export function useFiles(options: FilesOptions) {
     begin: (story: Story, steps: OpenedSteps | null, isWhole: boolean) => Story,
     /** What could be undone in it before, which a file never says. */
     stepsBefore: (story: Story) => Promise<OpenedSteps | null> = () => Promise.resolve(null),
+    /** What a message about mistakes says too. */
+    also: readonly string[] = [],
   ): Promise<boolean> {
     opening.current += 1;
     const own = opening.current;
@@ -153,7 +155,7 @@ export function useFiles(options: FilesOptions) {
         kind: "error",
         about: "open",
         title: `The story opened, but ${many} ${things} in the ${from} ${were} right.`,
-        more: [`The ${from} itself is as it was.`],
+        more: [...also, `The ${from} itself is as it was.`],
         mistakes,
       });
     }
@@ -222,11 +224,14 @@ export function useFiles(options: FilesOptions) {
             books.map((book) => book.title),
           );
           const added = title === titled.title ? titled : renameStory(titled, title);
-          const isOpen = await open(read, "file", null, () => {
+          const why = `because “${titled.title.trim()}” is already in My Stories.`;
+          const begin = () => {
             // With another title it isn't what the file has.
             autosave.begin(added, isWhole && added === titled ? { file: file.name } : {});
             return added;
-          });
+          };
+          const also = added === titled ? [] : [`It is called “${title}”, ${why}`];
+          const isOpen = await open(read, "file", null, begin, undefined, also);
           // With mistakes, what was wrong is told in place of this.
           if (!isOpen || read.mistakes.length > 0) return isOpen;
           // The story is there already. This can take a moment longer.
@@ -238,9 +243,7 @@ export function useFiles(options: FilesOptions) {
             onTell({
               kind: "notice",
               about: "open",
-              title: isNumbered
-                ? `Added as “${title}”, because “${titled.title.trim()}” is already in My Stories.`
-                : `“${title}” ${words}`,
+              title: isNumbered ? `Added as “${title}”, ${why}` : `“${title}” ${words}`,
               at: { story: added },
             });
           });

@@ -45,6 +45,12 @@ async function expectShelf(page: Page, titles: readonly string[]) {
   await expect(myStories(page)).toHaveCount(0);
 }
 
+/** It is still there after a restart. */
+const hasCopy = async (page: Page, title: string) => {
+  await page.reload();
+  await expectTitle(page, title);
+};
+
 const hasScenes = async (page: Page, isThere: boolean) => {
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
   await expect(page.locator("main [data-scene]")).toHaveCount(
@@ -249,6 +255,31 @@ test("when another tab gave the open story a title meanwhile, it isn’t replace
   await hasScenes(page, true);
 });
 
+test("what another tab saved of the open story is never replaced, and Keep both goes on", async ({
+  page,
+  context,
+}) => {
+  await begin(page);
+  const other = await context.newPage();
+  await other.goto("/");
+  await expectTitle(other, "Cinder");
+  await rename(other, "Cinder by the sea");
+  await expectAutosaved(other);
+  await choose(page, "Cinder");
+  await choice(page, /^Save as a new version/).check();
+  await upload(page).click();
+  await expect(conflict(page).getByRole("alert")).toHaveText(
+    "Nothing was replaced. It changed in the meantime, for example in another tab.",
+  );
+  await expectTitle(page, "Cinder");
+  await hasCopy(other, "Cinder by the sea");
+  await choice(page, /^Keep both/).check();
+  await upload(page).click();
+  await expectTitle(page, "Cinder (2)");
+  await hasScenes(page, true);
+  await hasCopy(other, "Cinder by the sea");
+});
+
 test("unfinished notes are asked about first, and Cancel leads back to the choice", async ({
   page,
 }) => {
@@ -279,6 +310,43 @@ test("a file that can’t be read as a whole can only be added", async ({ page }
   await expect(conflict(page).getByRole("radio")).toHaveCount(1);
   await upload(page).click();
   await expectTitle(page, "Cinder (2)");
+  await expect(message(page, "The story opened, but 1 thing")).toContainText(
+    "It is called “Cinder (2)”, because “Cinder” is already in My Stories.",
+  );
   await openFromShelf(page, "Cinder");
+  await hasScenes(page, false);
+});
+
+test("a story that only Redo leads to isn’t lost without a question", async ({ page }) => {
+  await begin(page);
+  await chooseInMenu(page, "System settings");
+  await page.getByRole("radio", { name: /^Off/ }).check();
+  await page.keyboard.press("Escape");
+  await chooseInMenu(page, "New story");
+  await page.getByRole("dialog", { name: "New story" }).getByRole("textbox").first().fill("Rain");
+  await button(page, "Create story").click();
+  await expectTitle(page, "Rain");
+  await chooseInMenu(page, "Undo");
+  await expectTitle(page, "Cinder");
+  await choose(page, "Cinder");
+  await choice(page, /^Save as a new version/).check();
+  await upload(page).press("Enter");
+  const asked = page.getByRole("dialog", { name: "Something isn’t saved yet" });
+  await expect(asked.getByRole("listitem")).toHaveText(["“Rain”, which only Redo leads to"]);
+  await expect(asked.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await expectAccessible(page);
+  // Nothing has changed after "Cancel", and Redo still leads there.
+  await page.keyboard.press("Enter");
+  await expect(upload(page)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await chooseInMenu(page, "Redo");
+  await expectTitle(page, "Rain");
+  await chooseInMenu(page, "Undo");
+  await choose(page, "Cinder");
+  await choice(page, /^Save as a new version/).check();
+  await upload(page).press("Enter");
+  await asked.getByRole("button", { name: "Go on without it" }).press("Enter");
+  await hasScenes(page, true);
+  await chooseInMenu(page, "Undo");
   await hasScenes(page, false);
 });

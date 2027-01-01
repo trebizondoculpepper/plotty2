@@ -936,6 +936,8 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/807#issuecommen
 
 The tests are in [e2e/uploadConflict.spec.ts](../../e2e/uploadConflict.spec.ts).
 
+What was mended since has [a plan of its own](https://github.com/trebizondoculpepper/plotty2/issues/903#issuecomment-8281355620): a story that only Redo leads to is named in the question about unfinished things. The focus is on "Cancel" there, and comes back to "Upload". It was tested with the keys alone and with axe, and not with a screen reader.
+
 ## Versions of a story
 
 The [plan](https://github.com/trebizondoculpepper/plotty2/issues/809#issuecomment-8279821715) is on the ticket.

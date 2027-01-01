@@ -9,8 +9,8 @@ import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 import { lastVersion, lastVersions } from "../storage/versions.ts";
 import { keepSnapshot } from "../storage/snapshots.ts";
-import { openStory } from "./autosave.ts";
-import { changeStory, undo, type History } from "./history.ts";
+import { openStory, type Autosave } from "./autosave.ts";
+import { changeStory, newHistory, replaceStory, undo, type History } from "./history.ts";
 import { Pages } from "./pages.ts";
 
 beforeEach(() => {
@@ -210,6 +210,26 @@ test("a story that only Undo leads to is known to be lost, until Undo goes there
   expect(autosave.leftBehind()).toEqual(["Fog"]);
   autosave.forgetBehind();
   expect(autosave.leftBehind()).toEqual([]);
+});
+
+test("of the stories that would be lost, it knows which ones only Redo leads to", async () => {
+  const { autosave, snow } = await two();
+  autosave.choosePlace("off");
+  const edited = renameStory(snow, "Snowfall");
+  autosave.follow(
+    edited,
+    changeStory(newHistory(snow), () => edited, Date.now(), true),
+  );
+  const rain = renameStory(newStory(), "Rain");
+  autosave.begin(rain, { isBegun: true });
+  const history = replaceStory({ ...newHistory(edited), past: [snow] }, rain);
+  autosave.follow(rain, history);
+  expect(autosave.leftBehind()).toEqual(["Snowfall"]);
+  expect(autosave.leftAhead()).toEqual([]);
+  const before = undo(history);
+  autosave.follow(before.story, before);
+  expect(autosave.leftBehind()).toEqual(["Rain"]);
+  expect(autosave.leftAhead()).toEqual(["Rain"]);
 });
 
 test("a story left behind without room for its picture is known to be lost", async () => {
@@ -450,18 +470,32 @@ describe("replacing a story that isn’t open", () => {
   });
 });
 
-describe("a safety copy of the story that is open", () => {
+describe("replacing the story that is open", () => {
+  const next = renameStory(newStory(), "From a file");
+
+  /** As the page does it. Gives what came of it, and whether the page has the new one. */
+  async function replace(autosave: Autosave, id: string) {
+    let isThere = false;
+    const came = await autosave.replaceOpen(id, next, () => {
+      isThere = true;
+      const before = autosave.storyNow();
+      const history = changeStory(newHistory(before), () => next, Date.now(), true);
+      autosave.follow(history.story, history);
+    });
+    return { came, isThere };
+  }
+
   const safetyCopies = async () =>
     (await lastVersions([])).filter(({ version }) => version === undefined);
 
-  test("has what is in the page, also when autosave keeps nothing", async () => {
+  test("keeps what is in the page first, also when autosave keeps nothing", async () => {
     const { autosave, ash } = await two();
     await openCopy(autosave, ash);
     await pass();
     autosave.choosePlace("off");
     const later = renameStory(autosave.storyNow(), "Later");
     autosave.follow(later);
-    expect(await autosave.keepBefore(ash)).toBe("done");
+    expect(await replace(autosave, ash)).toEqual({ came: "done", isThere: true });
     expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("Ash");
     const kept = await new Promise<readonly unknown[]>((resolve) => {
       const request = indexedDB.open("plotty-versions");
@@ -473,20 +507,99 @@ describe("a safety copy of the story that is open", () => {
     expect(kept).toMatchObject([{ story: ash, title: "Later", file: writeStory(later) }]);
   });
 
-  test("isn’t made when another tab has gone on with the story, or the browser refuses", async () => {
+  test("is there for other tabs at once, and Undo leads back", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    expect(await replace(autosave, ash)).toEqual({ came: "done", isThere: true });
+    expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("From a file");
+    autosave.begin(renameStory(newStory(), "Rain"), { isBegun: true });
+    await pass();
+    const { history } = await openCopy(autosave, ash);
+    expect(titlesBack(history).slice(0, 2)).toEqual(["From a file", "Ash"]);
+  });
+
+  test("is refused when another tab saves while the safety copy is made", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    const there = (await readCopies()).find(({ id }) => id === ash);
+    if (!there) throw new Error("It is gone");
+    const later = { ...there, title: "Later", writer: "other", mark: "later" };
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    const others: Promise<unknown>[] = [];
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put");
+    spy.mockImplementation(function (this: IDBObjectStore, row: unknown) {
+      if (this.name === "versions" && others.length === 0) others.push(keepCopy(later, there.mark));
+      return put.call(this, row);
+    });
+    expect(await replace(autosave, ash)).toEqual({ came: "changed", isThere: false });
+    spy.mockRestore();
+    expect(await Promise.all(others)).toMatchObject([{ id: ash, mark: "later" }]);
+    // What the other tab has stays, the page too, and so does the safety copy.
+    await pass();
+    expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("Later");
+    expect(autosave.storyNow().title).toBe("Ash");
+    expect(await safetyCopies()).toMatchObject([{ id: ash, title: "Ash" }]);
+  });
+
+  test("is refused when another tab saves after it was looked for the last time", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    const there = (await readCopies()).find(({ id }) => id === ash);
+    if (!there) throw new Error("It is gone");
+    const later = { ...there, title: "Later", writer: "other", mark: "later" };
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { get } = IDBObjectStore.prototype;
+    let looks = 0;
+    const others: Promise<unknown>[] = [];
+    const spy = vi.spyOn(IDBObjectStore.prototype, "get");
+    spy.mockImplementation(function (this: IDBObjectStore, key: IDBValidKey | IDBKeyRange) {
+      if (this.name === "copies" && this.transaction.mode === "readonly") {
+        looks += 1;
+        // The second look is the last one before it is written.
+        if (looks === 2) others.push(keepCopy(later, there.mark));
+      }
+      return get.call(this, key);
+    });
+    expect(await replace(autosave, ash)).toEqual({ came: "changed", isThere: false });
+    spy.mockRestore();
+    expect(await Promise.all(others)).toMatchObject([{ id: ash, mark: "later" }]);
+    expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("Later");
+  });
+
+  test("is refused when the browser has no room for it", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put");
+    spy.mockImplementation(function (this: IDBObjectStore, row: unknown) {
+      if (this.name === "copies") throw new DOMException("Full", "QuotaExceededError");
+      return put.call(this, row);
+    });
+    expect(await replace(autosave, ash)).toEqual({ came: "refused", isThere: false });
+    spy.mockRestore();
+    expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("Ash");
+  });
+
+  test("isn’t done when another tab has gone on with it, or without the safety copy", async () => {
     const { autosave, ash } = await two();
     await openCopy(autosave, ash);
     await pass();
     const spy = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
       throw new DOMException("Full", "QuotaExceededError");
     });
-    expect(await autosave.keepBefore(ash)).toBe("no safety copy");
+    expect(await replace(autosave, ash)).toEqual({ came: "no safety copy", isThere: false });
     spy.mockRestore();
     const there = (await readCopies()).find(({ id }) => id === ash);
     if (!there) throw new Error("It is gone");
     await keepCopy({ ...there, writer: "other", mark: "later" }, there.mark);
-    expect(await autosave.keepBefore(ash)).toBe("changed");
-    expect(await autosave.keepBefore("another")).toBe("changed");
+    expect(await replace(autosave, ash)).toEqual({ came: "changed", isThere: false });
+    expect(await replace(autosave, "another")).toEqual({ came: "changed", isThere: false });
     expect(await safetyCopies()).toEqual([]);
   });
 });
@@ -498,7 +611,8 @@ describe("earlier states", () => {
     await pass();
     await autosave.saveVersion();
     await pass();
-    await autosave.keepBefore(ash);
+    const now = autosave.storyNow();
+    await autosave.replaceOpen(ash, now, () => undefined);
     const copy = (await readCopies()).find(({ id }) => id === ash);
     if (!copy) throw new Error("It is gone");
     await keepSnapshot({ ...copy, title: "Kept", mark: "snapshot" }, Date.now());

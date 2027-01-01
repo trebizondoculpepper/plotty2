@@ -24,7 +24,10 @@ interface MyStoriesOptions {
 export interface Opening {
   readonly title: string;
   readonly use: Use;
-  /** It takes the place of the one that is open as a step of Undo, so that one isn't lost. */
+  /**
+   * It takes the place of the one that is open as a step of Undo, so that one isn't lost. What could
+   * be redone is.
+   */
   readonly isSameStory?: boolean;
   /**
    * Gives whether it opened. Right before that it asks `isWanted`, which gives false when the author
@@ -41,6 +44,7 @@ interface Asked {
 }
 
 export const leadsTo = (title: string) => `“${title}”, which Undo or Redo leads to`;
+const redoLeadsTo = (title: string) => `“${title}”, which only Redo leads to`;
 
 const GONE = "It isn’t in this browser any more.";
 
@@ -63,7 +67,9 @@ export function useMyStories(options: MyStoriesOptions) {
   /** What would be lost when it opens, whatever becomes of the story that is open. */
   const allLeft = (next: Opening) => [
     ...unfinished(),
-    ...(next.isSameStory ? [] : autosave.leftBehind().map(leadsTo)),
+    ...(next.isSameStory
+      ? autosave.leftAhead().map(redoLeadsTo)
+      : autosave.leftBehind().map(leadsTo)),
   ];
   const latest = useRef(allLeft);
   useEffect(() => {

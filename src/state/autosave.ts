@@ -893,6 +893,15 @@ export class Autosave {
   readonly leftBehind = (): readonly string[] =>
     [...this.behind.values()].map((story) => storyTitle(story));
 
+  /**
+   * The titles of those of them that only Redo leads to. They would be lost when something takes the
+   * place of the story that is open, which ends Redo.
+   */
+  readonly leftAhead = (): readonly string[] => {
+    const before = new Set(this.history.past.map((story) => this.openedAs.get(story)));
+    return [...this.behind].flatMap(([own, story]) => (before.has(own) ? [] : [storyTitle(story)]));
+  };
+
   /** Undo and Redo don't lead there any more. */
   readonly forgetBehind = () => {
     this.forgotten += 1;
@@ -998,20 +1007,55 @@ export class Autosave {
   };
 
   /**
-   * Keeps a safety copy of the story that is open, before another takes its place as a step of Undo.
-   * `id` is what the author decided about. It isn't open any more once another tab has gone on with it.
+   * Puts another story in the place of the one that is open, as a step that Undo takes back, after
+   * keeping a safety copy of what is there. `id` is what the author decided about. `put` does it on
+   * the page, and is called only when no other tab has gone on with the story. Where copies are kept
+   * in the browser, that is looked at in the same moment as the new one is written there.
    */
-  readonly keepBefore = async (id: string): Promise<"done" | "changed" | "no safety copy"> => {
+  readonly replaceOpen = async (
+    id: string,
+    next: Story,
+    put: () => void,
+  ): Promise<Exclude<Replacing, "damaged">> => {
     await this.secure();
     const { story, own, history } = this;
+    const isSame = () => story === this.story && own === this.own && own.id === id;
+    const isElsewhere = async () =>
+      (await this.lookInTrash(own)) ||
+      (own.inBrowser !== null && (await isReplaced(own.id, own.inBrowser)));
     try {
-      const isBehind = own.inBrowser !== null && (await isReplaced(own.id, own.inBrowser));
-      if (isBehind || own.id !== id) return "changed";
+      if (!isSame() || (await isElsewhere())) return "changed";
       await keepSafetyCopy(this.copy(story, own, history, this.now()));
     } catch {
       return "no safety copy";
     }
-    return story === this.story ? "done" : "changed";
+    const run = this.queue.then(async (): Promise<"done" | "changed"> => {
+      if ((await isElsewhere()) || !isSame()) return "changed";
+      if (this.isInPlace()) {
+        const at = this.now();
+        const whole = { ...newHistory(story), ...history };
+        const after = changeStory(whole, () => next, at, true);
+        const { inBrowser: _, ...copy } = this.copy(after.story, own, after, at);
+        const kept = await keepInPlace(copy, own.inBrowser);
+        if (!kept) return "changed";
+        own.base = kept.mark;
+        own.inBrowser = kept.mark;
+        this.log.add(asSave(kept, "browser", "saved"), "browser");
+        this.pages.written(own.id);
+        // Another tab gave it a title meanwhile, and that is saved over this one next.
+        if (!isSame()) return "changed";
+      }
+      put();
+      return "done";
+    });
+    this.queue = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    const came = await run.catch(() => "refused" as const);
+    // What can be undone goes with it.
+    if (this.isInPlace() && this.hasNews()) await this.save();
+    return came;
   };
 
   /** Changes a copy in the browser if it is still the one that was read. */
@@ -1520,7 +1564,9 @@ export class Autosave {
         ...copy
       } = this.copy(story, own, steps ?? newHistory(story), this.now());
       const kept = await keepCopy(copy, own.inBrowser);
-      if (steps) await this.keepSteps(own, steps, kept, "browser");
+      // Whoever gives them lets go of them here afterwards.
+      if (steps && (await this.keepSteps(own, steps, kept, "browser")) > 0)
+        throw new DOMException("No room for the steps", "QuotaExceededError");
       // The tab can have an older copy from before autosave was turned off, which would open first.
       if (this.state.place === "off") this.dropOfTab(own);
       if (kept.id !== own.id) this.apart(own, kept, own.inBrowser);

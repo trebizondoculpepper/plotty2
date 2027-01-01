@@ -47,9 +47,7 @@ export function useReplacing({ autosave, onOpenCopy, onReplace }: ReplacingOptio
     if (book.isOpen) {
       // A window holds the page, but another tab can give the story a title.
       if (autosave.storyNow().title !== book.title) return "changed";
-      const came = await autosave.keepBefore(book.id);
-      if (came === "done") onReplace(story);
-      return came;
+      return autosave.replaceOpen(book.id, story, () => onReplace(story));
     }
     const copy = await autosave.copyOf(book.id);
     if (!copy) return "gone";

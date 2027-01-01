@@ -148,6 +148,16 @@ test.each(["off", "tab"] as const)(
     const history = undo(before);
     autosave.follow(history.story, history);
     const id = await idOf(autosave, "Mist");
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put");
+    spy.mockImplementation(function (this: IDBObjectStore, row: unknown) {
+      if (this.name === "steps") throw new DOMException("Full", "QuotaExceededError");
+      return put.call(this, row);
+    });
+    expect(await autosave.moveToTrash([id])).toBeNull();
+    expect(await inTrash(autosave)).toEqual([]);
+    spy.mockRestore();
     // The last change isn't kept in the tab yet when it goes.
     expect(await autosave.moveToTrash([id])).toEqual([id]);
     // As the page does it: a blank one, which gets no copy that would take its place in the tab.
