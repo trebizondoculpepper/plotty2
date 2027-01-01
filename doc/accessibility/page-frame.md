@@ -953,15 +953,15 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/809#issuecommen
 | "Cancel"                           | The button with this name, or `Escape`                               | `Return`, or `Escape`                 | The list, with the focus on the "Look at" from before                                                       | Test with keys                            |
 | "Delete that one"                  | "Delete", whose name goes on with the state                          | `Return` twice. `Escape` calls it off | It asks with the state in words, then says "Deleted: …". The focus goes to the one beside it, or to "Close" | Test with keys                            |
 
-| Criterion                                                        | Result     | Evidence                                                                                             |
-| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
-| 1.3.1 Info and relationships                                     | Pass       | The story has a heading for each chapter and each scene, and the list is a list                      |
-| 1.4.10 Reflow                                                    | Pass       | List and preview were checked at 320 by 1000 pixels, with axe. "Restore this version" stays in sight |
-| 2.1.1 Keyboard                                                   | Pass       | Looking, restoring and deleting were done with the keys alone                                        |
-| 2.4.3 Focus order                                                | Pass       | The focus goes back to where it was after each window                                                |
-| 2.4.6 Headings and labels                                        | Pass       | No two buttons in the list have the same name                                                        |
-| 4.1.3 Status messages                                            | Pass       | Deleting is a status, the failure an alert, the result a notice                                      |
-| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                               |
+| Criterion                                                        | Result     | Evidence                                                                                                       |
+| ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships                                     | Pass       | The story has a heading for each chapter and each scene, and the list is a list                                |
+| 1.4.10 Reflow                                                    | Pass       | List and preview were checked at 320 by 1000 pixels, with axe. "Restore this version" stays in sight           |
+| 2.1.1 Keyboard                                                   | Pass       | Looking, restoring and deleting were done with the keys alone                                                  |
+| 2.4.3 Focus order                                                | Pass       | The first "Look at" has the focus as soon as the list is there. It goes back to where it was after each window |
+| 2.4.6 Headings and labels                                        | Pass       | No two buttons in the list have the same name                                                                  |
+| 4.1.3 Status messages                                            | Pass       | Deleting is a status, the failure an alert, the result a notice                                                |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                         |
 
 The tests are in [e2e/versions.spec.ts](../../e2e/versions.spec.ts).
 
@@ -983,15 +983,15 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/810#issuecommen
 | "Yes, delete them"           | "Delete 2 stories for good"                                        | `Tab` and `Return`           | "Deleted 2 stories for good.", with the focus on "Close"                                             | Test with keys     |
 | "What happened in this tab?" | An alert above the view                                            | By itself. It takes no focus | "Another tab moved this story to Trash.", with "Restore" and "Download story"                        | Test with two tabs |
 
-| Criterion                                                        | Result     | Evidence                                                                                       |
-| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| 1.4.10 Reflow                                                    | Pass       | Trash, the question and the alert of the other tab were checked at 320 by 900 pixels, with axe |
-| 2.1.1 Keyboard                                                   | Pass       | Moving, taking back, restoring, calling off and emptying were done with the keys alone         |
-| 2.4.3 Focus order                                                | Pass       | The focus goes to what is next, and back to what opened a window                               |
-| 2.4.6 Headings and labels                                        | Pass       | No two buttons in a list have the same name                                                    |
-| 3.3.4 Error prevention                                           | Pass       | Moving can be taken back. Emptying asks first, with the titles, and begins on "Cancel"         |
-| 4.1.3 Status messages                                            | Pass       | What was moved and restored is a status, and what another tab did is an alert                  |
-| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                         |
+| Criterion                                                        | Result     | Evidence                                                                                                                  |
+| ---------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | Trash, the question and the alert of the other tab were checked at 320 by 900 pixels, with axe                            |
+| 2.1.1 Keyboard                                                   | Pass       | Moving, taking back, restoring, calling off and emptying were done with the keys alone                                    |
+| 2.4.3 Focus order                                                | Pass       | The first "Restore" has the focus as soon as the list is there. It goes to what is next, and back to what opened a window |
+| 2.4.6 Headings and labels                                        | Pass       | No two buttons in a list have the same name                                                                               |
+| 3.3.4 Error prevention                                           | Pass       | Moving can be taken back. Emptying asks first, with the titles, and begins on "Cancel"                                    |
+| 4.1.3 Status messages                                            | Pass       | What was moved and restored is a status, and what another tab did is an alert                                             |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                    |
 
 The tests are in [e2e/trash.spec.ts](../../e2e/trash.spec.ts).
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { storyTitle } from "../model/titles.ts";
 import type { Autosave } from "../state/autosave.ts";
@@ -29,8 +29,9 @@ export function Trash({ autosave, actions, onChange, onClose }: TrashProps) {
     void autosave.inTrash().then(setFound);
   }, [autosave]);
   const isThere = found !== null;
-  useEffect(() => {
-    // Until they were there, the focus had to be on a button.
+  useLayoutEffect(() => {
+    // Until they were there, the focus had to be on a button. Later than now it would take away what
+    // was begun on another one.
     if (isThere) list.current?.querySelector("button")?.focus();
   }, [isThere]);
   const books = found?.books ?? [];

@@ -56,6 +56,20 @@ async function another(page: Page, title: string) {
   await expectAutosaved(page);
 }
 
+/** Writes down what has the focus at the very moment when a list with this name is put on the page. */
+const watchFocus = (page: Page, name: string) =>
+  page.evaluate((label) => {
+    Object.assign(window, { focused: null });
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector(`ul[aria-label="${label}"]`)) return;
+      observer.disconnect();
+      Object.assign(window, { focused: document.activeElement?.textContent });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }, name);
+const focusedThen = (page: Page) =>
+  page.waitForFunction("window.focused").then((found) => found.jsonValue());
+
 /** Has the browser refuse safety copies until `makeRoom()` is called. */
 const refuseVersions = (page: Page) =>
   page.evaluate(() => {
@@ -205,6 +219,23 @@ test("what another tab wrote meanwhile isn’t replaced before the author knows"
   await expectTitle(other, "Fourth");
   await chooseInMenu(page, "Undo");
   await expectTitle(page, "Fourth");
+});
+
+test("the first button has the focus as soon as there is a list, of versions and of Trash", async ({
+  page,
+}) => {
+  await begin(page);
+  await another(page, "Ash");
+  await watchFocus(page, "Versions");
+  await showVersions(page, "Third");
+  expect(await focusedThen(page)).toBe("Look at");
+  await page.keyboard.press("Escape");
+  await myStories(page)
+    .getByRole("button", { name: /^Move to Trash: Third, / })
+    .press("Enter");
+  await watchFocus(page, "Stories in Trash");
+  await myStories(page).getByRole("button", { name: "Trash (1)" }).press("Enter");
+  expect(await focusedThen(page)).toBe("Restore");
 });
 
 test("only a version that the author saved can be deleted, after a second click", async ({
