@@ -1,4 +1,5 @@
 .choice {
+  container-type: inline-size;
   display: grid;
   gap: 8px;
   margin-top: 16px;
@@ -55,6 +56,10 @@
   font-size: 22px;
 }
 
+.words {
+  overflow-wrap: anywhere;
+}
+
 .about {
   display: block;
   color: var(--text-quiet);
@@ -63,6 +68,29 @@
 .card a {
   padding: 8px 0;
   color: var(--action);
+}
+
+/* The name stays beside its icon, and what it is about has the whole width below them. */
+@container (width < 400px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card label {
+    gap: 4px 12px;
+  }
+
+  .words {
+    display: contents;
+  }
+
+  .about {
+    grid-column: 1 / -1;
+  }
+
+  .card a {
+    justify-self: start;
+  }
 }
 
 .beats {

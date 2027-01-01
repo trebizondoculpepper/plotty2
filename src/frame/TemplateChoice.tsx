@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Example } from "../examples.ts";
 import { templatesOf, type Template } from "../model/template.ts";
 import { count } from "../ui/words.ts";
@@ -109,9 +109,17 @@ function Card(props: CardProps) {
     children,
   } = props;
   const id = useId();
+  const label = useRef<HTMLLabelElement>(null);
+  // What showed in the card that was chosen before is gone, and can have taken this one out of sight.
+  const wasChosen = useRef(isChosen);
+  useLayoutEffect(() => {
+    if (isChosen && !wasChosen.current)
+      label.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    wasChosen.current = isChosen;
+  }, [isChosen]);
   return (
     <div className={styles.card} data-chosen={isChosen}>
-      <label>
+      <label ref={label}>
         <input
           type="radio"
           name={radio}
@@ -124,7 +132,7 @@ function Card(props: CardProps) {
         <span aria-hidden="true" className={styles.icon}>
           {icon}
         </span>
-        <span>
+        <span className={styles.words}>
           <strong id={`${id}-name`}>{name}</strong>
           <span id={`${id}-about`} className={styles.about}>
             {description}

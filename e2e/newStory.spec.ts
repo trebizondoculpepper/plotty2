@@ -142,3 +142,66 @@ test.describe("on a phone", () => {
     await expectTitle(page, "Cinder");
   });
 });
+
+test("every card of a new story fits, and its description has room in a narrow window", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const choice = screen(page).getByRole("radiogroup", { name: "Start from" });
+  const cards = () =>
+    choice.evaluate((all) => ({
+      room: all.clientWidth,
+      tooWide: [all, ...all.querySelectorAll("*")].filter(
+        ({ clientWidth, scrollWidth }) => clientWidth > 0 && scrollWidth > clientWidth,
+      ).length,
+      cards: [...all.querySelectorAll("[data-chosen]")].map((card) => {
+        const box = (selector: string) => card.querySelector(selector)?.getBoundingClientRect();
+        const { left, right } = card.getBoundingClientRect();
+        const [name, about, link] = [box("strong"), box("[id$='-about']"), box("a")];
+        if (!name || !about) throw new Error("A card without words");
+        const isInside = [name, about, link ?? about].every(
+          (each) => each.left >= left && each.right <= right,
+        );
+        const isBelow = about.top >= name.bottom - 1 && (!link || link.top >= about.bottom - 1);
+        return { isInside, isBelow, share: about.width / (right - left), hasLink: !!link };
+      }),
+    }));
+  for (const width of [320, 460, 480, 1280]) {
+    await page.setViewportSize({ width, height: 640 });
+    await expect.poll(async () => (await cards()).room).toBeLessThan(width);
+    const { room, tooWide, cards: each } = await cards();
+    expect(tooWide).toBe(0);
+    expect(each.filter(({ hasLink }) => hasLink).length).toBeGreaterThan(5);
+    expect(each.every(({ isInside }) => isInside)).toBe(true);
+    // Both sides of where the layout changes are among the widths.
+    expect(room < 400).toBe(width < 470);
+    if (room < 400) expect(each.every(({ isBelow, share }) => isBelow && share > 0.85)).toBe(true);
+  }
+
+  // The keys go through all of them, and then to the link of the chosen one.
+  await page.setViewportSize({ width: 320, height: 640 });
+  const create = screen(page).getByRole("button", { name: "Create story" });
+  const first = choice.getByRole("radio", { name: "Completely blank" });
+  await first.focus();
+  for (let left = await choice.getByRole("radio").count(); left > 1; left--) {
+    await page.keyboard.press("ArrowDown");
+    const [field, bar] = [
+      await page.locator("input:focus").boundingBox(),
+      await create.boundingBox(),
+    ];
+    if (!field || !bar) throw new Error("Nothing has the focus");
+    expect(field.y).toBeGreaterThanOrEqual(0);
+    expect(field.y + field.height).toBeLessThanOrEqual(bar.y);
+  }
+  await page.keyboard.press("ArrowDown");
+  await expect(first).toBeFocused();
+  // The same with a click, when a long card above it closes.
+  await choice.getByRole("radio", { name: "Cinderella" }).click();
+  await choice.getByText("Body horror", { exact: true }).click();
+  await expect(choice.getByText("Body horror", { exact: true })).toBeInViewport();
+  await choice.getByRole("radio", { name: "Murder mystery" }).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Tab");
+  await expect(choice.getByRole("link", { name: "Read more about Murder mystery" })).toBeFocused();
+  await expectAccessible(page);
+});
