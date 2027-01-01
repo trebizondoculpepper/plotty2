@@ -22,9 +22,9 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 "Novel, with chapters and scenes" or "Play, with acts and scenes". It is the [kind of story](story-model.md#kind-of-story), and changes the words of the app at once. Later settings of the story as a whole get their place here too.
 
-## My Stories
+## Last saved
 
-When the author last [saved](page-frame.md#save-story) the story: "● You haven’t saved this story yet.", "✓ Saved at 14:07. No changes since." or "● Saved at 14:07. The story has changed since." Undo back to what was saved counts as no change, also after the page was opened again. The buttons "Save story" and ["Open story"](page-frame.md#open-story) do what the menu does.
+When the author last [saved](page-frame.md#save-story) the story: "● You haven’t saved this story yet.", "✓ Saved at 14:07. No changes since." or "● Saved at 14:07. The story has changed since." Undo back to what was saved counts as no change, also after the page was opened again. Nothing else is here. "Save story" and ["Open story"](page-frame.md#open-story) are about more than this story, and are in the [menu](page-frame.md#menu) in every view.
 
 ## Story file
 
@@ -48,7 +48,7 @@ A line says when the last copy was made and where it is, such as "Last autosaved
 
 Otherwise it says "Autosave is off. Nothing is kept by itself." or "Autosave is unavailable. This browser refuses to keep a copy.", with the time of the last copy if there is one. If there are changes that are in no version and no file either, "Your latest changes are only in this page, and are lost when it closes." follows.
 
-While copies are kept in the browser, or the story was [saved](#my-stories) there, a second line says what takes them all away at once: "Clearing this site’s data in your browser removes every story that Plotty keeps there, also what you saved, with its history and what Undo can bring back. Files that you downloaded stay."
+While copies are kept in the browser, or the story was [saved](#last-saved) there, a second line says what takes them all away at once: "Clearing this site’s data in your browser removes every story that Plotty keeps there, also what you saved, with its history and what Undo can bring back. Files that you downloaded stay."
 
 "Autosave settings…" opens the [choice of where copies are kept](page-frame.md#where-copies-are-kept), which is the same for every story. Closing it gives the focus back.
 

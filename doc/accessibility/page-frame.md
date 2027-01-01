@@ -373,11 +373,11 @@ A version that the author keeps in [My Stories](../spec/page-frame.md#save-story
 
 | Spoken intent        | Target                                                           | Path                                                                  | Spoken result                                                                                                                                  |
 | -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Save story"         | "Save story" in the menu, in Setup and in the search             | A click, a tap, keys, or `Cmd` or `Ctrl` with `S`, also while writing | "Saved “Cinder” in My Stories on this browser." The focus stays                                                                                |
+| "Save story"         | "Save story" in the menu and in the search                       | A click, a tap, keys, or `Cmd` or `Ctrl` with `S`, also while writing | "Saved “Cinder” in My Stories on this browser." The focus stays                                                                                |
 | "It has no name yet" | The dialog "Name your story"                                     | It opens with the focus in "Name of the story". `Return` goes on      | The field and what it is for. After spaces alone an alert, "Type a name first, with at least one letter or sign." The focus stays in the field |
 | "Never mind"         | "Cancel" there                                                   | `Escape`, a click or a tap                                            | Nothing is saved, and the focus is back where it was                                                                                           |
 | "Why not?"           | An alert that stays, with "Try again", "Download story" and "OK" | `Tab`, then `Return`, a click or a tap                                | Which story, why, and that it is still open                                                                                                    |
-| "Is it saved?"       | The region "My Stories" in Setup                                 | Headings, or `Tab` to its button                                      | "Saved at 14:05. No changes since." A sign stands before it, and the words say the same                                                        |
+| "Is it saved?"       | The region "Last saved" in Setup                                 | Headings, or the region by name                                       | "Saved at 14:05. No changes since." A sign stands before it, and the words say the same                                                        |
 
 The tests in [e2e/saveStory.spec.ts](../../e2e/saveStory.spec.ts) do this with keys, and the dialog and the error at 320 pixels. `expectAccessible` finds nothing in the dialog, with and without its alert, in the error and in Setup. No screen reader or speech input was tried, nor the zoom of a browser.
 
@@ -389,7 +389,7 @@ All stories in this browser as books (#804). The [plan](https://github.com/trebi
 
 | Spoken intent            | Target                                                                                              | Path                                           | Spoken result                                                                                        | How it is shown                                                                   |
 | ------------------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| "Open story"             | The item in the menu, or the button in Setup or New story                                           | `Return`, a click or a tap                     | The dialog "My Stories", with the focus on the cover of the story that is open, or else on the first | The first test, and "the other stories in the browser open again from the screen" |
+| "Open story"             | The item in the menu, or the button in New story                                                    | `Return`, a click or a tap                     | The dialog "My Stories", with the focus on the cover of the story that is open, or else on the first | The first test, and "the other stories in the browser open again from the screen" |
 | "Open Ash"               | The cover, a button "Ash, changed at 14:05". Its description is "Draft", "Saved" or what else holds | `Tab`, then `Return`, a click or a tap         | "“Ash” is open." The focus is back on what opened My Stories                                         | The first test                                                                    |
 | "Which Ash?"             | The same. With the same time as well, "no. 2" comes last                                            | `Tab`                                          | The time, which also stands below the cover                                                          | "the same titles are told apart"                                                  |
 | "What can I do with it?" | "⋮", named "More for Ash, changed at 14:05"                                                         | `Return`, a click or a tap                     | "Expanded". "Rename" and "Download story" come next. `Escape` closes them, with the focus on "⋮"     | "what can be done with a book opens beside it"                                    |
@@ -992,3 +992,17 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/810#issuecommen
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                         |
 
 The tests are in [e2e/trash.spec.ts](../../e2e/trash.spec.ts).
+
+## Saving and opening only in the menu
+
+Setup says when the story was saved, and no longer has buttons for it (#896). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/896#issuecomment-8280989319) is on the ticket.
+
+| Spoken intent           | Target                                                             | Path                                     | Spoken result                                                                   |
+| ----------------------- | ------------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------- |
+| "When was this saved?"  | The region "Last saved" in Setup, with a heading                   | Headings or regions. It holds no control | "You haven’t saved this story yet.", or the time and whether it changed since   |
+| "Save this", from Setup | "Save story" in "Menu", as in every view                           | `Tab`, `Return`, a click or a tap        | As before, and the focus is on "Menu" afterwards                                |
+| "Where do I save?"      | The messages of the tour "Menu", at the closed button, in any view | Read when they come. "Next", "Finish"    | "“Save story” in this menu keeps the story as it is now…", then "“Open story”…" |
+
+[One test](../../e2e/saveStory.spec.ts) saves from Setup with keys at 320 pixels, and [another](../../e2e/tours.spec.ts) goes through both messages at 320 pixels and opens the menu while the first one shows. `expectAccessible` finds nothing in either. No screen reader or speech input was tried.
+
+![Setup with "Last saved", and the message about "Save story" at the closed menu](pictures/last-saved.png)

@@ -776,8 +776,6 @@ export function App({ views, opened }: AppProps) {
     onIdeaColor: (color) => filterColor("idea", color),
     ideaDraft,
     onAutosave: () => setSetting("autosave"),
-    onSave: versions.save,
-    onStories: myStories.show,
     onDownload: files.askToSave,
     saving,
     onIdeaDraft: setIdeaDraft,

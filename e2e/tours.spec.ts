@@ -11,15 +11,15 @@ import { chooseInMenu, loadFile } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 /**
- * Nobody has had a message yet, and everybody the welcome, which `welcome.spec.ts` tests, and the
- * second one of the wheel, which has a test of its own.
+ * Nobody has had a message yet, and everybody the welcome, which `welcome.spec.ts` tests, and those of
+ * the menu and the second one of the wheel, which have tests of their own.
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(({ page }) =>
   page.addInitScript(() => {
     const key = "plotty.device.tips-closed";
     if (localStorage.getItem(key) === null)
-      localStorage.setItem(key, '["welcome","unplaced-chapter"]');
+      localStorage.setItem(key, '["welcome","unplaced-chapter","save-story","my-stories-trash"]');
   }),
 );
 
@@ -338,7 +338,7 @@ test("who had the message from before the grip gets the new one, once", async ({
   await page.evaluate(() => {
     localStorage.setItem(
       "plotty.device.tips-closed",
-      JSON.stringify(["welcome", "unplaced-chapter", "track"]),
+      JSON.stringify(["welcome", "unplaced-chapter", "track", "save-story", "my-stories-trash"]),
     );
   });
   await page.reload();
@@ -357,7 +357,10 @@ test("an unplaced chapter is introduced beside the button that adds one, also on
   const story = example();
   await openScenes(page, { ...story, scenes: story.scenes.filter(({ chapter }) => chapter) });
   await page.evaluate(() => {
-    localStorage.setItem("plotty.device.tips-closed", JSON.stringify(["welcome"]));
+    localStorage.setItem(
+      "plotty.device.tips-closed",
+      JSON.stringify(["welcome", "save-story", "my-stories-trash"]),
+    );
   });
   await page.reload();
   await view(page, "Wheel").click();
@@ -368,6 +371,38 @@ test("an unplaced chapter is introduced beside the button that adds one, also on
   await expect(tour(page)).toHaveCount(0);
   await button(page, "Add an unplaced chapter").click();
   await expect(page.getByRole("region", { name: "Chapter Inspector" })).toBeVisible();
+});
+
+test("after those of the view, two messages say at the closed menu what is in it, at 320 pixels too", async ({
+  page,
+}) => {
+  await openScenes(page, withTag());
+  await page.evaluate(() => {
+    localStorage.setItem("plotty.device.tips-closed", JSON.stringify(["welcome"]));
+  });
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.reload();
+  await view(page, "Wheel").click();
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 2");
+  await inTour(page, "Next").click();
+  await inTour(page, "Finish").click();
+  await expect(tour(page)).toContainText("Guided tour · Menu · 1 of 2");
+  await expect(message(page)).toContainText("“Save story” in this menu keeps the story");
+  await expect(button(page, "Menu")).toHaveAttribute("aria-expanded", "false");
+  await expectAccessible(page);
+  await button(page, "Menu").press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Save story" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await view(page, "Setup").click();
+  await inTour(page, "Next").click();
+  await expect(message(page)).toContainText("“Open story” in this menu shows all stories");
+  await expectAccessible(page);
+  await inTour(page, "Finish").click();
+  await expect(tour(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("tabpanel", { name: "Setup" })).toBeVisible();
+  await expect(tour(page)).toHaveCount(0);
 });
 
 test("there is no message without anything to try it on", async ({ page }) => {

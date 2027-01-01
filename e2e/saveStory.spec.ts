@@ -7,7 +7,7 @@ import { rename, expectTitle } from "./storyTitle.ts";
 
 const naming = (page: Page) => page.getByRole("dialog", { name: "Name your story" });
 const nameField = (page: Page) => naming(page).getByRole("textbox", { name: "Name of the story" });
-const state = (page: Page) => page.getByRole("region", { name: "My Stories", exact: true });
+const state = (page: Page) => page.getByRole("region", { name: "Last saved", exact: true });
 const setup = (page: Page) => page.getByRole("tab", { name: "Setup", exact: true });
 
 /** The titles of all versions that the author saved, the oldest first. */
@@ -92,9 +92,11 @@ test("a story without a name asks for one, at 320 pixels and with keys alone", a
   await expect(message(page, start)).toHaveCount(0);
 
   await setup(page).press("Enter");
-  const save = state(page).getByRole("button", { name: "Save story" });
+  // It only says how it is. Saving and opening are in the menu, in every view.
+  await expect(state(page)).toHaveText(/^Last saved● You haven’t saved this story yet\.$/);
+  const save = button(page, "Menu");
   await tabTo(page, save);
-  await page.keyboard.press("Enter");
+  await chooseInMenu(page, "Save story");
   await expect(nameField(page)).toBeFocused();
   await expectAccessible(page);
   await page.keyboard.type("   ");

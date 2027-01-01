@@ -50,7 +50,7 @@ export function MainMenu(props: MainMenuProps) {
 
   return (
     <MenuTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      <Button ref={button} data-tour={cameBack && before ? "undo" : undefined}>
+      <Button ref={button} data-tour={cameBack && before ? "menu undo" : "menu"}>
         <span aria-hidden="true">☰ </span>Menu
       </Button>
       <Popover placement="bottom end" className={menu.popover}>

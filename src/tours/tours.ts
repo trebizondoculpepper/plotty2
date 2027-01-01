@@ -13,7 +13,7 @@ export interface Message {
 }
 
 export interface Tour {
-  /** The view that it is about, by its id. Null for a window, whose tour goes before that of the view. */
+  /** The view that it is about, by its id. Null for what is there in any view, such as a window. The first tour in the list goes first. */
   readonly view: string | null;
   readonly name: string;
   /** In the order in which they show. */
@@ -77,27 +77,9 @@ export const TOURS: readonly Tour[] = [
     messages: [
       {
         id: "kept-undo",
-        target: "[data-tour='undo']",
+        target: "[data-tour~='undo']",
         words:
           "Every step can still be undone, also those from before you closed Plotty. “Undo” is in this menu, or press Ctrl+Z, on a Mac ⌘Z. “History” lists what you did.",
-      },
-    ],
-  },
-  {
-    view: "story",
-    name: "Setup",
-    messages: [
-      {
-        id: "save-story",
-        target: "[data-tour='save-story']",
-        words:
-          "“Save story” keeps the story as it is now, and nothing that you change later touches that. It is in the menu too, or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it.",
-      },
-      {
-        id: "my-stories-trash",
-        target: "[data-tour='open-story']",
-        words:
-          "“Open story” shows all stories in this browser as books on a shelf. There you can also rename and download them, get an earlier version back, and move them to Trash. It is in the menu too.",
       },
     ],
   },
@@ -205,6 +187,25 @@ export const TOURS: readonly Tour[] = [
         target: "[data-finds]",
         words:
           "“Find and Replace” changes a word in a scene, a chapter or the whole book. You see each place first, and can leave some out.",
+      },
+    ],
+  },
+  {
+    // Last, so that an author first hears what there is to try in the open view.
+    view: null,
+    name: "Menu",
+    messages: [
+      {
+        id: "save-story",
+        target: "[data-tour~='menu']",
+        words:
+          "“Save story” in this menu keeps the story as it is now, and nothing that you change later touches that. Or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it.",
+      },
+      {
+        id: "my-stories-trash",
+        target: "[data-tour~='menu']",
+        words:
+          "“Open story” in this menu shows all stories in this browser as books on a shelf. There you can also rename and download them, get an earlier version back, and move them to Trash.",
       },
     ],
   },
