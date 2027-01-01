@@ -21,6 +21,8 @@ The [plan and evidence](index.md) for the [32 labels](../spec/appearance.md#labe
 | "Undo that"              | "Undo"                                                                                          | As always                                                                                             | As always                                                                                                                                                                                                                                  | Test                                                   |
 | "Close"                  | `Escape`, or a click outside                                                                    | The same                                                                                              | The focus is on the button that opened it, or in the text. Nothing changed                                                                                                                                                                 | Test                                                   |
 
+[e2e/colorsKept.spec.ts](../../e2e/colorsKept.spec.ts) goes through every picker in one story, and holds that each colour comes back with Undo and that nothing but the small picker opens (#904).
+
 The tests are [e2e/labels.spec.ts](../../e2e/labels.spec.ts), [e2e/colors.spec.ts](../../e2e/colors.spec.ts) and [e2e/tags.spec.ts](../../e2e/tags.spec.ts).
 
 ### Filtering by a colour
