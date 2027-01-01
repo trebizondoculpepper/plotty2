@@ -190,6 +190,20 @@ The plan is on [#732](https://github.com/trebizondoculpepper/plotty2/issues/732#
 
 When the page gets too narrow for a margin while a note is written in, the note goes back with the focus and the caret: a test types on. `expectAccessible` passes for the list, for an open note in it, and for the narrow page afterwards. Below 880 pixels of page, and so at a zoom of 400%, the button isn't there, as the notes are a row of numbers then. No screen reader, speech input, real touch screen or browser zoom was tried: unverified.
 
+### One note in a window of its own
+
+The plan is on [#733](https://github.com/trebizondoculpepper/plotty2/issues/733#issuecomment-8273291473). The tests are in [e2e/detachedNote.spec.ts](../../e2e/detachedNote.spec.ts).
+
+| Spoken intent                | Target                                                                                    | Path                                                              | Spoken result                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| "Detach note"                | "Detach note on “midnight”" in the open note                                              | `Return`, a click or a tap                                        | "Margin note 1 on “midnight”, The Ball", with the focus in its field                   |
+| "Where is note 1?"           | "Note 1 on “midnight”, Open elsewhere", in its place                                      | `Return`, a click or a tap. Or `Option`+`Return` on the highlight | The focus is in the field of the window                                                |
+| "Put it back"                | "Return to margin: the note on “midnight”", "Close Margin note 1 on “midnight”, The Ball" | `Return`, a click or a tap. Or `Escape`                           | The focus is on "Note 1 on “midnight”", or in the text when only that is in the window |
+| "Delete it", "Resolve it"    | As in the margin                                                                          | As in the margin                                                  | The same words. The focus is on the title of its scene                                 |
+| "Move it", "Make it smaller" | The title "The Ball, note 1", and "Size of" the window                                    | Dragging, or the arrow keys                                       | –                                                                                      |
+
+`expectAccessible` passes with one and with two windows, with the placeholders in the margin, in the list and below the text, and at 320 pixels after the note went back. There the focus is in the field of the note. No screen reader, speech input, real touch screen or browser zoom was tried: unverified.
+
 The tests are in [e2e/marginNotes.spec.ts](../../e2e/marginNotes.spec.ts).
 
 ### Results

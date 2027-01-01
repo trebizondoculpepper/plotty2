@@ -66,6 +66,17 @@ A place where the words can't go is off and says why, such as "This is the first
 - **They go back by themselves** when no note shows any more, such as with "Show margin notes" off, when the page gets too narrow for a margin, and when another view opens. Nothing is lost, and in a narrow page the note that has the focus keeps it. They don't float again by themselves.
 - The window moves and changes its size as [the others](common-rules.md#inspectors) do, and has no place at the side of the page. The device remembers its place and size, and not that it was open. It is never in the story, nor a step of Undo.
 
+### One note in a window of its own
+
+"Detach note" in an open note of the margin, or of the floating list, opens it in a window over the page, with the focus in its field. The title says the scene and the number. Several notes can have one each, and the author writes on in the text, or opens other notes, meanwhile.
+
+- **In its place** stays a button with its number and "Open elsewhere". It gives the focus to the window, and so does `Option`+`Return` on the highlight. A note never has two windows. A click on the highlight leaves the caret in the text.
+- **In the window** is all that the note has in the margin, and "Return to margin". That, "×" and `Escape` put it back where its button is, in the margin or the list, and the button has the focus. If that is out of sight and the passage isn't, the passage has it. The text stays where it is.
+- **When the notes are hidden** with "Show margin notes" or "Prose only", the window stays and its button goes. The note that is put back then is hidden with the others. The same goes for a note whose scene isn't shown any more, or whose précis is hidden. "Go to passage" opens the Scene Inspector at the words there.
+- **A note that is deleted, resolved or unlinked** closes its window. Undo brings it back in the margin, and not the window.
+- **In a window below 760 pixels** no note can be detached, and those that are go back below the text. The one that had the focus opens there, with the focus in its field.
+- All of them go back when another view opens. The device remembers the place and size of the first window, of the second and so on, and not which notes they had.
+
 ## The bar
 
 It stands above the page, with "Contents", "Find and Replace", with notes in the margin "Float margin notes", and "Total N words", which counts the main texts that are shown. At its right end is the gear for the [Text settings](#text-settings). It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
@@ -131,6 +142,7 @@ When a text has changed since the matches were found, nothing is replaced, and t
 - Moving two paragraphs with a note to a new unplaced scene leaves one card for the note on the Ideas board, which leads to the new scene.
 - With notes on two words of one line, both can be read in the margin, and neither covers the other.
 - With notes in two scenes, "Float margin notes" shows both scenes with their notes, and none is in the margin. Typing in one and then making the window narrow leaves the caret where it was.
+- "Detach note" on two notes opens two windows, and the margin has two buttons "Open elsewhere". Deleting the first note and "Undo" bring it back in the margin, and only the second window is open.
 - With "clock" twice in a scene and a note on the second, writing before it leaves the highlight on the second.
 - With three scenes of which the second has only a précis, the author clicks below that précis and types. The précis stays, and the story has a main text for the second scene.
 - `Cmd`+`A` and `Delete` in the second scene empty its main text, and all else on the page stays. `Backspace` at its start and `Delete` at its end do nothing.

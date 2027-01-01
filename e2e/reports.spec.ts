@@ -548,7 +548,7 @@ test("linking an idea to a passage is one use, and so is ending that", async ({
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
-test("letting the margin notes float is one use each time, and putting them back is none", async ({
+test("letting the margin notes float, or one alone, is one use each time, and putting them back is none", async ({
   page,
   baseURL,
 }) => {
@@ -571,8 +571,19 @@ test("letting the margin notes float is one use each time, and putting them back
   await page.keyboard.press("Escape");
   await expect(float).toBeFocused();
 
-  const twice = ["notes.float", "notes.float"];
-  const notes = () => uses(sent).filter((use) => use.startsWith("notes."));
+  // One note alone is another use. Going to its window again is none.
+  const closed = page.getByRole("button", { name: /^Note 1 on/ });
+  const detach = page.getByRole("button", { name: /^Detach note on/ });
+  const back = page.getByRole("button", { name: /^Return to margin: / });
+  await detach.press("Enter");
+  await closed.press("Enter");
+  await back.press("Enter");
+  await closed.click();
+  await detach.click();
+  await back.click();
+
+  const twice = ["note.detach", "note.detach", "notes.float", "notes.float"];
+  const notes = () => uses(sent).filter((use) => use.startsWith("note"));
   await expect.poll(notes, { timeout: 30_000 }).toEqual(twice);
   await waitForAll(page);
   expect(notes()).toEqual(twice);

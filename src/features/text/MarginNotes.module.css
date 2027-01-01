@@ -65,6 +65,27 @@
   overflow-wrap: anywhere;
 }
 
+.detach {
+  justify-self: start;
+}
+
+/* In a window of its own. */
+.detached {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  font-size: 15px;
+}
+
+.detached > :has([role="textbox"]) {
+  justify-self: stretch;
+}
+
+.detached p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .flag {
   white-space: nowrap;
 }

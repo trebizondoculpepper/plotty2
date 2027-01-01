@@ -189,10 +189,10 @@ export const TOURS: readonly Tour[] = [
           "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too.",
       },
       {
-        id: "float-notes",
+        id: "float-or-detach-notes",
         target: "[data-floats]",
         words:
-          "“Float margin notes” takes all of these notes into one list over the page, which you can move and scroll by itself. “Return to margin” puts them back beside the text.",
+          "“Float margin notes” takes all of these notes into one list over the page, which you can move and scroll by itself. “Detach note” in an open note does that with this one alone. “Return to margin” puts them back.",
       },
       {
         id: "find-and-replace",

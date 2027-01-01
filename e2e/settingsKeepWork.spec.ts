@@ -36,11 +36,16 @@ const chooseGuideNow = chooseGuidance;
 const SETTINGS: readonly (readonly [string, Try])[] = [
   ["another skin", (page) => choose(page, "Neon")],
   [
-    "the margin notes as a floating list, and back",
+    "the margin notes as a floating list and one in its own window, and back",
     async (page) => {
       await view(page, "Text").click();
       await button(page, "Float margin notes").click();
       await button(page, "Return to margin").click();
+      await page.getByRole("button", { name: /^Note 1 on/ }).click();
+      await button(page, "Detach note on “e”").click();
+      await button(page, "Return to margin: the note on “e”").click();
+      // The bar with its buttons hides after scrolling down.
+      await page.evaluate(() => window.scrollTo(0, 0));
     },
   ],
   [
