@@ -43,6 +43,27 @@ export async function keepSnapshot(copy: Copy, now: number): Promise<void> {
   await thin(copy.id, now).catch(() => undefined);
 }
 
+/** When each state of a story is from, the oldest first. */
+export const snapshotsIn = (
+  story: string,
+): Promise<readonly { readonly key: string; readonly at: number }[]> =>
+  inStore(SNAPSHOTS, "readonly", async (store) =>
+    (await keysOf(store, story)).map((key) => ({ key, at: timeOf(key) })),
+  );
+
+/** One state with its images, or null when it isn't there any more. An image that is gone is left out. */
+export function snapshotWith(
+  key: string,
+): Promise<Required<Pick<Copy, "title" | "file" | "images">> | null> {
+  return inStore(SNAPSHOTS, "readonly", async (store) => {
+    const found: unknown = await answer(store.get(key));
+    if (!isSnapshot(found)) return null;
+    const rows = await Promise.all(found.images.map((id) => answer<unknown>(store.get(id))));
+    const images = rows.filter(isImageRow).map(({ picture, image }) => ({ id: picture, image }));
+    return { title: found.title, file: found.file, images };
+  });
+}
+
 export const deleteSnapshots = (): Promise<unknown> =>
   inStore(SNAPSHOTS, "readwrite", (store) => answer(store.clear()));
 

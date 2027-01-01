@@ -935,3 +935,30 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/807#issuecommen
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                    |
 
 The tests are in [e2e/uploadConflict.spec.ts](../../e2e/uploadConflict.spec.ts).
+
+## Versions of a story
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/809#issuecomment-8279821715) is on the ticket.
+
+> Versions. Look at. Restore this version. Cancel. Delete.
+
+| Spoken intent                      | Target                                                               | Path                                  | Spoken result                                                                                               | How it is shown                           |
+| ---------------------------------- | -------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| "Show its versions"                | "Versions", in the "⋮" of the book                                   | `Tab` and `Return`                    | "Versions of “Cinder”", and the first "Look at" with its state                                              | Test with keys                            |
+| "Look at the one from two o’clock" | "Look at", whose name goes on with how the state came to be and when | `Tab` and `Return`                    | The title and the state, with the focus on "Cancel"                                                         | Test with keys                            |
+| "Restore this version"             | The button with this name                                            | `Tab` and `Return`                    | The notice says from when it is. The focus is on "Menu"                                                     | Test with keys                            |
+| It can't be done                   | An alert in the window                                               | By itself                             | "Nothing was changed.", and why. The focus stays on the button                                              | Test of a full browser and of another tab |
+| "Cancel"                           | The button with this name, or `Escape`                               | `Return`, or `Escape`                 | The list, with the focus on the "Look at" from before                                                       | Test with keys                            |
+| "Delete that one"                  | "Delete", whose name goes on with the state                          | `Return` twice. `Escape` calls it off | It asks with the state in words, then says "Deleted: …". The focus goes to the one beside it, or to "Close" | Test with keys                            |
+
+| Criterion                                                        | Result     | Evidence                                                                                             |
+| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships                                     | Pass       | The story has a heading for each chapter and each scene, and the list is a list                      |
+| 1.4.10 Reflow                                                    | Pass       | List and preview were checked at 320 by 1000 pixels, with axe. "Restore this version" stays in sight |
+| 2.1.1 Keyboard                                                   | Pass       | Looking, restoring and deleting were done with the keys alone                                        |
+| 2.4.3 Focus order                                                | Pass       | The focus goes back to where it was after each window                                                |
+| 2.4.6 Headings and labels                                        | Pass       | No two buttons in the list have the same name                                                        |
+| 4.1.3 Status messages                                            | Pass       | Deleting is a status, the failure an alert, the result a notice                                      |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                               |
+
+The tests are in [e2e/versions.spec.ts](../../e2e/versions.spec.ts).

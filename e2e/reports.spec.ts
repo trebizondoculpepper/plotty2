@@ -772,6 +772,43 @@ test("a file that is added is one use, and one that is refused is none", async (
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("restoring an earlier version is one use, and looking at one or cancelling is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await chooseInMenu(page, "Save story");
+  const look = async () => {
+    await chooseInMenu(page, "Open story");
+    await page.getByRole("button", { name: /^More for / }).click();
+    await page.getByRole("button", { name: /^Versions of / }).click();
+    await page
+      .getByRole("button", { name: /^Look at: Saved by you/ })
+      .first()
+      .click();
+  };
+  await look();
+  await page.getByRole("button", { name: "Restore this version" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await look();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page
+    .getByRole("button", { name: /^Look at: Saved by you/ })
+    .first()
+    .press("Enter");
+  await page.getByRole("button", { name: "Restore this version" }).press("Enter");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const counted = () => uses(sent).filter((use) => /^(story|version)\./.test(use));
+  const twice = ["version.restore", "version.restore", "version.save"];
+  await expect.poll(counted, { timeout: 30_000 }).toEqual(twice);
+  await waitForAll(page);
+  expect(counted()).toEqual(twice);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("stamping several scenes at once is one use, and choosing a stamp is none", async ({
   page,
   baseURL,
