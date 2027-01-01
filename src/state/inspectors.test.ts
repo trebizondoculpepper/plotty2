@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { addChapter, addScene, editChapter, newStory, renameStory } from "../model/story.ts";
 import type { Chapter, Story } from "../model/story.ts";
+import { adviceId, chooseGuide, type GuidePlace } from "../model/guide.ts";
 import { addIdea, reopenIdea, resolveIdeas } from "../model/ideas.ts";
 import { done } from "../testing/done.ts";
 import { changeStory, newHistory } from "./history.ts";
@@ -588,5 +589,45 @@ describe("the Jotter", () => {
       ["jotter", null],
     ]);
     expect(keepOnly(all, story, all[0].key)).toHaveLength(2);
+  });
+});
+
+describe("advice", () => {
+  const at = (place: number, layer: GuidePlace["layer"] = "stages") =>
+    adviceId("freytags-pyramid", { layer, at: place });
+  const guided = () => chooseGuide(begin().story, "freytags-pyramid");
+
+  test("has one window, which says something else where it is", () => {
+    const story = guided();
+    const [first] = float(inspect([], story, "guidance", at(0), { from }), 1);
+    const all = inspect([first], story, "guidance", at(1, "concepts"), { from });
+    expect(all).toMatchObject([{ key: first.key, id: at(1, "concepts"), floats: true }]);
+    expect(all[0].focusCount).toBe(first.focusCount + 1);
+    expect(turnTo(all, story, first.key, at(2))).toMatchObject([{ key: first.key, id: at(2) }]);
+  });
+
+  test("goes with its guide, and with its story", () => {
+    const story = guided();
+    const all = inspect([], story, "guidance", at(0), { from });
+    expect(
+      stillThere(
+        all,
+        changed(story, (now) => renameStory(now, "Ella")),
+      ),
+    ).toBe(all);
+    expect(
+      stillThere(
+        all,
+        changed(story, (now) => chooseGuide(now, "three-acts")),
+      ),
+    ).toEqual([]);
+    expect(
+      stillThere(
+        all,
+        changed(story, (now) => chooseGuide(now, null)),
+      ),
+    ).toEqual([]);
+    // Another story can have the same guide.
+    expect(stillThere(all, guided())).toEqual([]);
   });
 });

@@ -148,7 +148,7 @@ export function useInspectors(story: Story, view: string | undefined) {
       // Where only one may be open, and for one that waits for a scene, there is nothing to open.
       // A second one with the same figures would say nothing new.
       onAnother:
-        isSingle || isInfo(kind) || !hasThing(one, story)
+        isSingle || isInfo(kind) || kind === "guidance" || !hasThing(one, story)
           ? null
           : () => {
               count("inspector.another");
@@ -161,7 +161,7 @@ export function useInspectors(story: Story, view: string | undefined) {
         if (!one.isKept) count("inspector.keep");
         setKept((now) => turnKept(now, key, view));
       },
-      canFollow: kind !== "story-info" && hasThing(one, story),
+      canFollow: kind !== "story-info" && kind !== "guidance" && hasThing(one, story),
       follows: one.follows,
       onFollow() {
         if (!one.follows) count("inspector.follow");
@@ -278,7 +278,7 @@ export function useInspectors(story: Story, view: string | undefined) {
       });
     },
     /** Something was selected, which the one that follows its kind goes to. */
-    follow: (kind: Exclude<Inspected, InfoKind>, id: string) => {
+    follow: (kind: Exclude<Inspected, InfoKind | "guidance">, id: string) => {
       const isHere = (one: Inspector) => isIn(one, view);
       setKept((now) => {
         const followed = followClick(now, story, kind, id, isHere);

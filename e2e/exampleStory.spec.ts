@@ -142,7 +142,7 @@ test("Shrek opens with its guide, which can go without touching the plot", async
   const before = await shapes();
   expect(before).toHaveLength(22);
   await stages(page).getByRole("button", { name: "Ordinary World" }).click();
-  await expect(page.getByRole("dialog", { name: "Ordinary World" })).toContainText("his swamp");
+  await expect(inspectorNamed(page, /^Guidance: .* — Ordinary World$/)).toContainText("his swamp");
   await page.keyboard.press("Escape");
 
   await openGuidance(page);
@@ -170,7 +170,7 @@ test("Star Wars opens with its scenes on the wheel and its guide in the hub", as
   await expect(stages(page).getByRole("button")).toHaveCount(17);
   await expect(page.locator("[data-scene]")).toHaveCount(18);
   await stages(page).getByRole("button").first().click();
-  await expect(page.getByRole("dialog", { name: /./ })).toContainText("Stage 1 of 17");
+  await expect(inspectorNamed(page, /^Guidance: /)).toContainText("Stage 1 of 17");
   await expectAccessible(page);
 });
 

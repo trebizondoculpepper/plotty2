@@ -1,11 +1,5 @@
 import type { Guide, Perimeter } from "../../guides/guide.ts";
 import type { Arc } from "./geometry.ts";
-import type { Place } from "./useStages.ts";
-
-/** The words of one layer of a guide. Either layer can be missing. */
-export function wordsOf(guide: Guide, layer: Place["layer"]) {
-  return layer === "stages" ? guide.stages : (guide.perimeter?.concepts ?? []);
-}
 
 /** Of eight contrasts, those on the two lines have longer parts than those between them. */
 const CROSS = { onLine: 3, between: 2 };

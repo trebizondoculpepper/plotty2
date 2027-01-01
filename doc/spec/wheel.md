@@ -223,13 +223,23 @@ A guide is a way to look at the shape of a story, such as Dan Harmon's Story Cir
 - **One choice shows or hides both.** No layer can be switched off by itself.
 - **The Story Circle has eight contrasts** as its concepts. Order, Ignorance, Chaos and Enlightenment stand in capitals at the ends of two dotted lines, clockwise from the top. Familiar, Unfamiliar, Death and Life stand between them, and also name the quarters of the wheel. No other guide has them.
 - **Six guides have broader parts** as their concepts, each beside the stages that it goes with. A thin line shows where each begins. Which guide has which, and from what source, is in [Where the broader parts come from](#where-the-broader-parts-come-from).
-- **Each stage and each concept is a button.** Its hint, one sentence, shows beside it while the pointer or the focus is on it, and `Escape` hides it. A click, a tap, `Return` or `Space` opens its note. A finger may miss the words of a stage a little.
-- **The note** is a window with the place of the stage or concept in the guide, its part if the guide has parts, the hint, what the stage does for the story, an example for each stage, and a link to a page elsewhere about exactly this stage, if there is one. Each example names its story and shows what happens at that stage, so an author can read the note on its own. Different stages may use different stories. The link names the site and says that it opens in a new tab. All but the link works offline. "Previous stage" and "Next stage", or "Previous concept" and "Next concept", go round the circle. With both layers, "Go to the concepts" and "Go to the stages" lead to the first of the other, since the words round the edge are small on a phone. "Close", `Escape` or a click outside goes back to where it was opened.
+- **Each stage and each concept is a button.** Its hint, one sentence, shows beside it while the pointer or the focus is on it, and `Escape` hides it. A click, a tap, `Return` or `Space` opens the [advice](#the-advice) about it. A finger may miss the words of a stage a little.
+- **The advice** is [a window beside the page](#the-advice) with the place of the stage or concept in the guide, its part if the guide has parts, the hint, what the stage does for the story, an example for each stage, and a link to a page elsewhere about exactly this stage, if there is one. Each example names its story and shows what happens at that stage, so an author can read the advice on its own. Different stages may use different stories. The link names the site and says that it opens in a new tab. All but the link works offline. "Previous stage" and "Next stage", or "Previous concept" and "Next concept", go round the circle. With both layers, "Go to the concepts" and "Go to the stages" lead to the first of the other, since the words round the edge are small on a phone.
 - `Tab` goes to the stages as one stop, after the places to add a scene, and then to the concepts as another. The arrow keys go round.
 - Up to eight stages stand in rounded boxes, which are wider if there are five or fewer. More of them share a ring round the middle, each with its words level on up to three lines, in letters of one size. The words keep clear of the lines round their part, wherever it lies. A name that is too wide there moves in or out along its part, so that it is whole however the wheel is turned. The hub and all around it keep their sizes.
 - **While it is off,** as in every blank story, the middle of the hub has the title of the story, or "Untitled", and the link "Choose story guidance". A long title gets smaller letters and up to three lines, and is cut short with "…" if that isn't enough. A screen reader gets all of it.
 - The link opens the [Wheel settings](#tools) with the focus on the choice of a guide. It chooses none by itself. Closing them gives the focus back to the link, or to the gear if a guide was chosen, since the link is gone then. All of the middle can be clicked or tapped. With `Tab` it comes after the scenes and the places to add one.
 - The wheels by chapter have no hub.
+
+#### The advice
+
+It can be read while working on the Wheel or writing in Text. It stands where [Inspectors](common-rules.md#inspectors) stand and behaves as they do, with "Dock left", "Dock right", "Float", "Keep across tabs" and "Collapse".
+
+- **There is one,** titled with the guide and the stage or concept, such as "Freytag’s Pyramid — Counterplay". Its tab in a dock says "Guidance". Another stage or concept, from the hub or with its own buttons, changes what it says and not where it is.
+- **It belongs to no scene,** so it has no "Follow selection", and no "Open another Inspector". Where only one Inspector may be open it takes the place of that one, and unsaved changes are asked about first.
+- **It is about the guide of the story.** When another guide or none is chosen, also by Undo or Redo, or another story opens, it closes.
+- **It only reads.** Opening it and going on in it changes nothing in the story and is no step for Undo.
+- "×" or `Escape` closes it. The focus goes back to the stage or concept that opened it, or to the tab of the view if that isn't on the page. While a hint shows for the word with the focus, `Escape` hides that first.
 
 #### The choice
 
@@ -239,7 +249,7 @@ The choice shows at once in the hub, beside the settings. It is saved in the sto
 
 #### The guides
 
-| Guide                                    | Stages | Examples in its notes                   | Links to                   |
+| Guide                                    | Stages | Examples in its advice                  | Links to                   |
 | ---------------------------------------- | ------ | --------------------------------------- | -------------------------- |
 | Dan Harmon's Story Circle                | 8      | None                                    | Reedsy                     |
 | Christopher Vogler's Hero's Journey      | 12     | The film Shrek                          | Reedsy                     |
@@ -252,11 +262,11 @@ The choice shows at once in the hub, beside the settings. It is saved in the sto
 | Kishōtenketsu                            | 4      | One reading of My Neighbor Totoro       | Wikipedia                  |
 | Joseph Campbell's Monomyth               | 17     | Seventeen myths and folk tales          | Wikipedia                  |
 
-Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the note gives the name of the source.
+Every word about a stage is Plotty's own. The names of the stages are those of the source, or shorter where they must fit in the hub, and then the advice gives the name of the source.
 
 #### Where the broader parts come from
 
-A guide has only those parts that its author gave it, or that a source describes. None is made up to fill the ring. Plotty's own reading is marked as such in the note, or in what the guide says about itself in the settings.
+A guide has only those parts that its author gave it, or that a source describes. None is made up to fill the ring. Plotty's own reading is marked as such in the advice, or in what the guide says about itself in the settings.
 
 | Guide                   | Broader parts, with the stages they go with               | Source                                                                                                                                                                                                                                   | What is Plotty's reading                                                                                                      |
 | ----------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

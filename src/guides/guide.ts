@@ -1,3 +1,5 @@
+import type { GuidePlace } from "../model/guide.ts";
+
 /** What every word of a guide in the hub can tell about itself. */
 interface Explained {
   readonly name: string;
@@ -47,4 +49,9 @@ export interface Guide {
   readonly stages: readonly Stage[];
   /** Only if the guide itself has such concepts. */
   readonly perimeter?: Perimeter;
+}
+
+/** The words of one layer of a guide. Either layer can be missing. */
+export function wordsOf(guide: Guide, layer: GuidePlace["layer"]) {
+  return layer === "stages" ? guide.stages : (guide.perimeter?.concepts ?? []);
 }

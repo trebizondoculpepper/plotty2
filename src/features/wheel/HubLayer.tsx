@@ -1,14 +1,14 @@
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { Guide } from "../../guides/guide.ts";
-import { wordsOf } from "./guideWords.ts";
-import type { Place, Stages } from "./useStages.ts";
+import { wordsOf, type Guide } from "../../guides/guide.ts";
+import type { GuidePlace } from "../../model/guide.ts";
+import type { Stages } from "./useStages.ts";
 import styles from "./Wheel.module.css";
 
 interface HubLayerProps {
   readonly guide: Guide;
-  readonly layer: Place["layer"];
+  readonly layer: GuidePlace["layer"];
   readonly stages: Stages;
   /** The word at this place, and with `data-shape` what its hint stands beside. */
   readonly draw: (at: number) => ReactNode;
@@ -16,7 +16,7 @@ interface HubLayerProps {
 
 const NAMES = { stages: "Stages", concepts: "Concepts" };
 
-/** The stages or the concepts of a guide in the hub. Each shows its hint, and opens its note. */
+/** The stages or the concepts of a guide in the hub. Each shows its hint, and opens its advice. */
 export function HubLayer({ guide, layer, stages, draw }: HubLayerProps) {
   const id = useId();
   const [last, setLast] = useState(0);
@@ -56,7 +56,6 @@ export function HubLayer({ guide, layer, stages, draw }: HubLayerProps) {
           key={name}
           role="button"
           aria-label={name}
-          aria-haspopup="dialog"
           aria-describedby={`${id}-${i}`}
           tabIndex={i === entry ? 0 : -1}
           {...{ [`data-${layer}`]: i }}

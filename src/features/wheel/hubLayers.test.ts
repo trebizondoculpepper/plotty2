@@ -10,8 +10,8 @@ import type { Stages } from "./useStages.ts";
 
 const nothing = () => {};
 const STAGES: Stages = {
-  ...{ hinted: null, open: null, stay: nothing, hint: nothing, leave: nothing },
-  ...{ blur: nothing, show: nothing, close: nothing },
+  ...{ hinted: null, stay: nothing, hint: nothing, leave: nothing },
+  ...{ blur: nothing, show: nothing },
 };
 const explained = (name: string) => ({ name, hint: `${name} is this.`, purpose: "It helps." });
 const inner: readonly Stage[] = ["Set out", "Arrive", "Go home"].map(explained);

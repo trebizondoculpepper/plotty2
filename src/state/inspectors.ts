@@ -1,3 +1,4 @@
+import { readAdvice } from "../model/guide.ts";
 import { activeIdeas } from "../model/ideas.ts";
 import { goalOf, type Goal } from "../model/goal.ts";
 import { allChapters } from "../model/placement.ts";
@@ -57,7 +58,7 @@ export type Side = "left" | "right";
 /** A window with the figures of something. It stands and moves like an Inspector, and changes nothing. */
 export type InfoKind = "scene-info" | "chapter-info" | "story-info";
 
-export type Inspected = "scene" | "chapter" | "tag" | "idea" | InfoKind;
+export type Inspected = "scene" | "chapter" | "tag" | "idea" | "guidance" | InfoKind;
 
 /** What the window of the whole story is about, since there is only one. */
 export const WHOLE_STORY = "story";
@@ -252,6 +253,8 @@ export function inspect(
   id: string,
   { from, note = null, wantedText = null, wantedIdeas = null, isHere, ...start }: Details,
 ): Inspectors {
+  // There is one place for advice, where it goes from word to word.
+  if (kind === "guidance") all = all.map((each) => (each.kind === kind ? { ...each, id } : each));
   const found = inspectorOf(all, story, kind, id, isHere);
   const goesBack = found !== undefined && !isInspected(all, story, kind, id);
   const known = goesBack ? undefined : found;
@@ -325,6 +328,8 @@ function thingsOf(story: Story, kind: Kind): ReadonlySet<string> {
     "scene-info": () => story.scenes,
     "chapter-info": () => allChapters(story),
     "story-info": () => [{ id: WHOLE_STORY }],
+    // Its id says which word of the guide it is about, and not that the story has that guide.
+    guidance: () => [],
   }[kind]();
   return new Set(things.map(({ id }) => id));
 }
@@ -581,6 +586,7 @@ export function isShown(one: Inspector, story: Story): boolean {
 /** Whether what it is about is in the story that is open. */
 export function hasThing({ kind, id, origin, isOfResolved }: Inspector, story: Story): boolean {
   if (id === null || origin !== originOf(story)) return false;
+  if (kind === "guidance") return story.guide !== null && readAdvice(id)?.guide === story.guide;
   // One that is resolved on the board takes its Inspector along.
   return isOfResolved ? story.ideas.some((idea) => idea.id === id) : thingsOf(story, kind).has(id);
 }

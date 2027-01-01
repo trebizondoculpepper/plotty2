@@ -52,7 +52,8 @@ import { HubPerimeter } from "./HubPerimeter.tsx";
 import { HubStages } from "./HubStages.tsx";
 import { quarterName } from "./guideWords.ts";
 import { StageHint } from "./StageHint.tsx";
-import { StageNote } from "./StageNote.tsx";
+import { adviceId } from "../../model/guide.ts";
+import { AdviceContext } from "../../ui/advice.ts";
 import { useStages } from "./useStages.ts";
 import { GUIDES } from "../../guides.ts";
 import { ringLabel, trackLabel } from "./labels.ts";
@@ -113,7 +114,8 @@ export function BookWheel(props: BookWheelProps) {
   const colorOf = (id: string) => scenes.find((scene) => scene.id === id)?.color ?? null;
   const colors = quarters(story);
   const measure = useMeasure();
-  const stages = useStages();
+  const openAdvice = useContext(AdviceContext);
+  const stages = useStages((place) => story.guide && openAdvice(adviceId(story.guide, place)));
   const guide = story.guide ? GUIDES[story.guide] : null;
   const circle = bookCircle(story, size);
   const { scenes: waiting, groups } = outerRing(story);
@@ -586,9 +588,6 @@ export function BookWheel(props: BookWheelProps) {
           </ScenePreviews>
         </SceneMoves>
       </SceneActions>
-      {guide && stages.open !== null && (
-        <StageNote guide={guide} place={stages.open} onPlace={stages.show} onClose={stages.close} />
-      )}
     </>
   );
 }

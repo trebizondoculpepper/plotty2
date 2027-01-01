@@ -49,6 +49,11 @@ export function standOf(kind: Kind): Stand {
       };
     case "tag":
       return { name: "tag", start: inTheMiddle() };
+    case "guidance":
+      return {
+        name: kind,
+        start: { x: window.innerWidth - 424, y: 120, width: 400, height: 480 },
+      };
     case "scene-info":
       return { name: kind, start: atTheSide(0) };
     case "chapter-info":

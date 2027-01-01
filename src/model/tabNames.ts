@@ -4,7 +4,7 @@ import { sceneWhere } from "./scenePlace.ts";
 import type { Story } from "./story.ts";
 import { chapterTitle, ideaWords, sceneTitle, storyTitle } from "./titles.ts";
 
-/** A scene, a chapter, a tag or an idea, the figures of something, or the Jotter, which is about no single one. */
+/** A scene, a chapter, a tag or an idea, the figures of something, the advice of a guide, or the Jotter, which is about no single one. */
 export interface Thing {
   readonly kind:
     | "scene"
@@ -12,6 +12,7 @@ export interface Thing {
     | "tag"
     | "idea"
     | "jotter"
+    | "guidance"
     | "scene-info"
     | "chapter-info"
     | "story-info";
@@ -61,6 +62,7 @@ const isSame = (one: string, other: string) =>
 
 function nameOf(story: Story, { kind, id }: Thing): string {
   if (kind === "jotter") return "Jotter";
+  if (kind === "guidance") return "Guidance";
   if (kind === "story-info") return `Info: ${storyTitle(story)}`;
   if (kind === "scene-info") return `Info: ${nameOf(story, { kind: "scene", id })}`;
   if (kind === "chapter-info") return `Info: ${nameOf(story, { kind: "chapter", id })}`;
@@ -79,6 +81,7 @@ function nameOf(story: Story, { kind, id }: Thing): string {
 
 function whereIs(story: Story, { kind, id }: Thing): string {
   if (kind === "jotter") return "Notes";
+  if (kind === "guidance") return "Story structure";
   if (kind === "story-info") return "Story";
   if (kind === "tag") return "Tag";
   if (kind === "idea") return "Idea";

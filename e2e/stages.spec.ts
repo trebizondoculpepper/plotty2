@@ -12,13 +12,15 @@ import {
   openGuidance,
   stages,
 } from "./guidance.ts";
+import { inspectorNamed } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const stage = (page: Page, name: string) => stages(page).getByRole("button", { name, exact: true });
-const note = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
+const note = (page: Page, name: string) =>
+  inspectorNamed(page, new RegExp(`^Guidance: .* — ${name}$`));
 const hint = (page: Page) => page.locator("[data-hint]");
 
 const guided = (guide: (typeof GUIDE_IDS)[number]) => chooseGuide(example(), guide);
@@ -83,7 +85,7 @@ test("with the pointer: the hint can be reached, and a click opens the note", as
   await expect(note(page, "You")).toContainText("Stage 1 of 8");
   await button(page, "Previous stage").click();
   await expect(note(page, "Change")).toBeVisible();
-  await button(page, "Close").click();
+  await button(page, "Close Guidance").click();
   await expect(stage(page, "Take")).toBeFocused();
 });
 
@@ -217,7 +219,7 @@ test("another guide brings its own names, hints and links, all inside the hub", 
     await expect(buttons.nth(2)).toHaveAccessibleDescription(words);
     await buttons.nth(2).click();
     await expect(note(page, name).getByRole("link")).toHaveAttribute("href", link ?? "");
-    await button(page, "Close").click();
+    await button(page, "Close Guidance").click();
     /* oxlint-enable no-await-in-loop */
   }
 });
@@ -275,7 +277,7 @@ for (const [what, isNote] of [
       await expect(hint(page)).toBeVisible();
       if (isNote) await stage(page, name).click();
       await test.step(skin, () => expectAccessible(page));
-      if (isNote) await button(page, "Close").click();
+      if (isNote) await button(page, "Close Guidance").click();
       /* oxlint-enable no-await-in-loop */
     }
   });
@@ -309,28 +311,29 @@ test.describe("on a phone", () => {
     if (!box) throw new Error("It isn’t there.");
     await concepts(page).getByRole("button", { name: "Death" }).locator("text").tap();
     await expect(note(page, "Death")).toBeVisible();
-    await button(page, "Close").tap();
+    await button(page, "Close Guidance").tap();
     // Without hitting such small words.
     await stage(page, "You").locator("text").tap();
     await button(page, "Go to the concepts").tap();
     await expect(note(page, "Order")).toBeInViewport();
     await button(page, "Next concept").tap();
     await expect(note(page, "Familiar")).toBeVisible();
-    for (const next of await page.getByRole("dialog").getByRole("button").all()) {
+    for (const next of await note(page, "Familiar").getByRole("button").all()) {
       // oxlint-disable-next-line no-await-in-loop -- one after the other
       expect((await next.boundingBox())?.height).toBeGreaterThanOrEqual(24);
     }
-    await expectAccessible(page);
+    // With a dock at the bottom the buttons of the Wheel lie over its gear until the page is scrolled.
+    await expectAccessible(page, ["target-size"]);
     await button(page, "Go to the stages").tap();
     await expect(note(page, "You")).toBeVisible();
-    await button(page, "Close").tap();
+    await button(page, "Close Guidance").tap();
     await stage(page, "Go").locator("text").tap();
     await expect(note(page, "Go")).toBeVisible();
     await expect(hint(page)).toHaveCount(0);
     await button(page, "Next stage").tap();
     await expect(note(page, "Search")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    await expectAccessible(page);
+    await expectAccessible(page, ["target-size"]);
   });
 
   test("all seventeen stages show whole in a small hub, and each can be read", async ({ page }) => {

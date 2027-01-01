@@ -19,3 +19,19 @@ export type GuideId = (typeof GUIDE_IDS)[number];
 export function chooseGuide(story: Story, guide: GuideId | null): Story {
   return guide === story.guide ? story : { ...story, guide };
 }
+
+/** A word of a guide: which of its stages, or of its broader concepts, from 0. */
+export interface GuidePlace {
+  readonly layer: "stages" | "concepts";
+  readonly at: number;
+}
+
+/** What tells the advice about one word of a guide from all others. It is in no story. */
+export const adviceId = (guide: GuideId, { layer, at }: GuidePlace) => `${guide}/${layer}/${at}`;
+
+export function readAdvice(id: string): (GuidePlace & { readonly guide: GuideId }) | null {
+  const [name, layer, at] = id.split("/");
+  const guide = GUIDE_IDS.find((each) => each === name);
+  if (!guide || (layer !== "stages" && layer !== "concepts")) return null;
+  return { guide, layer, at: Number(at) };
+}
