@@ -5,11 +5,19 @@ import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
 import { keepCopy, readCopies } from "../storage/copies.ts";
+import { answer, inStore } from "../storage/database.ts";
 import { readStory } from "../storage/readStory.ts";
 import { lastVersions } from "../storage/versions.ts";
+import { writeStory } from "../storage/writeStory.ts";
 import { changeStory, undo, type History } from "./history.ts";
 import { isUnsaved, openStory, type Autosave } from "./autosave.ts";
 
+const VERSIONS = {
+  database: "plotty-versions",
+  store: "versions",
+  key: "id",
+  group: "story",
+} as const;
 const IMAGE = "data:image/png;base64,AAAA";
 
 beforeEach(() => {
@@ -247,6 +255,33 @@ test("Undo back to what was saved counts as no change, also after the page opene
   expect(versionOf(again.autosave)).toEqual({ at, isNow: true });
   await pass();
   expect(versionOf((await openStory()).autosave)).toEqual({ at, isNow: true });
+});
+
+test("Undo back to a version with old notes counts as no change after they became ideas", async () => {
+  const { autosave, steps } = await openStory();
+  const named = changeStory(steps.history, (story) => renameStory(story, "Cinder"), 0);
+  const words = writeStory(named.story, true);
+  const old = words.replace('title: "Cinder",', 'title: "Cinder",\n  notes: "<p>Ask Jo</p>",');
+  expect(old).not.toBe(words);
+  // What the steps of Undo hold once they are converted, as the file of the version isn't.
+  const read = readStory(old);
+  if (!read.ok) throw new Error(read.message);
+  const saved = changeStory(named, () => read.story, 5000);
+  expect(saved.story.ideas).toHaveLength(1);
+  autosave.follow(saved.story, saved);
+  const at = Date.now();
+  await autosave.saveVersion();
+  const changed = changeStory(saved, (story) => renameStory(story, "Ash"), 10_000);
+  autosave.follow(changed.story, changed);
+  await pass();
+  const [version] = await versions();
+  await inStore(VERSIONS, "readwrite", (store) => answer(store.put({ ...version, file: old })));
+
+  const again = await openStory();
+  expect(versionOf(again.autosave)).toEqual({ at, isNow: false });
+  const back = undo(again.steps.history);
+  again.autosave.follow(back.story, back);
+  expect(versionOf(again.autosave)).toEqual({ at, isNow: true });
 });
 
 test("a story stays saved when a page of notes from an older Plotty becomes an idea", async () => {

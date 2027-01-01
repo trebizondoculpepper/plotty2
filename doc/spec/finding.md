@@ -106,8 +106,8 @@ The Jotter lists every [idea](ideas.md) that is linked directly to the scene, th
 
 - **A note is a [note field](writing-text.md),** and each key is kept at once. It is the same idea in Ideas, with the same words.
 - **"Add note"** opens an empty field below the others, which says "Jot something down...". "Save" makes one idea of the type Event, without a place on the board, and links it, which is one step for Undo. The note has the focus then. "Cancel" makes nothing, and neither does "Save" without words.
-- **A new note that isn't saved waits** while the Jotter shows something else or is closed, for as long as the page is open. It waits for its own story when another one opens, and Undo leads back to it. The browser asks before the page closes with it. The keys of ["Save story"](page-frame.md#save-story) save it first.
-- **"Resolve"** marks the note "Resolved". It stays in the list, where it can be read, and "Reopen" lets the author write in it again. In Ideas it goes to [Resolved](ideas.md#resolved).
+- **A new note that isn't saved waits** while the Jotter shows something else or is closed, for as long as the page is open. It waits for its own story when another one opens, and Undo leads back to it. The browser asks before the page closes with it. While the author writes in it, the keys of ["Save story"](page-frame.md#save-story) save it first. One that waits elsewhere isn't in what is saved, since only "Save" makes it part of the story, and the browser still asks about it.
+- **"Resolve"** marks the note "Resolved". It stays in the list, where it can be read but not written in, and "Reopen" lets the author write in it again. In Ideas it goes to [Resolved](ideas.md#resolved).
 - **"Unlink"** ends the link with this scene, this chapter or the book, and no other. The idea stays.
 
 **Why ideas:** a thought about a scene can grow, get tags and links, and go on the board, without being written twice.
@@ -131,7 +131,7 @@ Under each note in the Jotter, also on the card of a scene, and under notes on p
 
 ## Checks
 
-- Searching for a name finds it in a title, a main text, a role, an idea, a note and the Jotter, and each result leads to its own field, with the name selected.
+- Searching for a name finds it in a title, a main text, a role, an idea and a note, those in the Jotter among them, and each result leads to its own field, with the name selected.
 - Choosing a group keeps the words, and All brings the other results back.
 - A note that is resolved in the margin of Text leaves the Ideas board too, and is in All notes under Resolved. Reopening it there brings back the card, its links and the highlight.
 - A note added to a passage shows in All notes at once, and clicking it goes to the passage.

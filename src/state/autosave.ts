@@ -27,7 +27,13 @@ import {
   readSwitch,
 } from "../storage/device.ts";
 import { isSavedVersion, type SavedVersion } from "../storage/copy.ts";
-import { isSame, keepVersion, lastVersion, lastVersions } from "../storage/versions.ts";
+import {
+  isSame,
+  keepVersion,
+  lastVersion,
+  lastVersions,
+  type Version,
+} from "../storage/versions.ts";
 import { bringIn, type Skipped } from "../storage/olderCopies.ts";
 import {
   dropScreens,
@@ -305,6 +311,12 @@ function saidOf(copy: Copy | null, story: Story): Own["version"] {
   return said && { at: said.at, story: said.isNow ? story : null };
 }
 
+/** The same version in the words of today, since an older Plotty can have saved it. */
+function asWrittenNow({ file, images }: Version): Pick<Version, "file" | "images"> | null {
+  const read = readStory(file, images);
+  return read.ok ? { file: writeStory(read.story, true), images: imagesOf(read.story) } : null;
+}
+
 /**
  * The last version that was saved of a story that opens, and which of these it is. What the browser
  * really has counts. The copy can be from before it, when the page closed at that moment.
@@ -320,8 +332,12 @@ async function versionIn(
   // Another Plotty can have written the same story in other words.
   if (copy.version?.at === last.savedAt && copy.version.isNow)
     return { at: last.savedAt, story: stories[at] };
-  const isIt = (story: Story | undefined) =>
-    story !== undefined && isSame(last, { file: writeStory(story, true), images: imagesOf(story) });
+  const now = asWrittenNow(last);
+  const isIt = (story: Story | undefined) => {
+    if (!story) return false;
+    const written = { file: writeStory(story, true), images: imagesOf(story) };
+    return isSame(last, written) || (now !== null && isSame(now, written));
+  };
   const story = [stories[at], stories[at + (copy.version?.away ?? 0)]].find(isIt) ?? null;
   return { at: last.savedAt, story };
 }
