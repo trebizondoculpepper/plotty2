@@ -154,6 +154,48 @@ test("the message about another Inspector waits until one can be opened", async 
   await expect(tour(page)).toContainText("Guided tour · Inspectors · 2 of 2");
 });
 
+test("the message about the options says what can be done in a window of this width", async ({
+  page,
+}) => {
+  const WIDE = /^“⋮” in the title .* let it float over the page/;
+  const NARROW =
+    "Open Inspector options (⋮) to see available actions. Moving and floating need a wider window.";
+  await page.setViewportSize({ width: 760, height: 950 });
+  await openScenes(page, withTag());
+  await view(page, "Scenes").click();
+  await page.getByRole("row", { name: "Ash", exact: true }).press("Enter");
+  await expect(message(page)).toContainText("Several Inspectors can be open at once.");
+  const next = inTour(page, "Next");
+  await next.press("Enter");
+  const words = message(page).locator("p");
+  await expect(words).toHaveText(WIDE);
+  const spoken = page.getByRole("status").filter({ hasText: "Guided tour, Inspectors, 2 of 3." });
+  await expect(spoken).toContainText("let it float over the page");
+  for (const [width, shown] of [
+    [759, NARROW],
+    [760, WIDE],
+    [759, NARROW],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- one width after another
+    await test.step(`${width} pixels`, async () => {
+      await page.setViewportSize({ width, height: 950 });
+      await expect(words).toHaveText(shown);
+      await expect(tour(page)).toContainText("Guided tour · Inspectors · 2 of 3");
+      await expect(next).toBeFocused();
+      // It is the same message, so nothing is spoken again.
+      await expect(spoken).toContainText("let it float over the page");
+    });
+  }
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(words).toHaveText(NARROW);
+  await expect(words).toBeInViewport({ ratio: 1 });
+  await expectAccessible(page);
+  // One that comes in a narrow window is spoken in its words.
+  await next.press("Enter");
+  await inTour(page, "Previous").press("Enter");
+  await expect(spoken).toContainText(NARROW);
+});
+
 test("Escape ends a message although an Inspector waits in another tab", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 950 });
   await openScenes(page, withTag());

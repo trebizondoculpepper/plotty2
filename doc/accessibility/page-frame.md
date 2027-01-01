@@ -315,6 +315,8 @@ One message at a time explains a part of the page (#419, with #416, #417, #424 a
 
 The tests are in [e2e/tours.spec.ts](../../e2e/tours.spec.ts).
 
+The message about the options of an Inspector has other words below 760 pixels, where nothing can be moved or float. A test makes the window narrower and wider with the message open: the words follow, the focus and "2 of 3" stay, and nothing is spoken again. At 320 pixels the whole message is in the window.
+
 ### Results
 
 | Criterion                         | Result         | Evidence                                                                                                                                      |

@@ -1239,7 +1239,7 @@ export function App({ views, opened }: AppProps) {
             {files.sameAs !== null && (
               <SameFile name={files.sameAs} onClose={files.closeQuestion} onSave={files.save} />
             )}
-            <GuidedTour view={open?.id} focusElsewhere={focusTab} />
+            <GuidedTour view={open?.id} isNarrow={!inspectors.isWide} focusElsewhere={focusTab} />
             <footer>
               <VersionLabel {...__BUILD__} />
             </footer>

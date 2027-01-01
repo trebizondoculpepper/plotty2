@@ -8,6 +8,8 @@ export interface Message {
   /** What it is about, as a selector. The message applies while that is on the page. */
   readonly target: string;
   readonly words: string;
+  /** Instead of `words` while the Inspectors have no room beside the page. */
+  readonly narrowWords?: string;
 }
 
 export interface Tour {
@@ -58,6 +60,8 @@ export const TOURS: readonly Tour[] = [
         target: "[data-inspector]:not([hidden]) [data-options]",
         words:
           "“⋮” in the title of an Inspector has all that you can do with it: move it to the other side, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
+        narrowWords:
+          "Open Inspector options (⋮) to see available actions. Moving and floating need a wider window.",
       },
       {
         id: "another-inspector",

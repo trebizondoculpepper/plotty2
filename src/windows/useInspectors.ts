@@ -177,6 +177,8 @@ export function useInspectors(story: Story, view: string | undefined) {
   }
 
   return {
+    /** Whether there is room for a dock beside the page. Without it nothing can be moved or floats. */
+    isWide: room > 0,
     /** Whether only one may be open. */
     isSingle,
     /** What the only one is to show, and the changes in it that aren't saved. */
