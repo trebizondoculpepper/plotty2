@@ -339,6 +339,14 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
       await page.keyboard.press("Escape");
     },
   ],
+  [
+    "going from Threads to Encounters and back",
+    async (page) => {
+      await view(page, "Threads").click();
+      await view(page, "Encounters").click();
+      await view(page, "Threads").click();
+    },
+  ],
 ];
 
 /** A story in which everything is filled in, also the words in the hub that an older version let the author change. */

@@ -90,7 +90,7 @@ test("on a Mac, Control and a click open the menu, and select one scene", async 
   await expect(box(page, "Shoe", "Ash")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("in Swimlanes a scene is selected in every lane, and the keys stay in theirs", async ({
+test("in Threads a scene is selected in every lane, and the keys stay in theirs", async ({
   page,
 }) => {
   await open(page);
@@ -125,7 +125,7 @@ test("in Swimlanes a scene is selected in every lane, and the keys stay in their
 
 test("in Encounters the same gestures select and open", async ({ page }) => {
   await open(page);
-  await button(page, "Encounters").click();
+  await page.getByRole("tab", { name: "Encounters" }).click();
   const dots = ["Ash", "Snow", "Rose", "Fog"].map((title) => dot(page, title));
   await dots[0].click();
   await expectSelected(dots, [true, false, false, false]);
@@ -149,15 +149,15 @@ test("in Encounters the same gestures select and open", async ({ page }) => {
   await page.keyboard.press("ControlOrMeta+Space");
   await expectSelected(dots, [false, true, false, false]);
   await page.keyboard.press("ControlOrMeta+Space");
-  // The other layout has the same scenes, and so the same selection.
-  await button(page, "Swimlanes").click();
+  // Threads has the same scenes, and so the same selection.
+  await page.getByRole("tab", { name: "Threads" }).click();
   await expect(box(page, "Clock", "Rose")).toHaveAttribute("aria-pressed", "true");
-  await button(page, "Encounters").click();
+  await page.getByRole("tab", { name: "Encounters" }).click();
   await dots[3].dblclick();
   await expect(editTitle(page)).toHaveValue("Fog");
 });
 
-test("the scene menu opens in both layouts, and gives the focus back", async ({ page }) => {
+test("the scene menu opens in both views, and gives the focus back", async ({ page }) => {
   await open(page);
   const inLane = box(page, "Clock", "Rose");
   await inLane.click({ button: "right" });
@@ -175,7 +175,7 @@ test("the scene menu opens in both layouts, and gives the focus back", async ({ 
   await page.keyboard.press("Escape");
   await expect(inLane).toBeFocused();
 
-  await button(page, "Encounters").click();
+  await page.getByRole("tab", { name: "Encounters" }).click();
   await dot(page, "Snow").click({ button: "right" });
   await item(page, "Scene Inspector").click();
   await expect(editTitle(page)).toHaveValue("Snow");
@@ -225,7 +225,7 @@ test.describe("on a phone", () => {
     await box(page, "Clock", "Rose").tap();
     await expect(box(page, "Shoe", "Rose")).toHaveAttribute("aria-pressed", "true");
     await expect(editTitle(page)).toHaveCount(0);
-    await button(page, "Encounters").tap();
+    await page.getByRole("tab", { name: "Encounters" }).tap();
     await dot(page, "Ash").dispatchEvent("pointerdown", { button: 0, clientX: 60, clientY: 300 });
     await item(page, "Scene Inspector").tap();
     await expect(editTitle(page)).toHaveValue("Ash");

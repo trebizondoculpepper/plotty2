@@ -158,6 +158,32 @@ test("it follows the edits, and says when nothing is left", async ({ page }) => 
   await expect(steps(page)).toHaveText(["Ash", "Thorn"]);
 });
 
+test("going from Threads to Encounters keeps what was chosen there while a tag is followed", async ({
+  page,
+}) => {
+  await openScenes(page, tagged());
+  await openTag(page, "👠 Shoe");
+  await tagInspector(page).getByRole("button", { name: "Read only its scenes" }).click();
+  await tab(page, "Threads").click();
+  await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "true");
+  await picked(page, "Mara").click();
+  const shows = page.getByRole("checkbox", { name: "Show Shoe", exact: true });
+  await shows.uncheck();
+  for (const name of ["Encounters", "Threads"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one after another
+    await tab(page, name).click();
+    // oxlint-disable-next-line no-await-in-loop
+    await expect(picked(page, "Mara")).toHaveAttribute("aria-pressed", "true");
+    // oxlint-disable-next-line no-await-in-loop
+    await expect(shows).not.toBeChecked();
+  }
+  // From another view it is the one that is followed.
+  await tab(page, "Scenes").click();
+  await tab(page, "Encounters").click();
+  await expect(shows).toBeChecked();
+  await expect(picked(page, "Shoe")).toHaveAttribute("aria-pressed", "true");
+});
+
 test("deleting the tag ends it, also after Undo", async ({ page }) => {
   await page.clock.install();
   await openScenes(page, tagged());

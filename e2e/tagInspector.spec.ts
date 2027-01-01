@@ -241,7 +241,7 @@ test("every list of tags has the menu", async ({ page }) => {
   // In the list of Threads and as the name of its lane.
   await opens(button(page, "The shoe").first());
   await opens(button(page, "The shoe").last());
-  await button(page, "Encounters").click();
+  await page.getByRole("tab", { name: "Encounters" }).click();
   await opens(page.getByRole("list", { name: "Tags in Encounters" }).getByText("The shoe"));
   await tab(page, "Intensity").click();
   await opens(button(page, "The shoe").first());

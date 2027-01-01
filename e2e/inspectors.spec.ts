@@ -411,7 +411,7 @@ test("a scene opens in the same Inspector from every view, and the focus comes b
   await bothWays(page.getByRole("option", { name: "Ash", exact: true }));
   await tab(page, "Threads").click();
   await bothWays(shown);
-  await button(page, "Encounters").click();
+  await page.getByRole("tab", { name: "Encounters" }).click();
   await bothWays(shown);
   await tab(page, "Intensity").click();
   // The three tags are equally strong there, and the last one lies on top.

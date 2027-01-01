@@ -161,7 +161,7 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
     await button(page, form).click();
     await check(form);
   }
-  for (const name of ["Wheel", "Tags", "Threads", "Intensity", "Ideas", "Text"]) {
+  for (const name of ["Wheel", "Tags", "Threads", "Encounters", "Intensity", "Ideas", "Text"]) {
     await view(page, name).click();
     await check(name);
     // It isn't about acts, and has no bar for them.

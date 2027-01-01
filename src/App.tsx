@@ -480,12 +480,20 @@ export function App({ views, opened }: AppProps) {
     if (id === current && left !== undefined) setScene(left);
   }
 
-  /** Tags are picked out only for the view that it was done in, but one that is followed stays. */
+  /**
+   * Tags are picked out only for the view that it was done in and the one that shares its screen, but
+   * one that is followed is picked out in the next view too.
+   */
   function openView(id: string | undefined, following = followed) {
     setWantedIdea(null);
-    setPickedTags(following ? [following.id] : []);
-    // It can't stand out where it doesn't show.
-    if (following) setTagChoice((choice) => chooseTags(choice, [following.id], true));
+    const next = views.find((view) => view.id === id);
+    const isShared =
+      next?.sharedBy !== undefined && next.sharedBy === open?.sharedBy && next.id !== openId;
+    if (!isShared) {
+      setPickedTags(following ? [following.id] : []);
+      // It can't stand out where it doesn't show.
+      if (following) setTagChoice((choice) => chooseTags(choice, [following.id], true));
+    }
     setOpenId(id);
   }
 
@@ -751,7 +759,7 @@ export function App({ views, opened }: AppProps) {
     },
   };
 
-  const viewProps: ViewProps = {
+  const viewProps: Omit<ViewProps, "view"> = {
     story,
     chosenChapters: chapterChoice.chosen,
     onShowChapter: (id) =>
@@ -1241,12 +1249,12 @@ export function App({ views, opened }: AppProps) {
                       {!(open.hasTagFilter && (filter.tag || filter.color !== null)) && (
                         <FilterNews story={story} filter={filter} onClear={clearFilter} />
                       )}
-                      <ViewGuard key={open.id} name={open.name}>
+                      <ViewGuard key={open.sharedBy ?? open.id} name={open.name}>
                         <BarContext value={bar}>
                           <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
                             <MadeSceneContext value={madeScene}>
                               <TakenOutContext value={takenOut}>
-                                <open.Screen {...viewProps} />
+                                <open.Screen {...viewProps} view={open.id} />
                               </TakenOutContext>
                             </MadeSceneContext>
                           </ToolsContext>
@@ -1299,7 +1307,7 @@ export function App({ views, opened }: AppProps) {
                 <ViewGuard name={library.name}>
                   {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the names of the tags take the keys */}
                   <div {...tagPress}>
-                    <library.Screen {...viewProps} />
+                    <library.Screen {...viewProps} view={library.id} />
                   </div>
                 </ViewGuard>
               </Dialog>

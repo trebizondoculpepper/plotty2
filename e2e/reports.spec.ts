@@ -375,11 +375,9 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   // With the mouse, and again on the one that is open, which is no use.
   await view("Threads").click();
   await view("Threads").click();
-  const layout = page.getByRole("group", { name: "Layout" });
-  await layout.getByRole("button", { name: "Encounters" }).click();
-  await layout.getByRole("button", { name: "Encounters" }).click();
+  await view("Encounters").click();
   // With keys, by a command of the search, and by a double click.
-  await view("Threads").focus();
+  await view("Encounters").focus();
   await page.keyboard.press("ArrowRight");
   await expect(view("Intensity")).toHaveAttribute("aria-selected", "true");
   await page.getByRole("combobox", { name: "Search" }).fill("Scenes");
@@ -420,8 +418,15 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   await page.keyboard.press("ControlOrMeta+s");
   await expect(message(page, "What you saved before is kept too.")).toBeVisible();
   const once = [
-    ...["app.start", "export.markdown", "file.load", "scene.open", "threads.encounters"],
-    ...["version.save", "version.save", "view.intensity", "view.scenes", "view.threads"],
+    ...["app.start", "export.markdown", "file.load", "scene.open"],
+    ...[
+      "version.save",
+      "version.save",
+      "view.encounters",
+      "view.intensity",
+      "view.scenes",
+      "view.threads",
+    ],
   ];
   await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(once);
 

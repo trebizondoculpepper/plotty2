@@ -55,7 +55,7 @@ test("the keys hide the rotation controls and bring them back", async ({ page })
 test("they stay hidden while the wheel turns, after a refresh and in another story", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1000, height: 700 });
+  await page.setViewportSize({ width: 1000, height: 760 });
   await openWheel(page);
   // Far down the page, where the gear isn't in sight.
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));

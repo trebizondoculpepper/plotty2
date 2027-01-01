@@ -199,12 +199,12 @@ for (const [name, character, title] of [
       await expect(inScene.locator("[data-tag-border]")).toHaveCSS("border-color", background);
       await button(page, "Close Scene Inspector").click();
       await view(page, "Threads").click();
-      await button(page, "Swimlanes").click();
+      await page.getByRole("tab", { name: "Threads" }).click();
       const box = page
         .getByRole("region", { name: character, exact: true })
         .locator("[data-scene-row] button");
       await expect(box.first()).toHaveCSS("background-color", background);
-      await button(page, "Encounters").click();
+      await page.getByRole("tab", { name: "Encounters" }).click();
       await expect(drawn.first()).toBeAttached();
       await view(page, "Intensity").click();
       await page.getByRole("combobox", { name: "Show" }).selectOption("character");

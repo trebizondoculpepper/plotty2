@@ -1,23 +1,24 @@
 # How the views relate
 
-One story has eight views. This page says what they share, what each is for, and what a change in one shows in the others. The page of each view has the details. The order of the tabs has no meaning, and the writer can change it.
+One story has nine views. This page says what they share, what each is for, and what a change in one shows in the others. The page of each view has the details. The order of the tabs has no meaning, and the writer can change it.
 
 ## The scene ties them together
 
 - **There is one story, and one list of scenes.** No view has a copy. A change made in one view is there in every other at once, and one Undo takes it back everywhere.
-- **Six views show scenes.** Each asks something different about the same ones. Tags is one of them. It has things of its own to manage, which matter only through the scenes they are linked to.
+- **Seven views show scenes.** Each asks something different about the same ones. Tags is one of them. It has things of its own to manage, which matter only through the scenes they are linked to.
 - **Ideas comes before the rest.** Its cards aren't part of the story until they are promoted into a scene or a tag, or added to a scene. They stay linked to what they became. A note on a passage of a scene is an idea too.
 
-| View                      | What it asks                                         | What it changes                                                                                              |
-| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [Setup](story-page.md)    | What is it about, as a whole?                        | The title, the synopsis and the kind of story                                                                |
-| [Ideas](ideas.md)         | What could be in the story?                          | Ideas. Makes scenes and tags, and adds to the précis of scenes                                               |
-| [Wheel](wheel.md)         | Where does each scene fall in the arc of the book?   | Where on the circle a scene is, and so its order and chapter. Placed or unplaced, and which tags a scene has |
-| [Scenes](scenes.md)       | What happens, scene by scene?                        | Order, chapter, placed or unplaced, and everything on a scene's card                                         |
-| [Text](text.md)           | How does it read, from beginning to end?             | The main texts, and order and chapter from its contents                                                      |
-| [Threads](threads.md)     | What becomes of each tag, from its introduction on?  | Which scenes have a tag                                                                                      |
-| [Intensity](intensity.md) | How does the intensity of each tag change over time? | The intensity of a tag in a scene. Can link a tag to a scene, or take it off                                 |
-| [Tags](tags.md)           | Who and what is in which scene?                      | Tags, which scenes have them, and how strongly                                                               |
+| View                                | What it asks                                         | What it changes                                                                                              |
+| ----------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [Setup](story-page.md)              | What is it about, as a whole?                        | The title, the synopsis and the kind of story                                                                |
+| [Ideas](ideas.md)                   | What could be in the story?                          | Ideas. Makes scenes and tags, and adds to the précis of scenes                                               |
+| [Wheel](wheel.md)                   | Where does each scene fall in the arc of the book?   | Where on the circle a scene is, and so its order and chapter. Placed or unplaced, and which tags a scene has |
+| [Scenes](scenes.md)                 | What happens, scene by scene?                        | Order, chapter, placed or unplaced, and everything on a scene's card                                         |
+| [Text](text.md)                     | How does it read, from beginning to end?             | The main texts, and order and chapter from its contents                                                      |
+| [Threads](threads.md)               | What becomes of each tag, from its introduction on?  | Which scenes have a tag                                                                                      |
+| [Encounters](threads.md#encounters) | Which tags meet, and when?                           | The same                                                                                                     |
+| [Intensity](intensity.md)           | How does the intensity of each tag change over time? | The intensity of a tag in a scene. Can link a tag to a scene, or take it off                                 |
+| [Tags](tags.md)                     | Who and what is in which scene?                      | Tags, which scenes have them, and how strongly                                                               |
 
 ## Why each one is there
 
@@ -30,6 +31,7 @@ The owner gave the reason for each of them.
 - **Ideas:** to associate freely, as a labelled mind map in which ideas can be joined. An idea can be as major as a character or the main thrust of the story, or as small as a detail of a costume or a setting.
 - **Text:** to see the same content as text, one scene after another, as close as possible to reading a book. Names in what is written can be found by Tags.
 - **Threads:** to see the timeline of any character or object, and so to find a narrative that never ends. The genie of the ring in Aladdin helps him early on, and then just disappears from the story.
+- **Encounters:** to see who meets whom, and when. It answers another question than Threads about the same tags, so it has a tab of its own.
 
 ## How a story moves through them
 
@@ -59,27 +61,27 @@ This is a common way, and not a required one. A writer can start in any view and
 
 An unplaced scene is in an unplaced chapter, or in the [shared one](story-model.md#scenes-and-their-order), and can have text and tags like any other. The views treat it differently:
 
-| View               | Unplaced scenes                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| Wheel              | In the outer track                                                                               |
-| Scenes             | In a column of their own                                                                         |
-| Text               | Not in the reading. In its contents they are a group of their own, at the end                    |
-| Threads, Intensity | After all placed scenes, and marked. They don't count for where a tag is introduced or last seen |
-| Tags               | Like the others                                                                                  |
-| Ideas              | Listed first among the scenes that an idea can be added to                                       |
+| View                           | Unplaced scenes                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Wheel                          | In the outer track                                                                               |
+| Scenes                         | In a column of their own                                                                         |
+| Text                           | Not in the reading. In its contents they are a group of their own, at the end                    |
+| Threads, Encounters, Intensity | After all placed scenes, and marked. They don't count for where a tag is introduced or last seen |
+| Tags                           | Like the others                                                                                  |
+| Ideas                          | Listed first among the scenes that an idea can be added to                                       |
 
 The [word meter](page-frame.md#word-meter) leaves out the words of unplaced scenes unless they are included.
 
 ## What goes along from view to view
 
-| What                                    | How far it reaches                                                                              |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **The scene last clicked**              | Every view. The Scene Inspector and the Jotter follow it, and Text scrolls to it when it opens  |
-| **The chosen chapters**                 | Wheel, Scenes, Text and Intensity. Threads, Tags and the word meter always cover the whole book |
-| **The tag filter and dimming by stamp** | Every view that shows scenes, where they fade the others.                                       |
-| **The tags chosen to show**             | Threads and Intensity                                                                           |
-| **The selection**                       | Only its own view. It goes when the view changes                                                |
-| **A tag that is picked out**            | Only its own view                                                                               |
+| What                                    | How far it reaches                                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **The scene last clicked**              | Every view. The Scene Inspector and the Jotter follow it, and Text scrolls to it when it opens              |
+| **The chosen chapters**                 | Wheel, Scenes, Text and Intensity. Threads, Encounters, Tags and the word meter always cover the whole book |
+| **The tag filter and dimming by stamp** | Every view that shows scenes, where they fade the others.                                                   |
+| **The tags chosen to show**             | Threads, Encounters and Intensity                                                                           |
+| **The selection**                       | Only its own view. It goes when the view changes, except between Threads and Encounters                     |
+| **A tag that is picked out**            | Only its own view, and between Threads and Encounters                                                       |
 
 These never change the story.
 

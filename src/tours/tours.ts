@@ -121,6 +121,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: "encounters",
+    name: "Encounters",
+    messages: [
+      {
+        id: "encounters",
+        target: "[data-dot]",
+        words:
+          "Each line is a tag, and a grey dot is a scene where some of them meet. Your tags and the selected scenes come along when you go to Threads and back.",
+      },
+    ],
+  },
+  {
     view: "scenes",
     name: "Scenes",
     messages: [

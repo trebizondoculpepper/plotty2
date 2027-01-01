@@ -36,7 +36,7 @@ Class names change with every build, so a skin doesn't use them. It uses the nam
 | `data-part="column"`, `"heading"`, `"card"`     | A chapter in Scenes, its title, and a scene                                                                                          |
 | `data-part="wheel"`                             | The drawing of a wheel. `--wheel-hub` and `--wheel-rim` are the radius of its hub and of its outermost circle, as a part of its half |
 | `data-part="preview"`, `"menu"`                 | The details of a scene beside the wheel, and a menu                                                                                  |
-| `data-part="drawing"`                           | The board of Ideas, the encounters of Threads and the graph of Intensity                                                             |
+| `data-part="drawing"`                           | The board of Ideas, the lines of Encounters and the graph of Intensity                                                               |
 | `data-part="paper"`, `"panel"`, `"writing"`     | The whole story in Text, a panel beside or among other things, and a page for writing                                                |
 | `data-part="precis"`                            | A précis, to read or to write                                                                                                        |
 | `data-window`                                   | A shared window, by its name                                                                                                         |

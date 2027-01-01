@@ -1,7 +1,6 @@
 import { tagColor } from "../../model/tags.ts";
 import { TagName } from "../../ui/TagName.tsx";
 import { useId, useMemo, useState } from "react";
-import { count } from "../../reports/reports.ts";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
 import { isOfStory, type TagTypeId } from "../../model/tagTypes.ts";
@@ -20,8 +19,12 @@ import { showsKind } from "./showsKind.ts";
 import { TagKinds } from "./TagKinds.tsx";
 import { Web } from "./Web.tsx";
 
-/** Every tag over time: where it comes in, what becomes of it, and where it is last seen. */
+/**
+ * Every tag over time: where it comes in, what becomes of it, and where it is last seen. It is two
+ * views, Threads with a lane for each tag and Encounters with a line for each, which share the rest.
+ */
 export function Threads({
+  view,
   story,
   change,
   undo,
@@ -38,7 +41,7 @@ export function Threads({
   onPickTags,
   onOpenTag,
 }: ViewProps) {
-  const [isWeb, setIsWeb] = useState(false);
+  const isWeb = view === "encounters";
   const { order: tagOrder } = tagChoice;
   const all = useMemo(() => inThreadOrder(threads(story), tagOrder), [story, tagOrder]);
   const [kinds, setKinds] = useState<readonly TagTypeId[]>([]);
@@ -63,15 +66,14 @@ export function Threads({
     if (id !== picked) onTagChoice((choice) => chooseTags(choice, [id], true));
   }
 
-  function layOut(asWeb: boolean) {
-    if (asWeb !== isWeb) count(asWeb ? "threads.encounters" : "threads.swimlanes");
-    setIsWeb(asWeb);
-  }
-
   return (
     <>
-      <h2>Threads</h2>
-      <p className={styles.quiet}>Each tag through the whole story.</p>
+      <h2>{isWeb ? "Encounters" : "Threads"}</h2>
+      <p className={styles.quiet}>
+        {isWeb
+          ? "Where the tags meet, through the whole story."
+          : "Each tag through the whole story."}
+      </p>
       <WholeStory story={story} chosenChapters={chosenChapters} />
       <div className={styles.columns}>
         <TagChoiceList
@@ -94,14 +96,6 @@ export function Threads({
           onJotter={onSceneJotter}
           className={styles.main}
         >
-          <fieldset aria-label="Layout" className={styles.layout}>
-            <button type="button" aria-pressed={!isWeb} onClick={() => layOut(false)}>
-              Swimlanes
-            </button>
-            <button type="button" aria-pressed={isWeb} onClick={() => layOut(true)}>
-              Encounters
-            </button>
-          </fieldset>
           {rows.length === 0 && (
             <p>
               {hasNone && "No tags yet. Tag a scene to follow it here."}

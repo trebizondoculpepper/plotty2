@@ -9,15 +9,21 @@ interface ViewGuardProps {
 }
 
 interface ViewGuardState {
+  /** What is shown, which can go on as another view that hasn’t failed. */
+  readonly name: string;
   /** What was thrown, which can be anything. */
   readonly failure: { readonly error: unknown } | null;
 }
 
 /** Says so when a view fails, and keeps the rest of the page working. */
 export class ViewGuard extends Component<ViewGuardProps, ViewGuardState> {
-  override state: ViewGuardState = { failure: null };
+  override state: ViewGuardState = { name: this.props.name, failure: null };
 
-  static getDerivedStateFromError(error: unknown): ViewGuardState {
+  static getDerivedStateFromProps({ name }: ViewGuardProps, state: ViewGuardState) {
+    return name === state.name ? null : { name, failure: null };
+  }
+
+  static getDerivedStateFromError(error: unknown): Pick<ViewGuardState, "failure"> {
     return { failure: { error } };
   }
 

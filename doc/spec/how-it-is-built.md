@@ -151,7 +151,7 @@ GitHub has a [merge queue](https://docs.github.com/en/repositories/configuring-b
 **Fewer files that everyone changes.** Agents get in each other's way where they edit the same file. So:
 
 - Each view has a folder of its own, with its screen, style sheet and tests.
-- Views are found by the app: the file `view.ts` in the folder of each view says its name, the place of its tab and what it shows, so that adding a view changes no shared list. What such a file holds is in `src/view.ts`.
+- Views are found by the app: the file `view.ts` in the folder of each view says its name, the place of its tab and what it shows, so that adding a view changes no shared list. A second view in the same folder has a file such as `encounters.view.ts`, and can share its screen with the first, so that what is chosen stays between the two. What such a file holds is in `src/view.ts`.
 - Views never use each other's code. What two of them need is a shared part, and has a ticket of its own that comes first.
 - Packages are added in the foundations, before work goes side by side, because `package-lock.json` is hard to merge.
 - Questions and assumptions go into the ticket at once. One agent, the designer, carries them into [Open questions](open-questions.md).

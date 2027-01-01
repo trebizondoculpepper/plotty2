@@ -32,6 +32,7 @@ const STORY = story();
 const nothing = () => {};
 /** What the page gives to a view, where nothing is chosen. */
 const PROPS: ViewProps = {
+  view: "wheel",
   story: STORY,
   saving: {
     ...{ place: "off", savedAt: null, failed: null, leftOut: [], unkept: 0, trims: 0, saves: 0 },

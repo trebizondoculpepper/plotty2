@@ -18,6 +18,14 @@ test("views stand in the order of their places, whatever order they are found in
   ]);
 });
 
+test("a second view of a folder has the name of its file", () => {
+  const views = viewsIn({
+    "./features/threads/encounters.view.ts": file("Encounters", 41),
+    "./features/threads/view.ts": file("Threads", 40),
+  });
+  expect(views.map(({ id }) => id)).toEqual(["threads", "encounters"]);
+});
+
 test("views with the same place stand in the order of their folders", () => {
   const views = viewsIn({
     "./features/b/view.ts": file("A", 1),

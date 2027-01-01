@@ -42,8 +42,7 @@ function tagged(): Story {
 async function open(page: Page) {
   await page.clock.install();
   await openScenes(page, tagged());
-  await page.getByRole("tab", { name: "Threads" }).click();
-  await button(page, "Encounters").click();
+  await page.getByRole("tab", { name: "Encounters" }).click();
 }
 
 test.describe("on a wide screen", () => {
@@ -70,13 +69,12 @@ test.describe("on a wide screen", () => {
   test("the columns follow the order of the chapters", async ({ page }) => {
     await page.getByRole("tab", { name: "Scenes" }).click();
     await chooseForChapter(page, "Arrival", "Move later");
-    await page.getByRole("tab", { name: "Threads" }).click();
-    await button(page, "Encounters").click();
+    await page.getByRole("tab", { name: "Encounters" }).click();
     await expect(columns(page)).toHaveText(["Rose", "Ash", "Snow", "Fog"]);
     await expect(dot(page, "Last seen — Ash")).toBeVisible();
   });
 
-  test("a tag is picked out in either layout, and the choice is the same", async ({ page }) => {
+  test("a tag is picked out in either view, and the choice is the same", async ({ page }) => {
     await names(page).getByRole("button", { name: "Clock" }).click();
     expect(await isFaded(line(page, "Shoe"))).toBe(true);
     expect(await isFaded(line(page, "Clock"))).toBe(false);
@@ -95,14 +93,14 @@ test.describe("on a wide screen", () => {
     await expect(columns(page)).toHaveText(["Ash", "Snow", "Rose"]);
     await expect(names(page)).toContainText("No scenes yet");
 
-    await button(page, "Swimlanes").click();
+    await page.getByRole("tab", { name: "Threads" }).click();
     await expect(web(page)).toHaveCount(0);
     const lane = (name: string) => page.getByRole("region", { name, exact: true });
     await expect(lane("Shoe")).toHaveCount(0);
     await expect(lane("Clock")).toHaveAttribute("data-faded", "false");
     await expect(lane("Cat")).toHaveAttribute("data-faded", "true");
     await button(page, "Clear filters").click();
-    await button(page, "Encounters").click();
+    await page.getByRole("tab", { name: "Encounters" }).click();
     await expect(names(page).getByRole("button", { name: "Clock" })).toHaveAttribute(
       "aria-pressed",
       "false",
@@ -137,8 +135,7 @@ for (const width of [1300, 320]) {
     const start = page.getByRole("dialog", { name: "New story" });
     await start.getByRole("radio", { name: "The Silence of the Lambs", exact: true }).check();
     await button(page, "Create story").click();
-    await page.getByRole("tab", { name: "Threads" }).click();
-    await button(page, "Encounters").click();
+    await page.getByRole("tab", { name: "Encounters" }).click();
     const offer = dot(page, "An offer that isn’t real");
     const words =
       "Crawford has Clarice offer Lecter a cell with a view, in the senator’s name. The senator knows nothing of it.";

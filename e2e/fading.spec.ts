@@ -92,7 +92,7 @@ test("with a tag filter, every faded word can be read in every view", async ({ p
   await check(page, 2);
   await view(page, "Threads").press("Enter");
   await check(page, 3);
-  await button(page, "Encounters").press("Enter");
+  await page.getByRole("tab", { name: "Encounters" }).press("Enter");
   await check(page, 3);
   await view(page, "Intensity").press("Enter");
   await check(page, 3);
@@ -107,7 +107,7 @@ test("with a tag picked out, the names and roles of the others can be read", asy
   };
   await pick();
   await check(page, 1);
-  await button(page, "Encounters").press("Enter");
+  await page.getByRole("tab", { name: "Encounters" }).press("Enter");
   await check(page, 4);
   await view(page, "Intensity").press("Enter");
   await pick();

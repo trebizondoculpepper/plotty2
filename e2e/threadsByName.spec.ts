@@ -80,7 +80,7 @@ test("a thread is followed from scene to scene, and is still there afterwards", 
 
 test("Encounters says in words where the tags meet", async ({ page }) => {
   await openThreads(page);
-  await button(page, "Encounters").press("Enter");
+  await page.getByRole("tab", { name: "Encounters" }).press("Enter");
   const names = page.getByRole("list", { name: "Tags in Encounters" });
   await expect(names.getByRole("button", { name: "Kindness" })).toHaveAccessibleDescription(
     "3 scenes, not seen in the last scene",
@@ -107,7 +107,10 @@ test("Encounters says in words where the tags meet", async ({ page }) => {
   await expect(editTitle(page)).toHaveValue("The ball");
   await page.keyboard.press("Escape");
   await expect(dots.nth(1)).toBeFocused();
-  await expect(button(page, "Encounters")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("tab", { name: "Encounters" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expectAccessible(page);
 });
 
@@ -161,7 +164,7 @@ test.describe("on a phone", () => {
   });
 });
 
-test("Swimlanes shows tags of some kinds, and all as before after that", async ({ page }) => {
+test("Threads shows tags of some kinds, and all as before after that", async ({ page }) => {
   const story = tagged();
   const kind = { tenvy: "emotion", tcat: "character" } as const;
   await openScenes(page, {
@@ -217,17 +220,17 @@ test("Swimlanes shows tags of some kinds, and all as before after that", async (
   await page.keyboard.press("Escape");
   await expect(page.getByText("No tag is of this kind.")).toBeVisible();
   // It goes for Encounters too, and Kindness is as it was.
-  await button(page, "Encounters").click();
+  await page.getByRole("tab", { name: "Encounters" }).click();
   await expect(page.getByText("No tag is of this kind.")).toBeVisible();
   await button(page, "Tag kind: Premise").click();
   await box("All but Utility").check();
   await page.keyboard.press("Escape");
-  await button(page, "Swimlanes").click();
+  await page.getByRole("tab", { name: "Threads" }).click();
   await expect(lanes()).toHaveCount(2);
   await expect(tag("Kindness")).not.toBeChecked();
 });
 
-test("Utility tags show in both layouts only when they are asked for", async ({ page }) => {
+test("Utility tags show in both views only when they are asked for", async ({ page }) => {
   const story = tagged();
   const check = { ...story.tags[2], id: "tcheck", name: "Check this", type: "utility" } as const;
   await openScenes(page, {
@@ -248,7 +251,7 @@ test("Utility tags show in both layouts only when they are asked for", async ({ 
   await expect(tag("Kindness")).toBeVisible();
   await expect(tag("Check this")).toHaveCount(0);
   await expect(lane).toHaveCount(0);
-  await button(page, "Encounters").click();
+  await page.getByRole("tab", { name: "Encounters" }).click();
   await expect(web(page)).toBeVisible();
   await expect(tag("Check this")).toHaveCount(0);
 
@@ -263,7 +266,7 @@ test("Utility tags show in both layouts only when they are asked for", async ({ 
   await expect(button(page, "Tag kind: All")).toBeFocused();
   await expect(tag("Check this")).toBeChecked();
   await expect(dots).toBeVisible();
-  await button(page, "Swimlanes").click();
+  await page.getByRole("tab", { name: "Threads" }).click();
   await expect(lane).toBeVisible();
 
   // Only those, and then none of them again.
@@ -313,4 +316,73 @@ test("every kind of tag can be reached in a narrow, low window", async ({ page }
   await expect(chooser).toBeFocused();
   await expect(chooser).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+for (const width of [1300, 320]) {
+  test(`what is chosen goes along between Threads and Encounters at ${width} pixels`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openScenes(page, tagged());
+    const view = (name: string) =>
+      page.getByRole("tablist", { name: "Views" }).getByRole("tab", { name, exact: true });
+    const list = page.getByRole("region", { name: "Tags to show" });
+    const picked = (name: string) => list.getByRole("button", { name, exact: true });
+    const scene = page.locator("[data-scene-row] [data-scene], [data-dot]");
+    const box = (name: string) => page.getByRole("checkbox", { name, exact: true });
+
+    // Straight to it, and chosen there.
+    await view("Encounters").click();
+    await expect(page.getByRole("heading", { name: "Encounters", level: 2 })).toBeVisible();
+    await list.getByRole("combobox", { name: "Order" }).selectOption("By name");
+    await button(page, "Tag kind: All but Utility").click();
+    await box("Character, 0 tags").check();
+    await box("Theme, 3 tags").check();
+    await page.keyboard.press("Escape");
+    await picked("Envy").click();
+    await scene.first().click();
+    await scene.last().click({ modifiers: ["ControlOrMeta"] });
+    const chosen = await scene
+      .and(page.locator('[aria-pressed="true"]'))
+      .evaluateAll((all) => all.map((one) => one.getAttribute("data-scene")));
+    expect(chosen).toHaveLength(2);
+
+    for (const name of ["Threads", "Encounters"]) {
+      // One after the other is the point.
+      /* oxlint-disable no-await-in-loop */
+      await view(name).click();
+      await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
+      await expect(list.getByRole("combobox", { name: "Order" })).toHaveValue("name");
+      await expect(button(page, "Tag kind: 2 of 12")).toBeVisible();
+      await expect(picked("Envy")).toHaveAttribute("aria-pressed", "true");
+      for (const id of chosen) {
+        await expect(page.locator(`[data-scene="${id}"]`).first()).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+      }
+      await expect(button(page, "Clear filters")).toBeVisible();
+      await expectAccessible(page);
+      const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
+      expect(await wide()).toBeLessThanOrEqual(width);
+      /* oxlint-enable no-await-in-loop */
+    }
+
+    // Any other view ends it, as before.
+    await view("Tags").click();
+    await view("Threads").click();
+    await expect(picked("Envy")).toHaveAttribute("aria-pressed", "false");
+    await expect(button(page, "Tag kind: All but Utility")).toBeVisible();
+    await expect(scene.and(page.locator('[aria-pressed="true"]'))).toHaveCount(0);
+  });
+}
+
+test("the search goes straight to Encounters", async ({ page }) => {
+  await openScenes(page, tagged());
+  await page.getByRole("combobox", { name: "Search" }).fill("Encounters");
+  await page
+    .getByRole("option", { name: /^Encounters/ })
+    .first()
+    .click();
+  await expect(web(page)).toBeVisible();
 });

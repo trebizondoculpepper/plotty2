@@ -4,7 +4,11 @@ A **thread** is a view of a tag over time. It follows one [tag](story-model.md#t
 
 **What it is for:** to see the timeline of anything in the story, a character or an object, so that the author can judge it. It can show a narrative that never ends. The owner's example is the genie of the ring in Aladdin. He comes in near the beginning, given by the evil vizier, and helps Aladdin. Once the genie of the lamp appears, we never hear from him again. What was supposed to have happened to him? He has just disappeared from the story. A list of scenes hides that. A line that stops halfway shows it at once.
 
-The view always covers the whole story, also when only some chapters are chosen, and says so.
+There are two views of threads, each with a tab of its own, side by side. **Threads** has a lane for each tag, and answers what becomes of it. **Encounters** draws each tag as a line, and answers who meets whom, and when. All that is said here of the list of tags and of selecting scenes goes for both.
+
+**What is chosen in one of them is there in the other:** the tags that show and their order, "Tag kind", the words in the search of the list, the tag that is picked out, and the selected scenes. On arrival each of these can be seen without opening anything: the name of the tag is pressed in the list, selected scenes have their ring, "Tag kind" says what it shows, and the line of the [filter](common-rules.md#how-things-fade) stands above the view. None of it is only a colour.
+
+Both always cover the whole story, also when only some chapters are chosen, and say so.
 
 ## The places in a thread
 
@@ -38,25 +42,23 @@ A gun that is shown and never fires does get a [warning](story-model.md#a-gun-th
 On the left is a list of all tags, grouped by type as in the [library](tags.md#the-list), with a field to search them. Each has a tick box "Show", its icon, its colour and its name.
 
 - **"Show"** chooses the tags whose threads are drawn. Every tag that is linked to a scene starts ticked, and so does one that is linked later, unless the author has unticked it. "All", "None" and the heading of each type tick or untick several at once. While something is searched for, that is only the tags that were found. [Intensity](intensity.md) uses the same choice.
-- **"Tag kind: All but Utility"** opens a list of the [types](story-model.md#types-of-tags) with a checkbox each, and the number of their tags. **Tags of the type Utility are left out at first,** since they help the author to work and say nothing about the story. A tag goes as soon as it gets that type, also when it was ticked, and comes back with another one. A scene with only such tags is treated like one without tags. "All kinds" has everything, with those too. With "Character" ticked, the list and the threads have characters only, and with "Emotion" too they have both. "All but Utility" ends it. What is ticked with "Show" stays as it was, and only what is ticked has a thread. It works together with the search. The button says what is chosen: "Tag kind: Character", or "Tag kind: 2 of 12". It ends when another view is opened, or a new tag is added. It goes for Swimlanes and Encounters alike.
+- **"Tag kind: All but Utility"** opens a list of the [types](story-model.md#types-of-tags) with a checkbox each, and the number of their tags. **Tags of the type Utility are left out at first,** since they help the author to work and say nothing about the story. A tag goes as soon as it gets that type, also when it was ticked, and comes back with another one. A scene with only such tags is treated like one without tags. "All kinds" has everything, with those too. With "Character" ticked, the list and the threads have characters only, and with "Emotion" too they have both. "All but Utility" ends it. What is ticked with "Show" stays as it was, and only what is ticked has a thread. It works together with the search. The button says what is chosen: "Tag kind: Character", or "Tag kind: 2 of 12". It ends when any view but Threads and Encounters is opened, or a new tag is added.
 - **Order:** "By introduction", which is chosen at first, "By last seen", or "By name". "By last seen" puts the tags that disappear earliest at the top. The threads follow it as one list, and the list of tags follows it within each type. Tags that are only in unplaced scenes come after the others, and tags without scenes last.
 - Clicking a name **picks out** the tag: the others fade. Clicking it again, or "Clear filters", ends that. Only one can be picked out here. A tag that wasn't ticked is ticked by it. A faded thread is clear again while the pointer or the keyboard is on it.
-- Double-clicking a name in the list or in Encounters, or clicking it in Swimlanes, opens the [Tag Inspector](tags.md#the-tag-inspector). So do its menu and "✎", which stands beside the name in the list while the tag is picked out.
+- Double-clicking a name in the list or in Encounters, or clicking the name of a lane, opens the [Tag Inspector](tags.md#the-tag-inspector). So do its menu and "✎", which stands beside the name in the list while the tag is picked out.
 - "+ New tag" asks for a name, and works as in the [library](tags.md#the-list). `Return` or "Add" adds it, and `Escape`, Cancel or a click outside closes the dialog.
 
 With no tags, or only Utility tags that no scene has, as in a new story, the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread.", and when no tag is of the chosen kinds, "No tag is of this kind." With only Utility tags, of which a scene has one, and no kind chosen, it says "All tags are of the kind Utility. Choose it in “Tag kind” to see them."
 
 The choice and the order stay when another view is opened, and start afresh when the page is opened again.
 
-## Swimlanes
+## Lanes
 
-One row for each chosen tag: its name, and its scenes in story order joined by short lines. A scene is a box in the tag's colour with "Introduced — title", "Step 1 — title" "Last seen — title" or "Unplaced — title". Under that is the [role](story-model.md#the-role), if the link has one: Chekhov's gun reads "revealed" in its first box and "fired" in its last. Hovering shows the place in the chapter, and "no role" for a link without one, and the [intensity](story-model.md#linking-a-tag-to-a-scene).
+The view Threads has one row for each chosen tag: its name, and its scenes in story order joined by short lines. A scene is a box in the tag's colour with "Introduced — title", "Step 1 — title" "Last seen — title" or "Unplaced — title". Under that is the [role](story-model.md#the-role), if the link has one: Chekhov's gun reads "revealed" in its first box and "fired" in its last. Hovering shows the place in the chapter, and "no role" for a link without one, and the [intensity](story-model.md#linking-a-tag-to-a-scene).
 
 After the box of Last seen the row says how long the tag has been gone, unless that is the last placed scene of the story. Unplaced boxes come after that, with a dashed outline. A tag without scenes says "No scenes yet". Long rows wrap or scroll inside the page.
 
 ## Encounters
-
-"Swimlanes" and "Encounters" above the threads switch between the two. The tags, their order and the one that is picked out stay the same.
 
 Each chosen tag is a line that runs from left to right through its scenes.
 
@@ -71,12 +73,12 @@ Each chosen tag is a line that runs from left to right through its scenes.
 
 ## Selecting scenes
 
-In both layouts scenes are [selected and opened as in every view](common-rules.md#clicking-and-selecting): a click selects, `Cmd`+click adds or takes out, `Shift`+click takes a range, and a double-click or `Return` opens the [Scene Inspector](shared-windows.md#scene-inspector). `Space` does what a click does. A right-click or a long press opens the [scene menu](shared-windows.md#scene-menu), and the [keys for scenes](common-rules.md#keys) work too.
+In both views scenes are [selected and opened as in every view](common-rules.md#clicking-and-selecting): a click selects, `Cmd`+click adds or takes out, `Shift`+click takes a range, and a double-click or `Return` opens the [Scene Inspector](shared-windows.md#scene-inspector). `Space` does what a click does. A right-click or a long press opens the [scene menu](shared-windows.md#scene-menu), and the [keys for scenes](common-rules.md#keys) work too.
 
 - **A scene in several lanes is one scene.** Selecting it in one lane selects it in all of them, and it counts once.
-- **In Swimlanes the arrow keys and `Shift` go by the lane** that they are used in. `Shift`+click in another lane, where the first scene isn't, takes the scenes between the two in story order.
+- **In Threads the arrow keys and `Shift` go by the lane** that they are used in. `Shift`+click in another lane, where the first scene isn't, takes the scenes between the two in story order.
 - `Tab` stops once in each lane, and once in Encounters. When a menu or window closes, the focus is back in the same lane.
-- The other layout shows the same scenes, so the selection stays when the layout changes.
+- The other view shows the same scenes, so the selection stays when the author goes there.
 - `Escape` closes the pop-up of a dot first, and then clears the selection.
 
 ## Clearing
@@ -95,4 +97,5 @@ It names the tags that are chosen in the list, and works on those only. It start
 - Moving C before A then makes C Introduced and B Last seen.
 - In a story of 20 placed scenes, a tag that is only in scenes 2, 4 and 6 says "not seen in the last 14 scenes", and its line in Encounters ends with 14 empty columns after it.
 - Moving a chapter to another place changes the order of columns in Encounters.
-- Unticking a tag takes it out of Threads and Intensity, and changes nothing in the story.
+- With a tag picked out and two scenes selected in Encounters, going to Threads shows the same, and so does going back. After a visit to Tags, neither is there any more.
+- Unticking a tag takes it out of Threads, Encounters and Intensity, and changes nothing in the story.

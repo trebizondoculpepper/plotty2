@@ -5,6 +5,8 @@ import type { TagFilter } from "./model/tagFilter.ts";
 import type { AutosaveState, TurnsStore } from "./state/autosave.ts";
 
 export interface ViewProps {
+  /** The id of the view, for a screen that is more than one. */
+  readonly view: string;
   readonly story: Story;
   /**
    * Changes the story. The function gets the story as it is by then. Changes that follow each other
@@ -111,19 +113,29 @@ export interface View {
    * the whole row goes.
    */
   readonly sceneTools?: "inside" | "menu" | "none";
+  /**
+   * Views with the same word here have the same `Screen`, which stays when the author goes from one to
+   * the other. What is selected, picked out and filtered in it stays too.
+   */
+  readonly sharedBy?: string;
   readonly Screen: ComponentType<ViewProps>;
 }
 
 export interface FoundView extends View {
-  /** The name of its folder. */
+  /** The name of its folder, or what stands before `.view.ts` in the name of its file. */
   readonly id: string;
 }
 
 /** Puts views in the order of their tabs, from the files that they were found in. */
 export function viewsIn(files: Readonly<Record<string, { readonly view: View }>>): FoundView[] {
   return Object.entries(files)
-    .map(([path, { view }]) => ({ ...view, id: path.split("/").at(-2) ?? path }))
+    .map(([path, { view }]) => ({ ...view, id: idOf(path) }))
     .sort((a, b) => a.place - b.place || a.id.localeCompare(b.id));
+}
+
+function idOf(path: string): string {
+  const [folder = path, file = ""] = path.split("/").slice(-2);
+  return file.endsWith(".view.ts") ? file.slice(0, -".view.ts".length) : folder;
 }
 
 export function openingView(views: readonly FoundView[]): FoundView | undefined {

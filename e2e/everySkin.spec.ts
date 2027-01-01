@@ -66,7 +66,16 @@ for (const skin of OTHERS) {
     await page.setViewportSize({ width: 320, height: 640 });
     await openScenes(page, colorful());
     await choose(page, skin);
-    for (const name of ["Scenes", "Wheel", "Ideas", "Threads", "Intensity", "Text", "Tags"]) {
+    for (const name of [
+      "Scenes",
+      "Wheel",
+      "Ideas",
+      "Threads",
+      "Encounters",
+      "Intensity",
+      "Text",
+      "Tags",
+    ]) {
       await view(page, name).click();
       await expectAccessible(page, SIGNS);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(320);

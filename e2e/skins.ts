@@ -89,7 +89,7 @@ const SCREENS: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
   ["By chapter", (page) => chooseLayout(page, "By chapter")],
   ["Ideas", (page) => view(page, "Ideas").click()],
   ["Threads", (page) => view(page, "Threads").click()],
-  ["Encounters", (page) => button(page, "Encounters").click()],
+  ["Encounters", (page) => view(page, "Encounters").click()],
   ["Intensity", (page) => view(page, "Intensity").click()],
   ["Text", (page) => view(page, "Text").click()],
   ["Tags", (page) => view(page, "Tags").click()],
@@ -101,7 +101,7 @@ export async function throughScreens(
   look: (name: string) => Promise<void>,
 ): Promise<void> {
   for (const [name, open] of SCREENS) {
-    await view(page, name === "Encounters" ? "Threads" : "Scenes").click();
+    await view(page, "Scenes").click();
     if (name === "Overview") await button(page, "Overview").click();
     if (name === "List") await button(page, "Detail").click();
     if (name === "By chapter") await view(page, "Wheel").click();
