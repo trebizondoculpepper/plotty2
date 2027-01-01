@@ -86,6 +86,42 @@ for (const way of ["Skip", "Escape"])
     await expect(welcome(page)).toHaveCount(0);
   });
 
+const KEPT =
+  "Plotty keeps autosaved stories in this browser on this device. Clearing browser data can erase them. Use Download story regularly to download a backup file.";
+const NOT_KEPT =
+  "Plotty is not keeping a copy of your story in this browser. Use Download story to download a file, or your work can be lost.";
+for (const [how, words] of [
+  ["browser", KEPT],
+  [
+    "tab",
+    "Plotty keeps your story only while this tab is open. Use Download story regularly to download a backup file.",
+  ],
+  ["off", NOT_KEPT],
+  ["refused", NOT_KEPT],
+]) {
+  test(`it says how work can be lost, and how to back it up: ${how}`, async ({ page }) => {
+    await page.addInitScript((choice) => {
+      if (choice !== "refused") return localStorage.setItem("plotty.device.autosave", choice);
+      IDBFactory.prototype.open = () => {
+        throw new DOMException("No", "QuotaExceededError");
+      };
+    }, how);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("./");
+    // The focus goes past it, so a screen reader gets it with the dialog.
+    await expect(welcome(page)).toHaveAccessibleDescription(words);
+    await expect(page.getByRole("radio", { name: "Light" })).toBeFocused();
+    await expect(welcome(page).getByText(/^Plotty (keeps|is not)/)).toBeInViewport({ ratio: 1 });
+    await expectAccessible(page);
+
+    // It is there whichever way the author leaves, and the menu has what it names.
+    await button(page, "Skip").click();
+    await button(page, "Create story").click();
+    await page.getByRole("button", { name: /Menu$/ }).click();
+    await expect(page.getByRole("menuitem", { name: "Download story", exact: true })).toBeVisible();
+  });
+}
+
 test("a story that the browser kept stays as it is behind it", async ({ page }) => {
   await openKept(page, example());
   await expect(welcome(page)).toBeVisible();

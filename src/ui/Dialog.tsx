@@ -12,11 +12,14 @@ interface DialogProps {
   readonly holdsView?: boolean;
   /** Something in it isn't saved yet, so a click outside doesn't close it. */
   readonly holdsWork?: boolean;
+  /** The id of what a screen reader says when it opens, if the focus goes past that. */
+  readonly describedBy?: string;
 }
 
 /** A window that needs an answer. It keeps the focus, and gives it back when it closes. */
 export function Dialog(props: DialogProps) {
   const { title, onClose, children, buttons, holdsView = false, holdsWork = false } = props;
+  const { describedBy } = props;
   const id = useId();
   const name = holdsView ? title : undefined;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -34,6 +37,7 @@ export function Dialog(props: DialogProps) {
       closedby={holdsWork ? "closerequest" : "any"}
       aria-label={name}
       aria-labelledby={name === undefined ? id : undefined}
+      aria-describedby={describedBy}
       data-wide={holdsView}
       className={styles.dialog}
       onCancel={(event) => {

@@ -402,7 +402,13 @@ The first thing that an author sees, once in each browser, is the dialog "Welcom
 - **"Open an example"** opens the screen for a new story with the first example chosen. The others stand beside it, and nothing happens before "Create story".
 - **"Skip"**, `Escape` or a click beside it goes on without a tour, and turns the tours off. System settings turns them on.
 
-Above them stand two choices that can be left alone, and that close nothing:
+Above these it says how the work can be lost, and how to have a copy of it elsewhere. It names the item of the menu, "Download story", and needs no answer. It follows what [Autosave](#autosave) does while the dialog is open:
+
+- **In this browser:** "Plotty keeps autosaved stories in this browser on this device. Clearing browser data can erase them. Use **Download story** regularly to download a backup file."
+- **In this tab only:** "Plotty keeps your story only while this tab is open. Use **Download story** regularly to download a backup file."
+- **Off, or when the browser refuses a copy:** "Plotty is not keeping a copy of your story in this browser. Use **Download story** to download a file, or your work can be lost."
+
+Below that stand two choices that can be left alone, and that close nothing:
 
 - **"Appearance":** Light, which is Paper, Dark, which is Neon, or System. It is the [skin](appearance.md#skins), as in System settings, and shows at once.
 - **"Help improve Plotty?"** asks whether [reports](common-rules.md#reports) may be sent. It says what they are and where to change the answer. "Enable telemetry" and "No thanks" look the same, and neither is chosen at first. It is there only on the published page and while nothing is decided. Going on with "Skip" without an answer is a no. The other two ways decide nothing, and then nothing is sent either. The question doesn't come again.

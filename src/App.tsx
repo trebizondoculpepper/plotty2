@@ -1225,7 +1225,7 @@ export function App({ views, opened }: AppProps) {
                 onClose={() => setIsListingNotes(false)}
               />
             )}
-            {isWelcoming && <Welcome onGoOn={leaveWelcome} />}
+            {isWelcoming && <Welcome saving={saving} onGoOn={leaveWelcome} />}
             {beginning && !isWelcoming && (
               <NewStory
                 initial={wantsExample ? EXAMPLES[0] : null}

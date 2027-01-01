@@ -3,6 +3,11 @@
   color: var(--action-text);
 }
 
+.safety {
+  display: block;
+  margin: 1em 0;
+}
+
 .question {
   margin-top: 16px;
   padding: 12px;

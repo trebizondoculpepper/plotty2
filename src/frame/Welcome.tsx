@@ -6,6 +6,7 @@ import {
   isDiagnosticsDecided,
   onDiagnosticsChange,
 } from "../state/diagnostics.ts";
+import type { AutosaveState } from "../state/autosave.ts";
 import { chooseSkin, DARK, LIGHT, SYSTEM, useSkinChoice } from "../theme/skins.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import settings from "./SystemSettings.module.css";
@@ -15,6 +16,7 @@ import styles from "./Welcome.module.css";
 export type WayOn = "tour" | "example" | "skip";
 
 interface WelcomeProps {
+  readonly saving: Pick<AutosaveState, "place" | "failed">;
   readonly onGoOn: (way: WayOn) => void;
 }
 
@@ -25,7 +27,8 @@ const APPEARANCES = [
 ];
 
 /** The first thing that an author sees in this browser, once. Everything in it can be chosen later too. */
-export function Welcome({ onGoOn }: WelcomeProps) {
+export function Welcome({ saving, onGoOn }: WelcomeProps) {
+  const safety = useId();
   // An answer given here doesn't take the question away.
   const [isAsking] = useState(() => canReport() && !isDiagnosticsDecided());
   const skin = useSkinChoice();
@@ -38,6 +41,7 @@ export function Welcome({ onGoOn }: WelcomeProps) {
   return (
     <Dialog
       title="Welcome to Plotty"
+      describedBy={safety}
       onClose={() => goOn("skip")}
       buttons={
         <>
@@ -58,6 +62,12 @@ export function Welcome({ onGoOn }: WelcomeProps) {
         you open it. “Skip” leaves them off. You can start them later in System settings, in the
         menu.
       </p>
+      {/* When it changes while this is open, the new words are said. */}
+      <output className={styles.safety}>
+        <span id={safety}>
+          <Safety {...saving} />
+        </span>
+      </output>
       <fieldset className={settings.choice}>
         <legend>Appearance</legend>
         {APPEARANCES.map(({ id, name }) => (
@@ -77,6 +87,31 @@ export function Welcome({ onGoOn }: WelcomeProps) {
       </p>
       {isAsking && <Question />}
     </Dialog>
+  );
+}
+
+/** How the work can be lost, and how to keep a copy of it elsewhere. */
+function Safety({ place, failed }: WelcomeProps["saving"]) {
+  // What the menu calls it.
+  const download = <strong>Download story</strong>;
+  if (place === "off" || failed) {
+    return (
+      <>
+        Plotty is not keeping a copy of your story in this browser. Use {download} to download a
+        file, or your work can be lost.
+      </>
+    );
+  }
+  return place === "tab" ? (
+    <>
+      Plotty keeps your story only while this tab is open. Use {download} regularly to download a
+      backup file.
+    </>
+  ) : (
+    <>
+      Plotty keeps autosaved stories in this browser on this device. Clearing browser data can erase
+      them. Use {download} regularly to download a backup file.
+    </>
   );
 }
 
