@@ -1,7 +1,10 @@
 import { useId } from "react";
 import { RichTextEditor } from "../../editor/RichTextEditor.tsx";
+import { firstUnit, goalOf } from "../../model/goal.ts";
 import { editSynopsis, renameStory } from "../../model/story.ts";
 import { storyHeading } from "../../model/titles.ts";
+import { keepGoal } from "../../ui/keepGoal.ts";
+import { TargetField } from "../../ui/TargetField.tsx";
 import type { ViewProps } from "../../view.ts";
 import { AutosaveStatus } from "./AutosaveStatus.tsx";
 import { ChapterSizes } from "./ChapterSizes.tsx";
@@ -15,6 +18,7 @@ import styles from "./StoryPage.module.css";
 /** What is about the whole story, and not about one part of it. */
 export function StoryPage({ story, change, saving, onOpenTag, ...on }: ViewProps) {
   const title = useId();
+  const goal = goalOf(story);
   return (
     <div className={styles.page}>
       <h2 className={styles.which}>{storyHeading(story)}</h2>
@@ -42,6 +46,14 @@ export function StoryPage({ story, change, saving, onOpenTag, ...on }: ViewProps
         />
       </section>
       <StoryKindChoice story={story} change={change} />
+      <div className={styles.target}>
+        <TargetField
+          goal={goal}
+          firstUnit={firstUnit(story)}
+          where="whole story"
+          onSave={(next) => keepGoal(story, change, { kind: "story" }, goal, next)}
+        />
+      </div>
       <SavedVersion saving={saving} />
       <StoryFile story={story} saving={saving} onDownload={on.onDownload} />
       <AutosaveStatus saving={saving} onSettings={on.onAutosave} />

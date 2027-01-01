@@ -5,8 +5,9 @@ import { highlightsIn, PASSAGE_FIELDS } from "../model/passages.ts";
 import { isColor } from "../model/recolor.ts";
 import { allChapters, placedIn } from "../model/placement.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
+import { goalOf, isGoal } from "../model/goal.ts";
 import type { Story } from "../model/story.ts";
-import { importanceOf, isTarget } from "../model/sceneWeight.ts";
+import { importanceOf } from "../model/sceneWeight.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import { firstSymbol } from "../model/tags.ts";
 import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
@@ -28,14 +29,23 @@ export function brokenContracts(story: Story): string[] {
   const all = [...chapters, ...scenes, ...tags, ...ideas];
   expect(ids(all).size === all.length, "no two things have the same id");
   expect(story.chapters.length > 0, "a story has a chapter");
+  expect(
+    [story, ...chapters].map(goalOf).every((goal) => goal === null || isGoal(goal)),
+    "the story and its chapters have targets that can be, or none",
+  );
   for (const { id, color } of [...chapters, ...scenes, ...ideas]) {
     expect(color === null || isColor(color), `${id} has a colour, or none`);
   }
 
   const isPlaced = placedIn(story);
-  for (const { id, chapter, tags: links, importance, target, angle } of scenes) {
+  for (const { id, chapter, tags: links, importance, target, minutes, angle } of scenes) {
     expect(importanceOf(importance) !== null, `scene ${id} has an importance that exists`);
-    expect(target === null || isTarget(target), `scene ${id} has a target in whole words, or none`);
+    expect(
+      (target === null || isGoal({ unit: "words", number: target })) &&
+        (minutes === undefined ||
+          (target === null && isGoal({ unit: "minutes", number: minutes }))),
+      `scene ${id} has one target that can be, or none`,
+    );
     expect(chapter === null || chapterIds.has(chapter), `scene ${id} is in a chapter of the story`);
     expect(angle === null || !isPlaced({ chapter }), `scene ${id} has an angle only when unplaced`);
     expect(

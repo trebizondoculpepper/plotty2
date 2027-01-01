@@ -14,6 +14,8 @@ interface DraftFieldProps {
   readonly lines?: number;
   readonly placeholder?: string;
   readonly inputMode?: "decimal" | "numeric";
+  /** Return was pressed, and the text is kept. */
+  readonly onEnter?: () => void;
   /** Words that the field suggests. */
   readonly suggestions?: readonly string[];
 }
@@ -30,6 +32,7 @@ export function DraftField({
   onSave,
   lines = 1,
   suggestions,
+  onEnter,
   ...rest
 }: DraftFieldProps) {
   const id = useId();
@@ -58,7 +61,7 @@ export function DraftField({
     // Return also ends a word that is being composed, such as one in Japanese.
     if (event.key === "Enter" && lines === 1 && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      save();
+      if (save()) onEnter?.();
     }
   }
 

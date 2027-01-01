@@ -14,6 +14,10 @@ export interface Story {
   title: string;
   /** A novel when left out. A play has acts where a novel has chapters. */
   kind?: "novel" | "play";
+  /** How many words it is meant to have. */
+  target?: number;
+  /** Or how many minutes it is meant to take on the stage. Never both, here, in a chapter or a scene. */
+  minutes?: number;
   /** What happens in the story as a whole. */
   synopsis?: RichText;
   /** Those of the book, at least one, in their order. */
@@ -54,6 +58,8 @@ export interface Story {
 export interface Chapter {
   title: string;
   color?: Color;
+  target?: number;
+  minutes?: number;
   /** Only in an older file. */
   notes?: RichText;
 }
@@ -106,6 +112,7 @@ export interface Scene {
   importance?: 1 | 2 | 3 | 4;
   /** How many words the text is meant to have. */
   target?: number;
+  minutes?: number;
   /**
    * Where an unplaced scene stands on the outer track of the wheel: the degrees from the start of the
    * story to its middle, clockwise. The next free place when left out.

@@ -1,4 +1,5 @@
 import { activeIdeas } from "../model/ideas.ts";
+import { goalOf, type Goal } from "../model/goal.ts";
 import { allChapters } from "../model/placement.ts";
 import type { Chapter, Color, Story } from "../model/story.ts";
 import { originOf } from "./history.ts";
@@ -20,10 +21,35 @@ interface Drafted<Value> {
   readonly to: Value;
 }
 
+export const DRAFT_FIELDS = ["title", "color", "goal"] as const;
+
 /** The changes to a chapter that its Inspector holds until they are saved. */
 export interface ChapterDraft {
   readonly title?: Drafted<string>;
   readonly color?: Drafted<Color | null>;
+  readonly goal?: Drafted<Goal | null>;
+}
+
+/** What the draft of a chapter can change, as the chapter has it. */
+export interface Editable {
+  readonly title: string;
+  readonly color: Color | null;
+  readonly goal: Goal | null;
+}
+
+const editable = (chapter: Chapter): Editable => ({
+  title: chapter.title,
+  color: chapter.color,
+  goal: goalOf(chapter),
+});
+
+/** Whether two values of a field are the same. A goal is an object, and the others are plain. */
+const isSame = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other);
+
+/** Whether saving the draft would change the chapter. */
+export function isChanged(draft: ChapterDraft, chapter: Chapter): boolean {
+  const now = editable(chapter);
+  return DRAFT_FIELDS.some((field) => draft[field] && !isSame(draft[field].to, now[field]));
 }
 
 export type Side = "left" | "right";
@@ -564,11 +590,7 @@ export function isUnsaved({ id, draft, origin }: Inspector, story: Story): boole
   // Another version of a story can have a chapter with the same id.
   const isOwn = origin === originOf(story);
   const chapter = isOwn ? allChapters(story).find((each) => each.id === id) : undefined;
-  const fields = ["title", "color"] as const;
-  return fields.some((field) => {
-    const own = draft[field];
-    return own !== undefined && own.to !== chapter?.[field];
-  });
+  return chapter ? isChanged(draft, chapter) : Object.keys(draft).length > 0;
 }
 
 /**
@@ -604,11 +626,12 @@ export function drafted<Field extends keyof ChapterDraft>(
   draft: ChapterDraft,
   chapter: Chapter,
   field: Field,
-  to: Chapter[Field],
+  to: Editable[Field],
 ): ChapterDraft {
-  const from = draft[field] ? draft[field].from : chapter[field];
+  const now = editable(chapter)[field];
+  const from = draft[field] ? draft[field].from : now;
   const { [field]: _, ...others } = draft;
-  return to === chapter[field] ? others : { ...others, [field]: { from, to } };
+  return isSame(to, now) ? others : { ...others, [field]: { from, to } };
 }
 
 /** Whether something else has changed what the draft began from, so that saving would replace it. */
@@ -618,5 +641,6 @@ export function isOvertaken(
   field: keyof ChapterDraft,
 ): boolean {
   const own = draft[field];
-  return own !== undefined && own.from !== chapter[field] && own.to !== chapter[field];
+  const now = editable(chapter)[field];
+  return own !== undefined && !isSame(own.from, now) && !isSame(own.to, now);
 }

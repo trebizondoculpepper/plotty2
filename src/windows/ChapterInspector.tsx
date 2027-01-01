@@ -1,15 +1,24 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { chapterHeading } from "../model/chapters.ts";
+import { firstUnit, goalOf } from "../model/goal.ts";
 import type { Chapter, Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
-import { drafted, isOvertaken, type ChapterDraft } from "../state/inspectors.ts";
+import {
+  DRAFT_FIELDS,
+  drafted,
+  isChanged as hasChanged,
+  isOvertaken,
+  type ChapterDraft,
+  type Editable,
+} from "../state/inspectors.ts";
 import { LABELS } from "../theme/palettes.ts";
 import { usePartName } from "../ui/partName.ts";
 import { LinkedIdeas } from "./LinkedIdeas.tsx";
 import { saveDrafts } from "./saveDrafts.ts";
 import { chapterTitle } from "../model/titles.ts";
 import { Palette } from "../ui/Palette.tsx";
+import { TargetField } from "../ui/TargetField.tsx";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import { standOf, viewName } from "./inspectorPlaces.ts";
 import styles from "./ChapterInspector.module.css";
@@ -36,10 +45,9 @@ interface ChapterInspectorProps {
 }
 
 const LIMITS = { min: { width: 320, height: 240 }, max: { width: 1000, height: 1000 } };
-const FIELDS = ["title", "color"] as const;
-const WORDS = { title: "title", color: "colour" };
+const WORDS = { title: "title", color: "colour", goal: "target" };
 
-/** The title, the colour and the linked ideas of a chapter. The first two change once they are saved. */
+/** The title, the target, the colour and the linked ideas of a chapter. All but the last change once they are saved. */
 export function ChapterInspector(props: ChapterInspectorProps) {
   const { story, change, chapter, place, focusCount, draft, onDraft } = props;
   const { awaited, onDone, onClose } = props;
@@ -48,11 +56,14 @@ export function ChapterInspector(props: ChapterInspectorProps) {
   /** The chapter whose changes it asks about. */
   const [asked, setAsked] = useState<string | null>(null);
   const back = useRef<HTMLElement>(null);
-  const isChanged = FIELDS.some((field) => draft[field] && draft[field].to !== chapter[field]);
+  const isChanged = hasChanged(draft, chapter);
+  const ownForm = useRef<HTMLFormElement>(null);
+  /** A target was refused, and the author may not have seen that yet. */
+  const isRefused = useRef(false);
   const isAsking = asked === chapter.id && isChanged && !props.isShared;
   // What it asked about is gone, or this has gone to another chapter.
   if (asked !== null && !isAsking) setAsked(null);
-  const overtaken = FIELDS.filter((field) => isOvertaken(draft, chapter, field));
+  const overtaken = DRAFT_FIELDS.filter((field) => isOvertaken(draft, chapter, field));
   const { one, One } = divisionOf(story);
 
   function keepEditing() {
@@ -60,11 +71,23 @@ export function ChapterInspector(props: ChapterInspectorProps) {
     back.current?.focus();
   }
 
-  function edit<Field extends keyof ChapterDraft>(field: Field, to: Chapter[Field]) {
+  function edit<Field extends keyof ChapterDraft>(field: Field, to: Editable[Field]) {
     onDraft(drafted(draft, chapter, field, to));
   }
 
+  /** What is in the chapter now, in place of what was changed here. */
+  function takeNewer(field: keyof ChapterDraft) {
+    const { [field]: _, ...others } = draft;
+    onDraft(others);
+  }
+
   function save() {
+    // A click on "Save" right after the number would close the window over the message.
+    const isNews = isRefused.current;
+    isRefused.current = false;
+    // Escape or another unit can have taken the message away since.
+    const wrong = area.current?.querySelector<HTMLElement>('input[aria-invalid="true"]');
+    if (isNews && wrong) return wrong.focus();
     if (isChanged) saveDrafts(story, change, [{ id: chapter.id, draft }]);
     onDone();
   }
@@ -125,6 +148,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
     >
       <div ref={area} className={styles.fields}>
         <form
+          ref={ownForm}
           id={form}
           onSubmit={(event) => {
             event.preventDefault();
@@ -141,6 +165,21 @@ export function ChapterInspector(props: ChapterInspectorProps) {
               onChange={({ target }) => edit("title", target.value)}
             />
           </label>
+          <TargetField
+            key={chapter.id}
+            goal={draft.goal ? draft.goal.to : goalOf(chapter)}
+            firstUnit={firstUnit(story)}
+            onSave={(goal) => {
+              isRefused.current = false;
+              edit("goal", goal);
+            }}
+            onRefuse={() => (isRefused.current = true)}
+            onEnter={() => {
+              // What was typed has to be in the draft by then.
+              flushSync(() => {});
+              ownForm.current?.requestSubmit();
+            }}
+          />
         </form>
         <div role="alert" className={styles.overtaken}>
           {overtaken.map((field) => (
@@ -150,7 +189,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
               <button
                 type="button"
                 onClick={() => {
-                  edit(field, chapter[field]);
+                  takeNewer(field);
                   area.current?.querySelector("input")?.focus();
                 }}
               >

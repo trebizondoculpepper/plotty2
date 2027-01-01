@@ -1288,7 +1288,9 @@ test("the steps are of the shape that a story has now", async () => {
   // as "stamp" and "words", needs no new number: the old steps are right as they are.
   expect(shape.sort()).toMatchInlineSnapshot(`
     [
-      "story.chapters: color id title",
+      "story.chapters.goal: number unit",
+      "story.chapters: color goal id title",
+      "story.goal: number unit",
       "story.hub: hidden inner middle outer",
       "story.ideas.became: id kind",
       "story.ideas.belongsTo: id kind",
@@ -1297,10 +1299,11 @@ test("the steps are of the shape that a story has now", async () => {
       "story.links: between label",
       "story.pictures: id image name of shows source standsForScene",
       "story.scenes.tags: intensity role tag words",
-      "story.scenes: angle chapter color id importance precis prompt tags target text title",
+      "story.scenes: angle chapter color id importance minutes precis prompt tags target text title",
       "story.tags: color description icon id name notes otherNames stamp type",
-      "story.unplacedChapters: color id title",
-      "story: chapters guide hub ideas kind links pictures scenes synopsis tags title unplacedChapters",
+      "story.unplacedChapters.goal: number unit",
+      "story.unplacedChapters: color goal id title",
+      "story: chapters goal guide hub ideas kind links pictures scenes synopsis tags title unplacedChapters",
     ]
   `);
 });

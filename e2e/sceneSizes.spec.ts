@@ -119,7 +119,7 @@ test("without any targets or text it says why all are equal", async ({ page }) =
   await gear(page).click();
   await expect(said).toHaveText("");
   await size(page).selectOption({ label: "Target words" });
-  await expect(said).toHaveText(`No placed scene has a target yet, ${wait}`);
+  await expect(said).toHaveText(`No placed scene has a target in words yet, ${wait}`);
   await expectAccessible(page);
   await size(page).selectOption({ label: "Actual words" });
   await expect(said).toHaveText(`No placed scene has any text yet, ${wait}`);
@@ -147,7 +147,7 @@ test("an edit that takes the last target away says why all are equal", async ({ 
   await target.fill("");
   await target.press("Tab");
   await expect(said.filter({ hasText: "equally wide" })).toHaveText(
-    "No placed scene has a target yet, so all are equally wide.",
+    "No placed scene has a target in words yet, so all are equally wide.",
   );
 });
 

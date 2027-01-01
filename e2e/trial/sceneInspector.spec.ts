@@ -181,7 +181,7 @@ test("a scene can be placed, moved and unplaced", async ({ page }) => {
 test("a scene has an importance and a target, whatever its tags and its text", async ({ page }) => {
   await openFollowing(page, "Scene 1");
   const importance = combo(page, "Importance");
-  const target = field(page, "Target words");
+  const target = field(page, "Target");
   await expect(importance.getByRole("option")).toHaveText([
     "1 Minor",
     "2 Standard",
@@ -228,7 +228,7 @@ test("a target that is no number of words is refused, and an empty one is none",
   page,
 }) => {
   await open(page, "Scene 1");
-  const target = field(page, "Target words");
+  const target = field(page, "Target");
   const before = await target.boundingBox();
   await target.fill("many");
   await page.keyboard.press("Enter");
@@ -252,14 +252,14 @@ test("a target that is no number of words is refused, and an empty one is none",
 test("importance and target are there after a refresh", async ({ page }) => {
   await openFollowing(page, "Scene 1");
   await combo(page, "Importance").selectOption("3 Major");
-  await field(page, "Target words").fill("800");
+  await field(page, "Target").fill("800");
   await page.keyboard.press("Enter");
   await pause(page);
   await pause(page);
   await page.reload();
   await row(page, "Scene 1").click({ position: { x: 5, y: 5 } });
   await expect(combo(page, "Importance")).toHaveValue("3");
-  await expect(field(page, "Target words")).toHaveValue("800");
+  await expect(field(page, "Target")).toHaveValue("800");
 });
 
 test("deleting needs a second click, closes the window and can be undone", async ({ page }) => {
@@ -369,10 +369,10 @@ test.describe("on a phone", () => {
     await expect.poll(() => placeOf(page)).toEqual({ x: 0, y: 320, width: 390, height: 480 });
     await addTag(page, "A tag with a very long name that needs more than one line");
     await combo(page, "Importance").selectOption("1 Minor");
-    await field(page, "Target words").tap();
+    await field(page, "Target").tap();
     await page.keyboard.type("250");
     await button(page, "Main text").tap();
-    await expect(field(page, "Target words")).toHaveValue("250");
+    await expect(field(page, "Target")).toHaveValue("250");
     await field(page, "Main text").tap();
     await page.keyboard.type("Fog");
     const extra = await panel(page).evaluate((element) =>

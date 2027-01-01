@@ -4,14 +4,14 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 
 ## What a story holds
 
-| Thing       | What it has                                                                                                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Story**   | title, [synopsis](story-page.md#synopsis), [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, and the [guide](wheel.md#guidance) in the hub of the wheel                         |
-| **Chapter** | id, title, an optional colour. Chapters have an order                                                                                                                                                                    |
-| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, words, [importance and target](#importance-and-target), colour, tags, place on the outer track while it is unplaced                                            |
-| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                            |
-| **Picture** | id, the scene, chapter, tag or idea that it shows, a name, the description that it was made from, what can be seen in it, and the image                                                                                  |
-| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passages it is about, links to the scenes and tags it became, and to the scenes and chapters it [belongs to](ideas.md#belonging-to-a-scene-or-chapter) |
+| Thing       | What it has                                                                                                                                                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Story**   | title, [synopsis](story-page.md#synopsis), [kind of story](#kind-of-story), an optional [target](#targets), scenes, chapters, tags, ideas and the links between them, and the [guide](wheel.md#guidance) in the hub of the wheel |
+| **Chapter** | id, title, an optional colour and an optional [target](#targets). Chapters have an order                                                                                                                                         |
+| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, words, [importance and target](#importance-and-target), colour, tags, place on the outer track while it is unplaced                                                    |
+| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                                    |
+| **Picture** | id, the scene, chapter, tag or idea that it shows, a name, the description that it was made from, what can be seen in it, and the image                                                                                          |
+| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passages it is about, links to the scenes and tags it became, and to the scenes and chapters it [belongs to](ideas.md#belonging-to-a-scene-or-chapter)         |
 
 Ids are short, unique and never shown.
 
@@ -124,12 +124,24 @@ It has the title "New Card", the prompt "What change turns the plot?", the impor
 
 ### Importance and target
 
-Two numbers say how a scene is meant to weigh in the story. Both are set in [the Scene Inspector](shared-windows.md#scene-inspector), and neither changes anything else.
+Two things say how a scene is meant to weigh in the story. Both are set in [the Scene Inspector](shared-windows.md#scene-inspector), and neither changes anything else.
 
 - **Importance** is 1 Minor, 2 Standard, 3 Major or 4 Pivotal. A new scene is Standard.
-- **A target** is the number of words that the author means the main text to have. It is optional, and a whole number from 0 to 1,000,000. An empty one is none, which isn't the same as zero.
+- **A target** is how long the author means it to become, as [for the story and a chapter](#targets).
 
 **They are independent of the tags and of what is written.** A scene with a strong [intensity](#linking-a-tag-to-a-scene) can be minor, and a pivotal one can be short. The app never works one out from the other, and says nothing when a text is longer or shorter than its target.
+
+### Targets
+
+A target says how long the story, a chapter or act, or a scene is meant to become. Each of them can have one, and none needs it. It is set in [Setup](story-page.md#target), in the [Chapter Inspector](page-frame.md#chapter-inspector) and in the [Scene Inspector](shared-windows.md#scene-inspector), and every change is one step of Undo.
+
+- **It is in words or in minutes on the stage,** never both. Words are a whole number from 0 to 1,000,000, and minutes one from 1 to 1,000,000. Zero words is a target, and isn't the same as none. Anything else is refused, and the one from before stays.
+- **An empty one begins with minutes in a play, and with words in a novel.** Another kind of story changes only that. A target that is there keeps its number and its unit.
+- **Another unit keeps the number,** since nothing is converted: 45 words become 45 minutes. Zero words can't, and the unit then stays as it is.
+- **Those of the parts needn't add up to that of the whole.** A pantomime of 90 minutes can have two acts of 40.
+- It stays when its part is renamed or moved. A chapter that is split keeps it, and the new one has none.
+- The [size of scenes on the wheel](wheel.md#scene-size) goes by words alone, so a scene with minutes counts there as one without a target.
+- A Markdown export doesn't have it, and [Get Info](shared-windows.md#get-info) doesn't show it.
 
 ### Major turning point
 

@@ -1,3 +1,4 @@
+import type { Goal } from "./goal.ts";
 import type { GuideId } from "./guide.ts";
 import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
@@ -5,7 +6,7 @@ import { allChapters, partOf } from "./placement.ts";
 import { ideaText } from "./titles.ts";
 import { firstTitle, type StoryKind } from "./storyKind.ts";
 import type { StampKind } from "./stampKinds.ts";
-import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
+import { FIRST_IMPORTANCE, type Importance } from "./sceneWeight.ts";
 import type { TagTypeId } from "./tagTypes.ts";
 
 /** Text with the formatting that the specification allows, as HTML. */
@@ -20,6 +21,8 @@ export interface Chapter {
   /** Can be empty. titles.ts gives the words to show. */
   readonly title: string;
   readonly color: Color | null;
+  /** How long it is meant to become, if the author said so. */
+  readonly goal?: Goal;
 }
 
 export interface Scene {
@@ -42,8 +45,10 @@ export interface Scene {
   readonly tags: readonly TagLink[];
   /** Neither the tags nor the length of the scene say anything about it. */
   readonly importance: Importance;
-  /** How many words the author means the text to have. Zero isn't the same as none. */
+  /** How many words the author means the text to have. Zero isn't the same as none. See goal.ts. */
   readonly target: number | null;
+  /** Or how many minutes on the stage. Only without a number of words. */
+  readonly minutes?: number;
   /**
    * Where its middle is on the outer track of the wheel, in degrees clockwise from the start of the
    * story. null while it is placed, and in an older story until its unplaced scenes change.
@@ -176,6 +181,8 @@ export interface Picture {
 export interface Story {
   readonly title: string;
   readonly kind: StoryKind;
+  /** How long it is meant to become. Steps of Undo from before there were goals lack it. */
+  readonly goal?: Goal | null;
   /** What happens in the story as a whole. */
   readonly synopsis: RichText;
   /** Those of the book, in their order. There is always at least one. */
@@ -197,12 +204,11 @@ export interface Story {
 }
 
 /** What the author writes in a chapter or a scene. The rest is changed in other ways. */
-export type ChapterWords = Omit<Chapter, "id" | "color">;
+export type ChapterWords = Omit<Chapter, "id" | "color" | "goal">;
 export type SceneWords = Omit<
   Scene,
-  "id" | "chapter" | "color" | "tags" | "angle" | keyof SceneWeight
+  "id" | "chapter" | "color" | "tags" | "angle" | "importance" | "target" | "minutes"
 >;
-export type SceneWeight = Pick<Scene, "importance" | "target">;
 
 /** What a change gives. A refused one changes nothing. "missing" means that the story has no such thing. */
 export type StoryEdit<Thing, Problem = "missing"> =
@@ -219,6 +225,7 @@ export function newStory(title = ""): Story {
   return {
     title,
     kind: "novel",
+    goal: null,
     synopsis: "",
     chapters: [{ id: newId([]), title: firstTitle("novel"), color: null }],
     unplacedChapters: [],
@@ -292,17 +299,11 @@ export function editScene(story: Story, id: string, words: Partial<SceneWords>):
   return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
 }
 
-/** Changes how much a scene matters, or how long it is meant to be. What is left out stays. */
-export function weighScene(
-  story: Story,
-  id: string,
-  weight: Partial<SceneWeight>,
-): StoryEdit<Scene, "missing" | "target"> {
+/** Changes how much a scene matters. */
+export function weighScene(story: Story, id: string, importance: Importance): StoryEdit<Scene> {
   const old = story.scenes.find((scene) => scene.id === id);
   if (!old) return MISSING;
-  const { importance = old.importance, target = old.target } = weight;
-  if (target !== null && !isTarget(target)) return { ok: false, problem: "target" };
-  const thing = { ...old, importance, target };
+  const thing = { ...old, importance };
   return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
 }
 

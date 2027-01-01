@@ -86,6 +86,10 @@ interface Story {
   title: string;
   /** A novel when left out. A play has acts where a novel has chapters. */
   kind?: StoryKind;
+  /** How many words it is meant to have. */
+  target?: number;
+  /** Or how many minutes it is meant to take on the stage. Never both, here, in a chapter or a scene. */
+  minutes?: number;
   /** What happens in the story as a whole. */
   synopsis?: RichText;
   /** Those of the book, at least one, in their order. */
@@ -124,6 +128,8 @@ interface Story {
 interface Chapter {
   title: string;
   color?: Color;
+  target?: number;
+  minutes?: number;
   /** Only in older files. */
   notes?: RichText;
 }
@@ -177,6 +183,7 @@ interface Scene {
   importance?: 1 | 2 | 3 | 4;
   /** How many words the text is meant to have. */
   target?: number;
+  minutes?: number;
   /** Where an unplaced scene stands on the outer track, in degrees clockwise from the start. */
   angle?: number;
   precis?: RichText;
@@ -280,6 +287,10 @@ About some of them:
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`stamp` of a tag** says which of the six [stamps](story-model.md#utility-tags-are-stamps) it is. A tag without it can be a stamp too, since only its type decides that. An older version of the app leaves `stamp` and `words` out and says so.
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `words` is the one with the writer's own words, which stand on the link.
+
+### Targets in minutes
+
+`target` has always been a number of words, and a file from before there were minutes is read like that, also one of a play. Minutes have a field of their own, so that nothing takes 45 minutes for 45 words. A version of Plotty from before 1 January 2027 opens such a file without them, and says of each that it "can't have “minutes”" and that it was left out. When a file has both, the words count, and a message says so.
 
 ### Pages of notes
 

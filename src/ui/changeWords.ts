@@ -1,5 +1,6 @@
 import { allChapters, partOf } from "../model/placement.ts";
 import { GUIDES } from "../guides.ts";
+import { goalOf, sameGoal } from "../model/goal.ts";
 import { stampTags } from "../model/stamps.ts";
 import type { Chapter, Idea, Scene, Story, Tag } from "../model/story.ts";
 import { picturedNames } from "../model/pictures.ts";
@@ -54,6 +55,7 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
       parts: [
         ["title", "title"],
         ["color", "colour"],
+        ["goal", "target"],
       ],
     }),
     changesOf<Scene>(before, after, manner, {
@@ -68,6 +70,7 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
         ["tags", (was, is) => tagsOrStamps([...before.tags, ...after.tags], was, is)],
         ["importance", "importance"],
         ["target", "target"],
+        ["minutes", "target"],
       ],
     }),
     changesOf<Tag>(before, after, manner, {
@@ -112,6 +115,7 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
   const said = [
     ...(before.title === after.title ? [] : ["The title of the story changed."]),
     ...(before.synopsis === after.synopsis ? [] : ["The synopsis of the story changed."]),
+    ...(sameGoal(goalOf(before), goalOf(after)) ? [] : ["The target of the story changed."]),
     ...(before.kind === after.kind && before.hub === after.hub
       ? []
       : ["The settings of the story changed."]),

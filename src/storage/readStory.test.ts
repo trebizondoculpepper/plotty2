@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import * as fc from "fast-check";
 import { describe, expect, test } from "vite-plus/test";
+import { goalOf, goalOfScene, setGoal, type GoalOf } from "../model/goal.ts";
 import { FIRST_HUB } from "../model/hub.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { chooseKind } from "../model/storyKind.ts";
-import { newStory, type Story } from "../model/story.ts";
+import { addScene, newStory, type Story } from "../model/story.ts";
 import { usualTag } from "../model/utilityTags.ts";
 import { brokenContracts } from "../testing/contracts.ts";
+import { done } from "../testing/done.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { readStory } from "./readStory.ts";
 import { writeStory } from "./writeStory.ts";
@@ -139,6 +141,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
     links: [],
     pictures: [],
     hub: FIRST_HUB,
+    goal: null,
     guide: null,
     kind: "novel",
     synopsis: "",
@@ -191,6 +194,38 @@ const loaded = (file: string) => {
   expect(brokenContracts(result.story)).toEqual([]);
   return result.story;
 };
+
+test("a target in words or in minutes comes back as it was, for each part", () => {
+  const blank = newStory();
+  const [{ id }] = blank.chapters;
+  const made = done(addScene(blank, id));
+  const parts: readonly GoalOf[] = [
+    { kind: "story" },
+    { kind: "chapter", id },
+    { kind: "scene", id: made.thing.id },
+  ];
+  for (const [unit, number] of [
+    ["words", 0],
+    ["words", 1_000_000],
+    ["minutes", 45],
+  ] as const) {
+    for (const of of parts) {
+      const story = done(setGoal(made.story, of, { unit, number })).story;
+      const file = writeStory(story);
+      expect(file.match(/^ {2}(target|minutes): \d+,$/gm)).toEqual([
+        `  ${unit === "words" ? "target" : unit}: ${number},`,
+      ]);
+      expect(readStory(file)).toEqual({ ok: true, story, mistakes: [] });
+    }
+  }
+});
+
+test("a target in an older file is in words, also in a play", () => {
+  const { story, mistakes } = read('title: "Cinder"', 'title: "Cinder", kind: "play"');
+  expect(mistakes).toEqual([]);
+  expect(story.scenes.map(goalOfScene)).toEqual([{ unit: "words", number: 1200 }, null]);
+  expect(goalOf(story)).toBeNull();
+});
 
 test("each page of notes in an older file becomes one idea, linked to what it was about", () => {
   const list =
@@ -450,6 +485,18 @@ test.each([
     "19: “importance” isn't what it should be. It was left out.",
   ],
   ["target: 1200", "target: -3", "19: “target” isn't what it should be. It was left out."],
+  ["target: 1200", "minutes: 0", "19: “minutes” isn't what it should be. It was left out."],
+  ["target: 1200", "minutes: 4.5", "19: “minutes” isn't what it should be. It was left out."],
+  [
+    "target: 1200",
+    "minutes: 45, target: 0",
+    "19: There is a target in words too. That one counts.",
+  ],
+  [
+    'title: "Cinder"',
+    'title: "a", target: -1',
+    "26: “target” isn't what it should be. It was left out.",
+  ],
   ["target: 1200", 'target: "many"', "19: “target” isn't what it should be. It was left out."],
   [
     "chapter: chapter_a1",

@@ -109,6 +109,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: "story",
+    name: "Setup",
+    messages: [
+      {
+        id: "targets",
+        target: "[data-sets-target]",
+        words:
+          "Say here how long the story should become, in words or in minutes on the stage. Each scene, chapter and act can have a target of its own, in its Inspector.",
+      },
+    ],
+  },
+  {
     view: "threads",
     name: "Threads",
     messages: [

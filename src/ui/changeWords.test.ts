@@ -1,4 +1,5 @@
 import { expect, test } from "vite-plus/test";
+import { setGoal, type GoalOf } from "../model/goal.ts";
 import { addIdea, editIdea } from "../model/ideas.ts";
 import { addPicture, chooseScenePicture, namePicture } from "../model/pictures.ts";
 import { moveScenes } from "../model/sceneOrder.ts";
@@ -38,6 +39,14 @@ test("what comes or goes is said by its name, and several by their number", () =
     "2 scenes are gone.",
     "2 scenes are back.",
   ]);
+});
+
+test("a target is said with what it is of, in any unit", () => {
+  const goal = { unit: "minutes", number: 45 } as const;
+  const words = (of: GoalOf) => both(done(setGoal(story, of, goal)).story);
+  expect(words({ kind: "story" })[0]).toBe("The target of the story changed.");
+  expect(words({ kind: "chapter", id: storm })[1]).toBe("The target of “Storm” changed.");
+  expect(words({ kind: "scene", id: ash })[0]).toBe("The target of “Ash” changed.");
 });
 
 test("a tag that is gone doesn't name the scenes that had it", () => {

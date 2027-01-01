@@ -104,6 +104,7 @@ import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type ViewProps } from "./view.ts";
 import {
   isInfo,
+  DRAFT_FIELDS,
   isOvertaken,
   isSameThing,
   isUnsaved,
@@ -817,8 +818,7 @@ export function App({ views, opened }: AppProps) {
   function holdsOvertaken({ id, draft }: Inspector): boolean {
     const chapter = allChapters(story).find((one) => one.id === id);
     return (
-      chapter !== undefined &&
-      (["title", "color"] as const).some((field) => isOvertaken(draft, chapter, field))
+      chapter !== undefined && DRAFT_FIELDS.some((field) => isOvertaken(draft, chapter, field))
     );
   }
 

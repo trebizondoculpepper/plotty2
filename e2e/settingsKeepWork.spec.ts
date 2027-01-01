@@ -321,6 +321,15 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "the unit of a target that isn’t there",
+    async (page) => {
+      await view(page, "Setup").click();
+      const unit = page.getByRole("combobox", { name: /^Unit of the target/ });
+      await unit.selectOption("minutes");
+      await unit.selectOption("words");
+    },
+  ],
+  [
     "the filters of the tags in the library",
     async (page) => {
       await view(page, "Tags").click();

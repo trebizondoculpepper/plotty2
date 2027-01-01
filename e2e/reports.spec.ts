@@ -1043,6 +1043,45 @@ test("downloading from the reminder to save is a use, and so is each turn of its
   expect(ours()).toEqual(three);
 });
 
+test("setting a target is a use, and changing it or taking it away isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Setup" }).click();
+  const target = page.getByRole("textbox", { name: /^Target/ });
+  const unit = page.getByRole("combobox", { name: /^Unit of the target/ });
+  await target.fill("80000");
+  await target.press("Enter");
+  await unit.selectOption("minutes");
+  await target.fill("90");
+  await unit.focus();
+  await target.fill("");
+  await unit.focus();
+  // In the Inspector of a chapter it is one once it is saved.
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  const inspector = page.getByRole("region", { name: "Chapter Inspector" });
+  for (const end of ["Cancel", "Save"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one after another
+    await page
+      .getByRole("button", { name: /^Menu of / })
+      .first()
+      .click();
+    // oxlint-disable-next-line no-await-in-loop
+    await page.getByRole("menuitem", { name: "Chapter Inspector" }).click();
+    // oxlint-disable-next-line no-await-in-loop
+    await inspector.getByRole("textbox", { name: "Target" }).fill("45");
+    // oxlint-disable-next-line no-await-in-loop
+    await inspector.getByRole("button", { name: end, exact: true }).click();
+  }
+  const ours = () => uses(sent).filter((use) => use === "target.set");
+  await expect.poll(ours, { timeout: 30_000 }).toHaveLength(2);
+  await waitForAll(page);
+  expect(ours()).toHaveLength(2);
+});
+
 test("showing the tags of a type or a colour is one use, until all show again", async ({
   page,
   baseURL,

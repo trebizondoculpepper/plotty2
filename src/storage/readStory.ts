@@ -2,6 +2,7 @@ import { readDrawing, writeDrawing } from "../model/drawing.ts";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { fromLines } from "../model/richText.ts";
 import { freeSpot, isPlaced, type Spot } from "../model/ideaBoard.ts";
+import { isGoal, UNITS, type Goal } from "../model/goal.ts";
 import { GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
 import { newId } from "../model/id.ts";
@@ -23,7 +24,7 @@ import {
   type Tag,
   type TagLink,
 } from "../model/story.ts";
-import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
+import { FIRST_IMPORTANCE, importanceOf, type Importance } from "../model/sceneWeight.ts";
 import { CRUMB, toAngle } from "../model/track.ts";
 import { STAMPS, type StampKind } from "../model/stampKinds.ts";
 import { isImage } from "../model/pictures.ts";
@@ -163,6 +164,8 @@ class Reader {
       "format",
       "title",
       "kind",
+      "target",
+      "minutes",
       "synopsis",
       "chapters",
       "unplacedChapters",
@@ -197,6 +200,7 @@ class Reader {
     const story: Story = {
       title: this.text(fields, "title", line),
       kind,
+      goal: this.goal(fields),
       synopsis: this.richText(fields, "synopsis"),
       chapters: this.book(book, line, kind),
       unplacedChapters: this.chapters(unplaced),
@@ -233,12 +237,20 @@ class Reader {
 
   private chapters(things: readonly Thing[]): readonly Chapter[] {
     return things.map(({ id, definition }) => {
-      const fields = this.fieldsOf(definition.value, definition.name, ["title", "color", "notes"]);
+      const fields = this.fieldsOf(definition.value, definition.name, [
+        "title",
+        "color",
+        "target",
+        "minutes",
+        "notes",
+      ]);
       this.page(fields, { kind: "chapter", id });
+      const goal = this.goal(fields);
       return {
         id,
         title: this.text(fields, "title", definition.line),
         color: this.color(fields, "It has none."),
+        ...(goal && { goal }),
       };
     });
   }
@@ -318,11 +330,13 @@ class Reader {
       "stamps",
       "importance",
       "target",
+      "minutes",
       "angle",
     ]);
     this.page(fields, { kind: "scene", id });
     this.oldStamps.set(id, this.stamps(fields.get("stamps")));
     const chapter = fields.get("chapter");
+    const goal = this.goal(fields);
     const tags: TagLink[] = [];
     for (const entry of this.entries(fields.get("tags"))) {
       const link = this.link(entry);
@@ -344,7 +358,8 @@ class Reader {
       text: this.richText(fields, "text", definition.name),
       tags,
       importance: this.importance(fields.get("importance")),
-      target: this.target(fields.get("target")),
+      target: goal?.unit === "words" ? goal.number : null,
+      ...(goal?.unit === "minutes" && { minutes: goal.number }),
       angle: this.angle(fields.get("angle")),
     };
   }
@@ -360,11 +375,18 @@ class Reader {
     return importance ?? FIRST_IMPORTANCE;
   }
 
-  private target(field: Field | undefined): number | null {
-    if (!field) return null;
-    if (field.value.kind === "number" && isTarget(field.value.number)) return field.value.number;
-    this.wrong(field.line, field.name);
-    return null;
+  /** In words or in minutes, each of which has a field. */
+  private goal(fields: ReadonlyMap<string, Field>): Goal | null {
+    let found: Goal | null = null;
+    for (const unit of UNITS) {
+      const field = fields.get(unit === "words" ? "target" : unit);
+      if (!field) continue;
+      const goal = field.value.kind === "number" ? { unit, number: field.value.number } : null;
+      if (goal === null || !isGoal(goal)) this.wrong(field.line, field.name);
+      else if (found) this.note(field.line, "There is a target in words too.", "That one counts.");
+      else found = goal;
+    }
+    return found;
   }
 
   /** Two scenes at one place would cover each other, so only the first has it. */

@@ -29,7 +29,7 @@ const SIZE_NAMES: Readonly<Record<SceneSize, string>> = {
 
 /** Said when there is nothing yet that a size could show. */
 const NOTHING_YET: Partial<Record<SceneSize, string>> = {
-  target: "No placed scene has a target yet, so all are equally wide.",
+  target: "No placed scene has a target in words yet, so all are equally wide.",
   actual: "No placed scene has any text yet, so all are equally wide.",
 };
 

@@ -422,7 +422,7 @@ test("after those of the view, two messages say at the closed menu what is in it
   await expect(page.getByRole("menuitem", { name: "Save story" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
-  await view(page, "Setup").click();
+  await view(page, "Ideas").click();
   await inTour(page, "Next").click();
   await expect(message(page)).toContainText("“Open story” in this menu shows all stories");
   await expectAccessible(page);
@@ -432,7 +432,17 @@ test("after those of the view, two messages say at the closed menu what is in it
   await inTour(page, "Finish").click();
   await expect(tour(page)).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("tabpanel", { name: "Setup" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Ideas" })).toBeVisible();
+  await expect(tour(page)).toHaveCount(0);
+});
+
+test("Setup says where a target goes, also of a part", async ({ page }) => {
+  await openScenes(page, example());
+  await view(page, "Setup").click();
+  await expect(tour(page)).toContainText("Guided tour · Setup");
+  await expect(message(page)).toContainText("Each scene, chapter and act can have a target");
+  await expectAccessible(page);
+  await inTour(page, "Finish").press("Enter");
   await expect(tour(page)).toHaveCount(0);
 });
 

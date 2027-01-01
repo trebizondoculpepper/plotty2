@@ -19,6 +19,7 @@ function sizeWords(scene: Scene, size: Exclude<SceneSize, "equal">): string {
       return `importance ${value} ${name}`;
     }
     case "target":
+      if (scene.target === null && scene.minutes !== undefined) return "no target in words";
       return scene.target === null ? "no target" : `target ${count(scene.target, "word")}`;
     case "actual":
       return count(writtenWords(scene), "word");

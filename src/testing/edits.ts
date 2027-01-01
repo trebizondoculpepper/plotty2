@@ -2,6 +2,7 @@ import * as fc from "fast-check";
 import { cleanRichText } from "../model/cleanRichText.ts";
 import { deleteChapter, moveChapter, splitChapterAt } from "../model/chapters.ts";
 import { INKS, SHEET, type Stroke } from "../model/drawing.ts";
+import { setGoal, UNITS } from "../model/goal.ts";
 import { chooseGuide, GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, cleanHub } from "../model/hub.ts";
 import {
@@ -338,16 +339,26 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("move a text to the Jotter", "ideas", [pick], (story, scene) =>
     moveAll(story, scene(story.scenes), "jotter"),
   ),
+  edit("weigh a scene", null, [pick, fc.constantFrom(1, 2, 3, 4)], (story, scene, importance) =>
+    weighScene(story, scene(story.scenes), importance),
+  ),
   edit(
-    "weigh a scene",
+    "set a target",
     null,
     [
+      fc.constantFrom("story", "chapter", "scene"),
       pick,
-      fc.constantFrom(1, 2, 3, 4),
+      fc.constantFrom(...UNITS),
       fc.oneof(fc.nat({ max: 5000 }), fc.constantFrom(null, 0, -1, 0.5, 1e9)),
     ],
-    (story, scene, importance, target) =>
-      weighScene(story, scene(story.scenes), { importance, target }),
+    (story, kind, of, unit, number) =>
+      setGoal(
+        story,
+        kind === "story"
+          ? { kind }
+          : { kind, id: of(kind === "scene" ? story.scenes : allChapters(story)) },
+        number === null ? null : { unit, number },
+      ),
   ),
   edit("delete a scene", "scenes", [pick], (story, scene) =>
     deleteScenes(story, [scene(story.scenes)]),

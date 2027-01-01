@@ -22,6 +22,10 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 "Novel, with chapters and scenes" or "Play, with acts and scenes". It is the [kind of story](story-model.md#kind-of-story), and changes the words of the app at once. Later settings of the story as a whole get their place here too.
 
+## Target
+
+How long the whole story is meant to become: a number, and "words" or "minutes" beside it. It is a [target](story-model.md#targets) as a chapter and a scene can have one, and works as in the [Scene Inspector](shared-windows.md#scene-inspector).
+
 ## Last saved
 
 When the author last [saved](page-frame.md#save-story) the story: "● You haven’t saved this story yet.", "✓ Saved at 14:07. No changes since." or "● Saved at 14:07. The story has changed since." Undo back to what was saved counts as no change, also after the page was opened again. Nothing else is here. "Save story" and ["Open story"](page-frame.md#open-story) are about more than this story, and are in the [menu](page-frame.md#menu) in every view.

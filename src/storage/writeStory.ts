@@ -1,5 +1,6 @@
 import { allChapters } from "../model/placement.ts";
 import { FIRST_HUB, sameHub, type HubWords } from "../model/hub.ts";
+import { goalOf, goalOfScene, type Goal } from "../model/goal.ts";
 import { fromLines, plainWords } from "../model/richText.ts";
 import { isPlaced } from "../model/ideaBoard.ts";
 import type { Became, Idea, RichText, Story } from "../model/story.ts";
@@ -43,6 +44,7 @@ export function writeStory(story: Story, isApart = false): string {
   const {
     title,
     kind,
+    goal,
     synopsis,
     chapters,
     unplacedChapters,
@@ -62,8 +64,12 @@ export function writeStory(story: Story, isApart = false): string {
   ]);
 
   const definitions = [
-    ...allChapters(story).map(({ id, title: name, color }) =>
-      define("chapter", id, { title: quote(name), color: text(color ?? "") }),
+    ...allChapters(story).map((chapter) =>
+      define("chapter", chapter.id, {
+        title: quote(chapter.title),
+        color: text(chapter.color ?? ""),
+        ...length(goalOf(chapter)),
+      }),
     ),
     ...tags.map((tag) =>
       define("tag", tag.id, {
@@ -97,7 +103,7 @@ export function writeStory(story: Story, isApart = false): string {
           }),
         ),
         importance: scene.importance === FIRST_IMPORTANCE ? null : String(scene.importance),
-        target: scene.target === null ? null : String(scene.target),
+        ...length(goalOfScene(scene)),
         angle: scene.angle === null ? null : String(scene.angle),
       }),
     ),
@@ -140,6 +146,7 @@ export function writeStory(story: Story, isApart = false): string {
     format: String(FORMAT),
     title: quote(title),
     kind: kind === "novel" ? null : quote(kind),
+    ...length(goal ?? null),
     synopsis: text(synopsis),
     chapters: namesOf("chapter", chapters),
     unplacedChapters: namesOf("chapter", unplacedChapters),
@@ -182,6 +189,14 @@ export function writeStory(story: Story, isApart = false): string {
 
 function define<Name extends Kind>(kind: Name, id: string, fields: Fields<Kinds[Name]>): string {
   return `const ${nameOf(kind, id)}: ${TYPE_NAMES[kind]} = ${block(fields)};\n`;
+}
+
+/** Only the one in the unit that the author chose. */
+function length(goal: Goal | null) {
+  return {
+    target: goal?.unit === "words" ? String(goal.number) : null,
+    minutes: goal?.unit === "minutes" ? String(goal.number) : null,
+  };
 }
 
 /** Each circle has a line, so that versions compare. */

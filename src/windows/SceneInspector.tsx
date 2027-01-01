@@ -24,7 +24,8 @@ import { sceneHeading } from "../model/scenePlace.ts";
 import { quarters } from "../model/quarters.ts";
 import { countWords } from "../model/richText.ts";
 import { moveScenes, stepScenes } from "../model/sceneOrder.ts";
-import { importanceOf, IMPORTANCES, readTarget } from "../model/sceneWeight.ts";
+import { firstUnit, goalOfScene } from "../model/goal.ts";
+import { importanceOf, IMPORTANCES } from "../model/sceneWeight.ts";
 import {
   deleteScenes,
   weighScene,
@@ -40,7 +41,6 @@ import { useSwitch } from "../state/useSwitch.ts";
 import { ChapterSelect } from "../ui/ChapterSelect.tsx";
 import { ColorDot } from "../ui/ColorDot.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
-import { DraftField } from "../ui/DraftField.tsx";
 import { Illustrate } from "../ui/Illustrate.tsx";
 import { IdeaList } from "../ui/IdeaList.tsx";
 import { scenePaint } from "../ui/paint.ts";
@@ -49,6 +49,8 @@ import { moveWords } from "../ui/sceneMoves.ts";
 import { SceneTags } from "../ui/SceneTags.tsx";
 import { useSceneNames } from "../ui/useSceneNames.ts";
 import { useSaid } from "../ui/useSaid.ts";
+import { keepGoal } from "../ui/keepGoal.ts";
+import { TargetField } from "../ui/TargetField.tsx";
 import { useHint } from "../ui/useHint.ts";
 import type { ViewProps } from "../view.ts";
 import type { NoteChoice } from "../state/inspectors.ts";
@@ -392,7 +394,8 @@ function SceneWeights({
   change,
   scene,
 }: Pick<SceneFieldsProps, "story" | "change" | "scene">) {
-  const { id, importance, target } = scene;
+  const { id, importance } = scene;
+  const goal = goalOfScene(scene);
   return (
     <div className={`${styles.row} ${styles.weights}`}>
       <label>
@@ -402,7 +405,7 @@ function SceneWeights({
           onChange={(event) => {
             const chosen = importanceOf(Number(event.target.value));
             if (chosen === null) return;
-            attempt(story, change, (now) => weighScene(now, id, { importance: chosen }));
+            attempt(story, change, (now) => weighScene(now, id, chosen));
           }}
         >
           {IMPORTANCES.map(({ value, name }) => (
@@ -412,17 +415,11 @@ function SceneWeights({
           ))}
         </select>
       </label>
-      <DraftField
-        label="Target words"
-        inputMode="numeric"
-        placeholder="None"
-        value={target === null ? "" : target.toLocaleString("en")}
-        onSave={(typed) => {
-          const words = readTarget(typed);
-          if (words === "wrong") return "Type a whole number of words, up to 1,000,000.";
-          attempt(story, change, (now) => weighScene(now, id, { target: words }));
-          return null;
-        }}
+      <TargetField
+        key={id}
+        goal={goal}
+        firstUnit={firstUnit(story)}
+        onSave={(next) => keepGoal(story, change, { kind: "scene", id }, goal, next)}
       />
     </div>
   );

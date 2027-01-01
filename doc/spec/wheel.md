@@ -50,15 +50,15 @@ A margin of 1.5° at the top is left free when drawing, so that the start of the
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | **Equal**        | Every other. It is this at first                                                                                          |
 | **Importance**   | Its [importance](story-model.md#importance-and-target), from 1 to 4. A pivotal scene is four times as wide as a minor one |
-| **Target words** | Its [target](story-model.md#importance-and-target)                                                                        |
+| **Target words** | Its [target](story-model.md#targets), if that is in words                                                                 |
 | **Actual words** | The words of its main text, without its précis and notes                                                                  |
 
 - **It is only a way of looking.** The order, the chapters and the story don't change, and it isn't undone. It is remembered on this device, for every story.
 - It holds for the circle of the book and for the wheels [by chapter](#by-chapter). The scenes on each circle share that circle.
 - **Chapters without scenes get their part first,** and the scenes share the rest.
 - **With words, no scene is narrower than a quarter of the width it would have if all were equal.** That also goes for one with few words, none, or no target. The others share what is left by their words.
-- If no placed scene has a target, or any text, all are equally wide, and a line says so: "No placed scene has a target yet, so all are equally wide." or "No placed scene has any text yet, so all are equally wide."
-- For whoever can't see the widths, the name of each placed scene goes on with what its size stands for, and so do the words that show when pointing at it: "The mill, importance 3 Major", "The mill, target 1,500 words", "The mill, no target" or "The mill, 820 words". With "Equal" it is the title alone.
+- If no placed scene has a target, or any text, all are equally wide, and a line says so: "No placed scene has a target in words yet, so all are equally wide." or "No placed scene has any text yet, so all are equally wide."
+- For whoever can't see the widths, the name of each placed scene goes on with what its size stands for, and so do the words that show when pointing at it: "The mill, importance 3 Major", "The mill, target 1,500 words", "The mill, no target", "The mill, no target in words" for one in minutes, or "The mill, 820 words". With "Equal" it is the title alone.
 - On the outer track nothing changes, and its scenes have their titles alone.
 
 A wedge has the scene's own colour, or else the automatic colour from its order in its chapter, as in [Story model](story-model.md#quarters). The colours say nothing about the quarters of the wheel.

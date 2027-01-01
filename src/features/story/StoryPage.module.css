@@ -32,6 +32,10 @@
   font-size: 20px;
 }
 
+.target label {
+  font-weight: 600;
+}
+
 .choice {
   display: flex;
   flex-wrap: wrap;
