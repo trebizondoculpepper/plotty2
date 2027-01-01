@@ -441,7 +441,7 @@
 /* Two sliders above the shared actions. */
 .corner fieldset {
   display: grid;
-  grid-template-columns: auto minmax(0, 144px) auto;
+  grid-template-columns: auto minmax(0, 108px) auto;
   align-items: center;
   gap: 4px;
   margin: 0;
@@ -470,6 +470,7 @@
   grid-column: 1;
 }
 .corner .action {
+  grid-row: 3;
   grid-column: 2 / -1;
 }
 .corner fieldset > button {
@@ -478,14 +479,14 @@
 
 @container page (min-width: 1180px) {
   .foot[data-beside="true"] {
-    margin-top: -104px;
+    margin-top: -90px;
   }
 }
 
 /* Here the corner has room for all of the box. */
 @container page (min-width: 1320px) {
   .foot[data-beside="true"] {
-    margin-top: -144px;
+    margin-top: -128px;
   }
 }
 
