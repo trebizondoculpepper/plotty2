@@ -116,6 +116,8 @@ export interface AutosaveState {
   readonly downloads: Downloads;
   /** The last version that the author saved, or null before the first. */
   readonly version: SavedVersion | null;
+  /** The copies were deleted, and none was made since. */
+  readonly isDeleted: boolean;
 }
 
 /** What came of saving a version. */
@@ -132,8 +134,8 @@ export type VersionOutcome =
  * Whether some of the story is only in this page: in no copy, no version and no file. That can be a
  * picture that the copy lacks.
  */
-export const isUnsaved = ({ isPending, inFile, leftOut, version }: AutosaveState) =>
-  (isPending || leftOut.length > 0) && inFile === null && version?.isNow !== true;
+export const isUnsaved = ({ isPending, isDeleted, inFile, leftOut, version }: AutosaveState) =>
+  (isPending || isDeleted || leftOut.length > 0) && inFile === null && version?.isNow !== true;
 
 /** A copy that couldn't be opened, or not all of it. */
 export interface CopyProblem {
@@ -484,6 +486,7 @@ export class Autosave {
       inFile: origin?.inFile ?? null,
       downloads: this.own.downloads,
       version: versionNow(this.own, story),
+      isDeleted: false,
     };
     this.state = { ...state, isNews: isNews(state) };
     if (origin) {
@@ -502,6 +505,9 @@ export class Autosave {
   };
 
   readonly getState = () => this.state;
+
+  /** The story that the state is about. */
+  readonly storyNow = () => this.story;
 
   /** `settle` is called before each copy, so that its steps go with what History says about them. */
   readonly settleFirst = (settle: () => void) => {
@@ -702,7 +708,7 @@ export class Autosave {
       this.noteLost(copy.mark, steps);
     }
     const isKept = copy && !copy.isOnlyVersion;
-    this.set({ savedAt: isKept ? copy.savedAt : null, leftOut: [], unkept: 0 });
+    this.set({ savedAt: isKept ? copy.savedAt : null, leftOut: [], unkept: 0, isDeleted: false });
     this.lookAtFile();
     const { place } = this.state;
     if (copy && (isKept ? place !== "tab" : place === "off")) {
@@ -797,7 +803,7 @@ export class Autosave {
       this.safe = null;
       this.lacksPictures = false;
       // Whether the browser keeps the next one isn't known yet.
-      this.set({ savedAt: null, leftOut: [], unkept: 0 });
+      this.set({ savedAt: null, leftOut: [], unkept: 0, isDeleted: !this.isUntouched() });
     });
     return isGone;
   };
@@ -858,7 +864,7 @@ export class Autosave {
         this.keepScreen();
         this.kept = story;
         const saves = this.state.saves + (leftOut.length === 0 ? 1 : 0);
-        this.set({ savedAt: copy.savedAt, failed: null, leftOut, saves });
+        this.set({ savedAt: copy.savedAt, failed: null, leftOut, saves, isDeleted: false });
         // Only now is it safe to let go of what was written in a hurry.
         if (!this.hasNews(history)) dropLastMoment(this.writer);
       }

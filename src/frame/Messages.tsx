@@ -19,7 +19,7 @@ interface MessagesProps {
   /** Takes that a screen reader was told it. */
   readonly onHeard: (key: number) => void;
   readonly onClose: (key: number) => void;
-  /** What can be done about an error, by what it is about. */
+  /** What can be done about an error or a reminder, by what it is about. */
   readonly ways: Ways;
   /** For when nothing is left that could have the focus. */
   readonly focusElsewhere: () => void;
@@ -160,6 +160,7 @@ function Message(props: MessageProps) {
   const { notice, isAlone, isWaiting, onHeard, onEnd, onClose, ways } = props;
   const { kind, about, title, more = [], mistakes = [], details: technical, times } = notice;
   const isError = kind === "error";
+  const stays = kind !== "notice";
   const [isOpen, setIsOpen] = useState(false);
   const details = useId();
   // It can come here from a dialog that has closed.
@@ -167,7 +168,7 @@ function Message(props: MessageProps) {
   const isNew = !first.isHeard || times !== first.times;
   const hear = useEffectEvent(onHeard);
   useEffect(() => hear(), [times]);
-  useTimer(isError || isWaiting ? null : STAY, times, onEnd);
+  useTimer(stays || isWaiting ? null : STAY, times, onEnd);
   // With several, each button says which one it belongs to.
   const which = isAlone ? "" : `: ${title}`;
   return (
@@ -177,7 +178,7 @@ function Message(props: MessageProps) {
         <div role={isError && isNew ? "alert" : undefined}>
           {/* Told again, it is read again. */}
           <div key={times}>
-            <p>{isError ? <strong>{title}</strong> : title}</p>
+            <p>{stays ? <strong>{title}</strong> : title}</p>
             {more.map((words) => (
               <p key={words}>{words}</p>
             ))}
@@ -196,14 +197,14 @@ function Message(props: MessageProps) {
             {isOpen ? "Hide details" : "Show details"}
           </button>
         )}
-        {isError &&
+        {stays &&
           about in ways &&
           Object.entries(ways[about]).map(([name, run]) => (
             <button key={name} type="button" aria-label={`${name}${which}`} onClick={run}>
               {name}
             </button>
           ))}
-        {isError ? (
+        {stays ? (
           <button type="button" aria-label={`OK${which}`} onClick={onClose}>
             OK
           </button>

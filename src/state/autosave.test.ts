@@ -58,6 +58,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     saves: 0,
     failed: null,
     isPending: false,
+    isDeleted: false,
     isNews: false,
     inFile: null,
     downloads: { at: null, failedAt: null },

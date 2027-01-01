@@ -21,6 +21,7 @@ import { FilterNews } from "./frame/FilterNews.tsx";
 import { Messages } from "./frame/Messages.tsx";
 import { SameFile } from "./frame/SameFile.tsx";
 import { useNotices } from "./frame/useNotices.ts";
+import { useSaveReminder } from "./frame/useSaveReminder.ts";
 import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
 import { History } from "./frame/History.tsx";
 import { useEditLog } from "./frame/useEditLog.ts";
@@ -188,6 +189,7 @@ export function App({ views, opened }: AppProps) {
     onTell: tell,
     onSettled: notices.settle,
   });
+  const reminder = useSaveReminder(autosave, files.askToSave);
   const [current, setCurrent] = useState<string | null>(null);
   useJotterDraftsKept();
   const [isJotting, turnJotting] = useSwitch("jotter-open", false);
@@ -944,6 +946,7 @@ export function App({ views, opened }: AppProps) {
                 {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
               </output>
               <Said>{said}</Said>
+              <Said>{reminder.words}</Said>
               <output className={styles.unseen}>
                 {turn && (
                   // The same words twice are said twice.
@@ -980,10 +983,11 @@ export function App({ views, opened }: AppProps) {
               inspectors={inspectors.open.map(inspectorWindow)}
               messages={
                 <Messages
-                  all={notices.all}
+                  all={[...reminder.all, ...notices.all]}
                   onHeard={notices.hear}
-                  onClose={notices.close}
+                  onClose={(key) => reminder.close(key) || notices.close(key)}
                   ways={{
+                    ...reminder.ways,
                     save: { "Try again": files.save },
                     version: { "Try again": versions.save, "Download story": files.askToSave },
                   }}

@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
+import { choosePlace } from "./autosaved.ts";
 import { chooseInMenu } from "./open.ts";
 import { jotter } from "./jotterNotes.ts";
 import { asPublished, type Sent } from "./reports.ts";
@@ -792,6 +793,39 @@ test("each change of where Inspectors open is a use, and restoring isn’t", asy
   await page.getByRole("button", { name: "Restore defaults for Inspectors" }).press("Enter");
   await waitForAll(page);
   expect(settings()).toEqual(three);
+});
+
+test("downloading from the reminder to save is a use, and so is each turn of its switch", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.clock.install();
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await choosePlace(page, "Off");
+  await page.getByRole("textbox", { name: "Title of the story" }).focus();
+  for (let half = 0; half < 20; half++) {
+    // oxlint-disable-next-line no-await-in-loop -- one change after another
+    await page.keyboard.type("o");
+    // oxlint-disable-next-line no-await-in-loop -- as above
+    await page.keyboard.press("Enter");
+    // oxlint-disable-next-line no-await-in-loop -- as above
+    await page.clock.runFor(30_000);
+  }
+  await message(page, "You have made changes for ten minutes")
+    .getByRole("button", { name: /^Download story/ })
+    .press("Enter");
+  await chooseInMenu(page, "System settings");
+  const own = page.getByRole("switch", { name: "Remind me to save" });
+  await own.press("Space");
+  await own.click();
+  const ours = () => uses(sent).filter((use) => use.includes("remind"));
+  const three = ["reminder.download", "settings.reminder", "settings.reminder"];
+  // With the clock of the test they are only sent as the page hides.
+  await waitForAll(page);
+  expect(ours()).toEqual(three);
 });
 
 test("many uses at once all arrive", async ({ page, baseURL }) => {

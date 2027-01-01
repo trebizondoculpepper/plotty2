@@ -3,8 +3,8 @@ import type { Mistake } from "../storage/readStory.ts";
 
 /** What Plotty tells by itself near the bottom of the page. */
 export interface News {
-  /** A notice goes by itself. An error waits until it is acknowledged. */
-  readonly kind: "notice" | "error";
+  /** A notice goes by itself. An error and a reminder wait until they are answered. */
+  readonly kind: "notice" | "error" | "reminder";
   /** What it is about, such as saving. Later news of the same takes its place. */
   readonly about: string;
   readonly title: string;
@@ -72,8 +72,8 @@ export function stillTrue(all: Notices, now: Moment): Notices {
   return all.every(isTrue) ? all : all.filter(isTrue);
 }
 
-/** Those that have their turn: errors first, and otherwise in the order in which they came. */
+/** Those that have their turn: errors first, then a reminder, each in the order in which they came. */
 export function shown(all: Notices): Notices {
   const of = (kind: News["kind"]) => all.filter((each) => each.kind === kind);
-  return [...of("error"), ...of("notice")].slice(0, MOST);
+  return [...of("error"), ...of("reminder"), ...of("notice")].slice(0, MOST);
 }

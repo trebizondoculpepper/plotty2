@@ -20,6 +20,7 @@ export type Setting =
   | "inspectors"
   | "severalInspectors"
   | "autosave"
+  | "reminder"
   | "diagnostics";
 
 interface SystemSettingsProps {
@@ -105,7 +106,7 @@ export function SystemSettings(props: SystemSettingsProps) {
         </output>
       </div>
       <InspectorStart {...inspectors} wanted={wanted} />
-      <AutosaveChoice autosave={autosave} saving={saving} isWanted={wanted === "autosave"} />
+      <AutosaveChoice autosave={autosave} saving={saving} wanted={wanted} />
       <Diagnostics isWanted={wanted === "diagnostics"} />
     </Dialog>
   );

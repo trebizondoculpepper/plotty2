@@ -77,6 +77,7 @@ export function appCommands(actions: AppActions): readonly Command[] {
       "severalInspectors",
     ),
     setting("Autosave", "Where copies of your stories are kept, or none", "autosave"),
+    setting("Remind me to save", "After ten minutes of changes without a save", "reminder"),
     setting("Send diagnostics to Sentry", "Privacy, error reports and recordings", "diagnostics"),
   ];
 }

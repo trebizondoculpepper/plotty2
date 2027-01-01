@@ -101,6 +101,14 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "the reminder to save",
+    async (page) => {
+      await chooseInMenu(page, "System settings");
+      await page.getByRole("switch", { name: "Remind me to save" }).click();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "the skin that follows the device",
     async (page) => {
       await chooseInMenu(page, "System settings");

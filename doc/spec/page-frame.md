@@ -94,6 +94,7 @@ About the app. They are remembered on this device, apply to every story and aren
 - **"Dock new Inspectors"**, a switch under "Inspectors", on at first, and **"Side for new Inspectors"**, "Left" or "Right", which is "Right" at first: [where an Inspector opens](common-rules.md#inspectors). "Restore defaults for Inspectors" sets both back, and the next one.
 - **"Allow several Inspectors"**, a switch below them, on at first. Off, there is [only one](common-rules.md#one-inspector-at-a-time). With several open it first asks which one stays.
 - **"Autosave"**: [where copies of the stories are kept](#where-copies-are-kept), or that none is.
+- **"Remind me to save"**, a switch below that choice, on at first: the [reminder](#the-reminder-to-save) after ten minutes of changes that nothing keeps.
 - **"Send diagnostics to Sentry"**, a switch under "Privacy and diagnostics", off at first: whether the published page sends [reports](common-rules.md#reports) about itself. Below it stands what they are, and that the story is never in them. Another copy of Plotty says that it never sends any. Then follows, always in sight, why Plotty uses Sentry, a list of [everything that is sent](common-rules.md#reports), what stays private, how a [report of one bug](common-rules.md#reporting-a-bug) and a public one on GitHub differ from it, and what turning it off does. "Privacy" in the search leads here.
 
 A click on a skin changes the page at once, and "Close" closes the window. Which other buttons move from the top is [open](open-questions.md#still-open), and so is whether [Set up](#set-up) becomes a part of System settings. Until that is decided, they stay where this page describes them.
@@ -215,6 +216,20 @@ The tab [Setup](story-page.md#autosave) says in every view when there is somethi
 - It goes only when all of the story has been kept again, which is said for a screen reader as "Autosave works again.", or when autosave is turned off. Choosing another place for the copies, or deleting them, isn't enough.
 - It is told once. Something new, such as another picture without room, is told again and shows the details. Whether they are hidden isn't remembered after a reload.
 - If the focus is on one of its buttons when it goes, the focus goes to the tab of the view.
+
+### The reminder to save
+
+After ten minutes of changes that are only in this page, a message near the bottom of the window says: "You have made changes for ten minutes, and none of them is saved. They are only in this page, and are lost when it closes. Download the story to keep them." It has "Download story", which does what the menu does, and "OK". It is a [reminder](common-rules.md#telling-what-happened), since nothing has failed, and it stands there because an author who writes far down in [Text](text.md) doesn't see what is above the view.
+
+- **Only the time of changing counts.** Each change counts for the time until the next, and for a minute at most. So a pause doesn't count, nor does the time while the tab is hidden, and the next change goes on from there. Undo and Redo are changes. Opening a story isn't, and each story has its own time.
+- **Any save ends it, and the ten minutes begin again with the next change:** an autosave, also "This tab only", a version in My Stories, and a file that was handed to the browser. A save that failed is none, nor is one without all pictures. When only the older part of the changes was saved, they begin again with what came after.
+- **So it hardly comes with autosave on.** It is for an author who turned that off, and for a browser that never answers.
+- **While a [warning about autosave](#what-the-tabs-say) shows, it doesn't.** The warning comes at once, says more, and has the same button.
+- "OK" closes it until the next save and ten more minutes of changes.
+- It waits until a dialog has closed. It takes no focus. When it goes and had it, the focus goes back to where it was.
+- "Remind me to save" in [System settings](#system-settings) turns it off, for every story on this device. The time goes on behind that, so turned on again it can come at once. The switch changes nothing about autosave, and a failure is told as always.
+
+After "Delete autosaved copies" the story counts as unsaved until it is kept somewhere again.
 
 ### Pictures without room
 
@@ -432,7 +447,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 ## Remembered on this device
 
 - **What the author saved:** each [version](#save-story) of each story, until the site's data is cleared.
-- **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, how autosave works, and the copies.
+- **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, whether the author is reminded to save, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, the tag it was filtered by, and the two angles of the [Wheel](wheel.md#turning), as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
 - **Windows and panels:** place and size of the Jotter, Colours, Stamps, the floating [margin notes](text.md#all-notes-as-one-list-that-floats) and [single ones](text.md#one-note-in-a-window-of-its-own) and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. Where one of them is docked, or whether it floats, isn’t kept: each opens where [System settings](#system-settings) say. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. None is kept across tabs then. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.

@@ -441,6 +441,20 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/534#issuecommen
 - **1.4.10 Reflow and 1.4.3 Contrast:** two messages at 320 pixels, in every skin.
 - **Unverified:** no screen reader was tried, so whether each one reads a notice without fail isn't known.
 
+## The reminder to save
+
+The plan is on [#734](https://github.com/trebizondoculpepper/plotty2/issues/734#issuecomment-8273667792). The tests are in [e2e/saveReminder.spec.ts](../../e2e/saveReminder.spec.ts).
+
+| What was checked                                                  | How                                                                 | Result                                                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| It takes no focus and is in a live region that waits for a pause  | Test, while writing in Text                                         | Pass. The focus stays in the text. What a screen reader says: unverified |
+| "Download story" and "OK" with the keys, and the focus afterwards | Test                                                                | Pass. After "OK" the focus is in the text again                          |
+| It waits for a dialog to close                                    | Test                                                                | Pass                                                                     |
+| It doesn't go by itself                                           | Test, a minute and an Undo later                                    | Pass                                                                     |
+| "Remind me to save" in System settings, and from the search       | Test, with `Space`                                                  | Pass. The search puts the focus on it                                    |
+| Contrast, names and the size of targets                           | `expectAccessible` in every skin at 320 pixels, and of the settings | Pass                                                                     |
+| Speech input, touch, browser zoom                                 | –                                                                   | Unverified                                                               |
+
 ## The icon of the tab
 
 It is a picture beside the title of the page, which says the same in words, so no action needs it. I looked at it at 16 and 32 pixels on a pale, a white and a dark ground, where its outline or the white behind it keeps it apart. [The test](../../e2e/page.spec.ts) shows that it loads, from an address that is relative to the page. It wasn't looked at in the tabs of other browsers, or in a mode of high contrast.
