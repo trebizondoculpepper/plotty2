@@ -125,6 +125,7 @@ test("the other stories in the browser open again from the screen", async ({ pag
 test("a file can be loaded from the screen, and a bad one leaves it open", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Mine");
+  await expectAutosaved(page);
   const download = page.waitForEvent("download");
   await chooseInMenu(page, "Download story");
   const path = await (await download).path();

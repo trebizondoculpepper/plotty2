@@ -4,10 +4,12 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
+import { expectAutosaved } from "./autosaved.ts";
 import { inspectIdea, inspectorNamed, inspectorTab, keepAcross } from "./inspector.ts";
 import { expectSaid } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
+import { expectTitle } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const board = (page: Page) => page.getByRole("region", { name: "Board" });
@@ -319,12 +321,17 @@ test("a place becomes a Location with the keys, tags a scene, filters, and is sa
   await row.getByRole("button", { name: /^The pier 1$/ }).press("Enter");
   await expect(page.getByText(/^Filtering: /)).toContainText("scenes tagged The pier — 1 of");
 
+  await expectAutosaved(page);
   const download = page.waitForEvent("download");
   await chooseInMenu(page, "Download story");
   const buffer = readFileSync(await (await download).path());
   const chooser = page.waitForEvent("filechooser");
   await chooseInMenu(page, "Upload story");
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
+  // The story is in My Stories already, so Plotty asks what to do with the file.
+  const asked = page.getByRole("dialog", { name: "“Cinder” is already in My Stories" });
+  await asked.getByRole("button", { name: "Upload" }).press("Enter");
+  await expectTitle(page, "Cinder (2)");
   await page.getByRole("tab", { name: "Tags" }).press("Enter");
   await expect(page.getByRole("region", { name: "Location" })).toContainText("The pier");
 });
