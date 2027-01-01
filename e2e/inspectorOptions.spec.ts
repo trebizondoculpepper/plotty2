@@ -95,6 +95,57 @@ test("a short title is whole, and a long one shows as much as there is room for"
   await expect.poll(async () => (await seen(before(page))).length).toBeLessThan(long);
 });
 
+/** Whether a title is shown whole, or cut so that its end can be read, and that this is right. */
+const cutOrWhole = (inspector: Locator) =>
+  titleOf(inspector).evaluate((title) => {
+    const isOver = (each: Element) =>
+      each.scrollHeight > each.clientHeight + 1 || each.scrollWidth > each.clientWidth + 1;
+    const cut = title.querySelector("[aria-hidden]");
+    const whole = cut?.previousElementSibling ?? title.querySelector("span span span");
+    if (!whole) return "nothing";
+    if (!cut) return isOver(whole) ? "cut off" : "whole";
+    if (isOver(cut)) return "cut off";
+    return isOver(whole) && /….*after$/s.test(cut.textContent) ? "cut" : "cut for nothing";
+  });
+
+test("another skin measures a title again, whether its letters are wider or narrower", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await openScene(page, "after");
+  const short = inspectorNamed(page, /^Scene Inspector: .*Rose$/);
+  await page.getByRole("row", { name: "Rose", exact: true }).press("Enter");
+  await chooseIn(optionsOf(short), "Move to the left");
+  // The buttons beside a title get another width in most skins, which measures it too.
+  await page.addStyleTag({
+    content: "[data-inspector] h2 { flex: none !important; width: var(--width, 300px); }",
+  });
+  const setWidth = (width: string) =>
+    page.evaluate((value) => document.documentElement.style.setProperty("--width", value), width);
+  const seenAs = new Set<string>();
+  const shown = () => titleOf(after(page)).innerText();
+  // To each of them and back to the first.
+  for (const skin of [...SKIN_NAMES, ...SKIN_NAMES.toReversed()]) {
+    // oxlint-disable-next-line no-await-in-loop -- one skin after another
+    await test.step(skin, async () => {
+      await choose(page, skin);
+      await expect.poll(() => cutOrWhole(after(page))).toMatch(/^(cut|whole)$/);
+      await expect.poll(() => cutOrWhole(short)).toBe("whole");
+      const words = await shown();
+      seenAs.add(words);
+      // Another size measures it in any case, and finds nothing else in this one.
+      await setWidth("200px");
+      await expect.poll(shown).not.toBe(words);
+      await setWidth("300px");
+      await expect.poll(shown).toBe(words);
+      const whole = `Chapter 1, Scene 2 — ${LONG}, after`;
+      await expect(titleOf(after(page))).toHaveAccessibleName(whole);
+    });
+  }
+  // As much as there is room for, which isn't the same in all.
+  expect(seenAs.size).toBeGreaterThan(1);
+});
+
 test("the options can be read in every skin", async ({ page }) => {
   test.setTimeout(120_000);
   await openScene(page, "after");

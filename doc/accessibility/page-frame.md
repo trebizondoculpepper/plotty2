@@ -506,7 +506,7 @@ No screen reader, speech input, real touch screen or browser zoom was tried.
 
 Docks are the landmark "Inspectors". One that is alone in its dock is a region, and one that shares it is the panel of its tab. [The tests](../../e2e/inspectors.spec.ts) check this with `expectAccessible`, on both sides and in every skin. Moving to the other side needs no dragging, and nothing about it moves on the screen but the page making room.
 
-A title that is too long for two lines is cut in the middle, and only for the eye: a screen reader has the whole of it, and the menu shows it. [The tests of the options](../../e2e/inspectorOptions.spec.ts) use two titles that differ only at the end, at 1400 and 320 pixels, and open the menu in every skin.
+A title that is too long for two lines is cut in the middle, and only for the eye: a screen reader has the whole of it, and the menu shows it. [The tests of the options](../../e2e/inspectorOptions.spec.ts) use two titles that differ only at the end, at 1400 and 320 pixels, and open the menu in every skin. They also go through all skins at one width, and check in each that the end of the long title can be read, that the short one is whole, and that the full name is there.
 
 | Criterion                | Result     | Evidence                                                                                                                                                                |
 | ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

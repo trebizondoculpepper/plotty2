@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { onSkinChange } from "../theme/skins.ts";
 import { shortened } from "./shortened.ts";
 import styles from "./WholeTitle.module.css";
 
@@ -14,8 +15,7 @@ export function WholeTitle({ children: title }: { readonly children: string }) {
   useLayoutEffect(() => {
     const box = whole.current;
     if (!box) return undefined;
-    // It calls once at the start, and again when the window or the letters get another size.
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const fits = (words: string) => {
         box.textContent = words;
         return box.scrollHeight <= box.clientHeight && box.scrollWidth <= box.clientWidth;
@@ -24,9 +24,16 @@ export function WholeTitle({ children: title }: { readonly children: string }) {
       box.textContent = title;
       // Before the page is drawn, or the title would show cut off for a moment.
       flushSync(() => setCut(next === title ? null : next));
-    });
+    };
+    // It calls once at the start, and again when the window or the letters get another size.
+    const observer = new ResizeObserver(measure);
     observer.observe(box);
-    return () => observer.disconnect();
+    // Another skin can have wider letters in a box of the same size.
+    const stop = onSkinChange(measure);
+    return () => {
+      observer.disconnect();
+      stop();
+    };
   }, [title]);
 
   return (
