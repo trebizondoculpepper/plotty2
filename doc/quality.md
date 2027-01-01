@@ -31,6 +31,8 @@ The address is the custom domain in the repository's Pages settings, which every
 
 The version is at the bottom right of the page. Its first two parts are set by hand in `package.json`. The last part counts the commits since then, starting at 1 ([ci/buildNumber.ts](../ci/buildNumber.ts)), so the same commit always has the same version. The label also holds the commit, in `data-commit`.
 
+**The picture of a shared link** is made by hand with `npm run social-preview`, and not when publishing. [ci/socialPreview.ts](../ci/socialPreview.ts) opens the built app in a browser of its own with the bundled Julius Caesar, and writes `public/social-preview.png`. Do it again when the Wheel, Scenes, Threads or the skin Typewriter look different, look at the picture, and change what `index.html` says about it if that is no longer true.
+
 ## Tests
 
 - **Unit tests** sit beside the file they test, as `name.test.ts`. Each one states the expected result in full.

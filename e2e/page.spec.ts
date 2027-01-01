@@ -158,9 +158,21 @@ test("a link to Plotty says what it is before anything runs", async ({ request }
     "og:url": "https://plotty.stodge.org/",
     "og:title": PLOTTY,
     "og:description": about,
-    "twitter:card": "summary",
+    "og:image": "https://plotty.stodge.org/social-preview.png",
+    "og:image:type": "image/png",
+    "og:image:width": "1200",
+    "og:image:height": "630",
+    "og:image:alt":
+      "Shakespeare’s Julius Caesar in Plotty. A large story wheel has its eighteen scenes in five acts, with “Two speeches” selected. Beside it are the cards of the same scenes, and the thread of Mark Antony, who turns the crowd in that scene.",
+    "twitter:card": "summary_large_image",
   });
   expect(head).toContain('<link rel="canonical" href="https://plotty.stodge.org/"');
+
+  // The picture is there, and is what the page says about it. A PNG begins with its size.
+  const answer = await request.get("./social-preview.png");
+  expect(answer.headers()["content-type"]).toBe("image/png");
+  const picture = await answer.body();
+  expect([picture.readUInt32BE(16), picture.readUInt32BE(20)]).toEqual([1200, 630]);
 });
 
 test("the page is called after the story, and after Plotty without a title", async ({ page }) => {

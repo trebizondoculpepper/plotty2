@@ -13,6 +13,7 @@
     "unused": "knip",
     "lint": "vp lint",
     "preview": "vp preview",
+    "social-preview": "npm run build && node ci/socialPreview.ts",
     "prepare": "vp config"
   },
   "dependencies": {
