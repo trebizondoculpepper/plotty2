@@ -92,7 +92,8 @@ A **slipper** stays behind.
 });
 
 test("everything that is chosen has its place, and unplaced scenes are last", () => {
-  expect(outlineOf(story, OUTLINE_PARTS)).toBe(`# Cinderella
+  const parts = OUTLINE_PARTS.filter((part) => part !== "endnotes");
+  expect(outlineOf(story, parts)).toBe(`# Cinderella
 
 **Notes**
 
@@ -210,4 +211,91 @@ test("a note that begins with a list keeps all of it", () => {
 
   So
 `);
+});
+
+test("as endnotes, each idea has its words once at the very end, and all its passages refer to it", () => {
+  const at = (sceneId: string, ...words: readonly string[]) =>
+    words.map((each) => ({ id: `${sceneId}-${each}`, scene: sceneId, words: each }));
+  const linked = (id: string, text: string, passages: Idea["passages"]): Idea => ({
+    ...note(id, text, ""),
+    passages,
+  });
+  const noted: Story = {
+    ...story,
+    scenes: [
+      scene("s3", null, "Cat", { tags: [link("t3", 1, "")] }),
+      scene("s2", "c2", "Dawn", { text: "<p>See [^1] here.</p>" }),
+      scene("s1", "c1", "Midnight", {
+        text: '<p>The <mark data-n="s1-clock">clock</mark> and the <mark data-n="s1-shoe">shoe</mark>.</p>',
+      }),
+    ],
+    ideas: [
+      linked("i3", "<p>Only there</p>", at("s3", "cat")),
+      linked("i2", "<p>Same</p>", at("s2", "door")),
+      // Its passage in Dawn is gone from the text, and is listed all the same.
+      linked("i1", "<p>Same</p>", [...at("s1", "shoe"), ...at("s2", "slipper")]),
+      linked("i4", "<ul><li><p>One</p></li><li><p>Two</p></li></ul><p>So</p>", at("s1", "clock")),
+      linked("i5", "", at("s2", "gate")),
+      { ...linked("i6", "<p>Done</p>", at("s1", "hall")), where: "retired" },
+    ],
+  };
+  const parts = ["scenes", "text", "tags", "notes", "endnotes", "unplaced"] as const;
+  expect(outlineOf(noted, parts)).toBe(`### Midnight
+
+**Notes on passages**
+
+- “clock”[^1]
+- “shoe”[^2]
+
+**Text**
+
+The clock and the shoe.
+
+### Dawn
+
+**Notes on passages**
+
+- “door”[^3]
+- “slipper”[^2]
+- “gate”
+
+**Text**
+
+See \\[^1] here.
+
+## Tags
+
+### Cat
+
+Grey.
+
+## Unplaced scenes
+
+### Cat
+
+**Tags**
+
+- Cat, intensity 1
+
+**Notes on passages**
+
+- “cat”[^4]
+
+[^1]: - One
+    - Two
+
+    So
+
+[^2]: Same
+
+[^3]: Same
+
+[^4]: Only there
+`);
+  // What isn't shown has no note at the end.
+  const book = outlineOf(noted, ["notes", "endnotes"]);
+  expect(book).toContain("[^3]: Same");
+  expect(book).not.toContain("Only there");
+  expect(outlineOf(noted, ["scenes", "endnotes"])).toBe(outlineOf(noted, ["scenes"]));
+  expect(outlineOf(noted, ["notes"])).not.toContain("[^");
 });

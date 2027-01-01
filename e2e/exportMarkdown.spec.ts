@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import type { Idea } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, knowsAutosave, loadFile, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -81,6 +82,64 @@ test("the choices of the last file come back, and those of a cancelled one don�
   await expect(chosen(page)).toHaveCount(5);
 });
 
+test("notes go to the end of the file, each idea once, and only with the notes", async ({
+  page,
+}) => {
+  const plain = example();
+  const words = { sash: "flame", srose: "thorn" };
+  const marked = (id: string, word: string) => `<p>A <mark data-n="n${id}">${word}</mark>.</p>`;
+  const bell: Idea = {
+    ...{ id: "ibell", text: "<p>It hurts</p><p>Twice</p>", type: "event", x: 0, y: 0 },
+    ...{ where: "board", reason: "", color: null, drawing: "", tags: [], became: [] },
+    belongsTo: [],
+    passages: Object.entries(words).map(([scene, each]) => ({
+      ...{ id: `n${scene}`, scene, words: each },
+    })),
+  };
+  await openScenes(page, {
+    ...plain,
+    ideas: [bell],
+    scenes: plain.scenes.map((scene) => {
+      const word = new Map(Object.entries(words)).get(scene.id);
+      return word === undefined ? scene : { ...scene, text: marked(scene.id, word) };
+    }),
+  });
+  await chooseInMenu(page, "Export Markdown");
+  const atEnd = box(page, /^Notes as endnotes, one for each idea/);
+  await expect(atEnd).toBeDisabled();
+  await expect(atEnd).not.toBeChecked();
+  await expect(atEnd).toHaveAccessibleName(
+    "Notes as endnotes, one for each idea · with “Notes on passages”",
+  );
+  await expectAccessible(page);
+  await box(page, /^Notes on passages$/).press("Space");
+  await expect(atEnd).toBeEnabled();
+  await expect(atEnd).not.toBeChecked();
+  await page.keyboard.press("Tab");
+  await expect(atEnd).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(atEnd).toHaveAccessibleName("Notes as endnotes, one for each idea");
+  await expectAccessible(page);
+  for (const name of ["Story title", "Chapter headings"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await box(page, name).uncheck();
+  }
+  const { text } = await save(page);
+  expect(text).toBe(
+    "### Ash\n\n**Notes on passages**\n\n- “flame”[^1]\n\n### Snow\n\n### Rose\n\n**Notes on passages**\n\n- “thorn”[^1]\n\n[^1]: It hurts  \n    Twice\n",
+  );
+
+  // Without the notes it waits, and comes back with them.
+  await page.reload();
+  await chooseInMenu(page, "Export Markdown");
+  await expect(atEnd).toBeChecked();
+  await box(page, /^Notes on passages$/).uncheck();
+  await expect(atEnd).toBeDisabled();
+  await expect(atEnd).not.toBeChecked();
+  await box(page, /^Notes on passages$/).check();
+  await expect(atEnd).toBeChecked();
+});
+
 test("an empty outline isn’t made, and what can’t be read is as at first", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("plotty.device.outline", '["title","moon"]'));
   await openBlank(page);
@@ -124,6 +183,9 @@ test.describe("on a phone", () => {
     await page.getByRole("menuitem", { name: "Export Markdown" }).tap();
     await box(page, "Act headings").tap();
     await expect(box(page, "Act headings")).not.toBeChecked();
+    await box(page, /^Notes on passages$/).tap();
+    await box(page, /^Notes as endnotes/).tap();
+    await expect(box(page, /^Notes as endnotes/)).toBeChecked();
     await expectAccessible(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     const download = page.waitForEvent("download");
