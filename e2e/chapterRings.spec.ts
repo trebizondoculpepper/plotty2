@@ -10,7 +10,7 @@ import { example, openScenes } from "./scenes.ts";
 
 const band = (page: Page, name: string) => bands(page).filter({ hasText: name });
 const outside = (page: Page) =>
-  page.getByRole("toolbar", { name: "Unplaced chapters" }).getByRole("button");
+  page.getByRole("listbox", { name: "Unplaced chapters" }).getByRole("option");
 const scene = (page: Page, name: string) => page.getByRole("option", { name, exact: true });
 const marker = (page: Page) => page.locator("[data-landing-chapter]");
 const FIRST = [

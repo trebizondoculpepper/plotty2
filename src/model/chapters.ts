@@ -139,6 +139,27 @@ export function deleteChapter(story: Story, id: string): StoryEdit<Chapter, "mis
   return { ok: true, story: { ...story, scenes, [part]: left, ideas, pictures }, thing };
 }
 
+/**
+ * Deletes several at once, or none of them if that would leave the book without a chapter. Their
+ * scenes stay in the order that they had.
+ */
+export function deleteChapters(
+  story: Story,
+  ids: readonly string[],
+): StoryEdit<readonly Chapter[], "missing" | "last"> {
+  const isLeft = ({ id }: Chapter) => !ids.includes(id);
+  if (!story.chapters.some(isLeft)) return { ok: false, problem: "last" };
+  const thing = allChapters(story).filter((chapter) => !isLeft(chapter));
+  if (thing.length === 0) return { ok: false, problem: "missing" };
+  let now = story;
+  for (const { id } of thing) {
+    const edit = deleteChapter(now, id);
+    if (!edit.ok) return edit;
+    now = edit.story;
+  }
+  return { ok: true, story: now, thing };
+}
+
 /** Whether a view shows a chapter of the book. Without a choice it shows all. */
 export function isChapterShown(chosen: readonly string[], chapter: string): boolean {
   return chosen.length === 0 || chosen.includes(chapter);

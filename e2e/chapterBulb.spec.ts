@@ -80,10 +80,10 @@ test("a resolved idea lights it once it is reopened", async ({ page }) => {
 test("in the band of the wheel it opens the ideas, and the menu does too", async ({ page }) => {
   await openScenes(page, story());
   await tab(page, "Wheel").click();
-  const band = page.getByRole("toolbar", { name: /^Chapters/ });
-  const arrival = band.getByRole("button", { name: "Arrival, 2 scenes, 1 linked idea" });
+  const band = page.getByRole("listbox", { name: /^Chapters/ });
+  const arrival = band.getByRole("option", { name: "Arrival, 2 scenes, 1 linked idea" });
   await expect(arrival).toBeVisible();
-  await expect(band.getByRole("button", { name: "Storm, 1 scene", exact: true })).toBeVisible();
+  await expect(band.getByRole("option", { name: "Storm, 1 scene", exact: true })).toBeVisible();
   const order = () =>
     band.locator("[data-band]").evaluateAll((all) => all.map((each) => each.ariaLabel));
   const before = await order();
@@ -122,7 +122,7 @@ test("an act of a play has it", async ({ page }) => {
   await page.keyboard.press("Escape");
   await tab(page, "Wheel").click();
   await expect(
-    page.getByRole("button", { name: "Arrival, 2 scenes, 1 linked idea" }),
+    page.getByRole("option", { name: "Arrival, 2 scenes, 1 linked idea" }),
   ).toBeVisible();
 });
 

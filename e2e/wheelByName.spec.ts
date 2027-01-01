@@ -22,7 +22,7 @@ test("a scene goes from the track to the end of a chapter, by names and keys alo
     }
   };
   await expect(
-    page.getByRole("toolbar", { name: "Chapters" }).getByRole("button", { name: "Storm, 1 scene" }),
+    page.getByRole("listbox", { name: "Chapters" }).getByRole("option", { name: "Storm, 1 scene" }),
   ).toHaveCount(1);
   await inOrder(["Ash", "Snow", "Rose"]);
 

@@ -3,35 +3,43 @@ import type { Chapter, Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { chapterWhere } from "../model/chapters.ts";
 import { Dialog } from "../ui/Dialog.tsx";
-import { listed } from "../ui/words.ts";
+import { count, listed } from "../ui/words.ts";
 import styles from "./ChapterBar.module.css";
 
 interface DeleteChapterProps {
   readonly story: Story;
-  readonly chapter: Chapter;
+  /** One or more. */
+  readonly chapters: readonly Chapter[];
   readonly onDelete: () => void;
   readonly onClose: () => void;
 }
 
-/** Asks before a chapter goes, and says what stays. */
-export function DeleteChapter({ story, chapter, onDelete, onClose }: DeleteChapterProps) {
+/** Asks before chapters go, and says what stays. */
+export function DeleteChapter({ story, chapters, onDelete, onClose }: DeleteChapterProps) {
   const text = useId();
-  const { one } = divisionOf(story);
-  const scenes = story.scenes.filter((scene) => scene.chapter === chapter.id).length;
+  const { one, many } = divisionOf(story);
+  const isOne = chapters.length === 1;
+  const isGoing = (id: string | null) => chapters.some((chapter) => chapter.id === id);
+  const scenes = story.scenes.filter(({ chapter }) => isGoing(chapter)).length;
+  const its = isOne ? "its" : "their";
+  const Its = isOne ? "Its" : "Their";
   const stay =
     scenes === 0
-      ? `This ${one} has no scenes.`
+      ? isOne
+        ? `This ${one} has no scenes.`
+        : `These ${many} have no scenes.`
       : scenes === 1
-        ? "Its only scene stays, with everything in it, and goes to the end of “Unplaced”."
-        : `Its ${scenes} scenes stay, with everything in them, and go to the end of “Unplaced”.`;
+        ? `${Its} only scene stays, with everything in it, and goes to the end of “Unplaced”.`
+        : `${Its} ${scenes} scenes stay, with everything in them, and go to the end of “Unplaced”.`;
   const goes = [
-    "its title",
-    "its colour",
-    ...(story.pictures.some(({ of }) => of === chapter.id) ? ["its pictures"] : []),
+    isOne ? "its title" : "their titles",
+    isOne ? "its colour" : "their colours",
+    ...(story.pictures.some(({ of }) => isGoing(of)) ? [`${its} pictures`] : []),
   ];
+  const what = isOne ? one : count(chapters.length, one);
   return (
     <Dialog
-      title={`Delete ${nameOf(story, chapter)}?`}
+      title={`Delete ${isOne ? nameOf(story, chapters[0]) : what}?`}
       onClose={onClose}
       buttons={
         <>
@@ -39,17 +47,18 @@ export function DeleteChapter({ story, chapter, onDelete, onClose }: DeleteChapt
             Cancel
           </button>
           <button type="button" className={styles.danger} onClick={onDelete}>
-            Delete {one}
+            Delete {what}
           </button>
         </>
       }
     >
       <div id={text}>
+        {!isOne && <p>{listed(chapters.map((chapter) => nameOf(story, chapter)))}.</p>}
         <p>{stay}</p>
         <p>This removes {listed(goes)}.</p>
         <p>
-          Undo brings the {one} back. Once this page is closed or reloaded, it can only do that if
-          autosave is on.
+          Undo brings the {isOne ? one : many} back. Once this page is closed or reloaded, it can
+          only do that if autosave is on.
         </p>
       </div>
     </Dialog>

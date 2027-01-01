@@ -3,7 +3,7 @@ import { gripAt } from "./wheelGrip.ts";
 
 /** The chapters of the book, which only show when there is more than one group. */
 export const bands = (page: Page) =>
-  page.getByRole("toolbar", { name: "Chapters", exact: true }).getByRole("button");
+  page.getByRole("listbox", { name: "Chapters", exact: true }).getByRole("option");
 
 export async function expectOrder(page: Page, chapters: string[], scenes: string[]) {
   await expect(bands(page)).toHaveText(chapters.map((name) => new RegExp(name)));
@@ -27,7 +27,7 @@ export async function carry(page: Page, from: Locator, over: Locator | readonly 
   if (!start || !end) throw new Error("Not on the page");
   const middle = [start.x + start.width / 2, start.y + start.height / 2] as const;
   // A scene is held by its grip, and a chapter anywhere.
-  const isScene = (await from.getAttribute("role")) === "option";
+  const isScene = (await from.getAttribute("data-band")) === null;
   const [x, y] = isScene ? await gripAt(page, middle) : middle;
   await page.mouse.move(x, y);
   await page.mouse.down();

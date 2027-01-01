@@ -571,3 +571,42 @@ It is small and has no edge until the pointer or the focus is on it (#931). Its 
 | Touch, with the focus | [Picture](pictures/hide-rotation-before-touch-focus.png) | [Picture](pictures/hide-rotation-after-touch-focus.png) |
 
 One Reset returns focus to Rotate Story. The sliders report the final angles immediately. Keyboard steps interrupt from the visible position. See e2e/turn.spec.ts and e2e/outerRing.spec.ts for keyboard, touch and reduced motion checks.
+
+## Selecting chapters
+
+> Select the second chapter. Add the third. Colour both. Delete them. Never mind.
+
+### Actions
+
+| Spoken intent     | Target                                                                                                 | Path                                                                                                  | Spoken result                                                                                                                            | How it is shown            |
+| ----------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| "Select Storm"    | "Storm, 1 scene", an option of the list "Chapters", or "Unplaced: Cut, 1 scene" in "Unplaced chapters" | `Tab` and the arrow keys, a click or a tap                                                            | It is selected, and the focus is on it. The button says "Chapter actions"                                                                | Test                       |
+| "Add Home"        | The same list, where several can be selected                                                           | `Shift` and an arrow key, or `Option` and an arrow key and then `Space`. `Cmd`+click or `Shift`+click | Both are selected                                                                                                                        | Test with keys and a mouse |
+| "Select several"  | "Select several chapters" in the menu of a selected one                                                | A tap, a click or `Return`. Then each chapter that is pressed                                         | "Each chapter that you press is added or taken out. An empty place ends it."                                                             | Test with taps             |
+| "Chapter actions" | The button of that name in the group "Scene tools", or "Act actions" in a play                         | `Return`, a click or a tap. `Return` on the chapter itself, a right-click or a long press             | The menu "Chapter". Closing it gives the focus back to what opened it                                                                    | Test                       |
+| "Colour both"     | "Change colour of 2 chapters" in that menu                                                             | The arrow keys and `Return`, a click or a tap                                                         | As for [one chapter](colors.md)                                                                                                          | Test                       |
+| "Delete them"     | "Delete 2 chapters…"                                                                                   | The same. Then "Delete 2 chapters" in the dialog, or "Cancel", which has the focus                    | The dialog "Delete 2 chapters?", described by which ones they are and what stays. After deleting, the focus is on a chapter that is left | Test                       |
+| "Never mind"      | The page                                                                                               | `Escape`, or a click on an empty place                                                                | None is selected. "Scene actions" is there again, and off                                                                                | Test                       |
+
+The test is [e2e/chapterSelection.spec.ts](../../e2e/chapterSelection.spec.ts).
+
+![Two chapters are selected on the wheel, and the button says "Chapter actions"](pictures/select-chapters-1300.png)
+
+![The menu of two chapters](pictures/select-chapters-menu-1300.png)
+
+![A selected chapter at 320 pixels](pictures/select-chapters-320.png)
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                              |
+| --------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour               | Pass       | A selected band has an outline of its own, all round and thicker than the others, in each of its pieces               |
+| 1.4.11 Non-text contrast          | Pass       | The outline has the colour of a selected scene, which is the one of buttons in each skin                              |
+| 2.1.1 Keyboard                    | Pass       | "the keys select, add, extend and clear"                                                                              |
+| 2.4.3 Focus order                 | Pass       | The focus goes back to the button or the band after the menu, a window and the question                               |
+| 2.5.7 Dragging movements          | Pass       | Nothing here needs a drag                                                                                             |
+| 2.5.8 Target size (minimum)       | Unverified | At 320 pixels a band is less than 24 pixels high, as before. Each chapter can be reached in Scenes too, one at a time |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` with one and with several selected, and the roles in the test                                      |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried, and no real finger                                                    |
+
+A finger selects several with "Select several chapters" in the menu, and so does a voice. The test does it with taps alone.

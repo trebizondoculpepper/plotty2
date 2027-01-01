@@ -230,6 +230,8 @@ export function App({ views, opened }: AppProps) {
   useJotterDraftsKept();
   const [jotterPage, setJotterPage] = useState<JotterChoice | null>(null);
   const [chapterTask, setChapterTask] = useState<ChapterTask | null>(null);
+  const [severalChapters, setSeveralChapters] = useState<object | null>(null);
+  const [selectedChapters, setSelectedChapters] = useState<readonly string[]>([]);
   const chapterChooser = useRef<HTMLButtonElement>(null);
   const openChapterMenu = (id: string, x: number, y: number) =>
     setChapterTask({ what: "menu", id, x, y });
@@ -816,6 +818,9 @@ export function App({ views, opened }: AppProps) {
     },
     onOpenChapter: (id) => inspectors.inspect("chapter", id, {}),
     onChapterMenu: openChapterMenu,
+    chapterMenu: chapterTask?.what === "menu" ? chapterTask.id : null,
+    severalChapters,
+    onSelectedChapters: setSelectedChapters,
     tagChoice,
     onTagChoice: setTagChoice,
     filter,
@@ -1363,6 +1368,8 @@ export function App({ views, opened }: AppProps) {
                 story={story}
                 change={change}
                 task={chapterTask}
+                selected={selectedChapters}
+                onSelectSeveral={() => setSeveralChapters({})}
                 onTask={setChapterTask}
                 onInspect={(id) => inspectors.inspect("chapter", id, {})}
                 onOpenScene={(id) => {

@@ -32,6 +32,8 @@ Of the scenes in a view, `Tab` reaches only the one that was last clicked, or el
 
 `Cmd` stands for `Ctrl` on Windows and Linux, here and everywhere in this specification. On a Mac, `Ctrl`+click is a right-click, so it opens the menu.
 
+On the Wheel, [chapters are selected](wheel.md#selecting-chapters) by the same rules, and never together with scenes.
+
 Each view has a selection of its own, which goes when the view changes. The scene that was last clicked stays. `Escape` closes one thing at a time: a menu, dialog or window first, then a picked stamp, then the selection.
 
 ## Opening what a thing has

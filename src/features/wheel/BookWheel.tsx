@@ -24,7 +24,7 @@ import { bookCircle, outerRing, type OuterRing } from "../../model/wheelPlaces.t
 import { scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
-import { useSelection } from "../../ui/useSelection.ts";
+import { isEmptyPlace, useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
 import {
   bandPath,
@@ -64,6 +64,7 @@ import { RingLabel } from "./RingLabel.tsx";
 import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
 import type { Turns } from "../../storage/screens.ts";
 import { besideOnTrack, turnBoth, turnPart } from "./turns.ts";
+import { useChapterSelection } from "./useChapterSelection.ts";
 import { useTurning } from "./useTurning.ts";
 import { count } from "../../reports/reports.ts";
 import styles from "./Wheel.module.css";
@@ -178,6 +179,20 @@ export function BookWheel(props: BookWheelProps) {
       scenes: story.scenes.filter((scene) => scene.chapter === id).length,
       ...{ isEmpty, arc, otherArcs, isShown: true },
     };
+  });
+  const choosing = useChapterSelection({
+    order: [
+      ...(chapters.length > 1 ? chapters.filter((one) => one.isShown) : []).map(
+        ({ chapter }) => chapter,
+      ),
+      // In the order of the lists, wherever they stand on the track.
+      ...(hasOuterBands ? story.unplacedChapters : []).map(({ id }) => id),
+    ],
+    hasScenes: selected.length > 0,
+    onClearScenes: selecting.clear,
+    menu: props.chapterMenu,
+    several: props.severalChapters,
+    onSelected: props.onSelectedChapters,
   });
   const waitingChapters = outside.filter(({ isEmpty }) => isEmpty);
   const loose = groups.find(({ chapter }) => chapter === null)?.parts ?? [];
@@ -310,7 +325,7 @@ export function BookWheel(props: BookWheelProps) {
     chapterOnPage(id)?.focus();
     props.onOpenChapter(id);
   });
-  const { one, Many, many } = divisionOf(story);
+  const { one, One, Many, many } = divisionOf(story);
   function createChapter() {
     const edit = attempt(story, change, (now) => ({
       ok: true,
@@ -360,7 +375,7 @@ export function BookWheel(props: BookWheelProps) {
     turn: turns.unplaced,
   };
   const bandProps = {
-    ...{ story, measure, onOpenChapter: props.onOpenChapter },
+    ...{ story, measure, selecting: choosing, onOpenChapter: props.onOpenChapter },
     ...{ onMenu: props.onChapterMenu, onStep: step },
   };
   /** Each step of a drag begins from how the wheel was turned before it. */
@@ -386,7 +401,25 @@ export function BookWheel(props: BookWheelProps) {
         story={story}
         change={change}
         undo={undo}
-        selecting={selecting}
+        selecting={{
+          ...selecting,
+          areaProps: {
+            ...selecting.areaProps,
+            onClick(event) {
+              selecting.areaProps.onClick(event);
+              if (isEmptyPlace(event.target)) choosing.clear();
+            },
+          },
+        }}
+        others={
+          choosing.last === null
+            ? null
+            : {
+                label: `${One} actions`,
+                isOpen: props.chapterMenu !== null,
+                open: (x, y) => choosing.last !== null && props.onChapterMenu(choosing.last, x, y),
+              }
+        }
         canSplit
         onJotter={props.onSceneJotter}
         unplacedSpot={(ids) => {

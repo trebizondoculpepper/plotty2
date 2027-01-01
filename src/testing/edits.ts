@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { cleanRichText } from "../model/cleanRichText.ts";
-import { deleteChapter, moveChapter, splitChapterAt } from "../model/chapters.ts";
+import { deleteChapters, moveChapter, splitChapterAt } from "../model/chapters.ts";
 import { INKS, SHEET, type Stroke } from "../model/drawing.ts";
 import { setGoal, UNITS } from "../model/goal.ts";
 import { chooseGuide, GUIDE_IDS } from "../model/guide.ts";
@@ -317,7 +317,7 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
     splitChapterAt(story, scene(story.scenes)),
   ),
   edit("delete a chapter", "chapters", [pick], (story, chapter) =>
-    deleteChapter(story, chapter(allChapters(story))),
+    deleteChapters(story, [chapter(allChapters(story))]),
   ),
   edit("edit a scene", null, [pick, words, rich], (story, scene, title, precis) =>
     editScene(story, scene(story.scenes), { title, precis }),

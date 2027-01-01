@@ -66,6 +66,13 @@ interface SceneActionsProps extends Pick<ViewProps, "story" | "change" | "undo">
   readonly moreItems?: (scene: Scene, create: (spot: SceneSpot) => void) => readonly Item[];
   /** Where scenes go that are unplaced. Without it, that is after the last unplaced one. */
   readonly unplacedSpot?: (ids: readonly string[]) => SceneSpot;
+  /** What is selected instead of scenes, which the button is for then. */
+  readonly others?: {
+    readonly label: string;
+    readonly isOpen: boolean;
+    /** Opens its menu at a point of the window. */
+    readonly open: (x: number, y: number) => void;
+  } | null;
   readonly className?: string;
   /** What shows the scenes. A click on an empty place in it clears the selection. */
   readonly children: ReactNode;
@@ -127,6 +134,7 @@ export function SceneActions({
   onJotter,
   moreItems,
   unplacedSpot = () => ({ endOf: null }),
+  others = null,
   className,
   children,
 }: SceneActionsProps) {
@@ -275,6 +283,11 @@ export function SceneActions({
   }
 
   function openFromButton() {
+    if (others && menuButton.current) {
+      const { left, bottom } = menuButton.current.getBoundingClientRect();
+      others.open(left, bottom);
+      return;
+    }
     if (selected.length === 0) setSaid("Select a scene first.");
     else if (menuButton.current) openBelow(selected, menuButton.current);
   }
@@ -329,11 +342,12 @@ export function SceneActions({
             ref={menuButton}
             type="button"
             aria-haspopup="menu"
-            aria-expanded={menu !== null}
-            aria-disabled={selected.length === 0}
+            aria-expanded={others ? others.isOpen : menu !== null}
+            aria-disabled={selected.length === 0 && !others}
+            data-opens-other={others ? true : undefined}
             onClick={openFromButton}
           >
-            Scene actions
+            {others?.label ?? "Scene actions"}
           </button>,
           bar,
         )}

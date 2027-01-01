@@ -357,8 +357,8 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
 });
 
 test("the chapters on the wheel have the same menu, also with the keys", async ({ page }) => {
-  const bands = page.getByRole("toolbar", { name: "Chapters" });
-  const storm = bands.getByRole("button", { name: "Storm, 1 scene" });
+  const bands = page.getByRole("listbox", { name: "Chapters" });
+  const storm = bands.getByRole("option", { name: "Storm, 1 scene" });
   // It has room for the pointer where its name is.
   await storm.locator("text").click({ button: "right" });
   await expect(page.getByRole("menu", { name: "Chapter" })).toBeVisible();
@@ -366,15 +366,15 @@ test("the chapters on the wheel have the same menu, also with the keys", async (
   await page.keyboard.press("Escape");
   await expect(storm).toBeFocused();
   await page.keyboard.press("ArrowLeft");
-  await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
+  await expect(bands.getByRole("option", { name: "Arrival, 2 scenes" })).toBeFocused();
   await page.keyboard.press("Enter");
   await page.getByRole("menuitem", { name: "Move later" }).press("Enter");
-  await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
+  await expect(bands.getByRole("option", { name: "Arrival, 2 scenes" })).toBeFocused();
   await expectScenes(page, "Rose", "Ash", "Snow", "Fog");
   await page.keyboard.press("Enter");
   await page.getByRole("menuitem", { name: "Change colour: No colour" }).press("Enter");
   await page.keyboard.press("Enter");
-  await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
+  await expect(bands.getByRole("option", { name: "Arrival, 2 scenes" })).toBeFocused();
 });
 
 test("the keys reach and choose chapters", async ({ page }) => {

@@ -16,7 +16,11 @@ interface SelectionOptions {
 }
 
 const CONTROLS =
-  "[data-scene], [role=button], a, button, input, select, textarea, [contenteditable]";
+  "[data-scene], [role=option], [role=button], a, button, input, select, textarea, [contenteditable]";
+
+/** Whether a click there ends the selection. */
+export const isEmptyPlace = (target: EventTarget) =>
+  target instanceof Element && !target.closest(CONTROLS);
 
 /**
  * Selecting scenes, the same in every view. A view puts `areaProps` on the part that holds the
@@ -123,7 +127,7 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
     areaProps: {
       onKeyDown,
       onClick({ target }: MouseEvent) {
-        if (target instanceof Element && !target.closest(CONTROLS)) setSelection(NOTHING);
+        if (isEmptyPlace(target)) setSelection(NOTHING);
       },
     },
     sceneProps: (id: string) => ({

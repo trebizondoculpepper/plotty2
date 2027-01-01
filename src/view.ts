@@ -48,6 +48,12 @@ export interface ViewProps {
   readonly onOpenChapter: (chapter: string) => void;
   /** Opens the menu of a chapter at a point of the window. A heading with `data-chapter-menu` has it for a right-click and a long press. */
   readonly onChapterMenu: (chapter: string, x: number, y: number) => void;
+  /** The chapter whose menu is open, or null. */
+  readonly chapterMenu: string | null;
+  /** Set to a new object when the author asks that each click adds a chapter to the selection. */
+  readonly severalChapters: object | null;
+  /** Called with the ids of the chapters that are selected in the view, when they change. Their menu is then for all of them. */
+  readonly onSelectedChapters: (ids: readonly string[]) => void;
   /** The chapters to show, by their ids. With none, a view shows all of them. */
   readonly chosenChapters: readonly string[];
   /** Shows a chapter too, when the author has chosen which ones show. */

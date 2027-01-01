@@ -35,7 +35,7 @@ test("the guided tour starts on an example, once, by keys alone", async ({ page 
   await page.keyboard.press("Enter");
   await expect(page).toHaveTitle("Plotty: Cinderella");
   await expect(newStory(page)).toHaveCount(0);
-  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 2");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 3");
   await expect(page.getByRole("tab", { name: "Wheel" })).toBeFocused();
   await expectCan(page, "Undo", false);
   await expectAutosaved(page);
@@ -288,7 +288,7 @@ test("four slides show Plotty before anything is chosen, and lead back to the we
   expect(await kept()).toBe(before);
   await button(page, "Start guided tour").click();
   await expect(page).toHaveTitle("Plotty: Cinderella");
-  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 2");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 3");
 });
 
 test.describe("with a finger", () => {

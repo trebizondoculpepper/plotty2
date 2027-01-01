@@ -65,7 +65,7 @@ A wedge has the scene's own colour, or else the automatic colour from its order 
 
 ### Chapters on the wheel
 
-Round the ring, a band for each chapter shows which scenes belong to it, with its title along the curve and in its own [colour](shared-windows.md#colours), if it has one. Each has the [menu of the chapter](page-frame.md#chapter-menu), and double-clicking it opens the [Chapter Inspector](page-frame.md#chapter-inspector).
+Round the ring, a band for each chapter shows which scenes belong to it, with its title along the curve and in its own [colour](shared-windows.md#colours), if it has one. Each can be [selected](#selecting-chapters) and has the [menu of the chapter](page-frame.md#chapter-menu), and double-clicking it opens the [Chapter Inspector](page-frame.md#chapter-inspector).
 
 - **A chapter without scenes has a small part of its own,** in its place among the others, so that scenes can be dropped there. It is 12° wide, or less when there are many, so that all of them together never take more than 90°. The scenes share the rest of the circle.
 - If no chapter has scenes, the chapters share the whole circle equally.
@@ -131,7 +131,7 @@ The gear takes no row of its own. It lies at the top right of the view, in the e
 
 "Scene Inspector", "Jotter", "Stamps" and "Scene actions", which other views have [above them](page-frame.md#the-bar-of-the-view), float at the bottom left of the window, in two rows of two. The colour and the title of the scene that was last clicked stay above the wheel, in the row of the chapters. Where the page is too narrow for both, they have a row between the chapters and the wheel.
 
-- They always stand there and in the same places, so that choosing a scene or none never moves or resizes the wheel. "Scene actions" is dimmed without a selected scene, and says so.
+- They always stand there and in the same places, so that choosing a scene or none never moves or resizes the wheel. "Scene actions" is dimmed without a selected scene, and says so. While [chapters are selected](#selecting-chapters), it is "Chapter actions".
 - What is between and beside them belongs to the wheel, for the pointer and for a finger.
 - They keep to the window in the same way as the [rotation](#turning) at the bottom right. In a narrow window they stand above it.
 - With `Tab` they come after the wheel and before the rotation.
@@ -184,6 +184,22 @@ The pointer can move onto the details, and they stay while it is there. They go 
 - Right-click, or press and hold, opens the [scene menu](shared-windows.md#scene-menu) with Scene Inspector, Split, Add before, Show details, Colour, Unplace and Delete. Split and Add before are there for one placed scene.
 - `Delete` removes the selected scenes, and a message offers Undo.
 - `Cmd`+`Left` or `Right` moves the selected scenes one place in the story. They trade places on the circle with the scenes they pass.
+
+### Selecting chapters
+
+Chapters are selected on their bands, in the ring and on the outer track, by the rules for scenes.
+
+- **A click or a tap selects one,** and `Cmd`+click adds one or takes it out. `Shift`+click takes all from the one that was last chosen without `Shift`. The order is that of the book and then of the unplaced chapters in the lists, however the wheel is turned and wherever they stand on the track.
+- **With the keys,** `Tab` reaches one chapter of each ring, and the arrow keys select the next one or the one before, also from one ring to the other. They stop at the ends. `Home` and `End` select the first and the last one. `Shift` with any of these makes a range. `Space` or `Cmd`+`Return` adds the chapter that has the focus or takes it out, and `Option`+`↑` or `↓` moves only the focus. `Return` opens the menu.
+- **With a finger,** or without holding a key, "Select several chapters" in the [menu](page-frame.md#chapter-menu) of a selected one makes each tap or click add a chapter or take it out. That ends with the selection.
+- `Escape` and a click on an empty place clear the selection.
+- **A thick outline** round each part of the band shows it, besides the state that a screen reader says.
+- **Scenes and chapters are never selected together.** Selecting one kind lets go of the other, also with `Cmd` or `Shift`. Selecting a chapter selects none of its scenes and opens no Inspector.
+- **"Scene actions" is "Chapter actions" then,** or "Act actions" in a play. It opens the [menu that a right-click opens](page-frame.md#chapter-menu), and with several that [of all of them](page-frame.md#several-chapters). A right-click on a chapter that isn't selected selects it alone.
+- **It is a way of pointing.** It changes nothing in the story, is no step of Undo, and goes with the view. Which chapters are [chosen to show](page-frame.md#chapter-bar) is something else. Dragging, and `Cmd` with an arrow key, move one chapter and keep the selection.
+- `Delete` on the keyboard does nothing to chapters, since deleting them asks first.
+
+The wheels [by chapter](#by-chapter) have a heading for each chapter in place of a band, which isn't selected.
 
 ## Dragging scenes
 

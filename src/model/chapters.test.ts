@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 import {
   chapterHeading,
   deleteChapter,
+  deleteChapters,
   isChapterShown,
   moveChapter,
   shownScenes,
@@ -190,6 +191,22 @@ test("a chapter that is gone can't move, be passed or be deleted", () => {
   expect(moveChapter(story, "gone", { before: "one" })).toEqual(missing);
   expect(moveChapter(story, "one", { after: "gone" })).toEqual(missing);
   expect(deleteChapter(story, "gone")).toEqual(missing);
+});
+
+test("several go at once, and their scenes stay in their order", () => {
+  const { story: after, thing } = done(deleteChapters(story, ["two", "gone", "one"]));
+  expect(thing.map(({ id }) => id)).toEqual(["one", "two"]);
+  expect(after.chapters.map(({ id }) => id)).toEqual(["three"]);
+  expect(after.scenes.every(({ chapter }) => chapter === null || chapter === "three")).toBe(true);
+  expect(order(after)).toEqual(
+    order(done(deleteChapter(done(deleteChapter(story, "one")).story, "two")).story),
+  );
+});
+
+test("none of several goes when the book would have no chapter left, or none is there", () => {
+  const all = story.chapters.map(({ id }) => id);
+  expect(deleteChapters(story, all)).toEqual({ ok: false, problem: "last" });
+  expect(deleteChapters(story, ["gone"])).toEqual({ ok: false, problem: "missing" });
 });
 
 test("a deleted chapter leaves its scenes at the end of the unplaced ones", () => {

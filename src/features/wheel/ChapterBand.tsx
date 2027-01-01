@@ -3,7 +3,6 @@
 import { useContext, useState, type KeyboardEvent, type ReactNode, type SVGProps } from "react";
 import type { ChapterPart } from "../../model/wheelPlaces.ts";
 import type { Color, Story } from "../../model/story.ts";
-import { chapterOnPage } from "../../ui/chapterOnPage.ts";
 import { useMovableChapter } from "../../ui/useMovableScene.ts";
 import type { Measure } from "../../ui/measure.ts";
 import { ownPaint } from "../../ui/paint.ts";
@@ -12,6 +11,7 @@ import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
 import { besideBulb, bulbOnBand, type BulbPlace } from "./stampPlaces.ts";
 import { WheelBulb } from "./WheelBulb.tsx";
 import { CurvedLabel } from "./CurvedLabel.tsx";
+import type { ChapterSelecting } from "./useChapterSelection.ts";
 import { wedgePath, type Arc, type Band } from "./geometry.ts";
 import { chapterLabel } from "./labels.ts";
 import styles from "./Wheel.module.css";
@@ -37,6 +37,7 @@ interface ChapterBandProps {
   /** Where the scenes are that belong to them. */
   readonly scenesBand: Band;
   readonly measure: Measure;
+  readonly selecting: ChapterSelecting;
   readonly onOpenChapter: (chapter: string) => void;
   readonly onMenu: (chapter: string, x: number, y: number) => void;
   /** Moves it by one place among all chapters. */
@@ -57,11 +58,12 @@ function MovableChapter({
 
 /**
  * Round the ring or on the outer track, each chapter as wide as its scenes. One without scenes has a place for some. Tab
- * reaches one of them, and the arrow keys the others.
+ * reaches one of them, and the arrow keys go on to the others, also on the other ring.
  */
 export function ChapterBand(props: ChapterBandProps) {
   const { story, name, chapters, prefix = "", band, scenesBand } = props;
-  const { measure, onOpenChapter, onMenu, onStep } = props;
+  const { measure, selecting, onOpenChapter, onMenu, onStep } = props;
+  const { selected } = selecting;
   const { counts } = useContext(IdeaLightsContext);
   const [reached, setReached] = useState<string | null>(null);
   const linksOf = (id: string) => counts.get(id) ?? 0;
@@ -78,8 +80,21 @@ export function ChapterBand(props: ChapterBandProps) {
 
   function onKeyDown(id: string, event: KeyboardEvent) {
     const { key } = event;
-    if (event.altKey || event.shiftKey) return;
+    const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[key];
+    const way = direction === 1 || direction === -1 ? direction : null;
+    if (event.altKey) {
+      if (way === null || (key !== "ArrowUp" && key !== "ArrowDown")) return;
+      event.preventDefault();
+      selecting.focusBeside(id, way);
+      return;
+    }
     if (event.metaKey || event.ctrlKey) {
+      if (event.shiftKey) return;
+      if (key === "Enter") {
+        event.preventDefault();
+        selecting.select(id, { toggle: true });
+        return;
+      }
       // As on the heading of a column in Overview.
       const by = { ArrowLeft: -1, ArrowRight: 1 }[key];
       if (by !== 1 && by !== -1) return;
@@ -87,23 +102,14 @@ export function ChapterBand(props: ChapterBandProps) {
       onStep(id, by);
       return;
     }
-    if (key === "Enter" || key === " ") {
-      event.preventDefault();
-      openMenu(id, event);
-      return;
-    }
-    const now = shown.indexOf(id);
-    const next = {
-      ArrowLeft: now - 1,
-      ArrowUp: now - 1,
-      ArrowRight: now + 1,
-      ArrowDown: now + 1,
-      Home: 0,
-      End: shown.length - 1,
-    }[key];
-    if (next === undefined) return;
+    if (way !== null) selecting.step(id, way, event.shiftKey);
+    else if (key === "Home" || key === "End")
+      selecting.goTo(key === "Home" ? 0 : -1, event.shiftKey);
+    else if (event.shiftKey) return;
+    else if (key === "Enter") openMenu(id, event);
+    else if (key === " ") selecting.select(id, { toggle: true });
+    else return;
     event.preventDefault();
-    chapterOnPage(shown[(next + shown.length) % shown.length])?.focus();
   }
 
   return (
@@ -114,15 +120,15 @@ export function ChapterBand(props: ChapterBandProps) {
             <path key={chapter} d={wedgePath(scenesBand, arc)} className={styles.emptyChapter} />
           ),
       )}
-      <g role="toolbar" aria-label={name}>
+      <g role="listbox" aria-label={name} aria-multiselectable="true">
         {chapters.map(({ chapter, title, color, arc, otherArcs = [], scenes, isShown }) =>
           isShown ? (
             <MovableChapter
               key={chapter}
               chapter={chapter}
               {...ownPaint(color)}
-              role="button"
-              aria-haspopup="menu"
+              role="option"
+              aria-selected={selected.includes(chapter)}
               aria-label={withIdeas(
                 `${prefix}${title}, ${count(scenes, "scene")}`,
                 linksOf(chapter),
@@ -133,10 +139,16 @@ export function ChapterBand(props: ChapterBandProps) {
               className={styles.chapter}
               onFocus={() => setReached(chapter)}
               onKeyDown={(event) => onKeyDown(chapter, event)}
-              onClick={(event) => {
-                // Only what presses it without a pointer, such as a screen reader.
-                if (event.detail === 0) openMenu(chapter, event);
+              onMouseDown={(event) => {
+                // Shift would mark the titles in between.
+                if (!event.shiftKey) return;
+                event.preventDefault();
+                // Scrolling now would let the click end beside the band.
+                event.currentTarget.focus({ preventScroll: true });
               }}
+              onClick={({ metaKey, ctrlKey, shiftKey }) =>
+                selecting.select(chapter, { toggle: metaKey || ctrlKey, range: shiftKey })
+              }
               onDoubleClick={() => onOpenChapter(chapter)}
             >
               <title>{inspectorHint(title, story)}</title>
@@ -157,6 +169,18 @@ export function ChapterBand(props: ChapterBandProps) {
           ),
         )}
       </g>
+      {/* Over everything, since a band covers half of the edge of the one before it. */}
+      {chapters
+        .filter(({ chapter, isShown }) => isShown && selected.includes(chapter))
+        .flatMap(({ arc, otherArcs = [] }) => [arc, ...otherArcs])
+        .map((part) => (
+          <path
+            key={part.start}
+            data-selected-band
+            d={wedgePath(band, part)}
+            className={styles.selected}
+          />
+        ))}
     </>
   );
 }

@@ -177,8 +177,8 @@ for (const [story, outer] of [
     test("a chapter that leaves the book stands where it is dropped", async ({ page }) => {
       const free = (inRing(174) + 90) % 360;
       const band = page
-        .getByRole("toolbar", { name: "Chapters", exact: true })
-        .getByRole("button", { name: /^Storm/ });
+        .getByRole("listbox", { name: "Chapters", exact: true })
+        .getByRole("option", { name: /^Storm/ });
       const start = await band.locator("text").first().boundingBox();
       if (!start) throw new Error("There is no band");
       const [x, y] = [start.x + start.width / 2, start.y + start.height / 2];

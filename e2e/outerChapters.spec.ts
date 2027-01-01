@@ -12,10 +12,10 @@ const tools = (page: Page) => page.getByRole("toolbar", { name: "Add a scene" })
 const add = (page: Page, one = "chapter") =>
   tools(page).getByRole("button", { name: `Add an unplaced ${one}`, exact: true });
 const outside = (page: Page, many = "chapters") =>
-  page.getByRole("toolbar", { name: `Unplaced ${many}` });
+  page.getByRole("listbox", { name: `Unplaced ${many}` });
 const band = (page: Page, name: string) =>
-  outside(page).getByRole("button", { name: `Unplaced: ${name}`, exact: true });
-const inBook = (page: Page) => page.getByRole("toolbar", { name: "Chapters", exact: true });
+  outside(page).getByRole("option", { name: `Unplaced: ${name}`, exact: true });
+const inBook = (page: Page) => page.getByRole("listbox", { name: "Chapters", exact: true });
 const inspector = (page: Page, one = "Chapter") =>
   page.getByRole("region", { name: `${one} Inspector` });
 const title = (page: Page, one = "Chapter") =>
@@ -82,7 +82,7 @@ test.describe("on a wide screen", () => {
     await page.keyboard.press("Enter");
     await expect(title(page)).toBeFocused();
     await page.keyboard.press("Escape");
-    await expect(outside(page).getByRole("button")).toHaveCount(2);
+    await expect(outside(page).getByRole("option")).toHaveCount(2);
     await page.keyboard.press("ArrowLeft");
     await expect(band(page, "Cut, 1 scene")).toBeFocused();
 
@@ -97,11 +97,11 @@ test.describe("on a wide screen", () => {
     await page.clock.runFor(1000);
     await dialog.getByRole("button", { name: "Move", exact: true }).press("Enter");
     await said(page, "Cut moved: chapter 2 of 4.");
-    await expect(inBook(page).getByRole("button", { name: "Cut, 1 scene" })).toBeFocused();
-    await expect(inBook(page).getByRole("button")).toHaveCount(4);
+    await expect(inBook(page).getByRole("option", { name: "Cut, 1 scene" })).toBeFocused();
+    await expect(inBook(page).getByRole("option")).toHaveCount(4);
 
     await chooseInMenu(page, "Undo");
-    await expect(inBook(page).getByRole("button")).toHaveCount(3);
+    await expect(inBook(page).getByRole("option")).toHaveCount(3);
     await expect(band(page, "Cut, 1 scene")).toHaveCount(1);
   });
 
@@ -116,7 +116,7 @@ test.describe("on a wide screen", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("combobox", { name: "Where" }).selectOption({ label: "In the book" });
     await dialog.getByRole("button", { name: "Move", exact: true }).click();
-    await expect(inBook(page).getByRole("button", { name: /^Cut, 1 scene/ })).toBeFocused();
+    await expect(inBook(page).getByRole("option", { name: /^Cut, 1 scene/ })).toBeFocused();
     await expect(page.getByRole("option", { name: "Pumpkin", exact: true })).toBeVisible();
     // The others are still left out.
     await expect(page.getByRole("option", { name: "Rose", exact: true })).toHaveCount(0);
@@ -166,7 +166,7 @@ test.describe("on a wide screen", () => {
     await item(page, "Add unplaced act").click();
     await said(page, "New act added: unplaced act 1 of 1.");
     await expect(title(page, "Act")).toBeFocused();
-    await expect(outside(page, "acts").getByRole("button")).toHaveCount(1);
+    await expect(outside(page, "acts").getByRole("option")).toHaveCount(1);
   });
 
   test("a scene is dropped into an unplaced chapter that has none", async ({ page }) => {

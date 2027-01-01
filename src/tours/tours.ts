@@ -122,6 +122,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "This adds a chapter outside the book, for scenes that belong together but have no place yet. “Move to…” in its menu takes it into the book.",
       },
+      {
+        id: "select-chapters",
+        target: "[role='listbox'] > [data-band]",
+        words:
+          "Click a chapter on the wheel to select it, and another with ⌘, Ctrl or Shift. “Chapter actions” then has what you can do with them, such as a colour for all.",
+      },
     ],
   },
   {

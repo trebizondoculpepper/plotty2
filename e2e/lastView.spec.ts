@@ -131,7 +131,7 @@ test("with nonsense in its place the story opens on Wheel, and is as it was", as
     await expectOpen(page, "Wheel");
     await expectTitle(page, "Cinder");
     await expect(
-      page.getByRole("group", { name: "Wheel", exact: true }).getByRole("option"),
+      page.getByRole("listbox", { name: "Scenes", exact: true }).getByRole("option"),
     ).toHaveCount(5);
     await expect(page.getByRole("alert")).toHaveCount(0);
   }
