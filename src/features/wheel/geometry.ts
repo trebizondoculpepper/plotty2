@@ -1,5 +1,5 @@
 /*
- * The wheel is drawn on a square of 1140 units with its centre at 0, 0. Angles are in degrees,
+ * The wheel is drawn on a square of 1140 units with its centre at 0, 0, or less without its outer track. Angles are in degrees,
  * clockwise from the top.
  */
 /** The size of the letters goes from the largest down to the smallest that can be read. */
@@ -16,6 +16,8 @@ export const TRACK_CHAPTERS = { inner: 524, outer: 542 } as const;
 /** Turns what is unplaced when it is dragged. */
 export const UNPLACED_RIM = { inner: 551, outer: 566 } as const;
 export const SIZE = 1140;
+/** Without the track and its ring, the ring of the story is the outermost one, with as much room round it. */
+export const SIZE_OF_BOOK = SIZE - 2 * (UNPLACED_RIM.outer - STORY_RIM.outer);
 /** The ring of a wheel for a single chapter, which has no track and nothing in its middle. */
 export const CHAPTER_RING: Ring = { inner: 95, outer: 230, largest: 16, smallest: 11 };
 export const CHAPTER_RIM = { inner: 236, outer: 258 } as const;

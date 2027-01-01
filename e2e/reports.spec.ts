@@ -677,8 +677,9 @@ test("turning both rings by dragging is one use, and one that is called off isnâ
   await page.getByRole("button", { name: "Hide rotation controls" }).click();
   await page.getByRole("button", { name: "View options" }).press("Enter");
   await page.getByRole("switch", { name: "Show rotation controls" }).press("Space");
+  await page.getByRole("switch", { name: "Show unplaced ring" }).press("Space");
   const turned = () => uses(sent).filter((use) => use.startsWith("wheel."));
-  const expected = ["wheel.both", "wheel.controls", "wheel.controls"];
+  const expected = ["wheel.both", "wheel.controls", "wheel.controls", "wheel.unplaced"];
   await expect.poll(turned, { timeout: 30_000 }).toEqual(expected);
   await waitForAll(page);
   expect(turned()).toEqual(expected);

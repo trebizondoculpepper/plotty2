@@ -20,7 +20,7 @@ import { addChapter, type Scene } from "../../model/story.ts";
 import { toAngle } from "../../model/track.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
 import { chapterPlace, chapterTitle, sceneTitle } from "../../model/titles.ts";
-import { bookCircle, outerRing } from "../../model/wheelPlaces.ts";
+import { bookCircle, outerRing, type OuterRing } from "../../model/wheelPlaces.ts";
 import { scenePaint } from "../../ui/paint.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { SceneMoves } from "../../ui/SceneMoves.tsx";
@@ -36,6 +36,7 @@ import {
   UNPLACED_RIM,
   RING,
   SIZE,
+  SIZE_OF_BOOK,
   TRACK,
   TRACK_CHAPTERS,
   TRACK_SCENES,
@@ -85,10 +86,14 @@ const FINGER = 24;
 
 const BOTH = "With Shift, both turn.";
 
+const NO_TRACK: OuterRing = { scenes: [], groups: [] };
+
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
   readonly size: SceneSize;
   readonly turns: Turns;
+  /** Whether the outer track shows, with all that is unplaced. */
+  readonly hasUnplaced: boolean;
   readonly onTurn: (by: number) => void;
   readonly onInterrupt?: (() => void) | undefined;
   readonly onTurnTo: (change: (now: Turns) => Turns) => void;
@@ -99,7 +104,7 @@ interface BookWheelProps extends ViewProps {
 /** The whole story as a circle: placed scenes in the ring, and the others on the track round it. */
 export function BookWheel(props: BookWheelProps) {
   const { story, change, undo, chosenChapters, current, onCurrent, onOpen, filter } = props;
-  const { size, turns, onTurn, onTurnTo } = props;
+  const { size, turns, hasUnplaced, onTurn, onTurnTo } = props;
   const isShown = shownScenes(story, chosenChapters);
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
@@ -118,7 +123,10 @@ export function BookWheel(props: BookWheelProps) {
   const stages = useStages((place) => story.guide && openAdvice(adviceId(story.guide, place)));
   const guide = story.guide ? GUIDES[story.guide] : null;
   const circle = bookCircle(story, size);
-  const { scenes: waiting, groups } = outerRing(story);
+  const outer = outerRing(story);
+  const { scenes: waiting, groups } = hasUnplaced ? outer : NO_TRACK;
+  const isAllHidden =
+    !hasUnplaced && scenes.length > 0 && circle.scenes.length === 0 && outer.scenes.length > 0;
   const selecting = useSelection({
     order: [...circle.scenes, ...waiting].map(({ scene }) => scene).filter((id) => titles.has(id)),
     current,
@@ -127,7 +135,11 @@ export function BookWheel(props: BookWheelProps) {
     onSelected: props.onSelected,
   });
   const { selected, sceneProps } = selecting;
-  const previews = usePreviews(story, selected);
+  const previews = usePreviews(
+    story,
+    selected,
+    (id) => hasUnplaced || circle.scenes.some(({ scene }) => scene === id),
+  );
   const all = circle.scenes.map(({ scene, ...arc }) => {
     const title = titles.get(scene) ?? "";
     const place = turned(drawn(arc), turns.story);
@@ -200,11 +212,17 @@ export function BookWheel(props: BookWheelProps) {
   function outsideOf(arc: Arc): number {
     return toAngle(besideOnTrack(middle(drawn(arc)), turns));
   }
+  const drawnSize = hasUnplaced ? SIZE : SIZE_OF_BOOK;
   function edgeOf(id: string): Edge | null {
     const placed = ring.find(({ scene }) => scene === id);
     const own = placed ?? track.find(({ scene }) => scene === id);
     // Beside the track, so that the scenes on it stay in sight.
-    return own ? { angle: middle(own.arc), radius: (2 * TRACK.outer) / SIZE } : null;
+    return own
+      ? {
+          angle: middle(own.arc),
+          radius: (2 * (hasUnplaced ? TRACK : STORY_RIM).outer) / drawnSize,
+        }
+      : null;
   }
   function placeWords({ id, chapter }: Scene) {
     const own = story.chapters.find((one) => one.id === chapter);
@@ -214,7 +232,7 @@ export function BookWheel(props: BookWheelProps) {
     return [chapterTitle(own, story), ...(quarter ? [quarter] : [])].join(" · ");
   }
   const drawing = useRef<SVGSVGElement>(null);
-  const unit = useUnit(drawing, SIZE);
+  const unit = useUnit(drawing, drawnSize);
   const grip = gripRoom(RING, unit, useFinger());
   const [gripLayer, setGripLayer] = useState<SVGGElement | null>(null);
   useTurning(drawing, onTurn);
@@ -226,7 +244,7 @@ export function BookWheel(props: BookWheelProps) {
   function spotAt(x: number, y: number) {
     const place = placeOf(x, y);
     if (!place) return null;
-    return spotOn(place.x, place.y, {
+    const spot = spotOn(place.x, place.y, {
       ring: all,
       track,
       waiting: waitingChapters,
@@ -234,6 +252,7 @@ export function BookWheel(props: BookWheelProps) {
       empty: chapters.filter(({ isEmpty }) => isEmpty),
       isShown: (id) => titles.has(id) || chapters.some((one) => one.chapter === id && one.isShown),
     });
+    return spot && "at" in spot && !hasUnplaced ? null : spot;
   }
   /** Beside the pointer, since the line alone doesn't name the chapter. */
   function spotWords(spot: SceneSpot) {
@@ -304,7 +323,8 @@ export function BookWheel(props: BookWheelProps) {
   function chapterSpotAt(x: number, y: number, moving: string) {
     const place = placeOf(x, y);
     const onTrack = { chapters: outside, turn: turns.unplaced };
-    return place && chapterSpotOn(place.x, place.y, chapters, onTrack, moving);
+    const spot = place && chapterSpotOn(place.x, place.y, chapters, onTrack, moving);
+    return spot && "at" in spot && !hasUnplaced ? null : spot;
   }
   function chapterSpotWords(spot: ChapterPlace): string {
     if (!("before" in spot || "after" in spot)) {
@@ -330,7 +350,7 @@ export function BookWheel(props: BookWheelProps) {
           scenes: ring.filter(({ scene }) => own.has(scene)),
         });
       }),
-    ...placesOnTrack(ringMiddles(story), one, { turn: turns.unplaced, unit }),
+    ...(hasUnplaced ? placesOnTrack(ringMiddles(story), one, { turn: turns.unplaced, unit }) : []),
   ];
   const landingProps = {
     ring: all,
@@ -351,13 +371,13 @@ export function BookWheel(props: BookWheelProps) {
   const holdPart =
     (part: keyof Turns) =>
     (withShift: boolean): Hold => {
-      if (withShift) return { ...holdBoth(), onDone: () => count("wheel.both") };
+      if (withShift && hasUnplaced) return { ...holdBoth(), onDone: () => count("wheel.both") };
       // The other one can turn meanwhile, such as by a swipe, and keeps that.
       const turnBy = (by: number) =>
         onTurnTo((now) => ({ ...now, [part]: turnPart(turns, part, by)[part] }));
       return { turnBy, cancel: () => turnBy(0) };
     };
-  const half = SIZE / 2;
+  const half = drawnSize / 2;
   /** Where the ring that turns what is unplaced ends for a pointer, and the corners begin. */
   const edge = Math.max(half, TRACK.outer + FINGER * unit);
   return (
@@ -374,11 +394,18 @@ export function BookWheel(props: BookWheelProps) {
           const first = circle.scenes.find(({ scene }) => ids.includes(scene));
           return first ? { at: outsideOf(first) } : { endOf: null };
         }}
-        moreItems={({ id }, create) => [previews.menuItem(id), addHere(id, create)]}
+        moreItems={({ id }, create) => [
+          previews.menuItem(id),
+          // What it adds wouldn’t show.
+          ...(hasUnplaced ? [addHere(id, create)] : []),
+        ]}
         className={styles.wheel}
       >
         {scenes.length === 0 && (
           <p>{others.length === 0 ? "No scenes yet." : `No scenes in the chosen ${many}.`}</p>
+        )}
+        {isAllHidden && (
+          <p>No placed scenes. “Show unplaced ring” in View options shows the others.</p>
         )}
         <SceneMoves
           story={story}
@@ -399,43 +426,48 @@ export function BookWheel(props: BookWheelProps) {
             <svg
               ref={drawing}
               onPointerDownCapture={props.onInterrupt}
-              viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
+              viewBox={`${-half} ${-half} ${drawnSize} ${drawnSize}`}
               role="group"
               data-part="wheel"
               aria-label="Wheel"
               fontFamily="inherit"
             >
               <path d={bandPath(RING)} fillRule="evenodd" className={styles.ring} />
-              <FreeTrack
-                angleAt={(x, y) => {
-                  const spot = spotAt(x, y);
-                  return spot && "at" in spot ? spot.at : null;
-                }}
-                chapterItem={{ label: `Add unplaced ${one}`, run: createChapter }}
-              />
-              <Rim
-                turns="both rings"
-                reach={{ inner: edge, outer: Math.max(half * 1.12, edge + FINGER * unit) }}
-                turn={turns.story}
-                onHold={holdBoth}
-              />
-              <Rim
-                turns="what is unplaced"
-                band={UNPLACED_RIM}
-                reach={{ inner: TRACK.outer, outer: edge }}
-                turn={turns.unplaced}
-                withShift={BOTH}
-                onHold={holdPart("unplaced")}
-              />
+              {hasUnplaced && (
+                <>
+                  <FreeTrack
+                    angleAt={(x, y) => {
+                      const spot = spotAt(x, y);
+                      return spot && "at" in spot ? spot.at : null;
+                    }}
+                    chapterItem={{ label: `Add unplaced ${one}`, run: createChapter }}
+                  />
+                  <Rim
+                    turns="both rings"
+                    reach={{ inner: edge, outer: Math.max(half * 1.12, edge + FINGER * unit) }}
+                    turn={turns.story}
+                    onHold={holdBoth}
+                  />
+                  <Rim
+                    turns="what is unplaced"
+                    band={UNPLACED_RIM}
+                    reach={{ inner: TRACK.outer, outer: edge }}
+                    turn={turns.unplaced}
+                    withShift={BOTH}
+                    onHold={holdPart("unplaced")}
+                  />
+                </>
+              )}
               <Rim
                 turns="the story"
                 band={STORY_RIM}
                 reach={{
                   inner: (chapters.length > 1 ? CHAPTERS : RING).outer,
-                  outer: TRACK.inner,
+                  // Without the track, all round the wheel turns the story.
+                  outer: hasUnplaced ? TRACK.inner : half * 1.12,
                 }}
                 turn={turns.story}
-                withShift={BOTH}
+                {...(hasUnplaced && { withShift: BOTH })}
                 onHold={holdPart("story")}
               />
               {others.map(({ scene, path }) => (
@@ -479,7 +511,7 @@ export function BookWheel(props: BookWheelProps) {
                 </g>
               )}
               <Hub story={story} measure={measure} />
-              {scenes.length > 0 && (
+              {ring.length + track.length > 0 && (
                 <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
                   {ring.length > 0 && (
                     <g role="group" aria-label="Placed scenes">
@@ -549,7 +581,7 @@ export function BookWheel(props: BookWheelProps) {
               <AddOnWheel
                 label="Add a scene"
                 drawing={drawing}
-                size={SIZE}
+                size={drawnSize}
                 places={addPlaces}
                 radiusOf={({ id, isFree }) =>
                   id === "unplaced" || id === NEW_CHAPTER

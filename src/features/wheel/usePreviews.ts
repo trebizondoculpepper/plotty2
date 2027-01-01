@@ -32,12 +32,18 @@ export interface Shown {
 }
 
 /** Which scenes of a wheel show their details: the one that is pointed at, and those kept open. */
-export function usePreviews(story: Story, selected: readonly string[]) {
+export function usePreviews(
+  story: Story,
+  selected: readonly string[],
+  /** Whether the wheel has the scene now. What is kept open of another waits until it is back. */
+  isDrawn: (id: string) => boolean = () => true,
+) {
   const [shown, setShown] = useState<Shown | null>(null);
   const [kept, setKept] = useState<readonly string[]>([]);
   const [said, setSaid] = useSaid();
   const isThere = (id: string) => story.scenes.some((scene) => scene.id === id);
-  const pinned = kept.filter(isThere);
+  const there = kept.filter(isThere);
+  const pinned = there.filter(isDrawn);
 
   const pointer = useRef<{ over: string | null; at: Point }>({ over: null, at: { x: 0, y: 0 } });
   const timer = useRef(0);
@@ -49,11 +55,12 @@ export function usePreviews(story: Story, selected: readonly string[]) {
   /** Only what the pointer brought goes with it. */
   const leave = () => later(LEAVE, () => setShown((now) => (now?.at ? null : now)));
 
-  function toggle(ids: readonly string[]) {
+  function toggle(asked: readonly string[]) {
+    const ids = asked.filter(isDrawn);
     const isOpen = ids.every((id) => pinned.includes(id));
     const [scene] = story.scenes.filter(({ id }) => id === ids[0]);
     const what = ids.length === 1 && scene ? sceneTitle(scene) : count(ids.length, "scene");
-    setKept(isOpen ? pinned.filter((id) => !ids.includes(id)) : [...new Set([...pinned, ...ids])]);
+    setKept(isOpen ? there.filter((id) => !ids.includes(id)) : [...new Set([...there, ...ids])]);
     setSaid(isOpen ? `Details of ${what} are closed.` : `Details of ${what} stay open.`);
     clearTimeout(timer.current);
     setShown(null);
@@ -64,7 +71,7 @@ export function usePreviews(story: Story, selected: readonly string[]) {
     clearTimeout(timer.current);
     setShown(null);
     if (pinned.length > 0) setSaid("Details are closed.");
-    setKept([]);
+    setKept(there.filter((id) => !isDrawn(id)));
   });
   useEffect(() => {
     const listen = (event: globalThis.KeyboardEvent) => onEscape(event);
@@ -73,7 +80,10 @@ export function usePreviews(story: Story, selected: readonly string[]) {
   }, []);
 
   return {
-    shown: shown && isThere(shown.scene) && !pinned.includes(shown.scene) ? shown : null,
+    shown:
+      shown && isThere(shown.scene) && isDrawn(shown.scene) && !pinned.includes(shown.scene)
+        ? shown
+        : null,
     /** For the scene itself. */
     describedBy: (id: string) =>
       shown?.scene === id && !pinned.includes(id) ? `${placeId(id)} ${previewId(id)}` : placeId(id),

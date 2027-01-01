@@ -13,9 +13,8 @@ import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
 import { GuideChoice } from "./GuideChoice.tsx";
 import { Turning } from "./Turning.tsx";
-import { UNTURNED } from "../../storage/screens.ts";
 import { useReset } from "./useReset.ts";
-import { turnBoth } from "./turns.ts";
+import { turnBoth, turnPart } from "./turns.ts";
 import { ViewOptions } from "../../ui/ViewOptions.tsx";
 import styles from "./Wheel.module.css";
 import { divisionOf } from "../../model/storyKind.ts";
@@ -50,6 +49,7 @@ export function Wheel(props: ViewProps) {
   const tools = useContext(ToolsContext);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const [hasTurning, switchTurning] = useSwitch("wheel-rotation", true);
+  const [hasUnplaced, switchUnplaced] = useSwitch("wheel-unplaced", true);
   const [said, say] = useSaid();
   const turnControls = (words: string) => {
     switchTurning();
@@ -68,7 +68,7 @@ export function Wheel(props: ViewProps) {
       <div className={styles.bar} data-over={!isByChapter}>
         <ViewOptions
           label="Wheel settings"
-          now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}. Story structure guidance: ${story.guide ? GUIDES[story.guide].name : "Off"}${isByChapter || hasTurning ? "" : ". Rotation controls: Hidden"}`}
+          now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}. Story structure guidance: ${story.guide ? GUIDES[story.guide].name : "Off"}${isByChapter || hasTurning ? "" : ". Rotation controls: Hidden"}${isByChapter || hasUnplaced ? "" : ". Unplaced ring: Hidden"}`}
           gear={gear}
           isOpen={settings !== null}
           onOpen={() => setSettings("layout")}
@@ -126,6 +126,21 @@ export function Wheel(props: ViewProps) {
                 it too.
               </Switch>
             )}
+            {!isByChapter && (
+              <Switch
+                label="Show unplaced ring"
+                isOn={hasUnplaced}
+                onTurn={() => {
+                  // A reset that is under way ends at once.
+                  reset.cancel();
+                  switchUnplaced();
+                  count("wheel.unplaced");
+                }}
+              >
+                The outer ring, with the scenes that have no place in the book yet. Without it the
+                story is larger, and they are still in Scenes.
+              </Switch>
+            )}
             {/* The status below the bar is hidden from screen readers while the settings are open. */}
             <output className={styles.news}>{news}</output>
             <GuideChoice story={story} change={change} isFirst={settings === "guidance"} />
@@ -144,7 +159,11 @@ export function Wheel(props: ViewProps) {
           {...props}
           size={size}
           turns={display}
-          onTurn={(by) => turn(turnBoth(reset.display ?? wheelTurns.get(), by))}
+          hasUnplaced={hasUnplaced}
+          onTurn={(by) => {
+            const now = reset.display ?? wheelTurns.get();
+            turn(hasUnplaced ? turnBoth(now, by) : turnPart(now, "story", by));
+          }}
           onTurnTo={(change) => turn(change(reset.display ?? wheelTurns.get()))}
           onInterrupt={reset.display ? () => turn(display) : undefined}
           onGuidance={() => setSettings("guidance")}
@@ -158,13 +177,14 @@ export function Wheel(props: ViewProps) {
           <Turning
             {...props}
             isHidden={!hasTurning}
+            hasUnplaced={hasUnplaced}
             size={size}
             turns={turns}
             display={display}
             onTurn={turn}
             onReset={() => {
-              reset.start(display);
-              wheelTurns.set(UNTURNED);
+              reset.start(display, hasUnplaced);
+              wheelTurns.set({ story: 0, unplaced: hasUnplaced ? 0 : display.unplaced });
             }}
             onHide={(withPointer) => {
               // The focus can't stay in what goes, and the gear is where it comes back.

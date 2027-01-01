@@ -311,7 +311,7 @@ function ChapterWheel(props: ChapterWheelProps) {
           aria-label={`Reset ${title}`}
           disabled={props.turn === 0}
           onClick={() => {
-            reset.start({ story: turn, unplaced: 0 });
+            reset.start({ story: turn, unplaced: 0 }, false);
             props.onTurn(0);
             // This button can't keep the focus.
             slider.current?.focus();

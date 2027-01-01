@@ -145,6 +145,8 @@ export function SceneActions({
   /** The scene that has the focus, or something in it. */
   const held = useRef<string | null>(null);
   const earlier = useRef(story);
+  /** The story before the last change, where a scene that is gone still has its neighbours. */
+  const last = useRef(story);
   const added = useRef<{ scene: string; from: string; isNew: boolean } | null>(null);
   useLayoutEffect(() => {
     if (added.current) {
@@ -158,13 +160,18 @@ export function SceneActions({
     }
     const before = earlier.current;
     earlier.current = story;
+    last.current = before;
     if (document.activeElement !== document.body) return;
     if (wanted.current === null) {
       // The change came from elsewhere, such as "Undo", and took the scene with the focus along.
       if (held.current !== null) sceneOrNeighbor(held.current, before)?.focus();
       return;
     }
-    (sceneOnPage(wanted.current) ?? undoButton.current)?.focus();
+    (
+      sceneOnPage(wanted.current) ??
+      undoButton.current ??
+      besideOrTab(wanted.current, before)
+    )?.focus();
     // While a menu closes, the page can't have the focus yet, and the menu gives it a moment later.
     if (document.activeElement !== document.body) wanted.current = null;
   }, [story]);
@@ -321,7 +328,7 @@ export function SceneActions({
             if (id === null) return null;
             return isFromButton.current
               ? menuButton.current
-              : (sceneOnPage(id) ?? undoButton.current);
+              : (sceneOnPage(id) ?? undoButton.current ?? besideOrTab(id, last.current));
           }}
         />
       )}
@@ -531,6 +538,15 @@ function sceneOrNeighbor(id: string, story: Story): HTMLElement | null {
   const at = order.indexOf(id);
   const nearby = [id, ...order.slice(at + 1), ...order.slice(0, Math.max(0, at)).toReversed()];
   return nearby.reduce<HTMLElement | null>((found, each) => found ?? sceneOnPage(each), null);
+}
+
+/**
+ * For when a scene went where the view doesn't show it, such as to the unplaced ring of the wheel
+ * while that is hidden.
+ */
+function besideOrTab(id: string, before: Story): HTMLElement | null {
+  const tab = '[role="tab"][aria-selected="true"]';
+  return sceneOrNeighbor(id, before) ?? document.querySelector<HTMLElement>(tab);
 }
 
 /** The scene that follows these in the view, or else the one before them. */

@@ -96,6 +96,15 @@ The outer track shows the [chapters outside the book](story-model.md#chapters) a
   - Without dragging, "Move to…" has the same places. For "Unplaced" it asks for the position in the lists, and for the track angle of the first scene, which can stay blank.
 - They show whichever chapters are chosen, like all that is unplaced. By chapter there is no outer track.
 
+### Without the unplaced ring
+
+The switch "Show unplaced ring" in the settings of the Wheel takes the outer track away, so that the story is larger. It is on at first, is remembered on this device, and has nothing to do with "Show rotation controls".
+
+- **Everything of it goes:** the unplaced scenes and chapters, the "+" for another one, the menu of the track, the ring that turns it, the slider "Unplaced", and "Add unplaced scene here" in the menus of the scenes. So nothing there takes the pointer, a drop or the focus. The rest fills the same room.
+- **Only the story turns then,** by its ring, from the space round the wheel, with a swipe or a twist, also with `Shift`, and by "Reset". The hidden ring keeps its angle, and both turn as before once it is back.
+- **What is unplaced stays as it is,** and is still in Scenes. A scene that was selected there is selected again once the ring is back. [Details](#reading-a-scene) that are kept open there go with it and come back too. One that is moved out of the book goes from the wheel, and the focus goes to the scene after it, or to the tab when none is left. Without any placed scene a line says that the switch shows the others.
+- The description of "View options" ends with "Unplaced ring: Hidden". By chapter there is no such switch, and the unplaced scenes show as before.
+
 ### Unplaced scenes on the track
 
 **Unplaced scenes stand on the track where the author put them,** so that an idea can wait beside the part of the story where it might fit. Their places are in the story, each as an angle clockwise from the top of the outer track while that isn't turned. They [turn](#turning) with the track, and turning never changes them.
@@ -117,7 +126,7 @@ The outer track shows the [chapters outside the book](story-model.md#chapters) a
 
 ## Tools
 
-Above the view stands only **["View options"](common-rules.md#settings-and-views)**, a gear without words, whose tooltip and description say what is chosen. It opens the [drawer](common-rules.md#settings-and-views) "Wheel settings" at the right of the page, with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. For one circle, the switch ["Show rotation controls"](#turning) follows. Below them stands **["Story structure guidance"](#the-choice)**, with what the chosen guide says. A choice shows at once behind the drawer, which stays open for the next one. Nothing in it has to be saved and only the guidance, which belongs to the story, is a step of Undo. "×", `Escape` or a click beside it closes it, and the focus is on the gear again.
+Above the view stands only **["View options"](common-rules.md#settings-and-views)**, a gear without words, whose tooltip and description say what is chosen. It opens the [drawer](common-rules.md#settings-and-views) "Wheel settings" at the right of the page, with the lists **"Layout"**, which has "Book" for one circle or ["By chapter"](#by-chapter), which is "By act" in a play, and **["Scene size"](#scene-size)**. By chapter, **"Arrangement"** stands between them. For one circle, the switches ["Show rotation controls"](#turning) and ["Show unplaced ring"](#without-the-unplaced-ring) follow. Below them stands **["Story structure guidance"](#the-choice)**, with what the chosen guide says. A choice shows at once behind the drawer, which stays open for the next one. Nothing in it has to be saved and only the guidance, which belongs to the story, is a step of Undo. "×", `Escape` or a click beside it closes it, and the focus is on the gear again.
 The gear takes no row of its own. It lies at the top right of the view, in the empty corner beside the circle, and never moves when a scene is chosen. By chapter the unplaced scenes stand at its left.
 
 "Scene Inspector", "Jotter", "Stamps" and "Scene actions", which other views have [above them](page-frame.md#the-bar-of-the-view), float at the bottom left of the window, in two rows of two. The colour and the title of the scene that was last clicked stay above the wheel, in the row of the chapters. Where the page is too narrow for both, they have a row between the chapters and the wheel.
@@ -301,7 +310,7 @@ A way of looking at one chapter's scenes at a time. The circle of the book stays
 
 ## Place and size
 
-[Set up](page-frame.md#set-up) chooses the wheel's place (left, centre or right), its size from 40% to 160%, and whether the outer track shows. A hidden track takes no clicks, and unplaced scenes can then be reached only in other views.
+[Set up](page-frame.md#set-up) chooses the wheel's place (left, centre or right), and its size from 40% to 160%. Whether the outer track shows is chosen in the [settings of the Wheel](#without-the-unplaced-ring).
 
 The width of the wheel is at most 1100 pixels and at least 300 at 100%, and never more than its box.
 

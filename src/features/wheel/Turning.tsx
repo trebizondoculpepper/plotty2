@@ -14,6 +14,8 @@ interface TurningProps extends Pick<ViewProps, "story" | "chosenChapters" | "cur
   readonly size: SceneSize;
   readonly turns: Turns;
   readonly isHidden: boolean;
+  /** Whether the wheel shows what is unplaced. Otherwise only the story turns. */
+  readonly hasUnplaced: boolean;
   readonly onHide: (withPointer: boolean) => void;
   readonly display: Turns;
   readonly onReset: () => void;
@@ -36,9 +38,9 @@ interface Place {
  * story. Left alone, it lets the wheel behind it through.
  */
 export function Turning(props: TurningProps) {
-  const { story, chosenChapters, current, size, turns, onTurn } = props;
+  const { story, chosenChapters, current, size, turns, onTurn, hasUnplaced } = props;
   const box = useRef<HTMLDivElement>(null);
-  const home = !turns.story && !turns.unplaced;
+  const home = !turns.story && !(hasUnplaced && turns.unplaced);
   const isIdle = useIdle(box, turns);
   const [brought, setBrought] = useState<string | null>(null);
   const isShown = shownScenes(story, chosenChapters);
@@ -50,7 +52,7 @@ export function Turning(props: TurningProps) {
     ...bookCircle(story, size).scenes.flatMap(({ scene, ...arc }) =>
       placeOf("story", scene, arc, middle(drawn(arc))),
     ),
-    ...outerRing(story).scenes.flatMap(({ scene, ...arc }) =>
+    ...(hasUnplaced ? outerRing(story).scenes : []).flatMap(({ scene, ...arc }) =>
       placeOf("unplaced", scene, arc, middle(arc)),
     ),
   ];
@@ -75,13 +77,15 @@ export function Turning(props: TurningProps) {
           top={topOf("story")}
           onTurn={(to) => onTurn({ ...props.display, story: to })}
         />
-        <Part
-          name="Unplaced"
-          turn={turns.unplaced}
-          moving={props.display === turns ? undefined : props.display.unplaced}
-          top={topOf("unplaced")}
-          onTurn={(to) => onTurn({ ...props.display, unplaced: to })}
-        />
+        {hasUnplaced && (
+          <Part
+            name="Unplaced"
+            turn={turns.unplaced}
+            moving={props.display === turns ? undefined : props.display.unplaced}
+            top={topOf("unplaced")}
+            onTurn={(to) => onTurn({ ...props.display, unplaced: to })}
+          />
+        )}
         <button
           type="button"
           className={styles.reset}

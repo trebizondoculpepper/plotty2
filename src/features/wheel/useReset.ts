@@ -29,7 +29,8 @@ export function useReset(owner: object) {
     stop();
     setFrame(null);
   }
-  function start(from: Turns) {
+  /** What is unplaced keeps its angle while it is hidden. */
+  function start(from: Turns, hasUnplaced: boolean) {
     stop();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setFrame(null);
@@ -48,7 +49,7 @@ export function useReset(owner: object) {
         owner,
         turns: {
           story: returning(from.story, progress),
-          unplaced: returning(from.unplaced, progress),
+          unplaced: hasUnplaced ? returning(from.unplaced, progress) : from.unplaced,
         },
       });
       request.current = requestAnimationFrame(draw);

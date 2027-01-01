@@ -16,6 +16,7 @@ export const USES = [
   "scene.open",
   "wheel.both",
   "wheel.controls",
+  "wheel.unplaced",
   "target.set",
   "tags.type",
   "tags.color",

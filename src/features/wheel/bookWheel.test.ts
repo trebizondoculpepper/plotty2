@@ -87,7 +87,7 @@ function drawnAt(turns: Turns) {
   page.innerHTML = renderToStaticMarkup(
     createElement(BookWheel, {
       ...PROPS,
-      ...{ size: "equal", turns },
+      ...{ size: "equal", turns, hasUnplaced: true },
       ...{ onTurn: nothing, onTurnTo: nothing, onGuidance: nothing },
     }),
   );
