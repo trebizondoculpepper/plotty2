@@ -15,6 +15,10 @@ interface TurningProps extends Pick<ViewProps, "story" | "chosenChapters" | "cur
   readonly size: SceneSize;
   readonly turns: Turns;
   readonly onTurn: (turns: Turns) => void;
+  /** It keeps its room then, so that the page gets no shorter and the wheel stays where it is. */
+  readonly isHidden: boolean;
+  /** Takes the box away. With a pointer, the page should stay where it is. */
+  readonly onHide: (withPointer: boolean) => void;
 }
 
 /** A scene of one of the two parts, while that isn't turned. */
@@ -44,7 +48,7 @@ const isSame = (one: Turns | null, other: Turns) =>
  * story. Left alone, it lets the wheel behind it through.
  */
 export function Turning(props: TurningProps) {
-  const { story, chosenChapters, current, size, turns, onTurn } = props;
+  const { story, chosenChapters, current, size, turns, onTurn, isHidden, onHide } = props;
   const box = useRef<HTMLDivElement>(null);
   const isIdle = useIdle(box, turns);
   /** What the buttons for both came to, which is said while it is so. */
@@ -69,7 +73,7 @@ export function Turning(props: TurningProps) {
   // The scene can have moved since, also to the other part.
   const atTop = places.find(({ id, part, at }) => id === brought && turns[part] === onCircle(-at));
   return (
-    <div ref={box} data-corner data-idle={isIdle} className={styles.corner}>
+    <div ref={box} data-corner data-idle={isIdle} data-hidden={isHidden} className={styles.corner}>
       <fieldset aria-label="Turning">
         <Part
           name="Story"
@@ -117,6 +121,16 @@ export function Turning(props: TurningProps) {
             Scene to the top
           </button>
         </div>
+        <button
+          type="button"
+          aria-label="Hide rotation controls"
+          title="Hide rotation controls"
+          className={styles.hide}
+          // The keys, and some voices, press it without a place.
+          onClick={({ detail }) => onHide(detail > 0)}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
         <output className={styles.said}>
           {atTop
             ? `${atTop.title} is at the top.`

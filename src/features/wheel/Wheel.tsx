@@ -1,8 +1,12 @@
 import { GUIDES } from "../../guides.ts";
 import { placedIn } from "../../model/placement.ts";
-import { useContext, useState, useSyncExternalStore } from "react";
+import { useContext, useRef, useState, useSyncExternalStore } from "react";
 import { hasSizes, SCENE_SIZES, type SceneSize } from "../../model/sceneSizes.ts";
 import { useChoice } from "../../state/useChoice.ts";
+import { count } from "../../reports/reports.ts";
+import { useSwitch } from "../../state/useSwitch.ts";
+import { Switch } from "../../ui/Switch.tsx";
+import { useSaid } from "../../ui/useSaid.ts";
 import { ToolsContext } from "../../ui/barContext.ts";
 import type { ViewProps } from "../../view.ts";
 import { BookWheel } from "./BookWheel.tsx";
@@ -37,6 +41,14 @@ export function Wheel(props: ViewProps) {
   const turns = useSyncExternalStore(wheelTurns.subscribe, wheelTurns.get);
   const tools = useContext(ToolsContext);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
+  const [hasTurning, switchTurning] = useSwitch("wheel-rotation", true);
+  const [said, say] = useSaid();
+  const turnControls = (words: string) => {
+    switchTurning();
+    count("wheel.controls");
+    say(words);
+  };
+  const gear = useRef<HTMLButtonElement>(null);
   const byChapter = `By ${divisionOf(story).one}`;
   const layout = isByChapter
     ? `${byChapter}. Arrangement: ${isInLine ? "Continuum" : "Wrap"}`
@@ -48,7 +60,8 @@ export function Wheel(props: ViewProps) {
       <div className={styles.bar} data-over={!isByChapter}>
         <ViewOptions
           label="Wheel settings"
-          now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}. Story structure guidance: ${story.guide ? GUIDES[story.guide].name : "Off"}`}
+          now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}. Story structure guidance: ${story.guide ? GUIDES[story.guide].name : "Off"}${isByChapter || hasTurning ? "" : ". Rotation controls: Hidden"}`}
+          gear={gear}
           isOpen={settings !== null}
           onOpen={() => setSettings("layout")}
           onClose={() => setSettings(null)}
@@ -92,6 +105,16 @@ export function Wheel(props: ViewProps) {
                 ))}
               </select>
             </label>
+            {!isByChapter && (
+              <Switch
+                label="Show rotation controls"
+                isOn={hasTurning}
+                onTurn={() => turnControls("")}
+              >
+                The box at the bottom right that turns the wheel. Its rings can be dragged without
+                it too.
+              </Switch>
+            )}
             {/* The status below the bar is hidden from screen readers while the settings are open. */}
             <output className={styles.news}>{news}</output>
             <GuideChoice story={story} change={change} isFirst={settings === "guidance"} />
@@ -102,6 +125,7 @@ export function Wheel(props: ViewProps) {
       <output className={isByChapter ? undefined : styles.beside}>
         {news !== undefined && <p>{news}</p>}
       </output>
+      <output className={styles.said}>{said}</output>
       {isByChapter ? (
         <ChapterWheels {...props} size={size} isInLine={isInLine} />
       ) : (
@@ -118,7 +142,20 @@ export function Wheel(props: ViewProps) {
         <fieldset data-corner aria-label="Scene tools" className={styles.tools}>
           {tools}
         </fieldset>
-        {!isByChapter && <Turning {...props} size={size} turns={turns} onTurn={wheelTurns.set} />}
+        {!isByChapter && (
+          <Turning
+            {...props}
+            isHidden={!hasTurning}
+            size={size}
+            turns={turns}
+            onTurn={wheelTurns.set}
+            onHide={(withPointer) => {
+              // The focus can't stay in what goes, and the gear is where it comes back.
+              gear.current?.focus({ preventScroll: withPointer });
+              turnControls("Rotation controls are hidden. Show them again in View options.");
+            }}
+          />
+        )}
       </div>
     </>
   );

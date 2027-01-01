@@ -422,6 +422,11 @@
 }
 
 /* Its words can still be read then, which wheelIdle.spec.ts checks in every skin. */
+/* Neither the pointer, the keys nor a screen reader find anything in it. */
+.corner[data-hidden="true"] {
+  visibility: hidden;
+}
+
 .corner[data-idle="true"] {
   opacity: 0.75;
   transition: opacity 0.6s;
@@ -436,12 +441,19 @@
 /* A row for each part of the wheel, and one for the button. */
 .corner fieldset {
   display: grid;
-  grid-template-columns: auto minmax(0, 140px) auto;
+  grid-template-columns: auto minmax(0, 108px) auto auto;
   align-items: center;
   gap: 4px;
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.corner .hide {
+  grid-row: 1;
+  grid-column: 4;
+  min-width: 28px;
+  padding-inline: 4px;
 }
 
 .corner .rotate {
@@ -496,6 +508,11 @@
 @media (max-width: 540px) {
   :global(html):has(.corner):not(:has(:global([role="dialog"]))) {
     scroll-padding-bottom: 254px;
+  }
+
+  /* The tools come down to the edge of the window, and the empty room is above them. */
+  .corner[data-hidden="true"] {
+    order: -1;
   }
 }
 

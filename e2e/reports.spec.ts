@@ -607,10 +607,15 @@ test("turning both rings is one use, by a drag or a button, and one that is call
   await page.mouse.down();
   await at(0.4);
   await page.mouse.up();
+  // Hiding the controls and showing them again are one use each.
+  await page.getByRole("button", { name: "Hide rotation controls" }).click();
+  await page.getByRole("button", { name: "View options" }).press("Enter");
+  await page.getByRole("switch", { name: "Show rotation controls" }).press("Space");
   const turned = () => uses(sent).filter((use) => use.startsWith("wheel."));
-  await expect.poll(turned, { timeout: 30_000 }).toEqual(["wheel.both", "wheel.both"]);
+  const expected = ["wheel.both", "wheel.both", "wheel.controls", "wheel.controls"];
+  await expect.poll(turned, { timeout: 30_000 }).toEqual(expected);
   await waitForAll(page);
-  expect(turned()).toEqual(["wheel.both", "wheel.both"]);
+  expect(turned()).toEqual(expected);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 

@@ -439,7 +439,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 - **Text:** folded chapters in the contents, their width and whether they show, and the three [Text settings](text.md#text-settings).
 - **Export Markdown:** what the last outline showed.
 - **Writing text:** smart quotes, the strip of quick colours, whether Notes is open.
-- **Wheel:** its place and size, and what the [size of a scene](wheel.md#scene-size) stands for.
+- **Wheel:** its place and size, and what the [size of a scene](wheel.md#scene-size) stands for, and whether the [rotation controls](wheel.md#turning) show.
 
 Everything else starts afresh: the selection, where the page was scrolled to, dimming by stamp, a followed tag, picked-out tags, chosen chapters, "Include unplaced", and the switches inside a view, such as Overview or List.
 

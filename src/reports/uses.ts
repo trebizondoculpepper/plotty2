@@ -14,6 +14,7 @@ export const USES = [
   "view.tags",
   "scene.open",
   "wheel.both",
+  "wheel.controls",
   "threads.swimlanes",
   "threads.encounters",
   "idea.belong.scene",

@@ -187,6 +187,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "the rotation controls of the wheel hidden, and shown again",
+    async (page) => {
+      await view(page, "Wheel").click();
+      await button(page, "Hide rotation controls").click();
+      await button(page, "View options").click();
+      await page.getByRole("switch", { name: "Show rotation controls" }).click();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "another size of the scenes",
     async (page) => {
       await view(page, "Wheel").click();
