@@ -113,7 +113,7 @@ Keeps the story as it is now in **My Stories**, in this browser. "Save story" in
 - **When it fails** an error stays until it is closed: "“Cinder” couldn’t be saved in this browser.", with the reason, "Your story is still open, and what you saved before is as it was.", "Try again" and "Download story". Opening another story closes it, since the two buttons are about the story that is open.
 - **A story without a name is asked for one,** in "Name your story". Spaces alone aren't a name, and those at the ends are left out. "Save story" there gives the story its name and saves it, in one go. "Cancel" and `Escape` save nothing. A story that has a name is never asked.
 - "Delete autosaved copies" leaves what was saved. The last version of a story that has no other copy is then in [My Stories](#open-story), and opens from there. Clearing the site's data in the browser removes all of it, so it is no backup. That is a [download](#download).
-- A list of all versions comes with [#809](https://github.com/trebizondoculpepper/plotty2/issues/809).
+- All of them are in the list of [versions](#versions) of the story.
 
 ### Open story
 
@@ -124,7 +124,7 @@ Opens **My Stories**, all the stories in this browser as books on a shelf. "Open
 - **Below it stands when the story changed last,** and how it is kept: "Draft" as long as the browser has no [version](#save-story) that the author saved, "Saved" when nothing has changed since, or "Changed since you saved it at 14:05". When the last changes of the story that is open are in no copy, no version and no file, it says "Only in this page".
 - **Two stories can have the same title.** The time tells them apart, in what is seen and in the name of the button. Those with the same time as well have "no. 1" and "no. 2".
 - **Clicking a cover opens the story,** as it was last, with the view that it was left on and with [its own steps](#what-undo-keeps). "“Cinder” is open." is said. On the one that is open it only closes My Stories.
-- **"⋮" beside each book** opens "Rename" and "Download story" below it, and never the story. `Escape` closes them first. What doesn't exist yet isn't there: versions come with [#809](https://github.com/trebizondoculpepper/plotty2/issues/809) and the Trash with [#810](https://github.com/trebizondoculpepper/plotty2/issues/810).
+- **"⋮" beside each book** opens "Rename", "Download story" and ["Versions"](#versions) below it, and never the story. `Escape` closes them first. What doesn't exist yet isn't there: the Trash comes with [#810](https://github.com/trebizondoculpepper/plotty2/issues/810).
 - **"Rename"** asks for the name of the story, with the present one selected. It stays the same story, with its colour, its versions and its steps, and the new title is a step that Undo takes back. If another tab has the story open, it gets the new title there. Otherwise each of the two would go on with a copy of its own. A tab that the browser has put to sleep doesn't answer, and its next change then starts a copy of its own, as [with any other change](#autosave). When the browser refuses, or when not all of the story can be read, an error says so and the title stays.
 - **"Download story"** makes a [file](#download) of that story without opening it. One that can't be read as a whole isn't downloaded, since the file would lack something: it has to be opened first, which says what is missing.
 
@@ -133,6 +133,19 @@ Opens **My Stories**, all the stories in this browser as books on a shelf. "Open
 - **The browser refuses, or is full:** "This browser has no room for all of the story. What you changed in “Cinder” would be lost when “Ash” opens." with "Cancel", "Download story" and "Try again". After a download it can be opened, since the author can see whether the file is there and Plotty can't.
 - **Autosave is ["Off" or "This tab only"](#where-copies-are-kept):** it says so, and offers "Cancel", "Download story", "Open without saving", and "Save story" if the story has a name.
 - **Something was begun and isn't in the story yet:** changes in an Inspector, a new note in the Jotter or a new idea. Each is named, and so is another story that only Undo or Redo leads to and that is kept nowhere. Plotty looks for all of that again once the open story is kept, since a note can be begun and a last save can fail that late. "Go on without it" lets go of them.
+
+### Versions
+
+"Versions" in the "⋮" of a book in My Stories lists the earlier states of that story in this browser, the newest first. ["Open story"](#open-story) always opens a story as it is now.
+
+- **Each says how it came to be, and when:** "Saved by you, at 14:07", "Kept while you wrote, at 14:02" for one that [Plotty kept by itself](#earlier-states-that-plotty-keeps), and "Kept before another version took its place, at 13:50" for a [safety copy](#autosave). Those with the same words get a number.
+- **"Look at" shows the state to read,** on one page: how much there is of everything, then the synopsis, the chapters with their scenes, précis and main texts, the tags and the ideas. Nothing in it can be changed, and looking isn't a change. "Cancel" and `Escape` lead back to the list.
+- **"Restore this version"** puts that state in the place of the story, which stays the same book with its versions.
+  - First a copy of how the story is now is kept and read back, with what only the page has, and wherever autosave keeps copies. It is in the list from then on. If the browser refuses that, or something else changed the story in the meantime, nothing is changed. The window says why, and the same button tries again.
+  - It is one step, and Undo brings back what was there before. The story is then open, and a notice says from when it is. It isn't saved as with "Save story" by that.
+  - What was begun and isn't in the story yet is asked about first.
+- A state of which not everything can be read can be looked at, and not restored.
+- **"Delete" is there only for what the author saved,** and needs a second click: "Delete for good?" The story as it is now stays. What Plotty kept by itself goes [by its age](#earlier-states-that-plotty-keeps), and safety copies stay. The last thing that this browser has of a story can't be deleted here.
 
 ### Download
 
@@ -146,14 +159,27 @@ If nothing changed since the story was last downloaded or loaded, it first asks.
 
 Reads a story file, adds it to [My Stories](#open-story) as another story, and opens it. "Upload story" is in the [menu](#menu), in the [search](finding.md#commands) and on the [New story screen](starting-a-story.md#the-new-story-screen). **Nothing is sent anywhere.** The file stays as it is, and the story is then in this browser. The New story screen says so.
 
-- **It never takes the place of a story,** whatever its title is and wherever the file came from. The same file can be chosen twice, and is two stories then. My Stories [tells them apart](#open-story). Putting a file in the place of a story comes with [#807](https://github.com/trebizondoculpepper/plotty2/issues/807).
+- **It never takes the place of a story,** whatever its title is and wherever the file came from. The same file can be chosen twice, and is two stories then, if the author wants both. My Stories [tells them apart](#open-story). Only the author can [put it in the place of one](#when-the-title-is-there-already).
 - **The file is checked first.** One that isn't a story, such as a Markdown export, or that holds more than definitions, gives a message and changes nothing. One with mistakes opens, and a message has them in its details. Both are in [Story file](story-file.md#loading).
 - **Then the story that is open is made safe,** as before [opening another one](#open-story), with the same questions when that isn't possible.
 - **Undo never leads back** to the story that was open before. That one has its own copy and its own steps.
 - "“Cinder” was added to My Stories and is open." is said once the browser has it. When autosave keeps no copies there, or the browser refuses, it only says "“Cinder” is open."
 - If the file has no title, the title is the file's name without its ending.
 - All chapters are shown.
-- The story counts as saved in a file until it is changed.
+- The story counts as saved in a file until it is changed. One that got another title for its number doesn't.
+
+#### When the title is there already
+
+When a story in My Stories has the title of the file, Plotty asks: "“Cinder” is already in My Stories". Capitals and spaces at the ends make no difference. The same title is no proof that it is the same story, so it asks also when the two are alike. Each story with that title is there with the time of its last change, and "open now" for the one that is open.
+
+- **"Keep both" is chosen at first.** The file is added as another story, with the first number that is free: "Cinder (2)", and then "Cinder (3)". One that ends with a number goes on from it. The title is shown before anything happens, and the file and the other stories stay as they are. Once the browser has it, a notice says "Added as “Cinder (2)”, because “Cinder” is already in My Stories."
+- **"Save as a new version"** puts the file in the place of that story, which stays the same book with its versions, its steps and its colour. With several of that title, the author chooses which. Without that "Upload" only says "Choose first which story it belongs to."
+  - **First a copy of how the story is now is kept and read back.** If the browser refuses that, nothing is replaced.
+  - **It is one step, and Undo brings back what was there before.** The story is then open, and the new state is saved as with ["Save story"](#save-story). "“Cinder” is as in the file now, as a new version. Undo brings back what was there before."
+  - **When something else changed the story in the meantime,** such as another tab, nothing is replaced. Another tab that has it open goes on with [a story of its own](#autosave).
+  - A file of which not everything can be read can't be a new version.
+- **When nothing was replaced, the question stays,** and says why: "Nothing was replaced. It changed in the meantime, for example in another tab." "Upload" tries again, with the story as it is by then.
+- **"Cancel" and `Escape` change nothing.** What was begun and isn't in the story yet is asked about after the choice, and "Cancel" there leads back to it.
 
 ### Export Markdown
 
@@ -202,6 +228,28 @@ Versions of Plotty from before [#803](https://github.com/trebizondoculpepper/plo
 - When the other place can’t be read at all, the stories that are here open as always, and the next opening looks there again.
 - "Delete autosaved copies" deletes these too.
 
+### Earlier states that Plotty keeps
+
+While the author writes, Plotty keeps how the story was, so that a day of wrong turns can be taken back later. It asks nothing and says nothing about it. They are in the list of [versions](#versions).
+
+- **One is kept after every five minutes of changing the story,** with the autosave that comes next. The time between two changes counts if it is less than two minutes. A longer pause doesn't. Looking around changes nothing and never leads to one, and neither does a story that is again as it was in the last state.
+- **They are thinned out by age, for each story by itself:**
+
+| Age               | What stays                                    |
+| ----------------- | --------------------------------------------- |
+| Less than an hour | All of them                                   |
+| Less than a day   | The last one of each hour                     |
+| Less than 30 days | The last one of each day                      |
+| 30 days and more  | None. What the author saved stays in any case |
+
+- Hours and days are those of UTC, so travelling and summer time change nothing. One that is still in the youngest group never stands for an hour, so none goes before its time.
+- **None goes before a new one of the same story is there,** and was read back. So a story that nobody writes in keeps all of its states, and so does one that the browser has no more room for.
+- **What the author saved is never touched.** [Saved versions](#save-story), and the safety copies that Plotty makes before it replaces a story, are in another database, which the thinning doesn't know.
+- **Only with "Save in this browser".** With "This tab only" and "Off" none is kept, and none goes.
+- Two tabs with the same state keep it once. A picture is kept once for each story, and goes with the last state that shows it. While a copy [lacks a picture](#pictures-without-room), no state is kept.
+- **When the browser refuses one, that is said** like [any failure](#what-the-tabs-say): "No earlier state could be kept. While you write, Plotty keeps how your story was every few minutes. This browser is full, or refuses to keep that. Your story itself is kept as it is now." It is in [History](#history) once. Each later autosave tries again, and so does "Try again".
+- "Delete autosaved copies" deletes them, for every story, since Plotty made them by itself.
+
 ### What Undo keeps
 
 Every step that can be undone or redone is kept in the same place as the copy, with what History says about it. After a refresh, or after the browser was closed, Undo goes on where it was.
@@ -229,6 +277,7 @@ The tab [Setup](story-page.md#autosave) says in every view when there is somethi
 | Autosave is off                     | A square with "!"          | "Autosave is off."                     |
 | Autosave is on, but no copy is kept | A square with "!"          | "Autosave is unavailable."             |
 | The copy lacks a picture            | A square with "!"          | "Not every picture is autosaved."      |
+| An earlier state couldn't be kept   | A square with "!"          | "No earlier state could be kept."      |
 
 - The dot goes without a word, and only when the latest change is kept. A copy that is older than that leaves it there.
 - The sign lies over the corner of the tab, so nothing moves when it comes or goes.
@@ -272,7 +321,7 @@ The words of a story come first. When the browser has no room for a copy with al
 | **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
 | **Off**                  | "Nothing is stored. Download the story to keep your work."                                                                   |
 
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. A paragraph "Save story." says that what the author [saves](#save-story) is kept in this browser whatever is chosen here. Then comes "Delete autosaved copies", which leaves that. That becomes "Click again to delete", and then deletes all of them.
+It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. "Earlier states." says how long the [states that Plotty keeps by itself](#earlier-states-that-plotty-keeps) stay. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. A paragraph "Save story." says that what the author [saves](#save-story) is kept in this browser whatever is chosen here. Then comes "Delete autosaved copies", which leaves that. That becomes "Click again to delete", and then deletes all of them.
 
 The first time a copy is saved, a notice at the top says: "Autosave is on. A copy of your work is saved in this browser on this device. You can turn autosave off in System settings."
 
@@ -467,7 +516,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 | Jotter                   | "Each note in the Jotter is an idea of its own now, and is in Ideas too. “Add note” begins another. “Resolve” marks it as done, and “Unlink” takes it off this list and keeps the idea."                                                                                                                                                                                                                                                                                                                                        | "Add note", in the open Jotter                                |
 | Inspectors               | "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays."                                                                                                                                                                                                                                                                                                                                                                           | The first [Inspector](common-rules.md#inspectors)             |
 | Setup                    | "“Save story” keeps the story as it is now, and nothing that you change later touches that. It is in the menu too, or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it."                                                                                                                                                                                                                                                                                                                                                   | "Save story" in Setup                                         |
-| Setup                    | "“Open story” shows all stories in this browser as books on a shelf. There you can also rename and download them. It is in the menu too."                                                                                                                                                                                                                                                                                                                                                                                       |
+| Setup                    | "“Open story” shows all stories in this browser as books on a shelf. There you can also rename and download them, and get an earlier version back. It is in the menu too."                                                                                                                                                                                                                                                                                                                                                      |
 | Undo                     | "Every step can still be undone, also those from before you closed Plotty. “Undo” is in this menu, or press Ctrl+Z, on a Mac ⌘Z. “History” lists what you did."                                                                                                                                                                                                                                                                                                                                                                 | "Menu", in a story that opened with steps of an earlier visit |
 | Inspectors, options      | "“⋮” in the title of an Inspector has all that you can do with it: move it to the other side, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too." Below 760 pixels, where all are in the dock at the bottom: "Open Inspector options (⋮) to see available actions. Moving and floating need a wider window." It changes at once with the width of the window, as the same message: the focus stays, and nothing is spoken again. | "⋮" of the first Inspector that shows                         |
 | Inspectors, a second one | "“Open another Inspector” in the same menu opens a second one on the same thing, for example to read the main text in one while you write the précis in the other. What you change in one is in the other at once."                                                                                                                                                                                                                                                                                                             | The same "⋮", once its menu has that item                     |
@@ -477,6 +526,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 ## Remembered on this device
 
 - **What the author saved:** each [version](#save-story) of each story, until the site's data is cleared.
+- **Earlier states** of each story, which [Plotty keeps by itself](#earlier-states-that-plotty-keeps) for up to 30 days.
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, whether the author is reminded to save, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, the tag it was filtered by, and the two angles of the [Wheel](wheel.md#turning), as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
 - **Windows and panels:** place and size of the Jotter, Colours, Stamps, the floating [margin notes](text.md#all-notes-as-one-list-that-floats) and [single ones](text.md#one-note-in-a-window-of-its-own) and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. Where one of them is docked, or whether it floats, isn’t kept: each opens where [System settings](#system-settings) say. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. None is kept across tabs then. All notes and dialogs always start closed.

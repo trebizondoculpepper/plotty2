@@ -118,7 +118,7 @@ test("it opens on no Utility tag, and shows them when they are chosen", async ({
   await show(page).selectOption("Utility (2)");
   await expect(line(page, "Her loneliness").getByRole("button")).toHaveCount(2);
 
-  await loadFile(page, utility(story.tags.map(({ id }) => id)));
+  await loadFile(page, utility(story.tags.map(({ id }) => id)), "One more file");
   await page.getByRole("tab", { name: "Text" }).click();
   await page.getByRole("tab", { name: "Intensity" }).click();
   await expect(show(page).getByRole("option", { selected: true })).toHaveText("Choose a type");

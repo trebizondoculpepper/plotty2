@@ -9,7 +9,7 @@ body:
     id: goal
     attributes:
       label: What do you want to accomplish?
-      description: What you are after says more than how it should look.
+      description: What are you trying to do, and what gets in your way today?
     validations:
       required: true
   - type: textarea

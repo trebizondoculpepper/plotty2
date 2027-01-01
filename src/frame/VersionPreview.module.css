@@ -1,0 +1,22 @@
+.story {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+
+.story h3 {
+  margin: 28px 0 0;
+  font-size: 20px;
+}
+
+.story h4 {
+  margin: 20px 0 0;
+  font-size: 16px;
+}
+
+.story ul {
+  padding-inline-start: 20px;
+}
+
+.precis {
+  font-style: italic;
+}

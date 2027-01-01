@@ -24,6 +24,8 @@ interface MyStoriesOptions {
 export interface Opening {
   readonly title: string;
   readonly use: Use;
+  /** It takes the place of the one that is open as a step of Undo, so that one isn't lost. */
+  readonly isSameStory?: boolean;
   /**
    * Gives whether it opened. Right before that it asks `isWanted`, which gives false when the author
    * gave it up in the meantime.
@@ -58,8 +60,11 @@ export function useMyStories(options: MyStoriesOptions) {
   /** The opening that was begun last. One that was given up opens nothing. */
   const opening = useRef(0);
 
-  /** What would be lost when another story opens, whatever becomes of the one that is open. */
-  const allLeft = () => [...unfinished(), ...autosave.leftBehind().map(inWords)];
+  /** What would be lost when it opens, whatever becomes of the story that is open. */
+  const allLeft = (next: Opening) => [
+    ...unfinished(),
+    ...(next.isSameStory ? [] : autosave.leftBehind().map(inWords)),
+  ];
   const latest = useRef(allLeft);
   useEffect(() => {
     latest.current = allLeft;
@@ -100,11 +105,11 @@ export function useMyStories(options: MyStoriesOptions) {
   /** Opens it only when nothing of the story that is open would be lost. */
   async function secureFirst(next: Opening): Promise<boolean> {
     const own = begin();
-    const isSafe = await autosave.secure();
+    const isSafe = next.isSameStory === true || (await autosave.secure());
     if (own !== opening.current) return isSafe;
     // While that took, the last save of one from before can have failed, or the author went on.
     const known = asked?.known ?? [];
-    const left = latest.current();
+    const left = latest.current(next);
     if (!left.every((each) => known.includes(each)))
       setAsked({ next, known: left, unfinished: left });
     else if (isSafe) await goTo(next);
@@ -122,7 +127,7 @@ export function useMyStories(options: MyStoriesOptions) {
   /** Asks first when the author would lose something by it. */
   function openNext(next: Opening) {
     begin();
-    const left = allLeft();
+    const left = allLeft(next);
     if (left.length > 0) setAsked({ next, known: left, unfinished: left });
     else void secureFirst(next);
   }

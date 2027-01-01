@@ -889,3 +889,76 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/812#issuecommen
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                         |
 
 The test is in [e2e/myStories.spec.ts](../../e2e/myStories.spec.ts).
+
+## When no earlier state can be kept
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/808#issuecomment-8279237021) is on the ticket. Keeping the states needs nothing of the author, and nothing is said about it. Only the failure shows.
+
+> Try again. Download story. Hide details.
+
+| Spoken intent             | Target                               | Path                                 | Spoken result                                                                                                    | How it is shown           |
+| ------------------------- | ------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| It fails while I write    | An alert above every view            | None                                 | "No earlier state could be kept.", why, and that the story itself is kept. The tab "Setup" has it as description | Test                      |
+| "Try again"               | The button with this name            | `Tab` and `Return`, a click or a tap | The warning stays, or it goes and the focus is on the tab of the open view                                       | Test of both, with keys   |
+| "How long are they kept?" | "Earlier states." in System settings | Reading                              | The paragraph                                                                                                    | Read in the page, no test |
+
+| Criterion                                                        | Result     | Evidence                                           |
+| ---------------------------------------------------------------- | ---------- | -------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | Checked at 320 by 1000 pixels, with axe            |
+| 2.1.1 Keyboard                                                   | Pass       | "Try again" is reached and pressed with keys alone |
+| 4.1.3 Status messages                                            | Pass       | It is an alert, once, and takes no focus           |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                             |
+
+The test is in [e2e/earlierStates.spec.ts](../../e2e/earlierStates.spec.ts).
+
+## A file whose title is there already
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/807#issuecomment-8279559988) is on the ticket.
+
+> Keep both. Save as a new version. Upload. Cancel.
+
+| Spoken intent           | Target                                                 | Path                                 | Spoken result                                                                                    | How it is shown                           |
+| ----------------------- | ------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| "Upload story"          | The dialog, called "“Cinder” is already in My Stories" | By itself, after the file was chosen | The title, and "Keep both", which has the focus, with the title that the story gets              | Test with keys                            |
+| "Save as a new version" | The radio button with this name                        | `↓`, a click or a tap                | The name, and that it is chosen                                                                  | Test with keys                            |
+| "The older one"         | A group of radio buttons, one for each story           | `Tab`, then the arrow keys           | Title, time of the change and state. Without a choice: "Choose first which story it belongs to." | Test                                      |
+| "Upload"                | The button with this name                              | `Tab` and `Return`                   | The notice says what happened. The focus is on "Menu" again                                      | Test with keys                            |
+| It can't be done        | An alert in the dialog                                 | By itself                            | "Nothing was replaced.", and why. The focus stays on "Upload"                                    | Test of a full browser and of another tab |
+| "Cancel"                | The button with this name, or `Escape`                 | `Tab` and `Return`, or `Escape`      | The dialog goes, and the focus is where it was                                                   | Test with `Escape`                        |
+
+| Criterion                                                        | Result     | Evidence                                                                  |
+| ---------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | The dialog with both groups was checked at 320 by 1000 pixels, with axe   |
+| 2.1.1 Keyboard                                                   | Pass       | Both choices were made with the keys alone                                |
+| 2.4.3 Focus order                                                | Pass       | It begins on the first choice, and goes back to "Menu"                    |
+| 4.1.3 Status messages                                            | Pass       | The missing choice is a status, the failure an alert, the result a notice |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                    |
+
+The tests are in [e2e/uploadConflict.spec.ts](../../e2e/uploadConflict.spec.ts).
+
+## Versions of a story
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/809#issuecomment-8279821715) is on the ticket.
+
+> Versions. Look at. Restore this version. Cancel. Delete.
+
+| Spoken intent                      | Target                                                               | Path                                  | Spoken result                                                                                               | How it is shown                           |
+| ---------------------------------- | -------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| "Show its versions"                | "Versions", in the "⋮" of the book                                   | `Tab` and `Return`                    | "Versions of “Cinder”", and the first "Look at" with its state                                              | Test with keys                            |
+| "Look at the one from two o’clock" | "Look at", whose name goes on with how the state came to be and when | `Tab` and `Return`                    | The title and the state, with the focus on "Cancel"                                                         | Test with keys                            |
+| "Restore this version"             | The button with this name                                            | `Tab` and `Return`                    | The notice says from when it is. The focus is on "Menu"                                                     | Test with keys                            |
+| It can't be done                   | An alert in the window                                               | By itself                             | "Nothing was changed.", and why. The focus stays on the button                                              | Test of a full browser and of another tab |
+| "Cancel"                           | The button with this name, or `Escape`                               | `Return`, or `Escape`                 | The list, with the focus on the "Look at" from before                                                       | Test with keys                            |
+| "Delete that one"                  | "Delete", whose name goes on with the state                          | `Return` twice. `Escape` calls it off | It asks with the state in words, then says "Deleted: …". The focus goes to the one beside it, or to "Close" | Test with keys                            |
+
+| Criterion                                                        | Result     | Evidence                                                                                             |
+| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships                                     | Pass       | The story has a heading for each chapter and each scene, and the list is a list                      |
+| 1.4.10 Reflow                                                    | Pass       | List and preview were checked at 320 by 1000 pixels, with axe. "Restore this version" stays in sight |
+| 2.1.1 Keyboard                                                   | Pass       | Looking, restoring and deleting were done with the keys alone                                        |
+| 2.4.3 Focus order                                                | Pass       | The focus goes back to where it was after each window                                                |
+| 2.4.6 Headings and labels                                        | Pass       | No two buttons in the list have the same name                                                        |
+| 4.1.3 Status messages                                            | Pass       | Deleting is a status, the failure an alert, the result a notice                                      |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                               |
+
+The tests are in [e2e/versions.spec.ts](../../e2e/versions.spec.ts).

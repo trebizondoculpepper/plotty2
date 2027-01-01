@@ -74,6 +74,12 @@ export function AutosaveChoice({ autosave, saving, wanted }: AutosaveChoiceProps
         read them. Private windows don’t keep them. Switching to another choice doesn’t delete them.
       </p>
       <p>
+        <strong>Earlier states.</strong> With “Save in this browser”, Plotty also keeps how your
+        story was after every five minutes of writing. It thins them out as you go on: for a day
+        there is one for each hour, and for 30 days one for each day. “Delete autosaved copies”
+        deletes them too.
+      </p>
+      <p>
         <strong>Save story.</strong> What you save yourself with “Save story” is kept in this
         browser whatever you choose here. “Delete autosaved copies” leaves it, and clearing this
         site’s data in your browser removes it.

@@ -56,6 +56,39 @@ export async function keepSafetyCopy(of: Copy) {
   if (!isVersion(there) || !isSame(there, copy)) throw new Error("The safety copy isn’t there");
 }
 
+/** When each version of a story is from, and whether the author saved it. The oldest come first. */
+export function versionsIn(
+  story: string,
+): Promise<readonly { readonly key: string; readonly at: number; readonly isSafety: boolean }[]> {
+  return inStore(VERSIONS, "readonly", async (store) => {
+    const keys = await answer(store.index("story").getAllKeys(story));
+    return keys.flatMap((key) => {
+      const found = typeof key === "string" && /^(\(before\)-)?(\d+)-/u.exec(key);
+      return found
+        ? [{ key: found.input, at: Number(found[2]), isSafety: found[1] !== undefined }]
+        : [];
+    });
+  });
+}
+
+/** One version, or null when it isn't there any more. */
+export function versionWith(key: string): Promise<Version | null> {
+  return inStore(VERSIONS, "readonly", async (store) => {
+    const found: unknown = await answer(store.get(key));
+    return isVersion(found) ? found : null;
+  });
+}
+
+/** Deletes one version for good. Gives false when it is the only one, unless that may go too. */
+export function deleteVersion(story: string, key: string, mayBeLast: boolean): Promise<boolean> {
+  return inStore(VERSIONS, "readwrite", async (store) => {
+    const keys = await answer(store.index("story").getAllKeys(story));
+    if (!mayBeLast && !keys.some((other) => other !== key)) return false;
+    await answer(store.delete(key));
+    return true;
+  });
+}
+
 /** The last version of one story, or null before the first. */
 export const lastVersion = (story: string): Promise<Version | null> =>
   inStore(VERSIONS, "readonly", (store) => lastOf(store, story));

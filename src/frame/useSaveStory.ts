@@ -25,9 +25,9 @@ const ABOUT = "version";
 export function useSaveStory({ story, change, autosave, onTell, onSettled }: SaveStoryOptions) {
   const [isNaming, setIsNaming] = useState(false);
 
-  /** Gives whether the browser has it. */
-  async function saveNamed(title: string): Promise<boolean> {
-    const origin = originOf(story);
+  /** Gives whether the browser has it. `words` say so in place of the usual ones. */
+  async function saveNamed(title: string, of = story, words: string | null = null) {
+    const origin = originOf(of);
     const outcome = await autosave.saveVersion();
     if (outcome.how === "failed") {
       note("A version of a story couldn’t be saved");
@@ -48,8 +48,8 @@ export function useSaveStory({ story, change, autosave, onTell, onSettled }: Sav
       return false;
     }
     onSettled(ABOUT);
-    if (outcome.how === "saved") count("version.save");
-    onTell({ kind: "notice", about: ABOUT, title: wordsOf(outcome, title) });
+    if (outcome.how === "saved" && words === null) count("version.save");
+    onTell({ kind: "notice", about: ABOUT, title: words ?? wordsOf(outcome, title) });
     return true;
   }
 
@@ -93,6 +93,8 @@ export function useSaveStory({ story, change, autosave, onTell, onSettled }: Sav
     save,
     /** For a story that has a name. */
     saveNow: () => saveNamed(storyTitle(story)),
+    /** For a story that only just took the place of another, which these words say. */
+    saveOther: (other: Story, words: string) => saveNamed(storyTitle(other), other, words),
     isNaming,
     closeNaming: () => setIsNaming(false),
     saveAs: (name: string) => {

@@ -39,13 +39,17 @@ export function AutosaveTrouble({
 }: AutosaveTroubleProps) {
   // One that was deleted since then is missed by nobody.
   const leftOut = state.leftOut.filter((id) => story.pictures.some((each) => each.id === id));
-  const { unkept } = state;
+  const { unkept, noSnapshot } = state;
   const troubles =
     state.place === "off"
       ? []
       : state.failed
         ? ["failed"]
-        : [...leftOut, ...(unkept > 0 ? [`undo ${state.trims}`] : [])];
+        : [
+            ...leftOut,
+            ...(unkept > 0 ? [`undo ${state.trims}`] : []),
+            ...(noSnapshot ? ["snapshot"] : []),
+          ];
   const isTrouble = troubles.length > 0;
   /** Changes with the words. */
   const trouble = isTrouble ? [...troubles, unkept].join(" ") : "";
@@ -131,6 +135,19 @@ export function AutosaveTrouble({
                 )}
               </p>
             )}
+            {!state.failed && noSnapshot && (
+              <p>
+                <strong>No earlier state could be kept.</strong>
+                {isOpen && (
+                  <>
+                    {" "}
+                    While you write, Plotty keeps how your story was every few minutes. This browser
+                    is full, or refuses to keep that.
+                    {leftOut.length === 0 && " Your story itself is kept as it is now."}
+                  </>
+                )}
+              </p>
+            )}
           </div>
           <div className={styles.row}>
             <button type="button" onClick={() => void retry()}>
@@ -159,10 +176,17 @@ export function AutosaveTrouble({
   );
 }
 
-function technicalOf({ failed, savedAt }: AutosaveState, lacksPictures: boolean): Details {
+function technicalOf(
+  { failed, savedAt, unkept, noSnapshot }: AutosaveState,
+  lacksPictures: boolean,
+): Details {
   if (failed) {
     const reason = failed.isFull ? "browser-full" : "browser-refused";
     return detailsOf({ operation: "autosave", reason, at: failed.at });
+  }
+  if (noSnapshot && !lacksPictures && unkept === 0) {
+    const reason = noSnapshot.isFull ? "browser-full" : "browser-refused";
+    return detailsOf({ operation: "keep an earlier state", reason, at: noSnapshot.at });
   }
   return lacksPictures
     ? detailsOf({ operation: "autosave pictures", reason: "browser-full", at: savedAt })
