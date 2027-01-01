@@ -7,6 +7,14 @@ import { expectAutosaved } from "./autosaved.ts";
 const field = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true });
 const inList = (page: Page, name: string) => page.locator("button[data-tag]", { hasText: name });
 
+/** The Utility tags that every new story has. */
+const SEEDED = 6;
+
+async function expectSeeded(page: Page, ...names: string[]) {
+  const group = page.getByRole("region", { name: "Utility", exact: true });
+  await expect(group.locator("button[data-tag]")).toHaveText(names.map((name) => new RegExp(name)));
+}
+
 async function add(page: Page, name: string) {
   await page.getByRole("button", { name: "+ New tag" }).click();
   await page.keyboard.type(name);
@@ -34,7 +42,7 @@ test.beforeEach(async ({ page }) => {
 test("a new tag is Unknown and picked out, and so is the tag that has the name already", async ({
   page,
 }) => {
-  await expect(page.getByText("No tags yet.")).toBeVisible();
+  await expectSeeded(page, "Question", "Fix", "Keep", "Star", "Rewrite", "Text");
   await expectAccessible(page);
   await add(page, "Mara");
   await expect(page.getByRole("region", { name: "Unknown" }).getByText("Mara")).toBeVisible();
@@ -44,7 +52,7 @@ test("a new tag is Unknown and picked out, and so is the tag that has the name a
   await page.keyboard.press("Enter");
   await expect(inList(page, "Mara")).toBeFocused();
   await expect(inList(page, "Mara")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("button[data-tag][aria-pressed]")).toHaveCount(2);
+  await expect(page.locator("button[data-tag][aria-pressed]")).toHaveCount(2 + SEEDED);
   await page.getByRole("button", { name: "Open the tag Mara" }).click();
   await expect(typeOf(page)).toHaveAccessibleName("Unknown Type");
   await expectAccessible(page);
@@ -80,7 +88,7 @@ test("everything about a tag can be changed, and undone", async ({ page }) => {
   await expectAccessible(page);
 
   await undoAll(page);
-  await expect(page.getByText("No tags yet.")).toBeVisible();
+  await expect(inList(page, "Mara")).toHaveCount(0);
 });
 
 test("a name that another tag has, or no name, is refused", async ({ page }) => {
@@ -111,7 +119,7 @@ test("searching looks in names and other names", async ({ page }) => {
   await search.fill("rain");
   await expect(page.getByText("No tag matches.")).toBeVisible();
   await search.fill("");
-  await expect(page.locator("li button[data-tag]")).toHaveCount(2);
+  await expect(page.locator("li button[data-tag]")).toHaveCount(2 + SEEDED);
 });
 
 test("a name that two tags share says so, and can be removed", async ({ page }) => {
@@ -223,4 +231,24 @@ test.describe("on a phone", () => {
     expect(extra).toBeLessThanOrEqual(0);
     await expectAccessible(page);
   });
+});
+
+test("the Utility tags of a new story are the author's to change and delete", async ({ page }) => {
+  await openTag(page, "Fix");
+  await expect(field(page, "Icon (one symbol, or none)")).toHaveValue("!");
+  await expect(field(page, "Description")).toHaveText("Something here must change.");
+  await field(page, "Name").fill("Mend");
+  await field(page, "Name").press("Enter");
+  await openTag(page, "Star");
+  await page.getByRole("button", { name: "Delete the tag Star" }).click();
+  await page.getByRole("button", { name: "Delete tag?" }).click();
+  await openTag(page, "Text");
+  await expect(field(page, "Icon (one symbol, or none)")).toHaveValue("Aa");
+  await page.keyboard.press("Escape");
+  await expectSeeded(page, "Question", "Mend", "Keep", "Rewrite", "Text");
+  await expectAutosaved(page);
+  await page.reload();
+  await expectSeeded(page, "Question", "Mend", "Keep", "Rewrite", "Text");
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expectAccessible(page);
 });

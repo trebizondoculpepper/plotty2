@@ -6,8 +6,11 @@ import type { AutosaveState, TurnsStore } from "./state/autosave.ts";
 
 export interface ViewProps {
   readonly story: Story;
-  /** Changes the story. The function gets the story as it is by then. */
-  readonly change: (edit: (story: Story) => Story) => void;
+  /**
+   * Changes the story. The function gets the story as it is by then. Changes that follow each other
+   * soon are one step for Undo, except for one that stands alone.
+   */
+  readonly change: (edit: (story: Story) => Story, isAlone?: boolean) => void;
   /** How the copies of the story are doing. */
   readonly saving: AutosaveState;
   /** How far the wheel of this story is turned. */
@@ -16,6 +19,8 @@ export interface ViewProps {
   readonly onAutosave: () => void;
   /** Saves the story in My Stories, as in the menu. */
   readonly onSave: () => void;
+  /** Opens My Stories, as in the menu. */
+  readonly onStories: () => void;
   /** Has the browser download the story, as in the menu. */
   readonly onDownload: () => void;
   /** Takes back the last change, for a message that offers it. */

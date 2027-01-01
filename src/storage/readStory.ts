@@ -25,7 +25,7 @@ import {
 } from "../model/story.ts";
 import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
 import { CRUMB, toAngle } from "../model/track.ts";
-import { newStamp, STAMPS, withStamp, type Stamp, type StampKind } from "../model/stamps.ts";
+import { STAMPS, type StampKind } from "../model/stampKinds.ts";
 import { isImage } from "../model/pictures.ts";
 import { isColor } from "../model/recolor.ts";
 import { divisionOf, firstTitle, STORY_KINDS, type StoryKind } from "../model/storyKind.ts";
@@ -33,6 +33,8 @@ import { nearestIntensity } from "../model/tagLinks.ts";
 import { differentNames, firstSymbol } from "../model/tags.ts";
 import { FIRST_TAG_TYPE, TAG_TYPE_IDS, TAG_TYPES, type TagTypeId } from "../model/tagTypes.ts";
 import { readDefinitions, type Definition, type Field, type Value } from "./definitions.ts";
+import { ideasOfPages, type OldPage } from "./oldPages.ts";
+import { stampsAsLinks, type OldStamp } from "./oldStamps.ts";
 import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
 
 /** The image of a picture, for a copy that keeps the images beside the text. */
@@ -106,6 +108,12 @@ class Reader {
 
   /** The id of the tag that is the stamp with words. Tags are read before scenes. */
   private textStamp: string | undefined;
+
+  /** What an older version of the app kept as pages of notes. */
+  private readonly pages: OldPage[] = [];
+
+  /** And the stamps that it kept beside the tags, by their scenes. */
+  private readonly oldStamps = new Map<string, readonly OldStamp[]>();
 
   private readonly images: readonly StoredImage[];
 
@@ -185,6 +193,7 @@ class Reader {
     const placed = this.named("chapter", fields.get("chapters"));
     const unplaced = this.named("chapter", fields.get("unplacedChapters"), placed);
     const book = [...placed, ...this.unlisted("chapter", [...placed, ...unplaced])];
+    this.page(fields, WHOLE_BOOK);
     const story: Story = {
       title: this.text(fields, "title", line),
       kind,
@@ -199,7 +208,6 @@ class Reader {
         this.pictures(this.listed("picture", fields.get("pictures"))),
         fields.get("scenePictures"),
       ),
-      notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
       guide: this.oneOf(fields.get("guide"), GUIDE_IDS, "Guidance is off.") ?? null,
     };
@@ -207,9 +215,10 @@ class Reader {
     const onlyUnplaced = story.scenes.map((scene) =>
       scene.angle !== null && isPlaced(scene) ? { ...scene, angle: null } : scene,
     );
-    const clean: Story = { ...story, scenes: onlyUnplaced };
+    const ideas = [...story.ideas, ...ideasOfPages(this.pages, this.ids)];
+    const clean: Story = { ...story, scenes: onlyUnplaced, ideas };
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
-    return { ok: true, story: clean, mistakes };
+    return { ok: true, story: stampsAsLinks(clean, this.oldStamps), mistakes };
   }
 
   private book(things: readonly Thing[], line: number, kind: StoryKind): readonly Chapter[] {
@@ -217,7 +226,7 @@ class Reader {
       const { many } = divisionOf({ kind });
       this.note(line, `The story has no ${many}.`, "It has one now.");
       const taken = [...this.things.values()].map(({ id }) => id);
-      return [{ id: newId(taken), title: firstTitle(kind), color: null, notes: "" }];
+      return [{ id: newId(taken), title: firstTitle(kind), color: null }];
     }
     return this.chapters(things);
   }
@@ -225,11 +234,11 @@ class Reader {
   private chapters(things: readonly Thing[]): readonly Chapter[] {
     return things.map(({ id, definition }) => {
       const fields = this.fieldsOf(definition.value, definition.name, ["title", "color", "notes"]);
+      this.page(fields, { kind: "chapter", id });
       return {
         id,
         title: this.text(fields, "title", definition.line),
         color: this.color(fields, "It has none."),
-        notes: this.richText(fields, "notes"),
       };
     });
   }
@@ -311,6 +320,8 @@ class Reader {
       "target",
       "angle",
     ]);
+    this.page(fields, { kind: "scene", id });
+    this.oldStamps.set(id, this.stamps(fields.get("stamps")));
     const chapter = fields.get("chapter");
     const tags: TagLink[] = [];
     for (const entry of this.entries(fields.get("tags"))) {
@@ -331,13 +342,15 @@ class Reader {
       color: this.color(fields, "It has the one of its place."),
       precis: this.richText(fields, "precis", definition.name),
       text: this.richText(fields, "text", definition.name),
-      notes: this.richText(fields, "notes"),
       tags,
-      stamps: this.stamps(fields.get("stamps")),
       importance: this.importance(fields.get("importance")),
       target: this.target(fields.get("target")),
       angle: this.angle(fields.get("angle")),
     };
+  }
+
+  private page(fields: ReadonlyMap<string, Field>, link: Belonging): void {
+    this.pages.push({ link, notes: this.richText(fields, "notes") });
   }
 
   private importance(field: Field | undefined): Importance {
@@ -371,8 +384,8 @@ class Reader {
     return angle;
   }
 
-  private stamps(field: Field | undefined): readonly Stamp[] {
-    let stamps: readonly Stamp[] = [];
+  private stamps(field: Field | undefined): readonly OldStamp[] {
+    const stamps: OldStamp[] = [];
     for (const entry of this.entries(field)) {
       const kind = STAMPS.find((each) => entry.kind === "text" && entry.text === each);
       const isOwn = entry.kind === "object";
@@ -380,16 +393,18 @@ class Reader {
         this.note(entry.line, "There is no such stamp.", "It was left out.");
         continue;
       }
-      const stamp = isOwn
-        ? newStamp(
-            "words",
-            this.text(this.fieldsOf(entry, "A stamp", ["words"]), "words", entry.line),
-          )
-        : newStamp(kind ?? "words");
+      const stamp: OldStamp = isOwn
+        ? {
+            kind: "words",
+            words: cleanName(
+              this.text(this.fieldsOf(entry, "A stamp", ["words"]), "words", entry.line),
+            ),
+          }
+        : { kind: kind ?? "words", words: "" };
       if (stamps.some((other) => other.kind === stamp.kind)) {
         this.note(entry.line, "The scene has this stamp already.", "The first one counts.");
       } else {
-        stamps = withStamp(stamps, stamp);
+        stamps.push(stamp);
       }
     }
     return stamps;

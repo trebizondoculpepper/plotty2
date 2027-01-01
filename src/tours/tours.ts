@@ -8,6 +8,8 @@ export interface Message {
   /** What it is about, as a selector. The message applies while that is on the page. */
   readonly target: string;
   readonly words: string;
+  /** Instead of `words` while the Inspectors have no room beside the page. */
+  readonly narrowWords?: string;
 }
 
 export interface Tour {
@@ -33,6 +35,18 @@ export const TOURS: readonly Tour[] = [
   },
   {
     view: null,
+    name: "Jotter",
+    messages: [
+      {
+        id: "jotter-notes",
+        target: "[data-window='jotter'] [data-adds-note]",
+        words:
+          "Each note in the Jotter is an idea of its own now, and is in Ideas too. “Add note” begins another. “Resolve” marks it as done, and “Unlink” takes it off this list and keeps the idea.",
+      },
+    ],
+  },
+  {
+    view: null,
     name: "Inspectors",
     messages: [
       {
@@ -42,34 +56,18 @@ export const TOURS: readonly Tour[] = [
           "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays.",
       },
       {
-        id: "inspector-docks",
-        target: "[data-inspector]:not([hidden]) [data-moves]",
+        id: "inspector-options",
+        target: "[data-inspector]:not([hidden]) [data-options]",
         words:
-          "The arrow in the title of an Inspector moves it to the other side of the page, so that two show at once.",
+          "“⋮” in the title of an Inspector has all that you can do with it: move it to the other side, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
+        narrowWords:
+          "Open Inspector options (⋮) to see available actions. Moving and floating need a wider window.",
       },
       {
-        id: "inspector-float",
-        target: "[data-inspector]:not([hidden]) [data-floats]",
+        id: "another-inspector",
+        target: "[data-inspector]:not([hidden]) [data-has-another]",
         words:
-          "“↗” takes an Inspector out of its place at the side, and so does dragging its title. It then lies over the page, and “⇤” and “⇥” put it back.",
-      },
-      {
-        id: "inspector-tabs",
-        target: "[data-inspector]:not([hidden]) [data-keeps]",
-        words:
-          "An Inspector stays with the tab where you opened it, and is there again when you come back. The pin in its title keeps it across tabs.",
-      },
-      {
-        id: "inspector-follow",
-        target: "[data-inspector]:not([hidden]) [data-follows]",
-        words:
-          "With “Follow selection” in its title, an Inspector goes along with what you select: scenes, chapters, tags or ideas. Without it, it stays, so that you can look at one thing beside another.",
-      },
-      {
-        id: "inspector-collapse",
-        target: "[data-inspector]:not([hidden]) [data-collapses]",
-        words:
-          "“–” in the title of an Inspector puts it aside and gives the page its room. “+” brings it back as it was, with what you haven’t saved. In a narrow window Inspectors open below the page.",
+          "“Open another Inspector” in the same menu opens a second one on the same thing, for example to read the main text in one while you write the précis in the other. What you change in one is in the other at once.",
       },
     ],
   },
@@ -94,6 +92,12 @@ export const TOURS: readonly Tour[] = [
         target: "[data-tour='save-story']",
         words:
           "“Save story” keeps the story as it is now, and nothing that you change later touches that. It is in the menu too, or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it.",
+      },
+      {
+        id: "my-stories",
+        target: "[data-tour='open-story']",
+        words:
+          "“Open story” shows all stories in this browser as books on a shelf. There you can also rename and download them. It is in the menu too.",
       },
     ],
   },
@@ -189,6 +193,18 @@ export const TOURS: readonly Tour[] = [
         target: "[data-margin-notes] > :first-child",
         words:
           "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too.",
+      },
+      {
+        id: "float-or-detach-notes",
+        target: "[data-floats]",
+        words:
+          "“Float margin notes” takes all of these notes into one list over the page, which you can move and scroll by itself. “Detach note” in an open note does that with this one alone. “Return to margin” puts them back.",
+      },
+      {
+        id: "find-and-replace",
+        target: "[data-finds]",
+        words:
+          "“Find and Replace” changes a word in a scene, a chapter or the whole book. You see each place first, and can leave some out.",
       },
     ],
   },

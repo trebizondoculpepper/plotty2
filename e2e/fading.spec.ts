@@ -1,7 +1,11 @@
 import { chapterChooser, closeChapterList } from "./chapterBar.ts";
+import { notesIn, withNotes } from "./jotterNotes.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { putStamp } from "../src/model/stamps.ts";
+import { withSix } from "../src/testing/sixStamps.ts";
 import type { Idea, Story, Tag } from "../src/model/story.ts";
+import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
 import { LABELS } from "../src/theme/palettes.ts";
 import { button } from "./byName.ts";
@@ -28,7 +32,7 @@ function full(): Story {
     ...{ drawing: "", tags: [], became: [], belongsTo: [], passages: [] },
     ...more,
   });
-  return {
+  const all: Story = {
     ...story,
     chapters: story.chapters.map((chapter, i) => ({
       ...chapter,
@@ -45,16 +49,14 @@ function full(): Story {
       color: scene.id === "sash" ? RED : scene.id === "srose" ? BLUE : null,
       precis: "<p>She waits.</p>",
       text: '<p>It <span style="color: #c62828">burns</span> <mark style="background-color: #ffe066">low</mark>.</p>',
-      notes: '<p>Check the <span style="color: #c62828">hour</span>.</p>',
-      stamps: [
-        { kind: "question", words: "" },
-        { kind: "words", words: "Again" },
-      ],
       tags: ["sash", "sfog"].includes(scene.id)
         ? [{ tag: "tmara", intensity: 2, role: "lost" }]
         : [{ tag: "tfay", intensity: 1, role: "found" }],
     })),
   };
+  const scenes = all.scenes.map(({ id }) => id);
+  const asked = done(putStamp(withSix(all), scenes, "question")).story;
+  return done(putStamp(asked, scenes, "words", "Again")).story;
 }
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name });
@@ -70,7 +72,8 @@ async function check(page: Page, atLeast: number, without: readonly string[] = [
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 1000 });
-  await openScenes(page, full());
+  const srose = '<p>Check the <span style="color: #c62828">hour</span>.</p>';
+  await openScenes(page, withNotes(full(), { srose }));
 });
 
 test("with a tag filter, every faded word can be read in every view", async ({ page }) => {
@@ -144,7 +147,7 @@ const named = (page: Page, name: string) =>
 test("a faded card in Detail loses the colours of its tags and of its Jotter", async ({ page }) => {
   await button(page, "Detail").press("Enter");
   const card = page.getByRole("tabpanel").locator('[data-part="card"][aria-label="Rose"]');
-  const jotter = card.getByRole("textbox", { name: "Jotter of Rose" });
+  const jotter = notesIn(card);
   await card.getByRole("button", { name: "Jotter, has notes" }).press("Enter");
   const hour = jotter.getByText("hour", { exact: true });
   const tag = card.getByRole("listitem", { name: "Fay" }).locator("[data-tag-border]");

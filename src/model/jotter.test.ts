@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { done } from "../testing/done.ts";
 import { jotterPages } from "./jotter.ts";
-import { addChapter, addScene, editStoryNotes, newStory } from "./story.ts";
+import { addChapter, addScene, newStory } from "./story.ts";
 
 const { story: two, thing: second } = addChapter(newStory(), { title: "Second" });
 const [first] = two.chapters;
@@ -31,8 +31,4 @@ test("what the author asked for comes first, as long as it is there", () => {
   expect(pages(placed.id, [], { tab: "chapter", chapter: second.id })[1]).toBe(second.id);
   expect(pages(null, [], { tab: "scene" })[2]).toBe("book");
   expect(pages(null, [], { tab: "chapter", chapter: "gone" })[2]).toBe("book");
-});
-
-test("notes on the whole book change nothing else", () => {
-  expect(editStoryNotes(story, "<p>Slower</p>")).toEqual({ ...story, notes: "<p>Slower</p>" });
 });

@@ -11,9 +11,9 @@ function clean(degrees: number): number {
   return onCircle(Math.round(degrees * 1e6) / 1e6);
 }
 
-/** Turns the story to an angle, and what waits outside by as much. */
-export function turnStoryTo(turns: Turns, to: number): Turns {
-  return { ...turnBoth(turns, to - turns.story), story: onCircle(to) };
+/** Turns one of them, and leaves the other. */
+export function turnPart(turns: Turns, part: keyof Turns, by: number): Turns {
+  return { ...turns, [part]: clean(turns[part] + by) };
 }
 
 /**

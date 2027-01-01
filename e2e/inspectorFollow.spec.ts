@@ -1,9 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Idea } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
 import { chapterBox, chapterChooser, closeChapterList } from "./chapterBar.ts";
-import { inspectorNamed, keepAcross } from "./inspector.ts";
+import {
+  chooseIn,
+  expectOn,
+  expectOptions,
+  inspectorNamed,
+  keepAcross,
+  optionsOf,
+} from "./inspector.ts";
 import { expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 
@@ -12,8 +19,9 @@ const scene = (page: Page, name: string) =>
   inspectorNamed(page, new RegExp(`^Scene Inspector: .* — ${name}$`));
 const named = (page: Page, kind: string, name: string) =>
   inspectorNamed(page, new RegExp(`^${kind} Inspector: .*${name}`));
-const follow = (inspector: ReturnType<typeof scene>) =>
-  inspector.getByRole("button", { name: /^Follow selection/ });
+const follow = (inspector: Locator) => chooseIn(optionsOf(inspector), "Follow selection");
+const expectFollows = (inspector: Locator, isOn: boolean) =>
+  expectOn(optionsOf(inspector), "Follow selection", isOn);
 const all = (page: Page) => page.locator("[data-inspector]");
 
 const idea = (id: string, text: string, x: number): Idea => ({
@@ -38,17 +46,14 @@ async function openScene(page: Page, name: string) {
 
 test("one scene is held beside one that follows, also in another view", async ({ page }) => {
   await openScene(page, "Ash");
-  await expect(follow(scene(page, "Ash"))).toHaveAttribute("aria-pressed", "false");
+  await expectFollows(scene(page, "Ash"), false);
   await keepAcross(scene(page, "Ash"));
-  await scene(page, "Ash")
-    .getByRole("button", { name: /to the left$/ })
-    .click();
+  await chooseIn(optionsOf(scene(page, "Ash")), "Move to the left", "click");
   await openScene(page, "Snow");
   await keepAcross(scene(page, "Snow"));
-  const button = follow(scene(page, "Snow"));
-  await button.press("Enter");
-  await expect(button).toHaveAttribute("aria-pressed", "true");
-  await expect(button).toBeFocused();
+  await follow(scene(page, "Snow"));
+  await expect(optionsOf(scene(page, "Snow"))).toBeFocused();
+  await expectFollows(scene(page, "Snow"), true);
   await expectAccessible(page);
 
   await tab(page, "Wheel").click();
@@ -64,8 +69,8 @@ test("one scene is held beside one that follows, also in another view", async ({
   await expect(all(page)).toHaveCount(2);
 
   // Only one of a kind follows.
-  await follow(scene(page, "Ash")).press("Space");
-  await expect(follow(scene(page, "Rose"))).toHaveAttribute("aria-pressed", "false");
+  await follow(scene(page, "Ash"));
+  await expectFollows(scene(page, "Rose"), false);
   await page.locator('[data-scene="ssnow"]').first().dispatchEvent("click");
   await expect(scene(page, "Snow")).toBeVisible();
   await expect(scene(page, "Rose")).toBeVisible();
@@ -79,23 +84,28 @@ test("the one from above the view can be held, and then the button opens another
   const row = (name: string) => page.getByRole("row", { name, exact: true });
   await row("Ash").dispatchEvent("click");
   await above.click();
-  await expect(follow(scene(page, "Ash"))).toHaveAttribute("aria-pressed", "true");
-  await follow(scene(page, "Ash")).press("Enter");
+  await expectFollows(scene(page, "Ash"), true);
+  await follow(scene(page, "Ash"));
   await expect(above).toHaveAttribute("aria-expanded", "false");
   await row("Snow").dispatchEvent("click");
   await expect(scene(page, "Ash")).toBeVisible();
   await above.click();
-  await expect(follow(scene(page, "Snow"))).toHaveAttribute("aria-pressed", "true");
+  await expectFollows(scene(page, "Snow"), true);
   await expect(all(page)).toHaveCount(2);
 });
 
 test("one that waits for a scene has nothing to stay with", async ({ page }) => {
   await page.getByRole("row", { name: "Ash", exact: true }).dispatchEvent("click");
   await page.getByRole("button", { name: "Scene Inspector", exact: true }).click();
-  await expect(follow(scene(page, "Ash"))).toBeVisible();
+  await expectFollows(scene(page, "Ash"), true);
   await page.getByRole("row", { name: "Ash", exact: true }).press("Delete");
   await expect(all(page)).toContainText("Click a scene");
-  await expect(page.getByRole("button", { name: /^Follow selection/ })).toHaveCount(0);
+  await expectOptions(optionsOf(page), [
+    "Move to the left",
+    "Float over the page",
+    "Collapse",
+    "Keep across tabs",
+  ]);
 });
 
 test("one of an idea follows the cards", async ({ page }) => {
@@ -103,7 +113,7 @@ test("one of an idea follows the cards", async ({ page }) => {
   const card = (name: string) => page.locator(".react-flow__node", { hasText: name });
   await card("Bells").dblclick();
   const at = (name: string) => named(page, "Idea", name);
-  await follow(at("Bells")).click();
+  await follow(at("Bells"));
   await card("Frost").focus();
   await page.keyboard.press("Enter");
   await expect(at("Frost")).toBeVisible();
@@ -116,9 +126,9 @@ test("one of an idea follows the cards", async ({ page }) => {
   // A double click opens one that stays, and the one that follows goes back.
   await card("Bells").dblclick();
   await expect(all(page)).toHaveCount(2);
-  await expect(follow(at("Bells"))).toHaveAttribute("aria-pressed", "false");
+  await expectFollows(at("Bells"), false);
   await page.getByRole("tab", { name: "Thorn", exact: true }).click();
-  await expect(follow(at("Thorn"))).toHaveAttribute("aria-pressed", "true");
+  await expectFollows(at("Thorn"), true);
 });
 
 test("one of a tag follows the library", async ({ page }) => {
@@ -134,7 +144,7 @@ test("one of a tag follows the library", async ({ page }) => {
   const inspector = inspectorNamed(page, /^Tag Inspector/);
   const name = inspector.getByRole("textbox", { name: "Name", exact: true });
   await expect(name).toHaveValue("Mara");
-  await follow(inspector).click();
+  await follow(inspector);
   await tag("Odo").press("Enter");
   await expect(name).toHaveValue("Odo");
   await expect(tag("Odo")).toBeFocused();
@@ -147,7 +157,7 @@ test("one of a chapter follows the list above, and keeps changes that aren’t s
   await button(page, "Menu of Storm").press("Enter");
   await page.getByRole("menuitem", { name: "Chapter Inspector", exact: true }).press("Enter");
   const storm = named(page, "Chapter", "Storm");
-  await follow(storm).click();
+  await follow(storm);
   const title = page.getByRole("textbox", { name: "Title", exact: true });
   await title.fill("Thunder");
   const choose = async (name: string) => {
@@ -183,7 +193,7 @@ test("one of a chapter follows the list above, and keeps changes that aren’t s
   await expect(title).toHaveValue("Lightning");
   await title.fill("Thunder");
   // Without it, it stays.
-  await follow(named(page, "Chapter", "Thunder")).click();
+  await follow(named(page, "Chapter", "Thunder"));
   await choose("Home");
   await expect(title).toHaveValue("Thunder");
   await expect(all(page)).toHaveCount(1);
@@ -197,15 +207,14 @@ test.describe("with a finger, in a window of 320 pixels", () => {
     await page.setViewportSize({ width: 320, height: 640 });
     const inspector = scene(page, "Ash");
     // A window this small has no docks to move it to.
-    await expect(inspector.getByRole("button", { name: /to the left$/ })).toHaveCount(0);
-    for (const each of await inspector.locator('[data-part="caption"] button').all()) {
-      await expect(each).toBeInViewport({ ratio: 1 });
-    }
-    const box = await follow(inspector).boundingBox();
-    expect(box?.width).toBeGreaterThanOrEqual(24);
-    expect(box?.height).toBeGreaterThanOrEqual(24);
-    await follow(inspector).tap();
-    await expect(follow(inspector)).toHaveAttribute("aria-pressed", "true");
+    await expectOptions(optionsOf(inspector), [
+      "Collapse",
+      "Open another Inspector",
+      "Keep across tabs",
+      "Follow selection",
+    ]);
+    await chooseIn(optionsOf(inspector), "Follow selection", "tap");
+    await expectFollows(inspector, true);
     await expectAccessible(page);
   });
 });

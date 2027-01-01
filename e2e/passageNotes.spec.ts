@@ -33,7 +33,6 @@ function example(): Story {
     notes: "",
     tags: [],
     color: null,
-    stamps: [],
     importance: 2 as const,
     target: null,
     angle: null,
@@ -41,7 +40,7 @@ function example(): Story {
   };
   return {
     ...blank,
-    chapters: [{ id: "cone", title: "The palace", color: null, notes: "" }],
+    chapters: [{ id: "cone", title: "The palace", color: null }],
     scenes: [
       {
         ...rest,

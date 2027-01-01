@@ -1,13 +1,21 @@
 import { useAfterClosing } from "../../ui/useAfterClosing.ts";
 import { LinkPassage, type SelectedPassage } from "../../ui/LinkPassage.tsx";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { RichTextEditor, type PassageFinder } from "../../editor/RichTextEditor.tsx";
 import { editIdea } from "../../model/ideas.ts";
 import { addNote, highlightIds, notesOn } from "../../model/passages.ts";
 import type { Quarter } from "../../model/quarters.ts";
 import { countWords, toPlainText } from "../../model/richText.ts";
 import { moveScenes, type SceneSpot } from "../../model/sceneOrder.ts";
-import { editScene, type Scene } from "../../model/story.ts";
+import type { Scene } from "../../model/story.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { writeScene } from "../../model/tagLinks.ts";
 import { attempt } from "../../state/attempt.ts";
@@ -23,6 +31,8 @@ import { SceneGrip } from "../../ui/SceneGrip.tsx";
 import { SceneTags } from "../../ui/SceneTags.tsx";
 import { StampMenu } from "../../ui/StampMenu.tsx";
 import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
+import { IdeaLightsContext } from "../../ui/ideaLights.ts";
+import { JotterNotes } from "../../ui/JotterNotes.tsx";
 import { Stamps } from "../../ui/Stamps.tsx";
 import { useMovableScene } from "../../ui/useMovableScene.ts";
 import { WebLinks } from "../../ui/WebLinks.tsx";
@@ -57,12 +67,13 @@ interface DetailedCardProps extends Pick<
 /** A scene with everything but its main text. */
 export function DetailedCard(props: DetailedCardProps) {
   const { story, change, scene, before, after, isCurrent, onOpen, onCurrent, onAdd } = props;
-  const { id, chapter, text, notes } = scene;
+  const { id, chapter, text } = scene;
   const name = sceneTitle(scene);
   const paint = scenePaint(scene.color, props.quarter);
   const { moveProps, gripRef } = useMovableScene(id);
   const { className, ...move } = moveProps;
   const actions = useSceneActions();
+  const { counts } = useContext(IdeaLightsContext);
   const [showsJotter, setShowsJotter] = useState(false);
   const [showsNotes, setShowsNotes] = useState(false);
   const [newNote, setNewNote] = useState<string | null>(null);
@@ -136,22 +147,19 @@ export function DetailedCard(props: DetailedCardProps) {
             />
             <FoldedPart
               name="Jotter"
-              hasMore={notes !== ""}
+              hasMore={counts.has(id)}
               isOpen={showsJotter}
               onTurn={() => setShowsJotter(!showsJotter)}
             >
               <div className={styles.jotter}>
-                <RichTextEditor
-                  label={`Jotter of ${name}`}
-                  size="note"
+                <JotterNotes
+                  story={story}
+                  change={change}
+                  link={{ kind: "scene", id }}
+                  name={name}
                   placeholder="Jot ideas, quotes or citations here..."
-                  value={notes}
-                  onChange={(words) =>
-                    attempt(story, change, (now) => editScene(now, id, { notes: words }))
-                  }
                 />
               </div>
-              <WebLinks text={toPlainText(notes)} />
             </FoldedPart>
             <PassageNotes
               {...props}
@@ -170,7 +178,7 @@ export function DetailedCard(props: DetailedCardProps) {
             onChange={(endOf) => actions.move([id], (now) => moveScenes(now, [id], { endOf }))}
           />
           <span>{count(countWords(text), "word")}</span>
-          <Stamps scene={scene} />
+          <Stamps story={story} scene={scene} />
           <IdeaBulb link={{ kind: "scene", id: scene.id }} name={sceneTitle(scene)} />
           <StampMenu story={story} change={change} scene={scene} />
           <button type="button" aria-label={`Open ${name}`} onClick={() => onOpen(id)}>

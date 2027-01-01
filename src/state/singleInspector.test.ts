@@ -1,7 +1,15 @@
 import { describe, expect, test } from "vite-plus/test";
 import { addChapter, addScene, newStory } from "../model/story.ts";
 import { done } from "../testing/done.ts";
-import { arrived, drafted, inspect, setInspector, turnFollowing, turnKept } from "./inspectors.ts";
+import {
+  arrived,
+  drafted,
+  inspect,
+  openAnother,
+  setInspector,
+  turnFollowing,
+  turnKept,
+} from "./inspectors.ts";
 import { changeStory, newHistory } from "./history.ts";
 import {
   inspectAlone,
@@ -55,6 +63,15 @@ describe("one Inspector at a time", () => {
     expect(inspectClickedAlone([], story, null, from, {})).toMatchObject([
       { id: null, follows: true },
     ]);
+  });
+
+  test("of two about the same thing one closes, since both have the same changes", () => {
+    const { story, chapter } = begin();
+    const one = inspect([], story, "chapter", chapter.id, { from });
+    const both = openAnother(one, story, 1, { from });
+    expect(onlyOneOpen(both, story).map(({ key }) => key)).toEqual([2]);
+    const typed = setInspector(both, 1, changed(chapter));
+    expect(onlyOneOpen(typed, story)).toMatchObject([{ key: 2, ...changed(chapter) }]);
   });
 
   test("changes that aren’t saved are named before they go", () => {

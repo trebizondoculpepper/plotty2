@@ -1,7 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { TextColoringContext } from "../editor/coloring.ts";
-import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import { chapterHeading } from "../model/chapters.ts";
 import type { Chapter, Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
@@ -13,7 +11,7 @@ import { saveDrafts } from "./saveDrafts.ts";
 import { chapterTitle } from "../model/titles.ts";
 import { Palette } from "../ui/Palette.tsx";
 import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
-import { standOf } from "./inspectorPlaces.ts";
+import { standOf, viewName } from "./inspectorPlaces.ts";
 import styles from "./ChapterInspector.module.css";
 
 interface ChapterInspectorProps {
@@ -25,6 +23,8 @@ interface ChapterInspectorProps {
   /** What was changed here and isn't saved yet. */
   readonly draft: ChapterDraft;
   readonly onDraft: (draft: ChapterDraft) => void;
+  /** Another Inspector holds the same changes, so closing this one loses nothing. */
+  readonly isShared: boolean;
   /** The chapter that was selected meanwhile, which this goes to once nothing here is unsaved. */
   readonly awaited: Chapter | null;
   /** What asks for its linked ideas to be open and in sight. */
@@ -36,10 +36,10 @@ interface ChapterInspectorProps {
 }
 
 const LIMITS = { min: { width: 320, height: 240 }, max: { width: 1000, height: 1000 } };
-const FIELDS = ["title", "notes", "color"] as const;
-const WORDS = { title: "title", notes: "notes", color: "colour" };
+const FIELDS = ["title", "color"] as const;
+const WORDS = { title: "title", color: "colour" };
 
-/** The title, the notes and the colour of a chapter. Nothing changes until they are saved. */
+/** The title, the colour and the linked ideas of a chapter. The first two change once they are saved. */
 export function ChapterInspector(props: ChapterInspectorProps) {
   const { story, change, chapter, place, focusCount, draft, onDraft } = props;
   const { awaited, onDone, onClose } = props;
@@ -49,7 +49,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
   const [asked, setAsked] = useState<string | null>(null);
   const back = useRef<HTMLElement>(null);
   const isChanged = FIELDS.some((field) => draft[field] && draft[field].to !== chapter[field]);
-  const isAsking = asked === chapter.id && isChanged;
+  const isAsking = asked === chapter.id && isChanged && !props.isShared;
   // What it asked about is gone, or this has gone to another chapter.
   if (asked !== null && !isAsking) setAsked(null);
   const overtaken = FIELDS.filter((field) => isOvertaken(draft, chapter, field));
@@ -70,7 +70,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
   }
 
   function askOrClose() {
-    if (!isChanged) return onClose();
+    if (!isChanged || props.isShared) return onClose();
     if (!isAsking && document.activeElement instanceof HTMLElement) {
       back.current = document.activeElement;
     }
@@ -81,7 +81,8 @@ export function ChapterInspector(props: ChapterInspectorProps) {
 
   const about = chapterHeading(story, chapter);
   /** With another chapter open, its buttons say which one they are of. */
-  const named = (words: string) => (place.isOneOfSeveral ? `${words}: ${about}` : undefined);
+  const named = (words: string) =>
+    place.isOneOfSeveral ? `${words}: ${viewName(about, place)}` : undefined;
 
   return (
     <FloatingWindow
@@ -145,7 +146,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
           {overtaken.map((field) => (
             <p key={field}>
               The {WORDS[field]} of this {one} changed somewhere else meanwhile. Saving puts yours
-              in {field === "notes" ? "their" : "its"} place.{" "}
+              in its place.{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -164,19 +165,6 @@ export function ChapterInspector(props: ChapterInspectorProps) {
             </p>
           )}
         </div>
-        <Part name="Notes">
-          {/* Words get their colours in the Jotter. */}
-          <TextColoringContext value={null}>
-            <RichTextEditor
-              key={chapter.id}
-              label={`Notes on this ${one}`}
-              size="note"
-              placeholder="Jot something down..."
-              value={draft.notes?.to ?? chapter.notes}
-              onChange={(notes) => edit("notes", notes)}
-            />
-          </TextColoringContext>
-        </Part>
         <LinkedIdeas
           key={chapter.id}
           story={story}

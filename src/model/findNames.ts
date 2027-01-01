@@ -1,5 +1,6 @@
 import { cleanName } from "./names.ts";
 import type { Tag } from "./story.ts";
+import { isOfStory } from "./tagTypes.ts";
 
 /** Words that are a name or another name of a tag. */
 export interface FoundName {
@@ -35,9 +36,15 @@ const QUOTES = "['‘’]";
 /** A space inside a name. The next line is another text. */
 const SPACE = String.raw`[^\S\n]+`;
 
-/** Finds the names of tags, as whole words, whatever their capitals and quotation marks. */
-export function nameFinder(tags: readonly Pick<Tag, "id" | "name" | "otherNames">[]): NameFinder {
-  const names = tags.flatMap(({ id, name, otherNames }) =>
+/**
+ * Finds the names of tags, as whole words, whatever their capitals and quotation marks. Those of
+ * Utility are left out: "star" and "keep" are ordinary words, and would mark the scene.
+ */
+export function nameFinder(
+  tags: readonly Pick<Tag, "id" | "name" | "otherNames" | "type">[],
+): NameFinder {
+  const ofStory = tags.filter(({ type }) => isOfStory(type));
+  const names = ofStory.flatMap(({ id, name, otherNames }) =>
     [name, ...otherNames]
       .map(cleanName)
       .filter((each) => each !== "")

@@ -1,4 +1,3 @@
-import { STAMP_LOOKS } from "../model/stamps.ts";
 import type { Story } from "../model/story.ts";
 import type { TagFilter } from "../model/tagFilter.ts";
 import { nameOfLabel } from "../theme/palettes.ts";
@@ -16,7 +15,7 @@ export function FilterNews({ story: { scenes }, filter, onClear }: FilterNewsPro
   if (!tag && !stamp && color === null) return null;
   const what = [
     tag && `tagged ${tag.name}`,
-    stamp && `with the stamp “${STAMP_LOOKS[stamp].name}”`,
+    stamp && `with the stamp “${stamp.name}”`,
     color !== null && `coloured ${nameOfLabel(color)}`,
   ].filter(Boolean);
   const having = scenes.length - filter.faded.size;

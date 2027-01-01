@@ -11,10 +11,12 @@ function howItIs({ version }: AutosaveState): string {
 interface SavedVersionProps {
   readonly saving: AutosaveState;
   readonly onSave: () => void;
+  /** Opens My Stories. */
+  readonly onStories: () => void;
 }
 
 /** When the author last saved a version of this story, which autosave has no part in. */
-export function SavedVersion({ saving, onSave }: SavedVersionProps) {
+export function SavedVersion({ saving, onSave, onStories }: SavedVersionProps) {
   return (
     <section aria-label="My Stories" className={styles.part}>
       <h2>My Stories</h2>
@@ -25,6 +27,10 @@ export function SavedVersion({ saving, onSave }: SavedVersionProps) {
       </p>
       <button type="button" data-tour="save-story" className={styles.away} onClick={onSave}>
         Save story
+      </button>
+      <p>“Open story” shows all stories in this browser. The one that is open stays as it is.</p>
+      <button type="button" data-tour="open-story" className={styles.away} onClick={onStories}>
+        Open story
       </button>
     </section>
   );

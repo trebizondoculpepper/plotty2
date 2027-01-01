@@ -26,6 +26,7 @@ test("what looks like a sign of Markdown stays as it was typed", () => {
   expect(lineToMarkdown(" # A *star*\n and_so_on ")).toBe("\\# A \\*star\\* and_so_on");
   expect(lineToMarkdown("1. Go")).toBe("1\\. Go");
   expect(lineToMarkdown("Mr. X [sic], 3 < 4 & 5")).toBe("Mr. X [sic], 3 < 4 & 5");
+  expect(lineToMarkdown("See [^1] and [1]")).toBe("See \\[^1] and [1]");
   expect(linesToMarkdown("one\r\n\n- two")).toBe("one  \n\\- two");
 });
 

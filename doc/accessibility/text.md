@@ -176,6 +176,34 @@ The plan is on [#728](https://github.com/trebizondoculpepper/plotty2/issues/728#
 
 At 320 pixels a passage is linked and unlinked with taps, and nothing scrolls sideways. `expectAccessible` passes for the window, the note and the list. No screen reader, speech input, real phone or other browser than Chromium was tried: unverified.
 
+### All notes as one list that floats
+
+The plan is on [#732](https://github.com/trebizondoculpepper/plotty2/issues/732#issuecomment-8273064166). The tests are in [e2e/floatingNotes.spec.ts](../../e2e/floatingNotes.spec.ts).
+
+| Spoken intent                                  | Target                                                                           | Path                                    | Spoken result                                              |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------- |
+| "Show me all notes together"                   | "Float margin notes" in the bar                                                  | `Return`, a click or a tap              | The region "Margin notes" has the focus                    |
+| "Which scene is this note of?"                 | A heading for each scene, and below it the list "Notes on" the scene             | The keys for headings, or reading       | "Ash", and then the notes as in the margin                 |
+| "Open note 2", "Close it", "Go to the passage" | As in the margin                                                                 | As in the margin                        | The same. The list scrolls to the note, and the text stays |
+| "Put them back"                                | "Return to margin", "Close Margin notes", or "Return notes to margin" in the bar | `Return`, a click or a tap. Or `Escape` | The focus is on "Float margin notes"                       |
+| "Move it out of the way", "Make it smaller"    | The title "MARGIN NOTES", "Size of Margin notes"                                 | Dragging, or the arrow keys             | –                                                          |
+
+When the page gets too narrow for a margin while a note is written in, the note goes back with the focus and the caret: a test types on. `expectAccessible` passes for the list, for an open note in it, and for the narrow page afterwards. Below 880 pixels of page, and so at a zoom of 400%, the button isn't there, as the notes are a row of numbers then. No screen reader, speech input, real touch screen or browser zoom was tried: unverified.
+
+### One note in a window of its own
+
+The plan is on [#733](https://github.com/trebizondoculpepper/plotty2/issues/733#issuecomment-8273291473). The tests are in [e2e/detachedNote.spec.ts](../../e2e/detachedNote.spec.ts).
+
+| Spoken intent                | Target                                                                                    | Path                                                              | Spoken result                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| "Detach note"                | "Detach note on “midnight”" in the open note                                              | `Return`, a click or a tap                                        | "Margin note 1 on “midnight”, The Ball", with the focus in its field                   |
+| "Where is note 1?"           | "Note 1 on “midnight”, Open elsewhere", in its place                                      | `Return`, a click or a tap. Or `Option`+`Return` on the highlight | The focus is in the field of the window                                                |
+| "Put it back"                | "Return to margin: the note on “midnight”", "Close Margin note 1 on “midnight”, The Ball" | `Return`, a click or a tap. Or `Escape`                           | The focus is on "Note 1 on “midnight”", or in the text when only that is in the window |
+| "Delete it", "Resolve it"    | As in the margin                                                                          | As in the margin                                                  | The same words. The focus is on the title of its scene                                 |
+| "Move it", "Make it smaller" | The title "The Ball, note 1", and "Size of" the window                                    | Dragging, or the arrow keys                                       | –                                                                                      |
+
+`expectAccessible` passes with one and with two windows, with the placeholders in the margin, in the list and below the text, and at 320 pixels after the note went back. There the focus is in the field of the note. No screen reader, speech input, real touch screen or browser zoom was tried: unverified.
+
 The tests are in [e2e/marginNotes.spec.ts](../../e2e/marginNotes.spec.ts).
 
 ### Results
@@ -218,3 +246,35 @@ The tests are in [e2e/marginNotes.spec.ts](../../e2e/marginNotes.spec.ts).
 | 3.2.2 On input                    | Pass       | A switch moves neither the focus nor the line that is read, at 1300 and at 320 pixels                                                      |
 | 4.1.2 Name, role, value           | Pass       | The tests find each switch by its role, name and state                                                                                     |
 | By voice, or with a screen reader | Unverified | No screen reader, no speech input and no real touch screen was tried                                                                       |
+
+## Find and Replace
+
+> Find "clock" in one chapter, leave one out, replace the others, and take it back.
+
+| Spoken intent                          | Target                                                                                                   | Path                                     | Spoken result                                                                 | How it is shown |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------- | --------------- |
+| "Find and replace"                     | The button in the bar, expanded or not                                                                   | `Tab` and `Return`, a click or a tap     | The focus is in "Find"                                                        | Test            |
+| "Find clock"                           | The field "Find"                                                                                         | Typing                                   | "5 matches in the whole book. Searched: Manuscript text."                     | Test            |
+| "Only this chapter", "also the précis" | Radio buttons with the title of the chapter and the scene, and checkboxes. What can't be chosen says why | Arrow keys and `Space`, a click or a tap | The new number                                                                | Test            |
+| "Next", "Previous"                     | Two buttons. `Return` in "Find" is "Next"                                                                | `Return`, a click or a tap               | "2 of 5: " with the scene, the text and the words around. The focus stays     | Test            |
+| "Go to these words"                    | The button at the match that was chosen                                                                  | The same                                 | The focus is in the text, with the words selected                             | Test            |
+| "Leave this one out"                   | "Include match 3", described by its words                                                                | `Space`, a click or a tap                | Not checked. "Replace all" has a smaller number                               | Test            |
+| "Replace", "Replace all"               | Two buttons, which stay where they are when nothing is left                                              | `Return`, a click or a tap               | What was replaced, what was left out, and which is next. The focus stays      | Test            |
+| "Why is this left out?"                | The words below the match, which describe it and its checkbox                                            | Reading                                  | That it cuts through the passage of a note, or that the note is elsewhere too | Test            |
+| "Close"                                | "Close Find and Replace"                                                                                 | `Escape`, a click or a tap               | The focus is on the button in the bar                                         | Test            |
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                                                         |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | [The tests](../../e2e/findReplace.spec.ts) find a region with a heading, three groups with names and a list                                                      |
+| 1.4.1 Use of colour               | Pass       | The match that was chosen has a line at its side, `aria-current` and a button of its own                                                                         |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in every skin, with a match that is left out. It can't measure the words that are marked in the text: these have the colours of a main button |
+| 1.4.10 Reflow                     | Pass       | A test at 320 pixels: all four buttons are inside the window, and nothing is cut off at the side. In a low window the panel scrolls as one                       |
+| 2.1.1 Keyboard                    | Pass       | The tests open, replace, answer the question and close with keys                                                                                                 |
+| 2.4.3 Focus order                 | Pass       | The focus stays on "Replace", also after the question, and goes back to the bar when the panel closes                                                            |
+| 3.2.2 On input                    | Pass       | Typing and choosing only change the list                                                                                                                         |
+| 3.3.4 Error prevention            | Pass       | Each match can be seen first, and one Undo takes all of them back                                                                                                |
+| 4.1.2 Name, role, value           | Pass       | The tests find each control by its role, name and state                                                                                                          |
+| 4.1.3 Status messages             | Pass       | Both messages are in live regions, which are on the page before they have words                                                                                  |
+| By voice, or with a screen reader | Unverified | No screen reader, no speech input and no real touch screen was tried                                                                                             |

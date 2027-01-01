@@ -48,7 +48,7 @@ dialog > .messages {
   pointer-events: auto;
 }
 
-.message[data-kind="error"] {
+.message:is([data-kind="error"], [data-kind="reminder"]) {
   border-width: 2px;
   background: var(--note);
 }

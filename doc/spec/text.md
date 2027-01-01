@@ -33,7 +33,7 @@ It is the [editor of the Scene Inspector](writing-text.md) without its paper, so
 
 - the start or the end of this scene, the end of the previous scene, or the start of the next one. Those are the placed scenes in story order, also across chapters;
 - a new scene right after this one, or a new unplaced scene, which has the words as its main text;
-- the [Jotter](finding.md#jotter) notes on this scene, for what is cut. They come below what is there;
+- a new note on this scene in the [Jotter](finding.md#each-note-is-an-idea), for what is cut;
 - another scene, chosen by chapter and scene, at the start or the end of its text.
 
 A place where the words can't go is off and says why, such as "This is the first scene" or "They are there already".
@@ -55,9 +55,31 @@ A place where the words can't go is off and says why, such as "This is the first
 - **Where the page is too narrow for a margin,** the numbers of the notes are a row of buttons below the text of their scene, and a note that is opened there takes the place of its number. One that is opened from its highlight, or was just made, lies directly below the paragraph of its passage. The page has a margin from 880 pixels.
 - A note whose passage is gone comes after the others.
 
+### All notes as one list that floats
+
+"Float margin notes" in the [bar](#the-bar) takes all notes out of the margin into the window "Margin notes", which floats over the page and scrolls by itself. The button is there while the page has a margin with notes in it, and says "Return notes to margin" afterwards.
+
+- **The list** has the notes that the margin had, in the order of the story, below the title of each scene, since the numbers start at 1 in each. They look and work as in the margin. A scene without notes isn't in it.
+- **They are the same notes and not copies.** Each is in one place only. An open note moves with its field, so that what is being written, the caret and what `Cmd`+`Z` takes back in it stay. The numbers and highlights in the text stay too.
+- **A highlight opens its note in the list,** and "+ Add note" puts the new one there. The list scrolls to it, and the text stays where it is. "Go to passage" leads to the words as before. A note that closes gives the focus to its own button in the list.
+- **Back to the margin** go all of them with "Return to margin" in the window, its "×", `Escape`, or the button in the bar, which then has the focus. The line being read stays where it is, both ways. An open note then stands beside its passage.
+- **They go back by themselves** when no note shows any more, such as with "Show margin notes" off, when the page gets too narrow for a margin, and when another view opens. Nothing is lost, and in a narrow page the note that has the focus keeps it. They don't float again by themselves.
+- The window moves and changes its size as [the others](common-rules.md#inspectors) do, and has no place at the side of the page. The device remembers its place and size, and not that it was open. It is never in the story, nor a step of Undo.
+
+### One note in a window of its own
+
+"Detach note" in an open note of the margin, or of the floating list, opens it in a window over the page, with the focus in its field. The title says the scene and the number. Several notes can have one each, and the author writes on in the text, or opens other notes, meanwhile.
+
+- **In its place** stays a button with its number and "Open elsewhere". It gives the focus to the window, and so does `Option`+`Return` on the highlight. A note never has two windows. A click on the highlight leaves the caret in the text.
+- **In the window** is all that the note has in the margin, and "Return to margin". That, "×" and `Escape` put it back where its button is, in the margin or the list, and the button has the focus. If that is out of sight and the passage isn't, the passage has it. The text stays where it is.
+- **When the notes are hidden** with "Show margin notes" or "Prose only", the window stays and its button goes. The note that is put back then is hidden with the others. The same goes for a note whose scene isn't shown any more, or whose précis is hidden. "Go to passage" opens the Scene Inspector at the words there.
+- **A note that is deleted, resolved or unlinked** closes its window. Undo brings it back in the margin, and not the window.
+- **In a window below 760 pixels** no note can be detached, and those that are go back below the text. The one that had the focus opens there, with the focus in its field.
+- All of them go back when another view opens. The device remembers the place and size of the first window, of the second and so on, and not which notes they had.
+
 ## The bar
 
-It stands above the page, with "Contents" and "Total N words", which counts the main texts that are shown. At its right end is the gear for the [Text settings](#text-settings). It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
+It stands above the page, with "Contents", "Find and Replace", with notes in the margin "Float margin notes", and "Total N words", which counts the main texts that are shown. At its right end is the gear for the [Text settings](#text-settings). It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
 
 `Delete`, `U` and the arrow keys never act on scenes here. Outside a text, the arrow keys, `Space` and `Page Down` scroll the page. There is no menu for scenes.
 
@@ -89,11 +111,38 @@ A list of chapters and scenes at the left. "Contents" in the bar shows and hides
 - The edge of the list can be dragged, and moved with the arrow keys when it has the focus. "Narrower" and "Wider" at the top of the list do the same with a click. The list is 180 to 800 pixels wide and starts at 300. The text always keeps at least 300.
 - What is folded, the width, and whether the list shows are remembered on this device.
 
+## Find and Replace
+
+"Find and Replace" in the bar opens a panel at the left, in the place of the contents, and the focus goes to "Find". Opening one of the two closes the other, and the contents come back when the panel closes. Its width is that of the contents. In a window up to 700 pixels wide it lies over the text. "×" and `Escape` close it, and the focus goes back to the button. What was typed and chosen stays while the view is open.
+
+The [search](finding.md#search) in the top bar only reads. This is the one place that changes words in many texts.
+
+**What is searched.** Words are looked for as they were typed, within one text at a time. "Match case" and "Whole words" are off at first.
+
+- **Where:** "The whole book" at first, or this chapter or this scene, each with its title. In a play the chapter is the act. They are those of the [scene that was clicked](#the-scene-that-was-clicked). One that isn't there can't be chosen and says why, and when it goes away later nothing is searched, never something larger. The unplaced scenes are left out, unless "With the unplaced scenes" is ticked for the whole book.
+- **Texts:** the main texts at first, the précis, and the notes in the [Jotter](finding.md#jotter) on what is searched, in any combination. A note on several things counts once. Titles, tags, other ideas, resolved notes and notes that are only on a passage are never searched.
+
+The panel says how many matches there are, where, and in which texts. It changes at once with the story and with what is chosen.
+
+**The list** shows each match with its scene, its text and the words around it. It shows 100, and more with a button. A tick takes a match out of "Replace all". Choosing one, "Next" and "Previous" show it in the text, where its words are marked, and the focus stays. `Return` in "Find" is "Next". It goes to the first match also right after the last letter was typed, when a long story still takes a moment to be searched. At the one that was chosen, "Go to these words" takes the focus to them and selects them. Where the text isn't on the page, that is "Open this scene" or "Open this note".
+
+**Replacing.** "Replace" changes the match that was chosen, and goes on to the next. "Replace all" changes every match with a tick, and its name has their number. Each is one step for Undo, with the formats and the passages of notes, however soon it follows another change. The new words have the format of the first letter that they replace. A match inside the passage of a note stays in that passage. After "Replace all" the new words are left out, also when they contain the old ones, so that a second press doesn't change them again. While the list is still being made, "Replace all" waits and says so, since the author hasn't seen yet what it would change.
+
+Some matches are never part of "Replace all". They say why, and "Replace" asks first:
+
+- A match that is only partly in the passage of a note. The note stays, and the new words belong to its passage.
+- A match that is all of a passage, when nothing takes its place. The note stays without a passage.
+- A match in a note that is also on something which isn't searched. It changes there too.
+
+When a text has changed since the matches were found, nothing is replaced, and the panel says so.
+
 ## Checks
 
 - Moving the second of two equal sentences to the scene before takes that one, and one Undo puts it back in its place.
 - Moving two paragraphs with a note to a new unplaced scene leaves one card for the note on the Ideas board, which leads to the new scene.
 - With notes on two words of one line, both can be read in the margin, and neither covers the other.
+- With notes in two scenes, "Float margin notes" shows both scenes with their notes, and none is in the margin. Typing in one and then making the window narrow leaves the caret where it was.
+- "Detach note" on two notes opens two windows, and the margin has two buttons "Open elsewhere". Deleting the first note and "Undo" bring it back in the margin, and only the second window is open.
 - With "clock" twice in a scene and a note on the second, writing before it leaves the highlight on the second.
 - With three scenes of which the second has only a précis, the author clicks below that précis and types. The précis stays, and the story has a main text for the second scene.
 - `Cmd`+`A` and `Delete` in the second scene empty its main text, and all else on the page stays. `Backspace` at its start and `Delete` at its end do nothing.

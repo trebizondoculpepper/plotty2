@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { OUTLINE_PARTS, type OutlinePart } from "../model/outline.ts";
+import { NEEDS, OUTLINE_PARTS, type OutlinePart } from "../model/outline.ts";
 import type { Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { Dialog } from "../ui/Dialog.tsx";
@@ -27,6 +27,7 @@ export function ExportMarkdown({ story, initial, onExport, onClose }: ExportMark
     text: "Written text",
     tags: "Tags, with what they mean at the end",
     notes: "Notes on passages",
+    endnotes: "Notes as endnotes, one for each idea",
     jotter: "Jotter notes",
     unplaced: "Unplaced scenes, at the end",
   };
@@ -60,12 +61,23 @@ export function ExportMarkdown({ story, initial, onExport, onClose }: ExportMark
     >
       <fieldset data-column className={styles.choice} aria-describedby={about}>
         <legend>What the outline shows</legend>
-        {OUTLINE_PARTS.map((part) => (
-          <label key={part}>
-            <input type="checkbox" checked={parts.includes(part)} onChange={() => turn(part)} />
-            {names[part]}
-          </label>
-        ))}
+        {OUTLINE_PARTS.map((part) => {
+          const needed = NEEDS[part];
+          // It stays chosen meanwhile, and comes back with the other one.
+          const isOff = needed !== undefined && !parts.includes(needed);
+          return (
+            <label key={part}>
+              <input
+                type="checkbox"
+                disabled={isOff}
+                checked={!isOff && parts.includes(part)}
+                onChange={() => turn(part)}
+              />
+              {names[part]}
+              {isOff && ` · with “${names[needed]}”`}
+            </label>
+          );
+        })}
       </fieldset>
       <p id={about} className={styles.about}>
         A file to read or go on writing in elsewhere. What is empty is left out. It doesn’t replace

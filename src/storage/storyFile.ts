@@ -30,7 +30,10 @@ export interface Story {
   pictures?: Picture[];
   /** Those that stand for their scene, at most one for each scene. */
   scenePictures?: Picture[];
-  /** On the whole book. */
+  /**
+   * On the whole book. Only an older file has this, here, in a chapter and in a scene. It is read as
+   * an idea that belongs to the book, chapter or scene.
+   */
   notes?: RichText;
   /** The words of the Story Circle when left out. */
   hub?: Hub;
@@ -51,6 +54,7 @@ export interface Story {
 export interface Chapter {
   title: string;
   color?: Color;
+  /** Only in an older file. */
   notes?: RichText;
 }
 
@@ -90,9 +94,13 @@ export interface Scene {
   color?: Color;
   precis?: RichText;
   text?: RichText;
+  /** Only in an older file. */
   notes?: RichText;
   tags?: TagLink[];
-  /** One of each kind at most. */
+  /**
+   * Only in an older file, one of each kind at most. Each is read as a link to the tag that is this
+   * stamp, which the story gets if it has none.
+   */
   stamps?: Stamp[];
   /** 1 is minor, 2 standard, 3 major and 4 pivotal. 2 when left out. */
   importance?: 1 | 2 | 3 | 4;

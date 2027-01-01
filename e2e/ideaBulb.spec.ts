@@ -125,7 +125,7 @@ test("on the wheel it opens the ideas, and nothing is moved, turned or renamed",
   await expectIdeas(page, 1);
   await page.keyboard.press("Escape");
   await option(/^Rose/).press("Shift+F10");
-  await expect(page.getByRole("menuitem", { name: "New linked idea…" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Add note…" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: /^Linked ideas/ })).toHaveCount(0);
 });
 

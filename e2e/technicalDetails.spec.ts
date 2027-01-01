@@ -19,7 +19,7 @@ function sent(page: Page): readonly string[] {
 
 async function loadWrong(page: Page) {
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   await (
     await chooser
   ).setFiles({

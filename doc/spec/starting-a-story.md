@@ -4,11 +4,11 @@ The app is for experimenting creatively with stories. There are three ways to st
 
 1. **A template.** Begin with the first beats of a known structure, such as the Hero's Journey, or with a completely blank story. [Templates](templates.md) lists them.
 2. **An example story.** Begin with a [finished plan](#the-example-stories), to look around in and change.
-3. **A saved story.** Open a story file that the app saved.
+3. **A story that is there.** Open one from [My Stories](page-frame.md#open-story), or a story file that the app saved.
 
 **A story is just a story.** However it began, it is the same kind of thing and can be changed in the same ways. It has no state such as draft, trusted, checked or finished.
 
-The first two are chosen in [New story](#the-new-story-screen). The third is in [The page around the views](page-frame.md#load).
+The first two are chosen in [New story](#the-new-story-screen). The third is in [The page around the views](page-frame.md#upload).
 
 ## The New story screen
 
@@ -28,7 +28,7 @@ Choosing a card shows its beats in order in it, under the description, and for a
 
 "Create story" stays in sight while the cards scroll. It makes the story and opens it on the view that opens first, with all its chapters showing.
 
-A group without templates doesn't show. Below the cards are the other ways to start: the stories autosaved in this browser, and "Load story".
+A group without templates doesn't show. Below the cards are the other ways to start: "Open story", which shows [My Stories](page-frame.md#open-story) when this browser has another story, and "Upload story", which adds a [story file](page-frame.md#upload) to them. A line says that it isn't sent anywhere.
 
 **When it shows:**
 
@@ -68,6 +68,10 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 **My Neighbor Totoro** is the film from 1988 as a plan: four chapters (The House, The Wood, The Telegram and The Catbus) with 14 scenes and 15 tags. It opens with [Kishōtenketsu](wheel.md#guidance). The Turn is Mei's disappearance, and the notes say where else one may see it.
 
 **Star Wars** is the first film, from 1977, as a plan: three chapters (The Farm, The Death Star and The Battle) with 18 scenes and 14 tags. It follows Luke through [Campbell's seventeen stages](wheel.md#guidance), and its notes say where a stage is missing, uncertain or in another place.
+
+**Murder on the Orient Express** is Agatha Christie's novel from 1934 as a plan: one chapter with eight scenes and 13 tags. The scenes are the eight beats of the genre [Murder mystery](templates.md#murder-mystery), with their titles and in their order, so that an author can look at a worked whodunit beside the blank template. Like that, it opens with the [three-act structure](wheel.md#guidance). Each note keeps apart what happens in the novel and what the scene does in the structure, and the story's own notes say that the book tells it in another order. In Intensity, "The alibis" rises until The Setback and then falls below zero, since the same statements mean the opposite. Its card gives nothing of the solution away, and the story opens like any other, without a warning.
+
+**When Harry Met Sally…** is the film from 1989 as a plan: one chapter with eight scenes and 7 tags. The scenes are the eight beats of the genre [Romantic Comedy](templates.md#romantic-comedy), with their titles and in their order, and it opens with the [three-act structure](wheel.md#guidance) too. It keeps the order of the film. Each note keeps apart what happens there and what the scene does in the structure. In Intensity, "Sally's orders" begins below zero, where her way of ordering food gets on Harry's nerves, and ends at its highest, where it is a reason to love her.
 
 What is true of all of them:
 

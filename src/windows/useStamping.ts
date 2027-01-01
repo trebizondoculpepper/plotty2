@@ -1,17 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import {
-  clickStamp,
-  newStamp,
-  removeStamp,
-  STAMP_LOOKS,
-  STAMPS,
-  stampName,
-  type StampKind,
-} from "../model/stamps.ts";
+import { clickStamp, removeStamp, stampName, stampTag } from "../model/stamps.ts";
+import { isTextStamp } from "../model/tags.ts";
 import { sceneTitle } from "../model/titles.ts";
-import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import type { ViewProps } from "../view.ts";
+import { stampScenes } from "../ui/stampScenes.ts";
 import { useSaid } from "../ui/useSaid.ts";
 import { count } from "../ui/words.ts";
 
@@ -38,22 +31,22 @@ export function useStamping({
   readonly focusElsewhere: () => void;
 }) {
   const [isOpen, turn] = useSwitch("stamps-open", false);
-  const [kind, setKind] = useState<StampKind | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
   const [words, setWords] = useState("");
-  const [dimmedBy, setDimmedBy] = useState<StampKind | null>(null);
+  const [dimmedBy, setDimmedBy] = useState<string | null>(null);
   const [said, setSaid] = useSaid(turns);
   const [focusCount, setFocusCount] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
   const pressed = useRef({ x: 0, y: 0 });
-  // Only with its window, which says what a click does.
-  const picked = isOpen ? kind : null;
+  // Only with its window, which says what a click does, and while its tag is still a stamp.
+  const picked = isOpen ? (stampTag(story, chosen)?.id ?? null) : null;
 
-  function stamp(which: StampKind, ids: readonly string[]) {
-    const mark = newStamp(which, words);
-    const edit = attempt(story, change, (now) => clickStamp(now, ids, mark));
+  function stamp(which: string, ids: readonly string[]) {
+    const edit = stampScenes(story, change, (now) => clickStamp(now, ids, which, words));
     const scene = story.scenes.find(({ id }) => id === ids[0]);
-    if (!edit.ok || !scene) return;
-    const name = which === "words" ? stampName(mark) : STAMP_LOOKS[which].name;
+    const tag = stampTag(story, which);
+    if (!edit.ok || !scene || !tag) return;
+    const name = stampName({ tag, words: isTextStamp(tag) ? words.trim() : "" });
     const what = ids.length === 1 ? sceneTitle(scene) : count(ids.length, "scene");
     setSaid(`“${name}” ${edit.thing === "put" ? "put on" : "taken off"} ${what}.`);
   }
@@ -64,10 +57,10 @@ export function useStamping({
     if (picked === null) {
       const mark = type === "dblclick" ? target.closest("[data-stamp]") : null;
       const id = mark?.closest("[data-stamps-of]")?.getAttribute("data-stamps-of");
-      const which = STAMPS.find((each) => each === mark?.getAttribute("data-stamp"));
+      const which = mark?.getAttribute("data-stamp");
       if (!id || !which) return;
       stop(event);
-      attempt(story, change, (now) => removeStamp(now, [id], which));
+      stampScenes(story, change, (now) => removeStamp(now, [id], which));
       return;
     }
     const scene = target.closest(SCENE);
@@ -105,7 +98,7 @@ export function useStamping({
   }, []);
 
   function close() {
-    setKind(null);
+    setChosen(null);
     setSaid("");
     if (button.current) button.current.focus();
     else focusElsewhere();
@@ -124,12 +117,12 @@ export function useStamping({
     /** Of the button that opens the window. */
     button,
     /** Puts a stamp on several scenes at once, or takes it off. None is picked afterwards. */
-    stampAll: (which: StampKind, ids: readonly string[]) => {
-      setKind(null);
+    stampAll: (which: string, ids: readonly string[]) => {
+      setChosen(null);
       stamp(which, ids);
     },
-    pick: (next: StampKind | null) => {
-      setKind(next);
+    pick: (next: string | null) => {
+      setChosen(next);
       setSaid("");
     },
     /** Opens the window, or goes to it when it is open. */

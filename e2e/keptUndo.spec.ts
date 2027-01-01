@@ -3,6 +3,7 @@ import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { button, tabTo } from "./byName.ts";
 import { chooseInMenu, closeAutosaveNews, expectCan, loadFile, openBlank } from "./open.ts";
+import { cover, openFromShelf } from "./myStories.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 import { newStory } from "../src/model/story.ts";
 
@@ -77,7 +78,7 @@ test("what was done before the page closed can be undone and redone, and is mark
   await expectCan(page, "Undo", false);
 });
 
-test("a story opened from the list has its own steps, and then the one before it", async ({
+test("a story opened from My Stories has its own steps, and none that leads out of it", async ({
   page,
 }) => {
   await named(page, ["Ash", "Ashes"]);
@@ -88,19 +89,17 @@ test("a story opened from the list has its own steps, and then the one before it
   await expectTitle(page, "Snow");
   await expectAutosaved(page);
   await page.reload();
-  await chooseInMenu(page, "New story");
-  await start.getByRole("button", { name: /^Open Ashes, / }).click();
+  await openFromShelf(page, "Ashes");
   await expectTitle(page, "Ashes");
+  await expectCan(page, "Redo", false);
   await chooseInMenu(page, "Undo");
   await expectTitle(page, "Ash");
   await chooseInMenu(page, "Redo");
   await expectTitle(page, "Ashes");
-  for (const title of ["Ash", "", "Snow"]) {
-    // oxlint-disable-next-line no-await-in-loop -- one step after another
-    await chooseInMenu(page, "Undo");
-    // oxlint-disable-next-line no-await-in-loop -- as above
-    if (title !== "") await expectTitle(page, title);
-  }
+  await chooseInMenu(page, "Undo");
+  await expectTitle(page, "Ash");
+  await chooseInMenu(page, "Undo");
+  await expectCan(page, "Undo", false);
 });
 
 test("a refresh right after a change keeps that step too", async ({ page }) => {
@@ -142,14 +141,15 @@ test("steps that are gone are said when the story opens, once", async ({ page })
   await expect(lost).toHaveCount(0);
   await chooseInMenu(page, "Undo");
   await expectTitle(page, "Ashes");
-  await loadFile(page, newStory("Rain"), "Rain");
-  await expect(lost).toHaveCount(0);
-  await chooseInMenu(page, "Undo");
-  await expectTitle(page, "Ashes");
   await tabTo(page, lost.getByRole("button", { name: "OK" }));
   await page.keyboard.press("Enter");
   await expect(lost).toHaveCount(0);
   await expect(page.getByRole("tab", { selected: true }).first()).toBeFocused();
+  await loadFile(page, newStory("Rain"), "Rain");
+  await expect(lost).toHaveCount(0);
+  await openFromShelf(page, "Ashes");
+  await expectTitle(page, "Ashes");
+  await expect(lost).toHaveCount(0);
   await chooseInMenu(page, "History");
   await expect(log(page)).toContainText("2 steps from before can’t be undone or redone any more.");
   await page.keyboard.press("Escape");
@@ -214,18 +214,43 @@ test("a story that is still being looked up doesn’t take the place of one that
   });
   const found = () => page.waitForFunction("window.found").then(() => page.evaluate("found()"));
   await chooseInMenu(page, "New story");
-  await start.getByRole("button", { name: /^Open Ashes, / }).click();
-  await start.getByRole("textbox").first().fill("Rain");
-  await button(page, "Create story").click();
-  await expectTitle(page, "Rain");
+  await start.getByRole("button", { name: "Open story" }).click();
+  await cover(page, "Ashes").press("Enter");
+  // The author goes back before it has opened.
+  await page.waitForFunction("window.found");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "My Stories" })).toHaveCount(0);
   await found();
   await page.waitForTimeout(300);
-  await expectTitle(page, "Rain");
+  await expectTitle(page, "Snow");
+  await start.getByRole("button", { name: "Cancel" }).click();
 
   // Without anything else in between it opens.
   await page.evaluate("delete window.found");
-  await chooseInMenu(page, "New story");
-  await start.getByRole("button", { name: /^Open Ashes, / }).click();
+  await openFromShelf(page, "Ashes");
   await found();
   await expectTitle(page, "Ashes");
+
+  // Of two that are chosen one after the other, the last one opens, whichever is found first.
+  await page.evaluate("delete window.found");
+  await openFromShelf(page, "Snow");
+  await found();
+  await expectTitle(page, "Snow");
+  await chooseInMenu(page, "New story");
+  await start.getByRole("textbox").first().fill("Rain");
+  await button(page, "Create story").click();
+  await expectAutosaved(page);
+  await page.evaluate("delete window.found");
+  await openFromShelf(page, "Ashes");
+  await page.waitForFunction("window.found");
+  const first = await page.evaluateHandle("window.found");
+  await page.evaluate("delete window.found");
+  await cover(page, "Snow").evaluate((book: HTMLElement, foundFirst) => {
+    book.click();
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- it was made above
+    (foundFirst as () => void)();
+  }, first);
+  await found();
+  await expectTitle(page, "Snow");
+  await expect(page.getByRole("dialog", { name: "My Stories" })).toHaveCount(0);
 });

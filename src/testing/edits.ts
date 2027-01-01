@@ -7,7 +7,7 @@ import { CIRCLES, cleanHub } from "../model/hub.ts";
 import {
   addIdea,
   addIdeaToScene,
-  addIdeaFor,
+  addNoteOn,
   addStroke,
   deleteIdea,
   editIdea,
@@ -46,6 +46,7 @@ import {
 } from "../model/pictures.ts";
 import { allChapters } from "../model/placement.ts";
 import { recolor } from "../model/recolor.ts";
+import { findMatches, REPLACE_FIELDS, replaceMatches } from "../model/replaceWords.ts";
 import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
   type Became,
@@ -54,7 +55,6 @@ import {
   deleteScenes,
   editChapter,
   editScene,
-  editStoryNotes,
   editSynopsis,
   renameStory,
   type Story,
@@ -66,11 +66,12 @@ import {
   addStamp,
   clearStamps,
   clickStamp,
-  newStamp,
   putStamp,
   removeStamp,
-  STAMPS,
+  stampTags,
 } from "../model/stamps.ts";
+import { STAMPS } from "../model/stampKinds.ts";
+import { withStampTag } from "../model/utilityTags.ts";
 import { chooseKind, STORY_KINDS } from "../model/storyKind.ts";
 import {
   addTaggedScene,
@@ -125,7 +126,6 @@ const intensity = fc.oneof(
   fc.constantFrom(null, 0.3, 7, -5.5, Number.NaN),
 );
 const pixels = fc.double({ min: -5000, max: 5000, noNaN: true });
-const stamp = fc.tuple(fc.constantFrom(...STAMPS), words).map(([kind, own]) => newStamp(kind, own));
 const anyColor = fc.constantFrom("#f6c9c9" as const, "#2a4a7a" as const);
 const direction = fc.constantFrom("earlier" as const, "later" as const);
 
@@ -242,8 +242,11 @@ const adding = [
     [words, fc.constantFrom("place", "person", "event", "object", "theme")],
     addIdea,
   ),
-  edit("add an idea for a scene", "ideas", [words, words, pick], (story, title, notes, scene) =>
-    addIdeaFor(story, title, notes, { kind: "scene", id: scene(story.scenes) }),
+  edit("note on all of a scene", "ideas", [rich, pick], (story, text, scene) =>
+    addNoteOn(story, text, { kind: "scene", id: scene(story.scenes) }),
+  ),
+  edit("note on a tag", "ideas", [rich, pick], (story, text, tag) =>
+    addNoteOn(story, text, { kind: "tag", id: tag(story.tags) }),
   ),
   edit("link ideas", null, [pick, pick, words], (story, one, other, label) =>
     linkIdeas(story, [one(story.ideas), other(story.ideas)], label),
@@ -273,7 +276,6 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("choose a guide", null, [fc.constantFrom(null, ...GUIDE_IDS)], chooseGuide),
   edit("choose the kind", null, [fc.constantFrom(...STORY_KINDS)], chooseKind),
   edit("write the synopsis", null, [rich], editSynopsis),
-  edit("note on the book", null, [rich], editStoryNotes),
   edit(
     "open one with its own words in the hub",
     null,
@@ -333,7 +335,7 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("move a text to a new scene", "scenes", [pick, newScene], (story, scene, place) =>
     moveAll(story, scene(story.scenes), { newScene: place }),
   ),
-  edit("move a text to the Jotter", null, [pick], (story, scene) =>
+  edit("move a text to the Jotter", "ideas", [pick], (story, scene) =>
     moveAll(story, scene(story.scenes), "jotter"),
   ),
   edit(
@@ -410,6 +412,18 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       { scene: scene(story.scenes), tag: tag(story.tags) },
       { scene: other(story.scenes), tag: more(story.tags) },
     ]),
+  ),
+  edit(
+    "replace words",
+    null,
+    [fc.constantFrom("a", "e", " ", "the"), fc.constantFrom("", "x", "a & b"), fc.boolean()],
+    (story, sought, to, isWholeWords) => {
+      const matches = findMatches(story, {
+        ...{ words: sought, to, isWholeWords, isCaseMatched: false, fields: REPLACE_FIELDS },
+        scope: { kind: "book", hasUnplaced: true },
+      });
+      return replaceMatches(story, matches, to);
+    },
   ),
   edit("edit an idea", null, [pick, rich], (story, idea, text) =>
     editIdea(story, idea(story.ideas), { text }),
@@ -516,14 +530,26 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       return recolor(story, part, [one(things), other(things)], color);
     },
   ),
-  edit("click with a stamp", null, [pick, stamp], (story, scene, mark) =>
-    clickStamp(story, [scene(story.scenes)], mark),
+  edit(
+    "add one of the six stamps",
+    "tags",
+    [fc.constantFrom(...STAMPS)],
+    (story, kind) => withStampTag(story, kind).story,
   ),
-  edit("stamp scenes", null, [pick, pick, stamp, fc.boolean()], (story, one, other, mark, isNew) =>
-    (isNew ? putStamp : addStamp)(story, [one(story.scenes), other(story.scenes)], mark),
+  edit("click with a stamp", null, [pick, pick, words], (story, scene, tag, own) =>
+    clickStamp(story, [scene(story.scenes)], tag(stampTags(story)), own),
   ),
-  edit("remove a stamp", null, [pick, fc.constantFrom(...STAMPS)], (story, scene, kind) =>
-    removeStamp(story, [scene(story.scenes)], kind),
+  edit(
+    "stamp scenes",
+    null,
+    [pick, pick, pick, words, fc.boolean()],
+    (story, one, other, tag, own, isNew) => {
+      const ids = [one(story.scenes), other(story.scenes)];
+      return (isNew ? putStamp : addStamp)(story, ids, tag(stampTags(story)), own);
+    },
+  ),
+  edit("remove a stamp", null, [pick, pick], (story, scene, tag) =>
+    removeStamp(story, [scene(story.scenes)], tag(stampTags(story))),
   ),
   edit("clear the stamps", null, [], clearStamps),
   edit("add an idea to a scene", null, [pick, pick], (story, idea, scene) =>

@@ -2,10 +2,13 @@
 import * as fc from "fast-check";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { addIdea } from "../model/ideas.ts";
+import { addIdea, addNoteOn } from "../model/ideas.ts";
 import { addPicture } from "../model/pictures.ts";
 import { linesOf } from "../model/richText.ts";
+import { putStamp, stampsOf, stampTags } from "../model/stamps.ts";
 import {
+  WHOLE_BOOK,
+  type Belonging,
   addScene,
   editScene,
   newStory,
@@ -480,16 +483,15 @@ test("each story has its own steps, also when it is opened in place of another",
   const { story } = steps.history;
   expect(story).toEqual(ashes);
   again.autosave.begin(story, { copy, steps });
-  again.become(replaceStory(again.history, story, steps.history));
+  again.become(steps.history);
   again.undo();
   expect(again.title).toBe("Ash");
   await pass();
   expect((await readCopies()).map(({ title }) => title)).toEqual(["Ash", "Snowfall"]);
-  // Before the first version of it comes the story that was open before.
+  // Undo never leads to the story that was open before.
   again.undo();
   again.undo();
-  expect(again.title).toBe("Snowfall");
-  again.redo();
+  expect(again.title).toBe("");
   again.redo();
   await pass();
   // The copies made on the way there and back end before the last one begins.
@@ -1134,14 +1136,49 @@ function secondShape({ text, ...idea }: Idea) {
   return { ...idea, text: linesOf(text) };
 }
 
-const OLD_SHAPES = { 1: firstShape, 2: secondShape };
+/** Each idea from a page of notes has an id that says which page it was. */
+const PAGE = "_jotter";
+
+const OLD_SHAPES = { 1: firstShape, 2: secondShape, 3: (idea: Idea) => idea };
+
+/** Before a stamp on a scene was a link to a tag. */
+function withStampLists(story: Story) {
+  const stamps = new Set(stampTags(story).map(({ id }) => id));
+  return {
+    ...story,
+    scenes: story.scenes.map((scene) => ({
+      ...scene,
+      tags: scene.tags.filter(({ tag }) => !stamps.has(tag)),
+      stamps: stampsOf(story, scene).map(({ tag, words }) => ({ kind: tag.stamp, words })),
+    })),
+  };
+}
+
+/** Before each note in the Jotter was an idea. */
+function withPages({ ideas, ...story }: ReturnType<typeof withStampLists>) {
+  const page = (id: string) => ideas.find((idea) => idea.id === id + PAGE)?.text ?? "";
+  const each = <Thing extends { id: string }>(things: readonly Thing[]) =>
+    things.map((thing) => ({ ...thing, notes: page(thing.id) }));
+  return {
+    ...story,
+    notes: page("book"),
+    chapters: each(story.chapters),
+    unplacedChapters: each(story.unplacedChapters),
+    scenes: each(story.scenes),
+    ideas: ideas.filter(({ id }) => !id.endsWith(PAGE)),
+  };
+}
 
 /** Writes what is kept as an older version of the app did. */
-async function asInShape(shape: 1 | 2, page: Page) {
-  const old = all(page.history).map(({ ideas, ...story }) => ({
-    ...story,
-    ideas: ideas.map((idea): unknown => OLD_SHAPES[shape](idea)),
-  }));
+async function asInShape(shape: 1 | 2 | 3 | 4, page: Page) {
+  const stamped = all(page.history).map(withStampLists);
+  const old: readonly unknown[] =
+    shape === 4
+      ? stamped
+      : stamped.map(withPages).map(({ ideas, ...story }) => ({
+          ...story,
+          ideas: ideas.map((idea): unknown => OLD_SHAPES[shape](idea)),
+        }));
   const kept = await rows();
   const changed = kept.map((each) => {
     const value: unknown = JSON.parse(each.text);
@@ -1163,12 +1200,22 @@ function textOf(value: unknown) {
   return { text, sum: sum >>> 0 };
 }
 
-test.each([1, 2] as const)(
+/** What a page of notes became. */
+function paged(story: Story, link: Belonging, text: string): Story {
+  const { story: now, thing } = done(addNoteOn(story, text, link));
+  const id = `${link.id || "book"}${PAGE}`;
+  const ideas = now.ideas.filter((idea) => idea.id !== id);
+  return { ...now, ideas: ideas.map((idea) => (idea === thing ? { ...idea, id } : idea)) };
+}
+
+test.each([1, 2, 3, 4] as const)(
   "steps of the older shape %i are undone and redone, and go on",
   async (shape) => {
     const page = await open();
     page.edit((story) => done(addScene(story, null, { title: "Ash" })).story);
     const [scene] = page.history.story.scenes;
+    const idOf = (kind: string) =>
+      page.history.story.tags.find(({ stamp }) => stamp === kind)?.id ?? "";
     page.edit((story) => done(editScene(story, scene.id, { text: "<p>Glass slipper</p>" })).story);
     page.edit((story) => {
       const { story: now, thing } = done(addIdea(story, "Mine\n\n& yours"));
@@ -1178,6 +1225,14 @@ test.each([1, 2] as const)(
       const marked = done(editScene(now, scene.id, { text })).story;
       return { ...marked, ideas: marked.ideas.map((each) => ({ ...each, passages })) };
     });
+    page.edit((story) => paged(story, WHOLE_BOOK, "<p>Slower</p>"));
+    page.edit((story) => paged(story, { kind: "scene", id: scene.id }, "<p>Rain</p>"));
+    page.edit((story) =>
+      paged(story, { kind: "scene", id: scene.id }, "<p>Rain and <i>snow</i></p>"),
+    );
+    page.edit((story) => done(putStamp(story, [scene.id], idOf("fix"))).story);
+    page.edit((story) => done(putStamp(story, [scene.id], idOf("words"), "slow")).story);
+    page.edit((story) => done(putStamp(story, [scene.id], idOf("words"), "fast")).story);
     page.name("Written and then undone");
     page.undo();
     await pass();
@@ -1192,7 +1247,7 @@ test.each([1, 2] as const)(
     again.name("Later");
     await pass();
     // All of it has the new shape by now, and the third page reads it like any other.
-    expect((await rows()).filter(({ text }) => text.includes('"about"'))).toEqual([]);
+    expect((await rows()).filter(({ text }) => /"(about|stamps)"/.test(text))).toEqual([]);
     expect((await rows()).some(({ text }) => text.includes("<p>Mine</p><p></p>"))).toBe(true);
     const third = await open();
     expect(third.lost).toBe(0);
@@ -1229,7 +1284,7 @@ test("the steps are of the shape that a story has now", async () => {
   // as "stamp" and "words", needs no new number: the old steps are right as they are.
   expect(shape.sort()).toMatchInlineSnapshot(`
     [
-      "story.chapters: color id notes title",
+      "story.chapters: color id title",
       "story.hub: hidden inner middle outer",
       "story.ideas.became: id kind",
       "story.ideas.belongsTo: id kind",
@@ -1237,12 +1292,11 @@ test("the steps are of the shape that a story has now", async () => {
       "story.ideas: became belongsTo color drawing id passages reason tags text type where x y",
       "story.links: between label",
       "story.pictures: id image name of shows source standsForScene",
-      "story.scenes.stamps: kind words",
       "story.scenes.tags: intensity role tag words",
-      "story.scenes: angle chapter color id importance notes precis prompt stamps tags target text title",
+      "story.scenes: angle chapter color id importance precis prompt tags target text title",
       "story.tags: color description icon id name notes otherNames stamp type",
-      "story.unplacedChapters: color id notes title",
-      "story: chapters guide hub ideas kind links notes pictures scenes synopsis tags title unplacedChapters",
+      "story.unplacedChapters: color id title",
+      "story: chapters guide hub ideas kind links pictures scenes synopsis tags title unplacedChapters",
     ]
   `);
 });

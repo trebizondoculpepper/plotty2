@@ -31,7 +31,7 @@
 }
 
 :root:has([data-bottom="collapsed"]) {
-  --below: 46px;
+  --below: 54px;
 }
 
 :root:has([data-bottom]) {

@@ -3,6 +3,7 @@
 import { useContext, useId, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import type { Quarter } from "../../model/quarters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
+import { stampsOf } from "../../model/stamps.ts";
 import type { Chapter, Scene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { ChapterMenuButton } from "../../ui/ChapterMenuButton.tsx";
@@ -229,9 +230,9 @@ function Card({
         <SceneGrip gripRef={gripRef} />
         <TitleField scene={scene} change={change} story={story} onOpen={() => selecting.open(id)} />
       </div>
-      {(scene.stamps.length > 0 || counts.has(id)) && (
+      {(stampsOf(story, scene).length > 0 || counts.has(id)) && (
         <div role="gridcell" className={styles.stamps}>
-          <Stamps scene={scene} />
+          <Stamps story={story} scene={scene} />
           <IdeaBulb link={{ kind: "scene", id: scene.id }} name={sceneTitle(scene)} />
         </div>
       )}

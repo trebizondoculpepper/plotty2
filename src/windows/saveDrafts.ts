@@ -25,12 +25,11 @@ export function saveDrafts(
   }).ok;
 }
 
-function saveOne(story: Story, { id, draft: { title, notes, color } }: Drafts) {
+function saveOne(story: Story, { id, draft: { title, color } }: Drafts) {
   const chapter = id ?? "";
   // Only what was changed there, since the rest can have changed elsewhere.
   const done = editChapter(story, chapter, {
     ...(title && { title: title.to.trim() }),
-    ...(notes && { notes: notes.to }),
   });
   return done.ok && color ? recolor(done.story, "chapters", [chapter], color.to) : done;
 }

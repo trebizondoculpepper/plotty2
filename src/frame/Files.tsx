@@ -1,27 +1,27 @@
 import { useRef, type Ref } from "react";
 
-interface LoadButtonProps {
-  readonly onLoad: (file: File) => void;
+interface UploadButtonProps {
+  readonly onUpload: (file: File) => void;
 }
 
-export function LoadButton({ onLoad }: LoadButtonProps) {
+export function UploadButton({ onUpload }: UploadButtonProps) {
   const chooser = useRef<HTMLInputElement>(null);
   return (
     <>
       <button type="button" onClick={() => chooser.current?.click()}>
-        Load story
+        Upload story
       </button>
-      <FileChooser ref={chooser} onLoad={onLoad} />
+      <FileChooser ref={chooser} onUpload={onUpload} />
     </>
   );
 }
 
-interface FileChooserProps extends LoadButtonProps {
+interface FileChooserProps extends UploadButtonProps {
   readonly ref: Ref<HTMLInputElement>;
 }
 
 /** Asks for a file when it is clicked, which only the page does. */
-export function FileChooser({ ref, onLoad }: FileChooserProps) {
+export function FileChooser({ ref, onUpload }: FileChooserProps) {
   // Any file can be chosen, since phones take the ending .ts for that of a film.
   return (
     <input
@@ -33,7 +33,7 @@ export function FileChooser({ ref, onLoad }: FileChooserProps) {
         const [file] = target.files ?? [];
         // Otherwise choosing the same file again would do nothing.
         target.value = "";
-        if (file) onLoad(file);
+        if (file) onUpload(file);
       }}
     />
   );

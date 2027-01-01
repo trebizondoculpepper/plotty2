@@ -1,63 +1,29 @@
-.stamp > circle {
-  stroke-width: 1;
+/* White out to a fine line. With that it is as wide as the step to the next one. */
+.stamp > .edge {
+  fill: var(--sticker);
+  stroke: var(--sticker-line);
+  stroke-width: 0.5;
 }
 
-.stamp > text {
+/* By its class, since the ink has to win over that of the titles. */
+.stamp[data-look] > .sign {
+  fill: var(--stamp-text);
   font-weight: 700;
 }
 
-.stamp[data-stamp="question"] > circle {
-  fill: var(--stamp-question);
-  stroke: var(--stamp-question-text);
+.stamp[data-look] > circle:not(.edge) {
+  fill: var(--stamp);
 }
 
-.stamp[data-stamp="question"] > text {
-  fill: var(--stamp-question-text);
-}
+/* A drawing keeps its colours, unless it is told otherwise. */
+@media (forced-colors: active) {
+  .stamp[data-stamp] > circle:not(.edge) {
+    fill: Canvas;
+  }
 
-.stamp[data-stamp="fix"] > circle {
-  fill: var(--stamp-fix);
-  stroke: var(--stamp-fix-text);
-}
-
-.stamp[data-stamp="fix"] > text {
-  fill: var(--stamp-fix-text);
-}
-
-.stamp[data-stamp="keep"] > circle {
-  fill: var(--stamp-keep);
-  stroke: var(--stamp-keep-text);
-}
-
-.stamp[data-stamp="keep"] > text {
-  fill: var(--stamp-keep-text);
-}
-
-.stamp[data-stamp="star"] > circle {
-  fill: var(--stamp-star);
-  stroke: var(--stamp-star-text);
-}
-
-.stamp[data-stamp="star"] > text {
-  fill: var(--stamp-star-text);
-}
-
-.stamp[data-stamp="rewrite"] > circle {
-  fill: var(--stamp-rewrite);
-  stroke: var(--stamp-rewrite-text);
-}
-
-.stamp[data-stamp="rewrite"] > text {
-  fill: var(--stamp-rewrite-text);
-}
-
-.stamp[data-stamp="words"] > circle {
-  fill: var(--stamp-words);
-  stroke: var(--stamp-words-text);
-}
-
-.stamp[data-stamp="words"] > text {
-  fill: var(--stamp-words-text);
+  .stamp[data-stamp] > .sign {
+    fill: CanvasText;
+  }
 }
 
 .bulb {

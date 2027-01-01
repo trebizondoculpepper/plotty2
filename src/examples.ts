@@ -106,6 +106,22 @@ const STAR_WARS: Example = {
   read: () => readExample("star-wars"),
 };
 
+const ORIENT_EXPRESS: Example = {
+  name: "Murder on the Orient Express",
+  icon: "🚂",
+  description:
+    "A rich passenger is stabbed on a train that is stuck in the snow. Hercule Poirot wants to find the killer among his fellow travellers before the line is clear, but every one of them has an alibi.",
+  read: () => readExample("murder-on-the-orient-express"),
+};
+
+const HARRY_MET_SALLY: Example = {
+  name: "When Harry Met Sally…",
+  icon: "🥧",
+  description:
+    "Harry is sure that men and women can’t be friends, and Sally is sure that they can. Years later they are each other’s best friend, and afraid to lose that by wanting more.",
+  read: () => readExample("when-harry-met-sally"),
+};
+
 export const EXAMPLES: readonly Example[] = [
   CINDERELLA,
   SHREK,
@@ -118,6 +134,8 @@ export const EXAMPLES: readonly Example[] = [
   PRIDE_AND_PREJUDICE,
   MY_NEIGHBOR_TOTORO,
   STAR_WARS,
+  ORIENT_EXPRESS,
+  HARRY_MET_SALLY,
 ];
 
 function readExample(name: string): Story {

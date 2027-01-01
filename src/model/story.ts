@@ -4,7 +4,7 @@ import { newId } from "./id.ts";
 import { allChapters, partOf } from "./placement.ts";
 import { ideaText } from "./titles.ts";
 import { firstTitle, type StoryKind } from "./storyKind.ts";
-import type { Stamp, StampKind } from "./stamps.ts";
+import type { StampKind } from "./stampKinds.ts";
 import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
 import type { TagTypeId } from "./tagTypes.ts";
 
@@ -20,7 +20,6 @@ export interface Chapter {
   /** Can be empty. titles.ts gives the words to show. */
   readonly title: string;
   readonly color: Color | null;
-  readonly notes: RichText;
 }
 
 export interface Scene {
@@ -39,11 +38,8 @@ export interface Scene {
   readonly precis: RichText;
   /** The scene as it is written, which is optional. */
   readonly text: RichText;
-  readonly notes: RichText;
   /** One link at most for each tag. See tagLinks.ts. */
   readonly tags: readonly TagLink[];
-  /** One of each kind at most, in their order. See stamps.ts. */
-  readonly stamps: readonly Stamp[];
   /** Neither the tags nor the length of the scene say anything about it. */
   readonly importance: Importance;
   /** How many words the author means the text to have. Zero isn't the same as none. */
@@ -194,8 +190,6 @@ export interface Story {
   readonly links: readonly IdeaLink[];
   /** In the order in which they were added. */
   readonly pictures: readonly Picture[];
-  /** On the whole book. */
-  readonly notes: RichText;
   /** Words that an older story can have. The file keeps them, and nothing shows them. */
   readonly hub: HubWords;
   /** What the hub of the wheel shows. null when guidance is off. */
@@ -206,7 +200,7 @@ export interface Story {
 export type ChapterWords = Omit<Chapter, "id" | "color">;
 export type SceneWords = Omit<
   Scene,
-  "id" | "chapter" | "color" | "tags" | "stamps" | "angle" | keyof SceneWeight
+  "id" | "chapter" | "color" | "tags" | "angle" | keyof SceneWeight
 >;
 export type SceneWeight = Pick<Scene, "importance" | "target">;
 
@@ -226,14 +220,13 @@ export function newStory(title = ""): Story {
     title,
     kind: "novel",
     synopsis: "",
-    chapters: [{ id: newId([]), title: firstTitle("novel"), color: null, notes: "" }],
+    chapters: [{ id: newId([]), title: firstTitle("novel"), color: null }],
     unplacedChapters: [],
     scenes: [],
     tags: [],
     ideas: [],
     links: [],
     pictures: [],
-    notes: "",
     hub: FIRST_HUB,
     guide: null,
   };
@@ -248,18 +241,13 @@ export function editSynopsis(story: Story, synopsis: RichText): Story {
   return { ...story, synopsis };
 }
 
-/** Replaces the notes on the whole book. */
-export function editStoryNotes(story: Story, notes: RichText): Story {
-  return { ...story, notes };
-}
-
 /** Adds a chapter without scenes at the end. */
 export function addChapter(
   story: Story,
-  { title = "", notes = "" }: Partial<ChapterWords> = {},
+  { title = "" }: Partial<ChapterWords> = {},
   part: "chapters" | "unplacedChapters" = "chapters",
 ): { readonly story: Story; readonly thing: Chapter } {
-  const thing = { id: freshId(story), title, color: null, notes };
+  const thing = { id: freshId(story), title, color: null };
   return { story: { ...story, [part]: [...story[part], thing] }, thing };
 }
 
@@ -267,23 +255,16 @@ export function addChapter(
 export function addScene(
   story: Story,
   chapter: string | null,
-  {
-    title = "New Card",
-    prompt = FIRST_PROMPT,
-    precis = "",
-    text = "",
-    notes = "",
-  }: Partial<SceneWords> = {},
+  { title = "New Card", prompt = FIRST_PROMPT, precis = "", text = "" }: Partial<SceneWords> = {},
 ): StoryEdit<Scene> {
   if (chapter !== null && !allChapters(story).some(({ id }) => id === chapter)) return MISSING;
-  const words = { title, prompt, precis, text, notes };
+  const words = { title, prompt, precis, text };
   const thing = {
     id: freshId(story),
     chapter,
     ...words,
     color: null,
     tags: [],
-    stamps: [],
     importance: FIRST_IMPORTANCE,
     target: null,
     angle: null,
@@ -298,22 +279,16 @@ export function editChapter(
 ): StoryEdit<Chapter> {
   const old = allChapters(story).find((chapter) => chapter.id === id);
   if (!old) return MISSING;
-  const { title = old.title, notes = old.notes } = words;
-  const thing = { ...old, title, notes };
+  const { title = old.title } = words;
+  const thing = { ...old, title };
   return { ok: true, story: withChapter(story, thing), thing };
 }
 
 export function editScene(story: Story, id: string, words: Partial<SceneWords>): StoryEdit<Scene> {
   const old = story.scenes.find((scene) => scene.id === id);
   if (!old) return MISSING;
-  const {
-    title = old.title,
-    prompt = old.prompt,
-    precis = old.precis,
-    text = old.text,
-    notes = old.notes,
-  } = words;
-  const thing = { ...old, title, prompt, precis, text, notes };
+  const { title = old.title, prompt = old.prompt, precis = old.precis, text = old.text } = words;
+  const thing = { ...old, title, prompt, precis, text };
   return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
 }
 
@@ -402,15 +377,18 @@ export function replace<Thing extends { readonly id: string }>(
 
 /** An id that nothing in the story has, whatever sort of thing it is. */
 export function freshId(story: Story): string {
+  return newId(idsIn(story));
+}
+
+/** The ids of everything in a story. */
+export function idsIn(story: Story): readonly string[] {
   const { scenes, tags, ideas, pictures } = story;
-  return newId(
-    [
-      ...allChapters(story),
-      ...scenes,
-      ...tags,
-      ...ideas,
-      ...ideas.flatMap(({ passages }) => passages),
-      ...pictures,
-    ].map(({ id }) => id),
-  );
+  return [
+    ...allChapters(story),
+    ...scenes,
+    ...tags,
+    ...ideas,
+    ...ideas.flatMap(({ passages }) => passages),
+    ...pictures,
+  ].map(({ id }) => id);
 }

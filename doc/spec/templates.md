@@ -218,20 +218,20 @@ No genre has one agreed list of beats. Each list here is put together for this s
 
 ### Murder mystery
 
-**What it depends on:** fair play. The reader gets every clue that the detective gets, and could work out the answer before it is given. Two stories run at once: the hidden one of the crime, and the open one of finding out. Suspects need secrets of their own, so that false leads have a reason.
+**What it depends on:** fair play. The reader gets every clue that the detective gets, and could work out the answer before it is given. Two stories run at once: the hidden one of the crime, and the open one of finding out. Suspects need secrets of their own, so that false leads have a reason. The culprit can also lay a false trail on purpose, as long as the reader could see through it.
 
 Sources: [Whodunit](https://en.wikipedia.org/wiki/Whodunit), [Writer's Digest](https://writersdigest.com/write-better-fiction/a-guide-to-writing-a-murder-mystery-readers-will-love) and [Parker Peevyhouse](https://parkerpeevyhouse.substack.com/p/7-rules-for-satisfying-murder-mysteries).
 
-| Beat               | Prompt                                                                 |
-| ------------------ | ---------------------------------------------------------------------- |
-| The Closed World   | Who is here, and what do they hide from each other?                    |
-| The Crime          | Who is killed, and what is strange about it?                           |
-| The Detective      | Who sets out to find the answer, and why do they care?                 |
-| Suspects and Clues | Who had a reason and a chance? Which true clue is in plain sight?      |
-| The False Lead     | What points to the wrong person, and what innocent secret explains it? |
-| The Setback        | What proves the first theory wrong, or raises the danger?              |
-| The Missing Piece  | Which detail, seen in a new way, makes everything fit?                 |
-| The Reveal         | Who did it, how and why, and which earlier clues prove it?             |
+| Beat               | Prompt                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| The Closed World   | Who is here, and what do they hide from each other?                                                                               |
+| The Crime          | Who is killed, and what is strange about it?                                                                                      |
+| The Detective      | Who sets out to find the answer, and why do they care?                                                                            |
+| Suspects and Clues | Who had a reason and a chance? Which true clue is in plain sight?                                                                 |
+| The False Lead     | What sends the detective down the wrong path? Is someone hiding an innocent secret, or deliberately misleading the investigation? |
+| The Setback        | What proves the first theory wrong, or raises the danger?                                                                         |
+| The Missing Piece  | Which detail, seen in a new way, makes everything fit?                                                                            |
+| The Reveal         | Who did it, how and why, and which earlier clues prove it?                                                                        |
 
 ### Romantic Comedy
 

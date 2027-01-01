@@ -3,8 +3,10 @@ import {
   goneTo,
   inspect,
   inspectClicked,
+  isSameThing,
   isShown,
   isUnsaved,
+  setInspector,
   type Inspected,
   type Inspector,
   type Inspectors,
@@ -25,11 +27,16 @@ export function onlyOne(all: Inspectors, story: Story): Inspector | null {
   return shown.find((each) => isUnsaved(each, story)) ?? shown.at(0) ?? null;
 }
 
-/** Closes the others, apart from those with changes that aren't saved. These wait for their turn. */
+/**
+ * Closes the others, apart from those with changes that aren't saved. These wait for their turn,
+ * unless the one that stays has the same changes.
+ */
 export function onlyOneOpen(all: Inspectors, story: Story): Inspectors {
   const one = onlyOne(all, story);
   const stays = (each: Inspector) =>
-    each === one || !isShown(each, story) || isUnsaved(each, story);
+    each === one ||
+    !isShown(each, story) ||
+    (isUnsaved(each, story) && !(one && isSameThing(each, one)));
   return all.every(stays) ? all : all.filter(stays);
 }
 
@@ -100,5 +107,5 @@ export function keepOnly(all: Inspectors, story: Story, key: number): Inspectors
 
 /** The same Inspectors, when the changes of one are given up or are in the story by now. */
 export function withoutDraft(all: Inspectors, one: Inspector): Inspectors {
-  return all.map((each) => (each.key === one.key ? { ...each, draft: {} } : each));
+  return setInspector(all, one.key, { draft: {} });
 }

@@ -52,7 +52,7 @@ function edited() {
       const again = stories.map((story) => ({ ...story }));
       stories.forEach((story, i) => keepEntries(again[i], entriesOf(story)));
       const own = restoredHistory(again, again.length - 1);
-      go(replaceStory(history, own.story, own));
+      go(own);
       return own;
     },
     undo: () => {

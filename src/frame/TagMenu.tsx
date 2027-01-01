@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { canHaveFocus } from "../ui/canHaveFocus.ts";
 import { SceneMenu } from "../ui/SceneMenu.tsx";
-import { tagAt } from "../ui/tagAt.ts";
+import { tagAt, tagOnPage } from "../ui/tagAt.ts";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 
 /** The menu of a tag at a point of the window. */
@@ -31,7 +31,7 @@ export function TagMenu({ task, onClose, onInspect }: TagMenuProps) {
   /** What the menu was opened from. A finger that holds a name doesn't give it the focus. */
   function opener() {
     if (canHaveFocus(from.current) && tagAt(from.current) === id) return from.current;
-    return document.querySelector<HTMLElement>(`[data-tag-menu="${CSS.escape(id)}"]`);
+    return tagOnPage(id);
   }
 
   return (

@@ -1,3 +1,4 @@
+import { takeOver } from "./useReset.ts";
 import { useRef, useState } from "react";
 import { shownScenes } from "../../model/chapters.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
@@ -12,6 +13,8 @@ import styles from "./Wheel.module.css";
 interface TurningProps extends Pick<ViewProps, "story" | "chosenChapters" | "current"> {
   readonly size: SceneSize;
   readonly turns: Turns;
+  readonly isHidden: boolean;
+  readonly onHide: (withPointer: boolean) => void;
   readonly display: Turns;
   readonly onReset: () => void;
   readonly onTurn: (turns: Turns) => void;
@@ -57,22 +60,31 @@ export function Turning(props: TurningProps) {
   // The scene can have moved since, also to the other part.
   const atTop = places.find(({ id, part, at }) => id === brought && turns[part] === onCircle(-at));
   return (
-    <div ref={box} data-corner data-idle={isIdle} className={styles.corner}>
+    <div
+      ref={box}
+      data-corner
+      data-hidden={props.isHidden}
+      data-idle={isIdle}
+      className={styles.corner}
+    >
       <fieldset aria-label="Turning">
         <Part
           name="Story"
           turn={turns.story}
+          moving={props.display === turns ? undefined : props.display.story}
           top={topOf("story")}
           onTurn={(to) => onTurn({ ...props.display, story: to })}
         />
         <Part
           name="Unplaced"
           turn={turns.unplaced}
+          moving={props.display === turns ? undefined : props.display.unplaced}
           top={topOf("unplaced")}
           onTurn={(to) => onTurn({ ...props.display, unplaced: to })}
         />
         <button
           type="button"
+          className={styles.reset}
           disabled={home}
           onClick={() => {
             setBrought(null);
@@ -84,6 +96,7 @@ export function Turning(props: TurningProps) {
         </button>
         <button
           type="button"
+          className={styles.action}
           aria-label={chosen && `Scene to the top: ${chosen.title}`}
           title={chosen ? undefined : "Select a scene first"}
           disabled={!chosen}
@@ -95,6 +108,15 @@ export function Turning(props: TurningProps) {
         >
           Scene to the top
         </button>
+        <button
+          type="button"
+          aria-label="Hide rotation controls"
+          title="Hide rotation controls"
+          className={styles.hide}
+          onClick={({ detail }) => props.onHide(detail > 0)}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
         <output className={styles.said}>{atTop && `${atTop.title} is at the top.`}</output>
       </fieldset>
     </div>
@@ -104,12 +126,13 @@ export function Turning(props: TurningProps) {
 interface PartProps {
   readonly name: string;
   readonly turn: number;
+  readonly moving: number | undefined;
   /** The title of the scene that is at the top of it. */
   readonly top: string | undefined;
   readonly onTurn: (to: number) => void;
 }
 
-function Part({ name, turn, top, onTurn }: PartProps) {
+function Part({ name, moving, turn, top, onTurn }: PartProps) {
   const degrees = Math.round(turn) % 360;
   return (
     <label className={styles.rotate}>
@@ -120,6 +143,7 @@ function Part({ name, turn, top, onTurn }: PartProps) {
         min={0}
         max={359}
         value={degrees}
+        onKeyDown={moving === undefined ? undefined : takeOver(moving, onTurn)}
         aria-valuetext={`${degrees}°${top === undefined ? "" : `, ${top} at the top`}`}
         onChange={({ target }) => onTurn(target.valueAsNumber)}
       />

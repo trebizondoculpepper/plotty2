@@ -17,15 +17,10 @@ import {
   storyOrder,
   type SceneSpot,
 } from "../model/sceneOrder.ts";
-import {
-  addStamp,
-  hasStamp,
-  newStamp,
-  removeStamp,
-  STAMP_LOOKS,
-  STAMPS,
-  type StampKind,
-} from "../model/stamps.ts";
+import { addStamp, removeStamp, stampSign, stampTags } from "../model/stamps.ts";
+import { hasTag } from "../model/tagFilter.ts";
+import { isTextStamp } from "../model/tags.ts";
+import { addSix } from "../model/utilityTags.ts";
 import { recolor, sharedColor } from "../model/recolor.ts";
 import {
   deleteScenes,
@@ -33,19 +28,21 @@ import {
   type Scene,
   type Story,
   type StoryEdit,
+  type Tag,
 } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import type { ViewProps } from "../view.ts";
+import { AddNote } from "./AddNote.tsx";
 import { keysAreTaken, pressIsTaken } from "./keys.ts";
 import styles from "./SceneActions.module.css";
 import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { addWords, moveWords } from "./sceneMoves.ts";
+import { ADD_USUAL, stampScenes } from "./stampScenes.ts";
 import { StampWords } from "./StampWords.tsx";
 import { IdeaLightsContext } from "./ideaLights.ts";
 import { LinkIdea } from "./LinkIdea.tsx";
 import { MoveScenes } from "./MoveScenes.tsx";
-import { NewIdea } from "./NewIdea.tsx";
 import { sceneOnPage } from "./sceneOnPage.ts";
 import { useAfterClosing } from "./useAfterClosing.ts";
 import { BarContext } from "./barContext.ts";
@@ -126,13 +123,13 @@ export function SceneActions({
   const [said, setSaid] = useSaid();
   const [menu, setMenu] = useState<{ ids: readonly string[]; x: number; y: number } | null>(null);
   /** The scenes that are about to get a stamp with words. */
-  const [wording, setWording] = useState<readonly string[] | null>(null);
+  const [wording, setWording] = useState<{ ids: readonly string[]; tag: Tag } | null>(null);
   /** The scenes that are about to be moved to a place that is chosen from lists. */
   const [placing, setPlacing] = useState<readonly string[] | null>(null);
   /** The scene that is about to get an idea. */
   const [thinking, setThinking] = useState<{ id: string; isNew: boolean } | null>(null);
   const pondered = story.scenes.find(({ id }) => id === thinking?.id);
-  const IdeaWindow = thinking?.isNew ? NewIdea : LinkIdea;
+  const IdeaWindow = thinking?.isNew ? AddNote : LinkIdea;
   // The message goes as soon as "Undo" would take back something else.
   const [deleted, setDeleted] = useState<{ words: string; first: string; story: Story } | null>(
     null,
@@ -328,8 +325,9 @@ export function SceneActions({
       )}
       {wording && (
         <StampWords
+          sign={stampSign(wording.tag)}
           onDone={(words) => {
-            attempt(story, change, (now) => addStamp(now, wording, newStamp("words", words)));
+            stampScenes(story, change, (now) => addStamp(now, wording.ids, wording.tag.id, words));
             setWording(null);
           }}
           onClose={() => setWording(null)}
@@ -378,19 +376,19 @@ export function SceneActions({
     </ActionsContext>
   );
 
-  function stampItem(ids: readonly string[], scenes: readonly Scene[], kind: StampKind): Item {
-    const { sign, name } = STAMP_LOOKS[kind];
-    if (scenes.every((scene) => hasStamp(scene, kind))) {
+  function stampItem(ids: readonly string[], scenes: readonly Scene[], tag: Tag): Item {
+    const what = `${stampSign(tag)} ${tag.name}`;
+    if (scenes.every((scene) => hasTag(scene, tag.id))) {
       return {
-        label: `Remove stamp: ${sign} ${name}`,
-        run: () => attempt(story, change, (now) => removeStamp(now, ids, kind)),
+        label: `Remove stamp: ${what}`,
+        run: () => stampScenes(story, change, (now) => removeStamp(now, ids, tag.id)),
       };
     }
     return {
-      label: `Stamp: ${sign} ${name}`,
+      label: `Stamp: ${what}`,
       run() {
-        if (kind === "words") afterMenu(() => setWording(ids));
-        else attempt(story, change, (now) => addStamp(now, ids, newStamp(kind)));
+        if (isTextStamp(tag)) afterMenu(() => setWording({ ids, tag }));
+        else stampScenes(story, change, (now) => addStamp(now, ids, tag.id));
       },
     };
   }
@@ -464,11 +462,22 @@ export function SceneActions({
             },
           },
         ...(ids.length === 1 ? (moreItems?.(scenes[0], createFromMenu) ?? []) : []),
-        ids.length === 1 && ideaItem("New linked idea…", id, true),
+        ids.length === 1 && ideaItem("Add note…", id, true),
         ids.length === 1 && ideaItem("Link existing idea…", id, false),
         {
           label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,
-          items: STAMPS.map((kind) => stampItem(ids, scenes, kind)),
+          items:
+            stampTags(story).length === 0
+              ? [
+                  {
+                    label: ADD_USUAL,
+                    run() {
+                      change(addSix);
+                      setSaid("Six stamps added.");
+                    },
+                  },
+                ]
+              : stampTags(story).map((tag) => stampItem(ids, scenes, tag)),
         },
         {
           label: several("Colour", ids.length),

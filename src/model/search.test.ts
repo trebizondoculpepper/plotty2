@@ -1,10 +1,11 @@
 import { expect, test } from "vite-plus/test";
 import { countKinds, notesToBrowse, searchable, searchStory, type Found } from "./search.ts";
 import { FIRST_PROMPT, newStory, type Idea, type Scene, type Story } from "./story.ts";
+import { usualTag } from "./utilityTags.ts";
 
 const plainScene: Scene = {
   ...{ id: "", chapter: null, title: "", prompt: FIRST_PROMPT, precis: "", text: "", notes: "" },
-  ...{ tags: [], color: null, stamps: [], importance: 2, target: null, angle: null },
+  ...{ tags: [], color: null, importance: 2, target: null, angle: null },
 };
 const plainIdea: Idea = {
   ...{ id: "", text: "", type: "event", x: 0, y: 0, where: "board", reason: "", color: null },
@@ -17,10 +18,9 @@ function rainy(): Story {
     ...newStory(),
     title: "Rain town",
     synopsis: "<p>All the rain</p>",
-    notes: "<p>Book rain</p>",
     chapters: [
-      { id: "c1", title: "Dry", color: null, notes: "" },
-      { id: "c2", title: "Rain falls", color: null, notes: "<p>Chapter rain</p>" },
+      { id: "c1", title: "Dry", color: null },
+      { id: "c2", title: "Rain falls", color: null },
     ],
     scenes: [
       { ...plainScene, id: "loose", title: "Rain, loose", prompt: "Will rain come?" },
@@ -29,9 +29,10 @@ function rainy(): Story {
         ...{ id: "late", chapter: "c2", title: "Rain late" },
         precis: '<p>A <mark data-n="n1">ra<strong>in</strong></mark> &amp; more</p>',
         text: "<p>First line</p><p>Then RAIN and rain</p>",
-        notes: "<p>Scene rain</p>",
-        stamps: [{ kind: "words", words: "more rain" }],
-        tags: [{ tag: "t1", intensity: 5, role: "Brings rain" }],
+        tags: [
+          { tag: "t1", intensity: 5, role: "Brings rain" },
+          { tag: "t2", intensity: 1, role: "", words: "more rain" },
+        ],
       },
       { ...plainScene, id: "early", chapter: "c1", title: "Early rain" },
     ],
@@ -40,6 +41,7 @@ function rainy(): Story {
         ...{ id: "t1", name: "Rainmaker", type: "character", icon: null, color: null },
         ...{ otherNames: ["Mr Rain"], description: "<p>Rain man</p>", notes: "Rain notes" },
       },
+      usualTag("words", "t2"),
     ],
     ideas: [
       { ...plainIdea, id: "i1", text: "Rain dance\nSecond line" },
@@ -82,9 +84,6 @@ test("every text of the story is found, by kind and in story order", () => {
     "ideas | Rain dance – Wet street | Link | ",
     "notes | “rain” | Note | Rain late",
     "notes | “rain” | Passage | Rain late",
-    "jotter | Rain late | Jotter | Rain falls",
-    "jotter | Rain falls | Jotter | ",
-    "jotter | Rain town | Jotter | ",
     "story | Rain town | Title | ",
     "story | Rain town | Synopsis | ",
   ]);
@@ -119,12 +118,12 @@ test("a result shows the line with the first match, and how many more there are"
 
 test("a long line is cut around the match, at a word", () => {
   const long = `${"before ".repeat(20)}needle ${"after ".repeat(40)}`;
-  const story = { ...newStory(), notes: `<p>${long}</p>` };
+  const story = { ...newStory(), synopsis: `<p>${long}</p>` };
   const [{ excerpt }] = find(story, "needle");
   expect(excerpt).toMatch(/^…before before .*needle after .*…$/);
   expect(excerpt.length).toBeLessThan(145);
   const [{ excerpt: unbroken }] = find(
-    { ...story, notes: `<p>${"x".repeat(90)}needle</p>` },
+    { ...story, synopsis: `<p>${"x".repeat(90)}needle</p>` },
     "needle",
   );
   expect(unbroken).toBe(`…${"x".repeat(40)}needle`);
@@ -145,7 +144,7 @@ test("the prompt of the app isn't the author's, nor is one that a précis has re
 
 test("the results of each kind are counted", () => {
   expect(countKinds(find(rainy(), "rain"))).toEqual({
-    ...{ scenes: 6, text: 1, chapters: 1, tags: 5, ideas: 3, notes: 2, jotter: 3, story: 2 },
+    ...{ scenes: 6, text: 1, chapters: 1, tags: 5, ideas: 3, notes: 2, story: 2 },
   });
 });
 

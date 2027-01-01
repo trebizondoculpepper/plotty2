@@ -1,4 +1,5 @@
 import type { Stamp } from "../../model/stamps.ts";
+import type { GripRoom } from "./grip.ts";
 import {
   isBelow,
   middle,
@@ -9,18 +10,31 @@ import {
   type Band,
   type Ring,
 } from "./geometry.ts";
+import { LINE, type Label } from "./labels.ts";
 
 /** More than these are only counted. */
-export const MOST_STAMPS = 3;
+const MOST_STAMPS = 3;
 /** Half the width of a stamp on the wheel. */
 export const STAMP = 8;
 /** From the middle of one stamp to that of the next. */
 const STEP = 18;
+/** Half the width of a stamp with its edge. */
+const EDGE = STAMP + 1;
+/** From there to the sides of the scene, where a line shows that it is selected. */
+const GAP = 3;
 
 /** Where a stamp stands, by its distance from the centre and its angle from the top. */
-export interface StampPlace {
+interface StampPlace {
   readonly radius: number;
   readonly angle: number;
+}
+
+/** The stamps of a scene that are drawn, and the others, which a number stands for. */
+export interface StampRow {
+  readonly shown: readonly Stamp[];
+  readonly hidden: readonly Stamp[];
+  /** The number comes after the last one that is shown. */
+  readonly placeOf: (i: number) => StampPlace;
 }
 
 /** The same for a lightbulb, with half its width. */
@@ -39,36 +53,69 @@ function marks(stamps: readonly Stamp[]): number {
   return Math.min(stamps.length, MOST_STAMPS + 1);
 }
 
-/** The part of a ring that is left for the title of a scene. Its stamps and its bulb stand nearer to the hub. */
-export function roomFor(stamps: readonly Stamp[], ring: Ring, bulb: BulbPlace | null): Ring {
-  const inner = bulb ? bulb.radius + bulb.size - 2 : ring.inner + marks(stamps) * STEP;
-  return { ...ring, inner };
-}
-
-/** From the hub outwards, one after the other along the middle of the scene. */
-export function onRing({ inner }: Ring, arc: Arc) {
-  return (i: number): StampPlace => ({
-    radius: inner + STAMP + 4 + i * STEP,
-    angle: middle(arc),
-  });
-}
-
-/** Side by side along the inner edge of the track, from left to right on the page. */
-export function onTrack(stamps: readonly Stamp[], arc: Arc) {
-  const radius = TRACK.inner + STAMP + 1;
-  const step = (STEP / radius) * (180 / Math.PI) * (isBelow(middle(arc)) ? -1 : 1);
-  return (i: number): StampPlace => ({
-    radius,
-    angle: middle(arc) + (i - (marks(stamps) - 1) / 2) * step,
-  });
+/** The part of a ring that is left for the title of a scene. Its bulb stands nearer to the hub. */
+export function roomFor(ring: Ring, bulb: BulbPlace | null): Ring {
+  return bulb ? { ...ring, inner: bulb.radius + bulb.size - 2 } : ring;
 }
 
 /**
- * After the stamps, or farther out where the scene is wide enough for it. On a wheel with very many
+ * Along the outer edge of a scene, like the signs at one end of a menu bar: the first at the
+ * clockwise end, and the others anticlockwise from it. So the first never moves. They end where the
+ * title is, or the grip, which keeps its room while it doesn't show.
+ */
+export function onRing(
+  stamps: readonly Stamp[],
+  { outer }: Band,
+  arc: Arc,
+  title: Label,
+  grip: GripRoom | null,
+): StampRow {
+  const radius = outer - EDGE - GAP;
+  const first = Math.asin((EDGE + GAP) / radius) / DEGREE;
+  const step = (2 * Math.asin(STEP / 2 / radius)) / DEGREE;
+  const placeOf = (i: number) => ({ radius, angle: arc.start + arc.width - first - i * step });
+  /** The title runs along the middle, as high as its lines. */
+  const high = title.lines.length === 0 ? 0 : (title.lines.length * title.size * LINE) / 2;
+  const isFree = (i: number) => {
+    const fromStart = arc.width - first - i * step;
+    // Measured straight across, and a scene can be wider than a quarter of the circle.
+    if (fromStart < first) return false;
+    const angle = fromStart - arc.width / 2;
+    const across = angle >= 90 ? Infinity : radius * Math.sin(angle * DEGREE);
+    if (title.lines.length > 0 && across < high + EDGE + 1) return false;
+    if (!grip) return true;
+    const apart = Math.hypot(across, radius * Math.cos(angle * DEGREE) - grip.radius);
+    return across > 0 && apart >= grip.reach + EDGE;
+  };
+  let room = 0;
+  while (room <= MOST_STAMPS && isFree(room)) room++;
+  return { ...split(stamps, room), placeOf };
+}
+
+/** Which stamps show where there is room for so many marks. The number takes the room of one. */
+function split(stamps: readonly Stamp[], room: number): Omit<StampRow, "placeOf"> {
+  if (room === 0) return { shown: [], hidden: [] };
+  const most = Math.min(room, MOST_STAMPS);
+  const shown = stamps.length <= most ? stamps.length : Math.min(room - 1, MOST_STAMPS);
+  return { shown: stamps.slice(0, shown), hidden: stamps.slice(shown) };
+}
+
+/** Side by side along the inner edge of the track, from left to right on the page. */
+export function onTrack(stamps: readonly Stamp[], arc: Arc): StampRow {
+  const radius = TRACK.inner + STAMP + 1;
+  const step = (STEP / radius) * (180 / Math.PI) * (isBelow(middle(arc)) ? -1 : 1);
+  return {
+    ...split(stamps, MOST_STAMPS + 1),
+    placeOf: (i) => ({ radius, angle: middle(arc) + (i - (marks(stamps) - 1) / 2) * step }),
+  };
+}
+
+/**
+ * Next to the hub, or farther out where the scene is wide enough for it. On a wheel with very many
  * scenes it is smaller.
  */
-export function bulbOnRing(stamps: readonly Stamp[], { inner, outer }: Ring, arc: Arc): BulbPlace {
-  const first = inner + STAMP + 4 + marks(stamps) * STEP;
+export function bulbOnRing({ inner, outer }: Ring, arc: Arc): BulbPlace {
+  const first = inner + STAMP + 4;
   const half = Math.tan(Math.min(arc.width / 2, 45) * DEGREE);
   const farthest = Math.max(first, inner + (outer - inner) * FARTHEST);
   const radius = Math.min(Math.max(first, STAMP / SHARE / half), farthest);

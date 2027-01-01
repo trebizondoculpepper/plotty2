@@ -318,7 +318,7 @@ test("a place becomes a Location with the keys, tags a scene, filters, and is sa
   await chooseInMenu(page, "Download story");
   const buffer = readFileSync(await (await download).path());
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
   await page.getByRole("tab", { name: "Tags" }).press("Enter");
   await expect(page.getByRole("region", { name: "Location" })).toContainText("The pier");

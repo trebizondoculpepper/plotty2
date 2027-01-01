@@ -1,7 +1,7 @@
 import { allChapters, partOf } from "./placement.ts";
-import type { JotterTab } from "./jotter.ts";
 import { toPlainText } from "./richText.ts";
 import { storyOrder } from "./sceneOrder.ts";
+import { stampsOf } from "./stamps.ts";
 import { FIRST_PROMPT, type Scene, type Story } from "./story.ts";
 import { allNotes } from "./allNotes.ts";
 import { activeLinks } from "./ideaLinks.ts";
@@ -17,7 +17,6 @@ export const SEARCH_KINDS = [
   "tags",
   "ideas",
   "notes",
-  "jotter",
   "story",
 ] as const;
 export type SearchKind = (typeof SEARCH_KINDS)[number];
@@ -35,8 +34,6 @@ type Source =
   | { readonly what: "idea"; readonly id: string }
   /** The id is that of its idea. */
   | { readonly what: "note"; readonly id: string; readonly scene: string }
-  /** The id is that of the scene or chapter, and empty for the whole book. */
-  | { readonly what: "jotter"; readonly id: string; readonly tab: JotterTab }
   | { readonly what: "story"; readonly field: "title" | "synopsis" };
 
 /** One text of the story. */
@@ -82,7 +79,7 @@ export function searchable(story: Story): readonly Entry[] {
     const { id, chapter, prompt } = scene;
     const title = sceneTitle(scene);
     const place = chapterPlace(story, chapter);
-    const { precis, text, notes } = plainTexts(scene);
+    const { precis, text } = plainTexts(scene);
     const at = (field: "title" | "precis" | "text") => ({ what: "scene", id, field }) as const;
     add("scenes", at("title"), [title, "Title", scene.title], place);
     add("scenes", at("precis"), [title, "Précis", precis], place);
@@ -90,7 +87,7 @@ export function searchable(story: Story): readonly Entry[] {
     if (precis === "" && prompt !== FIRST_PROMPT) {
       add("scenes", at("precis"), [title, "Prompt", prompt], place);
     }
-    for (const { words } of scene.stamps) {
+    for (const { words } of stampsOf(story, scene)) {
       add("scenes", at("title"), [title, "Stamp", words], place);
     }
     add("text", at("text"), [title, "Main text", text], place);
@@ -98,16 +95,13 @@ export function searchable(story: Story): readonly Entry[] {
       const words = [title, `Role of ${tags.get(tag) ?? ""}`, role] as const;
       add("tags", { what: "role", id, tag }, words, place);
     }
-    add("jotter", { what: "jotter", id, tab: "scene" }, [title, "Jotter", notes], place);
   }
-  for (const { id, title, notes } of allChapters(story)) {
+  for (const { id, title } of allChapters(story)) {
     const name = chapters.get(id) ?? "";
     const isPlaced = partOf(story, id) === "chapters";
     const place = isPlaced ? "" : "Unplaced";
     const words = [name, division.One, title] as const;
     add("chapters", { what: isPlaced ? "chapter" : "unplacedChapter", id }, words, place);
-    const jotted = [name, "Jotter", toPlainText(notes)] as const;
-    add("jotter", { what: "jotter", id, tab: "chapter" }, jotted, place);
   }
   for (const { id, name, otherNames, description, notes } of story.tags) {
     const source = { what: "tag", id } as const;
@@ -142,8 +136,6 @@ export function searchable(story: Story): readonly Entry[] {
     add("ideas", { what: "idea", id }, [names, "Link", label]);
   }
   const book = story.title.trim() === "" ? "Whole book" : story.title;
-  const ofBook = { what: "jotter", id: "", tab: "book" } as const;
-  add("jotter", ofBook, [book, "Jotter", toPlainText(story.notes)]);
   add("story", { what: "story", field: "title" }, [book, "Title", story.title]);
   const synopsis = toPlainText(story.synopsis);
   add("story", { what: "story", field: "synopsis" }, [book, "Synopsis", synopsis]);
@@ -187,7 +179,6 @@ export function countKinds(found: readonly Found[]): Readonly<Record<SearchKind,
     tags: 0,
     ideas: 0,
     notes: 0,
-    jotter: 0,
     story: 0,
   };
   for (const { kind } of found) counts[kind] += 1;
@@ -215,7 +206,6 @@ function firstLine(text: string): string {
 interface PlainTexts {
   readonly precis: string;
   readonly text: string;
-  readonly notes: string;
 }
 
 /** Of a scene, which is another object after each change to it. A long story has a lot of text. */
@@ -227,7 +217,6 @@ function plainTexts(scene: Scene): PlainTexts {
   const texts = {
     precis: toPlainText(scene.precis),
     text: toPlainText(scene.text),
-    notes: toPlainText(scene.notes),
   };
   known.set(scene, texts);
   return texts;

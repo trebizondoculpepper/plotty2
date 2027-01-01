@@ -187,17 +187,24 @@ export function linkToStory(story: Story, id: string, link: Belonging): StoryEdi
   );
 }
 
-/** Writes down an idea that belongs to a scene or chapter. Its title is the first line of its text. */
-export function addIdeaFor(
+/** What the author can write a note on, besides the words of a scene. */
+export type NoteTarget = Belonging | { readonly kind: "tag"; readonly id: string };
+
+/**
+ * Writes down a note on a scene, a chapter, the book or a tag: an idea without a place, which is
+ * linked to it, or has the tag.
+ */
+export function addNoteOn(
   story: Story,
-  title: string,
-  notes: string,
-  link: Belonging,
+  words: RichText,
+  target: NoteTarget,
 ): StoryEdit<Idea, "blank" | "missing"> {
-  // Otherwise the first line of the notes would be its title.
-  if (title.trim() === "") return { ok: false, problem: "blank" };
-  const edit = addIdea(story, `${title.trim()}\n${notes.trim()}`);
-  return edit.ok ? linkToStory(edit.story, edit.thing.id, link) : edit;
+  const edit = addFormattedIdea(story, words, "event", null);
+  if (!edit.ok) return edit;
+  const { id } = edit.thing;
+  return target.kind === "tag"
+    ? tagIdea(edit.story, id, target.id)
+    : linkToStory(edit.story, id, target);
 }
 
 /** Ends a direct link of an idea to a scene, a chapter or the book. Both stay, with all other links. */

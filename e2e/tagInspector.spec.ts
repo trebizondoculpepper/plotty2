@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openTag } from "./tagType.ts";
-import { inspectorNamed, keepAcross } from "./inspector.ts";
+import { chooseIn, inspectorNamed, keepAcross, optionsOf } from "./inspector.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import type { Story } from "../src/model/story.ts";
@@ -59,7 +59,7 @@ test("the Inspector lists the scenes of a tag, and opens each in the Scene Inspe
   ]);
   await expectAccessible(page);
   // On the two sides, both show.
-  await button(page, "Move Tag Inspector to the left").click();
+  await chooseIn(optionsOf(page, "Tag Inspector"), "Move to the left", "click");
   await inWindow(page, "Last seen — Rose").click();
   const editor = inspectorNamed(page, "Scene Inspector");
   await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Rose");

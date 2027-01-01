@@ -42,7 +42,7 @@ export function StoryPage({ story, change, saving, onOpenTag, ...on }: ViewProps
         />
       </section>
       <StoryKindChoice story={story} change={change} />
-      <SavedVersion saving={saving} onSave={on.onSave} />
+      <SavedVersion saving={saving} onSave={on.onSave} onStories={on.onStories} />
       <StoryFile story={story} saving={saving} onDownload={on.onDownload} />
       <AutosaveStatus saving={saving} onSettings={on.onAutosave} />
       <Numbers story={story} />

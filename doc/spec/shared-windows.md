@@ -24,7 +24,7 @@ It holds, from top to bottom:
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
 - "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything, and it never folds by itself while the author writes. Whether it is folded is remembered on this device for scenes that have a text.
 - For a scene with pictures, "Picture for this scene", where [one of them or none](story-model.md#the-picture-of-a-scene) is chosen, and each can be [named and removed](story-model.md#looking-at-pictures).
-- "[Linked ideas](ideas.md#linked-ideas)", those that are linked directly to the scene, with "New linked idea…" and "Link existing idea…".
+- "[Linked ideas](ideas.md#linked-ideas)", those that are linked directly to the scene, with "Add note…" and "Link existing idea…".
 - "From idea:" with the ideas it [came from](ideas.md#the-link-back), if any.
 - "Notes" and "Tag", for [notes on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) of the précis or the main text, which become ideas, and for tags with a passage.
 
@@ -77,24 +77,28 @@ Each choice is one step of Undo.
 
 ## Stamps
 
-Small marks on scenes. There are six kinds: a question, something to fix, a tick, a star, a rewrite, and one with words of the writer's own. The writer decides what each means. A scene has at most one of each kind. Their colours are in [Appearance](appearance.md#stamps).
+Small marks on scenes. **Every [tag of the type Utility](story-model.md#utility-tags-are-stamps) is one,** and no other tag is. A new story has six: a question, something to fix, a tick, a star, a rewrite, and one with words of the writer's own. The writer decides what each means, and makes more or removes some in the [tag library](tags.md). A scene has each at most once. Their colours are in [Appearance](appearance.md#stamps).
+
+**They stand in the order of the tags,** in the window, in the menus and on a scene. Each has the icon and the name of its tag. Without an icon, the first letter of the name stands there. When a tag becomes a Utility tag or stops being one, that shows everywhere at once. Its links stay.
 
 They show on the wheel, in Overview, on cards, in List and in the contents of Text. Hovering over one with words shows them. Double-clicking a stamp removes it, when none is picked.
 
 ### The window
 
-"Stamps" above the view opens a small sheet, "STAMPS", with "★ POSTAGE ★" and the six stamps. It starts near the top left, and its place is remembered on this device.
+"Stamps" above the view opens a small sheet, "STAMPS", with "★ POSTAGE ★" and all stamps. Those of the writer's own have their names below their signs, since many have the same sign. It starts near the top left, and its place is remembered on this device.
 
-- **Picking** a stamp says "Click a scene to place this stamp. Click it again to remove it." Then a click on a scene, in any view, or `Return` on it, adds or takes off the stamp and does nothing else: it doesn't select or open. A button on a scene still does its own work, and a scene can still be dragged. A line in the window says what was put on or taken off. Clicking the stamp again, `Escape` or closing the window puts it down. While a stamp is picked, the first `Escape` puts it down and the next one closes the window.
+- **Picking** a stamp says "Click a scene to place this stamp. Click it again to remove it." Then a click on a scene, in any view, or `Return` on it, adds or takes off the stamp and does nothing else: it doesn't select or open. A button on a scene still does its own work, and a scene can still be dragged. A line in the window says what was put on or taken off. Clicking the stamp again, `Escape` or closing the window puts it down. While a stamp is picked, the first `Escape` puts it down and the next one closes the window. A stamp whose tag is deleted, or gets another type, can't be placed.
 - **With several scenes selected,** choosing a stamp puts it at once on all whose names stand [above the view](page-frame.md#the-bar-of-the-view), and on no other. The window says so: "3 scenes are selected. Choose a stamp to put it on all of them. If all have it, it is removed." The button is pressed while all have it. The stamp isn't picked up, and the selection stays. Undo takes one step for all of them. With Aa, the words in the field take the place of older ones, and without words those that have an Aa keep theirs. A stamp that was picked before still goes where the author clicks.
+- **A story without stamps** says "This story has no stamps. Every tag of the type Utility is one." "Add the usual stamps" adds those that a new story has, in one step of Undo. Nothing else adds any.
+- **"Add the usual stamps"** is in the window whenever one of the six is missing, such as in an older story that had only some of them. It adds the missing ones.
 - With none picked it says "Pick a stamp, then click scenes. With none picked, double-click a stamp to remove it."
-- **"Stamp text (for Aa)"** holds the words for the stamp Aa, which can also have none. Clicking a scene whose Aa has other words gives it the new ones. Without words in the field, the click takes the old one off.
+- **"Stamp text (for Aa)"** is there while the story has that stamp. It holds the words for the stamp Aa, which can also have none. Clicking a scene whose Aa has other words gives it the new ones. Without words in the field, the click takes the old one off.
 - **"Dim scenes without"** [fades](common-rules.md#how-things-fade) every scene without the chosen stamp, in every view that shows scenes. It starts on "No dimming". It goes on when the window is closed, and then every view says "Stamps: scenes with the stamp “Star” (4 of 20); others dimmed", with "Clear filter".
-- The bottom shows how many are "PLACED", and "CLEAR STAMPS". That asks "Remove all 12 stamps?" with "Yes, remove all" and "Cancel", and goes away after 6 seconds. Undo brings them back.
+- The bottom shows how many are "PLACED", and "CLEAR STAMPS". That asks "Remove all 12 stamps?" with "Yes, remove all" and "Cancel", and goes away after 6 seconds. It takes every stamp off every scene, the writer's own too, in one step of Undo. The tags stay, and so does every link to a tag that is no stamp.
 
 ### On a card
 
-"+ Stamp" on a card or above a text opens a menu of the six, with "✓" on those the scene has. Clicking one adds or removes it and closes the menu. "Text" is Aa. Typing words and pressing `Return` places Aa with them, in place of the one that was there.
+"+ Stamp" on a card or above a text opens a menu of all stamps, with "✓" on those the scene has. Clicking one adds or removes it and closes the menu. "Text" is Aa. Typing words and pressing `Return` places Aa with them, in place of the one that was there. In a story without stamps the menu has "Add the usual stamps", and then shows them.
 
 ## Tag filter
 
@@ -116,27 +120,28 @@ The filter isn't saved.
 
 Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So does the menu key or `Shift`+`F10` while the scene has the focus. If the scene is one of several that are selected, the menu is for all of them. Otherwise the scene becomes the selection.
 
-| Item                               | When                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| "Scene Inspector"                  | One scene                                                                                                     |
-| "Linked ideas (2)"                 | One scene that has any on the board. It opens the Scene Inspector [at them](ideas.md#the-lightbulb)           |
-| "Jotter"                           | One scene. It opens the [Jotter](finding.md#jotter) at the notes of that scene                                |
-| "Split"                            | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |
-| "Add before"                       | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |
-| "Show details" or "Hide details"   | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                  |
-| "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one scene that has a chapter and isn't the first in it |
-| "New linked idea…"                 | One scene. It [writes down an idea](ideas.md#belonging-to-a-scene-or-chapter) that is linked to the scene     |
-| "Link existing idea…"              | One scene. It [links an idea](ideas.md#belonging-to-a-scene-or-chapter) from the board to the scene           |
-| "Stamps", or "Stamp 3 scenes"      | Always. It opens the six [stamps](#stamps) beside the menu                                                    |
-| "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                            |
-| "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                    |
-| "Unplace", or "Unplace 3 scenes"   | At least one of them is placed                                                                                |
-| "Delete", or "Delete 3 scenes"     | Always. It becomes "Click again to confirm" and deletes on the second click                                   |
+| Item                               | When                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| "Scene Inspector"                  | One scene                                                                                                                       |
+| "Linked ideas (2)"                 | One scene that has any on the board. It opens the Scene Inspector [at them](ideas.md#the-lightbulb)                             |
+| "Jotter"                           | One scene. It opens the [Jotter](finding.md#jotter) at the notes of that scene                                                  |
+| "Split"                            | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                                              |
+| "Add before"                       | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                                              |
+| "Show details" or "Hide details"   | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                                    |
+| "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one scene that has a chapter and isn't the first in it                   |
+| "Add note…"                        | One scene. It [writes down a note](ideas.md#a-note-on-a-scene-a-chapter-or-a-tag), which is an idea that is linked to the scene |
+| "Link existing idea…"              | One scene. It [links an idea](ideas.md#belonging-to-a-scene-or-chapter) from the board to the scene                             |
+| "Stamps", or "Stamp 3 scenes"      | Always. It opens all [stamps](#stamps) beside the menu                                                                          |
+| "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                                              |
+| "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                                      |
+| "Unplace", or "Unplace 3 scenes"   | At least one of them is placed                                                                                                  |
+| "Delete", or "Delete 3 scenes"     | Always. It becomes "Click again to confirm" and deletes on the second click                                                     |
 
 - **"Move to…"** does with two lists what dragging does. "Chapter", or "Act", is always open and has the groups "In the book" and "Unplaced". The second begins with "Unplaced" itself, for scenes without a chapter. Each chapter has its colour and its title. **A title that several in a group have gets their places,** such as "Cut (2)" and "Cut (5)", which change when the chapters are moved. An arrow key, a click or a tap chooses one, and so does `Return` after its first letters. "Position" has "At the start", and "After 2. Snow" for each scene there. It begins with where the scene is now. After choosing another chapter it is at the end. "Cancel", `Escape` and a click outside change nothing.
 - Each stamp stands there with its sign and its name, such as "Stamp: ? Question". It is "Remove stamp: ? Question" when all of the scenes have it. The window "Stamps" isn't needed for this, and stays as it is.
 - "Stamp: Aa Text" asks for the words in a dialog. Cancelling it adds nothing.
 - Stamping several scenes adds the stamp to those that lack it, and leaves the others.
+- In a story without stamps there is only "Add the usual stamps".
 - The menu stays inside the window. It closes with `Escape`, on a click outside, and when the page scrolls. One that is too long for the window scrolls, and stays open while it does. The arrow keys move through it.
 - A long press doesn't also drag. Moving more than 8 pixels before the time is up cancels it.
 - Over a field inside a scene, the menu is the browser's own. A title in [Overview](scenes.md) has the menu of its scene, until the cursor is in it.

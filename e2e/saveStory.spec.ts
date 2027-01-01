@@ -3,6 +3,7 @@ import { expectAccessible } from "./accessible.ts";
 import { choosePlace, expectAutosaved } from "./autosaved.ts";
 import { button, expectSaid, message, tabTo } from "./byName.ts";
 import { chooseInMenu, expectCan, knowsAutosave, openBlank } from "./open.ts";
+import { openFromShelf } from "./myStories.ts";
 import { rename, expectTitle } from "./storyTitle.ts";
 
 const naming = (page: Page) => page.getByRole("dialog", { name: "Name your story" });
@@ -152,6 +153,19 @@ test("a save that fails stays on the page, and can be tried again or downloaded"
   expect(await versions(page)).toEqual(["Cinder"]);
 });
 
+test("a save takes along the title of a chapter that is being typed", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await choosePlace(page, "Off");
+  await button(page, "Add a chapter").click();
+  await page.keyboard.type("Arrival");
+  await page.keyboard.press("ControlOrMeta+s");
+  await expectSaid(page, "Saved “Cinder”");
+  await page.reload();
+  await expectTitle(page, "Cinder");
+  await expect(page.getByText("Arrival. Double-click for the Chapter Inspector")).toHaveCount(1);
+});
+
 test("the error of a save goes with its story, since its buttons are about the open one", async ({
   page,
 }) => {
@@ -212,8 +226,7 @@ test("what was saved outlives the autosaved copies, and opens again", async ({ p
   await button(page, "Click again to delete").click();
   await expectSaid(page, "Deleted.");
   await page.keyboard.press("Escape");
-  await chooseInMenu(page, "New story");
-  await page.getByRole("button", { name: /^Open Cinder/ }).click();
+  await openFromShelf(page, "Cinder");
   await expectTitle(page, "Cinder");
   await setup(page).click();
   await expect(state(page)).toContainText("No changes since.");

@@ -1,0 +1,48 @@
+.notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+
+/* The lists inside the notes keep their own look. */
+.notes ul:not([role="textbox"] *, [data-formatted] *) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.notes > ul > .note + .note,
+.notes > form {
+  padding-top: 10px;
+  border-top: 1px solid currentcolor;
+}
+
+.words {
+  padding: 4px 8px;
+}
+
+.words p {
+  margin: 0;
+}
+
+.notes .done {
+  margin: 0;
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

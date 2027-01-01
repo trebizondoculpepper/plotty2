@@ -23,7 +23,8 @@ interface MainMenuProps {
   readonly undo: () => void;
   readonly redo: () => void;
   readonly onNew: () => void;
-  readonly onLoad: () => void;
+  readonly onOpen: () => void;
+  readonly onUpload: () => void;
   readonly onSave: () => void;
   readonly onDownload: () => void;
   readonly onExport: () => void;
@@ -34,7 +35,7 @@ interface MainMenuProps {
 /** Undo and Redo, and what is done to the story as a whole or to the app, and not all the time. */
 export function MainMenu(props: MainMenuProps) {
   const { story, before, after, undo, redo, cameBack } = props;
-  const { onNew, onLoad, onSave, onDownload, onExport, onSettings, onHistory } = props;
+  const { onNew, onOpen, onUpload, onSave, onDownload, onExport, onSettings, onHistory } = props;
   const [isOpen, setIsOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const afterClosing = useAfterClosing(isOpen);
@@ -76,8 +77,11 @@ export function MainMenu(props: MainMenuProps) {
           <MenuItem className={menu.item} onAction={() => choose(onNew)}>
             New story
           </MenuItem>
-          <MenuItem className={menu.item} onAction={() => choose(onLoad)}>
-            Load story
+          <MenuItem className={menu.item} onAction={() => choose(onOpen)}>
+            Open story
+          </MenuItem>
+          <MenuItem className={menu.item} onAction={() => choose(onUpload)}>
+            Upload story
           </MenuItem>
           <MenuItem className={menu.item} onAction={() => choose(onSave)}>
             Save story

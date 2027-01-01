@@ -1,13 +1,15 @@
 import {
   addIdeaToScene,
+  addNoteOn,
   eachIdea,
   endBelonging,
   linkToStory,
   promoteToScene,
   promoteToTag,
+  type NoteTarget,
 } from "../model/ideas.ts";
 import { linkPassage, unlinkPassage, type Passage, type PassageField } from "../model/passages.ts";
-import type { Belonging, Story } from "../model/story.ts";
+import type { Belonging, Idea, RichText, Story } from "../model/story.ts";
 import { tagType } from "../model/tagTypes.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { count } from "../reports/reports.ts";
@@ -47,6 +49,19 @@ export function addToScene(
   if (!edit.ok) return null;
   const title = sceneTitle(edit.thing[0]);
   return ids.length === 1 ? `Added to ${title}` : `${ids.length} ideas added to ${title}`;
+}
+
+/** Saves a note on a scene, a chapter, the book or a tag, wherever it was written. Gives its idea. */
+export function addNoteTo(
+  story: Story,
+  change: Change,
+  words: RichText,
+  target: NoteTarget,
+): Idea | null {
+  const edit = attempt(story, change, (now) => addNoteOn(now, words, target));
+  if (!edit.ok) return null;
+  count("jotter.add");
+  return edit.thing;
 }
 
 /** Ends a direct link, from either side. The idea and the scene or chapter stay. Says whether it was done. */

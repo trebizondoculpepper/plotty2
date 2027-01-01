@@ -7,7 +7,7 @@ import { Search } from "./frame/Search.tsx";
 import { showFound } from "./ui/showFound.ts";
 import { SelectedNames } from "./frame/SelectedNames.tsx";
 import { StoryTitle } from "./frame/StoryTitle.tsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import styles from "./App.module.css";
 import { useStillPage } from "./ui/useStillPage.ts";
@@ -21,6 +21,7 @@ import { FilterNews } from "./frame/FilterNews.tsx";
 import { Messages } from "./frame/Messages.tsx";
 import { SameFile } from "./frame/SameFile.tsx";
 import { useNotices } from "./frame/useNotices.ts";
+import { useSaveReminder } from "./frame/useSaveReminder.ts";
 import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
 import { History } from "./frame/History.tsx";
 import { useEditLog } from "./frame/useEditLog.ts";
@@ -32,6 +33,9 @@ import { Welcome, type WayOn } from "./frame/Welcome.tsx";
 import { endWelcome, isWelcomed, turnTours } from "./state/tours.ts";
 import { writeOnce } from "./frame/pencil.ts";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
+import { KeepFirst } from "./frame/KeepFirst.tsx";
+import { MyStories } from "./frame/MyStories.tsx";
+import { useMyStories } from "./frame/useMyStories.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
 import { NameStory } from "./frame/NameStory.tsx";
@@ -53,6 +57,7 @@ import {
   type Story,
 } from "./model/story.ts";
 import { storyFrom } from "./model/template.ts";
+import { withUtilityTags } from "./model/utilityTags.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle, storyTitle } from "./model/titles.ts";
@@ -84,8 +89,9 @@ import { EXAMPLES } from "./examples.ts";
 import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type ViewProps } from "./view.ts";
-import { isOvertaken, isUnsaved, type Inspector } from "./state/inspectors.ts";
+import { isOvertaken, isSameThing, isUnsaved, type Inspector } from "./state/inspectors.ts";
 import { inspectorNames } from "./windows/inspectorNames.ts";
+import { dropJotterDrafts, hasJotterDrafts, useJotterDraftsKept } from "./state/jotterDrafts.ts";
 import { saveDrafts } from "./windows/saveDrafts.ts";
 import { UnsavedFirst } from "./windows/UnsavedFirst.tsx";
 import { Docks } from "./windows/Docks.tsx";
@@ -97,10 +103,10 @@ import { StampsWindow } from "./windows/StampsWindow.tsx";
 import { IdeaInspector } from "./windows/IdeaInspector.tsx";
 import { TagInspector } from "./windows/TagInspector.tsx";
 import { TagMenu, type TagTask } from "./frame/TagMenu.tsx";
-import { tagAt } from "./ui/tagAt.ts";
+import { tagAt, tagOnPage } from "./ui/tagAt.ts";
 import { ChapterInspector } from "./windows/ChapterInspector.tsx";
 import { isBeside } from "./windows/inspectorPlaces.ts";
-import { useInspectors } from "./windows/useInspectors.ts";
+import { useInspectors, type OpenInspector } from "./windows/useInspectors.ts";
 import { allChapters } from "./model/placement.ts";
 import { useColoring } from "./windows/useColoring.ts";
 import { useStamping } from "./windows/useStamping.ts";
@@ -118,8 +124,11 @@ type Colors = Readonly<Record<"scene" | "chapter" | "idea", Color | null>>;
 
 const ANY_COLOR: Colors = { scene: null, chapter: null, idea: null };
 
+/** A story that begins, with the tags that each one has at first. */
+const begun = (name: string, from: Start) => withUtilityTags(startOf(name, from));
+
 /** An example keeps its own title until the author gives another. */
-function begun(name: string, from: Start): Story {
+function startOf(name: string, from: Start): Story {
   if (from === null) return newStory(name);
   if ("group" in from) return storyFrom(from, name);
   const story = from.read();
@@ -128,8 +137,9 @@ function begun(name: string, from: Start): Story {
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
-  const { story, past, future, change, replace, start, turn, turns, before, after, ...history } =
+  const { story, past, future, change, replace, start, turn, turns, before, after, ...rest } =
     useStory(opened.steps.history);
+  const { attempt, takeBack, ...history } = rest;
   useUndoKeys(history);
   const [said, setSaid] = useSaid(turns);
   const moment = { story: originOf(story), turns };
@@ -187,7 +197,9 @@ export function App({ views, opened }: AppProps) {
     onTell: tell,
     onSettled: notices.settle,
   });
+  const reminder = useSaveReminder(autosave, files.askToSave);
   const [current, setCurrent] = useState<string | null>(null);
+  useJotterDraftsKept();
   const [isJotting, turnJotting] = useSwitch("jotter-open", false);
   const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
   const [jotterFocus, setJotterFocus] = useState(0);
@@ -263,6 +275,38 @@ export function App({ views, opened }: AppProps) {
   const scene = story.scenes.find(({ id }) => id === current);
 
   const inspectors = useInspectors(story, openId);
+  const myStories = useMyStories({
+    autosave,
+    onOpenCopy: files.openCopy,
+    onGiveUp: files.giveUpOpening,
+    onDownloadCopy: files.downloadCopy,
+    onDownload: files.save,
+    onTell: tell,
+    unfinished: () => [
+      ...(inspectors.holdsWork ? ["Changes in an Inspector"] : []),
+      ...(hasJotterDrafts() ? ["A new note in the Jotter"] : []),
+      ...(ideaDraft.trim() === "" ? [] : ["What you typed for a new idea"]),
+    ],
+  });
+  const { asked } = myStories;
+  // Another tab gives this story another title, and it has to be there before it is kept.
+  useEffect(
+    () =>
+      autosave.renameWith({
+        rename: (title) => flushSync(() => attempt((now) => renameStory(now, title))),
+        takeBack: () => flushSync(takeBack),
+      }),
+    [autosave, attempt, takeBack],
+  );
+  const tellApart = useEffectEvent((title: string) =>
+    tell({
+      kind: "notice",
+      about: "apart",
+      title: `“${title}” changed in another tab too.`,
+      more: ["Your changes here are kept as a story of their own. Both are in My Stories."],
+    }),
+  );
+  useEffect(() => autosave.whenApart((title) => tellApart(title)), [autosave]);
   const editButton = useRef<HTMLButtonElement>(null);
   const [wereWaiting, setWereWaiting] = useState(0);
   if (inspectors.waiting !== wereWaiting) {
@@ -292,7 +336,12 @@ export function App({ views, opened }: AppProps) {
   }
 
   function show(other: Story, screen: Screen | null, steps: OpenedSteps | null) {
-    replace(other, steps?.history);
+    // It goes on by itself, and Undo never leads out of it.
+    start(other, steps?.history);
+    // The author agreed to that before.
+    inspectors.giveUpWork();
+    dropJotterDrafts();
+    autosave.forgetBehind();
     setLostSteps((all) => new Map(all).set(originOf(other), steps?.lost ?? 0));
     setFollowedId(null);
     setColors(ANY_COLOR);
@@ -304,9 +353,16 @@ export function App({ views, opened }: AppProps) {
     setBeginning(null);
   }
 
+  async function upload(file: File) {
+    // One that was chosen before and is still waiting must not open in place of this one.
+    myStories.giveUp();
+    const next = await files.upload(file);
+    if (next) myStories.openNext(next);
+  }
+
   function create(name: string, from: Start) {
     const isBlank = name === "" && from === null;
-    files.giveUpOpening();
+    myStories.giveUp();
     setBeginning(null);
     if (name === "" && (from === null || "group" in from)) {
       tell({
@@ -463,10 +519,6 @@ export function App({ views, opened }: AppProps) {
         }
         showIdea(source.id);
         return;
-      case "jotter":
-        if (source.tab === "scene") setScene(source.id);
-        openJotter({ tab: source.tab, ...(source.tab === "chapter" && { chapter: source.id }) });
-        break;
       case "story":
         goToView(storyTab?.id ?? openId);
         break;
@@ -513,6 +565,9 @@ export function App({ views, opened }: AppProps) {
       focusOr((id === null ? null : chapterOnPage(id)) ?? chapterChooser.current);
     } else if (kind === "idea") {
       focusOr(ideaOnPage(id));
+    } else if (kind === "tag" && id !== null) {
+      // Its name is another element once it stands in the group of another type.
+      focusOr(tagOnPage(id));
     } else focusTab();
   }
 
@@ -576,7 +631,8 @@ export function App({ views, opened }: AppProps) {
       setWantsExample(false);
       setBeginning("asked");
     },
-    onLoad: () => chooser.current?.click(),
+    onOpen: myStories.show,
+    onUpload: () => chooser.current?.click(),
     onSave: versions.save,
     onDownload: files.askToSave,
     onExport: () => setIsExporting(true),
@@ -607,7 +663,8 @@ export function App({ views, opened }: AppProps) {
       },
       menu: {
         "New story": menu.onNew,
-        "Load story": menu.onLoad,
+        "Open story": menu.onOpen,
+        "Upload story": menu.onUpload,
         "Save story": menu.onSave,
         "Download story": menu.onDownload,
         "Export Markdown": menu.onExport,
@@ -664,6 +721,7 @@ export function App({ views, opened }: AppProps) {
     ideaDraft,
     onAutosave: () => setSetting("autosave"),
     onSave: versions.save,
+    onStories: myStories.show,
     onDownload: files.askToSave,
     saving,
     onIdeaDraft: setIdeaDraft,
@@ -690,7 +748,7 @@ export function App({ views, opened }: AppProps) {
     const chapter = allChapters(story).find((one) => one.id === id);
     return (
       chapter !== undefined &&
-      (["title", "notes", "color"] as const).some((field) => isOvertaken(draft, chapter, field))
+      (["title", "color"] as const).some((field) => isOvertaken(draft, chapter, field))
     );
   }
 
@@ -700,6 +758,7 @@ export function App({ views, opened }: AppProps) {
     const names = inspectorNames(story, all);
     return all.map((each, i) => ({
       key: each.key,
+      thing: `${each.kind} ${each.id}`,
       name: names[i],
       isUnsaved: isUnsaved(each, story),
       isOvertaken: holdsOvertaken(each),
@@ -707,13 +766,16 @@ export function App({ views, opened }: AppProps) {
   }
 
   function keepOnlyInspector(key: number, saves: boolean): boolean {
-    const others = inspectors.open.filter((each) => each.key !== key && isUnsaved(each, story));
+    const stays = inspectors.open.find((each) => each.key === key);
+    const others = inspectors.open.filter(
+      (each) => each !== stays && !(stays && isSameThing(each, stays)) && isUnsaved(each, story),
+    );
     if (saves && !saveDrafts(story, change, others)) return false;
     inspectors.keepOnly(key);
     return true;
   }
 
-  function inspectorWindow(each: Inspector) {
+  function inspectorWindow(each: OpenInspector) {
     const { key, kind, id, focusCount } = each;
     const own = { story, change, focusCount, place: inspectors.placeOf(each) };
     const onClose = () => closeInspector(each);
@@ -756,9 +818,15 @@ export function App({ views, opened }: AppProps) {
               draft={each.draft}
               onInspectIdea={viewProps.onInspectIdea}
               onDraft={(draft) => inspectors.set(key, { draft })}
+              isShared={inspectors.hasTwin(each)}
               wantedIdeas={each.wantedIdeas}
               awaited={chapters.find((one) => one.id === awaited) ?? null}
-              onDone={() => (awaited === null ? onClose() : inspectors.goOn(key))}
+              onDone={() => {
+                if (awaited !== null) return inspectors.goOn(key);
+                // For others about the same chapter too.
+                inspectors.set(key, { draft: {} });
+                onClose();
+              }}
               onClose={onClose}
             />
           </ViewGuard>
@@ -936,6 +1004,7 @@ export function App({ views, opened }: AppProps) {
                 {wasNarrowed && !isNarrowed && "Nothing is filtered now."}
               </output>
               <Said>{said}</Said>
+              <Said>{reminder.words}</Said>
               <output className={styles.unseen}>
                 {turn && (
                   // The same words twice are said twice.
@@ -953,7 +1022,7 @@ export function App({ views, opened }: AppProps) {
                 redo={history.redo}
                 {...menu}
               />
-              <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
+              <FileChooser ref={chooser} onUpload={(file) => void upload(file)} />
             </header>
             <Docks
               inDock={inspectors.inDock}
@@ -972,10 +1041,11 @@ export function App({ views, opened }: AppProps) {
               inspectors={inspectors.open.map(inspectorWindow)}
               messages={
                 <Messages
-                  all={notices.all}
+                  all={[...reminder.all, ...notices.all]}
                   onHeard={notices.hear}
-                  onClose={notices.close}
+                  onClose={(key) => reminder.close(key) || notices.close(key)}
                   ways={{
+                    ...reminder.ways,
                     save: { "Try again": files.save },
                     version: { "Try again": versions.save, "Download story": files.askToSave },
                   }}
@@ -1206,7 +1276,7 @@ export function App({ views, opened }: AppProps) {
                 onClose={() => setIsListingNotes(false)}
               />
             )}
-            {isWelcoming && <Welcome onGoOn={leaveWelcome} />}
+            {isWelcoming && <Welcome saving={saving} onGoOn={leaveWelcome} />}
             {beginning && !isWelcoming && (
               <NewStory
                 initial={wantsExample ? EXAMPLES[0] : null}
@@ -1216,13 +1286,35 @@ export function App({ views, opened }: AppProps) {
                 isFirst={beginning === "first"}
                 isUnsaved={saving.inFile === null && !autosave.isUntouched()}
                 onCreate={create}
-                onOpenCopy={files.openCopy}
-                onLoad={(file) => void files.load(file)}
+                onOpen={myStories.show}
+                onUpload={(file) => void upload(file)}
                 onDownload={files.save}
                 onClose={() => {
-                  files.giveUpOpening();
+                  myStories.giveUp();
                   setBeginning(null);
                 }}
+              />
+            )}
+            {myStories.isOpen && (
+              <MyStories
+                autosave={autosave}
+                onOpen={myStories.open}
+                onRename={myStories.rename}
+                onDownload={myStories.download}
+                onClose={myStories.close}
+              />
+            )}
+            {asked && (
+              <KeepFirst
+                {...{ story, saving, unfinished: asked.unfinished }}
+                next={asked.next.title}
+                isSafe={!autosave.wouldLose()}
+                onOpen={() => void myStories.goTo(asked.next)}
+                onWithout={() => void myStories.secureFirst(asked.next)}
+                onTryAgain={() => myStories.secureFirst(asked.next)}
+                onSave={() => myStories.saveFirst(asked.next, versions.saveNow)}
+                onDownload={files.save}
+                onClose={myStories.giveUp}
               />
             )}
             {versions.isNaming && (
@@ -1231,7 +1323,7 @@ export function App({ views, opened }: AppProps) {
             {files.sameAs !== null && (
               <SameFile name={files.sameAs} onClose={files.closeQuestion} onSave={files.save} />
             )}
-            <GuidedTour view={open?.id} focusElsewhere={focusTab} />
+            <GuidedTour view={open?.id} isNarrow={!inspectors.isWide} focusElsewhere={focusTab} />
             <footer>
               <VersionLabel {...__BUILD__} />
             </footer>

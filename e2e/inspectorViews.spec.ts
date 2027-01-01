@@ -1,7 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { button } from "./byName.ts";
-import { inspectorNamed, inspectorTab, keepAcross } from "./inspector.ts";
+import { button, expectSaid } from "./byName.ts";
+import {
+  chooseIn,
+  expectOn,
+  inspectorNamed,
+  inspectorTab,
+  keepAcross,
+  optionsOf,
+} from "./inspector.ts";
 import { expectCan, loadFile } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 
@@ -36,9 +43,9 @@ test("each waits in its own tab, as it was left", async ({ page }) => {
   await openStorm(page);
   const title = storm(page).getByRole("textbox", { name: "Title", exact: true });
   await title.fill("Thunder");
-  await button(page, "Move Chapter Inspector to the left").click();
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Move to the left", "click");
   await openScene(page, "Ash");
-  await button(page, "Float Scene Inspector").click();
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
   const before = await scene(page, "Ash").boundingBox();
 
   await tab(page, "Wheel").click();
@@ -66,13 +73,14 @@ test("several can be kept across tabs, docked or floating, beside those of the t
   page,
 }) => {
   await openStorm(page);
-  const pin = button(page, "Keep across tabs: Chapter Inspector");
-  await expect(pin).toHaveAttribute("aria-pressed", "false");
-  await pin.press("Enter");
-  await expect(pin).toHaveAttribute("aria-pressed", "true");
-  await expect(pin).toBeFocused();
+  const options = optionsOf(page, "Chapter Inspector");
+  await expectOn(options, "Keep across tabs", false);
+  await chooseIn(options, "Keep across tabs");
+  await expect(options).toBeFocused();
+  await expectSaid(page, "“Keep across tabs” is on for Chapter Inspector.");
+  await expectOn(options, "Keep across tabs", true);
   await openScene(page, "Ash");
-  await button(page, "Float Scene Inspector").click();
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
   await keepAcross(scene(page, "Ash"));
   await openScene(page, "Rose");
   await expectAccessible(page);
@@ -87,10 +95,10 @@ test("several can be kept across tabs, docked or floating, beside those of the t
   await expect(inspectorTab(page, "right", "Snow")).toHaveAttribute("aria-selected", "true");
 
   // Let go here, it is of this tab, and keeps the focus.
-  const pinOfAsh = scene(page, "Ash").getByRole("button", { name: /^Keep across tabs/ });
-  await pinOfAsh.press("Space");
-  await expect(pinOfAsh).toHaveAttribute("aria-pressed", "false");
-  await expect(pinOfAsh).toBeFocused();
+  const ofAsh = optionsOf(scene(page, "Ash"));
+  await chooseIn(ofAsh, "Keep across tabs");
+  await expect(ofAsh).toBeFocused();
+  await expectOn(ofAsh, "Keep across tabs", false);
   await tab(page, "Scenes").click();
   await expect(scene(page, "Ash")).toHaveCount(0);
   await expect(inspectorTab(page, "right", "Rose")).toBeVisible();
@@ -145,20 +153,20 @@ test("the one that follows is of a tab too, and its button brings it", async ({ 
 test.describe("with a finger, in a window of 320 pixels", () => {
   test.use({ hasTouch: true });
 
-  test("the pin fits, and does the same", async ({ page }) => {
+  test("the options fit, and keep it", async ({ page }) => {
     await openScene(page, "Ash");
     await page.setViewportSize({ width: 320, height: 640 });
-    const pin = button(page, "Keep across tabs: Scene Inspector");
-    const box = await pin.boundingBox();
+    const options = optionsOf(page, "Scene Inspector");
+    const box = await options.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(24);
     expect(box?.height).toBeGreaterThanOrEqual(24);
-    await pin.tap();
-    await expect(pin).toHaveAttribute("aria-pressed", "true");
+    await chooseIn(options, "Keep across tabs", "tap");
+    await expectOn(options, "Keep across tabs", true);
     await expectAccessible(page);
     // It lies over the tabs.
     await tab(page, "Wheel").press("Enter");
     await expect(scene(page, "Ash")).toBeVisible();
-    await pin.tap();
+    await chooseIn(options, "Keep across tabs", "tap");
     await tab(page, "Scenes").press("Enter");
     await expect(all(page)).toHaveCount(0);
   });

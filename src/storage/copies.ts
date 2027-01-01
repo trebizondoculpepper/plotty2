@@ -85,6 +85,39 @@ export function keepCopy(copy: Copy, base: string | null): Promise<Copy> {
 }
 
 /**
+ * Keeps a copy in place of the one with this mark, or where none is when that is null. Gives null,
+ * and keeps nothing, when something else is there by now.
+ */
+export function keepInPlace(copy: Copy, base: string | null): Promise<Copy | null> {
+  return inStore(COPIES, "readwrite", async (store) => {
+    const old: unknown = await answer(store.get(copy.id));
+    const isIt = base === null ? old === undefined : isCopy(old) && old.mark === base;
+    if (!isIt) return null;
+    await answer(store.put(copy));
+    return copy;
+  });
+}
+
+/** Whether another page has written there since the copy with this mark was. */
+export function isReplaced(id: string, mark: string): Promise<boolean> {
+  return inStore(COPIES, "readonly", async (store) => {
+    const there: unknown = await answer(store.get(id));
+    return isCopy(there) && there.mark !== mark;
+  });
+}
+
+/** Writes down that a file was made of a copy, which is the same copy afterwards. */
+export function noteDownload(
+  { id, mark }: Pick<Copy, "id" | "mark">,
+  file: Required<Pick<Copy, "inFile" | "downloadedAt">>,
+): Promise<void> {
+  return inStore(COPIES, "readwrite", async (store) => {
+    const old: unknown = await answer(store.get(id));
+    if (isCopy(old) && old.mark === mark) await answer(store.put({ ...old, ...file }));
+  });
+}
+
+/**
  * Keeps the words of a copy, and as many of its images as there is room for, the oldest first. Gives
  * the copy as it is kept, and the ids of the pictures whose images aren't.
  */

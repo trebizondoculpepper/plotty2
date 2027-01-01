@@ -229,6 +229,8 @@ function escaped(line: string, edges: ReadonlySet<number> = new Set()): string[]
       "\\`*".includes(sign) ||
       (sign === "_" && !isInWord) ||
       (sign === "]" && /^[(:[]/.test(rest)) ||
+      // It would be a reference to an endnote.
+      (sign === "[" && rest.startsWith("^")) ||
       (sign === "<" && /^[a-z/!?]/i.test(rest)) ||
       (sign === "&" && /^#?\w+;/.test(rest)) ||
       (sign === "~" && (before === "~" || rest.startsWith("~"))) ||

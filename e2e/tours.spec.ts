@@ -98,7 +98,7 @@ test("each view explains itself once, over the page and without moving it", asyn
   await view(page, "Text").click();
   await expect(message(page)).toContainText("Click below a scene’s title and write its text");
   await expectAccessible(page);
-  await inTour(page, "Dismiss").click();
+  await inTour(page, "Skip all for this tab").click();
 
   await page.reload();
   for (const name of ["Wheel", "Intensity", "Text"]) {
@@ -122,16 +122,78 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await expect(message(page)).toContainText("Each note is an idea too");
   await inTour(page, "Skip all for Notes").click();
   await expect(message(page)).toContainText("Several Inspectors can be open at once.");
-  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 6");
-  // Who has had that one still gets the one about the docks.
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 3");
+  // Who has had that one still gets the one about its options.
   await inTour(page, "Dismiss").click();
   await page.reload();
   await view(page, "Wheel").click();
-  await expect(message(page)).toContainText("moves it to the other side of the page");
-  await inTour(page, "Skip all for Inspectors").click();
+  await expect(message(page)).toContainText("has all that you can do with it");
+  // It is without a scene now, so there is none about another one.
+  await inTour(page, "Finish").click();
   await expect(message(page)).toContainText("Every step can still be undone");
   await inTour(page, "Finish").click();
   await expect(message(page)).toContainText("outer track");
+});
+
+test("the message about another Inspector waits until one can be opened", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 950 });
+  await openScenes(page, withTag());
+  await view(page, "Scenes").click();
+  // Without a scene there is nothing to open another one on.
+  await button(page, "Scene Inspector").click();
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 2");
+  await page.getByRole("row", { name: "Ash", exact: true }).click();
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 3");
+  await inTour(page, "Next").click();
+  await inTour(page, "Next").click();
+  await expect(message(page)).toContainText("opens a second one on the same thing");
+  await inTour(page, "Previous").click();
+  await chooseInMenu(page, "System settings");
+  await page.getByRole("switch", { name: "Allow several Inspectors" }).press("Space");
+  await page.keyboard.press("Escape");
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 2 of 2");
+});
+
+test("the message about the options says what can be done in a window of this width", async ({
+  page,
+}) => {
+  const WIDE = /^“⋮” in the title .* let it float over the page/;
+  const NARROW =
+    "Open Inspector options (⋮) to see available actions. Moving and floating need a wider window.";
+  await page.setViewportSize({ width: 760, height: 950 });
+  await openScenes(page, withTag());
+  await view(page, "Scenes").click();
+  await page.getByRole("row", { name: "Ash", exact: true }).press("Enter");
+  await expect(message(page)).toContainText("Several Inspectors can be open at once.");
+  const next = inTour(page, "Next");
+  await next.press("Enter");
+  const words = message(page).locator("p");
+  await expect(words).toHaveText(WIDE);
+  const spoken = page.getByRole("status").filter({ hasText: "Guided tour, Inspectors, 2 of 3." });
+  await expect(spoken).toContainText("let it float over the page");
+  for (const [width, shown] of [
+    [759, NARROW],
+    [760, WIDE],
+    [759, NARROW],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- one width after another
+    await test.step(`${width} pixels`, async () => {
+      await page.setViewportSize({ width, height: 950 });
+      await expect(words).toHaveText(shown);
+      await expect(tour(page)).toContainText("Guided tour · Inspectors · 2 of 3");
+      await expect(next).toBeFocused();
+      // It is the same message, so nothing is spoken again.
+      await expect(spoken).toContainText("let it float over the page");
+    });
+  }
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(words).toHaveText(NARROW);
+  await expect(words).toBeInViewport({ ratio: 1 });
+  await expectAccessible(page);
+  // One that comes in a narrow window is spoken in its words.
+  await next.press("Enter");
+  await inTour(page, "Previous").press("Enter");
+  await expect(spoken).toContainText(NARROW);
 });
 
 test("Escape ends a message although an Inspector waits in another tab", async ({ page }) => {
@@ -150,12 +212,18 @@ test("whoever knows Text already hears of the notes in its margin once", async (
   await openScenes(page, withTag());
   await view(page, "Text").click();
   await inTour(page, "Dismiss").click();
+  await expect(message(page)).toContainText("“Find and Replace” changes a word");
+  await expectAccessible(page);
+  await inTour(page, "Finish").click();
   await expect(tour(page)).toHaveCount(0);
   const text = page.getByRole("textbox", { name: "Main text of Ash", exact: true });
   await text.fill("The clock");
   await text.press("ControlOrMeta+a");
   await page.getByRole("button", { name: "+ Add note" }).press("Enter");
   await expect(message(page)).toContainText("This is a note on the words with the same number.");
+  await expectAccessible(page);
+  await inTour(page, "Dismiss").click();
+  await expect(message(page)).toContainText("“Float margin notes” takes all of these notes");
   await expectAccessible(page);
   await inTour(page, "Dismiss").click();
   await expectAutosaved(page);

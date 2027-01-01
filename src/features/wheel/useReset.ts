@@ -56,3 +56,23 @@ export function useReset(owner: object) {
   }
   return { display: frame?.owner === owner ? frame.turns : null, start, cancel };
 }
+
+/** During a return the slider already shows zero. Step from the visible mark instead. */
+export function takeOver(angle: number, turn: (to: number) => void) {
+  return (event: import("react").KeyboardEvent<HTMLInputElement>) => {
+    const from = Math.round(angle) % 360;
+    const steps: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowDown: -1,
+      ArrowRight: 1,
+      ArrowUp: 1,
+      PageUp: 36,
+      PageDown: -36,
+      Home: -from,
+      End: 359 - from,
+    };
+    if (!Object.hasOwn(steps, event.key)) return;
+    event.preventDefault();
+    turn(Math.min(359, Math.max(0, from + steps[event.key])));
+  };
+}

@@ -8,6 +8,7 @@ import { scenesWithTag } from "../model/tagScenes.ts";
 import { deleteTag, editTag, tagIcon, tagWords } from "../model/tags.ts";
 import { tagType } from "../model/tagTypes.ts";
 import { attempt } from "../state/attempt.ts";
+import { AddNote } from "../ui/AddNote.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { DraftField } from "../ui/DraftField.tsx";
 import { focusBeside } from "../ui/focusBeside.ts";
@@ -91,6 +92,7 @@ function TagParts(props: TagPartsProps) {
   const { story, change, tag, onIdea, onDeleted, onMerged } = props;
   const [said, setSaid] = useSaid();
   const [isMerging, setIsMerging] = useState(false);
+  const [isNoting, setIsNoting] = useState(false);
   const icon = useRef<HTMLDivElement>(null);
   const sourcesName = usePartName("From idea");
   const taggedName = usePartName("On ideas");
@@ -156,15 +158,19 @@ function TagParts(props: TagPartsProps) {
           <IdeaList ideas={sources} onIdea={onIdea} />
         </section>
       )}
-      {tagged.length > 0 && (
-        <section aria-label={taggedName} className={styles.part}>
-          <h3>On ideas:</h3>
-          <IdeaList ideas={tagged} onIdea={onIdea} />
-        </section>
-      )}
+      <section aria-label={taggedName} className={styles.part}>
+        <h3>On ideas:</h3>
+        {tagged.length > 0 && <IdeaList ideas={tagged} onIdea={onIdea} />}
+        <div>
+          <button type="button" onClick={() => setIsNoting(true)}>
+            Add note…
+          </button>
+        </div>
+      </section>
       <label className={styles.part}>
         Notes
         <textarea
+          data-in-story
           rows={4}
           placeholder="Paste a quote and citation, or write commentary about this tag..."
           value={tag.notes}
@@ -190,6 +196,16 @@ function TagParts(props: TagPartsProps) {
           }}
         />
       </div>
+      {isNoting && (
+        <AddNote
+          story={story}
+          change={change}
+          link={{ kind: "tag", id: tag.id }}
+          name={tag.name}
+          onSaid={setSaid}
+          onClose={() => setIsNoting(false)}
+        />
+      )}
       {isMerging && (
         <MergeTags
           story={story}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { moveScenes, storyOrder } from "../../model/sceneOrder.ts";
 import { addScene } from "../../model/story.ts";
 import { linkTag } from "../../model/tagLinks.ts";
+import { isOfStory } from "../../model/tagTypes.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { useSelection } from "../../ui/useSelection.ts";
 import type { ViewProps } from "../../view.ts";
@@ -38,7 +39,7 @@ export function TrialScenes({
   const tag = () =>
     change((now) =>
       selected.reduce((story, id) => {
-        const edit = linkTag(story, id, now.tags[0]?.id ?? "");
+        const edit = linkTag(story, id, now.tags.find(({ type }) => isOfStory(type))?.id ?? "");
         return edit.ok ? edit.story : story;
       }, now),
     );

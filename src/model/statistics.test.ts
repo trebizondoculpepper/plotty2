@@ -28,7 +28,6 @@ test("words are those of the main texts, and not of a précis or a note", () => 
   let story = done(
     editScene(two.story, one.thing.id, {
       precis: "<p>Not these words.</p>",
-      notes: "<p>Nor these.</p>",
       text: "<p>The clock <b>strikes</b>.</p>",
     }),
   ).story;

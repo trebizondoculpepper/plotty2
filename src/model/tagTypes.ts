@@ -127,6 +127,11 @@ export const TAG_TYPES: readonly TagType[] = TAG_TYPE_IDS.map((id) => ({ id, ...
 /** What a new tag is, until the author chooses. */
 export const FIRST_TAG_TYPE: TagTypeId = "unknown";
 
+/** Whether its tags say something about the story. Those of Utility only help the author to work. */
+export function isOfStory(id: TagTypeId): boolean {
+  return id !== "utility";
+}
+
 export function tagType(id: TagTypeId): TagType {
   return { id, ...TYPES[id] };
 }

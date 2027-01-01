@@ -146,7 +146,10 @@ export function ScenePreviews(props: ScenePreviewsProps) {
 function Details(props: { readonly story: Story; readonly scene: Scene; readonly place: string }) {
   const { story, scene, place } = props;
   const words = writtenWords(scene);
-  const tags = story.tags.filter(({ id }) => scene.tags.some(({ tag }) => tag === id));
+  const tags = story.tags.flatMap((tag) => {
+    const link = scene.tags.find((each) => each.tag === tag.id);
+    return link ? [{ tag, words: link.words ?? "" }] : [];
+  });
   const precis = toPlainText(scene.precis);
   return (
     <>
@@ -155,9 +158,11 @@ function Details(props: { readonly story: Story; readonly scene: Scene; readonly
       {words > 0 && <p>{count(words, "word")}</p>}
       {tags.length > 0 && (
         <ul>
-          {tags.map((tag) => (
+          {tags.map(({ tag, words: own }) => (
             <li key={tag.id} style={{ borderColor: tagColor(tag) }}>
               <TagName tag={tag} />
+              {/* What the stamp for words says, since the wheel may have no room for it. */}
+              {own !== "" && `: ${own}`}
             </li>
           ))}
         </ul>

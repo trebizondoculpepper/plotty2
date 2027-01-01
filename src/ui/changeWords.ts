@@ -1,5 +1,6 @@
 import { allChapters, partOf } from "../model/placement.ts";
 import { GUIDES } from "../guides.ts";
+import { stampTags } from "../model/stamps.ts";
 import type { Chapter, Idea, Scene, Story, Tag } from "../model/story.ts";
 import { picturedNames } from "../model/pictures.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "../model/titles.ts";
@@ -18,7 +19,11 @@ interface Kind<Each extends Thing> {
   readonly one: string;
   /** Null for one without a name. */
   readonly nameOf: (thing: Each, story: Story) => string | null;
-  readonly parts: readonly (readonly [keyof Each, string])[];
+  /** The words are a function where they depend on what changed in the part. */
+  readonly parts: readonly (readonly [
+    keyof Each,
+    string | ((was: Each, is: Each) => readonly string[]),
+  ])[];
 }
 
 /**
@@ -49,7 +54,6 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
       parts: [
         ["title", "title"],
         ["color", "colour"],
-        ["notes", "notes"],
       ],
     }),
     changesOf<Scene>(before, after, manner, {
@@ -61,9 +65,7 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
         ["color", "colour"],
         ["precis", "précis"],
         ["text", "main text"],
-        ["notes", "notes"],
-        ["tags", "tags"],
-        ["stamps", "stamps"],
+        ["tags", (was, is) => tagsOrStamps([...before.tags, ...after.tags], was, is)],
         ["importance", "importance"],
         ["target", "target"],
       ],
@@ -110,7 +112,7 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
   const said = [
     ...(before.title === after.title ? [] : ["The title of the story changed."]),
     ...(before.synopsis === after.synopsis ? [] : ["The synopsis of the story changed."]),
-    ...(before.kind === after.kind && before.notes === after.notes && before.hub === after.hub
+    ...(before.kind === after.kind && before.hub === after.hub
       ? []
       : ["The settings of the story changed."]),
     ...(before.guide === after.guide ? [] : [`Story structure guidance is ${guideName(after)}.`]),
@@ -121,6 +123,19 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
     ...(before.links === after.links ? [] : ["The links between ideas changed."]),
   ];
   return said.length > 0 ? said.join(" ") : "The story changed.";
+}
+
+/** Which of a scene's links changed: those to tags that show as stamps, others, or both. */
+function tagsOrStamps(tags: readonly Tag[], was: Scene, is: Scene): readonly string[] {
+  const stamps = new Set(stampTags({ tags }).map(({ id }) => id));
+  const links = ({ tags: all }: Scene, areStamps: boolean) =>
+    all.filter(({ tag }) => stamps.has(tag) === areStamps);
+  const isSame = (areStamps: boolean) => {
+    const [old, now] = [links(was, areStamps), links(is, areStamps)];
+    return old.length === now.length && old.every((link, i) => link === now[i]);
+  };
+  if (isSame(true)) return ["tags"];
+  return isSame(false) ? ["stamps"] : ["tags", "stamps"];
 }
 
 /** Which scenes have another picture that stands for them. */
@@ -192,7 +207,11 @@ function changesOf<Each extends Thing>(
     const earlier = was.get(thing.id);
     if (!earlier || earlier === thing) return [];
     const words = kind.parts.flatMap(([part, name]) =>
-      Object.is(earlier[part], thing[part]) ? [] : [name],
+      Object.is(earlier[part], thing[part])
+        ? []
+        : typeof name === "string"
+          ? [name]
+          : name(earlier, thing),
     );
     if (words.length === 0) return [];
     return [{ name: kind.nameOf(thing, after), words: listed([...new Set(words)]) }];

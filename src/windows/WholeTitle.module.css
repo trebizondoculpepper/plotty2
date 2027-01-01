@@ -1,0 +1,22 @@
+.title {
+  display: grid;
+  overflow: hidden;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.whole,
+.cut {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-height: 0;
+  line-height: 1.25;
+  max-block-size: 2lh;
+  overflow-wrap: anywhere;
+}
+
+/* It keeps its room, and is there for a screen reader. */
+.title[data-cut] .whole {
+  opacity: 0;
+}

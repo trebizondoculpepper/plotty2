@@ -12,6 +12,9 @@ interface Place {
   readonly line: number;
 }
 
+/** About two lines, in pixels. */
+const NEAR = 64;
+
 /** Notes in the margin aren't what is read, nor is a précis that is hidden. */
 const BLOCKS = ":is(p, li):not([data-margin-notes] *, [hidden] *)";
 
@@ -31,9 +34,18 @@ export function useSamePlace(
   const place = useRef<Place | null>(null);
   /** How far the page is scrolled after this moved it, which isn't the reader going on. */
   const settled = useRef(-1);
+  /** How wide the page was when its lines were last put back. */
+  const width = useRef(0);
 
   const find = useCallback(() => {
     if (window.scrollY === settled.current) return;
+    // When the lines get another length the browser scrolls too, and can be a line off. What was read
+    // is put back below then. Further away the reader went on, right before the page changed.
+    const before = place.current;
+    if (before && page.current?.offsetWidth !== width.current) {
+      const now = blockAt(page.current, before)?.getBoundingClientRect().top ?? Infinity;
+      if (Math.abs(now - before.top) < NEAR) return;
+    }
     settled.current = -1;
     place.current = placeIn(page.current, top);
   }, [page, top]);
@@ -77,10 +89,10 @@ export function useSamePlace(
   useEffect(() => {
     const element = page.current;
     if (!element) return undefined;
-    let width = element.offsetWidth;
+    width.current = element.offsetWidth;
     const observer = new ResizeObserver(() => {
-      if (element.offsetWidth === width) return;
-      width = element.offsetWidth;
+      if (element.offsetWidth === width.current) return;
+      width.current = element.offsetWidth;
       goBack();
     });
     observer.observe(element);

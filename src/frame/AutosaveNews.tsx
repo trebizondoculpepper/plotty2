@@ -323,8 +323,8 @@ export function CopyProblems({ problems, story, autosave, onGone }: CopyProblems
 }
 
 const STAYS = {
-  browser: "The copy itself is unchanged. “New story” in the menu lists it.",
-  tab: "The copy itself is unchanged until this tab closes. “New story” in the menu lists it.",
+  browser: "The copy itself is unchanged. “Open story” in the menu lists it.",
+  tab: "The copy itself is unchanged until this tab closes. “Open story” in the menu lists it.",
   no: "This tab has no room to keep the copy too, so your next change replaces it.",
 };
 

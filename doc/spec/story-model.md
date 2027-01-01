@@ -4,14 +4,14 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 
 ## What a story holds
 
-| Thing       | What it has                                                                                                                                                                                                               |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Story**   | title, [synopsis](story-page.md#synopsis), [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, notes on the whole book, and the [guide](wheel.md#guidance) in the hub of the wheel |
-| **Chapter** | id, title, an optional colour, notes. Chapters have an order                                                                                                                                                              |
-| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, Jotter notes, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the outer track while it is unplaced                       |
-| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                             |
-| **Picture** | id, the scene, chapter, tag or idea that it shows, a name, the description that it was made from, what can be seen in it, and the image                                                                                   |
-| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passages it is about, links to the scenes and tags it became, and to the scenes and chapters it [belongs to](ideas.md#belonging-to-a-scene-or-chapter)  |
+| Thing       | What it has                                                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Story**   | title, [synopsis](story-page.md#synopsis), [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, and the [guide](wheel.md#guidance) in the hub of the wheel                         |
+| **Chapter** | id, title, an optional colour. Chapters have an order                                                                                                                                                                    |
+| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, words, [importance and target](#importance-and-target), colour, tags, place on the outer track while it is unplaced                                            |
+| **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                            |
+| **Picture** | id, the scene, chapter, tag or idea that it shows, a name, the description that it was made from, what can be seen in it, and the image                                                                                  |
+| **Idea**    | id, type, words, drawing, place on the board, status, colour, the passages it is about, links to the scenes and tags it became, and to the scenes and chapters it [belongs to](ideas.md#belonging-to-a-scene-or-chapter) |
 
 Ids are short, unique and never shown.
 
@@ -137,7 +137,7 @@ A major turning point is a [tag](#tags) like any other, for example one named "T
 
 ### Deleting a scene
 
-The scene goes, with its text and notes. Its tags stay in the story, also when no other scene has them.
+The scene goes, with its text. Ideas that are linked to it stay, without that link. Its tags stay in the story, also when no other scene has them.
 
 ## Kind of story
 
@@ -160,14 +160,14 @@ A chapter and an act are the same concept: a play has acts, and a book has chapt
 - **A chapter moves with everything in it.** Moving it within the book, outside it, or from one to the other changes only where it is. Its scenes keep their order, and nothing in the chapter or in them changes.
 - **Numbers follow from the order,** and are never saved. Unplaced chapters are counted by themselves: "Unplaced chapter 1". Only the placed ones are in the numbers, the text and the Markdown of the book.
 - A new chapter goes at the end and starts empty. It is placed, or made [unplaced on the wheel](wheel.md#unplaced-chapters-on-the-wheel). The structure of a story comes from its [template](templates.md).
-- **Deleting a chapter leaves its scenes.** They become unplaced scenes without a chapter, behind those that are there already, and keep their order and everything in them. The title, notes, colour and pictures of the chapter itself go. Ideas that belong to it stay, without that link.
+- **Deleting a chapter leaves its scenes.** They become unplaced scenes without a chapter, behind those that are there already, and keep their order and everything in them. The title, colour and pictures of the chapter itself go. Ideas that belong to it stay, without that link.
 - An empty title shows as "Untitled chapter", or as "Untitled act" in a play.
 
 ## Beats of a template
 
-A new story gets the chapters and beats of its [template](templates.md), or none. It has the title that the author gave it, or "". A completely blank one has one chapter, named "Chapter 1", and no scenes.
+A new story gets the chapters and beats of its [template](templates.md), or none. It has the title that the author gave it, or "". A completely blank one has one chapter, named "Chapter 1", and no scenes. Every new story also has the six [Utility tags](#utility-tags-are-stamps).
 
-A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, notes, ideas about a passage or linked directly to it, tags, colour, words, target or stamps, and is of standard importance. Its chapter doesn't matter. "Clear unused beats" removes only untouched ones.
+A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, ideas about a passage or linked directly to it, tags, colour, words or target, and is of standard importance. A stamp is a tag too. Its chapter doesn't matter. "Clear unused beats" removes only untouched ones.
 
 ## Threads
 
@@ -226,7 +226,31 @@ A stamp is how a tag of the type Utility shows. There is one kind of tag, with o
 - **Six tags stand for the six [stamps](shared-windows.md#stamps):** Question, Fix, Keep, Star, Rewrite and Text. Each keeps a mark of which one it is, whatever the author calls it or makes of it. So nothing in the app goes by a name. No two tags of a story have the same mark.
 - **The one for Text can have words on each link,** such as "too slow" on one scene and "check the date" on another. They aren't the [role](#the-role), and neither changes the other. When it is [merged](#what-merging-tags-gives) into another tag, its words are added to the role there, so that they aren't lost.
 
-Until the stamps have moved to tags, the [Stamps window](shared-windows.md#stamps) and the marks on scenes still have a list of their own. A Utility tag then shows like any other tag, and nothing has words on a link yet but a story file that was written so.
+**Every new story has the six from the beginning,** whether it starts blank, from a template or from an example. They come after the tags that an example has, in this order:
+
+| Name     | Icon | Description                                       |
+| -------- | ---- | ------------------------------------------------- |
+| Question | ?    | Something here is still open.                     |
+| Fix      | !    | Something here must change.                       |
+| Keep     | ✓    | This works. Leave it as it is.                    |
+| Star     | ★    | A favourite, or a moment that matters most.       |
+| Rewrite  | ↻    | The idea is right, and the words need another go. |
+| Text     | Aa   | A remark on the scene, such as “too slow”.        |
+
+- **They are the author's from then on,** to rename, change and delete like any other tag. Each story has its own.
+- **They come once.** Opening a story, loading a file or an older file, or reloading the page never adds one, so what was deleted stays away.
+- A tag that has one of the names already, in any capitals and of any type, stays as it is, and that one isn't added.
+- The icon "Aa" counts as one symbol.
+
+The [Stamps window](shared-windows.md#stamps), the menus and the marks on scenes show all Utility tags, the six and the author's own alike, in the order of the tags. Each puts on a stamp by linking the scene to its tag, and takes it off by ending the link. So a stamped scene also has the tag among its tags, with an intensity and a role that the author can change there.
+
+- **Stamping again leaves the link as it is,** with its intensity and its role. Stamping a scene with another text changes only the words.
+- **Stamping never makes a tag.** Only what is there can be chosen. While one of the six is missing, the author can [add the usual stamps](shared-windows.md#the-window): those whose mark no Utility tag has. If a tag with the mark has another type by now, it loses the mark and keeps everything else, with any words in its roles.
+- **A tag that only has the name is never taken for one of the six.** The new one is called "Fix (stamp)" beside it, or "Fix (stamp 2)" if that is taken too. Both can be renamed.
+- **"CLEAR STAMPS" ends all links to Utility tags** and leaves the tags, and other links.
+- [Threads](threads.md#the-list-of-tags) and [Intensity](intensity.md#choosing-what-shows) leave Utility tags out at first.
+
+A story from before this had a list of stamps on each scene. What becomes of it is in [Story file](story-file.md#stamps-beside-the-tags).
 
 #### An example
 
@@ -322,7 +346,7 @@ There is one reference for each word, compared as names are.
 
 ### Finding names
 
-A scene is searched for all names, other names and references at once. **The précis comes first, and then the main text.** The précis matters more, because the main text is usually derived from it, and many scenes have only a précis. Titles and notes aren't searched.
+A scene is searched for all names, other names and references at once. **The précis comes first, and then the main text.** The précis matters more, because the main text is usually derived from it, and many scenes have only a précis. Titles and notes aren't searched. **Names of Utility tags aren't looked for or suggested:** "star" and "keep" are ordinary words, and writing one never stamps a scene. A tag that gets another type is found like the rest.
 
 - Only whole words count. The characters next to a match may not be letters, digits or `_`, in any script.
 - Capitals don't matter, and neither does the form of an apostrophe or quotation mark.
@@ -345,7 +369,7 @@ The author can give any scene any colour, and colours have no meaning of their o
 ## Undo
 
 - Every change to the story can be undone and redone, whichever view made it. Opening a story and starting over can be undone too.
-- Changes made less than 0.7 seconds apart are undone together.
+- Changes made less than 0.7 seconds apart are undone together. What [Find and Replace](text.md#find-and-replace) changes at one press is always a step of its own.
 - A change right after Undo or Redo is a step of its own, and clears what could be redone.
 - There is no limit to the steps. They are [kept with the autosaved copy](page-frame.md#what-undo-keeps), so they are still there after the page was closed.
 - Selection, filters, open windows and settings aren't part of the story and aren't undone.

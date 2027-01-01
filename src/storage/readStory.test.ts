@@ -5,6 +5,7 @@ import { FIRST_HUB } from "../model/hub.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { chooseKind } from "../model/storyKind.ts";
 import { newStory, type Story } from "../model/story.ts";
+import { usualTag } from "../model/utilityTags.ts";
 import { brokenContracts } from "../testing/contracts.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { readStory } from "./readStory.ts";
@@ -67,7 +68,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
   expect(mistakes).toEqual([]);
   expect(story).toEqual({
     title: "Cinder",
-    chapters: [{ id: "a1", title: 'The "Ball"', color: null, notes: "" }],
+    chapters: [{ id: "a1", title: 'The "Ball"', color: null }],
     unplacedChapters: [],
     tags: [
       {
@@ -80,6 +81,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         otherNames: ["the slipper"],
         notes: "",
       },
+      usualTag("star", "stamp_star"),
+      usualTag("words", "stamp_words"),
     ],
     scenes: [
       {
@@ -90,11 +93,10 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         color: null,
         precis: "<p>Made.</p>",
         text: "",
-        notes: "",
-        tags: [{ tag: "k1", intensity: -2.5, role: "made" }],
-        stamps: [
-          { kind: "star", words: "" },
-          { kind: "words", words: "too slow" },
+        tags: [
+          { tag: "k1", intensity: -2.5, role: "made" },
+          { tag: "stamp_star", intensity: 1, role: "" },
+          { tag: "stamp_words", intensity: 1, role: "", words: "too slow" },
         ],
         importance: 4,
         target: 1200,
@@ -107,10 +109,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         prompt: "",
         precis: "",
         text: "",
-        notes: "",
         tags: [],
         color: null,
-        stamps: [],
         importance: 2,
         target: null,
         angle: null,
@@ -138,7 +138,6 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
     ],
     links: [],
     pictures: [],
-    notes: "",
     hub: FIRST_HUB,
     guide: null,
     kind: "novel",
@@ -179,11 +178,62 @@ test("the synopsis is read, and cleaned", () => {
   expect(story.synopsis).toBe("<p>She loses a <b>shoe</b>.</p>");
 });
 
-test("notes on the whole book are read, and cleaned", () => {
-  const notes = (text: string) =>
-    read("  ideas: [idea_p1],\n", `  ideas: [idea_p1],\n  notes: ${text},\n`).story.notes;
-  expect(notes('"<p>Slower.</p>"')).toBe("<p>Slower.</p>");
-  expect(notes("\"<p><i onclick='x()'>Slower.</i></p>\"")).toBe("<p><i>Slower.</i></p>");
+/** A file as it was while the book, each chapter and each scene had one page of notes. */
+const withPages = (book: string, ball: string, gift: string) =>
+  FILE.replace("  ideas: [idea_p1],\n", () => `  ideas: [idea_p1],\n  notes: ${book},\n`)
+    .replace("const chapter_a1: Chapter = {", (start) => `${start}\n  notes: ${ball},`)
+    .replace("const scene_m1: Scene = {", (start) => `${start}\n  notes: ${gift},`);
+
+const loaded = (file: string) => {
+  const result = readStory(file);
+  if (!result.ok) throw new Error(result.message);
+  expect(result.mistakes).toEqual([]);
+  expect(brokenContracts(result.story)).toEqual([]);
+  return result.story;
+};
+
+test("each page of notes in an older file becomes one idea, linked to what it was about", () => {
+  const list =
+    '<p><b>Warm</b> <span style=\\"color: #aa0000\\">red</span></p><ul><li><p>Glass</p></li></ul>';
+  const file = withPages("\"<p><i onclick='x()'>Slower.</i></p>\"", '"<p>Loud</p>"', `"${list}"`);
+  const plain = loaded(FILE);
+  const story = loaded(file);
+  const [own, ...made] = story.ideas;
+  // What was there stays as it was, and nothing else of the story changes.
+  expect({ ...story, ideas: [own] }).toEqual(plain);
+  expect(made.map(({ id, text, belongsTo }) => [id, text, belongsTo])).toEqual([
+    ["book_jotter", "<p><i>Slower.</i></p>", [{ kind: "book", id: "" }]],
+    ["a1_jotter", "<p>Loud</p>", [{ kind: "chapter", id: "a1" }]],
+    [
+      "m1_jotter",
+      '<p><b>Warm</b> <span style="color:#aa0000">red</span></p><ul><li>Glass</li></ul>',
+      [{ kind: "scene", id: "m1" }],
+    ],
+  ]);
+  for (const idea of made) expect(idea).toMatchObject({ x: null, y: null, where: "board" });
+
+  // Reading the old file again gives the same, and a new file is read without a second copy.
+  expect(loaded(file)).toEqual(story);
+  const saved = writeStory(story);
+  expect(saved).not.toContain("notes:");
+  expect(loaded(saved)).toEqual(story);
+  expect(writeStory(loaded(saved))).toBe(saved);
+});
+
+test("a page without words becomes nothing", () => {
+  const file = withPages('""', '"<p></p>"', '"<ul><li><p> </p></li></ul>"');
+  expect(loaded(file)).toEqual(loaded(FILE));
+});
+
+test("what an older version of the app wrote in a page later is an idea of its own", () => {
+  const saved = writeStory(loaded(withPages('"<p>First</p>"', '""', '""')));
+  const later = saved.replace("  ideas: [", '  notes: "<p>Second</p>",\n  ideas: [');
+  expect(later).not.toBe(saved);
+  const made = loaded(later).ideas.slice(1);
+  expect(made.map(({ id, text }) => [id, text])).toEqual([
+    ["book_jotter", "<p>First</p>"],
+    ["book_jotter2", "<p>Second</p>"],
+  ]);
 });
 
 test("a mistake has the name of its tag, unless another one shares the line", () => {
@@ -216,12 +266,12 @@ test("a stamp keeps what it is and its words, and what doesn't fit is told", () 
   expect(good.told).toEqual([]);
   expect(good.story.tags[0]).toMatchObject({ type: "utility", stamp: "words" });
   const link = { tag: "k1", intensity: -2.5, role: "made" };
-  expect(good.story.scenes[0].tags).toEqual([{ ...link, words: "too slow" }]);
+  expect(good.story.scenes[0].tags).toContainEqual({ ...link, words: "too slow" });
   expect(readStory(writeStory(good.story))).toEqual({ ok: true, story: good.story, mistakes: [] });
   // Words are never lost.
   const other = more('stamp: "fix",', 'words: "too slow"');
   expect(other.told).toEqual(["Only the stamp “words” has words."]);
-  expect(other.story.scenes[0].tags).toEqual([{ ...link, role: "made; too slow" }]);
+  expect(other.story.scenes[0].tags).toContainEqual({ ...link, role: "made; too slow" });
   const strange = more('stamp: "tick",', 'words: ""');
   expect(strange.told).toHaveLength(1);
   expect(strange.story.tags[0].stamp).toBeUndefined();
@@ -627,7 +677,7 @@ test("two tags with one name keep their own links", () => {
     "const scene_m1: Scene",
     'const tag_k2: Tag = { name: "slippers", type: "unknown" };\nconst scene_m1: Scene',
   );
-  expect(story.tags.map(({ id, name }) => `${id} ${name}`)).toEqual([
+  expect(story.tags.slice(0, 2).map(({ id, name }) => `${id} ${name}`)).toEqual([
     "k1 Slippers",
     "k2 slippers 2",
   ]);

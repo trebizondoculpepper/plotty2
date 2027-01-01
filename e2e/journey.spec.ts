@@ -88,7 +88,7 @@ test("a whole story, from opening to saving, by names and keys alone", async ({ 
 
   await test.step("open a story", async () => {
     const chooser = page.waitForEvent("filechooser");
-    await chooseInMenu(page, "Load story");
+    await chooseInMenu(page, "Upload story");
     const buffer = Buffer.from(writeStory(twoBalls()));
     await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
     await expect(page).toHaveTitle("Plotty: Cinder");

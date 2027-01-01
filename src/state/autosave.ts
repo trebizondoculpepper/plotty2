@@ -1,16 +1,21 @@
 import { newId } from "../model/id.ts";
-import { newStory, type Story } from "../model/story.ts";
+import { withUtilityTags } from "../model/utilityTags.ts";
+import { newStory, renameStory, type Story } from "../model/story.ts";
+import { storyTitle } from "../model/titles.ts";
 import {
   deleteCopies,
   dropLastMoment,
   dropTabCopy,
   isFull,
+  isReplaced,
   keepCopy,
+  keepInPlace,
   keepLastMoment,
   keepLeftOut,
   keepTab,
   keepTabCopy,
   keepWhatFits,
+  noteDownload,
   readCopies,
   readTab,
   readTabCopy,
@@ -27,7 +32,15 @@ import {
   readSwitch,
 } from "../storage/device.ts";
 import { isSavedVersion, type SavedVersion } from "../storage/copy.ts";
-import { isSame, keepVersion, lastVersion, lastVersions } from "../storage/versions.ts";
+import {
+  isSame,
+  keepSafetyCopy,
+  keepVersion,
+  lastVersion,
+  lastVersions,
+  versionTimes,
+  type Version,
+} from "../storage/versions.ts";
 import { bringIn, type Skipped } from "../storage/olderCopies.ts";
 import {
   dropScreens,
@@ -58,9 +71,13 @@ import {
   type KeptSteps,
   type Steps,
 } from "../storage/undo.ts";
-import { newHistory, ofThisBook, restoredHistory, type History } from "./history.ts";
+import { changeStory, newHistory, ofThisBook, restoredHistory, type History } from "./history.ts";
+import { Pages } from "./pages.ts";
+import { bookOf, latestFirst, type Book, type Renaming, type Replacing } from "./shelf.ts";
 import { detailsOf } from "../reports/details.ts";
 import type { Details } from "../storage/saves.ts";
+import { asking, type Try } from "./asking.ts";
+import { cleanAttempt, type Asked } from "../storage/attempts.ts";
 import { SaveLog } from "./saveLog.ts";
 import { entriesOf, keepEntries } from "./stepEntries.ts";
 
@@ -108,6 +125,8 @@ export interface AutosaveState {
   readonly downloads: Downloads;
   /** The last version that the author saved, or null before the first. */
   readonly version: SavedVersion | null;
+  /** The copies were deleted, and none was made since. */
+  readonly isDeleted: boolean;
 }
 
 /** What came of saving a version. */
@@ -124,8 +143,8 @@ export type VersionOutcome =
  * Whether some of the story is only in this page: in no copy, no version and no file. That can be a
  * picture that the copy lacks.
  */
-export const isUnsaved = ({ isPending, inFile, leftOut, version }: AutosaveState) =>
-  (isPending || leftOut.length > 0) && inFile === null && version?.isNow !== true;
+export const isUnsaved = ({ isPending, isDeleted, inFile, leftOut, version }: AutosaveState) =>
+  (isPending || isDeleted || leftOut.length > 0) && inFile === null && version?.isNow !== true;
 
 /** A copy that couldn't be opened, or not all of it. */
 export interface CopyProblem {
@@ -185,7 +204,7 @@ function staysIn(copy: Copy, ofTab: Copy | null): CopyProblem["stays"] {
   return setTabCopyAside(copy) ? "tab" : null;
 }
 
-const nameOf = ({ title }: Copy) => (title.trim() === "" ? "Untitled" : title);
+const nameOf = (copy: Copy) => storyTitle(copy);
 
 /** Those that the author hasn't been told about. Each is told once. */
 function newlySkipped(skipped: readonly Skipped[]): readonly Skipped[] {
@@ -265,7 +284,7 @@ export async function openStory(): Promise<OpenedStory> {
       isNew: false,
     };
   }
-  const story = newStory();
+  const story = withUtilityTags(newStory());
   const autosave = new Autosave(story, null, { failed, isBlank: true, log });
   const steps = noSteps(story);
   return {
@@ -305,6 +324,12 @@ function saidOf(copy: Copy | null, story: Story): Own["version"] {
   return said && { at: said.at, story: said.isNow ? story : null };
 }
 
+/** The same version in the words of today, since an older Plotty can have saved it. */
+function asWrittenNow({ file, images }: Version): Pick<Version, "file" | "images"> | null {
+  const read = readStory(file, images);
+  return read.ok ? { file: writeStory(read.story, true), images: imagesOf(read.story) } : null;
+}
+
 /**
  * The last version that was saved of a story that opens, and which of these it is. What the browser
  * really has counts. The copy can be from before it, when the page closed at that moment.
@@ -317,8 +342,15 @@ async function versionIn(
   const last = await lastVersion(copy.id).catch(() => "unknown" as const);
   if (last === "unknown") return saidOf(copy, stories[at]);
   if (!last) return null;
-  const isIt = (story: Story | undefined) =>
-    story !== undefined && isSame(last, { file: writeStory(story, true), images: imagesOf(story) });
+  // Another Plotty can have written the same story in other words.
+  if (copy.version?.at === last.savedAt && copy.version.isNow)
+    return { at: last.savedAt, story: stories[at] };
+  const now = asWrittenNow(last);
+  const isIt = (story: Story | undefined) => {
+    if (!story) return false;
+    const written = { file: writeStory(story, true), images: imagesOf(story) };
+    return isSame(last, written) || (now !== null && isSame(now, written));
+  };
   const story = [stories[at], stories[at + (copy.version?.away ?? 0)]].find(isIt) ?? null;
   return { at: last.savedAt, story };
 }
@@ -364,6 +396,8 @@ interface Own {
   toldFrom: KeptFrom;
   /** How many of the oldest steps aren't kept. */
   unkept: number;
+  /** When the author last changed it here, or when it opened. */
+  changedAt: number;
   /** What the last copy that was asked for has, whether it is made yet or not. */
   asked: Past | null;
   turns: Turns;
@@ -381,6 +415,13 @@ interface Origin {
   readonly isBlank?: boolean;
   /** It is made here just now, so there can be no file of it. */
   readonly isBegun?: boolean;
+}
+
+/** Gives the story that is open another title. */
+interface TitleChange {
+  readonly rename: (title: string) => void;
+  /** Undoes that, with what it did to Undo and Redo, unless something else was done since. */
+  readonly takeBack: () => void;
 }
 
 const NO_DOWNLOAD: Downloads = { at: null, failedAt: null };
@@ -418,8 +459,15 @@ export class Autosave {
   /** The page may be closing, and what wasn't kept by then waits in the simpler store. */
   private isLeft = false;
   /** Each page tells the others which copy it has just written. */
-  private readonly pages =
-    typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("plotty-copies");
+  private readonly pages: Pages;
+  /** Gives the story that is open another title, for another page. */
+  private renameOpen: TitleChange | null = null;
+  /** Tells the author that a story went on in two tabs, and is two stories now. */
+  private tellApart: ((title: string) => void) | null = null;
+  /** Stories that only Undo or Redo leads to, whose last changes are nowhere else. */
+  private readonly behind = new Map<Own, Story>();
+  /** How often those were forgotten. */
+  private forgotten = 0;
   /** The copies that another page has written since, by their ids. They can lack any picture. */
   private readonly replaced = new Set<string>();
   /** Has the step that could still go on written down. */
@@ -446,8 +494,10 @@ export class Autosave {
     this.keptHistory = steps.history;
     this.own = { ...ownFrom(story, origin, steps), turns };
     if (isBlank) this.own.downloads = NO_DOWNLOAD;
-    this.pages?.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
-      if (typeof data === "string") this.replaced.add(data);
+    this.pages = new Pages(this.writer, {
+      onWritten: (id) => this.replaced.add(id),
+      holds: (id) => id === this.own.id && this.state.place === "browser" && !!this.renameOpen,
+      rename: this.renameThis,
     });
     if (isBlank) this.blanks.add(story);
     this.safe = isSafe ? story : null;
@@ -463,6 +513,7 @@ export class Autosave {
       inFile: origin?.inFile ?? null,
       downloads: this.own.downloads,
       version: versionNow(this.own, story),
+      isDeleted: false,
     };
     this.state = { ...state, isNews: isNews(state) };
     if (origin) {
@@ -482,6 +533,9 @@ export class Autosave {
 
   readonly getState = () => this.state;
 
+  /** The story that the state is about. */
+  readonly storyNow = () => this.story;
+
   /** `settle` is called before each copy, so that its steps go with what History says about them. */
   readonly settleFirst = (settle: () => void) => {
     this.settle = settle;
@@ -490,10 +544,13 @@ export class Autosave {
   /** Tells it how the story is now. */
   readonly follow = (story: Story, history: Past = newHistory(story)) => {
     const own = this.openedAs.get(story) ?? this.own;
+    if (own !== this.own) this.leaveBehind();
+    this.behind.delete(own);
     // Undo or Redo leads to another story, and this one may not be saved yet.
     if (own !== this.own && this.hasNews() && this.state.place !== "off") void this.save();
     this.history = history;
     if (story === this.story) return;
+    if (own === this.own) own.changedAt = Date.now();
     this.story = story;
     this.own = own;
     this.keepScreen();
@@ -571,6 +628,22 @@ export class Autosave {
     return id;
   };
 
+  /**
+   * For a request to a service about this story. It is written down for this one, also when it ends
+   * while another is open.
+   */
+  readonly asking = (asked: Asked): Try => {
+    const { own } = this;
+    return asking(asked, (attempt) => {
+      this.deeds += 1;
+      const id = `${this.writer}-asked-${this.deeds}`;
+      this.log.add(cleanAttempt({ ...attempt, id, story: own.id }), this.state.place);
+      // History can be open, and nothing of the story changed.
+      this.state = { ...this.state };
+      for (const listener of this.listeners) listener();
+    });
+  };
+
   /** What was written down with this id was undone, or is done again. */
   readonly didUndo = (id: string, isUndone: boolean) => this.log.mark(this.own.id, id, isUndone);
 
@@ -620,15 +693,225 @@ export class Autosave {
   /** Whether the story is blank, and nothing has happened to it. */
   readonly isUntouched = () => this.blanks.has(this.story);
 
-  /** The copies of other stories in this browser, the newest first. */
-  readonly otherCopies = async (): Promise<readonly Copy[]> => {
-    const kept = await readCopies().catch(() => []);
+  /**
+   * The copies of other stories in this browser, the newest first. `onFailed` is called when the
+   * browser doesn't give all of them.
+   */
+  readonly otherCopies = async (onFailed: () => void = () => {}): Promise<readonly Copy[]> => {
+    const none = () => {
+      onFailed();
+      return [];
+    };
+    const kept = await readCopies().catch(none);
     const known = [this.own.id, ...kept.map(({ id }) => id)];
-    const versions = await lastVersions(known).catch(() => []);
+    const versions = await lastVersions(known).catch(none);
     const copies = [...readTabOriginals(), ...kept, ...versions].sort(
       (a, b) => b.savedAt - a.savedAt,
     );
     return copies.filter(({ id }) => id !== this.own.id);
+  };
+
+  /** All stories in this browser with the one that is open, the one that changed last first. */
+  readonly shelf = async (): Promise<{
+    readonly books: readonly Book[];
+    readonly isWhole: boolean;
+  }> => {
+    let isWhole = true;
+    const others = await this.otherCopies(() => {
+      isWhole = false;
+    });
+    const times = await versionTimes().catch(() => new Map<string, number>());
+    const { story, state, own } = this;
+    const at = times.get(own.id);
+    const isSaved = state.version?.isNow === true && state.version.at === at;
+    const open = {
+      ...{ id: own.id, title: story.title, isOpen: true, isOnlyHere: this.wouldLose() },
+      changedAt: (this.hasNews() ? null : state.savedAt) ?? own.changedAt,
+      saved: at === undefined ? null : { at, isNow: isSaved },
+    };
+    const books = others.map((copy) => bookOf(copy, times));
+    return { books: latestFirst(this.isUntouched() ? books : [open, ...books]), isWhole };
+  };
+
+  /** The newest copy of another story by now, or null when it is gone. */
+  readonly copyOf = async (id: string): Promise<Copy | null> => {
+    // It can be a story that was open here, whose last changes are on their way.
+    await this.queue;
+    return (await this.otherCopies()).find((copy) => copy.id === id) ?? null;
+  };
+
+  /**
+   * Keeps what there is before another story opens. Gives whether nothing would be lost by that,
+   * which depends on the author when copies aren't kept in the browser.
+   */
+  readonly secure = async (): Promise<boolean> => {
+    this.settle();
+    if (this.state.place === "browser" && !this.isUntouched()) {
+      if (this.hasNews() || this.state.failed || this.lacksPictures) await this.save();
+      else await this.queue;
+      // The author can go on while that is being saved.
+      while (this.hasNews() && !this.state.failed && this.state.place === "browser") {
+        // oxlint-disable-next-line eslint/no-await-in-loop -- one after the other
+        await this.save();
+      }
+    }
+    return !this.wouldLose();
+  };
+
+  /** Keeps the story, and gives whether it is among the copies in the browser then. */
+  readonly isInBrowser = async (): Promise<boolean> => {
+    await this.secure();
+    return this.state.place === "browser" && !this.state.failed;
+  };
+
+  /** The titles of the stories that only Undo or Redo leads to, and that would be lost. */
+  readonly leftBehind = (): readonly string[] =>
+    [...this.behind.values()].map((story) => storyTitle(story));
+
+  /** Undo and Redo don't lead there any more. */
+  readonly forgetBehind = () => {
+    this.forgotten += 1;
+    this.behind.clear();
+  };
+
+  private leaveBehind(): void {
+    const { place, failed } = this.state;
+    const isKept = place === "browser" && !failed && !this.lacksPictures;
+    // What is still being saved turns out later.
+    if (!isKept && this.wouldLose()) this.behind.set(this.own, this.story);
+  }
+
+  /** Another story took its place before the browser refused it, or some of its pictures. */
+  private leftWithout(own: Own, story: Story): void {
+    if (own.filed?.story !== story && own.version?.story !== story) this.behind.set(own, story);
+  }
+
+  /** `change` is used when another page gives the story that is open here another title. */
+  readonly renameWith = (change: TitleChange) => {
+    this.renameOpen = change;
+    return () => {
+      this.renameOpen = null;
+    };
+  };
+
+  /** `tell` is called with the title when this page gets a copy of its own. */
+  readonly whenApart = (tell: (title: string) => void) => {
+    this.tellApart = tell;
+    return () => {
+      this.tellApart = null;
+    };
+  };
+
+  /** Another page wrote the copy that this story goes on from, so it has one of its own now. */
+  private apart(own: Own, kept: Copy, before: string | null): void {
+    this.log.part(own.id, kept.id, before, this.state.place);
+    own.id = kept.id;
+    this.deeds += 1;
+    const id = `${this.writer}-did-${this.deeds}`;
+    const words = "The story changed in another tab too, and is a story of its own from here on.";
+    this.log.add({ id, story: own.id, at: Date.now(), words, isDone: true }, this.state.place);
+    this.tellApart?.(storyTitle(kept));
+  }
+
+  private readonly renameThis = async (id: string, title: string): Promise<boolean> => {
+    if (id !== this.own.id || !this.renameOpen) return false;
+    const was = this.story.title;
+    this.renameOpen.rename(title);
+    await this.save();
+    if (!this.state.failed && this.own.id === id && this.kept?.title === title) return true;
+    // Who asked is told that the title stays. What was changed meanwhile stays as well.
+    if (this.own.id === id) this.renameOpen?.takeBack();
+    if (this.own.id === id && this.story.title === title) this.renameOpen?.rename(was);
+    return false;
+  };
+
+  /**
+   * Gives a story in this browser another title. It stays the same story, with its versions and
+   * with what can be undone. A page that has it open does this there.
+   */
+  readonly rename = async (id: string, title: string): Promise<Renaming> => {
+    if (id === this.own.id && this.renameOpen) {
+      if (this.state.place === "browser") {
+        return (await this.renameThis(id, title)) ? "renamed" : "refused";
+      }
+      // Nothing is kept there by itself, so nothing can refuse it.
+      this.renameOpen.rename(title);
+      return "renamed";
+    }
+    const there = await this.pages.rename(id, title);
+    if (there !== null) return there ? "renamed" : "refused";
+    const copy = await this.copyOf(id);
+    if (!copy) return "gone";
+    if (copy.title === title) return "renamed";
+    const read = readStory(copy.file, copy.images);
+    if (!read.ok || read.mistakes.length > 0) return "damaged";
+    const change = (now: Story) => renameStory(now, title);
+    const came = await this.changeStored(
+      copy,
+      read.story,
+      change,
+      "The title of the story changed.",
+    );
+    return came === "done" ? "renamed" : came;
+  };
+
+  /**
+   * Puts another story in the place of one in this browser that isn't open here, as a step that Undo
+   * takes back. It does so only with a safety copy of exactly what it replaces. `copy` is what the
+   * author decided about. If that has changed since, nothing is replaced. A page that has it open
+   * loses nothing: its next change gets a copy of its own.
+   */
+  readonly replaceStored = async (copy: Copy, next: Story, words: string): Promise<Replacing> => {
+    const read = readStory(copy.file, copy.images);
+    if (!read.ok || read.mistakes.length > 0) return "damaged";
+    try {
+      await keepSafetyCopy(copy);
+    } catch {
+      return "no safety copy";
+    }
+    return this.changeStored(copy, read.story, () => next, words);
+  };
+
+  /** Changes a copy in the browser if it is still the one that was read. */
+  private async changeStored(
+    copy: Copy,
+    story: Story,
+    change: (story: Story) => Story,
+    words: string,
+  ): Promise<"done" | "changed" | "refused"> {
+    // The browser has no room for what it has to keep already.
+    if (copy.waiting) return "refused";
+    const { id } = copy;
+    try {
+      const steps = await stepsOf(copy, story, false);
+      const before = steps.history.story;
+      const own = ownFrom(before, copy, steps);
+      const at = this.now();
+      const history = changeStory(steps.history, change, at, true);
+      this.deeds += 1;
+      const entry = `${this.writer}-did-${this.deeds}`;
+      keepEntries(before, [entry]);
+      const { inBrowser: _, ...next } = this.copy(history.story, own, history, at);
+      const kept = await keepInPlace(next, own.base);
+      if (!kept) return "changed";
+      this.log.add({ id: entry, story: id, at, words, isDone: true }, "browser");
+      this.log.add(asSave(kept, "browser", "saved"), "browser");
+      // Without them the story is whole, and says so when it opens.
+      await keepUndo(kept, this.stepsNow(own, history), own.steps).catch(() => null);
+      this.pages.written(id);
+      return "done";
+    } catch {
+      return "refused";
+    }
+  }
+
+  /** A file was made of another story in this browser. */
+  readonly copyInFile = async (copy: Copy, name: string): Promise<void> => {
+    const at = Date.now();
+    this.written += 1;
+    const mark = `${this.writer}-${this.written}`;
+    this.log.add(asSave({ id: copy.id, mark, savedAt: at }, "download", "saved"), "browser");
+    await noteDownload(copy, { inFile: name, downloadedAt: at }).catch(() => undefined);
   };
 
   /** What could be undone in a story that is about to open from one of those. */
@@ -643,6 +926,7 @@ export class Autosave {
     story: Story,
     { file, copy, isBlank = false, isBegun = isBlank, steps = noSteps(story) }: Origin = {},
   ) => {
+    this.leaveBehind();
     if (this.hasNews() && this.state.place !== "off") void this.save();
     this.stopWaiting();
     const looked = copy ? this.screenOf(copy) : null;
@@ -665,7 +949,7 @@ export class Autosave {
       this.noteLost(copy.mark, steps);
     }
     const isKept = copy && !copy.isOnlyVersion;
-    this.set({ savedAt: isKept ? copy.savedAt : null, leftOut: [], unkept: 0 });
+    this.set({ savedAt: isKept ? copy.savedAt : null, leftOut: [], unkept: 0, isDeleted: false });
     this.lookAtFile();
     const { place } = this.state;
     if (copy && (isKept ? place !== "tab" : place === "off")) {
@@ -760,7 +1044,7 @@ export class Autosave {
       this.safe = null;
       this.lacksPictures = false;
       // Whether the browser keeps the next one isn't known yet.
-      this.set({ savedAt: null, leftOut: [], unkept: 0 });
+      this.set({ savedAt: null, leftOut: [], unkept: 0, isDeleted: !this.isUntouched() });
     });
     return isGone;
   };
@@ -768,7 +1052,7 @@ export class Autosave {
   private save(): Promise<void> {
     this.stopWaiting();
     this.settle();
-    const { story, own, history } = this;
+    const { story, own, history, forgotten } = this;
     own.asked = history;
     // Not when its turn comes, or it would seem later than what was kept in a hurry meanwhile.
     const at = this.now();
@@ -785,15 +1069,15 @@ export class Autosave {
             : (["refused", "browser-refused"] as const);
           const details = detailsOf({ operation: "autosave", reason, at });
           this.log.add({ ...asSave(copy, place, outcome), details }, place);
+          if (own !== this.own && forgotten === this.forgotten) this.leftWithout(own, story);
           throw error;
         },
       );
       if (kept.id !== own.id) {
-        this.log.part(own.id, kept.id, own.base, place);
+        this.apart(own, kept, own.base);
         // What is there belongs to the other tab now.
         own.steps = null;
       }
-      own.id = kept.id;
       const outcome = leftOut.length === 0 ? "saved" : "partly";
       const lack = outcome === "partly" && {
         details: detailsOf({ operation: "autosave pictures", reason: "browser-full", at }),
@@ -805,6 +1089,10 @@ export class Autosave {
         if (own === this.own) {
           this.safe = leftOut.length === 0 ? story : null;
           this.lacksPictures = leftOut.length > 0;
+        } else if (leftOut.length === 0) {
+          if (this.behind.get(own) === story) this.behind.delete(own);
+        } else if (forgotten === this.forgotten) {
+          this.leftWithout(own, story);
         }
         const waiting = own.waitsFor === null ? [] : [own.waitsFor];
         own.waitsFor = null;
@@ -814,14 +1102,14 @@ export class Autosave {
         keepLeftOut(own.id, images, waiting);
         dropTabCopy();
         this.replaced.delete(own.id);
-        this.pages?.postMessage(own.id);
+        this.pages.written(own.id);
       }
       if (own === this.own) {
         keepTab(own.id);
         this.keepScreen();
         this.kept = story;
         const saves = this.state.saves + (leftOut.length === 0 ? 1 : 0);
-        this.set({ savedAt: copy.savedAt, failed: null, leftOut, saves });
+        this.set({ savedAt: copy.savedAt, failed: null, leftOut, saves, isDeleted: false });
         // Only now is it safe to let go of what was written in a hurry.
         if (!this.hasNews(history)) dropLastMoment(this.writer);
       }
@@ -863,6 +1151,8 @@ export class Autosave {
       // This also tells the author when no copy can be kept.
       if (own.inBrowser === null || this.state.failed || this.hasNews()) await this.save();
       else await this.queue;
+      // The story of another tab gets no older version from here.
+      if (own.inBrowser !== null && (await isReplaced(own.id, own.inBrowser))) await this.save();
       const { failed } = this.state;
       if (failed)
         throw failed.isFull ? new DOMException("Full", "QuotaExceededError") : new Error();
@@ -879,10 +1169,9 @@ export class Autosave {
       const kept = await keepCopy(copy, own.inBrowser);
       // The tab can have an older copy from before autosave was turned off, which would open first.
       if (this.state.place === "off") this.dropOfTab(own);
-      if (kept.id !== own.id) this.log.part(own.id, kept.id, own.inBrowser, this.state.place);
-      own.id = kept.id;
+      if (kept.id !== own.id) this.apart(own, kept, own.inBrowser);
       own.inBrowser = kept.mark;
-      this.pages?.postMessage(own.id);
+      this.pages.written(own.id);
       if (own !== this.own) return;
       this.safe = story;
       this.lacksPictures = false;
@@ -1222,6 +1511,7 @@ function ownFrom(story: Story, copy: Copy | null, { kept, version }: OpenedSteps
     keptFrom: "all",
     toldFrom: "all",
     unkept: 0,
+    changedAt: copy?.savedAt ?? Date.now(),
     asked: null,
     turns: UNTURNED,
   };

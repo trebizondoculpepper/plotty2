@@ -1,6 +1,10 @@
 /*
  * The versions of stories that the author saved with "Save story", beside the copies in this browser.
  * No change, no autosave and no other version takes the place of one. Nothing here leaves the device.
+ *
+ * Among them are the safety copies that Plotty makes before it replaces a story. The author didn't
+ * save those, so they never count as the last version. They are told by the beginning of their ids,
+ * which comes before all numbers in the order of the alphabet.
  */
 import { isStored, isRecord, type Copy } from "./copy.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
@@ -36,25 +40,59 @@ export function keepVersion(
   });
 }
 
+const SAFETY = "(before)-";
+const isSafety = ({ id }: Version) => id.startsWith(SAFETY);
+
+/** Keeps a story as it is before something else takes its place. Throws unless it is really there. */
+export async function keepSafetyCopy(of: Copy) {
+  const { id, mark, title, savedAt, file, images = [] } = of;
+  const copy: Version = {
+    ...{ story: id, title, savedAt, file, images },
+    // Two states can have the same time when the clock of the device was set back.
+    id: `${SAFETY}${String(savedAt).padStart(15, "0")}-${id}-${mark}`,
+  };
+  await inStore(VERSIONS, "readwrite", (store) => answer(store.put(copy)));
+  const there: unknown = await inStore(VERSIONS, "readonly", (store) => answer(store.get(copy.id)));
+  if (!isVersion(there) || !isSame(there, copy)) throw new Error("The safety copy isn’t there");
+}
+
 /** The last version of one story, or null before the first. */
 export const lastVersion = (story: string): Promise<Version | null> =>
   inStore(VERSIONS, "readonly", (store) => lastOf(store, story));
 
-/** The last version of each story, apart from these stories, as copies to open. */
+/** When the last version of each story was saved. */
+export function versionTimes(): Promise<ReadonlyMap<string, number>> {
+  return inStore(VERSIONS, "readonly", async (store) => {
+    // The ids alone say it, and are in this order.
+    const ids = await answer(store.getAllKeys());
+    return new Map(
+      ids.flatMap((id) => {
+        const [, at, story] = (typeof id === "string" && /^(\d+)-(.+)$/su.exec(id)) || [];
+        return story === undefined ? [] : [[story, Number(at)] as const];
+      }),
+    );
+  });
+}
+
+/**
+ * The last version of each story, apart from these stories, as copies to open. One that the author
+ * never saved has its last safety copy.
+ */
 export function lastVersions(except: readonly string[]): Promise<readonly Copy[]> {
   return inStore(VERSIONS, "readonly", async (store) => {
     const stories = await storiesIn(store);
     const last = await Promise.all(
-      stories.filter((story) => !except.includes(story)).map((story) => lastOf(store, story)),
+      stories.filter((story) => !except.includes(story)).map((story) => lastOf(store, story, true)),
     );
     return last.filter((version) => version !== null).map(asCopy);
   });
 }
 
-function asCopy({ id, story, title, savedAt, file, images }: Version): Copy {
+function asCopy(from: Version): Copy {
+  const { id, story, title, savedAt, file, images } = from;
   return {
     ...{ id: story, title, savedAt, writer: "", mark: id, file, images },
-    version: { at: savedAt, isNow: true },
+    ...(!isSafety(from) && { version: { at: savedAt, isNow: true } }),
     isOnlyVersion: true,
   };
 }
@@ -73,10 +111,14 @@ export function isSame(
 }
 
 /** Something that isn't a version is left alone. */
-async function lastOf(store: IDBObjectStore, story: string): Promise<Version | null> {
+async function lastOf(
+  store: IDBObjectStore,
+  story: string,
+  orSafety = false,
+): Promise<Version | null> {
   const found = await answer(store.index("story").openCursor(story, "prev"));
   const value: unknown = found?.value;
-  return isVersion(value) ? value : null;
+  return isVersion(value) && (orSafety || !isSafety(value)) ? value : null;
 }
 
 function storiesIn(store: IDBObjectStore): Promise<readonly string[]> {

@@ -1,5 +1,4 @@
 import { useId } from "react";
-import { countWords } from "../model/richText.ts";
 import type { Chapter, Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
 import { chapterWhere } from "../model/chapters.ts";
@@ -28,7 +27,6 @@ export function DeleteChapter({ story, chapter, onDelete, onClose }: DeleteChapt
   const goes = [
     "its title",
     "its colour",
-    ...(countWords(chapter.notes) > 0 ? ["its notes in the Jotter"] : []),
     ...(story.pictures.some(({ of }) => of === chapter.id) ? ["its pictures"] : []),
   ];
   return (

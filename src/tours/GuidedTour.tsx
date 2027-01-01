@@ -15,7 +15,7 @@ import { Said } from "../ui/Said.tsx";
 import { useSizeOf } from "../ui/useSizeOf.ts";
 import styles from "./GuidedTour.module.css";
 import { tourNow } from "./tourNow.ts";
-import { TOURS, type Message, type Tour } from "./tours.ts";
+import { TOURS, type Tour } from "./tours.ts";
 import { useBeside } from "./useBeside.ts";
 import { targetOf, usePresent } from "./usePresent.ts";
 import { useRoomBelow } from "./useRoomBelow.ts";
@@ -25,6 +25,8 @@ const NONE: readonly Tour[] = [];
 interface GuidedTourProps {
   /** The open view, by its id. */
   readonly view: string | undefined;
+  /** Whether the Inspectors have no room beside the page. */
+  readonly isNarrow: boolean;
   /** Gives the focus a place, when what had it before the tour is gone. */
   readonly focusElsewhere: () => void;
 }
@@ -33,7 +35,7 @@ interface GuidedTourProps {
  * Explains the parts of the page one at a time, each beside what it is about. It floats, so nothing
  * moves and everything else can be used meanwhile.
  */
-export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
+export function GuidedTour({ view, isNarrow, focusElsewhere }: GuidedTourProps) {
   const had = useSyncExternalStore(onToursChange, messagesHad);
   const tours = useSyncExternalStore(onToursChange, areToursOn) ? TOURS : NONE;
   const present = usePresent(tours);
@@ -48,6 +50,11 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
     had,
     wanted: wanted.view === view ? wanted.id : null,
   });
+  const wordsNow = now ? (isNarrow && now.message.narrowWords) || now.message.words : "";
+  // A message is spoken once, in the words that it came with.
+  const [spoken, setSpoken] = useState({ id: "", words: "" });
+  const id = now?.message.id ?? "";
+  if (spoken.id !== id) setSpoken({ id, words: wordsNow });
   const from = useRef<Element | null>(null);
   const region = useRef<HTMLElement>(null);
   const isOn = now !== null;
@@ -124,7 +131,7 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
   const next = useRef<HTMLButtonElement>(null);
   const place = `${now?.place} of ${now?.count}`;
   const said = now
-    ? `Guided tour, ${now.tour.name}, ${place}. ${now.message.words}${now.tour.view === null ? "" : " Escape dismisses it."} The region “Guided tour” has more.`
+    ? `Guided tour, ${now.tour.name}, ${place}. ${spoken.words}${now.tour.view === null ? "" : " Escape dismisses it."} The region “Guided tour” has more.`
     : "";
   return (
     <>
@@ -147,7 +154,8 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
         >
           <TourMessage
             ref={message}
-            message={now.message}
+            target={now.message.target}
+            words={wordsNow}
             below={height}
             onDismiss={() => goOn([now.message.id], null)}
           />
@@ -199,21 +207,23 @@ export function GuidedTour({ view, focusElsewhere }: GuidedTourProps) {
 
 interface TourMessageProps {
   readonly ref: RefObject<HTMLDivElement | null>;
-  readonly message: Message;
+  /** What it is about, as a selector. */
+  readonly target: string;
+  readonly words: string;
   /** How much of the window the bar takes at the bottom. */
   readonly below: number;
   readonly onDismiss: () => void;
 }
 
-function TourMessage({ ref, message, below, onDismiss }: TourMessageProps) {
+function TourMessage({ ref, target, words, below, onDismiss }: TourMessageProps) {
   const arrow = useRef<HTMLSpanElement>(null);
-  const words = useId();
-  useBeside(message.target, ref, arrow, below);
+  const own = useId();
+  useBeside(target, ref, arrow, below);
   return (
-    <div ref={ref} role="note" tabIndex={-1} aria-labelledby={words} className={styles.message}>
+    <div ref={ref} role="note" tabIndex={-1} aria-labelledby={own} className={styles.message}>
       <span ref={arrow} className={styles.arrow} />
-      <p id={words}>{message.words}</p>
-      <button type="button" aria-describedby={words} onClick={onDismiss}>
+      <p id={own}>{words}</p>
+      <button type="button" aria-describedby={own} onClick={onDismiss}>
         Dismiss
       </button>
     </div>

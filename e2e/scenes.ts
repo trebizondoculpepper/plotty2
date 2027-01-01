@@ -25,10 +25,8 @@ export function example(...more: string[]): Story {
     prompt: "",
     precis: "",
     text: "",
-    notes: "",
     tags: [],
     color: null,
-    stamps: [],
     importance: 2 as const,
     target: null,
     angle: null,
@@ -45,7 +43,6 @@ export function example(...more: string[]): Story {
       id: `c${name.toLowerCase()}`,
       color: null,
       title: name,
-      notes: "",
     })),
     scenes: [
       scene("Ash", "carrival"),

@@ -94,7 +94,7 @@ interface RichTextEditorProps {
   readonly describedBy?: string;
   /** What is wrong with it, by the id of the words that say so. */
   readonly problem?: string;
-  /** Gets the focus when its window does, see `FloatingWindow`. */
+  /** Gets the focus when its window does, see `FloatingWindow` and `Dialog`. */
   readonly isFirst?: boolean;
   /**
    * Where the tools are. "late" is for one of many below each other: they come below the text once
@@ -230,7 +230,7 @@ export function RichTextEditor({
           "aria-describedby": problem ?? describedBy,
         }),
         ...(problem !== undefined && { "aria-invalid": "true" }),
-        ...(isFirst && { "data-first": "" }),
+        ...(isFirst && { "data-first": "", "data-focus-first": "" }),
         spellcheck: "true",
         class: styles.text,
       },

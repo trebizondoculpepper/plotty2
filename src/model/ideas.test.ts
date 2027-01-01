@@ -9,7 +9,7 @@ import {
   addIdea,
   countLinks,
   addIdeaToScene,
-  addIdeaFor,
+  addNoteOn,
   addStroke,
   deleteIdea,
   eachIdea,
@@ -550,23 +550,23 @@ describe("the scenes and chapters that an idea belongs to", () => {
     expect(ownersOf(done(linkToStory(before, id, links[0])).story, id)).toEqual([links[0]]);
   });
 
-  test("an idea is written down for one of them, with its title as the first line", () => {
+  test("a note on one of them, or on a tag, is an idea without a place", () => {
     const { before, links } = owned();
-    for (const link of links) {
-      const { story, thing } = done(
-        addIdeaFor(before, " Who saw her? ", "The cat.\n\nOr not. ", link),
-      );
+    const tagged = done(addTag(before, "Fog", "location"));
+    const on = { kind: "tag", id: tagged.thing.id } as const;
+    for (const target of [...links, WHOLE_BOOK, on]) {
+      const { story, thing } = done(addNoteOn(tagged.story, "<p>Who <b>saw</b> her?</p>", target));
       expect(thing).toMatchObject({
-        text: "<p>Who saw her?</p><p>The cat.</p><p></p><p>Or not.</p>",
-        where: "board",
-        belongsTo: [link],
+        ...{ text: "<p>Who <b>saw</b> her?</p>", where: "board", x: null, y: null },
+        tags: target.kind === "tag" ? [target.id] : [],
+        belongsTo: target.kind === "tag" ? [] : [target],
       });
-      expect(story).toEqual({ ...before, ideas: [...before.ideas, thing] });
+      expect(story).toEqual({ ...tagged.story, ideas: [...before.ideas, thing] });
     }
-    const [scene] = links;
-    expect(done(addIdeaFor(before, "Fog", "  ", scene)).thing.text).toBe("<p>Fog</p>");
-    expect(addIdeaFor(before, " ", "The cat.", scene)).toEqual({ ok: false, problem: "blank" });
-    expect(addIdeaFor(before, "Fog", "", { kind: "scene", id: "gone" })).toEqual(MISSING);
+    expect(addNoteOn(before, "", links[0])).toEqual({ ok: false, problem: "blank" });
+    for (const kind of ["scene", "tag"] as const) {
+      expect(addNoteOn(before, "<p>Fog</p>", { kind, id: "gone" })).toEqual(MISSING);
+    }
   });
 
   test("a link needs an idea on the board and a thing of that kind", () => {

@@ -23,6 +23,8 @@ export interface NotesInText {
   readonly known: readonly string[];
   /** The one that is open. */
   readonly selected: string | null;
+  /** A note of the scene has a window of its own, from which the author can come to its passage. */
+  readonly hasWindow: boolean;
   /** How much room it needs below its passage, in pixels. */
   readonly room: number;
   readonly onSelect: (id: string, withKeys: boolean) => void;
@@ -56,7 +58,7 @@ export function Draft({ scene, onWriting, onLeave, ...props }: DraftProps) {
   /** The focus came to the text before the editor, which then has to take it. */
   const [isAwaited, setIsAwaited] = useState(false);
   const label = `${NAMES[props.field]} of ${sceneTitle(scene)}`;
-  const hasOpenNote = props.passages.selected !== null;
+  const hasOpenNote = props.passages.selected !== null || props.passages.hasWindow;
 
   function onBlur({ currentTarget, relatedTarget }: FocusEvent) {
     if (currentTarget.contains(relatedTarget)) return;

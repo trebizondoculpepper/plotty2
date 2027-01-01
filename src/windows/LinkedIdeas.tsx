@@ -3,12 +3,12 @@ import type { Belonging, Idea } from "../model/story.ts";
 import { ideaWords } from "../model/titles.ts";
 import { useSwitch } from "../state/useSwitch.ts";
 import { colorWords } from "../theme/palettes.ts";
+import { AddNote } from "../ui/AddNote.tsx";
 import { focusBeside } from "../ui/focusBeside.ts";
 import { unlinkDirectly } from "../ui/ideaActions.ts";
 import { distinctIdeaNames, notesOf } from "../ui/ideaNames.ts";
 import { TYPE_WORDS } from "../ui/ideaTypes.ts";
 import { LinkIdea } from "../ui/LinkIdea.tsx";
-import { NewIdea } from "../ui/NewIdea.tsx";
 import { ideaPaint } from "../ui/paint.ts";
 import { usePartName } from "../ui/partName.ts";
 import { Said } from "../ui/Said.tsx";
@@ -30,9 +30,15 @@ interface LinkedIdeasProps extends Pick<ViewProps, "story" | "change"> {
 export function LinkedIdeas(props: LinkedIdeasProps) {
   const { story, change, link, name, wanted = null, onInspect } = props;
   const { ideas } = story;
-  const [isOpen, turn] = useSwitch("linked-ideas", true);
+  const [unfolded, turnDefault] = useSwitch("linked-ideas", true);
+  // In another Inspector they can be open meanwhile.
+  const [isOpen, setIsOpen] = useState(unfolded);
+  const turn = () => {
+    setIsOpen(!isOpen);
+    if (unfolded === isOpen) turnDefault();
+  };
   const [showsResolved, setShowsResolved] = useState(false);
-  const [adding, setAdding] = useState<"new" | "link" | null>(null);
+  const [adding, setAdding] = useState<"note" | "link" | null>(null);
   const [said, setSaid] = useSaid();
   const part = usePartName("Linked ideas");
   const [body, heading] = [useId(), useId()];
@@ -55,7 +61,7 @@ export function LinkedIdeas(props: LinkedIdeasProps) {
   const names = useMemo(() => distinctIdeaNames(linked), [linked]);
   const resolved = linked.filter(({ where }) => where === "retired");
   const active = linked.filter(({ where }) => where === "board");
-  const AddIdea = adding === "new" ? NewIdea : LinkIdea;
+  const AddIdea = adding === "note" ? AddNote : LinkIdea;
 
   const cards = (which: readonly Idea[]) => (
     <ul className={styles.cards}>
@@ -68,10 +74,7 @@ export function LinkedIdeas(props: LinkedIdeasProps) {
           onOpen={() => onInspect(idea.id)}
           onUnlink={(button) => {
             if (!focusBeside(button.closest("ul"), at)) {
-              button
-                .closest("section")
-                ?.querySelector<HTMLElement>("[data-new-linked-idea]")
-                ?.focus();
+              button.closest("section")?.querySelector<HTMLElement>("[data-add-note]")?.focus();
             }
             if (!unlinkDirectly(story, change, idea.id, link.id)) return;
             setSaid(`${names.get(idea.id)} is no longer linked directly to “${name}”.`);
@@ -102,8 +105,8 @@ export function LinkedIdeas(props: LinkedIdeasProps) {
         <div id={body} className={styles.part}>
           {active.length > 0 && cards(active)}
           <div className={styles.row}>
-            <button type="button" data-new-linked-idea onClick={() => setAdding("new")}>
-              New linked idea…
+            <button type="button" data-add-note onClick={() => setAdding("note")}>
+              Add note…
             </button>
             <button type="button" onClick={() => setAdding("link")}>
               Link existing idea…

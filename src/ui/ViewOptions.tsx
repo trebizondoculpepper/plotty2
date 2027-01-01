@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { Drawer } from "./Drawer.tsx";
 import { ViewOptionsButton } from "./ViewOptionsButton.tsx";
 import { useAfterClosing } from "./useAfterClosing.ts";
@@ -11,13 +11,17 @@ interface ViewOptionsProps {
   readonly isOpen: boolean;
   readonly onOpen: () => void;
   readonly onClose: () => void;
+  /** The gear, for a view that leads back to it. */
+  readonly gear?: RefObject<HTMLButtonElement | null>;
   /** What can be chosen. */
   readonly children: ReactNode;
 }
 
 /** A gear that opens how a view is shown, in a drawer that stays, so that several choices can be tried. */
-export function ViewOptions({ label, now, isOpen, onOpen, onClose, children }: ViewOptionsProps) {
-  const gear = useRef<HTMLButtonElement>(null);
+export function ViewOptions(props: ViewOptionsProps) {
+  const { label, now, isOpen, onOpen, onClose, children } = props;
+  const own = useRef<HTMLButtonElement>(null);
+  const gear = props.gear ?? own;
   const afterClosing = useAfterClosing(isOpen);
   return (
     <>

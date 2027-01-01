@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import { jotterPages, type JotterChoice, type JotterTab } from "../model/jotter.ts";
-import { editChapter, editScene, editStoryNotes, type RichText } from "../model/story.ts";
+import { WHOLE_BOOK, type Belonging } from "../model/story.ts";
 import { chapterTitle, sceneTitle } from "../model/titles.ts";
-import { attempt } from "../state/attempt.ts";
+import { JotterNotes } from "../ui/JotterNotes.tsx";
 import { useHint } from "../ui/useHint.ts";
 import type { ViewProps } from "../view.ts";
 import { FloatingWindow } from "./FloatingWindow.tsx";
@@ -72,20 +71,14 @@ function Pages({ story, change, current, chosenChapters, wantedPage }: PagesProp
   const isThere = { scene: scene !== null, chapter: chapter !== null, book: true };
 
   let name = story.title.trim() === "" ? "Whole book" : story.title;
-  let { notes } = story;
-  let key = "book";
-  let save = (words: RichText) => change((now) => editStoryNotes(now, words));
+  let link: Belonging = WHOLE_BOOK;
   if (open === "scene" && scene) {
-    ({ notes, id: key } = scene);
+    link = { kind: "scene", id: scene.id };
     name = sceneTitle(scene);
-    save = (words) =>
-      void attempt(story, change, (now) => editScene(now, scene.id, { notes: words }));
   }
   if (open === "chapter" && chapter) {
-    ({ notes, id: key } = chapter);
+    link = { kind: "chapter", id: chapter.id };
     name = chapterTitle(chapter, story);
-    save = (words) =>
-      void attempt(story, change, (now) => editChapter(now, chapter.id, { notes: words }));
   }
 
   return (
@@ -110,13 +103,13 @@ function Pages({ story, change, current, chosenChapters, wantedPage }: PagesProp
       </fieldset>
       <output className={styles.hint}>{hint}</output>
       <h3>{name}</h3>
-      <RichTextEditor
-        key={key}
-        label="Jotter notes"
-        size="note"
+      <JotterNotes
+        key={link.id}
+        story={story}
+        change={change}
+        link={link}
+        name={name}
         placeholder="Jot something down..."
-        value={notes}
-        onChange={save}
       />
     </div>
   );

@@ -98,23 +98,8 @@
   font-family: var(--font-typewriter);
   font-weight: 700;
   text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   cursor: move;
   touch-action: none;
-}
-
-/* The buttons leave too little for it in a narrow dock. */
-@media (width < 1440px) {
-  .window:is([data-dock="left"], [data-dock="right"]):not([data-collapsed]) .bar {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    justify-content: end;
-  }
-
-  .window:is([data-dock="left"], [data-dock="right"]):not([data-collapsed]) h2 {
-    flex-basis: 100%;
-  }
 }
 
 /* A strip, with the title from top to bottom. */
@@ -152,27 +137,6 @@ span.title {
   display: block;
   padding: 0 8px;
   user-select: none;
-}
-
-.pin svg {
-  display: block;
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.pin[aria-pressed="true"] {
-  border-color: var(--action);
-  background: var(--action);
-  color: var(--action-text);
-}
-
-.pin[aria-pressed="true"] svg {
-  fill: currentcolor;
 }
 
 .window[data-paint] {

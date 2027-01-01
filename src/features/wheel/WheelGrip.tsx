@@ -1,6 +1,7 @@
 import { GRIP } from "../../ui/dragging.ts";
 import { sceneOnPage } from "../../ui/sceneOnPage.ts";
 import { middle, middleOf, point, RING, TRACK, type Arc, type Band } from "./geometry.ts";
+import { GRIP_HALF, gripInset } from "./grip.ts";
 import styles from "./Wheel.module.css";
 
 interface WheelGripProps {
@@ -15,8 +16,6 @@ interface WheelGripProps {
   readonly gripRef: (element: Element | null) => void;
 }
 
-/** Half as wide as it is for a mouse, in pixels. */
-const HALF = 12;
 /** The six dots. */
 const DOTS = [-3, 3].flatMap((x) => [-5, 0, 5].map((y) => [x, y] as const));
 
@@ -26,8 +25,9 @@ const DOTS = [-3, 3].flatMap((x) => [-5, 0, 5].map((y) => [x, y] as const));
  */
 export function WheelGrip(props: WheelGripProps) {
   const { scene, isShown, arc, isPlaced, trackBand = TRACK, unit, gripRef } = props;
-  const reach = HALF * unit + 2;
-  const place = isPlaced ? onRing(arc, reach) : onTrack(arc, trackBand, reach);
+  const place = isPlaced
+    ? point(RING.outer - gripInset(unit), middle(arc))
+    : onTrack(arc, trackBand, gripInset(unit));
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the scene takes the keys
     <g
@@ -45,18 +45,13 @@ export function WheelGrip(props: WheelGripProps) {
       transform={`translate(${place}) scale(${unit})`}
       className={styles.grip}
     >
-      <circle r={HALF} className={styles.gripReach} />
-      <circle r={HALF} />
+      <circle r={GRIP_HALF} className={styles.gripReach} />
+      <circle r={GRIP_HALF} />
       {DOTS.map(([x, y]) => (
         <circle key={`${x} ${y}`} cx={x} cy={y} r={1.5} className={styles.dot} />
       ))}
     </g>
   );
-}
-
-/** At the outer end of a wedge. */
-function onRing(arc: Arc, reach: number): string {
-  return point(RING.outer - reach, middle(arc));
 }
 
 /** At the first end of the scene. */

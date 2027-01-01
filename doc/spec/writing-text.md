@@ -6,7 +6,7 @@ There are three sizes of the same editor:
 
 - The **page** is for the main text of a scene. It has every tool, and its passages can have notes.
 - **Paper** is for the précis and the main text of a scene on the page of [Text](text.md#writing). It has the tools of the note field or of the page, but only while it has the focus, and no lines or frame of its own.
-- A **note field** is for the précis, Jotter notes, the words of ideas and comments. It has B, I, U, the two lists, the text colour and Clear in a small bar of its own. Formatting and pasting work the same. It has no smart quotes. Only in the précis can passages have notes.
+- A **note field** is for the précis, the notes in the Jotter, the words of ideas and comments. It has B, I, U, the two lists, the text colour and Clear in a small bar of its own. Formatting and pasting work the same. It has no smart quotes. Only in the précis can passages have notes.
 
 ## Tools
 
@@ -22,7 +22,7 @@ There are three sizes of the same editor:
 
 - Tools act on the selection and keep it. The page keeps the focus.
 - In a list, `Tab` moves an item in and `Shift`+`Tab` moves it out. Elsewhere `Tab` leaves the editor.
-- `Cmd`+`Z` in the editor undoes what was written there. "Undo" in the menu undoes the last change to the story.
+- `Cmd`+`Z` in the editor undoes what was written there. "Undo" in the menu undoes the last change to the story. With [two Inspectors on one thing](common-rules.md#two-inspectors-on-one-thing) the keys do that too.
 - With words selected, a small label says "N selected", with the number of words.
 - The browser's spell checking is on.
 - An empty page says "Write or paste this scene's text here...".
@@ -153,6 +153,8 @@ When words inside a highlight are edited, the idea keeps the passage as it was w
 ### Names in the text
 
 Plotty finds the [names and other names](story-model.md#finding-names) of the story's tags in the précis and the main text, in the Scene Inspector and on the cards of Detail. This is an experiment: the owner wants to see whether tagging while writing works better than tagging by hand.
+
+**Names of Utility tags are left out.** Writing "star" never stamps a scene.
 
 **A whole name tags the scene by itself.** The new link has the intensity 1 and no role. What the author wrote stays as it is.
 

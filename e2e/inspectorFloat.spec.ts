@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { button } from "./byName.ts";
-import { inspectorNamed, inspectorTab } from "./inspector.ts";
+import { button, expectSaid } from "./byName.ts";
+import { chooseIn, expectOptions, inspectorNamed, inspectorTab, optionsOf } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 
@@ -11,7 +11,6 @@ const chapter = (page: Page) => inspectorNamed(page, /^Chapter Inspector/);
 const caption = (inspector: Locator) => inspector.getByRole("heading", { level: 2 });
 const titleIn = (inspector: Locator) =>
   inspector.getByRole("textbox", { name: "Title", exact: true });
-const ofAsh = "Scene Inspector: Chapter 1, Scene 1 — Ash";
 const ofSnow = "Scene Inspector: Chapter 1, Scene 2 — Snow";
 
 async function openScene(page: Page, name: string) {
@@ -51,9 +50,10 @@ test("one floats and docks at either side with keys, with all it has", async ({ 
   // Nothing lies over the buttons at its end.
   const link = await box(page.getByRole("link", { name: /Source code/ }));
   expect(link.x + link.width).toBeLessThanOrEqual((await box(chapter(page))).x);
-  await button(page, "Float Chapter Inspector").press("Enter");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Float over the page");
   // The page has its width back, and the focus is on what takes it back.
-  await expect(button(page, "Dock Chapter Inspector at the right")).toBeFocused();
+  await expect(optionsOf(page, "Chapter Inspector")).toBeFocused();
+  await expectSaid(page, "Chapter Inspector floats now.");
   expect((await box(main)).width).toBe(free);
   await expect(title).toHaveValue("Not saved yet");
   await expectAccessible(page);
@@ -64,15 +64,16 @@ test("one floats and docks at either side with keys, with all it has", async ({ 
   const after = await box(chapter(page));
   expect([after.x, after.height]).toEqual([before.x - 20, before.height + 20]);
 
-  await button(page, "Dock Chapter Inspector at the left").press("Enter");
-  await expect(button(page, "Move Chapter Inspector to the right")).toBeFocused();
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock at the left");
+  await expect(optionsOf(page, "Chapter Inspector")).toBeFocused();
+  await expectSaid(page, "Chapter Inspector is at the left now.");
   expect((await box(chapter(page))).x).toBe(0);
   await expect(title).toHaveValue("Not saved yet");
-  await button(page, "Float Chapter Inspector").press("Enter");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Float over the page");
   // It is where it was before.
   expect((await box(chapter(page))).x).toBe(after.x);
-  await page.keyboard.press("Enter");
-  await expect(button(page, "Float Chapter Inspector")).toBeFocused();
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock at the right");
+  await expect(optionsOf(page, "Chapter Inspector")).toBeFocused();
   expect((await box(chapter(page))).x).toBeGreaterThan(900);
   await expect(title).toHaveValue("Not saved yet");
   // None of it was a change to the story.
@@ -85,10 +86,10 @@ test("dragging the title takes it out, and a small slip doesn’t", async ({ pag
   await page.mouse.move(x + 60, y + 10);
   await page.mouse.down();
   await page.mouse.move(x + 64, y + 12);
-  await expect(button(page, "Float Scene Inspector")).toBeVisible();
+  await expect(ash(page)).toHaveAttribute("data-dock", "right");
   await page.mouse.move(x - 200, y + 100, { steps: 5 });
   await page.mouse.move(x - 400, y + 150, { steps: 5 });
-  await expect(button(page, "Dock Scene Inspector at the right")).toBeVisible();
+  await expect(ash(page)).not.toHaveAttribute("data-dock");
   // It goes on with the pointer, which is still on its title.
   const bar = await box(caption(ash(page)));
   expect(bar.x).toBeLessThan(x - 400);
@@ -106,9 +107,9 @@ test("several float beside a dock and the page, and the one used last is on top"
 }) => {
   await openChapter(page, "Storm");
   await openScene(page, "Ash");
-  await button(page, "Float Scene Inspector").click();
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
   await openScene(page, "Snow");
-  await button(page, `Float ${ofSnow}`).click();
+  await chooseIn(optionsOf(page, ofSnow), "Float over the page", "click");
   await expect(page.locator("[data-inspector]:visible")).toHaveCount(3);
   await expectAccessible(page);
 
@@ -135,14 +136,14 @@ test("several float beside a dock and the page, and the one used last is on top"
   await page.getByRole("row", { name: "Rose", exact: true }).focus();
   await page.keyboard.press("ControlOrMeta+z");
   await expect(titleIn(ash(page))).toHaveValue("Ash");
-  await expect(button(page, `Dock ${ofAsh} at the left`)).toBeVisible();
+  await expect(ash(page)).not.toHaveAttribute("data-dock");
 });
 
 test("one that floats doesn’t hide the focus in a dock", async ({ page }) => {
   await openChapter(page, "Storm");
   await openScene(page, "Ash");
   await openScene(page, "Snow");
-  await button(page, `Float ${ofSnow}`).click();
+  await chooseIn(optionsOf(page, ofSnow), "Float over the page", "click");
   // Over the dock, with its tabs.
   const bar = await box(caption(snow(page)));
   const own = await box(snow(page));
@@ -172,7 +173,7 @@ test("they stay within reach when the window shrinks, and only those that floate
 }) => {
   await openScene(page, "Ash");
   await openScene(page, "Snow");
-  await button(page, `Float ${ofSnow}`).click();
+  await chooseIn(optionsOf(page, ofSnow), "Float over the page", "click");
   const title = caption(snow(page)).getByRole("button");
   for (let i = 0; i < 40; i++) {
     // oxlint-disable-next-line no-await-in-loop -- one step after the other
@@ -184,18 +185,24 @@ test("they stay within reach when the window shrinks, and only those that floate
   expect(near.y).toBeLessThanOrEqual(500 - 40);
   // Without room at the sides all are in the one dock below the page.
   await page.setViewportSize({ width: 600, height: 500 });
-  await expect(page.getByRole("button", { name: /^(Dock|Float|Move) .*Inspector/ })).toHaveCount(0);
-  expect(await box(snow(page))).toMatchObject({ x: 0, width: 600 });
+  // The window has its new size before the page has answered to it.
+  await expect.poll(() => box(snow(page))).toMatchObject({ x: 0, width: 600 });
   await expect(ash(page)).toHaveCount(0);
+  await expectOptions(optionsOf(snow(page)), [
+    "Collapse",
+    "Open another Inspector",
+    "Keep across tabs",
+    "Follow selection",
+  ]);
   await page.setViewportSize({ width: 1400, height: 900 });
-  await expect(button(page, `Float ${ofAsh}`)).toBeVisible();
-  await expect(button(page, `Dock ${ofSnow} at the right`)).toBeVisible();
+  await expect(ash(page)).toHaveAttribute("data-dock", "right");
+  await expect(snow(page)).not.toHaveAttribute("data-dock");
 });
 
 test("one that floats can be read in every skin", async ({ page }) => {
   await openScene(page, "Ash");
   await openScene(page, "Snow");
-  await button(page, `Float ${ofSnow}`).click();
+  await chooseIn(optionsOf(page, ofSnow), "Float over the page", "click");
   for (const skin of SKIN_NAMES) {
     // oxlint-disable-next-line no-await-in-loop -- one skin after another
     await test.step(skin, async () => {
@@ -210,9 +217,9 @@ test.describe("with a finger", () => {
 
   test("the buttons float and dock it", async ({ page }) => {
     await openScene(page, "Ash");
-    await button(page, "Float Scene Inspector").tap();
-    await button(page, "Dock Scene Inspector at the left").tap();
+    await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "tap");
+    await chooseIn(optionsOf(page, "Scene Inspector"), "Dock at the left", "tap");
     expect((await box(ash(page))).x).toBe(0);
-    await expect(button(page, "Move Scene Inspector to the right")).toBeVisible();
+    await expect(ash(page)).toHaveAttribute("data-dock", "left");
   });
 });

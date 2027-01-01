@@ -35,3 +35,7 @@ export function standOf(kind: Inspected): Stand {
       return { name: "idea", start: inTheMiddle() };
   }
 }
+
+/** What one of several Inspectors about the same thing is called, such as "Ash (2)". */
+export const viewName = (name: string, { view }: { readonly view: number | null }) =>
+  view === null ? name : `${name} (${view})`;

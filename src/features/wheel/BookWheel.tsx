@@ -57,16 +57,18 @@ import { useStages } from "./useStages.ts";
 import { GUIDES } from "../../guides.ts";
 import { ringLabel, trackLabel } from "./labels.ts";
 import { useMeasure } from "../../ui/useMeasure.ts";
-import { Rim } from "./Rim.tsx";
+import { Rim, type Hold } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
 import type { Turns } from "../../storage/screens.ts";
-import { besideOnTrack, turnStoryTo } from "./turns.ts";
+import { besideOnTrack, turnBoth, turnPart } from "./turns.ts";
 import { useTurning } from "./useTurning.ts";
+import { count } from "../../reports/reports.ts";
 import styles from "./Wheel.module.css";
+import { gripRoom, useFinger } from "./grip.ts";
 import { useUnit } from "./useUnit.ts";
 import { ChapterLanding, Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
-import { withStamps } from "../../model/stamps.ts";
+import { stampsOf as stampsOn, withStamps } from "../../model/stamps.ts";
 import { besideBulb, bulbOnRing, bulbOnTrack, onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelBulb } from "./WheelBulb.tsx";
 import { WheelStamps } from "./WheelStamps.tsx";
@@ -80,13 +82,15 @@ import { usePreviews } from "./usePreviews.ts";
 /** How wide what is dragged is at least where there is room, in pixels. */
 const FINGER = 24;
 
+const BOTH = "With Shift, both turn.";
+
 interface BookWheelProps extends ViewProps {
   /** What the width of a placed scene stands for. */
   readonly size: SceneSize;
   readonly turns: Turns;
   readonly onTurn: (by: number) => void;
   readonly onInterrupt?: (() => void) | undefined;
-  readonly onTurnTo: (turns: Turns) => void;
+  readonly onTurnTo: (change: (now: Turns) => Turns) => void;
   /** Opens where a guide to the structure is chosen, and chooses none. */
   readonly onGuidance: () => void;
 }
@@ -99,11 +103,13 @@ export function BookWheel(props: BookWheelProps) {
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
   const isPlaced = placedIn(story);
-  const stampsOf = (id: string) => scenes.find((scene) => scene.id === id)?.stamps ?? [];
+  const stampsOf = (id: string) => {
+    const own = scenes.find((scene) => scene.id === id);
+    return own ? stampsOn(story, own) : [];
+  };
   const { counts } = useContext(IdeaLightsContext);
   const linksOf = (id: string) => counts.get(id) ?? 0;
-  const bulbOf = (id: string, arc: Arc) =>
-    linksOf(id) > 0 ? bulbOnRing(stampsOf(id), RING, arc) : null;
+  const bulbOf = (id: string, arc: Arc) => (linksOf(id) > 0 ? bulbOnRing(RING, arc) : null);
   const colorOf = (id: string) => scenes.find((scene) => scene.id === id)?.color ?? null;
   const colors = quarters(story);
   const measure = useMeasure();
@@ -207,6 +213,7 @@ export function BookWheel(props: BookWheelProps) {
   }
   const drawing = useRef<SVGSVGElement>(null);
   const unit = useUnit(drawing, SIZE);
+  const grip = gripRoom(RING, unit, useFinger());
   const [gripLayer, setGripLayer] = useState<SVGGElement | null>(null);
   useTurning(drawing, onTurn);
   /** A point of the window, in the units of the drawing. */
@@ -334,6 +341,20 @@ export function BookWheel(props: BookWheelProps) {
     ...{ story, measure, onOpenChapter: props.onOpenChapter },
     ...{ onMenu: props.onChapterMenu, onStep: step },
   };
+  /** Each step of a drag begins from how the wheel was turned before it. */
+  const holdBoth = (): Hold => ({
+    turnBy: (by) => onTurnTo(() => turnBoth(turns, by)),
+    cancel: () => onTurnTo(() => turns),
+  });
+  const holdPart =
+    (part: keyof Turns) =>
+    (withShift: boolean): Hold => {
+      if (withShift) return { ...holdBoth(), onDone: () => count("wheel.both") };
+      // The other one can turn meanwhile, such as by a swipe, and keeps that.
+      const turnBy = (by: number) =>
+        onTurnTo((now) => ({ ...now, [part]: turnPart(turns, part, by)[part] }));
+      return { turnBy, cancel: () => turnBy(0) };
+    };
   const half = SIZE / 2;
   /** Where the ring that turns what is unplaced ends for a pointer, and the corners begin. */
   const edge = Math.max(half, TRACK.outer + FINGER * unit);
@@ -394,14 +415,15 @@ export function BookWheel(props: BookWheelProps) {
                 turns="both rings"
                 reach={{ inner: edge, outer: Math.max(half * 1.12, edge + FINGER * unit) }}
                 turn={turns.story}
-                onTurn={(to) => onTurnTo(turnStoryTo(turns, to))}
+                onHold={holdBoth}
               />
               <Rim
                 turns="what is unplaced"
                 band={UNPLACED_RIM}
                 reach={{ inner: TRACK.outer, outer: edge }}
                 turn={turns.unplaced}
-                onTurn={(unplaced) => onTurnTo({ ...turns, unplaced })}
+                withShift={BOTH}
+                onHold={holdPart("unplaced")}
               />
               <Rim
                 turns="the story"
@@ -411,7 +433,8 @@ export function BookWheel(props: BookWheelProps) {
                   outer: TRACK.inner,
                 }}
                 turn={turns.story}
-                onTurn={(turned) => onTurnTo({ ...turns, story: turned })}
+                withShift={BOTH}
+                onHold={holdPart("story")}
               />
               {others.map(({ scene, path }) => (
                 <path key={scene} d={path} className={styles.elsewhere} />
@@ -458,36 +481,28 @@ export function BookWheel(props: BookWheelProps) {
                 <g role="listbox" aria-label="Scenes" aria-multiselectable="true">
                   {ring.length > 0 && (
                     <g role="group" aria-label="Placed scenes">
-                      {ring.map(({ scene, title, arc, path }) => (
-                        <WheelScene
-                          key={scene}
-                          {...optionProps(scene, title)}
-                          arc={arc}
-                          isPlaced
-                          unit={unit}
-                          gripLayer={gripLayer}
-                        >
-                          <path d={path} />
-                          <RingLabel
-                            label={ringLabel(
-                              title,
-                              arc,
-                              measure,
-                              roomFor(stampsOf(scene), RING, bulbOf(scene, arc)),
-                            )}
-                            angle={middle(arc)}
-                          />
-                          <WheelStamps
-                            scene={scene}
-                            stamps={stampsOf(scene)}
-                            placeOf={onRing(RING, arc)}
-                          />
-                          <WheelBulb
-                            link={{ kind: "scene", id: scene }}
-                            place={bulbOf(scene, arc)}
-                          />
-                        </WheelScene>
-                      ))}
+                      {ring.map(({ scene, title, arc, path }) => {
+                        const bulb = bulbOf(scene, arc);
+                        const label = ringLabel(title, arc, measure, roomFor(RING, bulb));
+                        return (
+                          <WheelScene
+                            key={scene}
+                            {...optionProps(scene, title)}
+                            arc={arc}
+                            isPlaced
+                            unit={unit}
+                            gripLayer={gripLayer}
+                          >
+                            <path d={path} />
+                            <RingLabel label={label} angle={middle(arc)} />
+                            <WheelStamps
+                              scene={scene}
+                              row={onRing(stampsOf(scene), RING, arc, label, grip)}
+                            />
+                            <WheelBulb link={{ kind: "scene", id: scene }} place={bulb} />
+                          </WheelScene>
+                        );
+                      })}
                     </g>
                   )}
                   {track.length > 0 && (
@@ -511,11 +526,7 @@ export function BookWheel(props: BookWheelProps) {
                               arc={room}
                               band={trackBand}
                             />
-                            <WheelStamps
-                              scene={scene}
-                              stamps={stampsOf(scene)}
-                              placeOf={onTrack(stampsOf(scene), arc)}
-                            />
+                            <WheelStamps scene={scene} row={onTrack(stampsOf(scene), arc)} />
                             <WheelBulb link={{ kind: "scene", id: scene }} place={bulb} />
                           </WheelScene>
                         );

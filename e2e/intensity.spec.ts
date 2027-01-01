@@ -26,10 +26,8 @@ function example(): Story {
     prompt: "",
     precis: "",
     text: "",
-    notes: "",
     tags,
     color: null,
-    stamps: [],
     importance: 2,
     target: null,
     angle: null,
@@ -37,8 +35,8 @@ function example(): Story {
   return {
     ...blank,
     chapters: [
-      { id: "cone", title: "At home", color: null, notes: "" },
-      { id: "ctwo", title: "The palace", color: null, notes: "" },
+      { id: "cone", title: "At home", color: null },
+      { id: "ctwo", title: "The palace", color: null },
     ],
     scenes: [
       scene("Morning", "cone", link("tkind", -3), link("tgun", 0, "revealed")),
@@ -104,6 +102,31 @@ test("one type of tag shows at a time, with a point for each intensity that is s
     0,
   );
   await expectAccessible(page);
+});
+
+test("it opens on no Utility tag, and shows them when they are chosen", async ({ page }) => {
+  const story = example();
+  const utility = (ids: readonly string[]): Story => ({
+    ...story,
+    tags: story.tags.map((tag) => (ids.includes(tag.id) ? { ...tag, type: "utility" } : tag)),
+  });
+  await open(page, utility(["tlonely"]));
+  await expect(show(page)).toHaveValue("thing");
+  await loadFile(page, utility(["tlonely", "tgun"]));
+  await expect(show(page)).toHaveValue("theme");
+  await expect(line(page, "Her loneliness")).toHaveCount(0);
+  await show(page).selectOption("Utility (2)");
+  await expect(line(page, "Her loneliness").getByRole("button")).toHaveCount(2);
+
+  await loadFile(page, utility(story.tags.map(({ id }) => id)));
+  await page.getByRole("tab", { name: "Text" }).click();
+  await page.getByRole("tab", { name: "Intensity" }).click();
+  await expect(show(page).getByRole("option", { selected: true })).toHaveText("Choose a type");
+  await expect(page.getByText("All tags here are of the type Utility.")).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expectAccessible(page);
+  await show(page).selectOption("Utility (4)");
+  await expect(line(page, "The gun")).toBeVisible();
 });
 
 test("the lines follow the ticks, the chapters and the order of the story", async ({ page }) => {

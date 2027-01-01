@@ -96,15 +96,10 @@ test("the contracts notice what is wrong", () => {
     color: "#FFF",
     precis: '<p><mark data-n="s">Fog</mark></p>',
     text: "",
-    notes: "",
     chapter: "gone",
     tags: [
       { tag: "gone", intensity: 0.3, role: " " },
       { tag: "gone", intensity: 1, role: "" },
-    ],
-    stamps: [
-      { kind: "star", words: "" },
-      { kind: "star", words: "" },
     ],
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a wrong one on purpose
     importance: 9 as Scene["importance"],
@@ -146,7 +141,6 @@ test("the contracts notice what is wrong", () => {
     "s has a colour, or none",
     "scene s has an importance that exists",
     "scene s has a target in whole words, or none",
-    "scene s has clean stamps, one of each kind",
     "scene s is in a chapter of the story",
     "scene s has a tag once",
     "scene s has tags of the story",

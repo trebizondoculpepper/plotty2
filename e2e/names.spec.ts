@@ -49,8 +49,8 @@ function story(): Story {
   };
 }
 
-async function openAsh(page: Page) {
-  await openScenes(page, story());
+async function openAsh(page: Page, from = story()) {
+  await openScenes(page, from);
   await page.getByRole("row", { name: "Ash", exact: true }).press("Enter");
   await text(page).click();
 }
@@ -256,4 +256,19 @@ test.describe("on a phone", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await expectAccessible(page);
   });
+});
+
+test("the names of the Utility tags are ordinary words, and stamp nothing", async ({ page }) => {
+  const utility = ["Question", "Fix", "Keep", "Star", "Rewrite", "Text"].map((name, i): Tag => ({
+    ...{ id: `u${i}`, type: "utility", name, otherNames: [] },
+    ...{ color: null, icon: "", description: "", notes: "" },
+  }));
+  const base = story();
+  await openAsh(page, { ...base, tags: [...base.tags, ...utility] });
+  await page.keyboard.type("sta");
+  await expect(list(page)).toHaveCount(0);
+  await page.keyboard.type("r. Keep the text? Fix and rewrite the question. Cinderella. ");
+  await expect(tagged(page)).toHaveCount(2);
+  await expect(link(page, "Cinderella")).toBeVisible();
+  await expect(names(page)).toHaveText(["Cinderella"]);
 });

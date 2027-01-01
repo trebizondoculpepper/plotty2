@@ -1,0 +1,39 @@
+/** The stories in this browser as My Stories shows them, without what is in them. */
+import { isSavedVersion, type Copy } from "../storage/copy.ts";
+
+export interface Book {
+  /** Of its copy. It stays the same when the title changes. */
+  readonly id: string;
+  /** As the author typed it, which can be nothing. */
+  readonly title: string;
+  readonly changedAt: number;
+  /** The last version that the author saved, and whether the story is still the same. */
+  readonly saved: { readonly at: number; readonly isNow: boolean } | null;
+  /** It is the story that is open in this page. */
+  readonly isOpen: boolean;
+  /** Its last changes are only in this page. */
+  readonly isOnlyHere: boolean;
+}
+
+/**
+ * A story that isn't open. Only a version that the browser really has counts as saved, whatever the
+ * copy says.
+ */
+export function bookOf(copy: Copy, versions: ReadonlyMap<string, number>): Book {
+  const { id, title, savedAt, version } = copy;
+  const at = versions.get(id);
+  const isSame = isSavedVersion(version) && version.isNow && version.at === at;
+  return {
+    ...{ id, title, changedAt: savedAt, isOpen: false, isOnlyHere: false },
+    saved: at === undefined ? null : { at, isNow: isSame },
+  };
+}
+
+export const latestFirst = (books: readonly Book[]): readonly Book[] =>
+  books.toSorted((a, b) => b.changedAt - a.changedAt);
+
+/** What came of giving another title to a story that isn't open in this page. */
+export type Renaming = "renamed" | "gone" | "damaged" | "changed" | "refused";
+
+/** What came of putting another story in the place of one that isn't open in this page. */
+export type Replacing = "done" | "damaged" | "changed" | "refused" | "no safety copy";

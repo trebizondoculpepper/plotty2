@@ -6,6 +6,7 @@ import { MoveProse } from "./MoveProse.tsx";
 import { activeIdeas } from "../../model/ideas.ts";
 import { placedIn } from "../../model/placement.ts";
 import { tagWords } from "../../model/tags.ts";
+import { flushSync } from "react-dom";
 import {
   useEffect,
   useId,
@@ -14,6 +15,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type RefObject,
 } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { readingOf, type ReadScene } from "../../model/reading.ts";
@@ -21,6 +23,7 @@ import { addScene, type Tag } from "../../model/story.ts";
 import { hasTag } from "../../model/tagFilter.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
+import { count as countUse } from "../../reports/reports.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
 import { useHeight } from "../../ui/useHeight.ts";
 import { isLeftBehind, useTopHeight } from "../../ui/useTopHeight.ts";
@@ -45,18 +48,28 @@ import { useSaid } from "../../ui/useSaid.ts";
 import { Contents } from "./Contents.tsx";
 import { Draft, type NotesInText } from "./Draft.tsx";
 import { Edge } from "./Edge.tsx";
-import { MarginNotes } from "./MarginNotes.tsx";
+import { DetachedNote } from "./DetachedNote.tsx";
+import { FloatingNotes } from "./FloatingNotes.tsx";
+import { FindReplace } from "./FindReplace.tsx";
+import { focusNote } from "./focusNote.ts";
+import { MarginNotes, type MarginNotesProps } from "./MarginNotes.tsx";
+import { MovableNotes } from "./MovableNotes.tsx";
 import styles from "./Text.module.css";
 import { TextSettings } from "./TextSettings.tsx";
 import { useLook, type Look } from "./useLook.ts";
+import { useDetached } from "./useDetached.ts";
 import { useContentsWidth } from "./useContentsWidth.ts";
+import { useFinding } from "./useFinding.ts";
 import { useIsWide } from "./useIsWide.ts";
 import { useRead } from "./useRead.ts";
 import { useSamePlace } from "./useSamePlace.ts";
 import { divisionOf, isImplicit } from "../../model/storyKind.ts";
 
-/** Here the contents lie over the text, as in the styles. */
-const OVER_TEXT = "(max-width: 700px)";
+/** Whether a panel lies over the text. The styles decide that by the room between the docks. */
+function liesOverText(panel: string): boolean {
+  const element = document.getElementById(panel);
+  return element !== null && getComputedStyle(element).position === "fixed";
+}
 
 /** How wide the page has to be for notes beside the text, in pixels. */
 const BESIDE_FROM = 880;
@@ -77,6 +90,15 @@ export function Text(props: ViewProps) {
   const [width, setWidth] = useContentsWidth();
   const contents = useId();
   const contentsButton = useRef<HTMLButtonElement>(null);
+  /** The scene can be one that doesn't show in the text. */
+  const focusScene = (id: string) =>
+    (sceneInText(id) ?? contentsButton.current)?.focus({ preventScroll: true });
+  const findPanel = useId();
+  const findButton = useRef<HTMLButtonElement>(null);
+  const [isFinding, setIsFinding] = useState(false);
+  const finding = useFinding(story, current, isFinding);
+  // They have the same place, and the contents come back there.
+  const panel = isFinding ? "find" : hasContents ? "contents" : null;
   // Reading starts below it.
   const topHeight = useTopHeight();
   const top = topHeight ?? 0;
@@ -104,16 +126,43 @@ export function Text(props: ViewProps) {
   const isEmpty =
     (chapters.length === 0 || isImplicit(story)) &&
     chapters.every(({ scenes }) => scenes.length === 0);
-  const [read, go] = useRead(page, top, hasContents, followedId);
+  const [read, go] = useRead(page, top, panel === "contents", followedId);
   const column = useRef<HTMLDivElement>(null);
   const isBeside = useIsWide(column, BESIDE_FROM);
   const [note, setNote] = useState<NoteChoice | null>(null);
+  const [wantsFloating, setWantsFloating] = useState(false);
   // A note that closes can have had room above the line that is read.
-  const settle = useSamePlace(page, story, followedId, JSON.stringify([look, note === null]), top);
+  const settle = useSamePlace(
+    page,
+    story,
+    followedId,
+    JSON.stringify([look, note === null, wantsFloating]),
+    top,
+  );
+  const inWindows = useDetached(story, (id) => {
+    // Another note can be open in the margin, and goes on.
+    if (id === null) return;
+    flushSync(() => setNote({ id, why: "note" }));
+    if (document.activeElement !== document.body) return;
+    // The note doesn't show, as its scene or all notes are hidden.
+    const scene = story.ideas.flatMap(({ passages }) => passages).find((each) => each.id === id);
+    focusScene(scene?.scene ?? "");
+  });
   const chooseNote = (choice: NoteChoice | null) => {
+    // A click on its highlight leaves the caret in the text.
+    if (choice && choice.why !== "highlight" && inWindows.isDetached(choice.id)) {
+      inWindows.focus(choice.id);
+      return;
+    }
     settle();
     setNote(choice);
   };
+  function detachNote(id: string) {
+    chooseNote(null);
+    inWindows.detach(id);
+    countUse("note.detach");
+  }
+  const sceneParts = useRef(new Map<string, SceneParts>());
   const [said, setSaid] = useSaid();
   const [moving, setMoving] = useState<{
     readonly id: string;
@@ -137,10 +186,33 @@ export function Text(props: ViewProps) {
     }
     return above;
   }, [chapters, noted, story, look]);
-  const hasMargin =
-    isBeside &&
-    look.hasNotes &&
-    chapters.some(({ scenes }) => scenes.some(({ scene }) => noted.has(scene.id)));
+  /** Those whose notes show, in the order of the page. */
+  const withNotes = useMemo(
+    () =>
+      chapters
+        .flatMap(({ scenes }) => scenes.map(({ scene }) => scene))
+        .filter(({ id }) => noted.has(id))
+        .filter((scene) => shownNotes(notesOn(story, scene), look).length > 0),
+    [chapters, noted, story, look],
+  );
+  const hasMargin = isBeside && withNotes.length > 0;
+  const isFloating = wantsFloating && hasMargin;
+  const floatButton = useRef<HTMLButtonElement>(null);
+  const afterFloating = useAfterClosing(isFloating);
+
+  /** Takes all notes out of the margin, or puts them back. One that is open stands at its passage then. */
+  function turnFloating(isOn: boolean) {
+    setWantsFloating(isOn);
+    setNote((open) => open && { ...open, why: "passage" });
+  }
+  // Without room, or without a note to show, they are back where they belong, and stay there.
+  if (wantsFloating && !isFloating) turnFloating(false);
+
+  function returnNotes() {
+    settle();
+    afterFloating(() => floatButton.current?.focus({ preventScroll: true }));
+    turnFloating(false);
+  }
 
   function goTo(id: string, withKeys = false) {
     onCurrent(id);
@@ -149,7 +221,7 @@ export function Text(props: ViewProps) {
       onOpen(id);
       return;
     }
-    if (window.matchMedia(OVER_TEXT).matches) closeContents();
+    if (liesOverText(contents)) closeContents();
     // A mouse leaves the text as it is, since the focus shows the title.
     if (withKeys) sceneInText(id)?.focus({ preventScroll: true });
   }
@@ -158,6 +230,16 @@ export function Text(props: ViewProps) {
     switchContents();
     contentsButton.current?.focus({ preventScroll: true });
   }
+
+  function closeFinding() {
+    setIsFinding(false);
+    findButton.current?.focus({ preventScroll: true });
+  }
+
+  const inText = useMemo(
+    () => new Set(chapters.flatMap(({ scenes }) => scenes.map(({ scene }) => scene.id))),
+    [chapters],
+  );
 
   function add(chapter = story.chapters.find(({ id }) => isChapterShown(chosenChapters, id))?.id) {
     const edit = attempt(story, change, (now) => addScene(now, chapter ?? null));
@@ -176,12 +258,43 @@ export function Text(props: ViewProps) {
         <button
           ref={contentsButton}
           type="button"
-          aria-expanded={hasContents}
-          aria-controls={hasContents ? contents : undefined}
-          onClick={switchContents}
+          aria-expanded={panel === "contents"}
+          aria-controls={panel === "contents" ? contents : undefined}
+          onClick={() => {
+            setIsFinding(false);
+            if (!isFinding || !hasContents) switchContents();
+          }}
         >
           Contents
         </button>
+        <button
+          ref={findButton}
+          type="button"
+          data-finds
+          aria-expanded={isFinding}
+          aria-controls={isFinding ? findPanel : undefined}
+          onClick={() => setIsFinding(!isFinding)}
+        >
+          Find and Replace
+        </button>
+        {hasMargin && (
+          <button
+            ref={floatButton}
+            type="button"
+            data-floats
+            onClick={() => {
+              if (isFloating) {
+                returnNotes();
+                return;
+              }
+              settle();
+              turnFloating(true);
+              countUse("notes.float");
+            }}
+          >
+            {isFloating ? "Return notes to margin" : "Float margin notes"}
+          </button>
+        )}
         <span>Total {count(words, "word")}</span>
         {unplaced > 0 && (
           <span className={styles.outside}>
@@ -216,8 +329,29 @@ export function Text(props: ViewProps) {
           }}
         />
       )}
-      <div className={styles.columns} data-contents={hasContents}>
-        {hasContents && (
+      <div className={styles.columns} data-contents={panel !== null}>
+        {isFinding && (
+          <>
+            <FindReplace
+              id={findPanel}
+              story={story}
+              change={change}
+              onOpen={onOpen}
+              onInspectIdea={props.onInspectIdea}
+              finding={finding}
+              isOnPage={(scene, field) =>
+                inText.has(scene) && (field === "text" || (field === "precis" && look.hasPrecis))
+              }
+              covered={top + barHeight}
+              onLeave={() => {
+                if (liesOverText(findPanel)) closeFinding();
+              }}
+              onClose={closeFinding}
+            />
+            <Edge of="Find and Replace" width={width} controls={findPanel} onWidth={setWidth} />
+          </>
+        )}
+        {panel === "contents" && (
           <>
             <Contents
               id={contents}
@@ -233,7 +367,7 @@ export function Text(props: ViewProps) {
               width={width}
               onWidth={setWidth}
             />
-            <Edge width={width} controls={contents} onWidth={setWidth} />
+            <Edge of="the contents" width={width} controls={contents} onWidth={setWidth} />
           </>
         )}
         <div ref={column} className={styles.page}>
@@ -258,7 +392,7 @@ export function Text(props: ViewProps) {
             <article
               aria-label="The story"
               data-part="paper"
-              data-margin={hasMargin}
+              data-margin={hasMargin && !isFloating}
               data-prose-only={look.isProseOnly}
               className={styles.book}
             >
@@ -286,6 +420,11 @@ export function Text(props: ViewProps) {
                       note={note}
                       onNote={chooseNote}
                       isBeside={isBeside && look.hasNotes}
+                      isFloating={isFloating}
+                      isDetached={inWindows.isDetached}
+                      onDetached={inWindows.focus}
+                      onDetach={inWindows.hasRoom ? detachNote : null}
+                      parts={sceneParts}
                       onSaid={setSaid}
                       onMove={(id, chosen) => setMoving({ id, chosen })}
                       onCurrent={onCurrent}
@@ -311,6 +450,44 @@ export function Text(props: ViewProps) {
           )}
         </div>
       </div>
+      {inWindows.detached.map((each) => (
+        <DetachedNote
+          key={each.id}
+          of={each}
+          story={story}
+          change={change}
+          onOpenInIdeas={props.onIdea}
+          onColor={props.onNoteColor}
+          onPassage={(scene, of) => {
+            const parts = sceneParts.current.get(scene.id);
+            // The scene can be one that doesn't show in the text.
+            const isHidden = of.place?.field === "precis" && !look.hasPrecis;
+            if (parts && !isHidden) parts.goTo(of);
+            else onOpen(scene.id, of.passage.id);
+          }}
+          onReattach={(scene, { passage }) => {
+            const parts = sceneParts.current.get(scene.id);
+            return parts ? parts.reattach(passage.id) : "Its scene isn’t in the text now";
+          }}
+          onReturn={(scene, of) => {
+            settle();
+            flushSync(() => {
+              inWindows.giveBack(of.passage.id);
+              // A click on its highlight chose it, and it would open in the margin.
+              setNote((open) => (open?.id === of.passage.id ? null : open));
+            });
+            const parts = sceneParts.current.get(scene.id);
+            if (parts) focusNote(of.passage.id, scene.id, top + barHeight, () => parts.goTo(of));
+            else focusScene(scene.id);
+          }}
+          onGone={(scene, words) => {
+            setNote(null);
+            setSaid(words);
+            focusScene(scene.id);
+          }}
+        />
+      ))}
+      {isFloating && <FloatingNotes scenes={withNotes} onReturn={returnNotes} />}
     </div>
   );
 }
@@ -350,10 +527,21 @@ function Followed({ tag, scenes, isPart, many, onEnd }: FollowedProps) {
   );
 }
 
+/** What a note in a window of its own needs of its scene in the text. */
+interface SceneParts {
+  /** Takes the focus to the passage of a note, or to the text if it is gone. */
+  readonly goTo: (note: Notes[number]) => void;
+  /** Attaches a note to what is selected, or says why not. */
+  readonly reattach: (id: string) => string | null;
+}
+
 interface SceneTextProps
   extends
     ReadScene,
-    Pick<ViewProps, "story" | "change" | "onOpen" | "onIdea" | "onNoteColor" | "onCurrent"> {
+    Pick<ViewProps, "story" | "change" | "onOpen" | "onIdea" | "onNoteColor" | "onCurrent">,
+    Pick<MarginNotesProps, "isDetached" | "onDetached" | "onDetach"> {
+  /** Where each scene puts its own, by its id. */
+  readonly parts: RefObject<Map<string, SceneParts>>;
   /** The first of its chapter. */
   readonly isFirst: boolean;
   readonly look: Look;
@@ -364,6 +552,8 @@ interface SceneTextProps
   readonly note: NoteChoice | null;
   readonly onNote: (choice: NoteChoice | null) => void;
   readonly isBeside: boolean;
+  /** All notes are in the list that floats. */
+  readonly isFloating: boolean;
   readonly onSaid: (words: string) => void;
   /** Asks where words of its main text should go. */
   readonly onMove: (scene: string, chosen: SelectedProse) => void;
@@ -409,7 +599,7 @@ function SceneText(props: SceneTextProps) {
   // One that was just made shows also where the others don't.
   const shown = look.hasNotes
     ? shownNotes(notes, look)
-    : notes.filter(({ passage }) => passage.id === chosen?.id);
+    : notes.filter(({ passage: { id } }) => id === chosen?.id && !props.isDetached(id));
   const [room, setRoom] = useState(0);
   const [hint, showHint] = useHint();
   const text = useRef<PassageFinder>(null);
@@ -429,13 +619,27 @@ function SceneText(props: SceneTextProps) {
     onCurrent(scene.id);
   }
 
-  function reattach(id: string) {
+  function reattach(id: string): string | null {
     const field = lastField.current;
     const passage = finderOf(field)?.find() ?? "Highlight some text first";
-    if (typeof passage === "string") showHint(passage);
-    else if (attempt(story, change, (now) => moveNote(now, id, field, passage)).ok)
+    if (typeof passage === "string") return passage;
+    if (attempt(story, change, (now) => moveNote(now, id, field, passage)).ok)
       onSaid("Note attached.");
+    return null;
   }
+
+  const goToPassage: SceneParts["goTo"] = ({ passage, place }) => {
+    if (!place || !finderOf(place.field)?.goTo(passage.id)) focusMainText(scene.id);
+  };
+
+  const { parts } = props;
+  useEffect(() => {
+    const all = parts.current;
+    all.set(scene.id, { goTo: goToPassage, reattach });
+    return () => {
+      all.delete(scene.id);
+    };
+  });
 
   const focusText = () => focusMainText(scene.id);
   const [linking, setLinking] = useState<SelectedPassage | null>(null);
@@ -444,6 +648,7 @@ function SceneText(props: SceneTextProps) {
     notes: shown,
     known,
     selected: chosen?.id ?? null,
+    hasWindow: notes.some(({ passage }) => props.isDetached(passage.id)),
     room: isBeside || room === 0 ? 0 : room + 16,
     onSelect: (id, withKeys) => onNote({ id, why: withKeys ? "note" : "highlight" }),
     onAdd(field, passage) {
@@ -531,31 +736,39 @@ function SceneText(props: SceneTextProps) {
         />
       )}
       {shown.length > 0 && (
-        <MarginNotes
-          story={story}
-          change={change}
-          notes={shown}
-          after={look.hasNotes ? props.noteAbove : null}
-          chosen={chosen}
-          onChoose={onNote}
-          onPassage={({ passage, place }) => {
-            if (!place || !finderOf(place.field)?.goTo(passage.id)) focusText();
-          }}
-          isBeside={isBeside}
-          hasButtons={look.hasNotes}
-          covered={covered}
-          onRoom={setRoom}
-          onOpenInIdeas={props.onIdea}
-          onColor={props.onNoteColor}
-          onReattach={reattach}
-          onGone={(words) => {
-            onNote(null);
-            onSaid(words);
-            focusText();
-          }}
-          hint={hint}
-          where={title}
-        />
+        <MovableNotes scene={scene.id} isFloating={props.isFloating}>
+          <MarginNotes
+            story={story}
+            change={change}
+            notes={shown}
+            after={look.hasNotes ? props.noteAbove : null}
+            chosen={chosen}
+            onChoose={onNote}
+            onPassage={goToPassage}
+            isBeside={isBeside}
+            isFloating={props.isFloating}
+            hasButtons={look.hasNotes}
+            covered={covered}
+            onRoom={setRoom}
+            onOpenInIdeas={props.onIdea}
+            onColor={props.onNoteColor}
+            onReattach={(id) => {
+              const problem = reattach(id);
+              if (problem !== null) showHint(problem);
+            }}
+            onGone={(words) => {
+              onNote(null);
+              onSaid(words);
+              focusText();
+            }}
+            hint={hint}
+            scene={scene.id}
+            where={title}
+            isDetached={props.isDetached}
+            onDetached={props.onDetached}
+            onDetach={props.onDetach}
+          />
+        </MovableNotes>
       )}
     </div>
   );

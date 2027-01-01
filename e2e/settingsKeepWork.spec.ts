@@ -1,13 +1,17 @@
+import { chooseIn, optionsOf } from "./inspector.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { FIRST_HUB } from "../src/model/hub.ts";
 import { editSynopsis, type Story } from "../src/model/story.ts";
+import { addNote } from "../src/model/passages.ts";
+import { done } from "../src/testing/done.ts";
 import { GUIDES } from "../src/guides.ts";
 import { GUIDE_IDS } from "../src/model/guide.ts";
 import { choosePlace } from "./autosaved.ts";
 import { button, expectSaid } from "./byName.ts";
 import { chooseGuidance, closeGuidance, guidance, openGuidance } from "./guidance.ts";
 import { chooseInMenu, expectCan } from "./open.ts";
+import { books, showMyStories } from "./myStories.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
 import { chooseInText } from "./textOptions.ts";
@@ -32,6 +36,33 @@ const chooseGuideNow = chooseGuidance;
 /** Every setting. A new one gets a line here. */
 const SETTINGS: readonly (readonly [string, Try])[] = [
   ["another skin", (page) => choose(page, "Neon")],
+  [
+    "the margin notes as a floating list and one in its own window, and back",
+    async (page) => {
+      await view(page, "Text").click();
+      await button(page, "Float margin notes").click();
+      await button(page, "Return to margin").click();
+      await page.getByRole("button", { name: /^Note 1 on/ }).click();
+      await button(page, "Detach note on “e”").click();
+      await button(page, "Return to margin: the note on “e”").click();
+      // The bar with its buttons hides after scrolling down.
+      await page.evaluate(() => window.scrollTo(0, 0));
+    },
+  ],
+  [
+    "looking for words in Text, without replacing any",
+    async (page) => {
+      await view(page, "Text").click();
+      await button(page, "Find and Replace").click();
+      const panel = page.getByRole("region", { name: "Find and Replace" });
+      await panel.getByLabel("Find", { exact: true }).fill("e");
+      await panel.getByLabel("Replace with").fill("x");
+      await button(page, "Next").click();
+      for (const box of await panel.getByRole("group").getByRole("checkbox").all())
+        await box.click();
+      await button(page, "Close Find and Replace").click();
+    },
+  ],
   [
     "the computer’s own pointers",
     async (page) => {
@@ -71,6 +102,14 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "the reminder to save",
+    async (page) => {
+      await chooseInMenu(page, "System settings");
+      await page.getByRole("switch", { name: "Remind me to save" }).click();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "the skin that follows the device",
     async (page) => {
       await chooseInMenu(page, "System settings");
@@ -101,6 +140,18 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     async (page) => {
       await chooseInMenu(page, "Save story");
       await expectSaid(page, "in My Stories on this browser.");
+    },
+  ],
+  [
+    "looking at the stories in this browser",
+    async (page) => {
+      await showMyStories(page);
+      await books(page)
+        .first()
+        .getByRole("button", { name: /^More for / })
+        .click();
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
     },
   ],
   [
@@ -160,9 +211,19 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
       await view(page, "Tags").click();
       const tags = page.locator("button[data-tag]:not([data-tag='new'])");
       await tags.first().dblclick();
-      await button(page, "Follow selection: Tag Inspector").click();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Follow selection", "click");
       await tags.last().click();
-      await button(page, "Follow selection: Tag Inspector").click();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Follow selection", "click");
+      await button(page, "Close Tag Inspector").click();
+    },
+  ],
+  [
+    "a second Inspector on one tag",
+    async (page) => {
+      await view(page, "Tags").click();
+      await page.locator("button[data-tag]:not([data-tag='new'])").first().dblclick();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Open another Inspector", "click");
+      await page.getByRole("button", { name: /^Close Tag Inspector: .*\(2\)$/ }).click();
       await button(page, "Close Tag Inspector").click();
     },
   ],
@@ -171,9 +232,9 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     async (page) => {
       await view(page, "Tags").click();
       await page.locator("button[data-tag]:not([data-tag='new'])").first().dblclick();
-      await button(page, "Keep across tabs: Tag Inspector").click();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Keep across tabs", "click");
       await view(page, "Scenes").click();
-      await button(page, "Keep across tabs: Tag Inspector").click();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Keep across tabs", "click");
       await button(page, "Close Tag Inspector").click();
     },
   ],
@@ -187,6 +248,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "the rotation controls of the wheel hidden, and shown again",
+    async (page) => {
+      await view(page, "Wheel").click();
+      await button(page, "Hide rotation controls").click();
+      await button(page, "View options").click();
+      await page.getByRole("switch", { name: "Show rotation controls" }).click();
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
     "another size of the scenes",
     async (page) => {
       await view(page, "Wheel").click();
@@ -195,12 +266,22 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
-    "the kinds of tags in Swimlanes",
+    "the type of the tags in the library",
+    async (page) => {
+      await view(page, "Tags").click();
+      const type = page.getByRole("combobox", { name: "Type", exact: true });
+      await type.selectOption({ label: "Character (0)" });
+      await type.selectOption("All types");
+    },
+  ],
+  [
+    "the kinds of tags in Threads",
     async (page) => {
       await view(page, "Threads").click();
-      await button(page, "Tag kind: All").click();
+      await button(page, "Tag kind: All but Utility").click();
       await page.getByRole("checkbox", { name: /^Character, / }).check();
       await page.getByRole("checkbox", { name: "All kinds" }).check();
+      await page.getByRole("checkbox", { name: "All but Utility" }).check();
       await page.keyboard.press("Escape");
     },
   ],
@@ -210,7 +291,17 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
 function full(): Story {
   const story = editSynopsis(colorful(), "<p>A shoe is lost.</p>");
   const inner = ["Home", "Wish", "Leave", "Try", "Win", "Pay", "Back", "Free"];
-  return { ...story, hub: { ...FIRST_HUB, inner, hidden: ["outer"] } };
+  // For the margin of Text.
+  const [{ id, text }] = story.scenes.filter(
+    (scene) => scene.text !== "" && scene.chapter !== null,
+  );
+  const noted = done(
+    addNote(story, id, "text", {
+      words: "e",
+      highlighted: (note) => text.replace(/e(?=[^<>]*<)/, `<mark data-n="${note}">e</mark>`),
+    }),
+  );
+  return { ...noted.story, hub: { ...FIRST_HUB, inner, hidden: ["outer"] } };
 }
 
 const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });

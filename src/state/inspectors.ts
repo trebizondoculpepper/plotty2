@@ -23,7 +23,6 @@ interface Drafted<Value> {
 /** The changes to a chapter that its Inspector holds until they are saved. */
 export interface ChapterDraft {
   readonly title?: Drafted<string>;
-  readonly notes?: Drafted<string>;
   readonly color?: Drafted<Color | null>;
 }
 
@@ -90,6 +89,8 @@ type Start = Partial<Pick<Inspector, "showsNotes" | "side" | "floats">>;
 type Details = Start &
   Partial<Pick<Inspector, "note" | "wantedText" | "wantedIdeas">> & {
     readonly from: Element | null;
+    /** Whether one is in sight, which goes before others about the same thing. */
+    readonly isHere?: (one: Inspector) => boolean;
   };
 
 const EMPTY: ChapterDraft = {};
@@ -140,15 +141,58 @@ function followerOf(all: Inspectors, kind: Inspected): Inspector | undefined {
   return all.find((each) => each.kind === kind && each.follows);
 }
 
-/** The one that is about this thing, if there is one. */
+/**
+ * The one that is about this thing, if there is one. Of several it is one that stays with it, in
+ * sight if there is one, and then the one that was used last.
+ */
 function inspectorOf(
   all: Inspectors,
   story: Story,
   kind: Inspected,
   id: string | null,
+  isHere: (one: Inspector) => boolean = () => true,
 ): Inspector | undefined {
   const origin = originOf(story);
-  return all.find((each) => each.kind === kind && each.id === id && each.origin === origin);
+  const rank = (each: Inspector) => (each.follows ? 2 : 0) + (isHere(each) ? 0 : 1);
+  return all
+    .filter((each) => each.kind === kind && each.id === id && each.origin === origin)
+    .toSorted((a, b) => rank(a) - rank(b) || b.used - a.used)
+    .at(0);
+}
+
+type Thing = Pick<Inspector, "kind" | "id" | "origin">;
+
+/** Whether two are about the same thing. Then they show the same changes, also those that aren't saved. */
+export function isSameThing(one: Thing, other: Thing): boolean {
+  return (
+    one.id !== null && one.kind === other.kind && one.id === other.id && one.origin === other.origin
+  );
+}
+
+/** Whether another one is about the same thing, and keeps what isn't saved when this one closes. */
+export function hasTwin(all: Inspectors, one: Inspector): boolean {
+  return all.some((each) => each.key !== one.key && isSameThing(each, one));
+}
+
+/** Which one it is of those about the same thing, from 1, in the order in which they opened. Null for the only one. */
+export function viewOf(all: Inspectors, one: Inspector): number | null {
+  if (!hasTwin(all, one)) return null;
+  return all.filter((each) => isSameThing(each, one)).findIndex(({ key }) => key === one.key) + 1;
+}
+
+/** Opens a second one on the same thing, which stays with it. They share what isn't saved. */
+export function openAnother(
+  all: Inspectors,
+  story: Story,
+  key: number,
+  { from, ...start }: Start & Pick<Inspector, "from">,
+): Inspectors {
+  const one = all.find((each) => each.key === key);
+  if (!one || one.id === null) return all;
+  const { kind, id, draft } = one;
+  const now = add(all, story, { kind, id, follows: false }, start);
+  const { key: added } = now[now.length - 1];
+  return now.map((each) => (each.key === added ? { ...each, draft, from, focusCount: 1 } : each));
 }
 
 /**
@@ -171,9 +215,9 @@ export function inspect(
   story: Story,
   kind: Inspected,
   id: string,
-  { from, note = null, wantedText = null, wantedIdeas = null, ...start }: Details,
+  { from, note = null, wantedText = null, wantedIdeas = null, isHere, ...start }: Details,
 ): Inspectors {
-  const found = inspectorOf(all, story, kind, id);
+  const found = inspectorOf(all, story, kind, id, isHere);
   const goesBack = found !== undefined && !isInspected(all, story, kind, id);
   const known = goesBack ? undefined : found;
   const others = goesBack
@@ -328,9 +372,11 @@ export function followClick(
   if (follower.origin !== origin && !canWait(follower)) return all;
   const set = (one: Inspector, changes: Partial<Inspector>) =>
     all.map((each) => (each === one ? { ...each, ...changes } : each));
-  const own = inspectorOf(all, story, kind, id);
+  const own = inspectorOf(all, story, kind, id, isHere);
   // In another view it stays as it was left.
   if (!isHere(follower)) return all;
+  // It can be one of several that are about this, and shows it already.
+  if (own && isSameThing(own, follower)) return set(follower, { awaited: null });
   if (own) {
     const isToCome = !isHere(own);
     if (!isToCome && follower.awaited === null) return all;
@@ -341,7 +387,8 @@ export function followClick(
       ...(each === own && isToCome && { isComing: true, used, isCollapsed: false }),
     }));
   }
-  if (isUnsaved(follower, story)) return set(follower, { awaited: id });
+  // Another one about the same thing keeps the changes.
+  if (isUnsaved(follower, story) && !hasTwin(all, follower)) return set(follower, { awaited: id });
   const was = follower.origin === origin ? follower.id : null;
   return set(follower, { ...BARE, id, was, origin });
 }
@@ -386,9 +433,14 @@ export function setInspector(
 ): Inspectors {
   // Without changes nothing keeps it from following.
   const isFree = changes.draft !== undefined && Object.keys(changes.draft).length === 0;
-  return all.map((each) =>
-    each.key === key ? { ...each, ...changes, ...(isFree && { awaited: null }) } : each,
-  );
+  const free = isFree && { awaited: null };
+  const one = all.find((each) => each.key === key);
+  return all.map((each) => {
+    if (each === one) return { ...each, ...changes, ...free };
+    // What isn't saved belongs to the thing, and not to one of those that show it.
+    const isShared = one !== undefined && changes.draft !== undefined && isSameThing(each, one);
+    return isShared ? { ...each, draft: changes.draft, ...free } : each;
+  });
 }
 
 /** It got the focus. It stays collapsed, if it is. */
@@ -470,7 +522,7 @@ export function isUnsaved({ id, draft, origin }: Inspector, story: Story): boole
   // Another version of a story can have a chapter with the same id.
   const isOwn = origin === originOf(story);
   const chapter = isOwn ? allChapters(story).find((each) => each.id === id) : undefined;
-  const fields = ["title", "notes", "color"] as const;
+  const fields = ["title", "color"] as const;
   return fields.some((field) => {
     const own = draft[field];
     return own !== undefined && own.to !== chapter?.[field];

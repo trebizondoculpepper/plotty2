@@ -27,8 +27,6 @@ export function foundPlace({ source, where }: Found): FoundPlace {
         within: `${inspector("tag", source.id)} [data-other-name="${CSS.escape(source.name)}"]`,
         isText: true,
       };
-    case "jotter":
-      return { within: '[data-window="jotter"]', field: "Jotter notes" };
     case "story":
       return {
         within: '[role="tabpanel"]',

@@ -5,9 +5,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { button } from "./byName.ts";
-import { chooseInMenu, expectCan, knowsAutosave, loadFile, openBlank } from "./open.ts";
+import { expectCan, knowsAutosave, loadFile, openBlank } from "./open.ts";
 import { chooseLayout, gear, options } from "./wheelBar.ts";
-import { expectInFile, expectTitle } from "./storyTitle.ts";
+import { expectInFile } from "./storyTitle.ts";
 
 /** Something on the page has the focus that isn't in the drawer. The browser's own bar can have it. */
 const focusIsBehind = (page: Page) =>
@@ -111,9 +111,7 @@ for (const { kind, layout, width } of [
     await expect(list("Show")).toHaveCount(0);
     await expectInFile(page, true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    // The only step to take back is that the file was loaded.
-    await chooseInMenu(page, "Undo");
-    await expectTitle(page, "");
+    // So there is no step to take back.
     await expectCan(page, "Undo", false);
   });
 }

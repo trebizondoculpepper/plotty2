@@ -1,11 +1,9 @@
 import { useEffect, useId, useState } from "react";
 import type { Autosave } from "../state/autosave.ts";
-import type { Copy } from "../storage/copies.ts";
 import { Dialog } from "../ui/Dialog.tsx";
-import { LoadButton } from "./Files.tsx";
+import { UploadButton } from "./Files.tsx";
 import type { Example } from "../examples.ts";
 import type { Template } from "../model/template.ts";
-import { freeTitle } from "../model/titles.ts";
 import styles from "./NewStory.module.css";
 import { TemplateChoice, type Start } from "./TemplateChoice.tsx";
 
@@ -20,8 +18,9 @@ interface NewStoryProps {
   /** What is chosen at first. */
   readonly initial: Start;
   readonly onCreate: (title: string, start: Start) => void;
-  readonly onOpenCopy: (copy: Copy) => void;
-  readonly onLoad: (file: File) => void;
+  /** Opens My Stories. */
+  readonly onOpen: () => void;
+  readonly onUpload: (file: File) => void;
   /** Says what came of it, or gives null when it failed. */
   readonly onDownload: () => string | null;
   readonly onClose: () => void;
@@ -36,25 +35,24 @@ export function NewStory({
   isUnsaved,
   initial,
   onCreate,
-  onOpenCopy,
-  onLoad,
+  onOpen,
+  onUpload,
   onDownload,
   onClose,
 }: NewStoryProps) {
   const form = useId();
   const [saved, setSaved] = useState<string | null>(null);
   const [start, setStart] = useState<Start>(initial);
-  const [copies, setCopies] = useState<readonly Copy[]>([]);
+  const [hasOthers, setHasOthers] = useState(false);
   useEffect(() => {
     let isOpen = true;
     void autosave.otherCopies().then((found) => {
-      if (isOpen) setCopies(found);
+      if (isOpen) setHasOthers(found.length > 0);
     });
     return () => {
       isOpen = false;
     };
   }, [autosave]);
-  const names = namesOf(copies);
   return (
     <Dialog
       title="New story"
@@ -105,52 +103,15 @@ export function NewStory({
         </div>
       )}
       <h3>Or open one that you have</h3>
-      <LoadButton onLoad={onLoad} />
-      {copies.length > 0 && (
-        <section aria-label="My Stories in this browser">
-          <h4>My Stories in this browser</h4>
-          <ul className={styles.copies}>
-            {copies.map((copy, i) => {
-              const title = names[i];
-              return (
-                <li key={copy.id}>
-                  <span>
-                    <strong>{title}</strong>
-                    <br />
-                    {timeOf(copy.savedAt)}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Open ${title}, ${timeOf(copy.savedAt)}`}
-                    onClick={() => onOpenCopy(copy)}
-                  >
-                    Open
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <p>“Upload story” adds a story file to My Stories in this browser. It isn’t sent anywhere.</p>
+      <div className={styles.others}>
+        {hasOthers && (
+          <button type="button" onClick={onOpen}>
+            Open story
+          </button>
+        )}
+        <UploadButton onUpload={onUpload} />
+      </div>
     </Dialog>
   );
-}
-
-/** Their titles, with numbers for those that have none. */
-function namesOf(copies: readonly Copy[]): readonly string[] {
-  const names = copies.map(({ title }) => title);
-  for (const [i, { title }] of copies.entries()) {
-    if (title.trim() === "") names[i] = freeTitle("Untitled", names);
-  }
-  return names;
-}
-
-/** As in "28 Dec, 16:15". */
-function timeOf(savedAt: number): string {
-  return new Date(savedAt).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }

@@ -1,11 +1,19 @@
+import { chooseIn, expectOn, optionsOf } from "./inspector.ts";
 import { message } from "./byName.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { chooseInMenu } from "./open.ts";
+import { choosePlace, expectAutosaved } from "./autosaved.ts";
+import { books, showMyStories, titlesOnShelf } from "./myStories.ts";
+import { chooseInMenu, closeUploaded } from "./open.ts";
+import { expectTitle, rename } from "./storyTitle.ts";
+import { jotter } from "./jotterNotes.ts";
 import { asPublished, type Sent } from "./reports.ts";
 import { example } from "./scenes.ts";
+import { openTag } from "./tagType.ts";
+import { addTag } from "../src/model/tags.ts";
+import { done } from "../src/testing/done.ts";
 
 /** Stands in everything that the author of this story wrote. Nothing in Plotty has it. */
 const SECRET = "Zebrine";
@@ -34,12 +42,10 @@ function secretStory(): Story {
   return {
     ...story,
     title: words("title"),
-    notes: `<p>${words("book notes")}</p>`,
     synopsis: `<p>${words("synopsis")}</p>`,
     chapters: story.chapters.map((chapter) => ({
       ...chapter,
       title: words(chapter.title),
-      notes: words("chapter notes"),
     })),
     scenes: story.scenes.map((scene) => ({
       ...scene,
@@ -47,7 +53,6 @@ function secretStory(): Story {
       prompt: words("prompt"),
       precis: `<p>${words("precis")} <strong>${SECRET}</strong></p>`,
       text: `<p>${words("text")}</p>`,
-      notes: words("notes"),
       tags: [{ tag: "tm", intensity: 3, role: words("role") }],
     })),
     tags: [
@@ -67,7 +72,7 @@ function secretStory(): Story {
 async function open(page: Page, story: Story) {
   await page.keyboard.press("Escape");
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from(writeStory(story));
   await (await chooser).setFiles({ name: `${SECRET}.story.ts`, mimeType: "text/plain", buffer });
   await expect(page).toHaveTitle(`Plotty: ${story.title}`);
@@ -122,7 +127,7 @@ test("nothing of a story is in what the published page reports", async ({ page, 
   // A file that is refused leaves a log.
   const chooser = page.waitForEvent("filechooser");
   await page.keyboard.press("Escape");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from(`${SECRET} is no story`);
   await (await chooser).setFiles({ name: `${SECRET}.txt`, mimeType: "text/plain", buffer });
 
@@ -304,7 +309,7 @@ test("turned off, it stops at once, and later tells nothing of what was before",
   // A log and a part of the recording wait when it is turned off.
   await page.keyboard.press("Escape");
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   await (
     await chooser
   ).setFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("No story") });
@@ -398,6 +403,7 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   // It is open already.
   await page.locator('[data-scene="sash"]').dblclick({ position: { x: 100, y: 4 } });
   // A window that is cancelled is no export.
+  await closeUploaded(page);
   await chooseInMenu(page, "Export Markdown");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await chooseInMenu(page, "Export Markdown");
@@ -414,7 +420,7 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   await page.keyboard.press("ControlOrMeta+s");
   await expect(message(page, "What you saved before is kept too.")).toBeVisible();
   const once = [
-    ...["app.start", "export.markdown", "scene.open", "threads.encounters"],
+    ...["app.start", "export.markdown", "file.load", "scene.open", "threads.encounters"],
     ...["version.save", "version.save", "view.intensity", "view.scenes", "view.threads"],
   ];
   await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(once);
@@ -549,6 +555,244 @@ test("linking an idea to a passage is one use, and so is ending that", async ({
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("letting the margin notes float, or one alone, is one use each time, and putting them back is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Text", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: /^Main text of / })
+    .first()
+    .click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.getByRole("button", { name: "+ Add note" }).press("Enter");
+  const float = page.getByRole("button", { name: "Float margin notes" });
+  await float.press("Enter");
+  await page.getByRole("button", { name: "Return to margin" }).press("Enter");
+  await float.click();
+  await page.keyboard.press("Escape");
+  await expect(float).toBeFocused();
+
+  // One note alone is another use. Going to its window again is none.
+  const closed = page.getByRole("button", { name: /^Note 1 on/ });
+  const detach = page.getByRole("button", { name: /^Detach note on/ });
+  const back = page.getByRole("button", { name: /^Return to margin: / });
+  await detach.press("Enter");
+  await closed.press("Enter");
+  await back.press("Enter");
+  await closed.click();
+  await detach.click();
+  await back.click();
+
+  const twice = ["note.detach", "note.detach", "notes.float", "notes.float"];
+  const notes = () => uses(sent).filter((use) => use.startsWith("note"));
+  await expect.poll(notes, { timeout: 30_000 }).toEqual(twice);
+  await waitForAll(page);
+  expect(notes()).toEqual(twice);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("a note that is added in the Jotter is a use, and one that is cancelled or blank isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("button", { name: "Jotter", exact: true }).click();
+  const add = jotter(page).getByRole("button", { name: /^Add note on / });
+  for (const [words, last] of [
+    ["", "Save"],
+    [SECRET, "Cancel"],
+    [SECRET, "Save"],
+  ]) {
+    await add.press("Enter");
+    await page.keyboard.type(words);
+    await jotter(page).getByRole("button", { name: last, exact: true }).press("Enter");
+    await expect(add).toBeVisible();
+  }
+  const noted = () => uses(sent).filter((use) => use.startsWith("jotter."));
+  await expect.poll(noted, { timeout: 30_000 }).toEqual(["jotter.add"]);
+  // The window of a menu or an Inspector saves the same kind of note, and counts it once.
+  await page.getByRole("tab", { name: "Tags", exact: true }).click();
+  await openTag(page, SECRET);
+  const more = page.getByRole("button", { name: "Add note…" });
+  for (const last of ["Cancel", "Save"]) {
+    await more.press("Enter");
+    await page.keyboard.type(SECRET);
+    await page.getByRole("dialog").getByRole("button", { name: last }).press("Enter");
+    await expect(more).toBeFocused();
+  }
+  await expect.poll(noted, { timeout: 30_000 }).toEqual(["jotter.add", "jotter.add"]);
+  await waitForAll(page);
+  expect(noted()).toHaveLength(2);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("turning both rings by dragging is one use, and one that is called off isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1000, height: 1400 });
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  const box = await page.locator('[data-rim="the story"] circle').boundingBox();
+  if (!box) throw new Error("There is no ring");
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const at = (angle: number) =>
+    page.mouse.move(x - (box.width / 2) * Math.cos(angle), y - (box.width / 2) * Math.sin(angle), {
+      steps: 4,
+    });
+  for (const isCalledOff of [false, true]) {
+    await at(0);
+    await page.keyboard.down("Shift");
+    await page.mouse.down();
+    await at(0.4);
+    if (isCalledOff) await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+  }
+  // One ring alone is another thing.
+  await at(0);
+  await page.mouse.down();
+  await at(0.4);
+  await page.mouse.up();
+  // Hiding the controls and showing them again are one use each.
+  await page.getByRole("button", { name: "Hide rotation controls" }).click();
+  await page.getByRole("button", { name: "View options" }).press("Enter");
+  await page.getByRole("switch", { name: "Show rotation controls" }).press("Space");
+  const turned = () => uses(sent).filter((use) => use.startsWith("wheel."));
+  const expected = ["wheel.both", "wheel.controls", "wheel.controls"];
+  await expect.poll(turned, { timeout: 30_000 }).toEqual(expected);
+  await waitForAll(page);
+  expect(turned()).toEqual(expected);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("replacing words is one use, for one or for all at once, and finding them isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Text" }).click();
+  await page.getByRole("button", { name: "Find and Replace" }).click();
+  const panel = page.getByRole("region", { name: "Find and Replace" });
+  await panel.getByLabel("Find", { exact: true }).fill(SECRET);
+  await panel.getByRole("button", { name: "Next" }).click();
+  await panel.getByLabel("Replace with").fill(`${SECRET} ${SECRET}`);
+  await panel.getByRole("button", { name: "Replace", exact: true }).click();
+  await panel.getByRole("button", { name: /^Replace all/ }).press("Enter");
+  // Nothing is left for it.
+  await panel.getByRole("button", { name: "Replace all (0)" }).press("Enter");
+  const replaced = () => uses(sent).filter((use) => use.startsWith("text."));
+  await expect.poll(replaced, { timeout: 30_000 }).toEqual(["text.replace", "text.replace"]);
+  await waitForAll(page);
+  expect(replaced()).toEqual(["text.replace", "text.replace"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("opening another story is one use and renaming it is one, and looking is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await expectAutosaved(page);
+  await chooseInMenu(page, "New story");
+  await page.getByRole("button", { name: "Create story" }).click();
+  await rename(page, `${SECRET} two`);
+  await expectAutosaved(page);
+  await showMyStories(page);
+  // The one that is open is no other.
+  await books(page).first().locator("[data-cover]").click();
+  await showMyStories(page);
+  const other = books(page).last();
+  await other.getByRole("button", { name: /^More for / }).click();
+  await other.getByRole("button", { name: /^Rename / }).click();
+  await page.keyboard.type(`${SECRET} three`);
+  await page.keyboard.press("Enter");
+  await expect(titlesOnShelf(page).first()).toHaveText(`${SECRET} three`);
+  await titlesOnShelf(page).first().press("Enter");
+  await expectTitle(page, `${SECRET} three`);
+  const counted = () => uses(sent).filter((use) => /^stor(?:y\.open|ies)/.test(use));
+  await expect.poll(counted, { timeout: 30_000 }).toEqual(["stories.rename", "story.open-copy"]);
+  await waitForAll(page);
+  expect(counted()).toEqual(["stories.rename", "story.open-copy"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("a file that is added is one use, and one that is refused is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  const chooser = page.waitForEvent("filechooser");
+  await chooseInMenu(page, "Upload story");
+  const buffer = Buffer.from("No story");
+  await (await chooser).setFiles({ name: `${SECRET}.md`, mimeType: "text/plain", buffer });
+  await expect(message(page, "The file wasn’t opened")).toBeVisible();
+  // With the keys it is one use too.
+  const again = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Menu", exact: true }).press("Enter");
+  await page.getByRole("menuitem", { name: "Upload story", exact: true }).press("Enter");
+  const other = Buffer.from(writeStory({ ...secretStory(), title: `${SECRET} two` }));
+  await (await again).setFiles({ name: "b.story.ts", mimeType: "text/plain", buffer: other });
+  await expectTitle(page, `${SECRET} two`);
+  const added = () => uses(sent).filter((use) => use.startsWith("file."));
+  await expect.poll(added, { timeout: 30_000 }).toEqual(["file.load", "file.load"]);
+  await waitForAll(page);
+  expect(added()).toEqual(["file.load", "file.load"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("stamping several scenes at once is one use, and choosing a stamp is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  const own = done(addTag(secretStory(), `${SECRET} stamp`, "utility"));
+  await open(page, own.story);
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  const cards = page.locator("main [data-scene]");
+  await cards.first().click();
+  await cards.last().click({ modifiers: ["ControlOrMeta"] });
+  await page.getByRole("button", { name: "Stamps", exact: true }).click();
+  const sheet = page.getByRole("region", { name: "Stamps", exact: true });
+  await sheet.getByRole("button", { name: own.thing.name }).click();
+  await expect(sheet).toContainText("put on");
+  const stamped = () => uses(sent).filter((use) => use.startsWith("stamp."));
+  await expect.poll(stamped, { timeout: 30_000 }).toEqual(["stamp.use"]);
+  await sheet.getByRole("button", { name: "CLEAR STAMPS" }).click();
+  await sheet.getByRole("button", { name: "Yes, remove all" }).click();
+  await expect.poll(stamped, { timeout: 30_000 }).toEqual(["stamp.use", "stamp.use"]);
+  // Picking one up and putting it down changes nothing. The window covers the first scene.
+  await cards.last().click();
+  await sheet.getByRole("button", { name: own.thing.name }).click();
+  await sheet.getByRole("button", { name: own.thing.name }).click();
+  await waitForAll(page);
+  expect(stamped()).toHaveLength(2);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("keeping an Inspector across tabs is a use, and letting it go isn’t", async ({
   page,
   baseURL,
@@ -559,17 +803,17 @@ test("keeping an Inspector across tabs is a use, and letting it go isn’t", asy
   await open(page, secretStory());
   await page.getByRole("tab", { name: "Ideas", exact: true }).click();
   await page.locator(".react-flow__node").last().dblclick();
-  const pin = page.getByRole("button", { name: "Keep across tabs: Idea Inspector" });
+  const options = optionsOf(page, "Idea Inspector");
   const kept = () => uses(sent).filter((use) => use.startsWith("inspector."));
-  await pin.click();
+  await chooseIn(options, "Keep across tabs", "click");
   await expect.poll(kept, { timeout: 30_000 }).toEqual(["inspector.keep"]);
-  await pin.press("Enter");
-  await expect(pin).toHaveAttribute("aria-pressed", "false");
+  await chooseIn(options, "Keep across tabs");
+  await expectOn(options, "Keep across tabs", false);
   await waitForAll(page);
   expect(kept()).toHaveLength(1);
-  await pin.press("Enter");
-  await pin.click();
-  await expect(pin).toHaveAttribute("aria-pressed", "false");
+  await chooseIn(options, "Keep across tabs");
+  await chooseIn(options, "Keep across tabs", "click");
+  await expectOn(options, "Keep across tabs", false);
   await expect.poll(kept, { timeout: 30_000 }).toEqual(["inspector.keep", "inspector.keep"]);
   await waitForAll(page);
   expect(kept()).toHaveLength(2);
@@ -586,13 +830,13 @@ test("letting an Inspector follow is a use, and what it goes to isn’t", async 
   await open(page, secretStory());
   await page.getByRole("tab", { name: "Ideas", exact: true }).click();
   await page.locator(".react-flow__node").last().dblclick();
-  const follow = page.getByRole("button", { name: "Follow selection: Idea Inspector" });
+  const options = optionsOf(page, "Idea Inspector");
   const followed = () => uses(sent).filter((use) => use.startsWith("inspector."));
-  await follow.press("Enter");
+  await chooseIn(options, "Follow selection");
   await expect.poll(followed, { timeout: 30_000 }).toEqual(["inspector.follow"]);
   await page.locator(".react-flow__node").first().press("Enter");
-  await follow.press("Enter");
-  await expect(follow).toHaveAttribute("aria-pressed", "false");
+  await chooseIn(options, "Follow selection");
+  await expectOn(options, "Follow selection", false);
   await waitForAll(page);
   expect(followed()).toHaveLength(1);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
@@ -605,15 +849,35 @@ test("collapsing an Inspector is a use, and opening it again isn’t", async ({ 
   await open(page, secretStory());
   await page.getByRole("tab", { name: "Ideas", exact: true }).click();
   await page.locator(".react-flow__node").last().dblclick();
-  await page.getByRole("button", { name: "Collapse Idea Inspector" }).press("Enter");
+  await chooseIn(optionsOf(page), "Collapse");
   const collapsed = () => uses(sent).filter((use) => use.startsWith("inspector."));
   await expect.poll(collapsed, { timeout: 30_000 }).toEqual(["inspector.collapse"]);
-  await page.getByRole("button", { name: "Open Idea Inspector again" }).press("Enter");
-  await page.getByRole("button", { name: "Collapse Idea Inspector" }).click();
+  await chooseIn(optionsOf(page), "Expand");
+  await chooseIn(optionsOf(page), "Collapse", "click");
   await expect.poll(() => collapsed().length, { timeout: 30_000 }).toBe(2);
-  await page.getByRole("button", { name: "Open Idea Inspector again" }).click();
+  await chooseIn(optionsOf(page), "Expand", "click");
   await waitForAll(page);
   expect(collapsed()).toHaveLength(2);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("opening another Inspector on the same thing is a use, and opening the thing isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Ideas", exact: true }).click();
+  await page.locator(".react-flow__node").last().dblclick();
+  await chooseIn(optionsOf(page), "Open another Inspector");
+  const opened = () => uses(sent).filter((use) => use.startsWith("inspector."));
+  await expect.poll(opened, { timeout: 30_000 }).toEqual(["inspector.another"]);
+  await chooseIn(optionsOf(page).last(), "Open another Inspector", "click");
+  await expect.poll(() => opened().length, { timeout: 30_000 }).toBe(2);
+  await waitForAll(page);
+  expect(opened()).toHaveLength(2);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
@@ -635,6 +899,55 @@ test("each change of where Inspectors open is a use, and restoring isn’t", asy
   await page.getByRole("button", { name: "Restore defaults for Inspectors" }).press("Enter");
   await waitForAll(page);
   expect(settings()).toEqual(three);
+});
+
+test("downloading from the reminder to save is a use, and so is each turn of its switch", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.clock.install();
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await choosePlace(page, "Off");
+  await page.getByRole("textbox", { name: "Title of the story" }).focus();
+  for (let half = 0; half < 20; half++) {
+    // oxlint-disable-next-line no-await-in-loop -- one change after another
+    await page.keyboard.type("o");
+    // oxlint-disable-next-line no-await-in-loop -- as above
+    await page.keyboard.press("Enter");
+    // oxlint-disable-next-line no-await-in-loop -- as above
+    await page.clock.runFor(30_000);
+  }
+  await message(page, "You have made changes for ten minutes")
+    .getByRole("button", { name: /^Download story/ })
+    .press("Enter");
+  await chooseInMenu(page, "System settings");
+  const own = page.getByRole("switch", { name: "Remind me to save" });
+  await own.press("Space");
+  await own.click();
+  const ours = () => uses(sent).filter((use) => use.includes("remind"));
+  const three = ["reminder.download", "settings.reminder", "settings.reminder"];
+  // With the clock of the test they are only sent as the page hides.
+  await waitForAll(page);
+  expect(ours()).toEqual(three);
+});
+
+test("showing the tags of a type is one use, until all show again", async ({ page, baseURL }) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Tags", exact: true }).click();
+  const type = page.getByRole("combobox", { name: "Type", exact: true });
+  for (const value of ["character", "theme", "", "utility"])
+    // oxlint-disable-next-line no-await-in-loop -- one after another
+    await type.selectOption(value);
+  const ours = () => uses(sent).filter((use) => use === "tags.type");
+  await expect.poll(ours, { timeout: 30_000 }).toHaveLength(2);
+  await waitForAll(page);
+  expect(ours()).toHaveLength(2);
 });
 
 test("many uses at once all arrive", async ({ page, baseURL }) => {

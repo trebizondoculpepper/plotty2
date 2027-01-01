@@ -88,7 +88,7 @@ One gap stays: when a chapter is ticked, nothing says that "All chapters" isn't 
 | Spoken intent                | Target                                                                                                     | Path                                                                   | Spoken result                                                         | How it is shown |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------- |
 | "Open the menu"              | The button "Menu", the last in the top bar                                                                 | `Return`, `Space` or `↓`, a click or a tap                             | The menu opens on "New story"                                         | Test            |
-| "Download the story"         | "Download story" in the menu, beside "New story", "Load story", "Export Markdown" and "System settings"    | The arrow keys, `Home`, `End` or the first letters, then `Return`      | What it did as a button. When a window closes, the focus is on "Menu" | Test            |
+| "Download the story"         | "Download story" in the menu, beside "New story", "Upload story", "Export Markdown" and "System settings"  | The arrow keys, `Home`, `End` or the first letters, then `Return`      | What it did as a button. When a window closes, the focus is on "Menu" | Test            |
 | "Never mind"                 | The open menu                                                                                              | `Escape`, or a click beside it                                         | The focus is on "Menu"                                                | Test            |
 | "Clear the filters"          | "Clear filters", which is only there while there is something to clear                                     | `Return`, a click or a tap                                             | "Nothing is filtered now." The focus is on the tab of the open view   | Test            |
 | "Colour this scene"          | "Colour of the scene clicked last"                                                                         | `Return`, a click or a tap                                             | The window Colours takes the focus: "Recolouring: Ash"                | Test            |
@@ -150,13 +150,14 @@ The tests are in [e2e/play.spec.ts](../../e2e/play.spec.ts). One goes through ev
 
 ### Actions
 
-| Spoken intent                               | Target                                                                                                                   | Path                                                                 | Spoken result                                                                 | How it is shown |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------- |
-| "Export Markdown"                           | "Export Markdown" in the menu                                                                                            | The arrow keys or the first letters, then `Return`. A click or a tap | The dialog "Export Markdown". The focus is on "Story title", which is checked | Test            |
-| "Include the written text"                  | The checkbox "Written text" in the group "What the outline shows". Each part has one, and all of them can always be used | `Space`, a click or a tap                                            | Checked or not checked                                                        | Test            |
-| "Export"                                    | "Export"                                                                                                                 | `Return`, a click or a tap                                           | "Exported Cinder.md". The focus is on "Menu"                                  | Test            |
-| "Export", when that leaves nothing or fails | The same                                                                                                                 | The same                                                             | An alert says why. The window and the choices stay                            | Test            |
-| "Never mind"                                | "Cancel", `Escape`, or a click beside the window                                                                         | The same                                                             | The focus is on "Menu". The next time, the choices are those of the last file | Test            |
+| Spoken intent                               | Target                                                                                                                                                               | Path                                                                 | Spoken result                                                                 | How it is shown |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------- |
+| "Export Markdown"                           | "Export Markdown" in the menu                                                                                                                                        | The arrow keys or the first letters, then `Return`. A click or a tap | The dialog "Export Markdown". The focus is on "Story title", which is checked | Test            |
+| "Include the written text"                  | The checkbox "Written text" in the group "What the outline shows". Each part has one, and all but the next can always be used                                        | `Space`, a click or a tap                                            | Checked or not checked                                                        | Test            |
+| "Put the notes at the end"                  | The checkbox "Notes as endnotes, one for each idea", while "Notes on passages" is checked. Without that it is off, and its name ends with "with “Notes on passages”" | `Space`, a click or a tap                                            | Checked or not checked                                                        | Test            |
+| "Export"                                    | "Export"                                                                                                                                                             | `Return`, a click or a tap                                           | "Exported Cinder.md". The focus is on "Menu"                                  | Test            |
+| "Export", when that leaves nothing or fails | The same                                                                                                                                                             | The same                                                             | An alert says why. The window and the choices stay                            | Test            |
+| "Never mind"                                | "Cancel", `Escape`, or a click beside the window                                                                                                                     | The same                                                             | The focus is on "Menu". The next time, the choices are those of the last file | Test            |
 
 The tests are in [e2e/exportMarkdown.spec.ts](../../e2e/exportMarkdown.spec.ts).
 
@@ -215,7 +216,7 @@ The tests are in [e2e/exampleStory.spec.ts](../../e2e/exampleStory.spec.ts).
 | Spoken intent                                   | Target                                                                                   | Path                                                                                         | Spoken result                                                                                                                                                                                                                                                               | How it is shown                                                                                                           |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | "Skip to the view"                              | The link of that name, the first thing on the page. It shows only while it has the focus | `Tab` once, then `Return`                                                                    | The name of the view, which gets the focus                                                                                                                                                                                                                                  | Test                                                                                                                      |
-| "Open the menu", "Open a story"                 | "Menu", then "Load story"                                                                | `Return`, and the arrow keys                                                                 | The browser's own window for choosing a file, which Plotty can't see into. Then the title of the page                                                                                                                                                                       | Test, without the window for files                                                                                        |
+| "Open the menu", "Open a story"                 | "Menu", then "Upload story"                                                              | `Return`, and the arrow keys                                                                 | The browser's own window for choosing a file, which Plotty can't see into. Then the title of the page                                                                                                                                                                       | Test, without the window for files                                                                                        |
 | "Dictate a précis"                              | The field "Précis" in the region "Scene Inspector"                                       | `Return` on a scene, then `Tab`                                                              | The words, as they are typed                                                                                                                                                                                                                                                | Test                                                                                                                      |
 | "Put it in Storm", "One place later"            | "Chapter", and "Move one place later"                                                    | The arrow keys, `Return`                                                                     | "Ash moved: 2 of 2 in Storm."                                                                                                                                                                                                                                               | Test                                                                                                                      |
 | "Tag it Kindness. How strong is it?"            | "+ tag", then "Intensity, Kindness" and "Role in this scene, Kindness"                   | Typing and `Return`                                                                          | "Tagged Kindness.", "Kindness taken off."                                                                                                                                                                                                                                   | Test                                                                                                                      |
@@ -315,6 +316,8 @@ One message at a time explains a part of the page (#419, with #416, #417, #424 a
 
 The tests are in [e2e/tours.spec.ts](../../e2e/tours.spec.ts).
 
+The message about the options of an Inspector has other words below 760 pixels, where nothing can be moved or float. A test makes the window narrower and wider with the message open: the words follow, the focus and "2 of 3" stay, and nothing is spoken again. At 320 pixels the whole message is in the window.
+
 ### Results
 
 | Criterion                         | Result         | Evidence                                                                                                                                      |
@@ -340,11 +343,11 @@ The notice about [coming back](../spec/page-frame.md#coming-back) (#533).
 
 > What happened to my story? What is missing? Go on with it.
 
-| Spoken intent                | Target                                          | Path                       | Spoken result                                                                                                                                                                                                     |
-| ---------------------------- | ----------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "What happened to my story?" | An alert, once when the page opens              | None. The focus stays      | "“Cinder” was recovered, but not all of it. It opened with 1 chapter, 1 scene and 1 tag. 2 things were left out or replaced, as the details say. The copy itself is unchanged. “New story” in the menu lists it." |
-| "What is missing?"           | "Show details" in the region "Autosaved copies" | `Return`, a click or a tap | "expanded", and then the list "What wasn’t right", where each entry begins with its tag, scene, chapter or idea                                                                                                   |
-| "Go on with it"              | "Continue with recovered story"                 | The same                   | The focus is on the tab of the view                                                                                                                                                                               |
+| Spoken intent                | Target                                          | Path                       | Spoken result                                                                                                                                                                                                      |
+| ---------------------------- | ----------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| "What happened to my story?" | An alert, once when the page opens              | None. The focus stays      | "“Cinder” was recovered, but not all of it. It opened with 1 chapter, 1 scene and 1 tag. 2 things were left out or replaced, as the details say. The copy itself is unchanged. “Open story” in the menu lists it." |
+| "What is missing?"           | "Show details" in the region "Autosaved copies" | `Return`, a click or a tap | "expanded", and then the list "What wasn’t right", where each entry begins with its tag, scene, chapter or idea                                                                                                    |
+| "Go on with it"              | "Continue with recovered story"                 | The same                   | The focus is on the tab of the view                                                                                                                                                                                |
 
 The test in [e2e/autosave.spec.ts](../../e2e/autosave.spec.ts) does this with keys at 320 pixels, and `expectAccessible` finds nothing. No screen reader or speech input was tried, nor the zoom of a browser.
 
@@ -354,13 +357,13 @@ What comes in from [an older version of Plotty](../spec/page-frame.md#stories-fr
 
 > Is everything still there? Open the one that I haven't seen for long.
 
-| Spoken intent                                | Target                                                                       | Path                                   | Spoken result                                                                           |
-| -------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
-| "Is everything still there?"                 | An alert in the region "Autosaved copies", only when something stayed behind | None. The focus stays                  | Which story stayed where it was, why, and that "New story" lists it                     |
-| "I know"                                     | "OK" there                                                                   | `Return`, a click or a tap             | The focus is on the tab of the view                                                     |
-| "Open the oldest one, whatever it is called" | Its "Open" button in the list "My Stories in this browser"                   | `Tab`, then `Return`, a click or a tap | "Open Snow, 31 Dec, 16:15". Stories without a title have numbers, and all have the time |
+| Spoken intent                                | Target                                                                       | Path                                   | Spoken result                                                        |
+| -------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| "Is everything still there?"                 | An alert in the region "Autosaved copies", only when something stayed behind | None. The focus stays                  | Which story stayed where it was, why, and that "Open story" lists it |
+| "I know"                                     | "OK" there                                                                   | `Return`, a click or a tap             | The focus is on the tab of the view                                  |
+| "Open the oldest one, whatever it is called" | Its cover in [My Stories](#my-stories)                                       | `Tab`, then `Return`, a click or a tap | "Snow, changed on 31 Dec 2026 at 16:15". All have the time           |
 
-The first test in [e2e/olderCopies.spec.ts](../../e2e/olderCopies.spec.ts) does this with keys at 320 pixels, with a list of seven. The last button scrolls into sight as it gets the focus. The second shows the words for a browser without room. `expectAccessible` finds nothing in the notice and the list. No screen reader or speech input was tried, nor the zoom of a browser.
+The first test in [e2e/olderCopies.spec.ts](../../e2e/olderCopies.spec.ts) does this with keys at 320 pixels, with eight stories. The last cover scrolls into sight as it gets the focus. The second shows the words for a browser without room. `expectAccessible` finds nothing in the notice and the list. No screen reader or speech input was tried, nor the zoom of a browser.
 
 ## Save story
 
@@ -378,20 +381,56 @@ A version that the author keeps in [My Stories](../spec/page-frame.md#save-story
 
 The tests in [e2e/saveStory.spec.ts](../../e2e/saveStory.spec.ts) do this with keys, and the dialog and the error at 320 pixels. `expectAccessible` finds nothing in the dialog, with and without its alert, in the error and in Setup. No screen reader or speech input was tried, nor the zoom of a browser.
 
+## My Stories
+
+All stories in this browser as books (#804). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/804#issuecomment-8277214622) is on the ticket, and [Open story](../spec/page-frame.md#open-story) says what it does.
+
+> Open the story about Ash. Which of the two is it? Call it Ashes. Don't lose what I have.
+
+| Spoken intent            | Target                                                                                              | Path                                           | Spoken result                                                                                        | How it is shown                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| "Open story"             | The item in the menu, or the button in Setup or New story                                           | `Return`, a click or a tap                     | The dialog "My Stories", with the focus on the cover of the story that is open, or else on the first | The first test, and "the other stories in the browser open again from the screen" |
+| "Open Ash"               | The cover, a button "Ash, changed at 14:05". Its description is "Draft", "Saved" or what else holds | `Tab`, then `Return`, a click or a tap         | "“Ash” is open." The focus is back on what opened My Stories                                         | The first test                                                                    |
+| "Which Ash?"             | The same. With the same time as well, "no. 2" comes last                                            | `Tab`                                          | The time, which also stands below the cover                                                          | "the same titles are told apart"                                                  |
+| "What can I do with it?" | "⋮", named "More for Ash, changed at 14:05"                                                         | `Return`, a click or a tap                     | "Expanded". "Rename" and "Download story" come next. `Escape` closes them, with the focus on "⋮"     | "what can be done with a book opens beside it"                                    |
+| "Rename"                 | That button, and the field "Name of the story"                                                      | `Return`, type, `Return`                       | "“Ash” is called “Ashes” now." The focus is on "Rename" again                                        | The same                                                                          |
+| "Don't lose what I have" | The dialog "Keep “Snow” first?" or "Something isn’t saved yet"                                      | It opens by itself, with the focus on "Cancel" | What would be lost and why, and what can be done. `Escape` goes back to the cover                    | The three tests on autosave, room and notes                                       |
+| "Go back"                | "Close"                                                                                             | `Escape`, a click or a tap                     | What was there before, with its focus                                                                | The first test                                                                    |
+
+The tests in [e2e/myStories.spec.ts](../../e2e/myStories.spec.ts) do this with keys. `expectAccessible` finds nothing in the shelf, in an open book and in the three questions. At 320 pixels, which is a zoom of 400%, two books stand side by side, and a word of 42 letters in a title doesn't make the dialog wider than the window. The colour of a cover says nothing that the words don't. White on each of the 22 colours has a contrast of at least 4.5, which [a unit test](../../src/theme/colors.test.ts) checks. No screen reader, speech input, real phone, high contrast of a system or zoom of a browser was tried.
+
+![My Stories with six books, two of them with the same title](pictures/my-stories.png)
+
+![The same at 320 pixels, with what can be done with one book](pictures/my-stories-320.png)
+
+## Uploading a story
+
+A story file that is added to My Stories (#806). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/806#issuecomment-8277575148) is on the ticket, and [Upload](../spec/page-frame.md#upload) says what it does.
+
+| Spoken intent                 | Target                                                      | Path                                                                        | Spoken result                                                                           |
+| ----------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| "Upload story"                | The item in the menu, or the button on the New story screen | `Return`, a click or a tap                                                  | The browser's own window for choosing a file. After it is cancelled nothing has changed |
+| "Where is it now?"            | A notice                                                    | None. The focus stays, or is on "Menu" when the New story screen has closed | "“Snow” was added to My Stories and is open."                                           |
+| "What about the story I had?" | The dialog "Keep “Mine” first?", only when it can't be kept | It opens by itself, with the focus on "Cancel"                              | As [above](#my-stories)                                                                 |
+| "That was the wrong file"     | An alert that stays                                         | `Tab`, then `Return`, a click or a tap                                      | "The file wasn’t opened.", and why                                                      |
+
+The tests in [e2e/files.spec.ts](../../e2e/files.spec.ts) do this. `expectAccessible` finds nothing in the notice and in the alert. [e2e/menu.spec.ts](../../e2e/menu.spec.ts) has the menu at 320 pixels. Where the focus goes after the browser's own window depends on the browser, and wasn't tried by hand. No screen reader or speech input was tried.
+
 ## The welcome
 
 > See Plotty for the first time. Take the tour, or go straight to work.
 
 The [plan](https://github.com/trebizondoculpepper/plotty2/issues/563#issuecomment-8251313983) is on the ticket, and [The welcome](../spec/page-frame.md#the-welcome) says what it does.
 
-| Spoken intent     | Target                                               | Path                                                 | Spoken result                                                        | How it is shown                                                     |
-| ----------------- | ---------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| "What is this?"   | The dialog "Welcome to Plotty"                       | It opens by itself, with the focus on the appearance | Its name, that it is a dialog, and "Light"                           | "the guided tour starts on an example, once, by keys alone"         |
-| "Make it dark"    | The group "Appearance"                               | Arrow keys, a click or a tap                         | "Dark", chosen                                                       | "its appearance is that of System settings, and follows the device" |
-| "No thanks"       | The two buttons in the region "Help improve Plotty?" | `Tab`, then `Return`, a click or a tap               | That the button is pressed, and "Telemetry is off." The focus stays  | "nothing is sent before a yes, and the yes closes nothing"          |
-| "Start the tour"  | The button "Start guided tour"                       | `Tab`, then `Return`, a click or a tap               | The first message of the tour. The focus is on the tab of the view   | The first test                                                      |
-| "Open an example" | The button of that name                              | The same                                             | The dialog "New story", with the focus on the example that is chosen | "an example is chosen on the screen for a new story"                |
-| "Skip"            | The button of that name                              | The same, or `Escape`                                | The dialog "New story", or the page                                  | "“Skip” goes on without a tour, and it can be started later"        |
+| Spoken intent      | Target                                               | Path                                                       | Spoken result                                                                                              | How it is shown                                                                                                                                    |
+| ------------------ | ---------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "What is this?"    | The dialog "Welcome to Plotty"                       | It opens by itself, with the focus on the appearance       | Its name, that it is a dialog, and "Light"                                                                 | "the guided tour starts on an example, once, by keys alone"                                                                                        |
+| "Make it dark"     | The group "Appearance"                               | Arrow keys, a click or a tap                               | "Dark", chosen                                                                                             | "its appearance is that of System settings, and follows the device"                                                                                |
+| "No thanks"        | The two buttons in the region "Help improve Plotty?" | `Tab`, then `Return`, a click or a tap                     | That the button is pressed, and "Telemetry is off." The focus stays                                        | "nothing is sent before a yes, and the yes closes nothing"                                                                                         |
+| "Start the tour"   | The button "Start guided tour"                       | `Tab`, then `Return`, a click or a tap                     | The first message of the tour. The focus is on the tab of the view                                         | The first test                                                                                                                                     |
+| "Open an example"  | The button of that name                              | The same                                                   | The dialog "New story", with the focus on the example that is chosen                                       | "an example is chosen on the screen for a new story"                                                                                               |
+| "Skip"             | The button of that name                              | The same, or `Escape`                                      | The dialog "New story", or the page                                                                        | "“Skip” goes on without a tour, and it can be started later"                                                                                       |
+| "Is my work safe?" | The paragraph above "Appearance" (#800)              | It is there when the dialog opens. It has nothing to press | It is the description of the dialog, since the focus goes past it. When it changes, the new words are said | "it says how work can be lost, and how to back it up", for all four ways of keeping copies. [A picture at 320 pixels](pictures/welcome-backup.png) |
 
 The tests are in [e2e/welcome.spec.ts](../../e2e/welcome.spec.ts). They check the dialog with `expectAccessible` in Paper and in Neon, at 320 pixels wide, before and after an answer. A chosen button also differs by the words below it. No screen reader, speech input, touch screen or browser zoom was tried.
 
@@ -438,6 +477,20 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/534#issuecommen
 - **1.4.10 Reflow and 1.4.3 Contrast:** two messages at 320 pixels, in every skin.
 - **Unverified:** no screen reader was tried, so whether each one reads a notice without fail isn't known.
 
+## The reminder to save
+
+The plan is on [#734](https://github.com/trebizondoculpepper/plotty2/issues/734#issuecomment-8273667792). The tests are in [e2e/saveReminder.spec.ts](../../e2e/saveReminder.spec.ts).
+
+| What was checked                                                  | How                                                                 | Result                                                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| It takes no focus and is in a live region that waits for a pause  | Test, while writing in Text                                         | Pass. The focus stays in the text. What a screen reader says: unverified |
+| "Download story" and "OK" with the keys, and the focus afterwards | Test                                                                | Pass. After "OK" the focus is in the text again                          |
+| It waits for a dialog to close                                    | Test                                                                | Pass                                                                     |
+| It doesn't go by itself                                           | Test, a minute and an Undo later                                    | Pass                                                                     |
+| "Remind me to save" in System settings, and from the search       | Test, with `Space`                                                  | Pass. The search puts the focus on it                                    |
+| Contrast, names and the size of targets                           | `expectAccessible` in every skin at 320 pixels, and of the settings | Pass                                                                     |
+| Speech input, touch, browser zoom                                 | –                                                                   | Unverified                                                               |
+
 ## The icon of the tab
 
 It is a picture beside the title of the page, which says the same in words, so no action needs it. I looked at it at 16 and 32 pixels on a pale, a white and a dark ground, where its outline or the white behind it keeps it apart. [The test](../../e2e/page.spec.ts) shows that it loads, from an address that is relative to the page. It wasn't looked at in the tabs of other browsers, or in a mode of high contrast.
@@ -446,16 +499,17 @@ It is a picture beside the title of the page, which says the same in words, so n
 
 What was done and what came of saving can be looked up at any time, so nobody has to catch a message as it passes.
 
-| Spoken intent                         | Target                          | Path                                              | Spoken result                                                                                                                                                    | How it is shown          |
-| ------------------------------------- | ------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| "Open History"                        | The item "History" in "Menu"    | `End` in the menu, then `Return`. Also the search | The window, with the focus on the last autosave that worked                                                                                                      | Test                     |
-| "Show older"                          | The button "Show older"         | `Tab`, then `Return`                              | The focus is on the first of the older entries                                                                                                                   | Test                     |
-| "Close"                               | The button "Close"              | `Tab`, then `Return`, or `Escape`                 | The focus is on "Menu" again                                                                                                                                     | Test                     |
-| "What does Undo do now?"              | "Undo" in "Menu"                | `Return` on "Menu"                                | "Undo", then "Takes back: An idea was added."                                                                                                                    | Test                     |
-| "Not every step of Undo is kept"      | A message above every view      | It is said by itself. `Tab` to its buttons        | "Try again", "Download story" and "Hide details". After "Try again" it says "It still can’t be kept.", or goes                                                   | Test                     |
-| "2 steps from before can’t be undone" | A message when the story opens  | It is said by itself. `Return` on "OK"            | It goes, and the focus is on the tab of the view. History has the same words                                                                                     | Test                     |
-| "What was undone?"                    | An entry in the list            | Reading on                                        | "An idea was added. Undone."                                                                                                                                     | Test                     |
-| "What went wrong before?"             | The row of an error in the list | Reading on. `Tab` to its buttons                  | "Technical details: A story couldn’t be opened from a file, " and its time, so each can be named. They do the same as in the [error itself](#notices-and-errors) | Test, also at 320 pixels |
+| Spoken intent                         | Target                             | Path                                              | Spoken result                                                                                                                                                                 | How it is shown          |
+| ------------------------------------- | ---------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| "Open History"                        | The item "History" in "Menu"       | `End` in the menu, then `Return`. Also the search | The window, with the focus on the last autosave that worked                                                                                                                   | Test                     |
+| "Show older"                          | The button "Show older"            | `Tab`, then `Return`                              | The focus is on the first of the older entries                                                                                                                                | Test                     |
+| "Close"                               | The button "Close"                 | `Tab`, then `Return`, or `Escape`                 | The focus is on "Menu" again                                                                                                                                                  | Test                     |
+| "What does Undo do now?"              | "Undo" in "Menu"                   | `Return` on "Menu"                                | "Undo", then "Takes back: An idea was added."                                                                                                                                 | Test                     |
+| "Not every step of Undo is kept"      | A message above every view         | It is said by itself. `Tab` to its buttons        | "Try again", "Download story" and "Hide details". After "Try again" it says "It still can’t be kept.", or goes                                                                | Test                     |
+| "2 steps from before can’t be undone" | A message when the story opens     | It is said by itself. `Return` on "OK"            | It goes, and the focus is on the tab of the view. History has the same words                                                                                                  | Test                     |
+| "What was undone?"                    | An entry in the list               | Reading on                                        | "An idea was added. Undone."                                                                                                                                                  | Test                     |
+| "What went wrong before?"             | The row of an error in the list    | Reading on. `Tab` to its buttons                  | "Technical details: A story couldn’t be opened from a file, " and its time, so each can be named. They do the same as in the [error itself](#notices-and-errors)              | Test, also at 320 pixels |
+| "What did that picture cost?"         | The entry of a request in the list | Reading on                                        | "Request for a picture: Succeeded. Attempt 3. Model: … Cost: $0.0375." What isn’t known is said as "unknown". Nothing makes a request yet, so the test puts the entries there | Test, also at 320 pixels |
 
 [The test of the messages about Undo](../../e2e/keptUndo.spec.ts) goes to their buttons with `Tab` and presses `Return`. "Try again" keeps the focus while nothing changes. When a message goes, the focus is on the tab of the view.
 
@@ -487,29 +541,60 @@ What was done and what came of saving can be looked up at any time, so nobody ha
 
 No screen reader, speech input, real touch screen or browser zoom was tried.
 
+## Two Inspectors on one thing
+
+The plan is on [#726](https://github.com/trebizondoculpepper/plotty2/issues/726).
+
+> Open another Inspector. Let it float. Précis. "The mill stands still." Close it.
+
+| Spoken intent                   | Target                                                                        | Path                                          | Spoken result                                                                                                 | How it is shown             |
+| ------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| "Open another one"              | "Open another Inspector" in its [options](#docks-for-inspectors)              | The arrow keys and `Return`, a click or a tap | The focus is on the first field of the new one, in the region "Scene Inspector: Chapter 1, Scene 1 — Ash (2)" | Test, with keys and a click |
+| "Which of the two?"             | The regions, the tabs and the names of the buttons, which end with the number | Reading                                       | "Close Scene Inspector: Chapter 1, Scene 1 — Ash (1)"                                                         | Test                        |
+| "Write here while I read there" | The same field in either                                                      | `Tab`, a click or a tap                       | The other has the same words. Its focus, its caret and the line in it stay                                    | Test                        |
+| "Undo"                          | The keys in either, or "Undo" in the menu                                     | `Cmd`+`Z`                                     | The last change goes, whichever it was made in. The focus stays                                               | Test                        |
+| "Close this one"                | "×" with the number in its name                                               | `Escape` inside it, or `Return` on "×"        | The focus is on the options that it was opened from. The other keeps everything                               | Test                        |
+
+| Criterion                                                        | Result     | Evidence                                                                                            |
+| ---------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour                                              | Pass       | They are told apart by a number in words                                                            |
+| 1.4.10 Reflow                                                    | Pass       | At 320 pixels they take turns below the page, in a test with `expectAccessible`                     |
+| 2.1.1 Keyboard                                                   | Pass       | Opening, writing, undoing and closing are done with keys in the tests                               |
+| 2.4.3 Focus order                                                | Pass       | Into the new one, and back to the options of the first                                              |
+| 3.2.2 On input                                                   | Pass       | Typing in one moves neither the focus nor the caret of the other                                    |
+| 4.1.2 Name, role, value                                          | Pass       | `expectAccessible` with two on one scene, docked and floating                                       |
+| The line that is read stays, in Safari                           | Unverified | In the Inspector, the browser keeps it when something above it gets longer. Only Chromium was tried |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                              |
+
+The tests are in [e2e/secondInspector.spec.ts](../../e2e/secondInspector.spec.ts).
+
 ## Docks for Inspectors
 
 > Open two scenes, look at the one behind, move it to the left, and close both.
 
-| Spoken intent               | Target                                                                                        | Path                                                                         | Spoken result                                                                     | How it is shown |
-| --------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------- |
-| "Show Ash"                  | The tab "Ash" in the tab list "Inspectors on the right"                                       | `Tab` to the list, then the arrow keys, a click or a tap                     | The tab is selected, and "Scene Inspector: …" is its panel                        | Test            |
-| "Which Ash?"                | The tabs "Ash Chapter 1, Scene 1" and "Ash Tag"                                               | Reading, or the arrow keys                                                   | Each has a name of its own                                                        | Test            |
-| "What else is open?"        | The same tab list, which scrolls when there are more than fit                                 | The arrow keys, `Home` and `End`, or a click or a tap on the tab at the edge | The next one is selected and in sight, with a part of the one after it            | Test            |
-| "Move it to the left"       | "Move Scene Inspector: Chapter 1, Scene 1 — Ash to the left". Alone of its kind it is shorter | `Return`, a click or a tap                                                   | The focus stays on the button, which now says "to the right"                      | Test            |
-| "Let it float"              | "Float Scene Inspector"                                                                       | `Return`, a click or a tap                                                   | The focus stays on the button, which now says "Dock Scene Inspector at the right" | Test            |
-| "Put it at the left"        | "Dock Scene Inspector at the left"                                                            | `Return`, a click or a tap                                                   | The focus stays on the button, which now says "Move Scene Inspector to the right" | Test            |
-| "Move it", "Make it bigger" | Its title, which is a button while it floats, and "Size of Scene Inspector"                   | The arrow keys, or dragging                                                  | It moves by 20 pixels, and stays within reach                                     | Test            |
-| "Close it"                  | "Close Scene Inspector"                                                                       | `Escape` inside it, or `Return` on "×"                                       | The page has its whole width again                                                | Test            |
+| Spoken intent               | Target                                                                                                                       | Path                                                                         | Spoken result                                                                                   | How it is shown |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------- |
+| "Show Ash"                  | The tab "Ash" in the tab list "Inspectors on the right"                                                                      | `Tab` to the list, then the arrow keys, a click or a tap                     | The tab is selected, and "Scene Inspector: …" is its panel                                      | Test            |
+| "Which Ash?"                | The tabs "Ash Chapter 1, Scene 1" and "Ash Tag"                                                                              | Reading, or the arrow keys                                                   | Each has a name of its own                                                                      | Test            |
+| "What else is open?"        | The same tab list, which scrolls when there are more than fit                                                                | The arrow keys, `Home` and `End`, or a click or a tap on the tab at the edge | The next one is selected and in sight, with a part of the one after it                          | Test            |
+| "What can I do with it?"    | "Inspector options: Scene Inspector". With several of its kind it says which, as "Scene Inspector: Chapter 1, Scene 1 — Ash" | `Return` or the arrow down, a click or a tap                                 | A menu whose name is the whole title. `Escape` closes only that, and the focus is on the button | Test            |
+| "Move it to the left"       | "Move to the left" in its options                                                                                            | The arrow keys and `Return`, a click or a tap                                | "Scene Inspector is at the left now." The focus is on the button of the options                 | Test            |
+| "Let it float"              | "Float over the page" in its options                                                                                         | The same                                                                     | "Scene Inspector floats now." The focus is on the same button                                   | Test            |
+| "Put it at the left"        | "Dock at the left" in its options                                                                                            | The same                                                                     | "Scene Inspector is at the left now." The focus is on the same button                           | Test            |
+| "Move it", "Make it bigger" | Its title, which is a button while it floats, and "Size of Scene Inspector"                                                  | The arrow keys, or dragging                                                  | It moves by 20 pixels, and stays within reach                                                   | Test            |
+| "Close it"                  | "Close Scene Inspector"                                                                                                      | `Escape` inside it, or `Return` on "×"                                       | The page has its whole width again                                                              | Test            |
 
 Docks are the landmark "Inspectors". One that is alone in its dock is a region, and one that shares it is the panel of its tab. [The tests](../../e2e/inspectors.spec.ts) check this with `expectAccessible`, on both sides and in every skin. Moving to the other side needs no dragging, and nothing about it moves on the screen but the page making room.
+
+A title that is too long for two lines is cut in the middle, and only for the eye: a screen reader has the whole of it, and the menu shows it. [The tests of the options](../../e2e/inspectorOptions.spec.ts) use two titles that differ only at the end, at 1400 and 320 pixels, and open the menu in every skin. They also go through all skins at one width, and check in each that the end of the long title can be read, that the short one is whole, and that the full name is there.
 
 | Criterion                | Result     | Evidence                                                                                                                                                                |
 | ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1.4.10 Reflow            | Pass       | At 320 pixels they are [below the page](#inspectors-in-a-narrow-window), and nothing makes the page wider. Between the docks the page is never narrower than 440 pixels |
 | 2.1.1 Keyboard           | Pass       | Opening, choosing a tab, moving and closing are done with keys in the tests                                                                                             |
 | 2.4.3 Focus order        | Unverified | The docks come after the page in the order of `Tab`, also the one at the left. Nobody judged this with a screen reader                                                  |
-| 2.5.7 Dragging movements | Pass       | Changing sides, floating and docking are buttons, and the arrow keys move and size one that floats                                                                      |
+| 2.5.7 Dragging movements | Pass       | Changing sides, floating and docking are items of a menu, and the arrow keys move and size one that floats                                                              |
+| 4.1.3 Status messages    | Pass       | What came of each item is said, in tests. Nobody heard it with a screen reader                                                                                          |
 | 4.1.2 Name, role, value  | Pass       | `expectAccessible` with one, with several, and on both sides                                                                                                            |
 
 No screen reader, speech input, real touch screen or browser zoom was tried.
@@ -518,12 +603,12 @@ No screen reader, speech input, real touch screen or browser zoom was tried.
 
 > On a small screen, open two scenes, put them aside to see the page, and go on where you were.
 
-| Spoken intent        | Target                                                   | Path                             | Spoken result                                                             | How it is shown |
-| -------------------- | -------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------- | --------------- |
-| "Show Ash"           | The tab "Ash" in the tab list "Inspectors at the bottom" | The arrow keys, a click or a tap | The tab is selected                                                       | Test            |
-| "Put it aside"       | "Collapse Scene Inspector"                               | `Return`, a click or a tap       | The focus stays on the button, "Open Scene Inspector again", not expanded | Test            |
-| "What is put aside?" | The same region, whose name says what it is about        | Reading                          | "Scene Inspector: Chapter 1, Scene 1 — Ash", "and 1 more"                 | Test            |
-| "Go on with it"      | "Open Scene Inspector again", or its scene               | `Return`, a click or a tap       | The button is expanded. After opening the scene the focus is on "Title"   | Test            |
+| Spoken intent        | Target                                                   | Path                                          | Spoken result                                                                    | How it is shown |
+| -------------------- | -------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- | --------------- |
+| "Show Ash"           | The tab "Ash" in the tab list "Inspectors at the bottom" | The arrow keys, a click or a tap              | The tab is selected                                                              | Test            |
+| "Put it aside"       | "Collapse" in its [options](#docks-for-inspectors)       | The arrow keys and `Return`, a click or a tap | "Scene Inspector is collapsed." The focus is on the button of the options        | Test            |
+| "What is put aside?" | The same region, whose name says what it is about        | Reading                                       | "Scene Inspector: Chapter 1, Scene 1 — Ash", "and 1 more"                        | Test            |
+| "Go on with it"      | "Expand" in its options, or its scene                    | The same                                      | "Scene Inspector is open again." After opening the scene the focus is on "Title" | Test            |
 
 [The tests](../../e2e/narrowInspectors.spec.ts) do this at 320 × 640 pixels, at 320 × 256, which is what a window of 1280 × 1024 has at a zoom of 400%, at 768 × 1024 and at 1100 × 600. They change the width with a draft and the focus inside, as turning a tablet does, and look at both states in every skin.
 
@@ -534,7 +619,7 @@ No screen reader, speech input, real touch screen or browser zoom was tried.
 | 1.4.10 Reflow             | Pass       | At 320 pixels every button in the title is in the window and under no other, and the page is no wider                                                                     |
 | 2.4.11 Focus not obscured | Unverified | What gets the focus in the page scrolls clear of the dock, by a test. In a window lower than about 400 pixels the open dock covers the page, until "Collapse" or `Escape` |
 | 2.5.8 Target size         | Pass       | `expectAccessible` checks it                                                                                                                                              |
-| 4.1.2 Name, role, value   | Pass       | "Collapse" and "Open again" have the state expanded or not                                                                                                                |
+| 4.1.2 Name, role, value   | Pass       | The menu has "Collapse" or "Expand", so it says which of the two it is                                                                                                    |
 
 No screen reader, speech input, real tablet or phone, on-screen keyboard or browser zoom was tried.
 
@@ -641,23 +726,23 @@ The plan is on [#614](https://github.com/trebizondoculpepper/plotty2/issues/614)
 
 > Keep the Scene Inspector across tabs. Go to Wheel. Go back to Scenes.
 
-| Spoken intent           | Target                                                                                   | Path                                              | Spoken result                                                                                          | How it is shown           |
-| ----------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------- |
-| "Keep this across tabs" | "Keep across tabs: Scene Inspector", with what it is about when several of its kind show | `Tab`, then `Space` or `Return`. A click or a tap | It is pressed, and keeps the focus                                                                     | Test, with keys and a tap |
-| "Only here again"       | The same button                                                                          | The same                                          | It isn't pressed                                                                                       | Test                      |
-| "Go to Wheel"           | The tab                                                                                  | As before                                         | The Inspectors of the other tab are gone from the page, also for the keyboard. The focus is on the tab | Test                      |
-| "Go back to Scenes"     | The tab                                                                                  | As before                                         | They are there again with their place and what isn't saved. The focus stays on the tab                 | Test                      |
+| Spoken intent           | Target                                                     | Path                                          | Spoken result                                                                                                        | How it is shown           |
+| ----------------------- | ---------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| "Keep this across tabs" | "Keep across tabs" in its [options](#docks-for-inspectors) | The arrow keys and `Return`, a click or a tap | "“Keep across tabs” is on for Scene Inspector." In the menu it is checked. The focus is on the button of the options | Test, with keys and a tap |
+| "Only here again"       | The same item                                              | The same                                      | It is off                                                                                                            | Test                      |
+| "Go to Wheel"           | The tab                                                    | As before                                     | The Inspectors of the other tab are gone from the page, also for the keyboard. The focus is on the tab               | Test                      |
+| "Go back to Scenes"     | The tab                                                    | As before                                     | They are there again with their place and what isn't saved. The focus stays on the tab                               | Test                      |
 
-| Criterion                                                        | Result     | Evidence                                                                           |
-| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| 1.4.1 Use of colour                                              | Pass       | A pressed pin is filled as well. In pictures of two skins                          |
-| 1.4.3 Contrast                                                   | Pass       | The button has no words. A pressed one has the colours of every pressed button     |
-| 1.4.10 Reflow                                                    | Pass       | At 320 by 640 pixels the pin and "×" are beside the title. In a test and a picture |
-| 2.1.1 Keyboard                                                   | Pass       | A test pins and lets go with keys alone                                            |
-| 2.4.3 Focus order                                                | Pass       | The focus stays on the pin, or on the tab. A hidden Inspector never has it         |
-| 2.5.8 Target size                                                | Pass       | At least 24 by 24 pixels, in a test                                                |
-| 4.1.2 Name, role, value                                          | Pass       | A toggle button whose name stays the same. Checked with axe                        |
-| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                             |
+| Criterion                                                        | Result     | Evidence                                                                                                              |
+| ---------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour                                              | Pass       | What is checked has a tick. In a picture                                                                              |
+| 1.4.3 Contrast                                                   | Pass       | `expectAccessible` with the menu open, in every skin                                                                  |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 640 pixels the options and "×" are beside the title, and the menu is in the window. In a test and a picture |
+| 2.1.1 Keyboard                                                   | Pass       | A test turns it on and off with keys alone                                                                            |
+| 2.4.3 Focus order                                                | Pass       | The focus is on the options again, or on the tab. A hidden Inspector never has it                                     |
+| 2.5.8 Target size                                                | Pass       | At least 24 by 24 pixels, in a test                                                                                   |
+| 4.1.2 Name, role, value                                          | Pass       | An item that is checked or not, and whose name stays the same. Checked with axe                                       |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                |
 
 The tests are in [e2e/inspectorViews.spec.ts](../../e2e/inspectorViews.spec.ts).
 
@@ -667,21 +752,21 @@ The plan is on [#615](https://github.com/trebizondoculpepper/plotty2/issues/615)
 
 > Let the Tag Inspector follow. Select Midnight. Hold it there.
 
-| Spoken intent                      | Target                                                                                 | Path                                              | Spoken result                                                                                                             | How it is shown           |
-| ---------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| "Follow what I select"             | "Follow selection: Tag Inspector", with what it is about when several of its kind show | `Tab`, then `Space` or `Return`. A click or a tap | It is pressed, and keeps the focus                                                                                        | Test, with keys and a tap |
-| "Show that one"                    | A scene, a card, a tag or a chapter, as before                                         | As before                                         | The Inspector is about it. The focus stays on what was selected, and nothing is said, since that is what the author is on | Test for each kind        |
-| "Hold this"                        | The same button                                                                        | The same                                          | It isn't pressed                                                                                                          | Test                      |
-| "Go on", with changes to a chapter | "Save" or "Cancel"                                                                     | As before                                         | An alert has said that the Inspector stays, and where it goes. The focus is in the title of that chapter then             | Test                      |
+| Spoken intent                      | Target                                                     | Path                                          | Spoken result                                                                                                             | How it is shown           |
+| ---------------------------------- | ---------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| "Follow what I select"             | "Follow selection" in its [options](#docks-for-inspectors) | The arrow keys and `Return`, a click or a tap | "“Follow selection” is on for Tag Inspector." In the menu it is checked. The focus is on the button of the options        | Test, with keys and a tap |
+| "Show that one"                    | A scene, a card, a tag or a chapter, as before             | As before                                     | The Inspector is about it. The focus stays on what was selected, and nothing is said, since that is what the author is on | Test for each kind        |
+| "Hold this"                        | The same item                                              | The same                                      | It is off                                                                                                                 | Test                      |
+| "Go on", with changes to a chapter | "Save" or "Cancel"                                         | As before                                     | An alert has said that the Inspector stays, and where it goes. The focus is in the title of that chapter then             | Test                      |
 
 | Criterion                                                        | Result     | Evidence                                                                                      |
 | ---------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
-| 1.4.1 Use of colour                                              | Pass       | A pressed button is filled as well, as the pin is. In a picture                               |
-| 1.4.10 Reflow                                                    | Pass       | At 320 by 640 pixels all buttons of the title are in the window. In a test and a picture      |
+| 1.4.1 Use of colour                                              | Pass       | What is checked has a tick. In a picture                                                      |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 640 pixels the menu is in the window. In a test and a picture                       |
 | 2.1.1 Keyboard                                                   | Pass       | Tests turn it on and off, and select, with keys alone                                         |
 | 2.4.3 Focus order                                                | Pass       | The focus never moves by following. After "Save" it is in the next chapter                    |
 | 2.5.8 Target size                                                | Pass       | At least 24 by 24 pixels, in a test                                                           |
-| 4.1.2 Name, role, value                                          | Pass       | A toggle button whose name stays the same. Checked with axe                                   |
+| 4.1.2 Name, role, value                                          | Pass       | An item that is checked or not, and whose name stays the same. Checked with axe               |
 | 4.1.3 Status messages                                            | In part    | The alert about changes is spoken. That another Inspector of the kind stopped following isn't |
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                        |
 
@@ -757,3 +842,50 @@ At a zoom of 400% the bar at the top would take half of the window (#825). The [
 | 2.4.11 Focus not obscured               | Pass       | By the bar, in the four views above. The open dock below the page is another matter, see [above](#inspectors-in-a-narrow-window) |
 | 1.4.10 Reflow                           | Unverified | 320 × 256 stands for a zoom of 400%. The zoom of a browser itself wasn't tried                                                   |
 | Screen reader, speech input, real phone | Unverified | None of them was tried                                                                                                           |
+
+## Tips for the signs of an Inspector
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/888#issuecomment-8278554664) is on the ticket.
+
+> What are the three dots? And the cross? Close it.
+
+| Spoken intent              | Target                                                 | Path                        | Spoken result                                                                        | How it is shown               |
+| -------------------------- | ------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------ | ----------------------------- |
+| "What are the three dots?" | "Inspector options: …", with the name of the Inspector | `Tab`, or the pointer on it | The name, as before. The tip "Inspector options" is only seen                        | Test, with keys and the mouse |
+| "What is the cross?"       | "Close …", with the same name                          | `Tab`, or the pointer on it | The name, as before. The tip "Close" is only seen                                    | Test, with keys and the mouse |
+| "Take that tip away"       | –                                                      | `Escape`                    | Nothing. The Inspector stays, and the focus too. `Escape` again closes the Inspector | Test, with keys               |
+
+![An Inspector docked at the right. The focus is on the cross, and below it stands “Close” in a small box.](pictures/inspector-tip-close.png)
+
+![A window 320 pixels wide with a collapsed Inspector at the bottom. The focus is on the three dots, and above them stands “Inspector options”.](pictures/inspector-tip-320.png)
+
+| Criterion                                                        | Result     | Evidence                                                                                                                   |
+| ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.3 Contrast                                                   | Pass       | The colours of text on the page, which every skin has. Checked with axe in the skin that Plotty starts with                |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 800 pixels the tip is whole inside the window, in a test                                                         |
+| 1.4.13 Content on hover or focus                                 | Pass       | It can be closed with `Escape`, pointed at, and stays. Tested docked at the left, right and bottom, floating and collapsed |
+| 2.1.1 Keyboard                                                   | Pass       | The focus shows the tip at once, in the same test                                                                          |
+| 4.1.2 Name, role, value                                          | Pass       | The names are as before, and no description repeats them                                                                   |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried. A tap in an emulated touch window shows no tip                                                     |
+
+The tests are in [e2e/inspectorTips.spec.ts](../../e2e/inspectorTips.spec.ts).
+
+## A story that went on in two tabs
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/812#issuecomment-8278861336) is on the ticket.
+
+> Save the story. Close message. Open story.
+
+| Spoken intent                               | Target                    | Path                                   | Spoken result                                                                                                   | How it is shown |
+| ------------------------------------------- | ------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------- |
+| "Save the story", in the tab that is behind | –                         | `Cmd`+`S`, or "Save story" in the menu | "“Ash” changed in another tab too. Your changes here are kept as a story of their own. Both are in My Stories." | Test, with keys |
+| "Close message"                             | The button with this name | `Tab` and `Return`, a click or a tap   | The message goes. The focus goes back to where it was                                                           | Test, with keys |
+
+| Criterion                                                        | Result     | Evidence                                                       |
+| ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | The message is checked in a window 320 by 640 pixels, with axe |
+| 2.2.1 Timing                                                     | Pass       | As for every notice. What it says is in History too            |
+| 4.1.3 Status messages                                            | Pass       | It is a status like every notice, and takes no focus           |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                         |
+
+The test is in [e2e/myStories.spec.ts](../../e2e/myStories.spec.ts).

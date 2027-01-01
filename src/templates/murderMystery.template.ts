@@ -11,7 +11,7 @@ export const template: Template = {
   description:
     "Open with a crime in a closed circle where everyone hides something. Each clue narrows the answer while a false lead bends it, until one detail seen in a new way makes everything fit.",
   dependsOn:
-    "Fair play. The reader gets every clue that the detective gets, and could work out the answer before it is given. Two stories run at once: the hidden one of the crime, and the open one of finding out. Suspects need secrets of their own, so that false leads have a reason.",
+    "Fair play. The reader gets every clue that the detective gets, and could work out the answer before it is given. Two stories run at once: the hidden one of the crime, and the open one of finding out. Suspects need secrets of their own, so that false leads have a reason. The culprit can also lay a false trail on purpose, as long as the reader could see through it.",
   link: "https://en.wikipedia.org/wiki/Whodunit",
   chapters: [chapter_all],
   scenes: [
@@ -38,7 +38,8 @@ export const template: Template = {
     {
       chapter: chapter_all,
       title: "The False Lead",
-      prompt: "What points to the wrong person, and what innocent secret explains it?",
+      prompt:
+        "What sends the detective down the wrong path? Is someone hiding an innocent secret, or deliberately misleading the investigation?",
     },
     {
       chapter: chapter_all,

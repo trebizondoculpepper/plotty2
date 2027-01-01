@@ -16,17 +16,20 @@ import {
   drafted,
   followClick,
   goOn,
+  hasTwin,
   inspect,
   inspectClicked,
   isIn,
   isOvertaken,
   isShown,
   isUnsaved,
+  openAnother,
   setInspector,
   stillThere,
   turnFollowing,
   turnKept,
   turnTo,
+  viewOf,
   type Inspectors,
 } from "./inspectors.ts";
 
@@ -338,29 +341,29 @@ describe("when the story changes", () => {
 });
 
 describe("a draft of a chapter", () => {
-  const edited = (story: Story, chapter: Chapter, notes: string) => {
-    const done = editChapter(story, chapter.id, { notes });
+  const edited = (story: Story, chapter: Chapter, title: string) => {
+    const done = editChapter(story, chapter.id, { title });
     if (!done.ok) throw new Error(String(done.problem));
     return done.thing;
   };
 
   test("holds only what was changed", () => {
     const { chapter } = begin();
-    const draft = drafted(drafted({}, chapter, "title", "Gale"), chapter, "notes", "<p>Loud</p>");
-    expect(Object.keys(draft)).toEqual(["title", "notes"]);
-    expect(Object.keys(drafted(draft, chapter, "title", "Storm"))).toEqual(["notes"]);
+    const draft = drafted(drafted({}, chapter, "title", "Gale"), chapter, "color", "#aa0000");
+    expect(Object.keys(draft)).toEqual(["title", "color"]);
+    expect(Object.keys(drafted(draft, chapter, "title", "Storm"))).toEqual(["color"]);
   });
 
   test("says when the same field has changed elsewhere, until that is taken", () => {
     const { story, chapter } = begin();
-    const draft = drafted({}, chapter, "notes", "<p>Mine</p>");
-    expect(isOvertaken(draft, chapter, "notes")).toBe(false);
-    const now = edited(story, chapter, "<p>Theirs</p>");
-    expect(isOvertaken(draft, now, "notes")).toBe(true);
-    expect(isOvertaken(draft, now, "title")).toBe(false);
-    const more = drafted(draft, now, "notes", "<p>Mine too</p>");
-    expect(isOvertaken(more, now, "notes")).toBe(true);
-    expect(drafted(more, now, "notes", now.notes)).toEqual({});
+    const draft = drafted({}, chapter, "title", "Mine");
+    expect(isOvertaken(draft, chapter, "title")).toBe(false);
+    const now = edited(story, chapter, "Theirs");
+    expect(isOvertaken(draft, now, "title")).toBe(true);
+    expect(isOvertaken(draft, now, "color")).toBe(false);
+    const more = drafted(draft, now, "title", "Mine too");
+    expect(isOvertaken(more, now, "title")).toBe(true);
+    expect(drafted(more, now, "title", now.title)).toEqual({});
   });
 });
 
@@ -391,12 +394,12 @@ test("the notes of a new one show as they were chosen last, and a note from a li
 
 test("words that were put back are unsaved work when the chapter has others by now", () => {
   const { story, chapter } = begin();
-  let draft = drafted({}, chapter, "notes", "Wind");
+  let draft = drafted({}, chapter, "title", "Wind");
   const later = changed(story, (now) => ({
     ...now,
-    chapters: now.chapters.map((each) => ({ ...each, notes: "Rain" })),
+    chapters: now.chapters.map((each) => ({ ...each, title: "Rain" })),
   }));
-  draft = drafted(draft, later.chapters[0], "notes", chapter.notes);
+  draft = drafted(draft, later.chapters[0], "title", chapter.title);
   const all = setInspector(inspect([], later, "chapter", chapter.id, { from }), 1, { draft });
   expect(isUnsaved(all[0], later)).toBe(true);
   const less = changed(later, (now) => ({ ...now, chapters: [] }));
@@ -473,4 +476,72 @@ test("one that floats is in no dock, and goes back to either with all it has", (
   all = bringForward(all, second, "left");
   expect(dockedIn(all, 2).get(second)).toEqual({ side: "left", isFront: true });
   expect(all.map(({ id }) => id)).toEqual(ids);
+});
+
+describe("several about the same thing", () => {
+  function twins() {
+    const { story, ids, chapter } = begin();
+    const one = inspect([], story, "chapter", chapter.id, { from });
+    const all = openAnother(one, story, one[0].key, { from, side: "left" });
+    return { story, ids, chapter, all, first: all[0], second: all[1] };
+  }
+
+  test("another one has its own place, and stays with the thing", () => {
+    const { story, all, first, second, chapter } = twins();
+    expect(about(all)).toEqual([chapter.id, chapter.id]);
+    expect([second.side, second.slot, second.follows]).toEqual(["left", 1, false]);
+    expect(second.used).toBeGreaterThan(first.used);
+    expect(all.map((each) => viewOf(all, each))).toEqual([1, 2]);
+    const rest = closeInspector(all, first.key);
+    expect(rest.map((each) => viewOf(rest, each))).toEqual([null]);
+    expect(hasTwin(rest, second)).toBe(false);
+    // One that waits for a scene has nothing to open again.
+    const waiting = inspectClicked([], story, null, from);
+    expect(openAnother(waiting, story, waiting[0].key, { from })).toBe(waiting);
+  });
+
+  test("what isn’t saved is the same in all of them, and closing one keeps it", () => {
+    const { story, all, chapter, first, second } = twins();
+    const draft = drafted({}, chapter, "title", "Thunder");
+    const typed = setInspector(all, second.key, { draft });
+    expect(typed.map((each) => each.draft)).toEqual([draft, draft]);
+    const more = openAnother(typed, story, first.key, { from });
+    expect(more.map((each) => each.draft)).toEqual([draft, draft, draft]);
+    expect(closeInspector(typed, second.key)[0].draft).toEqual(draft);
+    expect(setInspector(typed, first.key, { draft: {} }).map((each) => each.draft)).toEqual([
+      {},
+      {},
+    ]);
+    // Where one is stays its own.
+    expect(setInspector(all, first.key, { isCollapsed: true })[1].isCollapsed).toBe(false);
+  });
+
+  test("opening the thing again shows one that stays, in sight, and then the last used", () => {
+    const { story, all, chapter, first, second } = twins();
+    const focused = (now: Inspectors) =>
+      now.filter((each, i) => each.focusCount > all[i].focusCount).map(({ key }) => key);
+    const open = (now: Inspectors, isHere?: (one: { readonly key: number }) => boolean) =>
+      inspect(now, story, "chapter", chapter.id, { from, isHere });
+    expect(focused(open(all))).toEqual([second.key]);
+    expect(focused(open(onTop(all, first.key)))).toEqual([first.key]);
+    expect(focused(open(all, ({ key }) => key === first.key))).toEqual([first.key]);
+    expect(focused(open(turnFollowing(all, second.key)))).toEqual([first.key]);
+    expect(open(all)).toHaveLength(2);
+  });
+
+  test("one of them can follow, and leaves the changes with the other", () => {
+    const { story } = begin();
+    const second = addChapter(story, { title: "Home" });
+    const [storm, home] = second.story.chapters.slice(-2);
+    const one = inspect([], second.story, "chapter", storm.id, { from });
+    const both = turnFollowing(openAnother(one, second.story, one[0].key, { from }), 2);
+    const draft = drafted({}, storm, "title", "Thunder");
+    const typed = setInspector(both, 2, { draft });
+    expect(followClick(typed, second.story, "chapter", storm.id)).toEqual(typed);
+    const gone = followClick(typed, second.story, "chapter", home.id);
+    expect(gone.map(({ id, draft: kept }) => [id, kept])).toEqual([
+      [storm.id, draft],
+      [home.id, {}],
+    ]);
+  });
 });

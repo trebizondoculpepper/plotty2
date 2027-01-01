@@ -2,8 +2,11 @@ import { message } from "./byName.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { expectInFile, expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { newStory } from "../src/model/story.ts";
+import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openBlank, expectCan } from "./open.ts";
+import { cover, myStories, showMyStories, titlesOnShelf } from "./myStories.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
 const name = (page: Page) => screen(page).getByRole("textbox", { name: "Name of the story" });
@@ -92,22 +95,31 @@ test("a new story takes the place of the open one, which can be saved first and 
   await expectInFile(page, true);
 });
 
-test("the other copies in the browser are listed, and open again", async ({ page }) => {
+test("the other stories in the browser open again from the screen", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Mine");
+  // Otherwise both are kept in the same millisecond.
+  await expectAutosaved(page);
   await create(page, "Other");
   await expectAutosaved(page);
   await chooseInMenu(page, "New story");
-  const copies = screen(page).getByRole("region", { name: "My Stories in this browser" });
-  await expect(copies.getByRole("listitem")).toHaveText([/^Mine\d+ \w+, \d\d:\d\dOpen$/]);
+  const open = screen(page).getByRole("button", { name: "Open story" });
+  await open.press("Enter");
+  await expect(titlesOnShelf(page)).toHaveText(["Other", "Mine"]);
+  // Back in the screen that it was opened from.
+  await page.keyboard.press("Escape");
+  await expect(myStories(page)).toHaveCount(0);
+  await expect(open).toBeFocused();
   await expectAccessible(page);
-  await copies.getByRole("button", { name: /^Open Mine/ }).click();
+  await open.press("Enter");
+  await cover(page, "Mine").press("Enter");
   await expect(screen(page)).toHaveCount(0);
+  await expect(myStories(page)).toHaveCount(0);
   await expectTitle(page, "Mine");
   await page.reload();
   await expectTitle(page, "Mine");
-  await chooseInMenu(page, "New story");
-  await expect(copies.getByRole("listitem")).toHaveText([/^Other/]);
+  await showMyStories(page);
+  await expect(titlesOnShelf(page)).toHaveText(["Other", "Mine"]);
 });
 
 test("a file can be loaded from the screen, and a bad one leaves it open", async ({ page }) => {
@@ -119,7 +131,7 @@ test("a file can be loaded from the screen, and a bad one leaves it open", async
   await chooseInMenu(page, "New story");
   const load = async (file: string | { name: string; mimeType: string; buffer: Buffer }) => {
     const chooser = page.waitForEvent("filechooser");
-    await screen(page).getByRole("button", { name: "Load story" }).click();
+    await screen(page).getByRole("button", { name: "Upload story" }).click();
     await (await chooser).setFiles(file);
   };
   await load({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("Milk") });
@@ -127,6 +139,39 @@ test("a file can be loaded from the screen, and a bad one leaves it open", async
   await expect(screen(page)).toBeVisible();
   await load(path);
   await expect(screen(page)).toHaveCount(0);
+  await expectTitle(page, "Mine");
+});
+
+test("cancelling the screen gives up a file that hasn’t opened yet", async ({ page }) => {
+  await openBlank(page);
+  await expectAutosaved(page);
+  // The browser takes its time to say that it kept the story that is open.
+  await page.evaluate(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (value: unknown) {
+      const request = put.call(this, value);
+      if (this.name !== "copies") return request;
+      const late = Object.assign(new EventTarget(), { result: null });
+      request.addEventListener("success", () => {
+        Object.assign(window, { goOn: () => late.dispatchEvent(new Event("success")) });
+      });
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- all that Plotty uses of it
+      return late as unknown as IDBRequest<IDBValidKey>;
+    };
+  });
+  await rename(page, "Mine");
+  await chooseInMenu(page, "New story");
+  const chooser = page.waitForEvent("filechooser");
+  await screen(page).getByRole("button", { name: "Upload story" }).click();
+  const buffer = Buffer.from(writeStory(newStory("Ash")));
+  await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
+  await page.waitForFunction("window.goOn");
+  await page.waitForTimeout(200);
+  await screen(page).getByRole("button", { name: "Cancel" }).click();
+  await page.evaluate("goOn()");
+  await expectAutosaved(page);
+  await page.waitForTimeout(300);
   await expectTitle(page, "Mine");
 });
 

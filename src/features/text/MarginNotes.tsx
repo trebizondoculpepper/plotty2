@@ -11,9 +11,11 @@ import { WebLinks } from "../../ui/WebLinks.tsx";
 import type { ViewProps } from "../../view.ts";
 import type { NoteChoice } from "../../state/inspectors.ts";
 import styles from "./MarginNotes.module.css";
+import { focusNote } from "./focusNote.ts";
+import { ToPassage } from "./ToPassage.tsx";
 import { useInReach } from "./useInReach.ts";
 
-interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {
+export interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActions {
   readonly notes: readonly PassageNote[];
   /** The last note above them on the page, which is on another scene. */
   readonly after: string | null;
@@ -24,6 +26,8 @@ interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActi
   readonly onPassage: (note: PassageNote) => void;
   /** Whether they stand beside the text. Otherwise only the one that is open shows, below it. */
   readonly isBeside: boolean;
+  /** They are in the list that floats over the page, and beside no text. */
+  readonly isFloating: boolean;
   /** Whether those that are closed show, as a button each. */
   readonly hasButtons: boolean;
   /** How much of the window is covered at its top, in pixels. */
@@ -31,8 +35,15 @@ interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActi
   /** Gets how much room the open note needs below its passage, in pixels. */
   readonly onRoom: (height: number) => void;
   readonly hint: string;
-  /** The name of the scene. */
+  /** The id of the scene, and its name. */
+  readonly scene: string;
   readonly where: string;
+  /** Whether a note has a window of its own, by the id of its passage. */
+  readonly isDetached: (id: string) => boolean;
+  /** Gives the focus to that window. */
+  readonly onDetached: (id: string) => void;
+  /** Opens a note in a window of its own. Null without room for one. */
+  readonly onDetach: ((id: string) => void) | null;
 }
 
 /**
@@ -49,6 +60,7 @@ export function MarginNotes(props: MarginNotesProps) {
     onChoose,
     onPassage,
     isBeside,
+    isFloating,
     hasButtons,
     covered,
     onRoom,
@@ -57,25 +69,19 @@ export function MarginNotes(props: MarginNotesProps) {
   } = props;
   const list = useRef<HTMLOListElement>(null);
 
-  const opensAt = useInReach(list, chosen, isBeside, covered);
+  const opensAt = useInReach(
+    list,
+    chosen,
+    isFloating ? "list" : isBeside ? "beside" : "below",
+    covered,
+  );
   const afterClosing = useAfterClosing(chosen !== null);
 
   function close(note: PassageNote) {
-    keepRoom();
+    if (!isFloating) keepRoom();
     // Without a button of its own the note is gone from the page.
     if (hasButtons) {
-      afterClosing(() => {
-        const button = list.current?.querySelector<HTMLElement>(
-          `[data-opens="${note.passage.id}"]`,
-        );
-        const words = list.current
-          ?.closest("[data-reads]")
-          ?.querySelector(`[data-note="${note.passage.id}"]`);
-        // The page stays, so the focus goes to what can be seen.
-        const goesToWords = !isSeen(button, covered) && isSeen(words, covered);
-        if (goesToWords) onPassage(note);
-        else button?.focus({ preventScroll: true });
-      });
+      afterClosing(() => focusNote(note.passage.id, props.scene, covered, () => onPassage(note)));
     } else onPassage(note);
     onChoose(null);
   }
@@ -85,7 +91,7 @@ export function MarginNotes(props: MarginNotesProps) {
       ref={list}
       aria-label={`Notes on ${where}`}
       data-margin-notes
-      data-beside={isBeside}
+      data-beside={isFloating ? undefined : isBeside}
       className={styles.notes}
     >
       {notes.map((note, i) => {
@@ -99,7 +105,8 @@ export function MarginNotes(props: MarginNotesProps) {
           "--own-place": noteAnchor(id),
           "--before": before === null ? "--none" : noteAnchor(before),
         };
-        const isOpen = chosen?.id === id;
+        const isElsewhere = props.isDetached(id);
+        const isOpen = chosen?.id === id && !isElsewhere;
         const flag = changed === null ? null : <b className={styles.flag}>Check the source</b>;
         return (
           <li
@@ -114,6 +121,7 @@ export function MarginNotes(props: MarginNotesProps) {
                 {...{ onReattach: props.onReattach, onGone: props.onGone, onRoom, hint }}
                 isAtPassage={chosen.why !== "margin"}
                 note={note}
+                onDetach={props.onDetach && (() => props.onDetach?.(id))}
                 passage={passage}
                 onPassage={() => {
                   onPassage(note);
@@ -121,6 +129,19 @@ export function MarginNotes(props: MarginNotesProps) {
                 }}
                 onClose={() => close(note)}
               />
+            ) : isElsewhere ? (
+              <div {...ideaPaint(idea)} className={styles.closed}>
+                <button type="button" className={styles.words} onClick={() => props.onDetached(id)}>
+                  <span className={styles.unseen}>Note </span>
+                  <b>{place?.number ?? "–"}</b>
+                  <span className={styles.unseen}>
+                    {" "}
+                    on {passage}
+                    {place ? "" : ", passage gone"},
+                  </span>{" "}
+                  <i>Open elsewhere</i>
+                </button>
+              </div>
             ) : (
               <div {...ideaPaint(idea)} className={styles.closed}>
                 <button
@@ -129,8 +150,10 @@ export function MarginNotes(props: MarginNotesProps) {
                   className={styles.words}
                   data-opens={id}
                   onClick={({ currentTarget }) => {
-                    keepRoom();
-                    opensAt(currentTarget);
+                    if (!isFloating) {
+                      keepRoom();
+                      opensAt(currentTarget);
+                    }
                     onChoose({ id, why: "margin" });
                   }}
                 >
@@ -161,6 +184,7 @@ interface OpenNoteProps extends Pick<
 > {
   readonly note: PassageNote;
   readonly passage: string;
+  readonly onDetach: (() => void) | null;
   /** It stands at its passage, and so needs room there. */
   readonly isAtPassage: boolean;
   readonly onPassage: () => void;
@@ -168,7 +192,7 @@ interface OpenNoteProps extends Pick<
 }
 
 function OpenNote(props: OpenNoteProps) {
-  const { note, passage, isAtPassage, onPassage, onClose, onRoom, hint, ...rest } = props;
+  const { note, passage, onDetach, isAtPassage, onPassage, onClose, onRoom, hint, ...rest } = props;
   const card = useRef<HTMLDivElement>(null);
   const height = useHeight(card);
   useLayoutEffect(() => {
@@ -188,33 +212,24 @@ function OpenNote(props: OpenNoteProps) {
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape does what "Close" does
     <div ref={card} {...ideaPaint(note.idea)} className={styles.open} onKeyDown={onKeyDown}>
       <div className={styles.head}>
-        {note.place ? (
-          <button
-            type="button"
-            className={styles.passage}
-            title="Go to passage"
-            onClick={onPassage}
-          >
-            <span className={styles.unseen}>Go to passage, note </span>
-            <b>{note.place.number}</b> <span className={styles.quoted}>{passage}</span>
-          </button>
-        ) : (
-          <p>
-            <span className={styles.quoted}>{passage}</span> · passage gone
-          </p>
-        )}
+        <ToPassage note={note} onPassage={onPassage} />
         <button type="button" aria-label={`Close the note on ${passage}`} onClick={onClose}>
           Close
         </button>
       </div>
       <NoteFields {...rest} note={note} isAlone />
+      {onDetach && (
+        <button
+          type="button"
+          aria-label={`Detach note on ${passage}`}
+          title="Open it in a window of its own"
+          className={styles.detach}
+          onClick={onDetach}
+        >
+          Detach note
+        </button>
+      )}
       <output className={styles.hint}>{hint}</output>
     </div>
   );
-}
-
-function isSeen(element: Element | null | undefined, covered: number): boolean {
-  if (!element) return false;
-  const { top, bottom } = element.getBoundingClientRect();
-  return top >= covered && bottom <= window.innerHeight;
 }

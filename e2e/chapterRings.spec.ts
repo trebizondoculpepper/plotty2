@@ -65,7 +65,7 @@ function withCut(): Story {
   const like = { ...plain.scenes[0], chapter: "ccut" };
   return {
     ...plain,
-    unplacedChapters: [{ id: "ccut", title: "Cut", color: null, notes: "" }],
+    unplacedChapters: [{ id: "ccut", title: "Cut", color: null }],
     scenes: [
       ...plain.scenes,
       { ...like, id: "spumpkin", title: "Pumpkin" },

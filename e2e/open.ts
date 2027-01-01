@@ -1,3 +1,4 @@
+import { message } from "./byName.ts";
 import { expect, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { lastMoment } from "../src/storage/copies.ts";
@@ -46,7 +47,7 @@ export async function loadFile(
   title = `${story.title} from a file`,
 ): Promise<void> {
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from(writeStory({ ...story, title }));
   await (await chooser).setFiles({ name: "a.story.ts", mimeType: "text/plain", buffer });
   await expect(page).toHaveTitle(`Plotty: ${title}`);
@@ -95,4 +96,11 @@ export async function undoAll(page: Page): Promise<void> {
   }
   await page.keyboard.press("Escape");
   await expect(item).toHaveCount(0);
+}
+
+/** Closes the notice that a file was added, which the page otherwise keeps room for. */
+export async function closeUploaded(page: Page): Promise<void> {
+  const notice = message(page, "is open.");
+  await notice.getByRole("button", { name: /^Close message/ }).press("Enter");
+  await expect(notice).toHaveCount(0);
 }

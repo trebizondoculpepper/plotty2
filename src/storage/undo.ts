@@ -6,7 +6,13 @@
 import type { Story } from "../model/story.ts";
 import type { Copy, Follows } from "./copy.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
-import { fromFirstShape, fromSecondShape, type OldStories } from "./oldSteps.ts";
+import {
+  fromFirstShape,
+  fromFourthShape,
+  fromSecondShape,
+  fromThirdShape,
+  type OldStories,
+} from "./oldSteps.ts";
 import { diff, patched, type Patch } from "./patch.ts";
 import { writeStory } from "./writeStory.ts";
 
@@ -34,11 +40,15 @@ export type Belongs = Pick<Copy, "id" | "mark" | "writer" | "savedAt" | "before"
  * that the app can't show, and turn those into the new shape, since they can hold what is nowhere
  * else. A test notices when that was forgotten.
  */
-const SHAPE = 3;
+const SHAPE = 5;
 /** Before an idea could be a note on several passages. */
 const FIRST_SHAPE = 1;
 /** Before the words of an idea could have formatting. */
 const SECOND_SHAPE = 2;
+/** Before each note in the Jotter was an idea. */
+const THIRD_SHAPE = 3;
+/** Before a stamp on a scene was a link to a tag. */
+const FOURTH_SHAPE = 4;
 
 interface Row {
   readonly id: string;
@@ -378,7 +388,8 @@ function readRows(
 ): { readonly head: Head; readonly steps: Steps } | null {
   const byId = new Map(rows.map((each) => [each.id, each]));
   const head = headIn(byId.get(headOf(story)));
-  if (!head || ![SHAPE, SECOND_SHAPE, FIRST_SHAPE].includes(head.shape)) return null;
+  const shapes = [SHAPE, FOURTH_SHAPE, THIRD_SHAPE, SECOND_SHAPE, FIRST_SHAPE];
+  if (!head || !shapes.includes(head.shape)) return null;
   const read = (number: number): unknown => {
     const found = byId.get(stepOf(story, number));
     if (!found || sumOf(found.text) !== found.sum) throw new Error("A step is missing");
@@ -402,7 +413,11 @@ function readRows(
   const now =
     head.shape === FIRST_SHAPE
       ? fromFirstShape(stories as unknown as readonly OldStories[1][])
-      : fromSecondShape(stories as unknown as readonly OldStories[2][]);
+      : head.shape === SECOND_SHAPE
+        ? fromSecondShape(stories as unknown as readonly OldStories[2][])
+        : head.shape === THIRD_SHAPE
+          ? fromThirdShape(stories as unknown as readonly OldStories[3][])
+          : fromFourthShape(stories as unknown as readonly OldStories[4][]);
   /* oxlint-enable typescript/no-unsafe-type-assertion */
   return { head, steps: { stories: now, at: head.at, entries } };
 }

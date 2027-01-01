@@ -58,6 +58,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     saves: 0,
     failed: null,
     isPending: false,
+    isDeleted: false,
     isNews: false,
     inFile: null,
     downloads: { at: null, failedAt: null },
@@ -112,17 +113,28 @@ test("two tabs with the same story don't write over each other", async () => {
   await pass();
   const second = await openAsNewTab();
   expect(second.story.title).toBe("Both");
+  const told = vi.fn<(title: string) => void>();
+  first.autosave.whenApart(told);
+  second.autosave.whenApart(told);
   second.autosave.follow(renameStory(second.story, "Second"));
   await pass();
   second.back();
+  expect(told).not.toHaveBeenCalled();
   const later = renameStory(first.story, "First");
   first.autosave.follow(later);
   await pass();
+  expect(told.mock.calls).toEqual([["First"]]);
+  expect(await first.autosave.entries()).toContainEqual(
+    expect.objectContaining({
+      words: "The story changed in another tab too, and is a story of its own from here on.",
+    }),
+  );
   expect((await titles()).toSorted()).toEqual(["First", "Second"]);
   // Each goes on with its own.
   first.autosave.follow(renameStory(later, "First again"));
   await pass();
   expect((await titles()).toSorted()).toEqual(["First again", "Second"]);
+  expect(told).toHaveBeenCalledTimes(1);
   expect((await openStory()).story.title).toBe("First again");
 });
 
@@ -169,7 +181,7 @@ test("a copy that can't be read is named, stays, and the next one opens", async 
   expect(again.story.title).toBe("Good");
   expect(again.problems).toEqual([
     {
-      name: "Untitled",
+      name: "Unnamed story",
       stays: "browser",
       why: "This isn't a story file. The problem is on line 1.",
     },
@@ -1208,4 +1220,29 @@ describe("pictures", () => {
     await pass();
     expect(autosave.wouldLose()).toBe(false);
   });
+});
+
+test("what changes while the story is being secured is kept too, or is said to be lost", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "One"));
+  const securing = autosave.secure();
+  autosave.follow(renameStory(story, "Two"));
+  expect(await securing).toBe(true);
+  expect(await titles()).toEqual(["Two"]);
+
+  autosave.follow(renameStory(story, "Three"));
+  const again = autosave.secure();
+  const last = renameStory(story, "Four");
+  // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+  const { put } = IDBObjectStore.prototype;
+  vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (
+    this: IDBObjectStore,
+    row: unknown,
+  ) {
+    if (JSON.stringify(row).includes("Four")) throw new DOMException("Full", "QuotaExceededError");
+    return put.call(this, row);
+  });
+  autosave.follow(last);
+  expect(await again).toBe(false);
+  expect(await titles()).toEqual(["Three"]);
 });

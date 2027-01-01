@@ -2,9 +2,12 @@ import { chooseLayout } from "./wheelBar.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { addIdea } from "../src/model/ideas.ts";
+import { putStamp } from "../src/model/stamps.ts";
+import { withSix } from "../src/testing/sixStamps.ts";
 import type { Story } from "../src/model/story.ts";
 import { linkTag } from "../src/model/tagLinks.ts";
 import { addTag } from "../src/model/tags.ts";
+import { done } from "../src/testing/done.ts";
 import { hsl } from "../src/theme/colors.ts";
 import { button } from "./byName.ts";
 import { chooseInMenu } from "./open.ts";
@@ -57,6 +60,8 @@ export function colorful(): Story {
     if (added.ok) story = added.story;
   }
   const words = `<p><span style="color:#6a1b9a">Dark</span> words and <span style="background-color:${hsl(42, 92, 83)}">bright ones</span>, <span style="color:${hsl(0, 68, 28)};background-color:${hsl(195, 92, 90)}">or both</span>.</p>`;
+  const star = done(putStamp(withSix(story), ["sash"], "star")).story;
+  story = done(putStamp(star, ["sash"], "words", "Late")).story;
   return {
     ...story,
     scenes: story.scenes.map((scene, i) => ({
@@ -65,10 +70,6 @@ export function colorful(): Story {
       ...(scene.id === "sash" && {
         text: words,
         precis: words.replaceAll(/;?background-color:#\w+/g, ""),
-        stamps: [
-          { kind: "star", words: "" },
-          { kind: "words", words: "Late" },
-        ] as const,
       }),
     })),
     chapters: story.chapters.map((chapter, i) => ({

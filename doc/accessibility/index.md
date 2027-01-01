@@ -53,6 +53,7 @@ Each area of the app has a page in this folder with its actions, results and gap
 | Intensity                 | [Intensity](intensity.md)                             |
 | Text                      | [Text](text.md)                                       |
 | Names in a text           | [Names in a text](names.md)                           |
+| The Jotter                | [The Jotter](jotter.md)                               |
 | Search                    | [Search](search.md)                                   |
 | Colour labels             | [Colour labels](colors.md)                            |
 | Skins                     | [Skins](skins.md)                                     |

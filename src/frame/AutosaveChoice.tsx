@@ -6,7 +6,9 @@ import {
   type AutosaveState,
 } from "../state/autosave.ts";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
+import { Switch } from "../ui/Switch.tsx";
 import styles from "./AutosaveChoice.module.css";
+import { useReminderSwitch } from "./useSaveReminder.ts";
 
 const CHOICES: Readonly<Record<AutosavePlace, { readonly name: string; readonly what: string }>> = {
   browser: {
@@ -26,13 +28,14 @@ const CHOICES: Readonly<Record<AutosavePlace, { readonly name: string; readonly 
 interface AutosaveChoiceProps {
   readonly autosave: Autosave;
   readonly saving: AutosaveState;
-  /** Whether the choice has the focus first. */
-  readonly isWanted: boolean;
+  /** Which setting has the focus first. */
+  readonly wanted: string;
 }
 
 /** Where the copies of all stories are kept, and a way to delete them. */
-export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoiceProps) {
+export function AutosaveChoice({ autosave, saving, wanted }: AutosaveChoiceProps) {
   const name = useId();
+  const [isReminding, turnReminding] = useReminderSwitch();
   const [isDeleted, setIsDeleted] = useState<boolean | null>(null);
   return (
     <section aria-label="Autosave" className={styles.autosave}>
@@ -44,7 +47,7 @@ export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoicePro
             <input
               type="radio"
               name={name}
-              data-focus-first={(isWanted && saving.place === place) || undefined}
+              data-focus-first={(wanted === "autosave" && saving.place === place) || undefined}
               checked={saving.place === place}
               onChange={() => autosave.choosePlace(place)}
             />
@@ -56,6 +59,15 @@ export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoicePro
           </label>
         ))}
       </fieldset>
+      <Switch
+        label="Remind me to save"
+        isOn={isReminding}
+        onTurn={turnReminding}
+        isFirst={wanted === "reminder"}
+      >
+        After ten minutes of changes that are only in this page, Plotty offers to download the
+        story. Off, it doesn’t. You are still told when autosave fails.
+      </Switch>
       <p>
         <strong>Privacy.</strong> Saved copies stay on this device, inside this browser, with what
         Undo can bring back, such as words that you deleted. Anyone who can open this browser can

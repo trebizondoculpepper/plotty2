@@ -5,6 +5,7 @@ import type { Story, Tag } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu, expectCan } from "./open.ts";
+import { openFromShelf } from "./myStories.ts";
 
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -110,8 +111,7 @@ test("another story opens on its own view, and a new one on Wheel", async ({ pag
   await tab(page, "Text").click();
   await page.clock.runFor(2000);
   await expectAutosaved(page);
-  await chooseInMenu(page, "New story");
-  await page.getByRole("button", { name: /^Open Cinder/ }).click();
+  await openFromShelf(page, "Cinder");
   await expectTitle(page, "Cinder");
   await expectOpen(page, "Ideas");
   await page.reload();

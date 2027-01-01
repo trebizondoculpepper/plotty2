@@ -3,7 +3,7 @@ import type { Entry, Save } from "../storage/saves.ts";
 import { rowsOf } from "./historyRows.ts";
 
 let at = 0;
-const save = (outcome: Save["outcome"], to: Save["to"] = "browser"): Entry => {
+const save = (outcome: Save["outcome"], to: Save["to"] = "browser"): Save => {
   at += 1;
   return { id: `s${at}`, story: "one", at, to, outcome };
 };
@@ -28,7 +28,8 @@ const deed = (words: string, failure?: string): Entry => {
 /** Each row with how often it was, the newest first. They are given in the order in which they happened. */
 const rows = (...entries: readonly Entry[]) =>
   rowsOf(entries.toReversed()).map(({ entry, times, first }) => {
-    const what = "words" in entry ? entry.words : `${entry.to} ${entry.outcome}`;
+    const what =
+      "words" in entry ? entry.words : `${"to" in entry ? entry.to : "request"} ${entry.outcome}`;
     return times === 1 ? what : `${what} ${times} from ${first.id} to ${entry.id}`;
   });
 

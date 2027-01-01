@@ -13,7 +13,7 @@ import { SceneMenu } from "../ui/SceneMenu.tsx";
 import { count } from "../ui/words.ts";
 import { IdeaLightsContext } from "../ui/ideaLights.ts";
 import { LinkIdea } from "../ui/LinkIdea.tsx";
-import { NewIdea } from "../ui/NewIdea.tsx";
+import { AddNote } from "../ui/AddNote.tsx";
 import { chapterTitle } from "../model/titles.ts";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 import { DeleteChapter } from "./DeleteChapter.tsx";
@@ -123,7 +123,7 @@ export function ChapterActions(props: ChapterActionsProps) {
     );
   }
   if (task.what === "idea") {
-    const IdeaWindow = task.isNew ? NewIdea : LinkIdea;
+    const IdeaWindow = task.isNew ? AddNote : LinkIdea;
     return (
       <IdeaWindow
         story={story}
@@ -181,7 +181,7 @@ export function ChapterActions(props: ChapterActionsProps) {
           // In the book each view has a "+" for it.
           ...(isPlaced ? [] : [{ label: "Add scene", run: () => afterMenu(addScene) }]),
           {
-            label: "New linked idea…",
+            label: "Add note…",
             run: () => open(() => onTask({ what: "idea", id, isNew: true })),
           },
           {

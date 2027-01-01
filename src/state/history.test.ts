@@ -65,6 +65,13 @@ test("changes 0.7 seconds apart are two steps", () => {
   expect(undo(history).story.title).toBe("B");
 });
 
+test("a change that stands alone is a step of its own, whatever comes right before or after it", () => {
+  const alone = changeStory(changeStory(start, rename("B"), 1000), rename("C"), 1001, true);
+  const after = changeStory(alone, rename("D"), 1002);
+  expect(undo(after).story.title).toBe("C");
+  expect(undo(undo(after)).story.title).toBe("B");
+});
+
 test("a change right after undo or redo is a step of its own", () => {
   const two = changeStory(changeStory(start, rename("B"), 1000), rename("C"), 3000);
   expect(undo(changeStory(undo(two), rename("D"), 3100)).story.title).toBe("B");
@@ -90,16 +97,13 @@ test("only the book that is open counts as its history", () => {
   expect(ofThisBook(undo(undo(edited)))).toEqual({ stories: [start.story, first.story], at: 1 });
 });
 
-test("a story that was open before has its own steps first, and then the story before it", () => {
-  const before = changed(start, rename("B"));
+test("a story that was open before has its own steps", () => {
   const [one, two, three] = ["1", "2", "3"].map((title) => newStory(title));
-  const own = restoredHistory([one, two, three], 1);
-  const opened = replaceStory(before, two, own);
+  const opened = restoredHistory([one, two, three], 1);
   expect(undo(opened).story).toBe(one);
+  expect(undo(undo(opened)).story).toBe(one);
   expect(redo(opened).story).toBe(three);
   expect(ofThisBook(opened)).toEqual({ stories: [one, two, three], at: 1 });
-  expect(undo(undo(opened)).story).toBe(before.story);
-  expect(redo(undo(undo(opened))).story).toBe(one);
 });
 
 test("moving several scenes is one step, and undo restores their order and chapters", () => {

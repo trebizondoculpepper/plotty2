@@ -1,11 +1,12 @@
 import { expect, test } from "vite-plus/test";
-import { newStamp, putStamp } from "./stamps.ts";
+import { putStamp } from "./stamps.ts";
 import { linkTagNamed } from "./tagLinks.ts";
 import { recolor } from "./recolor.ts";
 import { filterBy } from "./tagFilter.ts";
 import { addScene, newStory, type Story } from "./story.ts";
-import { deleteTag, recolorTag } from "./tags.ts";
+import { deleteTag, editTag, recolorTag } from "./tags.ts";
 import { done } from "../testing/done.ts";
+import { withSix } from "../testing/sixStamps.ts";
 
 const [chapter] = newStory().chapters;
 const twoScenes = [chapter.id, null].reduce<Story>(
@@ -38,10 +39,12 @@ test("without a tag, or with one that is gone, nothing is left out", () => {
 });
 
 test("with a stamp as well, a scene must have both", () => {
-  const stamped = putStamp(story, [second.id], newStamp("star"));
-  const both = stamped.ok ? stamped.story : story;
+  const both = done(putStamp(withSix(story), [second.id], "star")).story;
   expect([...filterBy(both, null, "star").faded]).toEqual([first.id]);
   expect([...filterBy(both, mara.id, "star").faded]).toEqual([first.id, second.id]);
+  // It ends when the tag is no stamp any more.
+  const typed = done(editTag(both, "star", { type: "theme" })).story;
+  expect(filterBy(typed, null, "star")).toMatchObject({ stamp: null, faded: new Set() });
 });
 
 test("a colour matches only the scenes that the author gave it", () => {

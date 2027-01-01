@@ -13,7 +13,7 @@ import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { chooseForChapter, openChapterMenu } from "./chapterMenu.ts";
 import { DOT } from "./dot.ts";
-import { chooseInMenu, expectCan, loadFile, openKept } from "./open.ts";
+import { chooseInMenu, closeUploaded, expectCan, loadFile, openKept } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -63,7 +63,6 @@ function example(): Story {
       notes: "",
       tags: [],
       color: null,
-      stamps: [],
       importance: 2 as const,
       target: null,
       angle: null,
@@ -83,7 +82,6 @@ function example(): Story {
     scenes: [
       scene("Ash", "carrival", {
         text: "<p>Three words here</p>",
-        notes: "<p>Why?</p>",
         tags: [mara],
       }),
       scene("Snow", "carrival"),
@@ -96,7 +94,7 @@ function example(): Story {
 
 async function load(page: Page, story: Story) {
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from(writeStory(story));
   await (await chooser).setFiles({ name: "Cinder.story.ts", mimeType: "text/plain", buffer });
 }
@@ -205,7 +203,6 @@ test("a chapter has an inspector, which changes nothing until it is saved", asyn
   // The menu has the same for a finger, the keys and the voice.
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   await title.fill(" The gale ");
-  await inspector(page).getByRole("textbox", { name: "Notes on this chapter" }).fill("Loud.");
   await inspector(page).getByRole("button", { name: "Red", exact: true }).click();
   await title.press("Enter");
   await expect(inspector(page)).toHaveCount(0);
@@ -216,7 +213,6 @@ test("a chapter has an inspector, which changes nothing until it is saved", asyn
   await chooseForChapter(page, "The gale", "Move later");
   await chooseForChapter(page, "The gale", "Chapter Inspector");
   await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 3 — The gale");
-  await expect(inspector(page)).toContainText("Loud.");
   await expect(inspector(page).getByRole("button", { name: "Red", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -339,7 +335,7 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
   await heading.click({ button: "right" });
   await expect(items).toHaveText([
     "Chapter Inspector",
-    "New linked idea…",
+    "Add note…",
     "Link existing idea…",
     /^Colour/,
     "Move earlier",
@@ -477,7 +473,7 @@ test("one without a title is named by where it is", async ({ page }) => {
   const [arrival, storm] = story.chapters;
   await load(page, {
     ...story,
-    chapters: [arrival, { ...storm, title: "", notes: "<p>Louder</p>" }],
+    chapters: [arrival, { ...storm, title: "" }],
     unplacedChapters: [{ ...storm, id: "cout", title: " " }],
     pictures: [
       {
@@ -491,9 +487,7 @@ test("one without a title is named by where it is", async ({ page }) => {
   await button(page, "Menu of Untitled chapter").first().click();
   await page.getByRole("menuitem", { name: "Delete…" }).click();
   await expect(dialog(page)).toHaveAccessibleName("Delete the untitled chapter 2?");
-  await expect(dialog(page)).toContainText(
-    "This removes its title, its colour, its notes in the Jotter and its pictures.",
-  );
+  await expect(dialog(page)).toContainText("This removes its title, its colour and its pictures.");
   await page.keyboard.press("Escape");
   await button(page, "Menu of Untitled chapter").last().click();
   await page.getByRole("menuitem", { name: "Delete…" }).click();
@@ -539,6 +533,7 @@ test.describe("on a phone", () => {
       chapters,
       scenes: story.scenes.map((scene) => ({ ...scene, chapter: scene.chapter && "c0" })),
     });
+    await closeUploaded(page);
     await chapterChooser(page).tap();
     await page.keyboard.press("End");
     await expect(chapterBox(page, "Part 60")).toBeFocused();

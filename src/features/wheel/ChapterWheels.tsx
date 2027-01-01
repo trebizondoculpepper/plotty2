@@ -1,4 +1,4 @@
-import { useReset } from "./useReset.ts";
+import { takeOver, useReset } from "./useReset.ts";
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { placedIn } from "../../model/placement.ts";
@@ -36,6 +36,7 @@ import {
   point,
   turned,
   wedgePath,
+  onCircle,
 } from "./geometry.ts";
 import { AddOnWheel } from "./AddOnWheel.tsx";
 import { placesIn } from "./addPlaces.ts";
@@ -44,7 +45,7 @@ import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews, type Previews } from "./usePreviews.ts";
-import { withStamps } from "../../model/stamps.ts";
+import { stampsOf, withStamps } from "../../model/stamps.ts";
 import { bulbOnRing, onRing, roomFor } from "./stampPlaces.ts";
 import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
 import { IdeaLightsContext, withIdeas } from "../../ui/ideaLights.ts";
@@ -137,7 +138,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                     aria-describedby={previews.describedBy(scene.id)}
                     data-dimmed={faded.has(scene.id)}
                   >
-                    {sceneTitle(scene)} <Stamps scene={scene} />{" "}
+                    {sceneTitle(scene)} <Stamps story={story} scene={scene} />{" "}
                     <IdeaBulb
                       link={{ kind: "scene", id: scene.id }}
                       name={sceneTitle(scene)}
@@ -230,7 +231,6 @@ function ChapterWheel(props: ChapterWheelProps) {
     reset.cancel();
     props.onTurn(to);
   }
-  const hasNotes = chapter.notes !== "";
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter, story);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
@@ -239,12 +239,14 @@ function ChapterWheel(props: ChapterWheelProps) {
   const top = scenes.get(topId ?? "");
   const degrees = Math.round(props.turn) % 360;
   const { counts } = useContext(IdeaLightsContext);
+  const hasNotes = counts.has(chapter.id);
   const ring = wedges.map(({ scene, ...arc }) => {
     const place = turned(drawn(arc), turn);
     const own = scenes.get(scene);
     const title = sceneTitle(own ?? { title: "" });
-    const stamps = own?.stamps ?? [];
+    const stamps = own ? stampsOf(story, own) : [];
     const links = counts.get(scene) ?? 0;
+    const bulb = links > 0 ? bulbOnRing(CHAPTER_RING, place) : null;
     return {
       scene,
       title,
@@ -252,7 +254,8 @@ function ChapterWheel(props: ChapterWheelProps) {
       color: scenes.get(scene)?.color ?? null,
       stamps,
       links,
-      bulb: links > 0 ? bulbOnRing(stamps, CHAPTER_RING, place) : null,
+      bulb,
+      label: ringLabel(title, place, measure, roomFor(CHAPTER_RING, bulb)),
       arc: place,
       path: wedgePath(CHAPTER_RING, place),
     };
@@ -298,6 +301,7 @@ function ChapterWheel(props: ChapterWheelProps) {
             min={0}
             max={359}
             value={degrees}
+            onKeyDown={reset.display ? takeOver(turn, onTurn) : undefined}
             aria-valuetext={`${degrees}°${top ? `, ${sceneTitle(top)} at the top` : ""}`}
             onChange={({ target }) => onTurn(target.valueAsNumber)}
           />
@@ -335,12 +339,15 @@ function ChapterWheel(props: ChapterWheelProps) {
             band={CHAPTER_RIM}
             reach={{ inner: CHAPTER_RIM.inner, outer: HALF * 1.12 }}
             turn={turn}
-            onTurn={onTurn}
+            onHold={() => ({
+              turnBy: (by) => onTurn(onCircle(turn + by)),
+              cancel: () => onTurn(turn),
+            })}
           />
           {ring.length === 0 && <text fontSize={16}>No scenes yet</text>}
           {ring.length > 0 && (
             <g role="listbox" aria-label={`Scenes of ${title}`} aria-multiselectable="true">
-              {ring.map(({ scene, title: name, whole, color, stamps, links, bulb, arc, path }) => (
+              {ring.map(({ scene, whole, color, stamps, links, bulb, label, arc, path }) => (
                 <g
                   key={scene}
                   {...sceneProps(scene)}
@@ -354,12 +361,8 @@ function ChapterWheel(props: ChapterWheelProps) {
                   className={wheel.scene}
                 >
                   <path d={path} />
-                  <RingLabel
-                    label={ringLabel(name, arc, measure, roomFor(stamps, CHAPTER_RING, bulb))}
-                    angle={middle(arc)}
-                    ring={CHAPTER_RING}
-                  />
-                  <WheelStamps scene={scene} stamps={stamps} placeOf={onRing(CHAPTER_RING, arc)} />
+                  <RingLabel label={label} angle={middle(arc)} ring={CHAPTER_RING} />
+                  <WheelStamps scene={scene} row={onRing(stamps, CHAPTER_RING, arc, label, null)} />
                   <WheelBulb link={{ kind: "scene", id: scene }} place={bulb} />
                 </g>
               ))}

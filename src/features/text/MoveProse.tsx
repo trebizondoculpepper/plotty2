@@ -84,7 +84,7 @@ function Places({ story, scene, prose, words, onMove, onClose }: PlacesProps) {
       : { name: "The start of the next scene", to: null, why: "This is the last scene" },
     { name: "A new scene after this one", to: { newScene: "after" } },
     { name: "A new unplaced scene", to: { newScene: "unplaced" } },
-    { name: "The Jotter notes on this scene", to: "jotter" },
+    { name: "A new note on this scene, in the Jotter", to: "jotter" },
   ];
   /** Why the words can't go there, or null when they can. */
   function whyNot({ to, why }: Choice): string | null {
@@ -116,7 +116,7 @@ function Places({ story, scene, prose, words, onMove, onClose }: PlacesProps) {
       : (choices.find(({ name }) => name === chosen)?.to ?? null);
 
   function wordsFor(place: ProsePlace): string {
-    if (place === "jotter") return `the Jotter notes on ${titleOf(scene.id)}`;
+    if (place === "jotter") return `a new note on ${titleOf(scene.id)} in the Jotter`;
     if ("scene" in place) return `the ${place.at} of ${titleOf(place.scene)}`;
     return place.newScene === "after"
       ? `a new scene after ${titleOf(scene.id)}`

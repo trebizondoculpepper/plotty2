@@ -1,7 +1,12 @@
 import { expect, test } from "vite-plus/test";
 import { completed, nameFinder } from "./findNames.ts";
 
-const tag = (id: string, name: string, ...otherNames: string[]) => ({ id, name, otherNames });
+const tag = (id: string, name: string, ...otherNames: string[]) => ({
+  id,
+  name,
+  otherNames,
+  type: "character" as const,
+});
 const TAGS = [
   tag("tella", "Cinderella", "Ella"),
   tag("tshoe", "Magic Slippers", "Slippers", "Shoes"),

@@ -187,7 +187,8 @@ for (const [name, character, title] of [
       const inList = page.locator("button[data-tag]", { hasText: character }).first();
       await expect(inList.locator("span").first()).toHaveCSS("background-color", background);
       await view(page, "Wheel").click();
-      const scene = page.getByRole("option", { name: title, exact: true });
+      // Its notes are ideas, and how many there are comes after its title.
+      const scene = page.getByRole("option", { name: `${title}, 1 linked idea`, exact: true });
       await scene.hover();
       const inPreview = page.getByRole("tooltip").getByRole("listitem");
       await expect(inPreview.filter({ hasText: character })).toHaveCSS("border-color", background);
@@ -257,3 +258,66 @@ test("the heading of the Scene Inspector says which scene of which chapter it is
   expect(number).toBeGreaterThan(2);
   await expect(editor).toHaveAccessibleName(/^Scene Inspector: Chapter 2, Scene 1 — \S/);
 });
+
+/** The examples that have the beats of a genre, which is offered without a story too. */
+const WORKED = [
+  {
+    ...{ name: "Murder on the Orient Express", genre: "Murder mystery", card: /has an alibi\./ },
+    scenes: [
+      ...["The Closed World", "The Crime", "The Detective", "Suspects and Clues"],
+      ...["The False Lead", "The Setback", "The Missing Piece", "The Reveal"],
+    ],
+    ...{ opened: "The Setback", note: /^In the novel: The colonel/ },
+  },
+  {
+    ...{ name: "When Harry Met Sally…", genre: "Romantic Comedy", card: /by wanting more\./ },
+    scenes: [
+      ...["Two Lives", "They Meet", "Thrown Together", "Growing Closer"],
+      ...["Crossed Wires", "Bad Timing", "They Part", "Love Is Chosen"],
+    ],
+    ...{ opened: "Love Is Chosen", note: /^In the film: He sets out/ },
+  },
+];
+
+for (const { name, genre, card, scenes, opened, note } of WORKED) {
+  test(`${name} is a worked story beside the blank ${genre}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("./");
+    const radio = screen(page).getByRole("radio", { name, exact: true });
+    await radio.check();
+    await expect(radio).toHaveAccessibleDescription(card);
+    await expectAccessible(page);
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await button(page, "Create story").click();
+    await expectTitle(page, name);
+    const expectStory = async () => {
+      await view(page, "Wheel").click();
+      await expect(page.locator("[data-scene]")).toHaveText(
+        scenes.map((title) => new RegExp(title)),
+      );
+      await expect(stages(page).getByRole("button")).toHaveCount(3);
+    };
+    await expectStory();
+    await expectAccessible(page);
+    await page
+      .getByRole("option", { name: `${opened}, 1 linked idea`, exact: true })
+      .press("Enter");
+    const inspector = inspectorNamed(page, /^Scene Inspector/);
+    await expect(inspector.getByRole("button", { name: note })).toBeVisible();
+    // It is the author's own now. What they change is there after a reload, also in Text.
+    const title = inspector.getByRole("textbox", { name: "Title", exact: true });
+    await title.fill(`${opened}, changed`);
+    await title.press("Enter");
+    await expectAutosaved(page);
+    await page.reload();
+    await expectTitle(page, name);
+    await expectStory();
+    await view(page, "Text").click();
+    await expect(
+      page.getByRole("main").getByText(`${opened}, changed`, { exact: true }).first(),
+    ).toBeAttached();
+    // The template is still there without a story.
+    await chooseInMenu(page, "New story");
+    await expect(screen(page).getByRole("radio", { name: genre })).toBeVisible();
+  });
+}
