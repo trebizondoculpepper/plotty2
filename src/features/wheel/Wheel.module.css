@@ -335,18 +335,11 @@
   letter-spacing: 1px;
 }
 
-/* It takes no row of its own: what follows stands beside it. */
 .bar {
-  position: relative;
-  /* Over the area of the wheels, which would take its clicks. */
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 16px;
   z-index: 1;
-  float: inline-end;
-  margin-inline-start: 16px;
-}
-
-/* In the empty corner beside the circle, which begins at the same height and gets no narrower. */
-.bar[data-over="true"] {
-  height: 0;
 }
 
 .choice {

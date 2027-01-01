@@ -525,3 +525,5 @@ A stamp on a scene has a white edge with a fine grey line around it, on the whee
 | Neon           | [Picture](pictures/stamps-before-dark-wheel.png)   | [Picture](pictures/stamps-after-dark-wheel.png)   |
 | Pale scenes    | [Picture](pictures/stamps-before-pale-cards.png)   | [Picture](pictures/stamps-after-pale-cards.png)   |
 | Forced colours | [Picture](pictures/stamps-before-forced-wheel.png) | [Picture](pictures/stamps-after-forced-wheel.png) |
+
+For #850 the gear keeps its accessible name and keyboard order. It sits beside the first toolbar row, with room reserved on the right. The position checks in e2e/wheelBar.spec.ts passed before and after selection at 320 and 1300 pixels, including Penguin. The same suite exercises keyboard opening, closing and focus return. The corner checks in e2e/wheelCorner.spec.ts passed at phone and desktop widths.
