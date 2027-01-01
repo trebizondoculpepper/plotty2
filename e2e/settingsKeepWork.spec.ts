@@ -182,6 +182,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "a second Inspector on one tag",
+    async (page) => {
+      await view(page, "Tags").click();
+      await page.locator("button[data-tag]:not([data-tag='new'])").first().dblclick();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Open another Inspector", "click");
+      await page.getByRole("button", { name: /^Close Tag Inspector: .*\(2\)$/ }).click();
+      await button(page, "Close Tag Inspector").click();
+    },
+  ],
+  [
     "keeping an Inspector across tabs",
     async (page) => {
       await view(page, "Tags").click();

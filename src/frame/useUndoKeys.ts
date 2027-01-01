@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { keysAreTaken } from "../ui/keys.ts";
+import { keysAreTaken, undoesStory } from "../ui/keys.ts";
 
 interface Steps {
   readonly undo: () => void;
@@ -10,7 +10,8 @@ interface Steps {
 export function useUndoKeys({ undo, redo }: Steps): void {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (!(event.metaKey || event.ctrlKey) || event.altKey || keysAreTaken(event.target)) return;
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
+      if (keysAreTaken(event.target) && !undoesStory(event.target)) return;
       const key = event.key.toLowerCase();
       const again = (key === "z" && event.shiftKey) || (key === "y" && !event.shiftKey);
       if (key !== "z" && !again) return;
@@ -18,7 +19,8 @@ export function useUndoKeys({ undo, redo }: Steps): void {
       if (again) redo();
       else undo();
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    // First, since a text would take its own steps back.
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
   }, [undo, redo]);
 }

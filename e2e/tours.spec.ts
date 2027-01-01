@@ -122,16 +122,36 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await expect(message(page)).toContainText("Each note is an idea too");
   await inTour(page, "Skip all for Notes").click();
   await expect(message(page)).toContainText("Several Inspectors can be open at once.");
-  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 2");
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 3");
   // Who has had that one still gets the one about its options.
   await inTour(page, "Dismiss").click();
   await page.reload();
   await view(page, "Wheel").click();
   await expect(message(page)).toContainText("has all that you can do with it");
-  await inTour(page, "Skip all for Inspectors").click();
+  // It is without a scene now, so there is none about another one.
+  await inTour(page, "Finish").click();
   await expect(message(page)).toContainText("Every step can still be undone");
   await inTour(page, "Finish").click();
   await expect(message(page)).toContainText("outer track");
+});
+
+test("the message about another Inspector waits until one can be opened", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 950 });
+  await openScenes(page, withTag());
+  await view(page, "Scenes").click();
+  // Without a scene there is nothing to open another one on.
+  await button(page, "Scene Inspector").click();
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 2");
+  await page.getByRole("row", { name: "Ash", exact: true }).click();
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 3");
+  await inTour(page, "Next").click();
+  await inTour(page, "Next").click();
+  await expect(message(page)).toContainText("opens a second one on the same thing");
+  await inTour(page, "Previous").click();
+  await chooseInMenu(page, "System settings");
+  await page.getByRole("switch", { name: "Allow several Inspectors" }).press("Space");
+  await page.keyboard.press("Escape");
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 2 of 2");
 });
 
 test("Escape ends a message although an Inspector waits in another tab", async ({ page }) => {

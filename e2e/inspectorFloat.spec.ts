@@ -188,7 +188,12 @@ test("they stay within reach when the window shrinks, and only those that floate
   // The window has its new size before the page has answered to it.
   await expect.poll(() => box(snow(page))).toMatchObject({ x: 0, width: 600 });
   await expect(ash(page)).toHaveCount(0);
-  await expectOptions(optionsOf(snow(page)), ["Collapse", "Keep across tabs", "Follow selection"]);
+  await expectOptions(optionsOf(snow(page)), [
+    "Collapse",
+    "Open another Inspector",
+    "Keep across tabs",
+    "Follow selection",
+  ]);
   await page.setViewportSize({ width: 1400, height: 900 });
   await expect(ash(page)).toHaveAttribute("data-dock", "right");
   await expect(snow(page)).not.toHaveAttribute("data-dock");

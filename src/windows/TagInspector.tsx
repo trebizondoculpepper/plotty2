@@ -165,6 +165,7 @@ function TagParts(props: TagPartsProps) {
       <label className={styles.part}>
         Notes
         <textarea
+          data-in-story
           rows={4}
           placeholder="Paste a quote and citation, or write commentary about this tag..."
           value={tag.notes}

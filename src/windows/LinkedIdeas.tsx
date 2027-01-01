@@ -30,7 +30,13 @@ interface LinkedIdeasProps extends Pick<ViewProps, "story" | "change"> {
 export function LinkedIdeas(props: LinkedIdeasProps) {
   const { story, change, link, name, wanted = null, onInspect } = props;
   const { ideas } = story;
-  const [isOpen, turn] = useSwitch("linked-ideas", true);
+  const [unfolded, turnDefault] = useSwitch("linked-ideas", true);
+  // In another Inspector they can be open meanwhile.
+  const [isOpen, setIsOpen] = useState(unfolded);
+  const turn = () => {
+    setIsOpen(!isOpen);
+    if (unfolded === isOpen) turnDefault();
+  };
   const [showsResolved, setShowsResolved] = useState(false);
   const [adding, setAdding] = useState<"new" | "link" | null>(null);
   const [said, setSaid] = useSaid();

@@ -27,6 +27,7 @@ export const USES = [
   "inspector.keep",
   "inspector.follow",
   "inspector.collapse",
+  "inspector.another",
   "settings.inspectors",
   "version.save",
   "export.markdown",

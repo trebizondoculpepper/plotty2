@@ -28,7 +28,11 @@ export function showFound({ within, field, isText = false }: FoundPlace, words: 
   const look = () => {
     if (goneOn.signal.aborted) return;
     frames += 1;
-    const holder = document.querySelector<HTMLElement>(within);
+    const all = [...document.querySelectorAll<HTMLElement>(within)];
+    // Several Inspectors can be about the same thing. The one that was meant has the focus.
+    const hasFocus = (each: HTMLElement) =>
+      each.closest("[data-window]")?.contains(document.activeElement) === true;
+    const holder = all.find(hasFocus) ?? all.at(0) ?? null;
     const place = holder && field !== undefined ? fieldIn(holder, field) : holder;
     if (!place && frames < PATIENCE) {
       requestAnimationFrame(look);

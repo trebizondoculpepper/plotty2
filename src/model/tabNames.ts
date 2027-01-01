@@ -9,6 +9,8 @@ export interface Thing {
   readonly kind: "scene" | "chapter" | "tag" | "idea";
   /** null for the place of a scene that isn't chosen yet. */
   readonly id: string | null;
+  /** Which one of several that show the same thing, from 1. */
+  readonly view?: number | null;
 }
 
 export interface TabName {
@@ -25,15 +27,26 @@ export function tabNames(story: Story, things: readonly Thing[]): readonly TabNa
       ? whereIs(story, thing)
       : null,
   );
+  const isViewed = (i: number) => (things[i].view ?? null) !== null;
   return plain.map((name, i) => {
-    const where = places[i];
+    const where = places[i] ?? (isViewed(i) ? whereIs(story, things[i]) : null);
     if (where === null) return { name, where };
-    const same = plain.flatMap((other, at) =>
-      isSame(other, name) && places[at] === where ? [at] : [],
+    const same = things.flatMap((_, at) =>
+      isSame(plain[at], name) && places[at] === places[i] ? [at] : [],
     );
-    return { name, where: same.length > 1 ? `${where} (${same.indexOf(i) + 1})` : where };
+    // Two things that nothing tells apart are counted, and two views of one thing are one of them.
+    const keys = [...new Set(same.map((at) => keyOf(things[at], at)))];
+    const number = keys.length > 1 ? keys.indexOf(keyOf(things[i], i)) + 1 : null;
+    // The number of a view is the one in its title, so that of the thing looks different beside it.
+    const isMixed = same.some(isViewed);
+    const counted =
+      number === null ? where : isMixed ? `${where} ${number}` : `${where} (${number})`;
+    return { name, where: isViewed(i) ? `${counted} (${things[i].view})` : counted };
   });
 }
+
+/** What is the same for two views of one thing. */
+const keyOf = ({ kind, id }: Thing, at: number) => (id === null ? `${at}` : `${kind} ${id}`);
 
 const isSame = (one: string, other: string) =>
   one.trim().toLowerCase() === other.trim().toLowerCase();

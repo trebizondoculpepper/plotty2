@@ -8,6 +8,21 @@ export function keysAreTaken(target: EventTarget | null): boolean {
   return target.isContentEditable || target.matches("textarea, select");
 }
 
+/**
+ * Whether the keys of Undo in a field are those of the whole story. They are while its Inspector is
+ * one of several about the same thing, since a field knows nothing of what was typed in the other.
+ * Only a formatted text and a field with `data-in-story` are in the story with each key. Any other
+ * field holds what isn't in it yet, and a text that waits is inside `data-draft`.
+ */
+export function undoesStory(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    target.closest("[data-view-of-several]") !== null &&
+    (target.isContentEditable || target.matches("[data-in-story]")) &&
+    target.closest("dialog, [data-draft]") === null
+  );
+}
+
 /** The keys that save, in Plotty as elsewhere. */
 export const isSaveKey = (
   event: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey">,

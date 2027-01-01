@@ -12,17 +12,20 @@ import {
   followClick,
   goOn,
   hasThing,
+  hasTwin,
   inspect,
   inspectClicked,
   isIn,
   isInspected,
   isShown,
   isUnsaved,
+  openAnother,
   setInspector,
   stillThere,
   turnFollowing,
   turnKept,
   turnTo,
+  viewOf,
   type Inspected,
   type Inspector,
   type Inspectors,
@@ -45,6 +48,12 @@ import { useSwitch } from "../state/useSwitch.ts";
 import type { InspectorPlace } from "./FloatingWindow.tsx";
 import { standOf } from "./inspectorPlaces.ts";
 import { useDockRoom } from "./useDockRoom.ts";
+
+/** One that is open. */
+export interface OpenInspector extends Inspector {
+  /** Which one it is of several about the same thing, from 1, or null. */
+  readonly view: number | null;
+}
 
 interface Asked extends Wanted {
   /** Opens it, once the changes are saved or given up. */
@@ -70,7 +79,8 @@ export function useInspectors(story: Story, view: string | undefined) {
   const all = arrived(isSingle ? onlyOneOpen(there, story) : there, view);
   if (all !== kept) setKept(all);
   const only = isSingle ? onlyOne(all, story) : null;
-  const open = all.filter((each) => (isSingle ? each === only : isShown(each, story)));
+  const shown = all.filter((each) => (isSingle ? each === only : isShown(each, story)));
+  const open = shown.map((each): OpenInspector => ({ ...each, view: viewOf(shown, each) }));
   /** The only one that showed in this view last. */
   const [lastHere, setLastHere] = useState<number | null>(null);
   const isHere = only !== null && isIn(only, view);
@@ -101,7 +111,7 @@ export function useInspectors(story: Story, view: string | undefined) {
   const docks = dockedIn(here, room);
   const inDock = (side: Docked["side"]) => here.filter(({ key }) => docks.get(key)?.side === side);
 
-  const placeOf = (one: Inspector): InspectorPlace => {
+  const placeOf = (one: OpenInspector): InspectorPlace => {
     const { key, kind, id, slot, standsAs } = one;
     const docked = docks.get(key);
     const side = docked?.side;
@@ -123,6 +133,17 @@ export function useInspectors(story: Story, view: string | undefined) {
           }
         : null,
       isElsewhere: !here.includes(one),
+      view: one.view,
+      // Where only one may be open, and for one that waits for a scene, there is nothing to open.
+      onAnother:
+        isSingle || !hasThing(one, story)
+          ? null
+          : () => {
+              count("inspector.another");
+              // The menu that has the focus now is gone by then.
+              const from = document.querySelector(`[data-inspector="${key}"] [data-options]`);
+              setKept((now) => openAnother(now, story, key, { ...start, from }));
+            },
       isKept: one.isKept,
       onKeep() {
         if (!one.isKept) count("inspector.keep");
@@ -214,7 +235,8 @@ export function useInspectors(story: Story, view: string | undefined) {
         onOpen?.();
         // The one that followed the scenes shows this now.
         if (isSingle && kind !== "scene" && opensAgain) turnOpensAgain();
-        setKept((now) => run(now, story, kind, id, { ...details, ...start, from }));
+        const isHere = (one: Inspector) => isIn(one, view);
+        setKept((now) => run(now, story, kind, id, { ...details, ...start, from, isHere }));
       });
     },
     /** Opens the one that follows, at the scene that was clicked last. */
@@ -240,6 +262,8 @@ export function useInspectors(story: Story, view: string | undefined) {
       if (one.showsNotes === showsNotes) turnNotes();
       setKept((now) => setInspector(now, key, { showsNotes: !one.showsNotes }));
     },
+    /** Whether another one holds the same changes that aren't saved. */
+    hasTwin: (one: Inspector) => hasTwin(all, one),
     close(one: Inspector) {
       if (followsScenes(one) && opensAgain) turnOpensAgain();
       setKept((now) => closeInspector(now, one.key));

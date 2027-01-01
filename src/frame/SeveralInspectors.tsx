@@ -6,6 +6,8 @@ import styles from "./SystemSettings.module.css";
 /** An Inspector that is open, for the choice which one stays. */
 interface OpenInspector {
   readonly key: number;
+  /** What it is about. Several can show the same, with the same changes. */
+  readonly thing: string;
   readonly name: string;
   readonly isUnsaved: boolean;
   /** Whether saving its changes would replace newer ones. */
@@ -37,7 +39,12 @@ export function SeveralInspectors(props: SeveralInspectorsProps) {
   const [said, setSaid] = useState("");
   const kept = open.find(({ key }) => key === chosen) ?? open.at(0);
   const warning = useId();
-  const unsaved = open.filter((each) => each !== kept && each.isUnsaved);
+  const unsaved = open.filter(
+    (each, i) =>
+      each.isUnsaved &&
+      each.thing !== kept?.thing &&
+      open.findIndex(({ thing }) => thing === each.thing) === i,
+  );
   const overtaken = unsaved.filter((each) => each.isOvertaken);
 
   function turn() {

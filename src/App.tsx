@@ -84,7 +84,7 @@ import { EXAMPLES } from "./examples.ts";
 import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type ViewProps } from "./view.ts";
-import { isOvertaken, isUnsaved, type Inspector } from "./state/inspectors.ts";
+import { isOvertaken, isSameThing, isUnsaved, type Inspector } from "./state/inspectors.ts";
 import { inspectorNames } from "./windows/inspectorNames.ts";
 import { useJotterDraftsKept } from "./state/jotterDrafts.ts";
 import { saveDrafts } from "./windows/saveDrafts.ts";
@@ -101,7 +101,7 @@ import { TagMenu, type TagTask } from "./frame/TagMenu.tsx";
 import { tagAt } from "./ui/tagAt.ts";
 import { ChapterInspector } from "./windows/ChapterInspector.tsx";
 import { isBeside } from "./windows/inspectorPlaces.ts";
-import { useInspectors } from "./windows/useInspectors.ts";
+import { useInspectors, type OpenInspector } from "./windows/useInspectors.ts";
 import { allChapters } from "./model/placement.ts";
 import { useColoring } from "./windows/useColoring.ts";
 import { useStamping } from "./windows/useStamping.ts";
@@ -698,6 +698,7 @@ export function App({ views, opened }: AppProps) {
     const names = inspectorNames(story, all);
     return all.map((each, i) => ({
       key: each.key,
+      thing: `${each.kind} ${each.id}`,
       name: names[i],
       isUnsaved: isUnsaved(each, story),
       isOvertaken: holdsOvertaken(each),
@@ -705,13 +706,16 @@ export function App({ views, opened }: AppProps) {
   }
 
   function keepOnlyInspector(key: number, saves: boolean): boolean {
-    const others = inspectors.open.filter((each) => each.key !== key && isUnsaved(each, story));
+    const stays = inspectors.open.find((each) => each.key === key);
+    const others = inspectors.open.filter(
+      (each) => each !== stays && !(stays && isSameThing(each, stays)) && isUnsaved(each, story),
+    );
     if (saves && !saveDrafts(story, change, others)) return false;
     inspectors.keepOnly(key);
     return true;
   }
 
-  function inspectorWindow(each: Inspector) {
+  function inspectorWindow(each: OpenInspector) {
     const { key, kind, id, focusCount } = each;
     const own = { story, change, focusCount, place: inspectors.placeOf(each) };
     const onClose = () => closeInspector(each);
@@ -754,9 +758,15 @@ export function App({ views, opened }: AppProps) {
               draft={each.draft}
               onInspectIdea={viewProps.onInspectIdea}
               onDraft={(draft) => inspectors.set(key, { draft })}
+              isShared={inspectors.hasTwin(each)}
               wantedIdeas={each.wantedIdeas}
               awaited={chapters.find((one) => one.id === awaited) ?? null}
-              onDone={() => (awaited === null ? onClose() : inspectors.goOn(key))}
+              onDone={() => {
+                if (awaited !== null) return inspectors.goOn(key);
+                // For others about the same chapter too.
+                inspectors.set(key, { draft: {} });
+                onClose();
+              }}
               onClose={onClose}
             />
           </ViewGuard>

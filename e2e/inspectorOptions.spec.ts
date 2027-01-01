@@ -72,7 +72,7 @@ for (const width of [1400, 320]) {
     else await expect(titleOf(after(page)).locator("[aria-hidden]")).toHaveCount(0);
     await expectOptions(optionsOf(after(page)), [
       ...(width === 1400 ? ["Move to the left", "Float over the page"] : []),
-      ...["Expand", "Keep across tabs", "Follow selection"],
+      ...["Expand", "Open another Inspector", "Keep across tabs", "Follow selection"],
     ]);
   });
 }

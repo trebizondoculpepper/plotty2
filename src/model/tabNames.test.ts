@@ -60,3 +60,41 @@ test("those that nothing tells apart are counted", () => {
     ["Fog", "Unplaced (2)"],
   ]);
 });
+
+test("two things that are alike stay apart when one of them is open twice", () => {
+  let story = newStory();
+  const ids: string[] = [];
+  for (const text of ["A bell", "A bell"]) {
+    const added = done(addIdea(story, text, "object"));
+    story = added.story;
+    ids.push(added.thing.id);
+  }
+  const idea = (at: number, view: number | null) => ({ kind: "idea", id: ids[at], view }) as const;
+  const names = (...all: readonly ReturnType<typeof idea>[]) =>
+    tabNames(story, all).map(({ where }) => where);
+  expect(names(idea(0, 1), idea(1, null), idea(0, 2))).toEqual([
+    "Idea 1 (1)",
+    "Idea 2",
+    "Idea 1 (2)",
+  ]);
+  expect(names(idea(0, 1), idea(0, 2), idea(1, 1), idea(1, 2))).toEqual([
+    "Idea 1 (1)",
+    "Idea 1 (2)",
+    "Idea 2 (1)",
+    "Idea 2 (2)",
+  ]);
+  expect(names(idea(0, null), idea(1, null))).toEqual(["Idea (1)", "Idea (2)"]);
+});
+
+test("those about the same thing have the number that is in their titles", () => {
+  const { story, thing } = addChapter(newStory(), { title: "Ash" });
+  const view = (number: number | null) =>
+    ({ kind: "chapter", id: thing.id, view: number }) as const;
+  expect(tabNames(story, [view(2), view(1)])).toEqual([
+    { name: "Ash", where: "Chapter 2 (2)" },
+    { name: "Ash", where: "Chapter 2 (1)" },
+  ]);
+  // The other one can be somewhere else.
+  expect(tabNames(story, [view(2)])).toEqual([{ name: "Ash", where: "Chapter 2 (2)" }]);
+  expect(tabNames(story, [view(null)])).toEqual([{ name: "Ash", where: null }]);
+});

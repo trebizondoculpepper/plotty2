@@ -33,7 +33,10 @@ export function DraftField({
   ...rest
 }: DraftFieldProps) {
   const id = useId();
-  const [draft, setDraft] = useState<string | null>(null);
+  const [typed, setTyped] = useState<{ readonly from: string; readonly to: string } | null>(null);
+  // Newer words from elsewhere are never replaced by what was begun before them.
+  const draft = typed?.from === value ? typed.to : null;
+  const setDraft = (to: string | null) => setTyped(to === null ? null : { from: value, to });
   const [problem, setProblem] = useState<string | null>(null);
 
   function save(): boolean {

@@ -207,7 +207,12 @@ test.describe("with a finger, in a window of 320 pixels", () => {
     await page.setViewportSize({ width: 320, height: 640 });
     const inspector = scene(page, "Ash");
     // A window this small has no docks to move it to.
-    await expectOptions(optionsOf(inspector), ["Collapse", "Keep across tabs", "Follow selection"]);
+    await expectOptions(optionsOf(inspector), [
+      "Collapse",
+      "Open another Inspector",
+      "Keep across tabs",
+      "Follow selection",
+    ]);
     await chooseIn(optionsOf(inspector), "Follow selection", "tap");
     await expectFollows(inspector, true);
     await expectAccessible(page);

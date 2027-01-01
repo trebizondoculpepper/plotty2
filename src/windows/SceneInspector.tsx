@@ -233,6 +233,7 @@ function SceneFields(props: SceneFieldsProps) {
           Title
           <input
             data-first
+            data-in-story
             type="text"
             autoComplete="off"
             value={title}

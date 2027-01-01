@@ -12,7 +12,7 @@ import {
 import { inspectorId } from "../frame/tabIds.ts";
 import type { Docked, Side } from "../state/inspectors.ts";
 import type { Place } from "../storage/device.ts";
-import type { Stand } from "./inspectorPlaces.ts";
+import { viewName, type Stand } from "./inspectorPlaces.ts";
 import { useWindowPlace } from "../state/useWindowPlace.ts";
 import type { WindowLimits } from "../state/windowPlace.ts";
 import { keysAreTaken } from "../ui/keys.ts";
@@ -59,6 +59,10 @@ export interface InspectorPlace {
   readonly stand: Stand;
   /** Others of its kind are open too, so its buttons have to say which one they are of. */
   readonly isOneOfSeveral: boolean;
+  /** Which one it is of several about the same thing, from 1, or null for the only one. */
+  readonly view: number | null;
+  /** Opens another one about the same thing. Null where there can't be one. */
+  readonly onAnother: (() => void) | null;
   /** No other is open, of any kind. */
   readonly isAlone: boolean;
   /** It is only in another view, and out of sight. */
@@ -141,8 +145,8 @@ function followPointer(
 /** A window over the page. What is behind it can still be used. */
 export function FloatingWindow({
   label,
-  title,
-  about,
+  title: ownTitle,
+  about: ownAbout,
   name,
   start,
   limits,
@@ -157,6 +161,8 @@ export function FloatingWindow({
 }: FloatingWindowProps) {
   const area = useRef<HTMLElement>(null);
   const heading = useId();
+  const title = inspector ? viewName(ownTitle, inspector) : ownTitle;
+  const about = inspector && ownAbout !== undefined ? viewName(ownAbout, inspector) : ownAbout;
   const isCollapsed = (inspector ?? ownCollapsing)?.isCollapsed ?? false;
   const slot = inspector?.slot ?? 0;
   const stand = inspector?.stand ?? { name, start };
@@ -252,6 +258,7 @@ export function FloatingWindow({
       data-window={name}
       data-inspector={inspector?.key}
       data-object={inspector?.id ?? undefined}
+      data-view-of-several={inspector?.view ?? undefined}
       data-dock={dock?.side}
       data-collapsed={(inspector && isCollapsed) || undefined}
       tabIndex={-1}

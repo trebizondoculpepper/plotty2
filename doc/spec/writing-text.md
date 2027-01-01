@@ -22,7 +22,7 @@ There are three sizes of the same editor:
 
 - Tools act on the selection and keep it. The page keeps the focus.
 - In a list, `Tab` moves an item in and `Shift`+`Tab` moves it out. Elsewhere `Tab` leaves the editor.
-- `Cmd`+`Z` in the editor undoes what was written there. "Undo" in the menu undoes the last change to the story.
+- `Cmd`+`Z` in the editor undoes what was written there. "Undo" in the menu undoes the last change to the story. With [two Inspectors on one thing](common-rules.md#two-inspectors-on-one-thing) the keys do that too.
 - With words selected, a small label says "N selected", with the number of words.
 - The browser's spell checking is on.
 - An empty page says "Write or paste this scene's text here...".

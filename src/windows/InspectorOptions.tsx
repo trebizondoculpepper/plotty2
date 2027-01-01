@@ -20,7 +20,7 @@ interface InspectorOptionsProps {
 interface Option {
   readonly label: string;
   /** What a screen reader is told afterwards. */
-  readonly result: string;
+  readonly result: string | null;
   readonly run: () => void;
 }
 
@@ -52,11 +52,14 @@ export function InspectorOptions({ place, own, title }: InspectorOptionsProps) {
   const heading = useId();
   const [said, say] = useSaid();
   const { isCollapsed, onCollapse, isKept, onKeep, canFollow, follows, onFollow } = place;
+  const { onAnother } = place;
   const options: readonly Option[] = [
     ...movesOf(place, own),
     isCollapsed
       ? { label: "Expand", result: `${own} is open again.`, run: onCollapse }
       : { label: "Collapse", result: `${own} is collapsed.`, run: onCollapse },
+    // The new one takes the focus, and that says what it is.
+    ...(onAnother ? [{ label: "Open another Inspector", result: null, run: onAnother }] : []),
   ];
   const turns = [
     {
@@ -82,6 +85,8 @@ export function InspectorOptions({ place, own, title }: InspectorOptionsProps) {
       <MenuTrigger>
         <Button
           data-options
+          // The guided tour explains what is there.
+          data-has-another={onAnother !== null || undefined}
           aria-label={`Inspector options: ${own}`}
           className={styles.button}
           render={(props) => <button {...props} title="Inspector options" />}
@@ -99,7 +104,7 @@ export function InspectorOptions({ place, own, title }: InspectorOptionsProps) {
                 className={menu.item}
                 onAction={() => {
                   run();
-                  say(result);
+                  if (result !== null) say(result);
                 }}
               >
                 {label}

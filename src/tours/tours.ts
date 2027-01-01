@@ -59,6 +59,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "“⋮” in the title of an Inspector has all that you can do with it: move it to the other side, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
       },
+      {
+        id: "another-inspector",
+        target: "[data-inspector]:not([hidden]) [data-has-another]",
+        words:
+          "“Open another Inspector” in the same menu opens a second one on the same thing, for example to read the main text in one while you write the précis in the other. What you change in one is in the other at once.",
+      },
     ],
   },
   {

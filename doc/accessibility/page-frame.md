@@ -488,6 +488,33 @@ What was done and what came of saving can be looked up at any time, so nobody ha
 
 No screen reader, speech input, real touch screen or browser zoom was tried.
 
+## Two Inspectors on one thing
+
+The plan is on [#726](https://github.com/trebizondoculpepper/plotty2/issues/726).
+
+> Open another Inspector. Let it float. Précis. "The mill stands still." Close it.
+
+| Spoken intent                   | Target                                                                        | Path                                          | Spoken result                                                                                                 | How it is shown             |
+| ------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| "Open another one"              | "Open another Inspector" in its [options](#docks-for-inspectors)              | The arrow keys and `Return`, a click or a tap | The focus is on the first field of the new one, in the region "Scene Inspector: Chapter 1, Scene 1 — Ash (2)" | Test, with keys and a click |
+| "Which of the two?"             | The regions, the tabs and the names of the buttons, which end with the number | Reading                                       | "Close Scene Inspector: Chapter 1, Scene 1 — Ash (1)"                                                         | Test                        |
+| "Write here while I read there" | The same field in either                                                      | `Tab`, a click or a tap                       | The other has the same words. Its focus, its caret and the line in it stay                                    | Test                        |
+| "Undo"                          | The keys in either, or "Undo" in the menu                                     | `Cmd`+`Z`                                     | The last change goes, whichever it was made in. The focus stays                                               | Test                        |
+| "Close this one"                | "×" with the number in its name                                               | `Escape` inside it, or `Return` on "×"        | The focus is on the options that it was opened from. The other keeps everything                               | Test                        |
+
+| Criterion                                                        | Result     | Evidence                                                                                            |
+| ---------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of colour                                              | Pass       | They are told apart by a number in words                                                            |
+| 1.4.10 Reflow                                                    | Pass       | At 320 pixels they take turns below the page, in a test with `expectAccessible`                     |
+| 2.1.1 Keyboard                                                   | Pass       | Opening, writing, undoing and closing are done with keys in the tests                               |
+| 2.4.3 Focus order                                                | Pass       | Into the new one, and back to the options of the first                                              |
+| 3.2.2 On input                                                   | Pass       | Typing in one moves neither the focus nor the caret of the other                                    |
+| 4.1.2 Name, role, value                                          | Pass       | `expectAccessible` with two on one scene, docked and floating                                       |
+| The line that is read stays, in Safari                           | Unverified | In the Inspector, the browser keeps it when something above it gets longer. Only Chromium was tried |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                              |
+
+The tests are in [e2e/secondInspector.spec.ts](../../e2e/secondInspector.spec.ts).
+
 ## Docks for Inspectors
 
 > Open two scenes, look at the one behind, move it to the left, and close both.

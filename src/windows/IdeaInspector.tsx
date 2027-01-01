@@ -300,6 +300,8 @@ function Words({ idea, onEdit }: WordsProps) {
   return (
     <div
       className={styles.words}
+      // Without words it isn't in the story yet, and its own Undo brings them back.
+      data-draft={isEmpty || undefined}
       onBlur={({ currentTarget, relatedTarget }) => {
         // To the tools of the text, and back.
         if (currentTarget.contains(relatedTarget)) return;
