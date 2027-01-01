@@ -284,7 +284,7 @@ These rules are the one place that says what Plotty must meet. How to plan for t
 **The baseline is [WCAG 2.2](https://www.w3.org/TR/WCAG22/) at level AA,** for whole tasks from beginning to end, with every criterion of levels A and AA that applies. Where a rule below asks for more, it counts.
 
 - Everything works with the keyboard alone: every control can be reached with `Tab`, in an order that makes sense, and the focus can be seen.
-- Every control has a name for screen readers, also when it shows only a symbol. Switches, tabs and folded parts say their state.
+- Every control has a name for screen readers, also when it shows only a symbol. Switches, tabs and folded parts say their state. Which symbol stands for what is recommended in [Icons](../icons.md).
 - Dialogs take the focus, keep it, close with `Escape`, and give it back. [Inspectors](#inspectors) do the same, but let the focus go to the page and back.
 - Whatever can be dragged can also be done with the keyboard, and with clicks or taps alone.
 - Whatever shows when the pointer is over it also shows with the keyboard focus, and by touch.
