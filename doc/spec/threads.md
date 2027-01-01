@@ -44,7 +44,7 @@ On the left is a list of all tags, grouped by type as in the [library](tags.md#t
 - Double-clicking a name in the list or in Encounters, or clicking it in Swimlanes, opens the [Tag Inspector](tags.md#the-tag-inspector). So do its menu and "✎", which stands beside the name in the list while the tag is picked out.
 - "+ New tag" asks for a name, and works as in the [library](tags.md#the-list). `Return` or "Add" adds it, and `Escape`, Cancel or a click outside closes the dialog.
 
-With no tags the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread.", and when no tag is of the chosen kinds, "No tag is of this kind." With only Utility tags, and no kind chosen, it says "All tags are of the kind Utility. Choose it in “Tag kind” to see them."
+With no tags, or only Utility tags that no scene has, as in a new story, the page says "No tags yet. Tag a scene to follow it here." With none chosen it says "Choose a tag to see its thread.", and when no tag is of the chosen kinds, "No tag is of this kind." With only Utility tags, of which a scene has one, and no kind chosen, it says "All tags are of the kind Utility. Choose it in “Tag kind” to see them."
 
 The choice and the order stay when another view is opened, and start afresh when the page is opened again.
 

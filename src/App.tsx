@@ -54,6 +54,7 @@ import {
   type Story,
 } from "./model/story.ts";
 import { storyFrom } from "./model/template.ts";
+import { withUtilityTags } from "./model/utilityTags.ts";
 import { chooseTags, NEW_CHOICE } from "./model/tagChoice.ts";
 import { filterBy } from "./model/tagFilter.ts";
 import { sceneTitle, storyTitle } from "./model/titles.ts";
@@ -120,8 +121,11 @@ type Colors = Readonly<Record<"scene" | "chapter" | "idea", Color | null>>;
 
 const ANY_COLOR: Colors = { scene: null, chapter: null, idea: null };
 
+/** A story that begins, with the tags that each one has at first. */
+const begun = (name: string, from: Start) => withUtilityTags(startOf(name, from));
+
 /** An example keeps its own title until the author gives another. */
-function begun(name: string, from: Start): Story {
+function startOf(name: string, from: Start): Story {
   if (from === null) return newStory(name);
   if ("group" in from) return storyFrom(from, name);
   const story = from.read();

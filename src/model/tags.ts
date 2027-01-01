@@ -9,6 +9,7 @@ import {
   type StoryEdit,
   type Tag,
 } from "./story.ts";
+import { STAMP_LOOKS } from "./stamps.ts";
 import { FIRST_TAG_TYPE, tagType, type TagTypeId } from "./tagTypes.ts";
 
 type TagDetails = Omit<Tag, "id" | "stamp">;
@@ -113,8 +114,13 @@ export function deleteTag(story: Story, id: string): StoryEdit<Tag> {
   return { ok: true, story: { ...story, tags, scenes, ideas, pictures }, thing };
 }
 
-/** The first symbol as a reader sees it, which can be several characters to a computer. */
+/**
+ * The first symbol as a reader sees it, which can be several characters to a computer. The sign of
+ * the stamp Text counts as one.
+ */
 export function firstSymbol(text: string): string {
+  const { sign } = STAMP_LOOKS.words;
+  if (text.trim() === sign) return sign;
   const [first] = new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text.trim());
   return first?.segment ?? "";
 }

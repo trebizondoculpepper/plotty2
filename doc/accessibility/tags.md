@@ -36,6 +36,8 @@ The [plan and evidence](index.md) for [Tags](../spec/tags.md): the library as a 
 
 The test is [e2e/tagsByName.spec.ts](../../e2e/tagsByName.spec.ts), where no other is named.
 
+**The six tags of a new story** (#750) are ordinary tags: each has its plain name, and a screen reader leaves out the sign that is its icon. Writing one of their names stamps nothing, offers nothing and says nothing. The tests are in [e2e/tags.spec.ts](../../e2e/tags.spec.ts) and [e2e/names.spec.ts](../../e2e/names.spec.ts).
+
 ## Results
 
 | Criterion                         | Result     | Evidence                                                                                                                         |

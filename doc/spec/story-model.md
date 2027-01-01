@@ -165,7 +165,7 @@ A chapter and an act are the same concept: a play has acts, and a book has chapt
 
 ## Beats of a template
 
-A new story gets the chapters and beats of its [template](templates.md), or none. It has the title that the author gave it, or "". A completely blank one has one chapter, named "Chapter 1", and no scenes.
+A new story gets the chapters and beats of its [template](templates.md), or none. It has the title that the author gave it, or "". A completely blank one has one chapter, named "Chapter 1", and no scenes. Every new story also has the six [Utility tags](#utility-tags-are-stamps).
 
 A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, ideas about a passage or linked directly to it, tags, colour, words, target or stamps, and is of standard importance. Its chapter doesn't matter. "Clear unused beats" removes only untouched ones.
 
@@ -225,6 +225,22 @@ A stamp is how a tag of the type Utility shows. There is one kind of tag, with o
 - **A link says that the scene is stamped,** also when its intensity is 0. Only unlinking takes the stamp off. A new link has the intensity 1, as for any tag.
 - **Six tags stand for the six [stamps](shared-windows.md#stamps):** Question, Fix, Keep, Star, Rewrite and Text. Each keeps a mark of which one it is, whatever the author calls it or makes of it. So nothing in the app goes by a name. No two tags of a story have the same mark.
 - **The one for Text can have words on each link,** such as "too slow" on one scene and "check the date" on another. They aren't the [role](#the-role), and neither changes the other. When it is [merged](#what-merging-tags-gives) into another tag, its words are added to the role there, so that they aren't lost.
+
+**Every new story has the six from the beginning,** whether it starts blank, from a template or from an example. They come after the tags that an example has, in this order:
+
+| Name     | Icon | Description                                       |
+| -------- | ---- | ------------------------------------------------- |
+| Question | ?    | Something here is still open.                     |
+| Fix      | !    | Something here must change.                       |
+| Keep     | ✓    | This works. Leave it as it is.                    |
+| Star     | ★    | A favourite, or a moment that matters most.       |
+| Rewrite  | ↻    | The idea is right, and the words need another go. |
+| Text     | Aa   | A remark on the scene, such as “too slow”.        |
+
+- **They are the author's from then on,** to rename, change and delete like any other tag. Each story has its own.
+- **They come once.** Opening a story, loading a file or an older file, or reloading the page never adds one, so what was deleted stays away.
+- A tag that has one of the names already, in any capitals and of any type, stays as it is, and that one isn't added.
+- The icon "Aa" counts as one symbol.
 
 Until the stamps have moved to tags, the [Stamps window](shared-windows.md#stamps) and the marks on scenes still have a list of their own. A Utility tag then shows like any other tag, except that [Threads](threads.md#the-list-of-tags) and [Intensity](intensity.md#choosing-what-shows) leave it out at first, and nothing has words on a link yet but a story file that was written so.
 
@@ -322,7 +338,7 @@ There is one reference for each word, compared as names are.
 
 ### Finding names
 
-A scene is searched for all names, other names and references at once. **The précis comes first, and then the main text.** The précis matters more, because the main text is usually derived from it, and many scenes have only a précis. Titles and notes aren't searched.
+A scene is searched for all names, other names and references at once. **The précis comes first, and then the main text.** The précis matters more, because the main text is usually derived from it, and many scenes have only a précis. Titles and notes aren't searched. **Names of Utility tags aren't looked for or suggested:** "star" and "keep" are ordinary words, and writing one never stamps a scene. A tag that gets another type is found like the rest.
 
 - Only whole words count. The characters next to a match may not be letters, digits or `_`, in any script.
 - Capitals don't matter, and neither does the form of an apostrophe or quotation mark.

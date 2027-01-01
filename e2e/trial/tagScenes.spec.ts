@@ -73,7 +73,7 @@ test("untagging and deleting leave the scenes, and undo brings the tag back", as
   await page.clock.runFor(1000);
   await page.getByRole("button", { name: "Delete the tag Slippers" }).click();
   await page.getByRole("button", { name: "Delete tag from 1 scene?" }).click();
-  await expect(page.getByText("No tags yet.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Slippers/ })).toHaveCount(0);
   await chooseInMenu(page, "Undo");
   await openTag(page, "Slippers");
   await expect(scene(page, "Scene 3")).toBeVisible();

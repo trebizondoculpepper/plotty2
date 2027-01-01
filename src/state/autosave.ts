@@ -1,4 +1,5 @@
 import { newId } from "../model/id.ts";
+import { withUtilityTags } from "../model/utilityTags.ts";
 import { newStory, type Story } from "../model/story.ts";
 import {
   deleteCopies,
@@ -275,7 +276,7 @@ export async function openStory(): Promise<OpenedStory> {
       isNew: false,
     };
   }
-  const story = newStory();
+  const story = withUtilityTags(newStory());
   const autosave = new Autosave(story, null, { failed, isBlank: true, log });
   const steps = noSteps(story);
   return {

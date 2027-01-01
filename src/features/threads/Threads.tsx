@@ -4,7 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { count } from "../../reports/reports.ts";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
 import { storyOrder } from "../../model/sceneOrder.ts";
-import type { TagTypeId } from "../../model/tagTypes.ts";
+import { isOfStory, type TagTypeId } from "../../model/tagTypes.ts";
 import { threads, type Thread, type ThreadScene } from "../../model/threads.ts";
 import { sceneTitle } from "../../model/titles.ts";
 import { textOn } from "../../theme/colors.ts";
@@ -43,6 +43,11 @@ export function Threads({
   const all = useMemo(() => inThreadOrder(threads(story), tagOrder), [story, tagOrder]);
   const [kinds, setKinds] = useState<readonly TagTypeId[]>([]);
   const listed = all.filter(({ tag }) => showsKind(kinds, tag.type));
+  // A new story has Utility tags that no scene has yet.
+  const hasNone =
+    all.length === 0 ||
+    (kinds.length === 0 &&
+      all.every(({ tag, scenes }) => !isOfStory(tag.type) && scenes.length === 0));
   const rows = listed.filter((thread) => isChosen(tagChoice, thread));
   const picked = rows.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
   const places = scenePlaces(story);
@@ -99,8 +104,8 @@ export function Threads({
           </fieldset>
           {rows.length === 0 && (
             <p>
-              {all.length === 0 && "No tags yet. Tag a scene to follow it here."}
-              {all.length > 0 &&
+              {hasNone && "No tags yet. Tag a scene to follow it here."}
+              {!hasNone &&
                 listed.length === 0 &&
                 (kinds.length === 0
                   ? "All tags are of the kind Utility. Choose it in “Tag kind” to see them."

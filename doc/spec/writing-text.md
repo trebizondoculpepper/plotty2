@@ -154,6 +154,8 @@ When words inside a highlight are edited, the idea keeps the passage as it was w
 
 Plotty finds the [names and other names](story-model.md#finding-names) of the story's tags in the précis and the main text, in the Scene Inspector and on the cards of Detail. This is an experiment: the owner wants to see whether tagging while writing works better than tagging by hand.
 
+**Names of Utility tags are left out.** Writing "star" never stamps a scene.
+
 **A whole name tags the scene by itself.** The new link has the intensity 1 and no role. What the author wrote stays as it is.
 
 - A name counts when the author has finished it. While the caret is right behind it, or while it can still become a longer name, it waits. So "Ann" isn't tagged on the way to "Annabel", nor "Magic" on the way to "Magic Slippers". Leaving the text finishes it too.
