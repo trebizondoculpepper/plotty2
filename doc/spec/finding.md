@@ -81,11 +81,11 @@ A notepad for notes on a scene, a chapter or the whole book. "Jotter" in the bar
 
 ### Where it stands
 
-It floats over the page at first, wherever new [Inspectors](common-rules.md#inspectors) open. "⋮" in its title has the same options as theirs:
+It floats over the page at first, wherever new [Inspectors](common-rules.md#inspectors) open. "⋮" in its title opens the [same menu](common-rules.md#inspectors) as theirs:
 
-- **"Dock at the left"** and **"Dock at the right"** put it beside the page. With an Inspector there it shares the row of tabs. "Move to the left", "Move to the right" and "Float over the page" follow, and dragging its title takes it out too.
-- **"Collapse"** and **"Expand"**.
+- **"Dock left"**, **"Dock right"** and **"Float"**, with a check mark at the present place. In a dock with an Inspector it shares the row of tabs. Dragging its title takes it out too.
 - **"Keep across tabs"** is on at first, so it shows in every view. Turned off, the Jotter belongs to the view that is open. In another view it is out of sight, with what was begun in it, and "Jotter" in the bar or in the menu of a scene shows it there too.
+- **"Collapse"** and **"Expand"**.
 
 It has no "Follow selection", since it [always follows](#whose-notes-it-shows) the scene that was clicked. Nor is there a second one.
 

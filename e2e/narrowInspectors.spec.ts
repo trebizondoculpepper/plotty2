@@ -101,7 +101,7 @@ for (const [side, width] of [
 
 test("one that floats collapses to its title, and its scene opens it again", async ({ page }) => {
   await openScene(page, "Ash");
-  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float", "click");
   await ash(page).getByRole("button", { name: "Notes", exact: true }).click();
   await collapse(page, "click");
   expect((await box(ash(page))).height).toBeLessThan(60);
@@ -159,7 +159,7 @@ test("closing a collapsed one with changes opens it and asks", async ({ page }) 
 test("turning a tablet keeps the draft, the focus and what is kept", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 768 });
   await chooseForChapter(page, "Storm", "Chapter Inspector");
-  await chooseIn(optionsOf(page, "Chapter Inspector"), "Move to the left", "click");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock left", "click");
   await chooseIn(optionsOf(page, "Chapter Inspector"), "Keep across tabs", "click");
   await openScene(page, "Ash");
   // It was opened before the other, and has the focus now.
@@ -193,8 +193,7 @@ test("the focus stays in one that goes from floating to the bottom", async ({ pa
   for (const [i, wanted] of ["Scene Inspector", "Size of Scene Inspector"].entries()) {
     // oxlint-disable-next-line no-await-in-loop -- one after the other
     await test.step(wanted, async () => {
-      if (i === 0)
-        await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
+      if (i === 0) await chooseIn(optionsOf(page, "Scene Inspector"), "Float", "click");
       await expect(ash(page)).not.toHaveAttribute("data-dock");
       const one = ash(page).getByRole("button", { name: wanted });
       await (i === 0 ? ash(page).locator("h2 button") : one).focus();

@@ -242,10 +242,10 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     async (page) => {
       const options = page.getByRole("button", { name: "Options: Jotter" });
       await button(page, "Jotter").click();
-      await chooseIn(options, "Dock at the left", "click");
+      await chooseIn(options, "Dock left", "click");
       await chooseIn(options, "Keep across tabs", "click");
       await chooseIn(options, "Collapse", "click");
-      await chooseIn(options, "Float over the page", "click");
+      await chooseIn(options, "Float", "click");
       await button(page, "Close Jotter").click();
     },
   ],

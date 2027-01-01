@@ -43,9 +43,9 @@ test("each waits in its own tab, as it was left", async ({ page }) => {
   await openStorm(page);
   const title = storm(page).getByRole("textbox", { name: "Title", exact: true });
   await title.fill("Thunder");
-  await chooseIn(optionsOf(page, "Chapter Inspector"), "Move to the left", "click");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock left", "click");
   await openScene(page, "Ash");
-  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float", "click");
   const before = await scene(page, "Ash").boundingBox();
 
   await tab(page, "Wheel").click();
@@ -80,7 +80,7 @@ test("several can be kept across tabs, docked or floating, beside those of the t
   await expectSaid(page, "“Keep across tabs” is on for Chapter Inspector.");
   await expectOn(options, "Keep across tabs", true);
   await openScene(page, "Ash");
-  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float", "click");
   await keepAcross(scene(page, "Ash"));
   await openScene(page, "Rose");
   await expectAccessible(page);

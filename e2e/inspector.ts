@@ -32,6 +32,7 @@ export const optionsOf = (within: Page | Locator, own?: string): Locator =>
 const option = (page: Page, name: string): Locator =>
   page
     .getByRole("menuitem", { name, exact: true })
+    .or(page.getByRole("menuitemradio", { name, exact: true }))
     .or(page.getByRole("menuitemcheckbox", { name, exact: true }));
 
 /** Opens the options of an Inspector and chooses one. */
@@ -59,7 +60,7 @@ async function lookIn(options: Locator, look: () => Promise<void>): Promise<void
   await expect(options).toBeFocused();
 }
 
-/** Whether "Keep across tabs" or "Follow selection" is on. */
+/** Whether "Keep across tabs" or "Follow selection" is on, or which position it has. */
 export const expectOn = (options: Locator, name: string, isOn: boolean): Promise<void> =>
   lookIn(options, () =>
     expect(option(options.page(), name)).toHaveAttribute("aria-checked", String(isOn)),

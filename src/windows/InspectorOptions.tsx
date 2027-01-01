@@ -28,24 +28,31 @@ interface Option {
   readonly run: () => void;
 }
 
-/** What moves it from where it is. Only what does something now. */
-function movesOf({ dock, onDock }: InspectorPlace, own: string): readonly Option[] {
-  const at = (side: string) => `${own} is at the ${side} now.`;
-  if (!dock) {
-    return (["left", "right"] as const).map((side) => ({
-      label: `Dock at the ${side}`,
-      result: at(side),
-      run: () => onDock(side),
-    }));
-  }
-  const { side, onMove, onFloat } = dock;
-  const other = side === "left" ? "right" : "left";
-  return [
-    ...(onMove ? [{ label: `Move to the ${other}`, result: at(other), run: onMove }] : []),
-    ...(onFloat
-      ? [{ label: "Float over the page", result: `${own} floats now.`, run: onFloat }]
-      : []),
-  ];
+/** Where it can stand, or null in a window that has room for only one place. */
+function positionsOf({ dock, onDock }: InspectorPlace, own: string) {
+  if (dock && !dock.onFloat) return null;
+  const at = (side: "left" | "right") => ({
+    label: `Dock ${side}`,
+    result: `${own} is at the ${side} now.`,
+    isHere: dock?.side === side,
+    run: () => onDock(side),
+  });
+  const float = {
+    label: "Float",
+    result: `${own} floats now.`,
+    isHere: !dock,
+    run: () => dock?.onFloat?.(),
+  };
+  return [at("left"), at("right"), float];
+}
+
+/** The mark of what is chosen. Without it the words begin at the same place. */
+function Tick({ isOn }: { readonly isOn: boolean }) {
+  return (
+    <span aria-hidden="true" className={styles.tick}>
+      {isOn ? "✓" : ""}
+    </span>
+  );
 }
 
 /**
@@ -58,8 +65,8 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
   const { isCollapsed, onCollapse, isKept, onKeep, canFollow, follows, onFollow } = place;
   const { onAnother } = place;
   const name = place.isInspector ? "Inspector options" : "Options";
+  const positions = positionsOf(place, own);
   const options: readonly Option[] = [
-    ...movesOf(place, own),
     isCollapsed
       ? { label: "Expand", result: `${own} is open again.`, run: onCollapse }
       : { label: "Collapse", result: `${own} is collapsed.`, run: onCollapse },
@@ -105,24 +112,38 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
             {title}
           </p>
           <Menu aria-labelledby={heading} className={menu.menu}>
-            {options.map(({ label, result, run }) => (
-              <MenuItem
-                key={label}
-                className={menu.item}
-                onAction={() => {
-                  run();
-                  if (result !== null) say(result);
-                }}
+            {positions && (
+              <MenuSection
+                aria-label="Position"
+                selectionMode="single"
+                disallowEmptySelection
+                shouldCloseOnSelect
+                selectedKeys={positions.filter(({ isHere }) => isHere).map(({ label }) => label)}
+                className={styles.group}
               >
-                {label}
-              </MenuItem>
-            ))}
+                {positions.map(({ label, result, isHere, run }) => (
+                  <MenuItem
+                    key={label}
+                    id={label}
+                    textValue={label}
+                    className={`${menu.item} ${styles.turn}`}
+                    onAction={() => {
+                      if (!isHere) run();
+                      say(result);
+                    }}
+                  >
+                    <Tick isOn={isHere} />
+                    {label}
+                  </MenuItem>
+                ))}
+              </MenuSection>
+            )}
             <MenuSection
               aria-label="How it goes along"
               selectionMode="multiple"
               shouldCloseOnSelect
               selectedKeys={turns.filter(({ isOn }) => isOn).map(({ label }) => label)}
-              className={styles.turns}
+              className={styles.group}
             >
               {turns.map(({ label, about, isOn, turn }) => (
                 <MenuItem
@@ -135,13 +156,26 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
                     say(`“${label}” is ${isOn ? "off" : "on"} for ${own}.`);
                   }}
                 >
-                  <span aria-hidden="true" className={styles.tick}>
-                    {isOn ? "✓" : ""}
-                  </span>
+                  <Tick isOn={isOn} />
                   <Text slot="label">{label}</Text>
                   <Text slot="description" className={styles.about}>
                     {about}
                   </Text>
+                </MenuItem>
+              ))}
+            </MenuSection>
+            <MenuSection aria-label="The window" className={styles.group}>
+              {options.map(({ label, result, run }) => (
+                <MenuItem
+                  key={label}
+                  className={`${menu.item} ${styles.turn}`}
+                  onAction={() => {
+                    run();
+                    if (result !== null) say(result);
+                  }}
+                >
+                  <Tick isOn={false} />
+                  {label}
                 </MenuItem>
               ))}
             </MenuSection>

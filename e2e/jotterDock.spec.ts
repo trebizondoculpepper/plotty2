@@ -16,8 +16,7 @@ async function box(part: Locator) {
   return found;
 }
 
-const FLOATING = ["Dock at the left", "Dock at the right", "Collapse", "Keep across tabs"];
-const DOCKED = ["Move to the right", "Float over the page", "Collapse", "Keep across tabs"];
+const OPTIONS = ["Dock left", "Dock right", "Float", "Keep across tabs", "Collapse"];
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -31,7 +30,8 @@ test("with the keys it docks at either side and floats again, with what is being
   await button(page, "Jotter").press("Enter");
   // It floats, although a new Inspector docks.
   expect(await box(jotter(page))).toMatchObject({ x: 16, width: 310 });
-  await expectOptions(options(page), FLOATING);
+  await expectOptions(options(page), OPTIONS);
+  await expectOn(options(page), "Float", true);
   await expectOn(options(page), "Keep across tabs", true);
 
   await jotter(page)
@@ -40,12 +40,14 @@ test("with the keys it docks at either side and floats again, with what is being
   await page.keyboard.type("Is it ");
   await page.keyboard.press("ControlOrMeta+b");
   await page.keyboard.type("dusk");
-  await chooseIn(options(page), "Dock at the left");
+  await chooseIn(options(page), "Dock left");
   await expectSaid(page, "Jotter is at the left now.");
   await expect(options(page)).toBeFocused();
   expect((await box(jotter(page))).x).toBe(0);
   expect((await box(page.getByRole("main"))).x).toBeGreaterThan(300);
-  await expectOptions(options(page), DOCKED);
+  await expectOptions(options(page), OPTIONS);
+  await expectOn(options(page), "Dock left", true);
+  await expectOn(options(page), "Float", false);
   await expect(newNote(jotter(page)).locator("strong, b")).toHaveText("dusk");
   await expectAccessible(page);
 
@@ -53,7 +55,7 @@ test("with the keys it docks at either side and floats again, with what is being
   await newNote(jotter(page)).focus();
   await page.keyboard.type("?");
   await expect(newNote(jotter(page)).locator("strong, b")).toHaveText("dusk?");
-  await chooseIn(options(page), "Move to the right");
+  await chooseIn(options(page), "Dock right");
   expect((await box(jotter(page))).x).toBeGreaterThan(900);
   await jotter(page).getByRole("button", { name: "Save", exact: true }).press("Enter");
   await expect(notesIn(jotter(page))).toHaveText(["Is it dusk?"]);
@@ -65,7 +67,7 @@ test("with the keys it docks at either side and floats again, with what is being
   await expectAccessible(page);
   await chooseIn(options(page), "Expand");
   await expect(notesIn(jotter(page))).toHaveText(["Is it dusk?"]);
-  await chooseIn(options(page), "Float over the page");
+  await chooseIn(options(page), "Float");
   await expectSaid(page, "Jotter floats now.");
   expect(await box(jotter(page))).toMatchObject({ x: 16, width: 310 });
   await expect(notesIn(jotter(page))).toHaveText(["Is it dusk?"]);
@@ -76,7 +78,7 @@ test("with the keys it docks at either side and floats again, with what is being
 test("it opens where it stood last, also when the page opens again", async ({ page }) => {
   await openScenes(page, example());
   await button(page, "Jotter").click();
-  await chooseIn(options(page), "Dock at the left", "click");
+  await chooseIn(options(page), "Dock left", "click");
   await button(page, "Close Jotter").click();
   await expect(jotter(page)).toHaveCount(0);
   await button(page, "Jotter").click();
@@ -87,7 +89,7 @@ test("it opens where it stood last, also when the page opens again", async ({ pa
   await expect(jotter(page)).not.toBeFocused();
   expect((await box(jotter(page))).x).toBe(0);
 
-  await chooseIn(options(page), "Float over the page");
+  await chooseIn(options(page), "Float");
   await jotter(page).getByRole("button", { name: "JOTTER", exact: true }).press("ArrowRight");
   await page.reload();
   await expect(jotter(page)).toBeVisible();
@@ -125,7 +127,7 @@ test("it takes turns with an Inspector in one dock, also where only one may be o
   await page.addInitScript(() => localStorage.setItem("plotty.device.inspectors-single", "on"));
   await openScenes(page, example());
   await button(page, "Jotter").click();
-  await chooseIn(options(page), "Dock at the right");
+  await chooseIn(options(page), "Dock right");
   const open = async (name: string) => {
     await page.getByRole("row", { name, exact: true }).focus();
     await page.keyboard.press("Enter");
@@ -170,7 +172,7 @@ test("Escape in the page closes an Inspector that is open before it", async ({ p
 test("dragging its title takes it out of the dock", async ({ page }) => {
   await openScenes(page, example());
   await button(page, "Jotter").click();
-  await chooseIn(options(page), "Dock at the left");
+  await chooseIn(options(page), "Dock left");
   const title = await box(jotter(page).getByRole("heading", { level: 2 }));
   await page.mouse.move(title.x + 30, title.y + 10);
   await page.mouse.down();
@@ -190,7 +192,7 @@ test("at 320 pixels it is in the dock at the bottom, and goes back in a wider wi
   await expect.poll(async () => (await box(jotter(page))).x).toBe(0);
   const { y, width, height } = await box(jotter(page));
   expect([width, y + height]).toEqual([320, 800]);
-  await expectOptions(options(page), ["Collapse", "Keep across tabs"]);
+  await expectOptions(options(page), ["Keep across tabs", "Collapse"]);
   await expectAccessible(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await chooseIn(options(page), "Collapse");
@@ -207,9 +209,9 @@ test.describe("by touch", () => {
   test("a finger docks it, lets it float and closes it", async ({ page }) => {
     await openScenes(page, example());
     await button(page, "Jotter").tap();
-    await chooseIn(options(page), "Dock at the right", "tap");
+    await chooseIn(options(page), "Dock right", "tap");
     expect((await box(jotter(page))).x).toBeGreaterThan(900);
-    await chooseIn(options(page), "Float over the page", "tap");
+    await chooseIn(options(page), "Float", "tap");
     expect((await box(jotter(page))).x).toBe(16);
     await button(page, "Close Jotter").tap();
     await expect(jotter(page)).toHaveCount(0);

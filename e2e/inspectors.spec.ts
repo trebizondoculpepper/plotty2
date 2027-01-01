@@ -91,7 +91,7 @@ test("they open at the right, one in front, and move to the left with all they h
   const words = ash(page).getByRole("textbox", { name: "Précis", exact: true });
   await words.fill("Cold ashes.");
   const options = optionsOf(page, "Scene Inspector: Chapter 1, Scene 1 — Ash");
-  await chooseIn(options, "Move to the left");
+  await chooseIn(options, "Dock left");
   await expect(options).toBeFocused();
   await expect(words).toHaveText("Cold ashes.");
   const left = await box(ash(page));
@@ -130,7 +130,7 @@ test("on the other side it is scrolled to where it was", async ({ page }) => {
   await titleIn(ash(page)).hover();
   await page.mouse.wheel(0, 120);
   await expect.poll(scrolled).toBe(120);
-  await chooseIn(optionsOf(page, "Scene Inspector"), "Move to the left");
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Dock left");
   await expect(optionsOf(page, "Scene Inspector")).toBeFocused();
   expect(await scrolled()).toBe(120);
 });
@@ -138,7 +138,7 @@ test("on the other side it is scrolled to where it was", async ({ page }) => {
 test("with room for one dock both sides share it, and the one in use shows", async ({ page }) => {
   await openScene(page, "Ash");
   await openScene(page, "Snow");
-  await chooseIn(optionsOf(snow(page)), "Move to the left");
+  await chooseIn(optionsOf(snow(page)), "Dock left");
   await expect(ash(page)).toBeVisible();
   await page.setViewportSize({ width: 1000, height: 800 });
   await expect(inspectorTab(page, "left", "Snow")).toHaveAttribute("aria-selected", "true");
@@ -223,7 +223,7 @@ test("two chapters have buttons that say which one they are of, and close before
 }) => {
   await button(page, "Jotter").click();
   await chooseForChapter(page, "Arrival", "Chapter Inspector");
-  await chooseIn(optionsOf(page, "Chapter Inspector"), "Move to the left", "click");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock left", "click");
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   await expect(button(page, "Save: Chapter 1 — Arrival")).toBeVisible();
   await expect(button(page, "Cancel: Chapter 2 — Storm")).toBeVisible();
@@ -307,7 +307,7 @@ test("closing one gives the focus back into the one that it came from, also behi
   const shoe = window(page, /^Tag Inspector: .*The shoe/);
   const row = shoe.getByRole("button", { name: /Ash/ }).first();
   await row.press("Enter");
-  await chooseIn(optionsOf(page, "Scene Inspector"), "Move to the left");
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Dock left");
   await page
     .getByRole("tablist", { name: "Inspectors on the right" })
     .getByRole("tab", { name: /The clock/ })

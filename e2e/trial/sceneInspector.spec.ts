@@ -328,7 +328,7 @@ test("taken out of its dock it floats within reach, and its place is remembered"
 }) => {
   await page.setViewportSize({ width: 900, height: 720 });
   await openButton(page).click();
-  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float", "click");
   await expect.poll(() => placeOf(page)).toEqual({ x: 24, y: 240, width: 560, height: 480 });
   await drag(page, { x: 100, y: 260 }, 100, -100);
   await expect.poll(() => placeOf(page)).toEqual({ x: 124, y: 140, width: 560, height: 480 });
@@ -340,7 +340,7 @@ test("taken out of its dock it floats within reach, and its place is remembered"
   await page.reload();
   await expect(panel(page)).toBeVisible();
   await expect(page.locator("body")).toBeFocused();
-  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float", "click");
   await expect.poll(() => placeOf(page)).toEqual({ x: -380, y: 0, width: 460, height: 520 });
 
   // With the keys alone.

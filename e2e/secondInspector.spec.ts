@@ -61,7 +61,7 @@ async function openTwo(page: Page) {
   await page.getByRole("row", { name: "Ash", exact: true }).press("Enter");
   await chooseIn(optionsOf(page), ANOTHER);
   await expect(field(ash(page, 2), "Title")).toBeFocused();
-  await chooseIn(optionsOf(ash(page, 2)), "Float over the page");
+  await chooseIn(optionsOf(ash(page, 2)), "Float");
   await expect(ash(page, 1)).toBeVisible();
 }
 
@@ -84,7 +84,7 @@ test("on the wheel the main text stays where it is read while the précis is wri
   await page.getByRole("tab", { name: "Wheel", exact: true }).click();
   await page.locator('[data-scene="sash"]').first().press("Enter");
   await chooseIn(optionsOf(page), ANOTHER);
-  await chooseIn(optionsOf(ash(page, 2)), "Float over the page");
+  await chooseIn(optionsOf(ash(page, 2)), "Float");
   await expectAccessible(page);
 
   const line = ash(page, 1).getByText("Line 40 of");
@@ -166,7 +166,7 @@ test("closing either leaves the other with everything, and the story has the sce
   await expect(field(left, "Précis")).toHaveText("It snows. Two.");
 
   await chooseIn(optionsOf(left), ANOTHER, "click");
-  await chooseIn(optionsOf(ash(page, 2)), "Float over the page");
+  await chooseIn(optionsOf(ash(page, 2)), "Float");
   await toEnd(field(ash(page, 1), "Précis"));
   await page.keyboard.type(" Three.");
   await button(page, "Close Scene Inspector: Chapter 1, Scene 1 — Ash (1)").click();
@@ -215,7 +215,7 @@ test("changes to a chapter that aren’t saved are in both, and only the last on
   await page.getByRole("menuitem", { name: "Chapter Inspector" }).press("Enter");
   await page.getByRole("textbox", { name: "Title", exact: true }).fill("Thunder");
   await chooseIn(optionsOf(page), ANOTHER);
-  await chooseIn(optionsOf(chapter(2)), "Move to the left");
+  await chooseIn(optionsOf(chapter(2)), "Dock left");
   await expect(field(chapter(2), "Title")).toHaveValue("Thunder");
   await field(chapter(2), "Title").fill("Thunder and hail");
   await expect(field(chapter(1), "Title")).toHaveValue("Thunder and hail");
@@ -249,7 +249,7 @@ test("a name that is begun in one never replaces a newer one, and tags and ideas
   const words = await inspectIdea(page, page.locator(".react-flow__node").first());
   await chooseIn(optionsOf(words), ANOTHER);
   const idea = (number: 1 | 2) => inspectorNamed(page, `Idea Inspector: A bell (${number})`);
-  await chooseIn(optionsOf(idea(2)), "Move to the left");
+  await chooseIn(optionsOf(idea(2)), "Dock left");
   await toEnd(field(idea(2), "Words"));
   await page.keyboard.type(" rings");
   await expect(field(inspectorNamed(page, "Idea Inspector: A bell rings (1)"), "Words")).toHaveText(
@@ -262,7 +262,7 @@ test("a name that is begun in one never replaces a newer one, and tags and ideas
   await chooseIn(optionsOf(page, "Tag Inspector"), ANOTHER);
   const tag = (number: 1 | 2) =>
     page.locator(`[data-window="tag"][data-view-of-several="${number}"]`);
-  await chooseIn(optionsOf(tag(2)), "Move to the left");
+  await chooseIn(optionsOf(tag(2)), "Dock left");
   await pause(page);
   await field(tag(1), "Name").fill("Mara");
   await field(tag(1), "Name").press("Enter");
@@ -312,8 +312,8 @@ test("there is no other one while only one may be open, and none without a scene
   await page.keyboard.press("Escape");
   await expect(all(page)).toHaveCount(1);
   await expectOptions(optionsOf(page), [
-    ...["Move to the left", "Float over the page", "Collapse"],
-    ...["Keep across tabs", "Follow selection"],
+    ...["Dock left", "Dock right", "Float"],
+    ...["Keep across tabs", "Follow selection", "Collapse"],
   ]);
 });
 

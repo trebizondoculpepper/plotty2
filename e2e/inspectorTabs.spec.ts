@@ -143,11 +143,11 @@ test("closing or moving the open one shows the one before it, with what was type
   await expect(tabs(page)).toHaveCount(3);
 
   const mill = "Scene Inspector: Chapter 1, Scene 4 — Mill";
-  await chooseIn(optionsOf(page, mill), "Move to the left", "click");
+  await chooseIn(optionsOf(page, mill), "Dock left", "click");
   await expect(tabs(page)).toHaveCount(2);
   await expect(title).toHaveValue("Not saved yet");
   await expect(inspectorNamed(page, mill)).toBeVisible();
-  await chooseIn(optionsOf(page, mill), "Move to the right", "click");
+  await chooseIn(optionsOf(page, mill), "Dock right", "click");
   await expect(tabs(page)).toHaveCount(3);
   await button(page, `Close ${mill}`).click();
   await expect(title).toHaveValue("Not saved yet");

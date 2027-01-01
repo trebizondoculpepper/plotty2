@@ -87,7 +87,7 @@ export interface InspectorPlace {
   readonly isLastUsed: boolean;
   /** It got the focus, so it goes over the others, and shows when two docks become one. */
   readonly onUse: () => void;
-  /** Puts one that floats into a dock. */
+  /** Puts it into a dock. */
   readonly onDock: (side: Side) => void;
 }
 
@@ -97,8 +97,6 @@ interface Dock extends Docked {
   readonly isTab: boolean;
   /** How many more are in it. */
   readonly others: number;
-  /** Moves it to the other side. Null in the dock at the bottom, which is the only one. */
-  readonly onMove: (() => void) | null;
   /** Takes it out, so that it lies over the page. Null where the page has no room for that. */
   readonly onFloat: (() => void) | null;
 }
@@ -287,7 +285,7 @@ export function FloatingWindow({
       }
     >
       <div data-part="caption" className={styles.bar}>
-        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- "Float over the page" does it with a click or a key */}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- "Float" does it with a click or a key */}
         <h2 id={heading} onPointerDown={dock ? dragOut : undefined}>
           {dock ? (
             <span

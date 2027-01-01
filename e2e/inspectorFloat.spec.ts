@@ -50,7 +50,7 @@ test("one floats and docks at either side with keys, with all it has", async ({ 
   // Nothing lies over the buttons at its end.
   const link = await box(page.getByRole("link", { name: /Source code/ }));
   expect(link.x + link.width).toBeLessThanOrEqual((await box(chapter(page))).x);
-  await chooseIn(optionsOf(page, "Chapter Inspector"), "Float over the page");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Float");
   // The page has its width back, and the focus is on what takes it back.
   await expect(optionsOf(page, "Chapter Inspector")).toBeFocused();
   await expectSaid(page, "Chapter Inspector floats now.");
@@ -64,15 +64,15 @@ test("one floats and docks at either side with keys, with all it has", async ({ 
   const after = await box(chapter(page));
   expect([after.x, after.height]).toEqual([before.x - 20, before.height + 20]);
 
-  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock at the left");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock left");
   await expect(optionsOf(page, "Chapter Inspector")).toBeFocused();
   await expectSaid(page, "Chapter Inspector is at the left now.");
   expect((await box(chapter(page))).x).toBe(0);
   await expect(title).toHaveValue("Not saved yet");
-  await chooseIn(optionsOf(page, "Chapter Inspector"), "Float over the page");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Float");
   // It is where it was before.
   expect((await box(chapter(page))).x).toBe(after.x);
-  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock at the right");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Dock right");
   await expect(optionsOf(page, "Chapter Inspector")).toBeFocused();
   expect((await box(chapter(page))).x).toBeGreaterThan(900);
   await expect(title).toHaveValue("Not saved yet");
@@ -107,9 +107,9 @@ test("several float beside a dock and the page, and the one used last is on top"
 }) => {
   await openChapter(page, "Storm");
   await openScene(page, "Ash");
-  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float", "click");
   await openScene(page, "Snow");
-  await chooseIn(optionsOf(page, ofSnow), "Float over the page", "click");
+  await chooseIn(optionsOf(page, ofSnow), "Float", "click");
   await expect(page.locator("[data-inspector]:visible")).toHaveCount(3);
   await expectAccessible(page);
 
@@ -143,7 +143,7 @@ test("one that floats doesn’t hide the focus in a dock", async ({ page }) => {
   await openChapter(page, "Storm");
   await openScene(page, "Ash");
   await openScene(page, "Snow");
-  await chooseIn(optionsOf(page, ofSnow), "Float over the page", "click");
+  await chooseIn(optionsOf(page, ofSnow), "Float", "click");
   // Over the dock, with its tabs.
   const bar = await box(caption(snow(page)));
   const own = await box(snow(page));
@@ -173,7 +173,7 @@ test("they stay within reach when the window shrinks, and only those that floate
 }) => {
   await openScene(page, "Ash");
   await openScene(page, "Snow");
-  await chooseIn(optionsOf(page, ofSnow), "Float over the page", "click");
+  await chooseIn(optionsOf(page, ofSnow), "Float", "click");
   const title = caption(snow(page)).getByRole("button");
   for (let i = 0; i < 40; i++) {
     // oxlint-disable-next-line no-await-in-loop -- one step after the other
@@ -189,10 +189,10 @@ test("they stay within reach when the window shrinks, and only those that floate
   await expect.poll(() => box(snow(page))).toMatchObject({ x: 0, width: 600 });
   await expect(ash(page)).toHaveCount(0);
   await expectOptions(optionsOf(snow(page)), [
-    "Collapse",
-    "Open another Inspector",
     "Keep across tabs",
     "Follow selection",
+    "Collapse",
+    "Open another Inspector",
   ]);
   await page.setViewportSize({ width: 1400, height: 900 });
   await expect(ash(page)).toHaveAttribute("data-dock", "right");
@@ -202,7 +202,7 @@ test("they stay within reach when the window shrinks, and only those that floate
 test("one that floats can be read in every skin", async ({ page }) => {
   await openScene(page, "Ash");
   await openScene(page, "Snow");
-  await chooseIn(optionsOf(page, ofSnow), "Float over the page", "click");
+  await chooseIn(optionsOf(page, ofSnow), "Float", "click");
   for (const skin of SKIN_NAMES) {
     // oxlint-disable-next-line no-await-in-loop -- one skin after another
     await test.step(skin, async () => {
@@ -217,8 +217,8 @@ test.describe("with a finger", () => {
 
   test("the buttons float and dock it", async ({ page }) => {
     await openScene(page, "Ash");
-    await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "tap");
-    await chooseIn(optionsOf(page, "Scene Inspector"), "Dock at the left", "tap");
+    await chooseIn(optionsOf(page, "Scene Inspector"), "Float", "tap");
+    await chooseIn(optionsOf(page, "Scene Inspector"), "Dock left", "tap");
     expect((await box(ash(page))).x).toBe(0);
     await expect(ash(page)).toHaveAttribute("data-dock", "left");
   });

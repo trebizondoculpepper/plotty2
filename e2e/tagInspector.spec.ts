@@ -59,7 +59,7 @@ test("the Inspector lists the scenes of a tag, and opens each in the Scene Inspe
   ]);
   await expectAccessible(page);
   // On the two sides, both show.
-  await chooseIn(optionsOf(page, "Tag Inspector"), "Move to the left", "click");
+  await chooseIn(optionsOf(page, "Tag Inspector"), "Dock left", "click");
   await inWindow(page, "Last seen — Rose").click();
   const editor = inspectorNamed(page, "Scene Inspector");
   await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Rose");

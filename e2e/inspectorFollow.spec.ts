@@ -48,7 +48,7 @@ test("one scene is held beside one that follows, also in another view", async ({
   await openScene(page, "Ash");
   await expectFollows(scene(page, "Ash"), false);
   await keepAcross(scene(page, "Ash"));
-  await chooseIn(optionsOf(scene(page, "Ash")), "Move to the left", "click");
+  await chooseIn(optionsOf(scene(page, "Ash")), "Dock left", "click");
   await openScene(page, "Snow");
   await keepAcross(scene(page, "Snow"));
   await follow(scene(page, "Snow"));
@@ -101,10 +101,11 @@ test("one that waits for a scene has nothing to stay with", async ({ page }) => 
   await page.getByRole("row", { name: "Ash", exact: true }).press("Delete");
   await expect(all(page)).toContainText("Click a scene");
   await expectOptions(optionsOf(page), [
-    "Move to the left",
-    "Float over the page",
-    "Collapse",
+    "Dock left",
+    "Dock right",
+    "Float",
     "Keep across tabs",
+    "Collapse",
   ]);
 });
 
@@ -208,10 +209,10 @@ test.describe("with a finger, in a window of 320 pixels", () => {
     const inspector = scene(page, "Ash");
     // A window this small has no docks to move it to.
     await expectOptions(optionsOf(inspector), [
-      "Collapse",
-      "Open another Inspector",
       "Keep across tabs",
       "Follow selection",
+      "Collapse",
+      "Open another Inspector",
     ]);
     await chooseIn(optionsOf(inspector), "Follow selection", "tap");
     await expectFollows(inspector, true);

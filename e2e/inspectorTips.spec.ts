@@ -32,10 +32,10 @@ async function expectTip(page: Page, words: string) {
 
 const places: readonly (readonly [string, number, readonly string[]])[] = [
   ["at the right", 1280, []],
-  ["at the left", 1280, ["Move to the left"]],
-  ["floating", 1280, ["Float over the page"]],
+  ["at the left", 1280, ["Dock left"]],
+  ["floating", 1280, ["Float"]],
   ["collapsed at the right", 1280, ["Collapse"]],
-  ["collapsed at the left", 1280, ["Move to the left", "Collapse"]],
+  ["collapsed at the left", 1280, ["Dock left", "Collapse"]],
   ["at the bottom", 320, []],
   ["collapsed at the bottom", 320, ["Collapse"]],
 ];

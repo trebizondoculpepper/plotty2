@@ -36,7 +36,7 @@ test("new Inspectors open at the left, and one that is open stays", async ({ pag
   // One that is moved is no choice for the next.
   await chooseIn(
     optionsOf(page, "Scene Inspector: Chapter 1, Scene 2 — Snow"),
-    "Move to the right",
+    "Dock right",
     "click",
   );
   await openScene(page, "Rose");
@@ -61,7 +61,7 @@ test("with docking off they float, also after the page was closed", async ({ pag
   await expect(any(page)).toHaveCount(1);
   await expect(any(page)).not.toHaveAttribute("data-dock");
   // One that floats can still be docked by itself.
-  await chooseIn(optionsOf(page), "Dock at the right", "click");
+  await chooseIn(optionsOf(page), "Dock right", "click");
   await expect(any(page)).toHaveAttribute("data-dock", "right");
 
   await button(page, "Close Scene Inspector").click();

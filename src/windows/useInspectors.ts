@@ -126,7 +126,6 @@ export function useInspectors(story: Story, view: string | undefined) {
   const placeOf = (one: OpenInspector): InspectorPlace => {
     const { key, kind, id, slot, standsAs } = one;
     const docked = docks.get(key);
-    const side = docked?.side;
     const isWide = room > 0;
     return {
       key,
@@ -139,9 +138,6 @@ export function useInspectors(story: Story, view: string | undefined) {
             ...docked,
             isTab: inDock(docked.side).length > 1 && !one.isCollapsed,
             others: inDock(docked.side).length - 1,
-            onMove: isWide
-              ? () => setKept((now) => bringForward(now, key, side === "left" ? "right" : "left"))
-              : null,
             onFloat: isWide ? () => setKept((now) => float(now, key)) : null,
           }
         : null,

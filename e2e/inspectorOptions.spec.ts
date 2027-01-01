@@ -48,7 +48,7 @@ for (const width of [1400, 320]) {
     page,
   }) => {
     await openScene(page, "before");
-    if (width === 1400) await chooseIn(optionsOf(page), "Move to the left");
+    if (width === 1400) await chooseIn(optionsOf(page), "Dock left");
     await openScene(page, "after");
     await page.setViewportSize({ width, height: 640 });
     expect(await seen(after(page))).toMatch(/^Chapter 1, Scene 2.*….*after$/s);
@@ -71,8 +71,8 @@ for (const width of [1400, 320]) {
     if (width === 320) expect(await seen(after(page))).toMatch(/….*after$/s);
     else await expect(titleOf(after(page)).locator("[aria-hidden]")).toHaveCount(0);
     await expectOptions(optionsOf(after(page)), [
-      ...(width === 1400 ? ["Move to the left", "Float over the page"] : []),
-      ...["Expand", "Open another Inspector", "Keep across tabs", "Follow selection"],
+      ...(width === 1400 ? ["Dock left", "Dock right", "Float"] : []),
+      ...["Keep across tabs", "Follow selection", "Expand", "Open another Inspector"],
     ]);
   });
 }
@@ -85,7 +85,7 @@ test("a short title is whole, and a long one shows as much as there is room for"
   await expect(title).toHaveText("Chapter 2, Scene 1 — Rose");
   await expect(title.locator("[aria-hidden]")).toHaveCount(0);
   await openScene(page, "before");
-  await chooseIn(optionsOf(before(page)), "Float over the page");
+  await chooseIn(optionsOf(before(page)), "Float");
   const size = before(page).getByRole("button", { name: /^Size of/ });
   const long = (await seen(before(page))).length;
   for (let i = 0; i < 5; i++) {
@@ -115,7 +115,7 @@ test("another skin measures a title again, whether its letters are wider or narr
   await openScene(page, "after");
   const short = inspectorNamed(page, /^Scene Inspector: .*Rose$/);
   await page.getByRole("row", { name: "Rose", exact: true }).press("Enter");
-  await chooseIn(optionsOf(short), "Move to the left");
+  await chooseIn(optionsOf(short), "Dock left");
   // The buttons beside a title get another width in most skins, which measures it too.
   await page.addStyleTag({
     content: "[data-inspector] h2 { flex: none !important; width: var(--width, 300px); }",

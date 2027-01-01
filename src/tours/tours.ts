@@ -67,7 +67,7 @@ export const TOURS: readonly Tour[] = [
         id: "inspector-options",
         target: "[data-inspector]:not([data-window='jotter'], [hidden]) [data-options]",
         words:
-          "“⋮” in the title of an Inspector has all that you can do with it: move it to the other side, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
+          "“⋮” in the title of an Inspector has all that you can do with it: dock it left or right, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
         narrowWords:
           "Open Inspector options (⋮) to see available actions. Moving and floating need a wider window.",
       },
