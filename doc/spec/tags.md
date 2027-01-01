@@ -30,7 +30,7 @@ What is typed is kept when the author leaves the field, also by choosing another
 - **"Colour: Teal":** a button with the name of its colour, or "automatic". It opens the [labels](appearance.md#labels) below it, and closes them.
 - **"Notes":** commentary and quotations, as plain text that is saved as it is typed. When empty it says "Paste a quote and citation, or write commentary about this tag..."
 - **"Pictures",** for a tag that has [some](story-model.md#looking-at-pictures), and "Preview an illustration…".
-- **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any, and **"On ideas:"** those that have the tag. A click shows the idea in Ideas. The Inspector stays in its dock, and closes where it would lie over the board.
+- **"From idea:"** the ideas it [came from](ideas.md#the-link-back), if any, and **"On ideas:"** those that have the tag, with ["Add note…"](ideas.md#a-note-on-a-scene-a-chapter-or-a-tag) for a new one. A click shows the idea in Ideas. The Inspector stays in its dock, and closes where it would lie over the board.
 - **"Merge with other tags…":** opens a [window](#merging-tags) that makes this tag and others one. It is there when the story has another tag.
 - **"Delete":** becomes "Delete tag from 4 scenes?", and deletes on the second click. The scenes stay.
 - **"Names & aliases":** the name and the other names, each with how often it is found in all scenes. "+ alias" adds one and "×" removes one. If another tag has the same name, a line says that it is also a name of that tag, so that scans list it under By reference and don't tag with it.

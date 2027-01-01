@@ -7,7 +7,7 @@ import { CIRCLES, cleanHub } from "../model/hub.ts";
 import {
   addIdea,
   addIdeaToScene,
-  addIdeaFor,
+  addNoteOn,
   addStroke,
   deleteIdea,
   editIdea,
@@ -242,8 +242,11 @@ const adding = [
     [words, fc.constantFrom("place", "person", "event", "object", "theme")],
     addIdea,
   ),
-  edit("add an idea for a scene", "ideas", [words, words, pick], (story, title, notes, scene) =>
-    addIdeaFor(story, title, notes, { kind: "scene", id: scene(story.scenes) }),
+  edit("note on all of a scene", "ideas", [rich, pick], (story, text, scene) =>
+    addNoteOn(story, text, { kind: "scene", id: scene(story.scenes) }),
+  ),
+  edit("note on a tag", "ideas", [rich, pick], (story, text, tag) =>
+    addNoteOn(story, text, { kind: "tag", id: tag(story.tags) }),
   ),
   edit("link ideas", null, [pick, pick, words], (story, one, other, label) =>
     linkIdeas(story, [one(story.ideas), other(story.ideas)], label),

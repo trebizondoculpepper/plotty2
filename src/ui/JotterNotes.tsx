@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RichTextEditor } from "../editor/RichTextEditor.tsx";
-import { addNoteOn, editIdea, reopenIdea, resolveIdeas } from "../model/ideas.ts";
+import { editIdea, reopenIdea, resolveIdeas } from "../model/ideas.ts";
 import { toPlainText } from "../model/richText.ts";
 import type { Belonging, Idea } from "../model/story.ts";
-import { count } from "../reports/reports.ts";
 import { attempt } from "../state/attempt.ts";
 import { useJotterDraft } from "../state/jotterDrafts.ts";
 import type { ViewProps } from "../view.ts";
 import { FormattedText } from "./FormattedText.tsx";
-import { unlinkDirectly } from "./ideaActions.ts";
+import { addNoteTo, unlinkDirectly } from "./ideaActions.ts";
 import { distinctIdeaNames } from "./ideaNames.ts";
 import styles from "./JotterNotes.module.css";
 import { isSaveKey } from "./keys.ts";
@@ -60,12 +59,11 @@ export function JotterNotes({ story, change, link, name, placeholder }: JotterNo
     const words = draft ?? "";
     // A note without words is none.
     if (toPlainText(words).trim() === "") return leave();
-    const edit = attempt(story, change, (now) => addNoteOn(now, words, link));
-    if (!edit.ok) return;
-    count("jotter.add");
+    const note = addNoteTo(story, change, words, link);
+    if (!note) return;
     setIsBegun(false);
     setDraft(null);
-    setNext({ goal: `[data-jotted="${CSS.escape(edit.thing.id)}"] [role="textbox"]` });
+    setNext({ goal: `[data-jotted="${CSS.escape(note.id)}"] [role="textbox"]` });
     setSaid("Note added. It is in Ideas too, without a place on the board.");
   }
 

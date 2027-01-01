@@ -335,7 +335,7 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
   await heading.click({ button: "right" });
   await expect(items).toHaveText([
     "Chapter Inspector",
-    "New linked idea…",
+    "Add note…",
     "Link existing idea…",
     /^Colour/,
     "Move earlier",

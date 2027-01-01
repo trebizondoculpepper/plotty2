@@ -24,7 +24,7 @@ It holds, from top to bottom:
 - The précis, a [note field](writing-text.md) on ruled paper. When empty it shows the scene's own prompt, or a general one.
 - "Main text", which can be folded. Unfolded, it is a [page](writing-text.md) for the whole text of the scene, with its tools. It is folded when it is empty, and then says "Write the main text, if you like". Folding never loses anything, and it never folds by itself while the author writes. Whether it is folded is remembered on this device for scenes that have a text.
 - For a scene with pictures, "Picture for this scene", where [one of them or none](story-model.md#the-picture-of-a-scene) is chosen, and each can be [named and removed](story-model.md#looking-at-pictures).
-- "[Linked ideas](ideas.md#linked-ideas)", those that are linked directly to the scene, with "New linked idea…" and "Link existing idea…".
+- "[Linked ideas](ideas.md#linked-ideas)", those that are linked directly to the scene, with "Add note…" and "Link existing idea…".
 - "From idea:" with the ideas it [came from](ideas.md#the-link-back), if any.
 - "Notes" and "Tag", for [notes on a passage](writing-text.md#a-note-on-a-passage-becomes-an-idea) of the précis or the main text, which become ideas, and for tags with a passage.
 
@@ -120,22 +120,22 @@ The filter isn't saved.
 
 Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So does the menu key or `Shift`+`F10` while the scene has the focus. If the scene is one of several that are selected, the menu is for all of them. Otherwise the scene becomes the selection.
 
-| Item                               | When                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| "Scene Inspector"                  | One scene                                                                                                     |
-| "Linked ideas (2)"                 | One scene that has any on the board. It opens the Scene Inspector [at them](ideas.md#the-lightbulb)           |
-| "Jotter"                           | One scene. It opens the [Jotter](finding.md#jotter) at the notes of that scene                                |
-| "Split"                            | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |
-| "Add before"                       | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                            |
-| "Show details" or "Hide details"   | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                  |
-| "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one scene that has a chapter and isn't the first in it |
-| "New linked idea…"                 | One scene. It [writes down an idea](ideas.md#belonging-to-a-scene-or-chapter) that is linked to the scene     |
-| "Link existing idea…"              | One scene. It [links an idea](ideas.md#belonging-to-a-scene-or-chapter) from the board to the scene           |
-| "Stamps", or "Stamp 3 scenes"      | Always. It opens all [stamps](#stamps) beside the menu                                                        |
-| "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                            |
-| "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                    |
-| "Unplace", or "Unplace 3 scenes"   | At least one of them is placed                                                                                |
-| "Delete", or "Delete 3 scenes"     | Always. It becomes "Click again to confirm" and deletes on the second click                                   |
+| Item                               | When                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| "Scene Inspector"                  | One scene                                                                                                                       |
+| "Linked ideas (2)"                 | One scene that has any on the board. It opens the Scene Inspector [at them](ideas.md#the-lightbulb)                             |
+| "Jotter"                           | One scene. It opens the [Jotter](finding.md#jotter) at the notes of that scene                                                  |
+| "Split"                            | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                                              |
+| "Add before"                       | On the [wheel](wheel.md#adding-a-scene) only, for one placed scene                                                              |
+| "Show details" or "Hide details"   | On the [wheel](wheel.md#reading-a-scene) only, for one scene                                                                    |
+| "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one scene that has a chapter and isn't the first in it                   |
+| "Add note…"                        | One scene. It [writes down a note](ideas.md#a-note-on-a-scene-a-chapter-or-a-tag), which is an idea that is linked to the scene |
+| "Link existing idea…"              | One scene. It [links an idea](ideas.md#belonging-to-a-scene-or-chapter) from the board to the scene                             |
+| "Stamps", or "Stamp 3 scenes"      | Always. It opens all [stamps](#stamps) beside the menu                                                                          |
+| "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                                              |
+| "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                                      |
+| "Unplace", or "Unplace 3 scenes"   | At least one of them is placed                                                                                                  |
+| "Delete", or "Delete 3 scenes"     | Always. It becomes "Click again to confirm" and deletes on the second click                                                     |
 
 - **"Move to…"** does with two lists what dragging does. "Chapter", or "Act", is always open and has the groups "In the book" and "Unplaced". The second begins with "Unplaced" itself, for scenes without a chapter. Each chapter has its colour and its title. **A title that several in a group have gets their places,** such as "Cut (2)" and "Cut (5)", which change when the chapters are moved. An arrow key, a click or a tap chooses one, and so does `Return` after its first letters. "Position" has "At the start", and "After 2. Snow" for each scene there. It begins with where the scene is now. After choosing another chapter it is at the end. "Cancel", `Escape` and a click outside change nothing.
 - Each stamp stands there with its sign and its name, such as "Stamp: ? Question". It is "Remove stamp: ? Question" when all of the scenes have it. The window "Stamps" isn't needed for this, and stays as it is.

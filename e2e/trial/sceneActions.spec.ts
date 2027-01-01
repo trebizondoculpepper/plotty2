@@ -44,7 +44,7 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   await expect(scene(page, 1)).toHaveAttribute("aria-selected", "false");
   await expect(page.getByRole("menuitem")).toHaveText([
     "Scene Inspector",
-    "New linked idea…",
+    "Add note…",
     "Link existing idea…",
     /^Stamps/,
     /^Colour/,

@@ -33,6 +33,7 @@ import {
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import type { ViewProps } from "../view.ts";
+import { AddNote } from "./AddNote.tsx";
 import { keysAreTaken, pressIsTaken } from "./keys.ts";
 import styles from "./SceneActions.module.css";
 import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
@@ -42,7 +43,6 @@ import { StampWords } from "./StampWords.tsx";
 import { IdeaLightsContext } from "./ideaLights.ts";
 import { LinkIdea } from "./LinkIdea.tsx";
 import { MoveScenes } from "./MoveScenes.tsx";
-import { NewIdea } from "./NewIdea.tsx";
 import { sceneOnPage } from "./sceneOnPage.ts";
 import { useAfterClosing } from "./useAfterClosing.ts";
 import { BarContext } from "./barContext.ts";
@@ -129,7 +129,7 @@ export function SceneActions({
   /** The scene that is about to get an idea. */
   const [thinking, setThinking] = useState<{ id: string; isNew: boolean } | null>(null);
   const pondered = story.scenes.find(({ id }) => id === thinking?.id);
-  const IdeaWindow = thinking?.isNew ? NewIdea : LinkIdea;
+  const IdeaWindow = thinking?.isNew ? AddNote : LinkIdea;
   // The message goes as soon as "Undo" would take back something else.
   const [deleted, setDeleted] = useState<{ words: string; first: string; story: Story } | null>(
     null,
@@ -462,7 +462,7 @@ export function SceneActions({
             },
           },
         ...(ids.length === 1 ? (moreItems?.(scenes[0], createFromMenu) ?? []) : []),
-        ids.length === 1 && ideaItem("New linked idea…", id, true),
+        ids.length === 1 && ideaItem("Add note…", id, true),
         ids.length === 1 && ideaItem("Link existing idea…", id, false),
         {
           label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,

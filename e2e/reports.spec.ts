@@ -9,6 +9,7 @@ import { chooseInMenu } from "./open.ts";
 import { jotter } from "./jotterNotes.ts";
 import { asPublished, type Sent } from "./reports.ts";
 import { example } from "./scenes.ts";
+import { openTag } from "./tagType.ts";
 import { addTag } from "../src/model/tags.ts";
 import { done } from "../src/testing/done.ts";
 
@@ -616,8 +617,19 @@ test("a note that is added in the Jotter is a use, and one that is cancelled or 
   }
   const noted = () => uses(sent).filter((use) => use.startsWith("jotter."));
   await expect.poll(noted, { timeout: 30_000 }).toEqual(["jotter.add"]);
+  // The window of a menu or an Inspector saves the same kind of note, and counts it once.
+  await page.getByRole("tab", { name: "Tags", exact: true }).click();
+  await openTag(page, SECRET);
+  const more = page.getByRole("button", { name: "Add note…" });
+  for (const last of ["Cancel", "Save"]) {
+    await more.press("Enter");
+    await page.keyboard.type(SECRET);
+    await page.getByRole("dialog").getByRole("button", { name: last }).press("Enter");
+    await expect(more).toBeFocused();
+  }
+  await expect.poll(noted, { timeout: 30_000 }).toEqual(["jotter.add", "jotter.add"]);
   await waitForAll(page);
-  expect(noted()).toEqual(["jotter.add"]);
+  expect(noted()).toHaveLength(2);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 

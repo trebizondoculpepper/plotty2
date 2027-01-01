@@ -100,7 +100,7 @@ test("one is unlinked and stays an idea, and Undo brings the link back", async (
   await page.clock.runFor(1000);
   await button(page, "Unlink Fog…").click();
   await expect(cards(scene(page))).toHaveCount(0);
-  await expect(button(page, "New linked idea…")).toBeFocused();
+  await expect(button(page, "Add note…")).toBeFocused();
   await expect(heading(scene(page))).toHaveText(/Linked ideas$/);
   await chooseInMenu(page, "Undo");
   await chooseInMenu(page, "Undo");
@@ -114,13 +114,15 @@ test("a chapter gets a new idea and one that is there, without “Save”", asyn
   // Only its own, and not those of its scenes.
   await expect(cards(chapter(page))).toHaveCount(1);
   await expect(cards(chapter(page))).toContainText("Bells");
-  await button(page, "New linked idea…").click();
+  await button(page, "Add note…").click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("textbox", { name: "Title" }).fill("Snowfall");
-  await dialog.getByRole("textbox", { name: "Notes (optional)" }).fill("All night");
+  await dialog.getByRole("textbox", { name: "Note", exact: true }).fill("Snowfall\nAll night");
   await dialog.getByRole("button", { name: "Save" }).click();
-  await expectSaid(page, "Idea “Snowfall” added to Ideas and linked to “Arrival”.");
-  await expect(button(page, "New linked idea…")).toBeFocused();
+  await expectSaid(
+    page,
+    "Note added to “Arrival”. It is in Ideas too, without a place on the board.",
+  );
+  await expect(button(page, "Add note…")).toBeFocused();
   await page.clock.runFor(1000);
 
   await button(page, "Link existing idea…").press("Enter");
