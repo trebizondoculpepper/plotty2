@@ -368,3 +368,43 @@ test("a long list shows a part, and counts all of it", async ({ page }) => {
   await expect(panel(page).getByText(/^250 of 250: Rose/)).toBeVisible();
   await expect(row(page, 250)).toBeInViewport();
 });
+
+test("Return right after the last letter finds the words, before the list is ready", async ({
+  page,
+}) => {
+  await open(page);
+  /** Types and presses in one go, so that the page has no time to make the list. */
+  const typeAndPress = (words: string, name: string) =>
+    find(page).evaluate(
+      async (field: HTMLInputElement, [typed, pressed]) => {
+        field.focus();
+        field.select();
+        document.execCommand("insertText", false, typed);
+        // The field has the words by then, and the list comes in a later task.
+        await Promise.resolve();
+        const list = field.form?.parentElement?.querySelectorAll("button") ?? [];
+        const press = [...list].find((each) => each.textContent.startsWith(pressed));
+        const before = document.querySelectorAll('[aria-label="Matches"] > li').length;
+        press?.click();
+        return before;
+      },
+      [words, name] as const,
+    );
+  const says = (words: string) => expect(panel(page).getByText(words)).toBeVisible();
+
+  // The list is still that of nothing.
+  expect(await typeAndPress("clock", "Next")).toBe(0);
+  await says("1 of 5: Ash · Manuscript text. The clock struck.");
+  await expect(row(page, 1)).toHaveAttribute("data-active", "true");
+
+  // Nor does it go to a match of the words before.
+  await typeAndPress("Night line 7", "Next");
+  await says("1 of 1: Snow · Manuscript text. Night line 7 goes on.");
+  await typeAndPress("clockwork", "Next");
+  await says("Nothing is found.");
+
+  // What the author hasn't seen isn't replaced.
+  await typeAndPress("clock", "Replace all");
+  await says("Still looking. Try again in a moment.");
+  await expectCan(page, "Undo", false);
+});

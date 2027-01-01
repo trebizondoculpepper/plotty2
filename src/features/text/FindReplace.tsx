@@ -49,6 +49,8 @@ const FIELD_NAMES: Readonly<Record<ReplaceField, string>> = {
   notes: "Note",
 };
 
+const NOTHING = "Nothing is found.";
+
 /** So many matches show at first, and with each press for more. The number is always that of all. */
 const PAGE = 100;
 
@@ -124,18 +126,25 @@ export function FindReplace(props: FindReplaceProps) {
   }
 
   /** Why there is nothing to do with the matches, or null when there is. */
-  const nothing = problem ?? (!isSettled || matches.length === 0 ? "Nothing is found." : null);
+  const nothing = problem ?? (isSettled && matches.length === 0 ? NOTHING : null);
+
+  /** The matches of what is asked for now, also when the list isn't there yet. */
+  const latest = () => (isSettled || problem !== null ? matches : findMatches(story, wanted));
+  const isActive = (match: Match) =>
+    finding.at !== null && keyOfMatch(match) === keyOfMatch(finding.at);
 
   function step(by: 1 | -1) {
-    if (nothing !== null) {
-      say(nothing);
+    const all = latest();
+    if (problem !== null || all.length === 0) {
+      say(problem ?? NOTHING);
       return;
     }
     const { at } = finding;
+    const now = all.findIndex(isActive);
     // What was there can be gone. Then it goes on from that place.
-    const from = index >= 0 || at === null ? index : placeAfter(matches, at, at.from) - 1;
-    const next = by === 1 ? from + 1 : index >= 0 ? from - 1 : from;
-    say(goTo(matches, (next + matches.length) % matches.length));
+    const from = now >= 0 || at === null ? now : placeAfter(all, at, at.from) - 1;
+    const next = by === 1 ? from + 1 : now >= 0 ? from - 1 : from;
+    say(goTo(all, (next + all.length) % all.length));
   }
 
   function replace(some: readonly Match[]): Story | null {
@@ -167,7 +176,19 @@ export function FindReplace(props: FindReplaceProps) {
     );
   }
 
+  function replaceActive() {
+    const match = latest().find(isActive);
+    if (!match) say(nothing ?? "Go to a match first, with Next.");
+    else if (match.danger) setAsking(match);
+    else replaceOne(match);
+  }
+
   function replaceAll() {
+    // The author should see first what will be replaced.
+    if (problem === null && !isSettled) {
+      say("Still looking. Try again in a moment.");
+      return;
+    }
     if (nothing !== null || chosen.length === 0) {
       say(nothing ?? "Every match is left out.");
       return;
@@ -243,20 +264,12 @@ export function FindReplace(props: FindReplaceProps) {
             <button type="submit" aria-disabled={nothing !== null}>
               Next
             </button>
-            <button
-              type="button"
-              aria-disabled={active === null}
-              onClick={() => {
-                if (!active) say(nothing ?? "Go to a match first, with Next.");
-                else if (active.danger) setAsking(active);
-                else replaceOne(active);
-              }}
-            >
+            <button type="button" aria-disabled={active === null} onClick={replaceActive}>
               Replace
             </button>
             <button
               type="button"
-              aria-disabled={nothing !== null || chosen.length === 0}
+              aria-disabled={nothing !== null || !isSettled || chosen.length === 0}
               onClick={replaceAll}
             >
               Replace all ({chosen.length.toLocaleString("en")})
