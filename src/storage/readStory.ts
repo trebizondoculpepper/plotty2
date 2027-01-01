@@ -34,6 +34,7 @@ import { differentNames, firstSymbol } from "../model/tags.ts";
 import { FIRST_TAG_TYPE, TAG_TYPE_IDS, TAG_TYPES, type TagTypeId } from "../model/tagTypes.ts";
 import { readDefinitions, type Definition, type Field, type Value } from "./definitions.ts";
 import { ideasOfPages, type OldPage } from "./oldPages.ts";
+import { stampsAsLinks } from "./oldStamps.ts";
 import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
 
 /** The image of a picture, for a copy that keeps the images beside the text. */
@@ -110,6 +111,9 @@ class Reader {
 
   /** What an older version of the app kept as pages of notes. */
   private readonly pages: OldPage[] = [];
+
+  /** And the stamps that it kept beside the tags, by their scenes. */
+  private readonly oldStamps = new Map<string, readonly Stamp[]>();
 
   private readonly images: readonly StoredImage[];
 
@@ -214,7 +218,7 @@ class Reader {
     const ideas = [...story.ideas, ...ideasOfPages(this.pages, this.ids)];
     const clean: Story = { ...story, scenes: onlyUnplaced, ideas };
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
-    return { ok: true, story: clean, mistakes };
+    return { ok: true, story: stampsAsLinks(clean, this.oldStamps), mistakes };
   }
 
   private book(things: readonly Thing[], line: number, kind: StoryKind): readonly Chapter[] {
@@ -317,6 +321,7 @@ class Reader {
       "angle",
     ]);
     this.page(fields, { kind: "scene", id });
+    this.oldStamps.set(id, this.stamps(fields.get("stamps")));
     const chapter = fields.get("chapter");
     const tags: TagLink[] = [];
     for (const entry of this.entries(fields.get("tags"))) {
@@ -338,7 +343,6 @@ class Reader {
       precis: this.richText(fields, "precis", definition.name),
       text: this.richText(fields, "text", definition.name),
       tags,
-      stamps: this.stamps(fields.get("stamps")),
       importance: this.importance(fields.get("importance")),
       target: this.target(fields.get("target")),
       angle: this.angle(fields.get("angle")),

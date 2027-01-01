@@ -4,7 +4,7 @@ import { newId } from "./id.ts";
 import { allChapters, partOf } from "./placement.ts";
 import { ideaText } from "./titles.ts";
 import { firstTitle, type StoryKind } from "./storyKind.ts";
-import type { Stamp, StampKind } from "./stamps.ts";
+import type { StampKind } from "./stamps.ts";
 import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
 import type { TagTypeId } from "./tagTypes.ts";
 
@@ -40,8 +40,6 @@ export interface Scene {
   readonly text: RichText;
   /** One link at most for each tag. See tagLinks.ts. */
   readonly tags: readonly TagLink[];
-  /** One of each kind at most, in their order. See stamps.ts. */
-  readonly stamps: readonly Stamp[];
   /** Neither the tags nor the length of the scene say anything about it. */
   readonly importance: Importance;
   /** How many words the author means the text to have. Zero isn't the same as none. */
@@ -202,7 +200,7 @@ export interface Story {
 export type ChapterWords = Omit<Chapter, "id" | "color">;
 export type SceneWords = Omit<
   Scene,
-  "id" | "chapter" | "color" | "tags" | "stamps" | "angle" | keyof SceneWeight
+  "id" | "chapter" | "color" | "tags" | "angle" | keyof SceneWeight
 >;
 export type SceneWeight = Pick<Scene, "importance" | "target">;
 
@@ -267,7 +265,6 @@ export function addScene(
     ...words,
     color: null,
     tags: [],
-    stamps: [],
     importance: FIRST_IMPORTANCE,
     target: null,
     angle: null,

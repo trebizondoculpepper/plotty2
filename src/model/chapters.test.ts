@@ -23,7 +23,6 @@ function scene(id: string, chapter: string | null, words: Partial<Scene> = {}): 
     text: "",
     tags: [],
     color: null,
-    stamps: [],
     importance: 2,
     target: null,
     angle: null,
@@ -92,7 +91,6 @@ const both: Story = {
     ...story.scenes,
     scene("o1", "old", {
       precis: "<p>Fog</p>",
-      stamps: [{ kind: "star", words: "" }],
       importance: 4,
       target: 300,
       angle: null,

@@ -29,7 +29,7 @@ function example(): Story {
   const text = "<p>The clock struck twelve at the palace.</p>";
   const scene = {
     ...{ id: "flight", chapter: "ball", title: "The flight", prompt: "", precis: "", text },
-    ...{ notes: "", tags: [], color: null, stamps: [], importance: 2 as const },
+    ...{ notes: "", tags: [], color: null, importance: 2 as const },
     ...{ target: null, angle: null },
   };
   const story: Story = {

@@ -7,7 +7,6 @@ import { allChapters, placedIn } from "../model/placement.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import type { Story } from "../model/story.ts";
 import { importanceOf, isTarget } from "../model/sceneWeight.ts";
-import { newStamp, withStamp, type Stamp } from "../model/stamps.ts";
 import { INTENSITY } from "../model/tagLinks.ts";
 import { firstSymbol } from "../model/tags.ts";
 import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
@@ -34,17 +33,9 @@ export function brokenContracts(story: Story): string[] {
   }
 
   const isPlaced = placedIn(story);
-  for (const { id, chapter, tags: links, stamps, importance, target, angle } of scenes) {
+  for (const { id, chapter, tags: links, importance, target, angle } of scenes) {
     expect(importanceOf(importance) !== null, `scene ${id} has an importance that exists`);
     expect(target === null || isTarget(target), `scene ${id} has a target in whole words, or none`);
-    const clean = stamps.reduce<readonly Stamp[]>(
-      (all, { kind, words }) => withStamp(all, newStamp(kind, words)),
-      [],
-    );
-    expect(
-      JSON.stringify(clean) === JSON.stringify(stamps),
-      `scene ${id} has clean stamps, one of each kind`,
-    );
     expect(chapter === null || chapterIds.has(chapter), `scene ${id} is in a chapter of the story`);
     expect(angle === null || !isPlaced({ chapter }), `scene ${id} has an angle only when unplaced`);
     expect(

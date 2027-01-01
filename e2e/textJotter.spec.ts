@@ -19,7 +19,6 @@ function long(): Story {
     text: words,
     tags: [],
     color: null,
-    stamps: [],
     importance: 2,
     target: null,
     angle: null,

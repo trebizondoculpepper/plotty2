@@ -1,5 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { newStamp, putStamp } from "./stamps.ts";
+import { putStamp } from "./stampLinks.ts";
+import { newStamp } from "./stamps.ts";
 import { linkTagNamed } from "./tagLinks.ts";
 import { recolor } from "./recolor.ts";
 import { filterBy } from "./tagFilter.ts";

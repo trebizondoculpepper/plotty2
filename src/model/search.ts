@@ -1,6 +1,7 @@
 import { allChapters, partOf } from "./placement.ts";
 import { toPlainText } from "./richText.ts";
 import { storyOrder } from "./sceneOrder.ts";
+import { stampsOf } from "./stampLinks.ts";
 import { FIRST_PROMPT, type Scene, type Story } from "./story.ts";
 import { allNotes } from "./allNotes.ts";
 import { activeLinks } from "./ideaLinks.ts";
@@ -86,7 +87,7 @@ export function searchable(story: Story): readonly Entry[] {
     if (precis === "" && prompt !== FIRST_PROMPT) {
       add("scenes", at("precis"), [title, "Prompt", prompt], place);
     }
-    for (const { words } of scene.stamps) {
+    for (const { words } of stampsOf(story, scene)) {
       add("scenes", at("title"), [title, "Stamp", words], place);
     }
     add("text", at("text"), [title, "Main text", text], place);

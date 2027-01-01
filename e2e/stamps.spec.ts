@@ -2,10 +2,12 @@ import { expectAutosaved } from "./autosaved.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
+import { putStamp } from "../src/model/stampLinks.ts";
 import { newStamp } from "../src/model/stamps.ts";
+import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
-import { chooseInMenu } from "./open.ts";
+import { chooseInMenu, openKept } from "./open.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const card = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
@@ -29,15 +31,11 @@ async function openSheet(page: Page) {
 
 /** Ash has five stamps, and Fog one with words. */
 function stamped(): Story {
-  const story = example();
-  const own: Record<string, Story["scenes"][number]["stamps"]> = {
-    sash: (["question", "fix", "keep", "star", "rewrite"] as const).map((each) => newStamp(each)),
-    sfog: [newStamp("words", "too slow")],
-  };
-  return {
-    ...story,
-    scenes: story.scenes.map((scene) => ({ ...scene, stamps: own[scene.id] ?? [] })),
-  };
+  const five = (["question", "fix", "keep", "star", "rewrite"] as const).reduce(
+    (story, each) => done(putStamp(story, ["sash"], newStamp(each))).story,
+    example(),
+  );
+  return done(putStamp(five, ["sfog"], newStamp("words", "too slow"))).story;
 }
 
 test.describe("on a wide screen", () => {
@@ -395,6 +393,45 @@ test.describe("on a wide screen", () => {
     await expect(sheet(page)).toContainText("7 PLACED");
     await expect(kind(page, "Star")).toHaveAttribute("aria-pressed", "false");
   });
+});
+
+/** As the app kept a story while each scene had a list of stamps. The author has a tag "Fix". */
+const OLD = `const chapter_c: Chapter = { title: "One" };
+const tag_f: Tag = { name: "Fix", type: "character" };
+const scene_a: Scene = { chapter: chapter_c, title: "Ash", stamps: ["fix", { words: "too slow" }] };
+const scene_b: Scene = { chapter: chapter_c, title: "Snow", stamps: [{ words: "check the date" }], tags: [{ tag: tag_f }] };
+export const story: Story = { format: 1, title: "Old", chapters: [chapter_c], tags: [tag_f], scenes: [scene_a, scene_b] };
+`;
+
+test("the stamps of an older copy are still there, and stay after changes and a reload", async ({
+  page,
+}) => {
+  const on = (name: string, stamp: string) =>
+    card(page, name).getByRole("img", { name: `Stamp: ${stamp}`, exact: true });
+  await openKept(page, OLD);
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  await expect(on("Ash", "Fix")).toBeVisible();
+  await expect(on("Ash", "too slow")).toBeVisible();
+  await expect(on("Snow", "check the date")).toBeVisible();
+  // The author's own tag is no stamp, and the other has a name of its own.
+  await expect(on("Snow", "Fix")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await expect(page.getByRole("button", { name: "Fix (stamp) 1 scene" })).toBeVisible();
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+
+  await openSheet(page);
+  await expect(sheet(page)).toContainText("3 PLACED");
+  await kind(page, "Star").click();
+  await card(page, "Snow").click();
+  await expect(on("Snow", "Star")).toBeVisible();
+  await expectAutosaved(page);
+  await page.reload();
+  await expect(on("Snow", "Star")).toBeVisible();
+  await expect(stamps(page)).toHaveCount(4);
+  await undo(page);
+  await expect(stamps(page)).toHaveCount(3);
+  await expect(on("Ash", "too slow")).toBeVisible();
+  await expect(on("Snow", "check the date")).toBeVisible();
 });
 
 test.describe("in a window of 320 pixels", () => {

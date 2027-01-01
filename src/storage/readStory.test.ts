@@ -5,6 +5,7 @@ import { FIRST_HUB } from "../model/hub.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { chooseKind } from "../model/storyKind.ts";
 import { newStory, type Story } from "../model/story.ts";
+import { stampTag } from "../model/utilityTags.ts";
 import { brokenContracts } from "../testing/contracts.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { readStory } from "./readStory.ts";
@@ -80,6 +81,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         otherNames: ["the slipper"],
         notes: "",
       },
+      stampTag("star", "stamp_star"),
+      stampTag("words", "stamp_words"),
     ],
     scenes: [
       {
@@ -90,10 +93,10 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         color: null,
         precis: "<p>Made.</p>",
         text: "",
-        tags: [{ tag: "k1", intensity: -2.5, role: "made" }],
-        stamps: [
-          { kind: "star", words: "" },
-          { kind: "words", words: "too slow" },
+        tags: [
+          { tag: "k1", intensity: -2.5, role: "made" },
+          { tag: "stamp_star", intensity: 1, role: "" },
+          { tag: "stamp_words", intensity: 1, role: "", words: "too slow" },
         ],
         importance: 4,
         target: 1200,
@@ -108,7 +111,6 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         text: "",
         tags: [],
         color: null,
-        stamps: [],
         importance: 2,
         target: null,
         angle: null,
@@ -264,12 +266,12 @@ test("a stamp keeps what it is and its words, and what doesn't fit is told", () 
   expect(good.told).toEqual([]);
   expect(good.story.tags[0]).toMatchObject({ type: "utility", stamp: "words" });
   const link = { tag: "k1", intensity: -2.5, role: "made" };
-  expect(good.story.scenes[0].tags).toEqual([{ ...link, words: "too slow" }]);
+  expect(good.story.scenes[0].tags).toContainEqual({ ...link, words: "too slow" });
   expect(readStory(writeStory(good.story))).toEqual({ ok: true, story: good.story, mistakes: [] });
   // Words are never lost.
   const other = more('stamp: "fix",', 'words: "too slow"');
   expect(other.told).toEqual(["Only the stamp “words” has words."]);
-  expect(other.story.scenes[0].tags).toEqual([{ ...link, role: "made; too slow" }]);
+  expect(other.story.scenes[0].tags).toContainEqual({ ...link, role: "made; too slow" });
   const strange = more('stamp: "tick",', 'words: ""');
   expect(strange.told).toHaveLength(1);
   expect(strange.story.tags[0].stamp).toBeUndefined();
@@ -675,7 +677,7 @@ test("two tags with one name keep their own links", () => {
     "const scene_m1: Scene",
     'const tag_k2: Tag = { name: "slippers", type: "unknown" };\nconst scene_m1: Scene',
   );
-  expect(story.tags.map(({ id, name }) => `${id} ${name}`)).toEqual([
+  expect(story.tags.slice(0, 2).map(({ id, name }) => `${id} ${name}`)).toEqual([
     "k1 Slippers",
     "k2 slippers 2",
   ]);

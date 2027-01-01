@@ -67,6 +67,7 @@ import { count } from "../../reports/reports.ts";
 import styles from "./Wheel.module.css";
 import { useUnit } from "./useUnit.ts";
 import { ChapterLanding, Landing, LandingAt, WheelScene } from "./WheelScene.tsx";
+import { stampsOf as stampsOn } from "../../model/stampLinks.ts";
 import { withStamps } from "../../model/stamps.ts";
 import { besideBulb, bulbOnRing, bulbOnTrack, onRing, onTrack, roomFor } from "./stampPlaces.ts";
 import { WheelBulb } from "./WheelBulb.tsx";
@@ -101,7 +102,10 @@ export function BookWheel(props: BookWheelProps) {
   const scenes = storyOrder(story).filter(isShown);
   const titles = new Map(scenes.map((scene) => [scene.id, sceneTitle(scene)]));
   const isPlaced = placedIn(story);
-  const stampsOf = (id: string) => scenes.find((scene) => scene.id === id)?.stamps ?? [];
+  const stampsOf = (id: string) => {
+    const own = scenes.find((scene) => scene.id === id);
+    return own ? stampsOn(story, own) : [];
+  };
   const { counts } = useContext(IdeaLightsContext);
   const linksOf = (id: string) => counts.get(id) ?? 0;
   const bulbOf = (id: string, arc: Arc) =>

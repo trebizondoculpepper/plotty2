@@ -44,6 +44,7 @@ import { Rim } from "./Rim.tsx";
 import { RingLabel } from "./RingLabel.tsx";
 import { ScenePreviews, type Edge } from "./ScenePreviews.tsx";
 import { usePreviews, type Previews } from "./usePreviews.ts";
+import { stampsOf } from "../../model/stampLinks.ts";
 import { withStamps } from "../../model/stamps.ts";
 import { bulbOnRing, onRing, roomFor } from "./stampPlaces.ts";
 import { IdeaBulb } from "../../ui/IdeaBulb.tsx";
@@ -137,7 +138,7 @@ export function ChapterWheels(props: ChapterWheelsProps) {
                     aria-describedby={previews.describedBy(scene.id)}
                     data-dimmed={faded.has(scene.id)}
                   >
-                    {sceneTitle(scene)} <Stamps scene={scene} />{" "}
+                    {sceneTitle(scene)} <Stamps story={story} scene={scene} />{" "}
                     <IdeaBulb
                       link={{ kind: "scene", id: scene.id }}
                       name={sceneTitle(scene)}
@@ -237,7 +238,7 @@ function ChapterWheel(props: ChapterWheelProps) {
     const place = turned(drawn(arc), turn);
     const own = scenes.get(scene);
     const title = sceneTitle(own ?? { title: "" });
-    const stamps = own?.stamps ?? [];
+    const stamps = own ? stampsOf(story, own) : [];
     const links = counts.get(scene) ?? 0;
     return {
       scene,

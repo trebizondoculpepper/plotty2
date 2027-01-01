@@ -1,28 +1,27 @@
 import { expect, test } from "vite-plus/test";
+import { done } from "../testing/done.ts";
 import {
   addStamp,
   clearStamps,
   clickStamp,
   countStamps,
-  newStamp,
   putStamp,
   removeStamp,
-  stampName,
-  withStamps,
-} from "./stamps.ts";
-import { addScene, newStory, type Story, type StoryEdit } from "./story.ts";
+  stampsOf,
+} from "./stampLinks.ts";
+import { newStamp, stampName, withStamps } from "./stamps.ts";
+import { addScene, newStory, type Story } from "./story.ts";
+import { editTagLink, linkTag } from "./tagLinks.ts";
+import { addTag, deleteTag, editTag } from "./tags.ts";
+import { withUtilityTags } from "./utilityTags.ts";
 
-const done = <Thing, Problem>(edit: StoryEdit<Thing, Problem>) => {
-  if (!edit.ok) throw new Error("It was refused");
-  return edit;
-};
 const one = done(addScene(newStory(), null));
 const two = done(addScene(one.story, null));
 const [first, second] = [one.thing.id, two.thing.id];
 const start = two.story;
 const look = (story: Story) =>
-  story.scenes.map(({ stamps }) =>
-    stamps.map(({ kind, words }) => `${kind}${words && `:${words}`}`),
+  story.scenes.map((scene) =>
+    stampsOf(story, scene).map(({ kind, words }) => `${kind}${words && `:${words}`}`),
   );
 
 test("a scene has one stamp of each kind at most, always in the same order", () => {
@@ -89,4 +88,57 @@ test("a stamp for several scenes goes on those that lack it, and off when all ha
   const none = done(clickStamp(fast, both, newStamp("words", "fast")));
   expect(none.thing).toBe("removed");
   expect(look(none.story)).toEqual([[], []]);
+});
+
+test("a stamp is a link to the tag that the story has for it, whatever that is called", () => {
+  const six = withUtilityTags(start);
+  const tag = six.tags.find(({ stamp }) => stamp === "words");
+  const named = done(editTag(six, tag?.id ?? "", { name: "Remark" })).story;
+  const { story } = done(putStamp(named, [first], newStamp("words", "slow")));
+  expect(story.tags).toBe(named.tags);
+  const link = { tag: tag?.id, intensity: 1, role: "", words: "slow" };
+  expect(story.scenes.map(({ tags }) => tags)).toEqual([[link], []]);
+  // Other words leave what the author gave the link.
+  const strong = done(
+    editTagLink(story, first, tag?.id ?? "", { intensity: -3, role: "Act two" }),
+  ).story;
+  const fast = done(clickStamp(strong, [first], newStamp("words", "fast"))).story;
+  expect(fast.scenes[0].tags).toEqual([{ ...link, intensity: -3, role: "Act two", words: "fast" }]);
+});
+
+test("a story without the tag gets it with the first stamp, and only once", () => {
+  const { story } = done(putStamp(start, [first], newStamp("fix")));
+  expect(story.tags).toMatchObject([{ name: "Fix", type: "utility", stamp: "fix", icon: "!" }]);
+  const both = done(addStamp(story, [first, second], newStamp("fix"))).story;
+  expect(both.tags).toBe(story.tags);
+  // Deleting the tag takes the stamp off, and stamping brings a new one.
+  const without = done(deleteTag(both, story.tags[0].id)).story;
+  expect([look(without), countStamps(without)]).toEqual([[[], []], 0]);
+  expect(look(done(putStamp(without, [second], newStamp("fix"))).story)).toEqual([[], ["fix"]]);
+});
+
+test("a tag of the author's that only has the name is never taken for the stamp", () => {
+  const own = done(addTag(start, "fix", "utility"));
+  const also = done(addTag(own.story, "Fix (stamp)", "theme"));
+  const linked = done(linkTag(also.story, second, own.thing.id)).story;
+  const { story } = done(putStamp(linked, [first], newStamp("fix")));
+  expect(story.tags.slice(0, 2)).toEqual([own.thing, also.thing]);
+  expect(story.tags.map(({ name }) => name)).toEqual(["fix", "Fix (stamp)", "Fix (stamp 2)"]);
+  expect(look(story)).toEqual([["fix"], []]);
+  // Clearing the stamps leaves the author's own.
+  expect(clearStamps(story).scenes.map(({ tags }) => tags.length)).toEqual([0, 1]);
+});
+
+test("a tag with another type is no stamp, and keeps what it has when a new one is made", () => {
+  const { story } = done(putStamp(start, [first], newStamp("words", "slow")));
+  const [tag] = story.tags;
+  const typed = done(editTag(story, tag.id, { type: "theme" })).story;
+  expect(look(typed)).toEqual([[], []]);
+  const now = done(putStamp(typed, [first, second], newStamp("words", "fast"))).story;
+  expect(look(now)).toEqual([["words:fast"], ["words:fast"]]);
+  expect(now.tags.map(({ name, type, stamp }) => [name, type, stamp])).toEqual([
+    ["Text", "theme", undefined],
+    ["Text (stamp)", "utility", "words"],
+  ]);
+  expect(now.scenes[0].tags[0]).toEqual({ tag: tag.id, intensity: 1, role: "slow" });
 });

@@ -60,7 +60,6 @@ export function storyFrom(template: Template, title: string): Story {
       precis: "",
       text: "",
       tags: [],
-      stamps: [],
       importance: FIRST_IMPORTANCE,
       target: null,
       angle: null,

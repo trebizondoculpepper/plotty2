@@ -20,7 +20,7 @@ const FLIGHT = ["She runs. The clock strikes. She runs.", "The shoe stays.", "No
 const scene = (id: string, title: string, text: readonly string[]): Scene => ({
   ...{ id, chapter: "ball", title, prompt: "", precis: "" },
   text: text.map((line) => `<p>${line}</p>`).join(""),
-  ...{ notes: "", tags: [], color: null, stamps: [], importance: 2, target: null, angle: null },
+  ...{ notes: "", tags: [], color: null, importance: 2, target: null, angle: null },
 });
 
 function example(): Story {

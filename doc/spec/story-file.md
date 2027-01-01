@@ -170,6 +170,7 @@ interface Scene {
   title: string;
   prompt?: string;
   color?: Color;
+  /** Only in older files: see "Stamps beside the tags". */
   stamps?: Stamp[];
   words?: number;
   /** 1 is minor, 2 standard, 3 major and 4 pivotal. 2 when left out. */
@@ -278,7 +279,7 @@ About some of them:
 - **`formatted`** is there only for an idea with formatting, or with several spaces in a row, and then it counts and not `text`. An older version of the app says that it doesn’t know it and leaves it out, and still has all the words. Without it, each line of `text` is a paragraph.
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`stamp` of a tag** says which of the six [stamps](story-model.md#utility-tags-are-stamps) it is. A tag without it can be a stamp too, since only its type decides that. An older version of the app leaves `stamp` and `words` out and says so.
-- **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
+- **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `words` is the one with the writer's own words, which stand on the link.
 
 ### Pages of notes
 
@@ -288,6 +289,17 @@ An older version of the app kept one page of `notes` on the book, on each chapte
 - **The idea's name says which page it was,** such as `idea_m1_jotter` or `idea_book_jotter`. So reading the same file again gives the same idea. Once the story is saved, the file has the idea and no page, and nothing is made twice.
 - **The file that was opened stays as it was,** until the author saves over it.
 - **An older version of the app** opens a new file and shows these notes as ideas. Its Jotter is empty then. What is written there gives the file a page again, which becomes another idea beside the first.
+
+### Stamps beside the tags
+
+An older version of the app kept a list of `stamps` on each scene, beside its tags. The app still reads it, and no longer writes it.
+
+- **Each stamp becomes a [link](story-model.md#utility-tags-are-stamps)** to the tag with the same `stamp`, with the intensity 1 and no role. Each scene keeps its own words.
+- **A story without that tag gets it,** but only for the kinds that are on a scene. So a story whose author deleted the six gets none back that nothing needs. Its name in the file is `tag_stamp_fix` and so on, and reading the same file again gives the same tag.
+- **A tag of the author's with that name** stays as it is, and the new one is "Fix (stamp)".
+- **A scene that has the link already** keeps its intensity and role. If its words differ from those of the stamp, both stay, with "; " between them.
+- **The file that was opened stays as it was,** until the author saves over it. The same holds for a copy in the browser and the steps of Undo beside it: they are turned into this form as they are read.
+- **An older version of the app** opens a new file with these tags and links as ordinary ones. It shows no stamps on the scenes, and says that it leaves the words out.
 
 ## Saving
 

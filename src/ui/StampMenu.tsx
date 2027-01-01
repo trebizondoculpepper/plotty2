@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Popover } from "react-aria-components/Popover";
-import { clickStamp, hasStamp, newStamp, putStamp, STAMP_LOOKS, STAMPS } from "../model/stamps.ts";
+import { clickStamp, putStamp, stampsOf } from "../model/stampLinks.ts";
+import { newStamp, STAMP_LOOKS, STAMPS } from "../model/stamps.ts";
 import type { Scene } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
@@ -17,7 +18,8 @@ export function StampMenu({ story, change, scene }: StampMenuProps) {
   const button = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const { id } = scene;
-  const old = scene.stamps.find(({ kind }) => kind === "words");
+  const stamps = stampsOf(story, scene);
+  const old = stamps.find(({ kind }) => kind === "words");
   return (
     <>
       <button
@@ -39,7 +41,7 @@ export function StampMenu({ story, change, scene }: StampMenuProps) {
       >
         <div className={styles.kinds}>
           {STAMPS.map((kind) => {
-            const isOn = hasStamp(scene, kind);
+            const isOn = stamps.some((stamp) => stamp.kind === kind);
             const { name, sign } = STAMP_LOOKS[kind];
             return (
               <button

@@ -1,13 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import {
-  clickStamp,
-  newStamp,
-  removeStamp,
-  STAMP_LOOKS,
-  STAMPS,
-  stampName,
-  type StampKind,
-} from "../model/stamps.ts";
+import { clickStamp, removeStamp } from "../model/stampLinks.ts";
+import { newStamp, STAMP_LOOKS, STAMPS, stampName, type StampKind } from "../model/stamps.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { attempt } from "../state/attempt.ts";
 import { useSwitch } from "../state/useSwitch.ts";

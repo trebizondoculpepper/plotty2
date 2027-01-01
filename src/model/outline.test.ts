@@ -11,7 +11,7 @@ import {
 } from "./story.ts";
 
 const scene = (id: string, chapter: string | null, title: string, more: Partial<Scene>): Scene => ({
-  ...{ id, chapter, title, prompt: "", precis: "", text: "", notes: "", tags: [], stamps: [] },
+  ...{ id, chapter, title, prompt: "", precis: "", text: "", notes: "", tags: [] },
   ...{ color: null, importance: 2, target: null, angle: null },
   ...more,
 });

@@ -2,6 +2,8 @@ import { expect, test } from "vite-plus/test";
 import { addIdea, editIdea } from "../model/ideas.ts";
 import { addPicture, chooseScenePicture, namePicture } from "../model/pictures.ts";
 import { moveScenes } from "../model/sceneOrder.ts";
+import { putStamp } from "../model/stampLinks.ts";
+import { newStamp } from "../model/stamps.ts";
 import {
   addChapter,
   addScene,
@@ -46,6 +48,20 @@ test("a tag that is gone doesn't name the scenes that had it", () => {
     "“Kindness” is gone.",
   );
   expect(changeWords(tag.story, linked)).toBe("The tags of “Ash” changed.");
+});
+
+test("a stamp is called one, although it is a link to a tag", () => {
+  // The first one of its kind makes the tag as well.
+  const fixed = done(putStamp(story, [ash], newStamp("fix"))).story;
+  expect(both(fixed)).toEqual([
+    "“Fix” is back. The stamps of “Ash” changed.",
+    "“Fix” is gone. The stamps of “Ash” changed.",
+  ]);
+  const snowy = done(putStamp(fixed, [snow], newStamp("fix"))).story;
+  expect(changeWords(fixed, snowy)).toBe("The stamps of “Snow” changed.");
+  const tag = done(addTag(snowy, "Kindness"));
+  const linked = done(linkTag(tag.story, snow, tag.thing.id)).story;
+  expect(changeWords(tag.story, linked)).toBe("The tags of “Snow” changed.");
 });
 
 test("a move says where the scenes are now", () => {

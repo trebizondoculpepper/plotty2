@@ -1,10 +1,11 @@
 import { expect, test } from "vite-plus/test";
 import { countKinds, notesToBrowse, searchable, searchStory, type Found } from "./search.ts";
 import { FIRST_PROMPT, newStory, type Idea, type Scene, type Story } from "./story.ts";
+import { stampTag } from "./utilityTags.ts";
 
 const plainScene: Scene = {
   ...{ id: "", chapter: null, title: "", prompt: FIRST_PROMPT, precis: "", text: "", notes: "" },
-  ...{ tags: [], color: null, stamps: [], importance: 2, target: null, angle: null },
+  ...{ tags: [], color: null, importance: 2, target: null, angle: null },
 };
 const plainIdea: Idea = {
   ...{ id: "", text: "", type: "event", x: 0, y: 0, where: "board", reason: "", color: null },
@@ -28,8 +29,10 @@ function rainy(): Story {
         ...{ id: "late", chapter: "c2", title: "Rain late" },
         precis: '<p>A <mark data-n="n1">ra<strong>in</strong></mark> &amp; more</p>',
         text: "<p>First line</p><p>Then RAIN and rain</p>",
-        stamps: [{ kind: "words", words: "more rain" }],
-        tags: [{ tag: "t1", intensity: 5, role: "Brings rain" }],
+        tags: [
+          { tag: "t1", intensity: 5, role: "Brings rain" },
+          { tag: "t2", intensity: 1, role: "", words: "more rain" },
+        ],
       },
       { ...plainScene, id: "early", chapter: "c1", title: "Early rain" },
     ],
@@ -38,6 +41,7 @@ function rainy(): Story {
         ...{ id: "t1", name: "Rainmaker", type: "character", icon: null, color: null },
         ...{ otherNames: ["Mr Rain"], description: "<p>Rain man</p>", notes: "Rain notes" },
       },
+      stampTag("words", "t2"),
     ],
     ideas: [
       { ...plainIdea, id: "i1", text: "Rain dance\nSecond line" },

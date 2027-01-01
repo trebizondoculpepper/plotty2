@@ -32,8 +32,8 @@ export const TYPE_NAMES: Readonly<Record<Kind, string>> = {
 /** Every field of a type in the file, as TypeScript, in the order in which they are written. */
 type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
 
-/** Without the notes that only older files have. */
-type Written<Type> = Omit<Type, "notes">;
+/** Without what only older files have. */
+type Written<Type> = Omit<Type, "notes" | "stamps">;
 
 /**
  * A story as TypeScript that only defines it. The same story always gives the same text. With
@@ -95,11 +95,6 @@ export function writeStory(story: Story, isApart = false): string {
             };
             return `{ ${present(fields).join(", ")} }`;
           }),
-        ),
-        stamps: list(
-          scene.stamps.map(({ kind, words }) =>
-            kind === "words" ? `{ words: ${quote(words)} }` : quote(kind),
-          ),
         ),
         importance: scene.importance === FIRST_IMPORTANCE ? null : String(scene.importance),
         target: scene.target === null ? null : String(scene.target),

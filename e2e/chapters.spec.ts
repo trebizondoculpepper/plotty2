@@ -63,7 +63,6 @@ function example(): Story {
       notes: "",
       tags: [],
       color: null,
-      stamps: [],
       importance: 2 as const,
       target: null,
       angle: null,

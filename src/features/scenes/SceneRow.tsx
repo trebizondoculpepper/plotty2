@@ -44,7 +44,7 @@ export function SceneRow({ story, scene, selecting, quarter, ...is }: SceneRowPr
       <SceneGrip />
       <span {...scenePaint(scene.color, quarter)} className={`${look.card} ${styles.mark}`} />
       <span className={styles.title}>{sceneTitle(scene)}</span>
-      <Stamps scene={scene} />
+      <Stamps story={story} scene={scene} />
       <IdeaBulb link={{ kind: "scene", id: scene.id }} name={sceneTitle(scene)} isInOption />
       {/* The heading of its list says it to a screen reader. */}
       <span aria-hidden="true" className={styles.where}>

@@ -8,7 +8,7 @@ What a story is made of, and the rules that hold whichever view changes it. How 
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Story**   | title, [synopsis](story-page.md#synopsis), [kind of story](#kind-of-story), scenes, chapters, tags, ideas and the links between them, and the [guide](wheel.md#guidance) in the hub of the wheel                         |
 | **Chapter** | id, title, an optional colour. Chapters have an order                                                                                                                                                                    |
-| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, words, [importance and target](#importance-and-target), colour, stamps, tags, place on the outer track while it is unplaced                                    |
+| **Scene**   | id, chapter if it is placed, title, prompt, précis, text, words, [importance and target](#importance-and-target), colour, tags, place on the outer track while it is unplaced                                            |
 | **Tag**     | id, name, icon, description, kind, colour, other names, notes                                                                                                                                                            |
 | **Picture** | id, the scene, chapter, tag or idea that it shows, a name, the description that it was made from, what can be seen in it, and the image                                                                                  |
 | **Idea**    | id, type, words, drawing, place on the board, status, colour, the passages it is about, links to the scenes and tags it became, and to the scenes and chapters it [belongs to](ideas.md#belonging-to-a-scene-or-chapter) |
@@ -167,7 +167,7 @@ A chapter and an act are the same concept: a play has acts, and a book has chapt
 
 A new story gets the chapters and beats of its [template](templates.md), or none. It has the title that the author gave it, or "". A completely blank one has one chapter, named "Chapter 1", and no scenes. Every new story also has the six [Utility tags](#utility-tags-are-stamps).
 
-A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, ideas about a passage or linked directly to it, tags, colour, words, target or stamps, and is of standard importance. Its chapter doesn't matter. "Clear unused beats" removes only untouched ones.
+A beat of a template is **untouched** when it still has the title and the prompt that the template gave it, is placed, and has no précis, text, ideas about a passage or linked directly to it, tags, colour, words or target, and is of standard importance. A stamp is a tag too. Its chapter doesn't matter. "Clear unused beats" removes only untouched ones.
 
 ## Threads
 
@@ -242,7 +242,16 @@ A stamp is how a tag of the type Utility shows. There is one kind of tag, with o
 - A tag that has one of the names already, in any capitals and of any type, stays as it is, and that one isn't added.
 - The icon "Aa" counts as one symbol.
 
-Until the stamps have moved to tags, the [Stamps window](shared-windows.md#stamps) and the marks on scenes still have a list of their own. A Utility tag then shows like any other tag, except that [Threads](threads.md#the-list-of-tags) and [Intensity](intensity.md#choosing-what-shows) leave it out at first, and nothing has words on a link yet but a story file that was written so.
+The [Stamps window](shared-windows.md#stamps), the scene menu and the marks on scenes know the six. Each puts on a stamp by linking the scene to the tag with that mark, and takes it off by ending the link. So a stamped scene also has the tag among its tags, with an intensity and a role that the author can change there.
+
+- **Other words leave the link as it is.** Stamping a scene with another text changes only the words, and not the intensity or the role.
+- **If the story has no tag with the mark,** the first stamp of that kind makes one, as a new story has it, in the same step of Undo. That happens when the author deleted it or gave it another type, and in a story from before the six. The tag with another type then loses the mark and keeps everything else, with any words in its roles.
+- **A tag that only has the name is never taken for the stamp.** The new one is called "Fix (stamp)" beside it, or "Fix (stamp 2)" if that is taken too. Both can be renamed.
+- **"CLEAR STAMPS" ends the links to the six** and leaves the tags, and other links.
+- Any other Utility tag shows like a tag so far. It isn't in the Stamps window yet, and isn't a mark on a scene.
+- [Threads](threads.md#the-list-of-tags) and [Intensity](intensity.md#choosing-what-shows) leave Utility tags out at first.
+
+A story from before this had a list of stamps on each scene. What becomes of it is in [Story file](story-file.md#stamps-beside-the-tags).
 
 #### An example
 

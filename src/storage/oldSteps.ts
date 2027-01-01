@@ -9,7 +9,10 @@ import {
   type Scene,
   type Story,
 } from "../model/story.ts";
+import type { Stamp } from "../model/stamps.ts";
 import { ideasOfPages, type OldPage } from "./oldPages.ts";
+import { stampsAsLinks } from "./oldStamps.ts";
+import { diff, patched } from "./patch.ts";
 
 /** What an idea had while it could be a note on one passage only. */
 interface About {
@@ -22,6 +25,14 @@ interface About {
 type PlainIdea = Omit<Idea, "text"> & { readonly text: string };
 type FirstIdea = Omit<PlainIdea, "passages"> & { readonly about: About | null };
 
+/** Before a stamp was a link to a tag. */
+interface Stamped {
+  readonly stamps: readonly Stamp[];
+}
+interface WithStamps extends Omit<Story, "scenes"> {
+  readonly scenes: readonly (Scene & Stamped)[];
+}
+
 /** Before each note in the Jotter was an idea. */
 interface Page {
   readonly notes: RichText;
@@ -29,7 +40,7 @@ interface Page {
 interface With<Each>
   extends Omit<Story, "ideas" | "scenes" | "chapters" | "unplacedChapters">, Page {
   readonly ideas: readonly Each[];
-  readonly scenes: readonly (Scene & Page)[];
+  readonly scenes: readonly (Scene & Page & Stamped)[];
   readonly chapters: readonly (Chapter & Page)[];
   readonly unplacedChapters: readonly (Chapter & Page)[];
 }
@@ -39,6 +50,7 @@ export interface OldStories {
   readonly 1: With<FirstIdea>;
   readonly 2: With<PlainIdea>;
   readonly 3: With<Idea>;
+  readonly 4: WithStamps;
 }
 
 /** The same versions as they are now, from steps of the first shape. */
@@ -56,20 +68,35 @@ export function fromThirdShape(stories: readonly OldStories[3][]): readonly Stor
   return converted(stories, (idea) => idea);
 }
 
+/** And from steps of the fourth one. */
+export function fromFourthShape(stories: readonly OldStories[4][]): readonly Story[] {
+  const withoutList = eachOnce(({ stamps: _stamps, ...scene }: Scene & Stamped): Scene => scene);
+  const all: Story[] = [];
+  for (const old of stories) {
+    const stamps = new Map(old.scenes.map((scene) => [scene.id, scene.stamps]));
+    const now = stampsAsLinks({ ...old, scenes: withoutList(old.scenes) }, stamps);
+    const before = all.at(-1);
+    const change = before && diff(before, now);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- it equals the story
+    all.push(change ? (patched(before, change) as Story) : now);
+  }
+  return all;
+}
+
 /** What two versions share they go on sharing, as Undo expects. */
 function converted<Old>(
   stories: readonly With<Old>[],
   convert: (old: Old) => Idea,
 ): readonly Story[] {
   const ideas = eachOnce(convert);
-  const scenes = eachOnce(withoutPage<Scene>);
+  const scenes = eachOnce(withoutPage<Scene & Stamped>);
   const chapters = eachOnce(withoutPage<Chapter>);
   /** The ideas that pages became, by what they are about, their ids and words. */
   const ofPages = new Map<string, Idea>();
   let last: readonly Idea[] = [];
-  return stories.map((old) => {
+  const withStamps = stories.map((old) => {
     const { notes: _, ...others } = old;
-    const story: Story = {
+    const story: WithStamps = {
       ...others,
       scenes: scenes(old.scenes),
       chapters: chapters(old.chapters),
@@ -86,6 +113,7 @@ function converted<Old>(
     if (all.length !== last.length || all.some((idea, i) => idea !== last[i])) last = all;
     return { ...story, ideas: last };
   });
+  return fromFourthShape(withStamps);
 }
 
 /** Converts the things in lists. The same thing, and the same list, gives the same one each time. */

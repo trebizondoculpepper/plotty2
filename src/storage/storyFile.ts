@@ -97,7 +97,10 @@ export interface Scene {
   /** Only in an older file. */
   notes?: RichText;
   tags?: TagLink[];
-  /** One of each kind at most. */
+  /**
+   * Only in an older file, one of each kind at most. Each is read as a link to the tag that is this
+   * stamp, which the story gets if it has none.
+   */
   stamps?: Stamp[];
   /** 1 is minor, 2 standard, 3 major and 4 pivotal. 2 when left out. */
   importance?: 1 | 2 | 3 | 4;

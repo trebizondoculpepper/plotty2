@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { addIdea, addNoteOn } from "../model/ideas.ts";
 import { addPicture } from "../model/pictures.ts";
 import { linesOf } from "../model/richText.ts";
+import { putStamp, stampKinds, stampsOf } from "../model/stampLinks.ts";
+import { newStamp } from "../model/stamps.ts";
 import {
   WHOLE_BOOK,
   type Belonging,
@@ -1141,8 +1143,21 @@ const PAGE = "_jotter";
 
 const OLD_SHAPES = { 1: firstShape, 2: secondShape, 3: (idea: Idea) => idea };
 
+/** Before a stamp on a scene was a link to a tag. */
+function withStampLists(story: Story) {
+  const kinds = stampKinds(story.tags);
+  return {
+    ...story,
+    scenes: story.scenes.map((scene) => ({
+      ...scene,
+      tags: scene.tags.filter(({ tag }) => !kinds.has(tag)),
+      stamps: stampsOf(story, scene),
+    })),
+  };
+}
+
 /** Before each note in the Jotter was an idea. */
-function withPages({ ideas, ...story }: Story) {
+function withPages({ ideas, ...story }: ReturnType<typeof withStampLists>) {
   const page = (id: string) => ideas.find((idea) => idea.id === id + PAGE)?.text ?? "";
   const each = <Thing extends { id: string }>(things: readonly Thing[]) =>
     things.map((thing) => ({ ...thing, notes: page(thing.id) }));
@@ -1157,13 +1172,15 @@ function withPages({ ideas, ...story }: Story) {
 }
 
 /** Writes what is kept as an older version of the app did. */
-async function asInShape(shape: 1 | 2 | 3, page: Page) {
-  const old = all(page.history)
-    .map(withPages)
-    .map(({ ideas, ...story }) => ({
-      ...story,
-      ideas: ideas.map((idea): unknown => OLD_SHAPES[shape](idea)),
-    }));
+async function asInShape(shape: 1 | 2 | 3 | 4, page: Page) {
+  const stamped = all(page.history).map(withStampLists);
+  const old: readonly unknown[] =
+    shape === 4
+      ? stamped
+      : stamped.map(withPages).map(({ ideas, ...story }) => ({
+          ...story,
+          ideas: ideas.map((idea): unknown => OLD_SHAPES[shape](idea)),
+        }));
   const kept = await rows();
   const changed = kept.map((each) => {
     const value: unknown = JSON.parse(each.text);
@@ -1193,7 +1210,7 @@ function paged(story: Story, link: Belonging, text: string): Story {
   return { ...now, ideas: ideas.map((idea) => (idea === thing ? { ...idea, id } : idea)) };
 }
 
-test.each([1, 2, 3] as const)(
+test.each([1, 2, 3, 4] as const)(
   "steps of the older shape %i are undone and redone, and go on",
   async (shape) => {
     const page = await open();
@@ -1213,6 +1230,9 @@ test.each([1, 2, 3] as const)(
     page.edit((story) =>
       paged(story, { kind: "scene", id: scene.id }, "<p>Rain and <i>snow</i></p>"),
     );
+    page.edit((story) => done(putStamp(story, [scene.id], newStamp("fix"))).story);
+    page.edit((story) => done(putStamp(story, [scene.id], newStamp("words", "slow"))).story);
+    page.edit((story) => done(putStamp(story, [scene.id], newStamp("words", "fast"))).story);
     page.name("Written and then undone");
     page.undo();
     await pass();
@@ -1227,7 +1247,7 @@ test.each([1, 2, 3] as const)(
     again.name("Later");
     await pass();
     // All of it has the new shape by now, and the third page reads it like any other.
-    expect((await rows()).filter(({ text }) => text.includes('"about"'))).toEqual([]);
+    expect((await rows()).filter(({ text }) => /"(about|stamps)"/.test(text))).toEqual([]);
     expect((await rows()).some(({ text }) => text.includes("<p>Mine</p><p></p>"))).toBe(true);
     const third = await open();
     expect(third.lost).toBe(0);
@@ -1272,9 +1292,8 @@ test("the steps are of the shape that a story has now", async () => {
       "story.ideas: became belongsTo color drawing id passages reason tags text type where x y",
       "story.links: between label",
       "story.pictures: id image name of shows source standsForScene",
-      "story.scenes.stamps: kind words",
       "story.scenes.tags: intensity role tag words",
-      "story.scenes: angle chapter color id importance precis prompt stamps tags target text title",
+      "story.scenes: angle chapter color id importance precis prompt tags target text title",
       "story.tags: color description icon id name notes otherNames stamp type",
       "story.unplacedChapters: color id title",
       "story: chapters guide hub ideas kind links pictures scenes synopsis tags title unplacedChapters",

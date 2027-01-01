@@ -165,7 +165,7 @@ interface GroupProps {
 }
 
 function Group(props: GroupProps) {
-  const { chapter, title, scenes, isFolded, read, onFold, onRead, onAdd } = props;
+  const { story, chapter, title, scenes, isFolded, read, onFold, onRead, onAdd } = props;
   const id = useId();
   const { move, place } = useSceneActions();
   const { className, ...drop } = useDropEnd(chapter);
@@ -197,7 +197,7 @@ function Group(props: GroupProps) {
       {!isFolded && scenes.length > 0 && (
         <ol>
           {scenes.map((scene) => (
-            <Row key={scene.id} scene={scene} onMove={() => place([scene.id])}>
+            <Row key={scene.id} story={story} scene={scene} onMove={() => place([scene.id])}>
               <button
                 type="button"
                 data-scene={scene.id}
@@ -219,18 +219,19 @@ function Group(props: GroupProps) {
 }
 
 interface RowProps {
+  readonly story: Story;
   readonly scene: Scene;
   readonly onMove: () => void;
   readonly children: ReactNode;
 }
 
-function Row({ scene, onMove, children }: RowProps) {
+function Row({ story, scene, onMove, children }: RowProps) {
   const { moveProps } = useMovableScene(scene.id);
   return (
     <li {...moveProps} className={`${styles.row} ${moveProps.className}`}>
       <MoveButton title={sceneTitle(scene)} onMove={onMove} />
       {children}
-      <Stamps scene={scene} />
+      <Stamps story={story} scene={scene} />
       <IdeaBulb link={{ kind: "scene", id: scene.id }} name={sceneTitle(scene)} />
     </li>
   );

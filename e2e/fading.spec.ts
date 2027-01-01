@@ -2,7 +2,10 @@ import { chapterChooser, closeChapterList } from "./chapterBar.ts";
 import { notesIn, withNotes } from "./jotterNotes.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
+import { putStamp } from "../src/model/stampLinks.ts";
+import { newStamp } from "../src/model/stamps.ts";
 import type { Idea, Story, Tag } from "../src/model/story.ts";
+import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
 import { LABELS } from "../src/theme/palettes.ts";
 import { button } from "./byName.ts";
@@ -29,7 +32,7 @@ function full(): Story {
     ...{ drawing: "", tags: [], became: [], belongsTo: [], passages: [] },
     ...more,
   });
-  return {
+  const all: Story = {
     ...story,
     chapters: story.chapters.map((chapter, i) => ({
       ...chapter,
@@ -46,15 +49,14 @@ function full(): Story {
       color: scene.id === "sash" ? RED : scene.id === "srose" ? BLUE : null,
       precis: "<p>She waits.</p>",
       text: '<p>It <span style="color: #c62828">burns</span> <mark style="background-color: #ffe066">low</mark>.</p>',
-      stamps: [
-        { kind: "question", words: "" },
-        { kind: "words", words: "Again" },
-      ],
       tags: ["sash", "sfog"].includes(scene.id)
         ? [{ tag: "tmara", intensity: 2, role: "lost" }]
         : [{ tag: "tfay", intensity: 1, role: "found" }],
     })),
   };
+  const scenes = all.scenes.map(({ id }) => id);
+  const asked = done(putStamp(all, scenes, newStamp("question"))).story;
+  return done(putStamp(asked, scenes, newStamp("words", "Again"))).story;
 }
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name });

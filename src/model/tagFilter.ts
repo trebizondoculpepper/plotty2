@@ -1,4 +1,5 @@
-import { hasStamp, type StampKind } from "./stamps.ts";
+import { hasStamp } from "./stampLinks.ts";
+import type { StampKind } from "./stamps.ts";
 import type { Color, Scene, Story, Tag } from "./story.ts";
 
 /** What the author narrows the scenes down to. It never changes the story. */
@@ -24,7 +25,7 @@ export function filterBy(
   const left = scenes.filter(
     (scene) =>
       (tag && !hasTag(scene, tag.id)) ||
-      (stamp && !hasStamp(scene, stamp)) ||
+      (stamp && !hasStamp({ tags }, scene, stamp)) ||
       (color && scene.color !== color),
   );
   return { tag, stamp, color, faded: new Set(left.map(({ id }) => id)) };

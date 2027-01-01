@@ -62,15 +62,8 @@ import {
   weighScene,
   WHOLE_BOOK,
 } from "../model/story.ts";
-import {
-  addStamp,
-  clearStamps,
-  clickStamp,
-  newStamp,
-  putStamp,
-  removeStamp,
-  STAMPS,
-} from "../model/stamps.ts";
+import { addStamp, clearStamps, clickStamp, putStamp, removeStamp } from "../model/stampLinks.ts";
+import { newStamp, STAMPS } from "../model/stamps.ts";
 import { chooseKind, STORY_KINDS } from "../model/storyKind.ts";
 import {
   addTaggedScene,
@@ -527,11 +520,15 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       return recolor(story, part, [one(things), other(things)], color);
     },
   ),
-  edit("click with a stamp", null, [pick, stamp], (story, scene, mark) =>
+  edit("click with a stamp", "tags", [pick, stamp], (story, scene, mark) =>
     clickStamp(story, [scene(story.scenes)], mark),
   ),
-  edit("stamp scenes", null, [pick, pick, stamp, fc.boolean()], (story, one, other, mark, isNew) =>
-    (isNew ? putStamp : addStamp)(story, [one(story.scenes), other(story.scenes)], mark),
+  edit(
+    "stamp scenes",
+    "tags",
+    [pick, pick, stamp, fc.boolean()],
+    (story, one, other, mark, isNew) =>
+      (isNew ? putStamp : addStamp)(story, [one(story.scenes), other(story.scenes)], mark),
   ),
   edit("remove a stamp", null, [pick, fc.constantFrom(...STAMPS)], (story, scene, kind) =>
     removeStamp(story, [scene(story.scenes)], kind),

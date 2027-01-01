@@ -20,7 +20,6 @@ const scene = (title: string, inChapter: string | null, words: Partial<Scene> = 
   text: "",
   tags: [],
   color: null,
-  stamps: [],
   importance: 2,
   target: null,
   angle: null,

@@ -17,15 +17,8 @@ import {
   storyOrder,
   type SceneSpot,
 } from "../model/sceneOrder.ts";
-import {
-  addStamp,
-  hasStamp,
-  newStamp,
-  removeStamp,
-  STAMP_LOOKS,
-  STAMPS,
-  type StampKind,
-} from "../model/stamps.ts";
+import { addStamp, hasStamp, removeStamp } from "../model/stampLinks.ts";
+import { newStamp, STAMP_LOOKS, STAMPS, type StampKind } from "../model/stamps.ts";
 import { recolor, sharedColor } from "../model/recolor.ts";
 import {
   deleteScenes,
@@ -380,7 +373,7 @@ export function SceneActions({
 
   function stampItem(ids: readonly string[], scenes: readonly Scene[], kind: StampKind): Item {
     const { sign, name } = STAMP_LOOKS[kind];
-    if (scenes.every((scene) => hasStamp(scene, kind))) {
+    if (scenes.every((scene) => hasStamp(story, scene, kind))) {
       return {
         label: `Remove stamp: ${sign} ${name}`,
         run: () => attempt(story, change, (now) => removeStamp(now, ids, kind)),

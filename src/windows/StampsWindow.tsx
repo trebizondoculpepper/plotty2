@@ -1,13 +1,6 @@
 import { useEffect, useId, useState } from "react";
-import {
-  allHaveStamp,
-  clearStamps,
-  countStamps,
-  newStamp,
-  STAMP_LOOKS,
-  STAMPS,
-  type StampKind,
-} from "../model/stamps.ts";
+import { allHaveStamp, clearStamps, countStamps } from "../model/stampLinks.ts";
+import { newStamp, STAMP_LOOKS, STAMPS, type StampKind } from "../model/stamps.ts";
 import look from "../ui/Stamps.module.css";
 import { count } from "../ui/words.ts";
 import type { ViewProps } from "../view.ts";
@@ -56,7 +49,7 @@ export function StampsWindow({ story, change, stamping, selected }: StampsWindow
               aria-label={STAMP_LOOKS[kind].name}
               title={STAMP_LOOKS[kind].name}
               aria-pressed={
-                isForAll ? allHaveStamp(scenes, newStamp(kind, words)) : kind === picked
+                isForAll ? allHaveStamp(story, scenes, newStamp(kind, words)) : kind === picked
               }
               className={look.stamp}
               onClick={() => {

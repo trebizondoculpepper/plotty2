@@ -38,6 +38,8 @@ The test is [e2e/tagsByName.spec.ts](../../e2e/tagsByName.spec.ts), where no oth
 
 **The six tags of a new story** (#750) are ordinary tags: each has its plain name, and a screen reader leaves out the sign that is its icon. Writing one of their names stamps nothing, offers nothing and says nothing. The tests are in [e2e/tags.spec.ts](../../e2e/tags.spec.ts) and [e2e/names.spec.ts](../../e2e/names.spec.ts).
 
+**A stamp on a scene is a link to one of these tags** (#751). Putting a stamp on, taking it off and clearing them all work as before, with the same buttons, menus, names and messages. What is new is that the tag then also stands among the tags of the scene, with its plain name, and can be taken off there. Undo says "The stamps of “Ash” changed." as before. If the stamp had to make its tag first, it says that as well. The tests are in [e2e/stamps.spec.ts](../../e2e/stamps.spec.ts). Nobody tried this with a screen reader.
+
 ## Results
 
 | Criterion                         | Result     | Evidence                                                                                                                         |
