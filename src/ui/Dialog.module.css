@@ -67,6 +67,19 @@
   flex-direction: column;
 }
 
+/* It comes from its edge, and goes at once. Nothing is left on it that what opens in it would follow. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] {
+    transition: translate 180ms var(--settle);
+  }
+
+  @starting-style {
+    .drawer[open] {
+      translate: 100%;
+    }
+  }
+}
+
 /* A skin can give it a look of its own. */
 :where(.drawer) > .caption {
   display: flex;

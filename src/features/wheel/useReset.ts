@@ -11,6 +11,7 @@ export function returning(angle: number, progress: number): number {
   const extra = Math.sign(distance) * Math.min(3, Math.abs(distance) * 0.04);
   const peak = 0.78;
   const t = progress < peak ? progress / peak : (progress - peak) / (1 - peak);
+  // The same curve as `--settle`, which what moves without a rebound uses.
   const ease = t * t * (3 - 2 * t);
   return onCircle(progress < peak ? angle + (distance + extra) * ease : extra * (1 - ease));
 }

@@ -23,6 +23,11 @@
   }
 }
 
+:root {
+  /* How something that moves by itself starts and comes to rest: t² (3 - 2t), as in `useReset.ts`. */
+  --settle: cubic-bezier(0.3333, 0, 0.6667, 1);
+}
+
 body {
   margin: 0;
   background: var(--page);
