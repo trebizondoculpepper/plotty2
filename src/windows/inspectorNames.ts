@@ -8,6 +8,7 @@ export function inspectorNames(story: Story, things: readonly Thing[]): readonly
   return tabNames(story, things).map(({ name, where }, i) => {
     const { kind, id } = things[i];
     if (kind === "jotter") return "Jotter";
+    if (kind === "note" || kind === "notes") return name;
     if (kind === "guidance") return "Guidance";
     // Its name begins with that already.
     if (kind === "scene-info" || kind === "chapter-info" || kind === "story-info")

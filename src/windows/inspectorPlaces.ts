@@ -27,6 +27,13 @@ const atTheSide = (step: number): Place => ({
   height: 400,
 });
 
+/** Where the margin of Text is. */
+const besideMargin = (size: { readonly width: number; readonly height: number }): Place => ({
+  x: window.innerWidth - size.width - 24,
+  y: 212,
+  ...size,
+});
+
 /** How far the Jotter stands from the edges of the window at first, in pixels. */
 const EDGE = 16;
 
@@ -40,6 +47,11 @@ export function standOf(kind: Kind): Stand {
         start: { x: EDGE, y: window.innerHeight - size.height - EDGE, ...size },
       };
     }
+    // The names are older than the docks, so that what the device remembers still counts.
+    case "note":
+      return { name: "margin-note-1", start: besideMargin({ width: 320, height: 440 }) };
+    case "notes":
+      return { name: "margin-notes", start: besideMargin({ width: 340, height: 440 }) };
     case "scene":
       return { name: "edit-scene", start: { x: 24, y: 240, width: 560, height: 480 } };
     case "chapter":

@@ -1,10 +1,11 @@
 import { chapterWhere } from "./chapters.ts";
+import { notesOn } from "./passages.ts";
 import { allChapters } from "./placement.ts";
 import { sceneWhere } from "./scenePlace.ts";
 import type { Story } from "./story.ts";
 import { chapterTitle, ideaWords, sceneTitle, storyTitle } from "./titles.ts";
 
-/** A scene, a chapter, a tag or an idea, the figures of something, the advice of a guide, or the Jotter, which is about no single one. */
+/** A scene, a chapter, a tag or an idea, the figures of something, the advice of a guide, a note on a passage by the id of that, all notes, or the Jotter, which is about no single one. */
 export interface Thing {
   readonly kind:
     | "scene"
@@ -12,6 +13,8 @@ export interface Thing {
     | "tag"
     | "idea"
     | "jotter"
+    | "note"
+    | "notes"
     | "guidance"
     | "scene-info"
     | "chapter-info"
@@ -63,6 +66,11 @@ const isSame = (one: string, other: string) =>
 function nameOf(story: Story, { kind, id }: Thing): string {
   if (kind === "jotter") return "Jotter";
   if (kind === "guidance") return "Guidance";
+  if (kind === "notes") return "Margin notes";
+  if (kind === "note") {
+    const { scene, number } = noteAt(story, id);
+    return scene ? `${sceneTitle(scene)}, note${number === null ? "" : ` ${number}`}` : "Note";
+  }
   if (kind === "story-info") return `Info: ${storyTitle(story)}`;
   if (kind === "scene-info") return `Info: ${nameOf(story, { kind: "scene", id })}`;
   if (kind === "chapter-info") return `Info: ${nameOf(story, { kind: "chapter", id })}`;
@@ -79,9 +87,19 @@ function nameOf(story: Story, { kind, id }: Thing): string {
   return scene ? sceneTitle(scene) : "Scene";
 }
 
+/** The scene of a note, its number there, and the words that it is on. */
+function noteAt(story: Story, id: string | null) {
+  const passage = story.ideas.flatMap(({ passages }) => passages).find((each) => each.id === id);
+  const scene = story.scenes.find((each) => each.id === passage?.scene);
+  const note = scene && notesOn(story, scene).find((each) => each.passage.id === id);
+  return { scene, number: note?.place?.number ?? null, words: passage?.words ?? "" };
+}
+
 function whereIs(story: Story, { kind, id }: Thing): string {
   if (kind === "jotter") return "Notes";
   if (kind === "guidance") return "Story structure";
+  if (kind === "notes") return "Text";
+  if (kind === "note") return `“${noteAt(story, id).words}”`;
   if (kind === "story-info") return "Story";
   if (kind === "tag") return "Tag";
   if (kind === "idea") return "Idea";

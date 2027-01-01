@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
-import type { NoteChoice } from "../../state/inspectors.ts";
+import type { NoteChoice } from "../state/inspectors.ts";
 
 /** Between an open note and the edge of the window, in pixels. */
 const GAP = 8;

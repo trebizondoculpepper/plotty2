@@ -5,6 +5,7 @@ import type { Story } from "../src/model/story.ts";
 import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
+import { toMargin } from "./inspector.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { view } from "./skins.ts";
@@ -64,7 +65,7 @@ test("all notes float as one list in the order of the story, and go back to the 
   await expectAccessible(page);
 
   const ways = [
-    () => panel(page).getByRole("button", { name: "Return to margin" }).press("Enter"),
+    () => toMargin(panel(page)),
     () => button(page, "Close Margin notes").click(),
     () => page.keyboard.press("Escape"),
     () => button(page, "Return notes to margin").press("Enter"),
@@ -107,7 +108,7 @@ test("a note in the floating list is the one of the margin, and the text stays w
   await expect(panel(page).getByRole("button", { name: /^Note 2 on/ })).toBeFocused();
   await expect(panel(page)).toContainText("Louder");
 
-  await panel(page).getByRole("button", { name: "Return to margin" }).click();
+  await toMargin(panel(page));
   await expect(panel(page)).toHaveCount(0);
   expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
   await expect(notesOn(page, "Ash")).toContainText("Louder");

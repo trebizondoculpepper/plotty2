@@ -6,9 +6,11 @@ import { MoveProse } from "./MoveProse.tsx";
 import { activeIdeas } from "../../model/ideas.ts";
 import { placedIn } from "../../model/placement.ts";
 import { tagWords } from "../../model/tags.ts";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import {
+  use,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useMemo,
@@ -19,11 +21,10 @@ import {
 } from "react";
 import { isChapterShown } from "../../model/chapters.ts";
 import { readingOf, type ReadScene } from "../../model/reading.ts";
-import { addScene, type Tag } from "../../model/story.ts";
+import { addScene, type Story, type Tag } from "../../model/story.ts";
 import { hasTag } from "../../model/tagFilter.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
-import { count as countUse } from "../../reports/reports.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
 import { useHeight } from "../../ui/useHeight.ts";
 import { isLeftBehind, useTopHeight } from "../../ui/useTopHeight.ts";
@@ -48,22 +49,26 @@ import { useSaid } from "../../ui/useSaid.ts";
 import { Contents } from "./Contents.tsx";
 import { Draft, type NotesInText } from "./Draft.tsx";
 import { Edge } from "./Edge.tsx";
-import { DetachedNote } from "./DetachedNote.tsx";
-import { FloatingNotes } from "./FloatingNotes.tsx";
 import { FindReplace } from "./FindReplace.tsx";
-import { focusNote } from "./focusNote.ts";
-import { MarginNotes, type MarginNotesProps } from "./MarginNotes.tsx";
+import { focusNote } from "../../windows/focusNote.ts";
+import { MarginNotes, type MarginNotesProps } from "../../windows/MarginNotes.tsx";
+import { TextNotesContext, type OpenText } from "../../windows/textNotes.ts";
+import { useAtRest } from "../../windows/useAtRest.ts";
+import { atRest } from "../../state/noteWindows.ts";
 import { MovableNotes } from "./MovableNotes.tsx";
 import styles from "./Text.module.css";
 import { TextSettings } from "./TextSettings.tsx";
 import { useLook, type Look } from "./useLook.ts";
-import { useDetached } from "./useDetached.ts";
+import { useSmallPage } from "./useSmallPage.ts";
 import { useContentsWidth } from "./useContentsWidth.ts";
 import { useFinding } from "./useFinding.ts";
 import { useIsWide } from "./useIsWide.ts";
 import { useRead } from "./useRead.ts";
 import { useSamePlace } from "./useSamePlace.ts";
 import { divisionOf, isImplicit } from "../../model/storyKind.ts";
+
+const sceneOfNote = (story: Story, id: string) =>
+  story.ideas.flatMap(({ passages }) => passages).find((each) => each.id === id)?.scene ?? null;
 
 /** Whether a panel lies over the text. The styles decide that by the room between the docks. */
 function liesOverText(panel: string): boolean {
@@ -91,8 +96,10 @@ export function Text(props: ViewProps) {
   const contents = useId();
   const contentsButton = useRef<HTMLButtonElement>(null);
   /** The scene can be one that doesn't show in the text. */
-  const focusScene = (id: string) =>
+  const focusScene = (id: string) => {
+    flushSync(showBar);
     (sceneInText(id) ?? contentsButton.current)?.focus({ preventScroll: true });
+  };
   const findPanel = useId();
   const findButton = useRef<HTMLButtonElement>(null);
   const [isFinding, setIsFinding] = useState(false);
@@ -121,7 +128,7 @@ export function Text(props: ViewProps) {
 
   const choices = useLook();
   const { look } = choices;
-  const isAway = useAway();
+  const [isAway, showBar] = useAway();
   // With chapters of the author’s own, each has a button for its first scene.
   const isEmpty =
     (chapters.length === 0 || isImplicit(story)) &&
@@ -129,29 +136,50 @@ export function Text(props: ViewProps) {
   const [read, go] = useRead(page, top, panel === "contents", followedId);
   const column = useRef<HTMLDivElement>(null);
   const isBeside = useIsWide(column, BESIDE_FROM);
-  const [note, setNote] = useState<NoteChoice | null>(null);
-  const [wantsFloating, setWantsFloating] = useState(false);
+  const outside = use(TextNotesContext);
+  const { list } = outside;
+  const isOut = list !== null;
+  /** All notes are in the list, and not only those on one scene, which the list draws itself. */
+  const isWhole = isOut && list.id === null;
+  const [ownNote, setOwnNote] = useState<NoteChoice | null>(null);
+  const listedNote = useAtRest(list?.note ?? null);
+  const [before, setBefore] = useState(list);
+  if (before !== list) {
+    setBefore(list);
+    // The note that is open goes with them, and stands at its passage in the margin.
+    if (!list) setOwnNote(ownNote ?? atRest(before?.note ?? null));
+    else if (!before) setOwnNote(null);
+  }
+  const note = isOut ? listedNote : ownNote;
+  const setNote = (choice: NoteChoice | null) => {
+    if (isOut) outside.onChoose(choice, choice && sceneOfNote(story, choice.id));
+    else setOwnNote(choice);
+  };
   // A note that closes can have had room above the line that is read.
   const settle = useSamePlace(
     page,
     story,
     followedId,
-    JSON.stringify([look, note === null, wantsFloating]),
+    JSON.stringify([look, note === null, isOut]),
     top,
   );
-  const inWindows = useDetached(story, (id) => {
+  const hasRoom = useSmallPage(outside, (id) => {
     // Another note can be open in the margin, and goes on.
     if (id === null) return;
-    flushSync(() => setNote({ id, why: "note" }));
+    const choice: NoteChoice = { id, why: "note" };
+    flushSync(() => {
+      // A list that isn't kept is gone by now.
+      if (list?.isKept) outside.onChoose(choice, sceneOfNote(story, id));
+      else setOwnNote(choice);
+    });
     if (document.activeElement !== document.body) return;
     // The note doesn't show, as its scene or all notes are hidden.
-    const scene = story.ideas.flatMap(({ passages }) => passages).find((each) => each.id === id);
-    focusScene(scene?.scene ?? "");
+    focusScene(sceneOfNote(story, id) ?? "");
   });
   const chooseNote = (choice: NoteChoice | null) => {
     // A click on its highlight leaves the caret in the text.
-    if (choice && choice.why !== "highlight" && inWindows.isDetached(choice.id)) {
-      inWindows.focus(choice.id);
+    if (choice && choice.why !== "highlight" && outside.isDetached(choice.id)) {
+      outside.onFocus(choice.id);
       return;
     }
     settle();
@@ -159,8 +187,7 @@ export function Text(props: ViewProps) {
   };
   function detachNote(id: string) {
     chooseNote(null);
-    inWindows.detach(id);
-    countUse("note.detach");
+    outside.onDetach?.(id);
   }
   const sceneParts = useRef(new Map<string, SceneParts>());
   const [said, setSaid] = useSaid();
@@ -196,23 +223,81 @@ export function Text(props: ViewProps) {
     [chapters, noted, story, look],
   );
   const hasMargin = isBeside && withNotes.length > 0;
-  const isFloating = wantsFloating && hasMargin;
   const floatButton = useRef<HTMLButtonElement>(null);
-  const afterFloating = useAfterClosing(isFloating);
+  const afterFloating = useAfterClosing(isOut);
 
-  /** Takes all notes out of the margin, or puts them back. One that is open stands at its passage then. */
-  function turnFloating(isOn: boolean) {
-    setWantsFloating(isOn);
-    setNote((open) => open && { ...open, why: "passage" });
-  }
-  // Without room, or without a note to show, they are back where they belong, and stay there.
-  if (wantsFloating && !isFloating) turnFloating(false);
-
-  function returnNotes() {
+  /** Puts all notes back into the margin. */
+  function returnNotes(close: () => void) {
     settle();
-    afterFloating(() => floatButton.current?.focus({ preventScroll: true }));
-    turnFloating(false);
+    // What gets the focus is in it.
+    showBar();
+    afterFloating(() =>
+      (floatButton.current ?? contentsButton.current)?.focus({ preventScroll: true }),
+    );
+    close();
   }
+
+  // Without a note to show they are back where they belong, and stay there.
+  const isPointless = isOut && (!look.hasNotes || (isWhole && withNotes.length === 0));
+  const endList = useEffectEvent(outside.onEndList);
+  useEffect(() => {
+    if (isPointless) endList();
+  }, [isPointless]);
+
+  // The list goes on with these in the other views.
+  const tellListed = useEffectEvent(() =>
+    outside.onListed({ scenes: withNotes.map(({ id }) => id), hasPrecis: look.hasPrecis }),
+  );
+  useEffect(() => tellListed(), [withNotes, look.hasPrecis]);
+
+  const goToNote: OpenText["goTo"] = (scene, of) => {
+    const parts = sceneParts.current.get(scene.id);
+    // The scene can be one that doesn't show in the text.
+    const isHidden = of.place?.field === "precis" && !look.hasPrecis;
+    if (parts && !isHidden) parts.goTo(of);
+    else onOpen(scene.id, of.passage.id);
+  };
+
+  useEffect(() =>
+    outside.connect({
+      goTo: goToNote,
+      reattach(scene, id) {
+        const parts = sceneParts.current.get(scene.id);
+        return parts ? parts.reattach(id) : "Its scene isn’t in the text now";
+      },
+      takeBack(scene, of, close) {
+        const { id } = of.passage;
+        settle();
+        flushSync(() => {
+          close();
+          // A click on its highlight chose it, and it would open in the margin.
+          if (note?.id === id) setNote(null);
+        });
+        const parts = sceneParts.current.get(scene.id);
+        if (parts) focusNote(id, scene.id, top + barHeight, () => parts.goTo(of));
+        else focusScene(scene.id);
+      },
+      takeAllBack: returnNotes,
+      onGone(scene, words) {
+        setNote(null);
+        setSaid(words);
+        focusScene(scene);
+      },
+    }),
+  );
+
+  // From a window with a note, in another view. The page is where it starts by then.
+  const { wanted } = outside;
+  const goToWanted = useEffectEvent(() => {
+    const scene = story.scenes.find(({ id }) => id === wanted?.scene);
+    const of = scene && notesOn(story, scene).find(({ passage }) => passage.id === wanted?.id);
+    if (scene && of) goToNote(scene, of);
+    outside.onWent();
+  });
+  const hasBegun = topHeight !== null;
+  useEffect(() => {
+    if (wanted && hasBegun) goToWanted();
+  }, [wanted, hasBegun]);
 
   function goTo(id: string, withKeys = false) {
     onCurrent(id);
@@ -277,22 +362,21 @@ export function Text(props: ViewProps) {
         >
           Find and Replace
         </button>
-        {hasMargin && (
+        {((hasMargin && hasRoom) || isOut) && (
           <button
             ref={floatButton}
             type="button"
             data-floats
             onClick={() => {
-              if (isFloating) {
-                returnNotes();
+              if (isOut) {
+                returnNotes(outside.onEndList);
                 return;
               }
               settle();
-              turnFloating(true);
-              countUse("notes.float");
+              outside.onList(note);
             }}
           >
-            {isFloating ? "Return notes to margin" : "Float margin notes"}
+            {isOut ? "Return notes to margin" : "Float margin notes"}
           </button>
         )}
         <span>Total {count(words, "word")}</span>
@@ -392,7 +476,7 @@ export function Text(props: ViewProps) {
             <article
               aria-label="The story"
               data-part="paper"
-              data-margin={hasMargin && !isFloating}
+              data-margin={hasMargin && !isOut}
               data-prose-only={look.isProseOnly}
               className={styles.book}
             >
@@ -419,10 +503,10 @@ export function Text(props: ViewProps) {
                       note={note}
                       onNote={chooseNote}
                       isBeside={isBeside && look.hasNotes}
-                      isFloating={isFloating}
-                      isDetached={inWindows.isDetached}
-                      onDetached={inWindows.focus}
-                      onDetach={inWindows.hasRoom ? detachNote : null}
+                      stand={isOut && !isWhole ? "elsewhere" : outside.listBody ? "list" : "margin"}
+                      isDetached={outside.isDetached}
+                      onDetached={outside.onFocus}
+                      onDetach={outside.onDetach && detachNote}
                       parts={sceneParts}
                       onSaid={setSaid}
                       onMove={(id, chosen) => setMoving({ id, chosen })}
@@ -449,43 +533,17 @@ export function Text(props: ViewProps) {
           )}
         </div>
       </div>
-      {inWindows.detached.map((each) => (
-        <DetachedNote
-          key={each.id}
-          of={each}
-          story={story}
-          change={change}
-          onOpenInIdeas={props.onIdea}
-          onPassage={(scene, of) => {
-            const parts = sceneParts.current.get(scene.id);
-            // The scene can be one that doesn't show in the text.
-            const isHidden = of.place?.field === "precis" && !look.hasPrecis;
-            if (parts && !isHidden) parts.goTo(of);
-            else onOpen(scene.id, of.passage.id);
-          }}
-          onReattach={(scene, { passage }) => {
-            const parts = sceneParts.current.get(scene.id);
-            return parts ? parts.reattach(passage.id) : "Its scene isn’t in the text now";
-          }}
-          onReturn={(scene, of) => {
-            settle();
-            flushSync(() => {
-              inWindows.giveBack(of.passage.id);
-              // A click on its highlight chose it, and it would open in the margin.
-              setNote((open) => (open?.id === of.passage.id ? null : open));
-            });
-            const parts = sceneParts.current.get(scene.id);
-            if (parts) focusNote(of.passage.id, scene.id, top + barHeight, () => parts.goTo(of));
-            else focusScene(scene.id);
-          }}
-          onGone={(scene, words) => {
-            setNote(null);
-            setSaid(words);
-            focusScene(scene.id);
-          }}
-        />
-      ))}
-      {isFloating && <FloatingNotes scenes={withNotes} onReturn={returnNotes} />}
+      {isWhole &&
+        outside.listBody &&
+        createPortal(
+          withNotes.map((scene) => (
+            <section key={scene.id}>
+              <h3>{sceneTitle(scene)}</h3>
+              <div data-notes-of={scene.id} />
+            </section>
+          )),
+          outside.listBody,
+        )}
     </div>
   );
 }
@@ -550,8 +608,8 @@ interface SceneTextProps
   readonly note: NoteChoice | null;
   readonly onNote: (choice: NoteChoice | null) => void;
   readonly isBeside: boolean;
-  /** All notes are in the list that floats. */
-  readonly isFloating: boolean;
+  /** In the margin or below the text, in the list of all notes, or drawn by the list of one scene. */
+  readonly stand: "margin" | "list" | "elsewhere";
   readonly onSaid: (words: string) => void;
   /** Asks where words of its main text should go. */
   readonly onMove: (scene: string, chosen: SelectedProse) => void;
@@ -733,8 +791,8 @@ function SceneText(props: SceneTextProps) {
           }}
         />
       )}
-      {shown.length > 0 && (
-        <MovableNotes scene={scene.id} isFloating={props.isFloating}>
+      {shown.length > 0 && props.stand !== "elsewhere" && (
+        <MovableNotes scene={scene.id} isFloating={props.stand === "list"}>
           <MarginNotes
             story={story}
             change={change}
@@ -744,7 +802,7 @@ function SceneText(props: SceneTextProps) {
             onChoose={onNote}
             onPassage={goToPassage}
             isBeside={isBeside}
-            isFloating={props.isFloating}
+            isFloating={props.stand === "list"}
             hasButtons={look.hasNotes}
             covered={covered}
             onRoom={setRoom}
@@ -771,8 +829,8 @@ function SceneText(props: SceneTextProps) {
   );
 }
 
-/** Whether the author is reading on, and the bar is only in the way. */
-function useAway(): boolean {
+/** Whether the author is reading on, and the bar is only in the way. Gives a function that brings it back. */
+function useAway(): readonly [boolean, () => void] {
   const [isAway, setIsAway] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
@@ -807,5 +865,5 @@ function useAway(): boolean {
       window.removeEventListener("keydown", onKeyDown);
     };
   }, []);
-  return isAway;
+  return [isAway, () => setIsAway(false)];
 }

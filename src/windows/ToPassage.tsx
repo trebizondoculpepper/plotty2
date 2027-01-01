@@ -1,4 +1,4 @@
-import type { PassageNote } from "../../model/passages.ts";
+import type { PassageNote } from "../model/passages.ts";
 import styles from "./MarginNotes.module.css";
 
 interface ToPassageProps {

@@ -6,6 +6,7 @@ import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
 import { chooseChapters } from "./chapterBar.ts";
+import { toMargin } from "./inspector.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { view } from "./skins.ts";
@@ -81,7 +82,7 @@ test("one note has a window of its own, with a button in its place that leads th
   await expect(note(page, "first bell")).toHaveCount(1);
 
   const ways = [
-    () => own.getByRole("button", { name: /^Return to margin/ }).press("Enter"),
+    () => toMargin(own),
     () => own.getByRole("button", { name: /^Close/ }).click(),
     () => page.keyboard.press("Escape"),
   ];
@@ -94,7 +95,7 @@ test("one note has a window of its own, with a button in its place that leads th
     await detach(page, 1, "first bell");
   }
   // Undo knows the words and not the window.
-  await own.getByRole("button", { name: /^Return to margin/ }).click();
+  await toMargin(own);
   await chooseInMenu(page, "Undo");
   await expect(closed(page, 1)).toContainText("Which bell?");
 });
@@ -130,7 +131,7 @@ test("its highlight, and its passage from far away, work while the note has a wi
   await detach(page, 2, "last bell");
   const own = windowOf(page, 2, "last bell");
   await page.locator("[data-reads='sash'] [data-note]").last().click();
-  await own.getByRole("button", { name: /^Return to margin/ }).press("Enter");
+  await toMargin(own);
   await expect(closed(page, 2)).toBeFocused();
 
   await detach(page, 2, "last bell");
@@ -178,7 +179,7 @@ test("with the notes hidden the window stays without a button in the text", asyn
   await own.getByRole("textbox").focus();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("Hidden");
-  await own.getByRole("button", { name: /^Return to margin/ }).press("Enter");
+  await toMargin(own);
   await expect(own).toHaveCount(0);
   await expect(page.locator("[data-reads='sash'] :focus")).toHaveCount(1);
   await expect(page.getByRole("list", { name: /^Notes on/ })).toHaveCount(0);
@@ -249,7 +250,7 @@ test("a note keeps its window when its scene isn’t shown any more", async ({ p
   const own = windowOf(page, 1, "first bell");
   await own.getByRole("button", { name: /^Go to passage/ }).click();
   await expect(page.getByRole("region", { name: /^Scene Inspector/ })).toBeVisible();
-  await own.getByRole("button", { name: /^Return to margin/ }).click();
+  await toMargin(own);
   await expect(own).toHaveCount(0);
   await expect(button(page, "Contents")).toBeFocused();
 

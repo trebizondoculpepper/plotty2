@@ -105,6 +105,7 @@ import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type ViewProps } from "./view.ts";
 import {
+  isAside,
   isInfo,
   DRAFT_FIELDS,
   isOvertaken,
@@ -118,6 +119,10 @@ import { dropJotterDrafts, hasJotterDrafts, useJotterDraftsKept } from "./state/
 import { saveDrafts } from "./windows/saveDrafts.ts";
 import { UnsavedFirst } from "./windows/UnsavedFirst.tsx";
 import { Docks } from "./windows/Docks.tsx";
+import { DetachedNote } from "./windows/DetachedNote.tsx";
+import { NotesPanel } from "./windows/NotesPanel.tsx";
+import { TextNotesContext } from "./windows/textNotes.ts";
+import { useTextNotes } from "./windows/useTextNotes.ts";
 import { AllNotes } from "./windows/AllNotes.tsx";
 import { SceneInspector } from "./windows/SceneInspector.tsx";
 import { Jotter } from "./windows/Jotter.tsx";
@@ -294,7 +299,7 @@ export function App({ views, opened }: AppProps) {
   const open = views.find(({ id }) => id === openId);
   const scene = story.scenes.find(({ id }) => id === current);
 
-  const inspectors = useInspectors(story, openId);
+  const inspectors = useInspectors(story, openId, current);
   const unfinished = () => [
     ...(inspectors.holdsWork ? ["Changes in an Inspector"] : []),
     ...(hasJotterDrafts() ? ["A new note in the Jotter"] : []),
@@ -668,6 +673,22 @@ export function App({ views, opened }: AppProps) {
     inspectors.openJotter();
   }
 
+  /** Where the story is read. */
+  const reading = views.find(({ isReading }) => isReading)?.id ?? openId;
+
+  const textNotes = useTextNotes({
+    inspectors,
+    onText(id) {
+      goToScene(id);
+      goToView(reading);
+    },
+    onClose: closeInspector,
+    onGone(words) {
+      tellDone(words);
+      focusTab();
+    },
+  });
+
   function follow(id: string | null) {
     setFollowedId(id);
     setPickedTags(id === null ? [] : [id]);
@@ -677,7 +698,6 @@ export function App({ views, opened }: AppProps) {
     }
     setTagChoice((choice) => chooseTags(choice, [id], true));
     setWantedIdea(null);
-    const reading = views.find(({ isReading }) => isReading)?.id ?? openId;
     countView(reading);
     setOpenId(reading);
     setFollowCount((count) => count + 1);
@@ -830,7 +850,7 @@ export function App({ views, opened }: AppProps) {
   /** Those in all views, for the choice which one stays. */
   function openInspectors() {
     const all = inspectors.open
-      .filter(({ kind }) => kind !== "jotter")
+      .filter(({ kind }) => !isAside(kind))
       .toSorted((a, b) => b.used - a.used);
     const names = inspectorNames(story, all);
     return all.map((each, i) => ({
@@ -866,6 +886,26 @@ export function App({ views, opened }: AppProps) {
             wantedPage={jotterPage}
             onClose={onClose}
           />
+        </ViewGuard>
+      );
+    }
+    if (kind === "note" || kind === "notes") {
+      const parts = { story, change, one: each, place: own.place, actions: textNotes.actions };
+      return (
+        <ViewGuard key={key} name="Margin notes">
+          {kind === "note" ? (
+            <DetachedNote {...parts} onOpenInIdeas={showIdea} />
+          ) : (
+            <NotesPanel
+              {...parts}
+              notes={textNotes.notes}
+              listed={textNotes.listed}
+              hasText={open?.isReading ?? false}
+              onBody={textNotes.onListBody}
+              onShowAll={inspectors.showAllNotes}
+              onOpenInIdeas={showIdea}
+            />
+          )}
         </ViewGuard>
       );
     }
@@ -1269,7 +1309,9 @@ export function App({ views, opened }: AppProps) {
                             <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
                               <MadeSceneContext value={madeScene}>
                                 <TakenOutContext value={takenOut}>
-                                  <open.Screen {...viewProps} view={open.id} />
+                                  <TextNotesContext value={textNotes.notes}>
+                                    <open.Screen {...viewProps} view={open.id} />
+                                  </TextNotesContext>
                                 </TakenOutContext>
                               </MadeSceneContext>
                             </ToolsContext>

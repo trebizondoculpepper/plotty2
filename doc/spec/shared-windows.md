@@ -2,7 +2,7 @@
 
 Windows and menus that work the same in several views: the Scene Inspector, Get Info, Colours, Stamps, the filters and the scene menu.
 
-Stamps floats over the page. So does the [Jotter](finding.md#jotter) until the author docks it, and the [Inspectors](common-rules.md#inspectors) once the author takes them out of their dock. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
+Stamps floats over the page. So does the [Jotter](finding.md#jotter) until the author docks it, and the [Inspectors](common-rules.md#inspectors) once the author takes them out of their dock, and the [notes of Text](text.md#where-notes-stand) once they are out of the margin. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
 
 ## Scene Inspector
 

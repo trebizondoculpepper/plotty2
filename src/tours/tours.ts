@@ -59,13 +59,14 @@ export const TOURS: readonly Tour[] = [
     messages: [
       {
         id: "inspectors",
-        target: "[data-inspector]:not([data-window='jotter'])",
+        target: "[data-inspector]:not([data-window='jotter'], [data-window^='margin-note'])",
         words:
           "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays.",
       },
       {
         id: "inspector-options",
-        target: "[data-inspector]:not([data-window='jotter'], [hidden]) [data-options]",
+        target:
+          "[data-inspector]:not([data-window='jotter'], [data-window^='margin-note'], [hidden]) [data-options]",
         words:
           "“⋮” in the title of an Inspector has all that you can do with it: dock it left or right, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
         narrowWords:
@@ -209,10 +210,10 @@ export const TOURS: readonly Tour[] = [
           "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too.",
       },
       {
-        id: "float-or-detach-notes",
+        id: "place-margin-notes",
         target: "[data-floats]",
         words:
-          "“Float margin notes” takes all of these notes into one list over the page, which you can move and scroll by itself. “Detach note” in an open note does that with this one alone. “Return to margin” puts them back.",
+          "“Float margin notes” takes all of these notes into one list, and “Detach note” in an open note takes out that one alone. “⋮” in its window docks it beside the page, keeps it across tabs, or puts it back in the margin.",
       },
       {
         id: "find-and-replace",

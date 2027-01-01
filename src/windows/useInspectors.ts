@@ -15,6 +15,7 @@ import {
   hasTwin,
   inspect,
   inspectClicked,
+  isAside,
   isIn,
   isInfo,
   isInspected,
@@ -32,10 +33,19 @@ import {
   type Inspected,
   type Inspector,
   type Inspectors,
+  type NoteChoice,
   onTop,
   type Docked,
 } from "../state/inspectors.ts";
 import { keepJotterPlace, readJotterPlace } from "../state/jotterPlace.ts";
+import {
+  backInMargin,
+  chooseNote,
+  detachNote,
+  followScene,
+  openNotes,
+  showAllNotes,
+} from "../state/noteWindows.ts";
 import {
   inspectAlone,
   inspectClickedAlone,
@@ -65,10 +75,15 @@ interface Asked extends Wanted {
 }
 
 /**
- * The Inspectors that are open over the page, and the Jotter, which stands and moves like them. Which they are belongs to the page, not to the story.
+ * The Inspectors that are open over the page, and the Jotter and the notes of Text, which stand and move like them. Which they are belongs to the page, not to the story.
  * Each shows in the view where it was opened, or in all of them when the author keeps it.
  */
-export function useInspectors(story: Story, view: string | undefined) {
+export function useInspectors(
+  story: Story,
+  view: string | undefined,
+  /** The id of the scene that was last clicked. */
+  current: string | null,
+) {
   /** Whether one that follows the scenes opens with the page. */
   const [opensAgain, turnOpensAgain] = useSwitch("edit-scene-open", false);
   /** Whether a new one shows the notes of its scene: what was chosen last in any of them. */
@@ -85,14 +100,14 @@ export function useInspectors(story: Story, view: string | undefined) {
       : first;
   });
   const { isSingle } = useSingleInspector();
-  const there = stillThere(kept, story);
+  const there = stillThere(backInMargin(kept, story, view), story);
   const all = arrived(isSingle ? onlyOneOpen(there, story) : there, view);
   if (all !== kept) setKept(all);
   const only = isSingle ? onlyOne(all, story) : null;
   const jotter = all.find(({ kind }) => kind === "jotter");
   useEffect(() => keepJotterPlace(jotter), [jotter]);
   const shown = all.filter((each) =>
-    isSingle ? each === only || each === jotter : isShown(each, story),
+    isSingle && !isAside(each.kind) ? each === only : isShown(each, story),
   );
   const open = shown.map((each): OpenInspector => ({ ...each, view: viewOf(shown, each) }));
   /** The only one that showed in this view last. */
@@ -132,7 +147,7 @@ export function useInspectors(story: Story, view: string | undefined) {
     return {
       key,
       id,
-      isInspector: kind !== "jotter",
+      isInspector: !isAside(kind),
       slot,
       stand: standOf(standsAs),
       dock: docked
@@ -148,7 +163,7 @@ export function useInspectors(story: Story, view: string | undefined) {
       // Where only one may be open, and for one that waits for a scene, there is nothing to open.
       // A second one with the same figures would say nothing new.
       onAnother:
-        isSingle || isInfo(kind) || kind === "guidance" || !hasThing(one, story)
+        isSingle || isInfo(kind) || isAside(kind) || kind === "guidance" || !hasThing(one, story)
           ? null
           : () => {
               count("inspector.another");
@@ -161,12 +176,18 @@ export function useInspectors(story: Story, view: string | undefined) {
         if (!one.isKept) count("inspector.keep");
         setKept((now) => turnKept(now, key, view));
       },
-      canFollow: kind !== "story-info" && kind !== "guidance" && hasThing(one, story),
+      canFollow:
+        kind === "notes" ||
+        (kind !== "story-info" && kind !== "guidance" && !isAside(kind) && hasThing(one, story)),
       follows: one.follows,
       onFollow() {
         if (!one.follows) count("inspector.follow");
         if (kind === "scene" && opensAgain === one.follows) turnOpensAgain();
-        setKept((now) => turnFollowing(now, key));
+        setKept((now) => {
+          const turned = turnFollowing(now, key);
+          // Those of the scene that is selected already.
+          return kind === "notes" && current !== null ? followScene(turned, current) : turned;
+        });
       },
       isCollapsed: one.isCollapsed,
       onCollapse() {
@@ -177,8 +198,8 @@ export function useInspectors(story: Story, view: string | undefined) {
       isLastUsed: here.every(({ used }) => used <= one.used),
       onUse: () => setKept((now) => onTop(now, key)),
       onDock: (to) => setKept((now) => bringForward(now, key, to)),
-      // The Jotter has no field that one of them has too.
-      isAlone: here.filter((each) => each.kind !== "jotter").length === 1,
+      // The Jotter and the notes have no field that one of them has too.
+      isAlone: here.filter((each) => !isAside(each.kind)).length === 1,
       isOneOfSeveral: here.filter((each) => each.kind === kind).length > 1,
     };
   };
@@ -200,8 +221,8 @@ export function useInspectors(story: Story, view: string | undefined) {
     keepChanges(one: Inspector) {
       setAsked(null);
       const from = document.activeElement;
-      if (one.id !== null && one.kind !== "jotter") {
-        const { kind, id } = one;
+      const { kind, id } = one;
+      if (id !== null && !isAside(kind)) {
         setKept((now) => inspect(now, story, kind, id, { from }));
       }
     },
@@ -267,6 +288,25 @@ export function useInspectors(story: Story, view: string | undefined) {
       const from = document.activeElement;
       setKept((now) => openJotter(now, story, { from, side: readJotterPlace().side }));
     },
+    /** Takes a note out of the margin of Text, or gives the focus to its window. */
+    detachNote(id: string) {
+      const from = document.activeElement;
+      setKept((now) => detachNote(now, story, id, from));
+    },
+    /** Takes all of them out of it, as a list with this one open. */
+    openNotes(note: NoteChoice | null) {
+      const from = document.activeElement;
+      setKept((now) => openNotes(now, story, note, from));
+    },
+    /** Opens a note in that list, or closes the one that is open. */
+    chooseNote: (note: NoteChoice | null, scene: string | null) =>
+      setKept((now) => chooseNote(now, note, scene)),
+    showAllNotes: () => setKept(showAllNotes),
+    /** Puts those back that the author doesn't keep in every view. */
+    returnNotes: () =>
+      setKept((now) =>
+        now.filter(({ kind, isKept }) => isKept || (kind !== "note" && kind !== "notes")),
+      ),
     /** Opens the one that follows, at the scene that was clicked last. */
     inspectClicked(id: string | null, onOpen: () => void) {
       const from = document.activeElement;
@@ -281,7 +321,8 @@ export function useInspectors(story: Story, view: string | undefined) {
     follow: (kind: Exclude<Inspected, InfoKind | "guidance">, id: string) => {
       const isHere = (one: Inspector) => isIn(one, view);
       setKept((now) => {
-        const followed = followClick(now, story, kind, id, isHere);
+        const noted = kind === "scene" ? followScene(now, id) : now;
+        const followed = followClick(noted, story, kind, id, isHere);
         return kind === "scene" || kind === "chapter"
           ? followClick(followed, story, `${kind}-info`, id, isHere)
           : followed;

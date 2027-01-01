@@ -63,8 +63,15 @@ export type Inspected = "scene" | "chapter" | "tag" | "idea" | "guidance" | Info
 /** What the window of the whole story is about, since there is only one. */
 export const WHOLE_STORY = "story";
 
+/** A note that left the margin of Text, by the id of its passage, or all of them as one list. */
+export type NotesKind = "note" | "notes";
+
 /** What stands in the docks or floats like an Inspector. The Jotter is about no single thing. */
-export type Kind = Inspected | "jotter";
+export type Kind = Inspected | NotesKind | "jotter";
+
+/** Whether it shows notes of the author, and isn't counted among the Inspectors. */
+export const isAside = (kind: Kind): kind is NotesKind | "jotter" =>
+  kind === "jotter" || kind === "note" || kind === "notes";
 
 /** One open Inspector, or the Jotter. Whatever happens in another leaves it as it is. */
 export interface Inspector {
@@ -131,9 +138,11 @@ type Details = Start &
 
 const EMPTY: ChapterDraft = {};
 
-const nextUse = (all: Inspectors) => Math.max(0, ...all.map(({ used }) => used)) + 1;
+/** More than any has. */
+export const nextUse = (all: Inspectors) => Math.max(0, ...all.map(({ used }) => used)) + 1;
 
-function add(
+/** Opens one more. */
+export function add(
   all: Inspectors,
   story: Story,
   one: Pick<Inspector, "kind" | "id" | "follows">,
@@ -325,6 +334,8 @@ function thingsOf(story: Story, kind: Kind): ReadonlySet<string> {
     tag: () => story.tags,
     idea: () => activeIdeas(story),
     jotter: () => [],
+    note: () => notedPassages(story),
+    notes: () => story.scenes,
     "scene-info": () => story.scenes,
     "chapter-info": () => allChapters(story),
     "story-info": () => [{ id: WHOLE_STORY }],
@@ -332,6 +343,14 @@ function thingsOf(story: Story, kind: Kind): ReadonlySet<string> {
     guidance: () => [],
   }[kind]();
   return new Set(things.map(({ id }) => id));
+}
+
+/** The passages of the notes that aren't resolved, on scenes that are there. */
+function notedPassages(story: Story) {
+  const scenes = new Set(story.scenes.map(({ id }) => id));
+  return activeIdeas(story)
+    .flatMap(({ passages }) => passages)
+    .filter(({ scene }) => scenes.has(scene));
 }
 
 /** Opens the one that goes to each scene that is clicked, at this scene, or brings it to this view. */
@@ -417,7 +436,7 @@ export function awaitedBy(all: Inspectors, story: Story, one: Inspector): string
 /** Its changes were saved or given up, and it goes to what was selected meanwhile. */
 export function goOn(all: Inspectors, story: Story, key: number): Inspectors {
   const one = all.find((each) => each.key === key);
-  if (!one || one.kind === "jotter" || one.awaited === null) return all;
+  if (!one || isAside(one.kind) || one.awaited === null) return all;
   const free = setInspector(all, key, { draft: EMPTY });
   return followClick(free, story, one.kind, one.awaited).map((each) =>
     each.key === key ? { ...each, focusCount: each.focusCount + 1 } : each,
@@ -467,7 +486,7 @@ export function followClick(
 /** Shows another thing in one of them, such as another tag, unless that is open already. */
 export function turnTo(all: Inspectors, story: Story, key: number, id: string): Inspectors {
   const one = all.find((each) => each.key === key);
-  if (!one || one.kind === "jotter" || one.id === id) return all;
+  if (!one || isAside(one.kind) || one.id === id) return all;
   if (inspectorOf(all, story, one.kind, id)) return inspect(all, story, one.kind, id, one);
   // The author chose it here, so this one stays with it.
   return all.map((each) => (each.key === key ? { ...each, id, was: null, isComing: true } : each));
@@ -580,7 +599,9 @@ export const isInfo = (kind: Kind): kind is InfoKind => kind.endsWith("-info");
 
 /** Whether it is about something in the story that is open, or waits for that. The Jotter always is. */
 export function isShown(one: Inspector, story: Story): boolean {
-  return one.kind === "jotter" || canWait(one) || hasThing(one, story);
+  // The list of all notes is about no single scene, and belongs to the story all the same.
+  const isWhole = one.kind === "notes" && one.id === null && one.origin === originOf(story);
+  return one.kind === "jotter" || isWhole || canWait(one) || hasThing(one, story);
 }
 
 /** Whether what it is about is in the story that is open. */

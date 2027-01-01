@@ -28,9 +28,27 @@ interface Option {
   readonly run: () => void;
 }
 
-/** Where it can stand, or null in a window that has room for only one place. */
-function positionsOf({ dock, onDock }: InspectorPlace, own: string) {
-  if (dock && !dock.onFloat) return null;
+interface Position extends Option {
+  readonly isHere: boolean;
+  /** Why it can't stand there now. */
+  readonly why?: string | null;
+}
+
+/** Where it can stand. In a window that has room for only one place, notes can go back to the margin. */
+function positionsOf({ dock, onDock, margin }: InspectorPlace, own: string): readonly Position[] {
+  // It is gone from here then, and the focus says where it went.
+  const inMargin: readonly Position[] = margin
+    ? [
+        {
+          label: "In margin",
+          result: null,
+          isHere: false,
+          why: margin.why,
+          run: margin.onReturn,
+        },
+      ]
+    : [];
+  if (dock && !dock.onFloat) return inMargin;
   const at = (side: "left" | "right") => ({
     label: `Dock ${side}`,
     result: `${own} is at the ${side} now.`,
@@ -43,7 +61,7 @@ function positionsOf({ dock, onDock }: InspectorPlace, own: string) {
     isHere: !dock,
     run: () => dock?.onFloat?.(),
   };
-  return [at("left"), at("right"), float];
+  return [at("left"), at("right"), float, ...inMargin];
 }
 
 /** The mark of what is chosen. Without it the words begin at the same place. */
@@ -112,7 +130,7 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
             {title}
           </p>
           <Menu aria-labelledby={heading} className={menu.menu}>
-            {positions && (
+            {positions.length > 0 && (
               <MenuSection
                 aria-label="Position"
                 selectionMode="single"
@@ -121,19 +139,30 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
                 selectedKeys={positions.filter(({ isHere }) => isHere).map(({ label }) => label)}
                 className={styles.group}
               >
-                {positions.map(({ label, result, isHere, run }) => (
+                {positions.map(({ label, result, isHere, why, run }) => (
                   <MenuItem
                     key={label}
                     id={label}
                     textValue={label}
-                    className={`${menu.item} ${styles.turn}`}
+                    shouldCloseOnSelect={!why}
+                    render={(props) =>
+                      "href" in props ? (
+                        <a {...props}>{props.children}</a>
+                      ) : (
+                        <div {...props} aria-disabled={why ? true : undefined} />
+                      )
+                    }
+                    className={`${menu.item} ${styles.turn} ${why ? menu.off : ""}`}
                     onAction={() => {
+                      if (why) return;
                       if (!isHere) run();
-                      say(result);
+                      if (result !== null) say(result);
                     }}
                   >
                     <Tick isOn={isHere} />
                     {label}
+                    {/* Both are its name, which begins with what a voice calls it. */}
+                    {why && <span className={styles.about}> {why}</span>}
                   </MenuItem>
                 ))}
               </MenuSection>

@@ -1,5 +1,5 @@
 import { chip, filterBy } from "./filters.ts";
-import { chooseIn, optionsOf } from "./inspector.ts";
+import { asideOptions, toMargin, chooseIn, optionsOf } from "./inspector.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { FIRST_HUB } from "../src/model/hub.ts";
@@ -42,10 +42,18 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     async (page) => {
       await view(page, "Text").click();
       await button(page, "Float margin notes").click();
-      await button(page, "Return to margin").click();
+      await toMargin(page);
       await page.getByRole("button", { name: /^Note 1 on/ }).click();
       await button(page, "Detach note on “e”").click();
-      await button(page, "Return to margin: the note on “e”").click();
+      await toMargin(page);
+      // The list of a scene in a dock, in every view.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await button(page, "Float margin notes").press("Enter");
+      for (const option of ["Dock left", "Keep across tabs", "Follow selection"])
+        await chooseIn(asideOptions(page), option);
+      await view(page, "Scenes").click();
+      await toMargin(page);
+      await view(page, "Text").click();
       // The bar with its buttons hides after scrolling down.
       await page.evaluate(() => window.scrollTo(0, 0));
     },

@@ -1,4 +1,4 @@
-import { sceneInText } from "../../ui/sceneOnPage.ts";
+import { sceneInText } from "../ui/sceneOnPage.ts";
 
 /**
  * Gives the focus to the button of a note that closed, in the margin or in the list that floats.

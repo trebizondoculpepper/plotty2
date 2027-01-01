@@ -42,13 +42,13 @@ interface FloatingWindowProps {
   readonly children: ReactNode;
   /** The colour of what the window is about. */
   readonly paint?: Paint;
-  /** What an Inspector has, and the Jotter. They stand in a dock too, and have the same options. */
+  /** What an Inspector has, and the Jotter and the notes of Text. They stand in a dock too, and have the same options. */
   readonly inspector?: InspectorPlace;
   /** What stays in sight at its end. */
   readonly footer?: ReactNode;
 }
 
-/** Which of the open Inspectors a window is, or that it is the Jotter. */
+/** Which of the open Inspectors a window is, or that it is the Jotter or shows notes of Text. */
 export interface InspectorPlace {
   readonly key: number;
   readonly isInspector: boolean;
@@ -89,6 +89,12 @@ export interface InspectorPlace {
   readonly onUse: () => void;
   /** Puts it into a dock. */
   readonly onDock: (side: Side) => void;
+  /** For notes of Text, which can go back to where they stand there. */
+  readonly margin?: {
+    /** Why they can't, in words for the author, or null. */
+    readonly why: string | null;
+    readonly onReturn: () => void;
+  };
 }
 
 /** Where in a dock an Inspector is. */
@@ -105,7 +111,9 @@ interface Dock extends Docked {
 function besideFirst(start: Place, slot: number): Place {
   const x = start.x + slot * (start.width + 16);
   if (x >= 0 && x + start.width <= window.innerWidth) return { ...start, x };
-  return { ...start, x: start.x + slot * 32, y: start.y + slot * 32 };
+  // From the right edge of the window the next ones step to the left.
+  const isAtEdge = start.x + start.width + slot * 32 > window.innerWidth;
+  return { ...start, x: start.x + slot * (isAtEdge ? -32 : 32), y: start.y + slot * 32 };
 }
 
 /** How far an arrow key moves or stretches a window, in pixels. */

@@ -78,3 +78,11 @@ export async function keepAcross(inspector: Locator): Promise<void> {
   await chooseIn(optionsOf(inspector), "Keep across tabs");
   await expectOn(optionsOf(inspector), "Keep across tabs", true);
 }
+
+/** The button "⋮" of the Jotter, of a note of Text or of the list of all. */
+export const asideOptions = (within: Page | Locator): Locator =>
+  within.getByRole("button", { name: /^Options: / });
+
+/** Puts a note, or all of them, back into the margin of Text. */
+export const toMargin = (within: Page | Locator): Promise<void> =>
+  chooseIn(asideOptions(within), "In margin");

@@ -7,6 +7,7 @@ import { LABELS } from "../src/theme/palettes.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
 import { pick, picker } from "./picker.ts";
+import { toMargin } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { view } from "./skins.ts";
 
@@ -92,7 +93,7 @@ test("a note has the picker in the margin, in the list and in its own window", a
 
   await button(page, "Detach note on “first bell”").press("Enter");
   await choose("Deep blue");
-  await button(page, "Return to margin: the note on “first bell”").click();
+  await toMargin(page.getByRole("region", { name: /^Margin note 1 on/ }));
 
   await button(page, "Float margin notes").press("Enter");
   const panel = page.getByRole("region", { name: "Margin notes", exact: true });

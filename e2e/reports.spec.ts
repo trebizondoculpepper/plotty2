@@ -1,5 +1,5 @@
 import { filterBy } from "./filters.ts";
-import { chooseIn, expectOn, optionsOf } from "./inspector.ts";
+import { toMargin, chooseIn, expectOn, optionsOf } from "./inspector.ts";
 import { message } from "./byName.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
@@ -579,7 +579,7 @@ test("letting the margin notes float, or one alone, is one use each time, and pu
   await page.getByRole("button", { name: "+ Add note" }).press("Enter");
   const float = page.getByRole("button", { name: "Float margin notes" });
   await float.press("Enter");
-  await page.getByRole("button", { name: "Return to margin" }).press("Enter");
+  await toMargin(page);
   await float.click();
   await page.keyboard.press("Escape");
   await expect(float).toBeFocused();
@@ -587,13 +587,13 @@ test("letting the margin notes float, or one alone, is one use each time, and pu
   // One note alone is another use. Going to its window again is none.
   const closed = page.getByRole("button", { name: /^Note 1 on/ });
   const detach = page.getByRole("button", { name: /^Detach note on/ });
-  const back = page.getByRole("button", { name: /^Return to margin: / });
+  const back = () => toMargin(page);
   await detach.press("Enter");
   await closed.press("Enter");
-  await back.press("Enter");
+  await back();
   await closed.click();
   await detach.click();
-  await back.click();
+  await back();
 
   const twice = ["note.detach", "note.detach", "notes.float", "notes.float"];
   const notes = () => uses(sent).filter((use) => use.startsWith("note"));

@@ -3,6 +3,7 @@ import {
   goneTo,
   inspect,
   inspectClicked,
+  isAside,
   isSameThing,
   isShown,
   isUnsaved,
@@ -19,12 +20,12 @@ export interface Wanted {
 }
 
 /**
- * The one that shows when only one may. The Jotter isn't counted. One that waited for Undo with changes can have come back
+ * The one that shows when only one may. The Jotter and the notes of Text aren't counted. One that waited for Undo with changes can have come back
  * beside it, and goes first, since these changes are nowhere else.
  */
 export function onlyOne(all: Inspectors, story: Story): Inspector | null {
   const shown = all
-    .filter((each) => each.kind !== "jotter" && isShown(each, story))
+    .filter((each) => !isAside(each.kind) && isShown(each, story))
     .toSorted((a, b) => b.used - a.used);
   return shown.find((each) => isUnsaved(each, story)) ?? shown.at(0) ?? null;
 }
@@ -37,7 +38,7 @@ export function onlyOneOpen(all: Inspectors, story: Story): Inspectors {
   const one = onlyOne(all, story);
   const stays = (each: Inspector) =>
     each === one ||
-    each.kind === "jotter" ||
+    isAside(each.kind) ||
     !isShown(each, story) ||
     (isUnsaved(each, story) && !(one && isSameThing(each, one)));
   return all.every(stays) ? all : all.filter(stays);
@@ -103,7 +104,7 @@ export function letCome(all: Inspectors, key: number): Inspectors {
 /** Only this one stays open, and shows in the view that is open. Those that wait for Undo go on waiting. */
 export function keepOnly(all: Inspectors, story: Story, key: number): Inspectors {
   return letCome(
-    all.filter((each) => each.key === key || each.kind === "jotter" || !isShown(each, story)),
+    all.filter((each) => each.key === key || isAside(each.kind) || !isShown(each, story)),
     key,
   );
 }
