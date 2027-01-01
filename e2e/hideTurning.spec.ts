@@ -121,3 +121,44 @@ test.describe("with a finger on a small page", () => {
     await expect(controls(page)).toBeVisible();
   });
 });
+
+for (const [how, use, least] of [
+  ["a wide window", { viewport: { width: 1400, height: 900 } }, 28],
+  ["a narrow window", { viewport: { width: 320, height: 800 } }, 28],
+  ["a phone", { viewport: { width: 320, height: 800 }, hasTouch: true, isMobile: true }, 44],
+] as const)
+  test.describe(how, () => {
+    test.use(use);
+
+    test(`the sign is small and easy to press in ${how}`, async ({ page }) => {
+      await openWheel(page);
+      const sign = hide(page).locator("span");
+      const edge = () => sign.evaluate((element) => getComputedStyle(element).borderTopColor);
+      await hide(page).scrollIntoViewIfNeeded();
+      const quiet = await edge();
+      expect(quiet).toBe("rgba(0, 0, 0, 0)");
+      const box = await hide(page).boundingBox();
+      if (!box) throw new Error("The button isn’t drawn");
+      expect(box.width).toBeGreaterThanOrEqual(least);
+      expect(box.height).toBeGreaterThanOrEqual(least);
+      expect((await sign.boundingBox())?.width).toBeLessThanOrEqual(20);
+      for (const other of await controls(page).locator("input, button").all()) {
+        if ((await other.getAttribute("aria-label")) === "Hide rotation controls") continue;
+        const next = await other.boundingBox();
+        if (!next) throw new Error("A control isn’t drawn");
+        const isApart =
+          next.x + next.width <= box.x ||
+          box.x + box.width <= next.x ||
+          next.y + next.height <= box.y ||
+          box.y + box.height <= next.y;
+        expect(isApart).toBe(true);
+      }
+      // By keys, so that the focus shows.
+      await hide(page).focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      await expect(hide(page)).toBeFocused();
+      await expect.poll(edge).not.toBe(quiet);
+      await expectAccessible(page);
+    });
+  });

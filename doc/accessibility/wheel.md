@@ -525,4 +525,24 @@ A stamp on a scene has a white edge with a fine grey line around it, on the whee
 | Pale scenes    | [Picture](pictures/stamps-before-pale-cards.png)   | [Picture](pictures/stamps-after-pale-cards.png)   |
 | Forced colours | [Picture](pictures/stamps-before-forced-wheel.png) | [Picture](pictures/stamps-after-forced-wheel.png) |
 
+## The sign that hides the rotation controls
+
+It is small and has no edge until the pointer or the focus is on it (#931). Its name, its place in the order, its keys and the way back are as before.
+
+| Criterion                                                        | Result     | Evidence                                                                                                                                                                               |
+| ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.3 Contrast                                                   | Pass       | The sign has the colour of the text on the field of the box, which `skins.test.ts` measures in every skin, and [wheelIdle.spec.ts](../../e2e/wheelIdle.spec.ts) while the box is faded |
+| 2.4.7 Focus visible                                              | Pass       | The ring of every button, and an edge around the sign. [A test](../../e2e/hideTurning.spec.ts) and the pictures                                                                        |
+| 2.5.8 Target size                                                | Pass       | The same test measures at least 28 by 28 pixels at 1400 and 320 pixels, and 44 by 44 with touch. It lies over no slider and no button                                                  |
+| 1.4.10 Reflow                                                    | Pass       | The same test at 320 pixels                                                                                                                                                            |
+| Speech input, a screen reader, a real touch screen, browser zoom | Unverified | None of them was tried                                                                                                                                                                 |
+
+| Looked at             | Before                                                   | After                                                   |
+| --------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
+| At rest, 1400 pixels  | [Picture](pictures/hide-rotation-before-wide.png)        | [Picture](pictures/hide-rotation-after-wide.png)        |
+| With the focus        | [Picture](pictures/hide-rotation-before-wide-focus.png)  | [Picture](pictures/hide-rotation-after-wide-focus.png)  |
+| At rest, 320 pixels   | [Picture](pictures/hide-rotation-before-narrow.png)      | [Picture](pictures/hide-rotation-after-narrow.png)      |
+| Touch, 320 pixels     | [Picture](pictures/hide-rotation-before-touch.png)       | [Picture](pictures/hide-rotation-after-touch.png)       |
+| Touch, with the focus | [Picture](pictures/hide-rotation-before-touch-focus.png) | [Picture](pictures/hide-rotation-after-touch-focus.png) |
+
 One Reset returns focus to Rotate Story. The sliders report the final angles immediately. Keyboard steps interrupt from the visible position. See e2e/turn.spec.ts and e2e/outerRing.spec.ts for keyboard, touch and reduced motion checks.

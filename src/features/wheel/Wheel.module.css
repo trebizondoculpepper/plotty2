@@ -449,11 +449,38 @@
   border: 0;
 }
 
+/* Quiet beside the dials. What can be pressed is larger than what shows. */
 .corner .hide {
-  grid-row: 1;
+  display: grid;
+  grid-row: 1 / 3;
   grid-column: 3;
-  min-width: 28px;
-  padding-inline: 4px;
+  place-self: start end;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.hide span {
+  width: 18px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.hide:is(:hover, :focus-visible) span {
+  border-color: var(--text-quiet);
+  background: var(--surface);
+}
+
+@media (pointer: coarse) {
+  .corner .hide {
+    width: 44px;
+    min-height: 44px;
+  }
 }
 
 .corner .rotate {
