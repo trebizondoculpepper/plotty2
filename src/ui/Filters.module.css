@@ -1,0 +1,74 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-radius: 18px;
+}
+
+/* What a click does. The name says it in words. */
+.chips button::after {
+  content: "×" / "";
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px;
+}
+
+.groups fieldset {
+  flex: 1 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.groups legend {
+  padding: 4px 8px;
+  font-weight: 600;
+}
+
+.groups label {
+  /* Its button doesn't make the page longer when it is out of sight. */
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 8px;
+}
+
+.groups input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.groups label:has(:checked) {
+  font-weight: 600;
+}
+
+.swatch {
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 4px;
+}
+
+@media (pointer: coarse) {
+  .groups label {
+    min-height: 44px;
+  }
+}

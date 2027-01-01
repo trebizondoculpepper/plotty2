@@ -1,3 +1,4 @@
+import { chip, filterBy as byFilter } from "./filters.ts";
 import { chapterBar, chapterChooser, chapterList, closeChapterList } from "./chapterBar.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openAllNotes } from "./search.ts";
@@ -173,8 +174,8 @@ test("the library and All notes leave out what has another colour", async ({ pag
   await view(page, "Tags").click();
   const tags = page.locator("main button[data-tag]");
   await expect(tags).toHaveCount(3);
-  await filterBy(page, page, "tags", "Red, 1");
-  await expect(said(page, "1 of 2 tags coloured Red, others left out")).toBeVisible();
+  await byFilter(page, "Colour", "Red, 1 tag");
+  await expect(chip(page, "Colour: Red")).toBeVisible();
   await expect(tags).toHaveText([/New tag/, /Mara/]);
   await page.getByRole("searchbox", { name: "Search tags" }).fill("Fay");
   await expect(page.getByText("No tag matches.")).toBeVisible();

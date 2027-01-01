@@ -17,6 +17,7 @@ export const USES = [
   "wheel.both",
   "wheel.controls",
   "tags.type",
+  "tags.color",
   "idea.belong.scene",
   "idea.belong.chapter",
   "idea.belong.book",

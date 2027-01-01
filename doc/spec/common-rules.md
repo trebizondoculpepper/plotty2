@@ -251,7 +251,7 @@ The story keeps every colour, since this is only how it is drawn.
 
 "Filter by colour" opens a list of the [labels](appearance.md#labels) that are in use, each with its name, its swatch and how many things have it. Choosing one narrows down to those things, and "All colours" ends that. The button then says "Filter by colour: Red". What a colour means is up to the author.
 
-- **Only a colour that the author gave counts,** and only the thing's own. A scene with a colour that it got by itself doesn't match, nor does one whose tag or chapter is red. Colours of words and highlights don't count.
+- **Only a colour that the author gave counts,** except for tags, where the colour of the type counts as well, and only the thing's own. A scene with a colour that it got by itself doesn't match, nor does one whose tag or chapter is red. Colours of words and highlights don't count.
 - Each kind of thing has its own filter, where that kind is listed:
 
 | Things            | Where                                                        | What becomes of the others                         |
@@ -259,7 +259,7 @@ The story keeps every colour, since this is only how it is drawn.
 | Scenes            | In the row of the [tag filter](shared-windows.md#tag-filter) | They fade in every view, as with a tag             |
 | Chapters          | In the [chapter bar](page-frame.md#chapter-bar)              | They fade in its list. The scenes stay as they are |
 | Ideas             | Above the [board](ideas.md#the-board)                        | They fade on the board and in Resolved             |
-| Tags              | In the [library](tags.md#by-tag)                             | They are left out, as by the search                |
+| Tags              | In the [library](tags.md#the-list), under "Filters"          | They are left out, as by the search                |
 | Notes on passages | In [All notes](finding.md#all-notes)                         | They are left out, as by the search                |
 
 - It works together with the tag, the stamp and the words that are searched for: a thing must match all of them.

@@ -1,3 +1,4 @@
+import { filterBy } from "./filters.ts";
 import { chooseIn, expectOn, optionsOf } from "./inspector.ts";
 import { message } from "./byName.ts";
 import { expect, test, type Page } from "@playwright/test";
@@ -1042,20 +1043,36 @@ test("downloading from the reminder to save is a use, and so is each turn of its
   expect(ours()).toEqual(three);
 });
 
-test("showing the tags of a type is one use, until all show again", async ({ page, baseURL }) => {
+test("showing the tags of a type or a colour is one use, until all show again", async ({
+  page,
+  baseURL,
+}) => {
   test.setTimeout(60_000);
   const sent = await asPublished(page, baseURL ?? "");
   await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
-  await open(page, secretStory());
+  const own = secretStory();
+  const [tag] = own.tags;
+  // With the colours of their types, blue and red.
+  await open(page, {
+    ...own,
+    tags: [
+      { ...tag, type: "character", color: null },
+      { ...tag, id: "tevent", name: "Another", type: "event", color: null },
+    ],
+  });
   await page.getByRole("tab", { name: "Tags", exact: true }).click();
-  const type = page.getByRole("combobox", { name: "Type", exact: true });
-  for (const value of ["character", "theme", "", "utility"])
+  for (const name of [/^Character, /, /^Theme, /, "All types", /^Utility, /])
     // oxlint-disable-next-line no-await-in-loop -- one after another
-    await type.selectOption(value);
-  const ours = () => uses(sent).filter((use) => use === "tags.type");
-  await expect.poll(ours, { timeout: 30_000 }).toHaveLength(2);
+    await filterBy(page, "Type", name);
+  // A colour counts in the same way, and taking a filter off doesn’t.
+  await filterBy(page, "Colour", /^Blue, /);
+  await filterBy(page, "Colour", /^Red, /);
+  await page.getByRole("button", { name: /^Remove filter Colour/ }).click();
+  const ours = () => uses(sent).filter((use) => use.startsWith("tags."));
+  const three = ["tags.color", "tags.type", "tags.type"];
+  await expect.poll(ours, { timeout: 30_000 }).toEqual(three);
   await waitForAll(page);
-  expect(ours()).toHaveLength(2);
+  expect(ours()).toEqual(three);
 });
 
 test("many uses at once all arrive", async ({ page, baseURL }) => {

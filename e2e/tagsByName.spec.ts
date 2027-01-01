@@ -1,3 +1,4 @@
+import { chip, filterBy } from "./filters.ts";
 import { chooseType, openTag, typeOf } from "./tagType.ts";
 import type { TagTypeId } from "../src/model/tagTypes.ts";
 import { expect, test, type Page } from "@playwright/test";
@@ -200,15 +201,11 @@ test("the list shows tags of one type, and the selected one until another is", a
   const fix: Tag = { ...story.tags[2], id: "tfix", name: "Fix this", type: "utility" };
   await openScenes(page, { ...story, tags: [...story.tags, fix] });
   await page.getByRole("tab", { name: "Tags", exact: true }).click();
-  const type = page.getByRole("combobox", { name: "Type", exact: true });
   const tag = (name: string) => page.locator("button[data-tag]", { hasText: name });
   const stays = page.getByText("“Fix this” stays here until you select another tag.");
-  await expect(type).toHaveValue("");
   await expect(tag("Fix this")).toBeVisible();
 
-  await type.focus();
-  await page.keyboard.type("Util");
-  await expect(type).toHaveValue("utility");
+  await filterBy(page, "Type", "Utility, 1 tag");
   await said(page, "1 of 4 tags matches.");
   await expect(tag("Bell")).toHaveCount(0);
   await expect(stays).toHaveCount(0);
@@ -224,16 +221,16 @@ test("the list shows tags of one type, and the selected one until another is", a
   await expect(tag("Fix this")).toBeFocused();
   await chooseInMenu(page, "Undo");
   await expect(page.getByRole("region", { name: "Utility" })).toContainText("Fix this");
-  await expect(type).toHaveValue("utility");
+  await expect(chip(page, "Type: Utility")).toBeVisible();
 
   // Selecting another one lets it go.
-  await type.selectOption({ label: "Emotion (1)" });
+  await filterBy(page, "Type", "Emotion, 1 tag");
   await expect(stays).toBeVisible();
   await tag("Kindness").press("Enter");
   await expect(tag("Fix this")).toHaveCount(0);
 
   // A type without a tag, in a narrow window, and a new tag that ends the filter.
-  await type.selectOption({ label: "Event (0)" });
+  await filterBy(page, "Type", "Event, 0 tags");
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(page.getByText("“Kindness” stays here until you select another tag.")).toBeVisible();
   await expectAccessible(page);
@@ -241,7 +238,7 @@ test("the list shows tags of one type, and the selected one until another is", a
   await button(page, "+ New tag").press("Enter");
   await page.keyboard.type("Ember");
   await page.keyboard.press("Enter");
-  await expect(type).toHaveValue("");
+  await expect(chip(page, "Type: Event")).toHaveCount(0);
   await expect(tag("Ember")).toBeFocused();
   await expect(tag("Bell")).toBeVisible();
 });

@@ -9,7 +9,8 @@ import { count as countUse } from "../../reports/reports.ts";
 import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
-import { ColorFilter } from "../../ui/ColorFilter.tsx";
+import { LABELS } from "../../theme/palettes.ts";
+import { Filters } from "../../ui/Filters.tsx";
 import { Said } from "../../ui/Said.tsx";
 import { count, matchWords } from "../../ui/words.ts";
 
@@ -36,6 +37,16 @@ export function TagList(props: TagListProps) {
   const found = type === null ? ofAnyType : ofAnyType.filter((tag) => tag.type === type);
   // A tag whose type the author changes would otherwise go from under the focus.
   const kept = ofAnyType.find((tag) => tag.id === picked && !found.includes(tag));
+
+  const having = (value: string, of: (tag: Tag) => string) =>
+    story.tags.filter((tag) => of(tag) === value).length;
+
+  /** When nothing narrows them down any more, no number of matches says so. */
+  function sayAll(...filters: readonly (string | null)[]) {
+    if (search === "" && filters.every((each) => each === null)) {
+      onSay(`All ${story.tags.length} tags show.`);
+    }
+  }
 
   function showAll() {
     setSearch("");
@@ -68,33 +79,46 @@ export function TagList(props: TagListProps) {
           onChange={({ target }) => setSearch(target.value)}
         />
         <Said>
-          {search === "" && type === null ? "" : matchWords(found.length, story.tags.length)}
+          {search === "" && type === null && color === null
+            ? ""
+            : matchWords(found.length, story.tags.length)}
         </Said>
-        <label className={styles.type}>
-          Type
-          <select
-            value={type ?? ""}
-            onChange={({ target }) => {
-              const chosen = TAG_TYPES.find(({ id }) => id === target.value)?.id ?? null;
-              // The arrow keys go through other types on their way.
-              if (type === null && chosen !== null) countUse("tags.type");
-              setType(chosen);
-            }}
-          >
-            <option value="">All types</option>
-            {TAG_TYPES.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name} ({story.tags.filter((tag) => tag.type === id).length})
-              </option>
-            ))}
-          </select>
-        </label>
-        <ColorFilter
-          things="tags"
-          colors={story.tags.map(tagColor)}
-          chosen={color}
-          onChoose={setColor}
-          others="left out"
+        <Filters
+          thing="tag"
+          filters={[
+            {
+              name: "Type",
+              all: "All types",
+              choices: TAG_TYPES.map(({ id, name }) => ({ id, name, number: having(id, typeOf) })),
+              chosen: type,
+              onChoose(id) {
+                const chosen = TAG_TYPES.find((one) => one.id === id)?.id ?? null;
+                // The arrow keys go through other types on their way.
+                if (type === null && chosen !== null) countUse("tags.type");
+                setType(chosen);
+                sayAll(chosen, color);
+              },
+            },
+            {
+              name: "Colour",
+              all: "All colours",
+              // The chosen one stays when no tag has it any more, for example after Undo.
+              choices: LABELS.colors
+                .map((label) => ({
+                  ...label,
+                  id: label.color,
+                  number: having(label.color, tagColor),
+                }))
+                .filter(({ number, id }) => number > 0 || id === color),
+              chosen: color,
+              onChoose(id) {
+                const chosen = LABELS.colors.find((one) => one.color === id)?.color ?? null;
+                if (color === null && chosen !== null) countUse("tags.color");
+                setColor(chosen);
+                sayAll(type, chosen);
+              },
+            },
+          ]}
         />
         {adding ? (
           <input
@@ -200,6 +224,8 @@ function TagGroup({ name, tags, story, picked, onPick, onOpenTag }: TagGroupProp
     </section>
   );
 }
+
+const typeOf = ({ type }: Tag) => type;
 
 function scenesOf({ scenes }: Story, tag: Tag): number {
   return scenes.filter(({ tags }) => tags.some((link) => link.tag === tag.id)).length;

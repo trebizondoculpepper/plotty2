@@ -1,3 +1,4 @@
+import { chip, filterBy } from "./filters.ts";
 import { chooseIn, optionsOf } from "./inspector.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
@@ -320,12 +321,13 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
-    "the type of the tags in the library",
+    "the filters of the tags in the library",
     async (page) => {
       await view(page, "Tags").click();
-      const type = page.getByRole("combobox", { name: "Type", exact: true });
-      await type.selectOption({ label: "Character (0)" });
-      await type.selectOption("All types");
+      await filterBy(page, "Type", /^Character, /);
+      await filterBy(page, "Colour", /^Grey, /);
+      await chip(page, "Type: Character").click();
+      await filterBy(page, "Colour", "All colours");
     },
   ],
   [
@@ -363,7 +365,9 @@ function full(): Story {
       highlighted: (note) => text.replace(/e(?=[^<>]*<)/, `<mark data-n="${note}">e</mark>`),
     }),
   );
-  return { ...noted.story, hub: { ...FIRST_HUB, inner, hidden: ["outer"] } };
+  // The first has the colour of its type, and so a label to filter by.
+  const tags = noted.story.tags.map((tag, at) => (at === 0 ? { ...tag, color: null } : tag));
+  return { ...noted.story, tags, hub: { ...FIRST_HUB, inner, hidden: ["outer"] } };
 }
 
 const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });
