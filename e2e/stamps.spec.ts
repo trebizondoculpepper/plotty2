@@ -10,7 +10,7 @@ import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu, openKept } from "./open.ts";
-import { chooseType, openTag } from "./tagType.ts";
+import { chooseType } from "./tagType.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const card = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
@@ -454,9 +454,12 @@ test("a tag that changes its type comes and goes among the stamps, and keeps its
 }) => {
   await page.setViewportSize({ width: 1500, height: 1000 });
   await openScenes(page, withOwn());
-  await page.getByRole("tab", { name: "Tags" }).click();
-  await openTag(page, "Mara");
   await button(page, "Stamps").click();
+  // The window stays open, although this view has no button for it.
+  await page.getByRole("tab", { name: "Tags" }).click();
+  // By key, because the window can cover the tag.
+  await page.locator("button[data-tag]", { hasText: "Mara" }).press("Enter");
+  await button(page, "Open the tag Mara").press("Enter");
   await expect(kind(page, "Mara")).toHaveCount(0);
   await chooseType(page, "Utility");
   await expect(kind(page, "Mara")).toBeVisible();

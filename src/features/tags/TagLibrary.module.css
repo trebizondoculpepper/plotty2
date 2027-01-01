@@ -3,12 +3,39 @@
   gap: 16px;
 }
 
-.search {
+/* As many in a row as fit, so that the tags begin as far up as they can. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.search,
+.name {
   box-sizing: border-box;
-  width: 100%;
-  max-width: 480px;
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 320px;
   min-height: 36px;
   padding: 6px 8px;
+}
+
+.none {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* The tab says it. A screen reader that goes by headings finds the tags below it. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .type {
@@ -66,7 +93,7 @@
   box-shadow: inset 4px 0 0 var(--action);
 }
 
-.name {
+.words {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;

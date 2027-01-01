@@ -71,12 +71,12 @@ for (const skin of OTHERS) {
       await expectAccessible(page, SIGNS);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(320);
     }
+    await view(page, "Scenes").click();
     await chooseChapters(page, "Arrival");
     await expectAccessible(page, SIGNS);
     await chapterChooser(page).click();
     await expectAccessible(page, SIGNS);
     await page.keyboard.press("Escape");
-    await view(page, "Scenes").click();
     await chooseForChapter(page, "Arrival", "Chapter Inspector");
     await expectAccessible(page, SIGNS);
   });

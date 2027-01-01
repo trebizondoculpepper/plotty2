@@ -1,6 +1,7 @@
 import { OpenTagButton } from "../../ui/OpenTagButton.tsx";
 import { TagName } from "../../ui/TagName.tsx";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Color, Story, Tag } from "../../model/story.ts";
 import { addTag, isFoundBy, tagColor } from "../../model/tags.ts";
 import { TAG_TYPES, type TagTypeId } from "../../model/tagTypes.ts";
@@ -17,14 +18,14 @@ interface TagListProps extends Pick<ViewProps, "story" | "change" | "onOpenTag">
   readonly onPick: (id: string) => void;
   /** Also for a name that a tag has already. That one isn't new. */
   readonly onAdded: (tag: Tag, isNew: boolean) => void;
-  /** Escape ended the new name. */
-  readonly onStopped: () => void;
   readonly onSay: (words: string) => void;
 }
 
 /** The tags by type, with a field that finds them and one that adds them. */
 export function TagList(props: TagListProps) {
-  const { story, change, picked, onPick, onOpenTag, onAdded, onStopped, onSay } = props;
+  const { story, change, picked, onPick, onOpenTag, onAdded, onSay } = props;
+  const searchField = useRef<HTMLInputElement>(null);
+  const newTag = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [color, setColor] = useState<Color | null>(null);
@@ -36,6 +37,12 @@ export function TagList(props: TagListProps) {
   // A tag whose type the author changes would otherwise go from under the focus.
   const kept = ofAnyType.find((tag) => tag.id === picked && !found.includes(tag));
 
+  function showAll() {
+    setSearch("");
+    setColor(null);
+    setType(null);
+  }
+
   function add(name: string) {
     const edit = attempt(story, change, (now) => addTag(now, name));
     if (!edit.ok) {
@@ -44,82 +51,98 @@ export function TagList(props: TagListProps) {
     }
     setAdding(false);
     // Otherwise the new tag might not show.
-    setSearch("");
-    setColor(null);
-    setType(null);
+    showAll();
     onAdded(edit.thing, edit.story !== story);
   }
 
   return (
     <>
-      <input
-        type="search"
-        className={styles.search}
-        aria-label="Search tags"
-        placeholder="Search tags…"
-        value={search}
-        onChange={({ target }) => setSearch(target.value)}
-      />
-      <Said>
-        {search === "" && type === null ? "" : matchWords(found.length, story.tags.length)}
-      </Said>
-      <label className={styles.type}>
-        Type
-        <select
-          value={type ?? ""}
-          onChange={({ target }) => {
-            const chosen = TAG_TYPES.find(({ id }) => id === target.value)?.id ?? null;
-            // The arrow keys go through other types on their way.
-            if (type === null && chosen !== null) countUse("tags.type");
-            setType(chosen);
-          }}
-        >
-          <option value="">All types</option>
-          {TAG_TYPES.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name} ({story.tags.filter((tag) => tag.type === id).length})
-            </option>
-          ))}
-        </select>
-      </label>
-      <ColorFilter
-        things="tags"
-        colors={story.tags.map(tagColor)}
-        chosen={color}
-        onChoose={setColor}
-        others="left out"
-      />
-      {adding ? (
+      <div className={styles.toolbar}>
         <input
-          type="text"
+          ref={searchField}
+          type="search"
           className={styles.search}
-          aria-label="Name of the new tag"
-          placeholder="Tag name, then Enter"
-          autoComplete="off"
-          // The author has just asked for this field.
-          // oxlint-disable-next-line jsx-a11y/no-autofocus
-          autoFocus
-          onBlur={() => setAdding(false)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              add(event.currentTarget.value);
-            }
-            if (event.key === "Escape") {
-              event.preventDefault();
-              setAdding(false);
-              onStopped();
-            }
-          }}
+          aria-label="Search tags"
+          placeholder="Search tags…"
+          value={search}
+          onChange={({ target }) => setSearch(target.value)}
         />
-      ) : (
-        <button type="button" data-tag="new" onClick={() => setAdding(true)}>
-          + New tag
-        </button>
-      )}
-      {story.tags.length > 0 && <p>Double-click a tag to open it, or select it and choose ✎.</p>}
+        <Said>
+          {search === "" && type === null ? "" : matchWords(found.length, story.tags.length)}
+        </Said>
+        <label className={styles.type}>
+          Type
+          <select
+            value={type ?? ""}
+            onChange={({ target }) => {
+              const chosen = TAG_TYPES.find(({ id }) => id === target.value)?.id ?? null;
+              // The arrow keys go through other types on their way.
+              if (type === null && chosen !== null) countUse("tags.type");
+              setType(chosen);
+            }}
+          >
+            <option value="">All types</option>
+            {TAG_TYPES.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name} ({story.tags.filter((tag) => tag.type === id).length})
+              </option>
+            ))}
+          </select>
+        </label>
+        <ColorFilter
+          things="tags"
+          colors={story.tags.map(tagColor)}
+          chosen={color}
+          onChoose={setColor}
+          others="left out"
+        />
+        {adding ? (
+          <input
+            type="text"
+            className={styles.name}
+            aria-label="Name of the new tag"
+            placeholder="Tag name, then Enter"
+            autoComplete="off"
+            // The author has just asked for this field.
+            // oxlint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus
+            onBlur={() => setAdding(false)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                add(event.currentTarget.value);
+              }
+              if (event.key === "Escape") {
+                event.preventDefault();
+                // The button has to be there again before it can take the focus.
+                flushSync(() => setAdding(false));
+                newTag.current?.focus();
+              }
+            }}
+          />
+        ) : (
+          <button ref={newTag} type="button" data-tag="new" onClick={() => setAdding(true)}>
+            + New tag
+          </button>
+        )}
+      </div>
       {story.tags.length === 0 && <p>No tags yet. Add one with + New tag.</p>}
-      {story.tags.length > 0 && found.length === 0 && <p>No tag matches.</p>}
+      {story.tags.length > 0 && found.length === 0 && (
+        <p className={styles.none}>
+          No tag matches.
+          <button
+            type="button"
+            onClick={() => {
+              showAll();
+              // This button is gone then.
+              searchField.current?.focus();
+              onSay(`All ${story.tags.length} tags show.`);
+            }}
+          >
+            Clear search and filters
+          </button>
+        </p>
+      )}
       {kept && <p>“{kept.name}” stays here until you select another tag.</p>}
       <div className={styles.groups}>
         {TAG_TYPES.map(({ id, name }) => {
@@ -165,7 +188,7 @@ function TagGroup({ name, tags, story, picked, onPick, onOpenTag }: TagGroupProp
               onDoubleClick={() => onOpenTag(tag.id)}
             >
               <span className={styles.swatch} style={{ background: tagColor(tag) }} />
-              <span className={styles.name}>
+              <span className={styles.words}>
                 <TagName tag={tag} />
               </span>
               <span className={styles.quiet}>{count(scenesOf(story, tag), "scene")}</span>

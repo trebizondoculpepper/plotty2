@@ -97,7 +97,10 @@ export interface View {
   readonly hasAutosave?: boolean;
   /** Whether the story is read here. */
   readonly isReading?: boolean;
-  /** Whether this is the tag library, which other views can open over them. */
+  /**
+   * Whether this is the tag library, which other views can open over them. It is about no chapter and
+   * no scene, so the bars for these aren't above it.
+   */
   readonly isLibrary?: boolean;
   /** Whether it shows the tag filter itself, so that the page needn't say that there is one. */
   readonly hasTagFilter?: boolean;

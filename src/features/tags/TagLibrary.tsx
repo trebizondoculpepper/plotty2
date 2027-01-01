@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Said } from "../../ui/Said.tsx";
 import { useSaid } from "../../ui/useSaid.ts";
-import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
 import { TagList } from "./TagList.tsx";
 
 /** Every tag of the story. What one of them has is in its Inspector. */
-export function TagLibrary({ story, change, chosenChapters, onOpenTag, onSelect }: ViewProps) {
+export function TagLibrary({ story, change, onOpenTag, onSelect }: ViewProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const [said, setSaid] = useSaid();
   const focusOn = useRef<string | null>(null);
@@ -30,8 +29,7 @@ export function TagLibrary({ story, change, chosenChapters, onOpenTag, onSelect 
 
   return (
     <div ref={area}>
-      <h2>Tag library</h2>
-      <WholeStory story={story} chosenChapters={chosenChapters} />
+      <h2 className={styles.unseen}>Tag library</h2>
       <div className={styles.library}>
         <TagList
           story={story}
@@ -43,9 +41,6 @@ export function TagLibrary({ story, change, chosenChapters, onOpenTag, onSelect 
             pick(tag.id);
             focusOn.current = tag.id;
             setSaid(isNew ? `${tag.name} added.` : `There is already a tag “${tag.name}”.`);
-          }}
-          onStopped={() => {
-            focusOn.current = "new";
           }}
           onSay={setSaid}
         />

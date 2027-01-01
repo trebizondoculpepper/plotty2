@@ -94,6 +94,7 @@ import { TurnsContext, useSaid } from "./ui/useSaid.ts";
 import { useAfterClosing } from "./ui/useAfterClosing.ts";
 import { GuidedTour } from "./tours/GuidedTour.tsx";
 import { VersionLabel } from "./ui/VersionLabel.tsx";
+import { WholeStory } from "./ui/WholeStory.tsx";
 import { EXAMPLES } from "./examples.ts";
 import type { Start } from "./frame/TemplateChoice.tsx";
 import { TEMPLATES } from "./templates.ts";
@@ -1144,54 +1145,56 @@ export function App({ views, opened }: AppProps) {
                 onGone={focusTab}
               />
             )}
-            <div
-              data-part="bars"
-              className={styles.bars}
-              data-one-row={open?.sceneTools === "inside"}
-            >
-              <ChapterBar
-                story={story}
-                change={change}
-                choice={chapterChoice}
-                onChoose={(choice) => {
-                  setChapterChoice(choice);
-                  const { last, chosen } = choice;
-                  if (last !== null && chosen.includes(last)) inspectors.follow("chapter", last);
-                }}
-                openAt={chaptersOpenAt}
-                onOpenAt={setChaptersOpenAt}
-                filterColor={colors.chapter}
-                onFilterColor={(color) => filterColor("chapter", color)}
-                chooser={chapterChooser}
-              />
-              {open?.sceneTools !== "none" && (
-                <section aria-label="This view" data-part="bar" className={styles.view}>
-                  <div className={styles.current}>
-                    {selected.length > 1 ? (
-                      <SelectedNames
-                        {...{ story, change }}
-                        ids={selected}
-                        hasIdeas={open?.hasIdeas ?? false}
-                      />
-                    ) : (
-                      <>
-                        {scene && (
-                          <ColorDot
-                            {...{ story, change, id: scene.id }}
-                            part="scenes"
-                            name="the scene clicked last"
-                            color={scene.color}
-                            paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                          />
-                        )}
-                        <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-                      </>
-                    )}
-                  </div>
-                  {open?.sceneTools !== "inside" && tools}
-                </section>
-              )}
-            </div>
+            {!open?.isLibrary && (
+              <div
+                data-part="bars"
+                className={styles.bars}
+                data-one-row={open?.sceneTools === "inside"}
+              >
+                <ChapterBar
+                  story={story}
+                  change={change}
+                  choice={chapterChoice}
+                  onChoose={(choice) => {
+                    setChapterChoice(choice);
+                    const { last, chosen } = choice;
+                    if (last !== null && chosen.includes(last)) inspectors.follow("chapter", last);
+                  }}
+                  openAt={chaptersOpenAt}
+                  onOpenAt={setChaptersOpenAt}
+                  filterColor={colors.chapter}
+                  onFilterColor={(color) => filterColor("chapter", color)}
+                  chooser={chapterChooser}
+                />
+                {open?.sceneTools !== "none" && (
+                  <section aria-label="This view" data-part="bar" className={styles.view}>
+                    <div className={styles.current}>
+                      {selected.length > 1 ? (
+                        <SelectedNames
+                          {...{ story, change }}
+                          ids={selected}
+                          hasIdeas={open?.hasIdeas ?? false}
+                        />
+                      ) : (
+                        <>
+                          {scene && (
+                            <ColorDot
+                              {...{ story, change, id: scene.id }}
+                              part="scenes"
+                              name="the scene clicked last"
+                              color={scene.color}
+                              paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                            />
+                          )}
+                          <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+                        </>
+                      )}
+                    </div>
+                    {open?.sceneTools !== "inside" && tools}
+                  </section>
+                )}
+              </div>
+            )}
             {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the headings of the chapters take the keys */}
             <main {...chapterPress}>
               {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the names of the tags take the keys */}
@@ -1256,6 +1259,7 @@ export function App({ views, opened }: AppProps) {
                 </button>
               }
             >
+              <WholeStory story={story} chosenChapters={chapterChoice.chosen} />
               <ViewGuard name={library.name}>
                 {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the names of the tags take the keys */}
                 <div {...tagPress}>

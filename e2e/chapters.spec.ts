@@ -141,10 +141,8 @@ test("the wheel shows the chosen chapters, and the unplaced scenes always", asyn
   await chooseChapters(page, "Storm");
   // The choice is no part of the story.
   await expectInFile(page, true);
-  for (const view of ["Threads", "Tags"]) {
-    await page.getByRole("tab", { name: view }).click();
-    await expect(page.getByText("This view shows the whole story")).toBeVisible();
-  }
+  await page.getByRole("tab", { name: "Threads" }).click();
+  await expect(page.getByText("This view shows the whole story")).toBeVisible();
   await chooseChapters(page);
   await expect(page.getByText("This view shows the whole story")).toHaveCount(0);
 });

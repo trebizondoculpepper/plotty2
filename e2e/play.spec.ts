@@ -164,6 +164,8 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
   for (const name of ["Wheel", "Tags", "Threads", "Intensity", "Ideas", "Text"]) {
     await view(page, name).click();
     await check(name);
+    // It isn't about acts, and has no bar for them.
+    if (name === "Tags") continue;
     await chapterChooser(page, "Acts").click();
     await chapterBox(page, "Home", "Acts").check();
     await check(`${name}, with the open list of acts`);

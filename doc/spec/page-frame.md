@@ -401,7 +401,7 @@ The browser asks before the page is closed if there are changes that are in no f
 
 ## Chapter bar
 
-Chooses which chapters the views show. It has a button that says the choice and opens a list, and "+". The button says "Chapters: All", "Chapters: The storm" or "Chapters: 2 of 8", and with several its tooltip and description have their titles. In a play it says "Acts". It is always in sight, and not in the options of a view.
+Chooses which chapters the views show. It has a button that says the choice and opens a list, and "+". The button says "Chapters: All", "Chapters: The storm" or "Chapters: 2 of 8", and with several its tooltip and description have their titles. In a play it says "Acts". It is always in sight, and not in the options of a view. Only [Tags](tags.md) is without it, and without the tools for scenes below it, because neither changes anything there. The choice stays for the other views.
 
 The list has a checkbox for "All chapters" and one for each chapter, in its colour.
 

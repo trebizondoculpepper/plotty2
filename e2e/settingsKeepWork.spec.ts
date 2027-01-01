@@ -241,6 +241,7 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     "where the Jotter stands",
     async (page) => {
       const options = page.getByRole("button", { name: "Options: Jotter" });
+      await view(page, "Scenes").click();
       await button(page, "Jotter").click();
       await chooseIn(options, "Dock left", "click");
       await chooseIn(options, "Keep across tabs", "click");

@@ -2,7 +2,9 @@
 
 The library of every tag in the book: characters, places, objects, themes or whatever the writer wants to follow. Tags are the main way to describe a scene, and a scene can have any number of them, or none. The view finds their names in what is written, in the précis of each scene first and then in the main text, and helps to tag them. What a tag is, how names are found, and what references and decisions are is in [Story model](story-model.md#tags).
 
-It is a view of its own, and also opens over any other view as "Tags library", with "Close" and `Escape`. It always covers the whole story, and says so when only some chapters are chosen.
+It is a view of its own, and also opens over any other view as "Tags library", with "Close" and `Escape`. It always covers the whole story.
+
+**Nothing stands above the tags but what is for tags.** The view has no [chapter bar](page-frame.md#chapter-bar), no scene that was clicked last and no tools for scenes, and no visible heading, since its tab says what it is. What was chosen there is as it was in the other views, and a window that is open, such as the Jotter, stays open. Over another view the library has its heading "Tag library", and says that it shows the whole story while only some chapters are chosen, because those are behind it then.
 
 It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", which shows a number when there is something, and "Scan for tags…".
 
@@ -10,11 +12,13 @@ It has "Tag library", three tabs, "By tag", "By reference" and "Unassigned", whi
 
 ### The list
 
-Tags grouped by [type](story-model.md#types-of-tags), in the order of the types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too, and so does **"Type"**, a list with "All types" at first and then each type with the number of its tags, Utility among them. All three have to match. If nothing fits it says "No tag matches." Screen readers hear how many match. **The tag that is selected stays when only its type doesn't match,** so that changing a type takes nothing from under the author's hands. It stands under its own type, a line says "“Kindness” stays here until you select another tag.", and it isn't counted as a match. What is chosen here changes no tag, isn't kept in the story, and ends when another view is opened. "+ New tag" opens a field "Tag name, then Enter". It ends the search, the colour and the type, so that the new tag shows. The new tag is then selected and has the focus, and so is the one that has the name already.
+**One row above the tags** has "Search tags…", "Type", "Filter by colour" and "+ New tag". It wraps where the page is too narrow, and the groups begin right below it.
 
-A click selects a tag. A double click opens it in the [Tag Inspector](#the-tag-inspector), and so do its [menu](common-rules.md#opening-what-a-thing-has) and "✎", which stands beside the tag that is selected. A line above the list says so. Where the library lies over another view, it closes when a tag opens, so that the page and the Inspector can be used together. The focus comes back to what opened the library once the Inspector closes.
+Tags grouped by [type](story-model.md#types-of-tags), in the order of the types, so that Unknown is last. Each shows its icon, its colour and the number of scenes that have it. "Search tags…" looks in names and other names. A [colour](common-rules.md#by-colour) narrows them down too, and so does **"Type"**, a list with "All types" at first and then each type with the number of its tags, Utility among them. All three have to match. If nothing fits it says "No tag matches.", with "Clear search and filters", which ends all three and gives the focus to the search. Screen readers hear how many match. **The tag that is selected stays when only its type doesn't match,** so that changing a type takes nothing from under the author's hands. It stands under its own type, a line says "“Kindness” stays here until you select another tag.", and it isn't counted as a match. What is chosen here changes no tag, isn't kept in the story, and ends when another view is opened. "+ New tag" opens a field "Tag name, then Enter" in its own place. `Escape` closes it again. A new tag ends the search, the colour and the type, so that the new tag shows. The new tag is then selected and has the focus, and so is the one that has the name already.
 
-With no tags it says "No tags yet. Add one with + New tag, or tag a scene from the Scenes tab or in the Scene Inspector."
+A click selects a tag. A double click opens it in the [Tag Inspector](#the-tag-inspector), and so do its [menu](common-rules.md#opening-what-a-thing-has) and "✎", which stands beside the tag that is selected. The [guided tour](page-frame.md#guided-tours) says so, and no line above the list. Where the library lies over another view, it closes when a tag opens, so that the page and the Inspector can be used together. The focus comes back to what opened the library once the Inspector closes.
+
+With no tags it says "No tags yet. Add one with + New tag."
 
 ### The Tag Inspector
 
