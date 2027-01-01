@@ -111,8 +111,9 @@ The outer track shows the [chapters outside the book](story-model.md#chapters) a
 - A wedge shows the scene's title. It runs along the radius, and is wrapped and made smaller to fit, from 12 units down to 8. If it doesn't fit even then, it is cut with "…". A wedge too narrow for that has no label. Pointing at a scene always gives its whole title.
 - A scene on the track shows its title in at most two lines along the curve.
 - Labels are always readable from below. None is upside down, however the wheel is turned.
-- Up to three stamps show on a scene, and then "+N" for the rest.
-- The [lightbulb](ideas.md#the-lightbulb) of a scene with linked ideas comes after its stamps, and on the track at the end that has no grip. In a narrow scene it stands farther out, where there is room for it, and where that is still too narrow it gets smaller, so that it covers no other. The title has what is left, on the track too.
+- **The stamps of a wedge stand in a row along its outer edge,** like the signs at one end of a menu bar. The first is just inside the clockwise end, and the others follow anticlockwise in their usual order. The first never moves, however many there are and however the wheel is turned. They take nothing from the title. On the track, stamps stand side by side in the middle of the scene, along its inner edge.
+- **Up to three stamps show on a scene,** and then "+N" for the rest. The row of a wedge ends where its title is, or its [grip](#dragging-scenes) with all that takes the pointer, also while the grip doesn't show. So nothing moves when it does. With less room fewer stamps show, and "+N" counts all that don't. If only the number has room, it counts every stamp, and one stamp alone stands there itself. If nothing has room, no mark shows. That is so on a wheel of about 40 scenes or more, and sooner in a small window. The name of the scene for a screen reader and its [details](#reading-a-scene) have them all.
+- The [lightbulb](ideas.md#the-lightbulb) of a scene with linked ideas is next to the hub, and on the track at the end that has no grip. In a narrow scene it stands farther out, where there is room for it, and where that is still too narrow it gets smaller, so that it covers no other. The title has what is left, on the track too.
 
 ## Tools
 
@@ -156,7 +157,7 @@ Resting the pointer on a scene shows its details beside its [grip](#dragging-sce
 1. Its title, in full.
 2. Its précis, in at most two lines, with "…" if there is more.
 3. "820 words", or nothing if it has none.
-4. Its tags.
+4. Its tags, and so its stamps. The stamp Text has its words, such as "Aa Text: too slow".
 5. "Chapter title · name of the quarter", or "Unplaced". The quarter's name is the word on that diagonal of the hub. It is left out while the guide has no such words or is off, and on the wheels by chapter.
 
 **No details cover a grip that shows,** of the scene that is pointed at or of one that is selected. They stay 12 pixels away from all that takes the pointer there, and leave the way from the pointer to the grip free. At the edge of the window they go to the nearest free place in it. Without one they are cut to the title, and a screen reader still hears all of them.

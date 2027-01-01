@@ -240,6 +240,7 @@ function ChapterWheel(props: ChapterWheelProps) {
     const title = sceneTitle(own ?? { title: "" });
     const stamps = own ? stampsOf(story, own) : [];
     const links = counts.get(scene) ?? 0;
+    const bulb = links > 0 ? bulbOnRing(CHAPTER_RING, place) : null;
     return {
       scene,
       title,
@@ -247,7 +248,8 @@ function ChapterWheel(props: ChapterWheelProps) {
       color: scenes.get(scene)?.color ?? null,
       stamps,
       links,
-      bulb: links > 0 ? bulbOnRing(stamps, CHAPTER_RING, place) : null,
+      bulb,
+      label: ringLabel(title, place, measure, roomFor(CHAPTER_RING, bulb)),
       arc: place,
       path: wedgePath(CHAPTER_RING, place),
     };
@@ -336,7 +338,7 @@ function ChapterWheel(props: ChapterWheelProps) {
           {ring.length === 0 && <text fontSize={16}>No scenes yet</text>}
           {ring.length > 0 && (
             <g role="listbox" aria-label={`Scenes of ${title}`} aria-multiselectable="true">
-              {ring.map(({ scene, title: name, whole, color, stamps, links, bulb, arc, path }) => (
+              {ring.map(({ scene, whole, color, stamps, links, bulb, label, arc, path }) => (
                 <g
                   key={scene}
                   {...sceneProps(scene)}
@@ -350,12 +352,8 @@ function ChapterWheel(props: ChapterWheelProps) {
                   className={wheel.scene}
                 >
                   <path d={path} />
-                  <RingLabel
-                    label={ringLabel(name, arc, measure, roomFor(stamps, CHAPTER_RING, bulb))}
-                    angle={middle(arc)}
-                    ring={CHAPTER_RING}
-                  />
-                  <WheelStamps scene={scene} stamps={stamps} placeOf={onRing(CHAPTER_RING, arc)} />
+                  <RingLabel label={label} angle={middle(arc)} ring={CHAPTER_RING} />
+                  <WheelStamps scene={scene} row={onRing(stamps, CHAPTER_RING, arc, label, null)} />
                   <WheelBulb link={{ kind: "scene", id: scene }} place={bulb} />
                 </g>
               ))}

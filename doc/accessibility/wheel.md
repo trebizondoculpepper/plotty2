@@ -488,6 +488,25 @@ The plan is on [#710](https://github.com/trebizondoculpepper/plotty2/issues/710)
 
 The tests are in [e2e/scenePreview.spec.ts](../../e2e/scenePreview.spec.ts), and [previewPlaces.test.ts](../../src/features/wheel/previewPlaces.test.ts) tries grips and pointers anywhere in the window.
 
+## The row of stamps
+
+The stamps of a scene stand along its outer edge and no longer between the hub and the title (#783). Names, menus, keys and a double click on a stamp are as before.
+
+| Criterion                                                        | Result     | Evidence                                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nothing is covered                                               | Pass       | [stampPlaces.test.ts](../../src/features/wheel/stampPlaces.test.ts) measures each mark against the title, the grip's whole area, its neighbour and the sides of its scene, for eleven widths. [stamps.spec.ts](../../e2e/stamps.spec.ts) measures it on the page |
+| Nothing moves                                                    | Pass       | The same test points at a scene and selects it. The stamps stay where they were when the grip shows                                                                                                                                                              |
+| 1.1.1, 4.1.2 Names                                               | Pass       | The name of the scene has every stamp, also those without room. Its details have them as tags, with the words of Text                                                                                                                                            |
+| 2.5.7, 2.5.8 The grip of a finger                                | Pass       | At 320 pixels with touch, the stamps leave its 44 pixels free                                                                                                                                                                                                    |
+| 1.4.10 Reflow                                                    | Pass       | The same test. A narrow wedge has only a number there, or nothing, and its menu and details have the stamps                                                                                                                                                      |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                                                                                                                                                           |
+
+| Looked at, in Parchment | Before                                            | After                                            |
+| ----------------------- | ------------------------------------------------- | ------------------------------------------------ |
+| 12 scenes               | [Picture](pictures/stamps-row-before-few.png)     | [Picture](pictures/stamps-row-after-few.png)     |
+| 32 scenes               | [Picture](pictures/stamps-row-before-many.png)    | [Picture](pictures/stamps-row-after-many.png)    |
+| By chapter              | [Picture](pictures/stamps-row-before-chapter.png) | [Picture](pictures/stamps-row-after-chapter.png) |
+
 ## The edge of a stamp
 
 A stamp on a scene has a white edge with a fine grey line around it, on the wheels as on cards and in lists (#753). Names, hints, places and every action are as before.

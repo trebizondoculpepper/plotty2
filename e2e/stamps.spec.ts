@@ -434,6 +434,59 @@ test("the stamps of an older copy are still there, and stay after changes and a 
   await expect(on("Snow", "check the date")).toBeVisible();
 });
 
+/** The boxes of the marks of Ash on the wheel, of its title and of the area of its grip. */
+const marksOfAsh = (page: Page) =>
+  page.evaluate(() => {
+    const boxOf = (element: Element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    const group = document.querySelector('main [data-stamps-of="sash"]');
+    const grip = document.querySelector('[data-part="grip"][data-scene="sash"] > circle');
+    return {
+      marks: [...(group?.children ?? [])].map(boxOf),
+      title: [...(group?.parentElement?.querySelectorAll(":scope > text tspan") ?? [])].map(boxOf),
+      grip: grip && boxOf(grip),
+    };
+  });
+
+/** Looks that the marks cover nothing, and gives their places. */
+async function expectFree(page: Page) {
+  const { marks, title, grip } = await marksOfAsh(page);
+  expect(grip).not.toBeNull();
+  expect(title.length).toBeGreaterThan(0);
+  for (const mark of marks) {
+    for (const other of [...title, ...(grip ? [grip] : [])]) {
+      const isApart =
+        mark.x >= other.x + other.width ||
+        other.x >= mark.x + mark.width ||
+        mark.y >= other.y + other.height ||
+        other.y >= mark.y + mark.height;
+      expect(isApart, JSON.stringify({ mark, other })).toBe(true);
+    }
+  }
+  return marks.map(({ x, y }) => [Math.round(x), Math.round(y)]);
+}
+
+test("stamps on the wheel don't move for the grip, and the details have the words", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1300, height: 1200 });
+  const story = stamped();
+  await openScenes(page, done(putStamp(story, ["ssnow"], newStamp("words", "too late"))).story);
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  const ash = page.getByRole("option", { name: /^Ash, / });
+  await expect(ash.locator("[data-stamp]")).toHaveCount(3);
+  const before = (await marksOfAsh(page)).marks.map(({ x, y }) => [Math.round(x), Math.round(y)]);
+  await ash.locator("tspan").first().hover();
+  expect(await expectFree(page)).toEqual(before);
+  await ash.locator("tspan").first().click();
+  await page.mouse.move(5, 5);
+  expect(await expectFree(page)).toEqual(before);
+  await page.getByRole("option", { name: /^Snow, / }).hover();
+  await expect(page.getByRole("tooltip")).toContainText("Text: too late");
+});
+
 test.describe("in a window of 320 pixels", () => {
   test.use({ hasTouch: true });
 
@@ -454,6 +507,15 @@ test.describe("in a window of 320 pixels", () => {
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("stamps on the wheel leave room for the grip of a finger", async ({ page }) => {
+    await openScenes(page, stamped());
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    const ash = page.getByRole("option", { name: /^Ash, / });
+    await ash.locator("tspan").first().tap();
+    await expect(page.locator('[data-part="grip"][data-scene="sash"]')).toBeVisible();
+    expect((await expectFree(page)).length).toBeGreaterThan(0);
+  });
 
   test("a finger puts stamps on", async ({ page }) => {
     await openScenes(page);
