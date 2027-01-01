@@ -1,4 +1,4 @@
-import { isOfFile, isSave, type Entry } from "../storage/saves.ts";
+import { isAutosave, isSave, type Entry } from "../storage/saves.ts";
 
 /** What History shows as one: an entry, or a failure that went on. */
 export interface HistoryRow {
@@ -21,7 +21,7 @@ export function rowsOf(entries: readonly Entry[]): readonly HistoryRow[] {
   let last: Entry | undefined;
   for (const entry of entries) {
     let at: number | undefined;
-    if (isSave(entry) && !isOfFile(entry)) {
+    if (isSave(entry) && isAutosave(entry)) {
       const { to, outcome } = entry;
       if (outcome === "saved") failing.clear();
       // It was kept, so what failed before is over, apart from the pictures.

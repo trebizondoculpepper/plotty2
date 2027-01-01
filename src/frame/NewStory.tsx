@@ -85,7 +85,7 @@ export function NewStory({
           Name of the story
           <input type="text" name="title" autoComplete="off" />
         </label>
-        <p>You can leave it empty, and change it at any time.</p>
+        <p>You can leave it empty, and change it at any time. “Save story” asks for one.</p>
         <TemplateChoice
           templates={templates}
           examples={examples}
@@ -107,8 +107,8 @@ export function NewStory({
       <h3>Or open one that you have</h3>
       <LoadButton onLoad={onLoad} />
       {copies.length > 0 && (
-        <section aria-label="Autosaved in this browser">
-          <h4>Autosaved in this browser</h4>
+        <section aria-label="My Stories in this browser">
+          <h4>My Stories in this browser</h4>
           <ul className={styles.copies}>
             {copies.map((copy, i) => {
               const title = names[i];

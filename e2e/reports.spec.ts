@@ -404,9 +404,18 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export", exact: true }).click();
   await download;
+  // The second has nothing to save.
+  await chooseInMenu(page, "Save story");
+  await expect(message(page, "in My Stories on this browser")).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+s");
+  await expect(message(page, "is saved already")).toBeVisible();
+  // The keys count as the menu does, and take along what is being typed.
+  await inspector.getByRole("textbox", { name: "Title" }).fill("Ember");
+  await page.keyboard.press("ControlOrMeta+s");
+  await expect(message(page, "What you saved before is kept too.")).toBeVisible();
   const once = [
     ...["app.start", "export.markdown", "scene.open", "threads.encounters"],
-    ...["view.intensity", "view.scenes", "view.threads"],
+    ...["version.save", "version.save", "view.intensity", "view.scenes", "view.threads"],
   ];
   await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(once);
 

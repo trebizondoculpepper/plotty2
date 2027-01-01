@@ -1,4 +1,5 @@
 import { useId, useState, type KeyboardEvent } from "react";
+import { isSaveKey } from "./keys.ts";
 import styles from "./DraftField.module.css";
 
 interface DraftFieldProps {
@@ -44,6 +45,8 @@ export function DraftField({
   }
 
   function onKeyDown(event: KeyboardEvent) {
+    // What is typed here belongs to the story that is saved.
+    if (isSaveKey(event)) save();
     if (event.key === "Escape" && draft !== null) {
       event.preventDefault();
       setDraft(null);

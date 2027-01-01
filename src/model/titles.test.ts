@@ -17,9 +17,9 @@ test("something without a title still has words to show", () => {
   expect(chapterTitle({ title: "" }, { kind: "novel" })).toBe("Untitled chapter");
   expect(chapterTitle({ title: "  " }, { kind: "play" })).toBe("Untitled act");
   expect(storyTitle({ title: "Cinderella" })).toBe("Cinderella");
-  expect(storyTitle({ title: " " })).toBe("Untitled plot");
+  expect(storyTitle({ title: " " })).toBe("Unnamed story");
   expect(storyHeading({ title: "Cinderella", kind: "play" })).toBe("Play — Cinderella");
-  expect(storyHeading({ title: "", kind: "novel" })).toBe("Novel — Untitled plot");
+  expect(storyHeading({ title: "", kind: "novel" })).toBe("Novel — Unnamed story");
 });
 
 test("the place of a scene tells a chapter outside the book from one in it", () => {

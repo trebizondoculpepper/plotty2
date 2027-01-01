@@ -34,6 +34,8 @@ import { writeOnce } from "./frame/pencil.ts";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
+import { NameStory } from "./frame/NameStory.tsx";
+import { useSaveStory } from "./frame/useSaveStory.ts";
 import { useUndoKeys } from "./frame/useUndoKeys.ts";
 import { chapterAt, chapterOnPage } from "./ui/chapterOnPage.ts";
 import { ideaOnPage } from "./ui/ideaOnPage.ts";
@@ -180,6 +182,11 @@ export function App({ views, opened }: AppProps) {
     onTell: tell,
     onSettled: notices.settle,
   });
+  const versions = useSaveStory({
+    ...{ story, change, autosave },
+    onTell: tell,
+    onSettled: notices.settle,
+  });
   const [current, setCurrent] = useState<string | null>(null);
   const [isJotting, turnJotting] = useSwitch("jotter-open", false);
   const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
@@ -301,6 +308,13 @@ export function App({ views, opened }: AppProps) {
     const isBlank = name === "" && from === null;
     files.giveUpOpening();
     setBeginning(null);
+    if (name === "" && (from === null || "group" in from)) {
+      tell({
+        kind: "notice",
+        about: "unnamed",
+        title: "You can start writing now. You’ll need a name when you choose “Save story”.",
+      });
+    }
     // It is there already.
     if (beginning === "first" && isBlank) return;
     setFollowedId(null);
@@ -563,6 +577,7 @@ export function App({ views, opened }: AppProps) {
       setBeginning("asked");
     },
     onLoad: () => chooser.current?.click(),
+    onSave: versions.save,
     onDownload: files.askToSave,
     onExport: () => setIsExporting(true),
     onSettings: () => setSetting("skin"),
@@ -593,6 +608,7 @@ export function App({ views, opened }: AppProps) {
       menu: {
         "New story": menu.onNew,
         "Load story": menu.onLoad,
+        "Save story": menu.onSave,
         "Download story": menu.onDownload,
         "Export Markdown": menu.onExport,
         "System settings": menu.onSettings,
@@ -647,6 +663,7 @@ export function App({ views, opened }: AppProps) {
     onIdeaColor: (color) => filterColor("idea", color),
     ideaDraft,
     onAutosave: () => setSetting("autosave"),
+    onSave: versions.save,
     onDownload: files.askToSave,
     saving,
     onIdeaDraft: setIdeaDraft,
@@ -958,7 +975,10 @@ export function App({ views, opened }: AppProps) {
                   all={notices.all}
                   onHeard={notices.hear}
                   onClose={notices.close}
-                  onSave={files.save}
+                  ways={{
+                    save: { "Try again": files.save },
+                    version: { "Try again": versions.save, "Download story": files.askToSave },
+                  }}
                   focusElsewhere={focusTab}
                 />
               }
@@ -1204,6 +1224,9 @@ export function App({ views, opened }: AppProps) {
                   setBeginning(null);
                 }}
               />
+            )}
+            {versions.isNaming && (
+              <NameStory onName={versions.saveAs} onClose={versions.closeNaming} />
             )}
             {files.sameAs !== null && (
               <SameFile name={files.sameAs} onClose={files.closeQuestion} onSave={files.save} />

@@ -98,7 +98,7 @@ test("the other copies in the browser are listed, and open again", async ({ page
   await create(page, "Other");
   await expectAutosaved(page);
   await chooseInMenu(page, "New story");
-  const copies = screen(page).getByRole("region", { name: "Autosaved in this browser" });
+  const copies = screen(page).getByRole("region", { name: "My Stories in this browser" });
   await expect(copies.getByRole("listitem")).toHaveText([/^Mine\d+ \w+, \d\d:\d\dOpen$/]);
   await expectAccessible(page);
   await copies.getByRole("button", { name: /^Open Mine/ }).click();

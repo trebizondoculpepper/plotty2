@@ -1,0 +1,13 @@
+.form {
+  display: grid;
+  gap: 8px;
+}
+
+.form p {
+  margin: 0;
+}
+
+.form input {
+  min-height: 36px;
+  padding: 4px 8px;
+}

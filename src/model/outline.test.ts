@@ -153,7 +153,7 @@ test("nothing chosen or nothing there gives nothing", () => {
   expect(outlineOf(story, [])).toBe("");
   const blank = newStory("");
   expect(outlineOf(blank, ["precis", "text", "tags", "notes", "jotter", "unplaced"])).toBe("");
-  expect(outlineOf(blank, ["title"])).toBe("# Untitled plot\n");
+  expect(outlineOf(blank, ["title"])).toBe("# Unnamed story\n");
   expect(outlineOf({ ...blank, title: "In C #" }, ["title"])).toBe("# In C \\#\n");
   expect(outlineOf({ ...story, kind: "play" }, ["chapters"])).toContain("## Untitled act\n");
 });

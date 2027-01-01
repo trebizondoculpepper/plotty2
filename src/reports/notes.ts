@@ -7,6 +7,7 @@ export const NOTES = [
   "A story couldn’t be opened",
   "A story opened with mistakes",
   "A story couldn’t be saved to a file",
+  "A version of a story couldn’t be saved",
 ] as const;
 
 export type Note = (typeof NOTES)[number];

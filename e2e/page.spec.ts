@@ -29,7 +29,7 @@ test("the built page opens with every file it needs", async ({ page, baseURL }) 
     )) {
     expect(url).toMatch(/^\.\/(assets\/|favicon\.svg$)/);
   }
-  await expect(page).toHaveTitle("Plotty: Untitled plot");
+  await expect(page).toHaveTitle("Plotty: Unnamed story");
   // The browser's own tab has the icon, which a wrong address would leave out without a word.
   const icon = await page.locator('link[rel="icon"]').evaluate(async (link: HTMLLinkElement) => {
     const picture = new Image();
@@ -38,7 +38,7 @@ test("the built page opens with every file it needs", async ({ page, baseURL }) 
     return new URL(link.href).pathname;
   });
   expect(icon).toMatch(/favicon.*\.svg$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Untitled plot" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Unnamed story" })).toBeVisible();
   expect(problems).toEqual([]);
   // The page, its script and its style sheet at least, and nothing from another site.
   expect(requests.length).toBeGreaterThanOrEqual(3);

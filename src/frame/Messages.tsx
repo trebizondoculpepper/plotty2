@@ -12,13 +12,15 @@ const STAY = 8000;
 /** How far they are from the bottom of the window, as in the style sheet. */
 const BELOW = 24;
 
+type Ways = Readonly<Record<string, Readonly<Record<string, () => void>>>>;
+
 interface MessagesProps {
   readonly all: Notices;
   /** Takes that a screen reader was told it. */
   readonly onHeard: (key: number) => void;
   readonly onClose: (key: number) => void;
-  /** Saves the story to a file again. */
-  readonly onSave: () => void;
+  /** What can be done about an error, by what it is about. */
+  readonly ways: Ways;
   /** For when nothing is left that could have the focus. */
   readonly focusElsewhere: () => void;
 }
@@ -47,7 +49,7 @@ interface ListProps extends MessagesProps {
 }
 
 function List(props: ListProps) {
-  const { all, isBehind, isInDialog = false, onHeard, onClose, onSave, focusElsewhere } = props;
+  const { all, isBehind, isInDialog = false, onHeard, onClose, ways, focusElsewhere } = props;
   const region = useRef<HTMLElement>(null);
   const cameFrom = useRef<Element | null>(null);
   /** Nothing is told when what has the focus is taken off the page, so this stays true then. */
@@ -125,7 +127,7 @@ function List(props: ListProps) {
           onHeard={() => onHeard(notice.key)}
           onEnd={() => onClose(notice.key)}
           onClose={() => onClose(notice.key)}
-          onSave={onSave}
+          ways={ways}
         />
       ))}
     </section>
@@ -151,11 +153,11 @@ interface MessageProps {
   /** Its time is over. */
   readonly onEnd: () => void;
   readonly onClose: () => void;
-  readonly onSave: () => void;
+  readonly ways: Ways;
 }
 
 function Message(props: MessageProps) {
-  const { notice, isAlone, isWaiting, onHeard, onEnd, onClose, onSave } = props;
+  const { notice, isAlone, isWaiting, onHeard, onEnd, onClose, ways } = props;
   const { kind, about, title, more = [], mistakes = [], details: technical, times } = notice;
   const isError = kind === "error";
   const [isOpen, setIsOpen] = useState(false);
@@ -194,11 +196,13 @@ function Message(props: MessageProps) {
             {isOpen ? "Hide details" : "Show details"}
           </button>
         )}
-        {isError && about === "save" && (
-          <button type="button" aria-label={`Try again${which}`} onClick={onSave}>
-            Try again
-          </button>
-        )}
+        {isError &&
+          about in ways &&
+          Object.entries(ways[about]).map(([name, run]) => (
+            <button key={name} type="button" aria-label={`${name}${which}`} onClick={run}>
+              {name}
+            </button>
+          ))}
         {isError ? (
           <button type="button" aria-label={`OK${which}`} onClick={onClose}>
             OK

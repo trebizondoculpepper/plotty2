@@ -42,7 +42,7 @@ const notice = (page: Page) => page.getByRole("region", { name: "Autosaved copie
 async function openNewStory(page: Page) {
   await page.getByRole("button", { name: "Menu", exact: true }).press("Enter");
   await page.getByRole("menuitem", { name: "New story", exact: true }).press("Enter");
-  return page.getByRole("region", { name: "Autosaved in this browser" });
+  return page.getByRole("region", { name: "My Stories in this browser" });
 }
 
 test("the stories of an older version are all there, and a ninth takes nobody’s place", async ({

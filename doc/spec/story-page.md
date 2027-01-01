@@ -4,11 +4,11 @@ The page about the story as a whole. It is the first tab. What belongs to one sc
 
 A story still [opens on Wheel](page-frame.md#tabs), or on the view that was open last.
 
-The page begins with the kind of story and its title, such as "Novel — Cinderella" or "Play — Untitled plot".
+The page begins with the kind of story and its title, such as "Novel — Cinderella" or "Play — Unnamed story".
 
 ## Title
 
-The field "Title" says "Untitled plot" while it is empty. What is typed is there at once at the top of every view, on the browser's tab and in the name of a [saved file](page-frame.md#download).
+The field "Title" says "Unnamed story" while it is empty. What is typed is there at once at the top of every view, on the browser's tab and in the name of a [saved file](page-frame.md#download).
 
 ## Synopsis
 
@@ -21,6 +21,10 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 ## Kind of story
 
 "Novel, with chapters and scenes" or "Play, with acts and scenes". It is the [kind of story](story-model.md#kind-of-story), and changes the words of the app at once. Later settings of the story as a whole get their place here too.
+
+## My Stories
+
+When the author last [saved](page-frame.md#save-story) the story: "● You haven’t saved this story yet.", "✓ Saved at 14:07. No changes since." or "● Saved at 14:07. The story has changed since." Undo back to what was saved counts as no change, also after the page was opened again. The button "Save story" does what the menu does.
 
 ## Story file
 
@@ -42,9 +46,9 @@ How the copy of this story in the browser is doing. What autosave does is in [Th
 
 A line says when the last copy was made and where it is, such as "Last autosaved at 14:05. In this browser, on this device." On another day it says which. While a later change waits, "A newer change is waiting." comes between. Before the first copy it says "Not autosaved yet." With "This tab only" the place is "Only in this tab. The copy is gone when the tab closes." If the copy [lacks pictures](page-frame.md#pictures-without-room), "It lacks pictures that there was no room for." follows.
 
-Otherwise it says "Autosave is off. Nothing is kept." or "Autosave is unavailable. This browser refuses to keep a copy.", with the time of the last copy if there is one. If there are changes that are in no file either, "Your latest changes are only in this page, and are lost when it closes." follows.
+Otherwise it says "Autosave is off. Nothing is kept by itself." or "Autosave is unavailable. This browser refuses to keep a copy.", with the time of the last copy if there is one. If there are changes that are in no version and no file either, "Your latest changes are only in this page, and are lost when it closes." follows.
 
-While copies are kept in the browser, a second line says what takes them all away at once: "Clearing this site’s data in your browser removes every story that Plotty keeps there, with its history and what Undo can bring back. Files that you downloaded stay."
+While copies are kept in the browser, or the story was [saved](#my-stories) there, a second line says what takes them all away at once: "Clearing this site’s data in your browser removes every story that Plotty keeps there, also what you saved, with its history and what Undo can bring back. Files that you downloaded stay."
 
 "Autosave settings…" opens the [choice of where copies are kept](page-frame.md#where-copies-are-kept), which is the same for every story. Closing it gives the focus back.
 

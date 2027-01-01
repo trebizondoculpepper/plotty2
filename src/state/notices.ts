@@ -12,8 +12,8 @@ export interface News {
   readonly mistakes?: readonly Mistake[];
   /** What helps to find a mistake in the app, with nothing of the story in it. */
   readonly details?: Details;
-  /** Where in the story and its history it is true, or nothing when it stays so. */
-  readonly at?: Moment;
+  /** Where in the story and its history it is true, or nothing when it stays so. Without turns it is true of the whole story. */
+  readonly at?: Pick<Moment, "story"> & Partial<Moment>;
   /** The dialog that was open when it came, outside of which nothing can be used. */
   readonly dialog?: object | null;
 }
@@ -67,7 +67,8 @@ export function settle(all: Notices, about: string): Notices {
 
 /** Without those that Undo, Redo or another story made untrue. */
 export function stillTrue(all: Notices, now: Moment): Notices {
-  const isTrue = ({ at }: Notice) => !at || (at.story === now.story && at.turns === now.turns);
+  const isTrue = ({ at }: Notice) =>
+    !at || (at.story === now.story && (at.turns ?? now.turns) === now.turns);
   return all.every(isTrue) ? all : all.filter(isTrue);
 }
 

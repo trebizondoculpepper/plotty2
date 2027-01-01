@@ -86,6 +86,18 @@ export const TOURS: readonly Tour[] = [
     ],
   },
   {
+    view: "story",
+    name: "Setup",
+    messages: [
+      {
+        id: "save-story",
+        target: "[data-tour='save-story']",
+        words:
+          "“Save story” keeps the story as it is now, and nothing that you change later touches that. It is in the menu too, or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it.",
+      },
+    ],
+  },
+  {
     view: "wheel",
     name: "Wheel",
     messages: [

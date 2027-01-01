@@ -11,7 +11,7 @@ function howItIs(state: AutosaveState): string {
   if (place === "off" || failed) {
     const why =
       place === "off"
-        ? "Autosave is off. Nothing is kept."
+        ? "Autosave is off. Nothing is kept by itself."
         : `Autosave is unavailable. This browser refuses to keep a copy.${savedAt === null ? "" : ` ${lastTime(state)}`}`;
     return isUnsaved(state)
       ? `${why} Your latest changes are only in this page, and are lost when it closes.`
@@ -38,10 +38,11 @@ export function AutosaveStatus({ saving, onSettings }: AutosaveStatusProps) {
     <section aria-label="Autosave" className={styles.part}>
       <h2>Autosave</h2>
       <p>{howItIs(saving)}</p>
-      {saving.place === "browser" && (
+      {(saving.place === "browser" || saving.version) && (
         <p>
           Clearing this site’s data in your browser removes every story that Plotty keeps there,
-          with its history and what Undo can bring back. Files that you downloaded stay.
+          also what you saved, with its history and what Undo can bring back. Files that you
+          downloaded stay.
         </p>
       )}
       <button type="button" className={styles.away} onClick={onSettings}>

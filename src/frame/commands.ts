@@ -34,8 +34,6 @@ export function findCommands(commands: readonly Command[], words: string): reado
     }));
 }
 
-const DOWNLOAD = "Download story";
-
 interface AppActions {
   readonly views: readonly Pick<FoundView, "id" | "name">[];
   readonly skins: readonly string[];
@@ -63,10 +61,7 @@ export function appCommands(actions: AppActions): readonly Command[] {
     ...named("Window", windows),
     ...(canUndo ? named("Menu", { Undo: undo }) : []),
     ...(canRedo ? named("Menu", { Redo: redo }) : []),
-    ...named("Menu", menu).map((command) =>
-      // Whoever looks for its older name finds it too.
-      command.name === DOWNLOAD ? { ...command, about: "Save story as a file" } : command,
-    ),
+    ...named("Menu", menu),
     ...Object.entries(FEEDBACK).map(([name, address]) => ({
       ...{ name: `${name} on GitHub`, where: "Menu", about: FEEDBACK_NOTE },
       run: () => window.open(address, "_blank", "noopener,noreferrer"),

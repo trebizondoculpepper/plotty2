@@ -62,6 +62,11 @@ export function AutosaveChoice({ autosave, saving, isWanted }: AutosaveChoicePro
         read them. Private windows don’t keep them. Switching to another choice doesn’t delete them.
       </p>
       <p>
+        <strong>Save story.</strong> What you save yourself with “Save story” is kept in this
+        browser whatever you choose here. “Delete autosaved copies” leaves it, and clearing this
+        site’s data in your browser removes it.
+      </p>
+      <p>
         <strong>Reports.</strong> Plotty sends reports by itself only if “Send diagnostics to
         Sentry” is on, below, where they are explained. It starts off. Your story is never in it.
       </p>

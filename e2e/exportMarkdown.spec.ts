@@ -95,7 +95,7 @@ test("an empty outline isn’t made, and what can’t be read is as at first", a
   await expect(chosen(page)).toHaveCount(2);
   await box(page, "Story title").check();
   await expect(dialog(page).getByRole("alert")).toBeEmpty();
-  expect(await save(page)).toEqual({ name: "untitled.md", text: "# Untitled plot\n" });
+  expect(await save(page)).toEqual({ name: "untitled.md", text: "# Unnamed story\n" });
 });
 
 test("a file that can’t be made says so, and the choices aren’t kept", async ({ page }) => {

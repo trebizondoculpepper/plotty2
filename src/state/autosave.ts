@@ -26,6 +26,8 @@ import {
   readList,
   readSwitch,
 } from "../storage/device.ts";
+import { isSavedVersion, type SavedVersion } from "../storage/copy.ts";
+import { isSame, keepVersion, lastVersion, lastVersions } from "../storage/versions.ts";
 import { bringIn, type Skipped } from "../storage/olderCopies.ts";
 import {
   dropScreens,
@@ -104,14 +106,26 @@ export interface AutosaveState {
   /** The name of the file that holds the story as it is now, or null if no file does. */
   readonly inFile: string | null;
   readonly downloads: Downloads;
+  /** The last version that the author saved, or null before the first. */
+  readonly version: SavedVersion | null;
 }
 
+/** What came of saving a version. */
+export type VersionOutcome =
+  | {
+      /** "same" when nothing had changed since the last one, so that is still the last. */
+      readonly how: "saved" | "same";
+      readonly at: number;
+      readonly isFirst: boolean;
+    }
+  | { readonly how: "failed"; readonly isFull: boolean; readonly details: Details };
+
 /**
- * Whether some of the story is only in this page: in no copy, and in no file either. That can be a
+ * Whether some of the story is only in this page: in no copy, no version and no file. That can be a
  * picture that the copy lacks.
  */
-export const isUnsaved = ({ isPending, inFile, leftOut }: AutosaveState) =>
-  (isPending || leftOut.length > 0) && inFile === null;
+export const isUnsaved = ({ isPending, inFile, leftOut, version }: AutosaveState) =>
+  (isPending || leftOut.length > 0) && inFile === null && version?.isNow !== true;
 
 /** A copy that couldn't be opened, or not all of it. */
 export interface CopyProblem {
@@ -133,6 +147,8 @@ export interface OpenedSteps {
   readonly kept: KeptSteps | null;
   /** How many steps were there when its copy was kept, and are gone. */
   readonly lost: number;
+  /** What the author last saved of it. */
+  readonly version?: Own["version"];
 }
 
 interface DidOptions {
@@ -272,11 +288,39 @@ const noSteps = (story: Story): OpenedSteps => ({
 async function stepsOf(copy: Copy, story: Story, isOfTab: boolean): Promise<OpenedSteps> {
   const found = await readUndo(copy, story, isOfTab);
   const expected = copy.steps ?? 0;
-  if (!found) return { ...noSteps(story), lost: expected };
+  if (!found) {
+    const version = await versionIn(copy, [story], 0);
+    return { ...noSteps(story), lost: expected, version };
+  }
   const { stories, at, entries } = found.steps;
   entries.forEach((ids, i) => keepEntries(stories[i], ids));
   const lost = Math.max(0, expected - (stories.length - 1));
-  return { history: restoredHistory(stories, at), kept: found.kept, lost };
+  const version = await versionIn(copy, stories, at);
+  return { history: restoredHistory(stories, at), kept: found.kept, lost, version };
+}
+
+/** What a copy says of the last version, for the story in it. */
+function saidOf(copy: Copy | null, story: Story): Own["version"] {
+  const said = isSavedVersion(copy?.version) ? copy.version : null;
+  return said && { at: said.at, story: said.isNow ? story : null };
+}
+
+/**
+ * The last version that was saved of a story that opens, and which of these it is. What the browser
+ * really has counts. The copy can be from before it, when the page closed at that moment.
+ */
+async function versionIn(
+  copy: Copy,
+  stories: readonly Story[],
+  at: number,
+): Promise<Own["version"]> {
+  const last = await lastVersion(copy.id).catch(() => "unknown" as const);
+  if (last === "unknown") return saidOf(copy, stories[at]);
+  if (!last) return null;
+  const isIt = (story: Story | undefined) =>
+    story !== undefined && isSame(last, { file: writeStory(story, true), images: imagesOf(story) });
+  const story = [stories[at], stories[at + (copy.version?.away ?? 0)]].find(isIt) ?? null;
+  return { at: last.savedAt, story };
 }
 
 interface Beginning {
@@ -303,6 +347,10 @@ interface Own {
   /** What the author last saved as a file or loaded from one. */
   filed: { readonly story: Story; readonly name: string } | null;
   downloads: Downloads;
+  /** The last version that the author saved. The story is null when it has changed since. */
+  version: { readonly at: number; readonly story: Story | null } | null;
+  /** The mark of the copy in the browser that the story goes on from, also while a tab keeps it. */
+  inBrowser: string | null;
   /** The page that left the copy waiting, until the database has it. */
   waitsFor: string | null;
   /** What the browser or the tab has of its undo. */
@@ -341,6 +389,8 @@ const NO_DOWNLOAD: Downloads = { at: null, failedAt: null };
 export class Autosave {
   private state: AutosaveState;
   private readonly listeners = new Set<() => void>();
+  /** When the last copy was made. */
+  private latest = 0;
   private readonly log: SaveLog;
   private deeds = 0;
   private readonly writer = newId([]);
@@ -394,7 +444,7 @@ export class Autosave {
     this.kept = story;
     this.history = steps.history;
     this.keptHistory = steps.history;
-    this.own = { ...ownFrom(story, origin), steps: steps.kept, turns };
+    this.own = { ...ownFrom(story, origin, steps), turns };
     if (isBlank) this.own.downloads = NO_DOWNLOAD;
     this.pages?.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
       if (typeof data === "string") this.replaced.add(data);
@@ -412,6 +462,7 @@ export class Autosave {
       isPending: false,
       inFile: origin?.inFile ?? null,
       downloads: this.own.downloads,
+      version: versionNow(this.own, story),
     };
     this.state = { ...state, isNews: isNews(state) };
     if (origin) {
@@ -484,6 +535,8 @@ export class Autosave {
     const { story, state } = this;
     const isKept = state.place === "browser" && !state.failed && !this.lacksPictures;
     if (isKept && !this.hasNewPictures()) return false;
+    // A version that the author saved is in the browser, wherever the copies are.
+    if (state.version?.isNow) return false;
     return story !== this.safe && !this.isUntouched() && state.inFile === null;
   };
 
@@ -499,7 +552,7 @@ export class Autosave {
 
   /** The browser couldn't make a file of the story. */
   readonly notInFile = (details: Details) => {
-    this.note("download", "refused", details);
+    this.note("download", "refused", { details });
     this.own.downloads = { ...this.own.downloads, failedAt: Date.now() };
     this.lookAtFile();
   };
@@ -524,13 +577,57 @@ export class Autosave {
   /** What happened to this story, the newest first. */
   readonly entries = (): Promise<readonly Entry[]> => this.log.of(this.own.id);
 
+  /**
+   * Keeps the story as it is now as a version of its own, in the browser wherever copies are kept,
+   * since the author asks for it. Only what is really there counts as saved.
+   */
+  readonly saveVersion = async (): Promise<VersionOutcome> => {
+    this.settle();
+    const { story, own } = this;
+    try {
+      // The story needs its place in the browser first, and can get another one there.
+      await this.keepInBrowser(story, own);
+      const { version, isNew, isFirst } = await keepVersion({
+        story: own.id,
+        title: story.title,
+        savedAt: Date.now(),
+        file: writeStory(story, true),
+        images: imagesOf(story),
+      });
+      own.version = { at: version.savedAt, story };
+      if (isNew) this.note("version", "saved", { own });
+      this.lookAtFile();
+      // The copy says so too, for when the page opens again.
+      if (this.state.place !== "browser") await this.keepInBrowser(story, own).catch(() => null);
+      if (this.state.place !== "off" && own === this.own) {
+        const saving = this.save();
+        // What the tab has would open first. It is older than the version, or lacks pictures of it.
+        if (this.state.place === "tab") {
+          await saving;
+          if (this.state.failed || this.state.leftOut.length > 0) this.dropOfTab(own);
+        }
+      }
+      return { how: isNew ? "saved" : "same", at: version.savedAt, isFirst };
+    } catch (error) {
+      const full = isFull(error);
+      const reason = full ? "browser-full" : "browser-refused";
+      const details = detailsOf({ operation: "save a version", reason });
+      this.note("version", full ? "full" : "refused", { own, details });
+      return { how: "failed", isFull: full, details };
+    }
+  };
+
   /** Whether the story is blank, and nothing has happened to it. */
   readonly isUntouched = () => this.blanks.has(this.story);
 
   /** The copies of other stories in this browser, the newest first. */
   readonly otherCopies = async (): Promise<readonly Copy[]> => {
     const kept = await readCopies().catch(() => []);
-    const copies = [...readTabOriginals(), ...kept].sort((a, b) => b.savedAt - a.savedAt);
+    const known = [this.own.id, ...kept.map(({ id }) => id)];
+    const versions = await lastVersions(known).catch(() => []);
+    const copies = [...readTabOriginals(), ...kept, ...versions].sort(
+      (a, b) => b.savedAt - a.savedAt,
+    );
     return copies.filter(({ id }) => id !== this.own.id);
   };
 
@@ -550,7 +647,7 @@ export class Autosave {
     this.stopWaiting();
     const looked = copy ? this.screenOf(copy) : null;
     const turns = looked?.turns ?? UNTURNED;
-    const own = { ...ownFrom(story, copy ?? null), steps: steps.kept, turns };
+    const own = { ...ownFrom(story, copy ?? null, steps), turns };
     if (file !== undefined) own.filed = { story, name: file };
     if (isBegun) own.downloads = NO_DOWNLOAD;
     this.openedAs.set(this.story, this.own);
@@ -564,13 +661,14 @@ export class Autosave {
     this.lacksPictures = false;
     if (isBlank) this.blanks.add(story);
     if (copy) {
-      this.remember(copy, "browser");
+      this.remember(copy, copy.isOnlyVersion ? "version" : "browser");
       this.noteLost(copy.mark, steps);
     }
-    this.set({ savedAt: copy?.savedAt ?? null, leftOut: [], unkept: 0 });
+    const isKept = copy && !copy.isOnlyVersion;
+    this.set({ savedAt: isKept ? copy.savedAt : null, leftOut: [], unkept: 0 });
     this.lookAtFile();
     const { place } = this.state;
-    if (copy && place !== "tab") {
+    if (copy && (isKept ? place !== "tab" : place === "off")) {
       this.kept = story;
       this.safe = story;
       keepTab(copy.id);
@@ -657,6 +755,7 @@ export class Autosave {
       this.own.steps = null;
       this.own.unkept = 0;
       this.own.base = null;
+      this.own.inBrowser = null;
       this.own.waitsFor = null;
       this.safe = null;
       this.lacksPictures = false;
@@ -672,13 +771,13 @@ export class Autosave {
     const { story, own, history } = this;
     own.asked = history;
     // Not when its turn comes, or it would seem later than what was kept in a hurry meanwhile.
-    const at = Date.now();
+    const at = this.now();
     return this.next(async () => {
       const { place } = this.state;
       if (place === "off") return;
       const copy = this.copy(story, own, history, at);
       const isOfTab = place === "tab";
-      const keep = (each: Copy) => (isOfTab ? keepTabCopy(each) : keepCopy(each, own.base));
+      const keep = (each: Copy) => (isOfTab ? keepTabCopy(each) : keepCopy(each, own.inBrowser));
       const { kept, leftOut } = await keepWhatFits(copy, this.beforeUndo(keep, own)).catch(
         (error: unknown) => {
           const [outcome, reason] = isFull(error)
@@ -702,6 +801,7 @@ export class Autosave {
       this.log.add({ ...asSave({ ...copy, id: own.id }, place, outcome), ...lack }, place);
       own.base = kept.mark;
       if (!isOfTab) {
+        own.inBrowser = kept.mark;
         if (own === this.own) {
           this.safe = leftOut.length === 0 ? story : null;
           this.lacksPictures = leftOut.length > 0;
@@ -757,6 +857,53 @@ export class Autosave {
     });
   }
 
+  /** Has the story in the browser itself, where other tabs and later visits find it. */
+  private async keepInBrowser(story: Story, own: Own): Promise<void> {
+    if (this.state.place === "browser") {
+      // This also tells the author when no copy can be kept.
+      if (own.inBrowser === null || this.state.failed || this.hasNews()) await this.save();
+      else await this.queue;
+      const { failed } = this.state;
+      if (failed)
+        throw failed.isFull ? new DOMException("Full", "QuotaExceededError") : new Error();
+      return;
+    }
+    const run = this.queue.then(async () => {
+      // What can be undone stays where the author wants copies to be.
+      const {
+        before: _,
+        follows: __,
+        inBrowser: ___,
+        ...copy
+      } = this.copy(story, own, newHistory(story), this.now());
+      const kept = await keepCopy(copy, own.inBrowser);
+      // The tab can have an older copy from before autosave was turned off, which would open first.
+      if (this.state.place === "off") this.dropOfTab(own);
+      if (kept.id !== own.id) this.log.part(own.id, kept.id, own.inBrowser, this.state.place);
+      own.id = kept.id;
+      own.inBrowser = kept.mark;
+      this.pages?.postMessage(own.id);
+      if (own !== this.own) return;
+      this.safe = story;
+      this.lacksPictures = false;
+      keepTab(own.id);
+    });
+    this.queue = run.catch(() => undefined);
+    await run;
+  }
+
+  private dropOfTab({ id }: Own): void {
+    if (readTabCopy()?.id !== id) return;
+    dropTabCopy();
+    dropTabUndo();
+  }
+
+  /** Never earlier than before, also when the clock of the device is set back. */
+  private now(): number {
+    this.latest = Math.max(this.latest, Date.now());
+    return this.latest;
+  }
+
   /** Saves what isn't kept yet, a while after the last change. */
   private saveSoon(): void {
     if (!this.hasNews() || this.state.place === "off") return;
@@ -770,8 +917,8 @@ export class Autosave {
 
   /** Keeps what there is where it needs no waiting. */
   private leave(): void {
-    const copy = this.copy(this.story, this.own, this.history, Date.now());
-    keepLastMoment(copy, this.own.base);
+    const copy = this.copy(this.story, this.own, this.history, this.now());
+    keepLastMoment(copy, this.own.inBrowser);
     keepLastUndo(copy, this.stepsNow(this.own, this.history), this.own.steps);
     this.keepScreen(true);
     this.isLeft = true;
@@ -911,10 +1058,14 @@ export class Autosave {
     this.log.add(asSave(copy, to, "saved"), this.state.place);
   }
 
-  private note(to: Save["to"], outcome: Save["outcome"], details?: Details): void {
+  private note(
+    to: Save["to"],
+    outcome: Save["outcome"],
+    { own = this.own, details }: { readonly own?: Own; readonly details?: Details } = {},
+  ): void {
     this.written += 1;
     const mark = `${this.writer}-${this.written}`;
-    const save = asSave({ id: this.own.id, mark, savedAt: Date.now() }, to, outcome);
+    const save = asSave({ id: own.id, mark, savedAt: Date.now() }, to, outcome);
     this.log.add({ ...save, ...(details && { details }) }, this.state.place);
   }
 
@@ -939,9 +1090,20 @@ export class Autosave {
       writer: this.writer,
       mark: `${this.writer}-${this.written}`,
       file: writeStory(story, true),
-      images: story.pictures.map((picture) => ({ id: picture.id, image: picture.image })),
+      images: imagesOf(story),
       ...(filed?.story === story && { inFile: filed.name }),
       ...(downloads.at !== "unknown" && { downloadedAt: downloads.at }),
+      ...(own.version && {
+        version: {
+          at: own.version.at,
+          isNow: own.version.story === story,
+          ...(own.version.story &&
+            stories.includes(own.version.story) && {
+              away: stories.indexOf(own.version.story) - at,
+            }),
+        },
+      }),
+      ...(this.state.place === "tab" && own.inBrowser !== null && { inBrowser: own.inBrowser }),
       ...(base !== null && { before: base }),
       ...(from && { from }),
       steps: stories.length - 1,
@@ -962,8 +1124,15 @@ export class Autosave {
   private lookAtFile(): void {
     const inFile = this.own.filed?.story === this.story ? this.own.filed.name : null;
     const { downloads } = this.own;
-    if (inFile !== this.state.inFile || downloads !== this.state.downloads)
-      this.set({ inFile, downloads });
+    const { version: was } = this.state;
+    const now = versionNow(this.own, this.story);
+    const version = was?.at === now?.at && was?.isNow === now?.isNow ? was : now;
+    if (
+      inFile !== this.state.inFile ||
+      downloads !== this.state.downloads ||
+      version !== this.state.version
+    )
+      this.set({ inFile, downloads, version });
   }
 
   /** Whether the story has pictures that maybe no copy has. What is kept in a hurry may lack them. */
@@ -1029,15 +1198,25 @@ const downloadedAt = (copy: Copy | null) =>
     ? (copy?.downloadedAt ?? null)
     : "unknown";
 
-function ownFrom(story: Story, copy: Copy | null): Own {
+const imagesOf = ({ pictures }: Story) => pictures.map(({ id, image }) => ({ id, image }));
+
+const versionNow = ({ version }: Own, story: Story): SavedVersion | null =>
+  version && { at: version.at, isNow: version.story === story };
+
+function ownFrom(story: Story, copy: Copy | null, { kept, version }: OpenedSteps): Own {
+  // A version is no copy that this one could take the place of.
+  const from = copy?.isOnlyVersion ? null : copy;
+  const base = (from?.waiting ? from.waiting.base : from?.mark) ?? null;
   return {
     id: copy?.id ?? newId([]),
-    base: (copy?.waiting ? copy.waiting.base : copy?.mark) ?? null,
+    base,
+    inBrowser: copy?.inBrowser ?? base,
+    version: version === undefined ? saidOf(copy, story) : version,
     from: copy?.from,
     waitsFor: copy?.waiting ? copy.writer : null,
     filed: copy?.inFile === undefined ? null : { story, name: copy.inFile },
     downloads: { at: downloadedAt(copy), failedAt: null },
-    steps: null,
+    steps: kept,
     isRefused: false,
     oldest: null,
     keptFrom: "all",

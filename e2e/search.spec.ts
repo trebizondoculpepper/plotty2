@@ -505,9 +505,14 @@ test("commands are found after the story, and do what their buttons do", async (
   await run("load", /^Load story Menu$/);
   await chooser;
 
-  // Its older name leads to it too.
-  await run("save story", /^Download story Menu/);
-  await expect(page.getByRole("dialog", { name: "No changes since your last file" })).toBeVisible();
+  // Each of the two does its own.
+  await run("download", /^Download story Menu$/);
+  await page
+    .getByRole("dialog", { name: "No changes since your last file" })
+    .getByRole("button", { name: "Cancel" })
+    .click();
+  await run("save story", /^Save story Menu$/);
+  await expectSaid(page, "in My Stories on this browser.");
 });
 
 test("Undo is a command while there is something to undo, and says what it did", async ({

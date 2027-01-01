@@ -116,7 +116,7 @@ test("a very long title fits on a small page", async ({ page }) => {
   await expectAccessible(page);
   await titleField(page).fill("");
   await expectTitle(page, "");
-  await expect(page).toHaveTitle("Plotty: Untitled plot");
+  await expect(page).toHaveTitle("Plotty: Unnamed story");
 });
 
 /** The numbers on the page, as a screen reader reads them. */
@@ -342,7 +342,7 @@ test("with autosave off, Setup says that changes are only in the page until a fi
   await tab(page, "Setup").click();
   const autosave = region(page, "Autosave");
   const only = "Your latest changes are only in this page, and are lost when it closes.";
-  await expect(autosave).toContainText("Autosave is off. Nothing is kept.");
+  await expect(autosave).toContainText("Autosave is off. Nothing is kept by itself.");
   await expect(autosave).not.toContainText(only);
   await titleField(page).fill("Cinder");
   await expect(autosave).toContainText(only);

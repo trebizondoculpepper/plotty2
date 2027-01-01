@@ -83,7 +83,7 @@ export function freeTitle(
 
 /** What a story is called where it has no title yet. */
 export function storyTitle({ title }: Pick<Story, "title">): string {
-  return title.trim() === "" ? "Untitled plot" : title;
+  return title.trim() === "" ? "Unnamed story" : title;
 }
 
 /** What kind of story it is, and its title, such as "Novel — Cinderella". */

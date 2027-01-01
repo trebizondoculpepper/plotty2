@@ -5,7 +5,7 @@ import { editSynopsis, type Story } from "../src/model/story.ts";
 import { GUIDES } from "../src/guides.ts";
 import { GUIDE_IDS } from "../src/model/guide.ts";
 import { choosePlace } from "./autosaved.ts";
-import { button } from "./byName.ts";
+import { button, expectSaid } from "./byName.ts";
 import { chooseGuidance, closeGuidance, guidance, openGuidance } from "./guidance.ts";
 import { chooseInMenu, expectCan } from "./open.ts";
 import { openScenes } from "./scenes.ts";
@@ -94,6 +94,13 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     async (page) => {
       for (const place of ["Off", "This tab only", "Save in this browser"])
         await choosePlace(page, place);
+    },
+  ],
+  [
+    "saving a version",
+    async (page) => {
+      await chooseInMenu(page, "Save story");
+      await expectSaid(page, "in My Stories on this browser.");
     },
   ],
   [

@@ -1,0 +1,104 @@
+/*
+ * The versions of stories that the author saved with "Save story", beside the copies in this browser.
+ * No change, no autosave and no other version takes the place of one. Nothing here leaves the device.
+ */
+import { isStored, isRecord, type Copy } from "./copy.ts";
+import { answer, inStore, type StoreName } from "./database.ts";
+
+const VERSIONS: StoreName = {
+  database: "plotty-versions",
+  store: "versions",
+  key: "id",
+  group: "story",
+};
+
+export interface Version extends Pick<Copy, "title" | "savedAt" | "file"> {
+  /** Later ones of the same story come after it in the order of the alphabet. */
+  readonly id: string;
+  /** The id of the copy that the story has. */
+  readonly story: string;
+  readonly images: NonNullable<Copy["images"]>;
+}
+
+/** Keeps a version, or gives the last one of this story when that is the same. */
+export function keepVersion(
+  next: Omit<Version, "id">,
+): Promise<{ readonly version: Version; readonly isNew: boolean; readonly isFirst: boolean }> {
+  return inStore(VERSIONS, "readwrite", async (store) => {
+    const last = await lastOf(store, next.story);
+    if (last && isSame(last, next)) return { version: last, isNew: false, isFirst: false };
+    // The clock of the device can have been set back.
+    const savedAt = Math.max(next.savedAt, (last?.savedAt ?? 0) + 1);
+    const version = { ...next, savedAt, id: `${String(savedAt).padStart(15, "0")}-${next.story}` };
+    // It never writes over one that is there.
+    await answer(store.add(version));
+    return { version, isNew: true, isFirst: last === null };
+  });
+}
+
+/** The last version of one story, or null before the first. */
+export const lastVersion = (story: string): Promise<Version | null> =>
+  inStore(VERSIONS, "readonly", (store) => lastOf(store, story));
+
+/** The last version of each story, apart from these stories, as copies to open. */
+export function lastVersions(except: readonly string[]): Promise<readonly Copy[]> {
+  return inStore(VERSIONS, "readonly", async (store) => {
+    const stories = await storiesIn(store);
+    const last = await Promise.all(
+      stories.filter((story) => !except.includes(story)).map((story) => lastOf(store, story)),
+    );
+    return last.filter((version) => version !== null).map(asCopy);
+  });
+}
+
+function asCopy({ id, story, title, savedAt, file, images }: Version): Copy {
+  return {
+    ...{ id: story, title, savedAt, writer: "", mark: id, file, images },
+    version: { at: savedAt, isNow: true },
+    isOnlyVersion: true,
+  };
+}
+
+export function isSame(
+  one: Pick<Version, "file" | "images">,
+  other: Pick<Version, "file" | "images">,
+): boolean {
+  return (
+    one.file === other.file &&
+    one.images.length === other.images.length &&
+    one.images.every(
+      ({ id, image }, i) => id === other.images[i].id && image === other.images[i].image,
+    )
+  );
+}
+
+/** Something that isn't a version is left alone. */
+async function lastOf(store: IDBObjectStore, story: string): Promise<Version | null> {
+  const found = await answer(store.index("story").openCursor(story, "prev"));
+  const value: unknown = found?.value;
+  return isVersion(value) ? value : null;
+}
+
+function storiesIn(store: IDBObjectStore): Promise<readonly string[]> {
+  return new Promise((resolve, reject) => {
+    const found: string[] = [];
+    const request = store.index("story").openKeyCursor(null, "nextunique");
+    request.addEventListener("success", () => {
+      const cursor = request.result;
+      if (!cursor) return resolve(found);
+      if (typeof cursor.key === "string") found.push(cursor.key);
+      cursor.continue();
+    });
+    request.addEventListener("error", () => reject(request.error ?? new Error("No answer")));
+  });
+}
+
+function isVersion(value: unknown): value is Version {
+  return (
+    isRecord(value) &&
+    Number.isFinite(value.savedAt) &&
+    ["id", "story", "title", "file"].every((name) => typeof value[name] === "string") &&
+    Array.isArray(value.images) &&
+    value.images.every(isStored)
+  );
+}

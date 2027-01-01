@@ -6,6 +6,7 @@ import { codeOf, safeAddress, safeView } from "./hide.ts";
 /** What Plotty was doing when something failed. */
 type Operation =
   | "save to a file"
+  | "save a version"
   | "open a file"
   | "open an autosaved copy"
   | "autosave"

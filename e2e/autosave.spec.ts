@@ -110,7 +110,7 @@ test("autosave turned off from the notice takes the notice with it", async ({ pa
   await expect(page.getByRole("tab", { selected: true })).toBeFocused();
   await rename(page, "Ash");
   await storyTab(page).click();
-  await expect(autosave(page)).toContainText("Autosave is off. Nothing is kept.");
+  await expect(autosave(page)).toContainText("Autosave is off. Nothing is kept by itself.");
   await expect(news(page)).toHaveCount(0);
 });
 
@@ -133,7 +133,7 @@ test.describe("on a touch screen", () => {
 test("with autosave off, the browser asks before it closes the page", async ({ page }) => {
   await openBlank(page);
   await choosePlace(page, "Off");
-  await expect(autosave(page)).toContainText("Autosave is off. Nothing is kept.");
+  await expect(autosave(page)).toContainText("Autosave is off. Nothing is kept by itself.");
   await rename(page, "Cinder");
   const asked = page.waitForEvent("dialog");
   await page.close({ runBeforeUnload: true });

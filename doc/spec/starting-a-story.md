@@ -40,7 +40,7 @@ The screen works with the keyboard alone: the arrow keys move between the cards.
 ### Checks
 
 - Typing "Cinder", choosing Three-act play and pressing "Create story" gives a story named "Cinder" with three chapters and nine scenes.
-- Pressing "Create story" at once gives a completely blank story without a name. Undo brings back the one before, if there was one.
+- Pressing "Create story" at once gives a completely blank story without a name. The heading says "Unnamed story", and a notice says once "You can start writing now. You’ll need a name when you choose “Save story”." Undo brings back the one before, if there was one.
 - "Cancel" changes nothing.
 - Choosing Cinderella without typing a name gives a story named "Cinderella". Changing a scene in it, and starting from the example again, gives the scene as it was.
 - Without a connection, everything but the links works.

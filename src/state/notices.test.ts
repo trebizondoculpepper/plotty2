@@ -44,5 +44,8 @@ describe("what is told near the bottom", () => {
     expect(stillTrue(both, { story, turns: 1 })).toBe(both);
     expect(about(stillTrue(both, { story, turns: 2 }))).toEqual(["b"]);
     expect(about(stillTrue(both, { story: {}, turns: 1 }))).toEqual(["b"]);
+    const whole = all(notice("a", { at: { story } }));
+    expect(stillTrue(whole, { story, turns: 2 })).toBe(whole);
+    expect(stillTrue(whole, { story: {}, turns: 2 })).toEqual([]);
   });
 });

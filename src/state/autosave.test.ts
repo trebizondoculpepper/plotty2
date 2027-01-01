@@ -61,6 +61,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     isNews: false,
     inFile: null,
     downloads: { at: null, failedAt: null },
+    version: null,
   });
   autosave.follow(renameStory(story, "Cin"));
   await pass(1000);

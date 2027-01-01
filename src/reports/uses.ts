@@ -25,6 +25,7 @@ export const USES = [
   "inspector.follow",
   "inspector.collapse",
   "settings.inspectors",
+  "version.save",
   "export.markdown",
 ] as const;
 

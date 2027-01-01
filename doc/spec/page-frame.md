@@ -31,7 +31,7 @@ With the keyboard, `Tab` reaches the tab of the open view, and `←`, `→`, `Ho
 
 The top bar stays at the top of the window while the page scrolls. In a window lower than 400 pixels, as with a zoom of 400% or a phone on its side, it scrolls away with the page instead, and what stands below it, such as the tools of [Text](text.md) and the docks, has the top of the window. It is still the first with `Tab`, and comes into sight when something in it gets the focus. A view that opens while the focus is in it doesn't scroll to its scene then. **Why:** there it took half of the window, and lay over what had the focus.
 
-The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Untitled plot" while the story has no title. It is the same in every view. Its icon is a pencil with a face that leans over a short stroke of its own, clear at 16 pixels on a pale and on a dark tab. It is the same in every skin. After each autosave that kept the whole story it writes its stroke once, in less than a second, and rests again. It stays still when the page opens, when nothing was saved or not all of it, while the page is hidden, and when the device asks for less motion. What it shows is said in words on the page [Setup](story-page.md#autosave) too. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
+The title of the page, which shows on the browser's own tab, is "Plotty: Cinderella", or "Plotty: Unnamed story" while the story has no title. It is the same in every view. Its icon is a pencil with a face that leans over a short stroke of its own, clear at 16 pixels on a pale and on a dark tab. It is the same in every skin. After each autosave that kept the whole story it writes its stroke once, in less than a second, and rests again. It stays still when the page opens, when nothing was saved or not all of it, while the page is hidden, and when the device asks for less motion. What it shows is said in words on the page [Setup](story-page.md#autosave) too. The first thing on the page is a link "Skip to the view", which shows only while it has the focus.
 
 ## Buttons
 
@@ -53,6 +53,7 @@ The title of the page, which shows on the browser's own tab, is "Plotty: Cindere
 | **Undo**, **Redo**  | [Undo the last change](common-rules.md#undo), or do it again. Off when there is nothing to undo or redo. A line stands below them |
 | **New story**       | [Begins a new story](#new-story)                                                                                                  |
 | **Load story**      | [Opens a story file](#load)                                                                                                       |
+| **Save story**      | [Keeps a version in My Stories](#save-story)                                                                                      |
 | **Download story**  | [Gives the story as a file](#download)                                                                                            |
 | **Export Markdown** | [Makes the readable outline](#export-markdown)                                                                                    |
 | **System settings** | Opens the [settings of the app](#system-settings)                                                                                 |
@@ -70,7 +71,7 @@ When "Clear filters" or "Clear filter" is pressed, it goes away with the filter.
 
 There is no button for [Colours](shared-windows.md#colours) at the top. It opens from what has the colour.
 
-- The **title** of the story is the main heading, at the top left, or "Untitled plot" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Setup](story-page.md#title). The word "Plotty" isn't on the page.
+- The **title** of the story is the main heading, at the top left, or "Unnamed story" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Setup](story-page.md#title). The word "Plotty" isn't on the page.
 - **"Clear unused beats (N)"** has a row of its own below the top bar. It removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
 - A small label in the bottom right corner names the version of the app. With Inspectors docked at the right it is beside them. Beside it "Source code ↗" leads to the public repository on GitHub, in a new tab. Its name for a screen reader says so.
 
@@ -99,13 +100,24 @@ A click on a skin changes the page at once, and "Close" closes the window. Which
 
 ## Files
 
+### Save story
+
+Keeps the story as it is now in **My Stories**, in this browser. "Save story" in the [menu](#menu), in [Setup](story-page.md#my-stories) and in the [search](finding.md#commands) does it, and so does `Cmd`+`S`, also while the author writes. The key does nothing while a dialog is open. **Why:** autosave keeps only the newest state. This is a state that the author chose.
+
+- **Each version stays as it was.** No change, no autosave and no later save takes its place, and Plotty deletes none by itself. If nothing has changed since the last one there is no second: "“Cinder” is saved already. Nothing has changed since you saved it at 14:05."
+- **It belongs to its story, and not to a title.** Two stories can have the same title, and neither touches what was saved of the other. A story keeps its versions when its title changes.
+- **It works whatever is chosen for [autosave](#where-copies-are-kept),** since the author asks for it. With "This tab only" and "Off" the story then has a copy in the browser too, as it was when it was saved. Later changes stay out of it until the next save.
+- **It says so when it is really there.** The first time: "Saved “Cinder” in My Stories on this browser." With "This tab only" it goes on "It stays there when this tab closes. Later changes don’t, until you save again.", and with "Off" "Autosave is off, so later changes aren’t kept there until you save again." After that: "Saved “Cinder”. What you saved before is kept too." The focus stays where it was.
+- **When it fails** an error stays until it is closed: "“Cinder” couldn’t be saved in this browser.", with the reason, "Your story is still open, and what you saved before is as it was.", "Try again" and "Download story". Opening another story closes it, since the two buttons are about the story that is open.
+- **A story without a name is asked for one,** in "Name your story". Spaces alone aren't a name, and those at the ends are left out. "Save story" there gives the story its name and saves it, in one go. "Cancel" and `Escape` save nothing. A story that has a name is never asked.
+- "Delete autosaved copies" leaves what was saved. The last version of a story that has no other copy is then in the list of the New story screen, and opens from there. Clearing the site's data in the browser removes all of it, so it is no backup. That is a [download](#download).
+- A list of all versions comes with [#804](https://github.com/trebizondoculpepper/plotty2/issues/804) and [#809](https://github.com/trebizondoculpepper/plotty2/issues/809).
+
 ### Download
 
 Saves the story as a file that the browser downloads, as described in [Story file](story-file.md). The name is the title with `.story.ts`. The characters `\ / : * ? " < > |` and control characters are left out, and runs of spaces become one. A very long title is cut off, since computers allow only about 255 characters. Without a title it is `untitled.story.ts`.
 
 "Cinderella.story.ts was handed to the browser to download." comes as a [notice](common-rules.md#telling-what-happened). If the browser can't make the file, an error says "The download couldn't start.", with "Try again" and "OK", and the story counts as not in a file.
-
-The search for commands finds it with its older name, "save story", too.
 
 If nothing changed since the story was last downloaded or loaded, it first asks. "No changes since your last file": "Nothing has changed since you last downloaded or loaded the story, so a new file would be identical to name." with "Cancel" and "Download anyway".
 
@@ -137,9 +149,9 @@ Opens the [New story screen](starting-a-story.md#the-new-story-screen), which as
 
 ### State of saving
 
-A change can be in three places, and they are never mixed up: only in the open page, in the [copy](#autosave) that the browser keeps, or in a file whose download was requested. [Setup](story-page.md#story-file) shows the last two apart, each with its time. **Why there:** it is seldom needed while writing, and took a row from every view.
+A change can be in four places, and they are never mixed up: only in the open page, in the [copy](#autosave) that the browser keeps by itself, in a [version](#save-story) that the author saved, or in a file whose download was requested. [Setup](story-page.md#my-stories) shows the last three apart, each with its time. **Why there:** it is seldom needed while writing, and took a row from every view.
 
-- **Unsaved** is what is in no copy and in no file. A copy that is kept, or a download that was requested, ends that if it has the latest changes. One that fails, or a question that is cancelled, doesn't.
+- **Unsaved** is what is in no copy, no version and no file. A copy that is kept, a version that is saved, or a download that was requested, ends that if it has the latest changes. One that fails, or a question that is cancelled, doesn't.
 - **What isn't known is called unknown.** A page can't know whether a download arrived, and says so.
 - **A failure is told when it happens,** with a way to try again and to get a file, and nothing else repeats it as a message.
 
@@ -222,7 +234,7 @@ The words of a story come first. When the browser has no room for a copy with al
 | **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
 | **Off**                  | "Nothing is stored. Download the story to keep your work."                                                                   |
 
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. Then comes "Delete autosaved copies". That becomes "Click again to delete", and then deletes all of them.
+It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. A paragraph "Save story." says that what the author [saves](#save-story) is kept in this browser whatever is chosen here. Then comes "Delete autosaved copies", which leaves that. That becomes "Click again to delete", and then deletes all of them.
 
 The first time a copy is saved, a notice at the top says: "Autosave is on. A copy of your work is saved in this browser on this device. You can turn autosave off in System settings."
 
@@ -236,7 +248,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 
 - **First it says the most important thing:** "The last autosave that worked was at 31 Dec 2026, 14:03:12." When later ones failed, it goes on: "2 later ones failed, the last at 31 Dec 2026, 14:10:40."
 - **Then comes all that happened, the newest first,** each with its time.
-- **A save** says whether it was an autosave or "Download story", where it went, and what came of it. An autosave was saved, saved without some pictures, or not saved because the browser had no room or refused. A file was handed to the browser, or couldn't be made. A file from before it was called that keeps the name that it had then, "Save story, to a file".
+- **A save** says whether it was an autosave, "Save story" or "Download story", where it went, and what came of it. An autosave was saved, saved without some pictures, or not saved because the browser had no room or refused. A file was handed to the browser, or couldn't be made. A file from before it was called that keeps the name that it had then, "Save story, to a file".
 - **An error** is in it too, also after its message was closed: a story that couldn't be opened, an autosave or a file that failed, steps of Undo that couldn't be kept, and a view, a window or an Inspector that couldn't be shown, such as "Wheel couldn’t be shown." It has the [technical details](common-rules.md#technical-details) as they were at that moment, to copy, and on the published page to [report](common-rules.md#reporting-a-bug). Entries from before 31 December 2026 have none.
 - **A failure that goes on is one entry,** with how often it happened and since when: "Not saved. The browser had no room left. 12 times since 31 Dec 2026, 14:03:12." For autosave that is until one works, whatever the author does meanwhile, and each reason has its own. Copies without some pictures are one entry in the same way, until a whole one. Another error is one entry as long as nothing comes in between. Its time and its details are those of the last one.
 - 50 show at first. "Show older" adds 50 more, and the focus goes to the first of those.
@@ -268,13 +280,13 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 - where the copy itself still is. It stays as it was, and is listed in the [New story screen](starting-a-story.md#the-new-story-screen). Those that only this tab keeps are set aside until the tab closes, one beside the other. If the browser has no room for that, the notice says that the next change replaces it;
 - "Continue with recovered story" closes the notice, and keeps the story in a new copy, which then comes back without a notice. A change does the same. Until then a refresh recovers the first copy again.
 
-The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "Autosaved in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Those without a title are "Untitled", "Untitled (2)" and so on. Opening one puts it in place of the story that is open, and can be undone.
+The [New story screen](starting-a-story.md#the-new-story-screen) shows only when no copy is kept, or when the author asks for it. There, the other copies are listed under "My Stories in this browser", the newest first, each with its title, the date and time like "28 Dec, 16:15", and "Open". Those without a title are "Untitled", "Untitled (2)" and so on. Opening one puts it in place of the story that is open, and can be undone.
 
-**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#download) is what an author keeps, and moves to another computer. With autosave [off](#where-copies-are-kept), nothing is remembered. Setup says when a download was last requested, and whether the story has changed since.
+**A copy in the browser isn't a file.** It lives in this one browser on this one device, and is gone when the browser's data is cleared. The [saved file](#download) is what an author keeps, and moves to another computer. With autosave [off](#where-copies-are-kept), no change is remembered by itself, and only what the author [saved](#save-story) is there. Setup says when a download was last requested, and whether the story has changed since.
 
 ### Leaving the page
 
-The browser asks before the page is closed if there are changes that aren't saved to a file and aren't safe either: autosave is off, set to this tab only, or failed, or its copy lacks a picture.
+The browser asks before the page is closed if there are changes that are in no file and in no [version](#save-story), and aren't safe either: autosave is off, set to this tab only, or failed, or its copy lacks a picture.
 
 ## Chapter bar
 
@@ -405,6 +417,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 | Text                  | "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too."                                                   | The first [note in the margin](text.md#notes-in-the-margin)   |
 | Notes                 | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage. With “Link existing idea…” one idea is the note on several." | The first note of a scene                                     |
 | Inspectors            | "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays."                                            | The first [Inspector](common-rules.md#inspectors)             |
+| Setup                 | "“Save story” keeps the story as it is now, and nothing that you change later touches that. It is in the menu too, or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it."                    | "Save story" in Setup                                         |
 | Undo                  | "Every step can still be undone, also those from before you closed Plotty. “Undo” is in this menu, or press Ctrl+Z, on a Mac ⌘Z. “History” lists what you did."                                  | "Menu", in a story that opened with steps of an earlier visit |
 | Inspectors, docked    | "The arrow in the title of an Inspector moves it to the other side of the page, so that two show at once."                                                                                       | The arrow of the first Inspector in a dock                    |
 | Inspectors, floating  | "“↗” takes an Inspector out of its place at the side, and so does dragging its title. It then lies over the page, and “⇤” and “⇥” put it back."                                                  | The button "↗" of the first Inspector in a dock               |
@@ -416,6 +429,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 
 ## Remembered on this device
 
+- **What the author saved:** each [version](#save-story) of each story, until the site's data is cleared.
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, the tag it was filtered by, and the two angles of the [Wheel](wheel.md#turning), as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
 - **Windows and panels:** place and size of the Jotter, Colours, Stamps and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. Where one of them is docked, or whether it floats, isn’t kept: each opens where [System settings](#system-settings) say. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. None is kept across tabs then. All notes and dialogs always start closed.

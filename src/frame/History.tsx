@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Autosave, AutosaveState } from "../state/autosave.ts";
 import { rowsOf, type HistoryRow } from "../state/historyRows.ts";
-import { isOfFile, isSave, type Entry, type Save } from "../storage/saves.ts";
+import { isAutosave, isSave, type Entry, type Save } from "../storage/saves.ts";
 import { Dialog } from "../ui/Dialog.tsx";
 import { TechnicalDetails } from "./TechnicalDetails.tsx";
 import styles from "./History.module.css";
@@ -15,6 +15,7 @@ const PLACES: Readonly<Record<Save["to"], string>> = {
   // As it was called when these were written down.
   file: "Save story, to a file",
   download: "Download story",
+  version: "Save story, in My Stories on this browser",
 };
 
 const KEEPING: Readonly<Record<AutosaveState["place"], string>> = {
@@ -28,7 +29,7 @@ function outcomeOf({ to, outcome }: Save): string {
   switch (outcome) {
     case "saved":
       // A page can’t know whether a download arrived.
-      return isOfFile({ to }) ? "Handed to the browser to download." : "Saved.";
+      return to === "file" || to === "download" ? "Handed to the browser to download." : "Saved.";
     case "partly":
       return "Saved without some pictures. The browser had no room for them.";
     case "full":
@@ -55,7 +56,7 @@ const timesWords = (times: number, first: Entry) =>
 
 /** The first thing that somebody who looks here wants to know. */
 function summaryOf(entries: readonly Entry[]): string {
-  const copies = entries.filter(isSave).filter((save) => !isOfFile(save));
+  const copies = entries.filter(isSave).filter(isAutosave);
   const last = copies.findIndex(isKept);
   const later = last < 0 ? copies : copies.slice(0, last);
   const tries = later.length.toLocaleString("en");

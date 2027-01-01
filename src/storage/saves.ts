@@ -11,6 +11,8 @@ const DESTINATIONS = [
   /** A file, while the menu still said "Save story". */
   "file",
   "download",
+  /** A version that the author saved. See versions.ts. */
+  "version",
 ] as const;
 const OUTCOMES = [
   "saved",
@@ -49,8 +51,8 @@ export interface Save {
   readonly details?: Details;
 }
 
-/** Whether it went to a file of the author, and not where Plotty keeps copies. */
-export const isOfFile = ({ to }: Pick<Save, "to">) => to === "file" || to === "download";
+/** Whether Plotty kept a copy by itself, or the author asked for a file or a version. */
+export const isAutosave = ({ to }: Pick<Save, "to">) => to === "browser" || to === "tab";
 
 /** Something else that was done to a story, or that failed. */
 interface Deed {

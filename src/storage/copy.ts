@@ -32,6 +32,12 @@ export interface Copy {
   readonly inFile?: string;
   /** When its last download was requested, or null if none was. Without it that isn't known. */
   readonly downloadedAt?: number | null;
+  /** When the author last saved a version of the story, and whether it is still the same. */
+  readonly version?: SavedVersion;
+  /** Made from such a version, since the story has no other copy. */
+  readonly isOnlyVersion?: true;
+  /** For a copy that only a tab keeps: the mark of the copy in the browser that it goes on from. */
+  readonly inBrowser?: string;
   /** The mark of the copy whose place it takes, by which its undo finds it. See undo.ts. */
   readonly before?: string;
   /** How many steps could be undone or redone. With fewer when it opens, some were lost. */
@@ -44,6 +50,15 @@ export interface Copy {
   readonly from?: From;
   /** Only when the database refused it, and a page that closed left it: whose place it takes. */
   readonly waiting?: { readonly base: string | null };
+}
+
+/** A version that the author saved. See versions.ts. */
+export interface SavedVersion {
+  readonly at: number;
+  /** The story is still as it was then. */
+  readonly isNow: boolean;
+  /** In a copy: how many steps of Redo lead to what was saved, or of Undo when it is below 0. */
+  readonly away?: number;
 }
 
 /** One of the copies that older versions of Plotty kept, as it was then. */
@@ -89,6 +104,10 @@ export function isCopy(value: unknown): value is Copy {
 /** Without its place among the kept steps when that is damaged, which must not cost the story. */
 export function usable({ follows, ...copy }: Copy): Copy {
   return isFollows(follows) ? { ...copy, follows } : copy;
+}
+
+export function isSavedVersion(value: unknown): value is SavedVersion {
+  return isRecord(value) && Number.isFinite(value.at) && typeof value.isNow === "boolean";
 }
 
 function isFrom(value: unknown): value is From {

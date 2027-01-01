@@ -7,12 +7,13 @@ import { AutosaveStatus } from "./AutosaveStatus.tsx";
 import { ChapterSizes } from "./ChapterSizes.tsx";
 import { FrequentCharacters } from "./FrequentCharacters.tsx";
 import { Numbers } from "./Numbers.tsx";
+import { SavedVersion } from "./SavedVersion.tsx";
 import { StoryFile } from "./StoryFile.tsx";
 import { StoryKindChoice } from "./StoryKindChoice.tsx";
 import styles from "./StoryPage.module.css";
 
 /** What is about the whole story, and not about one part of it. */
-export function StoryPage({ story, change, saving, onAutosave, onDownload, onOpenTag }: ViewProps) {
+export function StoryPage({ story, change, saving, onOpenTag, ...on }: ViewProps) {
   const title = useId();
   return (
     <div className={styles.page}>
@@ -24,7 +25,7 @@ export function StoryPage({ story, change, saving, onAutosave, onDownload, onOpe
           data-story-title
           type="text"
           aria-label="Title of the story"
-          placeholder="Untitled plot"
+          placeholder="Unnamed story"
           autoComplete="off"
           value={story.title}
           onChange={({ target }) => change((now) => renameStory(now, target.value))}
@@ -41,8 +42,9 @@ export function StoryPage({ story, change, saving, onAutosave, onDownload, onOpe
         />
       </section>
       <StoryKindChoice story={story} change={change} />
-      <StoryFile story={story} saving={saving} onDownload={onDownload} />
-      <AutosaveStatus saving={saving} onSettings={onAutosave} />
+      <SavedVersion saving={saving} onSave={on.onSave} />
+      <StoryFile story={story} saving={saving} onDownload={on.onDownload} />
+      <AutosaveStatus saving={saving} onSettings={on.onAutosave} />
       <Numbers story={story} />
       <ChapterSizes story={story} />
       <FrequentCharacters story={story} onOpenTag={onOpenTag} />

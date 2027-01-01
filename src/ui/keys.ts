@@ -8,6 +8,15 @@ export function keysAreTaken(target: EventTarget | null): boolean {
   return target.isContentEditable || target.matches("textarea, select");
 }
 
+/** The keys that save, in Plotty as elsewhere. */
+export const isSaveKey = (
+  event: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey">,
+) =>
+  (event.metaKey || event.ctrlKey) &&
+  !event.altKey &&
+  !event.shiftKey &&
+  event.key.toLowerCase() === "s";
+
 /** Whether the arrow keys already scroll what has the focus sideways, such as a row of names. */
 export function scrollsSideways(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement) || target.scrollWidth <= target.clientWidth) return false;

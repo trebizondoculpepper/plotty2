@@ -10,7 +10,7 @@ The [plan and evidence](index.md) for [the page around the views](../spec/page-f
 
 | Spoken intent           | Target                                                            | Path                                                  | Spoken result                                                           | How it is shown                                                                |
 | ----------------------- | ----------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| "Which story is this?"  | The main heading, at the top left                                 | The first heading of the page                         | The whole title, also where only its beginning fits, or "Untitled plot" | [e2e/topRows.spec.ts](../../e2e/topRows.spec.ts), in every skin at four widths |
+| "Which story is this?"  | The main heading, at the top left                                 | The first heading of the page                         | The whole title, also where only its beginning fits, or "Unnamed story" | [e2e/topRows.spec.ts](../../e2e/topRows.spec.ts), in every skin at four widths |
 | "Where am I?"           | The tab that is selected, in the list of tabs "Views"             | `Tab` reaches the tab of the open view, and no other  | "Ideas, tab, selected".                                                 | Test                                                                           |
 | "Go to the first view"  | The same tabs                                                     | `Home` and the arrow keys, or a click or tap on a tab | The tab that is selected now                                            | Test                                                                           |
 | "Is anything filtered?" | A status "Tag filter: scenes tagged Mara (1 of 5); others dimmed" | Reading on from the tabs                              | The words themselves. After opening they aren't said by themselves      | Test, and inspection                                                           |
@@ -358,9 +358,25 @@ What comes in from [an older version of Plotty](../spec/page-frame.md#stories-fr
 | -------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
 | "Is everything still there?"                 | An alert in the region "Autosaved copies", only when something stayed behind | None. The focus stays                  | Which story stayed where it was, why, and that "New story" lists it                     |
 | "I know"                                     | "OK" there                                                                   | `Return`, a click or a tap             | The focus is on the tab of the view                                                     |
-| "Open the oldest one, whatever it is called" | Its "Open" button in the list "Autosaved in this browser"                    | `Tab`, then `Return`, a click or a tap | "Open Snow, 31 Dec, 16:15". Stories without a title have numbers, and all have the time |
+| "Open the oldest one, whatever it is called" | Its "Open" button in the list "My Stories in this browser"                   | `Tab`, then `Return`, a click or a tap | "Open Snow, 31 Dec, 16:15". Stories without a title have numbers, and all have the time |
 
 The first test in [e2e/olderCopies.spec.ts](../../e2e/olderCopies.spec.ts) does this with keys at 320 pixels, with a list of seven. The last button scrolls into sight as it gets the focus. The second shows the words for a browser without room. `expectAccessible` finds nothing in the notice and the list. No screen reader or speech input was tried, nor the zoom of a browser.
+
+## Save story
+
+A version that the author keeps in [My Stories](../spec/page-frame.md#save-story) (#805). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/805#issuecomment-8268395695) is on the ticket.
+
+> Save what I have now. Call it Cinder. Is it saved?
+
+| Spoken intent        | Target                                                           | Path                                                                  | Spoken result                                                                                                                                  |
+| -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Save story"         | "Save story" in the menu, in Setup and in the search             | A click, a tap, keys, or `Cmd` or `Ctrl` with `S`, also while writing | "Saved “Cinder” in My Stories on this browser." The focus stays                                                                                |
+| "It has no name yet" | The dialog "Name your story"                                     | It opens with the focus in "Name of the story". `Return` goes on      | The field and what it is for. After spaces alone an alert, "Type a name first, with at least one letter or sign." The focus stays in the field |
+| "Never mind"         | "Cancel" there                                                   | `Escape`, a click or a tap                                            | Nothing is saved, and the focus is back where it was                                                                                           |
+| "Why not?"           | An alert that stays, with "Try again", "Download story" and "OK" | `Tab`, then `Return`, a click or a tap                                | Which story, why, and that it is still open                                                                                                    |
+| "Is it saved?"       | The region "My Stories" in Setup                                 | Headings, or `Tab` to its button                                      | "Saved at 14:05. No changes since." A sign stands before it, and the words say the same                                                        |
+
+The tests in [e2e/saveStory.spec.ts](../../e2e/saveStory.spec.ts) do this with keys, and the dialog and the error at 320 pixels. `expectAccessible` finds nothing in the dialog, with and without its alert, in the error and in Setup. No screen reader or speech input was tried, nor the zoom of a browser.
 
 ## The welcome
 
